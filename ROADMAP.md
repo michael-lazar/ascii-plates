@@ -1,0 +1,227 @@
+# Next steps
+
+Written after building the editor, so it reflects what the code actually
+does and where it strains. Ordered by what I would reach for first, not by
+size.
+
+Features are weighed against the app's purpose. Text-art editors
+(Moebius, PabloDraw, lvllvl, Petmate) and general art tools have plenty
+this lacks, but much of it exists to serve constraints this app does not
+share — 80-column terminals, bitmap fonts, blink attributes, animation.
+Where something is deliberately out of scope, it says so and why.
+
+---
+
+## 1. Rough edges in what exists
+
+Things I know are weak, from building and driving it. These are small and
+would bother a daily user soonest.
+
+**Typing is one undo step per character.** Every keystroke commits its own
+history entry, so undoing a word takes as many presses as it took to type.
+Consecutive typing should coalesce into one step while the cursor keeps
+advancing along the same row and no other command intervenes. The
+`Transaction` already supports this; it needs a timer or a "still typing"
+predicate in the store, not new machinery.
+
+**The font is a preference, not part of the document.** A plate's
+proportions depend entirely on the font, letter spacing and line height it
+was drawn in — the same grid at a different cell width is a different
+picture. Those three values belong in the `.plate` file, with the global
+preference acting as the default for new plates. This is the gap most
+likely to cause real loss: open an old plate after changing the font and
+the composition is wrong, with nothing recording what it should have been.
+
+**Masks can only be set from a selection.** You cannot paint one. A mask
+brush — paint to reveal, alt-paint to hide — is how masks are actually used
+in an art tool.
+
+**No revert to saved, no autosave, no crash recovery.** A crash loses
+everything since the last save. Periodically writing the serialized plate
+to the user data directory and offering it back on next launch is maybe
+forty lines and removes a whole category of pain.
+
+**Selections move but do not transform.** No flip, no rotate, no scale.
+Flip is the interesting one — see below.
+
+**No UI component tests.** The core, the gesture layer and the renderer are
+covered thoroughly, and the menu pairing is checked, but no test mounts a
+React component. That was a deliberate trade to avoid a DOM dependency, and
+it is the right call for the proportion of logic that lives outside the
+components — but the panels are now large enough that a focused test of the
+layer panel and the character picker would be worth a jsdom dev dependency.
+
+---
+
+## 2. Things the plate format itself wants
+
+These follow from what the app is _for_ — printed plates in a series — and
+have no equivalent in a general text-art editor.
+
+**Export to PDF.** A plate is a print object. PNG at 4× is a workaround for
+not having vector output. PDF would give real text at any size, correct
+glyph shapes, and a page box in physical units. For a body of work meant to
+look like engraving, this is the export that matters most. The renderer
+already draws through a narrow interface; a PDF backend is another
+implementation of it rather than a rewrite.
+
+**More than one border.** Classical plates often carry two or three rules
+at different insets, sometimes with different weights. The border is
+already a computed overlay with an inset, so this is a list of border
+specs instead of one, and a panel that edits the list.
+
+**Custom border styles.** The eight glyphs of a border are data. Letting a
+style be defined from the character picker — pick a corner, pick an edge —
+turns the border into something you design rather than choose from a menu.
+Ornamental dingbat borders are entirely in keeping with the reference
+material.
+
+**Document metadata and plate numbering.** Title, author, series, date,
+plate number, notes. A series wants consistent numbering, and a caption
+that can interpolate it (`Plate {n}.`) rather than being retyped. This also
+feeds PDF and SAUCE.
+
+**Plate templates.** Plates in a series share a size, border, inset, and
+caption style. Saving that as a template, and starting a new plate from it,
+is the difference between a series and a pile of files.
+
+**Printing.** Related to PDF but distinct: a print path with physical page
+setup, margins and scale.
+
+---
+
+## 3. Drawing tools worth adding
+
+**Flip and rotate a selection — with a mirror map.** This is the most
+interesting unbuilt feature in the app. Flipping text art horizontally is
+not a pixel flip: `┌` must become `┐`, `╭` become `╮`, `◀` become `▶`, `←`
+become `→`, `/` become `\`. That mapping is a table over the characters
+this kind of art uses, and without it a flip produces garbage. With it,
+symmetrical composition — which classical plates lean on heavily — becomes
+a single operation. The table is the work; the transform around it is
+trivial.
+
+**A shading ramp.** `░▒▓█` and the half-blocks are how gradients and
+volume get made in text art. A tool that cycles a cell up or down a ramp,
+and a brush that paints along one, is standard in every ANSI editor and
+absent here. Which ramp is in use should be selectable, since the right one
+depends on the font.
+
+**Stamps.** Save a selection as a named, reusable fragment — a column, a
+figure, a wave motif — and place it like a character. For scenes built from
+repeated parts this is a larger win than any brush improvement. It is
+mostly storage and a panel: the paste machinery already does the placing.
+
+**Find and replace characters.** Swap every `─` for `━`, or every cell of
+palette slot 4 to slot 12, across the plate or within a selection.
+Mechanical, tedious by hand, trivial to automate.
+
+**Richer selection.** Grow and shrink, select by character, select by
+colour, magic wand. All of these are operations over the stencil the
+selection model already uses, so each is small.
+
+**Paste into selection.** Clip a paste to the current stencil.
+
+**Symmetry mode.** Mirror strokes across a vertical axis as they are drawn.
+Depends on the mirror map above.
+
+---
+
+## 4. Workflow
+
+**Multiple documents.** One window, one plate. A series means closing and
+reopening. Either tabs or genuine multiple windows — on macOS, multiple
+windows is the idiomatic answer, and the main process is already structured
+around a single `mainWindow` that would need to become a set.
+
+**A reference underlay.** An image behind the grid, dimmed, not exported,
+to trace figures from. For plates built on figure drawing this is how the
+composition actually starts. It is a render-layer change plus a file
+reference in the document.
+
+**Guides and snapping.** Centre lines, thirds, and arbitrary guides, with
+the cursor snapping to them. Classical composition is built on these.
+
+**Editable palettes.** The five themes are fixed. Editing the sixteen
+colours and saving the result is expected in any art tool, and the theme is
+already a plain data structure.
+
+**A character cast per document.** Hotkey sets are global. A plate usually
+has a cast of twenty or thirty characters it draws from; that set belongs
+with the document, and the picker should be able to show just it.
+
+**Navigator and zoom-to-selection** for plates larger than the window.
+
+---
+
+## 5. Interchange
+
+**SAUCE metadata on ANSI export.** Title, author, group, date — the
+standard record the ANSI scene attaches to art files. Import already skips
+the SAUCE block; writing one is the other half, and it pairs with document
+metadata above.
+
+**More import formats.** XBIN and binary text are what archived ANSI art
+actually ships as. CP437 decoding with a code page table would let a lot of
+existing work open here.
+
+**Export presets.** Remember scale and options per plate; batch-export a
+series in one action.
+
+---
+
+## 6. Deliberately not doing
+
+**Animation frames.** Petmate and lvllvl have them. A printed plate does
+not move. If this ever grows a reason — a sequence of plates viewed in
+order — it would be a series feature, not a timeline.
+
+**Collaborative editing.** Moebius has it, and it is the right call for a
+scene with shared canvases. This is a personal tool.
+
+**Semi-transparent layers, blend modes, anti-aliasing, colour mixing.**
+Excluded by the model on purpose: a cell holds one grapheme, one
+foreground, one background, and flattening always produces something a
+terminal could print. Everything in this document is compatible with that.
+
+**Figlet, image-to-ANSI conversion, dithering, generative effects.** Out of
+scope by the brief, and I agree with the brief: they produce output that
+looks like a demo and nothing like hand-placed work.
+
+**Bitmap fonts (CP437, Topaz).** Tempting, since they are what ANSI art
+means by "font", and they would make the shading ramp exact. But this app's
+material is emoji and CJK, which bitmap fonts cannot render at all. If it
+ever matters, it would have to be per-document and mutually exclusive with
+the wide-character support, which is a large fork in the model for a case
+this app was not built for.
+
+---
+
+## 7. Engineering
+
+**Signing and notarization.** The packaging is configured for it and falls
+back to ad-hoc. A Developer ID certificate and an app-specific password
+turn on a distributable build; without them, a downloaded DMG will be
+blocked by Gatekeeper.
+
+**Continuous integration.** A workflow running `npm run check` on every
+push, and building all three platforms on a tag. Worth having before the
+repo is public.
+
+**Auto-update.** `electron-updater` against GitHub releases, if this is
+ever distributed to anyone else.
+
+**Rendering performance.** Every state change recomposites the whole plate
+and repaints the whole canvas. At 50×16 that is free and the simplicity is
+worth keeping. It has not been measured at 300×200 with several layers,
+which is where it would start to matter; the fix, if needed, is caching the
+composite per layer-revision and repainting only dirty rows. Measure first.
+
+**Character catalogue indexing.** 11,608 entries searched by linear scan
+over a prebuilt lowercase haystack. Fast enough to feel instant, but a
+prefix index built in a worker would scale if the catalogue grows to
+include every CJK ideograph by name.
+
+**Accessibility.** The canvas is reachable and typable, and controls are
+labelled, but panel focus order has not been audited and there is no
+keyboard path to every control.
