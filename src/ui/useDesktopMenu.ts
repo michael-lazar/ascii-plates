@@ -1,12 +1,15 @@
 /**
- * Native menu commands.
+ * Desktop host integration.
  *
- * Under Electron the menu lives in the OS menu bar and sends commands here,
- * so both menus drive exactly the same actions.
+ * Under Electron the menu lives in the OS menu bar and sends commands
+ * here, so both menus drive exactly the same actions. The host is also
+ * told which document is open, which is what gives the window its title,
+ * its proxy icon and its modified dot.
  */
 
 import { useEffect } from "react";
 import type { EditorStore } from "@/state/store";
+import { openHostFile } from "@/ui/files";
 import type { MenuActions } from "@/ui/MenuBar";
 
 /** True when the desktop bridge is present. */
@@ -14,68 +17,102 @@ export function isDesktop(): boolean {
   return typeof window !== "undefined" && window.asciiPlates !== undefined;
 }
 
-export function useDesktopMenu(store: EditorStore, actions: MenuActions): void {
-  useEffect(() => {
-    const bridge = typeof window === "undefined" ? undefined : window.asciiPlates;
-    if (!bridge) return;
+function bridge() {
+  return typeof window === "undefined" ? undefined : window.asciiPlates;
+}
 
-    return bridge.onMenu((command) => {
-      switch (command) {
-        case "new":
-          actions.newDocument();
-          return;
-        case "open":
-          actions.open();
-          return;
-        case "save":
-          actions.save();
-          return;
-        case "saveAs":
-          actions.saveAs();
-          return;
-        case "exportTxt":
-          actions.exportText("txt");
-          return;
-        case "exportAns":
-          actions.exportText("ans");
-          return;
-        case "exportPng":
-          actions.exportPng(2);
-          return;
-        case "undo":
-          store.undo();
-          return;
-        case "redo":
-          store.redo();
-          return;
-        case "selectAll":
-          store.selectAll();
-          return;
-        case "deselect":
-          store.clearSelection();
-          return;
-        case "zoomIn":
-        case "zoomOut":
-        case "zoomReset": {
-          const { viewport } = store.getState();
-          const zoom =
-            command === "zoomReset"
-              ? 1
-              : command === "zoomIn"
-                ? viewport.zoom * 1.25
-                : viewport.zoom / 1.25;
-          store.setViewport({ ...viewport, zoom });
-          return;
-        }
-        case "toggleGrid":
-          store.toggleGrid();
-          return;
-        case "toggleGuides":
-          store.toggleGuides();
-          return;
-        default:
-          return;
-      }
+/** Keep the host window in step with the open document. */
+export function useDocumentState(fileName: string, filePath: string | null, dirty: boolean): void {
+  useEffect(() => {
+    bridge()?.setDocumentState({ fileName, filePath, dirty });
+  }, [fileName, filePath, dirty]);
+}
+
+/** Open files handed over by Finder, the dock, or Open Recent. */
+export function useHostFileOpen(store: EditorStore): void {
+  useEffect(() => {
+    return bridge()?.onOpenFile((file) => {
+      openHostFile(store, file);
+    });
+  }, [store]);
+}
+
+export interface DesktopCommands extends MenuActions {
+  showShortcuts: () => void;
+}
+
+/**
+ * What each native menu command does.
+ *
+ * A plain map rather than a switch, so a test can check it covers every
+ * command the menu is capable of sending.
+ */
+export function commandMap(
+  store: EditorStore,
+  actions: DesktopCommands,
+): Record<string, () => void> {
+  const plate = () => store.getState().plate;
+
+  return {
+    // file
+    new: actions.newDocument,
+    open: actions.open,
+    save: actions.save,
+    saveAs: actions.saveAs,
+    exportTxt: () => actions.exportText("txt"),
+    exportAns: () => actions.exportText("ans"),
+    exportPng1: () => actions.exportPng(1),
+    exportPng2: () => actions.exportPng(2),
+    exportPng3: () => actions.exportPng(3),
+    exportPng4: () => actions.exportPng(4),
+
+    // edit
+    undo: () => store.undo(),
+    redo: () => store.redo(),
+    delete: () => {
+      if (store.getState().selection) store.deleteSelection();
+      else store.deleteAtCursor();
+    },
+    selectAll: () => store.selectAll(),
+    deselect: () => store.clearSelection(),
+    pasteTransparent: () => store.setPasteMode("transparent"),
+    pasteOver: () => store.setPasteMode("over"),
+    pasteUnder: () => store.setPasteMode("under"),
+
+    // plate
+    cropSelection: () => {
+      const { selection } = store.getState();
+      if (selection) store.crop(selection.bounds);
+    },
+    cropBorder: () => store.cropToBorder(),
+    applyCrop: actions.applyCrop,
+    toggleBorder: () => store.setBorder({ enabled: !plate().border.enabled }),
+    invertCanvas: () => store.invertDefaults(),
+
+    // layer
+    newLayer: () => store.addLayer(),
+    duplicateLayer: () => store.duplicateLayer(plate().activeLayerId),
+    deleteLayer: () => store.removeLayer(plate().activeLayerId),
+    mergeDown: () => store.mergeLayerDown(plate().activeLayerId),
+
+    // view
+    zoomIn: () => store.zoomBy(1.25),
+    zoomOut: () => store.zoomBy(1 / 1.25),
+    zoomReset: () => store.setViewport({ ...store.getState().viewport, zoom: 1 }),
+    zoomFit: () => store.requestFit(),
+    toggleGrid: () => store.toggleGrid(),
+    toggleGuides: () => store.toggleGuides(),
+
+    // help
+    showShortcuts: actions.showShortcuts,
+  };
+}
+
+export function useDesktopMenu(store: EditorStore, actions: DesktopCommands): void {
+  useEffect(() => {
+    const commands = commandMap(store, actions);
+    return bridge()?.onMenu((command) => {
+      commands[command]?.();
     });
   }, [store, actions]);
 }

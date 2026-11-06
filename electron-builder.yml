@@ -1,0 +1,100 @@
+# Packaging. Run via `npm run package:mac`, `:win`, `:linux`, or `:all`.
+#
+# Signing is configured but inert without a certificate: with none in the
+# keychain, electron-builder ad-hoc signs, which is enough to run a locally
+# built app. Set CSC_LINK/CSC_KEY_PASSWORD, and APPLE_ID/APPLE_APP_SPECIFIC_
+# PASSWORD/APPLE_TEAM_ID, to produce a signed and notarized build.
+
+appId: art.asciiplates.editor
+productName: Ascii Plates
+copyright: An editor for unicode text art plates.
+
+directories:
+  output: release
+  buildResources: build
+
+# Falls back to ad-hoc signing when no certificate is configured.
+afterPack: build/afterPack.cjs
+
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+
+# Double-clicking a plate in Finder opens it here.
+fileAssociations:
+  - ext: plate
+    name: Ascii Plate
+    description: Ascii Plates document
+    role: Editor
+    rank: Owner
+    icon: build/icon.icns
+  - ext: ans
+    name: ANSI Art
+    description: ANSI art
+    role: Editor
+    rank: Alternate
+    icon: build/icon.icns
+
+mac:
+  category: public.app-category.graphics-design
+  icon: build/icon.icns
+  # Universal, so one build runs on both Apple silicon and Intel.
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  minimumSystemVersion: "11.0"
+  extendInfo:
+    NSHumanReadableCopyright: An editor for unicode text art plates.
+    # The app reads and writes only what the user picks in a dialog, and
+    # never touches the camera, microphone, or any personal data store.
+    NSSupportsAutomaticGraphicsSwitching: true
+
+dmg:
+  # The usual drag-to-Applications layout.
+  contents:
+    - x: 140
+      y: 200
+      type: file
+    - x: 400
+      y: 200
+      type: link
+      path: /Applications
+  window:
+    width: 540
+    height: 400
+
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Ascii Plates
+
+linux:
+  icon: build/icon.png
+  category: Graphics
+  synopsis: An editor for unicode text art plates
+  desktop:
+    entry:
+      MimeType: application/x-ascii-plate;text/plain;
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+    - target: deb
+      arch: [x64, arm64]

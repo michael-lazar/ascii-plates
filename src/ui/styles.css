@@ -608,3 +608,57 @@ legend {
 .hidden-input {
   display: none;
 }
+
+/* --- modal ------------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.modal {
+  width: min(680px, calc(100vw - 48px));
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow),
+    3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.modal .panel-title {
+  height: 21px;
+}
+
+.modal-body {
+  overflow-y: auto;
+  columns: 2;
+  column-gap: 10px;
+}
+
+.shortcut-group {
+  break-inside: avoid;
+  margin-bottom: 6px;
+}
+
+.shortcut-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.shortcut-table td {
+  padding: 1px 0;
+  vertical-align: top;
+}
+
+.shortcut-keys {
+  width: 44%;
+  padding-right: 8px;
+  white-space: nowrap;
+}

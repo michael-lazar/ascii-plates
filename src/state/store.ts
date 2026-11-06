@@ -76,6 +76,7 @@ function initialState(prefs: Preferences): EditorState {
     drag: null,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
+    fitRequest: 0,
     prefs,
     message: "",
   };
@@ -636,6 +637,17 @@ export class EditorStore {
 
   zoomAround(zoom: number, px: number, py: number): void {
     this.set({ viewport: zoomAt(this.state.viewport, zoom, px, py) });
+  }
+
+  /** Ask the canvas to fit the whole plate in view. */
+  requestFit(): void {
+    this.set({ fitRequest: this.state.fitRequest + 1 });
+  }
+
+  /** Step the zoom by a factor, about the centre of whatever is in view. */
+  zoomBy(factor: number): void {
+    const { viewport } = this.state;
+    this.set({ viewport: { ...viewport, zoom: clampZoom(viewport.zoom * factor) } });
   }
 
   panBy(dx: number, dy: number): void {

@@ -14,19 +14,16 @@ import type { FontSpec } from "@/render/metrics";
 import { plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
 
-/** The surface the Electron preload script exposes, when there is one. */
-export interface DesktopBridge {
-  savePlate(
-    contents: string,
-    suggestedName: string,
-    currentPath: string | null,
-  ): Promise<string | null>;
-  openPlate(): Promise<{ path: string; contents: string } | null>;
-  saveBinary(data: Uint8Array, suggestedName: string): Promise<string | null>;
-  saveText(contents: string, suggestedName: string): Promise<string | null>;
-  /** Subscribe to native menu commands; returns an unsubscribe function. */
-  onMenu(handler: (command: string) => void): () => void;
-}
+/**
+ * The surface the Electron preload script exposes, when there is one.
+ *
+ * Typed from the preload module itself -- a type-only import, so nothing
+ * from Electron reaches the browser bundle -- which means the two cannot
+ * describe different shapes.
+ */
+export type { DesktopBridge } from "../../electron/preload";
+
+import type { DesktopBridge } from "../../electron/preload";
 
 declare global {
   interface Window {
@@ -105,6 +102,16 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
 
   store.openPlate(plate, fileName, null);
   store.setMessage(`Imported ${fileName}${ansi ? " as ANSI" : ""}`);
+}
+
+/** Open a file the host handed us, choosing the reader by extension. */
+export function openHostFile(store: EditorStore, file: { path: string; contents: string }): void {
+  const name = baseName(file.path);
+  if (name.toLowerCase().endsWith(FILE_EXTENSION)) {
+    loadPlateText(store, file.contents, name, file.path);
+    return;
+  }
+  loadTextAsPlate(store, file.contents, name);
 }
 
 export async function openFile(store: EditorStore): Promise<void> {

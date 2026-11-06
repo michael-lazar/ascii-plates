@@ -100,6 +100,12 @@ export interface EditorState {
 
   clipboard: Grid | null;
   viewport: Viewport;
+  /**
+   * Incremented to ask the canvas to fit the plate in view. Only the canvas
+   * knows how large the viewport is, so the request travels rather than the
+   * computation.
+   */
+  fitRequest: number;
   prefs: Preferences;
 
   /** Transient line of text for the status bar. */

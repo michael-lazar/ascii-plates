@@ -1,0 +1,115 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ascii Plates icon</title>
+<body style="margin:0;background:#888">
+<canvas id="c"></canvas>
+<script>
+/*
+ * The application icon.
+ *
+ * A plate: paper, a ruled double border, and a scene of block characters
+ * inside it. Drawn per size rather than scaled from one master, so the
+ * border stays a crisp line at 16px instead of turning to mush.
+ */
+const PAPER = "#f2efe6";
+const INK = "#16161a";
+const SEA = "#2b4c7e";
+const SEA_MID = "#3f6ea8";
+const SEA_PALE = "#8fb0d6";
+const SUN = "#b4472e";
+
+/** Apple's icon grid: the art occupies the middle ~82% of the canvas. */
+function squirclePath(ctx, x, y, size) {
+  const r = size * 0.2237;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + size, y, x + size, y + size, r);
+  ctx.arcTo(x + size, y + size, x, y + size, r);
+  ctx.arcTo(x, y + size, x, y, r);
+  ctx.arcTo(x, y, x + size, y, r);
+  ctx.closePath();
+}
+
+function draw(canvas, px) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = px;
+  canvas.height = px;
+  ctx.clearRect(0, 0, px, px);
+
+  const inset = Math.round(px * 0.09);
+  const body = px - inset * 2;
+
+  // Paper, with a hairline edge so it reads against a light background.
+  squirclePath(ctx, inset, inset, body);
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, px * 0.006);
+  ctx.strokeStyle = "rgba(0,0,0,0.28)";
+  ctx.stroke();
+
+  // The plate's ruled border: two lines, as the Double style draws it.
+  const unit = body / 16;
+  const outer = { x: inset + unit * 1.4, y: inset + unit * 2.2, w: unit * 13.2, h: unit * 11.6 };
+  // Both rules are the same weight, the way the Double border style draws.
+  const line = Math.max(1, Math.round(px * 0.013));
+  const gap = Math.max(1, Math.round(px * 0.022));
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = line;
+  ctx.strokeRect(outer.x, outer.y, outer.w, outer.h);
+  if (px >= 48) {
+    const i = line + gap;
+    ctx.strokeRect(outer.x + i, outer.y + i, outer.w - i * 2, outer.h - i * 2);
+  }
+
+  // The scene: a sun over a sea of block characters, banded light to dark.
+  const pad = line * 2 + gap;
+  const inner = {
+    x: outer.x + pad,
+    y: outer.y + pad,
+    w: outer.w - pad * 2,
+    h: outer.h - pad * 2,
+  };
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(inner.x, inner.y, inner.w, inner.h);
+  ctx.clip();
+
+  const cell = inner.w / 10;
+  const seaTop = inner.y + inner.h - cell * 3;
+
+  if (px >= 32) {
+    ctx.fillStyle = SUN;
+    ctx.beginPath();
+    ctx.arc(inner.x + cell * 6.8, seaTop - cell * 1.5, cell * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Three bands of cells, each a shade darker, like a stack of block glyphs.
+  const bands = [SEA_PALE, SEA_MID, SEA];
+  // A hairline between cells only reads once a cell is a few pixels wide.
+  // Below that it eats the colour, so the band is drawn solid instead.
+  const gapped = cell >= 5;
+  const hair = Math.max(1, Math.round(px * 0.004));
+
+  for (let row = 0; row < 3; row++) {
+    ctx.fillStyle = bands[row];
+    const y = seaTop + cell * row;
+    if (!gapped) {
+      ctx.fillRect(inner.x, y, inner.w, cell);
+      continue;
+    }
+    for (let x = inner.x; x < inner.x + inner.w; x += cell) {
+      ctx.fillRect(x, y, Math.min(cell - hair, inner.x + inner.w - x), cell - hair);
+    }
+  }
+  ctx.restore();
+}
+
+window.renderIcon = (px) => {
+  const canvas = document.getElementById("c");
+  draw(canvas, px);
+  return canvas.toDataURL("image/png");
+};
+</script>
+</body>

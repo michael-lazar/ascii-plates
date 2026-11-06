@@ -1,0 +1,126 @@
+import { useEffect } from "react";
+import { TOOLS } from "@/state/types";
+
+const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent) ? "Cmd" : "Ctrl";
+
+interface Group {
+  name: string;
+  rows: Array<[string, string]>;
+}
+
+function groups(): Group[] {
+  return [
+    {
+      name: "File",
+      rows: [
+        [`${ACCEL}+N`, "New plate"],
+        [`${ACCEL}+O`, "Open"],
+        [`${ACCEL}+S`, "Save"],
+        [`${ACCEL}+Shift+S`, "Save as"],
+        [`${ACCEL}+E`, "Export PNG at 2×"],
+      ],
+    },
+    {
+      name: "Edit",
+      rows: [
+        [`${ACCEL}+Z`, "Undo"],
+        [`${ACCEL}+Shift+Z`, "Redo"],
+        [`${ACCEL}+X / C / V`, "Cut, copy, paste"],
+        [`${ACCEL}+A`, "Select all"],
+        [`${ACCEL}+D`, "Deselect"],
+        ["Delete", "Clear the selection, or the cell"],
+        ["Backspace", "Erase and step back"],
+        ["Esc", "Cancel a drag, else deselect"],
+      ],
+    },
+    {
+      name: "Typing",
+      rows: [
+        ["Arrows", "Move the cursor"],
+        ["Home / End", "Start or end of the row"],
+        ["Tab / Shift+Tab", "Jump four columns"],
+        ["Enter", "Next row, or apply a crop"],
+        ["F1 – F12", "Type the active hotkey set's bindings"],
+      ],
+    },
+    {
+      name: "Tools",
+      rows: [
+        ...TOOLS.map(
+          (tool, index) =>
+            [`${tool.key.toUpperCase()} or ${ACCEL}+${index + 1}`, tool.name] as [string, string],
+        ),
+        ["", "A bare letter picks a tool only outside the Type tool"],
+      ],
+    },
+    {
+      name: "View",
+      rows: [
+        [`${ACCEL}+= / ${ACCEL}+-`, "Zoom in and out"],
+        [`${ACCEL}+0`, "Actual size"],
+        [`${ACCEL}+9`, "Fit to window"],
+        [`${ACCEL}+Wheel / pinch`, "Zoom about the pointer"],
+        ["Space-drag, middle-drag", "Pan"],
+      ],
+    },
+    {
+      name: "Hotkey bar",
+      rows: [
+        ["Click", "Type the binding"],
+        ["Shift-click", "Bind to the current character"],
+        ["Alt-click", "Clear the binding"],
+      ],
+    },
+  ];
+}
+
+export function ShortcutsDialog({ onClose }: { onClose: () => void }): React.ReactElement {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    // Capture, so the canvas does not also act on the key.
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="modal-backdrop"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="modal panel" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+        <div className="panel-title">
+          <span>Keyboard Shortcuts</span>
+          <button type="button" className="layer-toggle" aria-label="Close" onClick={onClose}>
+            ×
+          </button>
+        </div>
+        <div className="panel-body modal-body">
+          {groups().map((group) => (
+            <fieldset key={group.name} className="shortcut-group">
+              <legend>{group.name}</legend>
+              <table className="shortcut-table">
+                <tbody>
+                  {group.rows.map(([keys, description]) => (
+                    <tr key={`${group.name}-${keys}-${description}`}>
+                      <td className="mono shortcut-keys">{keys}</td>
+                      <td>{description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </fieldset>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

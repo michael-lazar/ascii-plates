@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
+import { commitCrop } from "@/state/interactions";
 import { CanvasView } from "@/ui/CanvasView";
 import {
   copyToSystem,
@@ -19,15 +20,17 @@ import { ColorPanel } from "@/ui/panels/ColorPanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 import { PlatePanel } from "@/ui/panels/PlatePanel";
 import { ViewPanel } from "@/ui/panels/ViewPanel";
+import { ShortcutsDialog } from "@/ui/ShortcutsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
-import { isDesktop, useDesktopMenu } from "@/ui/useDesktopMenu";
+import { isDesktop, useDesktopMenu, useDocumentState, useHostFileOpen } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
 export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const [dropping, setDropping] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const font = state.prefs.font;
 
   const actions: MenuActions = useMemo(
@@ -59,11 +62,19 @@ export function App(): React.ReactElement {
       paste: () => {
         void pasteFromSystem(store);
       },
+      applyCrop: () => {
+        commitCrop(store);
+      },
+      showShortcuts: () => {
+        setShortcutsOpen(true);
+      },
     }),
     [store, font],
   );
 
   useDesktopMenu(store, actions);
+  useHostFileOpen(store);
+  useDocumentState(state.fileName, state.filePath, state.dirty);
 
   useKeyboard(store, {
     ...actions,
@@ -75,8 +86,10 @@ export function App(): React.ReactElement {
     pasteFromSystem: actions.paste,
   });
 
-  // Keep the window title in step with the document.
+  // In the browser the tab is the only place a document name can show. On
+  // the desktop the host sets the window title and the modified dot.
   useEffect(() => {
+    if (isDesktop()) return;
     document.title = `${state.dirty ? "• " : ""}${state.fileName} — Ascii Plates`;
   }, [state.fileName, state.dirty]);
 
@@ -130,6 +143,14 @@ export function App(): React.ReactElement {
 
       <HotkeyBar />
       <StatusBar />
+
+      {shortcutsOpen ? (
+        <ShortcutsDialog
+          onClose={() => {
+            setShortcutsOpen(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -115,17 +115,34 @@ export function CanvasView(): React.ReactElement {
     draw();
   });
 
+  const fitToWindow = useCallback(
+    (maxZoom: number) => {
+      const { width, height } = sizeRef.current;
+      if (width === 0) return;
+      const metrics = measureCell(prefs.font, canvasRef.current?.getContext("2d") ?? null);
+      const zoom = Math.min(maxZoom, fitZoom(plate.width, plate.height, metrics, width, height));
+      store.setViewport(centerViewport(plate.width, plate.height, metrics, zoom, width, height));
+    },
+    [plate.width, plate.height, prefs.font, store],
+  );
+
   // Fit the plate into view the first time, and whenever a new one is opened.
   const fittedFor = useRef("");
   useLayoutEffect(() => {
     const key = `${plate.width}x${plate.height}`;
-    const { width, height } = sizeRef.current;
-    if (fittedFor.current === key || width === 0) return;
+    if (fittedFor.current === key || sizeRef.current.width === 0) return;
     fittedFor.current = key;
-    const metrics = measureCell(prefs.font, canvasRef.current?.getContext("2d") ?? null);
-    const zoom = Math.min(2, fitZoom(plate.width, plate.height, metrics, width, height));
-    store.setViewport(centerViewport(plate.width, plate.height, metrics, zoom, width, height));
-  }, [plate.width, plate.height, prefs.font, store]);
+    // Cap the automatic fit, so a tiny plate does not open enormous.
+    fitToWindow(2);
+  }, [plate.width, plate.height, fitToWindow]);
+
+  // An explicit Fit to Window is not capped.
+  const lastFitRequest = useRef(state.fitRequest);
+  useLayoutEffect(() => {
+    if (state.fitRequest === lastFitRequest.current) return;
+    lastFitRequest.current = state.fitRequest;
+    fitToWindow(Number.POSITIVE_INFINITY);
+  }, [state.fitRequest, fitToWindow]);
 
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
   useEffect(() => {

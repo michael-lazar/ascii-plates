@@ -17,9 +17,15 @@
     "format": "biome check --write .",
     "check": "npm run typecheck && npm run lint && npm run test",
     "generate:characters": "node scripts/generate-characters.ts",
+    "generate:icon": "node scripts/generate-icon.mjs",
     "electron:dev": "npm run build:electron && VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
     "electron:start": "npm run build && npm run build:electron && electron .",
-    "electron:pack": "npm run build && npm run build:electron && electron-builder"
+    "package": "npm run build:all && electron-builder --publish never",
+    "package:mac": "npm run build:all && electron-builder --mac --publish never",
+    "package:win": "npm run build:all && electron-builder --win --publish never",
+    "package:linux": "npm run build:all && electron-builder --linux --publish never",
+    "package:all": "npm run build:all && electron-builder -mwl --publish never",
+    "build:all": "npm run build && npm run build:electron"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -35,33 +41,5 @@
     "typescript": "7.0.2",
     "vite": "8.3.6",
     "vitest": "5.1.0"
-  },
-  "build": {
-    "appId": "art.asciiplates.editor",
-    "productName": "Ascii Plates",
-    "files": [
-      "dist/**",
-      "dist-electron/**"
-    ],
-    "directories": {
-      "output": "release"
-    },
-    "mac": {
-      "category": "public.app-category.graphics-design",
-      "target": [
-        "dir"
-      ]
-    },
-    "linux": {
-      "target": [
-        "AppImage"
-      ],
-      "category": "Graphics"
-    },
-    "win": {
-      "target": [
-        "portable"
-      ]
-    }
   }
 }

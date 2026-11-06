@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
-import { commitCrop } from "@/state/interactions";
 import { useEditor, useStore } from "@/ui/hooks";
 
 export interface MenuActions {
@@ -13,6 +12,8 @@ export interface MenuActions {
   copy: () => void;
   cut: () => void;
   paste: () => void;
+  applyCrop: () => void;
+  showShortcuts: () => void;
 }
 
 interface Item {
@@ -162,9 +163,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           label: "Apply Crop",
           shortcut: "Enter",
           disabled: state.drag?.kind !== "crop",
-          run: () => {
-            commitCrop(store);
-          },
+          run: actions.applyCrop,
         },
         { separator: true, label: "" },
         {
@@ -235,6 +234,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.setViewport({ ...state.viewport, zoom: 1 });
           },
         },
+        {
+          label: "Fit to Window",
+          shortcut: `${ACCEL}+9`,
+          run: () => {
+            store.requestFit();
+          },
+        },
         { separator: true, label: "" },
         {
           label: state.prefs.showGrid ? "Hide Grid" : "Show Grid",
@@ -249,6 +255,10 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
       ],
+    },
+    {
+      name: "Help",
+      items: [{ label: "Keyboard Shortcuts", run: actions.showShortcuts }],
     },
   ];
 
