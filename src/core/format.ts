@@ -196,7 +196,7 @@ export function serializePlate(plate: Plate): string {
     title: serializeTextBlock(plate.title),
     caption: serializeTextBlock(plate.caption),
     // Layer ids are reassigned on load, so the active layer travels as an index.
-    activeLayer: activeIndex < 0 ? 0 : activeIndex,
+    activeLayer: Math.max(0, activeIndex),
     layers: plate.layers.map(serializeLayer),
   };
   return `${JSON.stringify(document, null, 2)}\n`;
