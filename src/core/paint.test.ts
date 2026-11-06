@@ -1,0 +1,283 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { COLOR_INHERIT } from "@/core/colors";
+import { type Cell, createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import { Transaction } from "@/core/history";
+import { createLayer, resetLayerIds } from "@/core/layer";
+import {
+  canPaint,
+  copySelection,
+  eraseCell,
+  eraseSelection,
+  floodFill,
+  type PaintContext,
+  paintCell,
+  paintLine,
+  sampleCell,
+  stampGrid,
+} from "@/core/paint";
+import { activeLayer, compositePlate, createPlate, type Plate } from "@/core/plate";
+import { rectSelection, selectAll } from "@/core/selection";
+
+const INK: Cell = { char: "a", fg: 1, bg: 2 };
+
+function setup(width = 6, height = 3): { plate: Plate; ctx: PaintContext; tx: Transaction } {
+  const plate = createPlate(width, height);
+  plate.border.enabled = false;
+  const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
+  return { plate, ctx, tx: new Transaction(plate) };
+}
+
+/** Compact row dump of the active layer. */
+function row(plate: Plate, y: number): string {
+  const grid = activeLayer(plate).grid;
+  let out = "";
+  for (let x = 0; x < grid.width; x++) {
+    const c = getCell(grid, x, y).char;
+    out += c === EMPTY ? "." : c === WIDE_CONT ? ">" : c;
+  }
+  return out;
+}
+
+function gridRow(grid: Grid, y: number): string {
+  let out = "";
+  for (let x = 0; x < grid.width; x++) {
+    const c = getCell(grid, x, y).char;
+    out += c === EMPTY ? "." : c === WIDE_CONT ? ">" : c;
+  }
+  return out;
+}
+
+beforeEach(() => {
+  resetLayerIds();
+});
+
+describe("canPaint", () => {
+  it("allows any in-bounds cell by default", () => {
+    const { ctx } = setup();
+    expect(canPaint(ctx, 0, 0)).toBe(true);
+    expect(canPaint(ctx, 6, 0)).toBe(false);
+    expect(canPaint(ctx, -1, 0)).toBe(false);
+  });
+
+  it("refuses a locked layer", () => {
+    const { plate, ctx } = setup();
+    activeLayer(plate).locked = true;
+    expect(canPaint(ctx, 0, 0)).toBe(false);
+  });
+
+  it("refuses cells the layer mask blocks", () => {
+    const { plate, ctx } = setup();
+    const layer = activeLayer(plate);
+    layer.mask = new Uint8Array(layer.grid.chars.length);
+    layer.mask[0] = 1;
+    expect(canPaint(ctx, 0, 0)).toBe(true);
+    expect(canPaint(ctx, 1, 0)).toBe(false);
+  });
+
+  it("refuses cells outside the selection", () => {
+    const { ctx } = setup();
+    ctx.selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 6, 3);
+    expect(canPaint(ctx, 1, 0)).toBe(true);
+    expect(canPaint(ctx, 2, 0)).toBe(false);
+  });
+});
+
+describe("paintCell", () => {
+  it("writes a cell", () => {
+    const { plate, ctx, tx } = setup();
+    expect(paintCell(tx, ctx, 1, 0, INK)).toBe(true);
+    expect(row(plate, 0)).toBe(".a....");
+  });
+
+  it("refuses a wide grapheme whose second column is unpaintable", () => {
+    const { plate, ctx, tx } = setup();
+    ctx.selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 6, 3);
+    // Column 2 is outside the selection, so the glyph is refused whole.
+    expect(paintCell(tx, ctx, 1, 0, { char: "漢", fg: 1, bg: 2 })).toBe(false);
+    expect(row(plate, 0)).toBe("......");
+  });
+
+  it("writes a wide grapheme when both columns are available", () => {
+    const { plate, ctx, tx } = setup();
+    expect(paintCell(tx, ctx, 1, 0, { char: "漢", fg: 1, bg: 2 })).toBe(true);
+    expect(row(plate, 0)).toBe(".漢>...");
+  });
+});
+
+describe("eraseCell", () => {
+  it("erases from either half of a wide grapheme", () => {
+    for (const from of [1, 2]) {
+      const { plate, ctx, tx } = setup();
+      setCell(activeLayer(plate).grid, 1, 0, { char: "漢", fg: 1, bg: 2 });
+      expect(eraseCell(tx, ctx, from, 0)).toBe(true);
+      expect(row(plate, 0)).toBe("......");
+    }
+  });
+
+  it("leaves the cell fully transparent", () => {
+    const { plate, ctx, tx } = setup();
+    paintCell(tx, ctx, 0, 0, INK);
+    eraseCell(tx, ctx, 0, 0);
+    expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_INHERIT,
+      bg: COLOR_INHERIT,
+    });
+  });
+});
+
+describe("paintLine", () => {
+  it("paints every cell along the run", () => {
+    const { plate, ctx, tx } = setup();
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 3, y: 0 }, INK);
+    expect(row(plate, 0)).toBe("aaaa..");
+  });
+
+  it("stops at the selection edge rather than clipping mid-stroke", () => {
+    const { plate, ctx, tx } = setup();
+    ctx.selection = rectSelection({ x: 0, y: 0, width: 2, height: 3 }, 6, 3);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 5, y: 0 }, INK);
+    expect(row(plate, 0)).toBe("aa....");
+  });
+});
+
+describe("floodFill", () => {
+  it("fills a contiguous region of matching cells", () => {
+    const { plate, ctx, tx } = setup(4, 2);
+    expect(floodFill(tx, ctx, 0, 0, INK)).toBe(8);
+    expect(row(plate, 0)).toBe("aaaa");
+    expect(row(plate, 1)).toBe("aaaa");
+  });
+
+  it("stops at cells that do not match the seed", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    setCell(activeLayer(plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+    floodFill(tx, ctx, 0, 0, INK);
+    expect(row(plate, 0)).toBe("aa#..");
+  });
+
+  it("does nothing when the seed already matches the fill", () => {
+    const { ctx, tx } = setup(3, 1);
+    paintCell(tx, ctx, 0, 0, INK);
+    expect(floodFill(tx, ctx, 0, 0, INK)).toBe(0);
+  });
+
+  it("stays inside the selection", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    ctx.selection = rectSelection({ x: 0, y: 0, width: 3, height: 1 }, 5, 1);
+    floodFill(tx, ctx, 0, 0, INK);
+    expect(row(plate, 0)).toBe("aaa..");
+  });
+
+  it("matches on colors as well as the grapheme", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    setCell(activeLayer(plate).grid, 1, 0, { char: EMPTY, fg: 9, bg: 9 });
+    floodFill(tx, ctx, 0, 0, INK);
+    // The recolored blank at x=1 is a different cell, so the fill stops.
+    expect(row(plate, 0)).toBe("a...");
+  });
+});
+
+describe("eraseSelection", () => {
+  it("clears the selected cells only", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 4, y: 0 }, INK);
+    ctx.selection = rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 5, 1);
+    eraseSelection(tx, ctx, ctx.selection!.bounds);
+    expect(row(plate, 0)).toBe("a..aa");
+  });
+
+  it("removes a wide grapheme once, not twice", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    setCell(activeLayer(plate).grid, 0, 0, { char: "漢", fg: 1, bg: 2 });
+    ctx.selection = selectAll(4, 1);
+    expect(eraseSelection(tx, ctx)).toBe(1);
+    expect(row(plate, 0)).toBe("....");
+  });
+});
+
+describe("stampGrid", () => {
+  function source(): Grid {
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { char: "x", fg: 1, bg: 2 });
+    setCell(grid, 2, 0, { char: "z", fg: 1, bg: 2 });
+    return grid; // middle cell is blank
+  }
+
+  it("over mode writes blanks too", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 4, y: 0 }, INK);
+    stampGrid(tx, ctx, source(), 1, 0, "over");
+    expect(row(plate, 0)).toBe("ax.za");
+  });
+
+  it("transparent mode leaves the destination under blanks", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 4, y: 0 }, INK);
+    stampGrid(tx, ctx, source(), 1, 0, "transparent");
+    expect(row(plate, 0)).toBe("axaza");
+  });
+
+  it("under mode only writes where the destination is empty", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintCell(tx, ctx, 1, 0, INK);
+    stampGrid(tx, ctx, source(), 1, 0, "under");
+    expect(row(plate, 0)).toBe(".a.z.");
+  });
+
+  it("clips a stamp that runs off the canvas", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    stampGrid(tx, ctx, source(), 3, 0, "transparent");
+    expect(row(plate, 0)).toBe("...x");
+  });
+});
+
+describe("copySelection", () => {
+  it("lifts the bounding box of the selection", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintLine(tx, ctx, { x: 1, y: 0 }, { x: 3, y: 0 }, INK);
+    const selection = rectSelection({ x: 1, y: 0, width: 3, height: 1 }, 5, 1)!;
+    expect(gridRow(copySelection(plate, plate.activeLayerId, selection), 0)).toBe("aaa");
+  });
+
+  it("drops cells the stencil excludes rather than copying the box", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 4, y: 0 }, INK);
+    const mask = new Uint8Array(5);
+    mask[0] = 1;
+    mask[2] = 1;
+    const selection = { width: 5, height: 1, mask, bounds: { x: 0, y: 0, width: 3, height: 1 } };
+    expect(gridRow(copySelection(plate, plate.activeLayerId, selection), 0)).toBe("a.a");
+  });
+});
+
+describe("sampleCell", () => {
+  it("reads the composited cell", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    paintCell(tx, ctx, 1, 0, INK);
+    expect(sampleCell(compositePlate(plate), 1, 0)).toEqual({ char: "a", fg: 1, bg: 2 });
+  });
+
+  it("reads the anchor when the dropper lands on a wide glyph's right half", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    paintCell(tx, ctx, 0, 0, { char: "漢", fg: 1, bg: 2 });
+    expect(sampleCell(compositePlate(plate), 1, 0)!.char).toBe("漢");
+  });
+
+  it("returns null outside the grid", () => {
+    const { plate } = setup(4, 1);
+    expect(sampleCell(compositePlate(plate), 9, 0)).toBeNull();
+  });
+});
+
+describe("layer isolation", () => {
+  it("paints only on the targeted layer", () => {
+    const { plate, tx } = setup(4, 1);
+    const upper = createLayer(4, 1, "Layer 2");
+    plate.layers.push(upper);
+    const ctx: PaintContext = { plate, layerId: upper.id, selection: null };
+    paintCell(tx, ctx, 0, 0, INK);
+    expect(getCell(plate.layers[0]!.grid, 0, 0).char).toBe(EMPTY);
+    expect(getCell(upper.grid, 0, 0).char).toBe("a");
+  });
+});

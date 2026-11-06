@@ -1,0 +1,210 @@
+/**
+ * Structural operations on a plate.
+ *
+ * These rewrite grids or the layer list wholesale, so they are recorded as
+ * snapshots rather than cell patches. Each returns a new plate.
+ */
+
+import type { Rect } from "@/core/border";
+import { COLOR_INHERIT } from "@/core/colors";
+import { copyRegion, EMPTY } from "@/core/grid";
+import { commitSnapshot, type History } from "@/core/history";
+import {
+  cloneLayer,
+  createLayer,
+  type Layer,
+  type LayerId,
+  newLayerId,
+  resizeLayer,
+} from "@/core/layer";
+import {
+  layerIndex,
+  MAX_DIMENSION,
+  MIN_DIMENSION,
+  type Plate,
+  plateBorderRect,
+} from "@/core/plate";
+
+export function clampDimension(value: number): number {
+  if (!Number.isFinite(value)) return MIN_DIMENSION;
+  return Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, Math.round(value)));
+}
+
+/** Keep the border inset from collapsing the plate or escaping its edges. */
+function clampInset(plate: Plate): void {
+  const { inset } = plate.border;
+  inset.left = Math.max(0, Math.min(inset.left, Math.max(0, plate.width - 2)));
+  inset.right = Math.max(0, Math.min(inset.right, Math.max(0, plate.width - 2 - inset.left)));
+  inset.top = Math.max(0, Math.min(inset.top, Math.max(0, plate.height - 2)));
+  inset.bottom = Math.max(0, Math.min(inset.bottom, Math.max(0, plate.height - 2 - inset.top)));
+}
+
+/** Resize the canvas, anchoring existing art at the top-left. */
+export function resizePlate(history: History, plate: Plate, width: number, height: number): Plate {
+  const w = clampDimension(width);
+  const h = clampDimension(height);
+  if (w === plate.width && h === plate.height) return plate;
+
+  return commitSnapshot(history, plate, "Resize canvas", (draft) => {
+    draft.width = w;
+    draft.height = h;
+    draft.layers = draft.layers.map((layer) => resizeLayer(layer, w, h));
+    clampInset(draft);
+  });
+}
+
+/** Crop every layer to a rectangle, which becomes the new canvas. */
+export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
+  const w = clampDimension(rect.width);
+  const h = clampDimension(rect.height);
+
+  return commitSnapshot(history, plate, "Crop", (draft) => {
+    draft.width = w;
+    draft.height = h;
+    draft.layers = draft.layers.map((layer) => ({
+      ...layer,
+      grid: copyRegion(layer.grid, rect.x, rect.y, w, h),
+      mask: cropMask(layer, rect, w, h),
+    }));
+    // The border keeps its distance from the new edges where it can.
+    draft.border.inset = {
+      top: Math.max(0, plate.border.inset.top - rect.y),
+      left: Math.max(0, plate.border.inset.left - rect.x),
+      bottom: Math.max(0, plate.border.inset.bottom - (plate.height - rect.y - rect.height)),
+      right: Math.max(0, plate.border.inset.right - (plate.width - rect.x - rect.width)),
+    };
+    clampInset(draft);
+  });
+}
+
+function cropMask(layer: Layer, rect: Rect, width: number, height: number): Uint8Array | null {
+  if (!layer.mask) return null;
+  const out = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const sy = rect.y + y;
+    if (sy < 0 || sy >= layer.grid.height) continue;
+    for (let x = 0; x < width; x++) {
+      const sx = rect.x + x;
+      if (sx < 0 || sx >= layer.grid.width) continue;
+      out[y * width + x] = layer.mask[sy * layer.grid.width + sx]!;
+    }
+  }
+  return out;
+}
+
+/** Crop to the border's interior, trimming the margins away. */
+export function cropToBorder(history: History, plate: Plate): Plate {
+  const rect = plateBorderRect(plate);
+  if (!rect) return plate;
+  return cropPlate(history, plate, rect);
+}
+
+export function addLayer(history: History, plate: Plate, name?: string): Plate {
+  return commitSnapshot(history, plate, "Add layer", (draft) => {
+    const layer = createLayer(
+      draft.width,
+      draft.height,
+      name ?? `Layer ${draft.layers.length + 1}`,
+    );
+    const above = layerIndex(draft, draft.activeLayerId) + 1;
+    draft.layers.splice(above, 0, layer);
+    draft.activeLayerId = layer.id;
+  });
+}
+
+export function duplicateLayer(history: History, plate: Plate, id: LayerId): Plate {
+  const index = layerIndex(plate, id);
+  if (index < 0) return plate;
+
+  return commitSnapshot(history, plate, "Duplicate layer", (draft) => {
+    const source = draft.layers[index]!;
+    const copy = cloneLayer(source);
+    const duplicate: Layer = { ...copy, id: newLayerId(), name: `${source.name} copy` };
+    draft.layers.splice(index + 1, 0, duplicate);
+    draft.activeLayerId = duplicate.id;
+  });
+}
+
+/** Remove a layer. A plate always keeps at least one. */
+export function removeLayer(history: History, plate: Plate, id: LayerId): Plate {
+  if (plate.layers.length <= 1) return plate;
+  const index = layerIndex(plate, id);
+  if (index < 0) return plate;
+
+  return commitSnapshot(history, plate, "Delete layer", (draft) => {
+    draft.layers.splice(index, 1);
+    const next = draft.layers[Math.min(index, draft.layers.length - 1)]!;
+    if (draft.activeLayerId === id) draft.activeLayerId = next.id;
+  });
+}
+
+/** Move a layer within the stack. Index 0 is the bottom. */
+export function moveLayer(history: History, plate: Plate, id: LayerId, toIndex: number): Plate {
+  const from = layerIndex(plate, id);
+  const to = Math.max(0, Math.min(plate.layers.length - 1, toIndex));
+  if (from < 0 || from === to) return plate;
+
+  return commitSnapshot(history, plate, "Reorder layer", (draft) => {
+    const [layer] = draft.layers.splice(from, 1);
+    draft.layers.splice(to, 0, layer!);
+  });
+}
+
+/**
+ * Merge a layer into the one beneath it.
+ * The upper layer's cells win wherever it has a grapheme or a background.
+ */
+export function mergeLayerDown(history: History, plate: Plate, id: LayerId): Plate {
+  const index = layerIndex(plate, id);
+  if (index <= 0) return plate;
+
+  return commitSnapshot(history, plate, "Merge down", (draft) => {
+    const upper = draft.layers[index]!;
+    const lower = draft.layers[index - 1]!;
+    mergeInto(lower, upper);
+    draft.layers.splice(index, 1);
+    draft.activeLayerId = lower.id;
+  });
+}
+
+function mergeInto(lower: Layer, upper: Layer): void {
+  const { grid } = upper;
+  for (let i = 0; i < grid.chars.length; i++) {
+    if (upper.mask && upper.maskEnabled && upper.mask[i] === 0) continue;
+
+    const char = grid.chars[i]!;
+    const bg = grid.bg[i]!;
+    if (char === EMPTY && bg === COLOR_INHERIT) continue; // nothing painted here
+
+    // Grapheme and background carry over independently, matching how the
+    // two layers composited before the merge.
+    if (char !== EMPTY) {
+      lower.grid.chars[i] = char;
+      lower.grid.fg[i] = grid.fg[i]!;
+    }
+    if (bg !== COLOR_INHERIT) lower.grid.bg[i] = bg;
+  }
+}
+
+// Visibility, lock and name are left out of the undo stack on purpose: they
+// are view-level switches that are trivial to flip back, and threading them
+// through history would bury real edits under toggle noise.
+export function setLayerVisible(plate: Plate, id: LayerId, visible: boolean): Plate {
+  return patchLayer(plate, id, (layer) => ({ ...layer, visible }));
+}
+
+export function setLayerLocked(plate: Plate, id: LayerId, locked: boolean): Plate {
+  return patchLayer(plate, id, (layer) => ({ ...layer, locked }));
+}
+
+export function renameLayer(plate: Plate, id: LayerId, name: string): Plate {
+  return patchLayer(plate, id, (layer) => ({ ...layer, name }));
+}
+
+function patchLayer(plate: Plate, id: LayerId, patch: (layer: Layer) => Layer): Plate {
+  const index = layerIndex(plate, id);
+  if (index < 0) return plate;
+  const layers = plate.layers.slice();
+  layers[index] = patch(layers[index]!);
+  return { ...plate, layers };
+}

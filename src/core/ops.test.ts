@@ -1,0 +1,271 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { COLOR_INHERIT } from "@/core/colors";
+import { EMPTY, getCell, setCell } from "@/core/grid";
+import { createHistory, type History, redo, undo } from "@/core/history";
+import { createLayer, resetLayerIds } from "@/core/layer";
+import {
+  addLayer,
+  clampDimension,
+  cropPlate,
+  cropToBorder,
+  duplicateLayer,
+  mergeLayerDown,
+  moveLayer,
+  removeLayer,
+  renameLayer,
+  resizePlate,
+  setLayerLocked,
+  setLayerVisible,
+} from "@/core/ops";
+import { activeLayer, createPlate, type Plate } from "@/core/plate";
+
+function setup(width = 6, height = 4): { plate: Plate; history: History } {
+  const plate = createPlate(width, height);
+  plate.border.enabled = false;
+  plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+  return { plate, history: createHistory() };
+}
+
+function names(plate: Plate): string[] {
+  return plate.layers.map((l) => l.name);
+}
+
+beforeEach(() => {
+  resetLayerIds();
+});
+
+describe("clampDimension", () => {
+  it("rounds and clamps into range", () => {
+    expect(clampDimension(10.4)).toBe(10);
+    expect(clampDimension(0)).toBe(1);
+    expect(clampDimension(-5)).toBe(1);
+    expect(clampDimension(99999)).toBe(1000);
+    expect(clampDimension(Number.NaN)).toBe(1);
+  });
+});
+
+describe("resizePlate", () => {
+  it("resizes every layer and keeps art at the top-left", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    plate.layers.push(createLayer(6, 4, "Layer 2"));
+
+    const next = resizePlate(history, plate, 10, 8);
+    expect(next.width).toBe(10);
+    expect(next.height).toBe(8);
+    for (const layer of next.layers) {
+      expect(layer.grid.width).toBe(10);
+      expect(layer.grid.height).toBe(8);
+    }
+    expect(getCell(next.layers[0]!.grid, 0, 0).char).toBe("a");
+  });
+
+  it("is a no-op at the same size", () => {
+    const { plate, history } = setup();
+    expect(resizePlate(history, plate, 6, 4)).toBe(plate);
+    expect(history.entries).toHaveLength(0);
+  });
+
+  it("clamps the border inset so it cannot outgrow the canvas", () => {
+    const { plate, history } = setup(20, 20);
+    plate.border.inset = { top: 8, right: 8, bottom: 8, left: 8 };
+    const next = resizePlate(history, plate, 6, 6);
+    expect(next.border.inset.left + next.border.inset.right).toBeLessThanOrEqual(4);
+    expect(next.border.inset.top + next.border.inset.bottom).toBeLessThanOrEqual(4);
+  });
+
+  it("undoes back to the original size with its art", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 5, 3, { char: "z", fg: 1, bg: 2 });
+    const next = resizePlate(history, plate, 2, 2);
+    expect(getCell(activeLayer(next).grid, 5, 3).char).toBe(EMPTY);
+
+    const back = undo(history, next)!;
+    expect(back.width).toBe(6);
+    expect(getCell(activeLayer(back).grid, 5, 3).char).toBe("z");
+  });
+});
+
+describe("cropPlate", () => {
+  it("crops to the rectangle", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 2, 1, { char: "a", fg: 1, bg: 2 });
+    const next = cropPlate(history, plate, { x: 2, y: 1, width: 2, height: 2 });
+    expect(next.width).toBe(2);
+    expect(next.height).toBe(2);
+    expect(getCell(activeLayer(next).grid, 0, 0).char).toBe("a");
+  });
+
+  it("crops the layer mask alongside the grid", () => {
+    const { plate, history } = setup();
+    const layer = activeLayer(plate);
+    layer.mask = new Uint8Array(layer.grid.chars.length);
+    layer.mask[1 * 6 + 2] = 1;
+    const next = cropPlate(history, plate, { x: 2, y: 1, width: 2, height: 2 });
+    expect(next.layers[0]!.mask![0]).toBe(1);
+    expect(next.layers[0]!.mask!.length).toBe(4);
+  });
+
+  it("cropToBorder trims the margins to the border rectangle", () => {
+    const { plate, history } = setup(8, 6);
+    plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+    setCell(activeLayer(plate).grid, 1, 1, { char: "a", fg: 1, bg: 2 });
+    const next = cropToBorder(history, plate);
+    expect(next.width).toBe(6);
+    expect(next.height).toBe(4);
+    expect(getCell(activeLayer(next).grid, 0, 0).char).toBe("a");
+  });
+
+  it("cropToBorder is a no-op when there is no border rectangle", () => {
+    const { plate, history } = setup(3, 3);
+    plate.border.inset = { top: 2, right: 2, bottom: 2, left: 2 };
+    expect(cropToBorder(history, plate)).toBe(plate);
+  });
+});
+
+describe("addLayer", () => {
+  it("inserts above the active layer and selects it", () => {
+    const { plate, history } = setup();
+    const next = addLayer(history, plate);
+    expect(next.layers).toHaveLength(2);
+    expect(next.activeLayerId).toBe(next.layers[1]!.id);
+  });
+
+  it("matches the canvas size", () => {
+    const { plate, history } = setup(9, 7);
+    const next = addLayer(history, plate);
+    expect(next.layers[1]!.grid.width).toBe(9);
+    expect(next.layers[1]!.grid.height).toBe(7);
+  });
+
+  it("is undoable", () => {
+    const { plate, history } = setup();
+    const next = addLayer(history, plate);
+    expect(undo(history, next)!.layers).toHaveLength(1);
+    expect(redo(history, plate)!.layers).toHaveLength(2);
+  });
+});
+
+describe("duplicateLayer", () => {
+  it("copies the layer above the original with a fresh id", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    const next = duplicateLayer(history, plate, plate.activeLayerId);
+    expect(next.layers).toHaveLength(2);
+    expect(next.layers[1]!.id).not.toBe(next.layers[0]!.id);
+    expect(next.layers[1]!.name).toBe("Layer 1 copy");
+    expect(getCell(next.layers[1]!.grid, 0, 0).char).toBe("a");
+  });
+
+  it("copies independently of the original", () => {
+    const { plate, history } = setup();
+    const next = duplicateLayer(history, plate, plate.activeLayerId);
+    setCell(next.layers[1]!.grid, 0, 0, { char: "z", fg: 1, bg: 2 });
+    expect(getCell(next.layers[0]!.grid, 0, 0).char).toBe(EMPTY);
+  });
+
+  it("ignores an unknown layer", () => {
+    const { plate, history } = setup();
+    expect(duplicateLayer(history, plate, "nope")).toBe(plate);
+  });
+});
+
+describe("removeLayer", () => {
+  it("removes the layer and reselects a neighbour", () => {
+    const { plate, history } = setup();
+    const two = addLayer(history, plate);
+    const next = removeLayer(history, two, two.activeLayerId);
+    expect(next.layers).toHaveLength(1);
+    expect(next.activeLayerId).toBe(next.layers[0]!.id);
+  });
+
+  it("refuses to remove the last layer", () => {
+    const { plate, history } = setup();
+    expect(removeLayer(history, plate, plate.activeLayerId)).toBe(plate);
+  });
+});
+
+describe("moveLayer", () => {
+  it("reorders within the stack", () => {
+    const { plate, history } = setup();
+    const two = addLayer(history, plate);
+    const next = moveLayer(history, two, two.layers[1]!.id, 0);
+    expect(names(next)).toEqual(["Layer 2", "Layer 1"]);
+  });
+
+  it("clamps an out-of-range target index", () => {
+    const { plate, history } = setup();
+    const two = addLayer(history, plate);
+    const next = moveLayer(history, two, two.layers[0]!.id, 99);
+    expect(names(next)).toEqual(["Layer 2", "Layer 1"]);
+  });
+
+  it("is a no-op when nothing moves", () => {
+    const { plate, history } = setup();
+    expect(moveLayer(history, plate, plate.activeLayerId, 0)).toBe(plate);
+  });
+});
+
+describe("mergeLayerDown", () => {
+  it("lets the upper layer's graphemes win", () => {
+    const { plate, history } = setup(4, 1);
+    const two = addLayer(history, plate);
+    setCell(two.layers[0]!.grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    setCell(two.layers[0]!.grid, 1, 0, { char: "b", fg: 1, bg: 2 });
+    setCell(two.layers[1]!.grid, 1, 0, { char: "B", fg: 3, bg: 4 });
+
+    const next = mergeLayerDown(history, two, two.layers[1]!.id);
+    expect(next.layers).toHaveLength(1);
+    expect(getCell(next.layers[0]!.grid, 0, 0).char).toBe("a");
+    expect(getCell(next.layers[0]!.grid, 1, 0)).toEqual({ char: "B", fg: 3, bg: 4 });
+  });
+
+  it("keeps the lower background under a transparent upper cell", () => {
+    const { plate, history } = setup(2, 1);
+    const two = addLayer(history, plate);
+    setCell(two.layers[0]!.grid, 0, 0, { char: EMPTY, fg: COLOR_INHERIT, bg: 5 });
+    setCell(two.layers[1]!.grid, 0, 0, { char: "x", fg: 9, bg: COLOR_INHERIT });
+
+    const next = mergeLayerDown(history, two, two.layers[1]!.id);
+    expect(getCell(next.layers[0]!.grid, 0, 0)).toEqual({ char: "x", fg: 9, bg: 5 });
+  });
+
+  it("skips cells the upper layer's mask blocks", () => {
+    const { plate, history } = setup(2, 1);
+    const two = addLayer(history, plate);
+    setCell(two.layers[0]!.grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    setCell(two.layers[1]!.grid, 0, 0, { char: "B", fg: 3, bg: 4 });
+    two.layers[1]!.mask = new Uint8Array(2);
+
+    const next = mergeLayerDown(history, two, two.layers[1]!.id);
+    expect(getCell(next.layers[0]!.grid, 0, 0).char).toBe("a");
+  });
+
+  it("refuses to merge the bottom layer", () => {
+    const { plate, history } = setup();
+    expect(mergeLayerDown(history, plate, plate.activeLayerId)).toBe(plate);
+  });
+});
+
+describe("layer flags", () => {
+  it("toggles visibility and lock without touching history", () => {
+    const { plate, history } = setup();
+    const hidden = setLayerVisible(plate, plate.activeLayerId, false);
+    expect(hidden.layers[0]!.visible).toBe(false);
+    const locked = setLayerLocked(hidden, plate.activeLayerId, true);
+    expect(locked.layers[0]!.locked).toBe(true);
+    expect(history.entries).toHaveLength(0);
+  });
+
+  it("renames without disturbing the other layers", () => {
+    const { plate, history } = setup();
+    const two = addLayer(history, plate);
+    const next = renameLayer(two, two.layers[0]!.id, "Background");
+    expect(names(next)).toEqual(["Background", "Layer 2"]);
+  });
+
+  it("ignores an unknown layer", () => {
+    const { plate } = setup();
+    expect(renameLayer(plate, "nope", "x")).toBe(plate);
+  });
+});

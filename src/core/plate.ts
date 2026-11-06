@@ -16,7 +16,7 @@ import {
 } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import { cellIndex, createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
-import { compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
+import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import { type Align, alignOffset, wrapText } from "@/core/text";
 import { DEFAULT_THEME_ID } from "@/core/themes";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
@@ -92,6 +92,16 @@ export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Pla
     title: createTextBlock(),
     caption: createTextBlock(),
     themeId: DEFAULT_THEME_ID,
+  };
+}
+
+export function clonePlate(plate: Plate): Plate {
+  return {
+    ...plate,
+    layers: plate.layers.map(cloneLayer),
+    border: { ...plate.border, inset: { ...plate.border.inset } },
+    title: { ...plate.title },
+    caption: { ...plate.caption },
   };
 }
 
