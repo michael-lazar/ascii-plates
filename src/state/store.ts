@@ -36,6 +36,7 @@ import {
   type BorderSpec,
   compositePlate,
   createPlate,
+  findLayer,
   type Plate,
   plateBorderRect,
   type TextBlock,
@@ -45,6 +46,7 @@ import {
   resizeSelection,
   type Selection,
   selectAll as selectAllCells,
+  selectionFromMask,
 } from "@/core/selection";
 import { textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
@@ -551,6 +553,38 @@ export class EditorStore {
 
   selectLayer(id: LayerId): void {
     this.replacePlateShallow({ ...this.state.plate, activeLayerId: id });
+  }
+
+  /** Stencil a layer to the current selection. */
+  maskFromSelection(id: LayerId): void {
+    const { selection, plate } = this.state;
+    if (!selection) return;
+    this.replacePlate(ops.setLayerMask(this.state.history, plate, id, selection.mask));
+  }
+
+  clearLayerMask(id: LayerId): void {
+    this.replacePlate(ops.setLayerMask(this.state.history, this.state.plate, id, null));
+  }
+
+  invertLayerMask(id: LayerId): void {
+    this.replacePlate(ops.invertLayerMask(this.state.history, this.state.plate, id));
+  }
+
+  setLayerMaskEnabled(id: LayerId, enabled: boolean): void {
+    this.replacePlateShallow(ops.setLayerMaskEnabled(this.state.plate, id, enabled));
+  }
+
+  /** Select the cells a layer's stencil lets through. */
+  selectLayerMask(id: LayerId): void {
+    const layer = findLayer(this.state.plate, id);
+    if (!layer?.mask) return;
+    this.set({
+      selection: selectionFromMask(
+        layer.mask.slice(),
+        this.state.plate.width,
+        this.state.plate.height,
+      ),
+    });
   }
 
   // ------------------------------------------------------------------ plate

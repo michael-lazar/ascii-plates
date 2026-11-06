@@ -9,7 +9,7 @@
 import { deserializePlate, FILE_EXTENSION, PlateFormatError, serializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
 import { createPlate } from "@/core/plate";
-import { gridToText, plateToAnsi, plateToText, textToGrid } from "@/core/transfer";
+import { ansiToGrid, gridToText, plateToAnsi, plateToText, textToGrid } from "@/core/transfer";
 import type { FontSpec } from "@/render/metrics";
 import { plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
@@ -84,14 +84,27 @@ export function loadPlateText(
   return true;
 }
 
-/** Import plain text or ANSI-free text as a new plate. */
+/** True when the text carries escape sequences, whatever the file is called. */
+function looksLikeAnsi(contents: string): boolean {
+  return contents.includes("\u001b[");
+}
+
+/**
+ * Import text as a new plate, reading it as ANSI when it carries escapes.
+ * Detection is by content, so a .txt full of escapes still comes in colored.
+ */
 export function loadTextAsPlate(store: EditorStore, contents: string, fileName: string): void {
-  const grid = textToGrid(contents);
+  const ansi = looksLikeAnsi(contents);
+  const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
+
   const plate = createPlate(grid.width, grid.height);
   plate.border.enabled = false;
+  // Imported ANSI assumes a dark terminal, which is what it was drawn for.
+  if (ansi) plate.themeId = "vga";
   plate.layers[0]!.grid = grid;
+
   store.openPlate(plate, fileName, null);
-  store.setMessage(`Imported ${fileName}`);
+  store.setMessage(`Imported ${fileName}${ansi ? " as ANSI" : ""}`);
 }
 
 export async function openFile(store: EditorStore): Promise<void> {

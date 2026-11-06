@@ -3,7 +3,7 @@ import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { createGrid, EMPTY, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate } from "@/core/plate";
-import { gridToAnsi, gridToText, plateToText, textToGrid } from "@/core/transfer";
+import { ansiToGrid, gridToAnsi, gridToText, plateToText, textToGrid } from "@/core/transfer";
 
 const ESC = "\u001b";
 
@@ -148,5 +148,92 @@ describe("plate export", () => {
     plate.border.enabled = false;
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     expect(plateToText(plate)).toBe("a");
+  });
+});
+
+describe("ansiToGrid", () => {
+  const E = "\u001b";
+
+  it("reads plain text with no escapes", () => {
+    expect(gridToText(ansiToGrid("ab\ncd"))).toBe("ab\ncd");
+  });
+
+  it("applies foreground and background colors", () => {
+    expect(getCell(ansiToGrid(`${E}[31;42mX`), 0, 0)).toEqual({ char: "X", fg: 1, bg: 2 });
+  });
+
+  it("maps bold to the bright half of the palette", () => {
+    expect(getCell(ansiToGrid(`${E}[1;31mX`), 0, 0).fg).toBe(9);
+  });
+
+  it("does not brighten a color that is already bright", () => {
+    expect(getCell(ansiToGrid(`${E}[1;91mX`), 0, 0).fg).toBe(9);
+  });
+
+  it("resets on SGR 0", () => {
+    const grid = ansiToGrid(`${E}[31mA${E}[0mB`);
+    expect(getCell(grid, 0, 0).fg).toBe(1);
+    expect(getCell(grid, 1, 0).fg).toBe(COLOR_DEFAULT);
+  });
+
+  it("swaps colors on reverse video", () => {
+    expect(getCell(ansiToGrid(`${E}[31;42;7mX`), 0, 0)).toEqual({ char: "X", fg: 2, bg: 1 });
+  });
+
+  it("keeps a background-filled space as a painted cell", () => {
+    const cell = getCell(ansiToGrid(`${E}[41m `), 0, 0);
+    expect(cell.bg).toBe(1);
+    expect(cell.char).toBe(EMPTY);
+  });
+
+  it("leaves an uncolored space transparent", () => {
+    expect(getCell(ansiToGrid("a b"), 1, 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_INHERIT,
+      bg: COLOR_INHERIT,
+    });
+  });
+
+  it("moves the cursor forward", () => {
+    expect(gridToText(ansiToGrid(`A${E}[3CB`))).toBe("A   B");
+  });
+
+  it("positions the cursor absolutely", () => {
+    expect(getCell(ansiToGrid(`${E}[3;2HX`), 1, 2).char).toBe("X");
+  });
+
+  it("ignores sequences it does not handle rather than drawing them", () => {
+    expect(gridToText(ansiToGrid(`A${E}[2KB`))).toBe("AB");
+  });
+
+  it("stops at the DOS end-of-file marker, dropping SAUCE metadata", () => {
+    expect(gridToText(ansiToGrid("art\u001aSAUCE00trailing junk"))).toBe("art");
+  });
+
+  it("handles CRLF line endings", () => {
+    expect(gridToText(ansiToGrid("a\r\nb"))).toBe("a\nb");
+  });
+
+  it("sizes the grid to the widest row reached", () => {
+    const grid = ansiToGrid("ab\nabcd");
+    expect(grid.width).toBe(4);
+    expect(grid.height).toBe(2);
+  });
+
+  it("measures wide characters as two columns", () => {
+    expect(ansiToGrid("漢字").width).toBe(4);
+  });
+
+  it("never returns a zero-sized grid", () => {
+    expect(ansiToGrid("").width).toBe(1);
+  });
+
+  it("round trips colored art through the ANSI exporter", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    setCell(grid, 1, 0, { char: "b", fg: 9, bg: 0 });
+    const back = ansiToGrid(gridToAnsi(grid));
+    expect(getCell(back, 0, 0)).toEqual({ char: "a", fg: 1, bg: 2 });
+    expect(getCell(back, 1, 0)).toEqual({ char: "b", fg: 9, bg: 0 });
   });
 });

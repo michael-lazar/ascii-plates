@@ -18,6 +18,7 @@ import {
   resizeLayer,
 } from "@/core/layer";
 import {
+  findLayer,
   layerIndex,
   MAX_DIMENSION,
   MIN_DIMENSION,
@@ -207,4 +208,37 @@ function patchLayer(plate: Plate, id: LayerId, patch: (layer: Layer) => Layer): 
   const layers = plate.layers.slice();
   layers[index] = patch(layers[index]!);
   return { ...plate, layers };
+}
+
+/**
+ * Replace a layer's stencil.
+ *
+ * Masks are recorded as snapshots: a stencil is the size of the canvas, and
+ * replacing one is a single deliberate act rather than a stroke.
+ */
+export function setLayerMask(
+  history: History,
+  plate: Plate,
+  id: LayerId,
+  mask: Uint8Array | null,
+): Plate {
+  const index = layerIndex(plate, id);
+  if (index < 0) return plate;
+
+  return commitSnapshot(history, plate, mask ? "Set mask" : "Clear mask", (draft) => {
+    draft.layers[index] = { ...draft.layers[index]!, mask: mask ? mask.slice() : null };
+  });
+}
+
+/** Turn a layer's stencil on or off without discarding it. */
+export function setLayerMaskEnabled(plate: Plate, id: LayerId, maskEnabled: boolean): Plate {
+  return patchLayer(plate, id, (layer) => ({ ...layer, maskEnabled }));
+}
+
+/** Flip which cells a stencil lets through. */
+export function invertLayerMask(history: History, plate: Plate, id: LayerId): Plate {
+  const layer = findLayer(plate, id);
+  if (!layer?.mask) return plate;
+  const inverted = Uint8Array.from(layer.mask, (v) => (v ? 0 : 1));
+  return setLayerMask(history, plate, id, inverted);
 }

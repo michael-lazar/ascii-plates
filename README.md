@@ -64,6 +64,10 @@ Database; regenerate it with `npm run generate:characters`.
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. Drag inside one to move its contents; shift adds, alt subtracts.
 
+**Masks** stencil a layer without erasing anything: make a selection, then
+_From selection_ in the Layers panel. The mask can be inverted, turned off
+and on, or read back out as a selection.
+
 **Space** or the middle button pans. `Ctrl`/`Cmd` with the wheel — or a
 trackpad pinch — zooms about the pointer.
 
@@ -72,6 +76,12 @@ trackpad pinch — zooms about the pointer.
 `.plate` is versioned JSON with the three cell channels run-length encoded,
 so an empty canvas is a single run and a diff stays readable. Plates also
 export to plain text, to ANSI, and to PNG at up to 4× for print.
+
+Dropping a file on the window opens it. Plain text comes in as characters;
+anything carrying escape sequences is read as ANSI — colour, bold-as-bright,
+cursor movement, and SAUCE metadata trimmed off the end — so existing art
+opens coloured rather than full of literal escapes. Detection is by content,
+not by extension.
 
 ## Layout
 

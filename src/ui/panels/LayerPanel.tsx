@@ -4,10 +4,11 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { Panel } from "@/ui/panels/Panel";
 
 export function LayerPanel(): React.ReactElement {
-  const { plate } = useEditor();
+  const { plate, selection } = useEditor();
   const store = useStore();
   const [renaming, setRenaming] = useState<string | null>(null);
   const activeIndex = layerIndex(plate, plate.activeLayerId);
+  const active = plate.layers[activeIndex];
 
   return (
     <Panel title="Layers">
@@ -83,9 +84,18 @@ export function LayerPanel(): React.ReactElement {
               </button>
             )}
             {layer.mask ? (
-              <span className="mono" title="Layer has a mask">
-                M
-              </span>
+              <button
+                type="button"
+                className="layer-toggle"
+                title={layer.maskEnabled ? "Mask is on" : "Mask is off"}
+                aria-label={layer.maskEnabled ? "Disable mask" : "Enable mask"}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  store.setLayerMaskEnabled(layer.id, !layer.maskEnabled);
+                }}
+              >
+                {layer.maskEnabled ? "M" : "m"}
+              </button>
             ) : null}
           </div>
         ))}
@@ -157,6 +167,58 @@ export function LayerPanel(): React.ReactElement {
           Merge down
         </button>
       </div>
+
+      <fieldset style={{ marginTop: 4 }}>
+        <legend>Mask</legend>
+        <div className="row">
+          <button
+            type="button"
+            className="grow"
+            title="Stencil this layer to the selection"
+            disabled={!selection}
+            onClick={() => {
+              store.maskFromSelection(plate.activeLayerId);
+            }}
+          >
+            From selection
+          </button>
+          <button
+            type="button"
+            className="grow"
+            title="Select the cells the mask lets through"
+            disabled={!active?.mask}
+            onClick={() => {
+              store.selectLayerMask(plate.activeLayerId);
+            }}
+          >
+            To selection
+          </button>
+        </div>
+        <div className="row">
+          <button
+            type="button"
+            className="grow"
+            title="Swap which cells the mask lets through"
+            disabled={!active?.mask}
+            onClick={() => {
+              store.invertLayerMask(plate.activeLayerId);
+            }}
+          >
+            Invert
+          </button>
+          <button
+            type="button"
+            className="grow"
+            title="Remove the mask"
+            disabled={!active?.mask}
+            onClick={() => {
+              store.clearLayerMask(plate.activeLayerId);
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      </fieldset>
     </Panel>
   );
 }

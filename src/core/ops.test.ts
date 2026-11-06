@@ -9,12 +9,15 @@ import {
   cropPlate,
   cropToBorder,
   duplicateLayer,
+  invertLayerMask,
   mergeLayerDown,
   moveLayer,
   removeLayer,
   renameLayer,
   resizePlate,
   setLayerLocked,
+  setLayerMask,
+  setLayerMaskEnabled,
   setLayerVisible,
 } from "@/core/ops";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
@@ -267,5 +270,54 @@ describe("layer flags", () => {
   it("ignores an unknown layer", () => {
     const { plate } = setup();
     expect(renameLayer(plate, "nope", "x")).toBe(plate);
+  });
+});
+
+describe("layer masks", () => {
+  it("sets a mask and records it in history", () => {
+    const { plate, history } = setup(4, 1);
+    const mask = new Uint8Array([1, 1, 0, 0]);
+    const next = setLayerMask(history, plate, plate.activeLayerId, mask);
+    expect(next.layers[0]!.mask).toEqual(mask);
+    expect(undo(history, next)!.layers[0]!.mask).toBeNull();
+  });
+
+  it("copies the mask rather than aliasing the caller's array", () => {
+    const { plate, history } = setup(4, 1);
+    const mask = new Uint8Array([1, 1, 0, 0]);
+    const next = setLayerMask(history, plate, plate.activeLayerId, mask);
+    mask[0] = 0;
+    expect(next.layers[0]!.mask![0]).toBe(1);
+  });
+
+  it("clears a mask", () => {
+    const { plate, history } = setup(4, 1);
+    const masked = setLayerMask(history, plate, plate.activeLayerId, new Uint8Array([1, 0, 0, 0]));
+    expect(setLayerMask(history, masked, masked.activeLayerId, null).layers[0]!.mask).toBeNull();
+  });
+
+  it("inverts a mask", () => {
+    const { plate, history } = setup(4, 1);
+    const masked = setLayerMask(history, plate, plate.activeLayerId, new Uint8Array([1, 1, 0, 0]));
+    const inverted = invertLayerMask(history, masked, masked.activeLayerId);
+    expect(Array.from(inverted.layers[0]!.mask!)).toEqual([0, 0, 1, 1]);
+  });
+
+  it("ignores an invert on an unmasked layer", () => {
+    const { plate, history } = setup(4, 1);
+    expect(invertLayerMask(history, plate, plate.activeLayerId)).toBe(plate);
+  });
+
+  it("toggles the mask on and off without discarding it", () => {
+    const { plate, history } = setup(4, 1);
+    const masked = setLayerMask(history, plate, plate.activeLayerId, new Uint8Array([1, 0, 0, 0]));
+    const off = setLayerMaskEnabled(masked, masked.activeLayerId, false);
+    expect(off.layers[0]!.maskEnabled).toBe(false);
+    expect(off.layers[0]!.mask).not.toBeNull();
+  });
+
+  it("ignores an unknown layer", () => {
+    const { plate, history } = setup(4, 1);
+    expect(setLayerMask(history, plate, "nope", new Uint8Array(4))).toBe(plate);
   });
 });
