@@ -1,0 +1,212 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import { deserializePlate, PlateFormatError, serializePlate } from "@/core/format";
+import { EMPTY, getCell, setCell } from "@/core/grid";
+import { createLayer, resetLayerIds } from "@/core/layer";
+import { activeLayer, createPlate, type Plate } from "@/core/plate";
+
+function roundTrip(plate: Plate): Plate {
+  return deserializePlate(serializePlate(plate));
+}
+
+function richPlate(): Plate {
+  const plate = createPlate(8, 4);
+  plate.themeId = "vga";
+  plate.defaultFg = 7;
+  plate.defaultBg = 0;
+  plate.border = {
+    enabled: true,
+    styleId: "double",
+    inset: { top: 1, right: 2, bottom: 1, left: 2 },
+    color: 4,
+    background: 1,
+  };
+  plate.title = {
+    text: "The Fall of Troy",
+    wrapWidth: 12,
+    align: "center",
+    color: 3,
+    background: COLOR_INHERIT,
+    gap: 1,
+  };
+  plate.caption = { ...plate.title, text: "Plate I", align: "right", gap: 0 };
+
+  setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 5, bg: 6 });
+  setCell(activeLayer(plate).grid, 4, 2, { char: "\u{1f30a}", fg: 2, bg: COLOR_INHERIT });
+
+  const upper = createLayer(8, 4, "Figures");
+  upper.visible = false;
+  upper.locked = true;
+  upper.mask = new Uint8Array(32);
+  upper.mask[3] = 1;
+  setCell(upper.grid, 0, 0, { char: "x", fg: 1, bg: 2 });
+  plate.layers.push(upper);
+
+  return plate;
+}
+
+beforeEach(() => {
+  resetLayerIds();
+});
+
+describe("serializePlate", () => {
+  it("writes versioned, formatted JSON ending in a newline", () => {
+    const text = serializePlate(createPlate(4, 2));
+    expect(text.endsWith("\n")).toBe(true);
+    const doc = JSON.parse(text);
+    expect(doc.format).toBe("ascii-plates");
+    expect(doc.version).toBe(1);
+    expect(doc.width).toBe(4);
+  });
+
+  it("run-length encodes an empty canvas compactly", () => {
+    const doc = JSON.parse(serializePlate(createPlate(100, 100)));
+    expect(doc.layers[0].cells.chars).toEqual([["", 10000]]);
+  });
+});
+
+describe("round trip", () => {
+  it("preserves canvas size and theme", () => {
+    const out = roundTrip(richPlate());
+    expect(out.width).toBe(8);
+    expect(out.height).toBe(4);
+    expect(out.themeId).toBe("vga");
+    expect(out.defaultFg).toBe(7);
+    expect(out.defaultBg).toBe(0);
+  });
+
+  it("preserves the border spec", () => {
+    expect(roundTrip(richPlate()).border).toEqual(richPlate().border);
+  });
+
+  it("preserves title and caption", () => {
+    const out = roundTrip(richPlate());
+    expect(out.title).toEqual(richPlate().title);
+    expect(out.caption).toEqual(richPlate().caption);
+  });
+
+  it("preserves cells including wide graphemes and emoji", () => {
+    const out = roundTrip(richPlate());
+    const grid = out.layers[0]!.grid;
+    expect(getCell(grid, 1, 1)).toEqual({ char: "漢", fg: 5, bg: 6 });
+    // The continuation cell comes back with it.
+    expect(getCell(grid, 2, 1).char).not.toBe(EMPTY);
+    expect(getCell(grid, 4, 2).char).toBe("\u{1f30a}");
+  });
+
+  it("preserves layer flags, names and masks", () => {
+    const out = roundTrip(richPlate());
+    expect(out.layers).toHaveLength(2);
+    expect(out.layers[1]!.name).toBe("Figures");
+    expect(out.layers[1]!.visible).toBe(false);
+    expect(out.layers[1]!.locked).toBe(true);
+    expect(out.layers[1]!.mask![3]).toBe(1);
+    expect(out.layers[1]!.mask![0]).toBe(0);
+    expect(out.layers[0]!.mask).toBeNull();
+  });
+
+  it("restores the active layer by position", () => {
+    const plate = richPlate();
+    plate.activeLayerId = plate.layers[1]!.id;
+    const out = roundTrip(plate);
+    expect(out.activeLayerId).toBe(out.layers[1]!.id);
+  });
+
+  it("issues fresh layer ids so a loaded file cannot collide with new layers", () => {
+    const out = roundTrip(richPlate());
+    const fresh = createLayer(1, 1, "new");
+    expect(out.layers.map((l) => l.id)).not.toContain(fresh.id);
+    expect(new Set(out.layers.map((l) => l.id)).size).toBe(2);
+  });
+
+  it("survives a second round trip unchanged", () => {
+    const once = serializePlate(richPlate());
+    expect(serializePlate(deserializePlate(once))).toBe(once);
+  });
+});
+
+describe("deserializePlate error handling", () => {
+  it("rejects non-JSON", () => {
+    expect(() => deserializePlate("not json")).toThrow(PlateFormatError);
+  });
+
+  it("rejects a JSON array", () => {
+    expect(() => deserializePlate("[]")).toThrow(/object/);
+  });
+
+  it("rejects a foreign format", () => {
+    expect(() => deserializePlate('{"format":"something-else"}')).toThrow(/Ascii Plates/);
+  });
+
+  it("rejects a newer format version", () => {
+    expect(() => deserializePlate('{"format":"ascii-plates","version":99}')).toThrow(/version 99/);
+  });
+});
+
+describe("deserializePlate tolerance", () => {
+  it("fills in defaults for a minimal document", () => {
+    const out = deserializePlate('{"format":"ascii-plates","version":1}');
+    expect(out.width).toBe(50);
+    expect(out.height).toBe(16);
+    expect(out.layers).toHaveLength(1);
+    expect(out.defaultFg).toBe(COLOR_DEFAULT);
+  });
+
+  it("clamps an absurd canvas size", () => {
+    const out = deserializePlate('{"format":"ascii-plates","version":1,"width":999999,"height":0}');
+    expect(out.width).toBe(1000);
+    expect(out.height).toBe(1);
+  });
+
+  it("replaces an out-of-range color with the default", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"defaultFg":42,"defaultBg":-9}',
+    );
+    expect(out.defaultFg).toBe(COLOR_DEFAULT);
+    expect(out.defaultBg).toBe(COLOR_DEFAULT);
+  });
+
+  it("pads a short run list to the full canvas", () => {
+    const out = deserializePlate(
+      JSON.stringify({
+        format: "ascii-plates",
+        version: 1,
+        width: 2,
+        height: 2,
+        layers: [{ cells: { chars: [["a", 1]] } }],
+      }),
+    );
+    expect(getCell(out.layers[0]!.grid, 0, 0).char).toBe("a");
+    expect(getCell(out.layers[0]!.grid, 1, 1).char).toBe(EMPTY);
+  });
+
+  it("truncates a run list that overruns the canvas", () => {
+    const out = deserializePlate(
+      JSON.stringify({
+        format: "ascii-plates",
+        version: 1,
+        width: 2,
+        height: 1,
+        layers: [{ cells: { chars: [["a", 500]] } }],
+      }),
+    );
+    expect(out.layers[0]!.grid.chars).toHaveLength(2);
+  });
+
+  it("clamps an out-of-range active layer index", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"activeLayer":99,"layers":[{},{}]}',
+    );
+    expect(out.activeLayerId).toBe(out.layers[1]!.id);
+  });
+
+  it("supplies a layer when the file has none", () => {
+    const out = deserializePlate('{"format":"ascii-plates","version":1,"layers":[]}');
+    expect(out.layers).toHaveLength(1);
+    expect(out.layers[0]!.name).toBe("Layer 1");
+  });
+
+  it("accepts an older format version", () => {
+    expect(() => deserializePlate('{"format":"ascii-plates","version":0}')).not.toThrow();
+  });
+});

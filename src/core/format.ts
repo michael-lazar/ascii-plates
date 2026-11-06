@@ -1,0 +1,245 @@
+/**
+ * The native .plate file format.
+ *
+ * Plain JSON, versioned, with the three cell channels run-length encoded so
+ * a mostly-empty canvas stays small and a diff stays readable. Reading is
+ * defensive throughout: a malformed file reports an error rather than
+ * producing a half-built plate.
+ */
+
+import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isValidColorRef } from "@/core/colors";
+import { createGrid, type Grid } from "@/core/grid";
+import { type Layer, newLayerId } from "@/core/layer";
+import { clampDimension } from "@/core/ops";
+import {
+  type BorderSpec,
+  createPlate,
+  createTextBlock,
+  MAX_DIMENSION,
+  type Plate,
+  type TextBlock,
+} from "@/core/plate";
+import type { Align } from "@/core/text";
+
+export const FORMAT_NAME = "ascii-plates";
+export const FORMAT_VERSION = 1;
+export const FILE_EXTENSION = ".plate";
+
+/** One run of identical values: [value, count]. */
+type Run<T> = [T, number];
+
+function encodeRuns<T>(values: ArrayLike<T>): Array<Run<T>> {
+  const runs: Array<Run<T>> = [];
+  for (let i = 0; i < values.length; i++) {
+    const value = values[i]!;
+    const last = runs[runs.length - 1];
+    if (last && last[0] === value) last[1]++;
+    else runs.push([value, 1]);
+  }
+  return runs;
+}
+
+function decodeRuns<T>(runs: ReadonlyArray<Run<T>>, expected: number, fallback: T): T[] {
+  const out: T[] = [];
+  for (const run of runs) {
+    if (!Array.isArray(run) || run.length !== 2) continue;
+    const [value, count] = run;
+    if (typeof count !== "number" || count < 0) continue;
+    for (let i = 0; i < count && out.length < expected; i++) out.push(value);
+  }
+  while (out.length < expected) out.push(fallback);
+  return out;
+}
+
+export class PlateFormatError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PlateFormatError";
+  }
+}
+
+function asRecord(value: unknown, what: string): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new PlateFormatError(`Expected ${what} to be an object`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function asInt(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.round(value) : fallback;
+}
+
+function asBool(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+function asString(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asColor(value: unknown, fallback: ColorRef): ColorRef {
+  const n = asInt(value, fallback);
+  return isValidColorRef(n) ? n : fallback;
+}
+
+function asAlign(value: unknown): Align {
+  return value === "left" || value === "right" || value === "center" ? value : "center";
+}
+
+function serializeGrid(grid: Grid): Record<string, unknown> {
+  return {
+    chars: encodeRuns(grid.chars),
+    fg: encodeRuns(Array.from(grid.fg)),
+    bg: encodeRuns(Array.from(grid.bg)),
+  };
+}
+
+function deserializeGrid(raw: unknown, width: number, height: number): Grid {
+  const grid = createGrid(width, height);
+  const size = width * height;
+  if (typeof raw !== "object" || raw === null) return grid;
+  const cells = raw as Record<string, unknown>;
+
+  const chars = decodeRuns((cells.chars ?? []) as Array<Run<string>>, size, "");
+  const fg = decodeRuns((cells.fg ?? []) as Array<Run<number>>, size, COLOR_INHERIT);
+  const bg = decodeRuns((cells.bg ?? []) as Array<Run<number>>, size, COLOR_INHERIT);
+
+  for (let i = 0; i < size; i++) {
+    grid.chars[i] = typeof chars[i] === "string" ? chars[i]! : "";
+    grid.fg[i] = isValidColorRef(fg[i]!) ? fg[i]! : COLOR_INHERIT;
+    grid.bg[i] = isValidColorRef(bg[i]!) ? bg[i]! : COLOR_INHERIT;
+  }
+  return grid;
+}
+
+function serializeLayer(layer: Layer): Record<string, unknown> {
+  return {
+    name: layer.name,
+    visible: layer.visible,
+    locked: layer.locked,
+    maskEnabled: layer.maskEnabled,
+    mask: layer.mask ? encodeRuns(Array.from(layer.mask)) : null,
+    cells: serializeGrid(layer.grid),
+  };
+}
+
+function deserializeLayer(raw: unknown, width: number, height: number, index: number): Layer {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const rawMask = obj.mask;
+  const mask = Array.isArray(rawMask)
+    ? Uint8Array.from(decodeRuns(rawMask as Array<Run<number>>, width * height, 0), (v) =>
+        v ? 1 : 0,
+      )
+    : null;
+
+  return {
+    id: newLayerId(),
+    name: asString(obj.name, `Layer ${index + 1}`),
+    visible: asBool(obj.visible, true),
+    locked: asBool(obj.locked, false),
+    maskEnabled: asBool(obj.maskEnabled, true),
+    mask,
+    grid: deserializeGrid(obj.cells, width, height),
+  };
+}
+
+function serializeTextBlock(block: TextBlock): Record<string, unknown> {
+  return { ...block };
+}
+
+function deserializeTextBlock(raw: unknown): TextBlock {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const base = createTextBlock();
+  return {
+    text: asString(obj.text, base.text),
+    wrapWidth: Math.max(0, Math.min(MAX_DIMENSION, asInt(obj.wrapWidth, base.wrapWidth))),
+    align: asAlign(obj.align),
+    color: asColor(obj.color, base.color),
+    background: asColor(obj.background, base.background),
+    gap: Math.max(0, Math.min(MAX_DIMENSION, asInt(obj.gap, base.gap))),
+  };
+}
+
+function deserializeBorder(raw: unknown, fallback: BorderSpec): BorderSpec {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const rawInset =
+    typeof obj.inset === "object" && obj.inset !== null
+      ? (obj.inset as Record<string, unknown>)
+      : {};
+  const clamp = (v: unknown, d: number) => Math.max(0, Math.min(MAX_DIMENSION, asInt(v, d)));
+
+  return {
+    enabled: asBool(obj.enabled, fallback.enabled),
+    styleId: asString(obj.styleId, fallback.styleId),
+    inset: {
+      top: clamp(rawInset.top, fallback.inset.top),
+      right: clamp(rawInset.right, fallback.inset.right),
+      bottom: clamp(rawInset.bottom, fallback.inset.bottom),
+      left: clamp(rawInset.left, fallback.inset.left),
+    },
+    color: asColor(obj.color, fallback.color),
+    background: asColor(obj.background, fallback.background),
+  };
+}
+
+export function serializePlate(plate: Plate): string {
+  const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
+  const document = {
+    format: FORMAT_NAME,
+    version: FORMAT_VERSION,
+    width: plate.width,
+    height: plate.height,
+    themeId: plate.themeId,
+    defaultFg: plate.defaultFg,
+    defaultBg: plate.defaultBg,
+    border: { ...plate.border, inset: { ...plate.border.inset } },
+    title: serializeTextBlock(plate.title),
+    caption: serializeTextBlock(plate.caption),
+    // Layer ids are reassigned on load, so the active layer travels as an index.
+    activeLayer: activeIndex < 0 ? 0 : activeIndex,
+    layers: plate.layers.map(serializeLayer),
+  };
+  return `${JSON.stringify(document, null, 2)}\n`;
+}
+
+/** Parse a .plate file. Throws PlateFormatError on anything unusable. */
+export function deserializePlate(text: string): Plate {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new PlateFormatError("File is not valid JSON");
+  }
+
+  const doc = asRecord(parsed, "the document");
+  if (doc.format !== FORMAT_NAME) {
+    throw new PlateFormatError("Not an Ascii Plates file");
+  }
+  const version = asInt(doc.version, 0);
+  if (version > FORMAT_VERSION) {
+    throw new PlateFormatError(`File is version ${version}, which this build does not understand`);
+  }
+
+  const defaults = createPlate();
+  const width = clampDimension(asInt(doc.width, defaults.width));
+  const height = clampDimension(asInt(doc.height, defaults.height));
+
+  const rawLayers = Array.isArray(doc.layers) ? doc.layers : [];
+  const layers = rawLayers.map((raw, i) => deserializeLayer(raw, width, height, i));
+  if (layers.length === 0) layers.push(deserializeLayer({}, width, height, 0));
+
+  const activeIndex = Math.max(0, Math.min(layers.length - 1, asInt(doc.activeLayer, 0)));
+
+  return {
+    width,
+    height,
+    layers,
+    activeLayerId: layers[activeIndex]!.id,
+    defaultFg: asColor(doc.defaultFg, COLOR_DEFAULT),
+    defaultBg: asColor(doc.defaultBg, COLOR_DEFAULT),
+    border: deserializeBorder(doc.border, defaults.border),
+    title: deserializeTextBlock(doc.title),
+    caption: deserializeTextBlock(doc.caption),
+    themeId: asString(doc.themeId, defaults.themeId),
+  };
+}
