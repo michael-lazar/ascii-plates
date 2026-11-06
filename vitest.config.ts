@@ -1,7 +1,9 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// UI tests opt into jsdom with a `// @vitest-environment jsdom` docblock.
+// Everything under test is framework-free and DOM-free by design: the core
+// model, the gesture layer, and a renderer that draws through a narrow
+// interface the tests can record. So there is no browser environment here.
 export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
