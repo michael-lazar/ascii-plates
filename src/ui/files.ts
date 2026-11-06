@@ -24,6 +24,8 @@ export interface DesktopBridge {
   openPlate(): Promise<{ path: string; contents: string } | null>;
   saveBinary(data: Uint8Array, suggestedName: string): Promise<string | null>;
   saveText(contents: string, suggestedName: string): Promise<string | null>;
+  /** Subscribe to native menu commands; returns an unsubscribe function. */
+  onMenu(handler: (command: string) => void): () => void;
 }
 
 declare global {

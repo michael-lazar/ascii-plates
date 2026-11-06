@@ -89,6 +89,7 @@ body {
   min-height: 0;
   padding: 2px;
   gap: 2px;
+  overflow-x: hidden;
   overflow-y: auto;
   border-left: 1px solid var(--chrome-shadow);
 }

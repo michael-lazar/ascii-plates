@@ -21,6 +21,7 @@ import { PlatePanel } from "@/ui/panels/PlatePanel";
 import { ViewPanel } from "@/ui/panels/ViewPanel";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
+import { isDesktop, useDesktopMenu } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
 export function App(): React.ReactElement {
@@ -61,6 +62,8 @@ export function App(): React.ReactElement {
     }),
     [store, font],
   );
+
+  useDesktopMenu(store, actions);
 
   useKeyboard(store, {
     ...actions,
@@ -110,7 +113,8 @@ export function App(): React.ReactElement {
       }}
       style={dropping ? { outline: "2px solid #000080", outlineOffset: -2 } : undefined}
     >
-      <MenuBar actions={actions} />
+      {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
+      {isDesktop() ? null : <MenuBar actions={actions} />}
 
       <div className="workspace">
         <ToolBar />

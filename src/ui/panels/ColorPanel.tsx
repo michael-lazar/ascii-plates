@@ -169,6 +169,8 @@ export function ColorPanel(): React.ReactElement {
         <span className="row-label">Canvas</span>
         <select
           className="grow"
+          aria-label="Canvas default foreground"
+          title="Canvas default foreground"
           value={plate.defaultFg}
           onChange={(event) => {
             store.setDefaultColor("fg", Number(event.target.value));
@@ -177,12 +179,14 @@ export function ColorPanel(): React.ReactElement {
           <option value={COLOR_DEFAULT}>Fg: default</option>
           {PALETTE_SLOT_NAMES.map((name, index) => (
             <option key={name} value={index}>
-              Fg: {name}
+              {name}
             </option>
           ))}
         </select>
         <select
           className="grow"
+          aria-label="Canvas default background"
+          title="Canvas default background"
           value={plate.defaultBg}
           onChange={(event) => {
             store.setDefaultColor("bg", Number(event.target.value));
@@ -191,11 +195,12 @@ export function ColorPanel(): React.ReactElement {
           <option value={COLOR_DEFAULT}>Bg: default</option>
           {PALETTE_SLOT_NAMES.map((name, index) => (
             <option key={name} value={index}>
-              Bg: {name}
+              {name}
             </option>
           ))}
         </select>
       </div>
+
       <div className="row">
         <button
           type="button"
