@@ -9,6 +9,7 @@
 
 import { useEffect } from "react";
 import type { EditorStore } from "@/state/store";
+import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile } from "@/ui/files";
 import type { MenuActions } from "@/ui/MenuBar";
 
@@ -67,13 +68,20 @@ export function commandMap(
     exportPng4: () => actions.exportPng(4),
 
     // edit
-    undo: () => store.undo(),
-    redo: () => store.redo(),
+    undo: () => {
+      if (!runFieldCommand("undo")) store.undo();
+    },
+    redo: () => {
+      if (!runFieldCommand("redo")) store.redo();
+    },
     delete: () => {
+      if (focusInTextEntry()) return;
       if (store.getState().selection) store.deleteSelection();
       else store.deleteAtCursor();
     },
-    selectAll: () => store.selectAll(),
+    selectAll: () => {
+      if (!runFieldCommand("selectAll")) store.selectAll();
+    },
     deselect: () => store.clearSelection(),
     pasteTransparent: () => store.setPasteMode("transparent"),
     pasteOver: () => store.setPasteMode("over"),

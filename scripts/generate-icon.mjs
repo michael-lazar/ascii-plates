@@ -21,6 +21,9 @@ const CHROME_CANDIDATES = [
   "/usr/bin/chromium",
 ];
 
+/** The sizes a Windows .ico carries. */
+const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256];
+
 /** The sizes an .iconset needs, as [file suffix, pixels]. */
 const ICONSET = [
   ["16x16", 16],
@@ -34,6 +37,40 @@ const ICONSET = [
   ["512x512", 512],
   ["512x512@2x", 1024],
 ];
+
+/**
+ * Assemble a Windows .ico from PNG frames.
+ *
+ * Vista and later accept PNG-compressed entries, so each frame goes in
+ * whole: a directory of fixed-size records followed by the image data.
+ */
+function buildIco(frames) {
+  const HEADER = 6;
+  const ENTRY = 16;
+  const header = Buffer.alloc(HEADER);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // 1 = icon
+  header.writeUInt16LE(frames.length, 4);
+
+  const directory = Buffer.alloc(ENTRY * frames.length);
+  let offset = HEADER + ENTRY * frames.length;
+
+  frames.forEach((frame, index) => {
+    const at = index * ENTRY;
+    // 256 is recorded as 0, since the field is a single byte.
+    directory.writeUInt8(frame.size >= 256 ? 0 : frame.size, at);
+    directory.writeUInt8(frame.size >= 256 ? 0 : frame.size, at + 1);
+    directory.writeUInt8(0, at + 2); // palette size, 0 for truecolour
+    directory.writeUInt8(0, at + 3); // reserved
+    directory.writeUInt16LE(1, at + 4); // colour planes
+    directory.writeUInt16LE(32, at + 6); // bits per pixel
+    directory.writeUInt32LE(frame.data.length, at + 8);
+    directory.writeUInt32LE(offset, at + 12);
+    offset += frame.data.length;
+  });
+
+  return Buffer.concat([header, directory, ...frames.map((f) => f.data)]);
+}
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const buildDir = `${root}build`;
@@ -120,8 +157,12 @@ async function main() {
     for (const [suffix, px] of ICONSET) {
       writeFileSync(`${iconset}/icon_${suffix}.png`, await render(px));
     }
-    // The square master, which electron-builder derives Windows and Linux from.
+    // The square master, which electron-builder derives Linux icons from.
     writeFileSync(`${buildDir}/icon.png`, await render(1024));
+
+    const frames = [];
+    for (const size of ICO_SIZES) frames.push({ size, data: await render(size) });
+    writeFileSync(`${buildDir}/icon.ico`, buildIco(frames));
     ws.close();
   } finally {
     // Wait for Chrome to let go of the profile before removing it.
@@ -133,7 +174,7 @@ async function main() {
 
   execFileSync("iconutil", ["-c", "icns", iconset, "-o", `${buildDir}/icon.icns`]);
   rmSync(iconset, { recursive: true, force: true });
-  console.log(`Wrote ${buildDir}/icon.icns and icon.png`);
+  console.log(`Wrote ${buildDir}/icon.icns, icon.ico and icon.png`);
 }
 
 main().catch((error) => {

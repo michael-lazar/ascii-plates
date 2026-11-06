@@ -10,6 +10,7 @@ import {
   pointerMove,
   pointerUp,
 } from "@/state/interactions";
+import { isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 
 /** Wheel delta that corresponds to one doubling of zoom. */
@@ -229,10 +230,4 @@ export function CanvasView(): React.ReactElement {
       />
     </div>
   );
-}
-
-function isTextEntry(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
 }

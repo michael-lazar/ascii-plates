@@ -97,7 +97,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     submenu: [
       { label: "Crop to Selection", command: "cropSelection" },
       { label: "Crop to Border", command: "cropBorder" },
-      { label: "Apply Crop", accelerator: "Return", command: "applyCrop" },
+      // No accelerator: an accelerator would consume Return everywhere,
+      // including in the caption field. The renderer handles the key.
+      { label: "Apply Crop", command: "applyCrop" },
       separator,
       { label: "Toggle Border", command: "toggleBorder" },
       { label: "Invert Canvas Colors", command: "invertCanvas" },

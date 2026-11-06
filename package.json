@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "description": "A special-purpose editor for unicode text art plates.",
+  "author": {
+    "name": "Michael Lazar",
+    "email": "michael.lazar@endearhealth.com"
+  },
+  "homepage": "https://github.com/michael-lazar/ascii-plates",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "dist-electron/main.cjs",
   "scripts": {

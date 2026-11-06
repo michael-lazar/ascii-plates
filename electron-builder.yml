@@ -71,7 +71,7 @@ dmg:
     height: 400
 
 win:
-  icon: build/icon.png
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64, arm64]
@@ -88,6 +88,8 @@ nsis:
 
 linux:
   icon: build/icon.png
+  # Required for .deb. Change this with the author field in package.json.
+  maintainer: Michael Lazar <michael.lazar@endearhealth.com>
   category: Graphics
   synopsis: An editor for unicode text art plates
   desktop:

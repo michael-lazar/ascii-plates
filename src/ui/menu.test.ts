@@ -122,6 +122,41 @@ describe("menu and renderer stay paired", () => {
   });
 });
 
+describe("accelerators that would clash with text fields", () => {
+  it("does not bind Return, which would be consumed everywhere", () => {
+    // A menu accelerator is taken before the page sees the key, so binding
+    // Return would steal it from the caption field and from the canvas.
+    const accelerators = allAccelerators(allTemplates());
+    expect(accelerators).not.toContain("Return");
+    expect(accelerators).not.toContain("Enter");
+  });
+
+  it("still offers Apply Crop as a clickable item", () => {
+    const plate = menuTemplate({ appName: "x", isMac: true, isDev: false }).find(
+      (m) => m.label === "Plate",
+    );
+    const apply = plate!.submenu!.find((item) => item.label === "Apply Crop");
+    expect(apply?.command).toBe("applyCrop");
+    expect(apply?.accelerator).toBeUndefined();
+  });
+
+  it("binds no bare key as an accelerator", () => {
+    // Every accelerator needs a modifier, or it would swallow typing.
+    for (const accelerator of allAccelerators(allTemplates())) {
+      expect(accelerator).toMatch(/CmdOrCtrl|Ctrl|Cmd|Alt|Shift/);
+    }
+  });
+});
+
+function allAccelerators(nodes: readonly MenuNode[]): string[] {
+  const out: string[] = [];
+  for (const node of nodes) {
+    if (node.accelerator) out.push(node.accelerator);
+    if (node.submenu) out.push(...allAccelerators(node.submenu));
+  }
+  return out;
+}
+
 describe("commandMap", () => {
   it("routes file commands to the supplied actions", () => {
     const actions = stubActions();

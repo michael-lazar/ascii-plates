@@ -12,6 +12,7 @@ import { hotkeyIndex } from "@/core/hotkeys";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import { TOOLS } from "@/state/types";
+import { isTextEntry } from "@/ui/dom";
 
 export interface KeyboardActions {
   save: () => void;
@@ -22,12 +23,6 @@ export interface KeyboardActions {
   copyToSystem: () => void;
   cutToSystem: () => void;
   pasteFromSystem: () => void;
-}
-
-function isTextEntry(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 /**
