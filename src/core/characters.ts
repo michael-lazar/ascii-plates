@@ -1,0 +1,185 @@
+/**
+ * The character catalogue behind the picker.
+ *
+ * Data is generated from the Unicode Character Database by
+ * scripts/generate-characters.ts and loaded on demand, since it is large
+ * enough that it should not sit in the initial bundle.
+ */
+
+import { graphemeWidth } from "@/core/unicode";
+
+export type CategoryKind = "named" | "emoji" | "range";
+
+export interface CharCategory {
+  id: string;
+  name: string;
+  kind: CategoryKind;
+  /** Present only for range categories, which are enumerated on demand. */
+  ranges?: Array<[number, number]>;
+}
+
+export interface CharEntry {
+  char: string;
+  name: string;
+  categoryId: string;
+  /** Column width, 1 or 2. */
+  width: 1 | 2;
+}
+
+interface RawData {
+  unicodeVersion: string;
+  categories: CharCategory[];
+  /** [char, name, categoryId, keywords] */
+  entries: Array<[string, string, string, string]>;
+}
+
+export interface CharacterCatalog {
+  unicodeVersion: string;
+  categories: CharCategory[];
+  entries: CharEntry[];
+  /** Lowercased "name keywords" per entry, aligned with `entries`. */
+  haystack: string[];
+}
+
+let pending: Promise<CharacterCatalog> | null = null;
+
+/** Load the catalogue, reusing the in-flight or completed load. */
+export function loadCatalog(): Promise<CharacterCatalog> {
+  pending ??= import("@/data/characters.json").then((module) =>
+    build(module.default as unknown as RawData),
+  );
+  return pending;
+}
+
+function build(raw: RawData): CharacterCatalog {
+  const entries: CharEntry[] = [];
+  const haystack: string[] = [];
+
+  for (const [char, name, categoryId, keywords] of raw.entries) {
+    entries.push({ char, name, categoryId, width: graphemeWidth(char) });
+    haystack.push(keywords ? `${name} ${keywords}`.toLowerCase() : name.toLowerCase());
+  }
+  return { unicodeVersion: raw.unicodeVersion, categories: raw.categories, entries, haystack };
+}
+
+/** Enumerate a range category, which carries no per-character names. */
+export function expandRange(category: CharCategory): CharEntry[] {
+  const out: CharEntry[] = [];
+  for (const [start, end] of category.ranges ?? []) {
+    for (let cp = start; cp <= end; cp++) {
+      const char = String.fromCodePoint(cp);
+      out.push({
+        char,
+        name: `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`,
+        categoryId: category.id,
+        width: graphemeWidth(char),
+      });
+    }
+  }
+  return out;
+}
+
+/** Recognise a query that names a code point directly. */
+export function parseCodePointQuery(query: string): string | null {
+  const match = /^(?:u\+|0x|\\u)?([0-9a-f]{2,6})$/i.exec(query.trim());
+  if (!match) return null;
+  const cp = Number.parseInt(match[1]!, 16);
+  if (!Number.isInteger(cp) || cp < 0 || cp > 0x10ffff) return null;
+  if (cp >= 0xd800 && cp <= 0xdfff) return null; // lone surrogate
+  try {
+    return String.fromCodePoint(cp);
+  } catch {
+    return null;
+  }
+}
+
+export interface SearchOptions {
+  /** Restrict to one category; omit to search everything. */
+  categoryId?: string | undefined;
+  limit?: number;
+}
+
+export const DEFAULT_SEARCH_LIMIT = 500;
+
+/**
+ * Find characters whose name or aliases contain every search term.
+ *
+ * Matches that start with a term rank above ones that merely contain it, so
+ * searching "wave" surfaces "Wavy Dash" before "Microwave Oven".
+ */
+export function searchCatalog(
+  catalog: CharacterCatalog,
+  query: string,
+  options: SearchOptions = {},
+): CharEntry[] {
+  const limit = options.limit ?? DEFAULT_SEARCH_LIMIT;
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const { entries, haystack } = catalog;
+
+  if (terms.length === 0) {
+    const out: CharEntry[] = [];
+    for (let i = 0; i < entries.length && out.length < limit; i++) {
+      const entry = entries[i]!;
+      if (options.categoryId && entry.categoryId !== options.categoryId) continue;
+      out.push(entry);
+    }
+    return out;
+  }
+
+  const exact: CharEntry[] = [];
+  const prefix: CharEntry[] = [];
+  const contains: CharEntry[] = [];
+
+  // A code point query is an exact answer; surface it first.
+  const direct = parseCodePointQuery(query);
+
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i]!;
+    if (options.categoryId && entry.categoryId !== options.categoryId) continue;
+
+    const text = haystack[i]!;
+    let matchesAll = true;
+    let startsWithAny = false;
+    for (const term of terms) {
+      const at = text.indexOf(term);
+      if (at < 0) {
+        matchesAll = false;
+        break;
+      }
+      if (at === 0 || text[at - 1] === " ") startsWithAny = true;
+    }
+    if (!matchesAll) continue;
+
+    if (direct !== null && entry.char === direct) exact.push(entry);
+    else if (startsWithAny) prefix.push(entry);
+    else contains.push(entry);
+  }
+
+  if (direct !== null && exact.length === 0) {
+    exact.push({
+      char: direct,
+      name: codePointLabel(direct),
+      categoryId: "",
+      width: graphemeWidth(direct),
+    });
+  }
+  return [...exact, ...prefix, ...contains].slice(0, limit);
+}
+
+export function codePointLabel(char: string): string {
+  return Array.from(char)
+    .map((c) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`)
+    .join(" ");
+}
+
+export const MAX_RECENT_CHARS = 60;
+
+/** Move a character to the front of the recents list, de-duplicating. */
+export function pushRecent(
+  recents: readonly string[],
+  char: string,
+  limit = MAX_RECENT_CHARS,
+): string[] {
+  if (char === "") return [...recents];
+  return [char, ...recents.filter((c) => c !== char)].slice(0, limit);
+}
