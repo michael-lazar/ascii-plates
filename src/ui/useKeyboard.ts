@@ -1,0 +1,218 @@
+/**
+ * Global key handling.
+ *
+ * Typing goes to the canvas whenever focus is not in a text field, so the
+ * editor behaves like a terminal: click a cell and start typing. Shortcuts
+ * are matched before that, and anything a text field should see is left
+ * alone.
+ */
+
+import { useEffect } from "react";
+import { hotkeyIndex } from "@/core/hotkeys";
+import { cancelDrag, commitCrop } from "@/state/interactions";
+import type { EditorStore } from "@/state/store";
+import { TOOLS } from "@/state/types";
+
+export interface KeyboardActions {
+  save: () => void;
+  saveAs: () => void;
+  open: () => void;
+  newDocument: () => void;
+  exportPng: () => void;
+  copyToSystem: () => void;
+  cutToSystem: () => void;
+  pasteFromSystem: () => void;
+}
+
+function isTextEntry(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+/**
+ * True when a key event carries a character the canvas should type.
+ * Modifier combinations and named keys are not characters.
+ */
+function isTypedCharacter(event: KeyboardEvent): boolean {
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  // Named keys ("Enter", "ArrowLeft") are longer than one code unit; a typed
+  // character is one code point, which may be a surrogate pair.
+  return [...event.key].length === 1;
+}
+
+export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (isTextEntry(event.target)) return;
+
+      const accel = event.metaKey || event.ctrlKey;
+      const state = store.getState();
+
+      if (accel) {
+        const key = event.key.toLowerCase();
+
+        // Tools are always reachable by number, because in the Type tool
+        // every bare letter is a character rather than a shortcut.
+        const toolNumber = /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
+        if (toolNumber >= 0 && toolNumber < TOOLS.length) {
+          event.preventDefault();
+          store.setTool(TOOLS[toolNumber]!.id);
+          return;
+        }
+
+        switch (key) {
+          case "z":
+            event.preventDefault();
+            if (event.shiftKey) store.redo();
+            else store.undo();
+            return;
+          case "y":
+            event.preventDefault();
+            store.redo();
+            return;
+          case "a":
+            event.preventDefault();
+            store.selectAll();
+            return;
+          case "d":
+            event.preventDefault();
+            store.clearSelection();
+            return;
+          case "c":
+            event.preventDefault();
+            actions.copyToSystem();
+            return;
+          case "x":
+            event.preventDefault();
+            actions.cutToSystem();
+            return;
+          case "v":
+            event.preventDefault();
+            actions.pasteFromSystem();
+            return;
+          case "s":
+            event.preventDefault();
+            if (event.shiftKey) actions.saveAs();
+            else actions.save();
+            return;
+          case "o":
+            event.preventDefault();
+            actions.open();
+            return;
+          case "n":
+            event.preventDefault();
+            actions.newDocument();
+            return;
+          case "e":
+            event.preventDefault();
+            actions.exportPng();
+            return;
+          case "=":
+          case "+":
+            event.preventDefault();
+            store.setViewport({ ...state.viewport, zoom: state.viewport.zoom * 1.25 });
+            return;
+          case "-":
+            event.preventDefault();
+            store.setViewport({ ...state.viewport, zoom: state.viewport.zoom / 1.25 });
+            return;
+          case "0":
+            event.preventDefault();
+            store.setViewport({ ...state.viewport, zoom: 1 });
+            return;
+          default:
+            return;
+        }
+      }
+
+      // Function keys type whatever the active set binds them to.
+      const hotkey = hotkeyIndex(event.key);
+      if (hotkey >= 0) {
+        event.preventDefault();
+        store.pressHotkey(hotkey);
+        return;
+      }
+
+      switch (event.key) {
+        case "Escape":
+          event.preventDefault();
+          if (state.drag) cancelDrag(store);
+          else store.clearSelection();
+          return;
+
+        case "Enter":
+          if (commitCrop(store)) {
+            event.preventDefault();
+            return;
+          }
+          event.preventDefault();
+          store.setCursor(state.cursor.x, state.cursor.y + 1);
+          return;
+
+        case "Backspace":
+          event.preventDefault();
+          store.backspace();
+          return;
+
+        case "Delete":
+          event.preventDefault();
+          if (state.selection) store.deleteSelection();
+          else store.deleteAtCursor();
+          return;
+
+        case "ArrowLeft":
+          event.preventDefault();
+          store.moveCursor(-1, 0);
+          return;
+        case "ArrowRight":
+          event.preventDefault();
+          store.moveCursor(1, 0);
+          return;
+        case "ArrowUp":
+          event.preventDefault();
+          store.moveCursor(0, -1);
+          return;
+        case "ArrowDown":
+          event.preventDefault();
+          store.moveCursor(0, 1);
+          return;
+        case "Home":
+          event.preventDefault();
+          store.setCursor(0, state.cursor.y);
+          return;
+        case "End":
+          event.preventDefault();
+          store.setCursor(state.plate.width - 1, state.cursor.y);
+          return;
+        case "Tab":
+          event.preventDefault();
+          store.moveCursor(event.shiftKey ? -4 : 4, 0);
+          return;
+        default:
+          break;
+      }
+
+      if (!isTypedCharacter(event)) return;
+
+      // A bare letter also picks a tool, but only while a non-typing tool is
+      // active: once the Type tool is in use every key is a character.
+      if (state.tool !== "type") {
+        const tool = TOOLS.find((t) => t.key === event.key.toLowerCase());
+        if (tool) {
+          event.preventDefault();
+          store.setTool(tool.id);
+          return;
+        }
+      }
+
+      event.preventDefault();
+      store.typeGrapheme(event.key);
+    };
+
+    window.addEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+    };
+  }, [store, actions]);
+}

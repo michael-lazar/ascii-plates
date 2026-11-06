@@ -79,6 +79,7 @@ function scene(grid: Grid, overrides: Partial<RenderScene> = {}): RenderScene {
     guideRect: null,
     showGrid: false,
     showCanvasEdge: false,
+    backdrop: null,
     ...overrides,
   };
 }
@@ -133,6 +134,23 @@ describe("renderScene backgrounds", () => {
 
   it("does not repaint cells that already match the cleared background", () => {
     expect(render(createGrid(4, 2)).ops("fillRect")).toHaveLength(1);
+  });
+
+  it("paints only the plate's own extent when a backdrop is set", () => {
+    const fills = render(createGrid(4, 2), { backdrop: "#808080" }).ops("fillRect");
+    expect(fills[0]!.style).toBe("#808080");
+    expect(fills[0]!.args).toEqual([0, 0, 200, 100]);
+    // The sheet itself covers only its own cells.
+    expect(fills[1]!.style).toBe(THEME.defaultBg);
+    expect(fills[1]!.args).toEqual([0, 0, 40, 20]);
+  });
+
+  it("offsets the sheet with the viewport", () => {
+    const fills = render(createGrid(4, 2), {
+      backdrop: "#808080",
+      viewport: { zoom: 1, offsetX: 15, offsetY: 5 },
+    }).ops("fillRect");
+    expect(fills[1]!.args).toEqual([15, 5, 40, 20]);
   });
 
   it("paints a colored cell", () => {

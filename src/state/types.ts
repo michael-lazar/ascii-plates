@@ -92,6 +92,8 @@ export interface EditorState {
   apply: ApplyFlags;
   selection: Selection | null;
   cursor: Point;
+  /** Cell under the pointer, or null when it is away from the canvas. */
+  hover: Point | null;
 
   /** In-progress drag, used for previews; null when idle. */
   drag: DragState | null;

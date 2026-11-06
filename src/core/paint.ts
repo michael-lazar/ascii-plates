@@ -80,6 +80,38 @@ export function eraseCell(tx: Transaction, ctx: PaintContext, x: number, y: numb
   return tx.setCell(ctx.layerId, ax, y, ERASED);
 }
 
+/**
+ * Paint a sequence of cells, stepping over the columns a wide grapheme
+ * already covers.
+ *
+ * Without this, dragging a double-width brush would stamp at every column
+ * and each stamp would detach the one before it, leaving only the last.
+ * `cellFor` is consulted per position, so a stroke that only changes colour
+ * can keep whatever character it passes over.
+ */
+export function paintRun(
+  tx: Transaction,
+  ctx: PaintContext,
+  points: ReadonlyArray<{ x: number; y: number }>,
+  cellFor: (x: number, y: number) => Cell,
+): number {
+  let painted = 0;
+  let lastX = Number.NEGATIVE_INFINITY;
+  let lastY = Number.NaN;
+
+  for (const p of points) {
+    // Skip positions still covered by the previous glyph on this row.
+    if (p.y === lastY && p.x < lastX) continue;
+
+    const cell = cellFor(p.x, p.y);
+    if (!paintCell(tx, ctx, p.x, p.y, cell)) continue;
+    painted++;
+    lastX = p.x + cellWidth(cell.char);
+    lastY = p.y;
+  }
+  return painted;
+}
+
 /** Paint a straight run of cells between two points. */
 export function paintLine(
   tx: Transaction,
@@ -88,9 +120,7 @@ export function paintLine(
   to: { x: number; y: number },
   cell: Cell,
 ): void {
-  for (const p of linePoints(from.x, from.y, to.x, to.y)) {
-    paintCell(tx, ctx, p.x, p.y, cell);
-  }
+  paintRun(tx, ctx, linePoints(from.x, from.y, to.x, to.y), () => cell);
 }
 
 export function eraseLine(
@@ -109,28 +139,19 @@ function sameCell(a: Cell, b: Cell): boolean {
 }
 
 /**
- * Flood fill the contiguous run of identical cells containing (x, y).
- *
- * Matching is against the active layer's own cells, not the composite, so
- * fill replaces what you can actually edit.
+ * The contiguous run of cells identical to the one at (x, y).
+ * Returned as a list of positions in row-major order.
  */
-export function floodFill(
-  tx: Transaction,
+function fillRegion(
   ctx: PaintContext,
+  grid: Grid,
   x: number,
   y: number,
-  cell: Cell,
-): number {
-  const layer = findLayer(ctx.plate, ctx.layerId);
-  if (!layer || !canPaint(ctx, x, y)) return 0;
-
-  const grid = layer.grid;
+): Array<{ x: number; y: number }> {
   const target = getCell(grid, x, y);
-  if (sameCell(target, cell)) return 0;
-
   const seen = new Uint8Array(grid.width * grid.height);
   const stack: number[] = [y * grid.width + x];
-  let filled = 0;
+  const found: number[] = [];
 
   while (stack.length > 0) {
     const index = stack.pop()!;
@@ -142,14 +163,39 @@ export function floodFill(
     if (!canPaint(ctx, px, py)) continue;
     if (!sameCell(getCell(grid, px, py), target)) continue;
 
-    if (paintCell(tx, ctx, px, py, cell)) filled++;
-
+    found.push(index);
     if (px > 0) stack.push(index - 1);
     if (px + 1 < grid.width) stack.push(index + 1);
     if (py > 0) stack.push(index - grid.width);
     if (py + 1 < grid.height) stack.push(index + grid.width);
   }
-  return filled;
+
+  // Row-major order so the stride logic can step along each row in turn.
+  found.sort((a, b) => a - b);
+  return found.map((index) => ({ x: index % grid.width, y: Math.floor(index / grid.width) }));
+}
+
+/**
+ * Flood fill the contiguous run of identical cells containing (x, y).
+ *
+ * Matching is against the active layer's own cells, not the composite, so
+ * fill replaces what you can actually edit. A double-width fill character
+ * steps two columns at a time, leaving odd trailing columns untouched
+ * rather than half-covered.
+ */
+export function floodFill(
+  tx: Transaction,
+  ctx: PaintContext,
+  x: number,
+  y: number,
+  cell: Cell,
+): number {
+  const layer = findLayer(ctx.plate, ctx.layerId);
+  if (!layer || !canPaint(ctx, x, y)) return 0;
+  if (sameCell(getCell(layer.grid, x, y), cell)) return 0;
+
+  const region = fillRegion(ctx, layer.grid, x, y);
+  return paintRun(tx, ctx, region, () => cell);
 }
 
 /** Erase every selected cell on the layer. */

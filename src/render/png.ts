@@ -63,6 +63,7 @@ export function renderPlateToCanvas(
       guideRect: null,
       showGrid: false,
       showCanvasEdge: false,
+      backdrop: null,
     },
     width,
     height,

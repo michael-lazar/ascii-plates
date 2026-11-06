@@ -12,6 +12,7 @@ import {
   type PaintContext,
   paintCell,
   paintLine,
+  paintRun,
   sampleCell,
   stampGrid,
 } from "@/core/paint";
@@ -169,12 +170,69 @@ describe("floodFill", () => {
     expect(row(plate, 0)).toBe("aaa..");
   });
 
+  it("steps two columns when filling with a double-width character", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    expect(floodFill(tx, ctx, 0, 0, { char: "漢", fg: 1, bg: 2 })).toBe(2);
+    // The odd trailing column is left alone rather than half-covered.
+    expect(row(plate, 0)).toBe("漢>漢>.");
+  });
+
   it("matches on colors as well as the grapheme", () => {
     const { plate, ctx, tx } = setup(4, 1);
     setCell(activeLayer(plate).grid, 1, 0, { char: EMPTY, fg: 9, bg: 9 });
     floodFill(tx, ctx, 0, 0, INK);
     // The recolored blank at x=1 is a different cell, so the fill stops.
     expect(row(plate, 0)).toBe("a...");
+  });
+});
+
+describe("paintRun", () => {
+  it("steps two columns for a double-width brush", () => {
+    const { plate, ctx, tx } = setup(9, 1);
+    const wide: Cell = { char: "漢", fg: 1, bg: 2 };
+    const points = Array.from({ length: 9 }, (_, x) => ({ x, y: 0 }));
+    expect(paintRun(tx, ctx, points, () => wide)).toBe(4);
+    expect(row(plate, 0)).toBe("漢>漢>漢>漢>.");
+  });
+
+  it("steps one column for a narrow brush", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    const points = Array.from({ length: 4 }, (_, x) => ({ x, y: 0 }));
+    expect(paintRun(tx, ctx, points, () => INK)).toBe(4);
+    expect(row(plate, 0)).toBe("aaaa");
+  });
+
+  it("restarts the stride on each new row", () => {
+    const { plate, ctx, tx } = setup(4, 2);
+    const wide: Cell = { char: "漢", fg: 1, bg: 2 };
+    paintRun(
+      tx,
+      ctx,
+      [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1 },
+      ],
+      () => wide,
+    );
+    expect(row(plate, 0)).toBe("漢>..");
+    expect(row(plate, 1)).toBe("漢>..");
+  });
+
+  it("does not advance the stride past a refused write", () => {
+    const { plate, ctx, tx } = setup(3, 1);
+    const wide: Cell = { char: "漢", fg: 1, bg: 2 };
+    // x=2 cannot hold a wide glyph, so the run ends with one placed.
+    paintRun(
+      tx,
+      ctx,
+      [
+        { x: 2, y: 0 },
+        { x: 0, y: 0 },
+      ],
+      () => wide,
+    );
+    expect(row(plate, 0)).toBe("漢>.");
   });
 });
 

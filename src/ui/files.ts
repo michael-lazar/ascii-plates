@@ -1,0 +1,215 @@
+/**
+ * Opening, saving and exporting.
+ *
+ * Everything here works in a plain browser. When the Electron bridge is
+ * present it is used instead, so the desktop build gets real file dialogs
+ * and overwrite-in-place saving without the rest of the app knowing.
+ */
+
+import { deserializePlate, FILE_EXTENSION, PlateFormatError, serializePlate } from "@/core/format";
+import type { Plate } from "@/core/plate";
+import { createPlate } from "@/core/plate";
+import { gridToText, plateToAnsi, plateToText, textToGrid } from "@/core/transfer";
+import type { FontSpec } from "@/render/metrics";
+import { plateToPngBlob } from "@/render/png";
+import type { EditorStore } from "@/state/store";
+
+/** The surface the Electron preload script exposes, when there is one. */
+export interface DesktopBridge {
+  savePlate(
+    contents: string,
+    suggestedName: string,
+    currentPath: string | null,
+  ): Promise<string | null>;
+  openPlate(): Promise<{ path: string; contents: string } | null>;
+  saveBinary(data: Uint8Array, suggestedName: string): Promise<string | null>;
+  saveText(contents: string, suggestedName: string): Promise<string | null>;
+}
+
+declare global {
+  interface Window {
+    asciiPlates?: DesktopBridge;
+  }
+}
+
+function bridge(): DesktopBridge | null {
+  return typeof window !== "undefined" && window.asciiPlates ? window.asciiPlates : null;
+}
+
+export function baseName(path: string): string {
+  const parts = path.split(/[\\/]/);
+  return parts[parts.length - 1] || path;
+}
+
+function stripExtension(name: string): string {
+  return name.replace(/\.[^.]+$/, "");
+}
+
+function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // Revoke on the next turn, once the download has been handed off.
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
+}
+
+export function newDocument(store: EditorStore): void {
+  const fresh = createPlate();
+  store.openPlate(fresh, "Untitled", null);
+  store.setMessage("New plate");
+}
+
+/** Read a .plate file's text into the editor, reporting a bad file plainly. */
+export function loadPlateText(
+  store: EditorStore,
+  contents: string,
+  fileName: string,
+  filePath: string | null,
+): boolean {
+  let plate: Plate;
+  try {
+    plate = deserializePlate(contents);
+  } catch (error) {
+    const reason = error instanceof PlateFormatError ? error.message : "Could not read the file";
+    store.setMessage(`${fileName}: ${reason}`);
+    return false;
+  }
+  store.openPlate(plate, fileName, filePath);
+  return true;
+}
+
+/** Import plain text or ANSI-free text as a new plate. */
+export function loadTextAsPlate(store: EditorStore, contents: string, fileName: string): void {
+  const grid = textToGrid(contents);
+  const plate = createPlate(grid.width, grid.height);
+  plate.border.enabled = false;
+  plate.layers[0]!.grid = grid;
+  store.openPlate(plate, fileName, null);
+  store.setMessage(`Imported ${fileName}`);
+}
+
+export async function openFile(store: EditorStore): Promise<void> {
+  const desktop = bridge();
+  if (desktop) {
+    const result = await desktop.openPlate();
+    if (!result) return;
+    loadPlateText(store, result.contents, baseName(result.path), result.path);
+    return;
+  }
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = `${FILE_EXTENSION},.txt,.ans,.asc,application/json,text/plain`;
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (file) void openDroppedFile(store, file);
+  });
+  input.click();
+}
+
+/** Open a file from a drop or a picker, choosing the reader by extension. */
+export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
+  const contents = await file.text();
+  if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
+    loadPlateText(store, contents, file.name, null);
+    return;
+  }
+  loadTextAsPlate(store, contents, file.name);
+}
+
+export async function savePlate(store: EditorStore, forceDialog: boolean): Promise<void> {
+  const state = store.getState();
+  const contents = serializePlate(state.plate);
+  const suggested = `${stripExtension(state.fileName)}${FILE_EXTENSION}`;
+
+  const desktop = bridge();
+  if (desktop) {
+    const path = await desktop.savePlate(contents, suggested, forceDialog ? null : state.filePath);
+    if (path) store.markSaved(baseName(path), path);
+    return;
+  }
+
+  downloadBlob(new Blob([contents], { type: "application/json" }), suggested);
+  store.markSaved(suggested, null);
+}
+
+export async function exportText(store: EditorStore, format: "txt" | "ans"): Promise<void> {
+  const state = store.getState();
+  const contents = format === "ans" ? plateToAnsi(state.plate) : plateToText(state.plate);
+  const suggested = `${stripExtension(state.fileName)}.${format}`;
+
+  const desktop = bridge();
+  if (desktop) {
+    const path = await desktop.saveText(contents, suggested);
+    if (path) store.setMessage(`Exported ${baseName(path)}`);
+    return;
+  }
+
+  downloadBlob(new Blob([contents], { type: "text/plain;charset=utf-8" }), suggested);
+  store.setMessage(`Exported ${suggested}`);
+}
+
+export async function exportPng(store: EditorStore, font: FontSpec, scale: number): Promise<void> {
+  const state = store.getState();
+  const suggested = `${stripExtension(state.fileName)}.png`;
+
+  let blob: Blob;
+  try {
+    blob = await plateToPngBlob(state.plate, font, { scale });
+  } catch {
+    store.setMessage("Could not render the PNG");
+    return;
+  }
+
+  const desktop = bridge();
+  if (desktop) {
+    const path = await desktop.saveBinary(new Uint8Array(await blob.arrayBuffer()), suggested);
+    if (path) store.setMessage(`Exported ${baseName(path)}`);
+    return;
+  }
+
+  downloadBlob(blob, suggested);
+  store.setMessage(`Exported ${suggested} at ${scale}x`);
+}
+
+/** Copy the selection to the OS clipboard as text, and keep a grid copy. */
+export async function copyToSystem(store: EditorStore, cut: boolean): Promise<void> {
+  const grid = cut ? store.cut() : store.copy();
+  if (!grid) return;
+  try {
+    await navigator.clipboard.writeText(gridToText(grid, { trimTrailing: true }));
+  } catch {
+    // The internal clipboard still holds it, which is the useful half.
+    store.setMessage(cut ? "Cut (internal clipboard only)" : "Copied (internal clipboard only)");
+  }
+}
+
+/**
+ * Paste from the OS clipboard, preferring the richer internal copy.
+ * Text from another application comes in as a grid of graphemes.
+ */
+export async function pasteFromSystem(store: EditorStore): Promise<void> {
+  let text = "";
+  try {
+    text = await navigator.clipboard.readText();
+  } catch {
+    text = "";
+  }
+
+  const internal = store.getState().clipboard;
+  // When the OS clipboard holds exactly what this editor last copied, use the
+  // internal grid: it still carries the colours that plain text drops.
+  if (internal && (text === "" || text === gridToText(internal, { trimTrailing: true }))) {
+    store.paste();
+    return;
+  }
+  if (text !== "") {
+    store.pasteText(text);
+    return;
+  }
+  store.setMessage("Clipboard is empty");
+}

@@ -25,14 +25,21 @@ export interface RenderScene {
   /** Dashed guide showing where the border sits; drawn when the border is off. */
   guideRect: Rect | null;
   showGrid: boolean;
-  /** Dimmed area outside the canvas bounds. */
+  /** Outline marking where the plate ends. */
   showCanvasEdge: boolean;
+  /**
+   * Workspace colour behind the plate. With one set, only the plate's own
+   * extent is painted in the theme background, so the sheet reads as a
+   * sheet. Null fills everything, which is what PNG export wants.
+   */
+  backdrop: string | null;
 }
 
 /** Colours for the editor's own chrome, kept apart from the plate palette. */
 export const CHROME = {
   gridLine: "rgba(128, 128, 128, 0.25)",
-  canvasEdge: "#767676",
+  canvasEdge: "#000000",
+  backdrop: "#808080",
   cursor: "#0a7cff",
   selection: "#0a7cff",
   selectionFill: "rgba(10, 124, 255, 0.16)",
@@ -88,8 +95,15 @@ export function renderScene(
   const ch = metrics.cellHeight * viewport.zoom;
 
   ctx.save();
-  ctx.fillStyle = theme.defaultBg;
-  ctx.fillRect(0, 0, viewWidth, viewHeight);
+  if (scene.backdrop === null) {
+    ctx.fillStyle = theme.defaultBg;
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
+  } else {
+    ctx.fillStyle = scene.backdrop;
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
+    ctx.fillStyle = theme.defaultBg;
+    ctx.fillRect(viewport.offsetX, viewport.offsetY, scene.grid.width * cw, scene.grid.height * ch);
+  }
 
   const range = visibleRange(scene, viewWidth, viewHeight);
   if (range.x1 >= range.x0 && range.y1 >= range.y0) {

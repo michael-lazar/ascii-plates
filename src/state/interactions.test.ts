@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { EMPTY, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import { createHotkeySet } from "@/core/hotkeys";
 import { resetLayerIds } from "@/core/layer";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
@@ -414,5 +415,58 @@ describe("wide glyphs", () => {
     drag(store, [0, 0], [1, 0]);
     drag(store, [0, 0], [3, 0]);
     expect(row(store, 0)).toBe("...漢>...");
+  });
+});
+
+describe("current character", () => {
+  it("starts loaded, so the brush paints something on a fresh plate", () => {
+    const store = new EditorStore({ storage: null });
+    expect(store.getState().brush.char).not.toBe("");
+  });
+
+  it("follows the last character typed", () => {
+    const store = setup();
+    store.setCursor(0, 0);
+    store.typeText("xy");
+    expect(store.getState().brush.char).toBe("y");
+  });
+
+  it("follows a hotkey binding", () => {
+    const store = setup();
+    store.setHotkeySets([createHotkeySet("t", ["─"])]);
+    store.setCursor(0, 0);
+    store.pressHotkey(0);
+    expect(store.getState().brush.char).toBe("─");
+  });
+
+  it("is not cleared by a newline", () => {
+    const store = setup();
+    store.setBrushChar("z");
+    store.setCursor(0, 0);
+    store.typeText("a\n");
+    expect(store.getState().brush.char).toBe("a");
+  });
+});
+
+describe("double-width brush strokes", () => {
+  it("lays a continuous run rather than leaving only the last glyph", () => {
+    const store = setup(12, 1);
+    store.setTool("brush");
+    store.setBrushChar("🌊");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(8, 0));
+    pointerUp(store, at(8, 0));
+    expect(row(store, 0)).toBe("🌊>🌊>🌊>🌊>🌊>..");
+  });
+
+  it("restarts the stride when the stroke changes row", () => {
+    const store = setup(6, 2);
+    store.setTool("brush");
+    store.setBrushChar("🌊");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(0, 1));
+    pointerUp(store, at(0, 1));
+    expect(row(store, 0)).toBe("🌊>....");
+    expect(row(store, 1)).toBe("🌊>....");
   });
 });

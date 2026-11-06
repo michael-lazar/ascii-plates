@@ -15,6 +15,7 @@ import {
   floodFill,
   type PaintContext,
   paintCell,
+  paintRun,
   sampleCell,
   stampGrid,
 } from "@/core/paint";
@@ -336,15 +337,15 @@ function strokeBetween(
   to: Point,
   erasing: boolean,
 ): void {
+  const points = linePoints(from.x, from.y, to.x, to.y);
   if (erasing) {
-    for (const p of linePoints(from.x, from.y, to.x, to.y)) eraseCell(tx, ctx, p.x, p.y);
+    for (const p of points) eraseCell(tx, ctx, p.x, p.y);
     return;
   }
   // Each cell takes the brush composed against whatever is already there,
-  // so a recolour stroke keeps the characters it passes over.
-  for (const p of linePoints(from.x, from.y, to.x, to.y)) {
-    paintCell(tx, ctx, p.x, p.y, store.brushCell(store.cellAt(p.x, p.y)));
-  }
+  // so a recolour stroke keeps the characters it passes over. paintRun
+  // steps over the second column of a double-width glyph.
+  paintRun(tx, ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)));
 }
 
 function clampToPlate(point: Point, width: number, height: number): Point {

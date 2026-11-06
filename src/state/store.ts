@@ -54,6 +54,9 @@ import type { ApplyFlags, EditorState, Point, Preferences, ToolId } from "@/stat
 
 type Listener = () => void;
 
+/** What the brush is loaded with before anything is picked. */
+export const DEFAULT_BRUSH_CHAR = "\u2588";
+
 function initialState(prefs: Preferences): EditorState {
   return {
     plate: createPlate(),
@@ -63,10 +66,11 @@ function initialState(prefs: Preferences): EditorState {
     filePath: null,
     dirty: false,
     tool: "type",
-    brush: { char: "", fg: COLOR_DEFAULT, bg: COLOR_INHERIT },
+    brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT },
     apply: { char: true, fg: true, bg: true },
     selection: null,
     cursor: { x: 0, y: 0 },
+    hover: null,
     drag: null,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
@@ -214,6 +218,7 @@ export class EditorStore {
       dirty: false,
       selection: null,
       cursor: { x: 0, y: 0 },
+      hover: null,
       drag: null,
       message: `Opened ${fileName}`,
     };
@@ -276,6 +281,14 @@ export class EditorStore {
     this.setCursor(this.state.cursor.x + dx, this.state.cursor.y + dy);
   }
 
+  /** Report the cell under the pointer, for the coordinate readout. */
+  setHover(hover: Point | null): void {
+    const current = this.state.hover;
+    if (hover === current) return;
+    if (hover && current && hover.x === current.x && hover.y === current.y) return;
+    this.set({ hover });
+  }
+
   // ------------------------------------------------------------------ edits
 
   /**
@@ -314,8 +327,17 @@ export class EditorStore {
 
     this.commit(tx, "Type");
     this.setCursor(x, y);
-    const last = toGraphemes(text).at(-1);
-    if (last && last !== "\n") this.pushRecent(last);
+
+    // The last character placed becomes the current one, so the status
+    // readout means something and the brush is loaded with it. A trailing
+    // newline moved the cursor rather than placing anything, so look past it.
+    const last = toGraphemes(text)
+      .filter((g) => g !== "\n")
+      .at(-1);
+    if (last !== undefined) {
+      this.set({ brush: { ...this.state.brush, char: last } });
+      this.pushRecent(last);
+    }
   }
 
   /** Type one grapheme at the cursor, then step past it. */

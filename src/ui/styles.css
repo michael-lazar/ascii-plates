@@ -1,3 +1,609 @@
+/*
+ * Chrome styling.
+ *
+ * Flat, grey and bevelled, in the manner of a mid-90s desktop application.
+ * No gradients, no animation, no decorative colour: the only colour on
+ * screen should be the artwork's own.
+ */
+
 :root {
+  --chrome: #c0c0c0;
+  --chrome-light: #ffffff;
+  --chrome-face: #dfdfdf;
+  --chrome-shadow: #808080;
+  --chrome-dark: #000000;
+  --field: #ffffff;
+  --text: #000000;
+  --text-disabled: #808080;
+  --highlight: #000080;
+  --highlight-text: #ffffff;
+  --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
+  --mono-font: Menlo, Consolas, monospace;
+  --ui-size: 12px;
+
   color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--chrome);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: var(--ui-size);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- bevels ------------------------------------------------------------ */
+
+.raised {
+  border: 1px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow);
+}
+
+.sunken {
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-face);
+}
+
+.groove {
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+/* --- layout ------------------------------------------------------------ */
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  height: 100%;
+  background: var(--chrome);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  min-height: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 272px;
+  min-height: 0;
+  padding: 2px;
+  gap: 2px;
+  overflow-y: auto;
+  border-left: 1px solid var(--chrome-shadow);
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px;
+  border-right: 1px solid var(--chrome-shadow);
+}
+
+.toolbar-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+}
+
+/* --- controls ---------------------------------------------------------- */
+
+button,
+select,
+input {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text);
+}
+
+button {
+  min-height: 21px;
+  padding: 2px 8px;
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow);
+  cursor: default;
+  white-space: nowrap;
+}
+
+button:active:not(:disabled),
+button[aria-pressed="true"] {
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-face);
+  padding: 3px 7px 1px 9px;
+}
+
+button:disabled {
+  color: var(--text-disabled);
+  text-shadow: 1px 1px 0 var(--chrome-light);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 1px dotted var(--chrome-dark);
+  outline-offset: -4px;
+}
+
+.tool-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  font-family: var(--mono-font);
+  font-size: 15px;
+}
+
+.tool-button[aria-pressed="true"] {
+  padding: 0;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="search"],
+textarea,
+select {
+  min-height: 21px;
+  padding: 2px 4px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+}
+
+textarea {
+  font-family: var(--ui-font);
+  resize: vertical;
+}
+
+input[type="checkbox"] {
+  margin: 0 4px 0 0;
+  vertical-align: -1px;
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+}
+
+fieldset {
+  margin: 0;
+  padding: 6px 6px 8px;
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+legend {
+  padding: 0 3px;
+}
+
+/* --- panels ------------------------------------------------------------ */
+
+.panel {
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 19px;
+  padding: 0 4px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--chrome-shadow);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+  user-select: none;
+  cursor: default;
+}
+
+.panel-body {
+  padding: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 23px;
+}
+
+.row + .row {
+  margin-top: 2px;
+}
+
+.row-label {
+  width: 56px;
+  flex: none;
+}
+
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Controls in a row shrink before the row overflows its panel. */
+.row > button,
+.row > select,
+.row > input {
+  min-width: 0;
+}
+
+.row > button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-narrow {
+  width: 56px;
+}
+
+/* --- menu bar ---------------------------------------------------------- */
+
+.menubar {
+  display: flex;
+  align-items: stretch;
+  height: 21px;
+  border-bottom: 1px solid var(--chrome-shadow);
+  user-select: none;
+}
+
+.menubar-item {
+  position: relative;
+}
+
+.menubar-button {
+  height: 100%;
+  min-height: 0;
+  padding: 0 8px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.menubar-button[aria-expanded="true"] {
+  background: var(--highlight);
+  color: var(--highlight-text);
+  padding: 0 8px;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 190px;
+  padding: 2px;
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow),
+    2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 19px;
+  padding: 1px 6px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+}
+
+.menu-item:not(:disabled):hover {
+  background: var(--highlight);
+  color: var(--highlight-text);
+  padding: 1px 6px;
+}
+
+.menu-item:disabled:hover {
+  background: none;
+}
+
+.menu-shortcut {
+  color: var(--text-disabled);
+}
+
+.menu-item:not(:disabled):hover .menu-shortcut {
+  color: var(--highlight-text);
+}
+
+.menu-separator {
+  height: 0;
+  margin: 3px 1px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+}
+
+/* --- canvas ------------------------------------------------------------ */
+
+.canvas-area {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--chrome-shadow);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+.canvas-area canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.canvas-area:focus {
+  outline: none;
+}
+
+/* --- status bar -------------------------------------------------------- */
+
+.statusbar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 22px;
+  padding: 2px;
+  border-top: 1px solid var(--chrome-light);
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.status-cell.grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  line-height: 18px;
+}
+
+/* --- swatches ---------------------------------------------------------- */
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1px;
+}
+
+.swatch {
+  position: relative;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow: none;
+}
+
+.swatch[aria-pressed="true"] {
+  padding: 0;
+  outline: 2px solid var(--chrome-dark);
+  outline-offset: -2px;
+}
+
+.swatch-pair {
+  position: relative;
+  width: 44px;
+  height: 36px;
+  flex: none;
+}
+
+.swatch-pair > span {
+  position: absolute;
+  width: 26px;
+  height: 22px;
+  border: 1px solid var(--chrome-dark);
+}
+
+.swatch-pair .fg {
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.swatch-pair .bg {
+  right: 0;
+  bottom: 0;
+}
+
+/* --- character grids --------------------------------------------------- */
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 1px;
+  overflow-y: auto;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+.char-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  background: var(--field);
+  border: none;
+  box-shadow: none;
+  font-family: var(--mono-font);
+  font-size: 15px;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.char-cell:hover {
+  background: var(--chrome-face);
+}
+
+.char-cell[aria-pressed="true"] {
+  padding: 0;
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+/* --- hotkey bar -------------------------------------------------------- */
+
+.hotkeybar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-top: 1px solid var(--chrome-shadow);
+}
+
+.hotkey {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 44px;
+  height: 38px;
+  padding: 1px;
+}
+
+.hotkey[aria-pressed="true"] {
+  padding: 1px;
+}
+
+.hotkey-glyph {
+  font-family: var(--mono-font);
+  font-size: 15px;
+  line-height: 16px;
+  height: 17px;
+  overflow: hidden;
+}
+
+.hotkey-key {
+  font-size: 9px;
+  color: var(--text-disabled);
+  line-height: 10px;
+}
+
+/* --- layer list -------------------------------------------------------- */
+
+.layer-list {
+  display: flex;
+  flex-direction: column-reverse;
+  max-height: 168px;
+  overflow-y: auto;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 3px;
+  background: var(--field);
+  user-select: none;
+  cursor: default;
+}
+
+.layer-row[data-active="true"] {
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+.layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-toggle {
+  width: 20px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  font-family: var(--mono-font);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.icon-button {
+  width: 24px;
+  height: 21px;
+  padding: 0;
+  font-family: var(--mono-font);
+}
+
+.muted {
+  color: var(--text-disabled);
+}
+
+.mono {
+  font-family: var(--mono-font);
+}
+
+.scroll {
+  overflow-y: auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hidden-input {
+  display: none;
 }

@@ -1,3 +1,131 @@
-export function App() {
-  return <div className="app">Ascii Plates</div>;
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { DEFAULT_PNG_SCALE } from "@/render/png";
+import { CanvasView } from "@/ui/CanvasView";
+import {
+  copyToSystem,
+  exportPng,
+  exportText,
+  newDocument,
+  openDroppedFile,
+  openFile,
+  pasteFromSystem,
+  savePlate,
+} from "@/ui/files";
+import { HotkeyBar } from "@/ui/HotkeyBar";
+import { useEditor, useStore } from "@/ui/hooks";
+import { type MenuActions, MenuBar } from "@/ui/MenuBar";
+import { CharacterPanel } from "@/ui/panels/CharacterPanel";
+import { ColorPanel } from "@/ui/panels/ColorPanel";
+import { LayerPanel } from "@/ui/panels/LayerPanel";
+import { PlatePanel } from "@/ui/panels/PlatePanel";
+import { ViewPanel } from "@/ui/panels/ViewPanel";
+import { StatusBar } from "@/ui/StatusBar";
+import { ToolBar } from "@/ui/ToolBar";
+import { useKeyboard } from "@/ui/useKeyboard";
+
+export function App(): React.ReactElement {
+  const state = useEditor();
+  const store = useStore();
+  const [dropping, setDropping] = useState(false);
+  const font = state.prefs.font;
+
+  const actions: MenuActions = useMemo(
+    () => ({
+      newDocument: () => {
+        newDocument(store);
+      },
+      open: () => {
+        void openFile(store);
+      },
+      save: () => {
+        void savePlate(store, false);
+      },
+      saveAs: () => {
+        void savePlate(store, true);
+      },
+      exportText: (format) => {
+        void exportText(store, format);
+      },
+      exportPng: (scale) => {
+        void exportPng(store, font, scale);
+      },
+      copy: () => {
+        void copyToSystem(store, false);
+      },
+      cut: () => {
+        void copyToSystem(store, true);
+      },
+      paste: () => {
+        void pasteFromSystem(store);
+      },
+    }),
+    [store, font],
+  );
+
+  useKeyboard(store, {
+    ...actions,
+    exportPng: useCallback(() => {
+      void exportPng(store, font, DEFAULT_PNG_SCALE);
+    }, [store, font]),
+    copyToSystem: actions.copy,
+    cutToSystem: actions.cut,
+    pasteFromSystem: actions.paste,
+  });
+
+  // Keep the window title in step with the document.
+  useEffect(() => {
+    document.title = `${state.dirty ? "• " : ""}${state.fileName} — Ascii Plates`;
+  }, [state.fileName, state.dirty]);
+
+  // Warn before losing unsaved work.
+  useEffect(() => {
+    if (!state.dirty) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => {
+      window.removeEventListener("beforeunload", handler);
+    };
+  }, [state.dirty]);
+
+  return (
+    // The whole window is a drop target for opening files. There is no
+    // control here to attach that to, and dropping has a menu equivalent.
+    // biome-ignore lint/a11y/noStaticElementInteractions: see above
+    <div
+      className="app"
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (event.currentTarget === event.target) setDropping(false);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDropping(false);
+        const file = event.dataTransfer.files[0];
+        if (file) void openDroppedFile(store, file);
+      }}
+      style={dropping ? { outline: "2px solid #000080", outlineOffset: -2 } : undefined}
+    >
+      <MenuBar actions={actions} />
+
+      <div className="workspace">
+        <ToolBar />
+        <CanvasView />
+        <div className="sidebar">
+          <ColorPanel />
+          <CharacterPanel />
+          <LayerPanel />
+          <PlatePanel />
+          <ViewPanel />
+        </div>
+      </div>
+
+      <HotkeyBar />
+      <StatusBar />
+    </div>
+  );
 }
