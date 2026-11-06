@@ -1,0 +1,114 @@
+/**
+ * The plate border.
+ *
+ * The border is an overlay, not baked into any layer: it sits on a rectangle
+ * inset from the canvas edge, and the inset is what you adjust to eyeball
+ * the margin. Art under the border is preserved, not overwritten.
+ */
+
+export interface BorderStyle {
+  readonly id: string;
+  readonly name: string;
+  readonly topLeft: string;
+  readonly top: string;
+  readonly topRight: string;
+  readonly right: string;
+  readonly bottomRight: string;
+  readonly bottom: string;
+  readonly bottomLeft: string;
+  readonly left: string;
+}
+
+function style(id: string, name: string, glyphs: string): BorderStyle {
+  const [topLeft, top, topRight, right, bottomRight, bottom, bottomLeft, left] = [...glyphs];
+  return {
+    id,
+    name,
+    topLeft: topLeft!,
+    top: top!,
+    topRight: topRight!,
+    right: right!,
+    bottomRight: bottomRight!,
+    bottom: bottom!,
+    bottomLeft: bottomLeft!,
+    left: left!,
+  };
+}
+
+// Glyph order is clockwise from the top-left corner.
+export const BORDER_STYLES: readonly BorderStyle[] = [
+  style("single", "Single", "┌─┐│┘─└│"),
+  style("round", "Round", "╭─╮│╯─╰│"),
+  style("double", "Double", "╔═╗║╝═╚║"),
+  style("heavy", "Heavy", "┏━┓┃┛━┗┃"),
+  style("dashed2", "Dashed (2)", "┌╌┐╎┘╌└╎"),
+  style("dashed3", "Dashed (3)", "┌┄┐┆┘┄└┆"),
+  style("dashed4", "Dashed (4)", "┌┈┐┊┘┈└┊"),
+  style("heavyDashed", "Heavy dashed", "┏┅┓┇┛┅┗┇"),
+  style("block", "Block", "████████"),
+  style("shade", "Shade", "▒▒▒▒▒▒▒▒"),
+  style("ascii", "ASCII", "+-+|+-+|"),
+  style("space", "Blank", "        "),
+];
+
+const STYLE_BY_ID = new Map(BORDER_STYLES.map((s) => [s.id, s]));
+
+export const DEFAULT_BORDER_STYLE_ID = "single";
+
+export function getBorderStyle(id: string): BorderStyle {
+  return STYLE_BY_ID.get(id) ?? STYLE_BY_ID.get(DEFAULT_BORDER_STYLE_ID)!;
+}
+
+export interface Inset {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The rectangle the border occupies, given canvas size and inset.
+ * Returns null when the inset leaves no room to draw one.
+ */
+export function borderRect(canvasWidth: number, canvasHeight: number, inset: Inset): Rect | null {
+  const x = inset.left;
+  const y = inset.top;
+  const width = canvasWidth - inset.left - inset.right;
+  const height = canvasHeight - inset.top - inset.bottom;
+  if (width < 2 || height < 2) return null;
+  return { x, y, width, height };
+}
+
+/** The area enclosed by the border, where the art goes. */
+export function borderInterior(rect: Rect): Rect {
+  return { x: rect.x + 1, y: rect.y + 1, width: rect.width - 2, height: rect.height - 2 };
+}
+
+/** The border glyph at (x, y), or null when the cell is not on the border. */
+export function borderGlyphAt(rect: Rect, style: BorderStyle, x: number, y: number): string | null {
+  const right = rect.x + rect.width - 1;
+  const bottom = rect.y + rect.height - 1;
+  if (x < rect.x || x > right || y < rect.y || y > bottom) return null;
+
+  const onLeft = x === rect.x;
+  const onRight = x === right;
+  const onTop = y === rect.y;
+  const onBottom = y === bottom;
+
+  if (onTop && onLeft) return style.topLeft;
+  if (onTop && onRight) return style.topRight;
+  if (onBottom && onLeft) return style.bottomLeft;
+  if (onBottom && onRight) return style.bottomRight;
+  if (onTop) return style.top;
+  if (onBottom) return style.bottom;
+  if (onLeft) return style.left;
+  if (onRight) return style.right;
+  return null;
+}
