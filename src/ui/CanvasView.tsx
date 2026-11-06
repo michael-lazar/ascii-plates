@@ -156,9 +156,7 @@ export function CanvasView(): React.ReactElement {
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    const info = describe(event);
-    if (store.getState().drag) pointerMove(store, info);
-    store.setHover(inPlate(info.cell, plate.width, plate.height) ? info.cell : null);
+    pointerMove(store, describe(event));
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -214,10 +212,6 @@ export function CanvasView(): React.ReactElement {
       />
     </div>
   );
-}
-
-function inPlate(cell: { x: number; y: number }, width: number, height: number): boolean {
-  return cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height;
 }
 
 function isTextEntry(target: EventTarget | null): boolean {

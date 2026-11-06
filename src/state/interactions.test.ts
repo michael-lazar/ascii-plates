@@ -470,3 +470,32 @@ describe("double-width brush strokes", () => {
     expect(row(store, 1)).toBe("🌊>....");
   });
 });
+
+describe("hover coordinates", () => {
+  it("tracks the cell under the pointer", () => {
+    const store = setup();
+    pointerMove(store, at(3, 2));
+    expect(store.getState().hover).toEqual({ x: 3, y: 2 });
+  });
+
+  it("drops a position that a crop has put out of bounds", () => {
+    const store = setup(8, 4);
+    store.setHover({ x: 7, y: 3 });
+    store.crop({ x: 0, y: 0, width: 2, height: 2 });
+    expect(store.getState().hover).toBeNull();
+  });
+
+  it("drops a position that a resize has put out of bounds", () => {
+    const store = setup(8, 4);
+    store.setHover({ x: 7, y: 3 });
+    store.resize(2, 2);
+    expect(store.getState().hover).toBeNull();
+  });
+
+  it("clamps the cursor into the cropped plate", () => {
+    const store = setup(8, 4);
+    store.setCursor(7, 3);
+    store.crop({ x: 0, y: 0, width: 3, height: 2 });
+    expect(store.getState().cursor).toEqual({ x: 2, y: 1 });
+  });
+});

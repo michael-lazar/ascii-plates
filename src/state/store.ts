@@ -465,6 +465,9 @@ export class EditorStore {
           ? resizeSelection(this.state.selection, plate.width, plate.height)
           : this.state.selection,
       cursor: clampPoint(this.state.cursor, plate),
+      // The pointer has not moved, but the cell under it has changed; the
+      // next move reports the real one.
+      hover: null,
       revision: this.state.revision + 1,
       dirty: true,
     };
@@ -505,6 +508,7 @@ export class EditorStore {
         ? resizeSelection(this.state.selection, plate.width, plate.height)
         : null,
       cursor: clampPoint(this.state.cursor, plate),
+      hover: null,
       revision: this.state.revision + 1,
       dirty: true,
     };

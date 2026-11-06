@@ -157,9 +157,13 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
 
 export function pointerMove(store: EditorStore, info: PointerInfo): void {
   const state = store.getState();
-  const drag = state.drag;
-  if (!drag) return;
   const { plate } = state;
+
+  // The coordinate readout follows the pointer whether or not a drag is on.
+  store.setHover(inPlate(info.cell, plate.width, plate.height) ? info.cell : null);
+
+  const drag = store.getState().drag;
+  if (!drag) return;
   const cell = clampToPlate(info.cell, plate.width, plate.height);
 
   switch (drag.kind) {
@@ -346,6 +350,10 @@ function strokeBetween(
   // so a recolour stroke keeps the characters it passes over. paintRun
   // steps over the second column of a double-width glyph.
   paintRun(tx, ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)));
+}
+
+function inPlate(point: Point, width: number, height: number): boolean {
+  return point.x >= 0 && point.y >= 0 && point.x < width && point.y < height;
 }
 
 function clampToPlate(point: Point, width: number, height: number): Point {
