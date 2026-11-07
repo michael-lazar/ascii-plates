@@ -96,7 +96,7 @@ export function CharacterPanel(): React.ReactElement {
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<string>(RECENT_ID);
-  const [showUnsupported, setShowUnsupported] = useState(false);
+  const [showMissing, setShowMissing] = useState(false);
   const deferredQuery = useDeferredValue(query);
 
   // What the font can draw depends only on the family, so the probe and
@@ -166,9 +166,9 @@ export function CharacterPanel(): React.ReactElement {
   // Drawn after the result list is cut down rather than before it, so a
   // block of thousands costs one probe per character actually shown.
   const shown = useMemo(() => {
-    if (showUnsupported || !probe) return results;
+    if (showMissing || !probe) return results;
     return results.filter((entry) => probe.draws(entry.char));
-  }, [results, probe, showUnsupported]);
+  }, [results, probe, showMissing]);
 
   return (
     <Panel title="Characters">
@@ -211,13 +211,13 @@ export function CharacterPanel(): React.ReactElement {
         >
           <input
             type="checkbox"
-            checked={showUnsupported}
+            checked={showMissing}
             disabled={probe === null}
             onChange={(event) => {
-              setShowUnsupported(event.target.checked);
+              setShowMissing(event.target.checked);
             }}
           />
-          Unsupported
+          Show Missing
         </label>
       </div>
 

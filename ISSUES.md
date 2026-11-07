@@ -68,8 +68,8 @@ Not yet but likely next
   measuring the advance would be cheaper and wrong, since plenty of real
   glyphs are exactly as wide as the box. It refuses to answer at all where
   the test cannot be trusted: no canvas, missing characters that do not
-  look alike, or a box it cannot tell from a letter. Shown by the
-  Unsupported toggle, which disables itself in that case.
+  look alike, or a box it cannot tell from a letter. Brought back by the
+  Show Missing toggle, which disables itself in that case.
 
 - **Recent characters are named.** The group was built without consulting
   the catalogue, so a tooltip read the code point twice over. The name

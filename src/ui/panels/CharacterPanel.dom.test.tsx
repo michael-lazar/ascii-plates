@@ -379,7 +379,7 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      await user.click(screen.getByLabelText("Unsupported"));
+      await user.click(screen.getByLabelText("Show Missing"));
 
       await waitFor(() => {
         expect(screen.getByTitle(/^Box Drawings Heavy Horizontal U\+2501$/)).toBeInTheDocument();
@@ -393,7 +393,7 @@ describe("CharacterPanel", () => {
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
       const hidden = Number((await screen.findByText(/shown$/)).textContent!.split(" ")[0]);
-      await user.click(screen.getByLabelText("Unsupported"));
+      await user.click(screen.getByLabelText("Show Missing"));
       const shown = Number((await screen.findByText(/shown$/)).textContent!.split(" ")[0]);
 
       expect(shown).toBe(hidden + 1);
@@ -405,7 +405,7 @@ describe("CharacterPanel", () => {
       renderUI(<CharacterPanel />);
       await whenLoaded();
 
-      expect(screen.getByLabelText("Unsupported")).toBeDisabled();
+      expect(screen.getByLabelText("Show Missing")).toBeDisabled();
     });
   });
 
