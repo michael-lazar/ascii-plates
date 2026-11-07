@@ -485,6 +485,15 @@ legend {
   border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
   white-space: nowrap;
   user-select: none;
+  /*
+   * The one place the global border-box is wrong. A readout is pinned to
+   * the widest thing it can say, counted in `ch` of its own face -- and
+   * under border-box that measurement is spent on the padding and the
+   * border first, leaving the text a couple of characters short of its
+   * own pin. The cell then grew to fit, which is the shove the pinning
+   * was there to stop.
+   */
+  box-sizing: content-box;
 }
 
 .status-cell.grow {

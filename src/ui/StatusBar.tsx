@@ -87,8 +87,9 @@ export function StatusBar(): React.ReactElement {
       <div
         className="status-cell"
         title="Selection"
-        // "no selection" is the longest of the two states it shows.
-        style={pinned(12)}
+        // Whichever is longer: the empty state, or a selection as big as
+        // the plate it is on.
+        style={pinned(Math.max(12, 7 + digits(plate.width) + digits(plate.height)))}
       >
         {selection ? (
           `sel ${selection.bounds.width} × ${selection.bounds.height}`
