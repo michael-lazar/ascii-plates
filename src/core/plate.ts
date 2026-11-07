@@ -8,6 +8,7 @@
 
 import {
   borderGlyphAt,
+  borderInterior,
   borderRect,
   DEFAULT_BORDER_STYLE_ID,
   getBorderStyle,
@@ -39,13 +40,9 @@ export interface BorderSpec {
 
 export interface TextBlock {
   text: string;
-  /** Wrap column width; 0 follows the border width. */
-  wrapWidth: number;
   align: Align;
   color: ColorRef;
   background: ColorRef;
-  /** Blank rows between the text block and the border. */
-  gap: number;
 }
 
 export interface Plate {
@@ -65,11 +62,9 @@ export interface Plate {
 export function createTextBlock(): TextBlock {
   return {
     text: "",
-    wrapWidth: 0,
     align: "center",
     color: COLOR_DEFAULT,
     background: COLOR_INHERIT,
-    gap: 0,
   };
 }
 
@@ -85,7 +80,9 @@ export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Pla
     border: {
       enabled: true,
       styleId: DEFAULT_BORDER_STYLE_ID,
-      inset: { top: 2, right: 2, bottom: 2, left: 2 },
+      // Wider than it is tall, so the margin reads as even on a grid
+      // whose cells are about half as wide as they are high.
+      inset: { x: 4, y: 2 },
       color: COLOR_DEFAULT,
       background: COLOR_INHERIT,
     },
@@ -122,9 +119,28 @@ export function plateBorderRect(plate: Plate): Rect | null {
   return borderRect(plate.width, plate.height, plate.border.inset);
 }
 
-/** Columns a title or caption wraps to, resolving 0 to the border width. */
-export function textBlockWidth(plate: Plate, block: TextBlock): number {
-  if (block.wrapWidth > 0) return block.wrapWidth;
+/**
+ * The region art may occupy.
+ *
+ * With a border shown, that is strictly inside it: the margin around the
+ * border belongs to the title and the caption, and letting a stroke stray
+ * into it produces art that collides with the text. With no border there
+ * is nothing to stay inside, so the whole canvas is fair game.
+ */
+export function drawableRect(plate: Plate): Rect {
+  const whole = { x: 0, y: 0, width: plate.width, height: plate.height };
+  if (!plate.border.enabled) return whole;
+  const rect = plateBorderRect(plate);
+  if (!rect) return whole;
+  const inner = borderInterior(rect);
+  return inner.width > 0 && inner.height > 0 ? inner : whole;
+}
+
+/**
+ * Columns a title or caption wraps to: the border, else the whole canvas.
+ * Finer control comes from typing the line breaks you want.
+ */
+export function textBlockWidth(plate: Plate): number {
   const rect = plateBorderRect(plate);
   return rect ? rect.width : plate.width;
 }
@@ -158,7 +174,7 @@ function drawTextBlock(
 ): void {
   if (block.text === "") return;
 
-  const lines = wrapText(block.text, textBlockWidth(plate, block));
+  const lines = wrapText(block.text, textBlockWidth(plate));
   if (lines.length === 0) return;
 
   const rect = plateBorderRect(plate);
@@ -167,8 +183,10 @@ function drawTextBlock(
   // Stack upward from just above the border, or downward from just below it.
   const firstRow =
     side === "above"
-      ? (rect ? rect.y : plate.height) - block.gap - lines.length
-      : (rect ? rect.y + rect.height : 0) + block.gap;
+      ? (rect ? rect.y : plate.height) - lines.length
+      : rect
+        ? rect.y + rect.height
+        : 0;
 
   for (let i = 0; i < lines.length; i++) {
     const row = firstRow + i;

@@ -1,0 +1,214 @@
+/**
+ * Shared helpers for the component suite.
+ *
+ * The editor store is a module-level singleton that every component reaches
+ * through `useStore`, so tests have to put it back the way they found it.
+ * `renderUI` does that, and returns the store alongside the usual Testing
+ * Library result so a test can arrange state and then assert on it.
+ */
+
+import { act, type RenderResult, render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, expect } from "vitest";
+import { getCell } from "@/core/grid";
+import { gridToText } from "@/core/transfer";
+import { store } from "@/state/store";
+import type { DesktopBridge } from "@/ui/files";
+
+export { store };
+
+/** Put the shared store back to a just-launched state before every test. */
+beforeEach(() => {
+  window.localStorage.clear();
+  store.reset();
+});
+
+afterEach(() => {
+  delete window.asciiPlates;
+  restoreGlyphCanvas();
+  store.reset();
+});
+
+/** Code points no font has a glyph for, as a real machine reports them. */
+const UNDRAWABLE = ["\u0E7F", "\u05FF", "\u{EFFFF}"];
+
+const SUITE_GET_CONTEXT = HTMLCanvasElement.prototype.getContext;
+
+export interface GlyphCanvasOptions {
+  /** Characters this machine has no glyph for, beyond the unassigned ones. */
+  missing?: Iterable<string>;
+  /** Draw everything, including unassigned code points, as its own mark. */
+  everythingDrawn?: boolean;
+}
+
+/**
+ * A canvas that can tell one character from another.
+ *
+ * The suite's own stub reports the same empty bitmap for everything, which
+ * is exactly the case the glyph probe refuses to conclude anything from --
+ * so a test about coverage has to say what this machine can draw.
+ */
+export function installGlyphCanvas(options: GlyphCanvasOptions = {}): void {
+  const missing = new Set(
+    options.everythingDrawn ? [] : [...(options.missing ?? []), ...UNDRAWABLE],
+  );
+  let drawn = "";
+  const context = {
+    font: "",
+    textAlign: "center",
+    textBaseline: "middle",
+    fillStyle: "#000000",
+    clearRect() {},
+    fillText(text: string) {
+      drawn = text;
+    },
+    getImageData() {
+      // One pixel is enough: the probe hashes the alpha channel, so two
+      // different alphas are two different marks.
+      const alpha = missing.has(drawn) ? 7 : ((drawn.codePointAt(0) ?? 0) % 200) + 50;
+      return { data: new Uint8ClampedArray([0, 0, 0, alpha]), width: 1, height: 1 };
+    },
+  };
+  HTMLCanvasElement.prototype.getContext = (() =>
+    context) as unknown as HTMLCanvasElement["getContext"];
+}
+
+/** Put the suite's own canvas stub back. */
+export function restoreGlyphCanvas(): void {
+  HTMLCanvasElement.prototype.getContext = SUITE_GET_CONTEXT;
+}
+
+export interface RenderUIResult extends RenderResult {
+  store: typeof store;
+  user: ReturnType<typeof userEvent.setup>;
+}
+
+/**
+ * The store with every call wrapped in `act`.
+ *
+ * Components read the store through `useSyncExternalStore`, so a mutation
+ * made straight from a test schedules a React update that has not been
+ * flushed by the time the next assertion runs. Wrapping here keeps that
+ * detail out of the tests, which would otherwise need `act` around every
+ * line of arrangement.
+ */
+function actStore(target: typeof store): typeof store {
+  return new Proxy(target, {
+    get(object, property) {
+      // `object` is the receiver so getters like canUndo resolve normally.
+      const value = Reflect.get(object, property, object);
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => {
+        let result: unknown;
+        act(() => {
+          result = (value as (...a: unknown[]) => unknown).apply(object, args);
+        });
+        return result;
+      };
+    },
+  });
+}
+
+/** Render a component against the shared store, with user-event wired up. */
+export function renderUI(ui: React.ReactElement): RenderUIResult {
+  // `pointerEventsCheck` is off because jsdom reports no computed styles for
+  // our stylesheet, so every control looks unclickable to the default check.
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
+  return { ...render(ui), store: actStore(store), user };
+}
+
+/**
+ * Install a fake Electron bridge, which is what `isDesktop()` keys off.
+ * Returns the recorded calls so a test can assert the host was told.
+ */
+export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
+  documentStates: Array<{ fileName: string; filePath: string | null; dirty: boolean }>;
+  menuHandlers: Array<(command: string) => void>;
+  fileHandlers: Array<(file: { path: string; contents: string }) => void>;
+  sendMenu: (command: string) => void;
+  sendFile: (file: { path: string; contents: string }) => void;
+} {
+  const documentStates: Array<{ fileName: string; filePath: string | null; dirty: boolean }> = [];
+  const menuHandlers: Array<(command: string) => void> = [];
+  const fileHandlers: Array<(file: { path: string; contents: string }) => void> = [];
+
+  const bridge = {
+    openPlate: async () => null,
+    savePlate: async () => null,
+    saveText: async () => null,
+    saveBinary: async () => null,
+    setDocumentState: (next: { fileName: string; filePath: string | null; dirty: boolean }) => {
+      documentStates.push(next);
+    },
+    onMenu: (handler: (command: string) => void) => {
+      menuHandlers.push(handler);
+      return () => {
+        menuHandlers.splice(menuHandlers.indexOf(handler), 1);
+      };
+    },
+    onOpenFile: (handler: (file: { path: string; contents: string }) => void) => {
+      fileHandlers.push(handler);
+      return () => {
+        fileHandlers.splice(fileHandlers.indexOf(handler), 1);
+      };
+    },
+    ...overrides,
+  } as unknown as DesktopBridge;
+
+  window.asciiPlates = bridge;
+
+  return {
+    documentStates,
+    menuHandlers,
+    fileHandlers,
+    sendMenu: (command) => {
+      for (const handler of [...menuHandlers]) handler(command);
+    },
+    sendFile: (file) => {
+      for (const handler of [...fileHandlers]) handler(file);
+    },
+  };
+}
+
+/**
+ * Turn the border off, so a test can draw anywhere on the plate.
+ *
+ * Art is confined to the border's interior, which is right for the editor
+ * but makes every coordinate in a test about something else depend on the
+ * default inset. Tests that are actually about the confinement keep the
+ * border on and say so.
+ */
+export function drawAnywhere(): void {
+  store.setBorder({ enabled: false });
+  // Arranging the plate is not an edit, so the document stays clean and
+  // tests about the dirty flag still start from a clean slate.
+  store.set({ dirty: false });
+}
+
+/** The visible text of the plate, flattened, for asserting on what was drawn. */
+export function plateText(): string[] {
+  return gridToText(store.composited(), { trimTrailing: true }).split("\n");
+}
+
+/**
+ * The character at one cell of the flattened plate.
+ * This includes the border and the title, so it is what the eye would see.
+ */
+export function charAt(x: number, y: number): string {
+  return getCell(store.composited(), x, y).char;
+}
+
+/**
+ * The character written to the active layer at one cell.
+ * Use this to assert on what an edit wrote, rather than what is composited
+ * over it -- the default plate draws a border two cells in on every side.
+ */
+export function layerCharAt(x: number, y: number): string {
+  return getCell(store.activeLayer().grid, x, y).char;
+}
+
+/** Assert a control exists and is a button, narrowing the type for callers. */
+export function expectButton(element: HTMLElement | null): HTMLButtonElement {
+  expect(element).toBeInstanceOf(HTMLButtonElement);
+  return element as HTMLButtonElement;
+}

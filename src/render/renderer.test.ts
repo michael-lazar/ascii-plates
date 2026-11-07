@@ -4,6 +4,7 @@ import { rectSelection } from "@/core/selection";
 import { getTheme } from "@/core/themes";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
+  CARET_WIDTH,
   type Canvas2D,
   CHROME,
   type RenderScene,
@@ -18,6 +19,8 @@ interface Call {
   text?: string;
   style?: string;
   font?: string;
+  dash?: number[];
+  dashOffset?: number;
 }
 
 class Recorder implements Canvas2D {
@@ -26,15 +29,29 @@ class Recorder implements Canvas2D {
   fillStyle = "";
   strokeStyle = "";
   lineWidth = 1;
+  lineDashOffset = 0;
+  globalAlpha = 1;
   font = "";
   textAlign: CanvasTextAlign = "start";
   textBaseline: CanvasTextBaseline = "alphabetic";
 
   save(): void {}
   restore(): void {}
+  private dash: number[] = [];
+
   beginPath(): void {}
-  stroke(): void {}
-  setLineDash(): void {}
+  stroke(): void {
+    this.calls.push({
+      op: "stroke",
+      args: [],
+      style: this.strokeStyle,
+      dash: [...this.dash],
+      dashOffset: this.lineDashOffset,
+    });
+  }
+  setLineDash(segments: number[]): void {
+    this.dash = [...segments];
+  }
   clearRect(): void {}
 
   fillRect(x: number, y: number, w: number, h: number): void {
@@ -209,7 +226,8 @@ describe("renderScene glyphs", () => {
     const grid = createGrid(2, 1);
     setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     const recorder = render(grid, { viewport: { zoom: 2, offsetX: 0, offsetY: 0 } });
-    expect(recorder.glyphs()[0]!.font).toBe("20px mono");
+    // The family is quoted: a bare name is not always valid CSS.
+    expect(recorder.glyphs()[0]!.font).toBe('20px "mono"');
   });
 
   it("still draws a wide glyph anchored just off the left edge", () => {
@@ -242,28 +260,82 @@ describe("renderScene chrome", () => {
     expect(recorder.ops("moveTo")).toHaveLength(7);
   });
 
-  it("boxes the cursor around its cell", () => {
+  it("draws the cursor as a thin caret on the leading edge of its cell", () => {
     const recorder = render(createGrid(4, 2), { cursor: { x: 1, y: 1 } });
-    const cursor = recorder.ops("strokeRect").find((c) => c.style === CHROME.cursor);
-    expect(cursor!.args).toEqual([11, 11, 8, 8]);
+
+    const caret = recorder.ops("fillRect").find((c) => c.style === CHROME.cursor);
+    // Left edge of column 1, full cell height, only a couple of pixels wide.
+    expect(caret!.args[0]).toBe(10);
+    expect(caret!.args[1]).toBe(10);
+    expect(caret!.args[2]).toBe(CARET_WIDTH);
+    expect(caret!.args[3]).toBe(10);
   });
 
-  it("widens the cursor over a wide glyph", () => {
+  it("keeps the caret the same width over a wide glyph", () => {
     const grid = createGrid(4, 1);
     setCell(grid, 0, 0, { char: "漢", fg: 1, bg: 2 });
     const recorder = render(grid, { cursor: { x: 0, y: 0 } });
-    const cursor = recorder.ops("strokeRect").find((c) => c.style === CHROME.cursor);
-    expect(cursor!.args[2]).toBe(18); // two cells wide, less the inset
+
+    // The caret marks where the next grapheme starts, not how wide the
+    // one underneath it happens to be.
+    const caret = recorder.ops("fillRect").find((c) => c.style === CHROME.cursor);
+    expect(caret!.args[2]).toBe(CARET_WIDTH);
+  });
+
+  it("hides the caret on the dark half of a blink", () => {
+    const shown = render(createGrid(4, 2), { cursor: { x: 1, y: 1 } });
+    const hidden = render(createGrid(4, 2), { cursor: { x: 1, y: 1 }, cursorVisible: false });
+
+    expect(shown.ops("fillRect").some((c) => c.style === CHROME.cursor)).toBe(true);
+    expect(hidden.ops("fillRect").some((c) => c.style === CHROME.cursor)).toBe(false);
+  });
+});
+
+describe("renderScene background seams", () => {
+  it("makes neighbouring rows meet exactly, leaving no seam", () => {
+    // Cell sizes are fractional, so unrounded fills leave an antialiased
+    // sliver between rows -- pale lines across a coloured canvas.
+    const grid = createGrid(3, 3);
+    for (let y = 0; y < 3; y++) {
+      for (let x = 0; x < 3; x++) setCell(grid, x, y, { char: "", fg: 0, bg: 1 });
+    }
+    const metrics = measureCell(
+      { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1.15 },
+      MEASURER,
+    );
+    const recorder = render(grid, { metrics, viewport: { zoom: 1, offsetX: 0.5, offsetY: 0.5 } });
+
+    const rows = recorder
+      .ops("fillRect")
+      .filter((c) => (c.args[3] ?? 0) > 0 && (c.args[3] ?? 0) < 20);
+    expect(rows.length).toBeGreaterThanOrEqual(3);
+    for (const call of rows) {
+      expect(Number.isInteger(call.args[0])).toBe(true);
+      expect(Number.isInteger(call.args[1])).toBe(true);
+      expect(Number.isInteger(call.args[2])).toBe(true);
+      expect(Number.isInteger(call.args[3])).toBe(true);
+    }
+    // Each row starts exactly where the one above it ended.
+    const sorted = [...rows].sort((a, b) => a.args[1]! - b.args[1]!);
+    for (let i = 1; i < sorted.length; i++) {
+      const above = sorted[i - 1]!;
+      const below = sorted[i]!;
+      if (above.args[1] === below.args[1]) continue;
+      expect(below.args[1]).toBe(above.args[1]! + above.args[3]!);
+    }
   });
 });
 
 describe("renderScene selection", () => {
-  it("tints the selected cells", () => {
+  it("does not tint the selected cells", () => {
+    // The artwork's own colours have to read true inside a selection, so
+    // the selection is an outline and nothing more.
     const selection = rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 4, 2);
-    const recorder = render(createGrid(4, 2), { selection });
-    const tints = recorder.ops("fillRect").filter((c) => c.style === CHROME.selectionFill);
-    expect(tints).toHaveLength(2);
-    expect(tints[0]!.args).toEqual([10, 0, 10, 10]);
+
+    const plain = render(createGrid(4, 2));
+    const selected = render(createGrid(4, 2), { selection });
+
+    expect(selected.ops("fillRect")).toHaveLength(plain.ops("fillRect").length);
   });
 
   it("strokes only the outside edges of the selection", () => {
@@ -273,8 +345,31 @@ describe("renderScene selection", () => {
     expect(recorder.ops("moveTo").filter((c) => c.style === CHROME.selection)).toHaveLength(6);
   });
 
-  it("draws nothing extra without a selection", () => {
+  it("lays the ants over a pale underlay, so they read on any artwork", () => {
+    const selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 2);
+    const recorder = render(createGrid(4, 2), { selection });
+
+    const strokes = recorder.ops("stroke");
+    expect(strokes.map((c) => c.style)).toContain(CHROME.selectionAlt);
+    expect(strokes.map((c) => c.style)).toContain(CHROME.selection);
+    // The pale pass goes down first, under the dashes.
+    expect(strokes.findIndex((c) => c.style === CHROME.selectionAlt)).toBeLessThan(
+      strokes.findIndex((c) => c.style === CHROME.selection),
+    );
+  });
+
+  it("offsets the dashes by the ant phase, which is what makes them crawl", () => {
+    const selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 2);
+
+    const still = render(createGrid(4, 2), { selection });
+    const moved = render(createGrid(4, 2), { selection, antPhase: 3 });
+
+    expect(still.ops("stroke").find((c) => c.style === CHROME.selection)!.dashOffset).toBe(0);
+    expect(moved.ops("stroke").find((c) => c.style === CHROME.selection)!.dashOffset).toBe(-3);
+  });
+
+  it("draws no outline without a selection", () => {
     const recorder = render(createGrid(4, 2));
-    expect(recorder.ops("fillRect").some((c) => c.style === CHROME.selectionFill)).toBe(false);
+    expect(recorder.ops("moveTo").some((c) => c.style === CHROME.selection)).toBe(false);
   });
 });

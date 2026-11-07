@@ -190,9 +190,15 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
       if (!isTypedCharacter(event)) return;
 
-      // A bare letter also picks a tool, but only while a non-typing tool is
-      // active: once the Type tool is in use every key is a character.
+      // A bare letter also picks a tool, and the brackets step the nib --
+      // but only while a non-typing tool is active: once the Type tool is in
+      // use every key is a character, brackets included.
       if (state.tool !== "type") {
+        if (event.key === "[" || event.key === "]") {
+          event.preventDefault();
+          store.stepToolSize(event.key === "[" ? -1 : 1);
+          return;
+        }
         const tool = TOOLS.find((t) => t.key === event.key.toLowerCase());
         if (tool) {
           event.preventDefault();

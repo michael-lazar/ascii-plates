@@ -69,14 +69,27 @@ body {
 
 /* --- layout ------------------------------------------------------------ */
 
+/*
+ * A column where only the workspace stretches.
+ *
+ * Laid out by flex rather than by a fixed set of grid rows: the menu bar
+ * is absent on the desktop, where the OS supplies it, and a row template
+ * that assigns 1fr by position then handed all the spare height to the
+ * hotkey bar instead.
+ */
 .app {
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   background: var(--chrome);
 }
 
+.app > * {
+  flex: none;
+}
+
 .workspace {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: auto 1fr auto;
   min-height: 0;
@@ -97,15 +110,63 @@ body {
 .toolbar {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 2px;
+  gap: 2px;
+  padding: 3px;
   border-right: 1px solid var(--chrome-shadow);
 }
 
 .toolbar-group {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
+  gap: 2px;
+}
+
+/* The nib: a caption, the readout, then the two steppers. */
+.tool-size {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/*
+ * Captioned, because a bare number in a column of icons says nothing about
+ * what it counts. Set like a panel title, which is the chrome's own voice
+ * for naming a group.
+ */
+.tool-size-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  line-height: 12px;
+  user-select: none;
+  cursor: default;
+}
+
+.tool-size-value {
+  height: 21px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  font-family: var(--mono-font);
+  line-height: 19px;
+  text-align: center;
+  user-select: none;
+}
+
+.tool-size-step {
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Sets the tool options apart from the tools themselves. */
+.toolbar-separator {
+  height: 0;
+  margin: 6px 2px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
 }
 
 /* --- controls ---------------------------------------------------------- */
@@ -159,8 +220,11 @@ input:focus-visible {
   width: 34px;
   height: 30px;
   padding: 0;
-  font-family: var(--mono-font);
-  font-size: 15px;
+}
+
+/* The icons stroke in currentColor, so they follow the button's state. */
+.tool-button svg {
+  display: block;
 }
 
 .tool-button[aria-pressed="true"] {
@@ -202,6 +266,11 @@ fieldset {
   padding: 6px 6px 8px;
   border: 1px solid;
   border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  /*
+   * Fieldsets default to min-inline-size: min-content, which stops them
+   * shrinking and pushes their contents out past the sidebar.
+   */
+  min-inline-size: 0;
 }
 
 legend {
@@ -249,7 +318,11 @@ legend {
 
 .row-label {
   width: 56px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .grow {
@@ -269,8 +342,11 @@ legend {
   text-overflow: ellipsis;
 }
 
+/* Narrow by default, but still able to give ground before a row overflows. */
 .field-narrow {
   width: 56px;
+  flex: 0 1 56px;
+  min-width: 36px;
 }
 
 /* --- menu bar ---------------------------------------------------------- */
@@ -380,6 +456,15 @@ legend {
   outline: none;
 }
 
+/* The pan tool, and any drag that is panning, shows the usual hand. */
+.canvas-area[data-panning] canvas {
+  cursor: grab;
+}
+
+.canvas-area[data-panning]:active canvas {
+  cursor: grabbing;
+}
+
 /* --- status bar -------------------------------------------------------- */
 
 .statusbar {
@@ -458,42 +543,159 @@ legend {
   bottom: 0;
 }
 
+/* --- colour chooser ---------------------------------------------------- */
+
+/*
+ * A dropdown that shows colours rather than their names. The trigger is a
+ * field, like the select it replaces; the menu hangs under it.
+ */
+.color-chooser {
+  position: relative;
+}
+
+.color-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 21px;
+  padding: 2px 4px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+}
+
+/* Held open, it stays pressed rather than popping back out. */
+.color-trigger[aria-expanded="true"] {
+  padding: 2px 4px;
+}
+
+.color-trigger-swatch {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 13px;
+  border: 1px solid var(--chrome-shadow);
+}
+
+/* The same solid triangle the panel disclosure uses, pointing down. */
+.color-trigger-caret {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--chrome-dark);
+}
+
+.color-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 1px);
+  left: 0;
+  width: 152px;
+  padding: 3px;
+  background: var(--chrome);
+}
+
+/* Hung from the right edge, for a trigger too near the sidebar's. */
+.color-menu.align-right {
+  left: auto;
+  right: 0;
+}
+
+.color-menu-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 3px;
+}
+
+.color-menu-extra {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 19px;
+  padding: 1px 4px;
+  text-align: left;
+}
+
+.color-menu-extra[aria-pressed="true"] {
+  padding: 2px 3px 0 5px;
+}
+
+.color-menu-extra .swatch {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 14px;
+}
+
 /* --- character grids --------------------------------------------------- */
 
 .char-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
-  gap: 1px;
+  /*
+   * Rows sit flush. Box-drawing glyphs are designed to tile, so any gap
+   * between rows breaks the lines they are meant to form.
+   */
+  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+  /*
+   * Rows keep their own height. The grid is a fixed height, and letting
+   * the tracks stretch into whatever is left over spaced out a short
+   * result list -- the Recent group most of all.
+   */
+  grid-auto-rows: 19px;
+  align-content: start;
+  gap: 0;
   overflow-y: auto;
+  /*
+   * Set here rather than on the cells: the grid carries the font and the
+   * colours the plate would draw these characters in, and a declaration on
+   * the cell itself would beat what it inherits.
+   */
+  font-family: var(--mono-font);
   background: var(--field);
   border: 1px solid;
   border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
 }
 
+/*
+ * The cells take the grid's colours rather than the chrome's: the grid is
+ * painted in the brush's own foreground over its own background, so a
+ * character is seen the way it will land on the plate.
+ */
 .char-cell {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 26px;
+  height: 19px;
   min-height: 0;
   padding: 0;
-  background: var(--field);
+  background: transparent;
+  color: inherit;
   border: none;
   box-shadow: none;
-  font-family: var(--mono-font);
   font-size: 15px;
   line-height: 1;
   overflow: hidden;
 }
 
+/*
+ * Hover and the chosen cell are marked with a ring rather than a fill,
+ * which would paint over the colours the grid is there to show. Pale
+ * outside, dark inside, so the ring reads on light and dark alike.
+ */
 .char-cell:hover {
-  background: var(--chrome-face);
+  outline: 1px solid var(--chrome-dark);
+  outline-offset: -1px;
 }
 
 .char-cell[aria-pressed="true"] {
   padding: 0;
-  background: var(--highlight);
-  color: var(--highlight-text);
+  outline: 2px solid var(--chrome-dark);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 1px var(--chrome-light);
 }
 
 /* --- hotkey bar -------------------------------------------------------- */
@@ -575,16 +777,28 @@ legend {
   height: 18px;
   min-height: 0;
   padding: 0;
-  font-family: var(--mono-font);
-  font-size: 11px;
-  line-height: 1;
 }
 
 .icon-button {
   width: 24px;
   height: 21px;
   padding: 0;
-  font-family: var(--mono-font);
+}
+
+/* Every icon button centres its drawing and nothing else. */
+.layer-toggle,
+.icon-button,
+.tool-size-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layer-toggle svg,
+.icon-button svg,
+.tool-size-step svg,
+.panel-title svg {
+  display: block;
 }
 
 .muted {

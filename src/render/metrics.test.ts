@@ -4,10 +4,12 @@ import {
   centerViewport,
   clampFont,
   clampZoom,
+  cssFamily,
   DEFAULT_FONT,
   fitZoom,
   fontString,
   gridPixelSize,
+  isMonospaced,
   MAX_ZOOM,
   MIN_ZOOM,
   measureCell,
@@ -26,7 +28,55 @@ const VIEWPORT: Viewport = { zoom: 1, offsetX: 0, offsetY: 0 };
 
 describe("fontString", () => {
   it("builds a canvas font string", () => {
-    expect(fontString({ ...DEFAULT_FONT, size: 14, family: "Courier" })).toBe("14px Courier");
+    expect(fontString({ ...DEFAULT_FONT, size: 14, family: "Courier" })).toBe('14px "Courier"');
+  });
+
+  it("leaves a stack and a generic keyword alone", () => {
+    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "Menlo, Consolas, monospace" })).toBe(
+      "12px Menlo, Consolas, monospace",
+    );
+    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "monospace" })).toBe("12px monospace");
+  });
+});
+
+describe("cssFamily", () => {
+  it("quotes a name a bare identifier could not spell", () => {
+    // `16px IBM 3270` is invalid CSS: an identifier cannot start with a
+    // digit, so the whole declaration is dropped and the font never changes.
+    expect(cssFamily("IBM 3270")).toBe('"IBM 3270"');
+  });
+
+  it("escapes a quote inside a name", () => {
+    expect(cssFamily('Odd "Face"')).toBe('"Odd \\"Face\\""');
+  });
+
+  it("falls back to monospace when there is no name at all", () => {
+    expect(cssFamily("  ")).toBe("monospace");
+  });
+});
+
+describe("isMonospaced", () => {
+  /** A measurer that gives one family a fixed advance and the rest a varying one. */
+  function pitchMeasurer(fixed: string): TextMeasurer {
+    return {
+      font: "",
+      measureText(text: string) {
+        if (this.font.includes(fixed)) return { width: 9 };
+        return { width: text === "i" ? 4 : 12 };
+      },
+    };
+  }
+
+  it("is true for a family that draws every glyph on one advance", () => {
+    expect(isMonospaced("Fixed Face", pitchMeasurer("Fixed Face"))).toBe(true);
+  });
+
+  it("is false for a proportional one", () => {
+    expect(isMonospaced("Wide Face", pitchMeasurer("Fixed Face"))).toBe(false);
+  });
+
+  it("is false when nothing can be measured", () => {
+    expect(isMonospaced("Missing", { font: "", measureText: () => ({ width: 0 }) })).toBe(false);
   });
 });
 

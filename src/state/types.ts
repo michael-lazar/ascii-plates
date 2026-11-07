@@ -13,18 +13,23 @@ import type { HotkeySet } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import type { Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
+import type { ShapeKind, ShapeStyle } from "@/core/shapes";
 import type { FontSpec, Viewport } from "@/render/metrics";
 
 export type ToolId =
   | "type"
   | "brush"
   | "line"
+  | "box"
+  | "ellipse"
   | "fill"
   | "erase"
+  | "stamp"
   | "select"
   | "lasso"
   | "dropper"
-  | "crop";
+  | "crop"
+  | "pan";
 
 export interface ToolDef {
   id: ToolId;
@@ -34,17 +39,49 @@ export interface ToolDef {
   hint: string;
 }
 
+/**
+ * The drawing tools come first.
+ *
+ * Only the first nine get a Ctrl+digit accelerator, so the order decides
+ * which ones have a number: the tools a drawing session lives in. The rest
+ * keep their letter, which is the shortcut that was always there.
+ */
 export const TOOLS: readonly ToolDef[] = [
   { id: "type", name: "Type", key: "t", hint: "Click a cell, then type" },
   { id: "brush", name: "Brush", key: "b", hint: "Drag to paint; shift-click to line" },
   { id: "line", name: "Line", key: "l", hint: "Drag from one end to the other" },
+  { id: "box", name: "Box", key: "r", hint: "Drag out a rectangle; shift for a square" },
+  { id: "ellipse", name: "Ellipse", key: "o", hint: "Drag out an ellipse; shift for a circle" },
   { id: "fill", name: "Fill", key: "g", hint: "Click to flood fill matching cells" },
   { id: "erase", name: "Erase", key: "e", hint: "Drag to clear cells" },
+  { id: "stamp", name: "Stamp", key: "p", hint: "Click to stamp what was last copied" },
   { id: "select", name: "Select", key: "s", hint: "Drag a box; drag inside it to move" },
   { id: "lasso", name: "Lasso", key: "q", hint: "Trace a shape to select it" },
   { id: "dropper", name: "Dropper", key: "i", hint: "Click to pick up a cell" },
   { id: "crop", name: "Crop", key: "c", hint: "Drag a box, then Enter to crop" },
+  { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view; space-drag does this too" },
 ];
+
+/**
+ * The shape a tool drags out, or null when it is not a shape tool.
+ * The two ids line up with the two shapes, which keeps the mapping honest.
+ */
+export function shapeFor(tool: ToolId): ShapeKind | null {
+  return tool === "box" || tool === "ellipse" ? tool : null;
+}
+
+/**
+ * Whether the size control has anything to do, given the tool and the
+ * shape style.
+ *
+ * It is the width of a stroke, so it belongs to the tools that draw one.
+ * A filled shape has no stroke -- its extent is the box that was dragged --
+ * and nothing else on the toolbar writes a run of cells at all.
+ */
+export function usesToolSize(tool: ToolId, shapeStyle: ShapeStyle): boolean {
+  if (tool === "brush" || tool === "erase" || tool === "line") return true;
+  return shapeFor(tool) !== null && shapeStyle === "outline";
+}
 
 /** Which parts of a cell a paint operation writes. */
 export interface ApplyFlags {
@@ -89,6 +126,10 @@ export interface EditorState {
 
   tool: ToolId;
   brush: Brush;
+  /** Whether the box and ellipse tools draw an edge or a solid. */
+  shapeStyle: ShapeStyle;
+  /** The nib a stroke is drawn with, in cells across. */
+  toolSize: number;
   apply: ApplyFlags;
   selection: Selection | null;
   cursor: Point;
@@ -113,8 +154,31 @@ export interface EditorState {
 }
 
 export type DragState =
+  /**
+   * A press in the Type tool, before it is known whether it is a click or
+   * the start of a drag. Draws nothing: moving off the pressed cell turns
+   * it into a marquee and switches to Select, releasing on it does not.
+   */
+  | { kind: "typePress"; from: Point }
   | { kind: "paint"; last: Point; erasing: boolean }
   | { kind: "line"; from: Point; to: Point; erasing: boolean }
+  | {
+      kind: "shape";
+      shape: ShapeKind;
+      from: Point;
+      to: Point;
+      /** Shift held: the bounding box is squared off on screen. */
+      square: boolean;
+      /**
+       * A cell's width over its height, taken when the drag began.
+       *
+       * Carried on the drag rather than looked up twice, so the preview and
+       * the shape that finally lands cannot disagree about what "square"
+       * means.
+       */
+      aspect: number;
+      erasing: boolean;
+    }
   | { kind: "marquee"; from: Point; to: Point; mode: SelectionMode }
   | { kind: "lasso"; points: Point[]; mode: SelectionMode }
   | {

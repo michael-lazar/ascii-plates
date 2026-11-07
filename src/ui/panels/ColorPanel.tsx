@@ -1,5 +1,6 @@
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, resolveColor } from "@/core/colors";
 import { getTheme, PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
+import { ColorChooser } from "@/ui/ColorChooser";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Panel } from "@/ui/panels/Panel";
 
@@ -167,38 +168,27 @@ export function ColorPanel(): React.ReactElement {
 
       <div className="row">
         <span className="row-label">Canvas</span>
-        <select
-          className="grow"
-          aria-label="Canvas default foreground"
-          title="Canvas default foreground"
+        <ColorChooser
+          label="Canvas default foreground"
           value={plate.defaultFg}
-          onChange={(event) => {
-            store.setDefaultColor("fg", Number(event.target.value));
+          theme={theme}
+          channel="fg"
+          onChange={(color) => {
+            store.setDefaultColor("fg", color);
           }}
-        >
-          <option value={COLOR_DEFAULT}>Fg: default</option>
-          {PALETTE_SLOT_NAMES.map((name, index) => (
-            <option key={name} value={index}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
-          className="grow"
-          aria-label="Canvas default background"
-          title="Canvas default background"
+        />
+        <ColorChooser
+          label="Canvas default background"
           value={plate.defaultBg}
-          onChange={(event) => {
-            store.setDefaultColor("bg", Number(event.target.value));
+          theme={theme}
+          channel="bg"
+          // The second of the pair sits in the right half of the row, and
+          // the menu is wider than the trigger it hangs from.
+          align="right"
+          onChange={(color) => {
+            store.setDefaultColor("bg", color);
           }}
-        >
-          <option value={COLOR_DEFAULT}>Bg: default</option>
-          {PALETTE_SLOT_NAMES.map((name, index) => (
-            <option key={name} value={index}>
-              {name}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       <div className="row">

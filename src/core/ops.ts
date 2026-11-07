@@ -31,13 +31,15 @@ export function clampDimension(value: number): number {
   return Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, Math.round(value)));
 }
 
-/** Keep the border inset from collapsing the plate or escaping its edges. */
+/**
+ * Keep the border inset from collapsing the plate or escaping its edges.
+ * A centred border needs two columns and two rows to draw, so the inset can
+ * never eat more than that leaves.
+ */
 function clampInset(plate: Plate): void {
   const { inset } = plate.border;
-  inset.left = Math.max(0, Math.min(inset.left, Math.max(0, plate.width - 2)));
-  inset.right = Math.max(0, Math.min(inset.right, Math.max(0, plate.width - 2 - inset.left)));
-  inset.top = Math.max(0, Math.min(inset.top, Math.max(0, plate.height - 2)));
-  inset.bottom = Math.max(0, Math.min(inset.bottom, Math.max(0, plate.height - 2 - inset.top)));
+  inset.x = Math.max(0, Math.min(inset.x, Math.floor(Math.max(0, plate.width - 2) / 2)));
+  inset.y = Math.max(0, Math.min(inset.y, Math.floor(Math.max(0, plate.height - 2) / 2)));
 }
 
 /** Resize the canvas, anchoring existing art at the top-left. */
@@ -67,12 +69,13 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
       grid: copyRegion(layer.grid, rect.x, rect.y, w, h),
       mask: cropMask(layer, rect, w, h),
     }));
-    // The border keeps its distance from the new edges where it can.
+    // The border keeps its distance from the new edges where it can. A
+    // centred border has one margin per axis, so it follows whichever side
+    // the crop brought closest.
+    const { inset } = plate.border;
     draft.border.inset = {
-      top: Math.max(0, plate.border.inset.top - rect.y),
-      left: Math.max(0, plate.border.inset.left - rect.x),
-      bottom: Math.max(0, plate.border.inset.bottom - (plate.height - rect.y - rect.height)),
-      right: Math.max(0, plate.border.inset.right - (plate.width - rect.x - rect.width)),
+      x: Math.max(0, Math.min(inset.x - rect.x, inset.x - (plate.width - rect.x - rect.width))),
+      y: Math.max(0, Math.min(inset.y - rect.y, inset.y - (plate.height - rect.y - rect.height))),
     };
     clampInset(draft);
   });

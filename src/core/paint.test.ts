@@ -17,7 +17,7 @@ import {
   stampGrid,
 } from "@/core/paint";
 import { activeLayer, compositePlate, createPlate, type Plate } from "@/core/plate";
-import { rectSelection, selectAll } from "@/core/selection";
+import { linePoints, rectSelection, selectAll } from "@/core/selection";
 
 const INK: Cell = { char: "a", fg: 1, bg: 2 };
 
@@ -142,6 +142,81 @@ describe("paintLine", () => {
   });
 });
 
+describe("the drawable region", () => {
+  /** A plate with its border shown, as a new document has. */
+  function bordered(width = 20, height = 12) {
+    const plate = createPlate(width, height);
+    plate.border.enabled = true;
+    plate.border.inset = { x: 4, y: 2 };
+    const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
+    return { plate, ctx, tx: new Transaction(plate) };
+  }
+
+  it("refuses cells outside the border, which the title and caption own", () => {
+    const { ctx } = bordered();
+
+    // The border sits at x=4..15, y=2..9; art lives strictly inside it.
+    expect(canPaint(ctx, 0, 0)).toBe(false);
+    expect(canPaint(ctx, 4, 2)).toBe(false); // on the border itself
+    expect(canPaint(ctx, 5, 3)).toBe(true); // first interior cell
+    expect(canPaint(ctx, 14, 8)).toBe(true); // last interior cell
+    expect(canPaint(ctx, 15, 9)).toBe(false); // on the border again
+  });
+
+  it("will not paint into the margin", () => {
+    const { plate, ctx, tx } = bordered();
+
+    paintCell(tx, ctx, 1, 1, INK);
+
+    expect(getCell(activeLayer(plate).grid, 1, 1).char).toBe(EMPTY);
+  });
+
+  it("stops a fill escaping into the margin", () => {
+    const { plate, ctx, tx } = bordered();
+
+    floodFill(tx, ctx, 6, 4, INK);
+
+    // The fill covers the interior and nothing beyond it.
+    expect(getCell(activeLayer(plate).grid, 5, 3).char).toBe("a");
+    expect(getCell(activeLayer(plate).grid, 4, 2).char).toBe(EMPTY);
+    expect(getCell(activeLayer(plate).grid, 0, 0).char).toBe(EMPTY);
+  });
+
+  it("clips a stroke at the border rather than stopping at it", () => {
+    const { plate, ctx, tx } = bordered();
+
+    // A run straight across the plate, starting and ending in the margin.
+    paintRun(
+      tx,
+      ctx,
+      Array.from({ length: 20 }, (_, x) => ({ x, y: 5 })),
+      () => INK,
+    );
+
+    const grid = activeLayer(plate).grid;
+    expect(getCell(grid, 2, 5).char).toBe(EMPTY);
+    expect(getCell(grid, 5, 5).char).toBe("a");
+    expect(getCell(grid, 14, 5).char).toBe("a");
+    expect(getCell(grid, 17, 5).char).toBe(EMPTY);
+  });
+
+  it("opens the whole canvas once the border is hidden", () => {
+    const { plate, ctx } = bordered();
+    plate.border.enabled = false;
+
+    expect(canPaint(ctx, 0, 0)).toBe(true);
+    expect(canPaint(ctx, 19, 11)).toBe(true);
+  });
+
+  it("falls back to the whole canvas when the border leaves no interior", () => {
+    const { plate, ctx } = bordered(6, 4);
+    plate.border.inset = { x: 2, y: 1 };
+
+    // A 2x2 border has no inside; refusing everything would be useless.
+    expect(canPaint(ctx, 0, 0)).toBe(true);
+  });
+});
+
 describe("floodFill", () => {
   it("fills a contiguous region of matching cells", () => {
     const { plate, ctx, tx } = setup(4, 2);
@@ -184,6 +259,63 @@ describe("floodFill", () => {
     // The recolored blank at x=1 is a different cell, so the fill stops.
     expect(row(plate, 0)).toBe("a...");
   });
+
+  describe("with a double-width character", () => {
+    const WIDE: Cell = { char: "漢", fg: 1, bg: 2 };
+
+    it("phases the columns on the cell that was clicked", () => {
+      const { plate, ctx, tx } = setup(6, 1);
+
+      // Clicking column 1 puts the glyphs on the odd columns, not the even
+      // ones a left-to-right run would have chosen.
+      floodFill(tx, ctx, 1, 0, WIDE);
+
+      expect(row(plate, 0)).toBe(".漢>漢>.");
+    });
+
+    it("keeps the same phase on every row", () => {
+      const { plate, ctx, tx } = setup(6, 2);
+      // A notch on the second row would otherwise restart the phase there.
+      setCell(activeLayer(plate).grid, 0, 1, { char: "#", fg: 1, bg: 2 });
+
+      floodFill(tx, ctx, 0, 0, WIDE);
+
+      expect(row(plate, 0)).toBe("漢>漢>漢>");
+      // Row 1 starts at column 1, but the glyphs stay on the even columns.
+      expect(row(plate, 1)).toBe("#.漢>漢>");
+    });
+
+    it("will not place a glyph whose second column is outside the region", () => {
+      const { plate, ctx, tx } = setup(4, 1);
+      // The region is columns 0 and 1 only; column 2 is something else.
+      setCell(activeLayer(plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+      setCell(activeLayer(plate).grid, 1, 0, { char: "#", fg: 1, bg: 2 });
+
+      floodFill(tx, ctx, 0, 0, WIDE);
+
+      // Column 0 is empty and in the region, but column 1 is not, so
+      // placing the glyph would overwrite it. Leave column 0 alone.
+      expect(row(plate, 0)).toBe(".##.");
+    });
+
+    it("leaves an odd trailing column rather than half-covering it", () => {
+      const { plate, ctx, tx } = setup(5, 1);
+
+      expect(floodFill(tx, ctx, 0, 0, WIDE)).toBe(2);
+
+      expect(row(plate, 0)).toBe("漢>漢>.");
+    });
+
+    it("stays inside the selection", () => {
+      const { plate, ctx, tx } = setup(6, 1);
+      ctx.selection = rectSelection({ x: 0, y: 0, width: 3, height: 1 }, 6, 1);
+
+      floodFill(tx, ctx, 0, 0, WIDE);
+
+      // Only one glyph fits in three columns without spilling out.
+      expect(row(plate, 0)).toBe("漢>....");
+    });
+  });
 });
 
 describe("paintRun", () => {
@@ -193,6 +325,39 @@ describe("paintRun", () => {
     const points = Array.from({ length: 9 }, (_, x) => ({ x, y: 0 }));
     expect(paintRun(tx, ctx, points, () => wide)).toBe(4);
     expect(row(plate, 0)).toBe("漢>漢>漢>漢>.");
+  });
+
+  it("leaves no gaps when the stroke travels leftwards", () => {
+    // A shallow leftward drag walks a row in descending columns. Treating
+    // "left of the last column" as already covered dropped all of them.
+    const { plate, ctx, tx } = setup(6, 2);
+    const points = linePoints(5, 0, 0, 1);
+
+    paintRun(tx, ctx, points, () => INK);
+
+    // The line starts at the right of row 0 and ends at the left of row 1.
+    expect(row(plate, 0)).toBe("...aaa");
+    expect(row(plate, 1)).toBe("aaa...");
+  });
+
+  it("leaves no gaps travelling leftwards and upwards", () => {
+    const { plate, ctx, tx } = setup(6, 2);
+
+    paintRun(tx, ctx, linePoints(5, 1, 0, 0), () => INK);
+
+    expect(row(plate, 0)).toBe("aaa...");
+    expect(row(plate, 1)).toBe("...aaa");
+  });
+
+  it("still spaces a wide brush travelling leftwards", () => {
+    const { plate, ctx, tx } = setup(8, 1);
+    const wide: Cell = { char: "漢", fg: 1, bg: 2 };
+    const points = Array.from({ length: 8 }, (_, i) => ({ x: 7 - i, y: 0 }));
+
+    paintRun(tx, ctx, points, () => wide);
+
+    // Each glyph stands clear of the one before it rather than detaching it.
+    expect(row(plate, 0)).toBe("漢>漢>漢>漢>");
   });
 
   it("steps one column for a narrow brush", () => {

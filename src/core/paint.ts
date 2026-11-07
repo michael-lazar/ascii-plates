@@ -23,7 +23,7 @@ import {
 import type { Transaction } from "@/core/history";
 import type { LayerId } from "@/core/layer";
 import { maskAllows } from "@/core/layer";
-import { findLayer, type Plate } from "@/core/plate";
+import { drawableRect, findLayer, type Plate } from "@/core/plate";
 import { linePoints, type Selection, selectionContains } from "@/core/selection";
 
 export const ERASED: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
@@ -37,12 +37,20 @@ export interface PaintContext {
   selection: Selection | null;
 }
 
-/** True when a cell may be written: in bounds, inside the selection, unmasked. */
+/**
+ * True when a cell may be written: inside the drawable region, inside the
+ * selection, unmasked, on an unlocked layer.
+ */
 export function canPaint(ctx: PaintContext, x: number, y: number): boolean {
   const layer = findLayer(ctx.plate, ctx.layerId);
   if (!layer || layer.locked || !inBounds(layer.grid, x, y)) return false;
+  if (!withinRect(drawableRect(ctx.plate), x, y)) return false;
   if (!maskAllows(layer, x, y)) return false;
   return selectionContains(ctx.selection, x, y);
+}
+
+function withinRect(rect: Rect, x: number, y: number): boolean {
+  return x >= rect.x && y >= rect.y && x < rect.x + rect.width && y < rect.y + rect.height;
 }
 
 /**
@@ -88,6 +96,11 @@ export function eraseCell(tx: Transaction, ctx: PaintContext, x: number, y: numb
  * and each stamp would detach the one before it, leaving only the last.
  * `cellFor` is consulted per position, so a stroke that only changes colour
  * can keep whatever character it passes over.
+ *
+ * The spacing is measured as a distance, not as a left-to-right frontier:
+ * a stroke heading leftwards walks a row in descending columns, and
+ * treating "before the last column painted" as already covered dropped
+ * every one of them.
  */
 export function paintRun(
   tx: Transaction,
@@ -96,20 +109,50 @@ export function paintRun(
   cellFor: (x: number, y: number) => Cell,
 ): number {
   let painted = 0;
-  let lastX = Number.NEGATIVE_INFINITY;
-  let lastY = Number.NaN;
-
-  for (const p of points) {
-    // Skip positions still covered by the previous glyph on this row.
-    if (p.y === lastY && p.x < lastX) continue;
-
-    const cell = cellFor(p.x, p.y);
-    if (!paintCell(tx, ctx, p.x, p.y, cell)) continue;
-    painted++;
-    lastX = p.x + cellWidth(cell.char);
-    lastY = p.y;
+  for (const { x, y, cell } of runPositions(ctx, points, cellFor)) {
+    if (paintCell(tx, ctx, x, y, cell)) painted++;
   }
   return painted;
+}
+
+/** Whether a cell could be written here, which is what paintCell asks. */
+export function canPlace(ctx: PaintContext, x: number, y: number, cell: Cell): boolean {
+  if (!canPaint(ctx, x, y)) return false;
+  return cellWidth(cell.char) !== 2 || canPaint(ctx, x + 1, y);
+}
+
+/**
+ * The positions along a run that actually take a glyph, with the glyph.
+ *
+ * Shared with the drag preview, so what you are shown before releasing is
+ * laid out by exactly the rule that writes it -- including the places a
+ * run declines to write, which must not reserve space for a glyph that
+ * never lands.
+ */
+export function runPositions(
+  ctx: PaintContext,
+  points: ReadonlyArray<{ x: number; y: number }>,
+  cellFor: (x: number, y: number) => Cell,
+): Array<{ x: number; y: number; cell: Cell }> {
+  const out: Array<{ x: number; y: number; cell: Cell }> = [];
+  let lastX = Number.NaN;
+  let lastY = Number.NaN;
+  let lastWidth = 1;
+
+  for (const p of points) {
+    // Skip positions the previous glyph on this row already covers, in
+    // whichever direction the stroke is travelling.
+    if (p.y === lastY && Math.abs(p.x - lastX) < lastWidth) continue;
+
+    const cell = cellFor(p.x, p.y);
+    if (!canPlace(ctx, p.x, p.y, cell)) continue;
+
+    out.push({ x: p.x, y: p.y, cell });
+    lastX = p.x;
+    lastY = p.y;
+    lastWidth = cellWidth(cell.char);
+  }
+  return out;
 }
 
 /** Paint a straight run of cells between two points. */
@@ -176,12 +219,38 @@ function fillRegion(
 }
 
 /**
+ * Lay a double-width glyph over a filled region.
+ *
+ * Two things matter, and neither falls out of a plain left-to-right run.
+ * The columns are phased on the cell that was clicked rather than on each
+ * row's left edge, so the fill lines up with where the pointer went and
+ * stays in step from row to row. And a glyph is only placed when both of
+ * its columns are inside the region, so a fill never reaches out and
+ * overwrites a neighbour that was not part of it.
+ */
+function fillWide(
+  tx: Transaction,
+  ctx: PaintContext,
+  region: ReadonlyArray<{ x: number; y: number }>,
+  anchorColumn: number,
+  cell: Cell,
+): number {
+  const inRegion = new Set(region.map((p) => `${p.x},${p.y}`));
+  let painted = 0;
+
+  for (const p of region) {
+    if (Math.abs((p.x - anchorColumn) % 2) !== 0) continue;
+    if (!inRegion.has(`${p.x + 1},${p.y}`)) continue;
+    if (paintCell(tx, ctx, p.x, p.y, cell)) painted++;
+  }
+  return painted;
+}
+
+/**
  * Flood fill the contiguous run of identical cells containing (x, y).
  *
  * Matching is against the active layer's own cells, not the composite, so
- * fill replaces what you can actually edit. A double-width fill character
- * steps two columns at a time, leaving odd trailing columns untouched
- * rather than half-covered.
+ * fill replaces what you can actually edit.
  */
 export function floodFill(
   tx: Transaction,
@@ -195,6 +264,7 @@ export function floodFill(
   if (sameCell(getCell(layer.grid, x, y), cell)) return 0;
 
   const region = fillRegion(ctx, layer.grid, x, y);
+  if (cellWidth(cell.char) === 2) return fillWide(tx, ctx, region, x, cell);
   return paintRun(tx, ctx, region, () => cell);
 }
 

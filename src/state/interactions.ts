@@ -6,15 +6,15 @@
  * store, and can be tested without a DOM.
  */
 
-import { anchorX, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
+import { anchorX, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
+import { strokeCells } from "@/core/nib";
 import {
   copySelection,
   eraseCell,
   eraseSelection,
   floodFill,
   type PaintContext,
-  paintCell,
   paintRun,
   sampleCell,
   stampGrid,
@@ -22,7 +22,6 @@ import {
 import { activeLayer } from "@/core/plate";
 import {
   combineSelection,
-  linePoints,
   polygonSelection,
   rectFromPoints,
   rectSelection,
@@ -30,6 +29,7 @@ import {
   selectionContains,
   translateSelection,
 } from "@/core/selection";
+import { shapeRect, shapeStrokePoints } from "@/core/shapes";
 import type { EditorStore } from "@/state/store";
 import type { Point } from "@/state/types";
 
@@ -46,28 +46,25 @@ export interface PointerInfo {
   accelKey: boolean;
   /** Space held, which pans regardless of the active tool. */
   spaceKey: boolean;
+  /** A cell's width over its height, so a shape can be squared on screen. */
+  cellAspect: number;
 }
+
+/**
+ * How far outside the plate a shape drag may reach, in cells.
+ *
+ * A shape larger than the canvas is a reasonable thing to draw -- an arc
+ * across a plate is a slice of a circle much bigger than it -- so a shape
+ * drag is not pinned to the edge the way a selection is. It is pinned to
+ * something, though: a pointer dragged onto a second monitor should not
+ * describe a bounding box the size of a county.
+ */
+const SHAPE_REACH = 512;
 
 function selectionMode(info: PointerInfo): SelectionMode {
   if (info.shiftKey) return "add";
   if (info.altKey) return "subtract";
   return "replace";
-}
-
-/** Erase only the cells a floating grid actually covers. */
-function clearFloating(tx: Transaction, ctx: PaintContext, floating: Grid, at: Point): void {
-  for (let y = 0; y < floating.height; y++) {
-    for (let x = 0; x < floating.width; x++) {
-      const cell = getCell(floating, x, y);
-      if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
-      eraseCell(tx, ctx, at.x + x, at.y + y);
-    }
-  }
-}
-
-/** A paint context that ignores the selection, for writing outside it. */
-function unclipped(store: EditorStore): PaintContext {
-  return { ...store.context(), selection: null };
 }
 
 export function pointerDown(store: EditorStore, info: PointerInfo): void {
@@ -90,6 +87,9 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // Clicking the tail of a wide glyph addresses the glyph itself.
       const x = anchorX(activeLayer(plate).grid, cell.x, cell.y);
       store.setCursor(x, cell.y);
+      // Held and dragged, this becomes a selection instead. Nothing is
+      // drawn for the press itself, so a plain click looks like a click.
+      store.set({ drag: { kind: "typePress", from: cell } });
       return;
     }
 
@@ -114,10 +114,35 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       store.set({ drag: { kind: "line", from: cell, to: cell, erasing } });
       return;
 
+    case "box":
+    case "ellipse": {
+      // The two tool ids are the two shape kinds, so the tool is the shape.
+      // The corners are not pinned to the plate: a shape may be bigger than
+      // the canvas, and only the part that lands on it is written.
+      const corner = clampToShapeReach(info.cell, plate.width, plate.height);
+      store.set({
+        drag: {
+          kind: "shape",
+          shape: state.tool,
+          from: corner,
+          to: corner,
+          square: info.shiftKey,
+          aspect: info.cellAspect,
+          erasing,
+        },
+      });
+      return;
+    }
+
+    case "stamp":
+      store.stamp(cell);
+      return;
+
     case "fill": {
-      store.edit("Fill", (tx, ctx) => {
+      const filled = store.edit("Fill", (tx, ctx) => {
         floodFill(tx, ctx, cell.x, cell.y, store.brushCell(store.cellAt(cell.x, cell.y)));
       });
+      if (filled) store.noteBrushPlaced();
       return;
     }
 
@@ -141,16 +166,28 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
         beginMove(store, cell);
         return;
       }
-      store.set(
-        state.tool === "select"
-          ? { drag: { kind: "marquee", from: cell, to: cell, mode: selectionMode(info) } }
-          : { drag: { kind: "lasso", points: [cell], mode: selectionMode(info) } },
-      );
+      const mode = selectionMode(info);
+      store.set({
+        // A replacing gesture has already decided the old selection is
+        // gone, so it goes now rather than on release: leaving its ants
+        // crawling under the one being dragged reads as two selections.
+        selection: mode === "replace" ? null : state.selection,
+        drag:
+          state.tool === "select"
+            ? { kind: "marquee", from: cell, to: cell, mode }
+            : { kind: "lasso", points: [cell], mode },
+      });
       return;
     }
 
     case "crop":
       store.set({ drag: { kind: "crop", from: cell, to: cell } });
+      return;
+
+    case "pan":
+      store.set({
+        drag: { kind: "pan", from: { x: info.px, y: info.py }, origin: state.viewport },
+      });
       return;
   }
 }
@@ -167,6 +204,17 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
   const cell = clampToPlate(info.cell, plate.width, plate.height);
 
   switch (drag.kind) {
+    case "typePress": {
+      // Moving off the pressed cell means a selection was wanted.
+      if (cell.x === drag.from.x && cell.y === drag.from.y) return;
+      store.set({
+        tool: "select",
+        selection: null,
+        drag: { kind: "marquee", from: drag.from, to: cell, mode: "replace" },
+      });
+      return;
+    }
+
     case "pan": {
       store.set({
         viewport: {
@@ -193,6 +241,16 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       store.set({ drag: { ...drag, to: cell } });
       return;
 
+    case "shape":
+      store.set({
+        drag: {
+          ...drag,
+          to: clampToShapeReach(info.cell, plate.width, plate.height),
+          square: info.shiftKey,
+        },
+      });
+      return;
+
     case "marquee": {
       store.set({ drag: { ...drag, to: cell } });
       return;
@@ -212,15 +270,10 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       };
       if (target.x === drag.at.x && target.y === drag.at.y) return;
 
-      const tx = store.stroke();
-      if (!tx) return;
-      const ctx = unclipped(store);
-      clearFloating(tx, ctx, drag.floating, drag.at);
-      stampGrid(tx, ctx, drag.floating, target.x, target.y, "transparent");
-
+      // Only the preview moves; the layer is written once, on release.
       const dx = target.x - drag.base.bounds.x;
       const dy = target.y - drag.base.bounds.y;
-      store.touch({
+      store.set({
         drag: { ...drag, to: cell, at: target },
         selection: translateSelection(drag.base, dx, dy),
       });
@@ -241,25 +294,73 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       store.set({ drag: null });
       return;
 
-    case "paint":
+    case "paint": {
       store.set({ drag: null });
-      store.endStroke(drag.erasing ? "Erase" : "Paint");
-      return;
-
-    case "move":
-      store.set({ drag: null });
-      store.endStroke("Move");
-      return;
-
-    case "line": {
-      store.set({ drag: null });
-      store.edit(drag.erasing ? "Erase line" : "Line", (tx, ctx) => {
-        strokeBetween(store, tx, ctx, drag.from, cell, drag.erasing);
-      });
+      const painted = store.endStroke(drag.erasing ? "Erase" : "Paint");
+      if (painted && !drag.erasing) store.noteBrushPlaced();
       return;
     }
 
+    case "move": {
+      // A press inside the selection that never moved is a click, not a
+      // drag: put the cells straight back and go back to typing.
+      if (drag.at.x === drag.base.bounds.x && drag.at.y === drag.base.bounds.y) {
+        store.cancelStroke();
+        returnToTyping(store, cell);
+        return;
+      }
+      const tx = store.stroke();
+      if (tx) {
+        // Set the cells down where the drag left them, writing outside the
+        // selection because the selection has travelled with them.
+        stampGrid(tx, store.unclippedContext(), drag.floating, drag.at.x, drag.at.y, "transparent");
+      }
+      store.set({ drag: null });
+      store.endStroke("Move");
+      return;
+    }
+
+    case "line": {
+      store.set({ drag: null });
+      const drawn = store.edit(drag.erasing ? "Erase line" : "Line", (tx, ctx) => {
+        strokeBetween(store, tx, ctx, drag.from, cell, drag.erasing);
+      });
+      if (drawn && !drag.erasing) store.noteBrushPlaced();
+      return;
+    }
+
+    case "shape": {
+      store.set({ drag: null });
+      const corner = clampToShapeReach(info.cell, plate.width, plate.height);
+      const rect = shapeRect(drag.from, corner, info.shiftKey, drag.aspect);
+      const points = shapeStrokePoints(
+        drag.shape,
+        state.shapeStyle,
+        rect,
+        state.toolSize,
+        plateRect(plate),
+      );
+      const name = drag.shape === "box" ? "Box" : "Ellipse";
+      const drawn = store.edit(drag.erasing ? `Erase ${name.toLowerCase()}` : name, (tx, ctx) => {
+        if (drag.erasing) {
+          for (const p of points) eraseCell(tx, ctx, p.x, p.y);
+          return;
+        }
+        paintRun(tx, ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)));
+      });
+      if (drawn && !drag.erasing) store.noteBrushPlaced();
+      return;
+    }
+
+    case "typePress":
+      store.set({ drag: null });
+      return;
+
     case "marquee": {
+      if (isBareClick(drag.mode, drag.from, cell)) {
+        returnToTyping(store, cell);
+        return;
+      }
       const rect = rectFromPoints(drag.from.x, drag.from.y, cell.x, cell.y);
       const next = rectSelection(rect, plate.width, plate.height);
       store.set({
@@ -270,6 +371,11 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     }
 
     case "lasso": {
+      const start = drag.points[0];
+      if (start && isBareClick(drag.mode, start, cell) && drag.points.length === 1) {
+        returnToTyping(store, cell);
+        return;
+      }
       const next = polygonSelection(drag.points, plate.width, plate.height);
       store.set({
         drag: null,
@@ -278,11 +384,40 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
-    case "crop":
-      // The rectangle stays up so it can be adjusted, then confirmed.
+    case "crop": {
+      // A press that never moved is a click, and a click should clear the
+      // pending rectangle rather than leave a one-cell crop armed for the
+      // next Enter. A real drag stays up so it can be confirmed.
+      if (drag.from.x === cell.x && drag.from.y === cell.y) {
+        store.set({ drag: null });
+        return;
+      }
       store.set({ drag: { ...drag, to: cell } });
       return;
+    }
   }
+}
+
+/**
+ * True when a selection gesture never left the cell it started on.
+ *
+ * Only for a plain press: holding shift or alt is a deliberate add or
+ * subtract, and a click with one of those held should still do that.
+ */
+function isBareClick(mode: SelectionMode, from: Point, to: Point): boolean {
+  return mode === "replace" && from.x === to.x && from.y === to.y;
+}
+
+/**
+ * Drop the selection and go back to typing at the clicked cell.
+ *
+ * Clicking without dragging reads as "put the cursor here", so the editor
+ * follows the intent rather than leaving a selection tool armed.
+ */
+function returnToTyping(store: EditorStore, cell: Point): void {
+  const grid = activeLayer(store.getState().plate).grid;
+  store.set({ drag: null, selection: null, tool: "type" });
+  store.setCursor(anchorX(grid, cell.x, cell.y), cell.y);
 }
 
 /** Confirm a pending crop rectangle. */
@@ -300,17 +435,23 @@ export function cancelDrag(store: EditorStore): void {
   store.set({ drag: null });
 }
 
+/**
+ * Lift the selection off the layer so it can be dragged.
+ *
+ * The cells are cut out once, here, and from then on they travel as a
+ * preview drawn over the scene. Nothing is written back until the drag
+ * ends -- writing on every move would stamp the floating cells into
+ * everything the pointer crossed on the way.
+ */
 function beginMove(store: EditorStore, cell: Point): void {
   const state = store.getState();
   const selection = state.selection!;
   const floating = copySelection(state.plate, state.plate.activeLayerId, selection);
 
   const tx = store.beginStroke();
-  // Lift the cells out, leaving the hole a move is expected to leave.
   eraseSelection(tx, store.context(), selection.bounds);
-  stampGrid(tx, unclipped(store), floating, selection.bounds.x, selection.bounds.y, "transparent");
 
-  store.set({
+  store.touch({
     drag: {
       kind: "move",
       from: cell,
@@ -329,8 +470,7 @@ function paintAt(
   cell: Point,
   erasing: boolean,
 ): void {
-  if (erasing) eraseCell(tx, ctx, cell.x, cell.y);
-  else paintCell(tx, ctx, cell.x, cell.y, store.brushCell(store.cellAt(cell.x, cell.y)));
+  strokeBetween(store, tx, ctx, cell, cell, erasing);
 }
 
 function strokeBetween(
@@ -341,7 +481,7 @@ function strokeBetween(
   to: Point,
   erasing: boolean,
 ): void {
-  const points = linePoints(from.x, from.y, to.x, to.y);
+  const points = strokeCells(from, to, store.getState().toolSize);
   if (erasing) {
     for (const p of points) eraseCell(tx, ctx, p.x, p.y);
     return;
@@ -354,6 +494,19 @@ function strokeBetween(
 
 function inPlate(point: Point, width: number, height: number): boolean {
   return point.x >= 0 && point.y >= 0 && point.x < width && point.y < height;
+}
+
+/** Clamp a shape drag's corner, which may sit well outside the plate. */
+function clampToShapeReach(point: Point, width: number, height: number): Point {
+  return {
+    x: Math.max(-SHAPE_REACH, Math.min(width - 1 + SHAPE_REACH, point.x)),
+    y: Math.max(-SHAPE_REACH, Math.min(height - 1 + SHAPE_REACH, point.y)),
+  };
+}
+
+/** The whole plate, as the clip a shape's cells are wanted within. */
+function plateRect(plate: { width: number; height: number }) {
+  return { x: 0, y: 0, width: plate.width, height: plate.height };
 }
 
 function clampToPlate(point: Point, width: number, height: number): Point {

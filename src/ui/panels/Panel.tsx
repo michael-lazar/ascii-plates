@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { CLOSED_ICON, OPEN_ICON } from "@/ui/icons";
 
 interface PanelProps {
   title: string;
@@ -25,7 +26,7 @@ export function Panel({ title, children, defaultOpen = true }: PanelProps): Reac
         }}
       >
         <span>{title}</span>
-        <span className="mono">{open ? "−" : "+"}</span>
+        {open ? OPEN_ICON : CLOSED_ICON}
       </button>
       {open ? (
         <div className="panel-body" id={bodyId}>

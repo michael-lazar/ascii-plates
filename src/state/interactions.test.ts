@@ -25,6 +25,9 @@ function at(x: number, y: number, overrides: Partial<PointerInfo> = {}): Pointer
     altKey: false,
     accelKey: false,
     spaceKey: false,
+    // Half as wide as it is tall, which is about what every monospace font
+    // measures and what the shape tools square a drag against.
+    cellAspect: 0.5,
     ...overrides,
   };
 }
@@ -184,6 +187,292 @@ describe("line tool", () => {
   });
 });
 
+describe("tool size", () => {
+  /** Every row of the active layer, so a stroke can be read as a picture. */
+  function rows(store: EditorStore): string[] {
+    const grid = activeLayer(store.getState().plate).grid;
+    return Array.from({ length: grid.height }, (_, y) => row(store, y));
+  }
+
+  it("paints a block rather than a cell when the nib is widened", () => {
+    const store = setup(6, 5);
+    store.setTool("brush");
+    store.setToolSize(3);
+
+    pointerDown(store, at(2, 2));
+    pointerUp(store, at(2, 2));
+    expect(rows(store)).toEqual(["......", ".aaa..", ".aaa..", ".aaa..", "......"]);
+  });
+
+  it("thickens a line", () => {
+    const store = setup(8, 5);
+    store.setTool("line");
+    store.setToolSize(3);
+
+    drag(store, [2, 2], [5, 2]);
+    expect(rows(store)).toEqual(["........", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "........"]);
+  });
+
+  it("leans an even nib down and to the right, having nowhere to centre it", () => {
+    const store = setup(6, 4);
+    store.setTool("line");
+    store.setToolSize(2);
+
+    drag(store, [1, 1], [4, 1]);
+    expect(rows(store)).toEqual(["......", ".aaaaa", ".aaaaa", "......"]);
+  });
+
+  it("thickens a shape's outline, centred on the edge it traced", () => {
+    const store = setup(11, 9);
+    store.setTool("box");
+    store.setToolSize(3);
+
+    drag(store, [2, 2], [8, 6]);
+    expect(rows(store)).toEqual([
+      "...........",
+      ".aaaaaaaaa.",
+      ".aaaaaaaaa.",
+      ".aaaaaaaaa.",
+      ".aaa...aaa.",
+      ".aaaaaaaaa.",
+      ".aaaaaaaaa.",
+      ".aaaaaaaaa.",
+      "...........",
+    ]);
+  });
+
+  it("leaves a filled shape alone, which has no stroke to widen", () => {
+    const store = setup(6, 4);
+    store.setTool("box");
+    store.setShapeStyle("fill");
+    store.setToolSize(3);
+
+    drag(store, [2, 1], [3, 2]);
+    expect(rows(store)).toEqual(["......", "..aa..", "..aa..", "......"]);
+  });
+
+  it("erases a block too", () => {
+    const store = setup(6, 4);
+    store.setTool("brush");
+    drag(store, [0, 0], [5, 0]);
+    drag(store, [0, 1], [5, 1]);
+    store.setTool("erase");
+    store.setToolSize(2);
+
+    pointerDown(store, at(2, 0));
+    pointerUp(store, at(2, 0));
+    expect(rows(store)).toEqual(["aa..aa", "aa..aa", "......", "......"]);
+  });
+
+  it("writes only what the plate will take", () => {
+    const store = setup(4, 3);
+    store.setTool("brush");
+    store.setToolSize(3);
+
+    pointerDown(store, at(0, 0));
+    pointerUp(store, at(0, 0));
+    expect(rows(store)).toEqual(["aa..", "aa..", "...."]);
+  });
+});
+
+describe("recent characters", () => {
+  it("records the brush after a stroke that painted something", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    expect(store.getState().prefs.recentChars).toEqual(["a"]);
+  });
+
+  it("records nothing for a stroke that could not write", () => {
+    const store = setup();
+    store.setTool("brush");
+    const layer = activeLayer(store.getState().plate);
+    store.setLayerLocked(layer.id, true);
+
+    drag(store, [0, 0], [2, 0]);
+    expect(store.getState().prefs.recentChars).toEqual([]);
+  });
+
+  it("records nothing for an erase, which places no character", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setBrushChar("z");
+    store.setTool("erase");
+
+    drag(store, [0, 0], [2, 0]);
+    expect(store.getState().prefs.recentChars).toEqual(["a"]);
+  });
+
+  it("records nothing for a stroke that only changes colour", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.setApply({ char: false });
+
+    drag(store, [0, 0], [2, 0]);
+    expect(store.getState().prefs.recentChars).toEqual([]);
+  });
+
+  it("records every character a typed run actually placed", () => {
+    const store = setup();
+    store.setCursor(0, 0);
+    store.typeText("abc");
+    // Newest first, which is the order that decides what falls off the end.
+    expect(store.getState().prefs.recentChars).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("box and ellipse tools", () => {
+  /** Every row of the active layer, so a shape can be read as a picture. */
+  function rows(store: EditorStore): string[] {
+    const grid = activeLayer(store.getState().plate).grid;
+    return Array.from({ length: grid.height }, (_, y) => row(store, y));
+  }
+
+  it("draws only on release, not while dragging", () => {
+    const store = setup(6, 4);
+    store.setTool("box");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(4, 3));
+    expect(rows(store)).toEqual(["......", "......", "......", "......"]);
+    pointerUp(store, at(4, 3));
+    expect(rows(store)).toEqual(["aaaaa.", "a...a.", "a...a.", "aaaaa."]);
+  });
+
+  it("fills the box when the style says so", () => {
+    const store = setup(6, 3);
+    store.setTool("box");
+    store.setShapeStyle("fill");
+    drag(store, [1, 0], [3, 2]);
+    expect(rows(store)).toEqual([".aaa..", ".aaa..", ".aaa.."]);
+  });
+
+  it("draws an ellipse inside the box it was dragged out in", () => {
+    const store = setup(7, 5);
+    store.setTool("ellipse");
+    drag(store, [0, 0], [6, 4]);
+    expect(rows(store)).toEqual([".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."]);
+  });
+
+  it("squares the box off to the eye, not to the cell count", () => {
+    const store = setup(8, 8);
+    store.setTool("box");
+    store.setShapeStyle("fill");
+    // Eight columns of travel is four cell heights across, so the square
+    // is four rows tall. Eight rows would draw a tall rectangle.
+    drag(store, [0, 0], [7, 1], { shiftKey: true });
+    expect(rows(store)).toEqual([
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "........",
+      "........",
+      "........",
+      "........",
+    ]);
+  });
+
+  it("keeps growing when the drag leaves the plate", () => {
+    const store = setup(6, 4);
+    store.setTool("box");
+    // Released well past the bottom-right corner: the shape is bigger than
+    // the canvas, and what lands is the part of it that is on the canvas.
+    drag(store, [1, 1], [40, 30]);
+    expect(rows(store)).toEqual(["......", ".aaaaa", ".a....", ".a...."]);
+  });
+
+  it("draws the arc of a circle that is mostly off the plate", () => {
+    const store = setup(8, 4);
+    store.setTool("ellipse");
+    drag(store, [1, 1], [20, 10]);
+    // The left shoulder of an ellipse two and a half plates wide.
+    expect(rows(store)).toEqual(["........", ".......a", "....aaa.", "..aa...."]);
+  });
+
+  it("erases on the right button instead of drawing", () => {
+    const store = setup(6, 3);
+    store.setTool("box");
+    store.setShapeStyle("fill");
+    drag(store, [0, 0], [5, 2]);
+
+    drag(store, [1, 0], [3, 2], { button: 2 });
+    expect(rows(store)).toEqual(["a...aa", "a...aa", "a...aa"]);
+  });
+
+  it("records one undo step for the whole shape", () => {
+    const store = setup(6, 3);
+    store.setTool("box");
+    drag(store, [0, 0], [5, 2]);
+    store.undo();
+    expect(rows(store)).toEqual(["......", "......", "......"]);
+  });
+
+  it("leaves nothing behind when the drag is cancelled", () => {
+    const store = setup(6, 3);
+    store.setTool("box");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(5, 2));
+    cancelDrag(store);
+    expect(store.getState().drag).toBeNull();
+    expect(rows(store)).toEqual(["......", "......", "......"]);
+  });
+});
+
+describe("stamp tool", () => {
+  it("stamps the clipboard where it is clicked", () => {
+    const store = setup(8, 3);
+    store.setTool("brush");
+    drag(store, [0, 0], [1, 0]);
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
+    store.copy();
+    store.clearSelection();
+
+    store.setTool("stamp");
+    pointerDown(store, at(4, 2));
+    expect(row(store, 2)).toBe("....aa..");
+  });
+
+  it("stamps again on the next click, rather than clipping to the last one", () => {
+    const store = setup(8, 3);
+    store.setTool("brush");
+    pointerDown(store, at(0, 0));
+    pointerUp(store, at(0, 0));
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 1, height: 1 }, 8, 3));
+    store.copy();
+    store.clearSelection();
+
+    store.setTool("stamp");
+    pointerDown(store, at(3, 1));
+    pointerDown(store, at(5, 1));
+    expect(row(store, 1)).toBe("...a.a..");
+    expect(store.getState().selection).toBeNull();
+  });
+
+  it("stamps outside the selection the block was copied from", () => {
+    const store = setup(8, 3);
+    store.setTool("brush");
+    drag(store, [0, 0], [1, 0]);
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
+    store.copy();
+    // The selection stays up, the way it does after a copy. The stamp goes
+    // where it is clicked rather than being pinned to where it came from.
+
+    store.setTool("stamp");
+    pointerDown(store, at(4, 2));
+    expect(row(store, 2)).toBe("....aa..");
+    expect(store.getState().selection).not.toBeNull();
+  });
+
+  it("says so rather than doing nothing when the clipboard is empty", () => {
+    const store = setup(8, 3);
+    store.setTool("stamp");
+    pointerDown(store, at(2, 1));
+    expect(row(store, 1)).toBe("........");
+    expect(store.getState().message).toMatch(/nothing to stamp/i);
+  });
+});
+
 describe("fill tool", () => {
   it("fills the contiguous region on press", () => {
     const store = setup(4, 2);
@@ -221,7 +510,7 @@ describe("dropper tool", () => {
 
   it("reads the composite, so it picks up the border", () => {
     const store = setup(8, 5);
-    store.setBorder({ enabled: true, inset: { top: 1, right: 1, bottom: 1, left: 1 } });
+    store.setBorder({ enabled: true, inset: { x: 1, y: 1 } });
     store.setTool("dropper");
     pointerDown(store, at(1, 1));
     expect(store.getState().brush.char).toBe("┌");
@@ -246,6 +535,32 @@ describe("select tool", () => {
     expect(store.getState().selection!.bounds).toEqual({ x: 4, y: 0, width: 2, height: 1 });
   });
 
+  it("drops the old selection the moment a replacing drag begins", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 0], [1, 0]);
+
+    pointerDown(store, at(4, 1));
+    expect(store.getState().selection).toBeNull();
+    pointerMove(store, at(5, 2));
+    expect(store.getState().selection).toBeNull();
+
+    pointerUp(store, at(5, 2));
+    expect(store.getState().selection!.bounds).toEqual({ x: 4, y: 1, width: 2, height: 2 });
+  });
+
+  it("keeps the old selection while shift adds to it", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 0], [1, 0]);
+
+    pointerDown(store, at(4, 0, { shiftKey: true }));
+    expect(store.getState().selection).not.toBeNull();
+    pointerMove(store, at(5, 0));
+    pointerUp(store, at(5, 0));
+    expect(store.getState().selection!.bounds).toEqual({ x: 0, y: 0, width: 6, height: 1 });
+  });
+
   it("clears the selection when a subtract empties it", () => {
     const store = setup();
     store.setTool("select");
@@ -266,6 +581,19 @@ describe("lasso tool", () => {
     pointerUp(store, at(1, 2));
     const selection = store.getState().selection!;
     expect(selection.bounds).toEqual({ x: 1, y: 1, width: 3, height: 2 });
+  });
+
+  it("drops the old selection the moment a replacing trace begins", () => {
+    const store = setup();
+    store.setTool("lasso");
+    pointerDown(store, at(1, 1));
+    pointerMove(store, at(3, 1));
+    pointerMove(store, at(3, 2));
+    pointerUp(store, at(3, 2));
+    expect(store.getState().selection).not.toBeNull();
+
+    pointerDown(store, at(6, 0));
+    expect(store.getState().selection).toBeNull();
   });
 
   it("ignores a trace too short to enclose anything", () => {
@@ -327,6 +655,149 @@ describe("moving a selection", () => {
     expect(row(store, 0)).toBe("aaa.....");
     expect(store.getState().selection!.bounds).toEqual({ x: 5, y: 0, width: 2, height: 1 });
   });
+
+  it("leaves what it passes over untouched", () => {
+    // The cells travel as a preview and are only written down on release,
+    // so dragging across other artwork must not plough through it.
+    const store = withSelection();
+    store.setBrushChar("#");
+    const tx = store.transaction();
+    setCell(activeLayer(store.getState().plate).grid, 4, 0, { char: "#", fg: 1, bg: 2 });
+    store.commit(tx, "seed");
+
+    pointerDown(store, at(1, 0));
+    pointerMove(store, at(4, 0));
+    pointerMove(store, at(6, 0));
+    pointerUp(store, at(6, 0));
+
+    // The "#" at column 4 was crossed mid-drag and has to still be there.
+    expect(row(store, 0)).toBe("....#aaa");
+  });
+
+  it("writes nothing to the layer until the drag is released", () => {
+    const store = withSelection();
+
+    pointerDown(store, at(1, 0));
+    pointerMove(store, at(4, 0));
+
+    // Lifted from the start, and not yet set down anywhere.
+    expect(row(store, 0)).toBe("........");
+    expect(store.getState().drag).toMatchObject({ kind: "move", at: { x: 3, y: 0 } });
+
+    pointerUp(store, at(4, 0));
+    expect(row(store, 0)).toBe("...aaa..");
+  });
+
+  it("puts the cells back when the drag is cancelled", () => {
+    const store = withSelection();
+
+    pointerDown(store, at(1, 0));
+    pointerMove(store, at(5, 0));
+    cancelDrag(store);
+
+    expect(row(store, 0)).toBe("aaa.....");
+    expect(store.getState().drag).toBeNull();
+  });
+});
+
+describe("switching between typing and selecting", () => {
+  it("places the cursor on a plain click in the Type tool", () => {
+    const store = setup();
+    pointerDown(store, at(3, 1));
+    pointerUp(store, at(3, 1));
+
+    expect(store.getState().tool).toBe("type");
+    expect(store.getState().cursor).toEqual({ x: 3, y: 1 });
+    expect(store.getState().selection).toBeNull();
+  });
+
+  it("draws nothing for a press that has not moved yet", () => {
+    const store = setup();
+    pointerDown(store, at(3, 1));
+
+    // A marquee here would flash a one-cell box on every click.
+    expect(store.getState().drag).toEqual({ kind: "typePress", from: { x: 3, y: 1 } });
+  });
+
+  it("turns a drag in the Type tool into a selection", () => {
+    const store = setup();
+
+    pointerDown(store, at(1, 0));
+    pointerMove(store, at(4, 1));
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().drag).toMatchObject({ kind: "marquee", from: { x: 1, y: 0 } });
+
+    pointerUp(store, at(4, 1));
+    expect(store.getState().selection!.bounds).toEqual({ x: 1, y: 0, width: 4, height: 2 });
+    expect(store.getState().tool).toBe("select");
+  });
+
+  it("goes back to typing when a click in the Select tool does not drag", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 0], [3, 1]);
+    expect(store.getState().selection).not.toBeNull();
+
+    pointerDown(store, at(6, 2));
+    pointerUp(store, at(6, 2));
+
+    expect(store.getState().tool).toBe("type");
+    expect(store.getState().selection).toBeNull();
+    expect(store.getState().cursor).toEqual({ x: 6, y: 2 });
+  });
+
+  it("goes back to typing when the click lands inside the selection", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+
+    pointerDown(store, at(1, 0));
+    pointerUp(store, at(1, 0));
+
+    expect(store.getState().tool).toBe("type");
+    expect(store.getState().selection).toBeNull();
+    // The cells were lifted for a possible move; they have to be back.
+    expect(row(store, 0)).toBe("aaa.....");
+  });
+
+  it("goes back to typing from the Lasso tool too", () => {
+    const store = setup();
+    store.setTool("lasso");
+
+    pointerDown(store, at(2, 1));
+    pointerUp(store, at(2, 1));
+
+    expect(store.getState().tool).toBe("type");
+    expect(store.getState().cursor).toEqual({ x: 2, y: 1 });
+  });
+
+  it("keeps the tool when a modifier says the click was deliberate", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 0], [3, 0]);
+
+    // Shift-clicking adds a cell to the selection; it is not a stray click.
+    pointerDown(store, at(6, 2, { shiftKey: true }));
+    pointerUp(store, at(6, 2, { shiftKey: true }));
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().selection).not.toBeNull();
+  });
+
+  it("leaves the painting tools alone", () => {
+    const store = setup();
+    store.setTool("brush");
+
+    pointerDown(store, at(2, 1));
+    pointerUp(store, at(2, 1));
+
+    // A single click is how you place one cell; it must not switch tools.
+    expect(store.getState().tool).toBe("brush");
+    expect(row(store, 1)).toBe("..a.....");
+  });
 });
 
 describe("crop tool", () => {
@@ -340,6 +811,31 @@ describe("crop tool", () => {
     expect(commitCrop(store)).toBe(true);
     expect(store.getState().plate.width).toBe(4);
     expect(store.getState().plate.height).toBe(2);
+  });
+
+  it("clears the rectangle when the press never moved", () => {
+    const store = setup();
+    store.setTool("crop");
+
+    pointerDown(store, at(2, 1));
+    pointerUp(store, at(2, 1));
+
+    // A click used to leave a one-cell crop armed, so the next Enter
+    // reduced the plate to a single cell.
+    expect(store.getState().drag).toBeNull();
+    expect(commitCrop(store)).toBe(false);
+  });
+
+  it("clears a pending rectangle on a later click", () => {
+    const store = setup();
+    store.setTool("crop");
+    drag(store, [1, 1], [5, 3]);
+    expect(store.getState().drag).not.toBeNull();
+
+    pointerDown(store, at(6, 2));
+    pointerUp(store, at(6, 2));
+
+    expect(store.getState().drag).toBeNull();
   });
 
   it("reports nothing to confirm when no crop is pending", () => {
@@ -364,6 +860,51 @@ describe("panning", () => {
     pointerDown(store, at(0, 0, { button: 1 }));
     pointerMove(store, at(1, 0, { button: 1 }));
     expect(store.getState().viewport.offsetX).toBe(10);
+  });
+});
+
+describe("the pan tool", () => {
+  it("pans on a plain drag", () => {
+    const store = setup();
+    store.setTool("pan");
+    const before = store.getState().viewport;
+
+    pointerDown(store, at(1, 1));
+    pointerMove(store, at(4, 3));
+    pointerUp(store, at(4, 3));
+
+    const after = store.getState().viewport;
+    expect(after.offsetX).toBe(before.offsetX + 30);
+    expect(after.offsetY).toBe(before.offsetY + 20);
+  });
+
+  it("writes nothing to the plate", () => {
+    const store = setup();
+    store.setTool("pan");
+    const revision = store.getState().revision;
+
+    pointerDown(store, at(1, 1));
+    pointerMove(store, at(4, 1));
+    pointerUp(store, at(4, 1));
+
+    expect(row(store, 1)).toBe("........");
+    // Panning is a view change, so it records no edit at all.
+    expect(store.getState().revision).toBe(revision);
+    expect(store.getState().history.entries).toHaveLength(0);
+  });
+
+  it("leaves the selection alone", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+    const selection = store.getState().selection;
+
+    store.setTool("pan");
+    pointerDown(store, at(1, 0));
+    pointerMove(store, at(5, 2));
+    pointerUp(store, at(5, 2));
+
+    expect(store.getState().selection).toBe(selection);
   });
 });
 

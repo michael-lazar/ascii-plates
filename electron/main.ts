@@ -25,6 +25,16 @@ import { loadWindowState, trackWindowState } from "./windowState";
 const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
+/**
+ * Run without putting a window on screen.
+ *
+ * Electron has no real headless mode, so the end-to-end suite would
+ * otherwise open, raise and close a window for every test, taking over
+ * the screen of whoever is running them. The window still exists and
+ * still renders; it is simply never shown.
+ */
+const headless = process.env.ASCII_PLATES_HEADLESS === "1";
+
 const PLATE_FILTER = { name: "Ascii Plate", extensions: ["plate"] };
 const TEXT_FILTERS = [
   { name: "Text and ANSI", extensions: ["txt", "ans", "asc", "nfo", "diz"] },
@@ -56,6 +66,7 @@ function createWindow(): BrowserWindow {
 
   const window = new BrowserWindow({
     ...state.bounds,
+    show: !headless,
     minWidth: 940,
     minHeight: 620,
     backgroundColor: "#c0c0c0",
@@ -70,7 +81,7 @@ function createWindow(): BrowserWindow {
     },
   });
 
-  if (state.maximized) window.maximize();
+  if (state.maximized && !headless) window.maximize();
   trackWindowState(window);
 
   if (devServerUrl) void window.loadURL(devServerUrl);
@@ -333,6 +344,9 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   void app.whenReady().then(() => {
+    // Keep the dock icon out of the way too, so a test run does not steal
+    // focus from whatever the person running it was actually doing.
+    if (headless) app.dock?.hide();
     app.setName("Ascii Plates");
     app.setAboutPanelOptions({
       applicationName: "Ascii Plates",

@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { cellWidth, getCell } from "@/core/grid";
+import { canPaint, canPlace } from "@/core/paint";
 import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
-import { drawDragPreview } from "@/render/preview";
+import {
+  drawDragPreview,
+  drawStampPreview,
+  drawToolCursor,
+  type PreviewContext,
+  type ToolCursor,
+} from "@/render/preview";
 import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
 import {
   cancelDrag,
@@ -10,11 +18,39 @@ import {
   pointerMove,
   pointerUp,
 } from "@/state/interactions";
+import { type ToolId, usesToolSize } from "@/state/types";
 import { isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 
 /** Wheel delta that corresponds to one doubling of zoom. */
 const ZOOM_SENSITIVITY = 0.0025;
+
+/**
+ * Tools that outline the cell under the pointer.
+ *
+ * The ones that act on a single cell the moment you press. Select, lasso
+ * and crop draw their own rectangle as you drag, and Type already has a
+ * text cursor, so a box would only add noise.
+ */
+const OUTLINED_TOOLS = new Set<ToolId>([
+  "brush",
+  "line",
+  "box",
+  "ellipse",
+  "erase",
+  "fill",
+  "dropper",
+]);
+
+/** One full dash period of the selection's marching ants, in pixels. */
+const ANT_PERIOD = 8;
+/** How fast the ants crawl, in pixels per second. */
+const ANT_SPEED = 16;
+/** Redraw interval while they are crawling. Ants do not need 60fps. */
+const ANT_FRAME_MS = 66;
+
+/** Half the caret's blink period, in milliseconds. */
+const CARET_BLINK_MS = 530;
 
 export function CanvasView(): React.ReactElement {
   const state = useEditor();
@@ -22,11 +58,13 @@ export function CanvasView(): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const spaceRef = useRef(false);
+  const antPhaseRef = useRef(0);
+  const caretOnRef = useRef(true);
   const sizeRef = useRef({ width: 0, height: 0 });
   /** Always the current draw function, so the resize observer never goes stale. */
   const drawRef = useRef<() => void>(() => {});
 
-  const { plate, viewport, prefs, selection, cursor, drag } = state;
+  const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
 
   /** Translate a pointer event into the information gestures need. */
   const describe = useCallback(
@@ -45,6 +83,7 @@ export function CanvasView(): React.ReactElement {
         altKey: event.altKey,
         accelKey: event.metaKey || event.ctrlKey,
         spaceKey: spaceRef.current,
+        cellAspect: metrics.cellWidth / metrics.cellHeight,
       };
     },
     [prefs.font, viewport],
@@ -96,7 +135,9 @@ export function CanvasView(): React.ReactElement {
         metrics,
         viewport,
         selection,
+        antPhase: antPhaseRef.current,
         cursor: state.tool === "type" ? cursor : null,
+        cursorVisible: caretOnRef.current,
         guideRect: guide,
         showGrid: prefs.showGrid,
         showCanvasEdge: true,
@@ -105,7 +146,59 @@ export function CanvasView(): React.ReactElement {
       width,
       height,
     );
-    drawDragPreview(ctx as unknown as Canvas2D, drag, metrics, viewport);
+    const preview: PreviewContext = {
+      theme,
+      metrics,
+      viewport,
+      paint: store.context(),
+      cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
+      shapeStyle: state.shapeStyle,
+      toolSize: state.toolSize,
+    };
+    drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
+    drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
+    // The stamp has no single cell to outline, so it shows the whole block.
+    // Through the selection, because that is how the stamp itself writes.
+    if (state.tool === "stamp" && hover && state.clipboard) {
+      drawStampPreview(ctx as unknown as Canvas2D, state.clipboard, hover, {
+        ...preview,
+        paint: store.unclippedContext(),
+      });
+    }
+  };
+
+  /**
+   * The cell a painting tool would act on, or null when there is nothing
+   * to outline. Erase and the dropper act on whatever glyph is already
+   * there, so they take their width from the plate rather than the brush.
+   */
+  const toolCursor = (): ToolCursor | null => {
+    if (!hover || !OUTLINED_TOOLS.has(state.tool)) return null;
+    // Erase and the dropper act on whatever is already there, and a drag
+    // on the right button erases whatever the tool normally does; none of
+    // them write the brush, so none of them should advertise it.
+    const erasingDrag =
+      (drag?.kind === "paint" || drag?.kind === "line" || drag?.kind === "shape") && drag.erasing;
+    const reads = state.tool === "erase" || state.tool === "dropper" || erasingDrag;
+    const cell = reads ? null : store.brushCell(store.cellAt(hover.x, hover.y));
+
+    // The dropper only samples, so it works anywhere -- including over the
+    // border. Everything else writes, and an outline over a cell that
+    // refuses the write promises something that will not happen.
+    const writes = state.tool !== "dropper";
+    if (writes) {
+      const paint = store.context();
+      const allowed = cell
+        ? canPlace(paint, hover.x, hover.y, cell)
+        : canPaint(paint, hover.x, hover.y);
+      if (!allowed) return null;
+    }
+
+    const span = reads
+      ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
+      : cellWidth(cell!.char);
+    const size = usesToolSize(state.tool, state.shapeStyle) ? state.toolSize : 1;
+    return { x: hover.x, y: hover.y, span: Math.max(1, span), cell, size };
   };
 
   // Redraw after every render. Renders only happen when state changes, and
@@ -115,6 +208,51 @@ export function CanvasView(): React.ReactElement {
     drawRef.current = draw;
     draw();
   });
+
+  // Crawl the selection's marching ants. Only while there is a selection to
+  // crawl, and well under a full frame rate -- the whole scene redraws each
+  // tick, and the effect reads the same at this speed.
+  useEffect(() => {
+    if (!selection) {
+      antPhaseRef.current = 0;
+      return;
+    }
+    let frame = 0;
+    let lastDrawn = 0;
+    const step = (now: number) => {
+      if (now - lastDrawn >= ANT_FRAME_MS) {
+        lastDrawn = now;
+        antPhaseRef.current = ((now / 1000) * ANT_SPEED) % ANT_PERIOD;
+        drawRef.current();
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [selection]);
+
+  // Blink the caret, and restart the cycle lit whenever it moves so typing
+  // never leaves it dark at the moment you look for it. The cursor position
+  // is a trigger for restarting the blink, not a value read in the effect.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  useEffect(() => {
+    if (state.tool !== "type") {
+      caretOnRef.current = true;
+      return;
+    }
+    caretOnRef.current = true;
+    drawRef.current();
+    const timer = setInterval(() => {
+      caretOnRef.current = !caretOnRef.current;
+      drawRef.current();
+    }, CARET_BLINK_MS);
+    return () => {
+      clearInterval(timer);
+      caretOnRef.current = true;
+    };
+  }, [state.tool, cursor.x, cursor.y]);
 
   const fitToWindow = useCallback(
     (maxZoom: number) => {
@@ -187,6 +325,10 @@ export function CanvasView(): React.ReactElement {
   /**
    * Trackpad pinch arrives as a wheel event with ctrlKey set; a plain wheel
    * scrolls. Either way the gesture should feel continuous.
+   *
+   * A two-finger swipe gives both axes at once and pans in both. A mouse
+   * wheel gives only deltaY, so shift redirects it sideways -- the usual
+   * way to scroll horizontally with one wheel.
    */
   const handleWheel = (event: React.WheelEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -198,6 +340,10 @@ export function CanvasView(): React.ReactElement {
       store.zoomAround(store.getState().viewport.zoom * factor, px, py);
       return;
     }
+    if (event.shiftKey && event.deltaX === 0) {
+      store.panBy(-event.deltaY, 0);
+      return;
+    }
     store.panBy(-event.deltaX, -event.deltaY);
   };
 
@@ -205,6 +351,7 @@ export function CanvasView(): React.ReactElement {
     <div
       ref={containerRef}
       className="canvas-area"
+      data-panning={state.tool === "pan" || drag?.kind === "pan" ? "" : undefined}
       // The canvas is an editing surface: it has to take focus to receive
       // typing, so it belongs in the tab order despite not being a control.
       // biome-ignore lint/a11y/noNoninteractiveTabindex: see above

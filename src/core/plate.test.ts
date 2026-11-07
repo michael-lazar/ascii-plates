@@ -29,7 +29,7 @@ function dump(grid: Grid): string[] {
 /** A small plate with a 1-cell inset, so the border hugs the edge. */
 function smallPlate(): Plate {
   const plate = createPlate(8, 5);
-  plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+  plate.border.inset = { x: 1, y: 1 };
   return plate;
 }
 
@@ -56,15 +56,27 @@ describe("createPlate", () => {
 });
 
 describe("plateBorderRect", () => {
-  it("insets from every edge", () => {
+  it("insets equally on each axis", () => {
     const plate = createPlate(10, 6);
-    plate.border.inset = { top: 1, right: 2, bottom: 1, left: 3 };
-    expect(plateBorderRect(plate)).toEqual({ x: 3, y: 1, width: 5, height: 4 });
+    plate.border.inset = { x: 2, y: 1 };
+    expect(plateBorderRect(plate)).toEqual({ x: 2, y: 1, width: 6, height: 4 });
+  });
+
+  it("centres the rectangle, leaving an odd column inside it", () => {
+    const plate = createPlate(11, 7);
+    plate.border.inset = { x: 2, y: 2 };
+    const rect = plateBorderRect(plate)!;
+
+    // Equal margins on both sides; the odd column falls inside the border.
+    expect(rect.x).toBe(2);
+    expect(plate.width - (rect.x + rect.width)).toBe(2);
+    expect(rect.y).toBe(2);
+    expect(plate.height - (rect.y + rect.height)).toBe(2);
   });
 
   it("returns null when the inset leaves no room", () => {
     const plate = createPlate(4, 4);
-    plate.border.inset = { top: 2, right: 2, bottom: 2, left: 2 };
+    plate.border.inset = { x: 2, y: 2 };
     expect(plateBorderRect(plate)).toBeNull();
   });
 });
@@ -107,7 +119,7 @@ describe("buildOverlay", () => {
 
   it("centers text within the border span", () => {
     const plate = createPlate(10, 5);
-    plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+    plate.border.inset = { x: 1, y: 1 };
     plate.title.text = "ab";
     expect(dump(buildOverlay(plate))[0]).toBe("....ab....");
   });
@@ -121,48 +133,39 @@ describe("buildOverlay", () => {
     expect(dump(buildOverlay(plate))[0]).toBe(".....ab.");
   });
 
-  it("pushes the title further out with a gap", () => {
-    const plate = createPlate(8, 6);
-    plate.border.inset = { top: 2, right: 1, bottom: 1, left: 1 };
-    plate.title.text = "T";
-    plate.title.gap = 1;
-    // gap 1 leaves row 1 blank between the text and the border on row 2.
-    expect(dump(buildOverlay(plate))[0]).toBe("...T....");
-    expect(dump(buildOverlay(plate))[1]).toBe("........");
-  });
-
   it("stacks wrapped title lines upward from the border", () => {
     const plate = createPlate(8, 6);
-    plate.border.inset = { top: 2, right: 1, bottom: 1, left: 1 };
-    plate.title.text = "aa bb";
-    plate.title.wrapWidth = 2;
+    plate.border.inset = { x: 1, y: 2 };
+    // Wrapping follows the border width; line breaks are typed by hand.
+    plate.title.text = "aa\nbb";
     expect(dump(buildOverlay(plate)).slice(0, 2)).toEqual(["...aa...", "...bb..."]);
   });
 
   it("clips text that does not fit in the margin", () => {
     const plate = smallPlate();
-    plate.title.text = "aa bb cc";
-    plate.title.wrapWidth = 2;
+    plate.title.text = "aa\nbb\ncc";
     // Only the last line lands on row 0; earlier lines fall off the top.
     expect(dump(buildOverlay(plate))[0]).toBe("...cc...");
+  });
+
+  it("sits directly against the border", () => {
+    const plate = createPlate(8, 6);
+    plate.border.inset = { x: 1, y: 2 };
+    plate.title.text = "T";
+    // Row 1 is the last row above the border on row 2.
+    expect(dump(buildOverlay(plate))[1]).toBe("...T....");
   });
 });
 
 describe("textBlockWidth", () => {
-  it("follows the border width when unset", () => {
-    expect(textBlockWidth(smallPlate(), smallPlate().title)).toBe(6);
-  });
-
-  it("uses an explicit wrap width when set", () => {
-    const plate = smallPlate();
-    plate.title.wrapWidth = 3;
-    expect(textBlockWidth(plate, plate.title)).toBe(3);
+  it("follows the border width", () => {
+    expect(textBlockWidth(smallPlate())).toBe(6);
   });
 
   it("falls back to the canvas width with no border rect", () => {
     const plate = createPlate(4, 4);
-    plate.border.inset = { top: 2, right: 2, bottom: 2, left: 2 };
-    expect(textBlockWidth(plate, plate.title)).toBe(4);
+    plate.border.inset = { x: 2, y: 2 };
+    expect(textBlockWidth(plate)).toBe(4);
   });
 });
 

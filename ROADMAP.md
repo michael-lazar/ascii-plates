@@ -44,12 +44,11 @@ forty lines and removes a whole category of pain.
 **Selections move but do not transform.** No flip, no rotate, no scale.
 Flip is the interesting one — see below.
 
-**No UI component tests.** The core, the gesture layer and the renderer are
-covered thoroughly, and the menu pairing is checked, but no test mounts a
-React component. That was a deliberate trade to avoid a DOM dependency, and
-it is the right call for the proportion of logic that lives outside the
-components — but the panels are now large enough that a focused test of the
-layer panel and the character picker would be worth a jsdom dev dependency.
+**The renderer's own drawing is only checked shallowly.** The component
+suite records draw calls against a stub 2D context and the end-to-end suite
+confirms a PNG export really is a PNG, but nothing compares pixels. A
+golden-image test over a handful of plates would catch glyph positioning
+and colour regressions that neither layer can see today.
 
 ---
 
@@ -107,10 +106,11 @@ and a brush that paints along one, is standard in every ANSI editor and
 absent here. Which ramp is in use should be selectable, since the right one
 depends on the font.
 
-**Stamps.** Save a selection as a named, reusable fragment — a column, a
-figure, a wave motif — and place it like a character. For scenes built from
-repeated parts this is a larger win than any brush improvement. It is
-mostly storage and a panel: the paste machinery already does the placing.
+**A stamp library.** The stamp tool places whatever was last copied, over
+and over, which covers the repetitive half of this. What is still missing
+is the library: saving a selection as a _named_ fragment — a column, a
+figure, a wave motif — so a scene's parts outlive the clipboard. That is
+storage and a panel; the placing is already done.
 
 **Find and replace characters.** Swap every `─` for `━`, or every cell of
 palette slot 4 to slot 12, across the plate or within a selection.

@@ -1,0 +1,184 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { rectSelection } from "@/core/selection";
+import { renderUI } from "@/test/utils";
+import { LayerPanel } from "@/ui/panels/LayerPanel";
+
+/** The layer rows, bottom of the stack first, as the store holds them. */
+function rowNames(): string[] {
+  return screen.getAllByTitle("Double-click to rename").map((button) => button.textContent ?? "");
+}
+
+describe("LayerPanel", () => {
+  it("lists the one layer a new plate starts with", () => {
+    renderUI(<LayerPanel />);
+    expect(rowNames()).toHaveLength(1);
+  });
+
+  it("adds, duplicates and deletes layers", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+
+    await user.click(screen.getByTitle("Add layer"));
+    expect(store.getState().plate.layers).toHaveLength(2);
+    expect(rowNames()).toHaveLength(2);
+
+    await user.click(screen.getByTitle("Duplicate layer"));
+    expect(store.getState().plate.layers).toHaveLength(3);
+
+    await user.click(screen.getByTitle("Delete layer"));
+    expect(store.getState().plate.layers).toHaveLength(2);
+  });
+
+  it("will not delete the last layer", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const remove = screen.getByTitle("Delete layer");
+
+    expect(remove).toBeDisabled();
+    await user.click(remove);
+    expect(store.getState().plate.layers).toHaveLength(1);
+  });
+
+  it("selects a layer by clicking its row", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    await user.click(screen.getByTitle("Add layer"));
+
+    const [first, second] = store.getState().plate.layers;
+    expect(store.getState().plate.activeLayerId).toBe(second!.id);
+
+    await user.click(screen.getByText(first!.name));
+    expect(store.getState().plate.activeLayerId).toBe(first!.id);
+  });
+
+  it("toggles visibility without changing the selection", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    await user.click(screen.getByTitle("Add layer"));
+    const activeBefore = store.getState().plate.activeLayerId;
+
+    // The bottom layer's eye, while the top layer is active.
+    const hide = screen.getAllByLabelText("Hide layer")[0]!;
+    await user.click(hide);
+
+    expect(store.getState().plate.layers[0]!.visible).toBe(false);
+    // stopPropagation on the toggle must keep the row from selecting.
+    expect(store.getState().plate.activeLayerId).toBe(activeBefore);
+    expect(screen.getAllByLabelText("Show layer")).toHaveLength(1);
+  });
+
+  it("toggles the lock without changing the selection", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    await user.click(screen.getByTitle("Add layer"));
+    const activeBefore = store.getState().plate.activeLayerId;
+
+    await user.click(screen.getAllByLabelText("Lock layer")[0]!);
+
+    expect(store.getState().plate.layers[0]!.locked).toBe(true);
+    expect(store.getState().plate.activeLayerId).toBe(activeBefore);
+  });
+
+  it("renames a layer on double-click and commits on Enter", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const original = store.getState().plate.layers[0]!.name;
+
+    await user.dblClick(screen.getByText(original));
+    const field = screen.getByDisplayValue(original);
+    await user.clear(field);
+    await user.type(field, "Background{Enter}");
+
+    expect(store.getState().plate.layers[0]!.name).toBe("Background");
+    expect(screen.getByText("Background")).toBeInTheDocument();
+  });
+
+  it("keeps the old name when a rename is left blank", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const original = store.getState().plate.layers[0]!.name;
+
+    await user.dblClick(screen.getByText(original));
+    const field = screen.getByDisplayValue(original);
+    await user.clear(field);
+    await user.type(field, "   {Enter}");
+
+    expect(store.getState().plate.layers[0]!.name).toBe(original);
+  });
+
+  it("abandons a rename on Escape", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const original = store.getState().plate.layers[0]!.name;
+
+    await user.dblClick(screen.getByText(original));
+    await user.type(screen.getByDisplayValue(original), "Scratch{Escape}");
+
+    expect(store.getState().plate.layers[0]!.name).toBe(original);
+    expect(screen.getByText(original)).toBeInTheDocument();
+  });
+
+  it("moves a layer up and down the stack, disabling the ends", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    await user.click(screen.getByTitle("Add layer"));
+    const [bottom, top] = store.getState().plate.layers;
+
+    // The new layer is on top and active, so up is unavailable.
+    expect(screen.getByTitle("Move layer up")).toBeDisabled();
+    await user.click(screen.getByTitle("Move layer down"));
+
+    expect(store.getState().plate.layers.map((l) => l.id)).toEqual([top!.id, bottom!.id]);
+    expect(screen.getByTitle("Move layer down")).toBeDisabled();
+    expect(screen.getByTitle("Move layer up")).toBeEnabled();
+  });
+
+  it("merges a layer into the one below", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    await user.click(screen.getByTitle("Add layer"));
+
+    await user.click(screen.getByRole("button", { name: "Merge down" }));
+
+    expect(store.getState().plate.layers).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Merge down" })).toBeDisabled();
+  });
+
+  it("keeps the mask controls unavailable until there is something to act on", () => {
+    renderUI(<LayerPanel />);
+    const mask = within(screen.getByRole("group", { name: "Mask" }));
+
+    expect(mask.getByRole("button", { name: "From selection" })).toBeDisabled();
+    expect(mask.getByRole("button", { name: "To selection" })).toBeDisabled();
+    expect(mask.getByRole("button", { name: "Invert" })).toBeDisabled();
+    expect(mask.getByRole("button", { name: "Clear" })).toBeDisabled();
+  });
+
+  it("builds a mask from the selection, then inverts and clears it", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const { width, height } = store.getState().plate;
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 3, height: 2 }, width, height));
+
+    const mask = within(screen.getByRole("group", { name: "Mask" }));
+    await user.click(mask.getByRole("button", { name: "From selection" }));
+    expect(store.getState().plate.layers[0]!.mask).not.toBeNull();
+
+    // A masked row grows a toggle for turning the stencil off.
+    const toggle = screen.getByLabelText("Disable mask");
+    await user.click(toggle);
+    expect(store.getState().plate.layers[0]!.maskEnabled).toBe(false);
+    expect(screen.getByLabelText("Enable mask")).toBeInTheDocument();
+
+    await user.click(mask.getByRole("button", { name: "Invert" }));
+    expect(store.getState().plate.layers[0]!.mask).not.toBeNull();
+
+    await user.click(mask.getByRole("button", { name: "Clear" }));
+    expect(store.getState().plate.layers[0]!.mask).toBeNull();
+    expect(screen.queryByLabelText(/able mask/)).not.toBeInTheDocument();
+  });
+
+  it("turns a mask back into a selection", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const { width, height } = store.getState().plate;
+    store.setSelection(rectSelection({ x: 1, y: 1, width: 4, height: 3 }, width, height));
+
+    const mask = within(screen.getByRole("group", { name: "Mask" }));
+    await user.click(mask.getByRole("button", { name: "From selection" }));
+    store.clearSelection();
+    expect(store.getState().selection).toBeNull();
+
+    await user.click(mask.getByRole("button", { name: "To selection" }));
+    expect(store.getState().selection).not.toBeNull();
+  });
+});

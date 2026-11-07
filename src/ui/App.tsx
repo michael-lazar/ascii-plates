@@ -94,8 +94,13 @@ export function App(): React.ReactElement {
   }, [state.fileName, state.dirty]);
 
   // Warn before losing unsaved work.
+  //
+  // Browser only. The desktop host runs its own unsaved-changes alert from
+  // the window's close handler, and a renderer `beforeunload` that calls
+  // preventDefault silently vetoes that close -- so with both in play the
+  // alert appears, "Don't Save" is chosen, and the window stays open.
   useEffect(() => {
-    if (!state.dirty) return;
+    if (isDesktop() || !state.dirty) return;
     const handler = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
@@ -112,6 +117,8 @@ export function App(): React.ReactElement {
     <div
       className="app"
       onDragOver={(event) => {
+        // Only a file drag opens a document.
+        if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
         setDropping(true);
       }}

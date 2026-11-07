@@ -15,7 +15,9 @@ the ones that kind of work actually has:
   and erased as a unit, and never end up half-drawn. A brush stroke steps by
   the character's width instead of smearing it.
 - **The border and the title/caption are overlays, not art.** Adjusting the
-  inset to eyeball the margin never disturbs what is underneath.
+  inset to eyeball the margin never disturbs what is underneath. Art is
+  confined to the border's interior, so a stroke cannot stray into the
+  margin the text occupies.
 
 ## Running it
 
@@ -69,20 +71,77 @@ which is how most emoji get picked.
 ## Checks
 
 ```sh
-npm run check        # typecheck, lint, tests
-npm test
+npm run check        # typecheck, lint, unit + component tests
+npm run check:all    # the above, then the end-to-end suite
+npm test             # unit + component tests
+npm run test:unit    # the DOM-free suite only, in node
+npm run test:components   # the jsdom suite only
+npm run test:coverage
+npm run test:e2e     # builds, then drives the real Electron app
 npm run lint         # biome, covers formatting too
 ```
+
+Tests come in three layers:
+
+- **Unit** (`src/**/*.test.ts`) — the core model, the gesture layer and the
+  renderer, all DOM-free and run in plain node.
+- **Component** (`src/**/*.dom.test.tsx`) — React mounted against jsdom, for
+  the panels, the bars, the canvas and the keyboard. `src/test/setup.ts`
+  fills in the browser APIs jsdom lacks, including a recording 2D context so
+  a test can assert on what was drawn.
+- **End-to-end** (`e2e/*.spec.ts`) — Playwright driving the packaged desktop
+  app: draw, save to disk, reopen, export, close. `e2e/app.ts` handles the
+  things that make Electron awkward to automate — the blocking native alert,
+  the single-instance lock, and the user profile. The app runs with its
+  window hidden so a run does not take over the screen; set
+  `ASCII_PLATES_HEADLESS=0` to watch one happen.
+
+Reach for the layer that covers the change. `npm test` is a few seconds and
+covers everything short of the Electron host; the end-to-end suite is worth
+the wait when the host, the file paths or the window lifecycle are involved.
+
+CI runs the first two on Linux and the end-to-end suite on all three
+platforms.
 
 ## Using it
 
 Click a cell and type. Arrow keys move the cursor; the character you last
 placed becomes the current one, so the brush is always loaded with it.
 
-**Tools** — `T` type, `B` brush, `L` line, `G` fill, `E` erase, `S` select,
-`Q` lasso, `I` dropper, `C` crop. Single letters work whenever the Type tool
-is not active; `Ctrl`/`Cmd` + `1`–`9` always works, because in Type mode
-every key is a character.
+**Tools** — `T` type, `B` brush, `L` line, `R` box, `O` ellipse, `G` fill,
+`E` erase, `P` stamp, `S` select, `Q` lasso, `I` dropper, `C` crop, `H` pan.
+The painting tools outline the cell under the pointer and show the character
+they would leave there. Single letters work whenever the Type tool is not
+active; `Ctrl`/`Cmd` + `1`–`9` always works, because in Type mode every key
+is a character. Only the first nine have a number — the accelerator is a
+single digit — so the order puts the drawing tools first and leaves the rest
+on their letters.
+
+**Box and ellipse** drag out a bounding box and draw inside it, either as an
+outline or filled; the choice sits under the tools and only appears when one
+of them is active. Holding shift squares the box off against the shape of a
+cell, so a square is square and a circle is round on screen — roughly twice
+as many columns as rows, because that is what a monospace cell measures. The
+drag is not pinned to the canvas: carry it past the edge and the shape keeps
+growing, which is how you get a gentle arc across a plate — the inside of a
+circle much larger than it. Only the part that falls on the plate is drawn.
+Both show the shape dashed as you drag, the way the line tool shows its run,
+with the glyphs ghosted in the cells they will land on. The right button
+erases instead of drawing.
+
+**Stamp** puts whatever was last copied down at the cell you click, as many
+times as you like, following the paste mode. The block is ghosted under the
+pointer, clipped to what would really be written.
+
+**Size** widens the nib the brush, eraser, line and shape outlines draw
+with: a square block of cells, `[` and `]` to step it. Square in cells here
+rather than on screen — a nib is a footprint, and "three cells across" is
+the thing being chosen. The control appears under the tools only when the
+active one draws a stroke; a filled shape has none, so it does not show.
+
+Type and Select hand off to each other on intent: dragging in the Type tool
+starts a selection, and clicking without dragging in Select or Lasso puts
+the cursor back where you clicked.
 
 **Function keys** type whatever the active hotkey set binds them to — a
 single character or a whole run. Shift-click a key to bind it to the current
@@ -90,11 +149,20 @@ character, alt-click to clear it. Sets are switchable, so a different cast of
 characters can sit under the keys for each scene.
 
 **Characters** are searchable by Unicode name, by alias, or by code point
-(`U+2500`, `2500`). The catalogue is generated from the Unicode Character
-Database; regenerate it with `npm run generate:characters`.
+(`U+2500`, `2500`). The **In this plate** group lists every character the
+drawing already uses, in code point order. Click a character to load the
+brush with it, double-click to place it at the cursor. **Recent** holds the
+characters that have actually been placed — browsing the catalogue does not
+fill it — and is shown in code point order, so a palette you have learned
+the shape of does not reshuffle every time you use something from it. The
+catalogue is generated from the Unicode Character Database; regenerate it
+with `npm run generate:characters`.
 
 **Selections** come from the marquee or the lasso and behave the same way
-afterwards. Drag inside one to move its contents; shift adds, alt subtracts.
+afterwards. They are drawn as marching ants with no tint over the cells, so
+the artwork reads true inside one. Drag inside one to move its contents --
+the cells travel as a preview and are only written down on release, so a
+drag never ploughs through what it crosses. Shift adds, alt subtracts.
 
 **Masks** stencil a layer without erasing anything: make a selection, then
 _From selection_ in the Layers panel. The mask can be inverted, turned off

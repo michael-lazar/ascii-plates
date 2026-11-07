@@ -20,8 +20,15 @@ export interface RenderScene {
   metrics: CellMetrics;
   viewport: Viewport;
   selection: Selection | null;
+  /**
+   * Dash offset for the selection's marching ants, in pixels. The canvas
+   * advances it over time; anything drawing a still frame can leave it out.
+   */
+  antPhase?: number;
   /** Text cursor position, or null when the canvas is not focused on a cell. */
   cursor: { x: number; y: number } | null;
+  /** False during the dark half of the caret's blink. Defaults to shown. */
+  cursorVisible?: boolean;
   /** Dashed guide showing where the border sits; drawn when the border is off. */
   guideRect: Rect | null;
   showGrid: boolean;
@@ -35,14 +42,24 @@ export interface RenderScene {
   backdrop: string | null;
 }
 
+/** Width of the text caret, in CSS pixels. */
+export const CARET_WIDTH = 2;
+
 /** Colours for the editor's own chrome, kept apart from the plate palette. */
 export const CHROME = {
   gridLine: "rgba(128, 128, 128, 0.25)",
   canvasEdge: "#000000",
   backdrop: "#808080",
   cursor: "#0a7cff",
-  selection: "#0a7cff",
-  selectionFill: "rgba(10, 124, 255, 0.16)",
+  selection: "#000000",
+  /** The ants alternate with this, so the outline reads on dark art too. */
+  selectionAlt: "#ffffff",
+  /** Wash marking the cells a gesture is about to write. */
+  previewFill: "rgba(10, 124, 255, 0.16)",
+  /** Box showing where a painting tool would land. */
+  toolCursor: "rgba(0, 0, 0, 0.7)",
+  /** Drawn just outside it, so the box reads on dark artwork too. */
+  toolCursorAlt: "rgba(255, 255, 255, 0.7)",
   guide: "rgba(128, 128, 128, 0.7)",
 } as const;
 
@@ -59,6 +76,8 @@ export interface Canvas2D {
   lineTo(x: number, y: number): void;
   stroke(): void;
   setLineDash(segments: number[]): void;
+  lineDashOffset: number;
+  globalAlpha: number;
   fillStyle: string;
   strokeStyle: string;
   lineWidth: number;
@@ -102,7 +121,9 @@ export function renderScene(
     ctx.fillStyle = scene.backdrop;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
     ctx.fillStyle = theme.defaultBg;
-    ctx.fillRect(viewport.offsetX, viewport.offsetY, scene.grid.width * cw, scene.grid.height * ch);
+    const [plateX, plateW] = snapSpan(viewport.offsetX, 0, scene.grid.width, cw);
+    const [plateY, plateH] = snapSpan(viewport.offsetY, 0, scene.grid.height, ch);
+    ctx.fillRect(plateX, plateY, plateW, plateH);
   }
 
   const range = visibleRange(scene, viewWidth, viewHeight);
@@ -115,8 +136,22 @@ export function renderScene(
   if (scene.guideRect) drawGuide(ctx, scene, scene.guideRect, cw, ch);
   if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, cw, ch);
   if (scene.selection) drawSelection(ctx, scene, cw, ch);
-  if (scene.cursor) drawCursor(ctx, scene, cw, ch);
+  if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, cw, ch);
   ctx.restore();
+}
+
+/**
+ * Pixel edges of a span of cells, snapped to whole pixels.
+ *
+ * Cell sizes are fractional, so filling `x * cw` to `(x + 1) * cw` leaves
+ * an antialiased sliver between neighbours -- visible as pale seams once
+ * the canvas background is anything but the colour behind it. Rounding
+ * both edges makes adjacent spans share one integer boundary, so they meet
+ * exactly with nothing showing through.
+ */
+function snapSpan(offset: number, from: number, to: number, size: number): [number, number] {
+  const start = Math.round(offset + from * size);
+  return [start, Math.round(offset + to * size) - start];
 }
 
 function colorOf(color: ColorRef, theme: Theme, role: "fg" | "bg"): string {
@@ -140,13 +175,10 @@ function drawBackgrounds(
     const flush = (endExclusive: number) => {
       if (endExclusive <= runStart) return;
       if (runColor === theme.defaultBg) return; // already painted by the clear
+      const [left, width] = snapSpan(viewport.offsetX, runStart, endExclusive, cw);
+      const [top, height] = snapSpan(viewport.offsetY, y, y + 1, ch);
       ctx.fillStyle = runColor;
-      ctx.fillRect(
-        viewport.offsetX + runStart * cw,
-        viewport.offsetY + y * ch,
-        (endExclusive - runStart) * cw,
-        ch,
-      );
+      ctx.fillRect(left, top, width, height);
     };
 
     for (let x = range.x0 + 1; x <= range.x1; x++) {
@@ -203,7 +235,7 @@ function drawGlyphs(
 }
 
 /** Scale the px size inside a font string without reparsing the family. */
-function scaledFont(font: string, zoom: number): string {
+export function scaledFont(font: string, zoom: number): string {
   if (zoom === 1) return font;
   return font.replace(/^(\d+(?:\.\d+)?)px/, (_, size: string) => `${Number(size) * zoom}px`);
 }
@@ -271,29 +303,29 @@ function drawGuide(ctx: Canvas2D, scene: RenderScene, rect: Rect, cw: number, ch
  * Outline the selection by stroking only the edges where a selected cell
  * meets an unselected one, so a lasso reads as its actual shape.
  */
+/**
+ * Outline the selection with marching ants.
+ *
+ * Only the boundary is drawn -- no tint over the cells -- so the artwork's
+ * own colours read true inside a selection. The outline goes down twice,
+ * white then black on an offset dash, which is what makes it legible over
+ * light and dark art alike and what makes it appear to crawl as the phase
+ * advances.
+ */
+const ANT_DASH = 4;
+
 function drawSelection(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number): void {
   const selection = scene.selection!;
   const { viewport } = scene;
   const { bounds } = selection;
-
-  ctx.fillStyle = CHROME.selectionFill;
-  for (let y = bounds.y; y < bounds.y + bounds.height; y++) {
-    for (let x = bounds.x; x < bounds.x + bounds.width; x++) {
-      if (selection.mask[y * selection.width + x] === 0) continue;
-      ctx.fillRect(viewport.offsetX + x * cw, viewport.offsetY + y * ch, cw, ch);
-    }
-  }
-
-  ctx.strokeStyle = CHROME.selection;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([]);
-  ctx.beginPath();
 
   const isSet = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= selection.width || y >= selection.height) return false;
     return selection.mask[y * selection.width + x] !== 0;
   };
 
+  ctx.strokeStyle = CHROME.selection;
+  ctx.beginPath();
   for (let y = bounds.y; y < bounds.y + bounds.height; y++) {
     for (let x = bounds.x; x < bounds.x + bounds.width; x++) {
       if (!isSet(x, y)) continue;
@@ -320,22 +352,41 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number
       }
     }
   }
+
+  ctx.lineWidth = 1;
+
+  // The pale underlay fills the gaps the dashes leave.
+  ctx.strokeStyle = CHROME.selectionAlt;
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
   ctx.stroke();
+
+  ctx.strokeStyle = CHROME.selection;
+  ctx.setLineDash([ANT_DASH, ANT_DASH]);
+  // Negative, so a rising phase walks the dashes forward.
+  ctx.lineDashOffset = scene.antPhase ? -scene.antPhase : 0;
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
 }
 
 /** Box the cell under the cursor, widened when it holds a wide grapheme. */
+/**
+ * The text caret: a thin bar down the leading edge of the cell.
+ *
+ * A box around the whole cell competed with the artwork and hid the glyph
+ * underneath it. A caret sits beside the cell instead, the way a text
+ * cursor does, and a double-width cell still reads correctly because the
+ * caret marks where the next grapheme starts.
+ */
 function drawCursor(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number): void {
   const { x, y } = scene.cursor!;
-  const { viewport, grid } = scene;
-  const span = cellWidth(getCell(grid, x, y).char);
+  const { viewport } = scene;
 
-  ctx.strokeStyle = CHROME.cursor;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([]);
-  ctx.strokeRect(
-    Math.round(viewport.offsetX + x * cw) + 1,
-    Math.round(viewport.offsetY + y * ch) + 1,
-    Math.round(span * cw) - 2,
-    Math.round(ch) - 2,
-  );
+  const left = Math.round(viewport.offsetX + x * cw);
+  const [top, height] = snapSpan(viewport.offsetY, y, y + 1, ch);
+
+  ctx.fillStyle = CHROME.cursor;
+  ctx.fillRect(left, top, CARET_WIDTH, height);
 }

@@ -33,7 +33,7 @@ describe("gridToText", () => {
 
   it("includes the border and caption from a composited plate", () => {
     const plate = createPlate(8, 5);
-    plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+    plate.border.inset = { x: 1, y: 1 };
     plate.caption.text = "I";
     expect(plateToText(plate)).toBe("\n ┌────┐\n │    │\n └────┘\n   I");
   });

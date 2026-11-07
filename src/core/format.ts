@@ -7,6 +7,7 @@
  * producing a half-built plate.
  */
 
+import type { Inset } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isValidColorRef } from "@/core/colors";
 import { createGrid, type Grid } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
@@ -152,31 +153,42 @@ function deserializeTextBlock(raw: unknown): TextBlock {
   const base = createTextBlock();
   return {
     text: asString(obj.text, base.text),
-    wrapWidth: Math.max(0, Math.min(MAX_DIMENSION, asInt(obj.wrapWidth, base.wrapWidth))),
     align: asAlign(obj.align),
     color: asColor(obj.color, base.color),
     background: asColor(obj.background, base.background),
-    gap: Math.max(0, Math.min(MAX_DIMENSION, asInt(obj.gap, base.gap))),
   };
+}
+
+/**
+ * Read a border inset.
+ *
+ * The inset used to carry all four sides. Files written then are still
+ * read: the border is centred now, so each axis takes the smaller of the
+ * two old margins, which is the one that still fits.
+ */
+function deserializeInset(raw: unknown, fallback: Inset): Inset {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const clamp = (v: unknown, d: number) => Math.max(0, Math.min(MAX_DIMENSION, asInt(v, d)));
+
+  if (obj.x !== undefined || obj.y !== undefined) {
+    return { x: clamp(obj.x, fallback.x), y: clamp(obj.y, fallback.y) };
+  }
+  if (obj.left !== undefined || obj.top !== undefined) {
+    return {
+      x: Math.min(clamp(obj.left, fallback.x), clamp(obj.right, fallback.x)),
+      y: Math.min(clamp(obj.top, fallback.y), clamp(obj.bottom, fallback.y)),
+    };
+  }
+  return { ...fallback };
 }
 
 function deserializeBorder(raw: unknown, fallback: BorderSpec): BorderSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const rawInset =
-    typeof obj.inset === "object" && obj.inset !== null
-      ? (obj.inset as Record<string, unknown>)
-      : {};
-  const clamp = (v: unknown, d: number) => Math.max(0, Math.min(MAX_DIMENSION, asInt(v, d)));
 
   return {
     enabled: asBool(obj.enabled, fallback.enabled),
     styleId: asString(obj.styleId, fallback.styleId),
-    inset: {
-      top: clamp(rawInset.top, fallback.inset.top),
-      right: clamp(rawInset.right, fallback.inset.right),
-      bottom: clamp(rawInset.bottom, fallback.inset.bottom),
-      left: clamp(rawInset.left, fallback.inset.left),
-    },
+    inset: deserializeInset(obj.inset, fallback.inset),
     color: asColor(obj.color, fallback.color),
     background: asColor(obj.background, fallback.background),
   };

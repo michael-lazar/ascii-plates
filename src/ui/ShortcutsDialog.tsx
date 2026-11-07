@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { TOOLS } from "@/state/types";
+import { CLOSE_ICON } from "@/ui/icons";
 
 const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent) ? "Cmd" : "Ctrl";
 
@@ -46,11 +47,18 @@ function groups(): Group[] {
     {
       name: "Tools",
       rows: [
+        // Only the first nine have a number: the accelerator is one digit.
         ...TOOLS.map(
           (tool, index) =>
-            [`${tool.key.toUpperCase()} or ${ACCEL}+${index + 1}`, tool.name] as [string, string],
+            [
+              index < 9
+                ? `${tool.key.toUpperCase()} or ${ACCEL}+${index + 1}`
+                : tool.key.toUpperCase(),
+              tool.name,
+            ] as [string, string],
         ),
-        ["", "A bare letter picks a tool only outside the Type tool"],
+        ["[ / ]", "Narrower or wider stroke"],
+        ["", "A bare letter or bracket works only outside the Type tool"],
       ],
     },
     {
@@ -100,7 +108,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }): React.Rea
         <div className="panel-title">
           <span>Keyboard Shortcuts</span>
           <button type="button" className="layer-toggle" aria-label="Close" onClick={onClose}>
-            ×
+            {CLOSE_ICON}
           </button>
         </div>
         <div className="panel-body modal-body">

@@ -1,0 +1,380 @@
+import { createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { serializePlate } from "@/core/format";
+import { createPlate } from "@/core/plate";
+import { drawAnywhere, installDesktopBridge, layerCharAt, renderUI } from "@/test/utils";
+import { App } from "@/ui/App";
+
+/**
+ * Drop a file on the window.
+ * jsdom drops a plain-object `dataTransfer` passed through fireEvent, so the
+ * event is built first and the transfer attached to it directly.
+ */
+function dropFile(file: File | null): void {
+  const target = document.querySelector(".app") as HTMLElement;
+  const event = createEvent.drop(target);
+  Object.defineProperty(event, "dataTransfer", {
+    value: { files: file ? [file] : [], types: file ? ["Files"] : [] },
+  });
+  fireEvent(target, event);
+}
+
+/** A .plate file on disk, as text. */
+function platePayload(): string {
+  const plate = createPlate(12, 4);
+  plate.border.enabled = false;
+  plate.layers[0]!.grid.chars[0] = "Q";
+  return serializePlate(plate);
+}
+
+// Art is confined to the border interior; these tests are about
+// other things, so they draw on an unbordered plate.
+beforeEach(() => {
+  drawAnywhere();
+});
+
+describe("App", () => {
+  it("renders the whole editor", () => {
+    renderUI(<App />);
+
+    expect(screen.getByRole("application", { name: "Plate canvas" })).toBeInTheDocument();
+    // "Plate" and "View" also name menus, so look inside the sidebar.
+    const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
+    for (const panel of ["Colors", "Characters", "Layers", "Plate", "View"]) {
+      expect(sidebar.getByRole("button", { name: new RegExp(panel) })).toBeInTheDocument();
+    }
+  });
+
+  it("keeps Escape inside an open colour menu", async () => {
+    const { store, user } = renderUI(<App />);
+    store.selectAll();
+    const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
+    const trigger = sidebar.getByLabelText("Canvas default foreground");
+
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+
+    // The menu closes; the selection Escape would otherwise clear stands.
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(store.getState().selection).not.toBeNull();
+  });
+
+  it("puts the hotkey bar and the status bar below the workspace", () => {
+    renderUI(<App />);
+    const app = document.querySelector(".app") as HTMLElement;
+
+    const order = [...app.children]
+      .map((child) => child.className)
+      .filter((name) => ["hotkeybar", "workspace", "statusbar"].includes(name));
+    expect(order).toEqual(["workspace", "hotkeybar", "statusbar"]);
+  });
+
+  describe("in the browser", () => {
+    it("shows its own menu bar", () => {
+      renderUI(<App />);
+
+      expect(screen.getByRole("button", { name: "File", expanded: false })).toBeInTheDocument();
+    });
+
+    it("puts the document name in the tab title", async () => {
+      const { store } = renderUI(<App />);
+
+      await waitFor(() => {
+        expect(document.title).toBe("Untitled — Ascii Plates");
+      });
+
+      store.setCursor(0, 0);
+      store.typeText("A");
+      await waitFor(() => {
+        expect(document.title).toBe("• Untitled — Ascii Plates");
+      });
+    });
+
+    it("warns before closing with unsaved work", async () => {
+      const { store } = renderUI(<App />);
+      const addEventListener = vi.spyOn(window, "addEventListener");
+
+      store.setCursor(0, 0);
+      store.typeText("A");
+
+      await waitFor(() => {
+        expect(addEventListener).toHaveBeenCalledWith("beforeunload", expect.any(Function));
+      });
+    });
+
+    it("does not warn while the document is clean", () => {
+      const addEventListener = vi.spyOn(window, "addEventListener");
+      renderUI(<App />);
+
+      expect(addEventListener).not.toHaveBeenCalledWith("beforeunload", expect.any(Function));
+    });
+  });
+
+  describe("on the desktop", () => {
+    it("leaves the menu to the host rather than drawing its own", () => {
+      installDesktopBridge();
+      renderUI(<App />);
+
+      expect(
+        screen.queryByRole("button", { name: "File", expanded: false }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("tells the host which document is open", async () => {
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+
+      await waitFor(() => {
+        expect(host.documentStates.at(-1)).toMatchObject({
+          fileName: "Untitled",
+          filePath: null,
+          dirty: false,
+        });
+      });
+
+      store.setCursor(0, 0);
+      store.typeText("A");
+
+      await waitFor(() => {
+        expect(host.documentStates.at(-1)).toMatchObject({ dirty: true });
+      });
+    });
+
+    it("leaves the tab title to the host", async () => {
+      document.title = "set by the host";
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+
+      store.setCursor(0, 0);
+      store.typeText("A");
+
+      // Wait for the host to hear about the edit, so the title effect has
+      // certainly had its chance to run before we check it did nothing.
+      await waitFor(() => {
+        expect(host.documentStates.at(-1)).toMatchObject({ dirty: true });
+      });
+      expect(document.title).toBe("set by the host");
+    });
+
+    it("opens a file the host hands over", async () => {
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+
+      host.sendFile({ path: "/tmp/sample.plate", contents: platePayload() });
+
+      await waitFor(() => {
+        expect(store.getState().fileName).toBe("sample.plate");
+      });
+      expect(store.getState().filePath).toBe("/tmp/sample.plate");
+      expect(layerCharAt(0, 0)).toBe("Q");
+    });
+
+    it("imports plain text the host hands over", async () => {
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+
+      host.sendFile({ path: "/tmp/art.txt", contents: "ab\ncd" });
+
+      await waitFor(() => {
+        expect(store.getState().fileName).toBe("art.txt");
+      });
+      expect(layerCharAt(0, 0)).toBe("a");
+      expect(layerCharAt(1, 1)).toBe("d");
+    });
+
+    it.each([
+      [
+        "newLayer",
+        (s: ReturnType<typeof renderUI>["store"]) => s.getState().plate.layers.length,
+        2,
+      ],
+      [
+        "toggleGrid",
+        (s: ReturnType<typeof renderUI>["store"]) => s.getState().prefs.showGrid,
+        true,
+      ],
+      [
+        "toggleGuides",
+        (s: ReturnType<typeof renderUI>["store"]) => s.getState().prefs.showGuides,
+        false,
+      ],
+    ] as const)("routes the %s menu command", async (command, read, expected) => {
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+
+      host.sendMenu(command);
+
+      await waitFor(() => {
+        expect(read(store)).toEqual(expected);
+      });
+    });
+
+    it("routes zoom commands from the host menu", async () => {
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+
+      host.sendMenu("zoomIn");
+      await waitFor(() => {
+        expect(store.getState().viewport.zoom).toBeGreaterThan(1);
+      });
+
+      host.sendMenu("zoomReset");
+      await waitFor(() => {
+        expect(store.getState().viewport.zoom).toBe(1);
+      });
+    });
+
+    it("routes undo through the host menu", async () => {
+      const host = installDesktopBridge();
+      const { store } = renderUI(<App />);
+      store.setCursor(0, 0);
+      store.typeText("A");
+
+      host.sendMenu("undo");
+
+      await waitFor(() => {
+        expect(layerCharAt(0, 0)).toBe("");
+      });
+    });
+
+    it("ignores a command it does not know", () => {
+      const host = installDesktopBridge();
+      renderUI(<App />);
+
+      expect(() => {
+        host.sendMenu("notACommand");
+      }).not.toThrow();
+    });
+
+    it("does not register the browser unload guard", async () => {
+      // The host owns the unsaved-changes alert. A renderer `beforeunload`
+      // that prevents default vetoes the close the alert asks for, leaving
+      // a dirty window that cannot be shut at all.
+      const host = installDesktopBridge();
+      const addEventListener = vi.spyOn(window, "addEventListener");
+      const { store } = renderUI(<App />);
+
+      store.setCursor(0, 0);
+      store.typeText("A");
+
+      await waitFor(() => {
+        expect(host.documentStates.at(-1)).toMatchObject({ dirty: true });
+      });
+      expect(addEventListener).not.toHaveBeenCalledWith("beforeunload", expect.any(Function));
+    });
+
+    it("opens the shortcuts sheet from the host menu", async () => {
+      const host = installDesktopBridge();
+      renderUI(<App />);
+
+      host.sendMenu("showShortcuts");
+
+      expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+    });
+  });
+
+  describe("drag and drop", () => {
+    it("opens a dropped .plate file", async () => {
+      const { store } = renderUI(<App />);
+      const file = new File([platePayload()], "dropped.plate", { type: "application/json" });
+
+      dropFile(file);
+
+      await waitFor(() => {
+        expect(store.getState().fileName).toBe("dropped.plate");
+      });
+      expect(layerCharAt(0, 0)).toBe("Q");
+    });
+
+    it("imports dropped plain text", async () => {
+      const { store } = renderUI(<App />);
+      const file = new File(["xy"], "note.txt", { type: "text/plain" });
+
+      dropFile(file);
+
+      await waitFor(() => {
+        expect(store.getState().fileName).toBe("note.txt");
+      });
+      expect(layerCharAt(0, 0)).toBe("x");
+    });
+
+    it("reports a corrupt file instead of throwing", async () => {
+      const { store } = renderUI(<App />);
+      const file = new File(["{not json"], "broken.plate", { type: "application/json" });
+
+      dropFile(file);
+
+      await waitFor(() => {
+        expect(store.getState().message).toMatch(/broken\.plate/);
+      });
+      // The open document is untouched.
+      expect(store.getState().fileName).toBe("Untitled");
+    });
+
+    it("highlights the window while a file is over it", () => {
+      renderUI(<App />);
+      const app = document.querySelector(".app") as HTMLElement;
+
+      fireEvent.dragOver(app, { dataTransfer: { types: ["Files"] } });
+      expect(app).toHaveStyle({ outline: "2px solid #000080" });
+
+      fireEvent.dragLeave(app, { dataTransfer: { types: ["Files"] } });
+      expect(app.getAttribute("style")).toBe("");
+    });
+
+    it("ignores a drop that carries no file", () => {
+      const { store } = renderUI(<App />);
+
+      dropFile(null);
+
+      expect(store.getState().fileName).toBe("Untitled");
+    });
+  });
+
+  describe("the shortcuts sheet", () => {
+    it("opens from the Help menu and closes again", async () => {
+      const { user } = renderUI(<App />);
+
+      await user.click(screen.getByRole("button", { name: "Help" }));
+      await user.click(screen.getByRole("menuitem", { name: "Keyboard Shortcuts" }));
+      expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Close" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  it("types into the plate from the keyboard, end to end", async () => {
+    const { store, user } = renderUI(<App />);
+    store.setCursor(4, 1);
+
+    await user.keyboard("HI");
+
+    expect(layerCharAt(4, 1)).toBe("H");
+    expect(layerCharAt(5, 1)).toBe("I");
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it("switches tools from the toolbar and uses them on the canvas", async () => {
+    const { store, user } = renderUI(<App />);
+
+    await user.click(screen.getByTitle(/^Brush \(/));
+    expect(store.getState().tool).toBe("brush");
+
+    store.setBrushChar("*");
+    fireEvent.pointerDown(document.querySelector("canvas") as HTMLCanvasElement, {
+      clientX: 100,
+      clientY: 100,
+      button: 0,
+      pointerId: 1,
+    });
+    fireEvent.pointerUp(document.querySelector("canvas") as HTMLCanvasElement, {
+      clientX: 100,
+      clientY: 100,
+      button: 0,
+      pointerId: 1,
+    });
+
+    expect(store.getState().dirty).toBe(true);
+  });
+});

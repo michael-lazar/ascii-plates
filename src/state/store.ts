@@ -8,6 +8,7 @@
  */
 
 import type { Rect } from "@/core/border";
+import { pushRecent } from "@/core/characters";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import { type Cell, cloneGrid, type Grid, getCell, isWideCont } from "@/core/grid";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
+import { clampToolSize } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -36,6 +38,7 @@ import {
   type BorderSpec,
   compositePlate,
   createPlate,
+  drawableRect,
   findLayer,
   type Plate,
   plateBorderRect,
@@ -48,9 +51,17 @@ import {
   selectAll as selectAllCells,
   selectionFromMask,
 } from "@/core/selection";
+import type { ShapeStyle } from "@/core/shapes";
 import { textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
-import { clampFont, clampZoom, type FontSpec, type Viewport, zoomAt } from "@/render/metrics";
+import {
+  clampFont,
+  clampZoom,
+  DEFAULT_FONT,
+  type FontSpec,
+  type Viewport,
+  zoomAt,
+} from "@/render/metrics";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import type { ApplyFlags, EditorState, Point, Preferences, ToolId } from "@/state/types";
 
@@ -69,6 +80,8 @@ function initialState(prefs: Preferences): EditorState {
     dirty: false,
     tool: "type",
     brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT },
+    shapeStyle: "outline",
+    toolSize: 1,
     apply: { char: true, fg: true, bg: true },
     selection: null,
     cursor: { x: 0, y: 0 },
@@ -140,6 +153,17 @@ export class EditorStore {
     };
   }
 
+  /**
+   * The same context with the selection ignored.
+   *
+   * For the writes that are deliberately not clipped by it: the cells a
+   * move drag sets down have carried the selection with them, and a stamp
+   * is placed wherever it is clicked.
+   */
+  unclippedContext(): PaintContext {
+    return { ...this.context(), selection: null };
+  }
+
   /** Compose the cell a paint writes, honouring the apply flags. */
   brushCell(existing: Cell): Cell {
     const { brush, apply } = this.state;
@@ -166,11 +190,15 @@ export class EditorStore {
     return true;
   }
 
-  /** Run a one-shot edit inside its own undo step. */
-  edit(label: string, run: (tx: Transaction, ctx: PaintContext) => void): void {
+  /**
+   * Run a one-shot edit inside its own undo step.
+   * Returns false when it changed nothing, so a caller can tell a stroke
+   * that landed from one a locked layer or a selection refused.
+   */
+  edit(label: string, run: (tx: Transaction, ctx: PaintContext) => void): boolean {
     const tx = this.transaction();
     run(tx, this.context());
-    this.commit(tx, label);
+    return this.commit(tx, label);
   }
 
   /**
@@ -187,16 +215,34 @@ export class EditorStore {
     return this.pending;
   }
 
-  /** Commit the open stroke. */
-  endStroke(label: string): void {
+  /** Commit the open stroke, reporting whether it changed anything. */
+  endStroke(label: string): boolean {
     const tx = this.pending;
     this.pending = null;
-    if (tx) this.commit(tx, label);
+    return tx ? this.commit(tx, label) : false;
   }
 
-  /** Abandon the open stroke without recording it. */
+  /** Abandon the open stroke, putting back everything it wrote. */
   cancelStroke(): void {
+    const tx = this.pending;
     this.pending = null;
+    if (!tx || tx.isEmpty) return;
+    tx.revert();
+    this.touch();
+  }
+
+  /**
+   * Return to a just-launched state, preferences included.
+   *
+   * `newDocument` deliberately keeps preferences and the viewport, because
+   * that is what a person wants from File > New. Tests need the stronger
+   * guarantee: one shared store instance backs the whole app, so without
+   * this a tool or a brush colour set by one test would leak into the next.
+   */
+  reset(): void {
+    this.pending = null;
+    this.state = initialState(loadPreferences(this.storage));
+    this.emit();
   }
 
   // ------------------------------------------------------------------- file
@@ -242,9 +288,21 @@ export class EditorStore {
     this.set({ tool, drag: null });
   }
 
+  setShapeStyle(shapeStyle: ShapeStyle): void {
+    this.set({ shapeStyle });
+  }
+
+  setToolSize(size: number): void {
+    this.set({ toolSize: clampToolSize(size) });
+  }
+
+  /** Step the nib up or down, which is what the bracket keys do. */
+  stepToolSize(by: number): void {
+    this.setToolSize(this.state.toolSize + by);
+  }
+
   setBrushChar(char: string): void {
     this.set({ brush: { ...this.state.brush, char } });
-    if (char !== "") this.pushRecent(char);
   }
 
   setBrushColor(role: "fg" | "bg", color: ColorRef): void {
@@ -263,19 +321,42 @@ export class EditorStore {
     this.set({ apply });
   }
 
-  pushRecent(char: string): void {
-    const recentChars = [char, ...this.state.prefs.recentChars.filter((c) => c !== char)];
-    this.updatePrefs({ recentChars: recentChars.slice(0, 60) });
+  /**
+   * Record a character as used, for the picker's Recent group.
+   *
+   * Only placing a character counts. Picking one out of the catalogue used
+   * to count too, which meant browsing the picker filled Recent with
+   * characters that were never drawn with.
+   *
+   * The list is kept most-recent-first so that the oldest is the one
+   * dropped when it is full; the picker sorts it for display.
+   */
+  notePlaced(char: string): void {
+    // Already at the front means the list would come back identical, and a
+    // brush stroke should not write preferences out once per painted cell.
+    if (char === "" || this.state.prefs.recentChars[0] === char) return;
+    this.updatePrefs({ recentChars: pushRecent(this.state.prefs.recentChars, char) });
+  }
+
+  /** Record the brush's character, after a stroke that actually wrote it. */
+  noteBrushPlaced(): void {
+    if (this.state.apply.char) this.notePlaced(this.state.brush.char);
   }
 
   // ----------------------------------------------------------------- cursor
 
+  /**
+   * Move the text cursor, keeping it where typing can land.
+   *
+   * Clamping to the drawable region rather than the canvas means the caret
+   * never sits somewhere that silently swallows every keystroke.
+   */
   setCursor(x: number, y: number): void {
-    const { plate } = this.state;
+    const area = drawableRect(this.state.plate);
     this.set({
       cursor: {
-        x: Math.max(0, Math.min(plate.width - 1, x)),
-        y: Math.max(0, Math.min(plate.height - 1, y)),
+        x: Math.max(area.x, Math.min(area.x + area.width - 1, x)),
+        y: Math.max(area.y, Math.min(area.y + area.height - 1, y)),
       },
     });
   }
@@ -306,6 +387,8 @@ export class EditorStore {
 
     const tx = this.transaction();
     const ctx = this.context();
+    /** The graphemes that really landed, which is what Recent is about. */
+    const written: string[] = [];
     for (const g of toGraphemes(text)) {
       if (g === "\n") {
         x = startX;
@@ -320,11 +403,15 @@ export class EditorStore {
       if (y >= plate.height) break;
 
       const existing = this.cellAt(x, y);
-      paintCell(tx, ctx, x, y, {
-        char: g,
-        fg: this.state.apply.fg ? this.state.brush.fg : existing.fg,
-        bg: this.state.apply.bg ? this.state.brush.bg : existing.bg,
-      });
+      if (
+        paintCell(tx, ctx, x, y, {
+          char: g,
+          fg: this.state.apply.fg ? this.state.brush.fg : existing.fg,
+          bg: this.state.apply.bg ? this.state.brush.bg : existing.bg,
+        })
+      ) {
+        written.push(g);
+      }
       x += width;
     }
 
@@ -332,14 +419,12 @@ export class EditorStore {
     this.setCursor(x, y);
 
     // The last character placed becomes the current one, so the status
-    // readout means something and the brush is loaded with it. A trailing
-    // newline moved the cursor rather than placing anything, so look past it.
-    const last = toGraphemes(text)
-      .filter((g) => g !== "\n")
-      .at(-1);
+    // readout means something and the brush is loaded with it.
+    const last = written.at(-1);
     if (last !== undefined) {
       this.set({ brush: { ...this.state.brush, char: last } });
-      this.pushRecent(last);
+      // Oldest first, so the newest ends up at the front of the recents.
+      for (const g of written) this.notePlaced(g);
     }
   }
 
@@ -434,6 +519,28 @@ export class EditorStore {
         this.state.plate.height,
       ),
     });
+  }
+
+  /**
+   * Stamp the clipboard at one cell, through whatever is selected.
+   *
+   * Pasting leaves the pasted block selected, which is right for an edit
+   * you are about to nudge. The stamp tool is for putting the same thing
+   * down over and over, so it neither leaves a selection behind nor
+   * honours one: the selection still up is usually the one the block was
+   * copied from, and clipping to it would pin every stamp to the spot the
+   * original came from.
+   */
+  stamp(at: Point): boolean {
+    const grid = this.state.clipboard;
+    if (!grid) {
+      this.setMessage("Nothing to stamp — copy something first");
+      return false;
+    }
+    this.edit("Stamp", (tx) => {
+      stampGrid(tx, this.unclippedContext(), grid, at.x, at.y, this.state.prefs.pasteMode);
+    });
+    return true;
   }
 
   /** Paste text from the host clipboard as a grid at the cursor. */
@@ -601,9 +708,13 @@ export class EditorStore {
     });
   }
 
-  setBorderInset(side: keyof BorderSpec["inset"], value: number): void {
-    this.setBorder({
-      inset: { ...this.state.plate.border.inset, [side]: Math.max(0, Math.round(value)) },
+  setBorderInset(axis: "x" | "y", value: number): void {
+    this.replacePlateShallow({
+      ...this.state.plate,
+      border: {
+        ...this.state.plate.border,
+        inset: { ...this.state.plate.border.inset, [axis]: Math.max(0, Math.round(value)) },
+      },
     });
   }
 
@@ -639,6 +750,12 @@ export class EditorStore {
     this.set({ viewport: zoomAt(this.state.viewport, zoom, px, py) });
   }
 
+  /** Set the zoom outright, leaving the view where it is. */
+  setZoom(zoom: number): void {
+    const { viewport } = this.state;
+    this.set({ viewport: { ...viewport, zoom: clampZoom(zoom) } });
+  }
+
   /** Ask the canvas to fit the whole plate in view. */
   requestFit(): void {
     this.set({ fitRequest: this.state.fitRequest + 1 });
@@ -646,8 +763,7 @@ export class EditorStore {
 
   /** Step the zoom by a factor, about the centre of whatever is in view. */
   zoomBy(factor: number): void {
-    const { viewport } = this.state;
-    this.set({ viewport: { ...viewport, zoom: clampZoom(viewport.zoom * factor) } });
+    this.setZoom(this.state.viewport.zoom * factor);
   }
 
   panBy(dx: number, dy: number): void {
@@ -659,6 +775,11 @@ export class EditorStore {
 
   setFont(patch: Partial<FontSpec>): void {
     this.updatePrefs({ font: clampFont({ ...this.state.prefs.font, ...patch }) });
+  }
+
+  /** Back to the default family, size, spacing and line height. */
+  resetFont(): void {
+    this.updatePrefs({ font: { ...DEFAULT_FONT } });
   }
 
   toggleGrid(): void {

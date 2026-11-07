@@ -3,7 +3,8 @@
  *
  * The border is an overlay, not baked into any layer: it sits on a rectangle
  * inset from the canvas edge, and the inset is what you adjust to eyeball
- * the margin. Art under the border is preserved, not overwritten.
+ * the margin. The rectangle is always centred, so the inset is one value
+ * per axis. Art under the border is preserved, not overwritten.
  */
 
 export interface BorderStyle {
@@ -59,11 +60,16 @@ export function getBorderStyle(id: string): BorderStyle {
   return STYLE_BY_ID.get(id) ?? STYLE_BY_ID.get(DEFAULT_BORDER_STYLE_ID)!;
 }
 
+/**
+ * Distance from the canvas edge to the border, per axis.
+ *
+ * The border is always centred, so one value per axis says everything: the
+ * same margin applies to left and right, and to top and bottom. Any odd
+ * column or row left over therefore falls inside the border, not beside it.
+ */
 export interface Inset {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
+  x: number;
+  y: number;
 }
 
 export interface Rect {
@@ -78,12 +84,10 @@ export interface Rect {
  * Returns null when the inset leaves no room to draw one.
  */
 export function borderRect(canvasWidth: number, canvasHeight: number, inset: Inset): Rect | null {
-  const x = inset.left;
-  const y = inset.top;
-  const width = canvasWidth - inset.left - inset.right;
-  const height = canvasHeight - inset.top - inset.bottom;
+  const width = canvasWidth - inset.x * 2;
+  const height = canvasHeight - inset.y * 2;
   if (width < 2 || height < 2) return null;
-  return { x, y, width, height };
+  return { x: inset.x, y: inset.y, width, height };
 }
 
 /** The area enclosed by the border, where the art goes. */

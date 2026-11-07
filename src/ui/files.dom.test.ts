@@ -1,0 +1,454 @@
+/**
+ * Opening, saving and exporting.
+ *
+ * Each operation has two paths -- the Electron bridge and the plain browser
+ * fallback -- and they are easy to get subtly different, so both are
+ * exercised here against the same expectations.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { serializePlate } from "@/core/format";
+import { createPlate } from "@/core/plate";
+import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
+import {
+  baseName,
+  copyToSystem,
+  exportPng,
+  exportText,
+  loadPlateText,
+  loadTextAsPlate,
+  newDocument,
+  openDroppedFile,
+  openFile,
+  openHostFile,
+  pasteFromSystem,
+  savePlate,
+} from "@/ui/files";
+
+const FONT = { family: "monospace", size: 12, letterSpacing: 0, lineHeight: 1.2 };
+
+/**
+ * Replace document.createElement.
+ * Electron's types add a `webview` overload, which makes the plain
+ * string signature unassignable without going through the base type.
+ */
+function spyOnCreateElement(implementation: (tag: string) => HTMLElement): void {
+  vi.spyOn(document, "createElement").mockImplementation(
+    implementation as typeof document.createElement,
+  );
+}
+
+/** A valid .plate document with one known cell. */
+function plateFile(): string {
+  const plate = createPlate(10, 4);
+  plate.layers[0]!.grid.chars[0] = "Q";
+  return serializePlate(plate);
+}
+
+/** Capture anchor clicks, which is how the browser path downloads. */
+function captureDownloads(): Array<{ name: string; type: string }> {
+  const downloads: Array<{ name: string; type: string }> = [];
+  const create = document.createElement.bind(document);
+  spyOnCreateElement((tag) => {
+    const element = create(tag);
+    if (tag === "a") {
+      vi.spyOn(element as HTMLAnchorElement, "click").mockImplementation(() => {
+        downloads.push({
+          name: (element as HTMLAnchorElement).download,
+          type: (element as HTMLAnchorElement).href,
+        });
+      });
+    }
+    return element;
+  });
+  return downloads;
+}
+
+/** A stub system clipboard, which jsdom does not provide. */
+function stubClipboard(initial = ""): { text: string; readable: boolean; writable: boolean } {
+  const state = { text: initial, readable: true, writable: true };
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      readText: async () => {
+        if (!state.readable) throw new Error("denied");
+        return state.text;
+      },
+      writeText: async (next: string) => {
+        if (!state.writable) throw new Error("denied");
+        state.text = next;
+      },
+    },
+  });
+  return state;
+}
+
+// Art is confined to the border interior; these tests are about
+// other things, so they draw on an unbordered plate.
+beforeEach(() => {
+  drawAnywhere();
+});
+
+describe("baseName", () => {
+  it.each([
+    ["/home/a/b/plate.plate", "plate.plate"],
+    ["C:\\Users\\a\\plate.plate", "plate.plate"],
+    ["plate.plate", "plate.plate"],
+  ])("takes the last segment of %s", (input, expected) => {
+    expect(baseName(input)).toBe(expected);
+  });
+});
+
+describe("newDocument", () => {
+  it("replaces the document and says so", () => {
+    store.setCursor(0, 0);
+    store.typeText("X");
+
+    newDocument(store);
+
+    expect(store.getState().fileName).toBe("Untitled");
+    expect(store.getState().dirty).toBe(false);
+    expect(store.getState().message).toBe("New plate");
+  });
+});
+
+describe("loadPlateText", () => {
+  it("opens a valid document", () => {
+    const loaded = loadPlateText(store, plateFile(), "one.plate", "/tmp/one.plate");
+
+    expect(loaded).toBe(true);
+    expect(store.getState().fileName).toBe("one.plate");
+    expect(store.getState().filePath).toBe("/tmp/one.plate");
+    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("Q");
+  });
+
+  it("reports a malformed document without disturbing the open one", () => {
+    const before = store.getState().plate;
+
+    const loaded = loadPlateText(store, "{ not json", "bad.plate", null);
+
+    expect(loaded).toBe(false);
+    expect(store.getState().plate).toBe(before);
+    expect(store.getState().message).toContain("bad.plate");
+  });
+});
+
+describe("loadTextAsPlate", () => {
+  it("imports plain text as a borderless plate", () => {
+    loadTextAsPlate(store, "ab\ncde", "art.txt");
+
+    const { plate, fileName, message } = store.getState();
+    expect(fileName).toBe("art.txt");
+    expect(plate.border.enabled).toBe(false);
+    expect(plate.width).toBe(3);
+    expect(plate.height).toBe(2);
+    expect(message).toBe("Imported art.txt");
+  });
+
+  it("detects ANSI by its escapes, whatever the file is called", () => {
+    loadTextAsPlate(store, "\u001b[31mred\u001b[0m", "notes.txt");
+
+    // Imported ANSI assumes the dark terminal it was drawn for.
+    expect(store.getState().plate.themeId).toBe("vga");
+    expect(store.getState().message).toBe("Imported notes.txt as ANSI");
+  });
+});
+
+describe("openHostFile", () => {
+  it("reads a .plate file as a document", () => {
+    openHostFile(store, { path: "/tmp/a.plate", contents: plateFile() });
+
+    expect(store.getState().fileName).toBe("a.plate");
+    expect(store.getState().filePath).toBe("/tmp/a.plate");
+  });
+
+  it("reads anything else as imported text", () => {
+    openHostFile(store, { path: "/tmp/a.ans", contents: "\u001b[32mhi" });
+
+    expect(store.getState().fileName).toBe("a.ans");
+    // An import has no path to save back over.
+    expect(store.getState().filePath).toBeNull();
+  });
+
+  it("matches the extension regardless of case", () => {
+    openHostFile(store, { path: "/tmp/A.PLATE", contents: plateFile() });
+
+    expect(store.getState().filePath).toBe("/tmp/A.PLATE");
+  });
+});
+
+describe("openDroppedFile", () => {
+  it("opens a dropped document", async () => {
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
+
+    expect(store.getState().fileName).toBe("drop.plate");
+  });
+
+  it("imports dropped text", async () => {
+    await openDroppedFile(store, new File(["xy"], "drop.txt"));
+
+    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("x");
+  });
+});
+
+describe("openFile", () => {
+  it("asks the host for a file on the desktop", async () => {
+    installDesktopBridge({
+      openPlate: async () => ({ path: "/tmp/host.plate", contents: plateFile() }),
+    });
+
+    await openFile(store);
+
+    expect(store.getState().fileName).toBe("host.plate");
+  });
+
+  it("does nothing when the host dialog is cancelled", async () => {
+    installDesktopBridge({ openPlate: async () => null });
+    const before = store.getState().fileName;
+
+    await openFile(store);
+
+    expect(store.getState().fileName).toBe(before);
+  });
+
+  it("uses a file input in the browser", async () => {
+    const create = document.createElement.bind(document);
+    let input: HTMLInputElement | null = null;
+    spyOnCreateElement((tag) => {
+      const element = create(tag);
+      if (tag === "input") {
+        input = element as HTMLInputElement;
+        vi.spyOn(element as HTMLInputElement, "click").mockImplementation(() => {});
+      }
+      return element;
+    });
+
+    await openFile(store);
+
+    expect(input).not.toBeNull();
+    expect(input!.type).toBe("file");
+    expect(input!.accept).toContain(".plate");
+  });
+});
+
+describe("savePlate", () => {
+  it("writes through the host and records where it went", async () => {
+    const saved: Array<{ contents: string; name: string; path: string | null }> = [];
+    installDesktopBridge({
+      savePlate: async (contents: string, name: string, path: string | null) => {
+        saved.push({ contents, name, path });
+        return "/tmp/out.plate";
+      },
+    });
+
+    await savePlate(store, false);
+
+    expect(saved[0]!.name).toBe("Untitled.plate");
+    expect(JSON.parse(saved[0]!.contents)).toHaveProperty("layers");
+    expect(store.getState().fileName).toBe("out.plate");
+    expect(store.getState().filePath).toBe("/tmp/out.plate");
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("saves over the open path, and forces a dialog for Save As", async () => {
+    const paths: Array<string | null> = [];
+    installDesktopBridge({
+      savePlate: async (_contents: string, _name: string, path: string | null) => {
+        paths.push(path);
+        return "/tmp/out.plate";
+      },
+    });
+    store.openPlate(createPlate(), "out.plate", "/tmp/out.plate");
+
+    await savePlate(store, false);
+    expect(paths.at(-1)).toBe("/tmp/out.plate");
+
+    await savePlate(store, true);
+    // Save As must not offer the current path, or it would overwrite in place.
+    expect(paths.at(-1)).toBeNull();
+  });
+
+  it("stays dirty when the host dialog is cancelled", async () => {
+    installDesktopBridge({ savePlate: async () => null });
+    store.setCursor(0, 0);
+    store.typeText("X");
+
+    await savePlate(store, false);
+
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it("downloads in the browser", async () => {
+    const downloads = captureDownloads();
+
+    await savePlate(store, false);
+
+    expect(downloads.map((d) => d.name)).toEqual(["Untitled.plate"]);
+    expect(store.getState().dirty).toBe(false);
+  });
+});
+
+describe("exportText", () => {
+  it("exports plain text through the host", async () => {
+    const written: string[] = [];
+    installDesktopBridge({
+      saveText: async (contents: string, name: string) => {
+        written.push(contents);
+        expect(name).toBe("Untitled.txt");
+        return "/tmp/Untitled.txt";
+      },
+    });
+
+    await exportText(store, "txt");
+
+    expect(written[0]).not.toContain("\u001b[");
+    expect(store.getState().message).toBe("Exported Untitled.txt");
+  });
+
+  it("exports ANSI with escapes", async () => {
+    const written: string[] = [];
+    installDesktopBridge({
+      saveText: async (contents: string, name: string) => {
+        written.push(contents);
+        expect(name).toBe("Untitled.ans");
+        return "/tmp/Untitled.ans";
+      },
+    });
+    store.setDefaultColor("fg", 1);
+
+    await exportText(store, "ans");
+
+    expect(written[0]).toContain("\u001b[");
+  });
+
+  it("downloads in the browser", async () => {
+    const downloads = captureDownloads();
+
+    await exportText(store, "txt");
+
+    expect(downloads[0]!.name).toBe("Untitled.txt");
+    expect(store.getState().message).toBe("Exported Untitled.txt");
+  });
+
+  it("says nothing when the host dialog is cancelled", async () => {
+    installDesktopBridge({ saveText: async () => null });
+
+    await exportText(store, "txt");
+
+    expect(store.getState().message).toBe("");
+  });
+});
+
+describe("exportPng", () => {
+  it("reports a render failure rather than throwing", async () => {
+    // jsdom has no real canvas, so the PNG encoder cannot produce a bitmap.
+    // What matters is that the failure surfaces as a message.
+    HTMLCanvasElement.prototype.toBlob = function toBlob(callback: BlobCallback) {
+      callback(null);
+    };
+
+    await exportPng(store, FONT, 2);
+
+    expect(store.getState().message).toBe("Could not render the PNG");
+  });
+});
+
+describe("copyToSystem", () => {
+  beforeEach(() => {
+    store.setCursor(0, 0);
+    store.typeText("AB");
+    store.selectAll();
+  });
+
+  it("copies the selection to the system clipboard", async () => {
+    const clipboard = stubClipboard();
+
+    await copyToSystem(store, false);
+
+    expect(clipboard.text).toContain("AB");
+    expect(store.getState().clipboard).not.toBeNull();
+  });
+
+  it("cuts, clearing the cells it took", async () => {
+    stubClipboard();
+
+    await copyToSystem(store, true);
+
+    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
+  });
+
+  it("keeps the internal copy when the system clipboard refuses", async () => {
+    const clipboard = stubClipboard();
+    clipboard.writable = false;
+
+    await copyToSystem(store, false);
+
+    expect(store.getState().clipboard).not.toBeNull();
+    expect(store.getState().message).toContain("internal clipboard only");
+  });
+
+  it("copies the whole layer when there is no selection", async () => {
+    const clipboard = stubClipboard();
+    store.clearSelection();
+    store.setClipboard(null);
+
+    await copyToSystem(store, false);
+
+    const copied = store.getState().clipboard;
+    expect(copied?.width).toBe(store.getState().plate.width);
+    expect(copied?.height).toBe(store.getState().plate.height);
+    expect(clipboard.text).toContain("AB");
+  });
+});
+
+describe("pasteFromSystem", () => {
+  it("prefers the internal grid when the clipboards agree", async () => {
+    store.setCursor(0, 0);
+    store.typeText("AB");
+    store.selectAll();
+    const clipboard = stubClipboard();
+    await copyToSystem(store, false);
+    const internal = store.getState().clipboard;
+
+    store.setCursor(0, 2);
+    await pasteFromSystem(store);
+
+    // The internal grid carries colours that plain text would drop.
+    expect(store.getState().clipboard).toBe(internal);
+    expect(clipboard.text).toContain("AB");
+  });
+
+  it("pastes text that came from another application", async () => {
+    stubClipboard("ZZ");
+    store.setCursor(0, 0);
+
+    await pasteFromSystem(store);
+
+    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("Z");
+  });
+
+  it("reports an empty clipboard", async () => {
+    stubClipboard("");
+    store.setClipboard(null);
+
+    await pasteFromSystem(store);
+
+    expect(store.getState().message).toBe("Clipboard is empty");
+  });
+
+  it("falls back to the internal grid when the system clipboard is unreadable", async () => {
+    store.setCursor(0, 0);
+    store.typeText("AB");
+    store.selectAll();
+    const clipboard = stubClipboard();
+    await copyToSystem(store, false);
+    clipboard.readable = false;
+
+    store.setCursor(0, 2);
+    await pasteFromSystem(store);
+
+    expect(store.getState().plate.layers[0]!.grid.chars[2 * store.getState().plate.width]).toBe(
+      "A",
+    );
+  });
+});

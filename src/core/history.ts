@@ -113,6 +113,23 @@ export class Transaction {
     return this.before.size === 0;
   }
 
+  /**
+   * Put every remembered cell back.
+   *
+   * Writes go straight to the grid as they happen, so abandoning a stroke
+   * means undoing it by hand -- there is no commit to decline.
+   */
+  revert(): void {
+    for (const [key, before] of this.before) {
+      const ref = this.layers.get(key)!;
+      ref.grid.chars[ref.index] = before.char;
+      ref.grid.fg[ref.index] = before.fg;
+      ref.grid.bg[ref.index] = before.bg;
+    }
+    this.before.clear();
+    this.layers.clear();
+  }
+
   /** Collect the net changes; cells that ended up identical are dropped. */
   patches(): CellPatch[] {
     const out: CellPatch[] = [];

@@ -1,0 +1,586 @@
+import { act, fireEvent, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import { textToGrid } from "@/core/transfer";
+import { canvasContexts } from "@/test/setup";
+import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
+import { CanvasView } from "@/ui/CanvasView";
+
+/**
+ * Cell geometry under the stub context: the reference glyph measures
+ * 0.6em, so a 16px font with line height 1.2 gives 9.6 x 19.2 pixel cells.
+ */
+const CELL_WIDTH = 9.6;
+const CELL_HEIGHT = 19.2;
+
+/** Pixel coordinates at the middle of a cell, at zoom 1 with no offset. */
+function at(x: number, y: number): { clientX: number; clientY: number } {
+  return { clientX: (x + 0.5) * CELL_WIDTH, clientY: (y + 0.5) * CELL_HEIGHT };
+}
+
+function canvas(): HTMLCanvasElement {
+  return document.querySelector("canvas") as HTMLCanvasElement;
+}
+
+/** Render, then pin the viewport so pixel maths is predictable. */
+function setup() {
+  const result = renderUI(<CanvasView />);
+  act(() => {
+    // Pin the viewport so pixel maths is predictable, and let these tests
+    // reach the whole plate -- confinement has its own tests.
+    rawStore.setViewport({ zoom: 1, offsetX: 0, offsetY: 0 });
+    drawAnywhere();
+  });
+  return result;
+}
+
+describe("CanvasView", () => {
+  beforeEach(() => {
+    canvasContexts.length = 0;
+  });
+
+  it("exposes the canvas as a labelled editing surface", () => {
+    setup();
+
+    const area = screen.getByRole("application", { name: "Plate canvas" });
+    expect(area).toBeInTheDocument();
+    // The surface has to be focusable to receive typing.
+    expect(area).toHaveAttribute("tabindex", "0");
+  });
+
+  it("draws the plate on mount", () => {
+    setup();
+
+    const context = canvasContexts[0];
+    expect(context).toBeDefined();
+    expect(context!.recordedCalls.some((call) => call.name === "fillRect")).toBe(true);
+  });
+
+  it("draws the border glyphs the plate carries", () => {
+    setup();
+
+    const drawn = canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));
+    // The default plate has a single-line border two cells in.
+    expect(drawn).toContain("─");
+    expect(drawn).toContain("│");
+  });
+
+  it("redraws when the plate changes", () => {
+    const { store } = setup();
+    const before = canvasContexts.at(-1)!.fillTexts.length;
+
+    store.setCursor(5, 5);
+    store.typeText("XYZ");
+
+    const after = canvasContexts.at(-1)!.fillTexts;
+    expect(after.length).toBeGreaterThanOrEqual(before);
+    expect(after.map((f) => f.text)).toContain("X");
+  });
+
+  it("places the cursor where the canvas was clicked", () => {
+    const { store } = setup();
+
+    fireEvent.pointerDown(canvas(), { ...at(6, 3), button: 0, pointerId: 1 });
+
+    expect(store.getState().cursor).toMatchObject({ x: 6, y: 3 });
+  });
+
+  it("clamps a click past the plate edge back into it", () => {
+    const { store } = setup();
+
+    fireEvent.pointerDown(canvas(), { ...at(999, 999), button: 0, pointerId: 1 });
+
+    const { plate, cursor } = store.getState();
+    expect(cursor).toMatchObject({ x: plate.width - 1, y: plate.height - 1 });
+  });
+
+  it("tracks the hovered cell and clears it on leave", () => {
+    const { store } = setup();
+
+    fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+    expect(store.getState().hover).toMatchObject({ x: 4, y: 2 });
+
+    fireEvent.pointerLeave(canvas(), { pointerId: 1 });
+    expect(store.getState().hover).toBeNull();
+  });
+
+  it("paints a stroke with the brush tool", () => {
+    const { store } = setup();
+    store.setTool("brush");
+    store.setBrushChar("#");
+
+    fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { ...at(2, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { ...at(3, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { ...at(3, 1), button: 0, pointerId: 1 });
+
+    expect(layerCharAt(1, 1)).toBe("#");
+    expect(layerCharAt(2, 1)).toBe("#");
+    expect(layerCharAt(3, 1)).toBe("#");
+  });
+
+  it("makes a stroke one undo step", () => {
+    const { store } = setup();
+    store.setTool("brush");
+    store.setBrushChar("#");
+
+    fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { ...at(2, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { ...at(2, 1), button: 0, pointerId: 1 });
+
+    store.undo();
+
+    expect(layerCharAt(1, 1)).toBe("");
+    expect(layerCharAt(2, 1)).toBe("");
+  });
+
+  it("drags out a selection with the select tool", () => {
+    const { store } = setup();
+    store.setTool("select");
+
+    fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { ...at(4, 3), button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { ...at(4, 3), button: 0, pointerId: 1 });
+
+    const selection = store.getState().selection;
+    expect(selection).not.toBeNull();
+    expect(selection!.bounds).toMatchObject({ x: 1, y: 1, width: 4, height: 3 });
+  });
+
+  it("abandons a drag when the pointer is cancelled", () => {
+    const { store } = setup();
+    store.setTool("select");
+
+    fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerCancel(canvas(), { pointerId: 1 });
+
+    expect(store.getState().drag).toBeNull();
+  });
+
+  it("picks up a cell with the dropper", () => {
+    const { store } = setup();
+    store.setCursor(5, 1);
+    store.setBrushChar("Z");
+    store.typeText("Z");
+    store.setBrushChar("");
+    store.setTool("dropper");
+
+    fireEvent.pointerDown(canvas(), { ...at(5, 1), button: 0, pointerId: 1 });
+
+    expect(store.getState().brush.char).toBe("Z");
+  });
+
+  it("pans on a middle-button drag whatever the tool", () => {
+    const { store } = setup();
+    store.setTool("brush");
+
+    fireEvent.pointerDown(canvas(), { clientX: 100, clientY: 100, button: 1, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { clientX: 140, clientY: 130, button: 1, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { clientX: 140, clientY: 130, button: 1, pointerId: 1 });
+
+    const { viewport } = store.getState();
+    expect(viewport.offsetX).toBeCloseTo(40);
+    expect(viewport.offsetY).toBeCloseTo(30);
+    // Panning must not have painted anything.
+    expect(layerCharAt(10, 5)).toBe("");
+  });
+
+  it("pans while the space bar is held", () => {
+    const { store } = setup();
+    store.setTool("brush");
+
+    fireEvent.keyDown(window, { code: "Space" });
+    fireEvent.pointerDown(canvas(), { clientX: 50, clientY: 50, button: 0, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { clientX: 70, clientY: 50, button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { clientX: 70, clientY: 50, button: 0, pointerId: 1 });
+    fireEvent.keyUp(window, { code: "Space" });
+
+    expect(store.getState().viewport.offsetX).toBeCloseTo(20);
+  });
+
+  it("ignores the space bar while a text field has focus", () => {
+    const { store } = setup();
+    const field = document.createElement("input");
+    document.body.append(field);
+    field.focus();
+    store.setTool("brush");
+    store.setBrushChar("#");
+
+    fireEvent.keyDown(field, { code: "Space" });
+    fireEvent.pointerDown(canvas(), { ...at(2, 2), button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { ...at(2, 2), button: 0, pointerId: 1 });
+
+    // The space went to the field, so the canvas painted rather than panned.
+    expect(layerCharAt(2, 2)).toBe("#");
+    field.remove();
+  });
+
+  it("scrolls the view on a plain wheel", () => {
+    const { store } = setup();
+
+    fireEvent.wheel(canvas(), { deltaX: 15, deltaY: 25, clientX: 100, clientY: 100 });
+
+    expect(store.getState().viewport.offsetX).toBeCloseTo(-15);
+    expect(store.getState().viewport.offsetY).toBeCloseTo(-25);
+  });
+
+  it("zooms about the pointer on a pinch", () => {
+    const { store } = setup();
+
+    fireEvent.wheel(canvas(), { deltaY: -100, ctrlKey: true, clientX: 100, clientY: 100 });
+
+    expect(store.getState().viewport.zoom).toBeGreaterThan(1);
+  });
+
+  describe("the tool cursor", () => {
+    /** Outline strokeRects, which the tool cursor draws in pairs. */
+    function outlines() {
+      return canvasContexts.at(-1)!.recordedCalls.filter((call) => call.name === "strokeRect");
+    }
+
+    it("outlines the hovered cell for the brush", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      // A pale box and a dark one, one inside the other.
+      const boxes = outlines();
+      expect(boxes.length).toBeGreaterThanOrEqual(2);
+      const inner = boxes.at(-1)!.args as number[];
+      expect(inner[0]).toBeCloseTo(4 * CELL_WIDTH + 0.5, 0);
+      expect(inner[1]).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
+    });
+
+    it("outlines the whole nib, not just the cell under the pointer", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setToolSize(3);
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      const inner = outlines().at(-1)!.args as number[];
+      // Three cells across and three down, starting one cell up and left.
+      // The box is drawn a pixel inside so the stroke lands on the edge.
+      expect(inner[0]).toBeCloseTo(3 * CELL_WIDTH + 0.5, 0);
+      expect(inner[1]).toBeCloseTo(1 * CELL_HEIGHT + 0.5, 0);
+      expect(inner[2]).toBe(Math.round(3 * CELL_WIDTH) - 1);
+      expect(inner[3]).toBe(Math.round(3 * CELL_HEIGHT) - 1);
+    });
+
+    it("ghosts every cell the nib would write", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setToolSize(3);
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn.filter((t) => t === "#")).toHaveLength(9);
+    });
+
+    it("widens the outline for a double-width brush", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("漢");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      const inner = outlines().at(-1)!.args as number[];
+      expect(inner[2]).toBeGreaterThan(CELL_WIDTH * 1.5);
+    });
+
+    it("shows the character the brush would leave", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      // An outline alone does not say what lands there.
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn).toContain("#");
+    });
+
+    it("shows no character for erase, which writes nothing", () => {
+      const { store } = setup();
+      store.setTool("erase");
+      store.setBrushChar("#");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      expect(canvasContexts.at(-1)!.fillTexts.map((f) => f.text)).not.toContain("#");
+    });
+
+    it("draws no outline for the Type tool, which has a text cursor", () => {
+      setup();
+
+      const before = outlines().length;
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      expect(outlines().length).toBe(before);
+    });
+
+    it("draws no outline for the selection tools", () => {
+      const { store } = setup();
+      store.setTool("select");
+      const before = outlines().length;
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      expect(outlines().length).toBe(before);
+    });
+
+    it("draws no outline where the tool cannot write", () => {
+      const { store } = setup();
+      store.setBorder({ enabled: true });
+      store.setTool("brush");
+      store.setBrushChar("#");
+      const before = outlines().length;
+
+      // Outside the border, which the title and caption own.
+      fireEvent.pointerMove(canvas(), { ...at(1, 1), pointerId: 1 });
+
+      expect(outlines().length).toBe(before);
+    });
+
+    it("still outlines inside the border", () => {
+      const { store } = setup();
+      store.setBorder({ enabled: true });
+      store.setTool("brush");
+      store.setBrushChar("#");
+      const before = outlines().length;
+
+      fireEvent.pointerMove(canvas(), { ...at(10, 6), pointerId: 1 });
+
+      expect(outlines().length).toBeGreaterThan(before);
+    });
+
+    it("still outlines for the dropper, which only samples", () => {
+      const { store } = setup();
+      store.setBorder({ enabled: true });
+      store.setTool("dropper");
+      const before = outlines().length;
+
+      // Sampling the border's own glyph is a reasonable thing to want.
+      fireEvent.pointerMove(canvas(), { ...at(1, 1), pointerId: 1 });
+
+      expect(outlines().length).toBeGreaterThan(before);
+    });
+
+    it("drops the outline when the pointer leaves the canvas", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+      const hovering = outlines().length;
+
+      fireEvent.pointerLeave(canvas(), { pointerId: 1 });
+
+      expect(outlines().length).toBeLessThan(hovering);
+    });
+  });
+
+  describe("the line preview", () => {
+    it("shows the real characters along the path, not a wash", () => {
+      const { store } = setup();
+      store.setTool("line");
+      store.setBrushChar("@");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(5, 3), button: 0, pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      // One per cell the stroke would actually land on.
+      expect(drawn.filter((t) => t === "@").length).toBeGreaterThanOrEqual(4);
+    });
+
+    it("traces the path with a dashed run", () => {
+      const { store } = setup();
+      store.setTool("line");
+      store.setBrushChar("@");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(8, 2), button: 0, pointerId: 1 });
+
+      const calls = canvasContexts.at(-1)!.recordedCalls;
+      const dashed = calls.filter(
+        (c) => c.name === "setLineDash" && Array.isArray(c.args[0]) && c.args[0].length > 0,
+      );
+      expect(dashed.length).toBeGreaterThan(0);
+      expect(calls.some((c) => c.name === "lineTo")).toBe(true);
+    });
+
+    it("washes the cells an erasing line would clear", () => {
+      const { store } = setup();
+      store.setTool("line");
+      store.setBrushChar("@");
+
+      // The right button erases.
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 2, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(5, 1), button: 2, pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn).not.toContain("@");
+    });
+  });
+
+  describe("the shape preview", () => {
+    function calls() {
+      return canvasContexts.at(-1)!.recordedCalls;
+    }
+
+    it("shows the characters a box would leave, before it is released", () => {
+      const { store } = setup();
+      store.setTool("box");
+      store.setBrushChar("@");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      // The perimeter of a 6x4 box -- sixteen cells -- plus the tool
+      // cursor's own ghost on the cell under the pointer.
+      expect(drawn.filter((t) => t === "@").length).toBe(17);
+      expect(layerCharAt(1, 1)).toBe("");
+    });
+
+    it("outlines the box it is describing with the line tool's dashes", () => {
+      const { store } = setup();
+      store.setTool("box");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+
+      const dashed = calls().filter(
+        (c) => c.name === "setLineDash" && Array.isArray(c.args[0]) && c.args[0].length > 0,
+      );
+      expect(dashed.length).toBeGreaterThan(0);
+    });
+
+    it("traces an ellipse as a curve rather than as a rectangle", () => {
+      const { store } = setup();
+      store.setTool("ellipse");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(9, 6), button: 0, pointerId: 1 });
+
+      // A box strokes a rect; an ellipse walks a path round it.
+      expect(calls().filter((c) => c.name === "lineTo").length).toBeGreaterThan(8);
+    });
+
+    it("squares a shift-drag against the real shape of a cell", () => {
+      const { store } = setup();
+      store.setTool("box");
+      store.setBrushChar("@");
+      store.setShapeStyle("fill");
+
+      // Eight columns across is four cell heights, because a cell here is
+      // 9.6 by 19.2 -- so the square is four rows tall, not eight.
+      const shift = { button: 0, pointerId: 1, shiftKey: true };
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), ...shift });
+      fireEvent.pointerMove(canvas(), { ...at(8, 2), ...shift });
+      fireEvent.pointerUp(canvas(), { ...at(8, 2), ...shift });
+
+      expect(layerCharAt(8, 4)).toBe("@");
+      expect(layerCharAt(8, 5)).toBe("");
+      expect(layerCharAt(9, 4)).toBe("");
+    });
+
+    it("keeps growing after the pointer leaves the plate", () => {
+      const { store } = setup();
+      store.setTool("box");
+      store.setBrushChar("@");
+      store.setShapeStyle("fill");
+
+      // Released far past the bottom-right corner of a 50x16 plate.
+      fireEvent.pointerDown(canvas(), { ...at(2, 2), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(200, 90), button: 0, pointerId: 1 });
+      fireEvent.pointerUp(canvas(), { ...at(200, 90), button: 0, pointerId: 1 });
+
+      expect(layerCharAt(49, 15)).toBe("@");
+    });
+
+    it("washes the cells an erasing shape would clear", () => {
+      const { store } = setup();
+      store.setTool("box");
+      store.setBrushChar("@");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 2, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 2, pointerId: 1 });
+
+      expect(canvasContexts.at(-1)!.fillTexts.map((f) => f.text)).not.toContain("@");
+    });
+
+    it("follows the style the toolbar is set to", () => {
+      const { store } = setup();
+      store.setTool("box");
+      store.setBrushChar("@");
+      store.setShapeStyle("fill");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+
+      // Every cell of the 6x4 box rather than only its perimeter, plus the
+      // tool cursor's ghost again.
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn.filter((t) => t === "@").length).toBe(25);
+    });
+  });
+
+  describe("the stamp preview", () => {
+    /** Put a 2x2 block of one character on the clipboard. */
+    function loadClipboard(store: ReturnType<typeof setup>["store"], char: string) {
+      store.setClipboard(
+        textToGrid(`${char}${char}\n${char}${char}`, COLOR_DEFAULT, COLOR_INHERIT),
+      );
+    }
+
+    it("ghosts the clipboard under the pointer", () => {
+      const { store } = setup();
+      loadClipboard(store, "%");
+      store.setTool("stamp");
+
+      fireEvent.pointerMove(canvas(), { ...at(8, 5), pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn.filter((t) => t === "%").length).toBe(4);
+    });
+
+    it("ghosts only the part that would actually land", () => {
+      const { store } = setup();
+      store.setBorder({ enabled: true });
+      loadClipboard(store, "%");
+      store.setTool("stamp");
+
+      // Straddling the border's top-left corner, which sits four columns
+      // and two rows in: art is confined inside it, so of the four cells
+      // only the one past both edges is really going to be written.
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn.filter((t) => t === "%").length).toBe(1);
+    });
+
+    it("shows nothing when there is nothing on the clipboard", () => {
+      const { store } = setup();
+      store.setTool("stamp");
+      const before = canvasContexts.at(-1)!.fillTexts.length;
+
+      fireEvent.pointerMove(canvas(), { ...at(8, 5), pointerId: 1 });
+
+      expect(canvasContexts.at(-1)!.fillTexts.length).toBe(before);
+    });
+  });
+
+  it("suppresses the context menu so right-drag can erase", () => {
+    setup();
+
+    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    canvas().dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+  });
+});

@@ -17,19 +17,17 @@ function richPlate(): Plate {
   plate.border = {
     enabled: true,
     styleId: "double",
-    inset: { top: 1, right: 2, bottom: 1, left: 2 },
+    inset: { x: 2, y: 1 },
     color: 4,
     background: 1,
   };
   plate.title = {
     text: "The Fall of Troy",
-    wrapWidth: 12,
     align: "center",
     color: 3,
     background: COLOR_INHERIT,
-    gap: 1,
   };
-  plate.caption = { ...plate.title, text: "Plate I", align: "right", gap: 0 };
+  plate.caption = { ...plate.title, text: "Plate I", align: "right" };
 
   setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 5, bg: 6 });
   setCell(activeLayer(plate).grid, 4, 2, { char: "\u{1f30a}", fg: 2, bg: COLOR_INHERIT });
@@ -208,5 +206,40 @@ describe("deserializePlate tolerance", () => {
 
   it("accepts an older format version", () => {
     expect(() => deserializePlate('{"format":"ascii-plates","version":0}')).not.toThrow();
+  });
+});
+
+describe("border inset compatibility", () => {
+  it("reads a file written with four-sided insets", () => {
+    // The inset used to carry top/right/bottom/left. The border is centred
+    // now, so each axis takes the smaller of the old pair -- the one that
+    // still fits inside the canvas.
+    const document = JSON.parse(serializePlate(createPlate(20, 10))) as Record<string, unknown>;
+    (document.border as Record<string, unknown>).inset = {
+      top: 3,
+      right: 2,
+      bottom: 1,
+      left: 4,
+    };
+
+    const plate = deserializePlate(JSON.stringify(document));
+
+    expect(plate.border.inset).toEqual({ x: 2, y: 1 });
+  });
+
+  it("round-trips the current two-axis inset", () => {
+    const plate = createPlate(20, 10);
+    plate.border.inset = { x: 3, y: 2 };
+
+    expect(deserializePlate(serializePlate(plate)).border.inset).toEqual({ x: 3, y: 2 });
+  });
+
+  it("falls back to the default when the inset is missing", () => {
+    const document = JSON.parse(serializePlate(createPlate())) as Record<string, unknown>;
+    (document.border as Record<string, unknown>).inset = undefined;
+
+    const plate = deserializePlate(JSON.stringify(document));
+
+    expect(plate.border.inset).toEqual(createPlate().border.inset);
   });
 });

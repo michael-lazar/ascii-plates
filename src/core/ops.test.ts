@@ -25,7 +25,7 @@ import { activeLayer, createPlate, type Plate } from "@/core/plate";
 function setup(width = 6, height = 4): { plate: Plate; history: History } {
   const plate = createPlate(width, height);
   plate.border.enabled = false;
-  plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+  plate.border.inset = { x: 1, y: 1 };
   return { plate, history: createHistory() };
 }
 
@@ -71,10 +71,10 @@ describe("resizePlate", () => {
 
   it("clamps the border inset so it cannot outgrow the canvas", () => {
     const { plate, history } = setup(20, 20);
-    plate.border.inset = { top: 8, right: 8, bottom: 8, left: 8 };
+    plate.border.inset = { x: 8, y: 8 };
     const next = resizePlate(history, plate, 6, 6);
-    expect(next.border.inset.left + next.border.inset.right).toBeLessThanOrEqual(4);
-    expect(next.border.inset.top + next.border.inset.bottom).toBeLessThanOrEqual(4);
+    expect(next.border.inset.x * 2).toBeLessThanOrEqual(4);
+    expect(next.border.inset.y * 2).toBeLessThanOrEqual(4);
   });
 
   it("undoes back to the original size with its art", () => {
@@ -111,7 +111,7 @@ describe("cropPlate", () => {
 
   it("cropToBorder trims the margins to the border rectangle", () => {
     const { plate, history } = setup(8, 6);
-    plate.border.inset = { top: 1, right: 1, bottom: 1, left: 1 };
+    plate.border.inset = { x: 1, y: 1 };
     setCell(activeLayer(plate).grid, 1, 1, { char: "a", fg: 1, bg: 2 });
     const next = cropToBorder(history, plate);
     expect(next.width).toBe(6);
@@ -121,7 +121,7 @@ describe("cropPlate", () => {
 
   it("cropToBorder is a no-op when there is no border rectangle", () => {
     const { plate, history } = setup(3, 3);
-    plate.border.inset = { top: 2, right: 2, bottom: 2, left: 2 };
+    plate.border.inset = { x: 2, y: 2 };
     expect(cropToBorder(history, plate)).toBe(plate);
   });
 });

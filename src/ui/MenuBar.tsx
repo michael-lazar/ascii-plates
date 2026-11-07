@@ -38,6 +38,16 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
   const store = useStore();
   const [open, setOpen] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  /**
+   * The menu that hovering just opened.
+   *
+   * Moving onto another title while a menu is open opens that one, and the
+   * click that carried the pointer there arrives immediately after. Without
+   * knowing the hover did it, that click reads as a second click on an open
+   * menu and shuts it again -- so clicking straight from File to Edit would
+   * leave nothing open.
+   */
+  const openedByHover = useRef<string | null>(null);
 
   // A click anywhere else, or Escape, closes the open menu.
   useEffect(() => {
@@ -47,7 +57,10 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       setOpen(null);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(null);
+      if (event.key === "Escape") {
+        openedByHover.current = null;
+        setOpen(null);
+      }
     };
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("keydown", onKey);
@@ -272,11 +285,22 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             aria-expanded={open === menu.name}
             aria-haspopup="menu"
             onClick={() => {
+              if (openedByHover.current === menu.name) {
+                openedByHover.current = null;
+                return;
+              }
               setOpen((current) => (current === menu.name ? null : menu.name));
             }}
             onPointerEnter={() => {
               // Once a menu is open, hovering moves between them.
-              setOpen((current) => (current === null ? null : menu.name));
+              setOpen((current) => {
+                if (current === null || current === menu.name) return current;
+                openedByHover.current = menu.name;
+                return menu.name;
+              });
+            }}
+            onPointerLeave={() => {
+              if (openedByHover.current === menu.name) openedByHover.current = null;
             }}
           >
             {menu.name}

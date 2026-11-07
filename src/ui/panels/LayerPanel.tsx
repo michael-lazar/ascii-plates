@@ -1,6 +1,19 @@
 import { useState } from "react";
 import { layerIndex } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
+import {
+  DOWN_ICON,
+  DUPLICATE_ICON,
+  EYE_OPEN_ICON,
+  EYE_SHUT_ICON,
+  LOCK_OPEN_ICON,
+  LOCK_SHUT_ICON,
+  MASK_OFF_ICON,
+  MASK_ON_ICON,
+  MINUS_ICON,
+  PLUS_ICON,
+  UP_ICON,
+} from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 
 export function LayerPanel(): React.ReactElement {
@@ -28,24 +41,32 @@ export function LayerPanel(): React.ReactElement {
               className="layer-toggle"
               title={layer.visible ? "Hide layer" : "Show layer"}
               aria-label={layer.visible ? "Hide layer" : "Show layer"}
+              onPointerDown={(event) => {
+                // The row selects on pointerdown, which runs before click.
+                event.stopPropagation();
+              }}
               onClick={(event) => {
                 event.stopPropagation();
                 store.setLayerVisible(layer.id, !layer.visible);
               }}
             >
-              {layer.visible ? "●" : "○"}
+              {layer.visible ? EYE_OPEN_ICON : EYE_SHUT_ICON}
             </button>
             <button
               type="button"
               className="layer-toggle"
               title={layer.locked ? "Unlock layer" : "Lock layer"}
               aria-label={layer.locked ? "Unlock layer" : "Lock layer"}
+              onPointerDown={(event) => {
+                // The row selects on pointerdown, which runs before click.
+                event.stopPropagation();
+              }}
               onClick={(event) => {
                 event.stopPropagation();
                 store.setLayerLocked(layer.id, !layer.locked);
               }}
             >
-              {layer.locked ? "▪" : "▫"}
+              {layer.locked ? LOCK_SHUT_ICON : LOCK_OPEN_ICON}
             </button>
 
             {renaming === layer.id ? (
@@ -89,12 +110,16 @@ export function LayerPanel(): React.ReactElement {
                 className="layer-toggle"
                 title={layer.maskEnabled ? "Mask is on" : "Mask is off"}
                 aria-label={layer.maskEnabled ? "Disable mask" : "Enable mask"}
+                onPointerDown={(event) => {
+                  // The row selects on pointerdown, which runs before click.
+                  event.stopPropagation();
+                }}
                 onClick={(event) => {
                   event.stopPropagation();
                   store.setLayerMaskEnabled(layer.id, !layer.maskEnabled);
                 }}
               >
-                {layer.maskEnabled ? "M" : "m"}
+                {layer.maskEnabled ? MASK_ON_ICON : MASK_OFF_ICON}
               </button>
             ) : null}
           </div>
@@ -106,54 +131,59 @@ export function LayerPanel(): React.ReactElement {
           type="button"
           className="icon-button"
           title="Add layer"
+          aria-label="Add layer"
           onClick={() => {
             store.addLayer();
           }}
         >
-          +
+          {PLUS_ICON}
         </button>
         <button
           type="button"
           className="icon-button"
           title="Duplicate layer"
+          aria-label="Duplicate layer"
           onClick={() => {
             store.duplicateLayer(plate.activeLayerId);
           }}
         >
-          ⧉
+          {DUPLICATE_ICON}
         </button>
         <button
           type="button"
           className="icon-button"
           title="Delete layer"
+          aria-label="Delete layer"
           disabled={plate.layers.length <= 1}
           onClick={() => {
             store.removeLayer(plate.activeLayerId);
           }}
         >
-          −
+          {MINUS_ICON}
         </button>
         <button
           type="button"
           className="icon-button"
           title="Move layer up"
+          aria-label="Move layer up"
           disabled={activeIndex >= plate.layers.length - 1}
           onClick={() => {
             store.moveLayer(plate.activeLayerId, activeIndex + 1);
           }}
         >
-          ↑
+          {UP_ICON}
         </button>
         <button
           type="button"
           className="icon-button"
           title="Move layer down"
+          aria-label="Move layer down"
           disabled={activeIndex <= 0}
           onClick={() => {
             store.moveLayer(plate.activeLayerId, activeIndex - 1);
           }}
         >
-          ↓
+          {DOWN_ICON}
         </button>
         <button
           type="button"

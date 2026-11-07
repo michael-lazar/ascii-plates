@@ -172,6 +172,18 @@ export function codePointLabel(char: string): string {
     .join(" ");
 }
 
+/**
+ * Order two graphemes by code point.
+ *
+ * The full string breaks a tie, so a base character and the same character
+ * with a modifier keep a stable order relative to each other rather than
+ * swapping places from one render to the next.
+ */
+export function compareByCodePoint(a: string, b: string): number {
+  const difference = (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
+  return difference !== 0 ? difference : a.localeCompare(b);
+}
+
 export const MAX_RECENT_CHARS = 60;
 
 /** Move a character to the front of the recents list, de-duplicating. */

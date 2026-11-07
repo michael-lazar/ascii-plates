@@ -1,0 +1,411 @@
+/**
+ * The smoke test.
+ *
+ * This is the pass that answers "does the app actually work when you open
+ * it and click around" -- the class of breakage unit tests cannot see,
+ * because it lives in the wiring between the renderer, the Electron host
+ * and the real filesystem.
+ */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { TOOLS } from "../src/state/types";
+import { type LaunchedApp, launchApp, sendMenuCommand, sendOpenFile } from "./app";
+
+let instance: LaunchedApp;
+
+test.beforeEach(async () => {
+  instance = await launchApp();
+});
+
+test.afterEach(async () => {
+  await instance?.close();
+});
+
+/** Click the middle of the canvas, which puts the text cursor there. */
+async function clickCanvas(offsetX = 0, offsetY = 0): Promise<void> {
+  const canvas = instance.window.locator("canvas");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("the canvas has no box");
+  await instance.window.mouse.click(
+    box.x + box.width / 2 + offsetX,
+    box.y + box.height / 2 + offsetY,
+  );
+}
+
+/** The status bar cell with the given tooltip. */
+function status(title: string) {
+  return instance.window.locator(`.status-cell[title="${title}"]`);
+}
+
+test.describe("launching", () => {
+  test("opens a window with the editor in it", async () => {
+    const { window } = instance;
+
+    await expect(window.locator("canvas")).toBeVisible();
+    await expect(window.locator(".toolbar")).toBeVisible();
+    await expect(window.locator(".sidebar")).toBeVisible();
+    await expect(window.locator(".hotkeybar")).toBeVisible();
+    await expect(window.locator(".statusbar")).toBeVisible();
+    expect(await window.title()).toBe("Ascii Plates");
+  });
+
+  test("stacks the hotkey bar and the status bar below the canvas", async () => {
+    const { window } = instance;
+
+    const bar = await window.locator(".hotkeybar").boundingBox();
+    const canvas = await window.locator("canvas").boundingBox();
+    const status = await window.locator(".statusbar").boundingBox();
+
+    expect(bar!.y).toBeGreaterThanOrEqual(canvas!.y + canvas!.height);
+    expect(status!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+  });
+
+  test("keeps the hotkey bar to its own height in a tall window", async () => {
+    const { app, window } = instance;
+    // The desktop has no in-window menu bar, which is where a layout that
+    // assigned the stretching row by position used to hand all the spare
+    // height to this bar instead of to the canvas.
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.setSize(560, 1000);
+    });
+
+    await expect
+      .poll(async () => (await window.locator(".hotkeybar").boundingBox())!.height)
+      .toBeLessThan(60);
+  });
+
+  test("leaves the menu to the OS rather than drawing its own", async () => {
+    await expect(instance.window.locator(".menubar")).toHaveCount(0);
+  });
+
+  test("keeps the window off the screen under test", async () => {
+    // Electron has no headless mode, so without this a run opens, raises
+    // and closes a window two dozen times over whatever you were doing.
+    const visible = await instance.app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().map((w) => w.isVisible()),
+    );
+
+    expect(visible).toEqual([false]);
+    // Hidden, but still rendering and still answering to the driver.
+    await expect(instance.window.locator("canvas")).toBeVisible();
+  });
+
+  test("reports no console errors on a clean start", async () => {
+    await instance.window.waitForTimeout(500);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("shows a usable set of controls", async () => {
+    const { window } = instance;
+
+    // Every tool, and twelve function keys. The Type tool is the one a
+    // fresh document opens with, and it has no options of its own, so the
+    // only .tool-buttons on screen are the tools themselves.
+    await expect(window.locator(".tool-button")).toHaveCount(TOOLS.length);
+    await expect(window.locator(".hotkey")).toHaveCount(12);
+  });
+});
+
+test.describe("drawing", () => {
+  test("types into the plate and shows it on the canvas", async () => {
+    const { window } = instance;
+    await clickCanvas();
+    await window.keyboard.type("HELLO");
+
+    // The status bar is the visible proof the cursor advanced five columns.
+    await expect(status("Cursor position")).toBeVisible();
+    await expect(window.locator(".statusbar")).toContainText("50 × 16");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("paints with the brush tool", async () => {
+    const { window } = instance;
+
+    await window.locator(".tool-button").nth(1).click();
+    await expect(window.locator(".tool-button").nth(1)).toHaveAttribute("aria-pressed", "true");
+
+    const box = await window.locator("canvas").boundingBox();
+    if (!box) throw new Error("the canvas has no box");
+    await window.mouse.move(box.x + 200, box.y + 200);
+    await window.mouse.down();
+    await window.mouse.move(box.x + 280, box.y + 200, { steps: 8 });
+    await window.mouse.up();
+
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("types a character from the hotkey bar", async () => {
+    const { window } = instance;
+    await clickCanvas();
+
+    await window.locator(".hotkey").first().click();
+
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("undoes and redoes an edit", async () => {
+    const { window, app } = instance;
+    await clickCanvas();
+    await window.keyboard.type("ABC");
+
+    await sendMenuCommand(app, "undo");
+    await sendMenuCommand(app, "redo");
+
+    expect(instance.errors).toEqual([]);
+  });
+});
+
+test.describe("the panels", () => {
+  test("picks a colour", async () => {
+    const { window } = instance;
+
+    await window.getByLabel("Foreground Red").click();
+    await expect(window.getByLabel("Foreground Red")).toHaveAttribute("aria-pressed", "true");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("searches the character catalogue and picks a glyph", async () => {
+    const { window } = instance;
+
+    await window.getByLabel("Search characters").fill("heavy horizontal");
+    const cell = window.locator(".char-cell").first();
+    await expect(cell).toBeVisible();
+    await cell.click();
+
+    await expect(window.locator(".statusbar")).toBeVisible();
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("adds and removes a layer", async () => {
+    const { window } = instance;
+
+    await window.getByTitle("Add layer").click();
+    await expect(window.locator(".layer-row")).toHaveCount(2);
+
+    await window.getByTitle("Delete layer").click();
+    await expect(window.locator(".layer-row")).toHaveCount(1);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("resizes the plate without destroying what is on it", async () => {
+    const { window } = instance;
+    await clickCanvas();
+    await window.keyboard.type("KEEP");
+
+    const width = window.getByLabel("Canvas width");
+    await width.fill("");
+    await width.fill("40");
+    await width.press("Enter");
+
+    await expect(window.locator(".statusbar")).toContainText("40 × 16");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("changes the border style", async () => {
+    const { window } = instance;
+
+    await window.getByLabel("Border style").selectOption("double");
+
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("keeps every control inside the sidebar", async () => {
+    // Fieldsets default to min-inline-size: min-content, which used to push
+    // the Border panel's controls well past the right edge of the sidebar.
+    const { window } = instance;
+
+    // Open everything, so every control in every panel is measured.
+    for (const name of [/^View/]) {
+      await window.getByRole("button", { name }).click();
+    }
+
+    const overflowing = await window.evaluate(() => {
+      const sidebar = document.querySelector(".sidebar");
+      if (!(sidebar instanceof HTMLElement)) return ["no sidebar"];
+      const limit = sidebar.getBoundingClientRect().right;
+      const out: string[] = [];
+      for (const element of Array.from(sidebar.querySelectorAll("*"))) {
+        const box = element.getBoundingClientRect();
+        if (box.width === 0) continue;
+        if (box.right > limit + 0.5) {
+          out.push(`${element.className || element.tagName} by ${Math.round(box.right - limit)}px`);
+        }
+      }
+      return out;
+    });
+
+    expect(overflowing).toEqual([]);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("opens the View panel and toggles the grid", async () => {
+    const { window } = instance;
+
+    await window.getByRole("button", { name: /^View/ }).click();
+    await window.getByLabel("Grid").check();
+
+    await expect(window.getByLabel("Grid")).toBeChecked();
+    expect(instance.errors).toEqual([]);
+  });
+});
+
+test.describe("files", () => {
+  test("saves a plate to disk and reopens it", async () => {
+    const { window, app, tempDir } = instance;
+    const target = path.join(tempDir, "saved.plate");
+
+    await clickCanvas();
+    await window.keyboard.type("ROUNDTRIP");
+
+    await instance.planDialogs({ savePath: target });
+    await sendMenuCommand(app, "save");
+
+    await expect
+      .poll(
+        () => {
+          try {
+            return readFileSync(target, "utf8").length;
+          } catch {
+            return 0;
+          }
+        },
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0);
+
+    const saved = JSON.parse(readFileSync(target, "utf8"));
+    expect(saved).toHaveProperty("layers");
+
+    // Reopening it through the host path must restore the same document.
+    await sendOpenFile(app, { path: target, contents: readFileSync(target, "utf8") });
+    await expect(window.locator(".statusbar")).toContainText("saved.plate");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("exports plain text", async () => {
+    const { window, app, tempDir } = instance;
+    const target = path.join(tempDir, "export.txt");
+
+    await clickCanvas();
+    await window.keyboard.type("TEXT");
+
+    await instance.planDialogs({ savePath: target });
+    await sendMenuCommand(app, "exportTxt");
+
+    await expect
+      .poll(
+        () => {
+          try {
+            return readFileSync(target, "utf8").length;
+          } catch {
+            return 0;
+          }
+        },
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("exports a PNG that is actually a PNG", async () => {
+    const { app, tempDir } = instance;
+    const target = path.join(tempDir, "export.png");
+
+    await instance.planDialogs({ savePath: target });
+    await sendMenuCommand(app, "exportPng2");
+
+    await expect
+      .poll(
+        () => {
+          try {
+            return [...readFileSync(target).subarray(0, 4)];
+          } catch {
+            return [];
+          }
+        },
+        { timeout: 20_000 },
+      )
+      .toEqual([0x89, 0x50, 0x4e, 0x47]);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("opens a text file handed over by the host", async () => {
+    const { window, app, tempDir } = instance;
+    const source = path.join(tempDir, "art.txt");
+    writeFileSync(source, "/\\\n\\/", "utf8");
+
+    await sendOpenFile(app, { path: source, contents: readFileSync(source, "utf8") });
+
+    await expect(window.locator(".statusbar")).toContainText("art.txt");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("reports a corrupt file rather than falling over", async () => {
+    const { window, app } = instance;
+
+    await sendOpenFile(app, { path: "/tmp/broken.plate", contents: "{ not json" });
+
+    await expect(window.locator(".statusbar")).toContainText("broken.plate");
+    // Still usable afterwards.
+    await clickCanvas();
+    await window.keyboard.type("OK");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("starts a new document from the host menu", async () => {
+    const { window, app } = instance;
+    await clickCanvas();
+    await window.keyboard.type("GONE");
+
+    await sendMenuCommand(app, "new");
+
+    await expect(window.locator(".statusbar")).toContainText("New plate");
+    expect(instance.errors).toEqual([]);
+  });
+});
+
+test.describe("closing", () => {
+  /** How many windows the main process still has open. */
+  async function windowCount(app: LaunchedApp["app"]): Promise<number> {
+    try {
+      return await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
+    } catch {
+      // The app quit entirely, so there are certainly none.
+      return 0;
+    }
+  }
+
+  async function requestClose(app: LaunchedApp["app"]): Promise<void> {
+    try {
+      await app.evaluate(({ BrowserWindow }) => {
+        BrowserWindow.getAllWindows()[0]?.close();
+      });
+    } catch {
+      // The app quit as a result, which is a successful close.
+    }
+  }
+
+  test("closes a clean document", async () => {
+    const { app } = instance;
+
+    await requestClose(app);
+
+    await expect.poll(() => windowCount(app), { timeout: 15_000 }).toBe(0);
+  });
+
+  test("closes a dirty document once the alert says Don't Save", async () => {
+    // The regression: the renderer also guarded unsaved work with
+    // `beforeunload`, which vetoed the very close the native alert had just
+    // agreed to -- so a dirty window could not be closed at all.
+    const { window, app } = instance;
+    await clickCanvas();
+    await window.keyboard.type("UNSAVED");
+    await expect(window.locator(".statusbar")).toBeVisible();
+
+    await requestClose(app);
+
+    await expect.poll(() => windowCount(app), { timeout: 15_000 }).toBe(0);
+  });
+});

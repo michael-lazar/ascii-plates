@@ -1,0 +1,384 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { defaultHotkeySets } from "@/core/hotkeys";
+import { TOOLS } from "@/state/types";
+import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
+import { type KeyboardActions, useKeyboard } from "@/ui/useKeyboard";
+
+function stubActions(): KeyboardActions {
+  return {
+    save: vi.fn(),
+    saveAs: vi.fn(),
+    open: vi.fn(),
+    newDocument: vi.fn(),
+    exportPng: vi.fn(),
+    copyToSystem: vi.fn(),
+    cutToSystem: vi.fn(),
+    pasteFromSystem: vi.fn(),
+  };
+}
+
+/** A bare host for the hook, plus a text field to test focus handling. */
+function Host({ actions }: { actions: KeyboardActions }): React.ReactElement {
+  useKeyboard(rawStore, actions);
+  return <input aria-label="Elsewhere" />;
+}
+
+function setup() {
+  const actions = stubActions();
+  const result = renderUI(<Host actions={actions} />);
+  // These tests are about key handling, not about where art may go.
+  drawAnywhere();
+  return { actions, ...result };
+}
+
+/** Press a key on the window, which is where the handler listens. */
+function press(key: string, init: KeyboardEventInit = {}): boolean {
+  return fireEvent.keyDown(window, { key, ...init });
+}
+
+describe("useKeyboard", () => {
+  describe("typing", () => {
+    it("types a bare character at the cursor", () => {
+      const { store } = setup();
+      store.setCursor(3, 1);
+
+      press("A");
+
+      expect(layerCharAt(3, 1)).toBe("A");
+      expect(store.getState().cursor).toMatchObject({ x: 4, y: 1 });
+    });
+
+    it("types a character outside the Basic Multilingual Plane", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      press("𝔄");
+
+      expect(layerCharAt(0, 0)).toBe("𝔄");
+    });
+
+    it("leaves a text field alone", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      const field = screen.getByLabelText("Elsewhere");
+
+      fireEvent.keyDown(field, { key: "A" });
+
+      expect(layerCharAt(0, 0)).toBe("");
+    });
+
+    it("ignores named keys that carry no character", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      press("ScrollLock");
+      press("F13");
+
+      expect(layerCharAt(0, 0)).toBe("");
+    });
+  });
+
+  describe("cursor movement", () => {
+    it("moves with the arrow keys", () => {
+      const { store } = setup();
+      store.setCursor(5, 5);
+
+      press("ArrowLeft");
+      expect(store.getState().cursor).toMatchObject({ x: 4, y: 5 });
+      press("ArrowRight");
+      press("ArrowRight");
+      expect(store.getState().cursor).toMatchObject({ x: 6, y: 5 });
+      press("ArrowUp");
+      expect(store.getState().cursor).toMatchObject({ x: 6, y: 4 });
+      press("ArrowDown");
+      expect(store.getState().cursor).toMatchObject({ x: 6, y: 5 });
+    });
+
+    it("jumps to the start and end of the row", () => {
+      const { store } = setup();
+      store.setCursor(5, 2);
+
+      press("Home");
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 2 });
+
+      press("End");
+      expect(store.getState().cursor).toMatchObject({ x: store.getState().plate.width - 1, y: 2 });
+    });
+
+    it("steps four columns on Tab, and back on Shift+Tab", () => {
+      const { store } = setup();
+      store.setCursor(8, 0);
+
+      press("Tab");
+      expect(store.getState().cursor).toMatchObject({ x: 12, y: 0 });
+
+      press("Tab", { shiftKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: 8, y: 0 });
+    });
+
+    it("drops to the next row on Enter", () => {
+      const { store } = setup();
+      store.setCursor(4, 1);
+
+      press("Enter");
+
+      expect(store.getState().cursor).toMatchObject({ x: 4, y: 2 });
+    });
+  });
+
+  describe("erasing", () => {
+    it("erases and steps back on Backspace", () => {
+      const { store } = setup();
+      store.setCursor(2, 1);
+      store.typeText("AB");
+
+      press("Backspace");
+
+      expect(layerCharAt(3, 1)).toBe("");
+      expect(store.getState().cursor).toMatchObject({ x: 3, y: 1 });
+    });
+
+    it("clears the cell under the cursor on Delete", () => {
+      const { store } = setup();
+      store.setCursor(2, 1);
+      store.typeText("A");
+      store.setCursor(2, 1);
+
+      press("Delete");
+
+      expect(layerCharAt(2, 1)).toBe("");
+    });
+
+    it("clears the whole selection on Delete", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("ABCD");
+      store.selectAll();
+
+      press("Delete");
+
+      expect(layerCharAt(1, 1)).toBe("");
+      expect(layerCharAt(4, 1)).toBe("");
+    });
+  });
+
+  describe("selection", () => {
+    it("selects everything and deselects again", () => {
+      const { store } = setup();
+
+      press("a", { ctrlKey: true });
+      expect(store.getState().selection).not.toBeNull();
+
+      press("d", { ctrlKey: true });
+      expect(store.getState().selection).toBeNull();
+    });
+
+    it("deselects on Escape", () => {
+      const { store } = setup();
+      store.selectAll();
+
+      press("Escape");
+
+      expect(store.getState().selection).toBeNull();
+    });
+
+    it("cancels a drag on Escape before touching the selection", () => {
+      const { store } = setup();
+      store.selectAll();
+      store.set({ drag: { kind: "crop", from: { x: 0, y: 0 }, to: { x: 2, y: 2 } } });
+
+      press("Escape");
+
+      expect(store.getState().drag).toBeNull();
+      // The selection survives, because the drag absorbed the key.
+      expect(store.getState().selection).not.toBeNull();
+    });
+  });
+
+  describe("history", () => {
+    it("undoes and redoes", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      store.typeText("A");
+
+      press("z", { ctrlKey: true });
+      expect(layerCharAt(0, 0)).toBe("");
+
+      press("z", { ctrlKey: true, shiftKey: true });
+      expect(layerCharAt(0, 0)).toBe("A");
+    });
+
+    it("also redoes with Ctrl+Y", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      store.typeText("A");
+      store.undo();
+
+      press("y", { ctrlKey: true });
+
+      expect(layerCharAt(0, 0)).toBe("A");
+    });
+  });
+
+  describe("file and clipboard shortcuts", () => {
+    it.each([
+      ["s", {}, "save"],
+      ["s", { shiftKey: true }, "saveAs"],
+      ["o", {}, "open"],
+      ["n", {}, "newDocument"],
+      ["e", {}, "exportPng"],
+      ["c", {}, "copyToSystem"],
+      ["x", {}, "cutToSystem"],
+      ["v", {}, "pasteFromSystem"],
+    ] as const)("Ctrl+%s runs %s", (key, modifiers, action) => {
+      const { actions } = setup();
+
+      press(key, { ctrlKey: true, ...modifiers });
+
+      expect(actions[action]).toHaveBeenCalledOnce();
+    });
+
+    it("accepts the Command key as the accelerator too", () => {
+      const { actions } = setup();
+
+      press("s", { metaKey: true });
+
+      expect(actions.save).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("tool size", () => {
+    it("steps the nib with the bracket keys", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("]");
+      press("]");
+      expect(store.getState().toolSize).toBe(3);
+
+      press("[");
+      expect(store.getState().toolSize).toBe(2);
+    });
+
+    it("types a bracket in the Type tool rather than resizing the nib", () => {
+      const { store } = setup();
+      drawAnywhere();
+      store.setCursor(0, 0);
+
+      press("]");
+
+      expect(store.getState().toolSize).toBe(1);
+      expect(layerCharAt(0, 0)).toBe("]");
+    });
+  });
+
+  describe("tools", () => {
+    it("picks a tool by number, even in the Type tool", () => {
+      const { store } = setup();
+      expect(store.getState().tool).toBe("type");
+
+      press("2", { ctrlKey: true });
+      expect(store.getState().tool).toBe("brush");
+
+      press("1", { ctrlKey: true });
+      expect(store.getState().tool).toBe("type");
+    });
+
+    it("numbers only the first nine tools", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      // Nine is the last digit there is, so it lands on the ninth tool and
+      // the ones after it are reachable by letter only.
+      press("9", { ctrlKey: true });
+      expect(store.getState().tool).toBe(TOOLS[8]!.id);
+      expect(TOOLS.length).toBeGreaterThan(9);
+    });
+
+    it("picks a tool with a bare letter outside the Type tool", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("e");
+
+      expect(store.getState().tool).toBe("erase");
+    });
+
+    it("types the letter instead while the Type tool is active", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      press("e");
+
+      expect(store.getState().tool).toBe("type");
+      expect(layerCharAt(0, 0)).toBe("e");
+    });
+
+    it("types a letter that is not a tool key even outside the Type tool", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setCursor(0, 0);
+
+      press("z");
+
+      expect(store.getState().tool).toBe("brush");
+      expect(layerCharAt(0, 0)).toBe("z");
+    });
+  });
+
+  describe("zoom", () => {
+    it("zooms in, out and back to actual size", () => {
+      const { store } = setup();
+
+      press("=", { ctrlKey: true });
+      expect(store.getState().viewport.zoom).toBeCloseTo(1.25);
+
+      press("-", { ctrlKey: true });
+      expect(store.getState().viewport.zoom).toBeCloseTo(1);
+
+      press("+", { ctrlKey: true });
+      expect(store.getState().viewport.zoom).toBeCloseTo(1.25);
+
+      press("0", { ctrlKey: true });
+      expect(store.getState().viewport.zoom).toBe(1);
+    });
+  });
+
+  describe("hotkeys", () => {
+    it("types the binding behind a function key", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      const binding = defaultHotkeySets()[0]!.bindings[0]!;
+
+      press("F1");
+
+      expect(layerCharAt(0, 0)).toBe(binding);
+    });
+
+    it("does nothing for an unbound function key", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      store.setHotkeySets([{ id: "empty", name: "Empty", bindings: Array(12).fill("") }], "empty");
+
+      press("F1");
+
+      expect(layerCharAt(0, 0)).toBe("");
+    });
+  });
+
+  it("prevents the browser default for keys it handles", () => {
+    setup();
+
+    // fireEvent returns false when preventDefault was called.
+    expect(press("s", { ctrlKey: true })).toBe(false);
+    expect(press("ArrowLeft")).toBe(false);
+    expect(press("Tab")).toBe(false);
+  });
+
+  it("leaves unhandled accelerator combinations to the browser", () => {
+    setup();
+
+    expect(press("p", { ctrlKey: true })).toBe(true);
+  });
+});
