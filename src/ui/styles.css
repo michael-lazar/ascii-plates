@@ -611,24 +611,18 @@ legend {
   margin-bottom: 3px;
 }
 
+/*
+ * Named rather than swatched. Default and Transparent are what a slot is
+ * for want of a colour, and standing a chip of one next to the palette's
+ * own row of them only invited reading it as a seventeenth colour.
+ */
 .color-menu-extra {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   min-height: 19px;
   padding: 1px 4px;
-  text-align: left;
 }
 
 .color-menu-extra[aria-pressed="true"] {
   padding: 2px 3px 0 5px;
-}
-
-.color-menu-extra .swatch {
-  display: block;
-  flex: none;
-  width: 18px;
-  height: 14px;
 }
 
 /* --- character grids --------------------------------------------------- */

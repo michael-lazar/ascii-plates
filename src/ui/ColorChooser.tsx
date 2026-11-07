@@ -150,7 +150,6 @@ export function ColorChooser({
                     choose(color);
                   }}
                 >
-                  <span className="swatch" style={swatchStyle(color, theme, channel)} />
                   {slotName(color)}
                 </button>
               ))}
