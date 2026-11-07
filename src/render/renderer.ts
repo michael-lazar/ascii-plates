@@ -56,10 +56,14 @@ export const CHROME = {
   selectionAlt: "#ffffff",
   /** Wash marking the cells a gesture is about to write. */
   previewFill: "rgba(10, 124, 255, 0.16)",
-  /** Box showing where a painting tool would land. */
-  toolCursor: "rgba(0, 0, 0, 0.7)",
-  /** Drawn just outside it, so the box reads on dark artwork too. */
-  toolCursorAlt: "rgba(255, 255, 255, 0.7)",
+  /**
+   * Marks that must read over artwork of any colour -- the box showing
+   * where a tool would land, and the dashed outline of a drag in
+   * progress. Drawn as the difference against what is under them, which
+   * for white is the inverse of it, so the mark cannot come out the same
+   * colour as the thing it is drawn on.
+   */
+  inverse: "#ffffff",
   guide: "rgba(128, 128, 128, 0.7)",
 } as const;
 
@@ -78,6 +82,7 @@ export interface Canvas2D {
   setLineDash(segments: number[]): void;
   lineDashOffset: number;
   globalAlpha: number;
+  globalCompositeOperation: GlobalCompositeOperation;
   fillStyle: string;
   strokeStyle: string;
   lineWidth: number;

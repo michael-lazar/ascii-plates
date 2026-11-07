@@ -36,6 +36,28 @@ export interface PreviewContext {
 /** How solid a preview glyph is against the artwork behind it. */
 const GHOST_ALPHA = 0.65;
 
+/**
+ * Draw a mark as the inverse of whatever it lands on.
+ *
+ * A preview is drawn over artwork of no known colour, and a fixed ink can
+ * always be the colour of the thing beneath it. Differencing white against
+ * the canvas gives 255 minus the backdrop, so the mark is always the
+ * opposite of what it covers -- the one exception being a backdrop of
+ * exactly mid grey, which has no opposite.
+ *
+ * The composite mode is put back by hand as well as by `restore`, since a
+ * mode left set would invert everything drawn after it.
+ */
+function inverted(ctx: Canvas2D, draw: () => void): void {
+  ctx.save();
+  ctx.globalCompositeOperation = "difference";
+  ctx.strokeStyle = CHROME.inverse;
+  ctx.fillStyle = CHROME.inverse;
+  draw();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.restore();
+}
+
 /** Segments in the traced ellipse outline. Smooth enough at any zoom. */
 const ELLIPSE_STEPS = 72;
 
@@ -202,10 +224,9 @@ export function drawToolCursor(
     ctx.globalAlpha = 1;
   }
 
-  ctx.strokeStyle = CHROME.toolCursorAlt;
-  ctx.strokeRect(left - 1, top - 1, width + 2, height + 2);
-  ctx.strokeStyle = CHROME.toolCursor;
-  ctx.strokeRect(left, top, width, height);
+  inverted(ctx, () => {
+    ctx.strokeRect(left, top, width, height);
+  });
 
   ctx.restore();
 }
@@ -240,15 +261,16 @@ export function drawStampPreview(
   ctx.globalAlpha = 1;
 
   ctx.lineWidth = 1;
-  ctx.strokeStyle = CHROME.toolCursor;
   ctx.setLineDash([3, 3]);
-  strokeCellRect(
-    ctx,
-    at,
-    { x: at.x + source.width - 1, y: at.y + source.height - 1 },
-    metrics,
-    viewport,
-  );
+  inverted(ctx, () => {
+    strokeCellRect(
+      ctx,
+      at,
+      { x: at.x + source.width - 1, y: at.y + source.height - 1 },
+      metrics,
+      viewport,
+    );
+  });
   ctx.setLineDash([]);
   ctx.restore();
 }
@@ -293,14 +315,15 @@ export function drawDragPreview(
 
       // A dashed run through the cell centres, so the true path of a
       // shallow line is readable even where the glyphs are sparse.
-      ctx.strokeStyle = CHROME.toolCursor;
       ctx.setLineDash([3, 3]);
-      ctx.beginPath();
       const first = cellBox(drag.from, metrics, viewport);
       const last = cellBox(drag.to, metrics, viewport);
-      ctx.moveTo(first.x + first.w / 2, first.y + first.h / 2);
-      ctx.lineTo(last.x + last.w / 2, last.y + last.h / 2);
-      ctx.stroke();
+      inverted(ctx, () => {
+        ctx.beginPath();
+        ctx.moveTo(first.x + first.w / 2, first.y + first.h / 2);
+        ctx.lineTo(last.x + last.w / 2, last.y + last.h / 2);
+        ctx.stroke();
+      });
       break;
     }
 
@@ -335,11 +358,12 @@ export function drawDragPreview(
       // The shape the drag is describing, dashed, the way the line tool
       // shows its run: the glyphs are a coarse sample of it, and the
       // outline is what is actually being aimed at.
-      ctx.strokeStyle = CHROME.toolCursor;
       ctx.setLineDash([3, 3]);
       const far = { x: rect.x + rect.width - 1, y: rect.y + rect.height - 1 };
-      if (drag.shape === "box") strokeCellRect(ctx, rect, far, metrics, viewport);
-      else strokeCellEllipse(ctx, rect, metrics, viewport);
+      inverted(ctx, () => {
+        if (drag.shape === "box") strokeCellRect(ctx, rect, far, metrics, viewport);
+        else strokeCellEllipse(ctx, rect, metrics, viewport);
+      });
       break;
     }
 

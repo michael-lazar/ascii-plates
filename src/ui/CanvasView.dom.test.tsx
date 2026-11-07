@@ -233,7 +233,7 @@ describe("CanvasView", () => {
   });
 
   describe("the tool cursor", () => {
-    /** Outline strokeRects, which the tool cursor draws in pairs. */
+    /** Outline strokeRects, the last of which is the tool cursor's own. */
     function outlines() {
       return canvasContexts.at(-1)!.recordedCalls.filter((call) => call.name === "strokeRect");
     }
@@ -245,12 +245,25 @@ describe("CanvasView", () => {
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      // A pale box and a dark one, one inside the other.
-      const boxes = outlines();
-      expect(boxes.length).toBeGreaterThanOrEqual(2);
-      const inner = boxes.at(-1)!.args as number[];
-      expect(inner[0]).toBeCloseTo(4 * CELL_WIDTH + 0.5, 0);
-      expect(inner[1]).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
+      const box = outlines().at(-1)!.args as number[];
+      expect(box[0]).toBeCloseTo(4 * CELL_WIDTH + 0.5, 0);
+      expect(box[1]).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
+    });
+
+    it("draws the box as the inverse of whatever is under it", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      // One box, not a pale one and a dark one in the hope that one lands.
+      const context = canvasContexts.at(-1)!;
+      expect(outlines().at(-1)!.mode).toBe("difference");
+      // And the mode is put back, or everything after it would invert too.
+      expect(
+        (context as unknown as { globalCompositeOperation: string }).globalCompositeOperation,
+      ).toBe("source-over");
     });
 
     it("outlines the whole nib, not just the cell under the pointer", () => {

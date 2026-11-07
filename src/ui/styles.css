@@ -661,6 +661,12 @@ legend {
   background: var(--field);
   border: 1px solid;
   border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  /*
+   * The cells' rings difference against what is below them, and this is
+   * what "below" means: the grid's own background and glyphs, rather than
+   * whatever the page happens to have behind it.
+   */
+  isolation: isolate;
 }
 
 /*
@@ -669,6 +675,7 @@ legend {
  * character is seen the way it will land on the plate.
  */
 .char-cell {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -688,23 +695,30 @@ legend {
  * Hover and the chosen cell are marked with a ring rather than a fill,
  * which would paint over the colours the grid is there to show.
  *
- * Pale on the outside and dark within, the way the canvas draws its tool
- * cursor: against black artwork the dark ring vanishes and the pale one
- * carries it, against white the other way about. Both rings are inset
- * shadows rather than an outline, because an outline pulled inwards by
- * its offset is painted straight over the ring it is meant to sit beside.
+ * The ring is the inverse of whatever it is drawn over: white differenced
+ * against the backdrop, which is 255 minus it. One ring that cannot be
+ * the wrong colour, rather than a pale one and a dark one side by side in
+ * the hope that one of them lands. It is a pseudo-element because the
+ * blend has to happen against the cell's own background and glyph, not
+ * against the page.
  */
-.char-cell:hover {
-  box-shadow:
-    inset 0 0 0 1px var(--chrome-light),
-    inset 0 0 0 2px var(--chrome-dark);
+.char-cell:hover::after,
+.char-cell[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
 }
 
+/* The chosen one is the same ring, drawn heavier. */
 .char-cell[aria-pressed="true"] {
   padding: 0;
-  box-shadow:
-    inset 0 0 0 1px var(--chrome-light),
-    inset 0 0 0 3px var(--chrome-dark);
+}
+
+.char-cell[aria-pressed="true"]::after {
+  box-shadow: inset 0 0 0 2px #ffffff;
 }
 
 /* --- hotkey bar -------------------------------------------------------- */

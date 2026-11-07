@@ -18,6 +18,8 @@ interface Call {
   args: number[];
   text?: string;
   style?: string;
+  /** How the mark is composited, for the ones drawn as an inverse. */
+  mode?: GlobalCompositeOperation;
   font?: string;
   dash?: number[];
   dashOffset?: number;
@@ -31,6 +33,7 @@ class Recorder implements Canvas2D {
   lineWidth = 1;
   lineDashOffset = 0;
   globalAlpha = 1;
+  globalCompositeOperation: GlobalCompositeOperation = "source-over";
   font = "";
   textAlign: CanvasTextAlign = "start";
   textBaseline: CanvasTextBaseline = "alphabetic";
@@ -45,6 +48,7 @@ class Recorder implements Canvas2D {
       op: "stroke",
       args: [],
       style: this.strokeStyle,
+      mode: this.globalCompositeOperation,
       dash: [...this.dash],
       dashOffset: this.lineDashOffset,
     });
@@ -58,7 +62,12 @@ class Recorder implements Canvas2D {
     this.calls.push({ op: "fillRect", args: [x, y, w, h], style: this.fillStyle });
   }
   strokeRect(x: number, y: number, w: number, h: number): void {
-    this.calls.push({ op: "strokeRect", args: [x, y, w, h], style: this.strokeStyle });
+    this.calls.push({
+      op: "strokeRect",
+      args: [x, y, w, h],
+      style: this.strokeStyle,
+      mode: this.globalCompositeOperation,
+    });
   }
   fillText(text: string, x: number, y: number): void {
     this.calls.push({ op: "fillText", args: [x, y], text, style: this.fillStyle, font: this.font });

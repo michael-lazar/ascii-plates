@@ -33,7 +33,8 @@ globalThis.ResizeObserver ??= StubResizeObserver as unknown as typeof ResizeObse
 // ----------------------------------------------------------------- canvas
 
 export interface StubContext {
-  recordedCalls: Array<{ name: string; args: unknown[] }>;
+  /** `mode` is the composite mode in force, for marks drawn as an inverse. */
+  recordedCalls: Array<{ name: string; args: unknown[]; mode?: string }>;
   fillTexts: Array<{ text: string; x: number; y: number }>;
 }
 
@@ -76,6 +77,7 @@ function createStubContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D 
     textAlign: "left" as CanvasTextAlign,
     textBaseline: "alphabetic" as CanvasTextBaseline,
     globalAlpha: 1,
+    globalCompositeOperation: "source-over" as GlobalCompositeOperation,
     fillText(text: string, x: number, y: number) {
       fillTexts.push({ text, x, y });
       recordedCalls.push({ name: "fillText", args: [text, x, y] });
@@ -100,7 +102,7 @@ function createStubContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D 
 
   for (const name of RECORDED) {
     (context as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
-      recordedCalls.push({ name, args });
+      recordedCalls.push({ name, args, mode: context.globalCompositeOperation });
     };
   }
 

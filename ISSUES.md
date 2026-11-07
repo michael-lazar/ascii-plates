@@ -5,7 +5,7 @@ Current work. Add items here; anything parked for later goes in
 
 ## Open
 
-Nothing outstanding.
+- There is a bug when drawing wide characters like emojis using the brush. When moving left/right it overwrites the trail and erases the line as it moves.
 
 Not yet but likely next
 
@@ -13,6 +13,16 @@ Not yet but likely next
 - Docking with the tabs on the left. Each tab should have the ability to be dragged out and undocked, and dragged back in to redock.
 
 ## Done
+
+- **A mark that has to be seen is the inverse of what it is on.** The tool
+  cursor, the dashed outline of a line, box or ellipse in progress, the
+  stamp's block, and the picker's hover and selection rings were each a
+  pale mark and a dark one side by side, on the hope that one of them
+  would land. They are drawn as the difference against the artwork
+  instead — white differenced is 255 minus the backdrop — so a mark cannot
+  come out the colour of the thing it is drawn on. On the canvas that is
+  `globalCompositeOperation`, in the picker `mix-blend-mode`, and the only
+  backdrop it cannot answer is an exact mid grey, which has no opposite.
 
 - **The stamp is no longer pinned to where the clipboard came from.** It
   wrote through `edit`, which clips to the selection — and after a copy the
