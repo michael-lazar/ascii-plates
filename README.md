@@ -138,11 +138,17 @@ instead of drawing.
 times as you like, following the paste mode. The block is ghosted under the
 pointer, clipped to what would really be written.
 
-**Size** widens the nib the brush, eraser, line and shape outlines draw
-with: a square block of cells, `[` and `]` to step it. Square in cells here
-rather than on screen — a nib is a footprint, and "three cells across" is
-the thing being chosen. The control appears under the tools only when the
-active one draws a stroke; a filled shape has none, so it does not show.
+**Nib** is what the brush, eraser, line and shape outlines draw with:
+first its shape, then how many cells across it is, with `[` and `]` to step
+the size. Across in cells rather than on screen — a nib is a footprint, and
+"three cells across" is the thing being chosen, even though three cells is
+a tall rectangle to look at. The three shapes are the block itself, a disc
+and a cross; the disc is the same stencil the ellipse tool fills, so a dab
+is a circle of exactly the size that tool would have drawn. At one and two
+cells across there is no room for them to differ, and the size buttons —
+which draw the live nib, cell for cell — show that by drawing the same mark
+for all three. The segment appears on the options bar only when the active
+tool draws a stroke; a filled shape has none, so it does not show.
 
 Type and Select hand off to each other on intent: dragging in the Type tool
 starts a selection, and clicking without dragging in Select or Lasso puts

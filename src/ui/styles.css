@@ -374,9 +374,16 @@ body {
  * about half as wide as it is tall. The five sizes are a ladder read in
  * order -- 1 and 8 cannot both be drawn to one scale in a button this
  * size -- and the count is in the tooltip.
+ *
+ * Eight buttons of one width, because they are one segment and nothing
+ * about a shape makes it a wider thing to press than a size. Twenty is
+ * what the icon's own grid asks for -- sixteen, and a pixel of air each
+ * side inside the border -- and the size marks, which are eight pixels
+ * across at the widest, have room to spare in it.
  */
 .nib-button,
 .nib-shape-button {
+  width: 20px;
   height: 21px;
   min-height: 0;
   padding: 0;
@@ -384,15 +391,6 @@ body {
   align-items: center;
   justify-content: center;
   color: var(--text);
-}
-
-.nib-button {
-  width: 23px;
-}
-
-/* Wide enough for the icon's own grid, which carries its air with it. */
-.nib-shape-button {
-  width: 20px;
 }
 
 .nib-button[aria-pressed="true"],
