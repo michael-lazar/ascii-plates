@@ -6,13 +6,13 @@ import {
   MAX_TOOL_SIZE,
   MIN_TOOL_SIZE,
   NIB_SHAPES,
+  NIBS,
   type NibShape,
   nibOffsets,
   nibReach,
   nibRect,
-  stepToolSize,
+  stepNib,
   strokeCells,
-  TOOL_SIZES,
 } from "@/core/nib";
 import { shapePoints } from "@/core/shapes";
 
@@ -150,36 +150,57 @@ describe("strokeCells", () => {
 });
 
 describe("the ladder", () => {
-  it("is the sizes the bar offers, in order, starting at one", () => {
-    expect(TOOL_SIZES[0]).toBe(MIN_TOOL_SIZE);
-    expect([...TOOL_SIZES]).toEqual([...TOOL_SIZES].sort((a, b) => a - b));
-    expect(new Set(TOOL_SIZES).size).toBe(TOOL_SIZES.length);
-    // Every rung has to be a nib the rest of the module will accept.
-    for (const rung of TOOL_SIZES) expect(clampToolSize(rung)).toBe(rung);
+  it("is the five nibs the bar offers, one rung per size", () => {
+    expect(NIBS.map((rung) => rung.size)).toEqual([1, 2, 3, 5, 8]);
+    expect(NIBS.map((rung) => rung.shape)).toEqual([
+      "square",
+      "square",
+      "cross",
+      "round",
+      "square",
+    ]);
+  });
+
+  it("offers only nibs the rest of the module will accept", () => {
+    expect(NIBS[0]!.size).toBe(MIN_TOOL_SIZE);
+    for (const rung of NIBS) {
+      expect(clampToolSize(rung.size)).toBe(rung.size);
+      expect(clampNibShape(rung.shape)).toBe(rung.shape);
+    }
+    // One rung per size, so a step is unambiguous.
+    expect(new Set(NIBS.map((rung) => rung.size)).size).toBe(NIBS.length);
   });
 
   it("steps one rung at a time, whichever way is asked for", () => {
-    expect(stepToolSize(1, 1)).toBe(2);
-    expect(stepToolSize(3, 1)).toBe(5);
-    expect(stepToolSize(5, -1)).toBe(3);
+    expect(stepNib(1, "square", 1)).toEqual({ size: 2, shape: "square" });
+    expect(stepNib(3, "cross", 1)).toEqual({ size: 5, shape: "round" });
+    expect(stepNib(5, "round", -1)).toEqual({ size: 3, shape: "cross" });
+  });
+
+  it("carries the shape with it, a rung being a whole nib", () => {
+    // Stepping up from 2 lands on the cross, not on a square at 3.
+    expect(stepNib(2, "square", 1)).toEqual({ size: 3, shape: "cross" });
+    expect(stepNib(8, "square", -1)).toEqual({ size: 5, shape: "round" });
   });
 
   it("stays put at either end rather than falling off", () => {
-    expect(stepToolSize(1, -1)).toBe(1);
-    expect(stepToolSize(8, 1)).toBe(8);
+    expect(stepNib(1, "square", -1)).toEqual({ size: 1, shape: "square" });
+    expect(stepNib(8, "square", 1)).toEqual({ size: 8, shape: "square" });
   });
 
-  it("brings a size from between the rungs onto the ladder", () => {
-    // Nothing offers 4, but a size can still arrive from elsewhere, and a
-    // step has to move -- and move the way it was asked to.
-    expect(stepToolSize(4, 1)).toBe(5);
-    expect(stepToolSize(4, -1)).toBe(3);
-    expect(stepToolSize(MAX_TOOL_SIZE, -1)).toBe(8);
-    expect(stepToolSize(MAX_TOOL_SIZE, 1)).toBe(8);
+  it("brings a nib from off the ladder onto it", () => {
+    // Nothing offers 4, nor a square at 5, but either can arrive from
+    // elsewhere -- and a step has to move, the way it was asked to.
+    expect(stepNib(4, "square", 1)).toEqual({ size: 5, shape: "round" });
+    expect(stepNib(4, "square", -1)).toEqual({ size: 3, shape: "cross" });
+    expect(stepNib(5, "square", 1)).toEqual({ size: 8, shape: "square" });
+    expect(stepNib(MAX_TOOL_SIZE, "round", -1)).toEqual({ size: 8, shape: "square" });
+    expect(stepNib(MAX_TOOL_SIZE, "round", 1)).toEqual({ size: 8, shape: "square" });
   });
 
-  it("does not move for a step of nothing", () => {
-    expect(stepToolSize(3, 0)).toBe(3);
+  it("does not move for a step of nothing, on the ladder or off it", () => {
+    expect(stepNib(3, "cross", 0)).toEqual({ size: 3, shape: "cross" });
+    expect(stepNib(4, "round", 0)).toEqual({ size: 4, shape: "round" });
   });
 });
 
@@ -243,7 +264,7 @@ describe("nibOffsets", () => {
   });
 
   it("always covers the cell under the pointer", () => {
-    for (const size of TOOL_SIZES) {
+    for (const size of [1, 2, 3, 5, 8]) {
       for (const shape of NIB_SHAPES) {
         expect(nibOffsets(size, shape)).toContainEqual({ x: 0, y: 0 });
       }
@@ -251,7 +272,7 @@ describe("nibOffsets", () => {
   });
 
   it("stays inside the block, in row-major order, once each", () => {
-    for (const size of TOOL_SIZES) {
+    for (const size of [1, 2, 3, 5, 8]) {
       for (const shape of NIB_SHAPES) {
         const rect = nibRect(size);
         const points = nibOffsets(size, shape);

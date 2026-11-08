@@ -197,7 +197,7 @@ describe("tool size", () => {
   it("paints a block rather than a cell when the nib is widened", () => {
     const store = setup(6, 5);
     store.setTool("brush");
-    store.setToolSize(3);
+    store.setNib(3, "square");
 
     pointerDown(store, at(2, 2));
     pointerUp(store, at(2, 2));
@@ -207,7 +207,7 @@ describe("tool size", () => {
   it("thickens a line", () => {
     const store = setup(8, 5);
     store.setTool("line");
-    store.setToolSize(3);
+    store.setNib(3, "square");
 
     drag(store, [2, 2], [5, 2]);
     expect(rows(store)).toEqual(["........", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "........"]);
@@ -216,7 +216,7 @@ describe("tool size", () => {
   it("leans an even nib down and to the right, having nowhere to centre it", () => {
     const store = setup(6, 4);
     store.setTool("line");
-    store.setToolSize(2);
+    store.setNib(2, "square");
 
     drag(store, [1, 1], [4, 1]);
     expect(rows(store)).toEqual(["......", ".aaaaa", ".aaaaa", "......"]);
@@ -225,7 +225,7 @@ describe("tool size", () => {
   it("thickens a shape's outline, centred on the edge it traced", () => {
     const store = setup(11, 9);
     store.setTool("box");
-    store.setToolSize(3);
+    store.setNib(3, "square");
 
     drag(store, [2, 2], [8, 6]);
     expect(rows(store)).toEqual([
@@ -245,7 +245,7 @@ describe("tool size", () => {
     const store = setup(6, 4);
     store.setTool("box");
     store.setShapeStyle("fill");
-    store.setToolSize(3);
+    store.setNib(3, "square");
 
     drag(store, [2, 1], [3, 2]);
     expect(rows(store)).toEqual(["......", "..aa..", "..aa..", "......"]);
@@ -257,7 +257,7 @@ describe("tool size", () => {
     drag(store, [0, 0], [5, 0]);
     drag(store, [0, 1], [5, 1]);
     store.setTool("erase");
-    store.setToolSize(2);
+    store.setNib(2, "square");
 
     pointerDown(store, at(2, 0));
     pointerUp(store, at(2, 0));
@@ -267,7 +267,7 @@ describe("tool size", () => {
   it("writes only what the plate will take", () => {
     const store = setup(4, 3);
     store.setTool("brush");
-    store.setToolSize(3);
+    store.setNib(3, "square");
 
     pointerDown(store, at(0, 0));
     pointerUp(store, at(0, 0));

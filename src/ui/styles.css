@@ -374,22 +374,14 @@ body {
 /*
  * A nib, drawn rather than named or numbered.
  *
- * Both rows of buttons draw the same thing at different jobs: the shapes
- * say which cells, the sizes say how many, and each size is drawn in the
- * shape that is chosen. The mark is twice as tall as it is wide, because
- * that is the shape a nib leaves: it is square in cells, and a cell is
- * about half as wide as it is tall. The five sizes are a ladder read in
- * order -- 1 and 8 cannot both be drawn to one scale in a button this
- * size -- and the count is in the tooltip.
- *
- * Eight buttons of one width, because they are one segment and nothing
- * about a shape makes it a wider thing to press than a size. Twenty is
- * what the icon's own grid asks for -- sixteen, and a pixel of air each
- * side inside the border -- and the size marks, which are eight pixels
- * across at the widest, have room to spare in it.
+ * Each button is the nib it sets: the real cells, so the row reads as a
+ * ladder of five whole nibs rather than a size crossed with a shape. The
+ * mark is twice as tall as it is wide, because that is what a nib leaves:
+ * it is square in cells, and a cell is about half as wide as it is tall.
+ * The rungs step rather than scale -- 1 and 8 cannot both be drawn to one
+ * scale in a button this size -- and the count is in the tooltip.
  */
-.nib-button,
-.nib-shape-button {
+.nib-button {
   width: 20px;
   height: 21px;
   min-height: 0;
@@ -400,18 +392,15 @@ body {
   color: var(--text);
 }
 
-.nib-button[aria-pressed="true"],
-.nib-shape-button[aria-pressed="true"] {
+.nib-button[aria-pressed="true"] {
   padding: 0;
 }
 
-.nib-button:disabled,
-.nib-shape-button:disabled {
+.nib-button:disabled {
   color: var(--text-disabled);
 }
 
-.nib-button svg,
-.nib-shape-button svg {
+.nib-button svg {
   display: block;
 }
 

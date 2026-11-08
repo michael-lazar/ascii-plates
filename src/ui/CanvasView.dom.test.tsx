@@ -310,7 +310,7 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setToolSize(3);
+      store.setNib(3, "square");
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
@@ -327,8 +327,7 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setToolSize(3);
-      store.setNibShape("cross");
+      store.setNib(3, "cross");
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
@@ -344,8 +343,7 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setToolSize(3);
-      store.setNibShape("cross");
+      store.setNib(3, "cross");
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
@@ -357,7 +355,7 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setToolSize(3);
+      store.setNib(3, "square");
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 

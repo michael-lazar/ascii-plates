@@ -22,7 +22,7 @@ import {
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampToolSize, type NibShape, stepToolSize } from "@/core/nib";
+import { clampNibShape, clampToolSize, type NibShape, stepNib } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -390,23 +390,28 @@ export class EditorStore {
     this.set({ shapeStyle });
   }
 
-  setToolSize(size: number): void {
-    this.set({ toolSize: clampToolSize(size) });
-  }
-
-  setNibShape(nibShape: NibShape): void {
-    this.set({ nibShape });
+  /**
+   * The nib, set whole.
+   *
+   * Size and shape go together because they are chosen together: the bar
+   * offers five nibs rather than a size control crossed with a shape one.
+   * Any combination is still legal -- the clamps are the only guard -- so
+   * a nib that has no button is a nib, not an error.
+   */
+  setNib(size: number, shape: NibShape): void {
+    this.set({ toolSize: clampToolSize(size), nibShape: clampNibShape(shape) });
   }
 
   /**
-   * Step the nib up or down, which is what the bracket keys do.
+   * Step along the ladder, which is what the bracket keys do.
    *
-   * Along the ladder the bar offers rather than by one: the sizes between
-   * the rungs have no control of their own, and a key that walked through
-   * them would be pressing a size the window cannot show.
+   * Rung by rung rather than cell by cell: the nibs between the rungs have
+   * no button, and a key that walked through them would be pressing one
+   * the window cannot show.
    */
-  stepToolSize(direction: number): void {
-    this.setToolSize(stepToolSize(this.state.toolSize, direction));
+  stepNib(direction: number): void {
+    const next = stepNib(this.state.toolSize, this.state.nibShape, direction);
+    this.setNib(next.size, next.shape);
   }
 
   setBrushChar(char: string): void {

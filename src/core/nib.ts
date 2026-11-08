@@ -13,6 +13,10 @@
  * when the nib started laying down background colour: a wash is an area,
  * and an area made of squares has a staircase along every edge that no
  * amount of care with the stroke will smooth.
+ *
+ * The two are orthogonal here and are not offered that way: `NIBS` is a
+ * short list of whole nibs, size and shape together, because the product
+ * of the two is mostly combinations nobody wants.
  */
 
 import type { Rect } from "@/core/border";
@@ -22,23 +26,7 @@ export const MIN_TOOL_SIZE = 1;
 export const MAX_TOOL_SIZE = 16;
 
 /**
- * The sizes a nib is offered at.
- *
- * Not a sample of the range: it is the range. A wider nib is not a heavier
- * line here -- a cell holds one character, so widening it writes the same
- * character into more cells, which is a different job and a rarer one than
- * the thing a paint program's sixteen brush sizes are for. Nearly all of
- * the work this app is for is done at 1, and what is left is served by a
- * ladder short enough to be read at a glance.
- *
- * `clampToolSize` still guards the whole 1..16 range, so a size from
- * anywhere else -- an old session, a test -- is a legal nib rather than an
- * error. It simply has no button.
- */
-export const TOOL_SIZES: readonly number[] = [1, 2, 3, 5, 8];
-
-/**
- * The shapes a nib is offered in.
+ * The shapes a nib can be cut to.
  *
  * Three, because three is as many silhouettes as a block of cells can hold
  * and still be told apart at the sizes this app is worked at. The square is
@@ -48,12 +36,11 @@ export const TOOL_SIZES: readonly number[] = [1, 2, 3, 5, 8];
  * nib that still reaches all four ways: the pointer's own row and column,
  * and nothing else.
  *
- * At the bottom of the ladder they collapse into each other, which is a
- * fact about the grid rather than a gap in the set: at one and two cells
- * all three are the block, and the round nib is still the block at three,
- * because a circle through the centres of a three-cell grid misses no
- * cell. Only the cross has corners to drop that early. The size buttons
- * say so plainly, by drawing the same mark wherever the nib is the same.
+ * At small sizes they collapse into each other, which is a fact about the
+ * grid rather than a gap in the set: at one and two cells all three are
+ * the block, and the round nib is still the block at three, because a
+ * circle through the centres of a three-cell grid misses no cell. Only
+ * the cross has corners to drop that early.
  */
 export type NibShape = "square" | "round" | "cross";
 
@@ -64,24 +51,64 @@ export function clampNibShape(shape: string): NibShape {
   return NIB_SHAPES.includes(shape as NibShape) ? (shape as NibShape) : "square";
 }
 
+export interface Nib {
+  size: number;
+  shape: NibShape;
+}
+
 /**
- * The next size up or down the ladder, which is what the bracket keys walk.
+ * The nibs the bar offers: five, chosen rather than crossed.
+ *
+ * Shape and size were two controls for a while, which multiplied out to
+ * fifteen buttons -- and only ten different nibs, since the three shapes
+ * come to the same cells at one and two, and the round one is still the
+ * block at three. Fifteen buttons for ten nibs, eight of which nobody
+ * would reach for, is a grid pretending to be a choice.
+ *
+ * So the ladder is a short list of whole nibs instead. One rung per size,
+ * each in the shape that size is actually good for: the block at 1 and 2,
+ * where there is nothing else it could be; the cross at 3, which is the
+ * one thing three cells can be that a block is not; the disc at 5, which
+ * is the first size the rounding shows at; and the block again at 8, for
+ * a solid wash.
+ *
+ * It stops being a grid, and the model behind it does not care: any shape
+ * at any size from 1 to 16 is still a legal nib, which is what lets an old
+ * session or a test hold one that has no button. The bar simply does not
+ * offer it.
+ */
+export const NIBS: readonly Nib[] = [
+  { size: 1, shape: "square" },
+  { size: 2, shape: "square" },
+  { size: 3, shape: "cross" },
+  { size: 5, shape: "round" },
+  { size: 8, shape: "square" },
+];
+
+/**
+ * The next nib up or down the ladder, which is what the bracket keys walk.
  *
  * Only the sign of `direction` is read: the rungs are not evenly spaced,
- * so a step is one rung rather than a distance. A size that is not on the
- * ladder steps to the nearest rung the asked-for way, which means the keys
- * always move and never land behind where they started.
+ * so a step is one rung rather than a distance. A nib that is not on the
+ * ladder at all steps to the nearest rung the asked-for way, by size,
+ * which means the keys always move and never land behind where they
+ * started.
  */
-export function stepToolSize(size: number, direction: number): number {
+export function stepNib(size: number, shape: NibShape, direction: number): Nib {
   const current = clampToolSize(size);
-  if (direction === 0) return current;
+  const here = NIBS.findIndex((rung) => rung.size === current && rung.shape === shape);
+  const first = NIBS[0]!;
+  const last = NIBS.at(-1)!;
 
-  if (direction < 0) {
-    const below = TOOL_SIZES.filter((rung) => rung < current);
-    return below.at(-1) ?? TOOL_SIZES[0] ?? current;
+  if (direction === 0) return here < 0 ? { size: current, shape } : NIBS[here]!;
+
+  if (here < 0) {
+    // Off the ladder: the nearest rung the asked-for way, so the step is
+    // never a move backwards.
+    if (direction < 0) return NIBS.filter((rung) => rung.size < current).at(-1) ?? first;
+    return NIBS.find((rung) => rung.size > current) ?? last;
   }
-  const above = TOOL_SIZES.find((rung) => rung > current);
-  return above ?? TOOL_SIZES.at(-1) ?? current;
+  return NIBS[Math.max(0, Math.min(NIBS.length - 1, here + Math.sign(direction)))]!;
 }
 
 interface Point {

@@ -114,18 +114,32 @@ Not yet but likely next
   three-cell grid missing no cell -- which is the grid's doing rather
   than a gap in the set.
 
-  Size became Nib on the bar, one label over the shapes and the sizes
-  both: they are two halves of one answer and the strip has no room to
-  ask twice. Every size button draws the live nib cell for cell, from
+  Size became Nib on the bar, and for a day it was a shape chooser beside
+  the size ladder. That was a grid pretending to be a choice: three by
+  five is fifteen buttons for ten different nibs, since the shapes come
+  to the same cells at one and two and the disc is still the block at
+  three. So the bar offers five whole nibs instead, one rung per size,
+  each in the shape that size is good for -- the block at 1 and 2, the
+  cross at 3, the disc at 5, the block again at 8 for a solid wash. `[`
+  and `]` walk the rungs, carrying the shape with them.
+
+  The model behind it stayed orthogonal: any shape at any size from 1 to
+  16 is still a legal nib, which is what lets an old session hold one
+  that has no button. `NIBS` is the list the bar offers, not the range it
+  allows. Every button draws the nib it sets, cell for cell, from
   `nibOffsets` rather than from pixel art, so a mark cannot fall out of
-  step with what the tool lays down -- and where the nib is the same for
-  all three shapes, the mark is the same too, which is the honest way to
-  say it. The marks grew to make room for a shape to show, the largest to
-  eight by sixteen; with eight buttons of one width the longest line on
-  the bar, the Box, now measures 544px in the 574px the canvas column has
-  at the window's own minimum width -- a pixel narrower than before, since
-  the column a panel is pulled out of now takes its width from what a
-  panel lays out in. The canvas cursor traces the same
+  step with what the tool lays down. The largest is eight pixels by
+  sixteen, a whole pixel per cell across and two down; the longest line
+  on the bar, the Box, measures 470px in the 574px the canvas column has
+  at the window's own minimum width -- 74px back from where the grid left
+  it, which is most of what the nib ever cost the strip.
+
+  What settled the five was drawing all fifteen and looking at them,
+  including with an emoji in the brush. A wide glyph is two columns, so
+  the run writes one and steps over the next -- which on an odd nib
+  leaves the last glyph hanging a column past the footprint and the
+  silhouette lopsided, and on an even one divides the width exactly. The
+  two sizes a wash is actually painted at, 2 and 8, are the even ones. The canvas cursor traces the same
   silhouette edge by edge instead of stroking the bounding box, since a
   round nib outlined as a rectangle promises corners the stroke will not
   fill.

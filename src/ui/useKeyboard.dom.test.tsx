@@ -292,7 +292,7 @@ describe("useKeyboard", () => {
       press("[");
       expect(store.getState().toolSize).toBe(1);
 
-      store.setToolSize(8);
+      store.setNib(8, "square");
       press("]");
       expect(store.getState().toolSize).toBe(8);
     });

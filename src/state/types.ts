@@ -77,14 +77,13 @@ export function shapeFor(tool: ToolId): ShapeKind | null {
 }
 
 /**
- * Whether the size control has anything to do, given the tool and the
- * shape style.
+ * Whether the nib has anything to do, given the tool and the shape style.
  *
- * It is the width of a stroke, so it belongs to the tools that draw one.
- * A filled shape has no stroke -- its extent is the box that was dragged --
- * and nothing else on the toolbar writes a run of cells at all.
+ * The nib is what a stroke is drawn with, so it belongs to the tools that
+ * draw one. A filled shape has no stroke -- its extent is the box that was
+ * dragged -- and nothing else on the toolbar writes a run of cells at all.
  */
-export function usesToolSize(tool: ToolId, shapeStyle: ShapeStyle): boolean {
+export function usesNib(tool: ToolId, shapeStyle: ShapeStyle): boolean {
   if (tool === "brush" || tool === "erase" || tool === "line") return true;
   return shapeFor(tool) !== null && shapeStyle === "outline";
 }
