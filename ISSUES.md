@@ -7,7 +7,6 @@ Always commit changes as you go.
 
 ## Open
 
-- For the selection text in the footer, instead of "none", it should say "no selection"
 
 Not yet but likely next
 
@@ -16,6 +15,12 @@ Not yet but likely next
 - I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
 
 ## Done
+
+- **The footer says "no selection".** The cell is captioned by the marquee
+  beside it, and that marquee is hidden in exactly the state the word is
+  shown in -- so "none" was being read with nothing next to it to say none
+  of what. The pin that holds the cell still is counted from the new
+  wording.
 
 - **The character picker has a 2x.** A catalogue of box rules, arrows and
   dingbats is mostly things you have to look closely at to tell apart, and
