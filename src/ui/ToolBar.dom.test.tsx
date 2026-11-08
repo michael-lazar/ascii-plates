@@ -38,13 +38,26 @@ describe("ToolBar", () => {
     }
   });
 
-  it("lets the icons take their colour from the button", () => {
+  it("draws every icon on the grid it was authored on", () => {
     const { container } = renderUI(<ToolBar />);
 
-    // Pressed tools invert, so a hard-coded stroke would vanish.
+    // Pixel art has to land on whole pixels. A viewBox off the 16 grid, or
+    // a renderer free to smooth, and the keyline goes soft.
     for (const svg of container.querySelectorAll(".tool-button svg")) {
-      expect(svg.getAttribute("stroke")).toBe("currentColor");
+      expect(svg.getAttribute("viewBox")).toBe("0 0 16 16");
+      expect(svg.getAttribute("shape-rendering")).toBe("crispEdges");
+      expect(svg.getAttribute("width")).toBe("16");
     }
+  });
+
+  it("gives each tool its own silhouette, not just its own detail", () => {
+    const { container } = renderUI(<ToolBar />);
+
+    // The set this replaced was one stroke weight in one colour, so the
+    // only thing separating two tools was their interior detail. Every
+    // icon here has to differ in the pixels themselves.
+    const drawn = [...container.querySelectorAll(".tool-button svg")].map((svg) => svg.innerHTML);
+    expect(new Set(drawn).size).toBe(TOOLS.length);
   });
 
   it("marks the active tool as pressed, and only that one", () => {

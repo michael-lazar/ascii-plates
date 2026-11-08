@@ -5,35 +5,485 @@
  * all meant for something else, and half of them rendered differently from
  * one machine to the next.
  *
- * One language throughout -- a single hairline stroke on a 20x20 grid, open
- * shapes, square caps, no fills -- so the row reads as a set and sits
- * quietly next to the artwork rather than competing with it. Every icon
- * strokes in `currentColor`, so a pressed tool inherits its colour from the
- * button without a second rule here.
+ * The tools are pixel art on a 16x16 grid, in the manner of the era the
+ * rest of the chrome is from -- a hard black keyline, flat fills, two tones
+ * per hue, light from the upper left. The set they replaced was a single
+ * hairline weight in one colour, which meant every tool was told apart only
+ * by its interior detail: the slowest cue the eye has, and the first one to
+ * go at sixteen pixels. It is kept in `icons.legacy.tsx` as a spare.
+ *
+ * `ICONS.md` at the repo root has the rules, the palette, and what to hold
+ * to when adding one. The short version: silhouette first, colour second,
+ * and interior detail never carrying the weight on its own.
  */
 
 import type { ShapeStyle } from "@/core/shapes";
 import type { ToolId } from "@/state/types";
 
-/** The weight the whole set is drawn at, at the toolbar's own size. */
-const STROKE = 1.35;
+/* --- pixel icons ------------------------------------------------------- */
 
-/** The toolbar's icons; the panels use smaller ones in the same language. */
-const TOOL_SIZE = 19;
+/**
+ * The palette every pixel icon indexes into.
+ *
+ * Near the VGA sixteen, but softened -- pure #00ff00 and #ff00ff are
+ * period-correct and genuinely unpleasant. Each hue carries a light tone
+ * and a shadow tone, which is enough to model a form without a gradient.
+ */
+const PALETTE: Record<string, string> = {
+  K: "#000000", // keyline
+  D: "#4a4a4a", // dark grey
+  G: "#8a8a8a", // mid grey
+  L: "#d8d8d8", // light grey
+  W: "#ffffff", // highlight
+  R: "#b82828", // red, shadow
+  r: "#e4584e", // red, light
+  P: "#cc5f7e", // pink, worn
+  p: "#f4a9bd", // pink, fresh
+  N: "#9c6b32", // wood, shadow
+  n: "#dfb878", // wood, light
+  Y: "#f2cc1e", // yellow
+  B: "#1d3a9e", // blue, shadow
+  b: "#5b8ce8", // blue, light
+  C: "#0e7f93", // teal, shadow
+  c: "#58cfe0", // teal, light
+  E: "#1a7a33", // green, shadow
+  e: "#5ec264", // green, light
+  V: "#5b2d91", // violet, shadow
+  v: "#9a6fd4", // violet, light
+};
+
+/** The grid every tool icon is drawn on, and the size it renders at. */
+const GRID = 16;
+const TOOL_SIZE = 16;
+
+/**
+ * One pixel icon, as sixteen rows of sixteen palette keys.
+ *
+ * A "." is transparent. Keeping the source as characters rather than path
+ * data means the artwork is readable and diffable in the file it ships in,
+ * which for a program about pictures made of characters is the only
+ * reasonable way round.
+ */
+type Pixels = readonly string[];
+
+/**
+ * Render a grid as one path per colour.
+ *
+ * Each run of a colour along a row becomes a rectangle in that colour's
+ * path data, which puts an icon at three to six nodes rather than forty,
+ * and gives every node a key that means something rather than a position.
+ * `crispEdges` is what keeps it exact: the browser must not resample a
+ * grid drawn to land on whole pixels.
+ */
+function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement {
+  const runs = new Map<string, string>();
+  pixels.forEach((row, y) => {
+    let x = 0;
+    while (x < GRID) {
+      const key = row.charAt(x);
+      let width = 1;
+      while (x + width < GRID && row.charAt(x + width) === key) width++;
+      const fill = PALETTE[key];
+      if (fill) runs.set(fill, `${runs.get(fill) ?? ""}M${x} ${y}h${width}v1h-${width}z`);
+      x += width;
+    }
+  });
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${GRID} ${GRID}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {[...runs].map(([fill, d]) => (
+        <path key={fill} d={d} fill={fill} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * The thirteen tools.
+ *
+ * Each comment says what the icon is and, where it matters, what keeps it
+ * apart from its nearest neighbour. If that second sentence cannot be
+ * written, the icon is not finished.
+ */
+const TOOL_PIXELS: Record<ToolId, Pixels> = {
+  /**
+   * A bold letterform on a baseline, with a caret. Nothing else in the row
+   * is a letter, so it never has to be compared with anything.
+   */
+  type: [
+    "................",
+    ".....KKKK.......",
+    ".....KKKK...bbbb",
+    "....KK..KK...bb.",
+    "....KK..KK...bb.",
+    "...KK....KK..bb.",
+    "...KKKKKKKK..bb.",
+    "...KKKKKKKK..bb.",
+    "..KK......KK.bb.",
+    "..KK......KK.bb.",
+    ".KK........KKbb.",
+    ".KK........KKbb.",
+    "............bbbb",
+    "................",
+    ".GGGGGGGGGGGGGG.",
+    "................",
+  ],
+  /**
+   * Wood, ferrule, and red on the tip. Points down-left. Kept apart from
+   * the line by thickness and by temperature.
+   */
+  brush: [
+    "...........KKK..",
+    "..........KnNKK.",
+    ".........KnNNK..",
+    "........KnNNK...",
+    ".......KnNNK....",
+    "......KnNNK.....",
+    ".....KnNNK......",
+    "....KLLLK.......",
+    "...KLWLLK.......",
+    "...KWLLLK.......",
+    "..KKLLLK........",
+    "..KRRKK.........",
+    ".KRRRK..........",
+    ".KRRK...........",
+    "KRRK............",
+    "KKK.............",
+  ],
+  /**
+   * Two handles and the run between them, at exactly one column per row.
+   * Any other slope stutters: two rows land on the same column and the
+   * join shows as a kink in the middle of a line meant to be straight.
+   */
+  line: [
+    "............KKK.",
+    "............KYK.",
+    "............KKK.",
+    "...........KK...",
+    "..........KK....",
+    ".........KK.....",
+    "........KK......",
+    ".......KK.......",
+    "......KK........",
+    ".....KK.........",
+    "....KK..........",
+    "...KK...........",
+    ".KKK............",
+    ".KYK............",
+    ".KKK............",
+    "................",
+  ],
+  /**
+   * A heavy blue frame, bevelled light to dark. The densest rectangle in
+   * the row, where the marquee is the lightest.
+   */
+  box: [
+    "................",
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KbbbbbbbbbbbbK.",
+    ".KbbbbbbbbbbbBK.",
+    ".KbbKKKKKKKKbBK.",
+    ".KbbK......KbBK.",
+    ".KbbK......KbBK.",
+    ".KbbK......KbBK.",
+    ".KbbK......KbBK.",
+    ".KbbK......KbBK.",
+    ".KbBKKKKKKKKBBK.",
+    ".KBBBBBBBBBBBBK.",
+    ".KBBBBBBBBBBBBK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * The same weight as the box, in green, rounded. Box and ellipse are a
+   * deliberate pair: same mass, different hue and curvature.
+   */
+  ellipse: [
+    "................",
+    ".....KKKKKK.....",
+    "...KKeeeeeeKK...",
+    "..KeeeeeeeeeeK..",
+    ".KeeeeKKKKeeeeK.",
+    ".KeeeKK..KKeeeK.",
+    "KeeeK......KeeeK",
+    "KeeK........KeeK",
+    "KeeK........KEEK",
+    "KeeK........KEEK",
+    "KeeeK......KEEEK",
+    ".KeeeKK..KKEEEK.",
+    ".KEEEEKKKKEEEEK.",
+    "..KEEEEEEEEEEK..",
+    "...KKEEEEEEKK...",
+    ".....KKKKKK.....",
+  ],
+  /**
+   * A paint can in profile, tipped, pouring off the bottom of the frame.
+   * It was a bucket with a handle for a while; the handle hangs on the
+   * same side the paint comes out, and at this size they cannot both be
+   * had. Losing it freed the pixels the pour needed.
+   */
+  fill: [
+    "................",
+    ".......K........",
+    "......KWK.......",
+    ".....KLWWK......",
+    "....KLLLWWK.....",
+    "...KLLLLLWWK....",
+    "..KGGLLLLLWWK...",
+    "..KKGGLLLLLLvKK.",
+    "....KGGGLLLKvK..",
+    ".....KGGGLKVK...",
+    "......KGGKVK....",
+    ".......KKvvK....",
+    "........KvvK....",
+    ".........KvK....",
+    ".........KvK....",
+    ".........KKK....",
+  ],
+  /**
+   * A block eraser in three-quarter view: three hard-edged faces, two pink
+   * tones, crumbs, and the surface it is clearing. The only pink here.
+   */
+  erase: [
+    "................",
+    "................",
+    ".........K......",
+    ".......KKpKK....",
+    "....KKKpppppKK..",
+    "..KKppppppKKPK..",
+    "..KKKpppKKPPPK..",
+    "..KPPKKKPPPPPK..",
+    "..KPPPKPPPPPPK..",
+    "..KPPPKPPPPPKK..",
+    "..KKPPKPPKKK....",
+    "....KKKKK.......",
+    "......K.........",
+    "...GG......GG...",
+    "........G.......",
+    "KKKKKKKKKKKKKKKK",
+  ],
+  /**
+   * Teal, upright, bilaterally symmetrical, with a narrow neck and a flat
+   * base plate. Kept apart from the dropper by where the weight sits:
+   * this is bottom-heavy and seated, that is top-heavy and pointed.
+   */
+  stamp: [
+    "......KKKK......",
+    "......KDDK......",
+    "......KDDK......",
+    "......KDDK......",
+    "....KKKKKKKK....",
+    "....KDDDDDDK....",
+    "...KccccccccK...",
+    "...KCCCCCCCCK...",
+    "..KCCCCCCCCCCK..",
+    "..KCCCCCCCCCCK..",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+    "KKKKKKKKKKKKKKKK",
+    "................",
+  ],
+  /**
+   * Marching ants and nothing else. Maximum emptiness, hard right angles,
+   * no colour at all.
+   */
+  select: [
+    "................",
+    "................",
+    ".KKK..KKK..KKKK.",
+    ".K............K.",
+    ".K............K.",
+    "................",
+    ".K............K.",
+    ".K............K.",
+    ".K............K.",
+    "................",
+    ".K............K.",
+    ".K............K.",
+    "................",
+    ".KKK..KKK..KKKK.",
+    "................",
+    "................",
+  ],
+  /**
+   * The same ants, run freehand, with a solid rope tail. Shares a family
+   * with the marquee on purpose -- they produce the same kind of thing --
+   * and is separated from it by curvature and by the tail.
+   */
+  lasso: [
+    "................",
+    "....KKK..KKK....",
+    "..KK........KK..",
+    "..K..........K..",
+    ".K............K.",
+    "..............K.",
+    ".K............K.",
+    ".K............K.",
+    "..K.........K...",
+    "..K.........K...",
+    "...KK.....KK....",
+    ".....KKKKK......",
+    ".....KnnK.......",
+    "....KnnK........",
+    "....KnK.........",
+    "...KnK..........",
+  ],
+  /**
+   * A pipette drawn on the centre line: bulb, collar, glass tapering to a
+   * point, red in the barrel.
+   */
+  dropper: [
+    "................",
+    ".....KKKKKK.....",
+    "....KGGGGGGK....",
+    "...KGWGGGGGGK...",
+    "...KGWGGGGGGK...",
+    "...KGGGGGGGGK...",
+    "....KGGGGGGK....",
+    "...KKKKKKKKKK...",
+    "...KKLWLLLLKK...",
+    "...KKKKKKKKKK...",
+    ".....KrrrrK.....",
+    ".....KrrrrK.....",
+    "......KRRK......",
+    "......KRRK......",
+    "......KRRK......",
+    ".......KK.......",
+  ],
+  /**
+   * Two printer-s corner marks, offset and overshooting. The only
+   * asymmetric form in the row, and unmistakable under blur.
+   */
+  crop: [
+    "................",
+    "...KK...........",
+    "...KK...........",
+    "KKKKKKKKKKKK....",
+    "KKKKKKKKKKKK....",
+    "...KK......KK...",
+    "...KK......KK...",
+    "...KK......KK...",
+    "...KK......KK...",
+    "...KK......KK...",
+    "...KK......KK...",
+    "....KKKKKKKKKKKK",
+    "....KKKKKKKKKKKK",
+    "...........KK...",
+    "...........KK...",
+    "................",
+  ],
+  /**
+   * A white glove. A hand is unlike every other shape here, and survives
+   * being reduced to a single blob.
+   */
+  pan: [
+    ".....KK.........",
+    "....KWWK.KK.....",
+    "....KWWKKWWK....",
+    "..KKKWWKWWWKKK..",
+    ".KWWKWWKWWWKWWK.",
+    ".KWWKWWKWWWKWWK.",
+    ".KWWKWWKWWWKWWK.",
+    "KKWWWWWWWWWWWWK.",
+    "KWWWWWWWWWWWWWK.",
+    "KWWWWWWWWWWWWK..",
+    ".KWWWWWWWWWWWK..",
+    ".KWWWWWWWWWWK...",
+    "..KWWWWWWWWK....",
+    "..KWWWWWWWWK....",
+    "...KLLLLLLK.....",
+    "...KKKKKKKK.....",
+  ],
+};
+
+export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
+  Object.entries(TOOL_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
+) as Record<ToolId, React.ReactElement>;
+
+/**
+ * The two shape styles, as the shape itself.
+ *
+ * The only difference the tool makes is whether the inside is written, so
+ * the only difference between the icons is whether the inside is there.
+ * Drawn on the same grid as the tools because they sit beside one.
+ */
+export const SHAPE_STYLE_ICON: Record<ShapeStyle, React.ReactElement> = {
+  outline: pixelIcon([
+    "................",
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+  ]),
+  fill: pixelIcon([
+    "................",
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+  ]),
+};
+/* --- panel and row glyphs ----------------------------------------------
+ *
+ * These are still the hairline language: a single stroke on a 20x20 grid,
+ * in `currentColor`, at twelve and fourteen pixels. They are binary pairs
+ * for the most part -- an eye open or shut, a padlock sprung or not, a
+ * chevron one way or the other -- where what matters is which of the two
+ * is showing rather than telling one glyph from twelve others, which is
+ * the problem the tools had. Drawing them on their own 12x12 pixel grid is
+ * the obvious next step and has not been taken yet; downscaling the tools'
+ * 16 grid to 12 is not it, because the alignment that makes pixel art
+ * crisp does not survive a fractional scale.
+ */
+
+/** The weight the hairline glyphs are drawn at, at the toolbar's own size. */
+const STROKE = 1.35;
+const HAIRLINE_SIZE = 19;
 const PANEL_SIZE = 14;
 const ROW_SIZE = 12;
 
 /**
- * One icon.
+ * One hairline glyph.
  *
- * Every icon is drawn on the same 20x20 grid whatever size it renders at,
- * and the stroke is scaled against that so the line comes out the same
- * weight in a 12px panel button as in a 19px tool button. A set drawn at
- * one weight and shrunk would go spidery in the small sizes.
+ * Drawn on a 20x20 grid whatever size it renders at, with the stroke scaled
+ * against that so the line comes out the same weight in a 12px panel button
+ * as in a 19px one. A set drawn at one weight and shrunk would go spidery
+ * in the small sizes.
  */
 function Icon({
   children,
-  size = TOOL_SIZE,
+  size = ROW_SIZE,
 }: {
   children: React.ReactNode;
   size?: number;
@@ -45,7 +495,7 @@ function Icon({
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth={(STROKE * TOOL_SIZE) / size}
+      strokeWidth={(STROKE * HAIRLINE_SIZE) / size}
       strokeLinecap="square"
       strokeLinejoin="miter"
       aria-hidden="true"
@@ -55,138 +505,6 @@ function Icon({
     </svg>
   );
 }
-
-/** An I-beam, the shape a text cursor has had since terminals. */
-const TypeIcon = (
-  <Icon>
-    <path d="M6 3.5H14M10 3.5V16.5M6 16.5H14" />
-  </Icon>
-);
-
-/** A pencil, collar and all, pointing at where the stroke lands. */
-const BrushIcon = (
-  <Icon>
-    <path d="M14.2 2.8 17.2 5.8 6.4 16.6 2.6 17.4 3.4 13.6Z" />
-    <path d="M12.2 4.8 15.2 7.8" />
-  </Icon>
-);
-
-/** Two endpoints and the run between them. */
-const LineIcon = (
-  <Icon>
-    <path d="M5.6 14.4 14.4 5.6" />
-    <circle cx="4.3" cy="15.7" r="2" />
-    <circle cx="15.7" cy="4.3" r="2" />
-  </Icon>
-);
-
-/** A plain rectangle: the box tool's own outline, at rest. */
-const BoxIcon = (
-  <Icon>
-    <path d="M3.2 5.2h13.6v9.6H3.2z" />
-  </Icon>
-);
-
-/** The same drag, rounded off. Wider than tall, so it is not the lasso. */
-const EllipseIcon = (
-  <Icon>
-    <ellipse cx="10" cy="10" rx="7.1" ry="5" />
-  </Icon>
-);
-
-/** A rubber stamp, resting on the line it prints onto. */
-const StampIcon = (
-  <Icon>
-    <path d="M5.4 14.6h9.2v-1.3c0-1.3-2.1-1.6-2.1-2.9l.4-4a2.9 2.9 0 0 0-5.8 0l.4 4c0 1.3-2.1 1.6-2.1 2.9Z" />
-    <path d="M3.6 17.2h12.8" />
-  </Icon>
-);
-
-/** A region filling to a level, which is what a flood fill looks like. */
-const FillIcon = (
-  <Icon>
-    <path d="M3.3 3.3h13.4v13.4H3.3z" />
-    <path d="M3.3 11.1q3.35-2.4 6.7 0t6.7 0" />
-  </Icon>
-);
-
-/** A block eraser resting on the surface it clears. */
-const EraseIcon = (
-  <Icon>
-    <path d="M4.4 9.4 9.4 4.4l6.2 6.2-5 5H6.6L4.4 13.4Z" />
-    <path d="M2 18.2h16" />
-  </Icon>
-);
-
-/** A marquee. Dashed, like the selection it produces. */
-const SelectIcon = (
-  <Icon>
-    <path d="M3.6 4.6h12.8v10.8H3.6z" strokeDasharray="3 2.4" />
-  </Icon>
-);
-
-/** The freehand counterpart to the marquee: a closed loop with its tail. */
-const LassoIcon = (
-  <Icon>
-    <path d="M10 3.2c4 0 6.6 2.7 6.6 5.8 0 3.3-3 5.8-6.6 5.8S3.4 12.3 3.4 9c0-3.1 2.6-5.8 6.6-5.8Z" />
-    <path d="M7.6 14.2 6.4 18" />
-  </Icon>
-);
-
-/** A pipette: squeeze bulb, shoulder, tube drawn down to a point. */
-const DropperIcon = (
-  <Icon>
-    <path d="M7.2 5.1a2.8 2.8 0 0 1 5.6 0v2.5H7.2z" />
-    <path d="M6.2 7.6h7.6" />
-    <path d="M8.9 8.8h2.2v5.9L10 17.8l-1.1-3.1z" />
-  </Icon>
-);
-
-/** Printer's crop marks, which is what the tool does to the canvas. */
-const CropIcon = (
-  <Icon>
-    <path d="M6 2.2V14h11.8" />
-    <path d="M2.2 6H14v11.8" />
-  </Icon>
-);
-
-/** Four ways out of the centre: the view moves, not the art. */
-const PanIcon = (
-  <Icon>
-    <path d="M10 2.6v14.8M2.6 10h14.8" />
-    <path d="M7.4 5.2 10 2.6l2.6 2.6M7.4 14.8 10 17.4l2.6-2.6M5.2 7.4 2.6 10l2.6 2.6M14.8 7.4 17.4 10l-2.6 2.6" />
-  </Icon>
-);
-
-export const TOOL_ICON: Record<ToolId, React.ReactElement> = {
-  type: TypeIcon,
-  brush: BrushIcon,
-  line: LineIcon,
-  box: BoxIcon,
-  ellipse: EllipseIcon,
-  fill: FillIcon,
-  erase: EraseIcon,
-  stamp: StampIcon,
-  select: SelectIcon,
-  lasso: LassoIcon,
-  dropper: DropperIcon,
-  crop: CropIcon,
-  pan: PanIcon,
-};
-
-/**
- * The two shape styles, as the shape itself.
- *
- * The only difference the tool makes is whether the inside is written, so
- * the only difference between the icons is whether the inside is there.
- */
-/* --- panel and row icons ------------------------------------------------
- *
- * The same hairline language at the sizes the panels use. Drawn rather
- * than typed for the same reason the tools are: the obvious characters --
- * a filled circle for visible, a padlock, a pair of arrows -- are all
- * glyphs that land differently from one machine's fonts to the next.
- */
 
 /** An open eye, lid and pupil. */
 export const EYE_OPEN_ICON = (
@@ -305,16 +623,3 @@ export const CLOSE_ICON = (
     <path d="M4.4 4.4 15.6 15.6M15.6 4.4 4.4 15.6" />
   </Icon>
 );
-
-export const SHAPE_STYLE_ICON: Record<ShapeStyle, React.ReactElement> = {
-  outline: (
-    <Icon>
-      <path d="M3.8 6h12.4v8H3.8z" />
-    </Icon>
-  ),
-  fill: (
-    <Icon>
-      <path d="M3.8 6h12.4v8H3.8z" fill="currentColor" />
-    </Icon>
-  ),
-};

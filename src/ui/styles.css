@@ -2,8 +2,12 @@
  * Chrome styling.
  *
  * Flat, grey and bevelled, in the manner of a mid-90s desktop application.
- * No gradients, no animation, no decorative colour: the only colour on
- * screen should be the artwork's own.
+ * No gradients and no animation.
+ *
+ * Colour is allowed, but only where it is doing work. The tool icons carry
+ * it because thirteen hairline glyphs in one grey were impossible to tell
+ * apart at a glance; everything else here stays in the three greys. See
+ * ICONS.md.
  */
 
 :root {
@@ -284,10 +288,15 @@ body {
   display: flex;
 }
 
+/*
+ * The tool's own icon, at the size it was drawn. Pixel art has to render
+ * at its authored size or a whole multiple of it; 14px off a 16 grid is a
+ * fractional scale, and the keyline goes to mush.
+ */
 .tool-options-icon svg {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .tool-options-label {
@@ -439,13 +448,21 @@ input:focus-visible {
   padding: 0;
 }
 
-/* The icons stroke in currentColor, so they follow the button's state. */
 .tool-button svg {
   display: block;
 }
 
-.tool-button[aria-pressed="true"] {
-  padding: 0;
+/*
+ * A pressed tool sinks with its button.
+ *
+ * The bevel inverts above; the icon has to move with it, or the button
+ * reads as pressed while the glyph sitting on it reads as not. Done with
+ * padding, like every other pressed button here: the icon is centred, so
+ * two pixels at the top and left move it one.
+ */
+.tool-button[aria-pressed="true"],
+.tool-button:active:not(:disabled) {
+  padding: 2px 0 0 2px;
 }
 
 input[type="text"],

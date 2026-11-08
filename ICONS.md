@@ -218,7 +218,7 @@ glove, which is an absence of hue rather than a choice of one.
 | Diagonal implement    | Brush         |
 | Thin diagonal rule    | Line          |
 | Heavy geometric frame | Box, Ellipse  |
-| Vessel with a handle  | Fill          |
+| Cylinder, tipped      | Fill          |
 | Tilted block          | Erase         |
 | Upright, bottom-heavy | Stamp         |
 | Dashed outline        | Select, Lasso |
@@ -235,7 +235,7 @@ glove, which is an absence of hue rather than a choice of one.
 | Line    | Rule between two handles   | yellow     | Brush, on thickness; it is the sparsest thing in the row    |
 | Box     | Heavy bevelled frame       | blue       | Select, on mass — densest rectangle against the lightest    |
 | Ellipse | The same frame, rounded    | green      | Box, on curvature and hue; Lasso, on weight                 |
-| Fill    | Bucket, handle, drip       | violet     | Stamp, on hue and on having a handle                        |
+| Fill    | Paint can, tipped, pouring | violet     | Stamp, on hue and on lying at an angle rather than upright  |
 | Erase   | Tilted block, crumbs       | pink       | Everything — the only pink, and the only tilted block       |
 | Stamp   | Upright stamp on a surface | teal       | Dropper, on where the weight sits                           |
 | Select  | Marching ants, rectangular | none       | Box, on mass; Lasso, on curvature                           |
@@ -269,6 +269,27 @@ They are the one place in the set where coherence was chosen over
 separation, because the shared treatment encodes something true: they
 produce the same kind of thing.
 
+### Where the grid runs out
+
+Fill took ten drawings to get right, and the reason is worth keeping.
+
+It began as a bucket: a vessel, a handle and a falling stream. That is
+three objects, and sixteen pixels will seat two of them properly. Worse,
+the handle hangs on the same side the paint pours from, so the two fought
+for the same ground whichever way the bucket was turned. Tipped to a true
+profile the trapezoid stopped reading as a bucket at all and started
+reading as a wedge, a goblet or a funnel, in that order.
+
+What fixed it was dropping the handle and changing the object: a
+cylindrical can has no handle to place, so the pour gets the pixels the
+handle was taking. The icon went from the worst in the set to one that
+reads at a glance, and nothing else changed.
+
+So: **if an icon needs three objects to say what it is, it is too
+complicated for this grid.** Cut one, or pick a different object that
+needs fewer. Every icon in the set is one object, or one object and a
+surface.
+
 ## Deliberately not done
 
 - **No anti-aliasing, and no hinting at it.** A soft edge on a 16px grid
@@ -282,247 +303,19 @@ produce the same kind of thing.
 - **No animation, hover transition or press transition.** The pressed
   state is a one-pixel offset, which is instant because the era's was.
 
----
+## Where the art lives
 
-## Appendix: the artwork
+The grids are in `src/ui/icons.tsx`, one per tool, each above a comment
+saying what it is and what keeps it apart from its nearest neighbour.
 
-The thirteen grids as drawn. This belongs in `src/ui/icons.tsx` once the
-set lands; it is parked here so it is not lost in the meantime, and this
-whole section should be deleted when it moves.
+`src/ui/icons.legacy.tsx` holds the hairline set this replaced, exported as
+`LEGACY_TOOL_ICON` and `LEGACY_SHAPE_STYLE_ICON`. Nothing imports it. It is
+kept so the old drawings are recoverable without going through the history,
+and so the two can be put side by side.
 
-```js
-  type: [
-    "................",
-    ".....KKKK.......",
-    ".....KKKK...bbbb",
-    "....KK..KK...bb.",
-    "....KK..KK...bb.",
-    "...KK....KK..bb.",
-    "...KKKKKKKK..bb.",
-    "...KKKKKKKK..bb.",
-    "..KK......KK.bb.",
-    "..KK......KK.bb.",
-    ".KK........KKbb.",
-    ".KK........KKbb.",
-    "............bbbb",
-    "................",
-    ".GGGGGGGGGGGGGG.",
-    "................",
-  ],
-  brush: [
-    "...........KKK..",
-    "..........KnNKK.",
-    ".........KnNNK..",
-    "........KnNNK...",
-    ".......KnNNK....",
-    "......KnNNK.....",
-    ".....KnNNK......",
-    "....KLLLK.......",
-    "...KLWLLK.......",
-    "...KWLLLK.......",
-    "..KKLLLK........",
-    "..KRRKK.........",
-    ".KRRRK..........",
-    ".KRRK...........",
-    "KRRK............",
-    "KKK.............",
-  ],
-  line: [
-    "............KKK.",
-    "............KYK.",
-    "............KKK.",
-    "..........KK....",
-    ".........KK.....",
-    "........KK......",
-    ".......KK.......",
-    "......KK........",
-    ".....KK.........",
-    "....KK..........",
-    "...KK...........",
-    "..KK............",
-    ".KKK............",
-    ".KYK............",
-    ".KKK............",
-    "................",
-  ],
-  box: [
-    "................",
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KbbbbbbbbbbbbK.",
-    ".KbbbbbbbbbbbBK.",
-    ".KbbKKKKKKKKbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbBKKKKKKKKBBK.",
-    ".KBBBBBBBBBBBBK.",
-    ".KBBBBBBBBBBBBK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  ellipse: [
-    "................",
-    ".....KKKKKK.....",
-    "...KKeeeeeeKK...",
-    "..KeeeeeeeeeeK..",
-    ".KeeeeKKKKeeeeK.",
-    ".KeeeKK..KKeeeK.",
-    "KeeeK......KeeeK",
-    "KeeK........KeeK",
-    "KeeK........KEEK",
-    "KeeK........KEEK",
-    "KeeeK......KEEEK",
-    ".KeeeKK..KKEEEK.",
-    ".KEEEEKKKKEEEEK.",
-    "..KEEEEEEEEEEK..",
-    "...KKEEEEEEKK...",
-    ".....KKKKKK.....",
-  ],
-  fill: [
-    "................",
-    "......KKKK......",
-    "....KK....KK....",
-    "..KK........KK..",
-    ".KKKKKKKKKKKKKK.",
-    ".KvvvvvvvvvvvvK.",
-    ".KvvvvvvvvvvvvK.",
-    "..KVVVVVVVVVVK..",
-    "..KVVVVVVVVVVK..",
-    "..KVVVVVVVVVVK..",
-    "..KVVVVVVVVVVK..",
-    "...KVVVVVVVVK...",
-    "...KKKKKKKKKK...",
-    "....KvK.........",
-    "...KvvvK........",
-    "...KVVVK........",
-  ],
-  erase: [
-    "................",
-    "........KKKK....",
-    "......KKppppK...",
-    "....KKppppppK...",
-    "..KKppppppppK...",
-    ".KWppppppppPK...",
-    ".KWpppppppPPK...",
-    ".KWPPPPPPPPPK...",
-    "..KPPPPPPPPK....",
-    "...KPPPPPPK.....",
-    "....KPPPPK......",
-    ".....KKKK.......",
-    "................",
-    "..GG...GG...GG..",
-    "KKKKKKKKKKKKKKKK",
-    "................",
-  ],
-  stamp: [
-    "......KKKK......",
-    "......KDDK......",
-    "......KDDK......",
-    "......KDDK......",
-    "....KKKKKKKK....",
-    "....KDDDDDDK....",
-    "...KccccccccK...",
-    "...KCCCCCCCCK...",
-    "..KCCCCCCCCCCK..",
-    "..KCCCCCCCCCCK..",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-    "KKKKKKKKKKKKKKKK",
-    "................",
-  ],
-  select: [
-    "................",
-    "................",
-    ".KKK..KKK..KKKK.",
-    ".K............K.",
-    ".K............K.",
-    "................",
-    ".K............K.",
-    ".K............K.",
-    ".K............K.",
-    "................",
-    ".K............K.",
-    ".K............K.",
-    "................",
-    ".KKK..KKK..KKKK.",
-    "................",
-    "................",
-  ],
-  lasso: [
-    "................",
-    "....KKK..KKK....",
-    "..KK........KK..",
-    "..K..........K..",
-    ".K............K.",
-    "..............K.",
-    ".K............K.",
-    ".K............K.",
-    "..K.........K...",
-    "..K.........K...",
-    "...KK.....KK....",
-    ".....KKKKK......",
-    ".....KnnK.......",
-    "....KnnK........",
-    "....KnK.........",
-    "...KnK..........",
-  ],
-  dropper: [
-    "................",
-    ".....KKKKKK.....",
-    "....KGGGGGGK....",
-    "...KGWGGGGGGK...",
-    "...KGWGGGGGGK...",
-    "...KGGGGGGGGK...",
-    "....KGGGGGGK....",
-    "...KKKKKKKKKK...",
-    "...KKLWLLLLKK...",
-    "...KKKKKKKKKK...",
-    ".....KrrrrK.....",
-    ".....KrrrrK.....",
-    "......KRRK......",
-    "......KRRK......",
-    "......KRRK......",
-    ".......KK.......",
-  ],
-  crop: [
-    "................",
-    "...KK...........",
-    "...KK...........",
-    "KKKKKKKKKKKK....",
-    "KKKKKKKKKKKK....",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "....KKKKKKKKKKKK",
-    "....KKKKKKKKKKKK",
-    "...........KK...",
-    "...........KK...",
-    "................",
-  ],
-  pan: [
-    ".....KK.........",
-    "....KWWK.KK.....",
-    "....KWWKKWWK....",
-    "..KKKWWKWWWKKK..",
-    ".KWWKWWKWWWKWWK.",
-    ".KWWKWWKWWWKWWK.",
-    ".KWWKWWKWWWKWWK.",
-    "KKWWWWWWWWWWWWK.",
-    "KWWWWWWWWWWWWWK.",
-    "KWWWWWWWWWWWWK..",
-    ".KWWWWWWWWWWWK..",
-    ".KWWWWWWWWWWK...",
-    "..KWWWWWWWWK....",
-    "..KWWWWWWWWK....",
-    "...KLLLLLLK.....",
-    "...KKKKKKKK.....",
-  ],
-```
+The panel and row glyphs -- the eye, the padlock, the chevrons, plus and
+minus -- are still hairline, and still live in `icons.tsx` alongside the
+pixel ones. They are binary pairs where what matters is which of the two is
+showing, rather than telling one glyph from twelve others, so they were not
+suffering from the problem the tools had. Drawing them on their own 12x12
+grid is the obvious next step and has not been taken.
