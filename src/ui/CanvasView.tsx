@@ -161,6 +161,7 @@ export function CanvasView(): React.ReactElement {
       under: (x, y) => getCell(composited, x, y),
       shapeStyle: state.shapeStyle,
       toolSize: state.toolSize,
+      pasteMode: prefs.pasteMode,
     };
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
     drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);

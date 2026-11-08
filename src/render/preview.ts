@@ -8,7 +8,14 @@
 import { COLOR_INHERIT, resolveColor, type Theme } from "@/core/colors";
 import { type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import { expandToNib, nibRect, strokeCells } from "@/core/nib";
-import { canPlace, type PaintContext, runPositions } from "@/core/paint";
+import {
+  canPlace,
+  type PaintContext,
+  type PasteMode,
+  runPositions,
+  stampLands,
+} from "@/core/paint";
+import { findLayer } from "@/core/plate";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
 import type { CellMetrics, Viewport } from "@/render/metrics";
 import { type Canvas2D, CHROME, scaledFont } from "@/render/renderer";
@@ -40,7 +47,18 @@ export interface PreviewContext {
   shapeStyle: ShapeStyle;
   /** The nib a stroke is drawn with, in cells across. */
   toolSize: number;
+  /**
+   * How a block of cells lands on what is already there.
+   *
+   * Carried here because two previews show one being put down -- the
+   * stamp's ghost and the block a move drag is holding -- and both have to
+   * show the cells that will really arrive.
+   */
+  pasteMode: PasteMode;
 }
+
+/** What a place holds when there is nothing there at all. */
+const BLANK_CELL: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
 
 /**
  * Draw a mark as the inverse of whatever it lands on.
@@ -198,6 +216,64 @@ function strokeCellEllipse(
 }
 
 /**
+ * The cell the active layer holds at a place, which is what the paste
+ * modes are asked about.
+ *
+ * The composited scene is the wrong thing to ask: `stampGrid` looks at the
+ * layer it is writing to, so a cell with artwork on a layer below it is
+ * still empty as far as "under" is concerned.
+ */
+function layerCellAt(context: PreviewContext, x: number, y: number): Cell {
+  const layer = findLayer(context.paint.plate, context.paint.layerId);
+  return layer ? getCell(layer.grid, x, y) : BLANK_CELL;
+}
+
+/**
+ * Draw a block of cells where it would land, as it would land.
+ *
+ * Shared by the move drag and the stamp's ghost, which are two ways of
+ * putting the same kind of block down. Every cell is run past the rule
+ * that will write it: in `transparent` the blanks are skipped, in `under`
+ * anything with a grapheme already beneath it is skipped -- so a block
+ * dragged across artwork visibly dissolves, because that is what dropping
+ * it there would do -- and in `over` the blanks land too, clearing what
+ * they cover, which is drawn as the wash the eraser's preview uses, since
+ * a cleared cell has no glyph to show.
+ */
+function drawBlock(
+  ctx: Canvas2D,
+  source: Grid,
+  at: Point,
+  context: PreviewContext,
+  skip?: (x: number, y: number, cell: Cell) => boolean,
+): void {
+  const { metrics, viewport, pasteMode } = context;
+  for (let y = 0; y < source.height; y++) {
+    for (let x = 0; x < source.width; x++) {
+      const cell = getCell(source, x, y);
+      const dx = at.x + x;
+      const dy = at.y + y;
+      if (skip?.(dx, dy, cell)) continue;
+      const under = layerCellAt(context, dx, dy);
+      if (!stampLands(cell, under, pasteMode)) continue;
+
+      if (cell.char === EMPTY) {
+        // A blank that lands takes with it whatever it covers, which is
+        // worth marking -- but only where there is something to take. Over
+        // an empty place it changes nothing, and a wash there would be a
+        // preview of an edit that is not going to happen.
+        if (under.char === EMPTY) continue;
+        const box = cellBox({ x: dx, y: dy }, metrics, viewport);
+        ctx.fillStyle = CHROME.previewFill;
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+        continue;
+      }
+      drawCell(ctx, cell, dx, dy, context);
+    }
+  }
+}
+
+/**
  * Draw the cells a move is carrying.
  *
  * They were lifted off the layer when the drag began and are not written
@@ -210,12 +286,7 @@ function drawFloating(
   drag: Extract<DragState, { kind: "move" }>,
   context: PreviewContext,
 ): void {
-  const { floating, at } = drag;
-  for (let y = 0; y < floating.height; y++) {
-    for (let x = 0; x < floating.width; x++) {
-      drawCell(ctx, getCell(floating, x, y), at.x + x, at.y + y, context);
-    }
-  }
+  drawBlock(ctx, drag.floating, drag.at, context);
 }
 
 /** Where a painting tool would land, and what it would leave there. */
@@ -295,15 +366,9 @@ export function drawStampPreview(
 
   ctx.save();
   applyGlyphFont(ctx, metrics, viewport);
-  for (let y = 0; y < source.height; y++) {
-    for (let x = 0; x < source.width; x++) {
-      const cell = getCell(source, x, y);
-      // Skip what the stamp itself would refuse, so the ghost is not a
-      // promise of cells that land outside the border or off the plate.
-      if (!canPlace(context.paint, at.x + x, at.y + y, cell)) continue;
-      drawCell(ctx, cell, at.x + x, at.y + y, context);
-    }
-  }
+  // Skip what the stamp itself would refuse, so the ghost is not a promise
+  // of cells that land outside the border or off the plate.
+  drawBlock(ctx, source, at, context, (x, y, cell) => !canPlace(context.paint, x, y, cell));
 
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]);

@@ -307,6 +307,22 @@ export function eraseSelection(tx: Transaction, ctx: PaintContext, bounds?: Rect
 }
 
 /**
+ * Whether one cell of a stamped block lands, given the mode and what is
+ * already at the place it would land on.
+ *
+ * Pulled out of `stampGrid` so the previews can ask the same question:
+ * the block ghosted under the stamp tool and the one carried by a move
+ * drag are both drawn from this, which is the only way they and the write
+ * that follows cannot disagree about which cells arrive.
+ */
+export function stampLands(cell: Cell, under: Cell, mode: PasteMode): boolean {
+  if (cell.char === WIDE_CONT) return false; // the anchor writes both columns
+  if (mode === "transparent" && cell.char === EMPTY && cell.bg === COLOR_INHERIT) return false;
+  if (mode === "under" && under.char !== EMPTY) return false;
+  return true;
+}
+
+/**
  * Stamp a grid onto the layer at an offset.
  *
  * `over` writes every source cell including its blanks, so the stamp lands
@@ -328,14 +344,10 @@ export function stampGrid(
   for (let y = 0; y < source.height; y++) {
     for (let x = 0; x < source.width; x++) {
       const cell = getCell(source, x, y);
-      if (cell.char === WIDE_CONT) continue; // the anchor writes both columns
-
       const dx = offsetX + x;
       const dy = offsetY + y;
-      const blankSource = cell.char === EMPTY && cell.bg === COLOR_INHERIT;
 
-      if (mode === "transparent" && blankSource) continue;
-      if (mode === "under" && getCell(layer.grid, dx, dy).char !== EMPTY) continue;
+      if (!stampLands(cell, getCell(layer.grid, dx, dy), mode)) continue;
       if (paintCell(tx, ctx, dx, dy, cell)) written++;
     }
   }

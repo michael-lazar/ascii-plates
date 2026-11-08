@@ -61,6 +61,19 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
 ];
 
 /**
+ * What a paste mode is called when the name has to stand on its own.
+ *
+ * "Transparent" is already a button in the Colors panel, where it means a
+ * background slot that lets the layer below show through -- a different
+ * thing, and one word. Under the caption the eye has the context; a
+ * screen reader reading the control alone does not, so it hears the
+ * caption folded in.
+ */
+function pasteLabel(name: string): string {
+  return `Paste ${name.toLowerCase()}`;
+}
+
+/**
  * The commands a tool carries, as against the options it has.
  *
  * A command earns its place here by being part of the tool's own gesture
@@ -120,13 +133,6 @@ const COMMANDS: Record<ToolId, readonly ToolCommand[]> = {
       enabled: (state) => state.drag?.kind === "crop",
       run: (store) => {
         commitCrop(store);
-      },
-    },
-    {
-      name: "To border",
-      hint: "Crop to the plate's own frame",
-      run: (store) => {
-        store.cropToBorder();
       },
     },
   ],
@@ -325,6 +331,7 @@ export function ToolOptions(): React.ReactElement {
                 type="button"
                 className="tool-options-button"
                 aria-pressed={prefs.pasteMode === mode.id}
+                aria-label={pasteLabel(mode.name)}
                 title={mode.hint}
                 onClick={() => {
                   store.setPasteMode(mode.id);

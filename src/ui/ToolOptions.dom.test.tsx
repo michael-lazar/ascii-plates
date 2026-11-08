@@ -223,22 +223,25 @@ describe("ToolOptions", () => {
       store.setTool("stamp");
       const paste = () => within(screen.getByRole("group", { name: "Paste" }));
 
-      expect(paste().getByRole("button", { name: "Transparent" })).toHaveAttribute(
+      expect(paste().getByRole("button", { name: "Paste transparent" })).toHaveAttribute(
         "aria-pressed",
         "true",
       );
 
-      await user.click(paste().getByRole("button", { name: "Over" }));
+      await user.click(paste().getByRole("button", { name: "Paste over" }));
       expect(store.getState().prefs.pasteMode).toBe("over");
-      expect(paste().getByRole("button", { name: "Over" })).toHaveAttribute("aria-pressed", "true");
-      expect(paste().getByRole("button", { name: "Transparent" })).toHaveAttribute(
+      expect(paste().getByRole("button", { name: "Paste over" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(paste().getByRole("button", { name: "Paste transparent" })).toHaveAttribute(
         "aria-pressed",
         "false",
       );
 
       // One preference, wherever it is set from.
       store.setPasteMode("under");
-      expect(paste().getByRole("button", { name: "Under" })).toHaveAttribute(
+      expect(paste().getByRole("button", { name: "Paste under" })).toHaveAttribute(
         "aria-pressed",
         "true",
       );
@@ -272,15 +275,6 @@ describe("ToolOptions", () => {
       expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
     });
 
-    it("crops to the border from the crop tool", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("crop");
-      const before = store.getState().plate.width;
-
-      await user.click(screen.getByRole("button", { name: "To border" }));
-      expect(store.getState().plate.width).toBeLessThan(before);
-    });
-
     it("puts the plate back in view from the pan tool", async () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("pan");
@@ -301,7 +295,7 @@ describe("ToolOptions", () => {
       const { store } = renderUI(<ToolOptions />);
       for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper"] as const) {
         store.setTool(tool);
-        for (const name of ["All", "None", "Apply", "Fit", "Center", "To border"]) {
+        for (const name of ["All", "None", "Apply", "Fit", "Center"]) {
           expect(screen.queryByRole("button", { name })).toBeNull();
         }
       }

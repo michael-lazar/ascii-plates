@@ -324,8 +324,19 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       const tx = store.stroke();
       if (tx) {
         // Set the cells down where the drag left them, writing outside the
-        // selection because the selection has travelled with them.
-        stampGrid(tx, store.unclippedContext(), drag.floating, drag.at.x, drag.at.y, "transparent");
+        // selection because the selection has travelled with them -- and
+        // landing them the way the bar says a block lands, which is the
+        // same setting Ctrl+V and the stamp tool read. A move is one more
+        // way of putting a block of cells down, and it was the only one
+        // that used to insist on its own answer.
+        stampGrid(
+          tx,
+          store.unclippedContext(),
+          drag.floating,
+          drag.at.x,
+          drag.at.y,
+          store.getState().prefs.pasteMode,
+        );
       }
       store.set({ drag: null });
       store.endStroke("Move");

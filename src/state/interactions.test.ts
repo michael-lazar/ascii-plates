@@ -658,6 +658,61 @@ describe("moving a selection", () => {
     expect(row(store, 2)).toBe("aaa.....");
   });
 
+  /**
+   * A move is one more way of putting a block of cells down, so it lands
+   * the way the paste setting says a block lands -- the same setting the
+   * stamp and Ctrl+V read. It used to insist on "transparent" whatever
+   * the rest of the editor had been told.
+   */
+  describe("lands the way the paste setting says", () => {
+    /**
+     * A three-cell block with a gap down the middle -- "a.a" -- and two
+     * other characters four columns along for it to be dragged onto. The
+     * gap lands on one of them and a glyph lands on the other, which is
+     * what tells the three modes apart.
+     */
+    function withGappedSelection(): EditorStore {
+      const store = setup();
+      store.setTool("brush");
+      drag(store, [0, 0], [0, 0]);
+      drag(store, [2, 0], [2, 0]);
+      store.setBrushChar("b");
+      drag(store, [5, 0], [5, 0]);
+      store.setBrushChar("c");
+      drag(store, [6, 0], [6, 0]);
+      store.setTool("select");
+      drag(store, [0, 0], [2, 0]);
+      expect(row(store, 0)).toBe("a.a..bc.");
+      return store;
+    }
+
+    it("skips its blanks on transparent, leaving what they pass over", () => {
+      const store = withGappedSelection();
+      store.setPasteMode("transparent");
+      drag(store, [0, 0], [4, 0]);
+      // The gap lets the b show through; the glyph replaces the c.
+      expect(row(store, 0)).toBe("....aba.");
+    });
+
+    it("carries its blanks on over, clearing what they land on", () => {
+      const store = withGappedSelection();
+      store.setPasteMode("over");
+      drag(store, [0, 0], [4, 0]);
+      // The same gap now wipes the b, because over writes blanks too.
+      expect(row(store, 0)).toBe("....a.a.");
+    });
+
+    it("gives way to what is already there on under", () => {
+      const store = withGappedSelection();
+      store.setPasteMode("under");
+      drag(store, [0, 0], [4, 0]);
+      // Only the cell landing on an empty place arrives. The one that
+      // would have covered the c is lost -- which is what under means,
+      // and what the preview shows while the drag is still in hand.
+      expect(row(store, 0)).toBe("....abc.");
+    });
+  });
+
   it("starts a new selection instead of moving when shift is held", () => {
     const store = withSelection();
     drag(store, [1, 0], [4, 0], { shiftKey: true });

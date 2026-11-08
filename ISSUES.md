@@ -16,6 +16,7 @@ Not yet but likely next
   buttons draw their nib, so each one would show the shape rather than the
   bar at
   <https://claude.ai/code/artifact/b1806859-5612-4156-9a38-6b569cfd5877>.
+- I want to turn the crop tool into a proper UI where you can drag the corners of the canvas to resize, and then apply.
 
 ## Done
 
@@ -25,18 +26,30 @@ Not yet but likely next
   one is lifted and where Ctrl+V lands it. It keeps its place in the Edit
   menu too, because Ctrl+V works under any tool and its mode has to be
   reachable from wherever you are. Alongside it, the one or two commands
-  that are part of a tool's own gesture: Apply and To border on the crop,
-  Fit and Center on the pan, All and None on the two selection tools.
-  Nothing else -- the line is that you must reach for it *while that tool
-  is in your hand*, or the strip becomes a second menu bar. Center is new;
+  that are part of a tool's own gesture: Apply on the crop, Fit and
+  Center on the pan, All and None on the two selection tools.
+  Nothing else -- the line is that you must reach for it _while that tool
+  is in your hand_, or the strip becomes a second menu bar. Center is new;
   `requestFit` and the counter behind it are now a `viewRequest` that says
   which of the two it is asking for, so centring can leave the zoom alone.
 
-  Still worth knowing: a selection dragged to a new place stamps with
-  "transparent" hard-coded in `interactions.ts`, so the Paste setting
-  governs Ctrl+V and the stamp but not a move. Making the move honour it
-  is one line, and would mean a dragged block could cover what it passes
-  over -- a real change to a core gesture, so it is not taken here.
+- **A move lands the way a paste lands.** Dragging a selection somewhere
+  else stamped with "transparent" written into `interactions.ts`, whatever
+  the rest of the editor had been told -- so the one setting that governs
+  how a block of cells covers what is under it was obeyed by two of the
+  three ways of putting one down. A move is the third. The rule itself is
+  out of `stampGrid` as `stampLands`, which is now also what both previews
+  ask: the ghost under the stamp tool and the block a move is carrying
+  show the cells that will really arrive, so a block dragged in "under"
+  visibly gives way over artwork it would not survive, and a blank that is
+  about to clear something is washed the way the eraser's preview washes.
+  A blank landing on an empty cell is left alone, since it changes
+  nothing and a preview of nothing is a lie about an edit.
+
+  The three modes keep their short names on the bar and are called "Paste
+  transparent", "Paste over" and "Paste under" to a screen reader: the
+  Colors panel has a Transparent of its own, meaning a background slot
+  that lets the layer below show through, and one word cannot be both.
 
 - **Tool options live on a bar above the canvas.** Size and shape style
   were in the toolbar column, the channels a stroke writes were a fieldset
