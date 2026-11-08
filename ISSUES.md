@@ -120,8 +120,10 @@ Not yet but likely next
   all three shapes, the mark is the same too, which is the honest way to
   say it. The marks grew to make room for a shape to show, the largest to
   eight by sixteen; with eight buttons of one width the longest line on
-  the bar, the Box, now measures 544px in the 575px the canvas column has
-  at the window's own minimum width. The canvas cursor traces the same
+  the bar, the Box, now measures 544px in the 574px the canvas column has
+  at the window's own minimum width -- a pixel narrower than before, since
+  the column a panel is pulled out of now takes its width from what a
+  panel lays out in. The canvas cursor traces the same
   silhouette edge by edge instead of stroking the bounding box, since a
   round nib outlined as a rectangle promises corners the stroke will not
   fill.
