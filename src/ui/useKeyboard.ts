@@ -207,7 +207,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       if (state.tool !== "type") {
         if (event.key === "[" || event.key === "]") {
           event.preventDefault();
-          store.stepToolSize(event.key === "[" ? -1 : 1);
+          store.stepNib(event.key === "[" ? -1 : 1);
           return;
         }
         const tool = TOOLS.find((t) => t.key === event.key.toLowerCase());

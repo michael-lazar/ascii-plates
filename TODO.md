@@ -7,6 +7,8 @@ Always commit changes as you go.
 
 ## Open
 
+- Move done items to a separate file so they don't clutter the context.
+
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
@@ -152,18 +154,40 @@ Not yet but likely next
   three-cell grid missing no cell -- which is the grid's doing rather
   than a gap in the set.
 
-  Size became Nib on the bar, one label over the shapes and the sizes
-  both: they are two halves of one answer and the strip has no room to
-  ask twice. Every size button draws the live nib cell for cell, from
+  Size became Nib on the bar, and for a day it was a shape chooser beside
+  the size ladder. That was a grid pretending to be a choice: three by
+  five is fifteen buttons for ten different nibs, since the shapes come
+  to the same cells at one and two and the disc is still the block at
+  three. So the bar offers five whole nibs instead, one rung per width,
+  each in the shape that width is good for -- the block at 1 and 2, the
+  cross at 3, the disc at 5, and a block again at the top for a wash.
+  `[` and `]` walk the rungs, carrying the whole nib with them.
+
+  That last one is eight across by four down rather than eight by eight.
+  A nib has a width and a height now, not one size: the first four rungs
+  are square in cells, which at a mark's scale nobody reads the
+  proportion of, but the largest covers enough ground to read as a shape,
+  and the shape it should read as is a square -- which on a grid of
+  half-width cells is half as many rows as columns.
+
+  The model behind it stayed orthogonal: any shape at any width and
+  height from 1 to 16 is still a legal nib, which is what lets an old
+  session hold one that has no button. `NIBS` is the list the bar offers, not the range it
+  allows. Every button draws the nib it sets, cell for cell, from
   `nibOffsets` rather than from pixel art, so a mark cannot fall out of
-  step with what the tool lays down -- and where the nib is the same for
-  all three shapes, the mark is the same too, which is the honest way to
-  say it. The marks grew to make room for a shape to show, the largest to
-  eight by sixteen; with eight buttons of one width the longest line on
-  the bar, the Box, now measures 544px in the 574px the canvas column has
-  at the window's own minimum width -- a pixel narrower than before, since
-  the column a panel is pulled out of now takes its width from what a
-  panel lays out in. The canvas cursor traces the same
+  step with what the tool lays down -- and only each mark's width is
+  written down, its height following from the nib, so the one rung that
+  is not square in cells is the one that draws a square. The longest line
+  on the bar, the Box, measures 470px in the 574px the canvas column has
+  at the window's own minimum width -- 74px back from where the grid left
+  it, which is most of what the nib ever cost the strip.
+
+  What settled the five was drawing all fifteen and looking at them,
+  including with an emoji in the brush. A wide glyph is two columns, so
+  the run writes one and steps over the next -- which on an odd nib
+  leaves the last glyph hanging a column past the footprint and the
+  silhouette lopsided, and on an even one divides the width exactly. The
+  two sizes a wash is actually painted at, 2 and 8, are the even ones. The canvas cursor traces the same
   silhouette edge by edge instead of stroking the bounding box, since a
   round nib outlined as a rectangle promises corners the stroke will not
   fill.

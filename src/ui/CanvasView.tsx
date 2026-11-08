@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { cellWidth, getCell } from "@/core/grid";
+import { SINGLE_CELL } from "@/core/nib";
 import { canPaint, canPlace } from "@/core/paint";
 import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
@@ -19,7 +20,7 @@ import {
   pointerMove,
   pointerUp,
 } from "@/state/interactions";
-import { type ToolId, usesToolSize } from "@/state/types";
+import { type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 
@@ -163,8 +164,7 @@ export function CanvasView(): React.ReactElement {
       // transparent slot would end up showing through to.
       under: (x, y) => getCell(composited, x, y),
       shapeStyle: state.shapeStyle,
-      toolSize: state.toolSize,
-      nibShape: state.nibShape,
+      nib: state.nib,
       pasteMode: prefs.pasteMode,
     };
     // The block a move is holding, drawn whether or not a drag is on: it
@@ -213,15 +213,8 @@ export function CanvasView(): React.ReactElement {
     const span = reads
       ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
       : cellWidth(cell!.char);
-    const size = usesToolSize(state.tool, state.shapeStyle) ? state.toolSize : 1;
-    return {
-      x: hover.x,
-      y: hover.y,
-      span: Math.max(1, span),
-      cell,
-      size,
-      nibShape: state.nibShape,
-    };
+    const nib = usesNib(state.tool, state.shapeStyle) ? state.nib : SINGLE_CELL;
+    return { x: hover.x, y: hover.y, span: Math.max(1, span), cell, nib };
   };
 
   // Redraw after every render. Renders only happen when state changes, and

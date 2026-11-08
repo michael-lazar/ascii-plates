@@ -292,26 +292,30 @@ surface.
 
 ### The one mark that is not drawn by hand
 
-The size buttons on the options bar are the exception to all of this, and
-the exception is the point of them. A size button shows the live nib at
-that size — the real cells, taken from `nibOffsets` — so it is generated
-rather than authored, and it is not on the 16 grid: each rung has its own
-box, two pixels by four at the bottom of the ladder and eight by sixteen
-at the top.
+The nib buttons on the options bar are the exception to all of this, and
+the exception is the point of them. A nib button shows the nib it sets —
+the real cells, taken from `nibOffsets` — so it is generated rather than
+authored, and it is not on the 16 grid: each rung has its own box, from
+two pixels by four at the bottom of the ladder to eight by eight at the
+top.
 
-It is twice as tall as it is wide because a nib is square in cells and a
-cell is about half as wide as it is tall, so that is the mark it leaves.
+Only the width of each box is written down; the height follows from the
+nib, because a cell drawn `u` pixels across is drawn `2u` down. So a nib
+square in cells draws an upright rectangle, and the eight-by-four nib —
+the one rung that is not square in cells — is the one that draws a
+square. A mark cannot claim a proportion the nib does not have.
+
 Which means the one thing the rest of this file insists on — authored
 pixels, landing on whole pixels — is given up on purpose: a five-cell nib
-in a five-pixel box has no whole pixel per cell to land on, and snapping
+in a six-pixel box has no whole pixel per cell to land on, and snapping
 it would drop whole columns rather than soften them. Only the largest
 rung comes out exact.
 
-The three nib shapes beside them _are_ authored, on the usual 16 grid, in
-`NIB_SHAPE_ICON`: a block, a disc and a cross, each eight across by
-fourteen down so they stand in the same proportion as the marks they sit
-next to. Drawing them square would make the round one a circle, which is
-a prettier icon and a lie about what the tool does.
+A set of three authored shape icons sat beside these for a while, back
+when shape and size were separate controls. They went when the two were
+folded into one ladder of five whole nibs: nothing names a shape any more,
+because every button already draws one. They are in the history if a
+shape chooser is ever wanted again.
 
 ## Deliberately not done
 

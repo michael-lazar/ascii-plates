@@ -19,7 +19,7 @@
  *   must have nothing after it to drag along.
  */
 
-import { NIB_SHAPES, type NibShape, TOOL_SIZES } from "@/core/nib";
+import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
 import { commitCrop } from "@/state/interactions";
@@ -30,11 +30,11 @@ import {
   shapeFor,
   TOOLS,
   type ToolId,
-  usesToolSize,
+  usesNib,
   writableChannels,
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { NIB_SHAPE_ICON, nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
+import { nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 
 /**
  * The two shape styles.
@@ -160,17 +160,29 @@ const CHANNELS: Record<Channel, { name: string; hint: string }> = {
   bg: { name: "Bg", hint: "Write the background colour" },
 };
 
-/**
- * The three nib shapes.
- *
- * The hint says what the nib covers rather than what it is called, since
- * the icon has already said what it is called.
- */
-const NIB_SHAPE_NAMES: Record<NibShape, { name: string; hint: string }> = {
-  square: { name: "Square nib", hint: "Every cell of the block" },
-  round: { name: "Round nib", hint: "A disc, the corners of the block left out" },
-  cross: { name: "Cross nib", hint: "The pointer's own row and column" },
+const NIB_SHAPE_NAMES: Record<NibShape, string> = {
+  square: "square",
+  round: "round",
+  cross: "cross",
 };
+
+/**
+ * What a nib button is called.
+ *
+ * The count across first, because that is what distinguishes one rung from
+ * the next, and the shape after it, which the mark has already drawn. A
+ * nib that is not as deep as it is wide says both counts, since "8 cells"
+ * would otherwise claim a block twice the height it paints. One cell is
+ * one cell and has no shape worth naming: all three come to the same
+ * single square.
+ */
+function nibLabel(nib: Nib): string {
+  const across =
+    nib.width === nib.height
+      ? `${nib.width} ${nib.width === 1 ? "cell" : "cells"}`
+      : `${nib.width} by ${nib.height} cells`;
+  return nib.width === 1 && nib.height === 1 ? across : `${across}, ${NIB_SHAPE_NAMES[nib.shape]}`;
+}
 
 function toolName(tool: ToolId): string {
   return TOOLS.find((def) => def.id === tool)?.name ?? "";
@@ -182,12 +194,12 @@ function Separator(): React.ReactElement {
 }
 
 export function ToolOptions(): React.ReactElement {
-  const { tool, shapeStyle, toolSize, nibShape, apply, prefs, selection, drag } = useEditor();
+  const { tool, shapeStyle, nib: liveNib, apply, prefs, selection, drag } = useEditor();
   const store = useStore();
 
   const channels = writableChannels(tool);
   const shape = shapeFor(tool);
-  const sized = usesToolSize(tool, shapeStyle);
+  const nibbed = usesNib(tool, shapeStyle);
   /*
    * The three tools whose business is a block of cells rather than a
    * stroke: the stamp puts one down, and the two selection tools are how
@@ -268,52 +280,31 @@ export function ToolOptions(): React.ReactElement {
       ) : null}
 
       {/*
-       * The nib: which cells it covers, then how many of them.
-       *
-       * One segment under one label rather than two, because it is one
-       * answer asked in two halves -- and because the bar would not take
-       * a second label anyway. The shapes come first for the reason Style
-       * comes before Size: every size button is drawn in whichever shape
-       * is chosen, so the shape has to be settled before the sizes can be
-       * read. A rule divides them, the same rule that divides the
-       * segments, since within a group it is still a change of subject.
+       * The nib, as five whole nibs rather than a shape crossed with a
+       * size. The product of the two was fifteen buttons for ten distinct
+       * footprints, most of which nobody would reach for; this is the
+       * five worth having, and each button draws the one it is.
        */}
-      {sized ? (
+      {nibbed ? (
         <>
           <Separator />
           <span className="tool-options-label" id="nib-label">
             Nib
           </span>
           <fieldset className="tool-options-group" aria-labelledby="nib-label">
-            {NIB_SHAPES.map((shape) => (
+            {NIBS.map((nib) => (
               <button
-                key={shape}
-                type="button"
-                className="nib-shape-button"
-                aria-pressed={nibShape === shape}
-                aria-label={NIB_SHAPE_NAMES[shape].name}
-                title={`${NIB_SHAPE_NAMES[shape].name} — ${NIB_SHAPE_NAMES[shape].hint}`}
-                onClick={() => {
-                  store.setNibShape(shape);
-                }}
-              >
-                {NIB_SHAPE_ICON[shape]}
-              </button>
-            ))}
-            <Separator />
-            {TOOL_SIZES.map((size) => (
-              <button
-                key={size}
+                key={`${nib.width}x${nib.height}-${nib.shape}`}
                 type="button"
                 className="nib-button"
-                aria-pressed={toolSize === size}
-                aria-label={`Size ${size}`}
-                title={`${size} ${size === 1 ? "cell" : "cells"} across ([ and ])`}
+                aria-pressed={sameNib(liveNib, nib)}
+                aria-label={nibLabel(nib)}
+                title={`${nibLabel(nib)} ([ and ])`}
                 onClick={() => {
-                  store.setToolSize(size);
+                  store.setNib(nib);
                 }}
               >
-                {nibMark(size, nibShape)}
+                {nibMark(nib)}
               </button>
             ))}
           </fieldset>

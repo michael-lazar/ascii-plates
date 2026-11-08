@@ -7,7 +7,7 @@
 
 import { COLOR_INHERIT, resolveColor, type Theme } from "@/core/colors";
 import { type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
-import { expandToNib, type NibShape, nibOffsets, strokeCells } from "@/core/nib";
+import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
 import {
   canPlace,
   type PaintContext,
@@ -53,10 +53,8 @@ export interface PreviewContext {
   under: (x: number, y: number) => Cell;
   /** Whether a shape drag is drawing an edge or a solid. */
   shapeStyle: ShapeStyle;
-  /** The nib a stroke is drawn with, in cells across. */
-  toolSize: number;
-  /** Which cells of that block the nib covers. */
-  nibShape: NibShape;
+  /** The nib a stroke is drawn with. */
+  nib: Nib;
   /**
    * How a block of cells lands on what is already there.
    *
@@ -314,10 +312,8 @@ export interface ToolCursor {
   span: number;
   /** The cell that would be written, or null when the tool writes nothing. */
   cell: Cell | null;
-  /** The nib, in cells across. */
-  size: number;
-  /** Which cells of that block the nib covers. */
-  nibShape: NibShape;
+  /** The nib that would be put down here. */
+  nib: Nib;
 }
 
 /**
@@ -342,7 +338,7 @@ export function drawToolCursor(
   // The nib's footprint, not just the cell under the pointer. The last
   // column of each row still holds a whole glyph, so a double-width brush
   // reaches one column further than the nib does.
-  const offsets = nibOffsets(cursor.size, cursor.nibShape);
+  const offsets = nibOffsets(cursor.nib);
   const marked = new Set<string>();
   for (const offset of offsets) {
     for (let spill = 0; spill < cursor.span; spill++) {
@@ -359,7 +355,7 @@ export function drawToolCursor(
   // is a preview of something the plate will never show.
   if (cursor.cell) {
     applyGlyphFont(ctx, metrics, viewport);
-    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.size, cursor.nibShape);
+    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.nib);
     for (const spot of runPositions(context.paint, covered, context.cellFor)) {
       drawCell(ctx, spot.cell, spot.x, spot.y, context);
     }
@@ -452,7 +448,7 @@ export function drawDragPreview(
       break;
 
     case "line": {
-      const points = strokeCells(drag.from, drag.to, context.toolSize, context.nibShape);
+      const points = strokeCells(drag.from, drag.to, context.nib);
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
@@ -489,14 +485,12 @@ export function drawDragPreview(
       const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
       // Only what lands on the plate: the rest of a shape this big is off
       // the sheet, and the dashed outline is what shows where it runs.
-      const points = shapeStrokePoints(
-        drag.shape,
-        context.shapeStyle,
-        rect,
-        context.toolSize,
-        context.nibShape,
-        { x: 0, y: 0, width: plate.width, height: plate.height },
-      );
+      const points = shapeStrokePoints(drag.shape, context.shapeStyle, rect, context.nib, {
+        x: 0,
+        y: 0,
+        width: plate.width,
+        height: plate.height,
+      });
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
