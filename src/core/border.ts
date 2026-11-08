@@ -36,20 +36,29 @@ function style(id: string, name: string, glyphs: string): BorderStyle {
   };
 }
 
-// Glyph order is clockwise from the top-left corner.
+/**
+ * The rules a plate can be framed in. Glyph order is clockwise from the
+ * top-left corner.
+ *
+ * Five, where there were twelve. The three dashed weights and the heavy
+ * dashed one were four ways of drawing the same broken line, and at a
+ * plate's size the difference between a two-dash and a four-dash rule is
+ * not a choice anyone is making; Block and Shade were a solid bar rather
+ * than a rule, which is a thing to draw rather than a frame to set
+ * something in; and Blank was a border that is not there, which the Show
+ * checkbox already says more plainly. What is left is the four real
+ * weights -- light, rounded, double and heavy -- and the ASCII fallback,
+ * for a plate that has to survive being pasted somewhere plain.
+ *
+ * A file saved with one of the old ids still opens: `getBorderStyle`
+ * falls back to Single for a style it does not know.
+ */
 export const BORDER_STYLES: readonly BorderStyle[] = [
   style("single", "Single", "┌─┐│┘─└│"),
   style("round", "Round", "╭─╮│╯─╰│"),
   style("double", "Double", "╔═╗║╝═╚║"),
   style("heavy", "Heavy", "┏━┓┃┛━┗┃"),
-  style("dashed2", "Dashed (2)", "┌╌┐╎┘╌└╎"),
-  style("dashed3", "Dashed (3)", "┌┄┐┆┘┄└┆"),
-  style("dashed4", "Dashed (4)", "┌┈┐┊┘┈└┊"),
-  style("heavyDashed", "Heavy dashed", "┏┅┓┇┛┅┗┇"),
-  style("block", "Block", "████████"),
-  style("shade", "Shade", "▒▒▒▒▒▒▒▒"),
   style("ascii", "ASCII", "+-+|+-+|"),
-  style("space", "Blank", "        "),
 ];
 
 const STYLE_BY_ID = new Map(BORDER_STYLES.map((s) => [s.id, s]));

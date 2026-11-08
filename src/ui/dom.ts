@@ -8,7 +8,18 @@
 interface MaybeElement {
   tagName?: string;
   isContentEditable?: boolean;
+  getAttribute?: (name: string) => string | null;
 }
+
+/**
+ * Marks the canvas's own entry field.
+ *
+ * It is an `<input>`, so every check here would otherwise take it for a
+ * place someone is typing prose. It is not: it holds the focus on behalf
+ * of the canvas so the system character palette has somewhere to insert
+ * into, and the editor's own keys have to keep working while it does.
+ */
+export const CANVAS_ENTRY_ATTR = "data-canvas-entry";
 
 function asElement(value: unknown): MaybeElement | null {
   if (typeof value !== "object" || value === null) return null;
@@ -20,6 +31,11 @@ function asElement(value: unknown): MaybeElement | null {
 export function isTextEntry(target: unknown): boolean {
   const element = asElement(target);
   if (!element) return false;
+  if (
+    typeof element.getAttribute === "function" &&
+    element.getAttribute(CANVAS_ENTRY_ATTR) !== null
+  )
+    return false;
   if (element.isContentEditable === true) return true;
   return (
     element.tagName === "INPUT" || element.tagName === "TEXTAREA" || element.tagName === "SELECT"

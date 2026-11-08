@@ -77,6 +77,19 @@ describe("menuTemplate", () => {
     expect(recent?.label).toBe("Open Recent");
   });
 
+  it("offers full screen once, under View, on every platform", () => {
+    const view = (isMac: boolean) =>
+      menuTemplate({ appName: "x", isMac, isDev: false }).find((m) => m.label === "View")!;
+
+    // AppKit inserts an "Enter Full Screen" of its own into a menu named
+    // View; the main process switches that insertion off, so the template
+    // is the only thing supplying one -- and supplies exactly one.
+    for (const isMac of [true, false]) {
+      const items = view(isMac).submenu!.filter((i) => i.role === "togglefullscreen");
+      expect(items).toHaveLength(1);
+    }
+  });
+
   it("shows developer items only in a dev build", () => {
     const roles = (isDev: boolean) =>
       menuCommandsAndRoles(menuTemplate({ appName: "x", isMac: true, isDev }));

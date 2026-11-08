@@ -11,6 +11,7 @@ import {
   MIN_ZOOM,
 } from "@/render/metrics";
 import { useEditor, useStore } from "@/ui/hooks";
+import { REFRESH_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
 
@@ -19,8 +20,15 @@ const FALLBACK_FAMILIES = ["Menlo, Consolas, monospace", "monospace", "Courier N
 
 interface SystemFonts {
   families: string[];
-  /** What the last read turned up, for the line under the control. */
-  status: string;
+  /**
+   * What went wrong with the last read, or "" when nothing did.
+   *
+   * Only the failures. A successful read used to report its tally -- "81
+   * monospaced of 363 installed" -- which is a sentence about the
+   * machine's font folder rather than about the list below it, and the
+   * list repopulating is the only confirmation the read needed.
+   */
+  problem: string;
   /** Read the list again, or null where the browser will not list fonts. */
   refresh: (() => void) | null;
 }
@@ -51,25 +59,22 @@ function monospacedOnly(families: string[]): string[] {
  */
 function useSystemFonts(): SystemFonts {
   const [families, setFamilies] = useState<string[]>(FALLBACK_FAMILIES);
-  const [status, setStatus] = useState("");
+  const [problem, setProblem] = useState("");
   const [supported, setSupported] = useState(false);
 
   const accept = useCallback((fonts: Array<{ family: string }>) => {
     const unique = [...new Set(fonts.map((f) => f.family))].sort((a, b) => a.localeCompare(b));
     if (unique.length === 0) {
-      setStatus("No fonts reported");
+      setProblem("No fonts reported");
       return;
     }
     const mono = monospacedOnly(unique);
     // A machine with nothing fixed-pitch installed is not one this app is
     // much use on, but the list is still better than nothing, so it is
-    // shown whole rather than empty.
+    // shown whole rather than empty -- and said, because a list of
+    // proportional faces otherwise looks like a bug.
     setFamilies(mono.length > 0 ? mono : unique);
-    setStatus(
-      mono.length > 0
-        ? `${mono.length} monospaced of ${unique.length} installed`
-        : `${unique.length} installed, none monospaced`,
-    );
+    setProblem(mono.length > 0 ? "" : `${unique.length} installed, none monospaced`);
   }, []);
 
   useEffect(() => {
@@ -96,97 +101,124 @@ function useSystemFonts(): SystemFonts {
         const query = fontQuery();
         if (!query) return;
         query().then(accept, () => {
-          setStatus("Permission refused");
+          setProblem("Permission refused");
         });
       }
     : null;
 
-  return { families, status, refresh };
+  return { families, problem, refresh };
 }
 
 export function ViewPanel(): React.ReactElement {
   const { prefs, viewport } = useEditor();
   const store = useStore();
-  const { families, status, refresh } = useSystemFonts();
+  const { families, problem, refresh } = useSystemFonts();
   const { font } = prefs;
 
   const known = families.includes(font.family) ? families : [font.family, ...families];
 
   return (
     <Panel title="View" defaultOpen={false}>
-      <div className="row">
-        <span className="row-label">Font</span>
-        <select
-          className="grow"
-          aria-label="Font family"
-          value={font.family}
-          onChange={(event) => {
-            store.setFont({ family: event.target.value });
-          }}
-        >
-          {known.map((family) => (
-            <option key={family} value={family}>
-              {family}
-            </option>
-          ))}
-        </select>
-      </div>
-      {refresh ? (
+      {/*
+       * The font and its metrics are one group, which is what lets the
+       * button at the foot of it say "Reset" and be understood. Zoom is
+       * not one of them -- it belongs to the view, not to the type -- so
+       * it sits outside, on its own.
+       */}
+      <fieldset>
+        <legend>Font</legend>
+        <div className="row">
+          <select
+            className="grow"
+            aria-label="Font family"
+            value={font.family}
+            onChange={(event) => {
+              store.setFont({ family: event.target.value });
+            }}
+          >
+            {known.map((family) => (
+              <option key={family} value={family}>
+                {family}
+              </option>
+            ))}
+          </select>
+          {/*
+           * Beside the list it refills, rather than a full-width button
+           * below it saying what it does over again.
+           */}
+          {refresh ? (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Refresh installed fonts"
+              title="Read the system's fixed-pitch families again"
+              onClick={refresh}
+            >
+              {REFRESH_ICON}
+            </button>
+          ) : null}
+        </div>
+        {problem === "" ? null : (
+          <div className="row">
+            <span className="muted grow">{problem}</span>
+          </div>
+        )}
+
+        <div className="row">
+          <span className="row-label">Size</span>
+          <NumberField
+            label="Font size"
+            min={MIN_FONT_SIZE}
+            max={MAX_FONT_SIZE}
+            value={font.size}
+            onCommit={(size) => {
+              store.setFont({ size });
+            }}
+          />
+          <span className="row-label">Spacing</span>
+          <NumberField
+            label="Letter spacing"
+            step={0.5}
+            min={MIN_LETTER_SPACING}
+            max={MAX_LETTER_SPACING}
+            value={font.letterSpacing}
+            title="Extra width added to every cell"
+            onCommit={(letterSpacing) => {
+              store.setFont({ letterSpacing });
+            }}
+          />
+        </div>
+
+        <div className="row">
+          <span className="row-label">Line</span>
+          <NumberField
+            label="Line height"
+            step={0.05}
+            min={MIN_LINE_HEIGHT}
+            max={MAX_LINE_HEIGHT}
+            value={font.lineHeight}
+            title="Cell height as a multiple of the font size"
+            onCommit={(lineHeight) => {
+              store.setFont({ lineHeight });
+            }}
+          />
+        </div>
+
         <div className="row">
           <button
             type="button"
             className="grow"
-            title="Read the system's fixed-pitch families again"
-            onClick={refresh}
+            title="Back to the default family, size, spacing and line height"
+            onClick={() => {
+              store.resetFont();
+            }}
           >
-            Refresh installed fonts
+            Reset font settings
           </button>
         </div>
-      ) : null}
-      {status === "" ? null : (
-        <div className="row">
-          <span className="muted grow">{status}</span>
-        </div>
-      )}
+      </fieldset>
 
-      <div className="row">
-        <span className="row-label">Size</span>
-        <NumberField
-          label="Font size"
-          min={MIN_FONT_SIZE}
-          max={MAX_FONT_SIZE}
-          value={font.size}
-          onCommit={(size) => {
-            store.setFont({ size });
-          }}
-        />
-        <span className="row-label">Spacing</span>
-        <NumberField
-          label="Letter spacing"
-          step={0.5}
-          min={MIN_LETTER_SPACING}
-          max={MAX_LETTER_SPACING}
-          value={font.letterSpacing}
-          title="Extra width added to every cell"
-          onCommit={(letterSpacing) => {
-            store.setFont({ letterSpacing });
-          }}
-        />
-      </div>
-
-      <div className="row">
-        <span className="row-label">Line</span>
-        <NumberField
-          label="Line height"
-          step={0.05}
-          min={MIN_LINE_HEIGHT}
-          max={MAX_LINE_HEIGHT}
-          value={font.lineHeight}
-          title="Cell height as a multiple of the font size"
-          onCommit={(lineHeight) => {
-            store.setFont({ lineHeight });
-          }}
-        />
+      <div className="row" style={{ marginTop: 4 }}>
         <span className="row-label">Zoom</span>
         <NumberField
           label="Zoom"
@@ -202,20 +234,6 @@ export function ViewPanel(): React.ReactElement {
           }}
         />
         <span className="muted">%</span>
-      </div>
-
-      <div className="row">
-        <span className="row-label" />
-        <button
-          type="button"
-          className="grow"
-          title="Back to the default family, size, spacing and line height"
-          onClick={() => {
-            store.resetFont();
-          }}
-        >
-          Reset font
-        </button>
       </div>
 
       <div className="row">

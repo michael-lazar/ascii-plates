@@ -15,9 +15,9 @@ the ones that kind of work actually has:
   and erased as a unit, and never end up half-drawn. A brush stroke steps by
   the character's width instead of smearing it.
 - **The border and the title/caption are overlays, not art.** Adjusting the
-  inset to eyeball the margin never disturbs what is underneath. Art is
-  confined to the border's interior, so a stroke cannot stray into the
-  margin the text occupies.
+  inset to eyeball the margin never disturbs what is underneath. They sit
+  at the bottom of the stack, so a drawing may break its own frame and run
+  out into the margin; Clear Margin sweeps it back out when it strays.
 
 ## Running it
 
@@ -117,17 +117,22 @@ is a character. Only the first nine have a number — the accelerator is a
 single digit — so the order puts the drawing tools first and leaves the rest
 on their letters.
 
-**Box and ellipse** drag out a bounding box and draw inside it, either as an
-outline or filled; the choice sits under the tools and only appears when one
-of them is active. Holding shift squares the box off against the shape of a
-cell, so a square is square and a circle is round on screen — roughly twice
-as many columns as rows, because that is what a monospace cell measures. The
-drag is not pinned to the canvas: carry it past the edge and the shape keeps
-growing, which is how you get a gentle arc across a plate — the inside of a
-circle much larger than it. Only the part that falls on the plate is drawn.
-Both show the shape dashed as you drag, the way the line tool shows its run,
-with the glyphs ghosted in the cells they will land on. The right button
-erases instead of drawing.
+**Box and ellipse** are dragged out the way each shape is described. A box
+runs corner to corner. An ellipse runs from its centre outwards: the press
+is the middle and the drag is the radius, which is why every ellipse is an
+odd number of cells across and down, and why a circle has a cell at its
+middle. Both draw as an outline or filled; the choice sits under the tools
+and only appears when one of them is active. Holding shift squares the shape
+off against the shape of a cell, so a square is square and a circle is round
+on screen — roughly twice as many columns as rows, because that is what a
+monospace cell measures. The drag is not pinned to the canvas: carry it past
+the edge, or press outside it, and the shape keeps growing, which is how you
+get a gentle arc across a plate — the inside of a circle much larger than
+it. Only the part that falls on the plate is drawn. Both show the shape
+dashed as you drag, the way the line tool shows its run, with the guide
+running through the middles of the cells rather than around the outside of
+them, and the glyphs ghosted where they will land. The right button erases
+instead of drawing.
 
 **Stamp** puts whatever was last copied down at the cell you click, as many
 times as you like, following the paste mode. The block is ghosted under the

@@ -10,7 +10,7 @@ import type { ColorRef } from "@/core/colors";
 import type { Grid } from "@/core/grid";
 import type { History } from "@/core/history";
 import type { HotkeySet } from "@/core/hotkeys";
-import type { PasteMode } from "@/core/paint";
+import type { PasteMode, RunPhase } from "@/core/paint";
 import type { Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
@@ -51,7 +51,12 @@ export const TOOLS: readonly ToolDef[] = [
   { id: "brush", name: "Brush", key: "b", hint: "Drag to paint; shift-click to line" },
   { id: "line", name: "Line", key: "l", hint: "Drag from one end to the other" },
   { id: "box", name: "Box", key: "r", hint: "Drag out a rectangle; shift for a square" },
-  { id: "ellipse", name: "Ellipse", key: "o", hint: "Drag out an ellipse; shift for a circle" },
+  {
+    id: "ellipse",
+    name: "Ellipse",
+    key: "o",
+    hint: "Drag from the centre out; shift for a circle",
+  },
   { id: "fill", name: "Fill", key: "g", hint: "Click to flood fill matching cells" },
   { id: "erase", name: "Erase", key: "e", hint: "Drag to clear cells" },
   { id: "stamp", name: "Stamp", key: "p", hint: "Click to stamp what was last copied" },
@@ -81,6 +86,21 @@ export function shapeFor(tool: ToolId): ShapeKind | null {
 export function usesToolSize(tool: ToolId, shapeStyle: ShapeStyle): boolean {
   if (tool === "brush" || tool === "erase" || tool === "line") return true;
   return shapeFor(tool) !== null && shapeStyle === "outline";
+}
+
+/**
+ * Whether choosing a character out of the palette changes anything here.
+ *
+ * Picking one is a thing you do in order to draw with it, so the tools
+ * that would write it keep their place and the rest hand over to the
+ * brush: in the eraser or the crop tool the click would otherwise load a
+ * brush that nothing was about to use, and so appear to do nothing at all.
+ * Type is on the wrong side of this line on purpose -- it writes what the
+ * keyboard sends, not what the palette holds.
+ */
+export function writesBrushChar(tool: ToolId): boolean {
+  if (tool === "brush" || tool === "line" || tool === "fill") return true;
+  return shapeFor(tool) !== null;
 }
 
 /** Which parts of a cell a paint operation writes. */
@@ -160,7 +180,20 @@ export type DragState =
    * it into a marquee and switches to Select, releasing on it does not.
    */
   | { kind: "typePress"; from: Point }
-  | { kind: "paint"; last: Point; erasing: boolean }
+  | {
+      kind: "paint";
+      last: Point;
+      erasing: boolean;
+      /**
+       * Where the stroke's last glyph landed on each row.
+       *
+       * A stroke is many pointer events, and a double-width brush has to
+       * step two columns at a time across all of them: without this the
+       * next event re-anchors one column along and detaches the glyph it
+       * just put down.
+       */
+      phase: RunPhase;
+    }
   | { kind: "line"; from: Point; to: Point; erasing: boolean }
   | {
       kind: "shape";

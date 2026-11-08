@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { renderUI } from "@/test/utils";
+import { EMPTY } from "@/core/grid";
+import { layerCharAt, renderUI } from "@/test/utils";
 import { PlatePanel } from "@/ui/panels/PlatePanel";
 
 /**
@@ -34,6 +35,21 @@ describe("PlatePanel", () => {
 
     await setNumber(user, screen.getByLabelText("Canvas height"), "12");
     expect(store.getState().plate).toMatchObject({ width: 40, height: 12 });
+  });
+
+  it("sweeps the border and margin clear", async () => {
+    const { store, user } = renderUI(<PlatePanel />);
+    store.setBorder({ enabled: true, inset: { x: 4, y: 2 } });
+    // One mark out in the margin, one safely inside the frame.
+    store.setCursor(0, 0);
+    store.typeText("o");
+    store.setCursor(10, 6);
+    store.typeText("i");
+
+    await user.click(screen.getByRole("button", { name: "Clear margin" }));
+
+    expect(layerCharAt(0, 0)).toBe(EMPTY);
+    expect(layerCharAt(10, 6)).toBe("i");
   });
 
   it("keeps the size fields within the plate's limits", () => {

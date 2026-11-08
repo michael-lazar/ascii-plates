@@ -34,6 +34,15 @@ interface Point {
 /**
  * The bounding box of a shape drag.
  *
+ * The two shapes are dragged out differently, because they are described
+ * differently. A rectangle is named by two opposite corners, so the drag
+ * runs corner to corner. An ellipse is named by a centre and two radii --
+ * nobody thinks of a circle as the thing inscribed in a square they have
+ * not drawn yet -- so the press sets the centre and the drag is the radius,
+ * growing the shape outwards in all four directions at once. That also
+ * makes every ellipse an odd number of cells across and down, which is the
+ * only way a circle can have a cell at its middle.
+ *
  * Holding shift squares it off -- on screen, not in cells. A cell is about
  * twice as tall as it is wide in every monospace font, so an equal count of
  * rows and columns draws a tall rectangle and a visibly oval circle.
@@ -44,7 +53,14 @@ interface Point {
  * The longer of the two sides wins, so the shape follows the pointer rather
  * than lagging behind whichever axis moved less.
  */
-export function shapeRect(from: Point, to: Point, square: boolean, aspect: number): Rect {
+export function shapeRect(
+  kind: ShapeKind,
+  from: Point,
+  to: Point,
+  square: boolean,
+  aspect: number,
+): Rect {
+  if (kind === "ellipse") return radiusRect(from, to, square, aspect);
   if (!square) return rectFromPoints(from.x, from.y, to.x, to.y);
 
   const ratio = aspect > 0 ? aspect : 1;
@@ -62,6 +78,29 @@ export function shapeRect(from: Point, to: Point, square: boolean, aspect: numbe
     from.x + stepX * (columns - 1),
     from.y + stepY * (rows - 1),
   );
+}
+
+/**
+ * The box around a centre and a radius, in cells.
+ *
+ * `from` is the middle cell and `to` is a cell on the rim, so the box is
+ * that reach mirrored on both axes: always odd, always centred on the cell
+ * the drag began in. Which side of the centre the pointer is on does not
+ * matter, only how far away it is.
+ */
+function radiusRect(from: Point, to: Point, square: boolean, aspect: number): Rect {
+  let rx = Math.abs(to.x - from.x);
+  let ry = Math.abs(to.y - from.y);
+
+  if (square) {
+    const ratio = aspect > 0 ? aspect : 1;
+    // In cell heights, so the two radii are comparable; the longer wins.
+    const reach = Math.max(rx * ratio, ry);
+    rx = Math.max(0, Math.round(reach / ratio));
+    ry = Math.max(0, Math.round(reach));
+  }
+
+  return { x: from.x - rx, y: from.y - ry, width: rx * 2 + 1, height: ry * 2 + 1 };
 }
 
 /**

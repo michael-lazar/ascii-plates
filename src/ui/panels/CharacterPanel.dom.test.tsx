@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
 import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
+import { resizeObserved } from "@/test/setup";
 import { drawAnywhere, installGlyphCanvas, layerCharAt, renderUI } from "@/test/utils";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 
@@ -18,8 +19,8 @@ function grid(): ReturnType<typeof within> {
   return within((cell?.parentElement ?? document.body) as HTMLElement);
 }
 
-// Art is confined to the border interior; these tests are about
-// other things, so they draw on an unbordered plate.
+// The border is an overlay over every layer; these tests are about other
+// things, so they work on an unbordered plate.
 beforeEach(() => {
   drawAnywhere();
 });
@@ -47,6 +48,118 @@ describe("CharacterPanel", () => {
     await user.selectOptions(screen.getByLabelText("Category"), "box");
 
     await waitFor(() => {
+      expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toBeInTheDocument();
+    });
+  });
+
+  describe("All", () => {
+    /** The number the count line reports. */
+    async function count(): Promise<number> {
+      const text = (await screen.findByText(/shown$/)).textContent!;
+      return Number(text.split(" ")[0]);
+    }
+
+    it("shows the whole catalogue, not the first few hundred of it", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+
+      // It used to stop at six hundred, which made "All" the name of a
+      // sample. The stub font draws everything, so this is the catalogue.
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+    });
+
+    it("builds only the rows on screen, however long the list is", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+
+      // A couple of screenfuls of cells, not a couple of thousand.
+      const cells = document.querySelectorAll(".char-cell");
+      expect(cells.length).toBeGreaterThan(0);
+      expect(cells.length).toBeLessThan(400);
+    });
+
+    it("gives the spacer the height of the whole list", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+
+      // Twelve columns of 19px rows: the scrollbar has to be as long as
+      // the list, or scrolling cannot reach the end of it.
+      const sizer = document.querySelector(".char-grid-sizer") as HTMLElement;
+      const rows = Math.ceil((await count()) / 12);
+      expect(sizer.style.height).toBe(`${rows * 19}px`);
+    });
+
+    it("measures the frame that is on screen after a collapse and reopen", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+
+      const title = screen.getByRole("button", { name: /Characters/ });
+      await user.click(title);
+      expect(document.querySelector(".char-grid")).toBeNull();
+      await user.click(title);
+
+      // The column count comes from the frame's measured width, so an
+      // observer left watching the frame that was unmounted would measure
+      // nothing and lay the picker out one character to a row.
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      expect(resizeObserved.has(frame)).toBe(true);
+      const rows = document.querySelector(".char-grid-rows") as HTMLElement;
+      expect(rows.style.gridTemplateColumns).toBe("repeat(12, 1fr)");
+    });
+
+    it("shows a later part of the list once it is scrolled to", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+      const first = document.querySelector(".char-cell")!.textContent;
+
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      frame.scrollTop = 4000;
+      fireEvent.scroll(frame);
+
+      await waitFor(() => {
+        expect(document.querySelector(".char-cell")!.textContent).not.toBe(first);
+      });
+    });
+
+    it("starts a new list back at the top", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      frame.scrollTop = 4000;
+      fireEvent.scroll(frame);
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      // Otherwise a short category opens scrolled past its own end.
+      await waitFor(() => {
+        expect(frame.scrollTop).toBe(0);
+      });
       expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toBeInTheDocument();
     });
   });
@@ -84,6 +197,36 @@ describe("CharacterPanel", () => {
     expect(store.getState().brush.char).toBe("─");
     expect(cell).toHaveAttribute("aria-pressed", "true");
   });
+
+  it.each(["type", "erase", "crop", "select", "dropper", "stamp"] as const)(
+    "reaches for the brush when a character is picked in the %s tool",
+    async (tool) => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      store.setTool(tool);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await user.click(await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/));
+
+      // Picking a character is something you do in order to draw with it,
+      // and none of these would have drawn with it.
+      expect(store.getState().tool).toBe("brush");
+    },
+  );
+
+  it.each(["brush", "line", "box", "ellipse", "fill"] as const)(
+    "leaves the %s tool selected, since it writes the character itself",
+    async (tool) => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      store.setTool(tool);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await user.click(await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/));
+
+      expect(store.getState().tool).toBe(tool);
+    },
+  );
 
   it("places a character on double-click without binding it first", async () => {
     const { store, user } = renderUI(<CharacterPanel />);

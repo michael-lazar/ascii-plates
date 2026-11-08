@@ -14,18 +14,41 @@ import { afterEach, vi } from "vitest";
 
 // --------------------------------------------------------------- observers
 
+/**
+ * Everything currently being watched for a change of size.
+ *
+ * A component that measures itself has to measure the element that is on
+ * screen, which is not always the one it first mounted with -- a panel that
+ * collapses unmounts its body and builds a fresh one on the way back. This
+ * is how a test can say which element is being watched.
+ */
+export const resizeObserved = new Set<Element>();
+
 class StubResizeObserver implements ResizeObserver {
   private readonly callback: ResizeObserverCallback;
+  private readonly watched = new Set<Element>();
   constructor(callback: ResizeObserverCallback) {
     this.callback = callback;
   }
-  observe(): void {
+  observe(target?: Element): void {
+    if (target) {
+      this.watched.add(target);
+      resizeObserved.add(target);
+    }
     // Fire once on observe, the way a real observer does for an element that
     // already has a box. The canvas sizes itself off this first call.
     this.callback([], this);
   }
-  unobserve(): void {}
-  disconnect(): void {}
+  unobserve(target?: Element): void {
+    if (target) {
+      this.watched.delete(target);
+      resizeObserved.delete(target);
+    }
+  }
+  disconnect(): void {
+    for (const target of this.watched) resizeObserved.delete(target);
+    this.watched.clear();
+  }
 }
 
 globalThis.ResizeObserver ??= StubResizeObserver as unknown as typeof ResizeObserver;
@@ -202,16 +225,39 @@ if (typeof Blob.prototype.arrayBuffer !== "function") {
 
 // jsdom reports every element as zero-sized. The canvas bails out of fitting
 // and drawing at zero width, so give elements a usable box by default.
+/**
+ * Boxes for the two elements that measure themselves.
+ *
+ * jsdom lays nothing out, so every element is zero by zero. The canvas
+ * sizes its backing store off its container, and the character grid works
+ * out its column count from its own width; both would otherwise come out
+ * empty.
+ */
+const STUB_BOX: Record<string, { width: number; height: number }> = {
+  "canvas-area": { width: 800, height: 600 },
+  // A frame wide enough for a dozen columns. Not derived from the sidebar's
+  // own width: that runs through four nested paddings and a scrollbar
+  // gutter, and a fixture that tracks all of them is a second stylesheet.
+  "char-grid": { width: 264, height: 196 },
+};
+
+function stubBox(element: HTMLElement): { width: number; height: number } {
+  for (const [className, box] of Object.entries(STUB_BOX)) {
+    if (element.classList.contains(className)) return box;
+  }
+  return { width: 0, height: 0 };
+}
+
 Object.defineProperty(HTMLElement.prototype, "clientWidth", {
   configurable: true,
   get(this: HTMLElement) {
-    return this.classList.contains("canvas-area") ? 800 : 0;
+    return stubBox(this).width;
   },
 });
 Object.defineProperty(HTMLElement.prototype, "clientHeight", {
   configurable: true,
   get(this: HTMLElement) {
-    return this.classList.contains("canvas-area") ? 600 : 0;
+    return stubBox(this).height;
   },
 });
 
@@ -239,6 +285,7 @@ Element.prototype.getBoundingClientRect = function getBoundingClientRect(this: E
 afterEach(() => {
   cleanup();
   canvasContexts.length = 0;
+  resizeObserved.clear();
   vi.restoreAllMocks();
   window.localStorage.clear();
 });

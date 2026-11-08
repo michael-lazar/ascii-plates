@@ -16,7 +16,7 @@ import {
   type Rect,
 } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
-import { cellIndex, createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import { type Align, alignOffset, wrapText } from "@/core/text";
 import { DEFAULT_THEME_ID } from "@/core/themes";
@@ -120,20 +120,19 @@ export function plateBorderRect(plate: Plate): Rect | null {
 }
 
 /**
- * The region art may occupy.
+ * True where a cell is on the border line or outside it.
  *
- * With a border shown, that is strictly inside it: the margin around the
- * border belongs to the title and the caption, and letting a stroke stray
- * into it produces art that collides with the text. With no border there
- * is nothing to stay inside, so the whole canvas is fair game.
+ * Art is no longer fenced out of the margin -- a plate whose drawing
+ * breaks its own frame is a plate, and the fence also made that
+ * impossible -- so this is not a rule about where a stroke may go. It is
+ * what `clearMargin` erases when something has strayed out there.
  */
-export function drawableRect(plate: Plate): Rect {
-  const whole = { x: 0, y: 0, width: plate.width, height: plate.height };
-  if (!plate.border.enabled) return whole;
+export function inMargin(plate: Plate, x: number, y: number): boolean {
   const rect = plateBorderRect(plate);
-  if (!rect) return whole;
+  if (!rect) return false;
   const inner = borderInterior(rect);
-  return inner.width > 0 && inner.height > 0 ? inner : whole;
+  if (inner.width <= 0 || inner.height <= 0) return false;
+  return x < inner.x || y < inner.y || x >= inner.x + inner.width || y >= inner.y + inner.height;
 }
 
 /**
@@ -231,6 +230,32 @@ export function buildOverlay(plate: Plate): Grid {
 }
 
 /**
+ * The border and the title, dressed as a layer.
+ *
+ * It goes in underneath the real ones. The overlay used to be painted
+ * last, over the top of everything, which was unarguable while art was
+ * fenced out of the margin -- nothing could be under it. Now that a
+ * stroke may cross the frame, being painted last would mean the frame
+ * always won, and drawing over the border would do nothing you could
+ * see. At the bottom of the stack it behaves the way the bottom layer
+ * does: it shows wherever nothing has been drawn on top of it.
+ *
+ * Locked, because nothing edits it: it is rebuilt from the plate's own
+ * border and text on every composite.
+ */
+function overlayLayer(grid: Grid): Layer {
+  return {
+    id: "overlay",
+    name: "Border and text",
+    visible: true,
+    locked: true,
+    grid,
+    mask: null,
+    maskEnabled: false,
+  };
+}
+
+/**
  * Flatten layers and overlay into a single opaque grid.
  *
  * Every cell comes back with a concrete grapheme and a palette reference
@@ -240,33 +265,20 @@ export function buildOverlay(plate: Plate): Grid {
 export function compositePlate(plate: Plate): Grid {
   const out = createGrid(plate.width, plate.height);
   const defaults = { fg: plate.defaultFg, bg: plate.defaultBg };
+  const stack = [overlayLayer(buildOverlay(plate)), ...plate.layers];
 
-  // Layers first. setCell keeps double-width footprints intact.
+  // setCell keeps double-width footprints intact.
   for (let y = 0; y < plate.height; y++) {
     for (let x = 0; x < plate.width; x++) {
-      const cell = compositeCell(plate.layers, x, y, defaults);
+      const cell = compositeCell(stack, x, y, defaults);
       if (cell.char === WIDE_CONT) continue; // written by its anchor
       setCell(out, x, y, cell);
     }
   }
 
-  // Then the overlay, which draws over the art wherever it has a grapheme.
-  const overlay = buildOverlay(plate);
-  for (let y = 0; y < plate.height; y++) {
-    for (let x = 0; x < plate.width; x++) {
-      const i = cellIndex(overlay, x, y);
-      const char = overlay.chars[i]!;
-      if (char === EMPTY || char === WIDE_CONT) continue;
-      const bg = overlay.bg[i]!;
-      setCell(out, x, y, {
-        char,
-        fg: overlay.fg[i]!,
-        bg: bg === COLOR_INHERIT ? getCell(out, x, y).bg : bg,
-      });
-    }
-  }
-
-  // Nothing transparent survives into a flattened plate.
+  // Nothing transparent survives into a flattened plate. Everything
+  // composited above is concrete already; this catches the cells a wide
+  // glyph clipped by the right edge left untouched.
   for (let i = 0; i < out.chars.length; i++) {
     if (out.fg[i] === COLOR_INHERIT) out.fg[i] = plate.defaultFg;
     if (out.bg[i] === COLOR_INHERIT) out.bg[i] = plate.defaultBg;

@@ -152,40 +152,40 @@ describe("the drawable region", () => {
     return { plate, ctx, tx: new Transaction(plate) };
   }
 
-  it("refuses cells outside the border, which the title and caption own", () => {
+  it("is the whole canvas, border and margin included", () => {
     const { ctx } = bordered();
 
-    // The border sits at x=4..15, y=2..9; art lives strictly inside it.
-    expect(canPaint(ctx, 0, 0)).toBe(false);
-    expect(canPaint(ctx, 4, 2)).toBe(false); // on the border itself
+    // The border sits at x=4..15, y=2..9, and none of it is out of bounds:
+    // a drawing that breaks its own frame is a drawing.
+    expect(canPaint(ctx, 0, 0)).toBe(true);
+    expect(canPaint(ctx, 4, 2)).toBe(true); // on the border itself
     expect(canPaint(ctx, 5, 3)).toBe(true); // first interior cell
-    expect(canPaint(ctx, 14, 8)).toBe(true); // last interior cell
-    expect(canPaint(ctx, 15, 9)).toBe(false); // on the border again
+    expect(canPaint(ctx, 19, 11)).toBe(true); // far corner of the margin
   });
 
-  it("will not paint into the margin", () => {
+  it("paints into the margin", () => {
     const { plate, ctx, tx } = bordered();
 
     paintCell(tx, ctx, 1, 1, INK);
 
-    expect(getCell(activeLayer(plate).grid, 1, 1).char).toBe(EMPTY);
+    expect(getCell(activeLayer(plate).grid, 1, 1).char).toBe("a");
   });
 
-  it("stops a fill escaping into the margin", () => {
+  it("lets a fill run out past the border", () => {
     const { plate, ctx, tx } = bordered();
 
     floodFill(tx, ctx, 6, 4, INK);
 
-    // The fill covers the interior and nothing beyond it.
+    // The layer is empty everywhere -- the border is an overlay, not a
+    // cell on it -- so the fill is the whole canvas.
     expect(getCell(activeLayer(plate).grid, 5, 3).char).toBe("a");
-    expect(getCell(activeLayer(plate).grid, 4, 2).char).toBe(EMPTY);
-    expect(getCell(activeLayer(plate).grid, 0, 0).char).toBe(EMPTY);
+    expect(getCell(activeLayer(plate).grid, 4, 2).char).toBe("a");
+    expect(getCell(activeLayer(plate).grid, 0, 0).char).toBe("a");
   });
 
-  it("clips a stroke at the border rather than stopping at it", () => {
+  it("carries a stroke right across the plate", () => {
     const { plate, ctx, tx } = bordered();
 
-    // A run straight across the plate, starting and ending in the margin.
     paintRun(
       tx,
       ctx,
@@ -194,26 +194,17 @@ describe("the drawable region", () => {
     );
 
     const grid = activeLayer(plate).grid;
-    expect(getCell(grid, 2, 5).char).toBe(EMPTY);
+    expect(getCell(grid, 2, 5).char).toBe("a");
     expect(getCell(grid, 5, 5).char).toBe("a");
-    expect(getCell(grid, 14, 5).char).toBe("a");
-    expect(getCell(grid, 17, 5).char).toBe(EMPTY);
+    expect(getCell(grid, 17, 5).char).toBe("a");
   });
 
-  it("opens the whole canvas once the border is hidden", () => {
-    const { plate, ctx } = bordered();
-    plate.border.enabled = false;
+  it("still stops at the canvas edge", () => {
+    const { ctx } = bordered();
 
-    expect(canPaint(ctx, 0, 0)).toBe(true);
-    expect(canPaint(ctx, 19, 11)).toBe(true);
-  });
-
-  it("falls back to the whole canvas when the border leaves no interior", () => {
-    const { plate, ctx } = bordered(6, 4);
-    plate.border.inset = { x: 2, y: 1 };
-
-    // A 2x2 border has no inside; refusing everything would be useless.
-    expect(canPaint(ctx, 0, 0)).toBe(true);
+    expect(canPaint(ctx, -1, 0)).toBe(false);
+    expect(canPaint(ctx, 20, 0)).toBe(false);
+    expect(canPaint(ctx, 0, 12)).toBe(false);
   });
 });
 

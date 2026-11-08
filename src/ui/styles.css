@@ -20,6 +20,8 @@
   --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
   --mono-font: Menlo, Consolas, monospace;
   --ui-size: 12px;
+  /* The chrome's own scrollbar, below, and the gutter reserved for it. */
+  --scrollbar: 16px;
 
   color-scheme: light;
 }
@@ -67,6 +69,115 @@ body {
   border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
 }
 
+/* --- scrollbars -------------------------------------------------------- */
+
+/*
+ * The scrollbar, in the chrome's own language.
+ *
+ * The platform's bar is an overlay: it fades in over the content, sized in
+ * whatever the OS thinks, and on macOS it is a dark lozenge with rounded
+ * ends sitting on a frame that has neither. Drawn here instead, out of the
+ * same three greys everything else is: a dithered track, a raised thumb and
+ * a square button with a triangle at each end.
+ *
+ * Because it is a real, laid-out bar rather than an overlay, it also takes
+ * its width out of the box it is in -- which is why anything that scrolls
+ * is given `overflow: scroll` rather than `auto`, so the gutter is there
+ * before there is anything to put in it and the content never shifts.
+ */
+
+::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+  background: var(--chrome);
+}
+
+/*
+ * The classic dither: a 2px checker of white on grey, which at this size
+ * reads as a lighter shade of the frame rather than as a pattern.
+ */
+::-webkit-scrollbar-track {
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0% 25%, var(--chrome) 0% 50%) 0 0 / 2px 2px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow);
+}
+
+/* A thumb shorter than it is wide has no room left for its own bevel. */
+::-webkit-scrollbar-thumb:vertical {
+  min-height: var(--scrollbar);
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  min-width: var(--scrollbar);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--chrome);
+}
+
+/*
+ * One button at each end of the bar, with the triangle it is for.
+ *
+ * Chromium offers two buttons at each end -- a decrement and an increment
+ * at the top, and the same pair again at the bottom -- which is the
+ * double-arrow scrollbar some platforms draw. Everything is turned off
+ * first and only the outer one at each end is put back, or they come out
+ * doubled.
+ */
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-button:vertical:start:decrement,
+::-webkit-scrollbar-button:vertical:end:increment,
+::-webkit-scrollbar-button:horizontal:start:decrement,
+::-webkit-scrollbar-button:horizontal:end:increment {
+  display: block;
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+  background-color: var(--chrome);
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow);
+}
+
+::-webkit-scrollbar-button:vertical:start:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:horizontal:start:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0 0 3.5 4 7z'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:horizontal:end:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
+}
+
+/* Pressed: the bevel inverts, the way every other button here does. */
+::-webkit-scrollbar-thumb:active,
+::-webkit-scrollbar-button:active {
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-face);
+}
+
 /* --- layout ------------------------------------------------------------ */
 
 /*
@@ -95,15 +206,26 @@ body {
   min-height: 0;
 }
 
+/*
+ * The panel column. Its track is always there, whether or not it is needed.
+ *
+ * `auto` meant the bar arrived the moment the last panel was opened and
+ * took its width out of the panels, so every row in the column shifted
+ * sideways at the exact point there was most to look at. `scroll` keeps the
+ * gutter reserved, and the scrollbar below is drawn in the chrome's own
+ * colours, so an empty track reads as part of the frame rather than as
+ * something missing. The width carries the gutter on top of the 272px the
+ * panels have always had to lay out in.
+ */
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: 272px;
+  width: calc(272px + var(--scrollbar));
   min-height: 0;
   padding: 2px;
   gap: 2px;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: scroll;
   border-left: 1px solid var(--chrome-shadow);
 }
 
@@ -456,6 +578,41 @@ legend {
   outline: none;
 }
 
+/*
+ * The field the canvas holds its focus in, so the system character
+ * palette has somewhere to insert. Invisible but not `display: none`,
+ * which cannot be focused, and out of the way of the pointer.
+ */
+.canvas-entry {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * A crosshair over the artwork, not the arrow.
+ *
+ * The arrow is a solid wedge a cell or two across, and on a grid this fine
+ * it hides the very cell it is aimed at. A crosshair is two hairlines with
+ * the hot spot in the gap between them, so the cell stays visible while it
+ * is being pointed at. Type keeps the I-beam, which is what that tool is.
+ */
+.canvas-area canvas {
+  cursor: crosshair;
+}
+
+.canvas-area[data-tool="type"] canvas {
+  cursor: text;
+}
+
 /* The pan tool, and any drag that is panning, shows the usual hand. */
 .canvas-area[data-panning] canvas {
   cursor: grab;
@@ -496,11 +653,66 @@ legend {
   box-sizing: content-box;
 }
 
+/* Readouts whose content is narrower than their pin sit in the middle. */
+.status-cell.center {
+  justify-content: center;
+}
+
+/*
+ * The current character, in a box of its own.
+ *
+ * `line-height: 1` so the box is the glyph rather than the glyph plus the
+ * font's leading, and inline-block because a transform does not apply to
+ * an inline one.
+ */
+.status-char {
+  display: inline-block;
+  line-height: 1;
+}
+
+/*
+ * The white field the character sits on.
+ *
+ * Most of what gets picked here is emoji, and an emoji is a small colour
+ * picture drawn to be read on a light page; several of them all but
+ * disappear against the frame's mid grey. It fills the cell and stretches
+ * to its full height, which is also the height the glyph is seated by --
+ * `useGlyphSeat` measures the box its span is in, and this is now that box.
+ */
+.status-char-field {
+  display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--field);
+  color: var(--text);
+}
+
+/* Each icon in the bar is its own flex item, so it centres like one. */
+.status-icon {
+  display: flex;
+  flex: none;
+}
+
+/*
+ * The hint cell takes whatever is left and clips what will not fit.
+ *
+ * The clipping lives on the span rather than the cell: `text-overflow`
+ * wants a block container, and making the cell one cost it the vertical
+ * centring every other cell has -- which, in a bar this short, showed up
+ * as the descenders being sliced off the bottom of the line.
+ */
 .status-cell.grow {
   overflow: hidden;
+}
+
+.status-message {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
-  display: block;
-  line-height: 18px;
+  white-space: nowrap;
 }
 
 /* --- swatches ---------------------------------------------------------- */
@@ -636,22 +848,21 @@ legend {
 
 /* --- character grids --------------------------------------------------- */
 
+/*
+ * The scrolling frame. The rows inside it are the grid.
+ *
+ * Only the rows on screen are built, so this holds a spacer as tall as
+ * the whole result list and a band of rows placed within it. Eleven
+ * thousand buttons is a second of work and a scrollbar that behaves
+ * exactly the same as this does.
+ */
 .char-grid {
-  display: grid;
+  position: relative;
   /*
-   * Rows sit flush. Box-drawing glyphs are designed to tile, so any gap
-   * between rows breaks the lines they are meant to form.
+   * `scroll`, not `auto`: the column count is worked out from this frame's
+   * measured width, so a bar arriving or leaving would relay the grid.
    */
-  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
-  /*
-   * Rows keep their own height. The grid is a fixed height, and letting
-   * the tracks stretch into whatever is left over spaced out a short
-   * result list -- the Recent group most of all.
-   */
-  grid-auto-rows: 19px;
-  align-content: start;
-  gap: 0;
-  overflow-y: auto;
+  overflow-y: scroll;
   /*
    * Set here rather than on the cells: the grid carries the font and the
    * colours the plate would draw these characters in, and a declaration on
@@ -667,6 +878,29 @@ legend {
    * whatever the page happens to have behind it.
    */
   isolation: isolate;
+}
+
+/* As tall as the whole list, so the scrollbar is the right length. */
+.char-grid-sizer {
+  position: relative;
+}
+
+.char-grid-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  /*
+   * The column count and the row height are set from JavaScript, which
+   * measured the frame: the windowing arithmetic has to know how many
+   * cells are on a row and how tall a row is, and a second opinion here
+   * would only be a chance to disagree.
+   *
+   * No gap. Box-drawing glyphs are designed to tile, so any space between
+   * rows breaks the lines they are meant to form.
+   */
+  align-content: start;
+  gap: 0;
 }
 
 /*
@@ -712,9 +946,19 @@ legend {
   pointer-events: none;
 }
 
-/* The chosen one is the same ring, drawn heavier. */
+/*
+ * The chosen one is the same ring, drawn heavier -- and nothing else.
+ *
+ * A pressed button takes the chrome's sunken bevel, a dark inset along
+ * two sides and a light one along the other two. On a 19px cell in a grid
+ * of them that does not read as "pressed"; it reads as a drop shadow
+ * under one character. The attribute selector outranks `.char-cell`, so
+ * the bevel has to be turned off here rather than up there.
+ */
 .char-cell[aria-pressed="true"] {
   padding: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .char-cell[aria-pressed="true"]::after {

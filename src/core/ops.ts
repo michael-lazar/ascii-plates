@@ -7,7 +7,7 @@
 
 import type { Rect } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { copyRegion, EMPTY } from "@/core/grid";
+import { clearCell, copyRegion, EMPTY } from "@/core/grid";
 import { commitSnapshot, type History } from "@/core/history";
 import {
   cloneLayer,
@@ -19,6 +19,7 @@ import {
 } from "@/core/layer";
 import {
   findLayer,
+  inMargin,
   layerIndex,
   MAX_DIMENSION,
   MIN_DIMENSION,
@@ -101,6 +102,29 @@ export function cropToBorder(history: History, plate: Plate): Plate {
   const rect = plateBorderRect(plate);
   if (!rect) return plate;
   return cropPlate(history, plate, rect);
+}
+
+/**
+ * Erase every cell on the border line and outside it, on every layer.
+ *
+ * Art may be drawn right across the frame and out into the margin, which
+ * means it can also end up there by accident -- a stroke carried too far,
+ * a paste that landed wide. This is the broom. Locked layers are left
+ * alone, as they are by every other write.
+ */
+export function clearMargin(history: History, plate: Plate): Plate {
+  if (!plateBorderRect(plate)) return plate;
+
+  return commitSnapshot(history, plate, "Clear margin", (draft) => {
+    for (const layer of draft.layers) {
+      if (layer.locked) continue;
+      for (let y = 0; y < layer.grid.height; y++) {
+        for (let x = 0; x < layer.grid.width; x++) {
+          if (inMargin(draft, x, y)) clearCell(layer.grid, x, y);
+        }
+      }
+    }
+  });
 }
 
 export function addLayer(history: History, plate: Plate, name?: string): Plate {

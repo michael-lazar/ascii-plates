@@ -71,35 +71,53 @@ describe("StatusBar", () => {
     expect(screen.getByTitle("Active layer")).toHaveTextContent("Ink");
   });
 
-  it("describes the brush colours", () => {
+  it("shows the brush colours as colours, not as slot names", () => {
     const { store } = renderUI(<StatusBar />);
-    // A fresh brush is the theme default over nothing.
-    expect(screen.getByTitle("Foreground and background")).toHaveTextContent("default/none");
+    const cell = () => screen.getByTitle("Foreground and background");
+
+    // Two chips and no caption: "default/none" named the mechanism.
+    expect(cell()).toHaveTextContent("");
+    expect(cell().querySelectorAll("span")).toHaveLength(2);
 
     store.setBrushColor("fg", 3);
-    store.setBrushColor("bg", 5);
-    expect(screen.getByTitle("Foreground and background")).toHaveTextContent("3/5");
+    expect(cell()).toHaveTextContent("");
   });
 
-  it("shows the current character, and says so when there is none", () => {
+  it("shows the current character on white, and says so when there is none", () => {
     const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle("Current character");
+
     store.setBrushChar("@");
-    expect(screen.getByTitle("Current character")).toHaveTextContent("@");
+    expect(cell()).toHaveTextContent("@");
+    // Emoji are drawn for a light page, so the glyph gets a field of its own
+    // rather than being read off the frame's grey.
+    expect(cell().querySelector(".status-char-field")).toBeInTheDocument();
 
     store.setBrushChar("");
-    expect(screen.getByTitle("Current character")).toHaveTextContent("none");
+    expect(cell()).toHaveTextContent("none");
+    expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
-  it("reports the selection size, and its absence", () => {
+  it("marks a selection with the marquee, and shows nothing without one", () => {
     const { store } = renderUI(<StatusBar />);
-    expect(screen.getByTitle("Selection")).toHaveTextContent("no selection");
+    const cell = () => screen.getByTitle("Selection");
+    const icon = () => cell().querySelector(".status-icon") as HTMLElement;
+
+    // No selection: no marquee. Its space is held so the cells after it do
+    // not shift when one appears, which is what `visibility` buys over
+    // leaving the icon out of the tree.
+    expect(cell()).toHaveTextContent("none");
+    expect(icon().style.visibility).toBe("hidden");
 
     const { width, height } = store.getState().plate;
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(screen.getByTitle("Selection")).toHaveTextContent("sel 6 × 4");
+    expect(cell()).toHaveTextContent("6 × 4");
+    expect(icon().style.visibility).toBe("");
+    expect(icon().querySelector("svg")).toBeInTheDocument();
 
     store.clearSelection();
-    expect(screen.getByTitle("Selection")).toHaveTextContent("no selection");
+    expect(cell()).toHaveTextContent("none");
+    expect(icon().style.visibility).toBe("hidden");
   });
 
   it("shows the zoom as a percentage", () => {

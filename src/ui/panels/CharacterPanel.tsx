@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   type CharacterCatalog,
   type CharEntry,
@@ -19,7 +19,103 @@ import { Panel } from "@/ui/panels/Panel";
 const RECENT_ID = "recent";
 const IN_PLATE_ID = "in-plate";
 const ALL_ID = "";
-const RESULT_LIMIT = 600;
+
+/**
+ * The tallest a result list is allowed to be.
+ *
+ * It used to be six hundred, which made "All" a word that meant the first
+ * six hundred. The grid renders only the rows on screen now, so the limit
+ * is here purely to keep a pathological search from building an array
+ * bigger than the catalogue -- which has eleven and a half thousand
+ * entries in it, so nothing real comes near.
+ */
+const RESULT_LIMIT = 100_000;
+
+/** The grid's height, and the height of one row in it. Both in pixels. */
+const GRID_HEIGHT = 196;
+const ROW_HEIGHT = 19;
+
+/** Narrowest a cell may be, which is what decides the column count. */
+const MIN_CELL_WIDTH = 22;
+
+/** Rows kept rendered past each edge, so a scroll does not flicker. */
+const OVERSCAN = 4;
+
+/**
+ * Which slice of a long result list is worth putting in the DOM.
+ *
+ * The catalogue runs to eleven thousand characters and the grid shows
+ * about a hundred and twenty of them. Building the rest as buttons costs
+ * a second and buys nothing, so only the rows within the scrolled window
+ * are rendered, held in place by a spacer the height of the whole list.
+ *
+ * The column count is measured rather than left to `auto-fill`: the
+ * arithmetic here and the arithmetic in the stylesheet have to agree
+ * about how many cells are on a row, and the only way to be sure of that
+ * is for one of them to decide.
+ */
+function useGridWindow(count: number): {
+  ref: React.RefObject<HTMLDivElement | null>;
+  attach: (element: HTMLDivElement | null) => void;
+  onScroll: () => void;
+  columns: number;
+  height: number;
+  top: number;
+  from: number;
+  to: number;
+} {
+  const ref = useRef<HTMLDivElement>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const [width, setWidth] = useState(0);
+  const [scrollTop, setScrollTop] = useState(0);
+
+  /**
+   * Measure whichever frame is on screen, not whichever one was first.
+   *
+   * Collapsing the panel unmounts the grid and expanding it builds a new
+   * one, so an observer set up once on mount ends up watching a detached
+   * element -- which reports a width of zero on its way out and then never
+   * reports anything again. The column count is floor(width / cell), so
+   * zero means one column, and the picker came back from being collapsed
+   * showing a single character per row. Attaching through the ref itself
+   * means the observer follows the element.
+   */
+  const attach = useCallback((element: HTMLDivElement | null) => {
+    ref.current = element;
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!element) return;
+    const measure = () => {
+      setWidth(element.clientWidth);
+    };
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(element);
+    measure();
+    // A frame built fresh starts at the top, whatever the last one was
+    // scrolled to.
+    setScrollTop(element.scrollTop);
+  }, []);
+
+  const onScroll = useCallback(() => {
+    setScrollTop(ref.current?.scrollTop ?? 0);
+  }, []);
+
+  const columns = Math.max(1, Math.floor(width / MIN_CELL_WIDTH));
+  const rows = Math.ceil(count / columns);
+  const visible = Math.ceil(GRID_HEIGHT / ROW_HEIGHT) + OVERSCAN * 2;
+  const firstRow = Math.max(0, Math.min(Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN, rows - 1));
+
+  return {
+    ref,
+    attach,
+    onScroll,
+    columns,
+    height: rows * ROW_HEIGHT,
+    top: firstRow * ROW_HEIGHT,
+    from: firstRow * columns,
+    to: Math.min(count, (firstRow + visible) * columns),
+  };
+}
 
 /**
  * What each character in the catalogue is called.
@@ -98,6 +194,9 @@ export function CharacterPanel(): React.ReactElement {
   const [categoryId, setCategoryId] = useState<string>(RECENT_ID);
   const [showMissing, setShowMissing] = useState(false);
   const deferredQuery = useDeferredValue(query);
+  // Deferred alongside the query: picking "All" is eleven thousand
+  // characters to sift, and the dropdown should close before that starts.
+  const deferredCategory = useDeferredValue(categoryId);
 
   // What the font can draw depends only on the family, so the probe and
   // everything it has already answered survive a change of size or zoom.
@@ -127,7 +226,7 @@ export function CharacterPanel(): React.ReactElement {
 
     // Recents and the plate's own characters are their own views, but a
     // search looks at everything.
-    if (categoryId === RECENT_ID && deferredQuery.trim() === "") {
+    if (deferredCategory === RECENT_ID && deferredQuery.trim() === "") {
       // Sorted rather than most-recent-first: the list is a palette to reach
       // into, and one that reshuffles every time a character is used is one
       // you have to read again each time you look at it. The stored order is
@@ -140,7 +239,7 @@ export function CharacterPanel(): React.ReactElement {
       }));
     }
 
-    if (categoryId === IN_PLATE_ID) {
+    if (deferredCategory === IN_PLATE_ID) {
       const used = charactersInPlate(store.composited(), names);
       const needle = deferredQuery.trim().toLowerCase();
       return needle === ""
@@ -148,27 +247,54 @@ export function CharacterPanel(): React.ReactElement {
         : used.filter((e) => e.name.toLowerCase().includes(needle) || e.char === needle);
     }
 
-    const category = catalog.categories.find((c) => c.id === categoryId);
+    const category = catalog.categories.find((c) => c.id === deferredCategory);
     if (category?.kind === "range") {
       const entries = expandRange(category);
       const needle = deferredQuery.trim().toLowerCase();
-      const filtered =
-        needle === "" ? entries : entries.filter((e) => e.name.toLowerCase().includes(needle));
-      return filtered.slice(0, RESULT_LIMIT);
+      return needle === "" ? entries : entries.filter((e) => e.name.toLowerCase().includes(needle));
     }
 
     return searchCatalog(catalog, deferredQuery, {
-      categoryId: categoryId === RECENT_ID || categoryId === ALL_ID ? undefined : categoryId,
+      categoryId:
+        deferredCategory === RECENT_ID || deferredCategory === ALL_ID
+          ? undefined
+          : deferredCategory,
       limit: RESULT_LIMIT,
     });
-  }, [catalog, names, categoryId, deferredQuery, prefs.recentChars, store, revision]);
+  }, [catalog, names, deferredCategory, deferredQuery, prefs.recentChars, store, revision]);
 
-  // Drawn after the result list is cut down rather than before it, so a
-  // block of thousands costs one probe per character actually shown.
+  // Every result is probed, which is how the count below the grid can be
+  // trusted and how the scrollbar knows its length. The probe remembers
+  // each answer, so the catalogue is measured once per font and the
+  // searches after that are free.
   const shown = useMemo(() => {
     if (showMissing || !probe) return results;
     return results.filter((entry) => probe.draws(entry.char));
   }, [results, probe, showMissing]);
+
+  /**
+   * Whether the list on screen is still the old one.
+   *
+   * Picking "All" is eleven thousand characters to draw and measure, and
+   * on a catalogue never measured before that is a second or two. The
+   * deferred render keeps the app answering throughout, but with nothing
+   * said the panel looks stuck rather than busy.
+   */
+  const settling = deferredCategory !== categoryId || deferredQuery !== query;
+  const measuring = probe !== null && !showMissing;
+
+  const band = useGridWindow(shown.length);
+
+  // A new list starts at the top. Without this, switching from a long
+  // category to a short one leaves the grid scrolled past the end of it.
+  const { ref: gridRef, onScroll } = band;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the list is the trigger
+  useEffect(() => {
+    if (gridRef.current && gridRef.current.scrollTop !== 0) {
+      gridRef.current.scrollTop = 0;
+      onScroll();
+    }
+  }, [shown, gridRef, onScroll]);
 
   return (
     <Panel title="Characters">
@@ -227,42 +353,66 @@ export function CharacterPanel(): React.ReactElement {
        * its own to show, so it stands for what is under it: the canvas
        * default. The font is the same one the probe measures coverage in,
        * so what is hidden is exactly what would have come out as a box.
+       *
+       * Inside it, a spacer as tall as the whole list and a band of rows
+       * positioned within it: only what is scrolled into view is built.
        */}
       <div
+        ref={band.attach}
         className="char-grid"
+        onScroll={band.onScroll}
         style={{
-          height: 196,
+          height: GRID_HEIGHT,
           marginTop: 2,
           fontFamily: cssFamily(prefs.font.family),
           color: brushColor(brush.fg, plate.defaultFg, theme, "fg"),
           background: brushColor(brush.bg, plate.defaultBg, theme, "bg"),
         }}
       >
-        {shown.map((entry) => (
-          <button
-            // The same character can appear under more than one name, so the
-            // name is part of what makes a result distinct.
-            key={`${entry.char}\u0000${entry.name}`}
-            type="button"
-            className="char-cell"
-            aria-pressed={brush.char === entry.char}
-            title={describe(entry)}
-            onClick={() => {
-              store.setBrushChar(entry.char);
-            }}
-            onDoubleClick={() => {
-              // Double-click places it without binding it to a key first.
-              store.typeText(entry.char);
+        <div className="char-grid-sizer" style={{ height: band.height }}>
+          <div
+            className="char-grid-rows"
+            style={{
+              top: band.top,
+              gridTemplateColumns: `repeat(${band.columns}, 1fr)`,
+              gridAutoRows: `${ROW_HEIGHT}px`,
             }}
           >
-            {entry.char}
-          </button>
-        ))}
+            {shown.slice(band.from, band.to).map((entry) => (
+              <button
+                // The same character can appear under more than one name, so
+                // the name is part of what makes a result distinct.
+                key={`${entry.char}\u0000${entry.name}`}
+                type="button"
+                className="char-cell"
+                aria-pressed={brush.char === entry.char}
+                title={describe(entry)}
+                onClick={() => {
+                  store.chooseBrushChar(entry.char);
+                }}
+                onDoubleClick={() => {
+                  // Double-click places it without binding it to a key first.
+                  store.typeText(entry.char);
+                }}
+              >
+                {entry.char}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="row">
         <span className="muted grow">
-          {failed ? "Character data unavailable" : catalog ? `${shown.length} shown` : "Loading"}
+          {failed
+            ? "Character data unavailable"
+            : !catalog
+              ? "Loading"
+              : settling
+                ? measuring
+                  ? "Measuring…"
+                  : "Searching…"
+                : `${shown.length} shown`}
         </span>
         <button
           type="button"

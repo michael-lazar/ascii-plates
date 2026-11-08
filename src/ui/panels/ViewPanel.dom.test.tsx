@@ -40,6 +40,15 @@ describe("ViewPanel", () => {
     expect(screen.getByLabelText("Line height")).toBeInTheDocument();
   });
 
+  it("keeps the zoom out of the font group, where it is not a font setting", async () => {
+    const { user } = renderUI(<ViewPanel />);
+    await openPanel(user);
+
+    const fontGroup = screen.getByRole("group", { name: "Font" });
+    expect(fontGroup).toContainElement(screen.getByLabelText("Line height"));
+    expect(fontGroup).not.toContainElement(screen.getByLabelText("Zoom"));
+  });
+
   it("changes the font family", async () => {
     const { store, user } = renderUI(<ViewPanel />);
     await openPanel(user);
@@ -152,15 +161,16 @@ describe("ViewPanel", () => {
     expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
   });
 
-  it("says what the list came back with, so the change is not silent", async () => {
+  it("says nothing about a read that worked", async () => {
     installFontQuery(vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Iosevka" }]));
 
     const { user } = renderUI(<ViewPanel />);
     await openPanel(user);
+    await screen.findByRole("option", { name: "Iosevka" });
 
-    // The stub measurer gives every face one advance, so both counts come
-    // from the deduplicated families.
-    expect(await screen.findByText("1 monospaced of 1 installed")).toBeInTheDocument();
+    // The tally -- "81 monospaced of 363 installed" -- described the font
+    // folder rather than the list, and the list is the confirmation.
+    expect(screen.queryByText(/monospaced of/)).not.toBeInTheDocument();
   });
 
   it("reads the list again when refreshed", async () => {
@@ -218,7 +228,7 @@ describe("ViewPanel", () => {
     store.setFont({ family: "Courier New", size: 24, letterSpacing: 2, lineHeight: 1.8 });
     await openPanel(user);
 
-    await user.click(screen.getByRole("button", { name: "Reset font" }));
+    await user.click(screen.getByRole("button", { name: "Reset font settings" }));
 
     expect(store.getState().prefs.font).toEqual(DEFAULT_FONT);
   });

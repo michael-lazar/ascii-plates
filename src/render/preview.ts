@@ -27,14 +27,20 @@ export interface PreviewContext {
   viewport: Viewport;
   paint: PaintContext;
   cellFor: (x: number, y: number) => Cell;
+  /**
+   * What the scene already shows at a cell: the flattened plate.
+   *
+   * A preview is meant to be what the edit will leave behind, and a cell
+   * that carries no colour of its own carries the one underneath it. That
+   * is this. It is also how a preview glyph covers the glyph it replaces
+   * rather than being drawn on top of it.
+   */
+  under: (x: number, y: number) => Cell;
   /** Whether a shape drag is drawing an edge or a solid. */
   shapeStyle: ShapeStyle;
   /** The nib a stroke is drawn with, in cells across. */
   toolSize: number;
 }
-
-/** How solid a preview glyph is against the artwork behind it. */
-const GHOST_ALPHA = 0.65;
 
 /**
  * Draw a mark as the inverse of whatever it lands on.
@@ -61,25 +67,35 @@ function inverted(ctx: Canvas2D, draw: () => void): void {
 /** Segments in the traced ellipse outline. Smooth enough at any zoom. */
 const ELLIPSE_STEPS = 72;
 
-/** Draw one cell's background and glyph, as the renderer would. */
-function drawCell(
-  ctx: Canvas2D,
-  cell: Cell,
-  x: number,
-  y: number,
-  theme: Theme,
-  metrics: CellMetrics,
-  viewport: Viewport,
-): void {
+/**
+ * Draw one cell as the plate would hold it once the edit lands.
+ *
+ * Every column it covers is repainted first, so the glyph it replaces is
+ * gone rather than showing through from behind. A transparent slot is not
+ * a colour of its own: it keeps whatever the composited scene already has
+ * at that column, which is exactly what compositing the written cell would
+ * leave there.
+ */
+function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: PreviewContext): void {
   if (cell.char === EMPTY || cell.char === WIDE_CONT) return;
+  const { theme, metrics, viewport } = context;
   const box = cellBox({ x, y }, metrics, viewport);
   const span = cellWidth(cell.char);
 
-  if (cell.bg !== COLOR_INHERIT) {
-    ctx.fillStyle = resolveColor(cell.bg, theme, "bg");
-    ctx.fillRect(box.x, box.y, span * box.w, box.h);
+  for (let dx = 0; dx < span; dx++) {
+    const under = context.under(x + dx, y);
+    const bg = cell.bg === COLOR_INHERIT ? under.bg : cell.bg;
+    // Snapped to whole pixels the way the renderer snaps its background
+    // runs, so neighbouring cells meet without a seam between them.
+    const left = Math.round(box.x + dx * box.w);
+    const right = Math.round(box.x + (dx + 1) * box.w);
+    const top = Math.round(box.y);
+    ctx.fillStyle = resolveColor(bg, theme, "bg");
+    ctx.fillRect(left, top, right - left, Math.round(box.y + box.h) - top);
   }
-  ctx.fillStyle = resolveColor(cell.fg, theme, "fg");
+
+  const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
+  ctx.fillStyle = resolveColor(fg, theme, "fg");
   ctx.fillText(cell.char, box.x + (span / 2) * box.w, box.y + metrics.baseline * viewport.zoom);
 }
 
@@ -119,7 +135,40 @@ function strokeCellRect(
 }
 
 /**
- * Trace the ellipse inscribed in a run of cells.
+ * The guideline for a shape, which runs through the middle of its cells.
+ *
+ * Not round the outside of them. The cells a shape writes are a coarse
+ * sample of a smooth curve, and a cell stands at its own centre -- so a
+ * guide drawn round the outside of the box sits half a cell clear of every
+ * glyph it is meant to be describing, and reads as a second, larger shape
+ * hung around the first. Through the centres it passes along the marks
+ * themselves, which is what the line tool's dashed run already does.
+ *
+ * `inset` is that half cell on each side, in the box's own coordinates.
+ */
+const GUIDE_INSET = 0.5;
+
+/** The box through the centres of the outermost cells a shape covers. */
+function strokeCellGuideRect(
+  ctx: Canvas2D,
+  rect: { x: number; y: number; width: number; height: number },
+  metrics: CellMetrics,
+  viewport: Viewport,
+): void {
+  const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
+  const left = Math.round(origin.x + GUIDE_INSET * origin.w) + 0.5;
+  const top = Math.round(origin.y + GUIDE_INSET * origin.h) + 0.5;
+  const right = Math.round(origin.x + (rect.width - GUIDE_INSET) * origin.w) + 0.5;
+  const bottom = Math.round(origin.y + (rect.height - GUIDE_INSET) * origin.h) + 0.5;
+  ctx.strokeRect(left, top, right - left, bottom - top);
+}
+
+/**
+ * Trace the ellipse through the centres of a run of cells.
+ *
+ * Half a cell in from the bounding box on every side, for the reason above:
+ * the radius wanted is the one from the middle cell to the middle of the
+ * outermost one, not to the far edge of it.
  *
  * Stepped round as a polyline rather than drawn as an arc: the renderer's
  * context is a small hand-written interface, and a path of line segments
@@ -132,10 +181,10 @@ function strokeCellEllipse(
   viewport: Viewport,
 ): void {
   const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
-  const rx = (rect.width * origin.w) / 2;
-  const ry = (rect.height * origin.h) / 2;
-  const cx = origin.x + rx;
-  const cy = origin.y + ry;
+  const rx = ((rect.width - GUIDE_INSET * 2) * origin.w) / 2;
+  const ry = ((rect.height - GUIDE_INSET * 2) * origin.h) / 2;
+  const cx = origin.x + (rect.width * origin.w) / 2;
+  const cy = origin.y + (rect.height * origin.h) / 2;
 
   ctx.beginPath();
   for (let i = 0; i <= ELLIPSE_STEPS; i++) {
@@ -159,14 +208,12 @@ function strokeCellEllipse(
 function drawFloating(
   ctx: Canvas2D,
   drag: Extract<DragState, { kind: "move" }>,
-  theme: Theme,
-  metrics: CellMetrics,
-  viewport: Viewport,
+  context: PreviewContext,
 ): void {
   const { floating, at } = drag;
   for (let y = 0; y < floating.height; y++) {
     for (let x = 0; x < floating.width; x++) {
-      drawCell(ctx, getCell(floating, x, y), at.x + x, at.y + y, theme, metrics, viewport);
+      drawCell(ctx, getCell(floating, x, y), at.x + x, at.y + y, context);
     }
   }
 }
@@ -197,7 +244,7 @@ export function drawToolCursor(
   context: PreviewContext,
 ): void {
   if (!cursor) return;
-  const { theme, metrics, viewport } = context;
+  const { metrics, viewport } = context;
 
   // The nib's footprint, not just the cell under the pointer. The last
   // column of it still holds a whole glyph, so a double-width brush reaches
@@ -213,15 +260,15 @@ export function drawToolCursor(
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
 
-  // The glyphs themselves, ghosted, so the outline is not an empty promise.
+  // The glyphs themselves, so the outline is not an empty promise. Drawn
+  // solid, as they will land: a half-transparent preview of a character
+  // is a preview of something the plate will never show.
   if (cursor.cell) {
     applyGlyphFont(ctx, metrics, viewport);
-    ctx.globalAlpha = GHOST_ALPHA;
     const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.size);
     for (const spot of runPositions(context.paint, covered, context.cellFor)) {
-      drawCell(ctx, spot.cell, spot.x, spot.y, theme, metrics, viewport);
+      drawCell(ctx, spot.cell, spot.x, spot.y, context);
     }
-    ctx.globalAlpha = 1;
   }
 
   inverted(ctx, () => {
@@ -244,21 +291,19 @@ export function drawStampPreview(
   context: PreviewContext,
 ): void {
   if (source.width === 0 || source.height === 0) return;
-  const { theme, metrics, viewport } = context;
+  const { metrics, viewport } = context;
 
   ctx.save();
   applyGlyphFont(ctx, metrics, viewport);
-  ctx.globalAlpha = GHOST_ALPHA;
   for (let y = 0; y < source.height; y++) {
     for (let x = 0; x < source.width; x++) {
       const cell = getCell(source, x, y);
       // Skip what the stamp itself would refuse, so the ghost is not a
       // promise of cells that land outside the border or off the plate.
       if (!canPlace(context.paint, at.x + x, at.y + y, cell)) continue;
-      drawCell(ctx, cell, at.x + x, at.y + y, theme, metrics, viewport);
+      drawCell(ctx, cell, at.x + x, at.y + y, context);
     }
   }
-  ctx.globalAlpha = 1;
 
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]);
@@ -281,14 +326,14 @@ export function drawDragPreview(
   context: PreviewContext,
 ): void {
   if (!drag) return;
-  const { theme, metrics, viewport } = context;
+  const { metrics, viewport } = context;
   ctx.save();
   ctx.lineWidth = 1;
 
   switch (drag.kind) {
     case "move": {
       applyGlyphFont(ctx, metrics, viewport);
-      drawFloating(ctx, drag, theme, metrics, viewport);
+      drawFloating(ctx, drag, context);
       break;
     }
 
@@ -306,11 +351,9 @@ export function drawDragPreview(
         // The glyphs themselves, in the positions they will land, so the
         // stroke is judged on how it reads rather than on a wash.
         applyGlyphFont(ctx, metrics, viewport);
-        ctx.globalAlpha = GHOST_ALPHA;
         for (const spot of runPositions(context.paint, points, context.cellFor)) {
-          drawCell(ctx, spot.cell, spot.x, spot.y, theme, metrics, viewport);
+          drawCell(ctx, spot.cell, spot.x, spot.y, context);
         }
-        ctx.globalAlpha = 1;
       }
 
       // A dashed run through the cell centres, so the true path of a
@@ -329,7 +372,7 @@ export function drawDragPreview(
 
     case "shape": {
       const { plate } = context.paint;
-      const rect = shapeRect(drag.from, drag.to, drag.square, drag.aspect);
+      const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
       // Only what lands on the plate: the rest of a shape this big is off
       // the sheet, and the dashed outline is what shows where it runs.
       const points = shapeStrokePoints(drag.shape, context.shapeStyle, rect, context.toolSize, {
@@ -348,20 +391,17 @@ export function drawDragPreview(
         }
       } else {
         applyGlyphFont(ctx, metrics, viewport);
-        ctx.globalAlpha = GHOST_ALPHA;
         for (const spot of runPositions(context.paint, points, context.cellFor)) {
-          drawCell(ctx, spot.cell, spot.x, spot.y, theme, metrics, viewport);
+          drawCell(ctx, spot.cell, spot.x, spot.y, context);
         }
-        ctx.globalAlpha = 1;
       }
 
       // The shape the drag is describing, dashed, the way the line tool
       // shows its run: the glyphs are a coarse sample of it, and the
       // outline is what is actually being aimed at.
       ctx.setLineDash([3, 3]);
-      const far = { x: rect.x + rect.width - 1, y: rect.y + rect.height - 1 };
       inverted(ctx, () => {
-        if (drag.shape === "box") strokeCellRect(ctx, rect, far, metrics, viewport);
+        if (drag.shape === "box") strokeCellGuideRect(ctx, rect, metrics, viewport);
         else strokeCellEllipse(ctx, rect, metrics, viewport);
       });
       break;

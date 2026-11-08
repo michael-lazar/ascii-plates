@@ -23,7 +23,7 @@ import {
 import type { Transaction } from "@/core/history";
 import type { LayerId } from "@/core/layer";
 import { maskAllows } from "@/core/layer";
-import { drawableRect, findLayer, type Plate } from "@/core/plate";
+import { findLayer, type Plate } from "@/core/plate";
 import { linePoints, type Selection, selectionContains } from "@/core/selection";
 
 export const ERASED: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
@@ -38,19 +38,18 @@ export interface PaintContext {
 }
 
 /**
- * True when a cell may be written: inside the drawable region, inside the
- * selection, unmasked, on an unlocked layer.
+ * True when a cell may be written: on the canvas, inside the selection,
+ * unmasked, on an unlocked layer.
+ *
+ * The border and the margin outside it used to be refused here too. They
+ * are not any more: drawing that breaks the frame is wanted, and the Plate
+ * panel's Clear Margin is how what strays out there is swept back up.
  */
 export function canPaint(ctx: PaintContext, x: number, y: number): boolean {
   const layer = findLayer(ctx.plate, ctx.layerId);
   if (!layer || layer.locked || !inBounds(layer.grid, x, y)) return false;
-  if (!withinRect(drawableRect(ctx.plate), x, y)) return false;
   if (!maskAllows(layer, x, y)) return false;
   return selectionContains(ctx.selection, x, y);
-}
-
-function withinRect(rect: Rect, x: number, y: number): boolean {
-  return x >= rect.x && y >= rect.y && x < rect.x + rect.width && y < rect.y + rect.height;
 }
 
 /**
@@ -122,6 +121,20 @@ export function canPlace(ctx: PaintContext, x: number, y: number, cell: Cell): b
 }
 
 /**
+ * Where the last glyph of a run landed on each row it touched.
+ *
+ * A stroke is not one call. It arrives as a press and then a pointer move
+ * for every cell the hand crosses, and the spacing a double-width glyph
+ * needs is a fact about the whole stroke rather than about one event's
+ * worth of it. Handed back by `runPhase` and passed into the next
+ * `runPositions`, so the second event knows the first left a glyph
+ * straddling the column it is about to write.
+ */
+export type RunPhase = ReadonlyMap<number, { x: number; width: number }>;
+
+export const EMPTY_PHASE: RunPhase = new Map();
+
+/**
  * The positions along a run that actually take a glyph, with the glyph.
  *
  * Shared with the drag preview, so what you are shown before releasing is
@@ -133,26 +146,36 @@ export function runPositions(
   ctx: PaintContext,
   points: ReadonlyArray<{ x: number; y: number }>,
   cellFor: (x: number, y: number) => Cell,
+  phase: RunPhase = EMPTY_PHASE,
 ): Array<{ x: number; y: number; cell: Cell }> {
   const out: Array<{ x: number; y: number; cell: Cell }> = [];
-  let lastX = Number.NaN;
-  let lastY = Number.NaN;
-  let lastWidth = 1;
+  const placed = new Map(phase);
 
   for (const p of points) {
     // Skip positions the previous glyph on this row already covers, in
     // whichever direction the stroke is travelling.
-    if (p.y === lastY && Math.abs(p.x - lastX) < lastWidth) continue;
+    const covering = placed.get(p.y);
+    if (covering && Math.abs(p.x - covering.x) < covering.width) continue;
 
     const cell = cellFor(p.x, p.y);
     if (!canPlace(ctx, p.x, p.y, cell)) continue;
 
     out.push({ x: p.x, y: p.y, cell });
-    lastX = p.x;
-    lastY = p.y;
-    lastWidth = cellWidth(cell.char);
+    placed.set(p.y, { x: p.x, width: cellWidth(cell.char) });
   }
   return out;
+}
+
+/** Where a run left off, for the next event of the same stroke to resume from. */
+export function runPhase(
+  positions: ReadonlyArray<{ x: number; y: number; cell: Cell }>,
+  phase: RunPhase = EMPTY_PHASE,
+): RunPhase {
+  const placed = new Map(phase);
+  for (const spot of positions) {
+    placed.set(spot.y, { x: spot.x, width: cellWidth(spot.cell.char) });
+  }
+  return placed;
 }
 
 /** Paint a straight run of cells between two points. */

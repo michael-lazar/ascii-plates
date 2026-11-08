@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { defaultHotkeySets } from "@/core/hotkeys";
 import { TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
+import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
 import { type KeyboardActions, useKeyboard } from "@/ui/useKeyboard";
 
 function stubActions(): KeyboardActions {
@@ -18,10 +19,16 @@ function stubActions(): KeyboardActions {
   };
 }
 
-/** A bare host for the hook, plus a text field to test focus handling. */
+/** A bare host for the hook, plus the two fields focus is tested against. */
 function Host({ actions }: { actions: KeyboardActions }): React.ReactElement {
   useKeyboard(rawStore, actions);
-  return <input aria-label="Elsewhere" />;
+  return (
+    <>
+      <input aria-label="Elsewhere" />
+      {/* The canvas's own entry field, which is not prose. */}
+      <input aria-label="Canvas entry" {...{ [CANVAS_ENTRY_ATTR]: "" }} />
+    </>
+  );
 }
 
 function setup() {
@@ -66,6 +73,17 @@ describe("useKeyboard", () => {
       fireEvent.keyDown(field, { key: "A" });
 
       expect(layerCharAt(0, 0)).toBe("");
+    });
+
+    it("still types through the canvas's own entry field", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      // It holds the focus so the system character palette has somewhere
+      // to insert into; the keyboard must carry on past it regardless.
+      fireEvent.keyDown(screen.getByLabelText("Canvas entry"), { key: "A" });
+
+      expect(layerCharAt(0, 0)).toBe("A");
     });
 
     it("ignores named keys that carry no character", () => {

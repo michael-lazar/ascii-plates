@@ -98,6 +98,14 @@ describe("buildOverlay", () => {
     expect(dump(buildOverlay(plate))[1]).toBe(".╔════╗.");
   });
 
+  it("falls back to Single for a style the list no longer offers", () => {
+    // The dashed weights, Block, Shade and Blank were dropped; a plate
+    // saved with one of them still opens, framed in the default rule.
+    const plate = smallPlate();
+    plate.border.styleId = "dashed3";
+    expect(dump(buildOverlay(plate))[1]).toBe(".┌────┐.");
+  });
+
   it("draws nothing when the border is disabled", () => {
     const plate = smallPlate();
     plate.border.enabled = false;
@@ -170,16 +178,26 @@ describe("textBlockWidth", () => {
 });
 
 describe("compositePlate", () => {
-  it("draws the border over the art", () => {
+  it("draws art over the border, not the other way round", () => {
     const plate = smallPlate();
     setCell(activeLayer(plate).grid, 1, 1, { char: "x", fg: 1, bg: 2 });
-    expect(dump(compositePlate(plate))[1]).toBe(".┌────┐.");
+    // The overlay sits at the bottom of the stack: a stroke carried across
+    // the frame has to show, or drawing over the border does nothing.
+    expect(dump(compositePlate(plate))[1]).toBe(".x────┐.");
   });
 
-  it("keeps art inside the border", () => {
+  it("shows the border wherever nothing has been drawn on it", () => {
     const plate = smallPlate();
     setCell(activeLayer(plate).grid, 2, 2, { char: "x", fg: 1, bg: 2 });
     expect(dump(compositePlate(plate))[2]).toBe(".│x...│.");
+  });
+
+  it("lets art cover the title as well", () => {
+    const plate = smallPlate();
+    plate.title = { ...plate.title, text: "ABC" };
+    const titleRow = dump(compositePlate(plate)).findIndex((row) => row.includes("A"));
+    setCell(activeLayer(plate).grid, 2, titleRow, { char: "x", fg: 1, bg: 2 });
+    expect(dump(compositePlate(plate))[titleRow]![2]).toBe("x");
   });
 
   it("stacks layers bottom to top", () => {
@@ -206,12 +224,13 @@ describe("compositePlate", () => {
     expect(dump(compositePlate(plate))[1]).toBe(".漢>.....");
   });
 
-  it("does not leave a half glyph when the overlay lands on a wide cell", () => {
+  it("keeps a wide glyph whole where it straddles the border", () => {
     const plate = smallPlate();
-    // The glyph at x=5 straddles the right border column, so the border
-    // overwrites its continuation and the anchor is detached with it.
+    // The glyph at x=5 covers the right border column. It is on top, so
+    // both of its halves survive and the frame gives way under them --
+    // which is the one outcome that cannot leave half a glyph behind.
     setCell(activeLayer(plate).grid, 5, 2, { char: "漢", fg: 1, bg: 2 });
-    expect(dump(compositePlate(plate))[2]).toBe(".│....│.");
+    expect(dump(compositePlate(plate))[2]).toBe(".│...漢>.");
   });
 
   it("applies canvas defaults to untouched cells", () => {

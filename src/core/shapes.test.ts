@@ -15,52 +15,104 @@ function box(x: number, y: number, width: number, height: number): Rect {
   return { x, y, width, height };
 }
 
-describe("shapeRect", () => {
+describe("shapeRect, dragging a box out corner to corner", () => {
   /** A cell twice as tall as it is wide, which is roughly every monospace. */
   const HALF = 0.5;
 
   it("spans both corners of a free drag", () => {
-    expect(shapeRect({ x: 2, y: 3 }, { x: 6, y: 5 }, false, HALF)).toEqual(box(2, 3, 5, 3));
+    expect(shapeRect("box", { x: 2, y: 3 }, { x: 6, y: 5 }, false, HALF)).toEqual(box(2, 3, 5, 3));
   });
 
   it("spans the same box however the drag was oriented", () => {
-    expect(shapeRect({ x: 6, y: 5 }, { x: 2, y: 3 }, false, HALF)).toEqual(box(2, 3, 5, 3));
+    expect(shapeRect("box", { x: 6, y: 5 }, { x: 2, y: 3 }, false, HALF)).toEqual(box(2, 3, 5, 3));
   });
 
   it("reaches wherever the drag went, including off the plate", () => {
-    expect(shapeRect({ x: 4, y: 4 }, { x: -6, y: -2 }, false, HALF)).toEqual(box(-6, -2, 11, 7));
+    expect(shapeRect("box", { x: 4, y: 4 }, { x: -6, y: -2 }, false, HALF)).toEqual(
+      box(-6, -2, 11, 7),
+    );
   });
 
   it("squares off to the eye, not to the cell count", () => {
     // Twenty columns of travel is ten cell heights across, so a square is
     // ten rows tall -- not twenty, which would draw a tall rectangle.
-    expect(shapeRect({ x: 0, y: 0 }, { x: 19, y: 2 }, true, HALF)).toEqual(box(0, 0, 20, 10));
+    expect(shapeRect("box", { x: 0, y: 0 }, { x: 19, y: 2 }, true, HALF)).toEqual(
+      box(0, 0, 20, 10),
+    );
   });
 
   it("squares off from the taller side when that is the longer one", () => {
-    expect(shapeRect({ x: 0, y: 0 }, { x: 3, y: 9 }, true, HALF)).toEqual(box(0, 0, 20, 10));
+    expect(shapeRect("box", { x: 0, y: 0 }, { x: 3, y: 9 }, true, HALF)).toEqual(box(0, 0, 20, 10));
   });
 
   it("falls back to equal counts when a cell is as wide as it is tall", () => {
-    expect(shapeRect({ x: 2, y: 3 }, { x: 9, y: 5 }, true, 1)).toEqual(box(2, 3, 8, 8));
+    expect(shapeRect("box", { x: 2, y: 3 }, { x: 9, y: 5 }, true, 1)).toEqual(box(2, 3, 8, 8));
   });
 
   it("squares off up and to the left as readily as down and to the right", () => {
-    expect(shapeRect({ x: 20, y: 20 }, { x: 11, y: 17 }, true, HALF)).toEqual(box(11, 16, 10, 5));
+    expect(shapeRect("box", { x: 20, y: 20 }, { x: 11, y: 17 }, true, HALF)).toEqual(
+      box(11, 16, 10, 5),
+    );
   });
 
   it("squares off past the plate's edge rather than stopping at it", () => {
-    expect(shapeRect({ x: 0, y: 0 }, { x: -19, y: -2 }, true, HALF)).toEqual(box(-19, -9, 20, 10));
+    expect(shapeRect("box", { x: 0, y: 0 }, { x: -19, y: -2 }, true, HALF)).toEqual(
+      box(-19, -9, 20, 10),
+    );
   });
 
   it("collapses to the smallest square there is, which is two cells wide", () => {
     // One cell is a tall sliver; a pair side by side is as near square as
     // the grid gets.
-    expect(shapeRect({ x: 4, y: 4 }, { x: 4, y: 4 }, true, HALF)).toEqual(box(4, 4, 2, 1));
+    expect(shapeRect("box", { x: 4, y: 4 }, { x: 4, y: 4 }, true, HALF)).toEqual(box(4, 4, 2, 1));
   });
 
   it("treats a nonsense aspect as square cells rather than dividing by zero", () => {
-    expect(shapeRect({ x: 0, y: 0 }, { x: 5, y: 1 }, true, 0)).toEqual(box(0, 0, 6, 6));
+    expect(shapeRect("box", { x: 0, y: 0 }, { x: 5, y: 1 }, true, 0)).toEqual(box(0, 0, 6, 6));
+  });
+});
+
+describe("shapeRect, dragging an ellipse out from its centre", () => {
+  const HALF = 0.5;
+
+  it("mirrors the reach on both axes, so the press is the middle", () => {
+    // Three columns and two rows of travel: seven across, five down, with
+    // the cell pressed on sitting at the middle of both.
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 12 }, false, HALF)).toEqual(
+      box(7, 8, 7, 5),
+    );
+  });
+
+  it("cares how far the pointer went, not which way", () => {
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 7, y: 8 }, false, HALF)).toEqual(
+      box(7, 8, 7, 5),
+    );
+  });
+
+  it("is a single cell before the drag has gone anywhere", () => {
+    expect(shapeRect("ellipse", { x: 4, y: 4 }, { x: 4, y: 4 }, false, HALF)).toEqual(
+      box(4, 4, 1, 1),
+    );
+  });
+
+  it("reaches off the plate as freely as a box does", () => {
+    expect(shapeRect("ellipse", { x: 2, y: 2 }, { x: 9, y: 6 }, false, HALF)).toEqual(
+      box(-5, -2, 15, 9),
+    );
+  });
+
+  it("rounds a circle off to the eye, not to the cell count", () => {
+    // Eight columns of reach is four cell heights, so the vertical radius
+    // is four rows: nine deep and seventeen across.
+    expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 28, y: 21 }, true, HALF)).toEqual(
+      box(12, 16, 17, 9),
+    );
+  });
+
+  it("takes the taller reach when that is the longer one", () => {
+    expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 21, y: 24 }, true, HALF)).toEqual(
+      box(12, 16, 17, 9),
+    );
   });
 });
 

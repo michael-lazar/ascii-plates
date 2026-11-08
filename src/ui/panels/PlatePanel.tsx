@@ -113,6 +113,17 @@ export function PlatePanel(): React.ReactElement {
             />
             Show
           </label>
+        </div>
+
+        {/*
+         * Captioned and on a row of its own, so the dropdown starts where
+         * the inset fields and the colour swatches below it start. Sharing
+         * the row with the Show checkbox pushed it in by the width of that
+         * checkbox and its label, which is the one control in the fieldset
+         * that did not line up with the rest.
+         */}
+        <div className="row">
+          <span className="row-label">Style</span>
           <select
             className="grow"
             aria-label="Border style"
@@ -155,6 +166,24 @@ export function PlatePanel(): React.ReactElement {
               store.setBorderInset("y", y);
             }}
           />
+        </div>
+
+        {/*
+         * Art may be drawn over the frame and out into the margin, which
+         * means it can land there by accident too. This is the broom.
+         */}
+        <div className="row">
+          <span className="row-label" />
+          <button
+            type="button"
+            className="grow"
+            title="Erase every layer's cells on the border line and outside it"
+            onClick={() => {
+              store.clearMargin();
+            }}
+          >
+            Clear margin
+          </button>
         </div>
 
         <div className="row">

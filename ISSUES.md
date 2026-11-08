@@ -3,16 +3,218 @@
 Current work. Add items here; anything parked for later goes in
 [TODO.md](TODO.md).
 
+Always commit changes as you go.
+
 ## Open
 
-- There is a bug when drawing wide characters like emojis using the brush. When moving left/right it overwrites the trail and erases the line as it moves.
+- For the selection text in the footer, instead of "none", it should say "no selection"
+- When I use the shape tools, it should not show the character and the outline under my cursor. This looks weird for example with an ellipse where my cursor position is not actually in the path of the ellipse.
+- For ellipse, the "drag is the radius" seems to be incorrect, as the circle outline is smaller than where my cursor reaches. Maybe a pixel versus character disparity?
+- There are still two "toggle fullscreen" options, with different keyboard shortcuts? One has a globe next to it and one has crtl+command.
 
 Not yet but likely next
 
+- I want a toggle to view the character picker characters a 2x size so they are easier to see.
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
 - Docking with the tabs on the left. Each tab should have the ability to be dragged out and undocked, and dragged back in to redock.
+- I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
 
 ## Done
+
+- **The scrollbar is part of the frame, and its gutter is always there.**
+  Opening the last panel on the right summoned a scrollbar, which took its
+  width out of the panels and shifted every row in the column sideways at
+  exactly the moment there was most to look at. The sidebar and the
+  character grid are `overflow: scroll` now, so the gutter is reserved
+  whether or not anything needs it -- and since the bar is permanent it had
+  to stop looking borrowed. It is drawn in the chrome's own three greys: a
+  dithered track, a raised thumb and a square button with a triangle at
+  each end, which is the scrollbar the rest of this window was designed
+  beside.
+
+- **The marquee in the footer means there is a selection.** It was shown
+  muted the rest of the time, which is a picture of a selection that is not
+  there. It is hidden instead, and its space is held, so nothing after it
+  moves as one comes and goes.
+
+- **The current character sits on white.** Most of what gets picked out of
+  the catalogue is emoji, and an emoji is a small colour picture drawn to be
+  read on a light page; several of them all but disappear against the
+  frame's mid grey. The readout is a white field the height of the cell,
+  which is also the box the glyph is seated in, so the measuring that keeps
+  a tall rule clear of the edges still measures the right thing.
+
+- **A shape's guide runs through its cells, not around them.** The dashed
+  rectangle and ellipse were drawn on the bounding box, half a cell clear of
+  every glyph they were describing -- which read as a second, larger shape
+  hung around the first. They are inset by that half cell on all four sides
+  now, so the guide passes along the marks themselves, the way the line
+  tool's dashed run already did.
+
+- **The ellipse is dragged out from its centre.** A rectangle is named by
+  two opposite corners, so that is how it is dragged; an ellipse is named by
+  a centre and two radii, and nobody thinks of a circle as the thing
+  inscribed in a square they have not drawn yet. The press sets the middle
+  and the drag is the radius, growing the shape outwards on all four sides
+  at once -- which also makes every ellipse an odd number of cells across
+  and down, the only arrangement in which a circle has a cell at its
+  middle. A circle far bigger than the plate is still drawn by pressing off
+  the sheet and dragging; shift still squares it to the eye.
+
+- **One Toggle Full Screen, and it is ours.** Dropping ours on macOS was
+  the wrong half of the fix: AppKit adds an "Enter Full Screen" to whichever
+  menu is called View -- or, failing that, to Window -- which left the
+  item's wording, its position and its shortcut to the system, and still
+  produced two rows that do the same thing. Electron used to switch that
+  insertion off and stopped doing so; the main process throws the same
+  switch by hand before the menu is built. The template then supplies the
+  only one there is, on every platform.
+
+- **Picking a character reaches for the brush from anywhere it would do
+  nothing.** It was Type alone that handed over. In the eraser, the crop
+  tool, the dropper or the stamp the click loaded a brush that nothing was
+  about to use, so it appeared to do nothing at all. The brush, the line,
+  the two shapes and the fill all write the current character, and keep
+  their place.
+
+- **Five border styles, where there were twelve.** The three dashed weights
+  and the heavy dashed one were four ways of drawing the same broken line,
+  and at a plate's size nobody is choosing between a two-dash and a
+  four-dash rule. Block and Shade were a solid bar rather than a rule, which
+  is a thing to draw rather than a frame to set something in. Blank was a
+  border that is not there, which the Show checkbox already says more
+  plainly. What is left is light, rounded, double, heavy and the ASCII
+  fallback. A plate saved with one of the old ids still opens, framed in
+  Single.
+
+- **The border style sits in the same column as everything under it.** It
+  shared its row with the Show checkbox, which pushed the dropdown in by the
+  width of that checkbox and its caption -- the one control in the fieldset
+  that did not line up with the inset fields and the colour swatches. Show
+  has a row of its own and the dropdown has the caption "Style".
+
+- **The character picker lays out again after being collapsed.** The column
+  count is `floor(width / cell)` of the frame's measured width, and the
+  observer doing that measuring was set up once, on the frame that happened
+  to be mounted at the time. Collapsing the panel unmounts that frame --
+  which reports a width of zero on its way out and then never reports
+  anything again -- and expanding it builds a new one nobody was watching.
+  Zero width is one column, so the picker came back showing a single
+  character per row, centred. The observer follows the element now.
+
+- **Art is drawn over the border, not under it.** Letting a stroke cross
+  the frame was only half the job: the overlay was still painted last, so
+  the border came back over the top of whatever had just been drawn on it
+  and the stroke appeared to stop dead at the frame. The overlay is a
+  layer at the bottom of the stack now, which is the same rule the real
+  layers follow -- it shows wherever nothing has been drawn on top of it,
+  and gives way where something has. A wide glyph straddling the border
+  keeps both of its halves, which is the one arrangement that cannot
+  leave half a glyph behind.
+
+- **Tall characters in the footer have room around them.** The box-drawing
+  rules and the block elements are drawn to tile, so their ink runs the
+  full height of the line and past it: a light vertical is fifteen pixels
+  of ink in a fifteen-pixel readout, wedged against both edges. Each
+  character is measured and seated with two clear pixels above and below
+  -- scaled down only if its ink will not fit, and nudged only if it sits
+  off the baseline far enough to touch at one end. An ordinary letter is
+  left at its own size and in its own place. Nudged rather than centred
+  on its ink, because the height a mark sits at is part of what it is:
+  centring would draw the upper and lower eighth blocks as the same
+  picture.
+
+- **A stroke keeps its stride across the whole drag.** A double-width
+  brush steps two columns at a time, and the rule for that lived inside
+  one call to `paintRun` -- but a stroke is not one call. It is a press
+  and then a pointer move for every cell the hand crosses, and each of
+  those started the count again, re-anchoring the glyph one column along
+  and detaching the one just placed. Drag an emoji sideways and it
+  unpicked its own trail behind it. The phase is carried on the drag now,
+  a row at a time, so the next event knows what the last one left
+  straddling the column it is about to write.
+
+- **The pointer is a crosshair over the artwork.** The arrow is a solid
+  wedge a cell or two across, which on this grid hides the cell it is
+  aimed at. A crosshair is two hairlines with the hot spot in the gap
+  between them. Type keeps the I-beam, panning keeps the hand.
+
+- **A preview is what will be there, not a ghost of it.** The brush, the
+  line, the shapes and the stamp all drew at two-thirds opacity over
+  whatever was underneath, so a character was previewed half-transparent
+  and laid over the glyph it was about to replace. Every preview cell now
+  repaints the columns it covers first -- in its own background, or in
+  the composited one where it has none of its own -- and draws solid.
+
+- **"All" is all of them.** It was the first six hundred, which is a
+  sample with a misleading name. The cap is gone and the grid builds only
+  the rows scrolled into view, held in place by a spacer the height of the
+  whole list: 9,713 characters on this machine, with about a hundred and
+  twenty buttons in the DOM. Measuring a catalogue never measured before
+  takes a second or two -- every character has to be drawn to find out
+  whether the machine can draw it -- so the count line says "Measuring…"
+  while it does, and the answer is remembered, which makes every switch
+  after the first one instant.
+
+- **The chosen character in the palette has a ring, not a shadow.** The
+  chrome's pressed-button bevel outranked the cell's own rule, and a dark
+  inset along two sides of a nineteen-pixel cell does not read as pressed.
+  It reads as a drop shadow under one character.
+
+- **Refresh is a button beside the font list.** It was a full-width
+  button underneath, captioned with what it did over again. The tally it
+  reported -- "81 monospaced of 363 installed" -- described the machine's
+  font folder rather than the list below it, and the list repopulating is
+  the only confirmation the read ever needed. Failures are still said.
+
+- **"Reset font" says what it resets.** It is the family, the size, the
+  spacing and the line height, which is now a fieldset called Font with
+  "Reset font settings" at the foot of it.
+
+- **Picking a character reaches for the brush.** Choosing one out of the
+  catalogue is something you do in order to draw with it, and in the Type
+  tool it loaded a brush that the tool then did not use -- so the click
+  appeared to do nothing. Only Type switches: fill and the shapes all
+  write the current character too.
+
+- **Zoom is out of the font group.** It is a property of the view, not of
+  the type, and it was sitting in the row with the line height. It stays
+  in the View panel, below the Font fieldset.
+
+- **The hint at the foot of the window is centred and whole.** The cell
+  was the one in the bar laid out as a block rather than a flex line, to
+  get the ellipsis, and that cost it the vertical centring every other
+  cell has -- which in a bar this short sliced the descenders off. The
+  clipping moved to a span inside it.
+
+- **The colour slots are shown, not named.** "default/none" names the
+  mechanism; the two chips beside it already say what the brush paints.
+
+- **The current character sits in the middle of its box**, as does the
+  pair of colour chips.
+
+- **A selection is marked with the marquee, not with "sel".** The same
+  dashed rectangle the Select tool's own button carries. It stays put,
+  muted, when there is no selection, so the cells after it do not shift.
+
+- **Art may be drawn over the border and out into the margin.** The
+  margin was fenced off on the grounds that it belongs to the title and
+  the caption, which also ruled out a drawing that breaks its own frame --
+  and that is a thing a plate does. The fence is gone, and the Plate panel
+  has Clear Margin: one press erases every layer's cells on the border
+  line and outside it, in one undo step.
+
+- **One Toggle Full Screen.** AppKit puts its own "Enter Full Screen" into
+  any menu called View, so ours made two of them. Dropped on macOS, kept
+  on Windows and Linux, where nothing supplies it.
+
+- **The macOS emoji picker reaches the canvas.** Emoji & Symbols does not
+  send keystrokes; it sends an insertion to whatever holds the focus, and
+  a canvas is not something anything can be inserted into, so picking an
+  emoji did nothing at all. A one-pixel field over the canvas takes the
+  focus instead and hands on whatever turns up in it. It is marked so the
+  editor's own key handling does not mistake it for somewhere prose is
+  being typed.
 
 - **A mark that has to be seen is the inverse of what it is on.** The tool
   cursor, the dashed outline of a line, box or ellipse in progress, the

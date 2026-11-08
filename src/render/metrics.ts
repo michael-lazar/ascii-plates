@@ -107,6 +107,112 @@ export function isMonospaced(family: string, measurer: TextMeasurer): boolean {
   );
 }
 
+/**
+ * A canvas kept for measuring glyphs, or null where there is none.
+ *
+ * One context for the whole module: creating a canvas per measurement is
+ * the expensive part, and nothing here keeps state between calls beyond
+ * the font, which every caller sets.
+ */
+let inkContext: CanvasRenderingContext2D | null | undefined;
+
+function measuringContext(): CanvasRenderingContext2D | null {
+  if (inkContext === undefined) {
+    inkContext =
+      typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+  }
+  return inkContext;
+}
+
+/** Where one glyph's ink falls, and where its face puts the baseline. */
+export interface GlyphBox {
+  /** The glyph's own ink, above and below the baseline. */
+  ascent: number;
+  descent: number;
+  /** The face's ascent and descent, which are what fix the baseline. */
+  faceAscent: number;
+  faceDescent: number;
+}
+
+/**
+ * Measure one glyph, or null where the measurement cannot be trusted.
+ *
+ * The inked bounding box rather than the em square or the advance, which
+ * is the only way to find out that a box-drawing rule is drawn taller
+ * than the line it sits on -- they are meant to tile, so they run from
+ * one cell's edge into the next. Null where there is no canvas, or where
+ * the engine does not report the bounding box; callers then leave the
+ * glyph alone rather than move it on a guess.
+ */
+export function measureGlyph(char: string, fontSize: number, fontFamily: string): GlyphBox | null {
+  if (char === "") return null;
+  const ctx = measuringContext();
+  if (!ctx) return null;
+
+  ctx.font = `${fontSize}px ${fontFamily}`;
+  const m = ctx.measureText(char);
+  const box = {
+    ascent: m.actualBoundingBoxAscent,
+    descent: m.actualBoundingBoxDescent,
+    faceAscent: m.fontBoundingBoxAscent,
+    faceDescent: m.fontBoundingBoxDescent,
+  };
+  const usable = Object.values(box).every((v) => typeof v === "number" && Number.isFinite(v));
+  if (!usable) return null;
+  return box.ascent + box.descent > 0 ? box : null;
+}
+
+/** How to seat a glyph: scale it by this, then shift it down by that. */
+export interface GlyphSeat {
+  scale: number;
+  /** Pixels, positive downward, applied after the scale. */
+  shift: number;
+}
+
+export const GLYPH_SEAT_AS_IS: GlyphSeat = { scale: 1, shift: 0 };
+
+/**
+ * Seat a glyph in a box of its own with a clear margin around it.
+ *
+ * Two separate things go wrong in a readout only a few pixels tall. The
+ * box-drawing rules and the block elements are drawn to tile, so their
+ * ink is taller than the line box and runs past both edges -- those are
+ * scaled down, and only as far as they have to be, so an ordinary letter
+ * keeps its size. And a glyph that sits off the baseline -- a descender,
+ * or a one-eighth block hugging the floor of its cell -- can clear the
+ * margin at one end and not the other, so it is nudged, again only as
+ * far as it has to be.
+ *
+ * Nudged rather than centred on its ink: in this editor the height a
+ * mark sits at is part of what it is, and centring would make the upper
+ * and lower eighth blocks the same picture.
+ *
+ * `line` is the height of the line box the glyph is laid out in, which
+ * is the font size wherever the line height is 1.
+ */
+export function seatGlyph(
+  glyph: GlyphBox,
+  line: number,
+  height: number,
+  margin: number,
+): GlyphSeat {
+  const ink = glyph.ascent + glyph.descent;
+  const room = Math.max(0, height - margin * 2);
+  const scale = ink > room && ink > 0 ? room / ink : 1;
+
+  // The line box is centred in the height, and the scale is taken about
+  // its centre, so the ink's own centre moves with it.
+  const baseline = (line - (glyph.faceAscent + glyph.faceDescent)) / 2 + glyph.faceAscent;
+  const inkCentre = baseline - glyph.ascent + ink / 2;
+  const centre = height / 2 + (inkCentre - line / 2) * scale;
+
+  const top = centre - (ink * scale) / 2;
+  const bottom = height - (centre + (ink * scale) / 2);
+  if (top < margin) return { scale, shift: margin - top };
+  if (bottom < margin) return { scale, shift: bottom - margin };
+  return { scale, shift: 0 };
+}
+
 /** The glyph measured to derive the cell width; any ASCII one will do. */
 const REFERENCE_GLYPH = "0";
 

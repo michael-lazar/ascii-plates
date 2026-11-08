@@ -11,11 +11,16 @@ import type { Transaction } from "@/core/history";
 import { strokeCells } from "@/core/nib";
 import {
   copySelection,
+  EMPTY_PHASE,
   eraseCell,
   eraseSelection,
   floodFill,
   type PaintContext,
+  paintCell,
   paintRun,
+  type RunPhase,
+  runPhase,
+  runPositions,
   sampleCell,
   stampGrid,
 } from "@/core/paint";
@@ -100,12 +105,9 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       const ctx = store.context();
 
       // Shift extends a stroke from the cursor, like a terminal editor.
-      if (info.shiftKey) {
-        strokeBetween(store, tx, ctx, state.cursor, cell, eraseTool);
-      } else {
-        paintAt(store, tx, ctx, cell, eraseTool);
-      }
-      store.set({ drag: { kind: "paint", last: cell, erasing: eraseTool } });
+      const from = info.shiftKey ? state.cursor : cell;
+      const phase = strokeBetween(store, tx, ctx, from, cell, eraseTool, EMPTY_PHASE);
+      store.set({ drag: { kind: "paint", last: cell, erasing: eraseTool, phase } });
       store.setCursor(cell.x, cell.y);
       return;
     }
@@ -230,9 +232,19 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       if (cell.x === drag.last.x && cell.y === drag.last.y) return;
       const tx = store.stroke();
       if (!tx) return;
-      // Join to the previous cell so a fast drag leaves no gaps.
-      strokeBetween(store, tx, store.context(), drag.last, cell, drag.erasing);
-      store.set({ drag: { ...drag, last: cell } });
+      // Join to the previous cell so a fast drag leaves no gaps, carrying
+      // the phase so a wide glyph is not re-anchored one column along --
+      // which would detach the one just placed and unpick the trail.
+      const phase = strokeBetween(
+        store,
+        tx,
+        store.context(),
+        drag.last,
+        cell,
+        drag.erasing,
+        drag.phase,
+      );
+      store.set({ drag: { ...drag, last: cell, phase } });
       return;
     }
 
@@ -323,7 +335,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "line": {
       store.set({ drag: null });
       const drawn = store.edit(drag.erasing ? "Erase line" : "Line", (tx, ctx) => {
-        strokeBetween(store, tx, ctx, drag.from, cell, drag.erasing);
+        strokeBetween(store, tx, ctx, drag.from, cell, drag.erasing, EMPTY_PHASE);
       });
       if (drawn && !drag.erasing) store.noteBrushPlaced();
       return;
@@ -332,7 +344,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "shape": {
       store.set({ drag: null });
       const corner = clampToShapeReach(info.cell, plate.width, plate.height);
-      const rect = shapeRect(drag.from, corner, info.shiftKey, drag.aspect);
+      const rect = shapeRect(drag.shape, drag.from, corner, info.shiftKey, drag.aspect);
       const points = shapeStrokePoints(
         drag.shape,
         state.shapeStyle,
@@ -463,16 +475,15 @@ function beginMove(store: EditorStore, cell: Point): void {
   });
 }
 
-function paintAt(
-  store: EditorStore,
-  tx: Transaction,
-  ctx: PaintContext,
-  cell: Point,
-  erasing: boolean,
-): void {
-  strokeBetween(store, tx, ctx, cell, cell, erasing);
-}
-
+/**
+ * Paint one leg of a stroke, and report where it left off.
+ *
+ * Each cell takes the brush composed against whatever is already there, so
+ * a recolour stroke keeps the characters it passes over, and the run steps
+ * over the second column of a double-width glyph. The phase goes in and
+ * comes back out because a stroke spans many pointer events and that
+ * stepping has to span them too.
+ */
 function strokeBetween(
   store: EditorStore,
   tx: Transaction,
@@ -480,16 +491,16 @@ function strokeBetween(
   from: Point,
   to: Point,
   erasing: boolean,
-): void {
+  phase: RunPhase,
+): RunPhase {
   const points = strokeCells(from, to, store.getState().toolSize);
   if (erasing) {
     for (const p of points) eraseCell(tx, ctx, p.x, p.y);
-    return;
+    return phase;
   }
-  // Each cell takes the brush composed against whatever is already there,
-  // so a recolour stroke keeps the characters it passes over. paintRun
-  // steps over the second column of a double-width glyph.
-  paintRun(tx, ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)));
+  const spots = runPositions(ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)), phase);
+  for (const spot of spots) paintCell(tx, ctx, spot.x, spot.y, spot.cell);
+  return runPhase(spots, phase);
 }
 
 function inPlate(point: Point, width: number, height: number): boolean {

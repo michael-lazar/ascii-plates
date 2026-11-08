@@ -8,12 +8,14 @@ import {
   DEFAULT_FONT,
   fitZoom,
   fontString,
+  type GlyphBox,
   gridPixelSize,
   isMonospaced,
   MAX_ZOOM,
   MIN_ZOOM,
   measureCell,
   pixelToCell,
+  seatGlyph,
   type TextMeasurer,
   type Viewport,
   zoomAt,
@@ -232,5 +234,81 @@ describe("fitZoom", () => {
 
   it("stays within the zoom range", () => {
     expect(fitZoom(1000, 1000, metrics, 100, 100)).toBe(MIN_ZOOM);
+  });
+});
+
+describe("seatGlyph", () => {
+  /**
+   * Menlo at 12px, which is what the status bar is set in. The face runs
+   * from 11.17 above the baseline to 3.5 below it.
+   */
+  const FACE = { faceAscent: 11.17, faceDescent: 3.5 };
+  const LINE = 12;
+  const HEIGHT = 15;
+  const MARGIN = 2;
+
+  function seat(glyph: Partial<GlyphBox>) {
+    return seatGlyph({ ...FACE, ascent: 0, descent: 0, ...glyph }, LINE, HEIGHT, MARGIN);
+  }
+
+  /** Where the ink lands in the cell once the seat is applied. */
+  function gaps(glyph: Partial<GlyphBox>) {
+    const box = { ...FACE, ascent: 0, descent: 0, ...glyph };
+    const { scale, shift } = seatGlyph(box, LINE, HEIGHT, MARGIN);
+    const ink = (box.ascent + box.descent) * scale;
+    const baseline = (LINE - (box.faceAscent + box.faceDescent)) / 2 + box.faceAscent;
+    const inkCentre = baseline - box.ascent + (box.ascent + box.descent) / 2;
+    const centre = HEIGHT / 2 + (inkCentre - LINE / 2) * scale + shift;
+    return { top: centre - ink / 2, bottom: HEIGHT - (centre + ink / 2) };
+  }
+
+  it("leaves an ordinary letter exactly as it is", () => {
+    // A cap-height "A": well inside the box at both ends already.
+    expect(seat({ ascent: 8.75, descent: 0 })).toEqual({ scale: 1, shift: 0 });
+  });
+
+  it("shrinks ink taller than the box will hold", () => {
+    // A light vertical, drawn to tile, is taller than the line it sits on.
+    const { scale } = seat({ ascent: 11.67, descent: 3.62 });
+    expect(scale).toBeCloseTo((HEIGHT - MARGIN * 2) / 15.29, 5);
+  });
+
+  it("shrinks it no further than it has to", () => {
+    const { scale } = seat({ ascent: 11.67, descent: 3.62 });
+    const ink = 15.29 * scale;
+    expect(ink).toBeCloseTo(HEIGHT - MARGIN * 2, 5);
+  });
+
+  it("clears the margin at both ends, whatever the glyph", () => {
+    const glyphs: Array<Partial<GlyphBox>> = [
+      { ascent: 11.67, descent: 3.62 }, // a light vertical
+      { ascent: 9.23, descent: 3 }, // a full block
+      { ascent: 8.75, descent: 0 }, // "A"
+      { ascent: 6.72, descent: 2.58 }, // "g", which hangs below the line
+      { ascent: -2.5, descent: 4.03 }, // the lower eighth block, on the floor
+      { ascent: 11.17, descent: -9.64 }, // the upper eighth block, at the top
+      { ascent: 13, descent: 4 }, // an emoji, taller than everything
+    ];
+    for (const glyph of glyphs) {
+      const { top, bottom } = gaps(glyph);
+      expect(top).toBeGreaterThanOrEqual(MARGIN - 0.001);
+      expect(bottom).toBeGreaterThanOrEqual(MARGIN - 0.001);
+    }
+  });
+
+  it("keeps a high mark above a low one rather than centring both", () => {
+    // The eighth blocks are the same shape at different heights, and the
+    // height is what tells them apart.
+    const high = gaps({ ascent: 11.17, descent: -9.64 });
+    const low = gaps({ ascent: -2.5, descent: 4.03 });
+    expect(high.top).toBeLessThan(low.top);
+  });
+
+  it("nudges only as far as the margin needs", () => {
+    // "g" clears the top easily and comes up just short at the bottom.
+    const { scale, shift } = seat({ ascent: 6.72, descent: 2.58 });
+    expect(scale).toBe(1);
+    expect(shift).toBeLessThan(0);
+    expect(shift).toBeGreaterThan(-1.5);
   });
 });

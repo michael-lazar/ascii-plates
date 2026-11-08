@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import { rectSelection } from "@/core/selection";
 import { textToGrid } from "@/core/transfer";
 import { canvasContexts } from "@/test/setup";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
@@ -349,25 +350,37 @@ describe("CanvasView", () => {
 
     it("draws no outline where the tool cannot write", () => {
       const { store } = setup();
-      store.setBorder({ enabled: true });
       store.setTool("brush");
       store.setBrushChar("#");
+      store.setSelection(rectSelection({ x: 8, y: 4, width: 4, height: 3 }, 50, 16));
       const before = outlines().length;
 
-      // Outside the border, which the title and caption own.
+      // Outside the selection, which every paint is clipped to.
       fireEvent.pointerMove(canvas(), { ...at(1, 1), pointerId: 1 });
 
       expect(outlines().length).toBe(before);
     });
 
-    it("still outlines inside the border", () => {
+    it("still outlines inside the selection", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setSelection(rectSelection({ x: 8, y: 4, width: 4, height: 3 }, 50, 16));
+      const before = outlines().length;
+
+      fireEvent.pointerMove(canvas(), { ...at(10, 5), pointerId: 1 });
+
+      expect(outlines().length).toBeGreaterThan(before);
+    });
+
+    it("outlines over the border, which is drawable now", () => {
       const { store } = setup();
       store.setBorder({ enabled: true });
       store.setTool("brush");
       store.setBrushChar("#");
       const before = outlines().length;
 
-      fireEvent.pointerMove(canvas(), { ...at(10, 6), pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(1, 1), pointerId: 1 });
 
       expect(outlines().length).toBeGreaterThan(before);
     });
@@ -473,6 +486,27 @@ describe("CanvasView", () => {
       expect(dashed.length).toBeGreaterThan(0);
     });
 
+    it("runs the box guide through the cell centres, not round the outside", () => {
+      const { store } = setup();
+      store.setTool("box");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+
+      // Two outlines are drawn: the shape's guide, then the tool cursor's
+      // own box on the cell under the pointer.
+      const rects = calls().filter((c) => c.name === "strokeRect");
+      const [x, y, width, height] = rects.at(-2)!.args as number[];
+      // The corners sit on the middles of the first and last cells, a half
+      // cell in from the bounding box on every side -- snapped to the pixel
+      // grid, since a hairline drawn between two pixels covers neither.
+      const hairline = (value: number) => Math.round(value) + 0.5;
+      expect(x).toBe(hairline(1.5 * CELL_WIDTH));
+      expect(y).toBe(hairline(1.5 * CELL_HEIGHT));
+      expect(x! + width!).toBe(hairline(6.5 * CELL_WIDTH));
+      expect(y! + height!).toBe(hairline(4.5 * CELL_HEIGHT));
+    });
+
     it("traces an ellipse as a curve rather than as a rectangle", () => {
       const { store } = setup();
       store.setTool("ellipse");
@@ -564,14 +598,12 @@ describe("CanvasView", () => {
 
     it("ghosts only the part that would actually land", () => {
       const { store } = setup();
-      store.setBorder({ enabled: true });
       loadClipboard(store, "%");
       store.setTool("stamp");
 
-      // Straddling the border's top-left corner, which sits four columns
-      // and two rows in: art is confined inside it, so of the four cells
-      // only the one past both edges is really going to be written.
-      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+      // Hung off the bottom-right corner of the plate: of the block's four
+      // cells only the one still on the canvas is going to be written.
+      fireEvent.pointerMove(canvas(), { ...at(49, 15), pointerId: 1 });
 
       const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
       expect(drawn.filter((t) => t === "%").length).toBe(1);
@@ -585,6 +617,41 @@ describe("CanvasView", () => {
       fireEvent.pointerMove(canvas(), { ...at(8, 5), pointerId: 1 });
 
       expect(canvasContexts.at(-1)!.fillTexts.length).toBe(before);
+    });
+  });
+
+  describe("the system character palette", () => {
+    function entry(): HTMLInputElement {
+      return document.querySelector("[data-canvas-entry]") as HTMLInputElement;
+    }
+
+    it("takes the focus when the canvas is pressed", () => {
+      setup();
+
+      fireEvent.pointerDown(canvas(), { ...at(3, 2), button: 0, pointerId: 1 });
+
+      // macOS inserts an emoji into whatever is focused, and a canvas is
+      // not something anything can be inserted into.
+      expect(document.activeElement).toBe(entry());
+    });
+
+    it("writes what is inserted into it onto the plate", () => {
+      const { store } = setup();
+      store.setCursor(4, 1);
+
+      // What Emoji & Symbols does: an insertion, with no key press.
+      fireEvent.input(entry(), { target: { value: "🌊" } });
+
+      expect(layerCharAt(4, 1)).toBe("🌊");
+    });
+
+    it("empties itself, so the next insertion is not a repeat", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      fireEvent.input(entry(), { target: { value: "★" } });
+
+      expect(entry().value).toBe("");
     });
   });
 

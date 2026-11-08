@@ -347,10 +347,19 @@ describe("box and ellipse tools", () => {
     expect(rows(store)).toEqual([".aaa..", ".aaa..", ".aaa.."]);
   });
 
-  it("draws an ellipse inside the box it was dragged out in", () => {
+  it("draws an ellipse around the cell the drag began in", () => {
     const store = setup(7, 5);
     store.setTool("ellipse");
-    drag(store, [0, 0], [6, 4]);
+    // The press is the centre and the drag is the radius, so this is three
+    // columns and two rows of reach: seven across and five down.
+    drag(store, [3, 2], [6, 4]);
+    expect(rows(store)).toEqual([".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."]);
+  });
+
+  it("grows an ellipse outwards whichever way the drag went", () => {
+    const store = setup(7, 5);
+    store.setTool("ellipse");
+    drag(store, [3, 2], [0, 0]);
     expect(rows(store)).toEqual([".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."]);
   });
 
@@ -385,9 +394,10 @@ describe("box and ellipse tools", () => {
   it("draws the arc of a circle that is mostly off the plate", () => {
     const store = setup(8, 4);
     store.setTool("ellipse");
-    drag(store, [1, 1], [20, 10]);
-    // The left shoulder of an ellipse two and a half plates wide.
-    expect(rows(store)).toEqual(["........", ".......a", "....aaa.", "..aa...."]);
+    // Centred ten rows below the plate, with a radius of thirteen: what
+    // crosses the canvas is the shoulder of a circle far bigger than it.
+    drag(store, [0, 14], [13, 1]);
+    expect(rows(store)).toEqual(["........", "aaaa....", "....aaa.", ".......a"]);
   });
 
   it("erases on the right button instead of drawing", () => {
@@ -998,6 +1008,29 @@ describe("double-width brush strokes", () => {
     pointerMove(store, at(8, 0));
     pointerUp(store, at(8, 0));
     expect(row(store, 0)).toBe("🌊>🌊>🌊>🌊>🌊>..");
+  });
+
+  it("keeps its stride when the drag arrives one cell at a time", () => {
+    // A pointer reports every cell it crosses, so the stride has to hold
+    // across events: resetting it on each one re-anchored the glyph a
+    // single column along, which detached the one just placed.
+    const store = setup(12, 1);
+    store.setTool("brush");
+    store.setBrushChar("🌊");
+    pointerDown(store, at(0, 0));
+    for (let x = 1; x <= 8; x++) pointerMove(store, at(x, 0));
+    pointerUp(store, at(8, 0));
+    expect(row(store, 0)).toBe("🌊>🌊>🌊>🌊>🌊>..");
+  });
+
+  it("keeps its stride dragging leftwards one cell at a time", () => {
+    const store = setup(12, 1);
+    store.setTool("brush");
+    store.setBrushChar("🌊");
+    pointerDown(store, at(10, 0));
+    for (let x = 9; x >= 2; x--) pointerMove(store, at(x, 0));
+    pointerUp(store, at(2, 0));
+    expect(row(store, 0)).toBe("..🌊>🌊>🌊>🌊>🌊>");
   });
 
   it("restarts the stride when the stroke changes row", () => {

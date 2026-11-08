@@ -126,6 +126,13 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Show Grid", accelerator: "CmdOrCtrl+'", command: "toggleGrid" },
       { label: "Show Guides", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
+      // One full-screen item, on every platform, and it is ours.
+      //
+      // AppKit inserts an "Enter Full Screen" of its own into whichever menu
+      // is called View, which is why this was dropped on macOS -- but that
+      // left the item's wording, its position and its shortcut up to the
+      // system. The main process switches the insertion off instead (see
+      // `NSFullScreenMenuItemEverywhere` there), so this is the only one.
       separator,
       { role: "togglefullscreen" },
       ...(isDev ? [separator, { role: "reload" }, { role: "toggleDevTools" }] : []),

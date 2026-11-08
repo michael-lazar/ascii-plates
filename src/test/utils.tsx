@@ -173,10 +173,9 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
 /**
  * Turn the border off, so a test can draw anywhere on the plate.
  *
- * Art is confined to the border's interior, which is right for the editor
- * but makes every coordinate in a test about something else depend on the
- * default inset. Tests that are actually about the confinement keep the
- * border on and say so.
+ * The border is an overlay drawn on top of every layer, so with it shown
+ * a test asserting on what is at a cell has to know where the frame falls.
+ * Tests that are actually about the border turn it back on and say so.
  */
 export function drawAnywhere(): void {
   store.setBorder({ enabled: false });

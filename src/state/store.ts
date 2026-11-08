@@ -38,7 +38,6 @@ import {
   type BorderSpec,
   compositePlate,
   createPlate,
-  drawableRect,
   findLayer,
   type Plate,
   plateBorderRect,
@@ -63,7 +62,14 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import { loadPreferences, savePreferences } from "@/state/persistence";
-import type { ApplyFlags, EditorState, Point, Preferences, ToolId } from "@/state/types";
+import {
+  type ApplyFlags,
+  type EditorState,
+  type Point,
+  type Preferences,
+  type ToolId,
+  writesBrushChar,
+} from "@/state/types";
 
 type Listener = () => void;
 
@@ -305,6 +311,22 @@ export class EditorStore {
     this.set({ brush: { ...this.state.brush, char } });
   }
 
+  /**
+   * Load the brush from the picker, and reach for the brush with it.
+   *
+   * Choosing a character out of the catalogue is a thing you do in order
+   * to draw with it, so a tool that would not write it hands over to the
+   * one that will. In the eraser, the crop tool or the dropper the click
+   * otherwise loaded a brush nothing was about to use, and so appeared to
+   * do nothing at all until you noticed the readout had changed. The
+   * brush, the line, the shapes and the fill all write the current
+   * character, and keep their place.
+   */
+  chooseBrushChar(char: string): void {
+    this.setBrushChar(char);
+    if (!writesBrushChar(this.state.tool)) this.setTool("brush");
+  }
+
   setBrushColor(role: "fg" | "bg", color: ColorRef): void {
     this.set({ brush: { ...this.state.brush, [role]: color } });
   }
@@ -346,19 +368,14 @@ export class EditorStore {
   // ----------------------------------------------------------------- cursor
 
   /**
-   * Move the text cursor, keeping it where typing can land.
+   * Move the text cursor, keeping it on the canvas.
    *
-   * Clamping to the drawable region rather than the canvas means the caret
-   * never sits somewhere that silently swallows every keystroke.
+   * It used to be held inside the border as well, so the caret could never
+   * sit somewhere that silently swallowed every keystroke. Typing in the
+   * margin now lands, so the canvas is the only edge left.
    */
   setCursor(x: number, y: number): void {
-    const area = drawableRect(this.state.plate);
-    this.set({
-      cursor: {
-        x: Math.max(area.x, Math.min(area.x + area.width - 1, x)),
-        y: Math.max(area.y, Math.min(area.y + area.height - 1, y)),
-      },
-    });
+    this.set({ cursor: clampPoint({ x, y }, this.state.plate) });
   }
 
   moveCursor(dx: number, dy: number): void {
@@ -604,6 +621,11 @@ export class EditorStore {
   cropToBorder(): void {
     this.replacePlate(ops.cropToBorder(this.state.history, this.state.plate));
     this.set({ selection: null });
+  }
+
+  /** Sweep every layer clear of the border line and the margin around it. */
+  clearMargin(): void {
+    this.replacePlate(ops.clearMargin(this.state.history, this.state.plate));
   }
 
   /** Swap in a plate that may be a different size. */

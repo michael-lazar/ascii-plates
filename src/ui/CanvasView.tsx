@@ -19,7 +19,7 @@ import {
   pointerUp,
 } from "@/state/interactions";
 import { type ToolId, usesToolSize } from "@/state/types";
-import { isTextEntry } from "@/ui/dom";
+import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 
 /** Wheel delta that corresponds to one doubling of zoom. */
@@ -57,6 +57,7 @@ export function CanvasView(): React.ReactElement {
   const store = useStore();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const entryRef = useRef<HTMLInputElement>(null);
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
   const caretOnRef = useRef(true);
@@ -126,11 +127,12 @@ export function CanvasView(): React.ReactElement {
     const metrics = measureCell(prefs.font, ctx);
     const theme = getTheme(plate.themeId);
     const guide = prefs.showGuides && !plate.border.enabled ? store.borderRect() : null;
+    const composited = store.composited();
 
     renderScene(
       ctx as unknown as Canvas2D,
       {
-        grid: store.composited(),
+        grid: composited,
         theme,
         metrics,
         viewport,
@@ -152,6 +154,9 @@ export function CanvasView(): React.ReactElement {
       viewport,
       paint: store.context(),
       cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
+      // The scene as drawn, which is what a preview cell with a
+      // transparent slot would end up showing through to.
+      under: (x, y) => getCell(composited, x, y),
       shapeStyle: state.shapeStyle,
       toolSize: state.toolSize,
     };
@@ -307,7 +312,9 @@ export function CanvasView(): React.ReactElement {
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (event.button === 2 && event.ctrlKey) return; // leave the context menu alone
     event.currentTarget.setPointerCapture(event.pointerId);
-    containerRef.current?.focus();
+    // The entry field, not the container: it is what the system character
+    // palette inserts into, and it has to hold the focus to receive that.
+    entryRef.current?.focus();
     pointerDown(store, describe(event));
   };
 
@@ -351,6 +358,7 @@ export function CanvasView(): React.ReactElement {
     <div
       ref={containerRef}
       className="canvas-area"
+      data-tool={state.tool}
       data-panning={state.tool === "pan" || drag?.kind === "pan" ? "" : undefined}
       // The canvas is an editing surface: it has to take focus to receive
       // typing, so it belongs in the tab order despite not being a control.
@@ -358,6 +366,11 @@ export function CanvasView(): React.ReactElement {
       tabIndex={0}
       role="application"
       aria-label="Plate canvas"
+      onFocus={(event) => {
+        // Reached by Tab rather than by a click: pass it on, so focus
+        // always ends up where an insertion can land.
+        if (event.target === event.currentTarget) entryRef.current?.focus();
+      }}
     >
       <canvas
         ref={canvasRef}
@@ -373,6 +386,34 @@ export function CanvasView(): React.ReactElement {
         onWheel={handleWheel}
         onContextMenu={(event) => {
           event.preventDefault();
+        }}
+      />
+      {/*
+       * Where the system character palette puts what it inserts.
+       *
+       * macOS's Emoji & Symbols window does not send keystrokes. It sends
+       * an insertion to whatever holds the focus, and a canvas is not
+       * something anything can be inserted into, so picking an emoji did
+       * nothing at all. This field is insertable-into: it takes the focus
+       * the canvas would otherwise hold, and hands straight on to the
+       * plate whatever turns up in it. Every key the editor cares about is
+       * handled and prevented before it can reach here, so what is left is
+       * exactly the insertions.
+       */}
+      <input
+        ref={entryRef}
+        className="canvas-entry"
+        {...{ [CANVAS_ENTRY_ATTR]: "" }}
+        aria-hidden="true"
+        tabIndex={-1}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        onInput={(event) => {
+          const text = event.currentTarget.value;
+          event.currentTarget.value = "";
+          if (text !== "") store.typeText(text);
         }}
       />
     </div>
