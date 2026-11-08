@@ -7,7 +7,6 @@ Always commit changes as you go.
 
 ## Open
 
-
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
