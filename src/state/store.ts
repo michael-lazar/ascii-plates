@@ -61,11 +61,14 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
+import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import {
   type ApplyFlags,
+  type DockTarget,
   type EditorState,
   keepsSelection,
+  type PanelId,
   type Point,
   type Preferences,
   type ToolId,
@@ -101,6 +104,7 @@ function initialState(prefs: Preferences): EditorState {
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
     prefs,
+    docking: null,
     message: "",
   };
 }
@@ -960,6 +964,72 @@ export class EditorStore {
 
   toggleGuides(): void {
     this.updatePrefs({ showGuides: !this.state.prefs.showGuides });
+  }
+
+  // ----------------------------------------------------------------- panels
+
+  /**
+   * Put a panel at a point, lifting it out of the sidebar if it was in it.
+   *
+   * Called for every step of a drag as well as for the one-off move the
+   * float button makes, and writes preferences each time. The blob is a
+   * couple of kilobytes, which is nothing beside the cost of a gesture
+   * that only half survived a reload.
+   */
+  movePanel(id: PanelId, x: number, y: number): void {
+    const panels = { ...this.state.prefs.panels };
+    panels[id] = { ...panels[id], floating: true, x: Math.round(x), y: Math.round(y) };
+    // A panel being moved is one being handled, so it comes to the front.
+    this.updatePrefs({ panels: restack(panels, id) });
+  }
+
+  /** Put a panel back in the sidebar, where its place in the column waits. */
+  dockPanel(id: PanelId): void {
+    this.putBack(id, this.state.prefs.panelOrder);
+  }
+
+  /**
+   * Put a panel back above another, or at the foot of the column when
+   * `before` is null. This is the drop that ends a drag, and so is also
+   * the only way the column gets rearranged.
+   */
+  dockPanelBefore(id: PanelId, before: PanelId | null): void {
+    this.putBack(id, reorder(this.state.prefs.panelOrder, id, before));
+  }
+
+  private putBack(id: PanelId, panelOrder: PanelId[]): void {
+    const panels = { ...this.state.prefs.panels };
+    if (!panels[id].floating) return;
+    // The point is kept: pulling it out again returns it to where it was.
+    panels[id] = { ...panels[id], floating: false };
+    this.updatePrefs({ panels: restack(panels, null), panelOrder });
+  }
+
+  /** Bring a floating panel to the front of the stack. */
+  raisePanel(id: PanelId): void {
+    const { panels } = this.state.prefs;
+    if (!panels[id].floating) return;
+    const restacked = restack(panels, id);
+    if (restacked[id].z === panels[id].z) return;
+    this.updatePrefs({ panels: restacked });
+  }
+
+  /**
+   * Say which panel is being dragged over the sidebar and where it would
+   * land, so the line marking the spot can be drawn. Transient and never
+   * persisted.
+   *
+   * Set on every pointer move, so a target that has not changed is
+   * dropped here rather than re-rendering the whole editor thirty times a
+   * second. Only the slot is compared: the line's place on screen is
+   * decided by the panel it marks, which does not move while the drop
+   * would still land in the same place.
+   */
+  setDocking(target: DockTarget | null): void {
+    const current = this.state.docking;
+    if (current === target) return;
+    if (current && target && current.id === target.id && current.before === target.before) return;
+    this.set({ docking: target });
   }
 
   // ---------------------------------------------------------------- hotkeys

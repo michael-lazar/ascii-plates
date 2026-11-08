@@ -202,6 +202,66 @@ export interface Point {
   y: number;
 }
 
+/**
+ * The sidebar's panels, in the order they are stacked out of the box.
+ *
+ * Each one can be lifted out of the column and left loose over the canvas,
+ * so each needs a name to be remembered by. The order is no longer fixed
+ * by this list -- dropping a panel back at a different height in the column
+ * rewrites it -- so this is only where a fresh install starts.
+ */
+export const PANEL_IDS = ["colors", "characters", "layers", "plate", "view"] as const;
+
+export type PanelId = (typeof PANEL_IDS)[number];
+
+/** Where one panel is, and -- when it is loose -- whereabouts. */
+export interface PanelPlacement {
+  /** Loose over the canvas rather than docked in the sidebar column. */
+  floating: boolean;
+  /**
+   * The top-left corner, in viewport pixels. Only read while floating,
+   * but kept across a dock so putting one back and pulling it out again
+   * returns it to where it was rather than to the corner.
+   */
+  x: number;
+  y: number;
+  /**
+   * Position in the floating stack, lowest first.
+   *
+   * Renumbered 0..n-1 on every change rather than counted upwards, so the
+   * ladder stays short enough to add to a z-index without running into
+   * the one the modal sits on.
+   */
+  z: number;
+}
+
+export type PanelLayout = Record<PanelId, PanelPlacement>;
+
+/** Where a panel being dragged would land if it were let go now. */
+export interface DockTarget {
+  id: PanelId;
+  /**
+   * The panel it would come to rest above, or null for the foot of the
+   * column. Said as a neighbour rather than as an index because the panels
+   * in the column are only the ones not currently floating, so a position
+   * counted among them is not a position in the order.
+   */
+  before: PanelId | null;
+  /**
+   * Where to draw the line that says so, in viewport pixels.
+   *
+   * Carried rather than worked out again at paint time because the thing
+   * that found the spot had the column measured in front of it, and
+   * because the line is drawn over the panel in hand rather than in the
+   * column -- a panel is nearly as wide as the column it came out of, so
+   * a mark left in the column would sit behind the very thing it is
+   * telling you about.
+   */
+  top: number;
+  left: number;
+  width: number;
+}
+
 /** Preferences that outlive a document and are persisted. */
 export interface Preferences {
   font: FontSpec;
@@ -211,6 +271,10 @@ export interface Preferences {
   activeHotkeySetId: string;
   recentChars: string[];
   pasteMode: PasteMode;
+  /** Which panels are docked, and where the loose ones are. */
+  panels: PanelLayout;
+  /** The order the column stacks them in, floating ones included. */
+  panelOrder: PanelId[];
 }
 
 export interface EditorState {
@@ -256,6 +320,12 @@ export interface EditorState {
    */
   viewRequest: ViewRequest;
   prefs: Preferences;
+
+  /**
+   * The panel being dragged over the sidebar, and where in the column it
+   * would land. Null whenever no drag would dock anything.
+   */
+  docking: DockTarget | null;
 
   /** Transient line of text for the status bar. */
   message: string;

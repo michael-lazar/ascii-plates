@@ -41,7 +41,8 @@ describe("App", () => {
     // "Plate" and "View" also name menus, so look inside the sidebar.
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
     for (const panel of ["Colors", "Characters", "Layers", "Plate", "View"]) {
-      expect(sidebar.getByRole("button", { name: new RegExp(panel) })).toBeInTheDocument();
+      // Exactly, because the panel's float button is named after it too.
+      expect(sidebar.getByRole("button", { name: panel })).toBeInTheDocument();
     }
   });
 

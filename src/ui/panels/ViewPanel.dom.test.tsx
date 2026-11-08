@@ -6,7 +6,7 @@ import { ViewPanel } from "@/ui/panels/ViewPanel";
 
 /** The View panel starts collapsed, so every test opens it first. */
 async function openPanel(user: ReturnType<typeof renderUI>["user"]): Promise<void> {
-  await user.click(screen.getByRole("button", { name: /View/ }));
+  await user.click(screen.getByRole("button", { name: "View" }));
 }
 
 /** Stand in for the local font API, which jsdom does not have. */
@@ -26,7 +26,7 @@ describe("ViewPanel", () => {
   it("starts collapsed", () => {
     renderUI(<ViewPanel />);
 
-    expect(screen.getByRole("button", { name: /View/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "View" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByLabelText("Font family")).not.toBeInTheDocument();
   });
 

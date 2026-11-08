@@ -355,7 +355,7 @@ export function CharacterPanel(): React.ReactElement {
   }, [shown, gridRef, onScroll]);
 
   return (
-    <Panel title="Characters">
+    <Panel id="characters" title="Characters">
       <div className="row">
         <input
           type="search"

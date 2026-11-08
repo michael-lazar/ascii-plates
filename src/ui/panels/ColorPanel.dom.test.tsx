@@ -148,7 +148,7 @@ describe("ColorPanel", () => {
 
   it("collapses and reopens from the panel title", async () => {
     const { user } = renderUI(<ColorPanel />);
-    const title = screen.getByRole("button", { name: /Colors/ });
+    const title = screen.getByRole("button", { name: "Colors" });
 
     expect(title).toHaveAttribute("aria-expanded", "true");
     await user.click(title);

@@ -183,6 +183,21 @@ stencil a layer for longer than that, make a mask.
 _From selection_ in the Layers panel. The mask can be inverted, turned off
 and on, or read back out as a selection.
 
+**Panels** do not have to stay in the sidebar. Drag one by its title, or
+press the button beside the chevron, and it floats over the canvas as a
+small window you can put wherever the work wants it — the character picker
+most of all, being the tallest thing in the column. Clicking the title
+still folds a docked panel; only a press that travels picks it up. A loose
+panel does not fold, so it has no chevron: the one control is the button
+that puts it back.
+
+Dropping a panel on the column puts it back, at whatever height you let it
+go — which is also how the column is reordered, since a panel can be taken
+out and dropped in somewhere else. A line shows where it would land. The
+button returns a panel to its own place instead, without disturbing the
+order. Where every panel is, and the order they are stacked in, is
+remembered between sessions.
+
 **Space** or the middle button pans. `Ctrl`/`Cmd` with the wheel — or a
 trackpad pinch — zooms about the pointer.
 

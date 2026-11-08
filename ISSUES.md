@@ -7,13 +7,93 @@ Always commit changes as you go.
 
 ## Open
 
+- When I fill the canvas with black and zoom out, I can see white hairlines both horizontally and vertically. I imagine this is a CSS scaling issue, but surely there should be a way to prevent this effect.
+- The 2x and Insert buttons on the bottom of the characters panel are too close the the textbox above them.
+
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
-- Flyout/docking with the sidebar tabs on the left. Each tab should have the ability to be undocked and dragged around.
 - I want to turn the crop tool into a proper UI where you can drag the corners of the canvas to resize, and then apply.
 
 ## Done
+
+- **A panel can be pulled out of the sidebar.** Any of the five -- Colors,
+  Characters, Layers, Plate, View -- lifts out of the column and floats
+  over the canvas, which is what the character picker in particular has
+  always wanted: it is the tallest thing in the sidebar and the one you
+  most want beside the drawing rather than off at the edge.
+
+  The title bar does both jobs. A press that goes nowhere is a click and
+  folds the panel as it always did; a press that travels three pixels
+  picks it up, which is the same bargain the Type tool's own press makes
+  on the canvas. The button beside the chevron is the explicit way in and
+  the only way back out by keyboard. A loose panel has no chevron at all:
+  there is nothing to fold -- one out over the canvas is one being used,
+  and a panel pulled out while shut would be a title bar with no control
+  left to open it -- so floating opens it and the title becomes a grip
+  and nothing else.
+
+  Dropping a panel on the column puts it back at whatever height it was
+  let go, which is also the only way the column gets rearranged. A drop
+  lands above the first panel whose middle the pointer has not passed, so
+  the order is said as a neighbour rather than as an index -- the panels
+  in the column are only the ones not floating, so a position counted
+  among them is not a position in the order. The dock button returns a
+  panel to its own place instead, leaving the order alone.
+
+  The line that says where it would land is drawn over everything rather
+  than in the column, because a panel is nearly as wide as the column it
+  came out of and a mark left among the panels would sit behind the very
+  thing it was telling you about. Which also means it is almost never
+  seen against the column at all: the grab is on the title bar, so the
+  line falls across the carried panel, and across its own title nine
+  times in ten.
+
+  So it is an etched slot in the chrome's own language rather than
+  anything laid on top -- a groove around the dither the scrollbar track
+  is drawn in, which is what empty space waiting to be filled already
+  looks like here. The groove is what reads against grey and the dither
+  is what reads against the navy of a title bar, and it does not have to
+  shout in either place. A black bar in a white halo was the first
+  drawing, and was legible in the way a road sign is legible.
+
+  Neither control in the title bar takes the pressed treatment the rest
+  of the chrome's buttons do. There is no bevel to invert, and the global
+  rule's padding shift -- which is how every other button sinks -- slid
+  the title five pixels sideways under a pointer in the middle of picking
+  the panel up.
+
+  A loose panel's title bar is navy. That is one of the few places colour
+  is spent here and it is doing the work this chrome has always had it
+  do -- a bar in the highlight is what the era meant by a window, as
+  against a heading inside one -- so five grey titles in the column and
+  one navy over the canvas is the whole distinction, read without looking
+  for it.
+
+  Floating is a portal rather than a second component, so a panel keeps
+  its place in the React tree on the way out and nothing above it sees the
+  move. The column renders from the stored order and keys the list by
+  panel, which is what makes a rearrangement a move rather than a rebuild:
+  the character picker would otherwise lose its search, and re-measure its
+  grid, every time something above it was shifted.
+
+  Where each one is, and the order they stack in, lives in preferences
+  beside the font and the hotkeys, so a layout outlives the session. The
+  floating stack is renumbered 0..n-1 on every change rather than counted
+  upwards, because the number is added to a z-index and the modal is at
+  50. A stored order is taken as a preference rather than as a fact --
+  anything unrecognised or repeated is dropped and anything missing goes
+  on the end, so a file written by another build still opens with every
+  panel somewhere.
+
+  The one thing the sidebar had to give up is its width being written
+  down: it is derived from what a panel lays out in now, because a panel
+  that changed width on the way out would make the character grid recount
+  its columns in mid-air.
+
+  Still open: the column does not scroll itself while a panel is held
+  over it, so rearranging a column taller than the window means folding
+  something first.
 
 - **A nib has a shape as well as a size.** The square block was the only
   answer worth having while a wider nib meant a thicker line -- a line

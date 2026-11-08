@@ -26,6 +26,8 @@
   --ui-size: 12px;
   /* The chrome's own scrollbar, below, and the gutter reserved for it. */
   --scrollbar: 16px;
+  /* What a panel lays out in, whether it is in the sidebar or loose. */
+  --panel-width: 268px;
 
   color-scheme: light;
 }
@@ -218,13 +220,18 @@ body {
  * sideways at the exact point there was most to look at. `scroll` keeps the
  * gutter reserved, and the scrollbar below is drawn in the chrome's own
  * colours, so an empty track reads as part of the frame rather than as
- * something missing. The width carries the gutter on top of the 272px the
- * panels have always had to lay out in.
+ * something missing.
+ *
+ * The width is derived from what a panel lays out in rather than the other
+ * way about, because a panel pulled out of the column has to be that same
+ * width or everything inside it -- the character grid's column count most
+ * of all -- would relay itself on the way out. So: the panel, the gutter
+ * the scrollbar is reserved in, this box's own padding, and the rule.
  */
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: calc(272px + var(--scrollbar));
+  width: calc(var(--panel-width) + var(--scrollbar) + 4px + 1px);
   min-height: 0;
   padding: 2px;
   gap: 2px;
@@ -532,12 +539,19 @@ legend {
   border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
 }
 
+/*
+ * The title bar holds two controls rather than being one.
+ *
+ * The grip takes the whole line bar the dock button at its end: it is what
+ * is clicked to fold the panel and what is dragged to pull it out, so the
+ * target for both is the whole width of the title rather than the word.
+ * Neither draws a bevel -- a strip nineteen pixels tall with two raised
+ * buttons in it reads as a toolbar, not as a title.
+ */
 .panel-title {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
   height: 19px;
-  padding: 0 4px;
   background: var(--chrome);
   border-bottom: 1px solid var(--chrome-shadow);
   font-weight: 700;
@@ -548,8 +562,147 @@ legend {
   cursor: default;
 }
 
+.panel-grip,
+.panel-dock {
+  min-height: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+/*
+ * Neither takes the pressed treatment the rest of the chrome's buttons do.
+ * There is no bevel here to invert, and the global rule's padding shift --
+ * which is how every other button sinks -- would slide the title sideways
+ * under a pointer that is in the middle of picking the panel up. Both
+ * states are declared together so the global `button:active`, which is the
+ * more specific selector of the two, has nothing left to win.
+ */
+.panel-grip:active:not(:disabled),
+.panel-dock:active:not(:disabled) {
+  border: 0;
+  box-shadow: none;
+}
+
+.panel-grip,
+.panel-grip:active:not(:disabled) {
+  padding: 0 2px 0 4px;
+}
+
+.panel-dock,
+.panel-dock:active:not(:disabled) {
+  padding: 0;
+}
+
+.panel-grip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.panel-grip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A loose panel is dragged by its title, so it says so under the pointer. */
+.panel-floating .panel-grip {
+  cursor: move;
+}
+
+.panel-dock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+}
+
 .panel-body {
   padding: 4px;
+}
+
+/* --- putting a panel back ----------------------------------------------
+ *
+ * The line saying where a dragged panel would come to rest in the column.
+ *
+ * Drawn over everything rather than in the column, at a z above the
+ * floating panels and below the modal: a panel is nearly as wide as the
+ * column it came out of, so a mark left among the panels would sit behind
+ * the one being carried and say nothing. Positioned rather than laid out,
+ * for the same reason the floating panels are -- an element between the
+ * panels would push the rest of the column down every time the line
+ * moved, which is the column flinching at a gesture that has not
+ * happened yet.
+ *
+ * An etched slot in the chrome's own language, rather than a bar laid on
+ * top of it: a groove -- shadow above, highlight below -- around the same
+ * dither the scrollbar track is drawn in, which is what empty space
+ * waiting to be filled already looks like here.
+ *
+ * It has to read in two places. On the grey of the column the groove does
+ * it, the way every other divider in this chrome does. Across the carried
+ * panel's own title, which is where the line almost always falls because
+ * the grab is on the title bar, the dither does it -- white and light
+ * grey on navy, with no need for the thing to shout.
+ */
+.dock-mark {
+  position: fixed;
+  z-index: 49;
+  height: 4px;
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0% 25%, var(--chrome) 0% 50%) 0 0 / 2px 2px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+  pointer-events: none;
+}
+
+/* --- floating panels ---------------------------------------------------
+ *
+ * A panel pulled out of the sidebar, set loose over the canvas. It keeps
+ * the width it had in the column, so nothing inside has to lay itself out
+ * a second way, and takes a hard offset shadow -- the era's whole
+ * vocabulary for "this one is above the rest".
+ */
+.panel-floating {
+  position: fixed;
+  width: var(--panel-width);
+  display: flex;
+  flex-direction: column;
+  max-height: 100vh;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * The body, not the panel, is what gives when there is no room: the title
+ * has to stay whole or there is nothing left to drag it back by.
+ */
+.panel-floating .panel-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*
+ * A loose panel's title bar, in the highlight colour.
+ *
+ * One of the few places colour is spent here, and it is doing the work
+ * this chrome has always had it do: a bar in the highlight is what the
+ * era meant by a window, as against a heading inside one. Five grey
+ * title bars in the column and one navy over the canvas is the whole
+ * distinction, read without looking for it.
+ */
+.panel-floating .panel-title {
+  background: var(--highlight);
+  color: var(--highlight-text);
+  border-bottom-color: var(--chrome-dark);
 }
 
 .row {

@@ -695,6 +695,27 @@ export const CLOSE_ICON = (
   </Icon>
 );
 
+/**
+ * Lift a panel out of the sidebar: a frame with its corner open and an
+ * arrow leaving through it. Two offset sheets were the first drawing and
+ * read as Duplicate, which is already in this set and means something
+ * else entirely.
+ */
+export const FLOAT_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M16.6 11.2v5.4H3.4V3.4h5.4" />
+    <path d="M10.4 9.6 16.6 3.4M11.4 3.4h5.2v5.2" />
+  </Icon>
+);
+
+/** Put it back: the column at the right, and an arrow going into it. */
+export const DOCK_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M13.4 3.4h3.2v13.2h-3.2z" />
+    <path d="M3.4 10h7M7.2 6.6 10.6 10l-3.4 3.4" />
+  </Icon>
+);
+
 /* --- the nib's own mark -------------------------------------------------
  *
  * Not an icon of a nib but the nib itself, cell for cell, which is why it

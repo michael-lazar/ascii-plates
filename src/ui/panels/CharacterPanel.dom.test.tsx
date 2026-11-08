@@ -111,7 +111,7 @@ describe("CharacterPanel", () => {
         expect(await count()).toBeGreaterThan(5000);
       });
 
-      const title = screen.getByRole("button", { name: /Characters/ });
+      const title = screen.getByRole("button", { name: "Characters" });
       await user.click(title);
       expect(document.querySelector(".char-grid")).toBeNull();
       await user.click(title);

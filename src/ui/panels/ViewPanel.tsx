@@ -118,7 +118,7 @@ export function ViewPanel(): React.ReactElement {
   const known = families.includes(font.family) ? families : [font.family, ...families];
 
   return (
-    <Panel title="View" defaultOpen={false}>
+    <Panel id="view" title="View" defaultOpen={false}>
       {/*
        * The font and its metrics are one group, which is what lets the
        * button at the foot of it say "Reset" and be understood. Zoom is
