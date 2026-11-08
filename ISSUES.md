@@ -9,7 +9,6 @@ Always commit changes as you go.
 
 - For the selection text in the footer, instead of "none", it should say "no selection"
 - When I use the shape tools, it should not show the character and the outline under my cursor. This looks weird for example with an ellipse where my cursor position is not actually in the path of the ellipse.
-- For ellipse, the "drag is the radius" seems to be incorrect, as the circle outline is smaller than where my cursor reaches. Maybe a pixel versus character disparity?
 - There are still two "toggle fullscreen" options, with different keyboard shortcuts? One has a globe next to it and one has crtl+command.
 - I want a toggle to view the character picker characters a 2x size so they are easier to see.
 
@@ -20,6 +19,23 @@ Not yet but likely next
 - I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
 
 ## Done
+
+- **The ellipse reaches the pointer, not the corner of the box around it.**
+  Taking the drag's two offsets as the two radii is the obvious reading of
+  "drag out a radius" and it is right only along an axis: an ellipse is
+  inscribed in its box and touches it at four points, so a diagonal drag
+  left the curve a long way inside the pointer -- 41% of the way back to
+  the middle, for a circle. The radii are solved for instead, from the one
+  thing the gesture says: the curve goes through here. That leaves a
+  degree of freedom, since many ellipses pass through a point, and it goes
+  on keeping an axis drag meaning what it always meant --
+  `a = sqrt(u(u+v))`, `b = sqrt(v(u+v))`, which puts the pointer on the
+  curve by construction and collapses to all-reach-one-way when the other
+  way is nought. Shift asks for a circle, so nothing is left to solve:
+  both radii are the distance to the pointer. The stencil's own half cell
+  is taken off before the radius is rounded, and it is rounded up, because
+  of the two whole cells a radius can land on only the larger still has
+  the pointer inside the shape.
 
 - **The scrollbar is part of the frame, and its gutter is always there.**
   Opening the last panel on the right summoned a scrollbar, which took its

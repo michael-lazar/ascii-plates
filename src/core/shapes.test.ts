@@ -76,17 +76,56 @@ describe("shapeRect, dragging an ellipse out from its centre", () => {
   const HALF = 0.5;
 
   it("mirrors the reach on both axes, so the press is the middle", () => {
-    // Three columns and two rows of travel: seven across, five down, with
-    // the cell pressed on sitting at the middle of both.
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 12 }, false, HALF)).toEqual(
-      box(7, 8, 7, 5),
+    // Straight out to the side: the whole reach goes into the horizontal
+    // radius and the ellipse is one row deep, with the pressed cell in the
+    // middle of it.
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 10 }, false, HALF)).toEqual(
+      box(7, 10, 7, 1),
+    );
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 10, y: 12 }, false, HALF)).toEqual(
+      box(10, 8, 1, 5),
     );
   });
 
   it("cares how far the pointer went, not which way", () => {
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 7, y: 8 }, false, HALF)).toEqual(
-      box(7, 8, 7, 5),
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 7, y: 10 }, false, HALF)).toEqual(
+      box(7, 10, 7, 1),
     );
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 7, y: 8 }, false, HALF)).toEqual(
+      shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 12 }, false, HALF),
+    );
+  });
+
+  it("grows past the pointer off the axis, so the curve passes through it", () => {
+    // Three columns and two rows of travel. Taken as the two radii that
+    // would be a seven by five box, whose curve misses the pointer by a
+    // wide margin -- the pointer is at the corner. Solved for instead, the
+    // box is eleven by seven and the curve runs through the cell the
+    // pointer is in.
+    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 12 }, false, HALF)).toEqual(
+      box(5, 7, 11, 7),
+    );
+  });
+
+  it("never draws a curve that stops short of the pointer", () => {
+    // The cells, not the arithmetic. Wherever the drag ends, that cell is
+    // inside the shape and the outline runs through it or through one of
+    // its neighbours -- a radius is a whole number of cells and the two it
+    // can round to are a cell apart, so a cell is as close as this gets.
+    // Checked all the way round, since it is the diagonals the corner
+    // reading got wrong.
+    const centre = { x: 40, y: 20 };
+    for (const dx of [-12, -7, -3, 0, 3, 7, 12]) {
+      for (const dy of [-6, -3, -1, 0, 1, 3, 6]) {
+        const to = { x: centre.x + dx, y: centre.y + dy };
+        const rect = shapeRect("ellipse", centre, to, false, HALF);
+        expect(shapePoints("ellipse", "fill", rect)).toContainEqual(to);
+
+        const outline = shapePoints("ellipse", "outline", rect);
+        const near = outline.some((p) => Math.abs(p.x - to.x) <= 1 && Math.abs(p.y - to.y) <= 1);
+        expect(near).toBe(true);
+      }
+    }
   });
 
   it("is a single cell before the drag has gone anywhere", () => {
@@ -97,7 +136,7 @@ describe("shapeRect, dragging an ellipse out from its centre", () => {
 
   it("reaches off the plate as freely as a box does", () => {
     expect(shapeRect("ellipse", { x: 2, y: 2 }, { x: 9, y: 6 }, false, HALF)).toEqual(
-      box(-5, -2, 15, 9),
+      box(-8, -3, 21, 11),
     );
   });
 
@@ -112,6 +151,16 @@ describe("shapeRect, dragging an ellipse out from its centre", () => {
   it("takes the taller reach when that is the longer one", () => {
     expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 21, y: 24 }, true, HALF)).toEqual(
       box(12, 16, 17, 9),
+    );
+  });
+
+  it("squares to the distance, so a circle reaches the pointer diagonally", () => {
+    // Eight columns and four rows is four cell heights each way, so the
+    // pointer is 5.66 cell heights out and the circle is that across --
+    // eleven rows deep. Taking the longer of the two reaches would have
+    // given nine, leaving the pointer outside the circle it drew.
+    expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 28, y: 24 }, true, HALF)).toEqual(
+      box(9, 14, 23, 13),
     );
   });
 });

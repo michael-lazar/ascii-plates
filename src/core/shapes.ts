@@ -38,10 +38,10 @@ interface Point {
  * differently. A rectangle is named by two opposite corners, so the drag
  * runs corner to corner. An ellipse is named by a centre and two radii --
  * nobody thinks of a circle as the thing inscribed in a square they have
- * not drawn yet -- so the press sets the centre and the drag is the radius,
- * growing the shape outwards in all four directions at once. That also
- * makes every ellipse an odd number of cells across and down, which is the
- * only way a circle can have a cell at its middle.
+ * not drawn yet -- so the press sets the centre and the drag names a point
+ * on the rim, growing the shape outwards in all four directions at once.
+ * That also makes every ellipse an odd number of cells across and down,
+ * which is the only way a circle can have a cell at its middle.
  *
  * Holding shift squares it off -- on screen, not in cells. A cell is about
  * twice as tall as it is wide in every monospace font, so an equal count of
@@ -50,8 +50,10 @@ interface Point {
  * in that space, so a constrained drag gives back the shape the name
  * promises.
  *
- * The longer of the two sides wins, so the shape follows the pointer rather
- * than lagging behind whichever axis moved less.
+ * A squared-off box takes the longer of its two sides, so it follows the
+ * pointer rather than lagging behind whichever axis moved less. A squared
+ * ellipse is a circle through the pointer, which is the same idea written
+ * for a shape that has no sides.
  */
 export function shapeRect(
   kind: ShapeKind,
@@ -81,26 +83,73 @@ export function shapeRect(
 }
 
 /**
- * The box around a centre and a radius, in cells.
+ * The box around a centre and a point on the rim, in cells.
  *
- * `from` is the middle cell and `to` is a cell on the rim, so the box is
- * that reach mirrored on both axes: always odd, always centred on the cell
- * the drag began in. Which side of the centre the pointer is on does not
- * matter, only how far away it is.
+ * `from` is the middle cell and `to` is a cell the curve has to pass
+ * through, so the box is a reach mirrored on both axes: always odd, always
+ * centred on the cell the drag began in. Which side of the centre the
+ * pointer is on does not matter, only how far away it is.
+ *
+ * The pointer is on the curve, not at the corner of the box around it.
+ * Taking the two offsets as the two radii is the obvious reading of
+ * "drag out a radius" and it is wrong everywhere except along an axis: an
+ * ellipse is inscribed in its box and touches it only at four points, so
+ * a drag out to the corner leaves the curve a long way inside the
+ * pointer -- for a circle, a full 41% of the way back to the middle,
+ * which is not a shape anyone was aiming at.
+ *
+ * So the radii are solved for instead, in screen units, from the one
+ * thing the gesture actually says: the curve goes through here. That
+ * leaves a degree of freedom, since any number of ellipses pass through a
+ * point, and it is spent on keeping a drag along an axis meaning exactly
+ * what it used to mean -- all reach to that side, nothing to the other.
+ * The pair that does both is
+ *
+ *     a = sqrt(u * (u + v)),  b = sqrt(v * (u + v))
+ *
+ * for a pointer `u` across and `v` down from the centre, which satisfies
+ * `u^2/a^2 + v^2/b^2 = 1` by construction. Drag straight out and `v` is
+ * nought, so `a` is `u` and `b` is nothing. Drag at the diagonal and both
+ * radii come out `sqrt(2)` times the reach, which is the circle through
+ * the pointer.
+ *
+ * Shift asks for a circle, so there is nothing left to solve: both radii
+ * are the distance to the pointer.
  */
 function radiusRect(from: Point, to: Point, square: boolean, aspect: number): Rect {
-  let rx = Math.abs(to.x - from.x);
-  let ry = Math.abs(to.y - from.y);
+  const ratio = aspect > 0 ? aspect : 1;
+  // Both reaches in cell heights, so they can be compared and combined.
+  const u = Math.abs(to.x - from.x) * ratio;
+  const v = Math.abs(to.y - from.y);
+  const span = u + v;
 
-  if (square) {
-    const ratio = aspect > 0 ? aspect : 1;
-    // In cell heights, so the two radii are comparable; the longer wins.
-    const reach = Math.max(rx * ratio, ry);
-    rx = Math.max(0, Math.round(reach / ratio));
-    ry = Math.max(0, Math.round(reach));
-  }
+  const a = square ? Math.hypot(u, v) : Math.sqrt(u * span);
+  const b = square ? Math.hypot(u, v) : Math.sqrt(v * span);
+
+  const rx = radiusCells(a / ratio);
+  const ry = radiusCells(b);
 
   return { x: from.x - rx, y: from.y - ry, width: rx * 2 + 1, height: ry * 2 + 1 };
+}
+
+/**
+ * Whole cells of reach, from a radius measured in cells.
+ *
+ * Two corrections, both of them about the stencil rather than about the
+ * geometry. `fillRow` samples cell centres against the ellipse inscribed
+ * in the box, and a box of `2r + 1` cells inscribes a radius of `r + 0.5`
+ * -- half a cell more than the reach it was built from -- so that half
+ * cell comes off here, and the curve lands where it was asked to.
+ *
+ * What is left is rounded up rather than to the nearest cell. A radius
+ * only exists in whole cells, and of the two it can land on, the larger
+ * is the one that still has the pointer inside the shape: an ellipse a
+ * cell wider than asked for is barely a different shape, and one a cell
+ * narrower leaves the pointer outside the curve it drew, which is the
+ * thing this whole arrangement is here to stop.
+ */
+function radiusCells(reach: number): number {
+  return Math.max(0, Math.ceil(reach - 0.5));
 }
 
 /**
