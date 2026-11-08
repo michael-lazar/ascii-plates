@@ -63,7 +63,7 @@ function onScreen(x: number, y: number, width: number): { x: number; y: number }
 }
 
 /** How thick the line marking a drop is, and the gap it is centred in. */
-const MARK_HEIGHT = 5;
+const MARK_HEIGHT = 4;
 
 /** The sidebar's own padding, which is the inset its line is drawn to. */
 const COLUMN_INSET = 2;
@@ -92,8 +92,8 @@ function dropSpotAt(x: number, y: number): Omit<DockTarget, "id"> | null {
   // Kept inside the column even when the panel it belongs to is half
   // scrolled past, so the line never floats loose of what it is marking.
   const line = (at: number, panel: DOMRect | null) => ({
-    // Rounded: an odd bar cannot sit exactly centred on an even gap, and
-    // half a pixel of it is a grey smear rather than a line.
+    // Rounded, because a measured box need not land on a whole pixel and
+    // a hairline groove drawn across half of one is a smear, not a line.
     top: Math.round(clamp(at - MARK_HEIGHT / 2, box.top, box.bottom - MARK_HEIGHT)),
     left: panel ? panel.left : box.left + COLUMN_INSET,
     width: panel ? panel.width : Math.max(0, box.width - COLUMN_INSET * 2),

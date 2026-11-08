@@ -8,6 +8,7 @@ Always commit changes as you go.
 ## Open
 
 - When I fill the canvas with black and zoom out, I can see white hairlines both horizontally and vertically. I imagine this is a CSS scaling issue, but surely there should be a way to prevent this effect.
+- The 2x and Insert buttons on the bottom of the characters panel are too close the the textbox above them.
 
 Not yet but likely next
 
@@ -48,10 +49,18 @@ Not yet but likely next
   The line that says where it would land is drawn over everything rather
   than in the column, because a panel is nearly as wide as the column it
   came out of and a mark left among the panels would sit behind the very
-  thing it was telling you about. It is a keyline bar in a white halo
-  rather than the highlight navy used everywhere else, for the same
-  reason: the grab is on the title bar, so the line is almost always
-  drawn across the carried panel's own title, and that is navy.
+  thing it was telling you about. Which also means it is almost never
+  seen against the column at all: the grab is on the title bar, so the
+  line falls across the carried panel, and across its own title nine
+  times in ten.
+
+  So it is an etched slot in the chrome's own language rather than
+  anything laid on top -- a groove around the dither the scrollbar track
+  is drawn in, which is what empty space waiting to be filled already
+  looks like here. The groove is what reads against grey and the dither
+  is what reads against the navy of a title bar, and it does not have to
+  shout in either place. A black bar in a white halo was the first
+  drawing, and was legible in the way a road sign is legible.
 
   Neither control in the title bar takes the pressed treatment the rest
   of the chrome's buttons do. There is no bevel to invert, and the global

@@ -630,19 +630,25 @@ legend {
  * moved, which is the column flinching at a gesture that has not
  * happened yet.
  *
- * A keyline bar in a white halo, rather than the highlight navy the rest
- * of the editor marks a target in. The grab is on the title bar, so the
- * line is almost always drawn across the carried panel's own title --
- * which is navy, where a navy bar is nothing at all. The dark core is
- * what reads against the grey of the column and the halo is what reads
- * against the title, and between them there is nowhere it disappears.
+ * An etched slot in the chrome's own language, rather than a bar laid on
+ * top of it: a groove -- shadow above, highlight below -- around the same
+ * dither the scrollbar track is drawn in, which is what empty space
+ * waiting to be filled already looks like here.
+ *
+ * It has to read in two places. On the grey of the column the groove does
+ * it, the way every other divider in this chrome does. Across the carried
+ * panel's own title, which is where the line almost always falls because
+ * the grab is on the title bar, the dither does it -- white and light
+ * grey on navy, with no need for the thing to shout.
  */
 .dock-mark {
   position: fixed;
   z-index: 49;
-  height: 5px;
-  background: var(--chrome-dark);
-  box-shadow: 0 0 0 2px var(--chrome-light);
+  height: 4px;
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0% 25%, var(--chrome) 0% 50%) 0 0 / 2px 2px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
   pointer-events: none;
 }
 
