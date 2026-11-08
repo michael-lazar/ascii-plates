@@ -22,7 +22,7 @@ import {
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampToolSize } from "@/core/nib";
+import { clampToolSize, stepToolSize } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -317,9 +317,15 @@ export class EditorStore {
     this.set({ toolSize: clampToolSize(size) });
   }
 
-  /** Step the nib up or down, which is what the bracket keys do. */
-  stepToolSize(by: number): void {
-    this.setToolSize(this.state.toolSize + by);
+  /**
+   * Step the nib up or down, which is what the bracket keys do.
+   *
+   * Along the ladder the bar offers rather than by one: the sizes between
+   * the rungs have no control of their own, and a key that walked through
+   * them would be pressing a size the window cannot show.
+   */
+  stepToolSize(direction: number): void {
+    this.setToolSize(stepToolSize(this.state.toolSize, direction));
   }
 
   setBrushChar(char: string): void {

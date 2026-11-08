@@ -267,16 +267,34 @@ describe("useKeyboard", () => {
   });
 
   describe("tool size", () => {
-    it("steps the nib with the bracket keys", () => {
+    it("walks the ladder with the bracket keys", () => {
       const { store } = setup();
       store.setTool("brush");
 
+      // Along the rungs the bar offers -- 1, 2, 3, 5, 8 -- rather than by
+      // one: a key that stepped through 4 would be pressing a size the
+      // window has no button for.
       press("]");
       press("]");
       expect(store.getState().toolSize).toBe(3);
 
+      press("]");
+      expect(store.getState().toolSize).toBe(5);
+
       press("[");
-      expect(store.getState().toolSize).toBe(2);
+      expect(store.getState().toolSize).toBe(3);
+    });
+
+    it("stops at each end of the ladder", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("[");
+      expect(store.getState().toolSize).toBe(1);
+
+      store.setToolSize(8);
+      press("]");
+      expect(store.getState().toolSize).toBe(8);
     });
 
     it("types a bracket in the Type tool rather than resizing the nib", () => {

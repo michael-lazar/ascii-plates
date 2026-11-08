@@ -10,10 +10,53 @@ Always commit changes as you go.
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
-- Docking with the tabs on the left. Each tab should have the ability to be dragged out and undocked, and dragged back in to redock.
-- I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
+- Flyout/docking with the sidebar tabs on the left. Each tab should have the ability to be undocked and dragged around.
+- Nibs that are not rectangles -- a "+", something closer to a disc -- now
+  that painting a background wash is a thing the nib is used for. The size
+  buttons draw their nib, so each one would show the shape rather than the
+  bar at
+  <https://claude.ai/code/artifact/b1806859-5612-4156-9a38-6b569cfd5877>.
 
 ## Done
+
+- **Tool options live on a bar above the canvas.** Size and shape style
+  were in the toolbar column, the channels a stroke writes were a fieldset
+  in the Colors panel, how a stamp lands is still three items in the Edit
+  menu, and whether a marquee replaces or adds has never been anything but
+  a modifier key -- which was not a decision anybody made, just the place
+  each one happened to be invented in. There is one home for them now, and
+  a grammar: the toolbar says which tool, `src/ui/ToolOptions.tsx` says how
+  it behaves. The bar is twenty-five pixels whatever is on it, so the
+  canvas never shifts; a tool with no options still names itself. The
+  steady segments come first and the conditional ones trail -- Writes, then
+  Style, then Size -- because Style can take Size away, and a segment that
+  vanishes must have nothing after it to drag along. The longest line
+  today, the Box, measures 491px in the 575px the canvas column has at the
+  window's own minimum width. The exercise behind it, with the four
+  proposals drawn at 1:1, is at
+  <https://claude.ai/code/artifact/b1806859-5612-4156-9a38-6b569cfd5877>.
+
+- **The nib is five buttons, each drawing the nib.** A number in a column
+  of icons said nothing about what it counted, could only be reached one
+  click at a time -- sixteen was fifteen presses -- and moved down the
+  column whenever a shape tool put a style pair above it. It is a ladder
+  now: 1, 2, 3, 5, 8, in `TOOL_SIZES`, which is not a sample of the range
+  but the range itself. A wider nib is not a heavier line here, because a
+  cell holds one character: widening it writes the same character into more
+  cells, which is a different job and a rare one, so the control should be
+  cheap to glance at rather than precise. Each mark is twice as tall as it
+  is wide, which is the shape a square-in-cells nib actually leaves on a
+  grid of half-width cells -- the thing the old readout could never say.
+  `[` and `]` walk the rungs rather than stepping by one.
+
+- **Which channels a paint writes is the tool's business.** The Apply
+  fieldset has left the Colors panel for the bar, as Writes, and it is no
+  longer a uniform row of three: `writableChannels` is traced from what the
+  store actually honours. The brush, the line, the two shapes and the fill
+  offer all three; Type offers Fg and Bg only, since it writes whatever the
+  keyboard sent; Erase clears a cell outright and never looks, so it has
+  none. Toggle buttons rather than checkboxes -- the same voice as every
+  other control on the bar, in two-thirds of the width.
 
 - **A selection lasts as long as the tool that made it.** Select
   something, reach for the eraser, and the ants went on crawling over

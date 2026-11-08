@@ -1,13 +1,19 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { MAX_TOOL_SIZE } from "@/core/nib";
 import { TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
 describe("ToolBar", () => {
-  it("offers a button for every tool", () => {
-    renderUI(<ToolBar />);
+  it("offers a button for every tool, and nothing else", () => {
+    const { store } = renderUI(<ToolBar />);
+    expect(screen.getAllByRole("button")).toHaveLength(TOOLS.length);
+
+    // The shape style and the nib live on the options bar now. The column
+    // holding them was what made it shuffle as tools were switched.
+    store.setTool("box");
+    expect(screen.getAllByRole("button")).toHaveLength(TOOLS.length);
+    store.setTool("brush");
     expect(screen.getAllByRole("button")).toHaveLength(TOOLS.length);
   });
 
@@ -76,104 +82,6 @@ describe("ToolBar", () => {
       // The accelerator is a single digit, so only the first nine have one.
       if (index < 9) expect(title).toContain(`Ctrl+${index + 1}`);
       else expect(title).not.toContain("Ctrl+");
-    });
-  });
-
-  describe("shape style", () => {
-    it("stays out of the way until a shape tool is picked", () => {
-      const { store } = renderUI(<ToolBar />);
-      expect(screen.queryByRole("button", { name: "Shape outline" })).toBeNull();
-
-      store.setTool("box");
-      expect(screen.getByRole("button", { name: "Shape outline" })).toBeInTheDocument();
-
-      store.setTool("brush");
-      expect(screen.queryByRole("button", { name: "Shape outline" })).toBeNull();
-    });
-
-    it("offers the same choice to both shape tools", () => {
-      const { store } = renderUI(<ToolBar />);
-
-      store.setTool("ellipse");
-      expect(screen.getByRole("button", { name: "Shape fill" })).toBeInTheDocument();
-    });
-
-    it("switches the style, and shows which one is on", async () => {
-      const { store, user } = renderUI(<ToolBar />);
-      store.setTool("box");
-
-      const outline = screen.getByRole("button", { name: "Shape outline" });
-      const fill = screen.getByRole("button", { name: "Shape fill" });
-      expect(outline).toHaveAttribute("aria-pressed", "true");
-
-      await user.click(fill);
-      expect(store.getState().shapeStyle).toBe("fill");
-      expect(fill).toHaveAttribute("aria-pressed", "true");
-      expect(outline).toHaveAttribute("aria-pressed", "false");
-    });
-
-    it("draws the styles rather than naming them", () => {
-      const { store, container } = renderUI(<ToolBar />);
-      store.setTool("box");
-
-      // Every tool, plus the two style options.
-      const buttons = container.querySelectorAll(".tool-button");
-      expect(buttons).toHaveLength(TOOLS.length + 2);
-      for (const button of buttons) {
-        expect(button.querySelector("svg")).not.toBeNull();
-        expect(button.textContent).toBe("");
-      }
-    });
-  });
-
-  describe("tool size", () => {
-    it("appears for the tools that draw a stroke, and not for the others", () => {
-      const { store } = renderUI(<ToolBar />);
-      // Type is the tool a fresh document opens with, and it has no stroke.
-      expect(screen.queryByLabelText("Tool size")).toBeNull();
-
-      for (const tool of ["brush", "erase", "line", "box", "ellipse"] as const) {
-        store.setTool(tool);
-        expect(screen.getByLabelText("Tool size")).toBeInTheDocument();
-      }
-
-      for (const tool of ["fill", "select", "dropper", "stamp", "pan"] as const) {
-        store.setTool(tool);
-        expect(screen.queryByLabelText("Tool size")).toBeNull();
-      }
-    });
-
-    it("goes away for a filled shape, which has no stroke to widen", () => {
-      const { store } = renderUI(<ToolBar />);
-      store.setTool("ellipse");
-      expect(screen.getByLabelText("Tool size")).toBeInTheDocument();
-
-      store.setShapeStyle("fill");
-      expect(screen.queryByLabelText("Tool size")).toBeNull();
-    });
-
-    it("steps the nib up and down", async () => {
-      const { store, user } = renderUI(<ToolBar />);
-      store.setTool("brush");
-      expect(screen.getByLabelText("Tool size")).toHaveTextContent("1");
-
-      await user.click(screen.getByRole("button", { name: "Larger" }));
-      await user.click(screen.getByRole("button", { name: "Larger" }));
-      expect(store.getState().toolSize).toBe(3);
-      expect(screen.getByLabelText("Tool size")).toHaveTextContent("3");
-
-      await user.click(screen.getByRole("button", { name: "Smaller" }));
-      expect(store.getState().toolSize).toBe(2);
-    });
-
-    it("stops at each end rather than offering a step that does nothing", () => {
-      const { store } = renderUI(<ToolBar />);
-      store.setTool("brush");
-      expect(screen.getByRole("button", { name: "Smaller" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Larger" })).toBeEnabled();
-
-      store.setToolSize(MAX_TOOL_SIZE);
-      expect(screen.getByRole("button", { name: "Larger" })).toBeDisabled();
     });
   });
 

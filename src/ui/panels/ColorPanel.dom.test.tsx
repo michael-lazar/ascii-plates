@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
@@ -70,34 +70,13 @@ describe("ColorPanel", () => {
     expect(store.getState().brush.bg).toBe(COLOR_DEFAULT);
   });
 
-  it("toggles which parts of a cell a paint writes", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    const apply = within(screen.getByRole("group", { name: "Apply" }));
-
-    expect(store.getState().apply).toEqual({ char: true, fg: true, bg: true });
-
-    await user.click(apply.getByLabelText("Character"));
-    expect(store.getState().apply.char).toBe(false);
-
-    await user.click(apply.getByLabelText("Fg"));
-    expect(store.getState().apply.fg).toBe(false);
-
-    await user.click(apply.getByLabelText("Character"));
-    expect(store.getState().apply.char).toBe(true);
-  });
-
-  it("refuses to turn off the last channel, so a paint always writes something", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    const apply = within(screen.getByRole("group", { name: "Apply" }));
-
-    await user.click(apply.getByLabelText("Character"));
-    await user.click(apply.getByLabelText("Fg"));
-    expect(store.getState().apply).toEqual({ char: false, fg: false, bg: true });
-
-    // The guard in the store holds, and the checkbox stays in step with it.
-    await user.click(apply.getByLabelText("Bg"));
-    expect(store.getState().apply.bg).toBe(true);
-    expect(apply.getByLabelText("Bg")).toBeChecked();
+  // Which channels a paint writes is on the options bar now, not here:
+  // it belongs to the tool rather than to the palette. The tests for it
+  // went with it, to ToolOptions.dom.test.tsx.
+  it("leaves the channels a paint writes to the tool", () => {
+    renderUI(<ColorPanel />);
+    expect(screen.queryByRole("group", { name: "Apply" })).toBeNull();
+    expect(screen.queryByLabelText("Character")).toBeNull();
   });
 
   it("changes the plate theme", async () => {

@@ -14,6 +14,42 @@ import { linePoints } from "@/core/selection";
 export const MIN_TOOL_SIZE = 1;
 export const MAX_TOOL_SIZE = 16;
 
+/**
+ * The sizes a nib is offered at.
+ *
+ * Not a sample of the range: it is the range. A wider nib is not a heavier
+ * line here -- a cell holds one character, so widening it writes the same
+ * character into more cells, which is a different job and a rarer one than
+ * the thing a paint program's sixteen brush sizes are for. Nearly all of
+ * the work this app is for is done at 1, and what is left is served by a
+ * ladder short enough to be read at a glance.
+ *
+ * `clampToolSize` still guards the whole 1..16 range, so a size from
+ * anywhere else -- an old session, a test -- is a legal nib rather than an
+ * error. It simply has no button.
+ */
+export const TOOL_SIZES: readonly number[] = [1, 2, 3, 5, 8];
+
+/**
+ * The next size up or down the ladder, which is what the bracket keys walk.
+ *
+ * Only the sign of `direction` is read: the rungs are not evenly spaced,
+ * so a step is one rung rather than a distance. A size that is not on the
+ * ladder steps to the nearest rung the asked-for way, which means the keys
+ * always move and never land behind where they started.
+ */
+export function stepToolSize(size: number, direction: number): number {
+  const current = clampToolSize(size);
+  if (direction === 0) return current;
+
+  if (direction < 0) {
+    const below = TOOL_SIZES.filter((rung) => rung < current);
+    return below.at(-1) ?? TOOL_SIZES[0] ?? current;
+  }
+  const above = TOOL_SIZES.find((rung) => rung > current);
+  return above ?? TOOL_SIZES.at(-1) ?? current;
+}
+
 interface Point {
   x: number;
   y: number;

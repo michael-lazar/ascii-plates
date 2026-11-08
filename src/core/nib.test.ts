@@ -3,9 +3,12 @@ import {
   clampToolSize,
   expandToNib,
   MAX_TOOL_SIZE,
+  MIN_TOOL_SIZE,
   nibReach,
   nibRect,
+  stepToolSize,
   strokeCells,
+  TOOL_SIZES,
 } from "@/core/nib";
 
 /** Draw a run into a block of text, so the assertions read as pictures. */
@@ -133,5 +136,39 @@ describe("strokeCells", () => {
       "....##.",
       ".......",
     ]);
+  });
+});
+
+describe("the ladder", () => {
+  it("is the sizes the bar offers, in order, starting at one", () => {
+    expect(TOOL_SIZES[0]).toBe(MIN_TOOL_SIZE);
+    expect([...TOOL_SIZES]).toEqual([...TOOL_SIZES].sort((a, b) => a - b));
+    expect(new Set(TOOL_SIZES).size).toBe(TOOL_SIZES.length);
+    // Every rung has to be a nib the rest of the module will accept.
+    for (const rung of TOOL_SIZES) expect(clampToolSize(rung)).toBe(rung);
+  });
+
+  it("steps one rung at a time, whichever way is asked for", () => {
+    expect(stepToolSize(1, 1)).toBe(2);
+    expect(stepToolSize(3, 1)).toBe(5);
+    expect(stepToolSize(5, -1)).toBe(3);
+  });
+
+  it("stays put at either end rather than falling off", () => {
+    expect(stepToolSize(1, -1)).toBe(1);
+    expect(stepToolSize(8, 1)).toBe(8);
+  });
+
+  it("brings a size from between the rungs onto the ladder", () => {
+    // Nothing offers 4, but a size can still arrive from elsewhere, and a
+    // step has to move -- and move the way it was asked to.
+    expect(stepToolSize(4, 1)).toBe(5);
+    expect(stepToolSize(4, -1)).toBe(3);
+    expect(stepToolSize(MAX_TOOL_SIZE, -1)).toBe(8);
+    expect(stepToolSize(MAX_TOOL_SIZE, 1)).toBe(8);
+  });
+
+  it("does not move for a step of nothing", () => {
+    expect(stepToolSize(3, 0)).toBe(3);
   });
 });

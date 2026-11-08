@@ -243,52 +243,147 @@ body {
   gap: 2px;
 }
 
-/* The nib: a caption, the readout, then the two steppers. */
-.tool-size {
+/* --- the options bar ---------------------------------------------------
+ *
+ * The strip above the canvas, where everything a tool can be adjusted by
+ * lives. It is one height whatever is in it: a tool with no options still
+ * names itself, so the canvas below never shifts up or down as tools are
+ * switched.
+ */
+
+.canvas-column {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  min-width: 0;
+  min-height: 0;
 }
 
-/*
- * Captioned, because a bare number in a column of icons says nothing about
- * what it counts. Set like a panel title, which is the chrome's own voice
- * for naming a group.
- */
-.tool-size-label {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-align: center;
-  line-height: 12px;
+.tool-options {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  flex: none;
+  padding: 1px 4px;
+  border-bottom: 1px solid var(--chrome-shadow);
+  white-space: nowrap;
+  overflow: hidden;
   user-select: none;
   cursor: default;
 }
 
-.tool-size-value {
-  height: 21px;
-  background: var(--field);
-  border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  font-family: var(--mono-font);
-  line-height: 19px;
-  text-align: center;
-  user-select: none;
+/* The tool, named. Bold, because it is the label the rest of the line hangs from. */
+.tool-options-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
 }
 
-.tool-size-step {
-  height: 22px;
+.tool-options-icon {
+  display: flex;
+}
+
+.tool-options-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.tool-options-label {
+  margin-left: 2px;
+}
+
+/*
+ * A fieldset, flattened. The grouping is real -- three channel toggles are
+ * one control, and a reader should hear them as one -- but the box, the
+ * padding and the legend a fieldset brings with it are not wanted on a
+ * strip twenty-five pixels tall.
+ */
+.tool-options-group {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+/* The chrome's groove, upright, between one segment and the next. */
+.tool-options-rule {
+  width: 0;
+  align-self: stretch;
+  margin: 2px;
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-light);
+}
+
+/*
+ * The channel toggles, and the shape styles beside them, at the height
+ * every other control in the chrome is: a button, pressed when it is on.
+ */
+.tool-options-toggle {
+  height: 21px;
+  min-height: 0;
+  padding: 0 7px;
+}
+
+.tool-options-toggle[aria-pressed="true"] {
+  padding: 1px 6px 0 8px;
+}
+
+/*
+ * The shape styles, drawn rather than named. A tool button is 34x30 and
+ * this strip is 25 tall, so the bar has its own icon button rather than
+ * reaching across to squash that one.
+ */
+.tool-options-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 21px;
   min-height: 0;
   padding: 0;
 }
 
-/* Sets the tool options apart from the tools themselves. */
-.toolbar-separator {
-  height: 0;
-  margin: 6px 2px;
-  border-top: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-light);
+.tool-options-icon-button[aria-pressed="true"] {
+  padding: 0;
+}
+
+.tool-options-icon-button svg {
+  display: block;
+}
+
+/*
+ * A size, drawn rather than numbered.
+ *
+ * The mark is twice as tall as it is wide, because that is the shape a nib
+ * leaves: it is square in cells, and a cell is about half as wide as it is
+ * tall. The five are a ladder read in order -- 1 and 8 cannot both be
+ * drawn to scale in a button this size -- and the count is in the tooltip.
+ */
+.nib-button {
+  width: 23px;
+  height: 21px;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nib-button[aria-pressed="true"] {
+  padding: 0;
+}
+
+.nib-mark {
+  display: block;
+  background: var(--text);
+}
+
+.nib-button:disabled .nib-mark {
+  background: var(--text-disabled);
 }
 
 /* --- controls ---------------------------------------------------------- */
@@ -559,6 +654,8 @@ legend {
 
 .canvas-area {
   position: relative;
+  /* Takes whatever height the options bar above it leaves, and no more. */
+  flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -1060,8 +1157,7 @@ legend {
 
 /* Every icon button centres its drawing and nothing else. */
 .layer-toggle,
-.icon-button,
-.tool-size-step {
+.icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1069,7 +1165,6 @@ legend {
 
 .layer-toggle svg,
 .icon-button svg,
-.tool-size-step svg,
 .panel-title svg {
   display: block;
 }

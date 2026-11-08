@@ -1,0 +1,196 @@
+/**
+ * The options bar: what the live tool is about to do, in one line.
+ *
+ * The toolbar says which tool; this says how it behaves. It is the only
+ * home for a tool's options -- they used to be spread across the toolbar
+ * column, a fieldset in the Colors panel and three radio items in the Edit
+ * menu, which is not a decision anybody made, just the places each one
+ * happened to be invented in.
+ *
+ * Two rules keep it still, both about movement rather than content:
+ *
+ * - The bar is one height, always. A tool with no options still names
+ *   itself, so the strip never collapses and the canvas below it never
+ *   shifts.
+ * - The steady segments come first and the conditional ones trail. Writes
+ *   is there for every tool that paints; Style can take Size away, so it
+ *   sits before it; Size is last, because it is the only segment that can
+ *   vanish while its tool is still selected, and a segment that vanishes
+ *   must have nothing after it to drag along.
+ */
+
+import { TOOL_SIZES } from "@/core/nib";
+import type { ShapeStyle } from "@/core/shapes";
+import {
+  type Channel,
+  shapeFor,
+  TOOLS,
+  type ToolId,
+  usesToolSize,
+  writableChannels,
+} from "@/state/types";
+import { useEditor, useStore } from "@/ui/hooks";
+import { SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
+
+/**
+ * The two shape styles.
+ *
+ * Named "Shape ..." rather than plainly: the Fill tool is a tool, and two
+ * controls called Fill is one too many to tell apart by ear.
+ */
+const SHAPE_STYLES: ReadonlyArray<{ id: ShapeStyle; name: string; hint: string }> = [
+  { id: "outline", name: "Shape outline", hint: "Draw the shape's edge only" },
+  { id: "fill", name: "Shape fill", hint: "Draw every cell the shape covers" },
+];
+
+const CHANNELS: Record<Channel, { name: string; hint: string }> = {
+  char: { name: "Char", hint: "Write the character" },
+  fg: { name: "Fg", hint: "Write the foreground colour" },
+  bg: { name: "Bg", hint: "Write the background colour" },
+};
+
+/**
+ * The mark on a size button.
+ *
+ * Twice as tall as it is wide, because that is the shape a nib leaves: it
+ * is square in cells, and a cell is about half as wide as it is tall. The
+ * marks step rather than scale -- 1 and 8 drawn true would be a speck and
+ * a block too big for the button -- so they are read as a ladder, in
+ * order, with the count itself in the tooltip.
+ */
+const SIZE_MARK: Record<number, { width: number; height: number }> = {
+  1: { width: 2, height: 4 },
+  2: { width: 3, height: 6 },
+  3: { width: 4, height: 8 },
+  5: { width: 5, height: 11 },
+  8: { width: 7, height: 15 },
+};
+
+/** A fallback for a rung with no mark drawn for it, so one can be added. */
+function sizeMark(size: number): { width: number; height: number } {
+  return SIZE_MARK[size] ?? { width: 4, height: 8 };
+}
+
+function toolName(tool: ToolId): string {
+  return TOOLS.find((def) => def.id === tool)?.name ?? "";
+}
+
+/** A rule between two segments, in the chrome's own groove. */
+function Separator(): React.ReactElement {
+  return <span className="tool-options-rule" aria-hidden="true" />;
+}
+
+export function ToolOptions(): React.ReactElement {
+  const { tool, shapeStyle, toolSize, apply } = useEditor();
+  const store = useStore();
+
+  const channels = writableChannels(tool);
+  const shape = shapeFor(tool);
+  const sized = usesToolSize(tool, shapeStyle);
+
+  return (
+    <div className="tool-options">
+      {/*
+       * The tool, named. The status bar says what to do with it, which is
+       * a longer thing and a different one; this is the label on the
+       * controls to its right, and without it they belong to nothing.
+       */}
+      <span className="tool-options-name">
+        <span className="tool-options-icon" aria-hidden="true">
+          {TOOL_ICON[tool]}
+        </span>
+        {toolName(tool)}
+      </span>
+
+      {channels.length > 0 ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="writes-label">
+            Writes
+          </span>
+          {/*
+           * Toggle buttons rather than checkboxes: three of each say the
+           * same thing, and the buttons say it in the voice every other
+           * control on this bar is already speaking -- and in about
+           * two-thirds of the width, which this line has none of to spare.
+           */}
+          <fieldset className="tool-options-group" aria-labelledby="writes-label">
+            {channels.map((channel) => (
+              <button
+                key={channel}
+                type="button"
+                className="tool-options-toggle"
+                aria-pressed={apply[channel]}
+                title={CHANNELS[channel].hint}
+                onClick={() => {
+                  store.setApply({ [channel]: !apply[channel] });
+                }}
+              >
+                {CHANNELS[channel].name}
+              </button>
+            ))}
+          </fieldset>
+        </>
+      ) : null}
+
+      {shape !== null ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="style-label">
+            Style
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="style-label">
+            {SHAPE_STYLES.map((style) => (
+              <button
+                key={style.id}
+                type="button"
+                className="tool-options-icon-button"
+                aria-pressed={shapeStyle === style.id}
+                aria-label={style.name}
+                title={`${style.name} — ${style.hint}`}
+                onClick={() => {
+                  store.setShapeStyle(style.id);
+                }}
+              >
+                {SHAPE_STYLE_ICON[style.id]}
+              </button>
+            ))}
+          </fieldset>
+        </>
+      ) : null}
+
+      {sized ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="size-label">
+            Size
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="size-label">
+            {TOOL_SIZES.map((size) => {
+              const mark = sizeMark(size);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  className="nib-button"
+                  aria-pressed={toolSize === size}
+                  aria-label={`Size ${size}`}
+                  title={`${size} ${size === 1 ? "cell" : "cells"} across ([ and ])`}
+                  onClick={() => {
+                    store.setToolSize(size);
+                  }}
+                >
+                  <span
+                    className="nib-mark"
+                    aria-hidden="true"
+                    style={{ width: mark.width, height: mark.height }}
+                  />
+                </button>
+              );
+            })}
+          </fieldset>
+        </>
+      ) : null}
+    </div>
+  );
+}

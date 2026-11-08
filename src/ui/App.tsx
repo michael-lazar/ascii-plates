@@ -23,6 +23,7 @@ import { ViewPanel } from "@/ui/panels/ViewPanel";
 import { ShortcutsDialog } from "@/ui/ShortcutsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
+import { ToolOptions } from "@/ui/ToolOptions";
 import { isDesktop, useDesktopMenu, useDocumentState, useHostFileOpen } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
@@ -138,7 +139,15 @@ export function App(): React.ReactElement {
 
       <div className="workspace">
         <ToolBar />
-        <CanvasView />
+        {/*
+         * The options bar sits with the canvas rather than above the whole
+         * workspace: it is about the drawing, and a strip running the full
+         * width of the window would read as a second menu bar.
+         */}
+        <div className="canvas-column">
+          <ToolOptions />
+          <CanvasView />
+        </div>
         <div className="sidebar">
           <ColorPanel />
           <CharacterPanel />

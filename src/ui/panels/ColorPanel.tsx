@@ -5,7 +5,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { Panel } from "@/ui/panels/Panel";
 
 export function ColorPanel(): React.ReactElement {
-  const { plate, brush, apply } = useEditor();
+  const { plate, brush } = useEditor();
   const store = useStore();
   const theme = getTheme(plate.themeId);
 
@@ -113,41 +113,12 @@ export function ColorPanel(): React.ReactElement {
         </button>
       </div>
 
-      <fieldset style={{ marginTop: 6 }}>
-        <legend>Apply</legend>
-        <div className="row">
-          <label title="Write the character">
-            <input
-              type="checkbox"
-              checked={apply.char}
-              onChange={(event) => {
-                store.setApply({ char: event.target.checked });
-              }}
-            />
-            Character
-          </label>
-          <label title="Write the foreground">
-            <input
-              type="checkbox"
-              checked={apply.fg}
-              onChange={(event) => {
-                store.setApply({ fg: event.target.checked });
-              }}
-            />
-            Fg
-          </label>
-          <label title="Write the background">
-            <input
-              type="checkbox"
-              checked={apply.bg}
-              onChange={(event) => {
-                store.setApply({ bg: event.target.checked });
-              }}
-            />
-            Bg
-          </label>
-        </div>
-      </fieldset>
+      {/*
+       * Which channels a stroke writes used to be a fieldset here, under
+       * the colours it switches. It is a property of the tool rather than
+       * of the palette -- and not even the same three from one tool to the
+       * next -- so it lives on the options bar now, as Writes.
+       */}
 
       <div className="row" style={{ marginTop: 6 }}>
         <span className="row-label">Theme</span>
