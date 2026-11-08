@@ -17,6 +17,7 @@
  * and interior detail never carrying the weight on its own.
  */
 
+import { clampToolSize, type NibShape, nibOffsets, nibRect } from "@/core/nib";
 import type { ShapeStyle } from "@/core/shapes";
 import type { ToolId } from "@/state/types";
 
@@ -454,6 +455,76 @@ export const SHAPE_STYLE_ICON: Record<ShapeStyle, React.ReactElement> = {
     "................",
   ]),
 };
+
+/**
+ * The three nib shapes, as the mark the nib leaves.
+ *
+ * Twice as tall as they are wide, like the size marks beside them and for
+ * the same reason: a nib is square in cells and a cell is about half as
+ * wide as it is tall, so a nib's footprint on screen is an upright one.
+ * Drawing them square would make the round one a circle, which is a
+ * prettier icon and a lie about what the tool does.
+ *
+ * Eight across by fourteen down, not sixteen: a mark that filled the grid
+ * would have no air around it and would read as a panel rather than as a
+ * thing sitting on one.
+ */
+export const NIB_SHAPE_ICON: Record<NibShape, React.ReactElement> = {
+  square: pixelIcon([
+    "................",
+    "....KKKKKKKK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KKKKKKKK....",
+    "................",
+  ]),
+  round: pixelIcon([
+    "................",
+    ".......KK.......",
+    "......KWWK......",
+    ".....KWWWWK.....",
+    ".....KWWWWK.....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    ".....KWWWWK.....",
+    ".....KWWWWK.....",
+    "......KWWK......",
+    ".......KK.......",
+    "................",
+  ]),
+  cross: pixelIcon([
+    "................",
+    "......KKKK......",
+    "......KWWK......",
+    "......KWWK......",
+    "......KWWK......",
+    "......KWWK......",
+    "....KKWWWWKK....",
+    "....KWWWWWWK....",
+    "....KWWWWWWK....",
+    "....KKWWWWKK....",
+    "......KWWK......",
+    "......KWWK......",
+    "......KWWK......",
+    "......KWWK......",
+    "......KKKK......",
+    "................",
+  ]),
+};
 /* --- panel and row glyphs ----------------------------------------------
  *
  * These are still the hairline language: a single stroke on a 20x20 grid,
@@ -644,3 +715,84 @@ export const DOCK_ICON = (
     <path d="M3.4 10h7M7.2 6.6 10.6 10l-3.4 3.4" />
   </Icon>
 );
+
+/* --- the nib's own mark -------------------------------------------------
+ *
+ * Not an icon of a nib but the nib itself, cell for cell, which is why it
+ * is drawn from `nibOffsets` rather than written out as pixel art: the
+ * mark cannot fall out of step with what the tool lays down, because it is
+ * the same answer asked for twice.
+ */
+
+/**
+ * How large each rung of the ladder is drawn, in pixels.
+ *
+ * The marks step rather than scale -- 1 and 8 drawn to one scale would be
+ * a speck and a block taller than the strip -- so they are read in order,
+ * with the count itself in the tooltip. Every box is twice as tall as it
+ * is wide, because that is the shape a nib leaves: it is square in cells,
+ * and a cell is about half as wide as it is tall.
+ *
+ * Eight by sixteen at the top of the ladder is a whole pixel per cell
+ * across and two down, so the largest mark -- the one with the most to
+ * say about its shape -- lands exactly on the pixel grid. The rungs below
+ * it fall between pixels and are left to the renderer to soften, which at
+ * four pixels across is the lesser of the two wrongs: snapping them would
+ * drop whole columns of a five-cell nib rather than blur them.
+ */
+const NIB_MARK_BOX: Record<number, { width: number; height: number }> = {
+  1: { width: 2, height: 4 },
+  2: { width: 3, height: 6 },
+  3: { width: 4, height: 8 },
+  5: { width: 6, height: 12 },
+  8: { width: 8, height: 16 },
+};
+
+/** A fallback for a rung with no box drawn for it, so one can be added. */
+function nibMarkBox(size: number): { width: number; height: number } {
+  return NIB_MARK_BOX[size] ?? { width: 4, height: 8 };
+}
+
+/**
+ * One nib, drawn at its rung of the ladder.
+ *
+ * The view box is the nib in cells and the element is the rung in pixels,
+ * with `preserveAspectRatio` off so the square block stretches into the
+ * upright box. Runs of covered cells along a row become one rectangle
+ * each, so a solid nib is one node rather than sixty-four.
+ */
+export function nibMark(size: number, shape: NibShape): React.ReactElement {
+  const across = clampToolSize(size);
+  const box = nibMarkBox(across);
+  const rect = nibRect(across);
+  const covered = new Set(nibOffsets(across, shape).map((point) => `${point.x},${point.y}`));
+  const at = (column: number, row: number) => covered.has(`${rect.x + column},${rect.y + row}`);
+
+  let d = "";
+  for (let row = 0; row < across; row++) {
+    let column = 0;
+    while (column < across) {
+      if (!at(column, row)) {
+        column++;
+        continue;
+      }
+      let run = 1;
+      while (column + run < across && at(column + run, row)) run++;
+      d += `M${column} ${row}h${run}v1h-${run}z`;
+      column += run;
+    }
+  }
+
+  return (
+    <svg
+      width={box.width}
+      height={box.height}
+      viewBox={`0 0 ${across} ${across}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={d} fill="currentColor" />
+    </svg>
+  );
+}

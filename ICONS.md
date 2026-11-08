@@ -290,6 +290,29 @@ complicated for this grid.** Cut one, or pick a different object that
 needs fewer. Every icon in the set is one object, or one object and a
 surface.
 
+### The one mark that is not drawn by hand
+
+The size buttons on the options bar are the exception to all of this, and
+the exception is the point of them. A size button shows the live nib at
+that size — the real cells, taken from `nibOffsets` — so it is generated
+rather than authored, and it is not on the 16 grid: each rung has its own
+box, two pixels by four at the bottom of the ladder and eight by sixteen
+at the top.
+
+It is twice as tall as it is wide because a nib is square in cells and a
+cell is about half as wide as it is tall, so that is the mark it leaves.
+Which means the one thing the rest of this file insists on — authored
+pixels, landing on whole pixels — is given up on purpose: a five-cell nib
+in a five-pixel box has no whole pixel per cell to land on, and snapping
+it would drop whole columns rather than soften them. Only the largest
+rung comes out exact.
+
+The three nib shapes beside them _are_ authored, on the usual 16 grid, in
+`NIB_SHAPE_ICON`: a block, a disc and a cross, each eight across by
+fourteen down so they stand in the same proportion as the marks they sit
+next to. Drawing them square would make the round one a circle, which is
+a prettier icon and a lie about what the tool does.
+
 ## Deliberately not done
 
 - **No anti-aliasing, and no hinting at it.** A soft edge on a 16px grid

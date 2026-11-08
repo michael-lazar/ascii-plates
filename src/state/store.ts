@@ -22,7 +22,7 @@ import {
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampToolSize, stepToolSize } from "@/core/nib";
+import { clampToolSize, type NibShape, stepToolSize } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -93,6 +93,7 @@ function initialState(prefs: Preferences): EditorState {
     brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT },
     shapeStyle: "outline",
     toolSize: 1,
+    nibShape: "square",
     apply: { char: true, fg: true, bg: true },
     selection: null,
     floating: null,
@@ -391,6 +392,10 @@ export class EditorStore {
 
   setToolSize(size: number): void {
     this.set({ toolSize: clampToolSize(size) });
+  }
+
+  setNibShape(nibShape: NibShape): void {
+    this.set({ nibShape });
   }
 
   /**

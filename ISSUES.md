@@ -14,11 +14,6 @@ Always commit changes as you go.
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
-- Nibs that are not rectangles -- a "+", something closer to a disc -- now
-  that painting a background wash is a thing the nib is used for. The size
-  buttons draw their nib, so each one would show the shape rather than the
-  bar at
-  <https://claude.ai/code/artifact/b1806859-5612-4156-9a38-6b569cfd5877>.
 - I want to turn the crop tool into a proper UI where you can drag the corners of the canvas to resize, and then apply.
 
 ## Done
@@ -100,6 +95,39 @@ Not yet but likely next
   Still open: the column does not scroll itself while a panel is held
   over it, so rearranging a column taller than the window means folding
   something first.
+
+- **A nib has a shape as well as a size.** The square block was the only
+  answer worth having while a wider nib meant a thicker line -- a line
+  has no corners to lose -- and it stopped being the only answer when the
+  nib started laying background colour down, because a wash is an area
+  and an area built out of squares has a staircase along every edge. So
+  three, in `nibOffsets`: the block, a disc and a cross. The disc is the
+  ellipse tool's own stencil at nib size, so a dab and a dragged-out
+  circle of the same size are the same cells; the rule is written out a
+  second time rather than imported, because the dependency runs the other
+  way, and a test holds the two copies to each other. The cross is the
+  pointer's own row and column, two cells thick on an even block, which
+  has no single middle to run them down. At the bottom of the ladder they
+  collapse into each other -- at one and two cells all three are the
+  block, and so is the disc at three, a curve through the centres of a
+  three-cell grid missing no cell -- which is the grid's doing rather
+  than a gap in the set.
+
+  Size became Nib on the bar, one label over the shapes and the sizes
+  both: they are two halves of one answer and the strip has no room to
+  ask twice. Every size button draws the live nib cell for cell, from
+  `nibOffsets` rather than from pixel art, so a mark cannot fall out of
+  step with what the tool lays down -- and where the nib is the same for
+  all three shapes, the mark is the same too, which is the honest way to
+  say it. The marks grew to make room for a shape to show, the largest to
+  eight by sixteen; with eight buttons of one width the longest line on
+  the bar, the Box, now measures 544px in the 574px the canvas column has
+  at the window's own minimum width -- a pixel narrower than before, since
+  the column a panel is pulled out of now takes its width from what a
+  panel lays out in. The canvas cursor traces the same
+  silhouette edge by edge instead of stroking the bounding box, since a
+  round nib outlined as a rectangle promises corners the stroke will not
+  fill.
 
 - **The bar carries a tool's commands as well as its options.** Paste mode
   is on the three tools whose business is a block of cells rather than a
