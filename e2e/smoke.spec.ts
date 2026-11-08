@@ -203,6 +203,27 @@ test.describe("the panels", () => {
     expect(instance.errors).toEqual([]);
   });
 
+  test("crops the canvas by dragging a frame out and applying it", async () => {
+    const { window } = instance;
+    const size = status("Canvas size");
+    const before = (await size.textContent())!;
+
+    await window.getByRole("button", { name: "Crop" }).click();
+    const box = (await window.locator("canvas").boundingBox())!;
+    // From the backdrop in the corner to the middle of the sheet: the
+    // whole chain, from the gesture through to the plate coming back a
+    // different size.
+    await window.mouse.move(box.x + 8, box.y + 8);
+    await window.mouse.down();
+    await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+    await window.mouse.up();
+    await expect(window.locator(".statusbar")).toContainText("crop ");
+
+    await window.keyboard.press("Enter");
+    await expect(size).not.toHaveText(before);
+    expect(instance.errors).toEqual([]);
+  });
+
   test("changes the border style", async () => {
     const { window } = instance;
 

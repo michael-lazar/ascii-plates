@@ -138,6 +138,19 @@ instead of drawing.
 times as you like, following the paste mode. The block is ghosted under the
 pointer, clipped to what would really be written.
 
+**Crop** is a frame rather than one attempt at a rectangle. Picking the
+tool puts a frame around the whole canvas, with handles at the corners and
+the middle of each edge: drag a handle and that edge moves, drag inside and
+the frame travels whole, drag outside it and a fresh one comes out of
+nothing. Inwards it trims the canvas; outwards it adds blank cells on that
+side, which is the only way to add room on the left or the top — the Plate
+panel's two size fields anchor the art at the top-left. Holding shift on a
+corner keeps the frame's proportion. Whatever the crop would cut away is
+washed over, so the framing is judged against the art rather than in the
+abstract. `Enter`, the Apply button or a double-click inside cuts the canvas
+to it; `Esc` or Reset puts the frame back around the sheet, and changing
+tools drops it.
+
 **Nib** is what the brush, eraser, line and shape outlines draw with: five
 of them, shape and size together, with `[` and `]` to walk the ladder. One
 cell, then a two-cell block, a three-cell cross, a five-cell disc, and an

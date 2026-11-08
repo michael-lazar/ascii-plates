@@ -136,7 +136,14 @@ export function StatusBar(): React.ReactElement {
   const point = hover ?? cursor;
   const tool = TOOLS.find((t) => t.id === state.tool);
   const glyph = useGlyphSeat(brush.char);
-  const size = selectionSize(state.drag, selection);
+  /*
+   * The crop frame outranks the selection in this cell, the way a marquee
+   * being dragged outranks the selection it is on its way to replacing:
+   * while the crop tool is in hand the size being decided is the frame's,
+   * and it is the one readout that gesture has.
+   */
+  const frame = state.crop;
+  const size = frame ?? selectionSize(state.drag, selection);
 
   return (
     <div className="statusbar">
@@ -212,15 +219,24 @@ export function StatusBar(): React.ReactElement {
        */}
       <div
         className="status-cell mono"
-        title="Selection"
-        // Whichever is longer: the words for having nothing selected, or a
-        // selection as big as the plate it is on.
+        title={frame ? "Crop frame" : "Selection"}
+        // Whichever is longest: the words for having nothing selected, a
+        // selection as big as the plate it is on, or a crop frame, which
+        // has the longer caption and may reach past the plate's edges --
+        // a column of headroom on each of its numbers covers that, so the
+        // cell does not breathe while the frame is dragged. It changes
+        // width when the crop tool is picked up, and not after.
         style={pinned(
-          Math.max(EMPTY_SELECTION.length, digits(plate.width) + digits(plate.height) + 7),
+          Math.max(
+            EMPTY_SELECTION.length,
+            frame
+              ? digits(plate.width) + digits(plate.height) + 10
+              : digits(plate.width) + digits(plate.height) + 7,
+          ),
         )}
       >
         {size ? (
-          `sel ${size.width} × ${size.height}`
+          `${frame ? "crop" : "sel"} ${size.width} × ${size.height}`
         ) : (
           <span className="muted">{EMPTY_SELECTION}</span>
         )}

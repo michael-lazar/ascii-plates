@@ -19,6 +19,7 @@
  *   must have nothing after it to drag along.
  */
 
+import { cropChangesCanvas } from "@/core/crop";
 import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
@@ -89,7 +90,17 @@ interface ToolCommand {
   hint: string;
   run: (store: EditorStore) => void;
   /** Left out for a command that is always available. */
-  enabled?: (state: Pick<EditorState, "selection" | "drag">) => boolean;
+  enabled?: (state: CommandState) => boolean;
+}
+
+/** What a command is allowed to ask about in deciding whether it applies. */
+type CommandState = Pick<EditorState, "selection" | "drag" | "crop" | "plate">;
+
+/** Whether the crop frame would leave a canvas different from this one. */
+function cropIsLive(state: CommandState): boolean {
+  return (
+    state.crop !== null && cropChangesCanvas(state.crop, state.plate.width, state.plate.height)
+  );
 }
 
 const NO_COMMANDS: readonly ToolCommand[] = [];
@@ -127,12 +138,21 @@ const COMMANDS: Record<ToolId, readonly ToolCommand[]> = {
   crop: [
     {
       name: "Apply",
-      hint: "Crop to the rectangle just dragged (Enter)",
-      // Only while there is one. A crop with nothing dragged out has no
-      // rectangle to cut to, and the tool's whole gesture is dragging one.
-      enabled: (state) => state.drag?.kind === "crop",
+      hint: "Cut the canvas to the frame (Enter)",
+      // Only while the frame says something. One sitting exactly on the
+      // canvas edges has nothing to cut to, and applying it would push an
+      // undo step that changed nothing.
+      enabled: cropIsLive,
       run: (store) => {
         commitCrop(store);
+      },
+    },
+    {
+      name: "Reset",
+      hint: "Put the frame back around the whole canvas (Esc)",
+      enabled: cropIsLive,
+      run: (store) => {
+        store.resetCrop();
       },
     },
   ],
@@ -194,7 +214,17 @@ function Separator(): React.ReactElement {
 }
 
 export function ToolOptions(): React.ReactElement {
-  const { tool, shapeStyle, nib: liveNib, apply, prefs, selection, drag } = useEditor();
+  const {
+    tool,
+    shapeStyle,
+    nib: liveNib,
+    apply,
+    prefs,
+    selection,
+    drag,
+    crop,
+    plate,
+  } = useEditor();
   const store = useStore();
 
   const channels = writableChannels(tool);
@@ -365,7 +395,7 @@ export function ToolOptions(): React.ReactElement {
                 type="button"
                 className="tool-options-button"
                 title={command.hint}
-                disabled={command.enabled?.({ selection, drag }) === false}
+                disabled={command.enabled?.({ selection, drag, crop, plate }) === false}
                 onClick={() => {
                   command.run(store);
                 }}

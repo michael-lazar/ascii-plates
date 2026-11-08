@@ -10,6 +10,7 @@
 import type { Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
+import { fullFrame } from "@/core/crop";
 import { type Cell, cloneGrid, type Grid, getCell, isWideCont } from "@/core/grid";
 import {
   canRedo,
@@ -81,6 +82,19 @@ type Listener = () => void;
 /** What the brush is loaded with before anything is picked. */
 export const DEFAULT_BRUSH_CHAR = "\u2588";
 
+/**
+ * The frame the crop tool holds over a plate, and nothing under any other
+ * tool.
+ *
+ * Choosing Crop arms a frame around the whole canvas, which is what puts
+ * the handles on the canvas edge the moment the tool is picked up. Every
+ * other tool has no frame at all, so nothing else has to ask whether the
+ * one on the state is live.
+ */
+function armedCrop(tool: ToolId, plate: Plate): Rect | null {
+  return tool === "crop" ? fullFrame(plate.width, plate.height) : null;
+}
+
 function initialState(prefs: Preferences): EditorState {
   return {
     plate: createPlate(),
@@ -99,6 +113,7 @@ function initialState(prefs: Preferences): EditorState {
     cursor: { x: 0, y: 0 },
     hover: null,
     drag: null,
+    crop: null,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
@@ -346,6 +361,7 @@ export class EditorStore {
       cursor: { x: 0, y: 0 },
       hover: null,
       drag: null,
+      crop: armedCrop(this.state.tool, plate),
       message: `Opened ${fileName}`,
     };
     this.emit();
@@ -382,7 +398,12 @@ export class EditorStore {
     // going from Select to Lasso, or panning to see where it is headed,
     // is not finishing anything.
     if (!keepsSelection(tool)) this.commitFloating();
-    this.set({ tool, drag: null, ...(keepsSelection(tool) ? {} : { selection: null }) });
+    this.set({
+      tool,
+      drag: null,
+      crop: armedCrop(tool, this.state.plate),
+      ...(keepsSelection(tool) ? {} : { selection: null }),
+    });
   }
 
   setShapeStyle(shapeStyle: ShapeStyle): void {
@@ -709,6 +730,7 @@ export class EditorStore {
           ? resizeSelection(this.state.selection, plate.width, plate.height)
           : this.state.selection,
       cursor: clampPoint(this.state.cursor, plate),
+      crop: this.nextCrop(plate),
       // The pointer has not moved, but the cell under it has changed; the
       // next move reports the real one.
       hover: null,
@@ -742,6 +764,17 @@ export class EditorStore {
     this.set({ selection: null });
   }
 
+  /**
+   * Put the crop frame back around the whole canvas.
+   *
+   * The way out of a framing that has gone wrong, and the only one that
+   * does not involve another drag: Escape, or Reset on the options bar.
+   */
+  resetCrop(): void {
+    if (!this.state.crop) return;
+    this.set({ crop: fullFrame(this.state.plate.width, this.state.plate.height) });
+  }
+
   /** Sweep every layer clear of the border line and the margin around it. */
   clearMargin(): void {
     this.restructure(() => ops.clearMargin(this.state.history, this.state.plate));
@@ -768,6 +801,22 @@ export class EditorStore {
     this.replacePlateShallow(build());
   }
 
+  /**
+   * The crop frame after the plate has been rebuilt.
+   *
+   * Kept where the canvas came out the same size, because the rebuild was
+   * about something else -- a layer added, a mask set -- and the framing
+   * still means what it meant. Put back around the canvas where the size
+   * changed, which is the one thing a frame is measured against: an undone
+   * crop leaves a frame describing a plate that is no longer there.
+   */
+  private nextCrop(plate: Plate): Rect | null {
+    if (!this.state.crop) return null;
+    const sameSize =
+      plate.width === this.state.plate.width && plate.height === this.state.plate.height;
+    return sameSize ? this.state.crop : fullFrame(plate.width, plate.height);
+  }
+
   private replacePlate(plate: Plate): void {
     if (plate === this.state.plate) return;
     this.state = {
@@ -777,6 +826,7 @@ export class EditorStore {
         ? resizeSelection(this.state.selection, plate.width, plate.height)
         : null,
       cursor: clampPoint(this.state.cursor, plate),
+      crop: this.nextCrop(plate),
       hover: null,
       revision: this.state.revision + 1,
       dirty: true,

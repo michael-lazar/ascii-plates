@@ -27,7 +27,7 @@ function at(x: number, y: number, overrides: Partial<PointerInfo> = {}): Pointer
     spaceKey: false,
     // Half as wide as it is tall, which is about what every monospace font
     // measures and what the shape tools square a drag against.
-    cellAspect: 0.5,
+    metrics: { cellWidth: 10, cellHeight: 20, baseline: 16, fontString: "20px monospace" },
     ...overrides,
   };
 }
@@ -1015,45 +1015,164 @@ describe("switching between typing and selecting", () => {
   });
 });
 
-describe("crop tool", () => {
-  it("keeps the rectangle up after release, then crops on confirm", () => {
+describe("the crop tool", () => {
+  /**
+   * A press at a cell's own top-left corner, in pixels.
+   *
+   * The frame's handles are hit where they are drawn rather than by the
+   * cell under them, so a crop gesture has to say where it is on screen as
+   * well as which cell it is over. The test metrics make a cell ten wide
+   * and twenty deep.
+   */
+  function corner(x: number, y: number, overrides: Partial<PointerInfo> = {}): PointerInfo {
+    return at(x, y, { px: x * 10, py: y * 20, ...overrides });
+  }
+
+  function dragFrame(store: EditorStore, from: PointerInfo, to: PointerInfo): void {
+    pointerDown(store, from);
+    pointerMove(store, to);
+    pointerUp(store, to);
+  }
+
+  it("arms a frame around the whole canvas when the tool is picked up", () => {
     const store = setup();
     store.setTool("crop");
-    drag(store, [1, 1], [4, 2]);
-    expect(store.getState().drag?.kind).toBe("crop");
-    expect(store.getState().plate.width).toBe(8);
 
-    expect(commitCrop(store)).toBe(true);
-    expect(store.getState().plate.width).toBe(4);
-    expect(store.getState().plate.height).toBe(2);
-  });
-
-  it("clears the rectangle when the press never moved", () => {
-    const store = setup();
-    store.setTool("crop");
-
-    pointerDown(store, at(2, 1));
-    pointerUp(store, at(2, 1));
-
-    // A click used to leave a one-cell crop armed, so the next Enter
-    // reduced the plate to a single cell.
-    expect(store.getState().drag).toBeNull();
+    expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 8, height: 4 });
+    // And there is nothing to apply: the frame is already the canvas.
     expect(commitCrop(store)).toBe(false);
   });
 
-  it("clears a pending rectangle on a later click", () => {
+  it("drops the frame when another tool is picked up", () => {
     const store = setup();
     store.setTool("crop");
-    drag(store, [1, 1], [5, 3]);
-    expect(store.getState().drag).not.toBeNull();
+    store.setTool("brush");
 
-    pointerDown(store, at(6, 2));
-    pointerUp(store, at(6, 2));
+    expect(store.getState().crop).toBeNull();
+  });
 
+  it("cuts the canvas to an edge dragged inwards", () => {
+    const store = setup();
+    store.setTool("crop");
+
+    // The east edge, which sits at the right of the sheet, three columns in.
+    dragFrame(store, corner(8, 2), corner(5, 2));
+    expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 5, height: 4 });
+
+    expect(commitCrop(store)).toBe(true);
+    expect(store.getState().plate.width).toBe(5);
+    expect(store.getState().plate.height).toBe(4);
+  });
+
+  it("lets the canvas out when an edge is dragged outwards", () => {
+    const store = setup();
+    store.setTool("crop");
+
+    // The west edge, two columns past the sheet, which is the half the old
+    // tool could not do at all.
+    dragFrame(store, corner(0, 2), corner(-2, 2));
+    expect(store.getState().crop).toEqual({ x: -2, y: 0, width: 10, height: 4 });
+
+    expect(commitCrop(store)).toBe(true);
+    expect(store.getState().plate.width).toBe(10);
+  });
+
+  it("moves both edges that meet at a corner", () => {
+    const store = setup();
+    store.setTool("crop");
+
+    dragFrame(store, corner(8, 4), corner(6, 3));
+
+    expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 6, height: 3 });
+  });
+
+  it("moves the whole frame from a press inside it", () => {
+    const store = setup();
+    store.setTool("crop");
+    store.set({ crop: { x: 1, y: 1, width: 3, height: 2 } });
+
+    dragFrame(store, corner(2, 2), corner(4, 2));
+
+    expect(store.getState().crop).toEqual({ x: 3, y: 1, width: 3, height: 2 });
+  });
+
+  it("drags a fresh frame out of a press beyond the one standing", () => {
+    const store = setup();
+    store.setTool("crop");
+    store.set({ crop: { x: 0, y: 0, width: 3, height: 2 } });
+
+    // Out past the frame's east edge, which is the gesture the tool had
+    // before it had handles: corner to corner, both ends inclusive.
+    dragFrame(store, corner(5, 1), corner(7, 3));
+
+    expect(store.getState().crop).toEqual({ x: 5, y: 1, width: 3, height: 3 });
+  });
+
+  it("leaves the frame alone when a fresh drag goes nowhere", () => {
+    const store = setup();
+    store.setTool("crop");
+    const framed = { x: 0, y: 0, width: 3, height: 2 };
+    store.set({ crop: framed });
+
+    pointerDown(store, corner(6, 2));
+    pointerUp(store, corner(6, 2));
+
+    // A one-cell frame left armed for the next Enter is not what a click
+    // out on the backdrop meant.
+    expect(store.getState().crop).toEqual(framed);
     expect(store.getState().drag).toBeNull();
   });
 
-  it("reports nothing to confirm when no crop is pending", () => {
+  it("puts the frame back where the press found it when a drag is cancelled", () => {
+    const store = setup();
+    store.setTool("crop");
+    const framed = { x: 1, y: 1, width: 4, height: 2 };
+    store.set({ crop: framed });
+
+    pointerDown(store, corner(5, 2));
+    pointerMove(store, corner(2, 2));
+    expect(store.getState().crop).not.toEqual(framed);
+
+    cancelDrag(store);
+    expect(store.getState().crop).toEqual(framed);
+  });
+
+  it("keeps the frame through a pan", () => {
+    const store = setup();
+    store.setTool("crop");
+    const framed = { x: 1, y: 1, width: 4, height: 2 };
+    store.set({ crop: framed });
+
+    dragFrame(store, at(0, 0, { spaceKey: true }), at(3, 2, { spaceKey: true }));
+
+    expect(store.getState().viewport.offsetX).toBe(30);
+    expect(store.getState().crop).toEqual(framed);
+  });
+
+  it("puts the frame back around the canvas once a crop is applied", () => {
+    const store = setup();
+    store.setTool("crop");
+    store.set({ crop: { x: 1, y: 1, width: 4, height: 2 } });
+
+    expect(commitCrop(store)).toBe(true);
+
+    expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 4, height: 2 });
+    // Which is the tool armed again on the result, and nothing to apply.
+    expect(commitCrop(store)).toBe(false);
+  });
+
+  it("puts the frame back around the canvas when a crop is undone", () => {
+    const store = setup();
+    store.setTool("crop");
+    store.set({ crop: { x: 1, y: 1, width: 4, height: 2 } });
+    commitCrop(store);
+
+    store.undo();
+
+    expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 8, height: 4 });
+  });
+
+  it("reports nothing to confirm when no frame is armed", () => {
     expect(commitCrop(setup())).toBe(false);
   });
 });

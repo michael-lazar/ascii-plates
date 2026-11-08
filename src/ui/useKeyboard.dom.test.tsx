@@ -204,13 +204,26 @@ describe("useKeyboard", () => {
     it("cancels a drag on Escape before touching the selection", () => {
       const { store } = setup();
       store.selectAll();
-      store.set({ drag: { kind: "crop", from: { x: 0, y: 0 }, to: { x: 2, y: 2 } } });
+      store.set({
+        drag: { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 2, y: 2 }, mode: "replace" },
+      });
 
       press("Escape");
 
       expect(store.getState().drag).toBeNull();
       // The selection survives, because the drag absorbed the key.
       expect(store.getState().selection).not.toBeNull();
+    });
+
+    it("puts the crop frame back around the canvas on Escape", () => {
+      const { store } = setup();
+      store.setTool("crop");
+      store.set({ crop: { x: 2, y: 1, width: 3, height: 2 } });
+
+      press("Escape");
+
+      const { plate, crop } = store.getState();
+      expect(crop).toEqual({ x: 0, y: 0, width: plate.width, height: plate.height });
     });
   });
 

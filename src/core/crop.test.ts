@@ -1,0 +1,150 @@
+import { describe, expect, it } from "vitest";
+import {
+  CROP_HANDLES,
+  type CropView,
+  cropChangesCanvas,
+  cropCursor,
+  cropGripAt,
+  cropHandlePoints,
+  cropView,
+  fullFrame,
+  moveCropFrame,
+} from "@/core/crop";
+
+/** A cell ten wide and twenty deep, with the grid at the origin. */
+const VIEW: CropView = { cellWidth: 10, cellHeight: 20, offsetX: 0, offsetY: 0 };
+
+/** Eight columns by four rows, which is 80 by 80 pixels in that view. */
+const FRAME = fullFrame(8, 4);
+
+describe("cropView", () => {
+  it("takes the cell size at the zoom it is drawn at", () => {
+    const view = cropView({ cellWidth: 8, cellHeight: 16 }, { zoom: 2, offsetX: 5, offsetY: 7 });
+    expect(view).toEqual({ cellWidth: 16, cellHeight: 32, offsetX: 5, offsetY: 7 });
+  });
+});
+
+describe("cropGripAt", () => {
+  it("finds every handle where it is drawn", () => {
+    const points = cropHandlePoints(FRAME, VIEW);
+    for (const handle of CROP_HANDLES) {
+      const point = points[handle];
+      expect(cropGripAt(FRAME, point.x, point.y, VIEW)).toBe(handle);
+    }
+  });
+
+  it("reaches a little way around a handle", () => {
+    // Three pixels off the top-left corner is still the top-left corner:
+    // the mark is a target to be hit with a mouse.
+    expect(cropGripAt(FRAME, 3, 3, VIEW)).toBe("nw");
+  });
+
+  it("is the frame itself once past a handle's reach", () => {
+    expect(cropGripAt(FRAME, 0, 15, VIEW)).toBe("move");
+    expect(cropGripAt(FRAME, 40, 40, VIEW)).toBe("move");
+  });
+
+  it("is nothing out beyond the frame", () => {
+    expect(cropGripAt(FRAME, 120, 40, VIEW)).toBeNull();
+    expect(cropGripAt(FRAME, -20, -20, VIEW)).toBeNull();
+  });
+
+  it("lets a corner win where the handles overlap", () => {
+    // One cell across, so every handle is within reach of every other. The
+    // corner is the one that moves both edges, so it is the one offered.
+    const tiny = { x: 0, y: 0, width: 1, height: 1 };
+    expect(cropGripAt(tiny, 3, 0, VIEW)).toBe("nw");
+  });
+
+  it("follows the viewport the frame is drawn in", () => {
+    const panned: CropView = { ...VIEW, offsetX: 100, offsetY: 50 };
+    expect(cropGripAt(FRAME, 100, 50, panned)).toBe("nw");
+    expect(cropGripAt(FRAME, 0, 0, panned)).toBeNull();
+  });
+});
+
+describe("moveCropFrame", () => {
+  it("moves one edge, and leaves the other three", () => {
+    expect(moveCropFrame(FRAME, "e", -3, 0)).toEqual({ x: 0, y: 0, width: 5, height: 4 });
+    expect(moveCropFrame(FRAME, "w", 2, 0)).toEqual({ x: 2, y: 0, width: 6, height: 4 });
+    expect(moveCropFrame(FRAME, "s", -1, -1)).toEqual({ x: 0, y: 0, width: 8, height: 3 });
+    expect(moveCropFrame(FRAME, "n", 9, 1)).toEqual({ x: 0, y: 1, width: 8, height: 3 });
+  });
+
+  it("moves both edges that meet at a corner", () => {
+    expect(moveCropFrame(FRAME, "se", -2, -1)).toEqual({ x: 0, y: 0, width: 6, height: 3 });
+    expect(moveCropFrame(FRAME, "nw", 1, 1)).toEqual({ x: 1, y: 1, width: 7, height: 3 });
+  });
+
+  it("lets the frame out past the canvas, which is where the room comes from", () => {
+    expect(moveCropFrame(FRAME, "w", -2, 0)).toEqual({ x: -2, y: 0, width: 10, height: 4 });
+    expect(moveCropFrame(FRAME, "se", 4, 2)).toEqual({ x: 0, y: 0, width: 12, height: 6 });
+  });
+
+  it("flips an edge dragged past its opposite rather than collapsing it", () => {
+    expect(moveCropFrame(FRAME, "w", 10, 0)).toEqual({ x: 8, y: 0, width: 2, height: 4 });
+  });
+
+  it("keeps at least one cell, and no more than the plate may hold", () => {
+    expect(moveCropFrame(FRAME, "e", -8, 0).width).toBe(1);
+    expect(moveCropFrame(FRAME, "e", 2000, 0).width).toBe(1000);
+  });
+
+  it("carries the whole frame when it is the frame that is held", () => {
+    expect(moveCropFrame(FRAME, "move", 2, -1)).toEqual({ x: 2, y: -1, width: 8, height: 4 });
+  });
+
+  it("drags a fresh frame corner to corner, both ends inclusive", () => {
+    const press = { x: 3, y: 2, width: 1, height: 1 };
+    expect(moveCropFrame(press, "new", 2, 1)).toEqual({ x: 3, y: 2, width: 3, height: 2 });
+    expect(moveCropFrame(press, "new", -2, 1)).toEqual({ x: 1, y: 2, width: 3, height: 2 });
+    expect(moveCropFrame(press, "new", 0, 0)).toEqual({ x: 3, y: 2, width: 1, height: 1 });
+  });
+
+  it("holds the frame's proportion on a corner when asked", () => {
+    // Two wide to one deep, so two columns out is one row down with it.
+    expect(moveCropFrame(FRAME, "se", 2, 0, true)).toEqual({
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 5,
+    });
+  });
+
+  it("holds the corner opposite the one in hand while it does", () => {
+    const held = moveCropFrame(FRAME, "nw", -2, 0, true);
+    expect(held.x + held.width).toBe(8);
+    expect(held.y + held.height).toBe(4);
+  });
+
+  it("leaves an edge alone when the proportion is asked for", () => {
+    // Shift squares a shape off; on an edge there is no second axis to
+    // square against, and a frame that grew in a direction nothing was
+    // dragged would read as a bug.
+    expect(moveCropFrame(FRAME, "e", 2, 0, true)).toEqual({ x: 0, y: 0, width: 10, height: 4 });
+  });
+});
+
+describe("cropChangesCanvas", () => {
+  it("is false for a frame sitting exactly on the canvas", () => {
+    expect(cropChangesCanvas(fullFrame(8, 4), 8, 4)).toBe(false);
+  });
+
+  it("is true for one that has been moved, trimmed or let out", () => {
+    expect(cropChangesCanvas({ x: 1, y: 0, width: 8, height: 4 }, 8, 4)).toBe(true);
+    expect(cropChangesCanvas({ x: 0, y: 0, width: 7, height: 4 }, 8, 4)).toBe(true);
+    expect(cropChangesCanvas({ x: 0, y: 0, width: 8, height: 9 }, 8, 4)).toBe(true);
+  });
+});
+
+describe("cropCursor", () => {
+  it("names the axes a grip would move", () => {
+    expect(cropCursor("nw")).toBe("nwse-resize");
+    expect(cropCursor("se")).toBe("nwse-resize");
+    expect(cropCursor("ne")).toBe("nesw-resize");
+    expect(cropCursor("n")).toBe("ns-resize");
+    expect(cropCursor("w")).toBe("ew-resize");
+    expect(cropCursor("move")).toBe("move");
+    expect(cropCursor(null)).toBe("crosshair");
+  });
+});

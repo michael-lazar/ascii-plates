@@ -1,0 +1,276 @@
+/**
+ * The crop frame's geometry.
+ *
+ * The crop tool holds a rectangle over the plate -- the canvas as it would
+ * be once the crop is applied -- and the whole of the tool is taking hold
+ * of that rectangle and moving its edges. This is where the rectangle is
+ * measured: which part of it a press has landed on, and where an edge goes
+ * when it is dragged.
+ *
+ * The frame is not clamped to the plate. A frame drawn outside it is a
+ * canvas with room added on that side, which `cropPlate` already produces
+ * without being asked: a cell with no source is simply blank.
+ *
+ * Handles are hit-tested in pixels rather than in cells. A handle is
+ * chrome -- the same size at 25% zoom as at 1200%, where one cell is forty
+ * pixels across -- so the cell it happens to sit on says nothing about
+ * whether the pointer is on it.
+ */
+
+import type { Rect } from "@/core/border";
+import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
+import { rectFromPoints } from "@/core/selection";
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * The eight handles, corners first.
+ *
+ * The order is the hit-test order, and it is the reason corners win: at a
+ * small frame, or a low zoom, every handle overlaps its neighbours, and a
+ * corner is the one that moves both of the edges meeting there. Going the
+ * other way round would make the corners of a small frame unreachable.
+ */
+export const CROP_HANDLES = ["nw", "ne", "se", "sw", "n", "e", "s", "w"] as const;
+
+export type CropHandle = (typeof CROP_HANDLES)[number];
+
+/**
+ * What a press takes hold of: one of the handles, the frame itself, or
+ * nothing -- which is a press out on the backdrop, and starts a new frame.
+ */
+export type CropGrip = CropHandle | "move" | "new";
+
+/** How wide a handle is drawn, in pixels. */
+export const CROP_HANDLE_SIZE = 9;
+
+/**
+ * How far from a handle's centre still counts as being on it.
+ *
+ * Wider than the handle is drawn. The mark is a target to be hit with a
+ * mouse, and a nine pixel square is a small one.
+ */
+const CROP_HANDLE_REACH = 7;
+
+/**
+ * Where the grid sits on screen, and how big one cell is on it.
+ *
+ * The two numbers the viewport and the cell metrics come to between them,
+ * written out so this module needs neither. `cropView` takes both in their
+ * usual shapes and does the multiplying.
+ */
+export interface CropView {
+  cellWidth: number;
+  cellHeight: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+export function cropView(
+  metrics: { cellWidth: number; cellHeight: number },
+  viewport: { zoom: number; offsetX: number; offsetY: number },
+): CropView {
+  return {
+    cellWidth: metrics.cellWidth * viewport.zoom,
+    cellHeight: metrics.cellHeight * viewport.zoom,
+    offsetX: viewport.offsetX,
+    offsetY: viewport.offsetY,
+  };
+}
+
+/** The frame as pixels: the four edges, in the canvas element's space. */
+export interface CropBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export function cropFrameBox(rect: Rect, view: CropView): CropBox {
+  const left = view.offsetX + rect.x * view.cellWidth;
+  const top = view.offsetY + rect.y * view.cellHeight;
+  return {
+    left,
+    top,
+    right: left + rect.width * view.cellWidth,
+    bottom: top + rect.height * view.cellHeight,
+  };
+}
+
+/** Where each handle sits, which is both where it is drawn and where it is hit. */
+export function cropHandlePoints(rect: Rect, view: CropView): Record<CropHandle, Point> {
+  const box = cropFrameBox(rect, view);
+  const midX = (box.left + box.right) / 2;
+  const midY = (box.top + box.bottom) / 2;
+  return {
+    nw: { x: box.left, y: box.top },
+    ne: { x: box.right, y: box.top },
+    se: { x: box.right, y: box.bottom },
+    sw: { x: box.left, y: box.bottom },
+    n: { x: midX, y: box.top },
+    e: { x: box.right, y: midY },
+    s: { x: midX, y: box.bottom },
+    w: { x: box.left, y: midY },
+  };
+}
+
+/**
+ * What is under a pixel: a handle, the frame's inside, or nothing.
+ *
+ * Null rather than "new", because this answers where the pointer is and
+ * not what a press there would mean -- the cursor asks the same question
+ * without pressing anything.
+ */
+export function cropGripAt(
+  rect: Rect,
+  px: number,
+  py: number,
+  view: CropView,
+): CropHandle | "move" | null {
+  const points = cropHandlePoints(rect, view);
+  for (const handle of CROP_HANDLES) {
+    const point = points[handle];
+    if (
+      Math.abs(px - point.x) <= CROP_HANDLE_REACH &&
+      Math.abs(py - point.y) <= CROP_HANDLE_REACH
+    ) {
+      return handle;
+    }
+  }
+
+  const box = cropFrameBox(rect, view);
+  const inside = px >= box.left && px <= box.right && py >= box.top && py <= box.bottom;
+  return inside ? "move" : null;
+}
+
+/** The frame that is the whole canvas, which is where every frame starts. */
+export function fullFrame(width: number, height: number): Rect {
+  return { x: 0, y: 0, width, height };
+}
+
+/**
+ * Whether applying this frame would leave a different canvas.
+ *
+ * What Apply is enabled by. A frame sitting exactly on the plate's edges
+ * has nothing to do, and letting it through would push an undo step that
+ * changes nothing -- which is worse than a disabled button, because it is
+ * a disabled button you cannot see.
+ */
+export function cropChangesCanvas(rect: Rect, width: number, height: number): boolean {
+  return rect.x !== 0 || rect.y !== 0 || rect.width !== width || rect.height !== height;
+}
+
+/**
+ * The frame after a drag of this far, measured from where it began.
+ *
+ * From the frame as it stood when the press landed rather than from the
+ * frame as it stands now, so a drag that doubles back lands exactly where
+ * it started -- the same reason a pan carries the viewport it began with.
+ *
+ * An edge dragged past its opposite flips the frame rather than collapsing
+ * it, which is what the normalising does: the two edges are a pair of
+ * coordinates, and a rectangle is whatever lies between them.
+ */
+export function moveCropFrame(
+  origin: Rect,
+  grip: CropGrip,
+  dx: number,
+  dy: number,
+  proportional = false,
+): Rect {
+  if (grip === "move") return { ...origin, x: origin.x + dx, y: origin.y + dy };
+
+  // A fresh frame is dragged out corner to corner, both ends inclusive,
+  // which is the gesture the tool had before it had handles.
+  if (grip === "new") {
+    const rect = rectFromPoints(origin.x, origin.y, origin.x + dx, origin.y + dy);
+    return clampFrame(rect);
+  }
+
+  let left = origin.x;
+  let top = origin.y;
+  let right = origin.x + origin.width;
+  let bottom = origin.y + origin.height;
+  if (grip.includes("w")) left += dx;
+  if (grip.includes("e")) right += dx;
+  if (grip.includes("n")) top += dy;
+  if (grip.includes("s")) bottom += dy;
+
+  const rect = clampFrame({
+    x: Math.min(left, right),
+    y: Math.min(top, bottom),
+    width: Math.abs(right - left),
+    height: Math.abs(bottom - top),
+  });
+  return proportional && isCorner(grip) ? keepProportion(rect, origin, grip) : rect;
+}
+
+/** The four two-letter grips, which are the ones that move both axes. */
+function isCorner(grip: CropGrip): grip is CropHandle {
+  return grip.length === 2;
+}
+
+function clampFrame(rect: Rect): Rect {
+  return {
+    x: rect.x,
+    y: rect.y,
+    width: clampSide(rect.width),
+    height: clampSide(rect.height),
+  };
+}
+
+function clampSide(value: number): number {
+  return Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, Math.round(value)));
+}
+
+/**
+ * Hold the frame's shape while a corner is dragged, which is what shift
+ * does.
+ *
+ * The proportion is the one the frame already had, in cells -- and since
+ * every cell on the plate is the same size, a proportion held in cells is
+ * held on screen too. Whichever axis was dragged furthest out of true
+ * governs, and the corner opposite the one in hand stays where it is.
+ */
+function keepProportion(rect: Rect, origin: Rect, grip: CropHandle): Rect {
+  const ratio = origin.width / origin.height;
+  const wide = rect.width / rect.height > ratio;
+  const width = clampSide(wide ? rect.width : rect.height * ratio);
+  const height = clampSide(wide ? rect.width / ratio : rect.height);
+
+  // The fixed corner is the one diagonally across from the handle, which
+  // is the corner of the frame as it was before this drag touched it.
+  const anchorX = grip.includes("w") ? origin.x + origin.width : origin.x;
+  const anchorY = grip.includes("n") ? origin.y + origin.height : origin.y;
+  return {
+    x: grip.includes("w") ? anchorX - width : anchorX,
+    y: grip.includes("n") ? anchorY - height : anchorY,
+    width,
+    height,
+  };
+}
+
+/** The CSS cursor for a grip, so the pointer says what it would take hold of. */
+export function cropCursor(grip: CropHandle | "move" | null): string {
+  switch (grip) {
+    case "nw":
+    case "se":
+      return "nwse-resize";
+    case "ne":
+    case "sw":
+      return "nesw-resize";
+    case "n":
+    case "s":
+      return "ns-resize";
+    case "e":
+    case "w":
+      return "ew-resize";
+    case "move":
+      return "move";
+    default:
+      return "crosshair";
+  }
+}

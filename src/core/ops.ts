@@ -82,9 +82,18 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
   });
 }
 
+/**
+ * Carry a layer's stencil across a crop.
+ *
+ * Cells the crop brings in from outside the old grid come in open. A
+ * stencil is a decision taken about the art that was there; ground added
+ * beside it was never part of that decision, and a zero-filled array would
+ * mean paint laid on the new strip did nothing at all, with nothing on
+ * screen saying why.
+ */
 function cropMask(layer: Layer, rect: Rect, width: number, height: number): Uint8Array | null {
   if (!layer.mask) return null;
-  const out = new Uint8Array(width * height);
+  const out = new Uint8Array(width * height).fill(1);
   for (let y = 0; y < height; y++) {
     const sy = rect.y + y;
     if (sy < 0 || sy >= layer.grid.height) continue;

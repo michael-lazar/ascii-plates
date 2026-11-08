@@ -31,7 +31,7 @@ function groups(): Group[] {
         [`${ACCEL}+D`, "Deselect"],
         ["Delete", "Clear the selection, or the cell"],
         ["Backspace", "Erase and step back"],
-        ["Esc", "Cancel a drag, else deselect"],
+        ["Esc", "Cancel a drag, reset a crop, else deselect"],
       ],
     },
     {

@@ -6,6 +6,47 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The crop tool is a frame you can take hold of.** Picking it up puts
+  a frame around the whole canvas, with handles at the corners and the
+  middle of each edge. Drag a handle and that edge moves; drag inside and
+  the frame travels whole; drag outside it and a fresh one comes out of
+  nothing, which is the gesture the tool had before it had handles. Enter,
+  Apply or a double-click inside cuts the canvas to it; Esc or Reset puts
+  it back around the sheet.
+
+  Dragged outwards it lets the canvas out rather than trimming it, and
+  that half cost almost nothing: `cropPlate` copies out of the old grid
+  and leaves whatever has no source blank, and its border arithmetic
+  already handled a rectangle starting at a negative coordinate. What
+  stopped it was a clamp in the gesture, pinning the drag to the plate.
+  So one tool now does both halves of sizing a canvas, and it is the only
+  way to add room on the left or the top -- the Plate panel's two fields
+  anchor the art at the top-left and always have.
+
+  The frame is on the state rather than in `drag`. A pending crop used to
+  live in the one field every gesture in the editor writes over, which is
+  why it could not be adjusted, did not survive much, and had to be
+  dragged again from scratch for the sake of one column being wrong.
+  `drag` now holds what it says it holds: which handle is in hand, the
+  frame the delta is measured from, and the frame to put back if the drag
+  is cancelled. Measuring from where the press found things is also what
+  makes a drag that doubles back land exactly where it started.
+
+  Handles are hit in pixels rather than in cells. A handle is chrome --
+  the same nine pixels at 25% zoom as at 1200%, where one cell is forty
+  pixels across -- so the cell it happens to sit on says nothing about
+  whether the pointer is on it. The gesture layer carries the cell
+  metrics for it, which it can well afford: it was already deriving the
+  shape tools' aspect from exactly those two numbers.
+
+  One fault fixed on the way. A layer's stencil came out zero-filled over
+  ground a crop brought in from outside the old grid, and zero means
+  hidden -- so paint laid on the new strip would have done nothing, with
+  nothing on screen saying why. Nobody had met it, because until now a
+  crop could not bring any ground in. New ground comes in open: a stencil
+  is a decision taken about the art that was there, and land added beside
+  it was never part of that decision.
+
 - **The record moved out of the way of the work.** Done had grown to
   some seven hundred lines above two open items and a pair of parked
   ones, so the file you open to find out what to do next was almost

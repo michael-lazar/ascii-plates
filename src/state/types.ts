@@ -6,7 +6,9 @@
  * re-reads when the revision changes.
  */
 
+import type { Rect } from "@/core/border";
 import type { ColorRef } from "@/core/colors";
+import type { CropGrip } from "@/core/crop";
 import type { Grid } from "@/core/grid";
 import type { History } from "@/core/history";
 import type { HotkeySet } from "@/core/hotkeys";
@@ -64,7 +66,7 @@ export const TOOLS: readonly ToolDef[] = [
   { id: "select", name: "Select", key: "s", hint: "Drag a box; drag inside it to move" },
   { id: "lasso", name: "Lasso", key: "q", hint: "Trace a shape to select it" },
   { id: "dropper", name: "Dropper", key: "i", hint: "Click to pick up a cell" },
-  { id: "crop", name: "Crop", key: "c", hint: "Drag a box, then Enter to crop" },
+  { id: "crop", name: "Crop", key: "c", hint: "Drag the frame's edges, then Enter to apply" },
   { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view; space-drag does this too" },
 ];
 
@@ -305,6 +307,17 @@ export interface EditorState {
   /** In-progress drag, used for previews; null when idle. */
   drag: DragState | null;
 
+  /**
+   * The crop tool's standing frame, or null under every other tool.
+   *
+   * The canvas as it would be once the crop is applied: inside the plate
+   * where the crop trims, outside it where the crop adds room. It is not a
+   * drag -- it stands between gestures, and survives a pan, an adjustment
+   * and a second thought -- so it is not kept in `drag`, which every
+   * gesture in the editor writes over.
+   */
+  crop: Rect | null;
+
   clipboard: Grid | null;
   viewport: Viewport;
   /**
@@ -380,5 +393,19 @@ export type DragState =
       /** Where the block sat when the grab started. */
       origin: Point;
     }
-  | { kind: "crop"; from: Point; to: Point }
+  /**
+   * A handle of the crop frame in hand. The frame itself is on the state,
+   * not here: it outlives this gesture and may be taken hold of again.
+   */
+  | {
+      kind: "crop";
+      /** Which part of the frame the press landed on. */
+      grip: CropGrip;
+      /** The frame the drag is measured from. */
+      origin: Rect;
+      /** The frame as it stood before the press, for a cancel to put back. */
+      before: Rect;
+      /** The cell the press landed on, so the drag reads as a delta. */
+      from: Point;
+    }
   | { kind: "pan"; from: Point; origin: Viewport };

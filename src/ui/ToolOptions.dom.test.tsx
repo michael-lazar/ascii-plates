@@ -301,13 +301,27 @@ describe("ToolOptions", () => {
       expect(store.getState().selection).toBeNull();
     });
 
-    it("offers Apply only while a crop has been dragged out", () => {
+    it("offers Apply and Reset only while the crop frame says something", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("crop");
+      // A fresh frame is the whole canvas, which is nothing to cut to.
       expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
 
-      store.set({ drag: { kind: "crop", from: { x: 1, y: 1 }, to: { x: 4, y: 4 } } });
+      store.set({ crop: { x: 1, y: 1, width: 4, height: 4 } });
       expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Reset" })).toBeEnabled();
+    });
+
+    it("puts the frame back around the canvas on Reset", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      store.set({ crop: { x: 1, y: 1, width: 4, height: 4 } });
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      const { plate, crop } = store.getState();
+      expect(crop).toEqual({ x: 0, y: 0, width: plate.width, height: plate.height });
     });
 
     it("puts the plate back in view from the pan tool", async () => {

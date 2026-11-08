@@ -207,14 +207,20 @@ describe("MenuBar", () => {
     expect(store.getState().selection).not.toBeNull();
   });
 
-  it("enables Apply Crop only during a crop drag", async () => {
+  it("enables Apply Crop only while the crop frame says something", async () => {
     const { user, actions, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Plate" }));
     expect(item("Apply Crop")).toBeDisabled();
     await user.keyboard("{Escape}");
 
-    store.set({ drag: { kind: "crop", from: { x: 0, y: 0 }, to: { x: 4, y: 4 } } });
+    store.setTool("crop");
+    // A fresh frame is the whole canvas, which is nothing to cut to.
+    await user.click(screen.getByRole("button", { name: "Plate" }));
+    expect(item("Apply Crop")).toBeDisabled();
+    await user.keyboard("{Escape}");
+
+    store.set({ crop: { x: 0, y: 0, width: 4, height: 4 } });
 
     await user.click(screen.getByRole("button", { name: "Plate" }));
     await user.click(item("Apply Crop"));

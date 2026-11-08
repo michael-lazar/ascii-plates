@@ -110,6 +110,39 @@ describe("cropPlate", () => {
     expect(next.layers[0]!.mask!.length).toBe(4);
   });
 
+  it("lets the canvas out where the rectangle reaches past it", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    const next = cropPlate(history, plate, { x: -2, y: 0, width: 8, height: 4 });
+
+    expect(next.width).toBe(8);
+    // The art keeps its place on the sheet rather than its coordinates, and
+    // the two columns the crop brought in are blank.
+    expect(getCell(activeLayer(next).grid, 2, 0).char).toBe("a");
+    expect(getCell(activeLayer(next).grid, 0, 0).char).toBe(EMPTY);
+  });
+
+  it("keeps the border its own distance from the new edges", () => {
+    const { plate, history } = setup();
+    const next = cropPlate(history, plate, { x: -2, y: 0, width: 10, height: 4 });
+
+    // Two columns added on each side of a border that was one cell in.
+    expect(next.border.inset.x).toBe(3);
+  });
+
+  it("opens the stencil over ground the crop brought in", () => {
+    const { plate, history } = setup();
+    const layer = activeLayer(plate);
+    // Every cell stencilled off, which is the state that made the fault
+    // invisible: the new ground used to come in hidden too.
+    layer.mask = new Uint8Array(layer.grid.chars.length);
+    const next = cropPlate(history, plate, { x: -1, y: 0, width: 7, height: 4 });
+
+    const mask = next.layers[0]!.mask!;
+    expect(mask[0]).toBe(1);
+    expect(mask[1]).toBe(0);
+  });
+
   it("cropToBorder trims the margins to the border rectangle", () => {
     const { plate, history } = setup(8, 6);
     plate.border.inset = { x: 1, y: 1 };

@@ -6,6 +6,7 @@
  * store, and can be tested without a DOM.
  */
 
+import { cropChangesCanvas, cropGripAt, cropView, fullFrame, moveCropFrame } from "@/core/crop";
 import { anchorX, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
 import { strokeCells } from "@/core/nib";
@@ -32,6 +33,7 @@ import {
   translateSelection,
 } from "@/core/selection";
 import { shapeRect, shapeStrokePoints } from "@/core/shapes";
+import type { CellMetrics } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
 import type { Point } from "@/state/types";
 
@@ -48,20 +50,30 @@ export interface PointerInfo {
   accelKey: boolean;
   /** Space held, which pans regardless of the active tool. */
   spaceKey: boolean;
-  /** A cell's width over its height, so a shape can be squared on screen. */
-  cellAspect: number;
+  /**
+   * How big a cell is on screen, which two gestures need in pixels: a
+   * shape squared against the aspect, and the crop frame's handles, which
+   * are chrome rather than cells and so are hit where they are drawn.
+   */
+  metrics: CellMetrics;
+}
+
+/** A cell's width over its height, so a shape can be squared on screen. */
+function cellAspect(info: PointerInfo): number {
+  return info.metrics.cellWidth / info.metrics.cellHeight;
 }
 
 /**
- * How far outside the plate a shape drag may reach, in cells.
+ * How far outside the plate a drag may reach, in cells.
  *
  * A shape larger than the canvas is a reasonable thing to draw -- an arc
- * across a plate is a slice of a circle much bigger than it -- so a shape
- * drag is not pinned to the edge the way a selection is. It is pinned to
+ * across a plate is a slice of a circle much bigger than it -- and a crop
+ * frame outside the canvas is the canvas with room added on that side. So
+ * neither is pinned to the edge the way a selection is. Both are pinned to
  * something, though: a pointer dragged onto a second monitor should not
- * describe a bounding box the size of a county.
+ * describe a rectangle the size of a county.
  */
-const SHAPE_REACH = 512;
+const DRAG_REACH = 512;
 
 function selectionMode(info: PointerInfo): SelectionMode {
   if (info.shiftKey) return "add";
@@ -142,7 +154,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // The two tool ids are the two shape kinds, so the tool is the shape.
       // The corners are not pinned to the plate: a shape may be bigger than
       // the canvas, and only the part that lands on it is written.
-      const corner = clampToShapeReach(info.cell, plate.width, plate.height);
+      const corner = clampToReach(info.cell, plate.width, plate.height);
       store.set({
         drag: {
           kind: "shape",
@@ -150,7 +162,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
           from: corner,
           to: corner,
           square: info.shiftKey,
-          aspect: info.cellAspect,
+          aspect: cellAspect(info),
           erasing,
         },
       });
@@ -204,9 +216,29 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
-    case "crop":
-      store.set({ drag: { kind: "crop", from: cell, to: cell } });
+    case "crop": {
+      // The frame is taken hold of in pixels rather than in cells: a
+      // handle is chrome, the same size at every zoom, so the cell it
+      // happens to sit on says nothing about whether it was hit.
+      const before = state.crop ?? fullFrame(plate.width, plate.height);
+      const grip = cropGripAt(before, info.px, info.py, cropView(info.metrics, state.viewport));
+      const corner = clampToReach(info.cell, plate.width, plate.height);
+      if (grip === null) {
+        // Out past the frame: drag a fresh one out of nothing, which is the
+        // gesture the tool had before it had handles.
+        const fresh = { x: corner.x, y: corner.y, width: 1, height: 1 };
+        store.set({
+          crop: fresh,
+          drag: { kind: "crop", grip: "new", origin: fresh, before, from: corner },
+        });
+        return;
+      }
+      store.set({
+        crop: before,
+        drag: { kind: "crop", grip, origin: before, before, from: corner },
+      });
       return;
+    }
 
     case "pan":
       store.set({
@@ -271,15 +303,31 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     }
 
     case "line":
-    case "crop":
       store.set({ drag: { ...drag, to: cell } });
       return;
+
+    case "crop": {
+      // The frame moves; the drag does not. Measured from the frame as it
+      // was when the press landed, so a drag that doubles back lands
+      // exactly where it started.
+      const corner = clampToReach(info.cell, plate.width, plate.height);
+      store.set({
+        crop: moveCropFrame(
+          drag.origin,
+          drag.grip,
+          corner.x - drag.from.x,
+          corner.y - drag.from.y,
+          info.shiftKey,
+        ),
+      });
+      return;
+    }
 
     case "shape":
       store.set({
         drag: {
           ...drag,
-          to: clampToShapeReach(info.cell, plate.width, plate.height),
+          to: clampToReach(info.cell, plate.width, plate.height),
           square: info.shiftKey,
         },
       });
@@ -371,7 +419,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
 
     case "shape": {
       store.set({ drag: null });
-      const corner = clampToShapeReach(info.cell, plate.width, plate.height);
+      const corner = clampToReach(info.cell, plate.width, plate.height);
       const rect = shapeRect(drag.shape, drag.from, corner, info.shiftKey, drag.aspect);
       const points = shapeStrokePoints(
         drag.shape,
@@ -425,14 +473,12 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     }
 
     case "crop": {
-      // A press that never moved is a click, and a click should clear the
-      // pending rectangle rather than leave a one-cell crop armed for the
-      // next Enter. A real drag stays up so it can be confirmed.
-      if (drag.from.x === cell.x && drag.from.y === cell.y) {
-        store.set({ drag: null });
-        return;
-      }
-      store.set({ drag: { ...drag, to: cell } });
+      // A press that set out to drag a fresh frame and never moved is a
+      // click, and a one-cell frame left armed for the next Enter is not
+      // what it meant. The frame goes back to what the press found.
+      const corner = clampToReach(info.cell, plate.width, plate.height);
+      const bare = drag.grip === "new" && drag.from.x === corner.x && drag.from.y === corner.y;
+      store.set({ drag: null, ...(bare ? { crop: drag.before } : {}) });
       return;
     }
   }
@@ -460,19 +506,29 @@ function returnToTyping(store: EditorStore, cell: Point): void {
   store.setCursor(anchorX(grid, cell.x, cell.y), cell.y);
 }
 
-/** Confirm a pending crop rectangle. */
+/**
+ * Cut the canvas to the crop frame.
+ *
+ * Reports whether there was anything to do, so Enter can fall through to
+ * what it otherwise means. A frame sitting exactly on the plate's edges is
+ * nothing to do: letting it through would push an undo step that changed
+ * nothing.
+ */
 export function commitCrop(store: EditorStore): boolean {
-  const drag = store.getState().drag;
-  if (drag?.kind !== "crop") return false;
+  const { crop, plate } = store.getState();
+  if (!crop || !cropChangesCanvas(crop, plate.width, plate.height)) return false;
   store.set({ drag: null });
-  store.crop(rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y));
+  store.crop(crop);
   return true;
 }
 
 export function cancelDrag(store: EditorStore): void {
-  if (!store.getState().drag) return;
+  const drag = store.getState().drag;
+  if (!drag) return;
   store.cancelStroke();
-  store.set({ drag: null });
+  // A crop drag has been moving the frame as it went, so backing out of
+  // one means putting the frame back where the press found it.
+  store.set({ drag: null, ...(drag.kind === "crop" ? { crop: drag.before } : {}) });
 }
 
 /**
@@ -530,11 +586,11 @@ function inPlate(point: Point, width: number, height: number): boolean {
   return point.x >= 0 && point.y >= 0 && point.x < width && point.y < height;
 }
 
-/** Clamp a shape drag's corner, which may sit well outside the plate. */
-function clampToShapeReach(point: Point, width: number, height: number): Point {
+/** Clamp a drag's corner, which may sit well outside the plate. */
+function clampToReach(point: Point, width: number, height: number): Point {
   return {
-    x: Math.max(-SHAPE_REACH, Math.min(width - 1 + SHAPE_REACH, point.x)),
-    y: Math.max(-SHAPE_REACH, Math.min(height - 1 + SHAPE_REACH, point.y)),
+    x: Math.max(-DRAG_REACH, Math.min(width - 1 + DRAG_REACH, point.x)),
+    y: Math.max(-DRAG_REACH, Math.min(height - 1 + DRAG_REACH, point.y)),
   };
 }
 

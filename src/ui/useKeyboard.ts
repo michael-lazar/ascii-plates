@@ -134,9 +134,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           event.preventDefault();
           // A held block goes back where it was lifted from, which is the
           // only way out of a move that has gone wrong: it has not landed
-          // yet, so there is nothing to undo.
+          // yet, so there is nothing to undo. A crop frame goes back around
+          // the whole canvas, which is the same thing for a framing: it has
+          // not been applied, so there is nothing to undo there either.
           if (state.floating) store.cancelFloating();
           else if (state.drag) cancelDrag(store);
+          else if (state.crop) store.resetCrop();
           else store.clearSelection();
           return;
 

@@ -5,7 +5,16 @@
  * will do before it commits. Previews never touch the plate.
  */
 
+import type { Rect } from "@/core/border";
 import { COLOR_INHERIT, resolveColor, type Theme } from "@/core/colors";
+import {
+  CROP_HANDLE_SIZE,
+  type CropBox,
+  cropFrameBox,
+  cropHandlePoints,
+  cropView,
+  fullFrame,
+} from "@/core/crop";
 import { type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
 import {
@@ -527,13 +536,11 @@ export function drawDragPreview(
       break;
     }
 
-    case "crop": {
-      ctx.strokeStyle = CHROME.cursor;
-      ctx.setLineDash([4, 2]);
-      ctx.lineWidth = 2;
-      strokeCellRect(ctx, drag.from, drag.to, metrics, viewport);
+    // The crop frame stands between gestures rather than belonging to one,
+    // so it is drawn from the state by `drawCropFrame` whether or not a
+    // handle is in hand, and there is nothing for this to add.
+    case "crop":
       break;
-    }
 
     case "lasso": {
       ctx.strokeStyle = CHROME.selection;
@@ -562,4 +569,90 @@ export function drawDragPreview(
 
   ctx.setLineDash([]);
   ctx.restore();
+}
+
+/**
+ * The crop frame: the canvas as it would be, and what that would cost.
+ *
+ * Three things, and each answers a different question. The wash is what
+ * the crop would cut away, so the frame is judged against the art rather
+ * than in the abstract. The outline is where the new edges fall, drawn
+ * solid because this is a standing object and not a gesture in flight --
+ * everything dashed in this editor is something still being dragged. The
+ * handles say the thing can be taken hold of, which is the whole of the
+ * tool's affordance, and they are drawn at a fixed pixel size: a handle is
+ * chrome, and chrome does not zoom with the artwork.
+ *
+ * Nothing is washed outside the canvas. A frame that reaches past the
+ * sheet is the sheet with room added on that side, and what is out there
+ * is backdrop already -- the outline around it is what says the canvas
+ * will reach that far.
+ */
+export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext): void {
+  const { metrics, viewport } = context;
+  const { plate } = context.paint;
+  const view = cropView(metrics, viewport);
+  const frame = cropFrameBox(rect, view);
+  const canvas = cropFrameBox(fullFrame(plate.width, plate.height), view);
+
+  ctx.save();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = CHROME.cropShade;
+  for (const band of shadeBands(canvas, frame)) {
+    if (band.w > 0 && band.h > 0) ctx.fillRect(band.x, band.y, band.w, band.h);
+  }
+
+  const left = Math.round(frame.left) + 0.5;
+  const top = Math.round(frame.top) + 0.5;
+  const width = Math.round(frame.right - frame.left);
+  const height = Math.round(frame.bottom - frame.top);
+
+  // White under blue, the way the marching ants are drawn in two colours:
+  // one ink alone can always come out the colour of what it lands on.
+  ctx.strokeStyle = CHROME.selectionAlt;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(left, top, width, height);
+  ctx.strokeStyle = CHROME.cursor;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(left, top, width, height);
+
+  const half = CROP_HANDLE_SIZE / 2;
+  for (const point of Object.values(cropHandlePoints(rect, view))) {
+    const x = Math.round(point.x - half) + 0.5;
+    const y = Math.round(point.y - half) + 0.5;
+    ctx.fillStyle = CHROME.selectionAlt;
+    ctx.fillRect(x, y, CROP_HANDLE_SIZE, CROP_HANDLE_SIZE);
+    ctx.strokeStyle = CHROME.cursor;
+    ctx.strokeRect(x, y, CROP_HANDLE_SIZE, CROP_HANDLE_SIZE);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * The canvas with the frame taken out of it, as four bands.
+ *
+ * Clipped to the canvas on both counts: a frame reaching past an edge
+ * shades nothing on that side, and one entirely outside the canvas shades
+ * all of it.
+ */
+function shadeBands(
+  canvas: CropBox,
+  frame: CropBox,
+): Array<{ x: number; y: number; w: number; h: number }> {
+  const clampX = (value: number) => Math.max(canvas.left, Math.min(value, canvas.right));
+  const clampY = (value: number) => Math.max(canvas.top, Math.min(value, canvas.bottom));
+  const left = clampX(frame.left);
+  const right = clampX(frame.right);
+  const top = clampY(frame.top);
+  const bottom = clampY(frame.bottom);
+  const across = canvas.right - canvas.left;
+
+  return [
+    { x: canvas.left, y: canvas.top, w: across, h: top - canvas.top },
+    { x: canvas.left, y: bottom, w: across, h: canvas.bottom - bottom },
+    { x: canvas.left, y: top, w: left - canvas.left, h: bottom - top },
+    { x: right, y: top, w: canvas.right - right, h: bottom - top },
+  ];
 }

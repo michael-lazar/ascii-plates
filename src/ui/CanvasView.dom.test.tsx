@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import { CROP_HANDLE_SIZE } from "@/core/crop";
 import { rectSelection } from "@/core/selection";
 import { textToGrid } from "@/core/transfer";
 import { canvasContexts } from "@/test/setup";
@@ -64,6 +65,67 @@ describe("CanvasView", () => {
     // The default plate has a single-line border two cells in.
     expect(drawn).toContain("─");
     expect(drawn).toContain("│");
+  });
+
+  describe("the crop frame", () => {
+    it("draws a handle at each corner and edge", () => {
+      const { store } = setup();
+
+      act(() => {
+        store.setTool("crop");
+      });
+
+      const handles = canvasContexts.flatMap((context) =>
+        context.recordedCalls.filter(
+          (call) =>
+            call.name === "strokeRect" &&
+            call.args[2] === CROP_HANDLE_SIZE &&
+            call.args[3] === CROP_HANDLE_SIZE,
+        ),
+      );
+      expect(handles).toHaveLength(8);
+    });
+
+    it("says what the pointer would take hold of", () => {
+      const { store } = setup();
+      act(() => {
+        store.setTool("crop");
+      });
+
+      // The frame starts around the whole canvas, so its top-left handle
+      // is at the viewport's own origin.
+      fireEvent.pointerMove(canvas(), { clientX: 0, clientY: 0 });
+      expect(canvas().style.cursor).toBe("nwse-resize");
+
+      fireEvent.pointerMove(canvas(), at(4, 4));
+      expect(canvas().style.cursor).toBe("move");
+    });
+
+    it("applies the frame on a double-click inside it", () => {
+      const { store } = setup();
+      act(() => {
+        store.setTool("crop");
+        store.set({ crop: { x: 1, y: 1, width: 4, height: 3 } });
+      });
+
+      fireEvent.doubleClick(canvas(), at(2, 2));
+
+      expect(store.getState().plate.width).toBe(4);
+      expect(store.getState().plate.height).toBe(3);
+    });
+
+    it("leaves the canvas alone on a double-click outside it", () => {
+      const { store } = setup();
+      const before = store.getState().plate.width;
+      act(() => {
+        store.setTool("crop");
+        store.set({ crop: { x: 0, y: 0, width: 2, height: 2 } });
+      });
+
+      fireEvent.doubleClick(canvas(), at(6, 6));
+
+      expect(store.getState().plate.width).toBe(before);
+    });
   });
 
   it("redraws when the plate changes", () => {

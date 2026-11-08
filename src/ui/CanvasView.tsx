@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
 import { canPaint, canPlace } from "@/core/paint";
 import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
+  drawCropFrame,
   drawDragPreview,
   drawFloating,
   drawStampPreview,
@@ -15,6 +17,7 @@ import {
 import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
 import {
   cancelDrag,
+  commitCrop,
   type PointerInfo,
   pointerDown,
   pointerMove,
@@ -32,8 +35,9 @@ const ZOOM_SENSITIVITY = 0.0025;
  * in it.
  *
  * The ones that act on the cell under the pointer, and act on it the
- * moment you press. Select, lasso and crop draw their own rectangle as you
- * drag, and Type already has a text cursor, so a box would only add noise.
+ * moment you press. Select and lasso draw their own rectangle as you drag,
+ * the crop tool holds one whether you are dragging or not, and Type
+ * already has a text cursor -- so a box would only add noise.
  *
  * The box and the ellipse are left out for a different reason: the cell
  * under the pointer is not one of the cells they write. The ellipse's is
@@ -73,7 +77,7 @@ export function CanvasView(): React.ReactElement {
 
   /** Translate a pointer event into the information gestures need. */
   const describe = useCallback(
-    (event: React.PointerEvent | PointerEvent): PointerInfo => {
+    (event: React.MouseEvent | MouseEvent): PointerInfo => {
       const canvas = canvasRef.current!;
       const rect = canvas.getBoundingClientRect();
       const px = event.clientX - rect.left;
@@ -88,7 +92,7 @@ export function CanvasView(): React.ReactElement {
         altKey: event.altKey,
         accelKey: event.metaKey || event.ctrlKey,
         spaceKey: spaceRef.current,
-        cellAspect: metrics.cellWidth / metrics.cellHeight,
+        metrics,
       };
     },
     [prefs.font, viewport],
@@ -172,6 +176,10 @@ export function CanvasView(): React.ReactElement {
     // only thing showing it.
     if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
+    // The crop frame is drawn from the state rather than from a drag,
+    // because it stands between gestures: that is the whole of what makes
+    // it a frame rather than a rectangle you get one attempt at.
+    if (state.crop) drawCropFrame(ctx as unknown as Canvas2D, state.crop, preview);
     drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
     // The stamp has no single cell to outline, so it shows the whole block.
     // Through the selection, because that is how the stamp itself writes.
@@ -314,6 +322,12 @@ export function CanvasView(): React.ReactElement {
     else centerInWindow();
   }, [state.viewRequest, fitToWindow, centerInWindow]);
 
+  // The crop cursor is set on the element, so nothing else would take it
+  // off again when the tool is put down.
+  useEffect(() => {
+    if (state.tool !== "crop" && canvasRef.current) canvasRef.current.style.cursor = "";
+  }, [state.tool]);
+
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -345,7 +359,31 @@ export function CanvasView(): React.ReactElement {
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    pointerMove(store, describe(event));
+    const info = describe(event);
+    pointerMove(store, info);
+    showCropCursor(event.currentTarget, info);
+  };
+
+  /**
+   * Say what the pointer would take hold of, over the crop frame.
+   *
+   * Set on the element rather than carried on the state: a hovered handle
+   * put through the store would re-render the editor on every pixel of
+   * mouse movement, and all that is wanted is a CSS property.
+   */
+  const showCropCursor = (canvas: HTMLCanvasElement, info: PointerInfo) => {
+    const live = store.getState();
+    if (live.tool !== "crop" || !live.crop) {
+      canvas.style.cursor = "";
+      return;
+    }
+    // Mid-drag the answer is whatever is in hand, which does not change
+    // for having been dragged off the handle it started on.
+    const grip =
+      live.drag?.kind === "crop"
+        ? live.drag.grip
+        : cropGripAt(live.crop, info.px, info.py, cropView(info.metrics, live.viewport));
+    canvas.style.cursor = cropCursor(grip === "new" ? null : grip);
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -405,6 +443,15 @@ export function CanvasView(): React.ReactElement {
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
           cancelDrag(store);
+        }}
+        onDoubleClick={(event) => {
+          // Double-clicking inside the frame applies it, which is how a
+          // crop ends in every other editor and costs no reach for a key.
+          const live = store.getState();
+          if (live.tool !== "crop" || !live.crop) return;
+          const info = describe(event);
+          const view = cropView(info.metrics, live.viewport);
+          if (cropGripAt(live.crop, info.px, info.py, view) === "move") commitCrop(store);
         }}
         onPointerLeave={() => {
           store.setHover(null);

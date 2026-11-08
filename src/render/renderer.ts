@@ -68,6 +68,14 @@ export const CHROME = {
   /** Wash marking the cells a gesture is about to write. */
   previewFill: "rgba(10, 124, 255, 0.16)",
   /**
+   * Wash over the part of the canvas a crop would cut away.
+   *
+   * Dark rather than tinted, and heavy enough to read as "this goes" at a
+   * glance, but still translucent: the whole point of framing a crop is
+   * judging it against the art, and that includes the art about to go.
+   */
+  cropShade: "rgba(0, 0, 0, 0.45)",
+  /**
    * Marks that must read over artwork of any colour -- the box showing
    * where a tool would land, and the dashed outline of a drag in
    * progress. Drawn as the difference against what is under them, which

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cropChangesCanvas } from "@/core/crop";
 import { PNG_SCALES } from "@/render/png";
 import { useEditor, useStore } from "@/ui/hooks";
 
@@ -175,7 +176,9 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         {
           label: "Apply Crop",
           shortcut: "Enter",
-          disabled: state.drag?.kind !== "crop",
+          disabled:
+            state.crop === null ||
+            !cropChangesCanvas(state.crop, state.plate.width, state.plate.height),
           run: actions.applyCrop,
         },
         { separator: true, label: "" },
