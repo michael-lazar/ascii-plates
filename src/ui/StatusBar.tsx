@@ -21,6 +21,16 @@ function pinned(characters: number): React.CSSProperties {
 
 const digits = (value: number): number => String(Math.max(0, Math.trunc(value))).length;
 
+/**
+ * What the selection readout says when nothing is selected.
+ *
+ * "none" on its own is an answer to a question the bar never asked out
+ * loud: the cell is captioned only by the marquee beside it, and that
+ * marquee is hidden in exactly this state, so the word has to carry the
+ * whole readout by itself.
+ */
+const EMPTY_SELECTION = "no selection";
+
 /** Widest the zoom readout gets: 1200% at the top of the range. */
 const ZOOM_WIDTH = 5;
 
@@ -156,14 +166,16 @@ export function StatusBar(): React.ReactElement {
         </span>
         <span
           className="mono"
-          // Whichever is longer: the empty state, or a selection as big as
-          // the plate it is on.
-          style={pinned(Math.max(4, digits(plate.width) + digits(plate.height) + 3))}
+          // Whichever is longer: the words for having nothing selected, or
+          // a selection as big as the plate it is on.
+          style={pinned(
+            Math.max(EMPTY_SELECTION.length, digits(plate.width) + digits(plate.height) + 3),
+          )}
         >
           {selection ? (
             `${selection.bounds.width} × ${selection.bounds.height}`
           ) : (
-            <span className="muted">none</span>
+            <span className="muted">{EMPTY_SELECTION}</span>
           )}
         </span>
       </div>

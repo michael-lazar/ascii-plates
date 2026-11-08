@@ -11,10 +11,10 @@ Always commit changes as you go.
 - When I use the shape tools, it should not show the character and the outline under my cursor. This looks weird for example with an ellipse where my cursor position is not actually in the path of the ellipse.
 - For ellipse, the "drag is the radius" seems to be incorrect, as the circle outline is smaller than where my cursor reaches. Maybe a pixel versus character disparity?
 - There are still two "toggle fullscreen" options, with different keyboard shortcuts? One has a globe next to it and one has crtl+command.
+- I want a toggle to view the character picker characters a 2x size so they are easier to see.
 
 Not yet but likely next
 
-- I want a toggle to view the character picker characters a 2x size so they are easier to see.
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
 - Docking with the tabs on the left. Each tab should have the ability to be dragged out and undocked, and dragged back in to redock.
 - I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.

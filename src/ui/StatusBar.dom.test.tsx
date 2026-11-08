@@ -98,7 +98,7 @@ describe("StatusBar", () => {
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
-  it("marks a selection with the marquee, and shows nothing without one", () => {
+  it("marks a selection with the marquee, and names the empty state", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle("Selection");
     const icon = () => cell().querySelector(".status-icon") as HTMLElement;
@@ -106,7 +106,7 @@ describe("StatusBar", () => {
     // No selection: no marquee. Its space is held so the cells after it do
     // not shift when one appears, which is what `visibility` buys over
     // leaving the icon out of the tree.
-    expect(cell()).toHaveTextContent("none");
+    expect(cell()).toHaveTextContent("no selection");
     expect(icon().style.visibility).toBe("hidden");
 
     const { width, height } = store.getState().plate;
@@ -116,7 +116,7 @@ describe("StatusBar", () => {
     expect(icon().querySelector("svg")).toBeInTheDocument();
 
     store.clearSelection();
-    expect(cell()).toHaveTextContent("none");
+    expect(cell()).toHaveTextContent("no selection");
     expect(icon().style.visibility).toBe("hidden");
   });
 
