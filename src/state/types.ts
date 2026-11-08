@@ -88,6 +88,18 @@ export function usesToolSize(tool: ToolId, shapeStyle: ShapeStyle): boolean {
   return shapeFor(tool) !== null && shapeStyle === "outline";
 }
 
+/**
+ * What the canvas is being asked to do with the view.
+ *
+ * "fit" scales the plate to the window and centres it; "center" leaves the
+ * zoom alone and only puts the plate back in the middle, which is the way
+ * out of having panned somewhere and lost it.
+ */
+export interface ViewRequest {
+  kind: "fit" | "center";
+  id: number;
+}
+
 /** The three parts of a cell, named the way the controls for them are. */
 export type Channel = "char" | "fg" | "bg";
 
@@ -208,11 +220,14 @@ export interface EditorState {
   clipboard: Grid | null;
   viewport: Viewport;
   /**
-   * Incremented to ask the canvas to fit the plate in view. Only the canvas
-   * knows how large the viewport is, so the request travels rather than the
-   * computation.
+   * A standing ask for the canvas to put the plate in view.
+   *
+   * Only the canvas knows how large the viewport is, so the request
+   * travels rather than the computation. The id is bumped on every ask,
+   * including one that repeats the last: two Fits in a row are two
+   * requests, and the canvas acts on each.
    */
-  fitRequest: number;
+  viewRequest: ViewRequest;
   prefs: Preferences;
 
   /** Transient line of text for the status bar. */

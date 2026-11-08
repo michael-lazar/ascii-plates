@@ -20,9 +20,13 @@
  */
 
 import { TOOL_SIZES } from "@/core/nib";
+import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
+import { commitCrop } from "@/state/interactions";
+import type { EditorStore } from "@/state/store";
 import {
   type Channel,
+  type EditorState,
   shapeFor,
   TOOLS,
   type ToolId,
@@ -42,6 +46,107 @@ const SHAPE_STYLES: ReadonlyArray<{ id: ShapeStyle; name: string; hint: string }
   { id: "outline", name: "Shape outline", hint: "Draw the shape's edge only" },
   { id: "fill", name: "Shape fill", hint: "Draw every cell the shape covers" },
 ];
+
+/**
+ * How a block of cells lands on what is already there.
+ *
+ * The same three the Edit menu offers, named for the bar: the menu has
+ * room to explain itself in a sentence, a twenty-five pixel strip does
+ * not, so the explanation is the tooltip.
+ */
+const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> = [
+  { id: "transparent", name: "Transparent", hint: "Skip the blanks: what is under them shows" },
+  { id: "over", name: "Over", hint: "Blanks included: the block covers everything it lands on" },
+  { id: "under", name: "Under", hint: "Fill the gaps only: nothing already drawn is disturbed" },
+];
+
+/**
+ * The commands a tool carries, as against the options it has.
+ *
+ * A command earns its place here by being part of the tool's own gesture
+ * -- the thing you reach for while that tool is in your hand, mid-task.
+ * Applying a crop is how a crop ends; Fit and Center are the whole of
+ * what panning is for; selecting everything and selecting nothing are
+ * where a selection starts and stops. Undo, Copy, Export and the rest are
+ * things done to a document rather than with a tool, and they stay in the
+ * menus. Without that line this strip becomes a second menu bar.
+ */
+interface ToolCommand {
+  name: string;
+  hint: string;
+  run: (store: EditorStore) => void;
+  /** Left out for a command that is always available. */
+  enabled?: (state: Pick<EditorState, "selection" | "drag">) => boolean;
+}
+
+const NO_COMMANDS: readonly ToolCommand[] = [];
+
+const SELECTION_COMMANDS: readonly ToolCommand[] = [
+  {
+    name: "All",
+    hint: "Select the whole plate (Ctrl+A)",
+    run: (store) => {
+      store.selectAll();
+    },
+  },
+  {
+    name: "None",
+    hint: "Drop the selection (Ctrl+D)",
+    enabled: (state) => state.selection !== null,
+    run: (store) => {
+      store.clearSelection();
+    },
+  },
+];
+
+const COMMANDS: Record<ToolId, readonly ToolCommand[]> = {
+  type: NO_COMMANDS,
+  brush: NO_COMMANDS,
+  line: NO_COMMANDS,
+  box: NO_COMMANDS,
+  ellipse: NO_COMMANDS,
+  fill: NO_COMMANDS,
+  erase: NO_COMMANDS,
+  stamp: NO_COMMANDS,
+  select: SELECTION_COMMANDS,
+  lasso: SELECTION_COMMANDS,
+  dropper: NO_COMMANDS,
+  crop: [
+    {
+      name: "Apply",
+      hint: "Crop to the rectangle just dragged (Enter)",
+      // Only while there is one. A crop with nothing dragged out has no
+      // rectangle to cut to, and the tool's whole gesture is dragging one.
+      enabled: (state) => state.drag?.kind === "crop",
+      run: (store) => {
+        commitCrop(store);
+      },
+    },
+    {
+      name: "To border",
+      hint: "Crop to the plate's own frame",
+      run: (store) => {
+        store.cropToBorder();
+      },
+    },
+  ],
+  pan: [
+    {
+      name: "Fit",
+      hint: "Scale the plate to the window and centre it",
+      run: (store) => {
+        store.requestFit();
+      },
+    },
+    {
+      name: "Center",
+      hint: "Put the plate back in the middle, at this zoom",
+      run: (store) => {
+        store.requestCenter();
+      },
+    },
+  ],
+};
 
 const CHANNELS: Record<Channel, { name: string; hint: string }> = {
   char: { name: "Char", hint: "Write the character" },
@@ -81,12 +186,19 @@ function Separator(): React.ReactElement {
 }
 
 export function ToolOptions(): React.ReactElement {
-  const { tool, shapeStyle, toolSize, apply } = useEditor();
+  const { tool, shapeStyle, toolSize, apply, prefs, selection, drag } = useEditor();
   const store = useStore();
 
   const channels = writableChannels(tool);
   const shape = shapeFor(tool);
   const sized = usesToolSize(tool, shapeStyle);
+  /*
+   * The three tools whose business is a block of cells rather than a
+   * stroke: the stamp puts one down, and the two selection tools are how
+   * one is lifted and where Ctrl+V lands it. How a block covers what is
+   * under it belongs to all three.
+   */
+  const pastes = tool === "stamp" || tool === "select" || tool === "lasso";
 
   return (
     <div className="tool-options">
@@ -119,7 +231,7 @@ export function ToolOptions(): React.ReactElement {
               <button
                 key={channel}
                 type="button"
-                className="tool-options-toggle"
+                className="tool-options-button"
                 aria-pressed={apply[channel]}
                 title={CHANNELS[channel].hint}
                 onClick={() => {
@@ -189,6 +301,71 @@ export function ToolOptions(): React.ReactElement {
               );
             })}
           </fieldset>
+        </>
+      ) : null}
+
+      {/*
+       * How a block lands. The same preference Edit > Paste uses, and it
+       * keeps its place in that menu: Ctrl+V works under any tool, so its
+       * mode has to be reachable from wherever you are. Here it is not a
+       * copy of a command but the tool's own behaviour -- putting a block
+       * down is the whole of what the stamp does, and the thing the
+       * selection tools are a prelude to.
+       */}
+      {pastes ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="paste-label">
+            Paste
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="paste-label">
+            {PASTE_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className="tool-options-button"
+                aria-pressed={prefs.pasteMode === mode.id}
+                title={mode.hint}
+                onClick={() => {
+                  store.setPasteMode(mode.id);
+                }}
+              >
+                {mode.name}
+              </button>
+            ))}
+          </fieldset>
+        </>
+      ) : null}
+
+      {/*
+       * The commands that are part of the tool's own gesture, and only
+       * those: Apply is how a crop ends, Fit and Center are what panning
+       * is for, All and None are where a selection starts and stops.
+       * Everything else a tool can be the subject of stays in the menus.
+       *
+       * They come last, after the options. An option says what the tool
+       * is; a command is a thing you do with it, and the two should not be
+       * read as one row.
+       */}
+      {COMMANDS[tool].length > 0 ? (
+        <>
+          <Separator />
+          <span className="tool-options-group">
+            {COMMANDS[tool].map((command) => (
+              <button
+                key={command.name}
+                type="button"
+                className="tool-options-button"
+                title={command.hint}
+                disabled={command.enabled?.({ selection, drag }) === false}
+                onClick={() => {
+                  command.run(store);
+                }}
+              >
+                {command.name}
+              </button>
+            ))}
+          </span>
         </>
       ) : null}
     </div>

@@ -322,13 +322,13 @@ body {
  * The channel toggles, and the shape styles beside them, at the height
  * every other control in the chrome is: a button, pressed when it is on.
  */
-.tool-options-toggle {
+.tool-options-button {
   height: 21px;
   min-height: 0;
   padding: 0 7px;
 }
 
-.tool-options-toggle[aria-pressed="true"] {
+.tool-options-button[aria-pressed="true"] {
   padding: 1px 6px 0 8px;
 }
 

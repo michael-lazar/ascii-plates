@@ -19,6 +19,25 @@ Not yet but likely next
 
 ## Done
 
+- **The bar carries a tool's commands as well as its options.** Paste mode
+  is on the three tools whose business is a block of cells rather than a
+  stroke -- the stamp puts one down, and the two selection tools are how
+  one is lifted and where Ctrl+V lands it. It keeps its place in the Edit
+  menu too, because Ctrl+V works under any tool and its mode has to be
+  reachable from wherever you are. Alongside it, the one or two commands
+  that are part of a tool's own gesture: Apply and To border on the crop,
+  Fit and Center on the pan, All and None on the two selection tools.
+  Nothing else -- the line is that you must reach for it *while that tool
+  is in your hand*, or the strip becomes a second menu bar. Center is new;
+  `requestFit` and the counter behind it are now a `viewRequest` that says
+  which of the two it is asking for, so centring can leave the zoom alone.
+
+  Still worth knowing: a selection dragged to a new place stamps with
+  "transparent" hard-coded in `interactions.ts`, so the Paste setting
+  governs Ctrl+V and the stamp but not a move. Making the move honour it
+  is one line, and would mean a dragged block could cover what it passes
+  over -- a real change to a core gesture, so it is not taken here.
+
 - **Tool options live on a bar above the canvas.** Size and shape style
   were in the toolbar column, the channels a stroke writes were a fieldset
   in the Colors panel, how a stamp lands is still three items in the Edit

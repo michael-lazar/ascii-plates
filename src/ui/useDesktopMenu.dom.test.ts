@@ -219,11 +219,11 @@ describe("commandMap", () => {
     });
 
     it("asks the canvas to fit", () => {
-      const before = store.getState().fitRequest;
+      const before = store.getState().viewRequest.id;
 
       run("zoomFit");
 
-      expect(store.getState().fitRequest).toBe(before + 1);
+      expect(store.getState().viewRequest.id).toBe(before + 1);
     });
 
     it("toggles the grid and the guides", () => {

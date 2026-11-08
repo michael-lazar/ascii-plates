@@ -202,6 +202,112 @@ describe("ToolOptions", () => {
     });
   });
 
+  describe("paste", () => {
+    it("rides with the tools whose business is a block of cells", () => {
+      const { store } = renderUI(<ToolOptions />);
+
+      for (const tool of ["stamp", "select", "lasso"] as const) {
+        store.setTool(tool);
+        expect(screen.getByRole("group", { name: "Paste" })).toBeInTheDocument();
+      }
+
+      // A stroke is not a block, so the drawing tools say nothing about it.
+      for (const tool of ["brush", "line", "box", "erase", "type", "pan"] as const) {
+        store.setTool(tool);
+        expect(screen.queryByRole("group", { name: "Paste" })).toBeNull();
+      }
+    });
+
+    it("sets the mode the Edit menu sets, and shows which one is on", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("stamp");
+      const paste = () => within(screen.getByRole("group", { name: "Paste" }));
+
+      expect(paste().getByRole("button", { name: "Transparent" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+
+      await user.click(paste().getByRole("button", { name: "Over" }));
+      expect(store.getState().prefs.pasteMode).toBe("over");
+      expect(paste().getByRole("button", { name: "Over" })).toHaveAttribute("aria-pressed", "true");
+      expect(paste().getByRole("button", { name: "Transparent" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+
+      // One preference, wherever it is set from.
+      store.setPasteMode("under");
+      expect(paste().getByRole("button", { name: "Under" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    });
+  });
+
+  describe("commands", () => {
+    it("carries the selection commands on the selection tools", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("select");
+
+      // Nothing selected, so there is nothing to drop -- but the button
+      // holds its place, because a control that comes and goes is the
+      // thing this bar exists to stop.
+      expect(screen.getByRole("button", { name: "None" })).toBeDisabled();
+
+      await user.click(screen.getByRole("button", { name: "All" }));
+      expect(store.getState().selection).not.toBeNull();
+      expect(screen.getByRole("button", { name: "None" })).toBeEnabled();
+
+      await user.click(screen.getByRole("button", { name: "None" }));
+      expect(store.getState().selection).toBeNull();
+    });
+
+    it("offers Apply only while a crop has been dragged out", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+
+      store.set({ drag: { kind: "crop", from: { x: 1, y: 1 }, to: { x: 4, y: 4 } } });
+      expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+    });
+
+    it("crops to the border from the crop tool", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      const before = store.getState().plate.width;
+
+      await user.click(screen.getByRole("button", { name: "To border" }));
+      expect(store.getState().plate.width).toBeLessThan(before);
+    });
+
+    it("puts the plate back in view from the pan tool", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("pan");
+
+      await user.click(screen.getByRole("button", { name: "Fit" }));
+      expect(store.getState().viewRequest).toMatchObject({ kind: "fit" });
+
+      await user.click(screen.getByRole("button", { name: "Center" }));
+      expect(store.getState().viewRequest).toMatchObject({ kind: "center" });
+
+      // Each press is its own request, even when it repeats the last one.
+      const id = store.getState().viewRequest.id;
+      await user.click(screen.getByRole("button", { name: "Center" }));
+      expect(store.getState().viewRequest.id).toBe(id + 1);
+    });
+
+    it("leaves the drawing tools without any", () => {
+      const { store } = renderUI(<ToolOptions />);
+      for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper"] as const) {
+        store.setTool(tool);
+        for (const name of ["All", "None", "Apply", "Fit", "Center", "To border"]) {
+          expect(screen.queryByRole("button", { name })).toBeNull();
+        }
+      }
+    });
+  });
+
   describe("the order of the segments", () => {
     /**
      * The whole point of the bar: a control's place must not depend on
@@ -222,6 +328,11 @@ describe("ToolOptions", () => {
       // Writes and Style are where they were.
       store.setShapeStyle("fill");
       expect(segments()).toEqual(["writes-label", "style-label"]);
+
+      // Nothing about a selection is conditional, so its one segment
+      // never moves at all.
+      store.setTool("select");
+      expect(segments()).toEqual(["paste-label"]);
     });
 
     it("captions every segment, so no control is left unnamed", () => {

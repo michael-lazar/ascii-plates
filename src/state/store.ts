@@ -69,6 +69,7 @@ import {
   type Point,
   type Preferences,
   type ToolId,
+  type ViewRequest,
   writesBrushChar,
 } from "@/state/types";
 
@@ -96,7 +97,7 @@ function initialState(prefs: Preferences): EditorState {
     drag: null,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
-    fitRequest: 0,
+    viewRequest: { kind: "fit", id: 0 },
     prefs,
     message: "",
   };
@@ -801,7 +802,21 @@ export class EditorStore {
 
   /** Ask the canvas to fit the whole plate in view. */
   requestFit(): void {
-    this.set({ fitRequest: this.state.fitRequest + 1 });
+    this.requestView("fit");
+  }
+
+  /**
+   * Ask the canvas to put the plate back in the middle, at this zoom.
+   *
+   * The way out of having panned somewhere and lost the artwork, without
+   * also throwing away the magnification you were working at.
+   */
+  requestCenter(): void {
+    this.requestView("center");
+  }
+
+  private requestView(kind: ViewRequest["kind"]): void {
+    this.set({ viewRequest: { kind, id: this.state.viewRequest.id + 1 } });
   }
 
   /** Step the zoom by a factor, about the centre of whatever is in view. */

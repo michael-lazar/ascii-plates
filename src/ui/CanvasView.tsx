@@ -272,6 +272,16 @@ export function CanvasView(): React.ReactElement {
     [plate.width, plate.height, prefs.font, store],
   );
 
+  /** Put the plate in the middle of the window without changing the zoom. */
+  const centerInWindow = useCallback(() => {
+    const { width, height } = sizeRef.current;
+    if (width === 0) return;
+    const metrics = measureCell(prefs.font, canvasRef.current?.getContext("2d") ?? null);
+    store.setViewport(
+      centerViewport(plate.width, plate.height, metrics, state.viewport.zoom, width, height),
+    );
+  }, [plate.width, plate.height, prefs.font, state.viewport.zoom, store]);
+
   // Fit the plate into view the first time, and whenever a new one is opened.
   const fittedFor = useRef("");
   useLayoutEffect(() => {
@@ -282,13 +292,18 @@ export function CanvasView(): React.ReactElement {
     fitToWindow(2);
   }, [plate.width, plate.height, fitToWindow]);
 
-  // An explicit Fit to Window is not capped.
-  const lastFitRequest = useRef(state.fitRequest);
+  /*
+   * An asked-for view change: Fit, which is not capped the way the opening
+   * one is, or Center, which leaves the zoom alone and only puts the plate
+   * back in the middle.
+   */
+  const lastViewRequest = useRef(state.viewRequest.id);
   useLayoutEffect(() => {
-    if (state.fitRequest === lastFitRequest.current) return;
-    lastFitRequest.current = state.fitRequest;
-    fitToWindow(Number.POSITIVE_INFINITY);
-  }, [state.fitRequest, fitToWindow]);
+    if (state.viewRequest.id === lastViewRequest.current) return;
+    lastViewRequest.current = state.viewRequest.id;
+    if (state.viewRequest.kind === "fit") fitToWindow(Number.POSITIVE_INFINITY);
+    else centerInWindow();
+  }, [state.viewRequest, fitToWindow, centerInWindow]);
 
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
   useEffect(() => {

@@ -269,12 +269,12 @@ describe("MenuBar", () => {
 
   it("asks the canvas to fit the plate", async () => {
     const { user, store } = setup();
-    const before = store.getState().fitRequest;
+    const before = store.getState().viewRequest.id;
 
     await user.click(screen.getByRole("button", { name: "View" }));
     await user.click(item("Fit to Window"));
 
-    expect(store.getState().fitRequest).toBe(before + 1);
+    expect(store.getState().viewRequest.id).toBe(before + 1);
   });
 
   it("names the grid and guide items for what the click will do", async () => {
