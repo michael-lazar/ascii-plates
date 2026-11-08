@@ -1,9 +1,25 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { rectSelection } from "@/core/selection";
+import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { StatusBar } from "@/ui/StatusBar";
+
+/** A pointer event over one cell, as the interaction layer wants it. */
+function at(x: number, y: number): PointerInfo {
+  return {
+    cell: { x, y },
+    px: x * 10,
+    py: y * 10,
+    button: 0,
+    shiftKey: false,
+    altKey: false,
+    accelKey: false,
+    spaceKey: false,
+    cellAspect: 0.5,
+  };
+}
 
 describe("StatusBar", () => {
   it("shows the cursor position", () => {
@@ -98,26 +114,50 @@ describe("StatusBar", () => {
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
-  it("marks a selection with the marquee, and names the empty state", () => {
+  it("counts the marquee as it is dragged, before it is released", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle("Selection");
-    const icon = () => cell().querySelector(".status-icon") as HTMLElement;
+    store.setTool("select");
 
-    // No selection: no marquee. Its space is held so the cells after it do
-    // not shift when one appears, which is what `visibility` buys over
-    // leaving the icon out of the tree.
+    pointerDown(store, at(2, 1));
+    pointerMove(store, at(7, 4));
+
+    // The one dimension readout for a gesture that is entirely about a
+    // size, so it is worth most while the size is still being chosen.
+    expect(cell()).toHaveTextContent("sel 6 × 4");
+
+    pointerUp(store, at(7, 4));
+    expect(cell()).toHaveTextContent("sel 6 × 4");
+  });
+
+  it("counts the lasso's box as it is drawn", () => {
+    const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle("Selection");
+    store.setTool("lasso");
+
+    pointerDown(store, at(3, 2));
+    pointerMove(store, at(5, 2));
+    pointerMove(store, at(5, 6));
+
+    expect(cell()).toHaveTextContent("sel 3 × 5");
+  });
+
+  it("captions the selection size in words, from the left", () => {
+    const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle("Selection");
+
+    // A caption that is there in both states, rather than an icon that has
+    // to be hidden when there is nothing selected and leaves its space
+    // behind -- which read as a number pushed clear of the left edge.
     expect(cell()).toHaveTextContent("no selection");
-    expect(icon().style.visibility).toBe("hidden");
+    expect(cell().querySelector(".status-icon")).toBeNull();
 
     const { width, height } = store.getState().plate;
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(cell()).toHaveTextContent("6 × 4");
-    expect(icon().style.visibility).toBe("");
-    expect(icon().querySelector("svg")).toBeInTheDocument();
+    expect(cell()).toHaveTextContent("sel 6 × 4");
 
     store.clearSelection();
     expect(cell()).toHaveTextContent("no selection");
-    expect(icon().style.visibility).toBe("hidden");
   });
 
   it("shows the zoom as a percentage", () => {

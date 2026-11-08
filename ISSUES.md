@@ -7,6 +7,9 @@ Always commit changes as you go.
 
 ## Open
 
+- "no selection" should be left aligned, not right aligned. As soon as the selection cursor starts dragging, it should start to show the size of the selection. We can replace the icon with the word "sel", back to what it was before essentially.
+- If you select and then switch to a different tool like eraser, the selection box remains on the screen.
+
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
@@ -15,11 +18,15 @@ Not yet but likely next
 
 ## Done
 
-- **The footer says "no selection".** The cell is captioned by the marquee
-  beside it, and that marquee is hidden in exactly the state the word is
-  shown in -- so "none" was being read with nothing next to it to say none
-  of what. The pin that holds the cell still is counted from the new
-  wording.
+- **The footer's selection cell reads from the left, and counts the drag.**
+  The marquee icon standing in for a caption had to be hidden when there
+  was nothing selected, and its space was held either way, so "no
+  selection" sat clear of the left edge looking like a figure
+  right-aligned under a missing label. The word "sel" costs the same room
+  and is there in both states. The size is now shown while the marquee or
+  the lasso is still being dragged, too, which is when it is worth most:
+  it is the one dimension readout for a gesture that is entirely about
+  choosing a size.
 
 - **The character picker has a 2x.** A catalogue of box rules, arrows and
   dingbats is mostly things you have to look closely at to tell apart, and

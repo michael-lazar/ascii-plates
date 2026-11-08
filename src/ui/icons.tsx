@@ -243,18 +243,6 @@ export const MASK_OFF_ICON = (
 );
 
 /**
- * The marquee again, at the size the status bar reads at.
- *
- * It stands in for the word "sel", which was an abbreviation nobody asked
- * for next to a tool whose own button is this same dashed rectangle.
- */
-export const SELECTION_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M3.6 4.6h12.8v10.8H3.6z" strokeDasharray="3 2.4" />
-  </Icon>
-);
-
-/**
  * An arrow come most of the way round a circle, with its head.
  *
  * Open rather than closed, because a closed ring reads as a zero at

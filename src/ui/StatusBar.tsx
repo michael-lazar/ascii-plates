@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { COLOR_INHERIT, resolveColor } from "@/core/colors";
 import { activeLayer } from "@/core/plate";
+import { rectFromPoints, type Selection } from "@/core/selection";
 import { getTheme } from "@/core/themes";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
+import type { DragState, Point } from "@/state/types";
 import { TOOLS } from "@/state/types";
 import { useEditor } from "@/ui/hooks";
-import { SELECTION_ICON } from "@/ui/icons";
 
 /**
  * Hold a readout to the width of the longest thing it will ever say.
@@ -35,6 +36,12 @@ const EMPTY_SELECTION = "no selection";
 const ZOOM_WIDTH = 5;
 
 /** The two chips showing what the brush paints with. */
+/** Just the two numbers a readout says, whatever they were measured off. */
+interface Size {
+  width: number;
+  height: number;
+}
+
 const CHIP: React.CSSProperties = {
   display: "inline-block",
   width: 12,
@@ -82,6 +89,39 @@ function useGlyphSeat(char: string): {
   return { ref, seat };
 }
 
+/**
+ * What the selection readout is counting, or null when it is counting
+ * nothing.
+ *
+ * A marquee or a lasso under way outranks whatever is already selected:
+ * the gesture is on its way to replacing it, and the size of the shape
+ * being dragged out is the thing being decided. Every other drag -- a
+ * move, a shape, a pan -- leaves the standing selection to report itself.
+ */
+function selectionSize(drag: DragState | null, selection: Selection | null): Size | null {
+  if (drag?.kind === "marquee")
+    return rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y);
+  if (drag?.kind === "lasso") return boundsOf(drag.points);
+  return selection?.bounds ?? null;
+}
+
+/** The box a run of points covers, or null before there are any. */
+function boundsOf(points: readonly Point[]): Size | null {
+  const first = points[0];
+  if (!first) return null;
+  let minX = first.x;
+  let maxX = first.x;
+  let minY = first.y;
+  let maxY = first.y;
+  for (const point of points) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
+  return { width: maxX - minX + 1, height: maxY - minY + 1 };
+}
+
 /** The transform a seat asks for, or none where it asks for nothing. */
 function seatStyle(seat: GlyphSeat): React.CSSProperties | undefined {
   if (seat.scale === 1 && seat.shift === 0) return undefined;
@@ -96,6 +136,7 @@ export function StatusBar(): React.ReactElement {
   const point = hover ?? cursor;
   const tool = TOOLS.find((t) => t.id === state.tool);
   const glyph = useGlyphSeat(brush.char);
+  const size = selectionSize(state.drag, selection);
 
   return (
     <div className="statusbar">
@@ -154,30 +195,35 @@ export function StatusBar(): React.ReactElement {
         )}
       </div>
       {/*
-       * The selection tool's own marquee, in place of the word "sel". It is
-       * shown only when there is something selected -- a marquee drawn
-       * around nothing is a picture of a selection that is not there -- but
-       * its space is held either way, so the cell does not change width as
-       * one comes and goes.
+       * The size, captioned "sel", and the whole cell reading from the
+       * left.
+       *
+       * The marquee icon that stood in for the caption had to be hidden
+       * when there was nothing selected -- a marquee drawn around nothing
+       * is a picture of a selection that is not there -- and its space was
+       * still held, so "no selection" was read pushed clear of the left
+       * edge, looking like a number that had been right-aligned under a
+       * missing label. A word costs the same room and is there in both
+       * states.
+       *
+       * The size is shown while the marquee is still being dragged, which
+       * is the moment it is worth most: it is the one dimension readout
+       * for a gesture that is all about a size.
        */}
-      <div className="status-cell" title="Selection">
-        <span className="status-icon" style={selection ? undefined : { visibility: "hidden" }}>
-          {SELECTION_ICON}
-        </span>
-        <span
-          className="mono"
-          // Whichever is longer: the words for having nothing selected, or
-          // a selection as big as the plate it is on.
-          style={pinned(
-            Math.max(EMPTY_SELECTION.length, digits(plate.width) + digits(plate.height) + 3),
-          )}
-        >
-          {selection ? (
-            `${selection.bounds.width} × ${selection.bounds.height}`
-          ) : (
-            <span className="muted">{EMPTY_SELECTION}</span>
-          )}
-        </span>
+      <div
+        className="status-cell mono"
+        title="Selection"
+        // Whichever is longer: the words for having nothing selected, or a
+        // selection as big as the plate it is on.
+        style={pinned(
+          Math.max(EMPTY_SELECTION.length, digits(plate.width) + digits(plate.height) + 7),
+        )}
+      >
+        {size ? (
+          `sel ${size.width} × ${size.height}`
+        ) : (
+          <span className="muted">{EMPTY_SELECTION}</span>
+        )}
       </div>
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%
