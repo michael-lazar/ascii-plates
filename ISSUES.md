@@ -7,9 +7,6 @@ Always commit changes as you go.
 
 ## Open
 
-- "no selection" should be left aligned, not right aligned. As soon as the selection cursor starts dragging, it should start to show the size of the selection. We can replace the icon with the word "sel", back to what it was before essentially.
-- If you select and then switch to a different tool like eraser, the selection box remains on the screen.
-
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
