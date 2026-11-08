@@ -18,7 +18,15 @@ import {
 import { findLayer } from "@/core/plate";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
 import type { CellMetrics, Viewport } from "@/render/metrics";
-import { type Canvas2D, CHROME, scaledFont } from "@/render/renderer";
+import {
+  type Canvas2D,
+  CHROME,
+  cellGeometry,
+  fillBlockGlyph,
+  scaledFont,
+  snapX,
+  snapY,
+} from "@/render/renderer";
 import type { DragState, Floating, Point } from "@/state/types";
 
 /**
@@ -55,6 +63,11 @@ export interface PreviewContext {
    * show the cells that will really arrive.
    */
   pasteMode: PasteMode;
+  /**
+   * Device pixels per unit, so a preview's edges are snapped against the
+   * same grid the scene under it was drawn on.
+   */
+  pixelRatio?: number;
 }
 
 /** What a place holds when there is nothing there at all. */
@@ -98,22 +111,23 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
   if (cell.char === EMPTY || cell.char === WIDE_CONT) return;
   const { theme, metrics, viewport } = context;
   const box = cellBox({ x, y }, metrics, viewport);
+  const geom = cellGeometry(metrics, viewport, context.pixelRatio);
   const span = cellWidth(cell.char);
 
   for (let dx = 0; dx < span; dx++) {
     const under = context.under(x + dx, y);
     const bg = cell.bg === COLOR_INHERIT ? under.bg : cell.bg;
-    // Snapped to whole pixels the way the renderer snaps its background
-    // runs, so neighbouring cells meet without a seam between them.
-    const left = Math.round(box.x + dx * box.w);
-    const right = Math.round(box.x + (dx + 1) * box.w);
-    const top = Math.round(box.y);
+    // Snapped the way the renderer snaps its background runs, so
+    // neighbouring cells meet without a seam between them.
+    const [left, width] = snapX(geom, x + dx, x + dx + 1);
+    const [top, height] = snapY(geom, y, y + 1);
     ctx.fillStyle = resolveColor(bg, theme, "bg");
-    ctx.fillRect(left, top, right - left, Math.round(box.y + box.h) - top);
+    ctx.fillRect(left, top, width, height);
   }
 
   const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
   ctx.fillStyle = resolveColor(fg, theme, "fg");
+  if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
   ctx.fillText(cell.char, box.x + (span / 2) * box.w, box.y + metrics.baseline * viewport.zoom);
 }
 

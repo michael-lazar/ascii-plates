@@ -147,6 +147,7 @@ export function CanvasView(): React.ReactElement {
         showGrid: prefs.showGrid,
         showCanvasEdge: true,
         backdrop: CHROME.backdrop,
+        pixelRatio: ratio,
       },
       width,
       height,
@@ -155,6 +156,7 @@ export function CanvasView(): React.ReactElement {
       theme,
       metrics,
       viewport,
+      pixelRatio: ratio,
       paint: store.context(),
       cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
       // The scene as drawn, which is what a preview cell with a

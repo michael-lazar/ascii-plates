@@ -11,6 +11,7 @@ import type { Rect } from "@/core/border";
 import { type ColorRef, resolveColor, type Theme } from "@/core/colors";
 import { cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import type { Selection } from "@/core/selection";
+import { blockRects } from "@/render/blocks";
 import type { CellMetrics, Viewport } from "@/render/metrics";
 
 export interface RenderScene {
@@ -40,6 +41,16 @@ export interface RenderScene {
    * sheet. Null fills everything, which is what PNG export wants.
    */
   backdrop: string | null;
+  /**
+   * Device pixels per unit of the coordinate system being drawn in.
+   *
+   * Edges are snapped so that neighbouring fills share one whole device
+   * pixel; what counts as whole depends on the scale the context is
+   * already under. The on-screen canvas is transformed by the display's
+   * ratio, so it passes that; an export draws at 1:1 and can leave this
+   * out.
+   */
+  pixelRatio?: number;
 }
 
 /** Width of the text caret, in CSS pixels. */
@@ -91,6 +102,37 @@ export interface Canvas2D {
   textBaseline: CanvasTextBaseline;
 }
 
+/**
+ * Where the cells fall, and what counts as a whole pixel there.
+ *
+ * One object rather than a pair of sizes passed down by hand, because
+ * every edge in the scene has to be snapped against the same grid or the
+ * seams come back between one kind of fill and the next.
+ */
+export interface CellGeometry {
+  offsetX: number;
+  offsetY: number;
+  /** Cell size in the context's own units, at the current zoom. */
+  width: number;
+  height: number;
+  /** Device pixels per unit, which is what an edge is snapped to. */
+  ratio: number;
+}
+
+export function cellGeometry(
+  metrics: CellMetrics,
+  viewport: Viewport,
+  pixelRatio = 1,
+): CellGeometry {
+  return {
+    offsetX: viewport.offsetX,
+    offsetY: viewport.offsetY,
+    width: metrics.cellWidth * viewport.zoom,
+    height: metrics.cellHeight * viewport.zoom,
+    ratio: pixelRatio > 0 ? pixelRatio : 1,
+  };
+}
+
 /** The inclusive range of cells that intersects the visible canvas. */
 export function visibleRange(
   scene: RenderScene,
@@ -115,8 +157,7 @@ export function renderScene(
   viewHeight: number,
 ): void {
   const { theme, metrics, viewport } = scene;
-  const cw = metrics.cellWidth * viewport.zoom;
-  const ch = metrics.cellHeight * viewport.zoom;
+  const geom = cellGeometry(metrics, viewport, scene.pixelRatio);
 
   ctx.save();
   if (scene.backdrop === null) {
@@ -126,37 +167,87 @@ export function renderScene(
     ctx.fillStyle = scene.backdrop;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
     ctx.fillStyle = theme.defaultBg;
-    const [plateX, plateW] = snapSpan(viewport.offsetX, 0, scene.grid.width, cw);
-    const [plateY, plateH] = snapSpan(viewport.offsetY, 0, scene.grid.height, ch);
+    const [plateX, plateW] = snapX(geom, 0, scene.grid.width);
+    const [plateY, plateH] = snapY(geom, 0, scene.grid.height);
     ctx.fillRect(plateX, plateY, plateW, plateH);
   }
 
   const range = visibleRange(scene, viewWidth, viewHeight);
   if (range.x1 >= range.x0 && range.y1 >= range.y0) {
-    drawBackgrounds(ctx, scene, range, cw, ch);
-    drawGlyphs(ctx, scene, range, cw, ch);
-    if (scene.showGrid) drawGridLines(ctx, scene, range, cw, ch);
+    drawBackgrounds(ctx, scene, range, geom);
+    drawGlyphs(ctx, scene, range, geom);
+    if (scene.showGrid) drawGridLines(ctx, scene, range, geom);
   }
 
-  if (scene.guideRect) drawGuide(ctx, scene, scene.guideRect, cw, ch);
-  if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, cw, ch);
-  if (scene.selection) drawSelection(ctx, scene, cw, ch);
-  if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, cw, ch);
+  if (scene.guideRect) drawGuide(ctx, scene.guideRect, geom);
+  if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
+  if (scene.selection) drawSelection(ctx, scene, geom);
+  if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, geom);
   ctx.restore();
 }
 
 /**
- * Pixel edges of a span of cells, snapped to whole pixels.
+ * Pixel edges of a span of cells, snapped to whole device pixels.
  *
  * Cell sizes are fractional, so filling `x * cw` to `(x + 1) * cw` leaves
  * an antialiased sliver between neighbours -- visible as pale seams once
  * the canvas background is anything but the colour behind it. Rounding
- * both edges makes adjacent spans share one integer boundary, so they meet
+ * both edges makes adjacent spans share one boundary, so they meet
  * exactly with nothing showing through.
+ *
+ * Rounded to the *device* grid rather than to whole units of the
+ * coordinate system: on a display whose ratio is not an integer -- a
+ * 150% Windows laptop, or anything the browser's own zoom has been
+ * applied to -- a whole CSS pixel still lands halfway through a real one,
+ * and halfway through a real one is exactly where the seam appears.
+ *
+ * `from` and `to` are in cells and may be fractional, since the block
+ * elements fill a part of a cell as readily as the whole of it.
  */
-function snapSpan(offset: number, from: number, to: number, size: number): [number, number] {
-  const start = Math.round(offset + from * size);
-  return [start, Math.round(offset + to * size) - start];
+function snapSpan(
+  offset: number,
+  from: number,
+  to: number,
+  size: number,
+  ratio: number,
+): [number, number] {
+  const snap = (value: number) => Math.round(value * ratio) / ratio;
+  const start = snap(offset + from * size);
+  return [start, snap(offset + to * size) - start];
+}
+
+/** The snapped left edge and width of a span of columns. */
+export function snapX(geom: CellGeometry, from: number, to: number): [number, number] {
+  return snapSpan(geom.offsetX, from, to, geom.width, geom.ratio);
+}
+
+/** The snapped top edge and height of a span of rows. */
+export function snapY(geom: CellGeometry, from: number, to: number): [number, number] {
+  return snapSpan(geom.offsetY, from, to, geom.height, geom.ratio);
+}
+
+/**
+ * Fill the rectangles a block element stands for, or report that the
+ * character is not one and has to be drawn by the font.
+ *
+ * Shared with the previews, so a block put down under the pointer is the
+ * same shape as the one that lands.
+ */
+export function fillBlockGlyph(
+  ctx: Canvas2D,
+  char: string,
+  x: number,
+  y: number,
+  geom: CellGeometry,
+): boolean {
+  const rects = blockRects(char);
+  if (!rects) return false;
+  for (const [rx, ry, rw, rh] of rects) {
+    const [left, width] = snapX(geom, x + rx, x + rx + rw);
+    const [top, height] = snapY(geom, y + ry, y + ry + rh);
+    ctx.fillRect(left, top, width, height);
+  }
+  return true;
 }
 
 function colorOf(color: ColorRef, theme: Theme, role: "fg" | "bg"): string {
@@ -168,10 +259,9 @@ function drawBackgrounds(
   ctx: Canvas2D,
   scene: RenderScene,
   range: { x0: number; y0: number; x1: number; y1: number },
-  cw: number,
-  ch: number,
+  geom: CellGeometry,
 ): void {
-  const { grid, theme, viewport } = scene;
+  const { grid, theme } = scene;
 
   for (let y = range.y0; y <= range.y1; y++) {
     let runStart = range.x0;
@@ -180,8 +270,8 @@ function drawBackgrounds(
     const flush = (endExclusive: number) => {
       if (endExclusive <= runStart) return;
       if (runColor === theme.defaultBg) return; // already painted by the clear
-      const [left, width] = snapSpan(viewport.offsetX, runStart, endExclusive, cw);
-      const [top, height] = snapSpan(viewport.offsetY, y, y + 1, ch);
+      const [left, width] = snapX(geom, runStart, endExclusive);
+      const [top, height] = snapY(geom, y, y + 1);
       ctx.fillStyle = runColor;
       ctx.fillRect(left, top, width, height);
     };
@@ -200,13 +290,15 @@ function drawBackgrounds(
 /**
  * Draw one glyph per cell, centred in its footprint.
  * A double-width grapheme is centred across both of its columns.
+ *
+ * Except for the block elements, which are filled as the rectangles they
+ * stand for rather than set as text; see `blocks.ts` for why.
  */
 function drawGlyphs(
   ctx: Canvas2D,
   scene: RenderScene,
   range: { x0: number; y0: number; x1: number; y1: number },
-  cw: number,
-  ch: number,
+  geom: CellGeometry,
 ): void {
   const { grid, theme, metrics, viewport } = scene;
 
@@ -229,11 +321,13 @@ function drawGlyphs(
         activeColor = color;
       }
 
+      if (fillBlockGlyph(ctx, cell.char, x, y, geom)) continue;
+
       const span = cellWidth(cell.char);
       ctx.fillText(
         cell.char,
-        viewport.offsetX + (x + span / 2) * cw,
-        viewport.offsetY + y * ch + metrics.baseline * viewport.zoom,
+        geom.offsetX + (x + span / 2) * geom.width,
+        geom.offsetY + y * geom.height + metrics.baseline * viewport.zoom,
       );
     }
   }
@@ -249,57 +343,55 @@ function drawGridLines(
   ctx: Canvas2D,
   scene: RenderScene,
   range: { x0: number; y0: number; x1: number; y1: number },
-  cw: number,
-  ch: number,
+  geom: CellGeometry,
 ): void {
-  const { viewport, grid } = scene;
+  const { grid } = scene;
   ctx.strokeStyle = CHROME.gridLine;
   ctx.lineWidth = 1;
   ctx.setLineDash([]);
   ctx.beginPath();
 
-  const top = viewport.offsetY;
-  const bottom = viewport.offsetY + grid.height * ch;
+  const top = geom.offsetY;
+  const bottom = geom.offsetY + grid.height * geom.height;
   for (let x = range.x0; x <= range.x1 + 1; x++) {
-    const px = Math.round(viewport.offsetX + x * cw) + 0.5;
+    const px = Math.round(geom.offsetX + x * geom.width) + 0.5;
     ctx.moveTo(px, top);
     ctx.lineTo(px, bottom);
   }
 
-  const left = viewport.offsetX;
-  const right = viewport.offsetX + grid.width * cw;
+  const left = geom.offsetX;
+  const right = geom.offsetX + grid.width * geom.width;
   for (let y = range.y0; y <= range.y1 + 1; y++) {
-    const py = Math.round(viewport.offsetY + y * ch) + 0.5;
+    const py = Math.round(geom.offsetY + y * geom.height) + 0.5;
     ctx.moveTo(left, py);
     ctx.lineTo(right, py);
   }
   ctx.stroke();
 }
 
-function drawCanvasEdge(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number): void {
-  const { viewport, grid } = scene;
+function drawCanvasEdge(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
+  const { grid } = scene;
   ctx.strokeStyle = CHROME.canvasEdge;
   ctx.lineWidth = 1;
   ctx.setLineDash([]);
   ctx.strokeRect(
-    Math.round(viewport.offsetX) + 0.5,
-    Math.round(viewport.offsetY) + 0.5,
-    Math.round(grid.width * cw),
-    Math.round(grid.height * ch),
+    Math.round(geom.offsetX) + 0.5,
+    Math.round(geom.offsetY) + 0.5,
+    Math.round(grid.width * geom.width),
+    Math.round(grid.height * geom.height),
   );
 }
 
 /** Dashed outline showing where the border sits when it is not drawn. */
-function drawGuide(ctx: Canvas2D, scene: RenderScene, rect: Rect, cw: number, ch: number): void {
-  const { viewport } = scene;
+function drawGuide(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
   ctx.strokeStyle = CHROME.guide;
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]);
   ctx.strokeRect(
-    Math.round(viewport.offsetX + rect.x * cw) + 0.5,
-    Math.round(viewport.offsetY + rect.y * ch) + 0.5,
-    Math.round(rect.width * cw),
-    Math.round(rect.height * ch),
+    Math.round(geom.offsetX + rect.x * geom.width) + 0.5,
+    Math.round(geom.offsetY + rect.y * geom.height) + 0.5,
+    Math.round(rect.width * geom.width),
+    Math.round(rect.height * geom.height),
   );
   ctx.setLineDash([]);
 }
@@ -319,9 +411,8 @@ function drawGuide(ctx: Canvas2D, scene: RenderScene, rect: Rect, cw: number, ch
  */
 const ANT_DASH = 4;
 
-function drawSelection(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number): void {
+function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
   const selection = scene.selection!;
-  const { viewport } = scene;
   const { bounds } = selection;
 
   const isSet = (x: number, y: number): boolean => {
@@ -334,10 +425,10 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number
   for (let y = bounds.y; y < bounds.y + bounds.height; y++) {
     for (let x = bounds.x; x < bounds.x + bounds.width; x++) {
       if (!isSet(x, y)) continue;
-      const left = Math.round(viewport.offsetX + x * cw) + 0.5;
-      const top = Math.round(viewport.offsetY + y * ch) + 0.5;
-      const right = Math.round(viewport.offsetX + (x + 1) * cw) + 0.5;
-      const bottom = Math.round(viewport.offsetY + (y + 1) * ch) + 0.5;
+      const left = Math.round(geom.offsetX + x * geom.width) + 0.5;
+      const top = Math.round(geom.offsetY + y * geom.height) + 0.5;
+      const right = Math.round(geom.offsetX + (x + 1) * geom.width) + 0.5;
+      const bottom = Math.round(geom.offsetY + (y + 1) * geom.height) + 0.5;
 
       if (!isSet(x, y - 1)) {
         ctx.moveTo(left, top);
@@ -385,12 +476,11 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number
  * cursor does, and a double-width cell still reads correctly because the
  * caret marks where the next grapheme starts.
  */
-function drawCursor(ctx: Canvas2D, scene: RenderScene, cw: number, ch: number): void {
+function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
   const { x, y } = scene.cursor!;
-  const { viewport } = scene;
 
-  const left = Math.round(viewport.offsetX + x * cw);
-  const [top, height] = snapSpan(viewport.offsetY, y, y + 1, ch);
+  const left = Math.round(geom.offsetX + x * geom.width);
+  const [top, height] = snapY(geom, y, y + 1);
 
   ctx.fillStyle = CHROME.cursor;
   ctx.fillRect(left, top, CARET_WIDTH, height);

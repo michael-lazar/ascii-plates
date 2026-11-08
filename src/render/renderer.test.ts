@@ -382,3 +382,110 @@ describe("renderScene selection", () => {
     expect(recorder.ops("moveTo").some((c) => c.style === CHROME.selection)).toBe(false);
   });
 });
+
+/*
+ * The seams.
+ *
+ * Both halves of the reported fault: a wall of FULL BLOCK drawn as text
+ * comes out striped, because the font's block is an em tall and the cell
+ * is not; and a run of background snapped to a whole CSS pixel still
+ * lands halfway through a real one wherever the display ratio is not an
+ * integer. Either way the plate shows pale lines through a solid fill.
+ */
+describe("renderScene seams", () => {
+  /** Fractional in both axes, which is what every real font gives. */
+  const ODD = measureCell(
+    { family: "mono", size: 16, letterSpacing: 0, lineHeight: 1.2 },
+    { font: "", measureText: () => ({ width: 9.6328125 }) },
+  );
+
+  function blocks(width: number, height: number, char = "█"): Grid {
+    const grid = createGrid(width, height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) setCell(grid, x, y, { char, fg: 0, bg: -1 });
+    }
+    return grid;
+  }
+
+  /**
+   * Every fill the glyph pass made, in the order it made them. The cells
+   * below all carry the default background, which the clear has already
+   * painted, so the clear is the only fill before them.
+   */
+  function glyphFills(recorder: Recorder): Call[] {
+    return recorder.ops("fillRect").slice(1);
+  }
+
+  /** Whether a position lands on a whole device pixel. */
+  function whole(value: number, ratio: number): boolean {
+    return Math.abs(value * ratio - Math.round(value * ratio)) < 1e-9;
+  }
+
+  it("fills a block element rather than setting it as text", () => {
+    const recorder = render(blocks(2, 1), { metrics: ODD });
+
+    expect(recorder.glyphs()).toHaveLength(0);
+    expect(glyphFills(recorder)).toHaveLength(2);
+  });
+
+  it("still sets an ordinary character as text", () => {
+    const recorder = render(blocks(2, 1, "A"), { metrics: ODD });
+
+    expect(recorder.glyphs().map((c) => c.text)).toEqual(["A", "A"]);
+  });
+
+  it("gives a full block the whole cell, so a wall of them is solid", () => {
+    const fills = glyphFills(render(blocks(2, 2), { metrics: ODD }));
+    const [x, y, w, h] = fills[0]!.args;
+
+    // Neighbours start exactly where this one ends, in both axes.
+    expect(fills[1]!.args[0]).toBe(x! + w!);
+    expect(fills[2]!.args[1]).toBe(y! + h!);
+  });
+
+  it("leaves no seam between background runs on a fractional display", () => {
+    const grid = createGrid(3, 3);
+    // A different colour per row, so each is a run of its own.
+    for (let y = 0; y < 3; y++) {
+      for (let x = 0; x < 3; x++) setCell(grid, x, y, { char: " ", fg: -1, bg: y + 1 });
+    }
+    const recorder = render(grid, { metrics: ODD, pixelRatio: 1.5 });
+    const rows = recorder.ops("fillRect").slice(1);
+
+    expect(rows).toHaveLength(3);
+    for (const [, top, , height] of rows.map((c) => c.args)) {
+      // Whole device pixels: anything else is the pale line being reported.
+      expect(whole(top!, 1.5)).toBe(true);
+      expect(whole(height!, 1.5)).toBe(true);
+    }
+    expect(rows[0]!.args[1]! + rows[0]!.args[3]!).toBe(rows[1]!.args[1]);
+  });
+
+  it("snaps to whole units when nothing says otherwise, as an export does", () => {
+    const grid = createGrid(1, 2);
+    setCell(grid, 0, 0, { char: " ", fg: -1, bg: 1 });
+    setCell(grid, 0, 1, { char: " ", fg: -1, bg: 2 });
+    const rows = render(grid, { metrics: ODD }).ops("fillRect").slice(1);
+
+    for (const [, top, , height] of rows.map((c) => c.args)) {
+      expect(Number.isInteger(top!)).toBe(true);
+      expect(Number.isInteger(height!)).toBe(true);
+    }
+  });
+
+  it("stacks a half block against its opposite with nothing between them", () => {
+    const grid = createGrid(1, 2);
+    setCell(grid, 0, 0, { char: "▄", fg: 0, bg: -1 }); // lower half
+    setCell(grid, 0, 1, { char: "▀", fg: 0, bg: -1 }); // upper half
+    const fills = glyphFills(render(grid, { metrics: ODD, pixelRatio: 2 }));
+
+    expect(fills).toHaveLength(2);
+    // The lower half of one row and the upper half of the next meet in the
+    // middle of the boundary and together cover one whole cell.
+    expect(fills[0]!.args[1]! + fills[0]!.args[3]!).toBe(fills[1]!.args[1]);
+    // Together they are a cell tall, give or take the one device pixel
+    // the boundary between them had to be rounded to.
+    const covered = fills[0]!.args[3]! + fills[1]!.args[3]!;
+    expect(Math.abs(covered - ODD.cellHeight)).toBeLessThanOrEqual(1 / 2);
+  });
+});
