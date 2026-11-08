@@ -26,21 +26,23 @@ import { useEditor, useStore } from "@/ui/hooks";
 const ZOOM_SENSITIVITY = 0.0025;
 
 /**
- * Tools that outline the cell under the pointer.
+ * Tools that outline the cell under the pointer, and show what would land
+ * in it.
  *
- * The ones that act on a single cell the moment you press. Select, lasso
- * and crop draw their own rectangle as you drag, and Type already has a
- * text cursor, so a box would only add noise.
+ * The ones that act on the cell under the pointer, and act on it the
+ * moment you press. Select, lasso and crop draw their own rectangle as you
+ * drag, and Type already has a text cursor, so a box would only add noise.
+ *
+ * The box and the ellipse are left out for a different reason: the cell
+ * under the pointer is not one of the cells they write. The ellipse's is
+ * the centre, which is the one place on the shape that is certainly
+ * empty, and the box's is a corner that only becomes a corner once the
+ * drag has begun. A glyph shown there is a promise about a cell nothing
+ * is going to be written to -- and once the drag is under way, both
+ * shapes preview every cell they will set down, which is a better answer
+ * than one cell outlined under the hand.
  */
-const OUTLINED_TOOLS = new Set<ToolId>([
-  "brush",
-  "line",
-  "box",
-  "ellipse",
-  "erase",
-  "fill",
-  "dropper",
-]);
+const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "fill", "dropper"]);
 
 /** One full dash period of the selection's marching ants, in pixels. */
 const ANT_PERIOD = 8;

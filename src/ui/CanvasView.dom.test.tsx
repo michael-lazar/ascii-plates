@@ -338,6 +338,23 @@ describe("CanvasView", () => {
       expect(outlines().length).toBe(before);
     });
 
+    it("draws no outline for the shape tools, whose cell is not theirs", () => {
+      const { store } = setup();
+      store.setBrushChar("#");
+
+      store.setTool("box");
+      const beforeBox = outlines().length;
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+      expect(outlines().length).toBe(beforeBox);
+
+      // The centre of an ellipse is the one cell on it that is certainly
+      // empty, so it least of all should be shown holding a glyph.
+      store.setTool("ellipse");
+      const beforeEllipse = outlines().length;
+      fireEvent.pointerMove(canvas(), { ...at(7, 5), pointerId: 1 });
+      expect(outlines().length).toBe(beforeEllipse);
+    });
+
     it("draws no outline for the selection tools", () => {
       const { store } = setup();
       store.setTool("select");
@@ -467,9 +484,9 @@ describe("CanvasView", () => {
       fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
 
       const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      // The perimeter of a 6x4 box -- sixteen cells -- plus the tool
-      // cursor's own ghost on the cell under the pointer.
-      expect(drawn.filter((t) => t === "@").length).toBe(17);
+      // The perimeter of a 6x4 box, sixteen cells, and nothing else: a
+      // shape tool draws no ghost of its own under the pointer.
+      expect(drawn.filter((t) => t === "@").length).toBe(16);
       expect(layerCharAt(1, 1)).toBe("");
     });
 
@@ -493,10 +510,10 @@ describe("CanvasView", () => {
       fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
       fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
 
-      // Two outlines are drawn: the shape's guide, then the tool cursor's
-      // own box on the cell under the pointer.
+      // The shape's guide is the last rectangle stroked; the box tool puts
+      // no cursor outline under the pointer for it to be confused with.
       const rects = calls().filter((c) => c.name === "strokeRect");
-      const [x, y, width, height] = rects.at(-2)!.args as number[];
+      const [x, y, width, height] = rects.at(-1)!.args as number[];
       // The corners sit on the middles of the first and last cells, a half
       // cell in from the bounding box on every side -- snapped to the pixel
       // grid, since a hairline drawn between two pixels covers neither.
@@ -570,10 +587,9 @@ describe("CanvasView", () => {
       fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
       fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
 
-      // Every cell of the 6x4 box rather than only its perimeter, plus the
-      // tool cursor's ghost again.
+      // Every cell of the 6x4 box rather than only its perimeter.
       const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(drawn.filter((t) => t === "@").length).toBe(25);
+      expect(drawn.filter((t) => t === "@").length).toBe(24);
     });
   });
 

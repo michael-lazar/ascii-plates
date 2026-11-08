@@ -8,7 +8,6 @@ Always commit changes as you go.
 ## Open
 
 - For the selection text in the footer, instead of "none", it should say "no selection"
-- When I use the shape tools, it should not show the character and the outline under my cursor. This looks weird for example with an ellipse where my cursor position is not actually in the path of the ellipse.
 - There are still two "toggle fullscreen" options, with different keyboard shortcuts? One has a globe next to it and one has crtl+command.
 - I want a toggle to view the character picker characters a 2x size so they are easier to see.
 
@@ -19,6 +18,16 @@ Not yet but likely next
 - I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
 
 ## Done
+
+- **The shape tools put no glyph under the pointer.** Every other tool
+  that outlines the hovered cell writes that cell the moment you press.
+  The box and the ellipse do not: the ellipse's is the centre, which is
+  the one place on the shape certainly left empty, and the box's is a
+  corner that is not a corner until the drag begins. So the outline and
+  the character in it were a promise about a cell nothing was going to be
+  written to. Both are gone, and once a drag is under way each shape
+  already previews every cell it will set down, which was always the
+  better answer.
 
 - **The ellipse reaches the pointer, not the corner of the box around it.**
   Taking the drag's two offsets as the two radii is the obvious reading of
