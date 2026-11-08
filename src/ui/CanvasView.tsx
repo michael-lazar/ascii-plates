@@ -5,6 +5,7 @@ import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
   drawDragPreview,
+  drawFloating,
   drawStampPreview,
   drawToolCursor,
   type PreviewContext,
@@ -163,6 +164,10 @@ export function CanvasView(): React.ReactElement {
       toolSize: state.toolSize,
       pasteMode: prefs.pasteMode,
     };
+    // The block a move is holding, drawn whether or not a drag is on: it
+    // is out of the layer until the move is committed, so this is the
+    // only thing showing it.
+    if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
     drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
     // The stamp has no single cell to outline, so it shows the whole block.

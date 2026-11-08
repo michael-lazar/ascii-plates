@@ -19,7 +19,7 @@ import { findLayer } from "@/core/plate";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
 import type { CellMetrics, Viewport } from "@/render/metrics";
 import { type Canvas2D, CHROME, scaledFont } from "@/render/renderer";
-import type { DragState, Point } from "@/state/types";
+import type { DragState, Floating, Point } from "@/state/types";
 
 /**
  * Everything a preview needs to show what an edit would actually do.
@@ -274,19 +274,20 @@ function drawBlock(
 }
 
 /**
- * Draw the cells a move is carrying.
+ * Draw the block a move is holding.
  *
- * They were lifted off the layer when the drag began and are not written
- * back until it ends, so this is the only thing showing them. Drawing them
- * rather than stamping them is what stops a drag from ploughing a furrow
- * through whatever it passes over.
+ * It was lifted off the layer when the move began and is not written back
+ * until the move is committed, so this is the only thing showing it --
+ * between drags as well as during one. Drawing it rather than stamping it
+ * is what stops a move from ploughing a furrow through whatever it is
+ * carried over.
  */
-function drawFloating(
-  ctx: Canvas2D,
-  drag: Extract<DragState, { kind: "move" }>,
-  context: PreviewContext,
-): void {
-  drawBlock(ctx, drag.floating, drag.at, context);
+export function drawFloating(ctx: Canvas2D, floating: Floating, context: PreviewContext): void {
+  const { metrics, viewport } = context;
+  ctx.save();
+  applyGlyphFont(ctx, metrics, viewport);
+  drawBlock(ctx, floating.grid, floating.at, context);
+  ctx.restore();
 }
 
 /** Where a painting tool would land, and what it would leave there. */
@@ -396,11 +397,11 @@ export function drawDragPreview(
   ctx.lineWidth = 1;
 
   switch (drag.kind) {
-    case "move": {
-      applyGlyphFont(ctx, metrics, viewport);
-      drawFloating(ctx, drag, context);
+    // A move holds its block on the state rather than on the drag, and it
+    // is drawn whether or not a drag is in progress, so there is nothing
+    // for this to add.
+    case "move":
       break;
-    }
 
     case "line": {
       const points = strokeCells(drag.from, drag.to, context.toolSize);

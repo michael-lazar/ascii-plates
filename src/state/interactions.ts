@@ -10,10 +10,8 @@ import { anchorX, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
 import { strokeCells } from "@/core/nib";
 import {
-  copySelection,
   EMPTY_PHASE,
   eraseCell,
-  eraseSelection,
   floodFill,
   type PaintContext,
   paintCell,
@@ -22,7 +20,6 @@ import {
   runPhase,
   runPositions,
   sampleCell,
-  stampGrid,
 } from "@/core/paint";
 import { activeLayer } from "@/core/plate";
 import {
@@ -72,7 +69,31 @@ function selectionMode(info: PointerInfo): SelectionMode {
   return "replace";
 }
 
+/**
+ * A press that is not about the held block sets it down first.
+ *
+ * Whatever this press is about to do -- open a new marquee, lay a stroke,
+ * flood a region -- it is not the move that is still in hand, and
+ * everything that writes to the plate needs the block to be part of the
+ * plate first. Panning is the exception: it moves the window rather than
+ * the artwork, which is the same reason a selection survives it.
+ */
+function settleFloating(store: EditorStore, info: PointerInfo): void {
+  const state = store.getState();
+  if (!state.floating) return;
+  if (info.spaceKey || info.button === 1 || state.tool === "pan") return;
+
+  const cell = clampToPlate(info.cell, state.plate.width, state.plate.height);
+  const grabsIt =
+    (state.tool === "select" || state.tool === "lasso") &&
+    selectionMode(info) === "replace" &&
+    state.selection !== null &&
+    selectionContains(state.selection, cell.x, cell.y);
+  if (!grabsIt) store.commitFloating();
+}
+
 export function pointerDown(store: EditorStore, info: PointerInfo): void {
+  settleFloating(store, info);
   const state = store.getState();
   const { plate } = state;
 
@@ -159,7 +180,8 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
 
     case "select":
     case "lasso": {
-      // Dragging from inside the selection moves its contents.
+      // Dragging from inside the selection moves its contents -- or moves
+      // them again, where a block is already in hand.
       if (
         state.selection &&
         selectionMode(info) === "replace" &&
@@ -276,18 +298,23 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     }
 
     case "move": {
+      const floating = state.floating;
+      if (!floating) return;
       const target = {
-        x: drag.at.x + (cell.x - drag.to.x),
-        y: drag.at.y + (cell.y - drag.to.y),
+        x: drag.origin.x + (cell.x - drag.from.x),
+        y: drag.origin.y + (cell.y - drag.from.y),
       };
-      if (target.x === drag.at.x && target.y === drag.at.y) return;
+      if (target.x === floating.at.x && target.y === floating.at.y) return;
 
-      // Only the preview moves; the layer is written once, on release.
-      const dx = target.x - drag.base.bounds.x;
-      const dy = target.y - drag.base.bounds.y;
+      // Only the held block moves. Nothing is written to the layer until
+      // the move is committed, however far it is carried first.
       store.set({
-        drag: { ...drag, to: cell, at: target },
-        selection: translateSelection(drag.base, dx, dy),
+        floating: { ...floating, at: target },
+        selection: translateSelection(
+          floating.base,
+          target.x - floating.base.bounds.x,
+          target.y - floating.base.bounds.y,
+        ),
       });
       return;
     }
@@ -314,32 +341,22 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     }
 
     case "move": {
-      // A press inside the selection that never moved is a click, not a
-      // drag: put the cells straight back and go back to typing.
-      if (drag.at.x === drag.base.bounds.x && drag.at.y === drag.base.bounds.y) {
-        store.cancelStroke();
-        returnToTyping(store, cell);
-        return;
-      }
-      const tx = store.stroke();
-      if (tx) {
-        // Set the cells down where the drag left them, writing outside the
-        // selection because the selection has travelled with them -- and
-        // landing them the way the bar says a block lands, which is the
-        // same setting Ctrl+V and the stamp tool read. A move is one more
-        // way of putting a block of cells down, and it was the only one
-        // that used to insist on its own answer.
-        stampGrid(
-          tx,
-          store.unclippedContext(),
-          drag.floating,
-          drag.at.x,
-          drag.at.y,
-          store.getState().prefs.pasteMode,
-        );
-      }
       store.set({ drag: null });
-      store.endStroke("Move");
+      const floating = state.floating;
+      if (!floating) return;
+
+      // A first press that never moved is a click, not a drag: put the
+      // cells straight back and go back to typing. Both halves matter --
+      // this grab moved nothing, and the block is still where it was
+      // lifted from -- or carrying a block home and letting go would
+      // throw the whole move away.
+      const stillHome =
+        floating.at.x === floating.base.bounds.x && floating.at.y === floating.base.bounds.y;
+      const grabMovedNothing = drag.origin.x === floating.at.x && drag.origin.y === floating.at.y;
+      if (stillHome && grabMovedNothing) {
+        store.cancelFloating();
+        returnToTyping(store, cell);
+      }
       return;
     }
 
@@ -466,24 +483,19 @@ export function cancelDrag(store: EditorStore): void {
  * ends -- writing on every move would stamp the floating cells into
  * everything the pointer crossed on the way.
  */
+/**
+ * Take hold of the selected cells.
+ *
+ * The first press lifts them off the layer; a press on a block already in
+ * hand just takes hold of it again. Nothing is written either way -- a
+ * move does not land until something commits it -- so nudging a block
+ * five times costs one undo step and picks up nothing it passed over.
+ */
 function beginMove(store: EditorStore, cell: Point): void {
   const state = store.getState();
-  const selection = state.selection!;
-  const floating = copySelection(state.plate, state.plate.activeLayerId, selection);
-
-  const tx = store.beginStroke();
-  eraseSelection(tx, store.context(), selection.bounds);
-
-  store.touch({
-    drag: {
-      kind: "move",
-      from: cell,
-      to: cell,
-      floating,
-      at: { x: selection.bounds.x, y: selection.bounds.y },
-      base: selection,
-    },
-  });
+  if (!state.floating) store.liftSelection(state.selection!);
+  const origin = store.getState().floating?.at ?? cell;
+  store.set({ drag: { kind: "move", from: cell, origin } });
 }
 
 /**

@@ -161,6 +161,28 @@ export function keepsSelection(tool: ToolId): boolean {
   return tool === "select" || tool === "lasso" || tool === "pan";
 }
 
+/**
+ * A block of cells lifted off the layer and not yet set down.
+ *
+ * A move is not finished when the mouse comes up. The cells are held
+ * here, out of the layer, and go on being held -- through a release,
+ * through a second drag that nudges them further -- until something
+ * commits them: a press outside, a change of tool, a key. Until then the
+ * block can be moved again without picking up whatever it last landed on,
+ * which is the thing that made repeated nudges destructive.
+ *
+ * The erase that lifted it lives in an open stroke transaction, so the
+ * lift and the eventual landing commit together, as one undo step.
+ */
+export interface Floating {
+  /** The cells, as they were lifted. */
+  grid: Grid;
+  /** Where the block's top-left corner sits now. */
+  at: Point;
+  /** The selection it was lifted with, where it was lifted from. */
+  base: Selection;
+}
+
 /** Which parts of a cell a paint operation writes. */
 export interface ApplyFlags {
   char: boolean;
@@ -210,6 +232,8 @@ export interface EditorState {
   toolSize: number;
   apply: ApplyFlags;
   selection: Selection | null;
+  /** Cells lifted by a move and not yet set down, or null when none are. */
+  floating: Floating | null;
   cursor: Point;
   /** Cell under the pointer, or null when it is away from the canvas. */
   hover: Point | null;
@@ -275,16 +299,16 @@ export type DragState =
     }
   | { kind: "marquee"; from: Point; to: Point; mode: SelectionMode }
   | { kind: "lasso"; points: Point[]; mode: SelectionMode }
+  /**
+   * A grab on the floating block. The block itself is on the state, not
+   * on the drag: it outlives this gesture and may be grabbed again.
+   */
   | {
       kind: "move";
+      /** The cell the grab started on. */
       from: Point;
-      to: Point;
-      /** The lifted cells, travelling with the drag. */
-      floating: Grid;
-      /** Where the lifted cells currently sit. */
-      at: Point;
-      /** The selection as it was when the drag began. */
-      base: Selection;
+      /** Where the block sat when the grab started. */
+      origin: Point;
     }
   | { kind: "crop"; from: Point; to: Point }
   | { kind: "pan"; from: Point; origin: Viewport };

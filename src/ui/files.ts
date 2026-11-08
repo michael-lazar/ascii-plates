@@ -144,6 +144,9 @@ export async function openDroppedFile(store: EditorStore, file: File): Promise<v
 }
 
 export async function savePlate(store: EditorStore, forceDialog: boolean): Promise<void> {
+  // A block still in hand is part of the drawing: set it down first,
+  // or what is written out has a hole where it was lifted from.
+  store.commitFloating();
   const state = store.getState();
   const contents = serializePlate(state.plate);
   const suggested = `${stripExtension(state.fileName)}${FILE_EXTENSION}`;
@@ -160,6 +163,9 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
 }
 
 export async function exportText(store: EditorStore, format: "txt" | "ans"): Promise<void> {
+  // A block still in hand is part of the drawing: set it down first,
+  // or what is written out has a hole where it was lifted from.
+  store.commitFloating();
   const state = store.getState();
   const contents = format === "ans" ? plateToAnsi(state.plate) : plateToText(state.plate);
   const suggested = `${stripExtension(state.fileName)}.${format}`;
@@ -176,6 +182,9 @@ export async function exportText(store: EditorStore, format: "txt" | "ans"): Pro
 }
 
 export async function exportPng(store: EditorStore, font: FontSpec, scale: number): Promise<void> {
+  // A block still in hand is part of the drawing: set it down first,
+  // or what is written out has a hole where it was lifted from.
+  store.commitFloating();
   const state = store.getState();
   const suggested = `${stripExtension(state.fileName)}.png`;
 
@@ -200,6 +209,9 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
 
 /** Copy the selection to the OS clipboard as text, and keep a grid copy. */
 export async function copyToSystem(store: EditorStore, cut: boolean): Promise<void> {
+  // A block still in hand is part of the drawing: set it down first,
+  // or what is written out has a hole where it was lifted from.
+  store.commitFloating();
   const grid = cut ? store.cut() : store.copy();
   if (!grid) return;
   try {

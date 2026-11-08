@@ -132,11 +132,22 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       switch (event.key) {
         case "Escape":
           event.preventDefault();
-          if (state.drag) cancelDrag(store);
+          // A held block goes back where it was lifted from, which is the
+          // only way out of a move that has gone wrong: it has not landed
+          // yet, so there is nothing to undo.
+          if (state.floating) store.cancelFloating();
+          else if (state.drag) cancelDrag(store);
           else store.clearSelection();
           return;
 
         case "Enter":
+          // Enter is how a gesture that is waiting on it is finished, and
+          // a move waiting to be committed is one of those.
+          if (state.floating) {
+            event.preventDefault();
+            store.commitFloating();
+            return;
+          }
           if (commitCrop(store)) {
             event.preventDefault();
             return;

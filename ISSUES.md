@@ -33,6 +33,27 @@ Not yet but likely next
   `requestFit` and the counter behind it are now a `viewRequest` that says
   which of the two it is asking for, so centring can leave the zoom alone.
 
+- **A move is not over when the mouse comes up.** Releasing wrote the
+  block into the layer, which made the obvious next thing -- nudge it once
+  more -- quietly destructive: the second drag lifted whatever was in the
+  selection now, which is the block merged with whatever it had just
+  landed on, and each release was another undo step. The cells are held
+  instead. `EditorState.floating` carries them, out of the layer, through
+  the release and through as many further drags as you like; the erase
+  that lifted them sits in an open stroke transaction, so the lift and
+  the eventual landing commit together as one step called Move. Escape
+  puts them back where they came from -- there is nothing to undo, because
+  nothing has happened yet.
+
+  What sets them down is everything that would otherwise have to work
+  around them: a press that is not on the block, a tool that cannot hold
+  a selection, a key that edits, choosing another selection, a copy, a
+  save or an export, and every structural change to the plate. That last
+  one is a gate rather than a list: `restructure` takes a thunk instead of
+  a plate, so a crop or a resize cannot be computed from a plate that
+  still has a hole in it. Panning and the two selection tools keep the
+  block in hand, which is the same line `keepsSelection` already drew.
+
 - **A move lands the way a paste lands.** Dragging a selection somewhere
   else stamped with "transparent" written into `interactions.ts`, whatever
   the rest of the editor had been told -- so the one setting that governs

@@ -630,10 +630,149 @@ describe("moving a selection", () => {
     return store;
   }
 
+  /**
+   * Set the block down, which is what a press outside it does.
+   *
+   * A move does not land on release: the cells stay in hand, so they can
+   * be nudged again without picking up whatever they were put down on.
+   */
+  function clickAway(store: EditorStore): void {
+    drag(store, [7, 3], [7, 3]);
+  }
+
   it("moves the cells and leaves a hole behind", () => {
     const store = withSelection();
     drag(store, [1, 0], [4, 0]);
+    clickAway(store);
     expect(row(store, 0)).toBe("...aaa..");
+  });
+
+  it("holds the cells until something commits them", () => {
+    const store = withSelection();
+    drag(store, [1, 0], [4, 0]);
+
+    // Released, and still in hand: the layer has the hole it was lifted
+    // from and nothing where it is being held.
+    expect(row(store, 0)).toBe("........");
+    expect(store.getState().floating).toMatchObject({ at: { x: 3, y: 0 } });
+    expect(store.getState().drag).toBeNull();
+
+    clickAway(store);
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 0)).toBe("...aaa..");
+  });
+
+  it("picks the same block up again rather than what it was carried over", () => {
+    const store = withSelection();
+    // Something for it to be carried over on the way.
+    const tx = store.transaction();
+    setCell(activeLayer(store.getState().plate).grid, 6, 0, { char: "#", fg: 1, bg: 2 });
+    store.commit(tx, "seed");
+
+    drag(store, [1, 0], [4, 0]); // the block, now at 3..5
+    drag(store, [4, 0], [5, 0]); // nudged over the "#", to 4..6
+    drag(store, [5, 0], [4, 0]); // and back to 3..5
+    clickAway(store);
+
+    // Three cells of "a" where it was left, and the "#" it was held over
+    // still there: it was never set down on it, and never picked it up.
+    expect(row(store, 0)).toBe("...aaa#.");
+  });
+
+  it("costs one undo step however many times it is nudged", () => {
+    const store = withSelection();
+    const before = store.getState().history.entries.length;
+
+    drag(store, [1, 0], [4, 0]);
+    drag(store, [4, 0], [6, 0]);
+    drag(store, [6, 0], [5, 0]);
+    clickAway(store);
+
+    expect(store.getState().history.entries).toHaveLength(before + 1);
+    store.undo();
+    expect(row(store, 0)).toBe("aaa.....");
+  });
+
+  /**
+   * Everything that writes to the plate, reads it out, or rearranges it
+   * has to set a held block down first -- otherwise it works on a plate
+   * with a hole in it where the block was lifted from.
+   */
+  describe("is settled by anything that would work around it", () => {
+    function held(): EditorStore {
+      const store = withSelection();
+      drag(store, [1, 0], [4, 0]);
+      expect(store.getState().floating).not.toBeNull();
+      return store;
+    }
+
+    it("by a press that is not about the block", () => {
+      const store = held();
+      drag(store, [7, 3], [7, 3]);
+      expect(row(store, 0)).toBe("...aaa..");
+    });
+
+    it("by reaching for a tool that cannot hold a selection", () => {
+      const store = held();
+      store.setTool("brush");
+      expect(store.getState().floating).toBeNull();
+      expect(row(store, 0)).toBe("...aaa..");
+    });
+
+    it("but not by the lasso or the pan, which can", () => {
+      const store = held();
+      store.setTool("lasso");
+      expect(store.getState().floating).not.toBeNull();
+      store.setTool("pan");
+      expect(store.getState().floating).not.toBeNull();
+      expect(row(store, 0)).toBe("........");
+    });
+
+    it("by an edit somewhere else", () => {
+      const store = held();
+      store.deleteAtCursor();
+      expect(store.getState().floating).toBeNull();
+      expect(row(store, 0)).toBe("...aaa..");
+    });
+
+    it("by a copy, so the clipboard is not a hole", () => {
+      const store = held();
+      const grid = store.copy();
+      expect(store.getState().floating).toBeNull();
+      expect(grid).not.toBeNull();
+      expect(row(store, 0)).toBe("...aaa..");
+    });
+
+    it("by a crop, which is built from the plate as it stands", () => {
+      const store = held();
+      store.crop({ x: 0, y: 0, width: 8, height: 2 });
+      expect(store.getState().floating).toBeNull();
+      expect(row(store, 0)).toBe("...aaa..");
+    });
+
+    it("by choosing another selection, which is what holds it", () => {
+      const store = held();
+      store.selectAll();
+      expect(store.getState().floating).toBeNull();
+      expect(row(store, 0)).toBe("...aaa..");
+    });
+
+    it("by an undo, which then takes the whole move with it", () => {
+      const store = held();
+      store.undo();
+      expect(store.getState().floating).toBeNull();
+      expect(row(store, 0)).toBe("aaa.....");
+    });
+  });
+
+  it("puts the block back where it came from on Escape", () => {
+    const store = withSelection();
+    drag(store, [1, 0], [4, 0]);
+    store.cancelFloating();
+
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 0)).toBe("aaa.....");
+    expect(store.getState().selection!.bounds).toMatchObject({ x: 0, y: 0 });
   });
 
   it("carries the selection along with the cells", () => {
@@ -646,6 +785,7 @@ describe("moving a selection", () => {
     const store = withSelection();
     const before = store.getState().history.entries.length;
     drag(store, [1, 0], [4, 0]);
+    clickAway(store);
     expect(store.getState().history.entries).toHaveLength(before + 1);
     store.undo();
     expect(row(store, 0)).toBe("aaa.....");
@@ -654,6 +794,7 @@ describe("moving a selection", () => {
   it("moves across rows", () => {
     const store = withSelection();
     drag(store, [1, 0], [1, 2]);
+    clickAway(store);
     expect(row(store, 0)).toBe("........");
     expect(row(store, 2)).toBe("aaa.....");
   });
@@ -690,6 +831,7 @@ describe("moving a selection", () => {
       const store = withGappedSelection();
       store.setPasteMode("transparent");
       drag(store, [0, 0], [4, 0]);
+      clickAway(store);
       // The gap lets the b show through; the glyph replaces the c.
       expect(row(store, 0)).toBe("....aba.");
     });
@@ -698,6 +840,7 @@ describe("moving a selection", () => {
       const store = withGappedSelection();
       store.setPasteMode("over");
       drag(store, [0, 0], [4, 0]);
+      clickAway(store);
       // The same gap now wipes the b, because over writes blanks too.
       expect(row(store, 0)).toBe("....a.a.");
     });
@@ -706,6 +849,7 @@ describe("moving a selection", () => {
       const store = withGappedSelection();
       store.setPasteMode("under");
       drag(store, [0, 0], [4, 0]);
+      clickAway(store);
       // Only the cell landing on an empty place arrives. The one that
       // would have covered the c is lost -- which is what under means,
       // and what the preview shows while the drag is still in hand.
@@ -739,23 +883,24 @@ describe("moving a selection", () => {
     pointerMove(store, at(4, 0));
     pointerMove(store, at(6, 0));
     pointerUp(store, at(6, 0));
+    clickAway(store);
 
     // The "#" at column 4 was crossed mid-drag and has to still be there.
     expect(row(store, 0)).toBe("....#aaa");
   });
 
-  it("writes nothing to the layer until the drag is released", () => {
+  it("writes nothing to the layer while the block is being carried", () => {
     const store = withSelection();
 
     pointerDown(store, at(1, 0));
     pointerMove(store, at(4, 0));
 
-    // Lifted from the start, and not yet set down anywhere.
+    // Lifted from the start, and not set down anywhere yet.
     expect(row(store, 0)).toBe("........");
-    expect(store.getState().drag).toMatchObject({ kind: "move", at: { x: 3, y: 0 } });
+    expect(store.getState().floating).toMatchObject({ at: { x: 3, y: 0 } });
 
     pointerUp(store, at(4, 0));
-    expect(row(store, 0)).toBe("...aaa..");
+    expect(row(store, 0)).toBe("........");
   });
 
   it("puts the cells back when the drag is cancelled", () => {
@@ -1071,6 +1216,7 @@ describe("wide glyphs", () => {
     store.setTool("select");
     drag(store, [0, 0], [1, 0]);
     drag(store, [0, 0], [3, 0]);
+    drag(store, [7, 3], [7, 3]);
     expect(row(store, 0)).toBe("...漢>...");
   });
 });

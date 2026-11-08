@@ -92,6 +92,7 @@ function initialState(prefs: Preferences): EditorState {
     toolSize: 1,
     apply: { char: true, fg: true, bg: true },
     selection: null,
+    floating: null,
     cursor: { x: 0, y: 0 },
     hover: null,
     drag: null,
@@ -204,6 +205,9 @@ export class EditorStore {
    * that landed from one a locked layer or a selection refused.
    */
   edit(label: string, run: (tx: Transaction, ctx: PaintContext) => void): boolean {
+    // Anything that writes to the plate sets a floating block down first.
+    // Editing around one would write under cells that are not there yet.
+    this.commitFloating();
     const tx = this.transaction();
     run(tx, this.context());
     return this.commit(tx, label);
@@ -214,8 +218,64 @@ export class EditorStore {
    * undo step however many cells it crosses.
    */
   beginStroke(): Transaction {
+    this.commitFloating();
     this.pending = this.transaction();
     return this.pending;
+  }
+
+  /**
+   * Lift the selected cells off the layer and hold them.
+   *
+   * The erase goes into an open stroke transaction that stays open for as
+   * long as the block is held, so however many times it is nudged, the
+   * lift and the landing are one undo step called Move.
+   */
+  liftSelection(selection: Selection): void {
+    this.commitFloating();
+    const grid = copySelection(this.state.plate, this.state.plate.activeLayerId, selection);
+    const tx = this.transaction();
+    this.pending = tx;
+    eraseSelection(tx, this.context(), selection.bounds);
+    this.touch({
+      floating: { grid, at: { x: selection.bounds.x, y: selection.bounds.y }, base: selection },
+    });
+  }
+
+  /**
+   * Set the held block down where it is.
+   *
+   * Called by everything that would otherwise disturb it: a press outside
+   * it, a change of tool, a key that edits, a save. Nulls its own state
+   * before writing, so a call that arrives from inside the write -- this
+   * goes through `stampGrid`, which goes nowhere near `edit`, but the
+   * guard costs nothing -- finds nothing left to do.
+   */
+  commitFloating(): boolean {
+    const floating = this.state.floating;
+    if (!floating) return false;
+    const tx = this.pending ?? this.transaction();
+    this.pending = null;
+    this.set({ floating: null });
+    stampGrid(
+      tx,
+      this.unclippedContext(),
+      floating.grid,
+      floating.at.x,
+      floating.at.y,
+      this.state.prefs.pasteMode,
+    );
+    return this.commit(tx, "Move");
+  }
+
+  /** Put a held block back where it was lifted from, as if it never left. */
+  cancelFloating(): void {
+    const floating = this.state.floating;
+    if (!floating) return;
+    // The cancel puts the lifted cells back and drops the block; the
+    // selection goes back round where they came from, which is where they
+    // now are again.
+    this.cancelStroke();
+    this.set({ selection: floating.base });
   }
 
   /** The open stroke transaction, or null between strokes. */
@@ -234,6 +294,7 @@ export class EditorStore {
   cancelStroke(): void {
     const tx = this.pending;
     this.pending = null;
+    if (this.state.floating) this.set({ floating: null });
     if (!tx || tx.isEmpty) return;
     tx.revert();
     this.touch();
@@ -256,6 +317,7 @@ export class EditorStore {
   // ------------------------------------------------------------------- file
 
   newDocument(width?: number, height?: number): void {
+    this.pending = null;
     this.state = {
       ...initialState(this.state.prefs),
       viewport: this.state.viewport,
@@ -265,6 +327,8 @@ export class EditorStore {
   }
 
   openPlate(plate: Plate, fileName: string, filePath: string | null = null): void {
+    // Whatever was in hand belonged to the document being replaced.
+    this.pending = null;
     this.state = {
       ...this.state,
       plate,
@@ -274,6 +338,7 @@ export class EditorStore {
       filePath,
       dirty: false,
       selection: null,
+      floating: null,
       cursor: { x: 0, y: 0 },
       hover: null,
       drag: null,
@@ -307,6 +372,12 @@ export class EditorStore {
    * it means to do with both.
    */
   setTool(tool: ToolId): void {
+    // Reaching for a tool that cannot hold a selection sets down a block
+    // held by one, which is as plain a statement as there is that the
+    // move is finished with. The two selection tools and the pan keep it:
+    // going from Select to Lasso, or panning to see where it is headed,
+    // is not finishing anything.
+    if (!keepsSelection(tool)) this.commitFloating();
     this.set({ tool, drag: null, ...(keepsSelection(tool) ? {} : { selection: null }) });
   }
 
@@ -495,16 +566,25 @@ export class EditorStore {
 
   // -------------------------------------------------------------- selection
 
+  /*
+   * Choosing a different selection sets a held block down first. The
+   * block is held *by* a selection -- it is what the ants are drawn round
+   * -- so replacing that selection with another one would leave it
+   * floating with nothing to take hold of it by.
+   */
   setSelection(selection: Selection | null): void {
+    this.commitFloating();
     this.set({ selection });
   }
 
   selectAll(): void {
+    this.commitFloating();
     const { plate } = this.state;
     this.set({ selection: selectAllCells(plate.width, plate.height) });
   }
 
   clearSelection(): void {
+    this.commitFloating();
     this.set({ selection: null });
   }
 
@@ -520,6 +600,9 @@ export class EditorStore {
 
   /** Lift the selection, or the whole active layer when nothing is selected. */
   copy(): Grid | null {
+    // Of the plate as it will be, not as it is with a hole in it where a
+    // block was lifted from.
+    this.commitFloating();
     const { plate, selection } = this.state;
     const grid = selection
       ? copySelection(plate, plate.activeLayerId, selection)
@@ -592,11 +675,13 @@ export class EditorStore {
   // ---------------------------------------------------------------- history
 
   undo(): void {
+    this.commitFloating();
     const next = undoHistory(this.state.history, this.state.plate);
     if (next) this.applyHistoryResult(next);
   }
 
   redo(): void {
+    this.commitFloating();
     const next = redoHistory(this.state.history, this.state.plate);
     if (next) this.applyHistoryResult(next);
   }
@@ -632,25 +717,45 @@ export class EditorStore {
   // -------------------------------------------------------------- structure
 
   resize(width: number, height: number): void {
-    this.replacePlate(ops.resizePlate(this.state.history, this.state.plate, width, height));
+    this.restructure(() => ops.resizePlate(this.state.history, this.state.plate, width, height));
   }
 
   crop(rect: Rect): void {
-    this.replacePlate(ops.cropPlate(this.state.history, this.state.plate, rect));
+    this.restructure(() => ops.cropPlate(this.state.history, this.state.plate, rect));
     this.set({ selection: null });
   }
 
   cropToBorder(): void {
-    this.replacePlate(ops.cropToBorder(this.state.history, this.state.plate));
+    this.restructure(() => ops.cropToBorder(this.state.history, this.state.plate));
     this.set({ selection: null });
   }
 
   /** Sweep every layer clear of the border line and the margin around it. */
   clearMargin(): void {
-    this.replacePlate(ops.clearMargin(this.state.history, this.state.plate));
+    this.restructure(() => ops.clearMargin(this.state.history, this.state.plate));
   }
 
   /** Swap in a plate that may be a different size. */
+  /**
+   * Rebuild the plate, from whatever it is once a held block is down.
+   *
+   * Cropping, resizing, adding a layer: every one of them is computed
+   * from the plate as it stands, and a block in hand is not in the plate
+   * yet -- it is held out of it, over a hole. So the block lands first
+   * and the new plate is built after, which is why this takes a thunk
+   * rather than a plate: a plate passed in would already have been built
+   * from the wrong one.
+   */
+  private restructure(build: () => Plate): void {
+    this.commitFloating();
+    this.replacePlate(build());
+  }
+
+  private restructureShallow(build: () => Plate): void {
+    this.commitFloating();
+    this.replacePlateShallow(build());
+  }
+
   private replacePlate(plate: Plate): void {
     if (plate === this.state.plate) return;
     this.state = {
@@ -676,58 +781,60 @@ export class EditorStore {
   // ----------------------------------------------------------------- layers
 
   addLayer(): void {
-    this.replacePlate(ops.addLayer(this.state.history, this.state.plate));
+    this.restructure(() => ops.addLayer(this.state.history, this.state.plate));
   }
 
   duplicateLayer(id: LayerId): void {
-    this.replacePlate(ops.duplicateLayer(this.state.history, this.state.plate, id));
+    this.restructure(() => ops.duplicateLayer(this.state.history, this.state.plate, id));
   }
 
   removeLayer(id: LayerId): void {
-    this.replacePlate(ops.removeLayer(this.state.history, this.state.plate, id));
+    this.restructure(() => ops.removeLayer(this.state.history, this.state.plate, id));
   }
 
   moveLayer(id: LayerId, toIndex: number): void {
-    this.replacePlate(ops.moveLayer(this.state.history, this.state.plate, id, toIndex));
+    this.restructure(() => ops.moveLayer(this.state.history, this.state.plate, id, toIndex));
   }
 
   mergeLayerDown(id: LayerId): void {
-    this.replacePlate(ops.mergeLayerDown(this.state.history, this.state.plate, id));
+    this.restructure(() => ops.mergeLayerDown(this.state.history, this.state.plate, id));
   }
 
   setLayerVisible(id: LayerId, visible: boolean): void {
-    this.replacePlateShallow(ops.setLayerVisible(this.state.plate, id, visible));
+    this.restructureShallow(() => ops.setLayerVisible(this.state.plate, id, visible));
   }
 
   setLayerLocked(id: LayerId, locked: boolean): void {
-    this.replacePlateShallow(ops.setLayerLocked(this.state.plate, id, locked));
+    this.restructureShallow(() => ops.setLayerLocked(this.state.plate, id, locked));
   }
 
   renameLayer(id: LayerId, name: string): void {
-    this.replacePlateShallow(ops.renameLayer(this.state.plate, id, name));
+    this.restructureShallow(() => ops.renameLayer(this.state.plate, id, name));
   }
 
   selectLayer(id: LayerId): void {
-    this.replacePlateShallow({ ...this.state.plate, activeLayerId: id });
+    this.restructureShallow(() => ({ ...this.state.plate, activeLayerId: id }));
   }
 
   /** Stencil a layer to the current selection. */
   maskFromSelection(id: LayerId): void {
-    const { selection, plate } = this.state;
+    const selection = this.state.selection;
     if (!selection) return;
-    this.replacePlate(ops.setLayerMask(this.state.history, plate, id, selection.mask));
+    this.restructure(() =>
+      ops.setLayerMask(this.state.history, this.state.plate, id, selection.mask),
+    );
   }
 
   clearLayerMask(id: LayerId): void {
-    this.replacePlate(ops.setLayerMask(this.state.history, this.state.plate, id, null));
+    this.restructure(() => ops.setLayerMask(this.state.history, this.state.plate, id, null));
   }
 
   invertLayerMask(id: LayerId): void {
-    this.replacePlate(ops.invertLayerMask(this.state.history, this.state.plate, id));
+    this.restructure(() => ops.invertLayerMask(this.state.history, this.state.plate, id));
   }
 
   setLayerMaskEnabled(id: LayerId, enabled: boolean): void {
-    this.replacePlateShallow(ops.setLayerMaskEnabled(this.state.plate, id, enabled));
+    this.restructureShallow(() => ops.setLayerMaskEnabled(this.state.plate, id, enabled));
   }
 
   /** Select the cells a layer's stencil lets through. */
@@ -746,42 +853,44 @@ export class EditorStore {
   // ------------------------------------------------------------------ plate
 
   setBorder(patch: Partial<BorderSpec>): void {
-    this.replacePlateShallow({
+    this.restructureShallow(() => ({
       ...this.state.plate,
       border: { ...this.state.plate.border, ...patch },
-    });
+    }));
   }
 
   setBorderInset(axis: "x" | "y", value: number): void {
-    this.replacePlateShallow({
+    this.restructureShallow(() => ({
       ...this.state.plate,
       border: {
         ...this.state.plate.border,
         inset: { ...this.state.plate.border.inset, [axis]: Math.max(0, Math.round(value)) },
       },
-    });
+    }));
   }
 
   setTextBlock(which: "title" | "caption", patch: Partial<TextBlock>): void {
-    this.replacePlateShallow({
+    this.restructureShallow(() => ({
       ...this.state.plate,
       [which]: { ...this.state.plate[which], ...patch },
-    });
+    }));
   }
 
   setTheme(themeId: string): void {
-    this.replacePlateShallow({ ...this.state.plate, themeId });
+    this.restructureShallow(() => ({ ...this.state.plate, themeId }));
   }
 
   setDefaultColor(role: "fg" | "bg", color: ColorRef): void {
     const key = role === "fg" ? "defaultFg" : "defaultBg";
-    this.replacePlateShallow({ ...this.state.plate, [key]: color });
+    this.restructureShallow(() => ({ ...this.state.plate, [key]: color }));
   }
 
   /** Swap the canvas defaults, which is how the plate is inverted. */
   invertDefaults(): void {
-    const { plate } = this.state;
-    this.replacePlateShallow({ ...plate, defaultFg: plate.defaultBg, defaultBg: plate.defaultFg });
+    this.restructureShallow(() => {
+      const { plate } = this.state;
+      return { ...plate, defaultFg: plate.defaultBg, defaultBg: plate.defaultFg };
+    });
   }
 
   // ------------------------------------------------------------------- view
