@@ -18,7 +18,7 @@
  */
 
 import type { Rect } from "@/core/border";
-import { clampToolSize, expandToNib, nibReach } from "@/core/nib";
+import { clampToolSize, expandToNib, type NibShape, nibReach } from "@/core/nib";
 import { rectFromPoints } from "@/core/selection";
 
 export type ShapeKind = "box" | "ellipse";
@@ -247,18 +247,23 @@ export function shapePoints(kind: ShapeKind, style: ShapeStyle, rect: Rect, clip
  * Shared by the gesture that writes the shape and the preview that shows
  * it, so the two cannot drift apart.
  *
- * Size is the thickness of an outline. A fill has no thickness to set --
- * its extent is the box that was dragged -- so the nib is left out of it
- * rather than quietly growing the shape past where the drag ended.
+ * Size is the thickness of an outline, and shape is the stamp that
+ * thickness is made of. A fill has no thickness to set -- its extent is
+ * the box that was dragged -- so the nib is left out of it rather than
+ * quietly growing the shape past where the drag ended.
  *
  * The clip grows by the nib's reach before the stencil is taken, so a cell
- * just off the plate still widens into the cells on it.
+ * just off the plate still widens into the cells on it. By the reach of
+ * the block rather than of the shape: a round nib reaches less far at the
+ * diagonals, and working that out per cell to save a handful of them from
+ * a clip that is only an optimisation is not worth the arithmetic.
  */
 export function shapeStrokePoints(
   kind: ShapeKind,
   style: ShapeStyle,
   rect: Rect,
   size: number,
+  nibShape: NibShape,
   clip: Rect,
 ): Point[] {
   const nib = style === "outline" ? clampToolSize(size) : 1;
@@ -269,5 +274,5 @@ export function shapeStrokePoints(
     width: clip.width + reach * 2,
     height: clip.height + reach * 2,
   };
-  return expandToNib(shapePoints(kind, style, rect, grown), nib);
+  return expandToNib(shapePoints(kind, style, rect, grown), nib, nibShape);
 }

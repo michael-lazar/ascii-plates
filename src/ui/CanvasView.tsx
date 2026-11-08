@@ -164,6 +164,7 @@ export function CanvasView(): React.ReactElement {
       under: (x, y) => getCell(composited, x, y),
       shapeStyle: state.shapeStyle,
       toolSize: state.toolSize,
+      nibShape: state.nibShape,
       pasteMode: prefs.pasteMode,
     };
     // The block a move is holding, drawn whether or not a drag is on: it
@@ -213,7 +214,14 @@ export function CanvasView(): React.ReactElement {
       ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
       : cellWidth(cell!.char);
     const size = usesToolSize(state.tool, state.shapeStyle) ? state.toolSize : 1;
-    return { x: hover.x, y: hover.y, span: Math.max(1, span), cell, size };
+    return {
+      x: hover.x,
+      y: hover.y,
+      span: Math.max(1, span),
+      cell,
+      size,
+      nibShape: state.nibShape,
+    };
   };
 
   // Redraw after every render. Renders only happen when state changes, and

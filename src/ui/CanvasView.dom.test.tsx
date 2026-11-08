@@ -234,9 +234,46 @@ describe("CanvasView", () => {
   });
 
   describe("the tool cursor", () => {
-    /** Outline strokeRects, the last of which is the tool cursor's own. */
+    /**
+     * Inverted strokes, the last of which is the tool cursor's own.
+     *
+     * The cursor traces the nib's silhouette edge by edge rather than
+     * stroking a rectangle -- a round or cross nib has no rectangle to
+     * stroke -- so one outline is one `stroke` of a whole path.
+     */
     function outlines() {
-      return canvasContexts.at(-1)!.recordedCalls.filter((call) => call.name === "strokeRect");
+      return canvasContexts
+        .at(-1)!
+        .recordedCalls.filter((call) => call.name === "stroke" && call.mode === "difference");
+    }
+
+    /** The segments of the cursor's own outline, as [x0, y0, x1, y1]. */
+    function outlineSegments(): number[][] {
+      const calls = canvasContexts.at(-1)!.recordedCalls;
+      const end = calls.findLastIndex(
+        (call) => call.name === "stroke" && call.mode === "difference",
+      );
+      if (end < 0) return [];
+      const start = calls
+        .slice(0, end)
+        .map((call) => call.name)
+        .lastIndexOf("beginPath");
+      const segments: number[][] = [];
+      for (let i = start + 1; i < end; i++) {
+        if (calls[i]!.name !== "lineTo") continue;
+        segments.push([...(calls[i - 1]!.args as number[]), ...(calls[i]!.args as number[])]);
+      }
+      return segments;
+    }
+
+    /** The box the cursor's outline encloses. */
+    function outlineBox() {
+      const segments = outlineSegments();
+      const xs = segments.flatMap((s) => [s[0]!, s[2]!]);
+      const ys = segments.flatMap((s) => [s[1]!, s[3]!]);
+      const left = Math.min(...xs);
+      const top = Math.min(...ys);
+      return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
     }
 
     it("outlines the hovered cell for the brush", () => {
@@ -246,9 +283,11 @@ describe("CanvasView", () => {
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      const box = outlines().at(-1)!.args as number[];
-      expect(box[0]).toBeCloseTo(4 * CELL_WIDTH + 0.5, 0);
-      expect(box[1]).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
+      const box = outlineBox();
+      expect(box.left).toBeCloseTo(4 * CELL_WIDTH + 0.5, 0);
+      expect(box.top).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
+      // One cell is four edges, and no more: a square nib has no notches.
+      expect(outlineSegments()).toHaveLength(4);
     });
 
     it("draws the box as the inverse of whatever is under it", () => {
@@ -275,13 +314,43 @@ describe("CanvasView", () => {
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      const inner = outlines().at(-1)!.args as number[];
+      const box = outlineBox();
       // Three cells across and three down, starting one cell up and left.
       // The box is drawn a pixel inside so the stroke lands on the edge.
-      expect(inner[0]).toBeCloseTo(3 * CELL_WIDTH + 0.5, 0);
-      expect(inner[1]).toBeCloseTo(1 * CELL_HEIGHT + 0.5, 0);
-      expect(inner[2]).toBe(Math.round(3 * CELL_WIDTH) - 1);
-      expect(inner[3]).toBe(Math.round(3 * CELL_HEIGHT) - 1);
+      expect(box.left).toBeCloseTo(3 * CELL_WIDTH + 0.5, 0);
+      expect(box.top).toBeCloseTo(1 * CELL_HEIGHT + 0.5, 0);
+      expect(box.width).toBe(Math.round(3 * CELL_WIDTH) - 1);
+      expect(box.height).toBe(Math.round(3 * CELL_HEIGHT) - 1);
+    });
+
+    it("traces the nib's shape, so a cross is not outlined as a square", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setToolSize(3);
+      store.setNibShape("cross");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      // A plus has twelve sides where the block it is cut from has four,
+      // and it still reaches the full three cells each way.
+      expect(outlineSegments()).toHaveLength(12);
+      const box = outlineBox();
+      expect(box.width).toBe(Math.round(3 * CELL_WIDTH) - 1);
+      expect(box.height).toBe(Math.round(3 * CELL_HEIGHT) - 1);
+    });
+
+    it("ghosts only the cells a cross nib would write", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setToolSize(3);
+      store.setNibShape("cross");
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn.filter((t) => t === "#")).toHaveLength(5);
     });
 
     it("ghosts every cell the nib would write", () => {
@@ -303,8 +372,7 @@ describe("CanvasView", () => {
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      const inner = outlines().at(-1)!.args as number[];
-      expect(inner[2]).toBeGreaterThan(CELL_WIDTH * 1.5);
+      expect(outlineBox().width).toBeGreaterThan(CELL_WIDTH * 1.5);
     });
 
     it("shows the character the brush would leave", () => {

@@ -1,4 +1,11 @@
+# Both spellings: the trailing slash alone matches only a directory, and
+# a worktree that borrows the real one with a symlink puts a *file* here.
+node_modules
 node_modules/
+
+# Worktrees live here, each a checkout of this same repository.
+.claude/worktrees/
+
 dist/
 dist-electron/
 release/
