@@ -10,6 +10,7 @@ Always commit changes as you go.
 - When I fill the canvas with black and zoom out, I can see white hairlines both horizontally and vertically. I imagine this is a CSS scaling issue, but surely there should be a way to prevent this effect.
 - The 2x and Insert buttons on the bottom of the characters panel are too close the the textbox above them.
 - Drop the TODO file, it's stale and we don't need it anymore. Actually, ISSUES.md should be renamed to TODO.md, with the old file dropped.
+- Move done items to a separate file so they don't clutter the context.
 
 Not yet but likely next
 
