@@ -295,15 +295,19 @@ surface.
 The nib buttons on the options bar are the exception to all of this, and
 the exception is the point of them. A nib button shows the nib it sets —
 the real cells, taken from `nibOffsets` — so it is generated rather than
-authored, and it is not on the 16 grid: each rung has its own box, two
-pixels by four at the bottom of the ladder and eight by sixteen at the
+authored, and it is not on the 16 grid: each rung has its own box, from
+two pixels by four at the bottom of the ladder to eight by eight at the
 top.
 
-It is twice as tall as it is wide because a nib is square in cells and a
-cell is about half as wide as it is tall, so that is the mark it leaves.
+Only the width of each box is written down; the height follows from the
+nib, because a cell drawn `u` pixels across is drawn `2u` down. So a nib
+square in cells draws an upright rectangle, and the eight-by-four nib —
+the one rung that is not square in cells — is the one that draws a
+square. A mark cannot claim a proportion the nib does not have.
+
 Which means the one thing the rest of this file insists on — authored
 pixels, landing on whole pixels — is given up on purpose: a five-cell nib
-in a five-pixel box has no whole pixel per cell to land on, and snapping
+in a six-pixel box has no whole pixel per cell to land on, and snapping
 it would drop whole columns rather than soften them. Only the largest
 rung comes out exact.
 

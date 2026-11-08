@@ -22,7 +22,7 @@ import {
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampNibShape, clampToolSize, type NibShape, stepNib } from "@/core/nib";
+import { clampNib, type Nib, SINGLE_CELL, stepNib } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -92,8 +92,7 @@ function initialState(prefs: Preferences): EditorState {
     tool: "type",
     brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT },
     shapeStyle: "outline",
-    toolSize: 1,
-    nibShape: "square",
+    nib: SINGLE_CELL,
     apply: { char: true, fg: true, bg: true },
     selection: null,
     floating: null,
@@ -398,8 +397,8 @@ export class EditorStore {
    * Any combination is still legal -- the clamps are the only guard -- so
    * a nib that has no button is a nib, not an error.
    */
-  setNib(size: number, shape: NibShape): void {
-    this.set({ toolSize: clampToolSize(size), nibShape: clampNibShape(shape) });
+  setNib(nib: Nib): void {
+    this.set({ nib: clampNib(nib) });
   }
 
   /**
@@ -410,8 +409,7 @@ export class EditorStore {
    * the window cannot show.
    */
   stepNib(direction: number): void {
-    const next = stepNib(this.state.toolSize, this.state.nibShape, direction);
-    this.setNib(next.size, next.shape);
+    this.setNib(stepNib(this.state.nib, direction));
   }
 
   setBrushChar(char: string): void {

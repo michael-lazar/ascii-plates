@@ -118,18 +118,26 @@ Not yet but likely next
   the size ladder. That was a grid pretending to be a choice: three by
   five is fifteen buttons for ten different nibs, since the shapes come
   to the same cells at one and two and the disc is still the block at
-  three. So the bar offers five whole nibs instead, one rung per size,
-  each in the shape that size is good for -- the block at 1 and 2, the
-  cross at 3, the disc at 5, the block again at 8 for a solid wash. `[`
-  and `]` walk the rungs, carrying the shape with them.
+  three. So the bar offers five whole nibs instead, one rung per width,
+  each in the shape that width is good for -- the block at 1 and 2, the
+  cross at 3, the disc at 5, and a block again at the top for a wash.
+  `[` and `]` walk the rungs, carrying the whole nib with them.
 
-  The model behind it stayed orthogonal: any shape at any size from 1 to
-  16 is still a legal nib, which is what lets an old session hold one
-  that has no button. `NIBS` is the list the bar offers, not the range it
+  That last one is eight across by four down rather than eight by eight.
+  A nib has a width and a height now, not one size: the first four rungs
+  are square in cells, which at a mark's scale nobody reads the
+  proportion of, but the largest covers enough ground to read as a shape,
+  and the shape it should read as is a square -- which on a grid of
+  half-width cells is half as many rows as columns.
+
+  The model behind it stayed orthogonal: any shape at any width and
+  height from 1 to 16 is still a legal nib, which is what lets an old
+  session hold one that has no button. `NIBS` is the list the bar offers, not the range it
   allows. Every button draws the nib it sets, cell for cell, from
   `nibOffsets` rather than from pixel art, so a mark cannot fall out of
-  step with what the tool lays down. The largest is eight pixels by
-  sixteen, a whole pixel per cell across and two down; the longest line
+  step with what the tool lays down -- and only each mark's width is
+  written down, its height following from the nib, so the one rung that
+  is not square in cells is the one that draws a square. The longest line
   on the bar, the Box, measures 470px in the 574px the canvas column has
   at the window's own minimum width -- 74px back from where the grid left
   it, which is most of what the nib ever cost the strip.

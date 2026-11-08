@@ -377,8 +377,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
         drag.shape,
         state.shapeStyle,
         rect,
-        state.toolSize,
-        state.nibShape,
+        state.nib,
         plateRect(plate),
       );
       const name = drag.shape === "box" ? "Box" : "Ellipse";
@@ -517,8 +516,7 @@ function strokeBetween(
   erasing: boolean,
   phase: RunPhase,
 ): RunPhase {
-  const state = store.getState();
-  const points = strokeCells(from, to, state.toolSize, state.nibShape);
+  const points = strokeCells(from, to, store.getState().nib);
   if (erasing) {
     for (const p of points) eraseCell(tx, ctx, p.x, p.y);
     return phase;

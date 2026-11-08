@@ -1,11 +1,19 @@
 /**
- * The nib a tool draws with: how many cells across, and which of them.
+ * The nib a tool draws with: a block of cells, and which of them it covers.
  *
- * A size is a square block of cells, N across and N down, centred on the
- * cell under the pointer. Square in cells rather than on screen: a nib is a
- * footprint, not a drawn shape, and "three cells across" is the thing being
- * chosen. Size 1 is the single cell every tool used to write, and it stays
- * exactly that -- the run is handed back untouched, in the order it came.
+ * A nib is so many cells across and so many down, centred on the cell under
+ * the pointer. Counted in cells rather than in pixels, because a nib is a
+ * footprint rather than a drawn shape, and "three cells across" is the thing
+ * being chosen. The single cell every tool used to write is a nib one by
+ * one, and it stays exactly that -- the run is handed back untouched, in
+ * the order it came.
+ *
+ * Width and height are separate because a cell is about half as wide as it
+ * is tall, so a block that is square in cells is an upright rectangle on
+ * screen. Most of the time that is what is wanted and the two counts are
+ * equal; for the largest nib, which is there to lay down a wash, what is
+ * wanted is an area that looks square, and that takes twice as many columns
+ * as rows.
  *
  * A shape then says which cells of that block the nib actually covers. The
  * square was the only answer while a nib meant a thicker line, and a
@@ -14,9 +22,9 @@
  * and an area made of squares has a staircase along every edge that no
  * amount of care with the stroke will smooth.
  *
- * The two are orthogonal here and are not offered that way: `NIBS` is a
- * short list of whole nibs, size and shape together, because the product
- * of the two is mostly combinations nobody wants.
+ * All three are orthogonal here and none of them is offered that way:
+ * `NIBS` is a short list of whole nibs, because the product of the three is
+ * mostly combinations nobody wants.
  */
 
 import type { Rect } from "@/core/border";
@@ -52,8 +60,28 @@ export function clampNibShape(shape: string): NibShape {
 }
 
 export interface Nib {
-  size: number;
+  /** Cells across. */
+  width: number;
+  /** Cells down. */
+  height: number;
   shape: NibShape;
+}
+
+/** The nib every tool wrote with before there were any others. */
+export const SINGLE_CELL: Nib = { width: 1, height: 1, shape: "square" };
+
+/** A nib from anywhere else -- an old session, a test -- made legal. */
+export function clampNib(nib: Nib): Nib {
+  return {
+    width: clampToolSize(nib.width),
+    height: clampToolSize(nib.height),
+    shape: clampNibShape(nib.shape),
+  };
+}
+
+/** Whether two nibs are the same nib. */
+export function sameNib(a: Nib, b: Nib): boolean {
+  return a.width === b.width && a.height === b.height && a.shape === b.shape;
 }
 
 /**
@@ -65,24 +93,31 @@ export interface Nib {
  * block at three. Fifteen buttons for ten nibs, eight of which nobody
  * would reach for, is a grid pretending to be a choice.
  *
- * So the ladder is a short list of whole nibs instead. One rung per size,
- * each in the shape that size is actually good for: the block at 1 and 2,
+ * So the ladder is a short list of whole nibs instead. One rung per width,
+ * each in the shape that width is actually good for: the block at 1 and 2,
  * where there is nothing else it could be; the cross at 3, which is the
  * one thing three cells can be that a block is not; the disc at 5, which
- * is the first size the rounding shows at; and the block again at 8, for
- * a solid wash.
+ * is the first width the rounding shows at; and the block again at 8, for
+ * a wash.
+ *
+ * The last one is eight across by four down rather than eight by eight.
+ * The first four are square in cells, which at these sizes is near enough
+ * -- a three-cell nib is a mark, not an area, and nobody reads its
+ * proportion. The largest is the one that covers enough ground to look
+ * like a shape, and the shape it should look like is a square, which on a
+ * grid of half-width cells means half as many rows as columns.
  *
  * It stops being a grid, and the model behind it does not care: any shape
- * at any size from 1 to 16 is still a legal nib, which is what lets an old
- * session or a test hold one that has no button. The bar simply does not
- * offer it.
+ * at any width and height from 1 to 16 is still a legal nib, which is what
+ * lets an old session or a test hold one that has no button. The bar
+ * simply does not offer it.
  */
 export const NIBS: readonly Nib[] = [
-  { size: 1, shape: "square" },
-  { size: 2, shape: "square" },
-  { size: 3, shape: "cross" },
-  { size: 5, shape: "round" },
-  { size: 8, shape: "square" },
+  { width: 1, height: 1, shape: "square" },
+  { width: 2, height: 2, shape: "square" },
+  { width: 3, height: 3, shape: "cross" },
+  { width: 5, height: 5, shape: "round" },
+  { width: 8, height: 4, shape: "square" },
 ];
 
 /**
@@ -90,23 +125,23 @@ export const NIBS: readonly Nib[] = [
  *
  * Only the sign of `direction` is read: the rungs are not evenly spaced,
  * so a step is one rung rather than a distance. A nib that is not on the
- * ladder at all steps to the nearest rung the asked-for way, by size,
+ * ladder at all steps to the nearest rung the asked-for way, by width,
  * which means the keys always move and never land behind where they
  * started.
  */
-export function stepNib(size: number, shape: NibShape, direction: number): Nib {
-  const current = clampToolSize(size);
-  const here = NIBS.findIndex((rung) => rung.size === current && rung.shape === shape);
+export function stepNib(nib: Nib, direction: number): Nib {
+  const current = clampNib(nib);
+  const here = NIBS.findIndex((rung) => sameNib(rung, current));
   const first = NIBS[0]!;
   const last = NIBS.at(-1)!;
 
-  if (direction === 0) return here < 0 ? { size: current, shape } : NIBS[here]!;
+  if (direction === 0) return here < 0 ? current : NIBS[here]!;
 
   if (here < 0) {
     // Off the ladder: the nearest rung the asked-for way, so the step is
     // never a move backwards.
-    if (direction < 0) return NIBS.filter((rung) => rung.size < current).at(-1) ?? first;
-    return NIBS.find((rung) => rung.size > current) ?? last;
+    if (direction < 0) return NIBS.filter((rung) => rung.width < current.width).at(-1) ?? first;
+    return NIBS.find((rung) => rung.width > current.width) ?? last;
   }
   return NIBS[Math.max(0, Math.min(NIBS.length - 1, here + Math.sign(direction)))]!;
 }
@@ -124,24 +159,36 @@ export function clampToolSize(size: number): number {
 /**
  * The block the nib is cut from, relative to the cell under the pointer.
  *
- * Every shape is cut from this same square, so this is what a nib reaches
+ * Every shape is cut from this same block, so this is what a nib reaches
  * across whichever one is chosen, and the round and cross nibs are the
  * cells of it they keep rather than boxes of their own.
  *
- * An even size cannot sit centred on one cell, so it leans down and to the
- * right -- the direction a glyph grows from its own anchor.
+ * An even count cannot sit centred on one cell, so it leans down and to
+ * the right -- the direction a glyph grows from its own anchor.
  */
-export function nibRect(size: number): Rect {
-  const across = clampToolSize(size);
+export function nibRect(nib: Nib): Rect {
+  const { width, height } = clampNib(nib);
   // Subtracted rather than negated: negating zero gives -0, which is a
   // strange thing for a rectangle to carry around.
-  const start = 0 - Math.floor((across - 1) / 2);
-  return { x: start, y: start, width: across, height: across };
+  return {
+    x: 0 - Math.floor((width - 1) / 2),
+    y: 0 - Math.floor((height - 1) / 2),
+    width,
+    height,
+  };
 }
 
-/** How far the nib reaches from the cell it is centred on. */
-export function nibReach(size: number): number {
-  return clampToolSize(size) - 1;
+/**
+ * How far the nib reaches from the cell it is centred on.
+ *
+ * The longer of its two sides, which is all its callers want: the one use
+ * is growing a clip so a cell just off the plate still widens into the
+ * cells on it, and a clip that is generous in the short direction costs
+ * nothing.
+ */
+export function nibReach(nib: Nib): number {
+  const { width, height } = clampNib(nib);
+  return Math.max(width, height) - 1;
 }
 
 /**
@@ -158,45 +205,53 @@ export function nibReach(size: number): number {
  * dependency runs the other way: a shape widens its outline to the nib. A
  * test holds the two together, which is the part that could drift.
  *
- * The cross is the pointer's row and column. An even block has no single
- * middle, so both middle lines count and the arms come out two cells
+ * The cross is the pointer's row and column. An even count has no single
+ * middle, so both middle lines count and that arm comes out two cells
  * thick -- the lean `nibRect` already makes, made on both axes.
  */
-export function nibOffsets(size: number, shape: NibShape): Point[] {
-  const across = clampToolSize(size);
-  const rect = nibRect(across);
+export function nibOffsets(nib: Nib): Point[] {
+  const { width, height, shape } = clampNib(nib);
+  const rect = nibRect(nib);
   const out: Point[] = [];
 
-  // The two middle indices, which are the same index when there is one.
-  const lo = Math.floor((across - 1) / 2);
-  const hi = Math.ceil((across - 1) / 2);
-  const radius = across / 2;
+  // The two middle indices on each axis, which are the same index when
+  // there is only one of them.
+  const columns = { lo: Math.floor((width - 1) / 2), hi: Math.ceil((width - 1) / 2) };
+  const rows = { lo: Math.floor((height - 1) / 2), hi: Math.ceil((height - 1) / 2) };
 
-  for (let row = 0; row < across; row++) {
-    for (let column = 0; column < across; column++) {
-      if (!covers(shape, row, column, lo, hi, radius)) continue;
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      if (!covers(shape, column, row, width, height, columns, rows)) continue;
       out.push({ x: rect.x + column, y: rect.y + row });
     }
   }
   return out;
 }
 
+interface Middle {
+  lo: number;
+  hi: number;
+}
+
 function covers(
   shape: NibShape,
-  row: number,
   column: number,
-  lo: number,
-  hi: number,
-  radius: number,
+  row: number,
+  width: number,
+  height: number,
+  columns: Middle,
+  rows: Middle,
 ): boolean {
   switch (shape) {
     case "square":
       return true;
     case "cross":
-      return (column >= lo && column <= hi) || (row >= lo && row <= hi);
+      return (column >= columns.lo && column <= columns.hi) || (row >= rows.lo && row <= rows.hi);
     case "round": {
-      const dx = (column + 0.5 - radius) / radius;
-      const dy = (row + 0.5 - radius) / radius;
+      const rx = width / 2;
+      const ry = height / 2;
+      const dx = (column + 0.5 - rx) / rx;
+      const dy = (row + 0.5 - ry) / ry;
       return dx * dx + dy * dy <= 1;
     }
   }
@@ -209,11 +264,11 @@ function covers(
  * `paintRun` wants: it walks a row to skip the column a double-width glyph
  * already covers, and a run that wanders up and down defeats that.
  */
-export function expandToNib(points: ReadonlyArray<Point>, size: number, shape: NibShape): Point[] {
-  const across = clampToolSize(size);
-  if (across === 1) return [...points];
+export function expandToNib(points: ReadonlyArray<Point>, nib: Nib): Point[] {
+  const { width, height } = clampNib(nib);
+  if (width === 1 && height === 1) return [...points];
 
-  const offsets = nibOffsets(across, shape);
+  const offsets = nibOffsets(nib);
   const seen = new Set<string>();
   const out: Point[] = [];
 
@@ -238,6 +293,6 @@ export function expandToNib(points: ReadonlyArray<Point>, size: number, shape: N
  * Shared by the gesture that paints a stroke and the preview that shows
  * one, so the two cannot drift apart.
  */
-export function strokeCells(from: Point, to: Point, size: number, shape: NibShape): Point[] {
-  return expandToNib(linePoints(from.x, from.y, to.x, to.y), size, shape);
+export function strokeCells(from: Point, to: Point, nib: Nib): Point[] {
+  return expandToNib(linePoints(from.x, from.y, to.x, to.y), nib);
 }

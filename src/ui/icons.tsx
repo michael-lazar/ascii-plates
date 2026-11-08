@@ -17,7 +17,7 @@
  * and interior detail never carrying the weight on its own.
  */
 
-import { clampToolSize, type NibShape, nibOffsets, nibRect } from "@/core/nib";
+import { clampNib, type Nib, nibOffsets, nibRect } from "@/core/nib";
 import type { ShapeStyle } from "@/core/shapes";
 import type { ToolId } from "@/state/types";
 
@@ -656,59 +656,62 @@ export const DOCK_ICON = (
  */
 
 /**
- * How large each rung of the ladder is drawn, in pixels.
+ * How wide each rung of the ladder is drawn, in pixels.
  *
  * The marks step rather than scale -- 1 and 8 drawn to one scale would be
- * a speck and a block taller than the strip -- so they are read in order,
- * with the count itself in the tooltip. Every box is twice as tall as it
- * is wide, because that is the shape a nib leaves: it is square in cells,
- * and a cell is about half as wide as it is tall.
+ * a speck and a block wider than the button -- so they are read in order,
+ * with the counts themselves in the tooltip. Only the width is listed:
+ * the height follows from the nib, below, so a mark cannot claim a
+ * proportion the nib does not have.
  *
- * Eight by sixteen at the top of the ladder is a whole pixel per cell
- * across and two down, so the largest mark -- the one with the most to
- * say about its shape -- lands exactly on the pixel grid. The rungs below
- * it fall between pixels and are left to the renderer to soften, which at
- * four pixels across is the lesser of the two wrongs: snapping them would
- * drop whole columns of a five-cell nib rather than blur them.
+ * Eight pixels across at the top of the ladder is a whole pixel per cell,
+ * so the largest mark -- the one with the most to say about its shape --
+ * lands exactly on the pixel grid. The rungs below it fall between pixels
+ * and are left to the renderer to soften, which at four pixels across is
+ * the lesser of the two wrongs: snapping them would drop whole columns of
+ * a five-cell nib rather than blur them.
  */
-const NIB_MARK_BOX: Record<number, { width: number; height: number }> = {
-  1: { width: 2, height: 4 },
-  2: { width: 3, height: 6 },
-  3: { width: 4, height: 8 },
-  5: { width: 6, height: 12 },
-  8: { width: 8, height: 16 },
-};
+const NIB_MARK_WIDTH: Record<number, number> = { 1: 2, 2: 3, 3: 4, 5: 6, 8: 8 };
 
-/** A fallback for a rung with no box drawn for it, so one can be added. */
-function nibMarkBox(size: number): { width: number; height: number } {
-  return NIB_MARK_BOX[size] ?? { width: 4, height: 8 };
+/**
+ * The box one nib is drawn in.
+ *
+ * A cell is about half as wide as it is tall, so a cell drawn `u` pixels
+ * across is drawn `2u` down, and a nib `w` by `h` cells comes out `w * u`
+ * by `h * 2u`. Which is why a block square in cells draws an upright
+ * rectangle, and why the eight-by-four nib -- the only rung that is not
+ * square in cells -- is the only one that draws a square.
+ */
+function nibMarkBox(nib: Nib): { width: number; height: number } {
+  const width = NIB_MARK_WIDTH[nib.width] ?? 4;
+  return { width, height: (nib.height * 2 * width) / nib.width };
 }
 
 /**
  * One nib, drawn at its rung of the ladder.
  *
  * The view box is the nib in cells and the element is the rung in pixels,
- * with `preserveAspectRatio` off so the square block stretches into the
- * upright box. Runs of covered cells along a row become one rectangle
- * each, so a solid nib is one node rather than sixty-four.
+ * with `preserveAspectRatio` off so the cells stretch into their true
+ * proportion. Runs of covered cells along a row become one rectangle
+ * each, so a solid nib is one node rather than thirty-two.
  */
-export function nibMark(size: number, shape: NibShape): React.ReactElement {
-  const across = clampToolSize(size);
-  const box = nibMarkBox(across);
-  const rect = nibRect(across);
-  const covered = new Set(nibOffsets(across, shape).map((point) => `${point.x},${point.y}`));
+export function nibMark(nib: Nib): React.ReactElement {
+  const { width, height } = clampNib(nib);
+  const box = nibMarkBox({ ...nib, width, height });
+  const rect = nibRect(nib);
+  const covered = new Set(nibOffsets(nib).map((point) => `${point.x},${point.y}`));
   const at = (column: number, row: number) => covered.has(`${rect.x + column},${rect.y + row}`);
 
   let d = "";
-  for (let row = 0; row < across; row++) {
+  for (let row = 0; row < height; row++) {
     let column = 0;
-    while (column < across) {
+    while (column < width) {
       if (!at(column, row)) {
         column++;
         continue;
       }
       let run = 1;
-      while (column + run < across && at(column + run, row)) run++;
+      while (column + run < width && at(column + run, row)) run++;
       d += `M${column} ${row}h${run}v1h-${run}z`;
       column += run;
     }
@@ -718,7 +721,7 @@ export function nibMark(size: number, shape: NibShape): React.ReactElement {
     <svg
       width={box.width}
       height={box.height}
-      viewBox={`0 0 ${across} ${across}`}
+      viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"

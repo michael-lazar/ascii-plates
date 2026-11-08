@@ -10,7 +10,7 @@ import type { ColorRef } from "@/core/colors";
 import type { Grid } from "@/core/grid";
 import type { History } from "@/core/history";
 import type { HotkeySet } from "@/core/hotkeys";
-import type { NibShape } from "@/core/nib";
+import type { Nib } from "@/core/nib";
 import type { PasteMode, RunPhase } from "@/core/paint";
 import type { Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
@@ -292,10 +292,8 @@ export interface EditorState {
   brush: Brush;
   /** Whether the box and ellipse tools draw an edge or a solid. */
   shapeStyle: ShapeStyle;
-  /** The nib a stroke is drawn with, in cells across. */
-  toolSize: number;
-  /** Which cells of that block the nib covers. */
-  nibShape: NibShape;
+  /** The block a stroke is drawn with, and which of its cells it covers. */
+  nib: Nib;
   apply: ApplyFlags;
   selection: Selection | null;
   /** Cells lifted by a move and not yet set down, or null when none are. */

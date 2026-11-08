@@ -139,20 +139,25 @@ times as you like, following the paste mode. The block is ghosted under the
 pointer, clipped to what would really be written.
 
 **Nib** is what the brush, eraser, line and shape outlines draw with: five
-of them, size and shape together, with `[` and `]` to walk the ladder. One
-cell, then a two-cell block, a three-cell cross, a five-cell disc and an
-eight-cell block. Each button draws the nib it sets, cell for cell, so the
-row is a picture of the choice rather than a number.
+of them, shape and size together, with `[` and `]` to walk the ladder. One
+cell, then a two-cell block, a three-cell cross, a five-cell disc, and an
+eight-by-four block for laying down a wash. Each button draws the nib it
+sets, cell for cell, so the row is a picture of the choice rather than a
+number.
 
-Across in cells rather than on screen — a nib is a footprint, and "three
-cells across" is the thing being chosen, even though three cells is a tall
-rectangle to look at. The disc is the same stencil the ellipse tool fills,
-so a dab is a circle of exactly the size that tool would have drawn. Shape
-and size were two controls for a while, which multiplied out to fifteen
-buttons and only ten different nibs: the three shapes come to the same
-cells at one and two, and a circle through the centres of a three-cell grid
-misses nothing, so the disc is still a block at three. Five whole nibs say
-the same thing without the arithmetic.
+Counted in cells rather than pixels — a nib is a footprint, and "three
+cells across" is the thing being chosen, even though three cells square is
+an upright rectangle to look at. That is also why the largest is eight
+across by four down: it is the one big enough to read as a shape, and the
+shape wanted is a square, which on half-width cells means half as many rows
+as columns. The disc is the same stencil the ellipse tool fills, so a dab
+is a circle of exactly the size that tool would have drawn.
+
+Shape and size were two controls for a while, which multiplied out to
+fifteen buttons and only ten different nibs: the three shapes come to the
+same cells at one and two, and a circle through the centres of a three-cell
+grid misses nothing, so the disc is still a block at three. Five whole nibs
+say the same thing without the arithmetic.
 
 The segment appears on the options bar only when the active tool draws a
 stroke; a filled shape has none, so it does not show.

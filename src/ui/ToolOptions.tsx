@@ -19,7 +19,7 @@
  *   must have nothing after it to drag along.
  */
 
-import { NIBS, type Nib, type NibShape } from "@/core/nib";
+import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
 import { commitCrop } from "@/state/interactions";
@@ -169,14 +169,19 @@ const NIB_SHAPE_NAMES: Record<NibShape, string> = {
 /**
  * What a nib button is called.
  *
- * The count first, because that is what distinguishes one button from the
- * next -- the ladder is one rung per size -- and the shape after it, which
- * the mark has already drawn. One cell is one cell and has no shape worth
- * naming: all three come to the same single square.
+ * The count across first, because that is what distinguishes one rung from
+ * the next, and the shape after it, which the mark has already drawn. A
+ * nib that is not as deep as it is wide says both counts, since "8 cells"
+ * would otherwise claim a block twice the height it paints. One cell is
+ * one cell and has no shape worth naming: all three come to the same
+ * single square.
  */
 function nibLabel(nib: Nib): string {
-  const cells = `${nib.size} ${nib.size === 1 ? "cell" : "cells"}`;
-  return nib.size === 1 ? cells : `${cells}, ${NIB_SHAPE_NAMES[nib.shape]}`;
+  const across =
+    nib.width === nib.height
+      ? `${nib.width} ${nib.width === 1 ? "cell" : "cells"}`
+      : `${nib.width} by ${nib.height} cells`;
+  return nib.width === 1 && nib.height === 1 ? across : `${across}, ${NIB_SHAPE_NAMES[nib.shape]}`;
 }
 
 function toolName(tool: ToolId): string {
@@ -189,7 +194,7 @@ function Separator(): React.ReactElement {
 }
 
 export function ToolOptions(): React.ReactElement {
-  const { tool, shapeStyle, toolSize, nibShape, apply, prefs, selection, drag } = useEditor();
+  const { tool, shapeStyle, nib: liveNib, apply, prefs, selection, drag } = useEditor();
   const store = useStore();
 
   const channels = writableChannels(tool);
@@ -289,17 +294,17 @@ export function ToolOptions(): React.ReactElement {
           <fieldset className="tool-options-group" aria-labelledby="nib-label">
             {NIBS.map((nib) => (
               <button
-                key={`${nib.size}-${nib.shape}`}
+                key={`${nib.width}x${nib.height}-${nib.shape}`}
                 type="button"
                 className="nib-button"
-                aria-pressed={toolSize === nib.size && nibShape === nib.shape}
+                aria-pressed={sameNib(liveNib, nib)}
                 aria-label={nibLabel(nib)}
                 title={`${nibLabel(nib)} ([ and ])`}
                 onClick={() => {
-                  store.setNib(nib.size, nib.shape);
+                  store.setNib(nib);
                 }}
               >
-                {nibMark(nib.size, nib.shape)}
+                {nibMark(nib)}
               </button>
             ))}
           </fieldset>

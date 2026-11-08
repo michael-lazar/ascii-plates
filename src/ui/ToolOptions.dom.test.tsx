@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { NIBS } from "@/core/nib";
+import { NIBS, type Nib } from "@/core/nib";
 import type { ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolOptions } from "@/ui/ToolOptions";
@@ -13,9 +13,13 @@ function segments(): string[] {
 const writes = () => within(screen.getByRole("group", { name: "Writes" }));
 const nib = () => within(screen.getByRole("group", { name: "Nib" }));
 
-/** What a rung is called on the bar: the count, then the shape. */
-const rungName = (rung: { size: number; shape: string }) =>
-  rung.size === 1 ? "1 cell" : `${rung.size} cells, ${rung.shape}`;
+/** What a rung is called on the bar: the counts, then the shape. */
+const rungName = (rung: Nib) => {
+  if (rung.width === 1 && rung.height === 1) return "1 cell";
+  const across =
+    rung.width === rung.height ? `${rung.width} cells` : `${rung.width} by ${rung.height} cells`;
+  return `${across}, ${rung.shape}`;
+};
 
 describe("ToolOptions", () => {
   it("names the live tool, whether or not it has any options", () => {
@@ -178,13 +182,11 @@ describe("ToolOptions", () => {
     it("sets the whole nib that was pressed, shape and all", async () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("brush");
-      expect(store.getState().toolSize).toBe(1);
-      expect(store.getState().nibShape).toBe("square");
+      expect(store.getState().nib).toEqual({ width: 1, height: 1, shape: "square" });
 
       for (const rung of NIBS) {
         await user.click(nib().getByRole("button", { name: rungName(rung) }));
-        expect(store.getState().toolSize).toBe(rung.size);
-        expect(store.getState().nibShape).toBe(rung.shape);
+        expect(store.getState().nib).toEqual(rung);
 
         const pressed = nib()
           .getAllByRole("button")
@@ -205,6 +207,11 @@ describe("ToolOptions", () => {
       expect(nib().getByRole("button", { name: "5 cells, round" })).toHaveAttribute(
         "title",
         "5 cells, round ([ and ])",
+      );
+      // The one rung that is not as deep as it is wide says both counts.
+      expect(nib().getByRole("button", { name: "8 by 4 cells, square" })).toHaveAttribute(
+        "title",
+        "8 by 4 cells, square ([ and ])",
       );
     });
 

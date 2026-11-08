@@ -4,9 +4,9 @@ import {
   clampToolSize,
   expandToNib,
   MAX_TOOL_SIZE,
-  MIN_TOOL_SIZE,
   NIB_SHAPES,
   NIBS,
+  type Nib,
   type NibShape,
   nibOffsets,
   nibReach,
@@ -15,6 +15,16 @@ import {
   strokeCells,
 } from "@/core/nib";
 import { shapePoints } from "@/core/shapes";
+
+/** A nib square in cells, which is what most of these are about. */
+const sq = (size: number): Nib => ({ width: size, height: size, shape: "square" });
+
+/** A nib square in cells, cut to a shape. */
+const nibOf = (size: number, shape: NibShape): Nib => ({
+  width: size,
+  height: size,
+  shape,
+});
 
 /** Draw a run into a block of text, so the assertions read as pictures. */
 function picture(
@@ -48,22 +58,22 @@ describe("clampToolSize", () => {
 
 describe("nibRect", () => {
   it("is the single cell under the pointer at size one", () => {
-    expect(nibRect(1)).toEqual({ x: 0, y: 0, width: 1, height: 1 });
+    expect(nibRect(sq(1))).toEqual({ x: 0, y: 0, width: 1, height: 1 });
   });
 
   it("centres an odd size on the pointer", () => {
-    expect(nibRect(3)).toEqual({ x: -1, y: -1, width: 3, height: 3 });
-    expect(nibRect(5)).toEqual({ x: -2, y: -2, width: 5, height: 5 });
+    expect(nibRect(sq(3))).toEqual({ x: -1, y: -1, width: 3, height: 3 });
+    expect(nibRect(sq(5))).toEqual({ x: -2, y: -2, width: 5, height: 5 });
   });
 
   it("leans an even size down and to the right, the way a glyph grows", () => {
-    expect(nibRect(2)).toEqual({ x: 0, y: 0, width: 2, height: 2 });
-    expect(nibRect(4)).toEqual({ x: -1, y: -1, width: 4, height: 4 });
+    expect(nibRect(sq(2))).toEqual({ x: 0, y: 0, width: 2, height: 2 });
+    expect(nibRect(sq(4))).toEqual({ x: -1, y: -1, width: 4, height: 4 });
   });
 
   it("reports how far it reaches", () => {
-    expect(nibReach(1)).toBe(0);
-    expect(nibReach(4)).toBe(3);
+    expect(nibReach(sq(1))).toBe(0);
+    expect(nibReach(sq(4))).toBe(3);
   });
 });
 
@@ -73,11 +83,11 @@ describe("expandToNib", () => {
       { x: 3, y: 1 },
       { x: 0, y: 0 },
     ];
-    expect(expandToNib(run, 1, "square")).toEqual(run);
+    expect(expandToNib(run, nibOf(1, "square"))).toEqual(run);
   });
 
   it("widens one cell into a block", () => {
-    expect(picture(expandToNib([{ x: 2, y: 2 }], 3, "square"), 5, 5)).toEqual([
+    expect(picture(expandToNib([{ x: 2, y: 2 }], nibOf(3, "square")), 5, 5)).toEqual([
       ".....",
       ".###.",
       ".###.",
@@ -92,7 +102,7 @@ describe("expandToNib", () => {
       { x: 2, y: 1 },
       { x: 3, y: 1 },
     ];
-    expect(picture(expandToNib(run, 3, "square"), 6, 4)).toEqual([
+    expect(picture(expandToNib(run, nibOf(3, "square")), 6, 4)).toEqual([
       "#####.",
       "#####.",
       "#####.",
@@ -106,13 +116,13 @@ describe("expandToNib", () => {
       { x: 2, y: 2 },
       { x: 3, y: 2 },
     ];
-    const points = expandToNib(run, 3, "square");
+    const points = expandToNib(run, nibOf(3, "square"));
     const keys = new Set(points.map((p) => `${p.x},${p.y}`));
     expect(points).toHaveLength(keys.size);
   });
 
   it("comes back row-major, which is the order paintRun steps in", () => {
-    const points = expandToNib([{ x: 5, y: 5 }], 2, "square");
+    const points = expandToNib([{ x: 5, y: 5 }], nibOf(2, "square"));
     expect(points).toEqual([
       { x: 5, y: 5 },
       { x: 6, y: 5 },
@@ -122,13 +132,13 @@ describe("expandToNib", () => {
   });
 
   it("reaches outside the plate, which the write itself refuses", () => {
-    expect(expandToNib([{ x: 0, y: 0 }], 3, "square")).toContainEqual({ x: -1, y: -1 });
+    expect(expandToNib([{ x: 0, y: 0 }], nibOf(3, "square"))).toContainEqual({ x: -1, y: -1 });
   });
 });
 
 describe("strokeCells", () => {
   it("is the bare Bresenham run at size one", () => {
-    expect(strokeCells({ x: 0, y: 0 }, { x: 3, y: 0 }, 1, "square")).toEqual([
+    expect(strokeCells({ x: 0, y: 0 }, { x: 3, y: 0 }, nibOf(1, "square"))).toEqual([
       { x: 0, y: 0 },
       { x: 1, y: 0 },
       { x: 2, y: 0 },
@@ -137,7 +147,7 @@ describe("strokeCells", () => {
   });
 
   it("thickens a diagonal without leaving gaps in it", () => {
-    expect(picture(strokeCells({ x: 1, y: 1 }, { x: 4, y: 4 }, 2, "square"), 7, 7)).toEqual([
+    expect(picture(strokeCells({ x: 1, y: 1 }, { x: 4, y: 4 }, nibOf(2, "square")), 7, 7)).toEqual([
       ".......",
       ".##....",
       ".###...",
@@ -150,8 +160,8 @@ describe("strokeCells", () => {
 });
 
 describe("the ladder", () => {
-  it("is the five nibs the bar offers, one rung per size", () => {
-    expect(NIBS.map((rung) => rung.size)).toEqual([1, 2, 3, 5, 8]);
+  it("is the five nibs the bar offers, one rung per width", () => {
+    expect(NIBS.map((rung) => rung.width)).toEqual([1, 2, 3, 5, 8]);
     expect(NIBS.map((rung) => rung.shape)).toEqual([
       "square",
       "square",
@@ -161,54 +171,71 @@ describe("the ladder", () => {
     ]);
   });
 
+  /**
+   * The first four are square in cells, which at those sizes reads well
+   * enough -- a three-cell nib is a mark, not an area. The largest covers
+   * enough ground to look like a shape, and the shape it should look like
+   * is a square, which on half-width cells is half as many rows as
+   * columns.
+   */
+  it("makes only the largest rung square on screen rather than in cells", () => {
+    const [, ...rest] = NIBS;
+    for (const rung of NIBS.slice(0, 4)) expect(rung.height).toBe(rung.width);
+    expect(rest.at(-1)).toEqual({ width: 8, height: 4, shape: "square" });
+  });
+
   it("offers only nibs the rest of the module will accept", () => {
-    expect(NIBS[0]!.size).toBe(MIN_TOOL_SIZE);
+    expect(NIBS[0]).toEqual({ width: 1, height: 1, shape: "square" });
     for (const rung of NIBS) {
-      expect(clampToolSize(rung.size)).toBe(rung.size);
+      expect(clampToolSize(rung.width)).toBe(rung.width);
+      expect(clampToolSize(rung.height)).toBe(rung.height);
       expect(clampNibShape(rung.shape)).toBe(rung.shape);
     }
-    // One rung per size, so a step is unambiguous.
-    expect(new Set(NIBS.map((rung) => rung.size)).size).toBe(NIBS.length);
+    // One rung per width, so a step is unambiguous.
+    expect(new Set(NIBS.map((rung) => rung.width)).size).toBe(NIBS.length);
   });
 
   it("steps one rung at a time, whichever way is asked for", () => {
-    expect(stepNib(1, "square", 1)).toEqual({ size: 2, shape: "square" });
-    expect(stepNib(3, "cross", 1)).toEqual({ size: 5, shape: "round" });
-    expect(stepNib(5, "round", -1)).toEqual({ size: 3, shape: "cross" });
+    expect(stepNib(NIBS[0]!, 1)).toEqual(NIBS[1]);
+    expect(stepNib(NIBS[2]!, 1)).toEqual(NIBS[3]);
+    expect(stepNib(NIBS[3]!, -1)).toEqual(NIBS[2]);
   });
 
-  it("carries the shape with it, a rung being a whole nib", () => {
-    // Stepping up from 2 lands on the cross, not on a square at 3.
-    expect(stepNib(2, "square", 1)).toEqual({ size: 3, shape: "cross" });
-    expect(stepNib(8, "square", -1)).toEqual({ size: 5, shape: "round" });
+  it("carries the shape and the height with it, a rung being a whole nib", () => {
+    // Up from the two-cell block lands on the cross, not a block at three.
+    expect(stepNib(sq(2), 1)).toEqual({ width: 3, height: 3, shape: "cross" });
+    // And up from the disc lands on the wide block, not an eight-tall one.
+    expect(stepNib(nibOf(5, "round"), 1)).toEqual({ width: 8, height: 4, shape: "square" });
   });
 
   it("stays put at either end rather than falling off", () => {
-    expect(stepNib(1, "square", -1)).toEqual({ size: 1, shape: "square" });
-    expect(stepNib(8, "square", 1)).toEqual({ size: 8, shape: "square" });
+    expect(stepNib(NIBS[0]!, -1)).toEqual(NIBS[0]);
+    expect(stepNib(NIBS.at(-1)!, 1)).toEqual(NIBS.at(-1));
   });
 
   it("brings a nib from off the ladder onto it", () => {
-    // Nothing offers 4, nor a square at 5, but either can arrive from
-    // elsewhere -- and a step has to move, the way it was asked to.
-    expect(stepNib(4, "square", 1)).toEqual({ size: 5, shape: "round" });
-    expect(stepNib(4, "square", -1)).toEqual({ size: 3, shape: "cross" });
-    expect(stepNib(5, "square", 1)).toEqual({ size: 8, shape: "square" });
-    expect(stepNib(MAX_TOOL_SIZE, "round", -1)).toEqual({ size: 8, shape: "square" });
-    expect(stepNib(MAX_TOOL_SIZE, "round", 1)).toEqual({ size: 8, shape: "square" });
+    // Nothing offers four, nor a square at five, nor an eight-tall block,
+    // but any of them can arrive from elsewhere -- and a step has to
+    // move, the way it was asked to.
+    expect(stepNib(sq(4), 1)).toEqual({ width: 5, height: 5, shape: "round" });
+    expect(stepNib(sq(4), -1)).toEqual({ width: 3, height: 3, shape: "cross" });
+    expect(stepNib(sq(5), 1)).toEqual({ width: 8, height: 4, shape: "square" });
+    expect(stepNib(sq(8), -1)).toEqual({ width: 5, height: 5, shape: "round" });
+    expect(stepNib(sq(MAX_TOOL_SIZE), -1)).toEqual({ width: 8, height: 4, shape: "square" });
+    expect(stepNib(sq(MAX_TOOL_SIZE), 1)).toEqual({ width: 8, height: 4, shape: "square" });
   });
 
   it("does not move for a step of nothing, on the ladder or off it", () => {
-    expect(stepNib(3, "cross", 0)).toEqual({ size: 3, shape: "cross" });
-    expect(stepNib(4, "round", 0)).toEqual({ size: 4, shape: "round" });
+    expect(stepNib(NIBS[2]!, 0)).toEqual(NIBS[2]);
+    expect(stepNib(sq(4), 0)).toEqual(sq(4));
   });
 });
 
 describe("nibOffsets", () => {
   /** Draw a nib at the origin, so the assertions read as pictures. */
   function nib(size: number, shape: NibShape): string[] {
-    const rect = nibRect(size);
-    const covered = new Set(nibOffsets(size, shape).map((p) => `${p.x},${p.y}`));
+    const rect = nibRect(nibOf(size, shape));
+    const covered = new Set(nibOffsets(nibOf(size, shape)).map((p) => `${p.x},${p.y}`));
     return Array.from({ length: rect.height }, (_, row) =>
       Array.from({ length: rect.width }, (_, column) =>
         covered.has(`${rect.x + column},${rect.y + row}`) ? "#" : ".",
@@ -266,7 +293,7 @@ describe("nibOffsets", () => {
   it("always covers the cell under the pointer", () => {
     for (const size of [1, 2, 3, 5, 8]) {
       for (const shape of NIB_SHAPES) {
-        expect(nibOffsets(size, shape)).toContainEqual({ x: 0, y: 0 });
+        expect(nibOffsets(nibOf(size, shape))).toContainEqual({ x: 0, y: 0 });
       }
     }
   });
@@ -274,8 +301,8 @@ describe("nibOffsets", () => {
   it("stays inside the block, in row-major order, once each", () => {
     for (const size of [1, 2, 3, 5, 8]) {
       for (const shape of NIB_SHAPES) {
-        const rect = nibRect(size);
-        const points = nibOffsets(size, shape);
+        const rect = nibRect(nibOf(size, shape));
+        const points = nibOffsets(nibOf(size, shape));
         for (const p of points) {
           expect(p.x).toBeGreaterThanOrEqual(rect.x);
           expect(p.x).toBeLessThan(rect.x + rect.width);
@@ -297,7 +324,8 @@ describe("nibOffsets", () => {
    */
   it("is the ellipse tool's own circle, cell for cell", () => {
     for (const size of [1, 2, 3, 5, 8, 16]) {
-      expect(nibOffsets(size, "round")).toEqual(shapePoints("ellipse", "fill", nibRect(size)));
+      const disc = nibOf(size, "round");
+      expect(nibOffsets(disc)).toEqual(shapePoints("ellipse", "fill", nibRect(disc)));
     }
   });
 });
@@ -314,11 +342,11 @@ describe("the shapes", () => {
       { x: 3, y: 1 },
       { x: 0, y: 0 },
     ];
-    for (const shape of NIB_SHAPES) expect(expandToNib(run, 1, shape)).toEqual(run);
+    for (const shape of NIB_SHAPES) expect(expandToNib(run, nibOf(1, shape))).toEqual(run);
   });
 
   it("widens a run to the shape rather than to the block", () => {
-    expect(picture(expandToNib([{ x: 3, y: 3 }], 5, "cross"), 7, 7)).toEqual([
+    expect(picture(expandToNib([{ x: 3, y: 3 }], nibOf(5, "cross")), 7, 7)).toEqual([
       ".......",
       "...#...",
       "...#...",
@@ -332,7 +360,7 @@ describe("the shapes", () => {
   it("leaves no gap along a stroke drawn with a cross", () => {
     // Neighbouring crosses overlap at the arms, so a horizontal run is a
     // solid band with the uprights standing off it.
-    expect(picture(strokeCells({ x: 2, y: 3 }, { x: 4, y: 3 }, 3, "cross"), 7, 7)).toEqual([
+    expect(picture(strokeCells({ x: 2, y: 3 }, { x: 4, y: 3 }, nibOf(3, "cross")), 7, 7)).toEqual([
       ".......",
       ".......",
       "..###..",

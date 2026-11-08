@@ -18,7 +18,7 @@
  */
 
 import type { Rect } from "@/core/border";
-import { clampToolSize, expandToNib, type NibShape, nibReach } from "@/core/nib";
+import { expandToNib, type Nib, nibReach, SINGLE_CELL } from "@/core/nib";
 import { rectFromPoints } from "@/core/selection";
 
 export type ShapeKind = "box" | "ellipse";
@@ -262,17 +262,16 @@ export function shapeStrokePoints(
   kind: ShapeKind,
   style: ShapeStyle,
   rect: Rect,
-  size: number,
-  nibShape: NibShape,
+  nib: Nib,
   clip: Rect,
 ): Point[] {
-  const nib = style === "outline" ? clampToolSize(size) : 1;
-  const reach = nibReach(nib);
+  const pen = style === "outline" ? nib : SINGLE_CELL;
+  const reach = nibReach(pen);
   const grown: Rect = {
     x: clip.x - reach,
     y: clip.y - reach,
     width: clip.width + reach * 2,
     height: clip.height + reach * 2,
   };
-  return expandToNib(shapePoints(kind, style, rect, grown), nib, nibShape);
+  return expandToNib(shapePoints(kind, style, rect, grown), pen);
 }

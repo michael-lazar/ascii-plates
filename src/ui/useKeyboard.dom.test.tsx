@@ -276,13 +276,13 @@ describe("useKeyboard", () => {
       // window has no button for.
       press("]");
       press("]");
-      expect(store.getState().toolSize).toBe(3);
+      expect(store.getState().nib.width).toBe(3);
 
       press("]");
-      expect(store.getState().toolSize).toBe(5);
+      expect(store.getState().nib.width).toBe(5);
 
       press("[");
-      expect(store.getState().toolSize).toBe(3);
+      expect(store.getState().nib.width).toBe(3);
     });
 
     it("stops at each end of the ladder", () => {
@@ -290,11 +290,11 @@ describe("useKeyboard", () => {
       store.setTool("brush");
 
       press("[");
-      expect(store.getState().toolSize).toBe(1);
+      expect(store.getState().nib.width).toBe(1);
 
-      store.setNib(8, "square");
+      store.setNib({ width: 8, height: 8, shape: "square" });
       press("]");
-      expect(store.getState().toolSize).toBe(8);
+      expect(store.getState().nib.width).toBe(8);
     });
 
     it("types a bracket in the Type tool rather than resizing the nib", () => {
@@ -304,7 +304,7 @@ describe("useKeyboard", () => {
 
       press("]");
 
-      expect(store.getState().toolSize).toBe(1);
+      expect(store.getState().nib.width).toBe(1);
       expect(layerCharAt(0, 0)).toBe("]");
     });
   });
