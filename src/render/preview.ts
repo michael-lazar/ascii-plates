@@ -7,7 +7,7 @@
 
 import { COLOR_INHERIT, resolveColor, type Theme } from "@/core/colors";
 import { type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
-import { expandToNib, nibRect, strokeCells } from "@/core/nib";
+import { expandToNib, type NibShape, nibOffsets, strokeCells } from "@/core/nib";
 import {
   canPlace,
   type PaintContext,
@@ -47,6 +47,8 @@ export interface PreviewContext {
   shapeStyle: ShapeStyle;
   /** The nib a stroke is drawn with, in cells across. */
   toolSize: number;
+  /** Which cells of that block the nib covers. */
+  nibShape: NibShape;
   /**
    * How a block of cells lands on what is already there.
    *
@@ -300,15 +302,20 @@ export interface ToolCursor {
   cell: Cell | null;
   /** The nib, in cells across. */
   size: number;
+  /** Which cells of that block the nib covers. */
+  nibShape: NibShape;
 }
 
 /**
- * Outline the cell a painting tool would act on.
+ * Outline the cells a painting tool would act on.
  *
  * The canvas has no pointer cursor of its own to say where a stroke will
  * go, and with a double-width brush the answer is not even one cell wide.
- * Two rectangles, pale outside and dark inside, so the box reads over
- * light and dark artwork alike.
+ * So the nib's own silhouette is traced -- every edge of a covered cell
+ * that faces a cell the nib misses -- rather than the box it is cut from.
+ * A round or cross nib in a rectangle would be a cursor that promises
+ * corners the stroke will not fill, which is the one thing this mark is
+ * here to be right about.
  */
 export function drawToolCursor(
   ctx: Canvas2D,
@@ -319,14 +326,15 @@ export function drawToolCursor(
   const { metrics, viewport } = context;
 
   // The nib's footprint, not just the cell under the pointer. The last
-  // column of it still holds a whole glyph, so a double-width brush reaches
-  // one column further than the nib is wide.
-  const nib = nibRect(cursor.size);
-  const box = cellBox({ x: cursor.x + nib.x, y: cursor.y + nib.y }, metrics, viewport);
-  const left = Math.round(box.x) + 0.5;
-  const top = Math.round(box.y) + 0.5;
-  const width = Math.round((nib.width + cursor.span - 1) * box.w) - 1;
-  const height = Math.round(nib.height * box.h) - 1;
+  // column of each row still holds a whole glyph, so a double-width brush
+  // reaches one column further than the nib does.
+  const offsets = nibOffsets(cursor.size, cursor.nibShape);
+  const marked = new Set<string>();
+  for (const offset of offsets) {
+    for (let spill = 0; spill < cursor.span; spill++) {
+      marked.add(`${offset.x + spill},${offset.y}`);
+    }
+  }
 
   ctx.save();
   ctx.setLineDash([]);
@@ -337,14 +345,40 @@ export function drawToolCursor(
   // is a preview of something the plate will never show.
   if (cursor.cell) {
     applyGlyphFont(ctx, metrics, viewport);
-    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.size);
+    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.size, cursor.nibShape);
     for (const spot of runPositions(context.paint, covered, context.cellFor)) {
       drawCell(ctx, spot.cell, spot.x, spot.y, context);
     }
   }
 
   inverted(ctx, () => {
-    ctx.strokeRect(left, top, width, height);
+    ctx.beginPath();
+    for (const key of marked) {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      const box = cellBox({ x: cursor.x + x, y: cursor.y + y }, metrics, viewport);
+      const left = Math.round(box.x) + 0.5;
+      const top = Math.round(box.y) + 0.5;
+      const right = Math.round(box.x + box.w) - 0.5;
+      const bottom = Math.round(box.y + box.h) - 0.5;
+
+      if (!marked.has(`${x},${y - 1}`)) {
+        ctx.moveTo(left, top);
+        ctx.lineTo(right, top);
+      }
+      if (!marked.has(`${x},${y + 1}`)) {
+        ctx.moveTo(left, bottom);
+        ctx.lineTo(right, bottom);
+      }
+      if (!marked.has(`${x - 1},${y}`)) {
+        ctx.moveTo(left, top);
+        ctx.lineTo(left, bottom);
+      }
+      if (!marked.has(`${x + 1},${y}`)) {
+        ctx.moveTo(right, top);
+        ctx.lineTo(right, bottom);
+      }
+    }
+    ctx.stroke();
   });
 
   ctx.restore();
@@ -404,7 +438,7 @@ export function drawDragPreview(
       break;
 
     case "line": {
-      const points = strokeCells(drag.from, drag.to, context.toolSize);
+      const points = strokeCells(drag.from, drag.to, context.toolSize, context.nibShape);
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
@@ -441,12 +475,14 @@ export function drawDragPreview(
       const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
       // Only what lands on the plate: the rest of a shape this big is off
       // the sheet, and the dashed outline is what shows where it runs.
-      const points = shapeStrokePoints(drag.shape, context.shapeStyle, rect, context.toolSize, {
-        x: 0,
-        y: 0,
-        width: plate.width,
-        height: plate.height,
-      });
+      const points = shapeStrokePoints(
+        drag.shape,
+        context.shapeStyle,
+        rect,
+        context.toolSize,
+        context.nibShape,
+        { x: 0, y: 0, width: plate.width, height: plate.height },
+      );
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
