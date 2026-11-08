@@ -13,8 +13,8 @@ import {
 } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import { clampFont, DEFAULT_FONT } from "@/render/metrics";
-import { defaultPanelLayout, defaultPlacement, restack } from "@/state/panels";
-import { PANEL_IDS, type PanelLayout, type Preferences } from "@/state/types";
+import { defaultPanelLayout, defaultPanelOrder, defaultPlacement, restack } from "@/state/panels";
+import { PANEL_IDS, type PanelId, type PanelLayout, type Preferences } from "@/state/types";
 
 const STORAGE_KEY = "ascii-plates.preferences.v1";
 
@@ -29,11 +29,36 @@ export function defaultPreferences(): Preferences {
     recentChars: [],
     pasteMode: "transparent",
     panels: defaultPanelLayout(),
+    panelOrder: defaultPanelOrder(),
   };
 }
 
 function asPasteMode(value: unknown): PasteMode {
   return value === "over" || value === "under" || value === "transparent" ? value : "transparent";
+}
+
+function isPanelId(value: unknown): value is PanelId {
+  return typeof value === "string" && (PANEL_IDS as readonly string[]).includes(value);
+}
+
+/**
+ * A stored column order, taken as a preference rather than as a fact.
+ *
+ * Whatever the file names is honoured in the order it names it; anything
+ * unrecognised or repeated is dropped, and any panel the file never
+ * mentioned -- a new one, most likely -- goes on the end, which is the
+ * only place that cannot disturb an order someone chose.
+ */
+function readPanelOrder(value: unknown): PanelId[] {
+  const seen = new Set<PanelId>();
+  const order: PanelId[] = [];
+  for (const raw of Array.isArray(value) ? value : []) {
+    if (!isPanelId(raw) || seen.has(raw)) continue;
+    seen.add(raw);
+    order.push(raw);
+  }
+  for (const id of PANEL_IDS) if (!seen.has(id)) order.push(id);
+  return order;
 }
 
 /**
@@ -114,6 +139,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
       : [],
     pasteMode: asPasteMode(obj.pasteMode),
     panels: readPanels(obj.panels),
+    panelOrder: readPanelOrder(obj.panelOrder),
   };
 }
 

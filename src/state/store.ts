@@ -61,10 +61,11 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
-import { restack } from "@/state/panels";
+import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import {
   type ApplyFlags,
+  type DockTarget,
   type EditorState,
   keepsSelection,
   type PanelId,
@@ -979,11 +980,24 @@ export class EditorStore {
 
   /** Put a panel back in the sidebar, where its place in the column waits. */
   dockPanel(id: PanelId): void {
+    this.putBack(id, this.state.prefs.panelOrder);
+  }
+
+  /**
+   * Put a panel back above another, or at the foot of the column when
+   * `before` is null. This is the drop that ends a drag, and so is also
+   * the only way the column gets rearranged.
+   */
+  dockPanelBefore(id: PanelId, before: PanelId | null): void {
+    this.putBack(id, reorder(this.state.prefs.panelOrder, id, before));
+  }
+
+  private putBack(id: PanelId, panelOrder: PanelId[]): void {
     const panels = { ...this.state.prefs.panels };
     if (!panels[id].floating) return;
     // The point is kept: pulling it out again returns it to where it was.
     panels[id] = { ...panels[id], floating: false };
-    this.updatePrefs({ panels: restack(panels, null) });
+    this.updatePrefs({ panels: restack(panels, null), panelOrder });
   }
 
   /** Bring a floating panel to the front of the stack. */
@@ -996,11 +1010,21 @@ export class EditorStore {
   }
 
   /**
-   * Say which panel is being dragged over the sidebar, so the column can
-   * show it would take it. Transient, and never persisted.
+   * Say which panel is being dragged over the sidebar and where it would
+   * land, so the line marking the spot can be drawn. Transient and never
+   * persisted.
+   *
+   * Set on every pointer move, so a target that has not changed is
+   * dropped here rather than re-rendering the whole editor thirty times a
+   * second. Only the slot is compared: the line's place on screen is
+   * decided by the panel it marks, which does not move while the drop
+   * would still land in the same place.
    */
-  setDocking(id: PanelId | null): void {
-    if (this.state.docking !== id) this.set({ docking: id });
+  setDocking(target: DockTarget | null): void {
+    const current = this.state.docking;
+    if (current === target) return;
+    if (current && target && current.id === target.id && current.before === target.before) return;
+    this.set({ docking: target });
   }
 
   // ---------------------------------------------------------------- hotkeys

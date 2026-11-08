@@ -27,6 +27,24 @@ export function defaultPanelLayout(): PanelLayout {
   return Object.fromEntries(PANEL_IDS.map((id) => [id, defaultPlacement()])) as PanelLayout;
 }
 
+/** The column's stacking order before anyone has rearranged it. */
+export function defaultPanelOrder(): PanelId[] {
+  return [...PANEL_IDS];
+}
+
+/**
+ * Move a panel to just above another, or to the foot when `before` is null.
+ *
+ * The order holds every panel, floating ones included, so a panel keeps its
+ * place in the column for as long as it is out and goes back to it when the
+ * dock button -- rather than a drop at a particular height -- puts it back.
+ */
+export function reorder(order: PanelId[], id: PanelId, before: PanelId | null): PanelId[] {
+  const rest = order.filter((other) => other !== id);
+  const at = before === null ? -1 : rest.indexOf(before);
+  return at < 0 ? [...rest, id] : [...rest.slice(0, at), id, ...rest.slice(at)];
+}
+
 /**
  * Renumber the floating stack, optionally bringing one panel to the front.
  *

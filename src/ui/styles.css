@@ -561,11 +561,28 @@ legend {
   color: inherit;
 }
 
-/* The bevel the global rule inverts on a press is not wanted here either. */
+/*
+ * Neither takes the pressed treatment the rest of the chrome's buttons do.
+ * There is no bevel here to invert, and the global rule's padding shift --
+ * which is how every other button sinks -- would slide the title sideways
+ * under a pointer that is in the middle of picking the panel up. Both
+ * states are declared together so the global `button:active`, which is the
+ * more specific selector of the two, has nothing left to win.
+ */
 .panel-grip:active:not(:disabled),
 .panel-dock:active:not(:disabled) {
   border: 0;
   box-shadow: none;
+}
+
+.panel-grip,
+.panel-grip:active:not(:disabled) {
+  padding: 0 2px 0 4px;
+}
+
+.panel-dock,
+.panel-dock:active:not(:disabled) {
+  padding: 0;
 }
 
 .panel-grip {
@@ -575,7 +592,6 @@ legend {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 0 2px 0 4px;
   overflow: hidden;
 }
 
@@ -595,16 +611,39 @@ legend {
   align-items: center;
   justify-content: center;
   width: 19px;
-  padding: 0;
-}
-
-.panel-grip:active:not(:disabled),
-.panel-dock:active:not(:disabled) {
-  padding-top: 1px;
 }
 
 .panel-body {
   padding: 4px;
+}
+
+/* --- putting a panel back ----------------------------------------------
+ *
+ * The line saying where a dragged panel would come to rest in the column.
+ *
+ * Drawn over everything rather than in the column, at a z above the
+ * floating panels and below the modal: a panel is nearly as wide as the
+ * column it came out of, so a mark left among the panels would sit behind
+ * the one being carried and say nothing. Positioned rather than laid out,
+ * for the same reason the floating panels are -- an element between the
+ * panels would push the rest of the column down every time the line
+ * moved, which is the column flinching at a gesture that has not
+ * happened yet.
+ *
+ * A keyline bar in a white halo, rather than the highlight navy the rest
+ * of the editor marks a target in. The grab is on the title bar, so the
+ * line is almost always drawn across the carried panel's own title --
+ * which is navy, where a navy bar is nothing at all. The dark core is
+ * what reads against the grey of the column and the halo is what reads
+ * against the title, and between them there is nowhere it disappears.
+ */
+.dock-mark {
+  position: fixed;
+  z-index: 49;
+  height: 5px;
+  background: var(--chrome-dark);
+  box-shadow: 0 0 0 2px var(--chrome-light);
+  pointer-events: none;
 }
 
 /* --- floating panels ---------------------------------------------------
@@ -645,15 +684,6 @@ legend {
   background: var(--highlight);
   color: var(--highlight-text);
   border-bottom-color: var(--chrome-dark);
-}
-
-/*
- * The column, while a panel is held over it. The same navy the editor
- * uses for every other "this is what you are about to act on".
- */
-.sidebar[data-docking="true"] {
-  outline: 2px solid var(--highlight);
-  outline-offset: -2px;
 }
 
 .row {

@@ -12,29 +12,32 @@ import { renderUI, store } from "@/test/utils";
 import { Sidebar } from "@/ui/panels/Sidebar";
 
 /** The box one panel draws, wherever it currently is. */
-function panel(title: string): HTMLElement {
-  const grip = screen.getByRole("button", { name: title });
-  return grip.closest("section.panel") as HTMLElement;
+function panel(id: PanelId): HTMLElement {
+  return document.querySelector(`[data-panel="${id}"]`) as HTMLElement;
 }
 
-function grip(title: string): HTMLElement {
-  return screen.getByRole("button", { name: title });
+/** Its title bar, which is the collapse toggle docked and the grip always. */
+function grip(id: PanelId): HTMLElement {
+  return panel(id).querySelector(".panel-grip") as HTMLElement;
 }
 
 function sidebar(): HTMLElement {
   return document.querySelector(".sidebar") as HTMLElement;
 }
 
+/** The line saying where a drop would land, when one is being offered. */
+function mark(): HTMLElement | null {
+  return document.querySelector(".dock-mark");
+}
+
 /** The panels still in the column, in the order they are stacked. */
-function docked(): string[] {
-  return [...sidebar().querySelectorAll(".panel-grip > span")].map(
-    (span) => span.textContent ?? "",
+function column(): string[] {
+  return [...sidebar().querySelectorAll("[data-panel]")].map(
+    (section) => section.getAttribute("data-panel") ?? "",
   );
 }
 
-/**
- * jsdom lays nothing out, so anything that has to be somewhere says where.
- */
+/** jsdom lays nothing out, so anything that has to be somewhere says where. */
 function stubRect(element: Element, rect: Partial<DOMRect>): void {
   const box = { left: 0, top: 0, width: 0, height: 0, ...rect };
   Object.defineProperty(element, "getBoundingClientRect", {
@@ -50,11 +53,22 @@ function stubRect(element: Element, rect: Partial<DOMRect>): void {
 }
 
 /**
+ * Lay the column out down the right-hand side, one panel every 100px, so
+ * a drop can be aimed at a particular one.
+ */
+function layOutColumn(): void {
+  stubRect(sidebar(), { left: 700, top: 0, width: 288, height: 600 });
+  column().forEach((id, index) => {
+    stubRect(panel(id as PanelId), { left: 700, top: index * 100, width: 268, height: 100 });
+  });
+}
+
+/**
  * Press the grip, travel, let go.
  *
  * The moves go to the document rather than to the grip, which is what a
  * browser does once the press has turned into a drag -- and has to be,
- * because floating the panel rebuilds the button that was pressed.
+ * because floating the panel rebuilds the title bar that was pressed.
  */
 function dragFrom(
   handle: HTMLElement,
@@ -67,8 +81,8 @@ function dragFrom(
 }
 
 /** What the store has written to storage, read back the way a launch would. */
-function reloaded(id: PanelId) {
-  return loadPreferences(window.localStorage).panels[id];
+function reloaded() {
+  return loadPreferences(window.localStorage);
 }
 
 describe("Panel", () => {
@@ -77,8 +91,8 @@ describe("Panel", () => {
 
     await user.click(screen.getByRole("button", { name: "Float Characters" }));
 
-    expect(panel("Characters")).toHaveClass("panel-floating");
-    expect(docked()).toEqual(["Colors", "Layers", "Plate", "View"]);
+    expect(panel("characters")).toHaveClass("panel-floating");
+    expect(column()).toEqual(["colors", "layers", "plate", "view"]);
   });
 
   it("puts a panel back in its own place in the column", async () => {
@@ -87,15 +101,15 @@ describe("Panel", () => {
     await user.click(screen.getByRole("button", { name: "Float Characters" }));
     await user.click(screen.getByRole("button", { name: "Dock Characters" }));
 
-    expect(panel("Characters")).not.toHaveClass("panel-floating");
-    expect(docked()).toEqual(["Colors", "Characters", "Layers", "Plate", "View"]);
+    expect(panel("characters")).not.toHaveClass("panel-floating");
+    expect(column()).toEqual(["colors", "characters", "layers", "plate", "view"]);
   });
 
   it("keeps what is inside a panel working once it is loose", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float Colors" }));
 
-    await user.click(within(panel("Colors")).getByLabelText("Foreground Red"));
+    await user.click(within(panel("colors")).getByLabelText("Foreground Red"));
 
     expect(store.getState().brush.fg).toBe(1);
   });
@@ -103,106 +117,184 @@ describe("Panel", () => {
   it("drags a panel out of the column and leaves it where it was dropped", () => {
     renderUI(<Sidebar />);
 
-    dragFrom(grip("Plate"), [20, 20], [100, 140]);
+    dragFrom(grip("plate"), [20, 20], [100, 140]);
 
-    expect(panel("Plate")).toHaveClass("panel-floating");
-    expect(panel("Plate").style.left).toBe("80px");
-    expect(panel("Plate").style.top).toBe("120px");
+    expect(panel("plate")).toHaveClass("panel-floating");
+    expect(panel("plate").style.left).toBe("80px");
+    expect(panel("plate").style.top).toBe("120px");
   });
 
-  it("folds a panel when the press goes nowhere", async () => {
+  it("folds a docked panel when the press goes nowhere", async () => {
     const { user } = renderUI(<Sidebar />);
 
-    await user.click(grip("Colors"));
+    await user.click(grip("colors"));
 
-    expect(grip("Colors")).toHaveAttribute("aria-expanded", "false");
+    expect(grip("colors")).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("does not fold the panel it has just put down", async () => {
+  it("offers no fold on a loose panel, and opens one that was shut", async () => {
     const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Float Colors" }));
-    expect(grip("Colors")).toHaveAttribute("aria-expanded", "true");
+    await user.click(grip("colors"));
+    expect(panel("colors").querySelector(".panel-body")).toBeNull();
 
-    // Already loose, so the button survives the drag and takes the click a
-    // real press leaves behind it.
-    dragFrom(grip("Colors"), [30, 30], [200, 200]);
-    fireEvent.click(grip("Colors"));
-
-    expect(grip("Colors")).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("folds a loose panel that is only clicked", async () => {
-    const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float Colors" }));
 
-    await user.click(grip("Colors"));
+    // The grip is a grip and nothing else, so what it held has to be shown.
+    expect(grip("colors").tagName).toBe("DIV");
+    expect(panel("colors").querySelector(".panel-body")).not.toBeNull();
+  });
 
-    expect(grip("Colors")).toHaveAttribute("aria-expanded", "false");
+  it("leaves a panel open once it has been out and put back", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(grip("colors"));
+
+    await user.click(screen.getByRole("button", { name: "Float Colors" }));
+    await user.click(screen.getByRole("button", { name: "Dock Colors" }));
+
+    expect(grip("colors")).toHaveAttribute("aria-expanded", "true");
   });
 
   it("takes a panel back when one is dropped on the column", () => {
     const { store: acting } = renderUI(<Sidebar />);
-    stubRect(sidebar(), { left: 700, top: 0, width: 288, height: 600 });
+    layOutColumn();
     acting.movePanel("layers", 100, 100);
 
-    fireEvent.pointerDown(grip("Layers"), { button: 0, clientX: 110, clientY: 110 });
+    fireEvent.pointerDown(grip("layers"), { button: 0, clientX: 110, clientY: 110 });
     fireEvent.pointerMove(document, { clientX: 760, clientY: 300 });
-    expect(sidebar()).toHaveAttribute("data-docking", "true");
-
     fireEvent.pointerUp(document, {});
-    expect(panel("Layers")).not.toHaveClass("panel-floating");
-    expect(sidebar()).not.toHaveAttribute("data-docking");
+
+    expect(panel("layers")).not.toHaveClass("panel-floating");
   });
 
   it("leaves a panel loose when it is dropped away from the column", () => {
     const { store: acting } = renderUI(<Sidebar />);
-    stubRect(sidebar(), { left: 700, top: 0, width: 288, height: 600 });
+    layOutColumn();
     acting.movePanel("layers", 100, 100);
 
-    dragFrom(grip("Layers"), [110, 110], [760, 300], [300, 300]);
+    dragFrom(grip("layers"), [110, 110], [760, 300], [300, 300]);
 
-    expect(panel("Layers")).toHaveClass("panel-floating");
+    expect(panel("layers")).toHaveClass("panel-floating");
+  });
+
+  it("drops a panel in above the one it was let go over", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("view", 100, 100);
+    // Four left in the column, a hundred tall each: colors, characters,
+    // layers, plate. Twenty into the second is above its middle.
+    layOutColumn();
+
+    dragFrom(grip("view"), [110, 110], [760, 120]);
+
+    expect(column()).toEqual(["colors", "view", "characters", "layers", "plate"]);
+  });
+
+  it("drops a panel in below the one it was let go over", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("view", 100, 100);
+    layOutColumn();
+
+    // Eighty into the second panel is past its middle, so it goes under it.
+    dragFrom(grip("view"), [110, 110], [760, 180]);
+
+    expect(column()).toEqual(["colors", "characters", "view", "layers", "plate"]);
+  });
+
+  it("drops a panel at the foot when it is let go below them all", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("colors", 100, 100);
+    layOutColumn();
+
+    dragFrom(grip("colors"), [110, 110], [760, 560]);
+
+    expect(column()).toEqual(["characters", "layers", "plate", "view", "colors"]);
+  });
+
+  it("draws the line where the drop would land, and takes it away on release", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("view", 100, 100);
+    layOutColumn();
+
+    fireEvent.pointerDown(grip("view"), { button: 0, clientX: 110, clientY: 110 });
+
+    // Above Characters' middle: the line sits on the join above it.
+    fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
+    expect(mark()?.style.top).toBe("98px");
+
+    // Past the last panel: the line goes to the foot of the column.
+    fireEvent.pointerMove(document, { clientX: 760, clientY: 560 });
+    expect(mark()?.style.top).toBe("398px");
+
+    // Off the column altogether: no line at all.
+    fireEvent.pointerMove(document, { clientX: 300, clientY: 300 });
+    expect(mark()).toBeNull();
+
+    fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
+    fireEvent.pointerUp(document, {});
+    expect(mark()).toBeNull();
+  });
+
+  it("draws the line outside the column, so it can clear the panel in hand", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("view", 100, 100);
+    layOutColumn();
+
+    fireEvent.pointerDown(grip("view"), { button: 0, clientX: 110, clientY: 110 });
+    fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
+
+    // In the body beside the floating panels rather than among the docked
+    // ones, which is what lets it be stacked above them. It is also why it
+    // has to be told its width: it is no longer in the box that had one.
+    expect(sidebar().contains(mark())).toBe(false);
+    expect(mark()?.style.width).toBe("268px");
   });
 
   it("brings the panel last pressed to the front", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float Colors" }));
     await user.click(screen.getByRole("button", { name: "Float Plate" }));
-    expect(Number(panel("Plate").style.zIndex)).toBeGreaterThan(
-      Number(panel("Colors").style.zIndex),
+    expect(Number(panel("plate").style.zIndex)).toBeGreaterThan(
+      Number(panel("colors").style.zIndex),
     );
 
-    fireEvent.pointerDown(grip("Colors"), { button: 0, clientX: 5, clientY: 5 });
+    fireEvent.pointerDown(grip("colors"), { button: 0, clientX: 5, clientY: 5 });
     fireEvent.pointerUp(document, {});
 
-    expect(Number(panel("Colors").style.zIndex)).toBeGreaterThan(
-      Number(panel("Plate").style.zIndex),
+    expect(Number(panel("colors").style.zIndex)).toBeGreaterThan(
+      Number(panel("plate").style.zIndex),
     );
   });
 
   it("keeps a panel on screen", () => {
     renderUI(<Sidebar />);
 
-    dragFrom(grip("Plate"), [40, 40], [-900, 100_000]);
+    dragFrom(grip("plate"), [40, 40], [-900, 100_000]);
 
-    expect(panel("Plate").style.left).toBe("0px");
-    expect(Number.parseInt(panel("Plate").style.top, 10)).toBeLessThan(window.innerHeight);
+    expect(panel("plate").style.left).toBe("0px");
+    expect(Number.parseInt(panel("plate").style.top, 10)).toBeLessThan(window.innerHeight);
   });
 
   it("remembers where a panel was left", () => {
     renderUI(<Sidebar />);
 
-    dragFrom(grip("View"), [10, 10], [210, 160]);
+    dragFrom(grip("view"), [10, 10], [210, 160]);
 
-    expect(reloaded("view")).toMatchObject({ floating: true, x: 200, y: 150 });
+    expect(reloaded().panels.view).toMatchObject({ floating: true, x: 200, y: 150 });
   });
 
-  it("remembers that a panel was put back", async () => {
-    const { user } = renderUI(<Sidebar />);
+  it("remembers that a panel was put back, and where in the column", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("view", 100, 100);
+    layOutColumn();
 
-    await user.click(screen.getByRole("button", { name: "Float View" }));
-    await user.click(screen.getByRole("button", { name: "Dock View" }));
+    dragFrom(grip("view"), [110, 110], [760, 120]);
 
-    expect(reloaded("view").floating).toBe(false);
+    expect(reloaded().panels.view.floating).toBe(false);
+    expect(reloaded().panelOrder).toEqual(["colors", "view", "characters", "layers", "plate"]);
   });
 });

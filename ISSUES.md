@@ -7,6 +7,8 @@ Always commit changes as you go.
 
 ## Open
 
+- When I fill the canvas with black and zoom out, I can see white hairlines both horizontally and vertically. I imagine this is a CSS scaling issue, but surely there should be a way to prevent this effect.
+
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
@@ -29,10 +31,33 @@ Not yet but likely next
   folds the panel as it always did; a press that travels three pixels
   picks it up, which is the same bargain the Type tool's own press makes
   on the canvas. The button beside the chevron is the explicit way in and
-  the only way back out by keyboard. Dropping a panel on the column puts
-  it back, and so does the button, which turns into the dock arrow while
-  the panel is loose; the column outlines itself in the highlight while
-  it is holding something it would take.
+  the only way back out by keyboard. A loose panel has no chevron at all:
+  there is nothing to fold -- one out over the canvas is one being used,
+  and a panel pulled out while shut would be a title bar with no control
+  left to open it -- so floating opens it and the title becomes a grip
+  and nothing else.
+
+  Dropping a panel on the column puts it back at whatever height it was
+  let go, which is also the only way the column gets rearranged. A drop
+  lands above the first panel whose middle the pointer has not passed, so
+  the order is said as a neighbour rather than as an index -- the panels
+  in the column are only the ones not floating, so a position counted
+  among them is not a position in the order. The dock button returns a
+  panel to its own place instead, leaving the order alone.
+
+  The line that says where it would land is drawn over everything rather
+  than in the column, because a panel is nearly as wide as the column it
+  came out of and a mark left among the panels would sit behind the very
+  thing it was telling you about. It is a keyline bar in a white halo
+  rather than the highlight navy used everywhere else, for the same
+  reason: the grab is on the title bar, so the line is almost always
+  drawn across the carried panel's own title, and that is navy.
+
+  Neither control in the title bar takes the pressed treatment the rest
+  of the chrome's buttons do. There is no bevel to invert, and the global
+  rule's padding shift -- which is how every other button sinks -- slid
+  the title five pixels sideways under a pointer in the middle of picking
+  the panel up.
 
   A loose panel's title bar is navy. That is one of the few places colour
   is spent here and it is doing the work this chrome has always had it
@@ -43,13 +68,28 @@ Not yet but likely next
 
   Floating is a portal rather than a second component, so a panel keeps
   its place in the React tree on the way out and nothing above it sees the
-  move. Where each one is lives in preferences beside the font and the
-  hotkeys, so a layout outlives the session; the stack is renumbered
-  0..n-1 on every change rather than counted upwards, because the number
-  is added to a z-index and the modal is at 50. The one thing the sidebar
-  had to give up is its width being written down: it is derived from what
-  a panel lays out in now, because a panel that changed width on the way
-  out would make the character grid recount its columns in mid-air.
+  move. The column renders from the stored order and keys the list by
+  panel, which is what makes a rearrangement a move rather than a rebuild:
+  the character picker would otherwise lose its search, and re-measure its
+  grid, every time something above it was shifted.
+
+  Where each one is, and the order they stack in, lives in preferences
+  beside the font and the hotkeys, so a layout outlives the session. The
+  floating stack is renumbered 0..n-1 on every change rather than counted
+  upwards, because the number is added to a z-index and the modal is at
+  50. A stored order is taken as a preference rather than as a fact --
+  anything unrecognised or repeated is dropped and anything missing goes
+  on the end, so a file written by another build still opens with every
+  panel somewhere.
+
+  The one thing the sidebar had to give up is its width being written
+  down: it is derived from what a panel lays out in now, because a panel
+  that changed width on the way out would make the character grid recount
+  its columns in mid-air.
+
+  Still open: the column does not scroll itself while a panel is held
+  over it, so rearranging a column taller than the window means folding
+  something first.
 
 - **The bar carries a tool's commands as well as its options.** Paste mode
   is on the three tools whose business is a block of cells rather than a
