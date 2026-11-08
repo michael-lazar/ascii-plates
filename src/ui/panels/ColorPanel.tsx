@@ -29,7 +29,7 @@ export function ColorPanel(): React.ReactElement {
   );
 
   return (
-    <Panel title="Colors">
+    <Panel id="colors" title="Colors">
       <div className="row">
         <div className="swatch-pair" title="Foreground over background">
           <span className="fg" style={{ background: resolveColor(brush.fg, theme, "fg") }} />

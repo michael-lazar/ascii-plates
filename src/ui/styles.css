@@ -26,6 +26,8 @@
   --ui-size: 12px;
   /* The chrome's own scrollbar, below, and the gutter reserved for it. */
   --scrollbar: 16px;
+  /* What a panel lays out in, whether it is in the sidebar or loose. */
+  --panel-width: 268px;
 
   color-scheme: light;
 }
@@ -218,13 +220,18 @@ body {
  * sideways at the exact point there was most to look at. `scroll` keeps the
  * gutter reserved, and the scrollbar below is drawn in the chrome's own
  * colours, so an empty track reads as part of the frame rather than as
- * something missing. The width carries the gutter on top of the 272px the
- * panels have always had to lay out in.
+ * something missing.
+ *
+ * The width is derived from what a panel lays out in rather than the other
+ * way about, because a panel pulled out of the column has to be that same
+ * width or everything inside it -- the character grid's column count most
+ * of all -- would relay itself on the way out. So: the panel, the gutter
+ * the scrollbar is reserved in, this box's own padding, and the rule.
  */
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: calc(272px + var(--scrollbar));
+  width: calc(var(--panel-width) + var(--scrollbar) + 4px + 1px);
   min-height: 0;
   padding: 2px;
   gap: 2px;
@@ -519,12 +526,19 @@ legend {
   border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
 }
 
+/*
+ * The title bar holds two controls rather than being one.
+ *
+ * The grip takes the whole line bar the dock button at its end: it is what
+ * is clicked to fold the panel and what is dragged to pull it out, so the
+ * target for both is the whole width of the title rather than the word.
+ * Neither draws a bevel -- a strip nineteen pixels tall with two raised
+ * buttons in it reads as a toolbar, not as a title.
+ */
 .panel-title {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
   height: 19px;
-  padding: 0 4px;
   background: var(--chrome);
   border-bottom: 1px solid var(--chrome-shadow);
   font-weight: 700;
@@ -535,8 +549,111 @@ legend {
   cursor: default;
 }
 
+.panel-grip,
+.panel-dock {
+  min-height: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+/* The bevel the global rule inverts on a press is not wanted here either. */
+.panel-grip:active:not(:disabled),
+.panel-dock:active:not(:disabled) {
+  border: 0;
+  box-shadow: none;
+}
+
+.panel-grip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px 0 4px;
+  overflow: hidden;
+}
+
+.panel-grip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A loose panel is dragged by its title, so it says so under the pointer. */
+.panel-floating .panel-grip {
+  cursor: move;
+}
+
+.panel-dock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  padding: 0;
+}
+
+.panel-grip:active:not(:disabled),
+.panel-dock:active:not(:disabled) {
+  padding-top: 1px;
+}
+
 .panel-body {
   padding: 4px;
+}
+
+/* --- floating panels ---------------------------------------------------
+ *
+ * A panel pulled out of the sidebar, set loose over the canvas. It keeps
+ * the width it had in the column, so nothing inside has to lay itself out
+ * a second way, and takes a hard offset shadow -- the era's whole
+ * vocabulary for "this one is above the rest".
+ */
+.panel-floating {
+  position: fixed;
+  width: var(--panel-width);
+  display: flex;
+  flex-direction: column;
+  max-height: 100vh;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * The body, not the panel, is what gives when there is no room: the title
+ * has to stay whole or there is nothing left to drag it back by.
+ */
+.panel-floating .panel-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*
+ * A loose panel's title bar, in the highlight colour.
+ *
+ * One of the few places colour is spent here, and it is doing the work
+ * this chrome has always had it do: a bar in the highlight is what the
+ * era meant by a window, as against a heading inside one. Five grey
+ * title bars in the column and one navy over the canvas is the whole
+ * distinction, read without looking for it.
+ */
+.panel-floating .panel-title {
+  background: var(--highlight);
+  color: var(--highlight-text);
+  border-bottom-color: var(--chrome-dark);
+}
+
+/*
+ * The column, while a panel is held over it. The same navy the editor
+ * uses for every other "this is what you are about to act on".
+ */
+.sidebar[data-docking="true"] {
+  outline: 2px solid var(--highlight);
+  outline-offset: -2px;
 }
 
 .row {

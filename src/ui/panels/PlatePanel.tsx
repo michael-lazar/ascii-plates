@@ -76,7 +76,7 @@ export function PlatePanel(): React.ReactElement {
   const theme = getTheme(plate.themeId);
 
   return (
-    <Panel title="Plate">
+    <Panel id="plate" title="Plate">
       <div className="row">
         <span className="row-label">Size</span>
         <NumberField

@@ -10,7 +10,6 @@ Always commit changes as you go.
 Not yet but likely next
 
 - Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.
-- Flyout/docking with the sidebar tabs on the left. Each tab should have the ability to be undocked and dragged around.
 - Nibs that are not rectangles -- a "+", something closer to a disc -- now
   that painting a background wash is a thing the nib is used for. The size
   buttons draw their nib, so each one would show the shape rather than the
@@ -19,6 +18,38 @@ Not yet but likely next
 - I want to turn the crop tool into a proper UI where you can drag the corners of the canvas to resize, and then apply.
 
 ## Done
+
+- **A panel can be pulled out of the sidebar.** Any of the five -- Colors,
+  Characters, Layers, Plate, View -- lifts out of the column and floats
+  over the canvas, which is what the character picker in particular has
+  always wanted: it is the tallest thing in the sidebar and the one you
+  most want beside the drawing rather than off at the edge.
+
+  The title bar does both jobs. A press that goes nowhere is a click and
+  folds the panel as it always did; a press that travels three pixels
+  picks it up, which is the same bargain the Type tool's own press makes
+  on the canvas. The button beside the chevron is the explicit way in and
+  the only way back out by keyboard. Dropping a panel on the column puts
+  it back, and so does the button, which turns into the dock arrow while
+  the panel is loose; the column outlines itself in the highlight while
+  it is holding something it would take.
+
+  A loose panel's title bar is navy. That is one of the few places colour
+  is spent here and it is doing the work this chrome has always had it
+  do -- a bar in the highlight is what the era meant by a window, as
+  against a heading inside one -- so five grey titles in the column and
+  one navy over the canvas is the whole distinction, read without looking
+  for it.
+
+  Floating is a portal rather than a second component, so a panel keeps
+  its place in the React tree on the way out and nothing above it sees the
+  move. Where each one is lives in preferences beside the font and the
+  hotkeys, so a layout outlives the session; the stack is renumbered
+  0..n-1 on every change rather than counted upwards, because the number
+  is added to a z-index and the modal is at 50. The one thing the sidebar
+  had to give up is its width being written down: it is derived from what
+  a panel lays out in now, because a panel that changed width on the way
+  out would make the character grid recount its columns in mid-air.
 
 - **The bar carries a tool's commands as well as its options.** Paste mode
   is on the three tools whose business is a block of cells rather than a

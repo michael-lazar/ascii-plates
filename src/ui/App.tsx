@@ -15,11 +15,7 @@ import {
 import { HotkeyBar } from "@/ui/HotkeyBar";
 import { useEditor, useStore } from "@/ui/hooks";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
-import { CharacterPanel } from "@/ui/panels/CharacterPanel";
-import { ColorPanel } from "@/ui/panels/ColorPanel";
-import { LayerPanel } from "@/ui/panels/LayerPanel";
-import { PlatePanel } from "@/ui/panels/PlatePanel";
-import { ViewPanel } from "@/ui/panels/ViewPanel";
+import { Sidebar } from "@/ui/panels/Sidebar";
 import { ShortcutsDialog } from "@/ui/ShortcutsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
@@ -148,13 +144,7 @@ export function App(): React.ReactElement {
           <ToolOptions />
           <CanvasView />
         </div>
-        <div className="sidebar">
-          <ColorPanel />
-          <CharacterPanel />
-          <LayerPanel />
-          <PlatePanel />
-          <ViewPanel />
-        </div>
+        <Sidebar />
       </div>
 
       <HotkeyBar />

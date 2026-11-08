@@ -201,6 +201,39 @@ export interface Point {
   y: number;
 }
 
+/**
+ * The sidebar's panels, in the order they are stacked in the column.
+ *
+ * Each one can be lifted out of the column and left loose over the canvas,
+ * so each needs a name to be remembered by.
+ */
+export const PANEL_IDS = ["colors", "characters", "layers", "plate", "view"] as const;
+
+export type PanelId = (typeof PANEL_IDS)[number];
+
+/** Where one panel is, and -- when it is loose -- whereabouts. */
+export interface PanelPlacement {
+  /** Loose over the canvas rather than docked in the sidebar column. */
+  floating: boolean;
+  /**
+   * The top-left corner, in viewport pixels. Only read while floating,
+   * but kept across a dock so putting one back and pulling it out again
+   * returns it to where it was rather than to the corner.
+   */
+  x: number;
+  y: number;
+  /**
+   * Position in the floating stack, lowest first.
+   *
+   * Renumbered 0..n-1 on every change rather than counted upwards, so the
+   * ladder stays short enough to add to a z-index without running into
+   * the one the modal sits on.
+   */
+  z: number;
+}
+
+export type PanelLayout = Record<PanelId, PanelPlacement>;
+
 /** Preferences that outlive a document and are persisted. */
 export interface Preferences {
   font: FontSpec;
@@ -210,6 +243,8 @@ export interface Preferences {
   activeHotkeySetId: string;
   recentChars: string[];
   pasteMode: PasteMode;
+  /** Which panels are docked, and where the loose ones are. */
+  panels: PanelLayout;
 }
 
 export interface EditorState {
@@ -253,6 +288,12 @@ export interface EditorState {
    */
   viewRequest: ViewRequest;
   prefs: Preferences;
+
+  /**
+   * The panel being dragged over the sidebar, which releasing would dock.
+   * Null whenever no drag would dock anything.
+   */
+  docking: PanelId | null;
 
   /** Transient line of text for the status bar. */
   message: string;

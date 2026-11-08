@@ -24,7 +24,7 @@ export function LayerPanel(): React.ReactElement {
   const active = plate.layers[activeIndex];
 
   return (
-    <Panel title="Layers">
+    <Panel id="layers" title="Layers">
       {/* Reversed in CSS so the top of the list is the top of the stack. */}
       <div className="layer-list">
         {plate.layers.map((layer) => (

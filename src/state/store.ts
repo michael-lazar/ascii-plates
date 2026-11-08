@@ -61,11 +61,13 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
+import { restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import {
   type ApplyFlags,
   type EditorState,
   keepsSelection,
+  type PanelId,
   type Point,
   type Preferences,
   type ToolId,
@@ -100,6 +102,7 @@ function initialState(prefs: Preferences): EditorState {
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
     prefs,
+    docking: null,
     message: "",
   };
 }
@@ -955,6 +958,49 @@ export class EditorStore {
 
   toggleGuides(): void {
     this.updatePrefs({ showGuides: !this.state.prefs.showGuides });
+  }
+
+  // ----------------------------------------------------------------- panels
+
+  /**
+   * Put a panel at a point, lifting it out of the sidebar if it was in it.
+   *
+   * Called for every step of a drag as well as for the one-off move the
+   * float button makes, and writes preferences each time. The blob is a
+   * couple of kilobytes, which is nothing beside the cost of a gesture
+   * that only half survived a reload.
+   */
+  movePanel(id: PanelId, x: number, y: number): void {
+    const panels = { ...this.state.prefs.panels };
+    panels[id] = { ...panels[id], floating: true, x: Math.round(x), y: Math.round(y) };
+    // A panel being moved is one being handled, so it comes to the front.
+    this.updatePrefs({ panels: restack(panels, id) });
+  }
+
+  /** Put a panel back in the sidebar, where its place in the column waits. */
+  dockPanel(id: PanelId): void {
+    const panels = { ...this.state.prefs.panels };
+    if (!panels[id].floating) return;
+    // The point is kept: pulling it out again returns it to where it was.
+    panels[id] = { ...panels[id], floating: false };
+    this.updatePrefs({ panels: restack(panels, null) });
+  }
+
+  /** Bring a floating panel to the front of the stack. */
+  raisePanel(id: PanelId): void {
+    const { panels } = this.state.prefs;
+    if (!panels[id].floating) return;
+    const restacked = restack(panels, id);
+    if (restacked[id].z === panels[id].z) return;
+    this.updatePrefs({ panels: restacked });
+  }
+
+  /**
+   * Say which panel is being dragged over the sidebar, so the column can
+   * show it would take it. Transient, and never persisted.
+   */
+  setDocking(id: PanelId | null): void {
+    if (this.state.docking !== id) this.set({ docking: id });
   }
 
   // ---------------------------------------------------------------- hotkeys
