@@ -65,6 +65,7 @@ import { loadPreferences, savePreferences } from "@/state/persistence";
 import {
   type ApplyFlags,
   type EditorState,
+  keepsSelection,
   type Point,
   type Preferences,
   type ToolId,
@@ -290,8 +291,22 @@ export class EditorStore {
 
   // ------------------------------------------------------------------- tool
 
+  /**
+   * Choose a tool, dropping anything the last one had in hand.
+   *
+   * The selection goes unless the tool taken up is one of the two that
+   * work on one. It is the result of a gesture rather than a mode the
+   * editor sits in, and a marquee left crawling under the eraser is a
+   * claim that the next thing erased has something to do with that
+   * rectangle. Reaching for a different tool is as plain a statement as
+   * there is that the selecting is finished with.
+   *
+   * Only an outright change of tool does this. The handoffs between Type
+   * and Select set the tool and the selection together, each knowing what
+   * it means to do with both.
+   */
   setTool(tool: ToolId): void {
-    this.set({ tool, drag: null });
+    this.set({ tool, drag: null, ...(keepsSelection(tool) ? {} : { selection: null }) });
   }
 
   setShapeStyle(shapeStyle: ShapeStyle): void {

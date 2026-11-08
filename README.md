@@ -167,7 +167,11 @@ with `npm run generate:characters`.
 afterwards. They are drawn as marching ants with no tint over the cells, so
 the artwork reads true inside one. Drag inside one to move its contents --
 the cells travel as a preview and are only written down on release, so a
-drag never ploughs through what it crosses. Shift adds, alt subtracts.
+drag never ploughs through what it crosses. Shift adds, alt subtracts. The
+footer counts the selection as it is dragged out, not only once it is
+released. A selection lasts until you pick a tool that has nothing to do
+with one: Select, Lasso and Pan keep it, anything that draws drops it. To
+stencil a layer for longer than that, make a mask.
 
 **Masks** stencil a layer without erasing anything: make a selection, then
 _From selection_ in the Layers panel. The mask can be inverted, turned off

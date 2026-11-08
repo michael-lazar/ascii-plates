@@ -103,6 +103,33 @@ export function writesBrushChar(tool: ToolId): boolean {
   return shapeFor(tool) !== null;
 }
 
+/**
+ * Whether a selection means anything to a tool, and so survives choosing
+ * it.
+ *
+ * The two that make one, and the one that moves the view. A selection is
+ * a gesture's result rather than a mode the editor sits in, and ants
+ * left crawling under a tool that has nothing to do with them say the
+ * opposite: that the next thing drawn will somehow be about that
+ * rectangle. Picking up the eraser is as plain a statement as there is
+ * that the selecting is finished with.
+ *
+ * Panning is not. It moves the window, not the artwork, which is the
+ * same reason space-drag pans without changing tool at all -- losing a
+ * selection for having scrolled to look at something would be a strange
+ * price to pay.
+ *
+ * What this costs is worth saying out loud: a selection can no longer be
+ * made and then painted inside, since taking up the brush is what clears
+ * it. Masks are the feature for stencilling a layer -- made from a
+ * selection, kept on the layer, invertible, and still there tomorrow --
+ * so that was the same idea offered a second time in a form that nothing
+ * on screen distinguished from an idle marquee.
+ */
+export function keepsSelection(tool: ToolId): boolean {
+  return tool === "select" || tool === "lasso" || tool === "pan";
+}
+
 /** Which parts of a cell a paint operation writes. */
 export interface ApplyFlags {
   char: boolean;

@@ -18,6 +18,21 @@ Not yet but likely next
 
 ## Done
 
+- **A selection lasts as long as the tool that made it.** Select
+  something, reach for the eraser, and the ants went on crawling over
+  artwork that had nothing more to do with them -- which reads as a claim
+  that the next thing erased will somehow be about that rectangle.
+  Choosing a tool now drops the selection unless the tool is one of the
+  two that make one, or the one that moves the view: panning is the
+  window rather than the artwork, which is why space-drag pans without
+  changing tool at all, and losing a selection for having scrolled to
+  look at something would be a strange price. Only an outright change of
+  tool does this; the handoffs between Type and Select already set the
+  tool and the selection together. What it costs is painting clipped to a
+  selection, since taking up the brush is what clears it -- masks are the
+  feature for stencilling a layer, and they are kept on the layer,
+  invertible, and still there tomorrow.
+
 - **The footer's selection cell reads from the left, and counts the drag.**
   The marquee icon standing in for a caption had to be hidden when there
   was nothing selected, and its space was held either way, so "no

@@ -468,10 +468,12 @@ describe("stamp tool", () => {
     drag(store, [0, 0], [1, 0]);
     store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
     store.copy();
-    // The selection stays up, the way it does after a copy. The stamp goes
-    // where it is clicked rather than being pinned to where it came from.
 
     store.setTool("stamp");
+    // A selection can be up under the stamp -- a paste leaves one behind,
+    // and so does Select All -- and the stamp goes where it is clicked
+    // rather than being clipped back into it.
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
     pointerDown(store, at(4, 2));
     expect(row(store, 2)).toBe("....aa..");
     expect(store.getState().selection).not.toBeNull();
@@ -918,6 +920,52 @@ describe("the pan tool", () => {
     pointerUp(store, at(5, 2));
 
     expect(store.getState().selection).toBe(selection);
+  });
+});
+
+describe("a selection and the tool that made it", () => {
+  /** Select the left three cells of the top row. */
+  function selectSome(store: EditorStore): void {
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+    expect(store.getState().selection).not.toBeNull();
+  }
+
+  it("is dropped by reaching for a tool that draws", () => {
+    for (const tool of ["erase", "brush", "line", "box", "fill", "stamp", "type"] as const) {
+      const store = setup();
+      selectSome(store);
+
+      store.setTool(tool);
+
+      // Ants left crawling under the eraser claim the next thing erased
+      // has something to do with that rectangle.
+      expect(store.getState().selection).toBeNull();
+    }
+  });
+
+  it("survives the tools that are about selecting, and the one that scrolls", () => {
+    for (const tool of ["lasso", "select", "pan"] as const) {
+      const store = setup();
+      selectSome(store);
+      const selection = store.getState().selection;
+
+      store.setTool(tool);
+
+      expect(store.getState().selection).toBe(selection);
+    }
+  });
+
+  it("goes when picking a character hands the brush over", () => {
+    const store = setup();
+    selectSome(store);
+
+    // The picker reaches for the brush from any tool that would not write
+    // what was picked, which is a change of tool like any other.
+    store.chooseBrushChar("#");
+
+    expect(store.getState().tool).toBe("brush");
+    expect(store.getState().selection).toBeNull();
   });
 });
 
