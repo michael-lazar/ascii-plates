@@ -17,7 +17,6 @@ import {
   Menu,
   type MenuItemConstructorOptions,
   shell,
-  systemPreferences,
 } from "electron";
 import { CHANNELS } from "./channels";
 import { type MenuNode, menuTemplate } from "./menu";
@@ -218,28 +217,6 @@ function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[
   });
 }
 
-/**
- * Stop AppKit from adding a full-screen item of its own.
- *
- * Any menu titled View gets an "Enter Full Screen" inserted into it by the
- * system, next to the one the template already puts there -- two rows that
- * do the same thing, worded differently. Electron used to switch the
- * insertion off and stopped; this is the same switch, thrown by hand, and
- * it has to be thrown before the menu is built. Dropping our own item
- * instead would leave the wording, the position and the shortcut to the
- * system, and on a recent macOS it can land in the Window menu rather than
- * in View.
- */
-function suppressSystemFullScreenItem(): void {
-  if (!isMac) return;
-  try {
-    systemPreferences.setUserDefault("NSFullScreenMenuItemEverywhere", "boolean", false);
-  } catch {
-    // An Electron that still sets this itself, or one that has dropped the
-    // API: either way the menu is built the same.
-  }
-}
-
 function buildMenu(): void {
   const template = menuTemplate({
     appName: app.getName(),
@@ -377,7 +354,6 @@ if (!app.requestSingleInstanceLock()) {
       copyright: "An editor for unicode text art plates.",
     });
 
-    suppressSystemFullScreenItem();
     buildMenu();
     buildDockMenu();
     mainWindow = createWindow();

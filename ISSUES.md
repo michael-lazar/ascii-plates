@@ -8,7 +8,6 @@ Always commit changes as you go.
 ## Open
 
 - For the selection text in the footer, instead of "none", it should say "no selection"
-- There are still two "toggle fullscreen" options, with different keyboard shortcuts? One has a globe next to it and one has crtl+command.
 - I want a toggle to view the character picker characters a 2x size so they are easier to see.
 
 Not yet but likely next
@@ -18,6 +17,20 @@ Not yet but likely next
 - I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
 
 ## Done
+
+- **Full screen on macOS belongs to macOS.** Two attempts went into
+  keeping our own row and getting rid of the system's: dropping ours only
+  on macOS, then throwing the old `NSFullScreenMenuItemEverywhere` switch
+  before the menu is built. A current macOS does not honour that default,
+  so both rows survived -- the system's on Globe-F, ours on ⌃⌘F. There is
+  no third thing to try: AppKit puts an "Enter Full Screen" into any menu
+  named View, and a Mac app has a menu named View. Its row is the better
+  one anyway. It says Enter or Exit rather than Toggle, which is the state
+  the window is in rather than the thing the row does; it sits at the foot
+  of the menu, where every Mac app keeps it; and it carries the shortcut
+  this version of macOS has settled on. So the template adds none on
+  macOS, and the only one there is the system's. Windows and Linux insert
+  nothing of their own, so there the template still supplies it.
 
 - **The shape tools put no glyph under the pointer.** Every other tool
   that outlines the hovered cell writes that cell the moment you press.

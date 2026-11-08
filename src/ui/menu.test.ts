@@ -77,17 +77,16 @@ describe("menuTemplate", () => {
     expect(recent?.label).toBe("Open Recent");
   });
 
-  it("offers full screen once, under View, on every platform", () => {
+  it("leaves full screen to macOS and supplies it everywhere else", () => {
     const view = (isMac: boolean) =>
       menuTemplate({ appName: "x", isMac, isDev: false }).find((m) => m.label === "View")!;
 
-    // AppKit inserts an "Enter Full Screen" of its own into a menu named
-    // View; the main process switches that insertion off, so the template
-    // is the only thing supplying one -- and supplies exactly one.
-    for (const isMac of [true, false]) {
-      const items = view(isMac).submenu!.filter((i) => i.role === "togglefullscreen");
-      expect(items).toHaveLength(1);
-    }
+    // AppKit inserts an "Enter Full Screen" of its own into any menu named
+    // View and cannot be talked out of it, so on macOS the template adds
+    // none and the system's is the only row. Windows and Linux insert
+    // nothing, so there the template is the only one supplying it.
+    expect(view(true).submenu!.filter((i) => i.role === "togglefullscreen")).toHaveLength(0);
+    expect(view(false).submenu!.filter((i) => i.role === "togglefullscreen")).toHaveLength(1);
   });
 
   it("shows developer items only in a dev build", () => {

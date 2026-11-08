@@ -126,15 +126,20 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Show Grid", accelerator: "CmdOrCtrl+'", command: "toggleGrid" },
       { label: "Show Guides", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
-      // One full-screen item, on every platform, and it is ours.
+      // Full screen, from whoever is going to supply it anyway.
       //
-      // AppKit inserts an "Enter Full Screen" of its own into whichever menu
-      // is called View, which is why this was dropped on macOS -- but that
-      // left the item's wording, its position and its shortcut up to the
-      // system. The main process switches the insertion off instead (see
-      // `NSFullScreenMenuItemEverywhere` there), so this is the only one.
-      separator,
-      { role: "togglefullscreen" },
+      // AppKit puts an "Enter Full Screen" of its own into whichever menu
+      // is named View, and nothing an app can do stops it: the user default
+      // that used to -- `NSFullScreenMenuItemEverywhere` -- is not honoured
+      // by a current macOS, which is how two rows survived both of the
+      // previous attempts at this. The system's row is the better of the
+      // two in any case. It says Enter or Exit rather than Toggle, which is
+      // the state the window is actually in; it sits at the foot of the
+      // menu, where every Mac app keeps it; and it carries Globe-F, which
+      // is the shortcut this version of macOS has settled on. So macOS
+      // supplies the only one there, and the template supplies the only one
+      // everywhere else, where nothing is inserted and F11 is the custom.
+      ...(isMac ? [] : [separator, { role: "togglefullscreen" }]),
       ...(isDev ? [separator, { role: "reload" }, { role: "toggleDevTools" }] : []),
     ],
   };
