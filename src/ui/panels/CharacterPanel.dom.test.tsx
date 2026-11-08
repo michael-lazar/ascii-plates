@@ -143,6 +143,61 @@ describe("CharacterPanel", () => {
       });
     });
 
+    it("doubles the cell, the row and the character on the 2x toggle", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+
+      const rows = () => document.querySelector(".char-grid-rows") as HTMLElement;
+      expect(rows().style.gridAutoRows).toBe("19px");
+      expect(rows().style.gridTemplateColumns).toBe("repeat(12, 1fr)");
+
+      await user.click(screen.getByRole("button", { name: "2×" }));
+
+      // Twice the row, half the columns, and a list twice as tall to
+      // scroll through -- all from the one multiplier, so the stylesheet
+      // and the windowing cannot end up disagreeing about a cell.
+      expect(rows().style.gridAutoRows).toBe("38px");
+      expect(rows().style.gridTemplateColumns).toBe("repeat(6, 1fr)");
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      expect(frame.style.getPropertyValue("--char-cell")).toBe("38px");
+      expect(frame.style.getPropertyValue("--char-size")).toBe("30px");
+      const sizer = document.querySelector(".char-grid-sizer") as HTMLElement;
+      expect(sizer.style.height).toBe(`${Math.ceil((await count()) / 6) * 38}px`);
+    });
+
+    it("keeps the top character in view when the size changes", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "");
+      await waitFor(async () => {
+        expect(await count()).toBeGreaterThan(5000);
+      });
+
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      frame.scrollTop = 19 * 100;
+      fireEvent.scroll(frame);
+
+      // The band is built four rows above the frame, so the character at
+      // the top of the frame is four rows into the rendered cells.
+      const cells = () => [...document.querySelectorAll(".char-cell")].map((c) => c.textContent);
+      await waitFor(() => {
+        expect(cells().length).toBeGreaterThan(4 * 12);
+      });
+      const top = cells()[4 * 12];
+
+      await user.click(screen.getByRole("button", { name: "2×" }));
+
+      // The same offset on twice the row and half the columns would land
+      // about four times further down the catalogue; this stays put.
+      await waitFor(() => {
+        expect(cells()[4 * 6]).toBe(top);
+      });
+    });
+
     it("starts a new list back at the top", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();

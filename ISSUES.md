@@ -8,7 +8,6 @@ Always commit changes as you go.
 ## Open
 
 - For the selection text in the footer, instead of "none", it should say "no selection"
-- I want a toggle to view the character picker characters a 2x size so they are easier to see.
 
 Not yet but likely next
 
@@ -17,6 +16,17 @@ Not yet but likely next
 - I'm still not thrilled with the sizing and layout of the "size" controls for the brush. I want to do a UI design exersice that encompasses the tool options like brush size and shaded/outline, mockup a few options, and come up with a design strategy for these.
 
 ## Done
+
+- **The character picker has a 2x.** A catalogue of box rules, arrows and
+  dingbats is mostly things you have to look closely at to tell apart, and
+  a 19px cell is not a close look. The toggle beside the count doubles the
+  cell, the row and the character together, off one multiplier that the
+  windowing arithmetic and the stylesheet both read -- the cell's two
+  measurements are handed to the CSS as custom properties rather than
+  written out a second time there. Twice the row and half the columns
+  would otherwise land the same scroll offset about four times further
+  down the list, so the character at the top of the frame is remembered
+  and put back.
 
 - **Full screen on macOS belongs to macOS.** Two attempts went into
   keeping our own row and getting rid of the system's: dropping ours only

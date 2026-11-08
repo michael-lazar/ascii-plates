@@ -1,4 +1,12 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   type CharacterCatalog,
   type CharEntry,
@@ -38,6 +46,20 @@ const ROW_HEIGHT = 19;
 /** Narrowest a cell may be, which is what decides the column count. */
 const MIN_CELL_WIDTH = 22;
 
+/** How tall the character in a cell is set, against a 19px row. */
+const CHAR_SIZE = 15;
+
+/**
+ * How much bigger the big setting is.
+ *
+ * Two, exactly. The cell, the row and the character all take the same
+ * multiplier, so the grid at this size is the grid at the other one
+ * photographed closer -- a cell four times the area, with a quarter as
+ * many of them on the frame. Anything between the two would be a third
+ * layout to keep honest for the sake of a size nobody asked for.
+ */
+const LARGE_SCALE = 2;
+
 /** Rows kept rendered past each edge, so a scroll does not flicker. */
 const OVERSCAN = 4;
 
@@ -54,7 +76,11 @@ const OVERSCAN = 4;
  * about how many cells are on a row, and the only way to be sure of that
  * is for one of them to decide.
  */
-function useGridWindow(count: number): {
+function useGridWindow(
+  count: number,
+  cellWidth: number,
+  rowHeight: number,
+): {
   ref: React.RefObject<HTMLDivElement | null>;
   attach: (element: HTMLDivElement | null) => void;
   onScroll: () => void;
@@ -100,18 +126,48 @@ function useGridWindow(count: number): {
     setScrollTop(ref.current?.scrollTop ?? 0);
   }, []);
 
-  const columns = Math.max(1, Math.floor(width / MIN_CELL_WIDTH));
+  const columns = Math.max(1, Math.floor(width / cellWidth));
   const rows = Math.ceil(count / columns);
-  const visible = Math.ceil(GRID_HEIGHT / ROW_HEIGHT) + OVERSCAN * 2;
-  const firstRow = Math.max(0, Math.min(Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN, rows - 1));
+  const visible = Math.ceil(GRID_HEIGHT / rowHeight) + OVERSCAN * 2;
+  const firstRow = Math.max(0, Math.min(Math.floor(scrollTop / rowHeight) - OVERSCAN, rows - 1));
+
+  /**
+   * Keep the character at the top of the frame there across a resize.
+   *
+   * Doubling the cell doubles the row and halves the column count, so the
+   * same scroll offset lands about four times further down the list --
+   * from a few hundred characters in to a few thousand, which is not a
+   * place anyone asked to be taken to. The index at the top of the frame
+   * is remembered on every ordinary render and put back on the one render
+   * where the size has just changed, whose own arithmetic was done with
+   * the old offset against the new cell and is worth nothing.
+   *
+   * The top of the frame rather than the top of the rendered band: the
+   * band begins a few rows above the frame, and those rows are a
+   * different number of characters at each size.
+   */
+  const anchor = useRef(0);
+  const lastRowHeight = useRef(rowHeight);
+  useLayoutEffect(() => {
+    if (lastRowHeight.current === rowHeight) {
+      anchor.current = Math.floor(scrollTop / rowHeight) * columns;
+      return;
+    }
+    lastRowHeight.current = rowHeight;
+    const element = ref.current;
+    if (!element) return;
+    const top = Math.floor(anchor.current / columns) * rowHeight;
+    element.scrollTop = top;
+    setScrollTop(top);
+  });
 
   return {
     ref,
     attach,
     onScroll,
     columns,
-    height: rows * ROW_HEIGHT,
-    top: firstRow * ROW_HEIGHT,
+    height: rows * rowHeight,
+    top: firstRow * rowHeight,
     from: firstRow * columns,
     to: Math.min(count, (firstRow + visible) * columns),
   };
@@ -193,6 +249,7 @@ export function CharacterPanel(): React.ReactElement {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<string>(RECENT_ID);
   const [showMissing, setShowMissing] = useState(false);
+  const [large, setLarge] = useState(false);
   const deferredQuery = useDeferredValue(query);
   // Deferred alongside the query: picking "All" is eleven thousand
   // characters to sift, and the dropdown should close before that starts.
@@ -283,7 +340,8 @@ export function CharacterPanel(): React.ReactElement {
   const settling = deferredCategory !== categoryId || deferredQuery !== query;
   const measuring = probe !== null && !showMissing;
 
-  const band = useGridWindow(shown.length);
+  const scale = large ? LARGE_SCALE : 1;
+  const band = useGridWindow(shown.length, MIN_CELL_WIDTH * scale, ROW_HEIGHT * scale);
 
   // A new list starts at the top. Without this, switching from a long
   // category to a short one leaves the grid scrolled past the end of it.
@@ -367,6 +425,13 @@ export function CharacterPanel(): React.ReactElement {
           fontFamily: cssFamily(prefs.font.family),
           color: brushColor(brush.fg, plate.defaultFg, theme, "fg"),
           background: brushColor(brush.bg, plate.defaultBg, theme, "bg"),
+          // The cell's own two measurements, from the same place the
+          // windowing arithmetic takes them, so the stylesheet never has a
+          // second opinion about how big a row is.
+          ...({
+            "--char-cell": `${ROW_HEIGHT * scale}px`,
+            "--char-size": `${CHAR_SIZE * scale}px`,
+          } as React.CSSProperties),
         }}
       >
         <div className="char-grid-sizer" style={{ height: band.height }}>
@@ -375,7 +440,7 @@ export function CharacterPanel(): React.ReactElement {
             style={{
               top: band.top,
               gridTemplateColumns: `repeat(${band.columns}, 1fr)`,
-              gridAutoRows: `${ROW_HEIGHT}px`,
+              gridAutoRows: `${ROW_HEIGHT * scale}px`,
             }}
           >
             {shown.slice(band.from, band.to).map((entry) => (
@@ -414,6 +479,21 @@ export function CharacterPanel(): React.ReactElement {
                   : "Searching…"
                 : `${shown.length} shown`}
         </span>
+        {/*
+         * Twice the size, for a catalogue that is mostly things you have
+         * to look at closely to tell apart. A toggle rather than a range:
+         * the two sizes are the small one and the one you can read.
+         */}
+        <button
+          type="button"
+          aria-pressed={large}
+          title="Show the characters at twice the size"
+          onClick={() => {
+            setLarge(!large);
+          }}
+        >
+          2×
+        </button>
         <button
           type="button"
           title="Place the selected character at the cursor"

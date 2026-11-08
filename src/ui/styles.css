@@ -913,14 +913,20 @@ legend {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 19px;
+  /*
+   * Both measurements come from the grid, which took them from the same
+   * arithmetic that decided how many rows and columns there are. The
+   * fallbacks are the ordinary size, for a cell outside a grid that set
+   * them.
+   */
+  height: var(--char-cell, 19px);
+  font-size: var(--char-size, 15px);
   min-height: 0;
   padding: 0;
   background: transparent;
   color: inherit;
   border: none;
   box-shadow: none;
-  font-size: 15px;
   line-height: 1;
   overflow: hidden;
 }
