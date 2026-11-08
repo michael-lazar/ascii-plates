@@ -421,7 +421,6 @@ export function CharacterPanel(): React.ReactElement {
         onScroll={band.onScroll}
         style={{
           height: GRID_HEIGHT,
-          marginTop: 2,
           fontFamily: cssFamily(prefs.font.family),
           color: brushColor(brush.fg, plate.defaultFg, theme, "fg"),
           background: brushColor(brush.bg, plate.defaultBg, theme, "bg"),

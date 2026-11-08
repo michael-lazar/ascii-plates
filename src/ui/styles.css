@@ -1126,6 +1126,14 @@ legend {
 .char-grid {
   position: relative;
   /*
+   * The same gap the rows keep from each other, on both sides. The row
+   * under the grid holds the count and the 2x and Insert buttons, and
+   * `.row + .row` has nothing to say about a row whose neighbour above
+   * is not one -- so the buttons used to sit against the grid's sunken
+   * edge as though they belonged inside it.
+   */
+  margin-block: 2px;
+  /*
    * `scroll`, not `auto`: the column count is worked out from this frame's
    * measured width, so a bar arriving or leaving would relay the grid.
    */
