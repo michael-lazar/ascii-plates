@@ -389,3 +389,73 @@ describe("ToolOptions", () => {
     });
   });
 });
+
+describe("the spline bar", () => {
+  it("offers the curve presets, and says which is live", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("spline");
+
+    const straight = screen.getByRole("button", { name: "Straight" });
+    expect(screen.getByRole("button", { name: "Smooth" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(straight);
+    expect(straight).toHaveAttribute("aria-pressed", "true");
+    // Remembered for the next guide drawn, not only for the selected one.
+    expect(store.getState().splineTension).toBe(0);
+  });
+
+  it("only offers to close a path with enough points to close", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("spline");
+    expect(screen.getByRole("button", { name: "Closed" })).toBeDisabled();
+
+    store.startDraft({ x: 1, y: 1 });
+    store.appendDraftPoint({ x: 5, y: 3 });
+    store.appendDraftPoint({ x: 9, y: 1 });
+    expect(screen.getByRole("button", { name: "Closed" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Closed" }));
+    expect(store.getState().draft?.closed).toBe(true);
+  });
+
+  it("shows and hides every guide from the one switch", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("spline");
+
+    const toggle = screen.getByRole("button", { name: "Show all" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(store.getState().prefs.showSplines).toBe(false);
+
+    // And picking the tool up again turns them back on, because a tool
+    // that edits a thing shows the thing.
+    store.setTool("brush");
+    expect(store.getState().prefs.showSplines).toBe(false);
+    store.setTool("spline");
+    expect(store.getState().prefs.showSplines).toBe(true);
+  });
+
+  it("deletes the guide in hand, and clears the lot", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("spline");
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeDisabled();
+
+    store.startDraft({ x: 1, y: 1 });
+    store.appendDraftPoint({ x: 5, y: 3 });
+    store.finishDraft();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("keeps its controls away from every other tool", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("brush");
+    expect(screen.queryByRole("button", { name: "Show all" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Straight" })).toBeNull();
+  });
+});

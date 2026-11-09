@@ -1,9 +1,12 @@
 # Splines — design and proposal
 
-**Status: proposal, not built.** Written to be reviewed before any code
-is cut. The open questions at the end are the ones I would want answered
-first; everything above them is a recommendation, not a decision already
-taken.
+**Status: built.** This was the proposal; it was reviewed, the seven
+questions in §13 were answered, and the tool exists. The answers, in
+order: Spline; last but one in the toolbar; `N`; the selection is killed
+like any other tool that does not use one; three presets; magenta while
+the tool is in hand and grey while it is not, a hairline in both; and
+rasterising stays a follow-up. Kept as the record of why the code looks
+the way it does -- see DONE.md for what was actually built.
 
 The ask, from TODO.md:
 
@@ -97,13 +100,13 @@ what you see is exactly what you can grab.
 **In the document, on the plate**: `plate.splines: Spline[]`.
 
 The alternative is preferences, alongside `showGrid`. That would be
-wrong. A guide is a fact about one composition — the arc *this* plate's
+wrong. A guide is a fact about one composition — the arc _this_ plate's
 figures stand on — not a setting the application is in. Opening a plate
 and finding the construction lines gone would be the same loss as
 opening it in the wrong font, which the ROADMAP already names as the
 most likely cause of real damage.
 
-What *is* a preference is whether they are shown: `prefs.showSplines`,
+What _is_ a preference is whether they are shown: `prefs.showSplines`,
 the way `showGrid` is.
 
 ---
@@ -114,14 +117,14 @@ This was written before the crop tool became a standing frame, and that
 change answers several of the mechanics here outright. Splines should
 follow it rather than invent a second way of doing the same thing.
 
-| Crop established | Splines take |
-| --- | --- |
-| `core/crop.ts` | A DOM-free geometry module that knows nothing about the editor: measurement, hit-testing, and the rules for moving the thing about. `core/spline.ts` is the same shape. |
-| `CropView` | The four numbers the viewport and the metrics come to between them. Splines need exactly these, so it is worth promoting to a shared `gridView` rather than copied. |
-| `state.crop` | A standing object drawn from state rather than from a drag -- "not a rectangle you get one attempt at". A spline is the same kind of thing, only there are several. |
-| `CropGrip` | A press resolves to what it took hold of before anything moves. `SplineGrip` is `{ point: i }`, `"curve"` or `"new"`. |
-| Pixel hit-testing | Already argued, in those words: a handle is chrome, the same size at 25% as at 1200%, so the cell it sits on says nothing about whether the pointer is on it. |
-| `PointerInfo.metrics` | Nothing to add. The gesture layer already receives what it needs to work in pixels. |
+| Crop established      | Splines take                                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/crop.ts`        | A DOM-free geometry module that knows nothing about the editor: measurement, hit-testing, and the rules for moving the thing about. `core/spline.ts` is the same shape. |
+| `CropView`            | The four numbers the viewport and the metrics come to between them. Splines need exactly these, so it is worth promoting to a shared `gridView` rather than copied.     |
+| `state.crop`          | A standing object drawn from state rather than from a drag -- "not a rectangle you get one attempt at". A spline is the same kind of thing, only there are several.     |
+| `CropGrip`            | A press resolves to what it took hold of before anything moves. `SplineGrip` is `{ point: i }`, `"curve"` or `"new"`.                                                   |
+| Pixel hit-testing     | Already argued, in those words: a handle is chrome, the same size at 25% as at 1200%, so the cell it sits on says nothing about whether the pointer is on it.           |
+| `PointerInfo.metrics` | Nothing to add. The gesture layer already receives what it needs to work in pixels.                                                                                     |
 
 ---
 
@@ -166,11 +169,11 @@ points, 1 gives the ordinary curve. Offered as three buttons rather than
 a slider, the way `NIBS` offers five whole nibs rather than a shape
 crossed with a size:
 
-| Button  | tension | What it is for                      |
-| ------- | ------- | ----------------------------------- |
-| Straight| 0       | Thirds, diagonals, a straight edge  |
-| Gentle  | 0.5     | A long shallow sweep                |
-| Smooth  | 1       | The default; an ordinary curve      |
+| Button   | tension | What it is for                     |
+| -------- | ------- | ---------------------------------- |
+| Straight | 0       | Thirds, diagonals, a straight edge |
+| Gentle   | 0.5     | A long shallow sweep               |
+| Smooth   | 1       | The default; an ordinary curve     |
 
 A **corner** point is a kink. The implementation is to split the point
 list into runs at every corner and spline each run on its own, with the
@@ -217,23 +220,24 @@ worse trade than the spline going without a digit. It keeps `N`.
 
 With no spline in hand:
 
-| Gesture                       | What happens                                  |
-| ----------------------------- | --------------------------------------------- |
-| Press on empty canvas         | Starts a new path at that point                |
-| Press on a curve              | Selects that spline and begins moving it whole |
-| Press on a point              | Selects it and begins dragging it              |
-| Alt-press on a point          | Deletes that point                             |
-| Alt-press on a curve          | Inserts a point there, and drags it            |
-| Double-click a point          | Toggles corner / smooth                        |
+| Gesture               | What happens                                   |
+| --------------------- | ---------------------------------------------- |
+| Press on empty canvas | Starts a new path at that point                |
+| Press on a curve      | Selects that spline and begins moving it whole |
+| Press on a point      | Selects it and begins dragging it              |
+| Alt-press on a point  | Deletes that point                             |
+| Alt-press on a curve  | Inserts a point there, and drags it            |
+| Double-click a point  | Toggles corner / smooth                        |
 
 While a path is being drawn:
 
-| Gesture                       | What happens                                  |
-| ----------------------------- | --------------------------------------------- |
-| Press                         | Appends a point; dragging before release places it |
-| Press on the first point      | Closes the path and finishes it                |
-| Double-click, `Enter`, `Esc`  | Finishes the path                              |
-| `Backspace`                   | Takes back the last point placed                |
+| Gesture                  | What happens                                       |
+| ------------------------ | -------------------------------------------------- |
+| Press                    | Appends a point; dragging before release places it |
+| Press on the first point | Closes the path and finishes it                    |
+| Double-click, `Enter`    | Finishes the path                                  |
+| `Esc`                    | Abandons it (changed after review)                 |
+| `Backspace`              | Takes back the last point placed                   |
 
 Three rules behind that table:
 
@@ -247,14 +251,14 @@ Three rules behind that table:
 
 Points are placed where the pointer is, to a fraction of a cell. Holding
 the accel key (`Cmd`/`Ctrl`) snaps the point to the nearest cell centre,
-for the cases where a guide really should be *on* a column.
+for the cases where a guide really should be _on_ a column.
 
 ### Keys
 
 - `Delete` removes the selected point; with no point selected but a
   spline selected, removes the whole spline. Only while the Spline tool
   is active — everywhere else `Delete` keeps meaning what it means.
-- `Escape` finishes a path in progress; otherwise deselects.
+- `Escape` abandons a path in progress; otherwise deselects.
 - `Enter` finishes a path in progress.
 
 `useKeyboard.ts` handles all three today, so each grows a guard at the
@@ -368,7 +372,7 @@ dozen numbers and should read as a dozen numbers in a diff.
 
 `FORMAT_VERSION` **stays at 1**. The reader is already defensive
 field-by-field, so a file without `splines` loads with none, and the
-version number exists to stop a *newer* file opening in an older build.
+version number exists to stop a _newer_ file opening in an older build.
 Bumping it would make every file this build writes unopenable by the
 last one, to protect a feature whose absence costs you some construction
 lines. Noted as a conscious trade: open a new plate in an old build,
@@ -395,28 +399,28 @@ than two points.
 
 ## 10. Files
 
-| File | Change |
-| --- | --- |
-| `src/core/spline.ts` | **new.** Model, Catmull-Rom sampler, hit-test, insert/delete point. DOM-free, so it runs in the `unit` project. |
-| `src/core/spline.test.ts` | **new.** |
-| `src/core/plate.ts` | `splines: Spline[]` on `Plate`; `createPlate`, `clonePlate`. |
-| `src/core/format.ts` | Serialise and deserialise the list. |
-| `src/core/history.ts` | The `splines` entry kind, in `undo`/`redo`. |
-| `src/core/ops.ts` | Translate points on crop. |
-| `src/state/types.ts` | `"spline"` in `ToolId` and `TOOLS`; three `DragState` variants; `draft` and `activeSpline` on `EditorState`; `showSplines` on `Preferences`. |
-| `src/state/store.ts` | ~10 methods (§11), plus the `splines` commit helper. |
-| `src/state/interactions.ts` | The gesture table in §5. |
-| `src/state/persistence.ts` | `showSplines`, defaulting true. |
-| `src/render/metrics.ts` | Promote `CropView` to a shared `gridView`. |
-| `src/render/preview.ts` | `drawSplines`. |
-| `src/render/renderer.ts` | Two `CHROME` colours. |
-| `src/ui/CanvasView.tsx` | Call `drawSplines`; a crosshair cursor for the tool. |
-| `src/ui/icons.tsx` | `TOOL_PIXELS.spline` — an S-curve with two nodes on it. |
-| `src/ui/ToolOptions.tsx` | The Spline segment, and its `COMMANDS` entry. |
-| `src/ui/MenuBar.tsx` | `View ▸ Show Splines`. |
-| `src/ui/useKeyboard.ts` | Guards on `Delete`, `Enter`, `Escape`. |
-| `src/ui/ShortcutsDialog.tsx` | The new keys. |
-| `README.md`, `ROADMAP.md`, `TODO.md`, `DONE.md` | The usual. |
+| File                                            | Change                                                                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/spline.ts`                            | **new.** Model, Catmull-Rom sampler, hit-test, insert/delete point. DOM-free, so it runs in the `unit` project.                              |
+| `src/core/spline.test.ts`                       | **new.**                                                                                                                                     |
+| `src/core/plate.ts`                             | `splines: Spline[]` on `Plate`; `createPlate`, `clonePlate`.                                                                                 |
+| `src/core/format.ts`                            | Serialise and deserialise the list.                                                                                                          |
+| `src/core/history.ts`                           | The `splines` entry kind, in `undo`/`redo`.                                                                                                  |
+| `src/core/ops.ts`                               | Translate points on crop.                                                                                                                    |
+| `src/state/types.ts`                            | `"spline"` in `ToolId` and `TOOLS`; three `DragState` variants; `draft` and `activeSpline` on `EditorState`; `showSplines` on `Preferences`. |
+| `src/state/store.ts`                            | ~10 methods (§11), plus the `splines` commit helper.                                                                                         |
+| `src/state/interactions.ts`                     | The gesture table in §5.                                                                                                                     |
+| `src/state/persistence.ts`                      | `showSplines`, defaulting true.                                                                                                              |
+| `src/render/metrics.ts`                         | Promote `CropView` to a shared `gridView`.                                                                                                   |
+| `src/render/preview.ts`                         | `drawSplines`.                                                                                                                               |
+| `src/render/renderer.ts`                        | Two `CHROME` colours.                                                                                                                        |
+| `src/ui/CanvasView.tsx`                         | Call `drawSplines`; a crosshair cursor for the tool.                                                                                         |
+| `src/ui/icons.tsx`                              | `TOOL_PIXELS.spline` — an S-curve with two nodes on it.                                                                                      |
+| `src/ui/ToolOptions.tsx`                        | The Spline segment, and its `COMMANDS` entry.                                                                                                |
+| `src/ui/MenuBar.tsx`                            | `View ▸ Show Splines`.                                                                                                                       |
+| `src/ui/useKeyboard.ts`                         | Guards on `Delete`, `Enter`, `Escape`.                                                                                                       |
+| `src/ui/ShortcutsDialog.tsx`                    | The new keys.                                                                                                                                |
+| `README.md`, `ROADMAP.md`, `TODO.md`, `DONE.md` | The usual.                                                                                                                                   |
 
 Nothing above is a rewrite of anything. The largest single piece is
 `core/spline.ts`, which is self-contained maths with no dependencies on
@@ -449,16 +453,16 @@ options, as `ToolOptions` already insists.
 
 ## 11. Tests
 
-| Where | What |
-| --- | --- |
-| `core/spline.test.ts` | Curve passes through its control points; closed paths wrap; corners kink; tension 0 is the polyline exactly; aspect correction changes the samples as expected; hit-test picks the nearest point over the nearest segment; insertion lands at the right index; a two-point spline degenerates to a line. |
-| `core/format.test.ts` | Round-trip; a file with no `splines`; malformed points dropped; coordinates clamped. |
-| `core/history.test.ts` | Undo and redo of a `splines` entry; interleaved with cell edits. |
-| `core/ops.test.ts` | Crop translates points; resize does not. |
-| `state/interactions.test.ts` | Every row of the gesture table in §5. |
-| `render/renderer.test.ts` | `drawSplines` against the stub context: the hairline goes down twice, points only while the tool is active. |
-| `ui/ToolOptions.dom.test.tsx` | The segment appears, disables, and drives the store. |
-| `e2e/smoke.spec.ts` | Draw a guide, drag a point, export a PNG, confirm the export is unchanged by the guide's presence. |
+| Where                         | What                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/spline.test.ts`         | Curve passes through its control points; closed paths wrap; corners kink; tension 0 is the polyline exactly; aspect correction changes the samples as expected; hit-test picks the nearest point over the nearest segment; insertion lands at the right index; a two-point spline degenerates to a line. |
+| `core/format.test.ts`         | Round-trip; a file with no `splines`; malformed points dropped; coordinates clamped.                                                                                                                                                                                                                     |
+| `core/history.test.ts`        | Undo and redo of a `splines` entry; interleaved with cell edits.                                                                                                                                                                                                                                         |
+| `core/ops.test.ts`            | Crop translates points; resize does not.                                                                                                                                                                                                                                                                 |
+| `state/interactions.test.ts`  | Every row of the gesture table in §5.                                                                                                                                                                                                                                                                    |
+| `render/renderer.test.ts`     | `drawSplines` against the stub context: the hairline goes down twice, points only while the tool is active.                                                                                                                                                                                              |
+| `ui/ToolOptions.dom.test.tsx` | The segment appears, disables, and drives the store.                                                                                                                                                                                                                                                     |
+| `e2e/smoke.spec.ts`           | Draw a guide, drag a point, export a PNG, confirm the export is unchanged by the guide's presence.                                                                                                                                                                                                       |
 
 That last one is the test that matters most, because "never reaches the
 export" is the promise the whole feature rests on.
@@ -501,7 +505,9 @@ Easy, speculative, and nobody has wanted it yet.
    session lives in enough to displace `select` from the numbers?
 3. **`N` for the letter.** Free, mnemonic for "node", unclaimed by
    anything. Happy with it?
-4. **Does a selection survive picking up the Spline tool?** `types.ts`
+4. **Does a selection survive picking up the Spline tool?** _(Answered:
+   no -- it is killed, like every other tool that does not use one.)_
+   `types.ts`
    says a selection dies under any tool that is not Select, Lasso or
    Pan, because leaving the ants crawling promises that the next thing
    drawn will be about that rectangle. The Spline tool draws no cells
@@ -510,7 +516,9 @@ Easy, speculative, and nobody has wanted it yet.
    wrote deliberately.
 5. **Three curve presets, or a tension number?** Presets follow the nib
    precedent; a number is more honest about what it is.
-6. **Magenta.** It is the only strong colour not already spoken for, but
+6. **Magenta.** _(Answered: magenta while the tool is active, grey while
+   it is not, and a hairline in both.)_ It is the only strong colour not
+   already spoken for, but
    it is loud over a monochrome plate. Grey — the border guide's colour,
    at a different dash — would be quieter and harder to pick out.
 7. **Rasterising.** §12 parks "stroke along this guide" as a follow-up.

@@ -257,6 +257,16 @@ export function ViewPanel(): React.ReactElement {
           />
           Guides
         </label>
+        <label title="Show the construction lines under the other tools">
+          <input
+            type="checkbox"
+            checked={prefs.showSplines}
+            onChange={() => {
+              store.toggleSplines();
+            }}
+          />
+          Splines
+        </label>
       </div>
     </Panel>
   );

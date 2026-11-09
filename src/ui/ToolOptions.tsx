@@ -23,6 +23,7 @@ import { cropChangesCanvas } from "@/core/crop";
 import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
+import { MIN_SPLINE_POINTS, TENSIONS } from "@/core/spline";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -94,7 +95,10 @@ interface ToolCommand {
 }
 
 /** What a command is allowed to ask about in deciding whether it applies. */
-type CommandState = Pick<EditorState, "selection" | "drag" | "crop" | "plate">;
+type CommandState = Pick<
+  EditorState,
+  "selection" | "drag" | "crop" | "plate" | "draft" | "activeSpline"
+>;
 
 /** Whether the crop frame would leave a canvas different from this one. */
 function cropIsLive(state: CommandState): boolean {
@@ -135,6 +139,25 @@ const COMMANDS: Record<ToolId, readonly ToolCommand[]> = {
   select: SELECTION_COMMANDS,
   lasso: SELECTION_COMMANDS,
   dropper: NO_COMMANDS,
+  spline: [
+    {
+      name: "Delete",
+      hint: "Remove the guide being worked on (Delete)",
+      enabled: (state) => state.draft !== null || state.activeSpline !== null,
+      run: (store) => {
+        const target = store.targetSpline();
+        if (target) store.deleteSpline(target.id);
+      },
+    },
+    {
+      name: "Clear all",
+      hint: "Remove every guide on the plate",
+      enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
+      run: (store) => {
+        store.clearSplines();
+      },
+    },
+  ],
   crop: [
     {
       name: "Apply",
@@ -224,8 +247,20 @@ export function ToolOptions(): React.ReactElement {
     drag,
     crop,
     plate,
+    draft,
+    activeSpline,
+    splineTension,
   } = useEditor();
   const store = useStore();
+
+  /*
+   * The guide the controls are about: the one being drawn, else the one
+   * selected. Curve is live whether or not there is one, because it also
+   * says what the next guide drawn will be; Path needs a guide with
+   * enough points for closing it to mean anything.
+   */
+  const target = tool === "spline" ? store.targetSpline() : null;
+  const closable = target !== null && target.points.length > MIN_SPLINE_POINTS;
 
   const channels = writableChannels(tool);
   const shape = shapeFor(tool);
@@ -341,6 +376,81 @@ export function ToolOptions(): React.ReactElement {
         </>
       ) : null}
 
+      {tool === "spline" ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="curve-label">
+            Curve
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="curve-label">
+            {TENSIONS.map((preset) => (
+              <button
+                key={preset.name}
+                type="button"
+                className="tool-options-button"
+                aria-pressed={(target?.tension ?? splineTension) === preset.value}
+                title={preset.hint}
+                onClick={() => {
+                  store.setSplineTension(preset.value);
+                }}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </fieldset>
+          <Separator />
+          <span className="tool-options-label" id="path-label">
+            Path
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="path-label">
+            {[
+              { closed: false, name: "Open", hint: "The curve stops at its last point" },
+              { closed: true, name: "Closed", hint: "The last point joins back to the first" },
+            ].map((option) => (
+              <button
+                key={option.name}
+                type="button"
+                className="tool-options-button"
+                aria-pressed={target !== null && target.closed === option.closed}
+                disabled={!closable}
+                title={option.hint}
+                onClick={() => {
+                  if (target) store.setSplineClosed(target.id, option.closed);
+                }}
+              >
+                {option.name}
+              </button>
+            ))}
+          </fieldset>
+        </>
+      ) : null}
+
+      {tool === "spline" ? (
+        <>
+          <Separator />
+          {/*
+           * The one switch here that is about seeing rather than drawing.
+           *
+           * It belongs on this bar because this is the tool whose work it
+           * is about -- and it is a toggle rather than a command, because
+           * it says what the canvas is showing rather than doing anything
+           * to the plate. The same switch as View > Show Splines; there
+           * is only one of it.
+           */}
+          <button
+            type="button"
+            className="tool-options-button"
+            aria-pressed={prefs.showSplines}
+            title="Show every guide on the plate, under every tool"
+            onClick={() => {
+              store.toggleSplines();
+            }}
+          >
+            Show all
+          </button>
+        </>
+      ) : null}
+
       {/*
        * How a block lands. The same preference Edit > Paste uses, and it
        * keeps its place in that menu: Ctrl+V works under any tool, so its
@@ -395,7 +505,16 @@ export function ToolOptions(): React.ReactElement {
                 type="button"
                 className="tool-options-button"
                 title={command.hint}
-                disabled={command.enabled?.({ selection, drag, crop, plate }) === false}
+                disabled={
+                  command.enabled?.({
+                    selection,
+                    drag,
+                    crop,
+                    plate,
+                    draft,
+                    activeSpline,
+                  }) === false
+                }
                 onClick={() => {
                   command.run(store);
                 }}

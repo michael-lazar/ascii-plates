@@ -13,6 +13,7 @@ import {
   splineAt,
   splinePoint,
   splinePolyline,
+  splineTail,
   translateSpline,
   viewToCell,
 } from "@/core/spline";
@@ -179,6 +180,56 @@ describe("splinePolyline", () => {
     const short = splinePolyline(createSpline([at(0, 0), at(2, 1)]), VIEW);
     const long = splinePolyline(createSpline([at(0, 0), at(40, 20)]), VIEW);
     expect(long.length).toBeGreaterThan(short.length);
+  });
+});
+
+describe("splineTail", () => {
+  it("runs from the last point placed to the one in prospect", () => {
+    const spline = createSpline([at(1, 1), at(5, 3)]);
+    const tail = splineTail(spline, { x: 9, y: 1 }, VIEW);
+    expect(tail[0]).toEqual({ x: 5, y: 3 });
+    expect(tail.at(-1)).toEqual({ x: 9, y: 1 });
+  });
+
+  it("is the segment the finished curve would really have", () => {
+    const spline = createSpline([at(1, 1), at(5, 3)]);
+    const to = { x: 9, y: 1 };
+    const tail = splineTail(spline, to, VIEW);
+
+    // The same three points, splined whole: the stretch after the second
+    // control point has to match what the preview promised.
+    const whole = splinePolyline(createSpline([at(1, 1), at(5, 3), at(9, 1)]), VIEW);
+    const from = whole.findIndex((p) => Math.abs(p.x - 5) < 1e-9 && Math.abs(p.y - 3) < 1e-9);
+    expect(whole.slice(from)).toEqual(tail);
+  });
+
+  it("begins at a corner, which is where the curve breaks", () => {
+    const kinked = createSpline([at(1, 1), at(5, 3, true)]);
+    const smooth = createSpline([at(1, 1), at(5, 3)]);
+    const to = { x: 9, y: 1 };
+    // Past a corner the stretch is a plain run of two, so it is straight.
+    for (const sample of splineTail(kinked, to, VIEW)) {
+      expect(offLine(sample, { x: 5, y: 3 }, to)).toBeLessThan(1e-9);
+    }
+    const bow = Math.max(
+      ...splineTail(smooth, to, VIEW).map((s) => offLine(s, { x: 5, y: 3 }, to)),
+    );
+    expect(bow).toBeGreaterThan(0.1);
+  });
+
+  it("is a straight run from the only point there is", () => {
+    const spline = createSpline([at(2, 2), at(2, 2)]);
+    spline.points = [splinePoint(2, 2)];
+    const tail = splineTail(spline, { x: 8, y: 5 }, VIEW);
+    for (const sample of tail) {
+      expect(offLine(sample, { x: 2, y: 2 }, { x: 8, y: 5 })).toBeLessThan(1e-9);
+    }
+  });
+
+  it("has nothing to say about a path with no points", () => {
+    const spline = createSpline([at(1, 1), at(2, 2)]);
+    spline.points = [];
+    expect(splineTail(spline, { x: 4, y: 4 }, VIEW)).toEqual([]);
   });
 });
 

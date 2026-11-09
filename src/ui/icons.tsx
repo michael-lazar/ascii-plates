@@ -364,6 +364,31 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
    * Two printer-s corner marks, offset and overshooting. The only
    * asymmetric form in the row, and unmistakable under blur.
    */
+  /**
+   * A curve with its control points on it.
+   *
+   * The points are the whole of what distinguishes a spline from a
+   * squiggle: they say the line can be taken hold of. Drawn hollow, the
+   * way they are drawn on the canvas.
+   */
+  spline: [
+    "................",
+    "................",
+    "................",
+    ".......KKKK.....",
+    "......PKWWKP....",
+    ".....PPKWWKP....",
+    "....PPPKKKKPP...",
+    "....PP.....PPP..",
+    "...PPP......PP..",
+    "...PP.......PP..",
+    "...PP.......KKKK",
+    ".KKKK.......KWWK",
+    ".KWWK.......KWWK",
+    ".KWWK.......KKKK",
+    ".KKKK...........",
+    "................",
+  ],
   crop: [
     "................",
     "...KK...........",

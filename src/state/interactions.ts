@@ -33,7 +33,14 @@ import {
   translateSelection,
 } from "@/core/selection";
 import { shapeRect, shapeStrokePoints } from "@/core/shapes";
-import type { CellMetrics } from "@/render/metrics";
+import {
+  type Spline,
+  type SplineGrip,
+  type SplinePoint,
+  splineAt,
+  viewToCell,
+} from "@/core/spline";
+import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
 import type { Point } from "@/state/types";
 
@@ -216,6 +223,11 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
+    case "spline": {
+      splinePress(store, info);
+      return;
+    }
+
     case "crop": {
       // The frame is taken hold of in pixels rather than in cells: a
       // handle is chrome, the same size at every zoom, so the cell it
@@ -249,6 +261,9 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
 
   // The coordinate readout follows the pointer whether or not a drag is on.
   store.setHover(inPlate(info.cell, plate.width, plate.height) ? info.cell : null);
+  // And the guides follow it to the pixel, which is what the path
+  // trailing the pointer and the handle under it are drawn from.
+  if (state.tool === "spline") store.setSplinePointer(splineTarget(info, state.viewport));
 
   const drag = store.getState().drag;
   if (!drag) return;
@@ -315,6 +330,22 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
           info.shiftKey,
         ),
       });
+      return;
+    }
+
+    case "spline": {
+      const to = splineTarget(info, state.viewport);
+      const dx = to.x - drag.from.x;
+      const dy = to.y - drag.from.y;
+      if (drag.grip.kind === "point") {
+        const origin = drag.origin[drag.grip.index];
+        if (!origin) return;
+        store.dragSplinePoint(drag.id, drag.grip.index, constrain(origin, dx, dy, info.shiftKey));
+        return;
+      }
+      // The curve itself was grabbed, so the whole guide travels.
+      const held = constrain({ x: 0, y: 0 }, dx, dy, info.shiftKey);
+      store.dragSpline(drag.id, drag.origin, held.x, held.y);
       return;
     }
 
@@ -467,12 +498,168 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
+    case "spline": {
+      store.set({ drag: null });
+      // A draft is not in the document, so there is nothing to commit for
+      // one; everything else closes the step it opened on the press.
+      if (drag.label !== "") store.endSplineEdit(drag.label);
+      return;
+    }
+
     case "crop":
       // Nothing to settle: every crop grip has been moving the frame as it
       // went, and the frame it leaves behind is the frame.
       store.set({ drag: null });
       return;
   }
+}
+
+/**
+ * Where a press landed, in fractional cells.
+ *
+ * Fractional because a guide does not sit on the grid -- a curve through
+ * cell centres is a curve nobody drew. The accel key snaps to the middle
+ * of a cell, for the guides that really should be on a column.
+ */
+function splineTarget(info: PointerInfo, viewport: Viewport): Point {
+  const at = viewToCell(info.px, info.py, gridView(info.metrics, viewport));
+  if (!info.accelKey) return at;
+  return { x: Math.floor(at.x) + 0.5, y: Math.floor(at.y) + 0.5 };
+}
+
+/** Shift holds a drag to the row or the column it set out along. */
+function constrain(origin: Point, dx: number, dy: number, shift: boolean): Point {
+  if (!shift) return { x: origin.x + dx, y: origin.y + dy };
+  return Math.abs(dx) >= Math.abs(dy)
+    ? { x: origin.x + dx, y: origin.y }
+    : { x: origin.x, y: origin.y + dy };
+}
+
+/**
+ * A press with the Spline tool in hand.
+ *
+ * Three rules, and the whole table falls out of them. Press-and-drag
+ * always places and then adjusts, so a point is held by the pointer until
+ * release whether it is new or was already there. Alt is the structural
+ * modifier, as it is in the selection tools: it adds a point where there
+ * is none and takes one away where there is one. And a press on nothing
+ * starts a path, because that is the only thing it could mean.
+ */
+function splinePress(store: EditorStore, info: PointerInfo): void {
+  const state = store.getState();
+  const view = gridView(info.metrics, state.viewport);
+  const at = splineTarget(info, state.viewport);
+  // So the path trails the pointer from the press rather than from the
+  // first move after it.
+  store.setSplinePointer(at);
+
+  // A path in hand takes every press until it is finished.
+  const draft = state.draft;
+  if (draft) {
+    const first = draft.points[0];
+    const grip = first ? pointGrip(draft, info, view) : null;
+    // Back on the first point: the path closes and that finishes it.
+    if (grip === 0 && draft.points.length >= 3) {
+      store.finishDraft(true);
+      return;
+    }
+    const index = store.appendDraftPoint(at);
+    beginSplineDrag(store, draft.id, { kind: "point", index }, at, "");
+    return;
+  }
+
+  const grab = splineAt(state.plate.splines, info.px, info.py, view);
+
+  if (info.altKey) {
+    if (!grab) return;
+    if (grab.grip.kind === "point") {
+      store.deleteSplinePoint(grab.id, grab.grip.index);
+      return;
+    }
+    // A press on the curve with alt held puts a point there, and carries
+    // it: inserting one and then having to find it again to move it is
+    // two gestures for what is plainly one.
+    store.beginSplineEdit();
+    store.insertSplinePoint(grab.id, grab.grip.index, at);
+    beginSplineDrag(store, grab.id, { kind: "point", index: grab.grip.index }, at, "Add point");
+    return;
+  }
+
+  if (!grab) {
+    const id = store.startDraft(at);
+    beginSplineDrag(store, id, { kind: "point", index: 0 }, at, "");
+    return;
+  }
+
+  store.selectSpline(grab.id, grab.grip.kind === "point" ? grab.grip.index : null);
+  store.beginSplineEdit();
+  beginSplineDrag(
+    store,
+    grab.id,
+    grab.grip,
+    at,
+    grab.grip.kind === "point" ? "Move point" : "Move spline",
+  );
+}
+
+/**
+ * A double-click with the Spline tool in hand.
+ *
+ * Two meanings, told apart by whether a path is being drawn. Mid-path it
+ * ends the path, which is the gesture every pen tool ends one with and
+ * the only way to stop drawing without reaching for a key. Otherwise it
+ * kinks the point under it, so a corner can be made without a modifier
+ * and without a trip to the options bar.
+ */
+export function splineDoubleClick(store: EditorStore, info: PointerInfo): void {
+  const state = store.getState();
+  if (state.tool !== "spline") return;
+
+  if (state.draft) {
+    // The two presses of the pair each placed a point, one on top of the
+    // other, so the second comes back off before the path lands.
+    store.popDraftPoint();
+    store.finishDraft();
+    return;
+  }
+
+  const grab = splineAt(
+    state.plate.splines,
+    info.px,
+    info.py,
+    gridView(info.metrics, state.viewport),
+  );
+  if (grab?.grip.kind !== "point") return;
+  store.toggleSplineCorner(grab.id, grab.grip.index);
+}
+
+/** Which control point of a guide a press landed on, or null. */
+function pointGrip(spline: Spline, info: PointerInfo, view: GridView): number | null {
+  const grab = splineAt([spline], info.px, info.py, view);
+  return grab?.grip.kind === "point" ? grab.grip.index : null;
+}
+
+/**
+ * Open the drag, carrying the points as they stand.
+ *
+ * From the points the press found rather than from the ones in front of
+ * it at each move, so a drag that doubles back lands exactly where it
+ * started -- the same reason the crop frame and the pan carry an origin.
+ */
+function beginSplineDrag(
+  store: EditorStore,
+  id: string,
+  grip: SplineGrip,
+  from: Point,
+  label: string,
+): void {
+  const spline =
+    store.getState().draft?.id === id
+      ? store.getState().draft
+      : store.getState().plate.splines.find((s) => s.id === id);
+  if (!spline) return;
+  const origin: SplinePoint[] = spline.points.map((p) => ({ ...p }));
+  store.set({ drag: { kind: "spline", id, grip, from, origin, label } });
 }
 
 /**
@@ -519,6 +706,7 @@ export function cancelDrag(store: EditorStore): void {
   store.cancelStroke();
   // A crop drag has been moving the frame as it went, so backing out of
   // one means putting the frame back where the press found it.
+  if (drag.kind === "spline") store.cancelSplineEdit();
   store.set({ drag: null, ...(drag.kind === "crop" ? { crop: drag.before } : {}) });
 }
 

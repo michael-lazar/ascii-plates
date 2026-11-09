@@ -43,6 +43,10 @@ class Recorder implements Canvas2D {
   private dash: number[] = [];
 
   beginPath(): void {}
+  closePath(): void {}
+  fill(): void {
+    this.calls.push({ op: "fill", args: [], style: this.fillStyle });
+  }
   stroke(): void {
     this.calls.push({
       op: "stroke",

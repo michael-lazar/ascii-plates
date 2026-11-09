@@ -24,6 +24,7 @@ export function defaultPreferences(): Preferences {
     font: { ...DEFAULT_FONT },
     showGrid: false,
     showGuides: true,
+    showSplines: true,
     hotkeySets: sets,
     activeHotkeySetId: sets[0]!.id,
     recentChars: [],
@@ -132,6 +133,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     font: clampFont({ ...defaults.font, ...(obj.font as object) }),
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
+    showSplines: typeof obj.showSplines === "boolean" ? obj.showSplines : defaults.showSplines,
     hotkeySets,
     activeHotkeySetId: hotkeySets[Math.max(0, activeIndex)]?.id ?? hotkeySets[0]!.id,
     recentChars: Array.isArray(obj.recentChars)

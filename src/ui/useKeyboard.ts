@@ -36,6 +36,31 @@ function isTypedCharacter(event: KeyboardEvent): boolean {
   return [...event.key].length === 1;
 }
 
+/**
+ * What Delete and Backspace do under the Spline tool.
+ *
+ * The same thing, which is not a convenience: on a Mac keyboard the key
+ * labelled Delete is the one that sends Backspace, and forward delete is
+ * Fn and that key. A tool whose only destructive key was the one most
+ * keyboards do not have is a tool nothing can be deleted in.
+ *
+ * Mid-path it takes back the point just placed. Otherwise it removes
+ * whatever is selected: the point, or the whole guide when the guide was
+ * taken hold of by its curve rather than by one of its handles.
+ */
+function removeFromSpline(store: EditorStore): void {
+  const state = store.getState();
+  if (state.draft) {
+    store.popDraftPoint();
+    return;
+  }
+  const target = store.targetSpline();
+  if (!target) return;
+  const point = state.activeSpline?.point;
+  if (point === null || point === undefined) store.deleteSpline(target.id);
+  else store.deleteSplinePoint(target.id, point);
+}
+
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -139,6 +164,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // not been applied, so there is nothing to undo there either.
           if (state.floating) store.cancelFloating();
           else if (state.drag) cancelDrag(store);
+          // A path in hand is abandoned, because that is what this key
+          // means everywhere else here: it cancels the gesture in flight.
+          // Enter and a double-click are how one is finished instead.
+          else if (state.draft) store.cancelDraft();
           else if (state.crop) store.resetCrop();
           else store.clearSelection();
           return;
@@ -155,17 +184,32 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             return;
           }
+          if (state.draft) {
+            event.preventDefault();
+            store.finishDraft();
+            return;
+          }
           event.preventDefault();
           store.setCursor(state.cursor.x, state.cursor.y + 1);
           return;
 
         case "Backspace":
           event.preventDefault();
-          store.backspace();
+          // Under the Spline tool this is the delete key, because on a
+          // Mac it is the one so labelled. Everywhere else it is still
+          // the key that erases a cell and steps back.
+          if (state.tool === "spline") removeFromSpline(store);
+          else store.backspace();
           return;
 
         case "Delete":
           event.preventDefault();
+          // Under the Spline tool this is about the guide in hand. Under
+          // every other tool it still clears cells.
+          if (state.tool === "spline") {
+            removeFromSpline(store);
+            return;
+          }
           if (state.selection) store.deleteSelection();
           else store.deleteAtCursor();
           return;

@@ -1,37 +1,27 @@
-/**
- * The tool cursor's outline.
- *
- * It is the only thing on the canvas that says where a stroke will go, so
- * what it is right about matters: it traces the cells the mark will cover
- * and not the block the nib was cut from. With a double-width brush those
- * are not the same, because a glyph only starts on every second column.
- */
-
 import { describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
-import { type Cell, EMPTY } from "@/core/grid";
-import type { Nib } from "@/core/nib";
+import type { Cell } from "@/core/grid";
+import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
-import { activeLayer, createPlate } from "@/core/plate";
-import { selectAll } from "@/core/selection";
+import { createPlate } from "@/core/plate";
+import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
-import { measureCell, type TextMeasurer } from "@/render/metrics";
-import { drawToolCursor, type PreviewContext, type ToolCursor } from "@/render/preview";
-import type { Canvas2D } from "@/render/renderer";
+import { measureCell } from "@/render/metrics";
+import {
+  drawSplines,
+  drawToolCursor,
+  type PreviewContext,
+  type SplineChrome,
+  type ToolCursor,
+} from "@/render/preview";
+import { type Canvas2D, CHROME } from "@/render/renderer";
 
-const MEASURER: TextMeasurer = { font: "", measureText: () => ({ width: 10 }) };
-const METRICS = measureCell(
-  { family: "mono", size: 10, letterSpacing: 0, lineHeight: 2 },
-  MEASURER,
-);
+const METRICS = measureCell({ family: "monospace", size: 16, letterSpacing: 0, lineHeight: 1.2 });
 
-/** Records the outline's path and the glyphs ghosted inside it. */
-class Recorder {
-  xs: number[] = [];
-  ys: number[] = [];
-  glyphs = 0;
-
-  canvas = { width: 400, height: 400 };
+/** Records the marks a preview makes, so it can be drawn without a DOM. */
+class Recorder implements Canvas2D {
+  canvas = { width: 200, height: 100 };
+  calls: Array<{ op: string; style: string; lineWidth: number }> = [];
   fillStyle = "";
   strokeStyle = "";
   lineWidth = 1;
@@ -42,78 +32,261 @@ class Recorder {
   textAlign: CanvasTextAlign = "start";
   textBaseline: CanvasTextBaseline = "alphabetic";
 
+  /** Every point a path has been taken through, for the marks that trace one. */
+  xs: number[] = [];
+  ys: number[] = [];
+  /** How many glyphs were ghosted, which only the tool cursor draws. */
+  glyphs = 0;
+
+  private note(op: string, style: string) {
+    this.calls.push({ op, style, lineWidth: this.lineWidth });
+  }
+
   save(): void {}
   restore(): void {}
-  beginPath(): void {}
-  stroke(): void {}
-  setLineDash(): void {}
   clearRect(): void {}
-  fillRect(): void {}
-  strokeRect(): void {}
+  fillRect(): void {
+    this.note("fillRect", this.fillStyle);
+  }
+  strokeRect(): void {
+    this.note("strokeRect", this.strokeStyle);
+  }
   fillText(): void {
     this.glyphs++;
   }
+  beginPath(): void {}
+  closePath(): void {}
   moveTo(x: number, y: number): void {
-    this.mark(x, y);
+    this.at(x, y);
   }
   lineTo(x: number, y: number): void {
-    this.mark(x, y);
+    this.at(x, y);
   }
+  stroke(): void {
+    this.note("stroke", this.strokeStyle);
+  }
+  fill(): void {
+    this.note("fill", this.fillStyle);
+  }
+  setLineDash(): void {}
 
-  private mark(x: number, y: number): void {
+  private at(x: number, y: number): void {
     this.xs.push(x);
     this.ys.push(y);
   }
 
-  /** How many columns the outline spans, which is what it promises. */
+  /** Every op drawn in one colour. */
+  inColour(style: string): string[] {
+    return this.calls.filter((c) => c.style === style).map((c) => c.op);
+  }
+
+  /** How many cells across the path drawn so far reaches. */
   columns(): number {
     return Math.round((Math.max(...this.xs) - Math.min(...this.xs)) / METRICS.cellWidth);
   }
 
-  /** How many rows it spans. */
+  /** And how many down. */
   rows(): number {
     return Math.round((Math.max(...this.ys) - Math.min(...this.ys)) / METRICS.cellHeight);
   }
 }
 
 function context(): PreviewContext {
-  const plate = createPlate(24, 16);
-  const blank: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
+  const plate = createPlate(20, 10);
+  const blank = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
   return {
-    theme: getTheme("vga"),
+    theme: getTheme(plate.themeId),
     metrics: METRICS,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
-    pixelRatio: 1,
-    paint: {
-      plate,
-      layerId: activeLayer(plate).id,
-      selection: selectAll(plate.width, plate.height),
-    },
+    paint: { plate, layerId: plate.activeLayerId, selection: null },
     cellFor: () => blank,
     under: () => blank,
     shapeStyle: "outline",
-    nib: { width: 1, height: 1, shape: "square" },
-    pasteMode: "over",
+    nib: SINGLE_CELL,
+    pasteMode: "transparent",
   };
 }
 
-function outline(nib: Nib, char: string): Recorder {
-  const ctx = new Recorder();
-  const cell: Cell = { char, fg: 1, bg: 2 };
-  const base = context();
-  const cursor: ToolCursor = {
-    x: 10,
-    y: 8,
-    span: char === "a" ? 1 : 2,
-    cell,
-    nib,
-    phase: EMPTY_PHASE,
+function chrome(overrides: Partial<SplineChrome> = {}): SplineChrome {
+  resetSplineIds();
+  return {
+    splines: [createSpline([splinePoint(2, 2), splinePoint(9, 5), splinePoint(16, 2)])],
+    draft: null,
+    activeId: null,
+    activePoint: null,
+    editing: false,
+    pointer: null,
+    ...overrides,
   };
-  drawToolCursor(ctx as unknown as Canvas2D, cursor, { ...base, cellFor: () => cell });
-  return ctx;
 }
 
-describe("the tool cursor", () => {
+describe("drawSplines", () => {
+  it("draws nothing at all when there are no guides", () => {
+    const ctx = new Recorder();
+    drawSplines(ctx, chrome({ splines: [] }), context());
+    expect(ctx.calls).toEqual([]);
+  });
+
+  it("is a grey hairline under the other tools, with no handles", () => {
+    const ctx = new Recorder();
+    drawSplines(ctx, chrome(), context());
+
+    expect(ctx.inColour(CHROME.splineIdle)).toEqual(["stroke"]);
+    // No underlay and no control points: a guide being drawn along should
+    // be the least insistent mark on the canvas.
+    expect(ctx.inColour(CHROME.splineAlt)).toEqual([]);
+    expect(ctx.inColour(CHROME.spline)).toEqual([]);
+    expect(ctx.calls.every((c) => c.lineWidth <= 1)).toBe(true);
+  });
+
+  it("goes magenta with handles once the tool is in hand", () => {
+    const ctx = new Recorder();
+    drawSplines(ctx, chrome({ editing: true }), context());
+
+    const magenta = ctx.inColour(CHROME.spline);
+    expect(magenta[0]).toBe("stroke");
+    // Three points, each a filled square with an outline.
+    expect(magenta.filter((op) => op === "strokeRect")).toHaveLength(3);
+    expect(ctx.inColour(CHROME.splineIdle)).toEqual([]);
+  });
+
+  it("lays white under the curve only while it is being worked on", () => {
+    const ctx = new Recorder();
+    drawSplines(ctx, chrome({ editing: true }), context());
+    const underlay = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.splineAlt);
+    expect(underlay?.lineWidth).toBe(2);
+  });
+
+  it("keeps the curve itself one pixel wide", () => {
+    const ctx = new Recorder();
+    drawSplines(ctx, chrome({ editing: true }), context());
+    const curve = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.spline);
+    expect(curve?.lineWidth).toBe(1);
+  });
+
+  it("fills the handles of the active guide and outlines the rest", () => {
+    const idle = new Recorder();
+    const live = chrome({ editing: true });
+    drawSplines(idle, live, context());
+    // Nothing selected: the handles are hollow, so white is their fill.
+    expect(idle.inColour(CHROME.splineAlt)).toContain("fillRect");
+
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...live, activeId: live.splines[0]!.id }, context());
+    expect(ctx.inColour(CHROME.spline)).toContain("fillRect");
+  });
+
+  it("rings the point in hand", () => {
+    const base = chrome({ editing: true });
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...base, activeId: base.splines[0]!.id, activePoint: 1 }, context());
+    // The ring is the only white outline drawn over a filled handle.
+    expect(ctx.inColour(CHROME.splineAlt)).toContain("strokeRect");
+  });
+
+  it("draws a corner as a diamond rather than a square", () => {
+    const spline = createSpline([splinePoint(2, 2), splinePoint(9, 5, true), splinePoint(16, 2)]);
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...chrome({ editing: true }), splines: [spline] }, context());
+    // Two squares and one path that is filled and stroked.
+    expect(ctx.calls.filter((c) => c.op === "fillRect")).toHaveLength(2);
+    expect(ctx.calls.filter((c) => c.op === "fill")).toHaveLength(1);
+  });
+
+  it("draws the path being drawn alongside the ones already placed", () => {
+    const draft = createSpline([splinePoint(1, 8), splinePoint(6, 9)]);
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...chrome({ editing: true }), draft }, context());
+    // Two curves, each with an underlay.
+    expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(4);
+  });
+
+  it("trails the pointer with a dashed stretch while a path is being drawn", () => {
+    const draft = createSpline([splinePoint(1, 8), splinePoint(6, 9)]);
+    const without = new Recorder();
+    drawSplines(without, { ...chrome({ editing: true }), draft }, context());
+
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...chrome({ editing: true }), draft, pointer: { x: 12, y: 6 } }, context());
+
+    // One more curve than before, drawn in the two inks the rest uses.
+    const strokes = (r: Recorder) => r.calls.filter((c) => c.op === "stroke").length;
+    expect(strokes(ctx)).toBe(strokes(without) + 2);
+  });
+
+  it("trails nothing when no path is being drawn", () => {
+    const ctx = new Recorder();
+    const plain = new Recorder();
+    drawSplines(ctx, chrome({ editing: true, pointer: { x: 12, y: 6 } }), context());
+    drawSplines(plain, chrome({ editing: true }), context());
+    expect(ctx.calls.length).toBe(plain.calls.length);
+  });
+
+  it("grows the handle under the pointer", () => {
+    const base = chrome({ editing: true });
+    const point = base.splines[0]!.points[1]!;
+
+    const away = new Recorder();
+    drawSplines(away, { ...base, pointer: { x: 0, y: 0 } }, context());
+    const over = new Recorder();
+    drawSplines(over, { ...base, pointer: { x: point.x, y: point.y } }, context());
+
+    // Nothing selected, so a hollow handle; the one under the pointer
+    // fills in the guide's own colour instead.
+    expect(away.inColour(CHROME.spline)).not.toContain("fillRect");
+    expect(over.inColour(CHROME.spline)).toContain("fillRect");
+  });
+
+  it("lights no handle under a pointer that is over nothing", () => {
+    const base = chrome({ editing: true });
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...base, pointer: { x: 19, y: 9 } }, context());
+    expect(ctx.inColour(CHROME.spline)).not.toContain("fillRect");
+  });
+
+  it("ignores the pointer entirely under the other tools", () => {
+    const ctx = new Recorder();
+    const point = chrome().splines[0]!.points[1]!;
+    drawSplines(ctx, chrome({ pointer: { x: point.x, y: point.y } }), context());
+    expect(ctx.inColour(CHROME.splineIdle)).toEqual(["stroke"]);
+  });
+
+  it("says nothing for a path of a single point, which is not a line yet", () => {
+    const draft = createSpline([splinePoint(1, 8), splinePoint(1, 8)]);
+    draft.points = [splinePoint(1, 8)];
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...chrome({ splines: [], editing: true }), draft }, context());
+    expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(0);
+    // The point is still shown, so the press that placed it had an effect.
+    expect(ctx.calls.filter((c) => c.op === "fillRect")).toHaveLength(1);
+  });
+});
+
+/**
+ * The tool cursor's outline.
+ *
+ * It is the only thing on the canvas that says where a stroke will go, so
+ * what it is right about matters: it traces the cells the mark will cover
+ * rather than the block the nib was cut from. With a double-width brush
+ * those are not the same, because a glyph only starts on every second
+ * column.
+ */
+describe("drawToolCursor", () => {
+  function outline(nib: Nib, char: string): Recorder {
+    const ctx = new Recorder();
+    const cell: Cell = { char, fg: 1, bg: 2 };
+    const cursor: ToolCursor = {
+      x: 8,
+      y: 4,
+      span: char === "a" ? 1 : 2,
+      cell,
+      nib,
+      phase: EMPTY_PHASE,
+    };
+    drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell });
+    return ctx;
+  }
+
   it("traces the nib itself for a narrow brush", () => {
     const ctx = outline({ width: 6, height: 4, shape: "square" }, "a");
     expect(ctx.columns()).toBe(6);
@@ -122,9 +295,9 @@ describe("the tool cursor", () => {
   });
 
   /**
-   * The bug this is here for: the outline used to be the nib's cells with
-   * one spill column added to each, which drew nine columns around an
-   * eight-column block -- a column the stroke would never reach.
+   * The fault this is here for: the outline used to be the nib's cells
+   * with one spill column added to each, which drew nine columns around
+   * an eight-column block -- a column the stroke would never reach.
    */
   it("traces the glyphs rather than the block for a wide brush", () => {
     const ctx = outline({ width: 8, height: 5, shape: "square" }, "漢");
@@ -135,7 +308,7 @@ describe("the tool cursor", () => {
   });
 
   it("still reaches both columns of a single wide glyph", () => {
-    const ctx = outline({ width: 1, height: 1, shape: "square" }, "漢");
+    const ctx = outline(SINGLE_CELL, "漢");
     expect(ctx.columns()).toBe(2);
     expect(ctx.rows()).toBe(1);
     expect(ctx.glyphs).toBe(1);

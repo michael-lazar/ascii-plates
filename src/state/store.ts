@@ -16,6 +16,7 @@ import {
   canRedo,
   canUndo,
   commit,
+  commitSplines,
   createHistory,
   redo as redoHistory,
   Transaction,
@@ -52,6 +53,22 @@ import {
   selectionFromMask,
 } from "@/core/selection";
 import type { ShapeStyle } from "@/core/shapes";
+import {
+  cloneSplines,
+  createSpline,
+  DEFAULT_TENSION,
+  findSpline,
+  insertPoint,
+  MIN_SPLINE_POINTS,
+  movePoint,
+  removePoint,
+  replaceSpline,
+  type Spline,
+  type SplineId,
+  type SplinePoint,
+  setCorner,
+  splinePoint,
+} from "@/core/spline";
 import { textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
 import {
@@ -114,6 +131,10 @@ function initialState(prefs: Preferences): EditorState {
     hover: null,
     drag: null,
     crop: null,
+    draft: null,
+    activeSpline: null,
+    splinePointer: null,
+    splineTension: DEFAULT_TENSION,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
@@ -134,6 +155,8 @@ export class EditorStore {
   private listeners = new Set<Listener>();
   /** The transaction a drag accumulates into, or null between strokes. */
   private pending: Transaction | null = null;
+  /** The guides as they stood when a gesture took hold of one. */
+  private pendingSplines: Spline[] | null = null;
 
   constructor(options: EditorStoreOptions = {}) {
     this.storage = options.storage === undefined ? browserStorage() : options.storage;
@@ -348,6 +371,7 @@ export class EditorStore {
    */
   reset(): void {
     this.pending = null;
+    this.pendingSplines = null;
     this.state = initialState(loadPreferences(this.storage));
     this.emit();
   }
@@ -356,6 +380,7 @@ export class EditorStore {
 
   newDocument(width?: number, height?: number): void {
     this.pending = null;
+    this.pendingSplines = null;
     this.state = {
       ...initialState(this.state.prefs),
       viewport: this.state.viewport,
@@ -367,6 +392,7 @@ export class EditorStore {
   openPlate(plate: Plate, fileName: string, filePath: string | null = null): void {
     // Whatever was in hand belonged to the document being replaced.
     this.pending = null;
+    this.pendingSplines = null;
     this.state = {
       ...this.state,
       plate,
@@ -381,6 +407,8 @@ export class EditorStore {
       hover: null,
       drag: null,
       crop: armedCrop(this.state.tool, plate),
+      draft: null,
+      activeSpline: null,
       message: `Opened ${fileName}`,
     };
     this.emit();
@@ -417,10 +445,21 @@ export class EditorStore {
     // going from Select to Lasso, or panning to see where it is headed,
     // is not finishing anything.
     if (!keepsSelection(tool)) this.commitFloating();
+    // A path still being drawn is finished rather than thrown away, for
+    // the reason a held block is set down: reaching for another tool is
+    // as plain a statement as there is that the gesture is over.
+    if (tool !== "spline" && this.state.draft) this.finishDraft();
+    // A tool that edits a thing shows the thing. Hiding the guides is for
+    // looking at the artwork without them, which is something done under
+    // another tool; reaching for this one says the opposite.
+    if (tool === "spline" && !this.state.prefs.showSplines) {
+      this.updatePrefs({ showSplines: true });
+    }
     this.set({
       tool,
       drag: null,
       crop: armedCrop(tool, this.state.plate),
+      ...(tool === "spline" ? {} : { activeSpline: null, splinePointer: null }),
       ...(keepsSelection(tool) ? {} : { selection: null }),
     });
   }
@@ -1038,6 +1077,262 @@ export class EditorStore {
     this.updatePrefs({ showGuides: !this.state.prefs.showGuides });
   }
 
+  toggleSplines(): void {
+    this.updatePrefs({ showSplines: !this.state.prefs.showSplines });
+  }
+
+  // ---------------------------------------------------------------- splines
+
+  /**
+   * The guide with that id, whether it is on the plate or still a draft.
+   *
+   * Every gesture works the same way on either, so everything below goes
+   * through this pair rather than asking which it is.
+   */
+  private splineById(id: SplineId): Spline | null {
+    if (this.state.draft?.id === id) return this.state.draft;
+    return findSpline(this.state.plate.splines, id) ?? null;
+  }
+
+  /** Put a guide back where it came from. */
+  private putSpline(next: Spline): void {
+    if (this.state.draft?.id === next.id) {
+      // A draft is not in the document, so writing to one does not dirty it.
+      this.set({ draft: next });
+      return;
+    }
+    this.writeSplines(replaceSpline(this.state.plate.splines, next));
+  }
+
+  private writeSplines(splines: Spline[]): void {
+    this.touch({ plate: { ...this.state.plate, splines } });
+  }
+
+  /** The guide the options bar and the keyboard are about, or null. */
+  targetSpline(): Spline | null {
+    if (this.state.draft) return this.state.draft;
+    const active = this.state.activeSpline;
+    return active ? this.splineById(active.id) : null;
+  }
+
+  /**
+   * Where the pointer is, to the pixel.
+   *
+   * Set on every move while the Spline tool is live, so it is deduped
+   * here rather than at the call: an unchanged position would redraw the
+   * canvas for nothing.
+   */
+  setSplinePointer(point: Point | null): void {
+    const current = this.state.splinePointer;
+    if (point === current) return;
+    if (point && current && point.x === current.x && point.y === current.y) return;
+    this.set({ splinePointer: point });
+  }
+
+  selectSpline(id: SplineId | null, point: number | null = null): void {
+    this.set({ activeSpline: id === null ? null : { id, point } });
+  }
+
+  /**
+   * Change the guides as one undo step.
+   *
+   * `edit` is given a copy to work on and hands back the list to keep, or
+   * null to leave everything as it was.
+   */
+  editSplines(label: string, edit: (splines: Spline[]) => Spline[] | null): boolean {
+    const before = this.state.plate.splines;
+    const after = edit(cloneSplines(before));
+    if (!after) return false;
+    if (!commitSplines(this.state.history, label, before, after)) return false;
+    this.writeSplines(after);
+    return true;
+  }
+
+  /**
+   * Take hold of the guides for the length of a gesture.
+   *
+   * The same shape as a stroke: the list as it stood is held here, the
+   * drag writes through to the plate so the curve follows the pointer,
+   * and the whole gesture commits as one step when the hand comes off.
+   */
+  beginSplineEdit(): void {
+    this.pendingSplines = cloneSplines(this.state.plate.splines);
+  }
+
+  endSplineEdit(label: string): boolean {
+    const before = this.pendingSplines;
+    this.pendingSplines = null;
+    if (!before) return false;
+    return commitSplines(this.state.history, label, before, this.state.plate.splines);
+  }
+
+  cancelSplineEdit(): void {
+    const before = this.pendingSplines;
+    this.pendingSplines = null;
+    if (before) this.writeSplines(before);
+  }
+
+  /** Move one control point. Live: the commit comes when the drag ends. */
+  dragSplinePoint(id: SplineId, index: number, to: Point): void {
+    const spline = this.splineById(id);
+    if (!spline) return;
+    this.putSpline(movePoint(spline, index, to));
+  }
+
+  /** Carry a whole guide, measured from the points it had when grabbed. */
+  dragSpline(id: SplineId, origin: readonly SplinePoint[], dx: number, dy: number): void {
+    const spline = this.splineById(id);
+    if (!spline) return;
+    const points = origin.map((p) => splinePoint(p.x + dx, p.y + dy, p.corner));
+    this.putSpline({ ...spline, points });
+  }
+
+  /** Put a point on the curve between two others. */
+  insertSplinePoint(id: SplineId, index: number, at: Point): void {
+    const spline = this.splineById(id);
+    if (!spline) return;
+    this.putSpline(insertPoint(spline, index, at));
+    this.selectSpline(id, index);
+  }
+
+  /** Drop a point, and the guide itself once there is no line left. */
+  deleteSplinePoint(id: SplineId, index: number): void {
+    const spline = this.splineById(id);
+    if (!spline) return;
+    const next = removePoint(spline, index);
+    if (!next) {
+      this.deleteSpline(id);
+      return;
+    }
+    if (this.state.draft?.id === id) {
+      this.set({ draft: next, activeSpline: { id, point: null } });
+      return;
+    }
+    this.editSplines("Delete point", (splines) => replaceSpline(splines, next));
+    this.selectSpline(id, null);
+  }
+
+  deleteSpline(id: SplineId): void {
+    if (this.state.draft?.id === id) {
+      this.set({ draft: null, activeSpline: null });
+      return;
+    }
+    this.editSplines("Delete spline", (splines) => splines.filter((s) => s.id !== id));
+    this.selectSpline(null);
+  }
+
+  clearSplines(): void {
+    this.set({ draft: null, activeSpline: null });
+    this.editSplines("Clear splines", (splines) => (splines.length > 0 ? [] : null));
+  }
+
+  toggleSplineCorner(id: SplineId, index: number): void {
+    const spline = this.splineById(id);
+    if (!spline) return;
+    const next = setCorner(spline, index, !spline.points[index]?.corner);
+    if (this.state.draft?.id === id) {
+      this.set({ draft: next });
+      return;
+    }
+    this.editSplines("Kink spline", (splines) => replaceSpline(splines, next));
+  }
+
+  /**
+   * Set the curve, and remember it for the next guide drawn.
+   *
+   * Remembered because choosing Straight and then drawing three guides
+   * should give three straight ones: a preset picked while working is a
+   * statement about what is being drawn, not only about what is selected.
+   */
+  setSplineTension(value: number): void {
+    this.set({ splineTension: value });
+    const target = this.targetSpline();
+    if (!target || target.tension === value) return;
+    const next = { ...target, tension: value };
+    if (this.state.draft?.id === target.id) {
+      this.set({ draft: next });
+      return;
+    }
+    this.editSplines("Curve spline", (splines) => replaceSpline(splines, next));
+  }
+
+  setSplineClosed(id: SplineId, closed: boolean): void {
+    const spline = this.splineById(id);
+    if (!spline || spline.closed === closed) return;
+    const next = { ...spline, closed };
+    if (this.state.draft?.id === id) {
+      this.set({ draft: next });
+      return;
+    }
+    this.editSplines(closed ? "Close spline" : "Open spline", (splines) =>
+      replaceSpline(splines, next),
+    );
+  }
+
+  // ------------------------------------------------------------ the draft
+
+  /** Begin a path at a point. Nothing is in the document yet. */
+  startDraft(at: Point): SplineId {
+    const draft = createSpline([splinePoint(at.x, at.y)], false, this.state.splineTension);
+    this.set({ draft, activeSpline: { id: draft.id, point: 0 } });
+    return draft.id;
+  }
+
+  appendDraftPoint(at: Point): number {
+    const draft = this.state.draft;
+    if (!draft) return -1;
+    const points = [...draft.points, splinePoint(at.x, at.y)];
+    this.set({
+      draft: { ...draft, points },
+      activeSpline: { id: draft.id, point: points.length - 1 },
+    });
+    return points.length - 1;
+  }
+
+  /** Take back the last point placed, and end the path once none are left. */
+  popDraftPoint(): void {
+    const draft = this.state.draft;
+    if (!draft) return;
+    if (draft.points.length <= 1) {
+      this.set({ draft: null, activeSpline: null });
+      return;
+    }
+    const points = draft.points.slice(0, -1);
+    this.set({
+      draft: { ...draft, points },
+      activeSpline: { id: draft.id, point: points.length - 1 },
+    });
+  }
+
+  /**
+   * Finish the path, and put it in the document if it is a line.
+   *
+   * One undo step for the whole path, which is why the draft was held out
+   * of the document in the first place. A single point is not a line and
+   * is dropped rather than kept as a dot only this tool can see.
+   */
+  finishDraft(closed = false): boolean {
+    const draft = this.state.draft;
+    if (!draft) return false;
+    if (draft.points.length < MIN_SPLINE_POINTS) {
+      this.set({ draft: null, activeSpline: null });
+      return false;
+    }
+    const spline = closed ? { ...draft, closed: true } : draft;
+    const splines = [...this.state.plate.splines, spline];
+    commitSplines(this.state.history, "Draw spline", this.state.plate.splines, splines);
+    this.touch({
+      plate: { ...this.state.plate, splines },
+      draft: null,
+      activeSpline: { id: spline.id, point: null },
+    });
+    return true;
+  }
+
+  cancelDraft(): void {
+    if (this.state.draft) this.set({ draft: null, activeSpline: null });
+  }
+
   // ----------------------------------------------------------------- panels
 
   /**
@@ -1138,8 +1433,28 @@ export class EditorStore {
     return activeLayer(this.state.plate);
   }
 
+  /**
+   * The flattened plate, kept until something changes it.
+   *
+   * Compositing walks every cell of every layer, and the canvas asks for
+   * the result on each draw -- which is every state change, including the
+   * ones that change nothing about the artwork: a selection's ants crawl
+   * fifteen times a second, and the pointer moving over the canvas redraws
+   * whenever it crosses into another cell.
+   *
+   * Keyed on the plate and the revision together. The revision alone would
+   * not do: a fresh document starts back at nought, and would be handed
+   * the last one's cells.
+   */
+  private composite: { plate: Plate; revision: number; grid: Grid } | null = null;
+
   composited(): Grid {
-    return compositePlate(this.state.plate);
+    const { plate, revision } = this.state;
+    const cached = this.composite;
+    if (cached && cached.plate === plate && cached.revision === revision) return cached.grid;
+    const grid = compositePlate(plate);
+    this.composite = { plate, revision, grid };
+    return grid;
   }
 
   borderRect(): Rect | null {

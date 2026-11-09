@@ -9,6 +9,7 @@ import {
   drawCropFrame,
   drawDragPreview,
   drawFloating,
+  drawSplines,
   drawStampPreview,
   drawToolCursor,
   type PreviewContext,
@@ -22,6 +23,7 @@ import {
   pointerDown,
   pointerMove,
   pointerUp,
+  splineDoubleClick,
 } from "@/state/interactions";
 import { type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
@@ -174,6 +176,28 @@ export function CanvasView(): React.ReactElement {
       nib: store.penNib(),
       pasteMode: prefs.pasteMode,
     };
+    /*
+     * The guides, over the art and under everything a gesture is doing.
+     *
+     * Hidden means hidden, under every tool including their own: a switch
+     * that one tool quietly ignored would be a switch you could not trust.
+     * Picking the Spline tool up turns them back on, so the only way to
+     * be holding it with nothing on screen is to have just said so.
+     */
+    if (prefs.showSplines) {
+      drawSplines(
+        ctx as unknown as Canvas2D,
+        {
+          splines: plate.splines,
+          draft: state.draft,
+          activeId: state.activeSpline?.id ?? null,
+          activePoint: state.activeSpline?.point ?? null,
+          editing: state.tool === "spline",
+          pointer: state.splinePointer,
+        },
+        preview,
+      );
+    }
     // The block a move is holding, drawn whether or not a drag is on: it
     // is out of the layer until the move is committed, so this is the
     // only thing showing it.
@@ -334,7 +358,12 @@ export function CanvasView(): React.ReactElement {
   // The crop cursor is set on the element, so nothing else would take it
   // off again when the tool is put down.
   useEffect(() => {
-    if (state.tool !== "crop" && canvasRef.current) canvasRef.current.style.cursor = "";
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (state.tool === "crop") return;
+    // A guide is placed where the pointer is rather than in a cell, so the
+    // pointer has to say exactly where that is.
+    canvas.style.cursor = state.tool === "spline" ? "crosshair" : "";
   }, [state.tool]);
 
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
@@ -382,6 +411,7 @@ export function CanvasView(): React.ReactElement {
    */
   const showCropCursor = (canvas: HTMLCanvasElement, info: PointerInfo) => {
     const live = store.getState();
+    if (live.tool === "spline") return;
     if (live.tool !== "crop" || !live.crop) {
       canvas.style.cursor = "";
       return;
@@ -454,9 +484,15 @@ export function CanvasView(): React.ReactElement {
           cancelDrag(store);
         }}
         onDoubleClick={(event) => {
+          const live = store.getState();
+          // Mid-path this ends the path; otherwise it kinks the point
+          // under it. Both are the gesture a pen tool already has.
+          if (live.tool === "spline") {
+            splineDoubleClick(store, describe(event));
+            return;
+          }
           // Double-clicking inside the frame applies it, which is how a
           // crop ends in every other editor and costs no reach for a key.
-          const live = store.getState();
           if (live.tool !== "crop" || !live.crop) return;
           const info = describe(event);
           const view = cropView(info.metrics, live.viewport);
@@ -464,6 +500,8 @@ export function CanvasView(): React.ReactElement {
         }}
         onPointerLeave={() => {
           store.setHover(null);
+          // The path stops trailing something that is no longer there.
+          store.setSplinePointer(null);
         }}
         onWheel={handleWheel}
         onContextMenu={(event) => {
