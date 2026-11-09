@@ -196,6 +196,20 @@ const SAMPLE_SPACING = 4;
 const MIN_SAMPLES = 4;
 const MAX_SAMPLES = 64;
 
+/** How finely a segment of this length is sampled, in the view it is drawn in. */
+function sampleCount(view: GridView): (a: Point, b: Point) => number {
+  return (a, b) =>
+    Math.min(
+      MAX_SAMPLES,
+      Math.max(
+        MIN_SAMPLES,
+        Math.ceil(
+          Math.hypot((b.x - a.x) * view.cellWidth, (b.y - a.y) * view.cellHeight) / SAMPLE_SPACING,
+        ),
+      ),
+    );
+}
+
 /**
  * The curve as a polyline, in cell coordinates.
  *
@@ -221,16 +235,7 @@ export function splinePolyline(spline: Spline, view: GridView): Point[] {
   if (points.length < 2) return points.map((p) => ({ x: p.x, y: p.y }));
 
   const aspect = gridAspect(view);
-  const steps = (a: Point, b: Point) =>
-    Math.min(
-      MAX_SAMPLES,
-      Math.max(
-        MIN_SAMPLES,
-        Math.ceil(
-          Math.hypot((b.x - a.x) * view.cellWidth, (b.y - a.y) * view.cellHeight) / SAMPLE_SPACING,
-        ),
-      ),
-    );
+  const steps = sampleCount(view);
 
   const kinked = points.some((p) => p.corner);
 
@@ -256,6 +261,35 @@ export function splinePolyline(spline: Spline, view: GridView): Point[] {
   const last = runs.at(-1)?.at(-1);
   if (last) out.push({ x: last.x, y: last.y });
   return out;
+}
+
+/**
+ * The stretch of curve a point placed here would add.
+ *
+ * What the pointer trails behind it while a path is being drawn. It is
+ * the real last segment and not a straight line to the cursor: with a
+ * curve that interpolates its points, where the next one lands changes
+ * the shape of the stretch before it, and a preview that showed a chord
+ * would be promising something else.
+ *
+ * Only three points decide that segment -- the one before the anchor, the
+ * anchor, and the point in prospect -- so only those are splined, and the
+ * answer is the same one the whole curve would give. Unless the anchor is
+ * a corner, which is where the curve breaks: then the stretch begins
+ * there and nothing before it has a say.
+ */
+export function splineTail(spline: Spline, to: Point, view: GridView): Point[] {
+  const points = spline.points;
+  const anchor = points.at(-1);
+  if (!anchor) return [];
+
+  const end = splinePoint(to.x, to.y);
+  const before = points.length >= 2 ? points.at(-2)! : null;
+  const run = before && !anchor.corner ? [before, anchor, end] : [anchor, end];
+
+  const segments = sampleSegments(run, spline.tension, gridAspect(view), sampleCount(view));
+  const last = segments.at(-1);
+  return last ? [...last, { x: end.x, y: end.y }] : [];
 }
 
 /** Break a list at every corner, the corner belonging to both runs. */

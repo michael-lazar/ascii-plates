@@ -1744,6 +1744,20 @@ describe("the spline tool", () => {
     expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(true);
   });
 
+  it("follows the pointer to the pixel, and only under its own tool", () => {
+    const store = splined(setup());
+    pointerMove(store, atCell(3.4, 1.6));
+    expect(store.getState().splinePointer).toEqual({ x: 3.4, y: 1.6 });
+
+    // The cell readout is still the cell; this is the finer thing.
+    expect(store.getState().hover).toEqual({ x: 3, y: 1 });
+
+    store.setTool("brush");
+    expect(store.getState().splinePointer).toBeNull();
+    pointerMove(store, atCell(2.5, 1.5));
+    expect(store.getState().splinePointer).toBeNull();
+  });
+
   it("gives up the selection, the way every tool that does not use one does", () => {
     const store = setup();
     store.selectAll();

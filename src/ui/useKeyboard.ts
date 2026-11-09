@@ -139,6 +139,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // not been applied, so there is nothing to undo there either.
           if (state.floating) store.cancelFloating();
           else if (state.drag) cancelDrag(store);
+          // A path in hand is abandoned, because that is what this key
+          // means everywhere else here: it cancels the gesture in flight.
+          // Enter and a double-click are how one is finished instead.
+          else if (state.draft) store.cancelDraft();
           else if (state.crop) store.resetCrop();
           else store.clearSelection();
           return;

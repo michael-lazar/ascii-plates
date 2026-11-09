@@ -176,10 +176,12 @@ export function CanvasView(): React.ReactElement {
     /*
      * The guides, over the art and under everything a gesture is doing.
      *
-     * Always shown while the Spline tool is in hand, whatever the
-     * preference says: a tool that edits a thing has to show the thing.
+     * Hidden means hidden, under every tool including their own: a switch
+     * that one tool quietly ignored would be a switch you could not trust.
+     * Picking the Spline tool up turns them back on, so the only way to
+     * be holding it with nothing on screen is to have just said so.
      */
-    if (prefs.showSplines || state.tool === "spline") {
+    if (prefs.showSplines) {
       drawSplines(
         ctx as unknown as Canvas2D,
         {
@@ -188,6 +190,7 @@ export function CanvasView(): React.ReactElement {
           activeId: state.activeSpline?.id ?? null,
           activePoint: state.activeSpline?.point ?? null,
           editing: state.tool === "spline",
+          pointer: state.splinePointer,
         },
         preview,
       );
@@ -488,6 +491,8 @@ export function CanvasView(): React.ReactElement {
         }}
         onPointerLeave={() => {
           store.setHover(null);
+          // The path stops trailing something that is no longer there.
+          store.setSplinePointer(null);
         }}
         onWheel={handleWheel}
         onContextMenu={(event) => {

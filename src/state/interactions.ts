@@ -266,6 +266,9 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
 
   // The coordinate readout follows the pointer whether or not a drag is on.
   store.setHover(inPlate(info.cell, plate.width, plate.height) ? info.cell : null);
+  // And the guides follow it to the pixel, which is what the path
+  // trailing the pointer and the handle under it are drawn from.
+  if (state.tool === "spline") store.setSplinePointer(splineTarget(info, state.viewport));
 
   const drag = store.getState().drag;
   if (!drag) return;
@@ -555,6 +558,9 @@ function splinePress(store: EditorStore, info: PointerInfo): void {
   const state = store.getState();
   const view = gridView(info.metrics, state.viewport);
   const at = splineTarget(info, state.viewport);
+  // So the path trails the pointer from the press rather than from the
+  // first move after it.
+  store.setSplinePointer(at);
 
   // A path in hand takes every press until it is finished.
   const draft = state.draft;

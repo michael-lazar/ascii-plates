@@ -78,6 +78,7 @@ function chrome(overrides: Partial<SplineChrome> = {}): SplineChrome {
     activeId: null,
     activePoint: null,
     editing: false,
+    pointer: null,
     ...overrides,
   };
 }
@@ -161,6 +162,56 @@ describe("drawSplines", () => {
     drawSplines(ctx, { ...chrome({ editing: true }), draft }, context());
     // Two curves, each with an underlay.
     expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(4);
+  });
+
+  it("trails the pointer with a dashed stretch while a path is being drawn", () => {
+    const draft = createSpline([splinePoint(1, 8), splinePoint(6, 9)]);
+    const without = new Recorder();
+    drawSplines(without, { ...chrome({ editing: true }), draft }, context());
+
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...chrome({ editing: true }), draft, pointer: { x: 12, y: 6 } }, context());
+
+    // One more curve than before, drawn in the two inks the rest uses.
+    const strokes = (r: Recorder) => r.calls.filter((c) => c.op === "stroke").length;
+    expect(strokes(ctx)).toBe(strokes(without) + 2);
+  });
+
+  it("trails nothing when no path is being drawn", () => {
+    const ctx = new Recorder();
+    const plain = new Recorder();
+    drawSplines(ctx, chrome({ editing: true, pointer: { x: 12, y: 6 } }), context());
+    drawSplines(plain, chrome({ editing: true }), context());
+    expect(ctx.calls.length).toBe(plain.calls.length);
+  });
+
+  it("grows the handle under the pointer", () => {
+    const base = chrome({ editing: true });
+    const point = base.splines[0]!.points[1]!;
+
+    const away = new Recorder();
+    drawSplines(away, { ...base, pointer: { x: 0, y: 0 } }, context());
+    const over = new Recorder();
+    drawSplines(over, { ...base, pointer: { x: point.x, y: point.y } }, context());
+
+    // Nothing selected, so a hollow handle; the one under the pointer
+    // fills in the guide's own colour instead.
+    expect(away.inColour(CHROME.spline)).not.toContain("fillRect");
+    expect(over.inColour(CHROME.spline)).toContain("fillRect");
+  });
+
+  it("lights no handle under a pointer that is over nothing", () => {
+    const base = chrome({ editing: true });
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...base, pointer: { x: 19, y: 9 } }, context());
+    expect(ctx.inColour(CHROME.spline)).not.toContain("fillRect");
+  });
+
+  it("ignores the pointer entirely under the other tools", () => {
+    const ctx = new Recorder();
+    const point = chrome().splines[0]!.points[1]!;
+    drawSplines(ctx, chrome({ pointer: { x: point.x, y: point.y } }), context());
+    expect(ctx.inColour(CHROME.splineIdle)).toEqual(["stroke"]);
   });
 
   it("says nothing for a path of a single point, which is not a line yet", () => {

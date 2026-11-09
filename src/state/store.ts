@@ -133,6 +133,7 @@ function initialState(prefs: Preferences): EditorState {
     crop: null,
     draft: null,
     activeSpline: null,
+    splinePointer: null,
     splineTension: DEFAULT_TENSION,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
@@ -429,11 +430,17 @@ export class EditorStore {
     // the reason a held block is set down: reaching for another tool is
     // as plain a statement as there is that the gesture is over.
     if (tool !== "spline" && this.state.draft) this.finishDraft();
+    // A tool that edits a thing shows the thing. Hiding the guides is for
+    // looking at the artwork without them, which is something done under
+    // another tool; reaching for this one says the opposite.
+    if (tool === "spline" && !this.state.prefs.showSplines) {
+      this.updatePrefs({ showSplines: true });
+    }
     this.set({
       tool,
       drag: null,
       crop: armedCrop(tool, this.state.plate),
-      ...(tool === "spline" ? {} : { activeSpline: null }),
+      ...(tool === "spline" ? {} : { activeSpline: null, splinePointer: null }),
       ...(keepsSelection(tool) ? {} : { selection: null }),
     });
   }
@@ -1087,6 +1094,20 @@ export class EditorStore {
     if (this.state.draft) return this.state.draft;
     const active = this.state.activeSpline;
     return active ? this.splineById(active.id) : null;
+  }
+
+  /**
+   * Where the pointer is, to the pixel.
+   *
+   * Set on every move while the Spline tool is live, so it is deduped
+   * here rather than at the call: an unchanged position would redraw the
+   * canvas for nothing.
+   */
+  setSplinePointer(point: Point | null): void {
+    const current = this.state.splinePointer;
+    if (point === current) return;
+    if (point && current && point.x === current.x && point.y === current.y) return;
+    this.set({ splinePointer: point });
   }
 
   selectSpline(id: SplineId | null, point: number | null = null): void {

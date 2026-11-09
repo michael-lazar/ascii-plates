@@ -425,6 +425,32 @@ export function ToolOptions(): React.ReactElement {
         </>
       ) : null}
 
+      {tool === "spline" ? (
+        <>
+          <Separator />
+          {/*
+           * The one switch here that is about seeing rather than drawing.
+           *
+           * It belongs on this bar because this is the tool whose work it
+           * is about -- and it is a toggle rather than a command, because
+           * it says what the canvas is showing rather than doing anything
+           * to the plate. The same switch as View > Show Splines; there
+           * is only one of it.
+           */}
+          <button
+            type="button"
+            className="tool-options-button"
+            aria-pressed={prefs.showSplines}
+            title="Show every guide on the plate, under every tool"
+            onClick={() => {
+              store.toggleSplines();
+            }}
+          >
+            Show all
+          </button>
+        </>
+      ) : null}
+
       {/*
        * How a block lands. The same preference Edit > Paste uses, and it
        * keeps its place in that menu: Ctrl+V works under any tool, so its

@@ -31,7 +31,7 @@ function groups(): Group[] {
         [`${ACCEL}+D`, "Deselect"],
         ["Delete", "Clear the selection, or the cell"],
         ["Backspace", "Erase and step back"],
-        ["Esc", "Cancel a drag, reset a crop, else deselect"],
+        ["Esc", "Cancel a drag, abandon a path, reset a crop, else deselect"],
       ],
     },
     {
@@ -69,7 +69,8 @@ function groups(): Group[] {
         ["Shift+Drag", "Hold the drag to a row or a column"],
         [`${ACCEL}+Click`, "Snap the point to the middle of a cell"],
         ["Double-click", "Finish the path; on a point, kink the curve there"],
-        ["Enter / Esc", "Finish the path"],
+        ["Enter", "Finish the path"],
+        ["Esc", "Abandon the path"],
         ["Backspace", "Take back the last point placed"],
         ["Delete", "Remove the selected point, else the whole guide"],
       ],

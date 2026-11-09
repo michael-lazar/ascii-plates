@@ -47,6 +47,39 @@ pending, so nothing here needs reading before picking something up.
   is a decision taken about the art that was there, and land added beside
   it was never part of that decision.
 
+- **The path shows where it is going, and the handles answer before
+  they are pressed.** Three things the spline tool was short of once it
+  had been drawn with.
+
+  A path being drawn now trails the pointer: the stretch the next press
+  would add, dashed, and the real stretch rather than a chord to the
+  cursor -- with a curve that interpolates its points, where the next
+  one lands changes the shape of the one before it, so a straight line
+  would be promising something else. Only three points decide that
+  segment, so only those are splined.
+
+  A handle under the pointer grows and fills. A control point is a five
+  pixel square, which is a small target; one that answers before it is
+  pressed is a much larger one. Both of these want the pointer to the
+  pixel rather than to the cell, so the Spline tool tracks it that way
+  and no other tool pays for it.
+
+  And Escape abandons a path instead of finishing it. It was meant to
+  finish one -- but the edit that would have wired it never applied,
+  because the crop rework had changed the lines it was matching against
+  and the replacement was made without checking, so Escape did nothing
+  at all. Finishing is what Enter and a double-click are for. Escape is
+  the back-out key everywhere else in this editor, and now it is here
+  too, with a test over the real key handler rather than over the store
+  method behind it.
+
+  The switch that shows and hides them is on the tool's own bar as well
+  as in the View menu, and it is absolute now: hidden means hidden,
+  under every tool including this one. A switch that one tool quietly
+  ignored would be a switch you could not trust. Picking the tool up
+  turns them back on, so the only way to hold it with nothing on screen
+  is to have just said so.
+
 - **The plate carries the lines it was composed on.** A spline tool:
   construction lines drawn over the artwork and never into it. A plate
   is composed before it is drawn, and the arcs, diagonals and thirds a

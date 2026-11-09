@@ -361,6 +361,18 @@ export interface EditorState {
   activeSpline: ActiveSpline | null;
 
   /**
+   * Where the pointer is, in fractional cells, while the Spline tool is
+   * live -- and null under every other tool.
+   *
+   * `hover` is the cell the pointer is in, which is all any other tool
+   * needs. A guide does not sit on the grid, so the path trailing the
+   * pointer and the handle lighting up under it both want the position
+   * itself. Tracked only for the one tool that reads it, because it
+   * changes with every pixel rather than with every cell crossed.
+   */
+  splinePointer: Point | null;
+
+  /**
    * The curve the next guide drawn will have.
    *
    * A setting the tool carries rather than one the document does, the way

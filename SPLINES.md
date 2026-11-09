@@ -231,12 +231,13 @@ With no spline in hand:
 
 While a path is being drawn:
 
-| Gesture                      | What happens                                       |
-| ---------------------------- | -------------------------------------------------- |
-| Press                        | Appends a point; dragging before release places it |
-| Press on the first point     | Closes the path and finishes it                    |
-| Double-click, `Enter`, `Esc` | Finishes the path                                  |
-| `Backspace`                  | Takes back the last point placed                   |
+| Gesture                  | What happens                                       |
+| ------------------------ | -------------------------------------------------- |
+| Press                    | Appends a point; dragging before release places it |
+| Press on the first point | Closes the path and finishes it                    |
+| Double-click, `Enter`    | Finishes the path                                  |
+| `Esc`                    | Abandons it (changed after review)                 |
+| `Backspace`              | Takes back the last point placed                   |
 
 Three rules behind that table:
 
@@ -257,7 +258,7 @@ for the cases where a guide really should be _on_ a column.
 - `Delete` removes the selected point; with no point selected but a
   spline selected, removes the whole spline. Only while the Spline tool
   is active — everywhere else `Delete` keeps meaning what it means.
-- `Escape` finishes a path in progress; otherwise deselects.
+- `Escape` abandons a path in progress; otherwise deselects.
 - `Enter` finishes a path in progress.
 
 `useKeyboard.ts` handles all three today, so each grows a guard at the

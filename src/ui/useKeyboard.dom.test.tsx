@@ -431,3 +431,69 @@ describe("useKeyboard", () => {
     expect(press("p", { ctrlKey: true })).toBe(true);
   });
 });
+
+describe("splines", () => {
+  /** A path two points in, still being drawn. */
+  function drafting() {
+    const { store } = setup();
+    store.setTool("spline");
+    store.startDraft({ x: 2, y: 2 });
+    store.appendDraftPoint({ x: 6, y: 4 });
+    return store;
+  }
+
+  it("finishes the path on Enter, which puts it in the document", () => {
+    const store = drafting();
+    press("Enter");
+
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(1);
+  });
+
+  it("abandons the path on Escape, leaving nothing behind", () => {
+    const store = drafting();
+    press("Escape");
+
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(0);
+    // Abandoned rather than undone: it never reached the document, so
+    // there is no step in the history for it either.
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("takes back the last point on Backspace", () => {
+    const store = drafting();
+    press("Backspace");
+    expect(store.getState().draft?.points).toHaveLength(1);
+    press("Backspace");
+    expect(store.getState().draft).toBeNull();
+  });
+
+  it("removes the selected point on Delete, and the guide when none is", () => {
+    const store = drafting();
+    store.appendDraftPoint({ x: 10, y: 2 });
+    store.finishDraft();
+    const id = store.getState().plate.splines[0]!.id;
+
+    store.selectSpline(id, 1);
+    press("Delete");
+    expect(store.getState().plate.splines[0]!.points).toHaveLength(2);
+
+    store.selectSpline(id, null);
+    press("Delete");
+    expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("leaves Escape and Delete alone under every other tool", () => {
+    const { store } = setup();
+    store.setCursor(0, 0);
+    store.typeGrapheme("x");
+    store.setTool("brush");
+
+    press("Escape");
+    press("Delete");
+    // Still a brush, still the glyph: neither key went looking for a guide.
+    expect(store.getState().tool).toBe("brush");
+    expect(layerCharAt(0, 0)).toBe("x");
+  });
+});
