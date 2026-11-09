@@ -351,6 +351,7 @@ export class EditorStore {
    */
   reset(): void {
     this.pending = null;
+    this.pendingSplines = null;
     this.state = initialState(loadPreferences(this.storage));
     this.emit();
   }
@@ -359,6 +360,7 @@ export class EditorStore {
 
   newDocument(width?: number, height?: number): void {
     this.pending = null;
+    this.pendingSplines = null;
     this.state = {
       ...initialState(this.state.prefs),
       viewport: this.state.viewport,
@@ -370,6 +372,7 @@ export class EditorStore {
   openPlate(plate: Plate, fileName: string, filePath: string | null = null): void {
     // Whatever was in hand belonged to the document being replaced.
     this.pending = null;
+    this.pendingSplines = null;
     this.state = {
       ...this.state,
       plate,
