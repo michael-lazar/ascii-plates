@@ -4,6 +4,7 @@ import { deserializePlate, PlateFormatError, serializePlate } from "@/core/forma
 import { EMPTY, getCell, setCell } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
+import { createSpline, SPLINE_REACH, splinePoint } from "@/core/spline";
 
 function roundTrip(plate: Plate): Plate {
   return deserializePlate(serializePlate(plate));
@@ -241,5 +242,68 @@ describe("border inset compatibility", () => {
     const plate = deserializePlate(JSON.stringify(document));
 
     expect(plate.border.inset).toEqual(createPlate().border.inset);
+  });
+});
+
+describe("splines", () => {
+  it("round-trips a guide, corner flags and all", () => {
+    const plate = createPlate(20, 10);
+    plate.splines = [
+      createSpline([splinePoint(2, 3), splinePoint(9.25, 6.5, true), splinePoint(17, 2)], false, 1),
+      createSpline([splinePoint(1, 1), splinePoint(5, 5)], true, 0),
+    ];
+    const back = deserializePlate(serializePlate(plate));
+
+    expect(back.splines).toHaveLength(2);
+    expect(back.splines[0]!.points).toEqual(plate.splines[0]!.points);
+    expect(back.splines[1]!.closed).toBe(true);
+    expect(back.splines[1]!.tension).toBe(0);
+  });
+
+  it("keeps a tension that is not a whole number", () => {
+    const plate = createPlate(8, 4);
+    plate.splines = [createSpline([splinePoint(1, 1), splinePoint(6, 3)], false, 0.5)];
+    expect(deserializePlate(serializePlate(plate)).splines[0]!.tension).toBe(0.5);
+  });
+
+  it("opens a file written before there were any", () => {
+    const plate = createPlate(8, 4);
+    const doc = JSON.parse(serializePlate(plate));
+    doc.splines = undefined;
+    expect(deserializePlate(JSON.stringify(doc)).splines).toEqual([]);
+  });
+
+  it("drops a guide that is not a line, and keeps the rest", () => {
+    const plate = createPlate(8, 4);
+    const doc = JSON.parse(serializePlate(plate));
+    doc.splines = [
+      { points: [[1, 1, 0]] }, // one point is not a line
+      { points: "nonsense" },
+      {
+        points: [
+          [1, 1, 0],
+          ["x", 2, 0],
+          [5, 3, 1],
+        ],
+      }, // the bad point goes
+    ];
+    const back = deserializePlate(JSON.stringify(doc));
+    expect(back.splines).toHaveLength(1);
+    expect(back.splines[0]!.points.map((point) => point.x)).toEqual([1, 5]);
+  });
+
+  it("clamps a point from a file that puts one in the next county", () => {
+    const plate = createPlate(8, 4);
+    const doc = JSON.parse(serializePlate(plate));
+    doc.splines = [
+      {
+        points: [
+          [0, 0, 0],
+          [1e9, -1e9, 0],
+        ],
+      },
+    ];
+    const point = deserializePlate(JSON.stringify(doc)).splines[0]!.points[1]!;
+    expect(point).toEqual({ x: SPLINE_REACH, y: -SPLINE_REACH, corner: false });
   });
 });

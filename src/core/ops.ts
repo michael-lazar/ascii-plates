@@ -26,6 +26,7 @@ import {
   type Plate,
   plateBorderRect,
 } from "@/core/plate";
+import { translateSpline } from "@/core/spline";
 
 export function clampDimension(value: number): number {
   if (!Number.isFinite(value)) return MIN_DIMENSION;
@@ -70,6 +71,12 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
       grid: copyRegion(layer.grid, rect.x, rect.y, w, h),
       mask: cropMask(layer, rect, w, h),
     }));
+    // The guides go with the art: a crop moves the origin, so a
+    // construction line stays where it was relative to what it was drawn
+    // around. Points that end up off the plate are kept rather than
+    // clamped -- a guide is not pinned to the canvas, and flattening one
+    // against the new edge would destroy the curve to save nothing.
+    draft.splines = plate.splines.map((spline) => translateSpline(spline, -rect.x, -rect.y));
     // The border keeps its distance from the new edges where it can. A
     // centred border has one margin per axis, so it follows whichever side
     // the crop brought closest.

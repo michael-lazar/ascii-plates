@@ -11,6 +11,7 @@ import type { Cell, Grid } from "@/core/grid";
 import { cellIndex, getCell, setCell } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
+import { cloneSplines, type Spline } from "@/core/spline";
 
 export interface CellPatch {
   layerId: LayerId;
@@ -21,7 +22,16 @@ export interface CellPatch {
 
 export type HistoryEntry =
   | { kind: "cells"; label: string; patches: CellPatch[] }
-  | { kind: "snapshot"; label: string; before: Plate; after: Plate };
+  | { kind: "snapshot"; label: string; before: Plate; after: Plate }
+  /**
+   * The guides, before and after.
+   *
+   * Its own kind rather than a snapshot, because a snapshot clones every
+   * layer grid twice -- right for a crop, which rewrites them all, and
+   * wrong for dragging a control point, which is done constantly and
+   * touches nothing but a pair of numbers.
+   */
+  | { kind: "splines"; label: string; before: Spline[]; after: Spline[] };
 
 export interface History {
   entries: HistoryEntry[];
@@ -176,6 +186,42 @@ export function commitSnapshot(
   return after;
 }
 
+/**
+ * Record a change to the guides as one step.
+ *
+ * Returns false when nothing moved, so a press that grabbed a point and
+ * put it straight back does not push an undo step that does nothing.
+ */
+export function commitSplines(
+  history: History,
+  label: string,
+  before: readonly Spline[],
+  after: readonly Spline[],
+): boolean {
+  if (sameSplines(before, after)) return false;
+  pushEntry(history, {
+    kind: "splines",
+    label,
+    before: cloneSplines(before),
+    after: cloneSplines(after),
+  });
+  return true;
+}
+
+function sameSplines(a: readonly Spline[], b: readonly Spline[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((spline, i) => {
+    const other = b[i]!;
+    if (spline.id !== other.id) return false;
+    if (spline.closed !== other.closed || spline.tension !== other.tension) return false;
+    if (spline.points.length !== other.points.length) return false;
+    return spline.points.every((p, j) => {
+      const q = other.points[j]!;
+      return p.x === q.x && p.y === q.y && p.corner === q.corner;
+    });
+  });
+}
+
 function applyPatches(
   plate: Plate,
   patches: readonly CellPatch[],
@@ -200,6 +246,9 @@ export function undo(history: History, plate: Plate): Plate | null {
   const entry = history.entries[history.position - 1]!;
   history.position--;
   if (entry.kind === "snapshot") return clonePlate(entry.before);
+  // A new plate rather than a write through the old one: the guides are a
+  // list on the plate, not cells inside a grid it happens to hold.
+  if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.before) };
   applyPatches(plate, entry.patches, "before");
   return plate;
 }
@@ -210,6 +259,7 @@ export function redo(history: History, plate: Plate): Plate | null {
   const entry = history.entries[history.position]!;
   history.position++;
   if (entry.kind === "snapshot") return clonePlate(entry.after);
+  if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.after) };
   applyPatches(plate, entry.patches, "after");
   return plate;
 }

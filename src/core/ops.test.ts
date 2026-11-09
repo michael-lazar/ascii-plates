@@ -22,6 +22,7 @@ import {
   setLayerVisible,
 } from "@/core/ops";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
+import { createSpline, splinePoint } from "@/core/spline";
 
 function setup(width = 6, height = 4): { plate: Plate; history: History } {
   const plate = createPlate(width, height);
@@ -87,6 +88,32 @@ describe("resizePlate", () => {
     const back = undo(history, next)!;
     expect(back.width).toBe(6);
     expect(getCell(activeLayer(back).grid, 5, 3).char).toBe("z");
+  });
+});
+
+describe("splines and the canvas", () => {
+  it("carries the guides with a crop, origin and all", () => {
+    const { plate, history } = setup();
+    plate.splines = [createSpline([splinePoint(2, 1), splinePoint(5, 3)])];
+    const next = cropPlate(history, plate, { x: 2, y: 1, width: 2, height: 2 });
+    expect(next.splines[0]!.points).toEqual([
+      { x: 0, y: 0, corner: false },
+      { x: 3, y: 2, corner: false },
+    ]);
+  });
+
+  it("keeps a point the crop put outside the canvas", () => {
+    const { plate, history } = setup();
+    plate.splines = [createSpline([splinePoint(0, 0), splinePoint(5, 3)])];
+    const next = cropPlate(history, plate, { x: 2, y: 1, width: 2, height: 2 });
+    expect(next.splines[0]!.points[0]).toEqual({ x: -2, y: -1, corner: false });
+  });
+
+  it("leaves the guides where they are on a resize", () => {
+    const { plate, history } = setup();
+    plate.splines = [createSpline([splinePoint(1, 1), splinePoint(3, 2)])];
+    const next = resizePlate(history, plate, 20, 12);
+    expect(next.splines[0]!.points).toEqual(plate.splines[0]!.points);
   });
 });
 

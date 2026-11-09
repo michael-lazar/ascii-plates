@@ -6,6 +6,7 @@ import {
   canUndo,
   commit,
   commitSnapshot,
+  commitSplines,
   createHistory,
   type History,
   redo,
@@ -16,6 +17,7 @@ import {
 } from "@/core/history";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
+import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 
 function plateAndHistory(): { plate: Plate; history: History } {
   const plate = createPlate(6, 2);
@@ -224,5 +226,65 @@ describe("commitSnapshot", () => {
     undo(history, next);
     const redone = redo(history, next);
     expect(redone!.width).toBe(10);
+  });
+});
+
+describe("commitSplines", () => {
+  it("steps the guides back and forward again", () => {
+    resetSplineIds();
+    const history = createHistory();
+    const plate = createPlate(8, 4);
+    const before = plate.splines;
+    const after = [createSpline([splinePoint(1, 1), splinePoint(6, 3)])];
+
+    expect(commitSplines(history, "Draw spline", before, after)).toBe(true);
+    plate.splines = after;
+
+    const undone = undo(history, plate)!;
+    expect(undone.splines).toEqual([]);
+    const redone = redo(history, undone)!;
+    expect(redone.splines[0]!.points).toHaveLength(2);
+  });
+
+  it("declines a step where nothing moved", () => {
+    resetSplineIds();
+    const history = createHistory();
+    const spline = createSpline([splinePoint(1, 1), splinePoint(6, 3)]);
+    const same = createSpline([splinePoint(1, 1), splinePoint(6, 3)]);
+    // Same id, same points: a press that grabbed a point and put it back.
+    same.id = spline.id;
+    expect(commitSplines(history, "Move point", [spline], [same])).toBe(false);
+    expect(history.entries).toHaveLength(0);
+  });
+
+  it("notices a point that moved by a fraction of a cell", () => {
+    resetSplineIds();
+    const history = createHistory();
+    const spline = createSpline([splinePoint(1, 1), splinePoint(6, 3)]);
+    const moved = { ...spline, points: [spline.points[0]!, splinePoint(6, 3.25)] };
+    expect(commitSplines(history, "Move point", [spline], [moved])).toBe(true);
+  });
+
+  it("interleaves with cell edits in the one stack", () => {
+    resetSplineIds();
+    const history = createHistory();
+    let plate = createPlate(8, 4);
+    const layerId = activeLayer(plate).id;
+
+    const tx = new Transaction(plate);
+    tx.setCell(layerId, 1, 1, { char: "a", fg: 1, bg: COLOR_INHERIT });
+    commit(history, tx, "Paint");
+
+    const drawn = [createSpline([splinePoint(1, 1), splinePoint(6, 3)])];
+    commitSplines(history, "Draw spline", plate.splines, drawn);
+    plate.splines = drawn;
+
+    // Back over the guide, then back over the cell.
+    plate = undo(history, plate)!;
+    expect(plate.splines).toEqual([]);
+    expect(getCell(activeLayer(plate).grid, 1, 1).char).toBe("a");
+
+    plate = undo(history, plate)!;
+    expect(getCell(activeLayer(plate).grid, 1, 1).char).toBe(EMPTY);
   });
 });

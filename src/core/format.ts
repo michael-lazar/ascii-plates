@@ -20,6 +20,14 @@ import {
   type Plate,
   type TextBlock,
 } from "@/core/plate";
+import {
+  clampReach,
+  clampTension,
+  createSpline,
+  MIN_SPLINE_POINTS,
+  type Spline,
+  type SplinePoint,
+} from "@/core/spline";
 import type { Align } from "@/core/text";
 
 export const FORMAT_NAME = "ascii-plates";
@@ -68,6 +76,11 @@ function asRecord(value: unknown, what: string): Record<string, unknown> {
 
 function asInt(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.round(value) : fallback;
+}
+
+/** A number read as one, where rounding it would be wrong -- a tension. */
+function asNumber(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 function asBool(value: unknown, fallback: boolean): boolean {
@@ -194,6 +207,51 @@ function deserializeBorder(raw: unknown, fallback: BorderSpec): BorderSpec {
   };
 }
 
+/**
+ * A guide, as the numbers it is.
+ *
+ * Points go out as `[x, y, corner]` triples rather than objects: a spline
+ * is a dozen numbers, and it should read as a dozen numbers in a diff.
+ * The flag is written as 0 or 1 for the same reason.
+ */
+function serializeSpline(spline: Spline): Record<string, unknown> {
+  return {
+    points: spline.points.map((p) => [round(p.x), round(p.y), p.corner ? 1 : 0]),
+    closed: spline.closed,
+    tension: spline.tension,
+  };
+}
+
+/** Four decimals is finer than a cell is ever looked at, and keeps files short. */
+function round(value: number): number {
+  return Math.round(value * 1e4) / 1e4;
+}
+
+/**
+ * Read a guide, or report that there is no guide there.
+ *
+ * Null for anything that would not be a line: a point short of a pair, a
+ * triple that is not numbers. A malformed guide is dropped rather than
+ * failing the whole document -- it is a construction line, and a plate
+ * without it is still the plate.
+ */
+function deserializeSpline(raw: unknown): Spline | null {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const rawPoints = Array.isArray(obj.points) ? obj.points : [];
+
+  const points: SplinePoint[] = [];
+  for (const entry of rawPoints) {
+    if (!Array.isArray(entry) || entry.length < 2) continue;
+    const [x, y, corner] = entry as unknown[];
+    if (typeof x !== "number" || typeof y !== "number") continue;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    points.push({ x: clampReach(x), y: clampReach(y), corner: corner === 1 || corner === true });
+  }
+  if (points.length < MIN_SPLINE_POINTS) return null;
+
+  return createSpline(points, asBool(obj.closed, false), clampTension(asNumber(obj.tension, 1)));
+}
+
 export function serializePlate(plate: Plate): string {
   const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
   const document = {
@@ -210,6 +268,7 @@ export function serializePlate(plate: Plate): string {
     // Layer ids are reassigned on load, so the active layer travels as an index.
     activeLayer: Math.max(0, activeIndex),
     layers: plate.layers.map(serializeLayer),
+    splines: plate.splines.map(serializeSpline),
   };
   return `${JSON.stringify(document, null, 2)}\n`;
 }
@@ -253,5 +312,8 @@ export function deserializePlate(text: string): Plate {
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),
     themeId: asString(doc.themeId, defaults.themeId),
+    splines: (Array.isArray(doc.splines) ? doc.splines : [])
+      .map(deserializeSpline)
+      .filter((s): s is Spline => s !== null),
   };
 }

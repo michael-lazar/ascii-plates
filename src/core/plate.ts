@@ -18,6 +18,7 @@ import {
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
+import { cloneSpline, type Spline } from "@/core/spline";
 import { type Align, alignOffset, wrapText } from "@/core/text";
 import { DEFAULT_THEME_ID } from "@/core/themes";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
@@ -57,6 +58,16 @@ export interface Plate {
   title: TextBlock;
   caption: TextBlock;
   themeId: string;
+  /**
+   * The construction lines the plate is composed on.
+   *
+   * Part of the document rather than a preference, because a guide is a
+   * fact about one composition -- the arc this plate's figures stand on --
+   * and not a setting the application is in. They are never composited and
+   * never exported: the renderer does not know about them at all, and the
+   * editor draws them with the rest of its chrome.
+   */
+  splines: Spline[];
 }
 
 export function createTextBlock(): TextBlock {
@@ -89,6 +100,7 @@ export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Pla
     title: createTextBlock(),
     caption: createTextBlock(),
     themeId: DEFAULT_THEME_ID,
+    splines: [],
   };
 }
 
@@ -99,6 +111,7 @@ export function clonePlate(plate: Plate): Plate {
     border: { ...plate.border, inset: { ...plate.border.inset } },
     title: { ...plate.title },
     caption: { ...plate.caption },
+    splines: plate.splines.map(cloneSpline),
   };
 }
 
