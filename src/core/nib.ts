@@ -97,15 +97,15 @@ export function sameNib(a: Nib, b: Nib): boolean {
  * each in the shape that width is actually good for: the block at 1 and 2,
  * where there is nothing else it could be; the cross at 3, which is the
  * one thing three cells can be that a block is not; the disc at 5, which
- * is the first width the rounding shows at; and the block again at 8, for
+ * is the first width the rounding shows at; and the block again at 6, for
  * a wash.
  *
- * The last one is eight across by four down rather than eight by eight.
- * The first four are square in cells, which at these sizes is near enough
- * -- a three-cell nib is a mark, not an area, and nobody reads its
+ * The last one is six across by four down rather than six by six. The
+ * first four are square in cells, which at these sizes is near enough --
+ * a three-cell nib is a mark, not an area, and nobody reads its
  * proportion. The largest is the one that covers enough ground to look
  * like a shape, and the shape it should look like is a square, which on a
- * grid of half-width cells means half as many rows as columns.
+ * grid of half-width cells means fewer rows than columns.
  *
  * It stops being a grid, and the model behind it does not care: any shape
  * at any width and height from 1 to 16 is still a legal nib, which is what
@@ -117,8 +117,52 @@ export const NIBS: readonly Nib[] = [
   { width: 2, height: 2, shape: "square" },
   { width: 3, height: 3, shape: "cross" },
   { width: 5, height: 5, shape: "round" },
-  { width: 8, height: 4, shape: "square" },
+  { width: 6, height: 4, shape: "square" },
 ];
+
+/**
+ * The nibs that are a different block when the glyph is double-width.
+ *
+ * A nib is a count of cells, and a cell is not what an emoji occupies: it
+ * takes two columns, and only every second column of the block can start
+ * one. So a nib measured for narrow glyphs lays down half as many wide
+ * ones, and the two rungs whose whole purpose is coverage -- the small
+ * block and the wash -- come out thin.
+ *
+ * Both are given a wider block to be cut from, sized so the area they
+ * cover reads the same as it does with narrow glyphs. The other three
+ * rungs keep their block. One cell is one glyph wherever it starts; three
+ * cells is a mark rather than an area; and the disc is a silhouette, which
+ * widening would not make rounder, only bigger.
+ *
+ * Listed as pairs rather than derived, because the sizes are judged by eye
+ * and no arithmetic on the narrow block produces both of them.
+ */
+const WIDE_NIBS: ReadonlyArray<readonly [Nib, Nib]> = [
+  [
+    { width: 2, height: 2, shape: "square" },
+    { width: 4, height: 2, shape: "square" },
+  ],
+  [
+    { width: 6, height: 4, shape: "square" },
+    { width: 8, height: 5, shape: "square" },
+  ],
+];
+
+/**
+ * The block a nib is actually cut from, given how wide the glyph is.
+ *
+ * The nib on the state is always the narrow form, because that is the
+ * button: the rung does not change for the brush being loaded with an
+ * emoji, only the block it reaches across does. Everything that measures a
+ * nib against the plate -- the stroke, the shape, the cursor's outline --
+ * asks this first, so none of them can disagree about how far it reaches.
+ */
+export function nibFor(nib: Nib, span: number): Nib {
+  const base = clampNib(nib);
+  if (span < 2) return base;
+  return WIDE_NIBS.find(([narrow]) => sameNib(narrow, base))?.[1] ?? base;
+}
 
 /**
  * The next nib up or down the ladder, which is what the bracket keys walk.

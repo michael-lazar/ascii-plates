@@ -11,7 +11,7 @@ import type { Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import { fullFrame } from "@/core/crop";
-import { type Cell, cloneGrid, type Grid, getCell, isWideCont } from "@/core/grid";
+import { type Cell, cellWidth, cloneGrid, type Grid, getCell, isWideCont } from "@/core/grid";
 import {
   canRedo,
   canUndo,
@@ -23,7 +23,7 @@ import {
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampNib, type Nib, SINGLE_CELL, stepNib } from "@/core/nib";
+import { clampNib, type Nib, nibFor, SINGLE_CELL, stepNib } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -204,6 +204,25 @@ export class EditorStore {
 
   cellAt(x: number, y: number): Cell {
     return getCell(activeLayer(this.state.plate).grid, x, y);
+  }
+
+  /**
+   * How many columns one mark of the brush takes: two for an emoji.
+   *
+   * One where the brush is not writing characters at all. A stroke with
+   * the character flag off keeps whatever it passes over, so there is no
+   * one width to measure, and the narrow block is the honest answer.
+   */
+  brushSpan(): 1 | 2 {
+    return this.state.apply.char ? cellWidth(this.state.brush.char) : 1;
+  }
+
+  /**
+   * The nib as it is actually put down, which is the rung on the state
+   * cut to the width of the glyph the brush is loaded with.
+   */
+  penNib(): Nib {
+    return nibFor(this.state.nib, this.brushSpan());
   }
 
   /** Open a transaction against the current plate. */

@@ -8,6 +8,7 @@ import {
   NIBS,
   type Nib,
   type NibShape,
+  nibFor,
   nibOffsets,
   nibReach,
   nibRect,
@@ -159,9 +160,48 @@ describe("strokeCells", () => {
   });
 });
 
+describe("nibFor", () => {
+  const rung = (index: number): Nib => NIBS[index]!;
+
+  it("leaves every rung alone for a narrow glyph", () => {
+    for (const nib of NIBS) expect(nibFor(nib, 1)).toEqual(nib);
+  });
+
+  it("widens the small block, so two emoji fit across it rather than one", () => {
+    expect(nibFor(rung(1), 2)).toEqual({ width: 4, height: 2, shape: "square" });
+  });
+
+  it("widens the wash, so it covers the ground it covers with narrow glyphs", () => {
+    expect(rung(4)).toEqual({ width: 6, height: 4, shape: "square" });
+    expect(nibFor(rung(4), 2)).toEqual({ width: 8, height: 5, shape: "square" });
+  });
+
+  /**
+   * One cell is one glyph wherever it starts; three cells is a mark
+   * rather than an area; and the disc is a silhouette, which widening
+   * would make bigger without making rounder.
+   */
+  it("leaves the rungs that have nothing to gain from a wider block", () => {
+    for (const index of [0, 2, 3]) expect(nibFor(rung(index), 2)).toEqual(rung(index));
+  });
+
+  it("leaves a nib that is on no rung at all, there being no pair for it", () => {
+    expect(nibFor(sq(7), 2)).toEqual(sq(7));
+    expect(nibFor(nibOf(2, "round"), 2)).toEqual(nibOf(2, "round"));
+  });
+
+  it("makes a nib from anywhere else legal, the way the rest of the module does", () => {
+    expect(nibFor({ width: 0, height: 99, shape: "blob" as NibShape }, 2)).toEqual({
+      width: 1,
+      height: 16,
+      shape: "square",
+    });
+  });
+});
+
 describe("the ladder", () => {
   it("is the five nibs the bar offers, one rung per width", () => {
-    expect(NIBS.map((rung) => rung.width)).toEqual([1, 2, 3, 5, 8]);
+    expect(NIBS.map((rung) => rung.width)).toEqual([1, 2, 3, 5, 6]);
     expect(NIBS.map((rung) => rung.shape)).toEqual([
       "square",
       "square",
@@ -175,13 +215,12 @@ describe("the ladder", () => {
    * The first four are square in cells, which at those sizes reads well
    * enough -- a three-cell nib is a mark, not an area. The largest covers
    * enough ground to look like a shape, and the shape it should look like
-   * is a square, which on half-width cells is half as many rows as
-   * columns.
+   * is a square, which on half-width cells is fewer rows than columns.
    */
   it("makes only the largest rung square on screen rather than in cells", () => {
     const [, ...rest] = NIBS;
     for (const rung of NIBS.slice(0, 4)) expect(rung.height).toBe(rung.width);
-    expect(rest.at(-1)).toEqual({ width: 8, height: 4, shape: "square" });
+    expect(rest.at(-1)).toEqual({ width: 6, height: 4, shape: "square" });
   });
 
   it("offers only nibs the rest of the module will accept", () => {
@@ -204,8 +243,8 @@ describe("the ladder", () => {
   it("carries the shape and the height with it, a rung being a whole nib", () => {
     // Up from the two-cell block lands on the cross, not a block at three.
     expect(stepNib(sq(2), 1)).toEqual({ width: 3, height: 3, shape: "cross" });
-    // And up from the disc lands on the wide block, not an eight-tall one.
-    expect(stepNib(nibOf(5, "round"), 1)).toEqual({ width: 8, height: 4, shape: "square" });
+    // And up from the disc lands on the wide block, not a six-tall one.
+    expect(stepNib(nibOf(5, "round"), 1)).toEqual({ width: 6, height: 4, shape: "square" });
   });
 
   it("stays put at either end rather than falling off", () => {
@@ -219,10 +258,10 @@ describe("the ladder", () => {
     // move, the way it was asked to.
     expect(stepNib(sq(4), 1)).toEqual({ width: 5, height: 5, shape: "round" });
     expect(stepNib(sq(4), -1)).toEqual({ width: 3, height: 3, shape: "cross" });
-    expect(stepNib(sq(5), 1)).toEqual({ width: 8, height: 4, shape: "square" });
-    expect(stepNib(sq(8), -1)).toEqual({ width: 5, height: 5, shape: "round" });
-    expect(stepNib(sq(MAX_TOOL_SIZE), -1)).toEqual({ width: 8, height: 4, shape: "square" });
-    expect(stepNib(sq(MAX_TOOL_SIZE), 1)).toEqual({ width: 8, height: 4, shape: "square" });
+    expect(stepNib(sq(5), 1)).toEqual({ width: 6, height: 4, shape: "square" });
+    expect(stepNib(sq(8), -1)).toEqual({ width: 6, height: 4, shape: "square" });
+    expect(stepNib(sq(MAX_TOOL_SIZE), -1)).toEqual({ width: 6, height: 4, shape: "square" });
+    expect(stepNib(sq(MAX_TOOL_SIZE), 1)).toEqual({ width: 6, height: 4, shape: "square" });
   });
 
   it("does not move for a step of nothing, on the ladder or off it", () => {

@@ -94,13 +94,6 @@ describe("moveCropFrame", () => {
     expect(moveCropFrame(FRAME, "move", 2, -1)).toEqual({ x: 2, y: -1, width: 8, height: 4 });
   });
 
-  it("drags a fresh frame corner to corner, both ends inclusive", () => {
-    const press = { x: 3, y: 2, width: 1, height: 1 };
-    expect(moveCropFrame(press, "new", 2, 1)).toEqual({ x: 3, y: 2, width: 3, height: 2 });
-    expect(moveCropFrame(press, "new", -2, 1)).toEqual({ x: 1, y: 2, width: 3, height: 2 });
-    expect(moveCropFrame(press, "new", 0, 0)).toEqual({ x: 3, y: 2, width: 1, height: 1 });
-  });
-
   it("holds the frame's proportion on a corner when asked", () => {
     // Two wide to one deep, so two columns out is one row down with it.
     expect(moveCropFrame(FRAME, "se", 2, 0, true)).toEqual({
@@ -145,6 +138,7 @@ describe("cropCursor", () => {
     expect(cropCursor("n")).toBe("ns-resize");
     expect(cropCursor("w")).toBe("ew-resize");
     expect(cropCursor("move")).toBe("move");
-    expect(cropCursor(null)).toBe("crosshair");
+    // Out past the frame, where a press no longer does anything.
+    expect(cropCursor(null)).toBe("default");
   });
 });

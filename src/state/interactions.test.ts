@@ -275,6 +275,134 @@ describe("tool size", () => {
   });
 });
 
+/**
+ * A brush loaded with a double-width glyph.
+ *
+ * The hard part is that a stroke is not one call. Every pointer move
+ * widens to a whole block of cells, the block travels with the hand, and
+ * a glyph that starts one column off the last one lands across its tail
+ * -- which detaches it and leaves half a character behind. These are the
+ * tests that the lattice holds the whole way through.
+ */
+describe("a wide brush", () => {
+  /** Every row of the active layer, so a stroke can be read as a picture. */
+  function rows(store: EditorStore): string[] {
+    const grid = activeLayer(store.getState().plate).grid;
+    return Array.from({ length: grid.height }, (_, y) => row(store, y));
+  }
+
+  /** A stroke reported a cell at a time, which is how a hand sends one. */
+  function stroke(store: EditorStore, from: [number, number], to: [number, number]): void {
+    pointerDown(store, at(from[0], from[1]));
+    const steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]));
+    for (let step = 1; step <= steps; step++) {
+      const ratio = step / steps;
+      pointerMove(
+        store,
+        at(
+          Math.round(from[0] + (to[0] - from[0]) * ratio),
+          Math.round(from[1] + (to[1] - from[1]) * ratio),
+        ),
+      );
+    }
+    pointerUp(store, at(to[0], to[1]));
+  }
+
+  function wideSetup(width: number, height: number): EditorStore {
+    const store = setup(width, height);
+    store.setTool("brush");
+    store.setBrushChar("\u6f22");
+    return store;
+  }
+
+  it("lays an unbroken run of glyphs as the hand crosses the plate", () => {
+    const store = wideSetup(12, 1);
+    store.setNib({ width: 1, height: 1, shape: "square" });
+
+    stroke(store, [0, 0], [11, 0]);
+
+    expect(rows(store)).toEqual(["\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>"]);
+  });
+
+  it("keeps a widened nib on one lattice rather than re-anchoring it each move", () => {
+    const store = wideSetup(12, 3);
+    // The small block, which a wide glyph gets four columns rather than
+    // two: two glyphs across, as it is two cells across for a narrow one.
+    store.setNib({ width: 2, height: 2, shape: "square" });
+
+    stroke(store, [0, 0], [7, 0]);
+
+    // Every glyph stands whole. Before the lattice, each move re-anchored
+    // the block a column along and tore the previous one in half.
+    expect(rows(store)).toEqual([
+      "\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>..",
+      "\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>..",
+      "............",
+    ]);
+  });
+
+  it("holds the lattice across rows, so a diagonal stroke does not shear", () => {
+    const store = wideSetup(10, 5);
+    store.setNib({ width: 2, height: 2, shape: "square" });
+
+    stroke(store, [0, 0], [4, 4]);
+
+    // Every glyph on the plate, wherever its row began, starts on the
+    // same lattice: one parity, not one per row.
+    const columns = rows(store).flatMap((line) =>
+      [...line].flatMap((char, x) => (char === "\u6f22" ? [x] : [])),
+    );
+    expect(columns.length).toBeGreaterThan(4);
+    expect(new Set(columns.map((x) => x % 2)).size).toBe(1);
+  });
+
+  it("leaves no orphaned half of a glyph anywhere it has been", () => {
+    const store = wideSetup(12, 4);
+    store.setNib({ width: 6, height: 4, shape: "square" });
+
+    // Out and back again, which is what used to unpick the trail.
+    stroke(store, [2, 1], [9, 1]);
+    stroke(store, [9, 2], [2, 2]);
+
+    const grid = activeLayer(store.getState().plate).grid;
+    let glyphs = 0;
+    for (let y = 0; y < grid.height; y++) {
+      for (let x = 0; x < grid.width; x++) {
+        const char = getCell(grid, x, y).char;
+        // A continuation is only ever the second column of a glyph, and a
+        // glyph always still has one. Either half alone is a torn one.
+        if (char === WIDE_CONT) expect(getCell(grid, x - 1, y).char).toBe("\u6f22");
+        if (char === "\u6f22") {
+          expect(getCell(grid, x + 1, y).char).toBe(WIDE_CONT);
+          glyphs++;
+        }
+      }
+    }
+    expect(glyphs).toBeGreaterThan(20);
+  });
+
+  it("cuts the wash from the wider block, so it covers eight columns and not six", () => {
+    const store = wideSetup(14, 7);
+    store.setNib({ width: 6, height: 4, shape: "square" });
+
+    pointerDown(store, at(6, 3));
+    pointerUp(store, at(6, 3));
+
+    // Eight across and five down: the block a wide glyph is cut from,
+    // which is not the six by four the button sets. Four glyphs land in
+    // those eight columns, and they cover every one of them.
+    expect(rows(store)).toEqual([
+      "..............",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "..............",
+    ]);
+  });
+});
+
 describe("recent characters", () => {
   it("records the brush after a stroke that painted something", () => {
     const store = setup();
@@ -1096,31 +1224,31 @@ describe("the crop tool", () => {
     expect(store.getState().crop).toEqual({ x: 3, y: 1, width: 3, height: 2 });
   });
 
-  it("drags a fresh frame out of a press beyond the one standing", () => {
+  it("ignores a drag that begins out past the frame", () => {
     const store = setup();
     store.setTool("crop");
-    store.set({ crop: { x: 0, y: 0, width: 3, height: 2 } });
+    const framed = { x: 0, y: 0, width: 3, height: 2 };
+    store.set({ crop: framed });
 
-    // Out past the frame's east edge, which is the gesture the tool had
-    // before it had handles: corner to corner, both ends inclusive.
+    // Out past the frame's east edge, where a press used to throw the
+    // frame away and drag a fresh one out from under the pointer.
     dragFrame(store, corner(5, 1), corner(7, 3));
 
-    expect(store.getState().crop).toEqual({ x: 5, y: 1, width: 3, height: 3 });
+    expect(store.getState().crop).toEqual(framed);
+    expect(store.getState().drag).toBeNull();
   });
 
-  it("leaves the frame alone when a fresh drag goes nowhere", () => {
+  it("ignores a click out past the frame", () => {
     const store = setup();
     store.setTool("crop");
     const framed = { x: 0, y: 0, width: 3, height: 2 };
     store.set({ crop: framed });
 
     pointerDown(store, corner(6, 2));
-    pointerUp(store, corner(6, 2));
-
-    // A one-cell frame left armed for the next Enter is not what a click
-    // out on the backdrop meant.
-    expect(store.getState().crop).toEqual(framed);
     expect(store.getState().drag).toBeNull();
+
+    pointerUp(store, corner(6, 2));
+    expect(store.getState().crop).toEqual(framed);
   });
 
   it("puts the frame back where the press found it when a drag is cancelled", () => {

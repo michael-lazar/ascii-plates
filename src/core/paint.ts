@@ -88,18 +88,18 @@ export function eraseCell(tx: Transaction, ctx: PaintContext, x: number, y: numb
 }
 
 /**
- * Paint a sequence of cells, stepping over the columns a wide grapheme
- * already covers.
+ * Paint a sequence of cells, laying double-width graphemes on the lattice
+ * and stepping over the columns they cover.
  *
  * Without this, dragging a double-width brush would stamp at every column
  * and each stamp would detach the one before it, leaving only the last.
  * `cellFor` is consulted per position, so a stroke that only changes colour
  * can keep whatever character it passes over.
  *
- * The spacing is measured as a distance, not as a left-to-right frontier:
- * a stroke heading leftwards walks a row in descending columns, and
- * treating "before the last column painted" as already covered dropped
- * every one of them.
+ * The whole of a shape or a fill arrives in one call, so there is no
+ * phase to carry: the run takes its lattice from the first glyph it lays
+ * and holds it across every row. A stroke is the one that spans calls,
+ * and it goes through `runPositions` itself to keep hold of it.
  */
 export function paintRun(
   tx: Transaction,
@@ -121,18 +121,53 @@ export function canPlace(ctx: PaintContext, x: number, y: number, cell: Cell): b
 }
 
 /**
- * Where the last glyph of a run landed on each row it touched.
+ * The lattice a gesture lays its double-width glyphs on.
  *
  * A stroke is not one call. It arrives as a press and then a pointer move
- * for every cell the hand crosses, and the spacing a double-width glyph
- * needs is a fact about the whole stroke rather than about one event's
- * worth of it. Handed back by `runPhase` and passed into the next
- * `runPositions`, so the second event knows the first left a glyph
- * straddling the column it is about to write.
+ * for every cell the hand crosses, and a nib makes it worse: each event
+ * widens to a whole block of cells, and the block moves with the pointer.
+ * Where a wide glyph may start is therefore a fact about the whole
+ * gesture, and cannot be worked out from one event's worth of it.
+ *
+ * So the gesture keeps one column, and every wide glyph it writes starts
+ * an even number of columns from there. A block that has shifted along by
+ * one since the last event lands on the same lattice as before, which is
+ * what stops the next glyph being anchored across the tail of the one
+ * already there: that is what was pushing characters around and leaving
+ * half-erased ones behind.
+ *
+ * The column is the first wide glyph the gesture manages to lay, rather
+ * than the cell it was begun on. Those are usually the same cell, and
+ * where they are not it is because that cell would not take a glyph --
+ * the last column of the plate holds no wide one, and a stroke begun
+ * there should not spend the whole of its length a column out of true.
+ *
+ * `placed` is the other half of it, and matters where the glyphs are not
+ * all the same width -- a recolouring stroke keeps whatever characters it
+ * passes over. It remembers where the last glyph of each row landed, so a
+ * narrow mark cannot be written onto the second column of a wide one.
  */
-export type RunPhase = ReadonlyMap<number, { x: number; width: number }>;
+export interface RunPhase {
+  /** The column the lattice is phased on, or null before one is laid. */
+  readonly anchor: number | null;
+  /** Where the last glyph landed on each row the run has touched. */
+  readonly placed: ReadonlyMap<number, { x: number; width: number }>;
+}
 
-export const EMPTY_PHASE: RunPhase = new Map();
+/** The lattice of a gesture that has not laid a wide glyph yet. */
+export const EMPTY_PHASE: RunPhase = { anchor: null, placed: new Map() };
+
+/**
+ * The same lattice with no row marked off.
+ *
+ * What the tool cursor is outlined on mid-stroke. It wants the columns
+ * the stroke is laying its glyphs in, but not the memory of which rows
+ * have already had one: that is there to stop a second glyph landing on
+ * the first, and a preview lands on nothing.
+ */
+export function bareLattice(phase: RunPhase): RunPhase {
+  return { anchor: phase.anchor, placed: EMPTY_PHASE.placed };
+}
 
 /**
  * The positions along a run that actually take a glyph, with the glyph.
@@ -149,19 +184,29 @@ export function runPositions(
   phase: RunPhase = EMPTY_PHASE,
 ): Array<{ x: number; y: number; cell: Cell }> {
   const out: Array<{ x: number; y: number; cell: Cell }> = [];
-  const placed = new Map(phase);
+  const placed = new Map(phase.placed);
+  let anchor = phase.anchor;
 
   for (const p of points) {
-    // Skip positions the previous glyph on this row already covers, in
-    // whichever direction the stroke is travelling.
+    const cell = cellFor(p.x, p.y);
+    const width = cellWidth(cell.char);
+
+    // A wide glyph only starts on the gesture's own lattice. Every row of
+    // every event of the stroke measures from the same column, so the one
+    // written here cannot land across the tail of one already down.
+    if (width === 2 && anchor !== null && Math.abs(p.x - anchor) % 2 !== 0) continue;
+
+    // And whatever the width, skip the columns the previous glyph on this
+    // row already covers, in whichever direction the stroke is travelling.
     const covering = placed.get(p.y);
     if (covering && Math.abs(p.x - covering.x) < covering.width) continue;
 
-    const cell = cellFor(p.x, p.y);
     if (!canPlace(ctx, p.x, p.y, cell)) continue;
 
     out.push({ x: p.x, y: p.y, cell });
-    placed.set(p.y, { x: p.x, width: cellWidth(cell.char) });
+    placed.set(p.y, { x: p.x, width });
+    // The first wide glyph to land is the one the rest are measured from.
+    if (width === 2 && anchor === null) anchor = p.x;
   }
   return out;
 }
@@ -171,11 +216,14 @@ export function runPhase(
   positions: ReadonlyArray<{ x: number; y: number; cell: Cell }>,
   phase: RunPhase = EMPTY_PHASE,
 ): RunPhase {
-  const placed = new Map(phase);
+  const placed = new Map(phase.placed);
+  let anchor = phase.anchor;
   for (const spot of positions) {
-    placed.set(spot.y, { x: spot.x, width: cellWidth(spot.cell.char) });
+    const width = cellWidth(spot.cell.char);
+    placed.set(spot.y, { x: spot.x, width });
+    if (width === 2 && anchor === null) anchor = spot.x;
   }
-  return placed;
+  return { anchor, placed };
 }
 
 /** Paint a straight run of cells between two points. */

@@ -203,17 +203,50 @@ test.describe("the panels", () => {
     expect(instance.errors).toEqual([]);
   });
 
-  test("crops the canvas by dragging a frame out and applying it", async () => {
+  /**
+   * Where the crop frame's top-left handle is, in screen pixels.
+   *
+   * The frame is armed around the whole canvas, so its corner is the
+   * sheet's corner -- and the tool already says where that is, by setting
+   * the pointer's cursor. Walking in from each edge until the cursor
+   * stops being the backdrop's own finds it, without the test having to
+   * work out where the sheet was laid out.
+   */
+  async function frameCorner(): Promise<{ x: number; y: number }> {
+    const { window } = instance;
+    const canvas = window.locator("canvas");
+    const box = (await canvas.boundingBox())!;
+    const cursor = () => canvas.evaluate((el: HTMLElement) => el.style.cursor);
+
+    const midX = box.x + box.width / 2;
+    const midY = box.y + box.height / 2;
+
+    let x = box.x;
+    for (; x < midX; x += 2) {
+      await window.mouse.move(x, midY);
+      if ((await cursor()) !== "default") break;
+    }
+    let y = box.y;
+    for (; y < midY; y += 2) {
+      await window.mouse.move(midX, y);
+      if ((await cursor()) !== "default") break;
+    }
+    return { x, y };
+  }
+
+  test("crops the canvas by dragging a corner in and applying it", async () => {
     const { window } = instance;
     const size = status("Canvas size");
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();
     const box = (await window.locator("canvas").boundingBox())!;
-    // From the backdrop in the corner to the middle of the sheet: the
-    // whole chain, from the gesture through to the plate coming back a
-    // different size.
-    await window.mouse.move(box.x + 8, box.y + 8);
+    const corner = await frameCorner();
+
+    // The frame's own top-left handle, dragged to the middle of the
+    // sheet: the whole chain, from the gesture through to the plate
+    // coming back a different size.
+    await window.mouse.move(corner.x, corner.y);
     await window.mouse.down();
     await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
     await window.mouse.up();
@@ -221,6 +254,30 @@ test.describe("the panels", () => {
 
     await window.keyboard.press("Enter");
     await expect(size).not.toHaveText(before);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("leaves the frame alone when the press lands out on the backdrop", async () => {
+    const { window } = instance;
+    const size = status("Canvas size");
+    const before = (await size.textContent())!;
+
+    await window.getByRole("button", { name: "Crop" }).click();
+    const box = (await window.locator("canvas").boundingBox())!;
+    const corner = await frameCorner();
+    // Only run this where there is backdrop to press on: a sheet that
+    // fills the canvas has no outside to click in.
+    test.skip(corner.x <= box.x + 2 && corner.y <= box.y + 2, "the sheet fills the canvas");
+
+    await window.mouse.move(box.x + 2, box.y + 2);
+    await window.mouse.down();
+    await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+    await window.mouse.up();
+
+    // The frame is still the whole canvas, so there is nothing to apply
+    // and Enter leaves the sheet the size it was.
+    await window.keyboard.press("Enter");
+    await expect(size).toHaveText(before);
     expect(instance.errors).toEqual([]);
   });
 

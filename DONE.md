@@ -6,13 +6,58 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A wide glyph is a brush of its own.** Three things that all came
+  back to the same fact: a double-width character occupies two columns,
+  so only every second column can start one.
+
+  The nib ladder's fifth rung is six across by four down rather than
+  eight by four, and two of the rungs are cut from a wider block when the
+  brush is loaded with an emoji: the small one from four columns by two,
+  and the wash from eight by five. A nib counts cells, and a nib measured
+  for narrow glyphs lays down half as many wide ones, so the two rungs
+  whose whole purpose is coverage came out thin. The other three keep
+  their block -- one cell is one glyph wherever it starts, three cells is
+  a mark rather than an area, and the disc is a silhouette that widening
+  would make bigger without making rounder. The nib on the state is still
+  the narrow one, because that is the button; `nibFor` is what every
+  measurement against the plate asks first.
+
+  Strokes now lay their wide glyphs on a lattice. A stroke is not one
+  call: it arrives as a press and a pointer move for every cell the hand
+  crosses, and a nib makes it worse, because each event widens to a whole
+  block that travels with the pointer. The run used to remember only the
+  last glyph on each row, so a block that had shifted along by one
+  anchored its next glyph across the tail of the one already there --
+  detaching it, and leaving half a character behind. That is the brush
+  pushing emoji around and erasing them as you drag. `RunPhase` is now
+  the gesture's lattice rather than a row-by-row frontier: the first wide
+  glyph it manages to lay fixes the column, and every one after it starts
+  an even number of columns from there, whatever the block has done in
+  between. Taken from the first glyph laid rather than from the cell the
+  stroke began on, so a stroke begun where no wide glyph fits -- the last
+  column of the plate -- does not spend its whole length a column out of
+  true.
+
+  And the tool cursor traces the glyphs rather than the block. It used to
+  take the nib's cells and add a spill column to each, which drew nine
+  columns around an eight-column nib: a column the stroke would never
+  reach. Erase and the dropper lay nothing of their own and still fall
+  back to the block, widened by whatever is already underneath.
+
+- **A crop press that misses the frame does nothing.** It used to throw
+  the frame away and drag a fresh one out from under the pointer, which
+  is a jarring amount to lose to a click that merely went wide -- and
+  there was nothing to gain by it, since the frame is armed around the
+  whole canvas and every edge of it has a handle. `CropGrip` is down to
+  the handles and the frame itself, the cursor out there is the plain
+  arrow rather than a crosshair promising a gesture, and `pointerUp` has
+  nothing left to settle.
+
 - **The crop tool is a frame you can take hold of.** Picking it up puts
   a frame around the whole canvas, with handles at the corners and the
   middle of each edge. Drag a handle and that edge moves; drag inside and
-  the frame travels whole; drag outside it and a fresh one comes out of
-  nothing, which is the gesture the tool had before it had handles. Enter,
-  Apply or a double-click inside cuts the canvas to it; Esc or Reset puts
-  it back around the sheet.
+  the frame travels whole. Enter, Apply or a double-click inside cuts the
+  canvas to it; Esc or Reset puts it back around the sheet.
 
   Dragged outwards it lets the canvas out rather than trimming it, and
   that half cost almost nothing: `cropPlate` copies out of the old grid

@@ -21,6 +21,7 @@ import {
   canPlace,
   type PaintContext,
   type PasteMode,
+  type RunPhase,
   runPositions,
   stampLands,
 } from "@/core/paint";
@@ -323,6 +324,15 @@ export interface ToolCursor {
   cell: Cell | null;
   /** The nib that would be put down here. */
   nib: Nib;
+  /**
+   * The lattice the mark would land on.
+   *
+   * Mid-stroke this is the stroke's own rather than a fresh one: a nib
+   * dragged along lays its next glyphs in the columns the stroke has been
+   * using, and an outline phased anywhere else would stand a column off
+   * what arrives.
+   */
+  phase: RunPhase;
 }
 
 /**
@@ -335,6 +345,13 @@ export interface ToolCursor {
  * A round or cross nib in a rectangle would be a cursor that promises
  * corners the stroke will not fill, which is the one thing this mark is
  * here to be right about.
+ *
+ * Where there are glyphs to lay, the silhouette is taken from them rather
+ * than from the nib: a wide glyph only starts on every second column, so
+ * a block of eight columns holds four of them and covers eight columns,
+ * not the nine a cell-by-cell spill would draw. Erase and the dropper lay
+ * nothing, and fall back to the block widened by whatever is already
+ * underneath.
  */
 export function drawToolCursor(
   ctx: Canvas2D,
@@ -344,20 +361,11 @@ export function drawToolCursor(
   if (!cursor) return;
   const { metrics, viewport } = context;
 
-  // The nib's footprint, not just the cell under the pointer. The last
-  // column of each row still holds a whole glyph, so a double-width brush
-  // reaches one column further than the nib does.
-  const offsets = nibOffsets(cursor.nib);
-  const marked = new Set<string>();
-  for (const offset of offsets) {
-    for (let spill = 0; spill < cursor.span; spill++) {
-      marked.add(`${offset.x + spill},${offset.y}`);
-    }
-  }
-
   ctx.save();
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
+
+  const marked = new Set<string>();
 
   // The glyphs themselves, so the outline is not an empty promise. Drawn
   // solid, as they will land: a half-transparent preview of a character
@@ -365,8 +373,17 @@ export function drawToolCursor(
   if (cursor.cell) {
     applyGlyphFont(ctx, metrics, viewport);
     const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.nib);
-    for (const spot of runPositions(context.paint, covered, context.cellFor)) {
+    for (const spot of runPositions(context.paint, covered, context.cellFor, cursor.phase)) {
       drawCell(ctx, spot.cell, spot.x, spot.y, context);
+      for (let column = 0; column < cellWidth(spot.cell.char); column++) {
+        marked.add(`${spot.x - cursor.x + column},${spot.y - cursor.y}`);
+      }
+    }
+  } else {
+    for (const offset of nibOffsets(cursor.nib)) {
+      for (let spill = 0; spill < cursor.span; spill++) {
+        marked.add(`${offset.x + spill},${offset.y}`);
+      }
     }
   }
 

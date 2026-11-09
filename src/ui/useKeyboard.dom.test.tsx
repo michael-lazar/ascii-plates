@@ -307,7 +307,7 @@ describe("useKeyboard", () => {
 
       store.setNib({ width: 8, height: 8, shape: "square" });
       press("]");
-      expect(store.getState().nib.width).toBe(8);
+      expect(store.getState().nib.width).toBe(6);
     });
 
     it("types a bracket in the Type tool rather than resizing the nib", () => {

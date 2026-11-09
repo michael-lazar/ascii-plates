@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
-import { canPaint, canPlace } from "@/core/paint";
+import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
 import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
@@ -168,7 +168,10 @@ export function CanvasView(): React.ReactElement {
       // transparent slot would end up showing through to.
       under: (x, y) => getCell(composited, x, y),
       shapeStyle: state.shapeStyle,
-      nib: state.nib,
+      // The nib as it is put down rather than the rung on the state: a
+      // wide glyph is cut from a wider block, and the preview has to be
+      // measuring the same one the write will.
+      nib: store.penNib(),
       pasteMode: prefs.pasteMode,
     };
     // The block a move is holding, drawn whether or not a drag is on: it
@@ -221,8 +224,14 @@ export function CanvasView(): React.ReactElement {
     const span = reads
       ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
       : cellWidth(cell!.char);
-    const nib = usesNib(state.tool, state.shapeStyle) ? state.nib : SINGLE_CELL;
-    return { x: hover.x, y: hover.y, span: Math.max(1, span), cell, nib };
+    // Erase and the dropper do not write the brush, so they do not get the
+    // wider block a wide brush is cut from either.
+    const rung = reads ? state.nib : store.penNib();
+    const nib = usesNib(state.tool, state.shapeStyle) ? rung : SINGLE_CELL;
+    // Mid-stroke the mark lands on the stroke's lattice, not on a fresh
+    // one taken from the block under the pointer.
+    const phase = drag?.kind === "paint" ? bareLattice(drag.phase) : EMPTY_PHASE;
+    return { x: hover.x, y: hover.y, span: Math.max(1, span), cell, nib, phase };
   };
 
   // Redraw after every render. Renders only happen when state changes, and
@@ -383,7 +392,7 @@ export function CanvasView(): React.ReactElement {
       live.drag?.kind === "crop"
         ? live.drag.grip
         : cropGripAt(live.crop, info.px, info.py, cropView(info.metrics, live.viewport));
-    canvas.style.cursor = cropCursor(grip === "new" ? null : grip);
+    canvas.style.cursor = cropCursor(grip);
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {

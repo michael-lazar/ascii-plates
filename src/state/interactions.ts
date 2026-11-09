@@ -222,17 +222,12 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // happens to sit on says nothing about whether it was hit.
       const before = state.crop ?? fullFrame(plate.width, plate.height);
       const grip = cropGripAt(before, info.px, info.py, cropView(info.metrics, state.viewport));
+      // Out past the frame there is nothing to take hold of, and the press
+      // does not land. It used to throw the frame away and drag a fresh
+      // one out from under the pointer, which is a jarring amount to lose
+      // to a click that merely missed.
+      if (grip === null) return;
       const corner = clampToReach(info.cell, plate.width, plate.height);
-      if (grip === null) {
-        // Out past the frame: drag a fresh one out of nothing, which is the
-        // gesture the tool had before it had handles.
-        const fresh = { x: corner.x, y: corner.y, width: 1, height: 1 };
-        store.set({
-          crop: fresh,
-          drag: { kind: "crop", grip: "new", origin: fresh, before, from: corner },
-        });
-        return;
-      }
       store.set({
         crop: before,
         drag: { kind: "crop", grip, origin: before, before, from: corner },
@@ -425,7 +420,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
         drag.shape,
         state.shapeStyle,
         rect,
-        state.nib,
+        store.penNib(),
         plateRect(plate),
       );
       const name = drag.shape === "box" ? "Box" : "Ellipse";
@@ -472,15 +467,11 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
-    case "crop": {
-      // A press that set out to drag a fresh frame and never moved is a
-      // click, and a one-cell frame left armed for the next Enter is not
-      // what it meant. The frame goes back to what the press found.
-      const corner = clampToReach(info.cell, plate.width, plate.height);
-      const bare = drag.grip === "new" && drag.from.x === corner.x && drag.from.y === corner.y;
-      store.set({ drag: null, ...(bare ? { crop: drag.before } : {}) });
+    case "crop":
+      // Nothing to settle: every crop grip has been moving the frame as it
+      // went, and the frame it leaves behind is the frame.
+      store.set({ drag: null });
       return;
-    }
   }
 }
 
@@ -572,7 +563,7 @@ function strokeBetween(
   erasing: boolean,
   phase: RunPhase,
 ): RunPhase {
-  const points = strokeCells(from, to, store.getState().nib);
+  const points = strokeCells(from, to, store.penNib());
   if (erasing) {
     for (const p of points) eraseCell(tx, ctx, p.x, p.y);
     return phase;

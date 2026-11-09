@@ -19,7 +19,6 @@
 
 import type { Rect } from "@/core/border";
 import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
-import { rectFromPoints } from "@/core/selection";
 import { type GridView, gridView } from "@/render/metrics";
 
 interface Point {
@@ -40,10 +39,15 @@ export const CROP_HANDLES = ["nw", "ne", "se", "sw", "n", "e", "s", "w"] as cons
 export type CropHandle = (typeof CROP_HANDLES)[number];
 
 /**
- * What a press takes hold of: one of the handles, the frame itself, or
- * nothing -- which is a press out on the backdrop, and starts a new frame.
+ * What a press takes hold of: one of the handles, or the frame itself.
+ *
+ * There is nothing else to take hold of. A press out on the backdrop used
+ * to throw the frame away and drag a fresh one out from under the pointer,
+ * which is a lot to lose to a misjudged click -- and nothing is gained,
+ * since the frame starts as the whole canvas and every edge of it has a
+ * handle. Out there the press simply does not land.
  */
-export type CropGrip = CropHandle | "move" | "new";
+export type CropGrip = CropHandle | "move";
 
 /** How wide a handle is drawn, in pixels. */
 export const CROP_HANDLE_SIZE = 9;
@@ -106,9 +110,10 @@ export function cropHandlePoints(rect: Rect, view: CropView): Record<CropHandle,
 /**
  * What is under a pixel: a handle, the frame's inside, or nothing.
  *
- * Null rather than "new", because this answers where the pointer is and
- * not what a press there would mean -- the cursor asks the same question
- * without pressing anything.
+ * Null rather than a grip of its own, because this answers where the
+ * pointer is and not what a press there would mean -- the cursor asks the
+ * same question without pressing anything, and out past the frame the
+ * answer to both is nothing.
  */
 export function cropGripAt(
   rect: Rect,
@@ -168,13 +173,6 @@ export function moveCropFrame(
   proportional = false,
 ): Rect {
   if (grip === "move") return { ...origin, x: origin.x + dx, y: origin.y + dy };
-
-  // A fresh frame is dragged out corner to corner, both ends inclusive,
-  // which is the gesture the tool had before it had handles.
-  if (grip === "new") {
-    const rect = rectFromPoints(origin.x, origin.y, origin.x + dx, origin.y + dy);
-    return clampFrame(rect);
-  }
 
   let left = origin.x;
   let top = origin.y;
@@ -257,6 +255,8 @@ export function cropCursor(grip: CropHandle | "move" | null): string {
     case "move":
       return "move";
     default:
-      return "crosshair";
+      // Out past the frame, where a press does nothing. A crosshair here
+      // would promise a gesture that is no longer offered.
+      return "default";
   }
 }
