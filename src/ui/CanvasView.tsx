@@ -23,6 +23,7 @@ import {
   pointerDown,
   pointerMove,
   pointerUp,
+  splineDoubleClick,
 } from "@/state/interactions";
 import { type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
@@ -471,9 +472,15 @@ export function CanvasView(): React.ReactElement {
           cancelDrag(store);
         }}
         onDoubleClick={(event) => {
+          const live = store.getState();
+          // Mid-path this ends the path; otherwise it kinks the point
+          // under it. Both are the gesture a pen tool already has.
+          if (live.tool === "spline") {
+            splineDoubleClick(store, describe(event));
+            return;
+          }
           // Double-clicking inside the frame applies it, which is how a
           // crop ends in every other editor and costs no reach for a key.
-          const live = store.getState();
           if (live.tool !== "crop" || !live.crop) return;
           const info = describe(event);
           const view = cropView(info.metrics, live.viewport);

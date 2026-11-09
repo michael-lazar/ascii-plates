@@ -68,7 +68,7 @@ function groups(): Group[] {
         ["Alt+Click", "Remove a point, or add one on the curve"],
         ["Shift+Drag", "Hold the drag to a row or a column"],
         [`${ACCEL}+Click`, "Snap the point to the middle of a cell"],
-        ["Double-click", "Kink the curve at that point"],
+        ["Double-click", "Finish the path; on a point, kink the curve there"],
         ["Enter / Esc", "Finish the path"],
         ["Backspace", "Take back the last point placed"],
         ["Delete", "Remove the selected point, else the whole guide"],

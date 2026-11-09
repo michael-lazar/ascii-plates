@@ -605,6 +605,37 @@ function splinePress(store: EditorStore, info: PointerInfo): void {
   );
 }
 
+/**
+ * A double-click with the Spline tool in hand.
+ *
+ * Two meanings, told apart by whether a path is being drawn. Mid-path it
+ * ends the path, which is the gesture every pen tool ends one with and
+ * the only way to stop drawing without reaching for a key. Otherwise it
+ * kinks the point under it, so a corner can be made without a modifier
+ * and without a trip to the options bar.
+ */
+export function splineDoubleClick(store: EditorStore, info: PointerInfo): void {
+  const state = store.getState();
+  if (state.tool !== "spline") return;
+
+  if (state.draft) {
+    // The two presses of the pair each placed a point, one on top of the
+    // other, so the second comes back off before the path lands.
+    store.popDraftPoint();
+    store.finishDraft();
+    return;
+  }
+
+  const grab = splineAt(
+    state.plate.splines,
+    info.px,
+    info.py,
+    gridView(info.metrics, state.viewport),
+  );
+  if (grab?.grip.kind !== "point") return;
+  store.toggleSplineCorner(grab.id, grab.grip.index);
+}
+
 /** Which control point of a guide a press landed on, or null. */
 function pointGrip(spline: Spline, info: PointerInfo, view: GridView): number | null {
   const grab = splineAt([spline], info.px, info.py, view);

@@ -13,6 +13,7 @@ import {
   pointerDown,
   pointerMove,
   pointerUp,
+  splineDoubleClick,
 } from "@/state/interactions";
 import { EditorStore } from "@/state/store";
 
@@ -1676,6 +1677,71 @@ describe("the spline tool", () => {
 
     expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
     expect(store.getState().drag).toBeNull();
+  });
+
+  it("ends the path on a double-click, without the point the pair added twice", () => {
+    const store = splined(setup());
+    for (const [cx, cy] of [
+      [1, 1],
+      [4, 2],
+    ] as const) {
+      pointerDown(store, atCell(cx, cy));
+      pointerUp(store, atCell(cx, cy));
+    }
+    // The two presses of the double-click, then the event itself.
+    pointerDown(store, atCell(7, 1));
+    pointerUp(store, atCell(7, 1));
+    pointerDown(store, atCell(7, 1));
+    pointerUp(store, atCell(7, 1));
+    splineDoubleClick(store, atCell(7, 1));
+
+    expect(store.getState().draft).toBeNull();
+    const points = store.getState().plate.splines[0]!.points;
+    expect(points.map((point) => point.x)).toEqual([1, 4, 7]);
+  });
+
+  it("lets the next press start a fresh path once one is finished", () => {
+    const store = splined(setup());
+    for (const [cx, cy] of [
+      [1, 1],
+      [4, 2],
+    ] as const) {
+      pointerDown(store, atCell(cx, cy));
+      pointerUp(store, atCell(cx, cy));
+    }
+    store.finishDraft();
+
+    // Well clear of the first guide, so this is open canvas and not a grab.
+    pointerDown(store, atCell(7, 3.5));
+    expect(store.getState().draft?.points).toHaveLength(1);
+    expect(store.getState().plate.splines).toHaveLength(1);
+  });
+
+  it("makes nothing out of a double-click on bare canvas", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(3, 2));
+    pointerUp(store, atCell(3, 2));
+    pointerDown(store, atCell(3, 2));
+    pointerUp(store, atCell(3, 2));
+    splineDoubleClick(store, atCell(3, 2));
+
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("kinks a point on a double-click when no path is being drawn", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [3, 2], [5, 1]);
+
+    splineDoubleClick(store, atCell(3, 2));
+    expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(true);
+
+    splineDoubleClick(store, atCell(3, 2));
+    expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(false);
+
+    // And it is a step of its own, like every other change to a guide.
+    store.undo();
+    expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(true);
   });
 
   it("gives up the selection, the way every tool that does not use one does", () => {

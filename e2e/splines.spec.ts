@@ -134,6 +134,33 @@ test.describe("splines", () => {
     expect(instance.errors).toEqual([]);
   });
 
+  test("ends a path on a double-click, and the next press starts a new one", async () => {
+    const { window } = instance;
+    await pickSpline();
+    await pressAt(0.3, 0.6);
+    await pressAt(0.5, 0.35);
+
+    // Double-click ends the path without reaching for a key.
+    const box = (await window.locator("canvas").boundingBox())!;
+    await window.mouse.dblclick(box.x + box.width * 0.7, box.y + box.height * 0.6);
+    const first = await window.locator("canvas").screenshot();
+
+    // A press on open canvas now starts a second guide rather than
+    // carrying on with the first.
+    await pressAt(0.4, 0.8);
+    await pressAt(0.6, 0.8);
+    await window.keyboard.press("Enter");
+    expect((await window.locator("canvas").screenshot()).equals(first)).toBe(false);
+
+    // Two guides, so two steps back to an empty plate.
+    await sendMenuCommand(instance.app, "undo");
+    await sendMenuCommand(instance.app, "undo");
+    await expect
+      .poll(async () => (await window.locator("canvas").screenshot()).equals(first))
+      .toBe(false);
+    expect(instance.errors).toEqual([]);
+  });
+
   test("never reaches an export", async () => {
     const plain = await exportPng("plain.png");
     await drawGuide();
