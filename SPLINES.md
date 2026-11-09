@@ -108,6 +108,23 @@ the way `showGrid` is.
 
 ---
 
+## 3a. What the crop rework already settled
+
+This was written before the crop tool became a standing frame, and that
+change answers several of the mechanics here outright. Splines should
+follow it rather than invent a second way of doing the same thing.
+
+| Crop established | Splines take |
+| --- | --- |
+| `core/crop.ts` | A DOM-free geometry module that knows nothing about the editor: measurement, hit-testing, and the rules for moving the thing about. `core/spline.ts` is the same shape. |
+| `CropView` | The four numbers the viewport and the metrics come to between them. Splines need exactly these, so it is worth promoting to a shared `gridView` rather than copied. |
+| `state.crop` | A standing object drawn from state rather than from a drag -- "not a rectangle you get one attempt at". A spline is the same kind of thing, only there are several. |
+| `CropGrip` | A press resolves to what it took hold of before anything moves. `SplineGrip` is `{ point: i }`, `"curve"` or `"new"`. |
+| Pixel hit-testing | Already argued, in those words: a handle is chrome, the same size at 25% as at 1200%, so the cell it sits on says nothing about whether the pointer is on it. |
+| `PointerInfo.metrics` | Nothing to add. The gesture layer already receives what it needs to work in pixels. |
+
+---
+
 ## 4. The curve
 
 ### Catmull-Rom, not Bézier
@@ -390,9 +407,10 @@ than two points.
 | `src/state/store.ts` | ~10 methods (§11), plus the `splines` commit helper. |
 | `src/state/interactions.ts` | The gesture table in §5. |
 | `src/state/persistence.ts` | `showSplines`, defaulting true. |
+| `src/render/metrics.ts` | Promote `CropView` to a shared `gridView`. |
 | `src/render/preview.ts` | `drawSplines`. |
 | `src/render/renderer.ts` | Two `CHROME` colours. |
-| `src/ui/CanvasView.tsx` | Call `drawSplines`; add cell size to `PointerInfo`; a crosshair cursor for the tool. |
+| `src/ui/CanvasView.tsx` | Call `drawSplines`; a crosshair cursor for the tool. |
 | `src/ui/icons.tsx` | `TOOL_PIXELS.spline` — an S-curve with two nodes on it. |
 | `src/ui/ToolOptions.tsx` | The Spline segment, and its `COMMANDS` entry. |
 | `src/ui/MenuBar.tsx` | `View ▸ Show Splines`. |
