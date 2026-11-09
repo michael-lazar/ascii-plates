@@ -1393,8 +1393,28 @@ export class EditorStore {
     return activeLayer(this.state.plate);
   }
 
+  /**
+   * The flattened plate, kept until something changes it.
+   *
+   * Compositing walks every cell of every layer, and the canvas asks for
+   * the result on each draw -- which is every state change, including the
+   * ones that change nothing about the artwork: a selection's ants crawl
+   * fifteen times a second, and the pointer moving over the canvas redraws
+   * whenever it crosses into another cell.
+   *
+   * Keyed on the plate and the revision together. The revision alone would
+   * not do: a fresh document starts back at nought, and would be handed
+   * the last one's cells.
+   */
+  private composite: { plate: Plate; revision: number; grid: Grid } | null = null;
+
   composited(): Grid {
-    return compositePlate(this.state.plate);
+    const { plate, revision } = this.state;
+    const cached = this.composite;
+    if (cached && cached.plate === plate && cached.revision === revision) return cached.grid;
+    const grid = compositePlate(plate);
+    this.composite = { plate, revision, grid };
+    return grid;
   }
 
   borderRect(): Rect | null {
