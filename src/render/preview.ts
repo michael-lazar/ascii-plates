@@ -26,7 +26,14 @@ import {
 } from "@/core/paint";
 import { findLayer } from "@/core/plate";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
-import type { CellMetrics, Viewport } from "@/render/metrics";
+import {
+  cellToView,
+  SPLINE_POINT_SIZE,
+  type Spline,
+  type SplineId,
+  splinePolyline,
+} from "@/core/spline";
+import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import {
   type Canvas2D,
   CHROME,
@@ -655,4 +662,138 @@ function shadeBands(
     { x: canvas.left, y: top, w: left - canvas.left, h: bottom - top },
     { x: right, y: top, w: canvas.right - right, h: bottom - top },
   ];
+}
+
+/**
+ * The guides, drawn over the artwork and never into it.
+ *
+ * This is the whole of why a spline cannot reach an export: it is drawn
+ * here, in the preview layer, and `png.ts` builds a scene and never runs
+ * the preview layer. There is no flag to remember to turn off.
+ *
+ * Two states, and the tool in hand decides which. While the Spline tool
+ * is live the guides are what is being worked on, so they are drawn in
+ * their own colour, given an underlay to be found by, and their control
+ * points are shown. Under every other tool a guide is a line to draw
+ * along: a grey hairline, no handles, nothing competing with the glyph
+ * about to be placed beside it.
+ */
+export interface SplineChrome {
+  /** The guides on the plate. */
+  splines: readonly Spline[];
+  /** The path being drawn, which is not on the plate yet. */
+  draft: Spline | null;
+  /** The one being worked on, which may be the draft. */
+  activeId: SplineId | null;
+  /** Which of its points is in hand, or null. */
+  activePoint: number | null;
+  /** True while the Spline tool is live. */
+  editing: boolean;
+}
+
+export function drawSplines(ctx: Canvas2D, chrome: SplineChrome, context: PreviewContext): void {
+  const all = chrome.draft ? [...chrome.splines, chrome.draft] : chrome.splines;
+  if (all.length === 0) return;
+  const view = gridView(context.metrics, context.viewport);
+
+  ctx.save();
+  ctx.setLineDash([]);
+  for (const spline of all) strokeSpline(ctx, spline, view, chrome.editing);
+  if (chrome.editing) {
+    for (const spline of all) {
+      const active = spline.id === chrome.activeId;
+      drawSplinePoints(ctx, spline, view, active, active ? chrome.activePoint : null);
+    }
+  }
+  ctx.restore();
+}
+
+/**
+ * One guide, as thin as a line can be drawn.
+ *
+ * A guide is something to judge a composition against, so it has to be
+ * the least insistent mark on the canvas: one pixel, at every zoom. The
+ * white underlay is laid down only while the tool is live -- it is what
+ * makes a hairline findable over art of any colour, and it is also extra
+ * weight, which is exactly what is not wanted the rest of the time.
+ */
+function strokeSpline(ctx: Canvas2D, spline: Spline, view: GridView, editing: boolean): void {
+  const samples = splinePolyline(spline, view);
+  if (samples.length < 2) return;
+
+  const trace = () => {
+    ctx.beginPath();
+    for (let i = 0; i < samples.length; i++) {
+      const at = cellToView(samples[i]!, view);
+      if (i === 0) ctx.moveTo(at.x, at.y);
+      else ctx.lineTo(at.x, at.y);
+    }
+  };
+
+  if (editing) {
+    ctx.strokeStyle = CHROME.splineAlt;
+    ctx.lineWidth = 2;
+    trace();
+    ctx.stroke();
+  }
+  ctx.strokeStyle = editing ? CHROME.spline : CHROME.splineIdle;
+  ctx.lineWidth = 1;
+  trace();
+  ctx.stroke();
+}
+
+/**
+ * The control points, at a fixed pixel size: they are chrome, and chrome
+ * does not zoom with the artwork -- the same argument the crop handles
+ * are drawn by, and the same one that has them hit-tested in pixels.
+ *
+ * A corner is a diamond rather than a square, so which points kink the
+ * curve can be read off without selecting any of them.
+ */
+function drawSplinePoints(
+  ctx: Canvas2D,
+  spline: Spline,
+  view: GridView,
+  active: boolean,
+  held: number | null,
+): void {
+  ctx.lineWidth = 1;
+  spline.points.forEach((point, index) => {
+    const at = cellToView(point, view);
+    const centreX = Math.round(at.x) + 0.5;
+    const centreY = Math.round(at.y) + 0.5;
+    const half = SPLINE_POINT_SIZE / 2;
+
+    ctx.fillStyle = active ? CHROME.spline : CHROME.splineAlt;
+    ctx.strokeStyle = CHROME.spline;
+    if (point.corner) {
+      diamondPath(ctx, centreX, centreY, half + 1);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillRect(centreX - half, centreY - half, SPLINE_POINT_SIZE, SPLINE_POINT_SIZE);
+      ctx.strokeRect(centreX - half, centreY - half, SPLINE_POINT_SIZE, SPLINE_POINT_SIZE);
+    }
+
+    // The one in hand gets a ring, which is the only mark here that says
+    // "this is the thing the keyboard and the options bar are about".
+    if (index === held) {
+      ctx.strokeStyle = CHROME.splineAlt;
+      ctx.strokeRect(
+        centreX - half - 2,
+        centreY - half - 2,
+        SPLINE_POINT_SIZE + 4,
+        SPLINE_POINT_SIZE + 4,
+      );
+    }
+  });
+}
+
+function diamondPath(ctx: Canvas2D, x: number, y: number, reach: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y - reach);
+  ctx.lineTo(x + reach, y);
+  ctx.lineTo(x, y + reach);
+  ctx.lineTo(x - reach, y);
+  ctx.closePath();
 }

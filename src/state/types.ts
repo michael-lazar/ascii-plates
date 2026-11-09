@@ -17,6 +17,7 @@ import type { PasteMode, RunPhase } from "@/core/paint";
 import type { Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
+import type { Spline, SplineGrip, SplineId, SplinePoint } from "@/core/spline";
 import type { FontSpec, Viewport } from "@/render/metrics";
 
 export type ToolId =
@@ -31,6 +32,7 @@ export type ToolId =
   | "select"
   | "lasso"
   | "dropper"
+  | "spline"
   | "crop"
   | "pan";
 
@@ -66,6 +68,12 @@ export const TOOLS: readonly ToolDef[] = [
   { id: "select", name: "Select", key: "s", hint: "Drag a box; drag inside it to move" },
   { id: "lasso", name: "Lasso", key: "q", hint: "Trace a shape to select it" },
   { id: "dropper", name: "Dropper", key: "i", hint: "Click to pick up a cell" },
+  {
+    id: "spline",
+    name: "Spline",
+    key: "n",
+    hint: "Click to place points; drag one to move it, alt-click to remove it",
+  },
   { id: "crop", name: "Crop", key: "c", hint: "Drag the frame's edges, then Enter to apply" },
   { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view; space-drag does this too" },
 ];
@@ -185,6 +193,18 @@ export interface Floating {
   base: Selection;
 }
 
+/**
+ * The guide being worked on, and which of its points is in hand.
+ *
+ * A selection rather than a fact about the document, so it lives here and
+ * not on the plate: which guide the options bar is about is no more part
+ * of the plate than which cell the cursor is on.
+ */
+export interface ActiveSpline {
+  id: SplineId;
+  point: number | null;
+}
+
 /** Which parts of a cell a paint operation writes. */
 export interface ApplyFlags {
   char: boolean;
@@ -268,6 +288,13 @@ export interface Preferences {
   font: FontSpec;
   showGrid: boolean;
   showGuides: boolean;
+  /**
+   * Whether the guides are drawn under the other tools.
+   *
+   * Only under the others: picking up the Spline tool shows them whatever
+   * this says, since a tool that edits a thing has to show the thing.
+   */
+  showSplines: boolean;
   hotkeySets: HotkeySet[];
   activeHotkeySetId: string;
   recentChars: string[];
@@ -317,6 +344,30 @@ export interface EditorState {
    * gesture in the editor writes over.
    */
   crop: Rect | null;
+
+  /**
+   * The path being drawn, which is not on the plate yet.
+   *
+   * Held out of the document the way `floating` holds cells that have
+   * been lifted and not yet set down, and committed as one undo step when
+   * the path is finished. So undo during drawing is not a per-click
+   * stutter, a path of fewer than two points is discarded rather than
+   * kept, and placing points does not dirty the document until there is
+   * something to dirty it with.
+   */
+  draft: Spline | null;
+
+  /** The guide the Spline tool is working on, or null. */
+  activeSpline: ActiveSpline | null;
+
+  /**
+   * The curve the next guide drawn will have.
+   *
+   * A setting the tool carries rather than one the document does, the way
+   * the brush carries a character: choosing Straight and then drawing
+   * three guides should give three straight ones.
+   */
+  splineTension: number;
 
   clipboard: Grid | null;
   viewport: Viewport;
@@ -407,5 +458,25 @@ export type DragState =
       before: Rect;
       /** The cell the press landed on, so the drag reads as a delta. */
       from: Point;
+    }
+  /**
+   * A control point, or a whole guide, in hand.
+   *
+   * The guide itself is on the plate (or, while it is being drawn, on the
+   * state) rather than here: this gesture is one of several that may take
+   * hold of it, and the thing outlives any of them.
+   */
+  | {
+      kind: "spline";
+      /** The guide being dragged. */
+      id: SplineId;
+      /** What the press took hold of. */
+      grip: SplineGrip;
+      /** Where the pointer was when the press landed, in fractional cells. */
+      from: Point;
+      /** The points as they stood then, so a drag reads as a delta. */
+      origin: SplinePoint[];
+      /** What the finished gesture is called in the undo stack. */
+      label: string;
     }
   | { kind: "pan"; from: Point; origin: Viewport };

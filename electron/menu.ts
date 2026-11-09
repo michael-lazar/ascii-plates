@@ -126,6 +126,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Show Grid", accelerator: "CmdOrCtrl+'", command: "toggleGrid" },
       { label: "Show Guides", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
+      { label: "Show Splines", command: "toggleSplines" },
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

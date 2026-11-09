@@ -9,6 +9,7 @@ import {
   drawCropFrame,
   drawDragPreview,
   drawFloating,
+  drawSplines,
   drawStampPreview,
   drawToolCursor,
   type PreviewContext,
@@ -171,6 +172,25 @@ export function CanvasView(): React.ReactElement {
       nib: state.nib,
       pasteMode: prefs.pasteMode,
     };
+    /*
+     * The guides, over the art and under everything a gesture is doing.
+     *
+     * Always shown while the Spline tool is in hand, whatever the
+     * preference says: a tool that edits a thing has to show the thing.
+     */
+    if (prefs.showSplines || state.tool === "spline") {
+      drawSplines(
+        ctx as unknown as Canvas2D,
+        {
+          splines: plate.splines,
+          draft: state.draft,
+          activeId: state.activeSpline?.id ?? null,
+          activePoint: state.activeSpline?.point ?? null,
+          editing: state.tool === "spline",
+        },
+        preview,
+      );
+    }
     // The block a move is holding, drawn whether or not a drag is on: it
     // is out of the layer until the move is committed, so this is the
     // only thing showing it.
@@ -325,7 +345,12 @@ export function CanvasView(): React.ReactElement {
   // The crop cursor is set on the element, so nothing else would take it
   // off again when the tool is put down.
   useEffect(() => {
-    if (state.tool !== "crop" && canvasRef.current) canvasRef.current.style.cursor = "";
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (state.tool === "crop") return;
+    // A guide is placed where the pointer is rather than in a cell, so the
+    // pointer has to say exactly where that is.
+    canvas.style.cursor = state.tool === "spline" ? "crosshair" : "";
   }, [state.tool]);
 
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
@@ -373,6 +398,7 @@ export function CanvasView(): React.ReactElement {
    */
   const showCropCursor = (canvas: HTMLCanvasElement, info: PointerInfo) => {
     const live = store.getState();
+    if (live.tool === "spline") return;
     if (live.tool !== "crop" || !live.crop) {
       canvas.style.cursor = "";
       return;

@@ -155,17 +155,36 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             return;
           }
+          if (state.draft) {
+            event.preventDefault();
+            store.finishDraft();
+            return;
+          }
           event.preventDefault();
           store.setCursor(state.cursor.x, state.cursor.y + 1);
           return;
 
         case "Backspace":
           event.preventDefault();
-          store.backspace();
+          // Mid-path, this takes back the point just placed. Everywhere
+          // else it is still the key that erases a cell and steps back.
+          if (state.draft) store.popDraftPoint();
+          else store.backspace();
           return;
 
         case "Delete":
           event.preventDefault();
+          // Under the Spline tool this is about the guide in hand: the
+          // point selected, or the whole guide when none is. Under every
+          // other tool it still clears cells.
+          if (state.tool === "spline") {
+            const target = store.targetSpline();
+            if (!target) return;
+            const point = state.activeSpline?.point;
+            if (point === null || point === undefined) store.deleteSpline(target.id);
+            else store.deleteSplinePoint(target.id, point);
+            return;
+          }
           if (state.selection) store.deleteSelection();
           else store.deleteAtCursor();
           return;

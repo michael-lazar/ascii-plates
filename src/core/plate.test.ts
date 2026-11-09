@@ -5,12 +5,14 @@ import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   activeLayer,
   buildOverlay,
+  clonePlate,
   compositePlate,
   createPlate,
   type Plate,
   plateBorderRect,
   textBlockWidth,
 } from "@/core/plate";
+import { createSpline, splinePoint } from "@/core/spline";
 
 /** Compact row dump: "." for empty, ">" for a continuation cell. */
 function row(grid: Grid, y: number): string {
@@ -239,5 +241,29 @@ describe("compositePlate", () => {
     plate.defaultFg = 9;
     plate.defaultBg = 4;
     expect(getCell(compositePlate(plate), 0, 0)).toEqual({ char: EMPTY, fg: 9, bg: 4 });
+  });
+});
+
+describe("splines and the art", () => {
+  it("are nowhere in a flattened plate", () => {
+    const plain = createPlate(10, 5);
+    const guided = createPlate(10, 5);
+    guided.splines = [
+      createSpline([splinePoint(1, 1), splinePoint(5, 3), splinePoint(9, 1)]),
+      createSpline([splinePoint(0, 0), splinePoint(9, 4)], true, 0),
+    ];
+
+    // The promise the whole feature rests on: a guide is drawn over the
+    // artwork and is never any part of it.
+    expect(compositePlate(guided)).toEqual(compositePlate(plain));
+    expect(buildOverlay(guided)).toEqual(buildOverlay(plain));
+  });
+
+  it("are copied rather than shared when a plate is cloned", () => {
+    const plate = createPlate(10, 5);
+    plate.splines = [createSpline([splinePoint(1, 1), splinePoint(5, 3)])];
+    const copy = clonePlate(plate);
+    copy.splines[0]!.points[0]!.x = 99;
+    expect(plate.splines[0]!.points[0]!.x).toBe(1);
   });
 });

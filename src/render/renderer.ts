@@ -84,6 +84,25 @@ export const CHROME = {
    */
   inverse: "#ffffff",
   guide: "rgba(128, 128, 128, 0.7)",
+  /**
+   * The guides, in the two states they are seen in.
+   *
+   * Loud while the Spline tool is in hand, because then the guide is the
+   * thing being worked on; quiet under every other tool, because then it
+   * is a line to draw along and anything more insistent than that is in
+   * the way of the drawing. The quiet one is the border guide's own grey:
+   * the two marks mean the same sort of thing, and a second grey would be
+   * a distinction without one.
+   *
+   * Magenta because the blue is the caret, the preview wash and the crop
+   * frame, the black and white are the marching ants, and the grey is
+   * already spoken for. A fifth mark has to be tellable from the other
+   * four at a glance.
+   */
+  spline: "rgba(224, 0, 160, 0.9)",
+  splineIdle: "rgba(128, 128, 128, 0.7)",
+  /** What a guide is drawn over, so a hairline reads on dark art too. */
+  splineAlt: "#ffffff",
 } as const;
 
 export interface Canvas2D {
@@ -95,9 +114,11 @@ export interface Canvas2D {
   strokeRect(x: number, y: number, w: number, h: number): void;
   fillText(text: string, x: number, y: number): void;
   beginPath(): void;
+  closePath(): void;
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
   stroke(): void;
+  fill(): void;
   setLineDash(segments: number[]): void;
   lineDashOffset: number;
   globalAlpha: number;

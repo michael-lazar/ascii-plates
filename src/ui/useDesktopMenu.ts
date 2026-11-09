@@ -110,6 +110,7 @@ export function commandMap(
     zoomFit: () => store.requestFit(),
     toggleGrid: () => store.toggleGrid(),
     toggleGuides: () => store.toggleGuides(),
+    toggleSplines: () => store.toggleSplines(),
 
     // help
     showShortcuts: actions.showShortcuts,

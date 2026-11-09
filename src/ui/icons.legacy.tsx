@@ -158,6 +158,14 @@ const PanIcon = (
   </Icon>
 );
 
+/** A curve with a control point on it, in the old line style. */
+const SplineIcon = (
+  <Icon>
+    <path d="M2.6 15.4C5 15.4 6 4.6 10 4.6s5 10.8 7.4 10.8" />
+    <path d="M8.4 3h3.2v3.2H8.4z" />
+  </Icon>
+);
+
 export const LEGACY_TOOL_ICON: Record<ToolId, React.ReactElement> = {
   type: TypeIcon,
   brush: BrushIcon,
@@ -170,6 +178,7 @@ export const LEGACY_TOOL_ICON: Record<ToolId, React.ReactElement> = {
   select: SelectIcon,
   lasso: LassoIcon,
   dropper: DropperIcon,
+  spline: SplineIcon,
   crop: CropIcon,
   pan: PanIcon,
 };

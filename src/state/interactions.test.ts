@@ -5,6 +5,7 @@ import { createHotkeySet } from "@/core/hotkeys";
 import { resetLayerIds } from "@/core/layer";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
+import { createSpline, type Spline, splinePoint } from "@/core/spline";
 import {
   cancelDrag,
   commitCrop,
@@ -1442,5 +1443,254 @@ describe("hover coordinates", () => {
     store.setCursor(7, 3);
     store.crop({ x: 0, y: 0, width: 3, height: 2 });
     expect(store.getState().cursor).toEqual({ x: 2, y: 1 });
+  });
+});
+
+describe("the spline tool", () => {
+  /** A press at a point in cells, in the pixels a guide is hit in. */
+  function atCell(cx: number, cy: number, overrides: Partial<PointerInfo> = {}): PointerInfo {
+    return at(Math.floor(cx), Math.floor(cy), {
+      px: cx * 10,
+      py: cy * 20,
+      ...overrides,
+    });
+  }
+
+  function splined(store: EditorStore): EditorStore {
+    store.setTool("spline");
+    return store;
+  }
+
+  /** Put a straight guide on the plate, which is the easiest kind to aim at. */
+  function given(store: EditorStore, ...points: Array<[number, number]>): Spline {
+    const spline = createSpline(
+      points.map(([x, y]) => splinePoint(x, y)),
+      false,
+      0,
+    );
+    store.set({ plate: { ...store.getState().plate, splines: [spline] } });
+    return spline;
+  }
+
+  it("starts a path on a press in open space, without touching the document", () => {
+    const store = splined(setup());
+    store.markSaved("Plate", null);
+
+    pointerDown(store, atCell(2, 1));
+    pointerUp(store, atCell(2, 1));
+
+    expect(store.getState().draft?.points).toHaveLength(1);
+    expect(store.getState().plate.splines).toHaveLength(0);
+    // A path still being drawn is held out of the document, so it has not
+    // changed one: nothing here is worth a save prompt yet.
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("appends a point per press, and lands the path as one undo step", () => {
+    const store = splined(setup());
+    for (const [cx, cy] of [
+      [1, 1],
+      [4, 2],
+      [7, 1],
+    ] as const) {
+      pointerDown(store, atCell(cx, cy));
+      pointerUp(store, atCell(cx, cy));
+    }
+    expect(store.getState().draft?.points).toHaveLength(3);
+
+    store.finishDraft();
+    expect(store.getState().plate.splines).toHaveLength(1);
+
+    store.undo();
+    expect(store.getState().plate.splines).toHaveLength(0);
+    store.redo();
+    expect(store.getState().plate.splines[0]!.points).toHaveLength(3);
+  });
+
+  it("places a point where the pointer is, between cells", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(2.5, 1.25));
+    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.25, corner: false });
+  });
+
+  it("snaps to the middle of a cell with the accel key held", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(2.8, 1.1, { accelKey: true }));
+    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.5, corner: false });
+  });
+
+  it("carries the point just placed until the press is let go", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(1, 1));
+    pointerMove(store, atCell(3, 2));
+    pointerUp(store, atCell(3, 2));
+    expect(store.getState().draft?.points[0]).toEqual({ x: 3, y: 2, corner: false });
+  });
+
+  it("closes the path on a press back at its first point", () => {
+    const store = splined(setup());
+    for (const [cx, cy] of [
+      [1, 1],
+      [4, 2],
+      [6, 1],
+    ] as const) {
+      pointerDown(store, atCell(cx, cy));
+      pointerUp(store, atCell(cx, cy));
+    }
+    pointerDown(store, atCell(1, 1));
+
+    const splines = store.getState().plate.splines;
+    expect(store.getState().draft).toBeNull();
+    expect(splines).toHaveLength(1);
+    expect(splines[0]!.closed).toBe(true);
+  });
+
+  it("throws away a path of one point", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(2, 1));
+    pointerUp(store, atCell(2, 1));
+    store.finishDraft();
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("finishes the path when another tool is picked up", () => {
+    const store = splined(setup());
+    for (const [cx, cy] of [
+      [1, 1],
+      [5, 2],
+    ] as const) {
+      pointerDown(store, atCell(cx, cy));
+      pointerUp(store, atCell(cx, cy));
+    }
+    store.setTool("brush");
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(1);
+  });
+
+  it("drags a point of a guide already drawn, as one step", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+
+    pointerDown(store, atCell(5, 1));
+    pointerMove(store, atCell(6, 3));
+    pointerUp(store, atCell(6, 3));
+
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 6, y: 3, corner: false });
+    store.undo();
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
+  });
+
+  it("measures a drag from where the press landed, so doubling back lands home", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+
+    pointerDown(store, atCell(5, 1));
+    pointerMove(store, atCell(7, 3));
+    pointerMove(store, atCell(5, 1));
+    pointerUp(store, atCell(5, 1));
+
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
+    // Nothing moved, so nothing was recorded.
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("holds a drag to a row or a column with shift", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+
+    pointerDown(store, atCell(5, 1));
+    pointerMove(store, atCell(7, 1.5, { shiftKey: true }));
+    pointerUp(store, atCell(7, 1.5, { shiftKey: true }));
+
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 7, y: 1, corner: false });
+  });
+
+  it("carries the whole guide when the curve itself is grabbed", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+
+    // Halfway along a straight guide, which is curve rather than point.
+    pointerDown(store, atCell(3, 1));
+    pointerMove(store, atCell(3, 2));
+    pointerUp(store, atCell(3, 2));
+
+    expect(store.getState().plate.splines[0]!.points).toEqual([
+      { x: 1, y: 2, corner: false },
+      { x: 5, y: 2, corner: false },
+    ]);
+  });
+
+  it("takes a point away on an alt-press, and the guide with the last pair", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [3, 1], [5, 1]);
+
+    pointerDown(store, atCell(3, 1, { altKey: true }));
+    expect(store.getState().plate.splines[0]!.points).toHaveLength(2);
+
+    pointerDown(store, atCell(1, 1, { altKey: true }));
+    expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("puts a point on the curve on an alt-press, and carries it", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+
+    pointerDown(store, atCell(3, 1, { altKey: true }));
+    pointerMove(store, atCell(3, 3));
+    pointerUp(store, atCell(3, 3));
+
+    expect(store.getState().plate.splines[0]!.points).toEqual([
+      { x: 1, y: 1, corner: false },
+      { x: 3, y: 3, corner: false },
+      { x: 5, y: 1, corner: false },
+    ]);
+  });
+
+  it("does nothing on an alt-press over empty space", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+    pointerDown(store, atCell(2, 3, { altKey: true }));
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines[0]!.points).toHaveLength(2);
+  });
+
+  it("selects the guide a press took hold of", () => {
+    const store = splined(setup());
+    const spline = given(store, [1, 1], [5, 1]);
+    pointerDown(store, atCell(5, 1));
+    expect(store.getState().activeSpline).toEqual({ id: spline.id, point: 1 });
+    pointerUp(store, atCell(5, 1));
+
+    pointerDown(store, atCell(3, 1));
+    expect(store.getState().activeSpline).toEqual({ id: spline.id, point: null });
+  });
+
+  it("puts a cancelled drag back where it started", () => {
+    const store = splined(setup());
+    given(store, [1, 1], [5, 1]);
+
+    pointerDown(store, atCell(5, 1));
+    pointerMove(store, atCell(7, 3));
+    cancelDrag(store);
+
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
+    expect(store.getState().drag).toBeNull();
+  });
+
+  it("gives up the selection, the way every tool that does not use one does", () => {
+    const store = setup();
+    store.selectAll();
+    store.setTool("spline");
+    expect(store.getState().selection).toBeNull();
+  });
+
+  it("writes no cells at all", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(2, 1));
+    pointerMove(store, atCell(5, 2));
+    pointerUp(store, atCell(5, 2));
+    expect(row(store, 1)).toBe("........");
+    expect(row(store, 2)).toBe("........");
   });
 });

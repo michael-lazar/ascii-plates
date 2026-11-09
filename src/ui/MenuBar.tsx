@@ -270,6 +270,12 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.toggleGuides();
           },
         },
+        {
+          label: state.prefs.showSplines ? "Hide Splines" : "Show Splines",
+          run: () => {
+            store.toggleSplines();
+          },
+        },
       ],
     },
     {
