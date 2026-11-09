@@ -18,6 +18,7 @@
  */
 
 import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,12 +36,22 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
  */
 export const PID_LOG = path.join(tmpdir(), "ascii-plates-e2e-pids");
 
-const EXECUTABLE =
-  process.platform === "darwin"
-    ? path.join(ROOT, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron")
-    : process.platform === "win32"
-      ? path.join(ROOT, "node_modules/electron/dist/electron.exe")
-      : path.join(ROOT, "node_modules/electron/dist/electron");
+/**
+ * The Electron binary, asked for rather than guessed at.
+ *
+ * The whole of what the `electron` package exports is the absolute path
+ * to the binary it installed, so resolving the package finds it wherever
+ * it actually is -- and takes the per-platform layout of that path with
+ * it, which is three lines nobody here has to keep right.
+ *
+ * This was a path joined onto `ROOT`, which assumed the packages sit in
+ * the directory the tests are being run from. In a git worktree they do
+ * not: its own `node_modules` holds nothing but build caches, and
+ * everything is resolved from the checkout above it. Every other import
+ * in the suite already worked that way; only this one looked by hand,
+ * and so only this one could not find Electron.
+ */
+const EXECUTABLE = createRequire(import.meta.url)("electron") as unknown as string;
 
 /** What a stubbed native dialog should answer. */
 export interface DialogPlan {
