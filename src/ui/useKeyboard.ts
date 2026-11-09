@@ -36,6 +36,31 @@ function isTypedCharacter(event: KeyboardEvent): boolean {
   return [...event.key].length === 1;
 }
 
+/**
+ * What Delete and Backspace do under the Spline tool.
+ *
+ * The same thing, which is not a convenience: on a Mac keyboard the key
+ * labelled Delete is the one that sends Backspace, and forward delete is
+ * Fn and that key. A tool whose only destructive key was the one most
+ * keyboards do not have is a tool nothing can be deleted in.
+ *
+ * Mid-path it takes back the point just placed. Otherwise it removes
+ * whatever is selected: the point, or the whole guide when the guide was
+ * taken hold of by its curve rather than by one of its handles.
+ */
+function removeFromSpline(store: EditorStore): void {
+  const state = store.getState();
+  if (state.draft) {
+    store.popDraftPoint();
+    return;
+  }
+  const target = store.targetSpline();
+  if (!target) return;
+  const point = state.activeSpline?.point;
+  if (point === null || point === undefined) store.deleteSpline(target.id);
+  else store.deleteSplinePoint(target.id, point);
+}
+
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -170,23 +195,19 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
         case "Backspace":
           event.preventDefault();
-          // Mid-path, this takes back the point just placed. Everywhere
-          // else it is still the key that erases a cell and steps back.
-          if (state.draft) store.popDraftPoint();
+          // Under the Spline tool this is the delete key, because on a
+          // Mac it is the one so labelled. Everywhere else it is still
+          // the key that erases a cell and steps back.
+          if (state.tool === "spline") removeFromSpline(store);
           else store.backspace();
           return;
 
         case "Delete":
           event.preventDefault();
-          // Under the Spline tool this is about the guide in hand: the
-          // point selected, or the whole guide when none is. Under every
-          // other tool it still clears cells.
+          // Under the Spline tool this is about the guide in hand. Under
+          // every other tool it still clears cells.
           if (state.tool === "spline") {
-            const target = store.targetSpline();
-            if (!target) return;
-            const point = state.activeSpline?.point;
-            if (point === null || point === undefined) store.deleteSpline(target.id);
-            else store.deleteSplinePoint(target.id, point);
+            removeFromSpline(store);
             return;
           }
           if (state.selection) store.deleteSelection();

@@ -47,6 +47,22 @@ pending, so nothing here needs reading before picking something up.
   is a decision taken about the art that was there, and land added beside
   it was never part of that decision.
 
+- **Delete deletes the guide, from the key the keyboard calls Delete.**
+  Pressing it on a selected spline erased a cell instead. On a Mac the
+  key labelled Delete is the one that sends `Backspace` -- forward
+  delete is Fn and that key, which most keyboards do not have at all --
+  and under the Spline tool `Backspace` was still the key that erases a
+  cell and steps the cursor back. So the tool's only destructive key
+  was one nobody was pressing, and the key everybody was pressing was
+  quietly editing the artwork underneath.
+
+  Both keys now give the same answer, out of one function rather than
+  two branches that could drift: mid-path they take back the point just
+  placed, and otherwise they remove whatever is selected -- the point,
+  or the whole guide when it was taken hold of by its curve rather than
+  by one of its handles. The test presses both, and checks that neither
+  writes to the plate.
+
 - **The path shows where it is going, and the handles answer before
   they are pressed.** Three things the spline tool was short of once it
   had been drawn with.

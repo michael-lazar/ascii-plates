@@ -71,8 +71,8 @@ function groups(): Group[] {
         ["Double-click", "Finish the path; on a point, kink the curve there"],
         ["Enter", "Finish the path"],
         ["Esc", "Abandon the path"],
-        ["Backspace", "Take back the last point placed"],
-        ["Delete", "Remove the selected point, else the whole guide"],
+        ["Backspace / Delete", "Mid-path, take back the last point placed"],
+        ["", "Otherwise remove the selected point, else the whole guide"],
       ],
     },
     {

@@ -461,28 +461,47 @@ describe("splines", () => {
     expect(store.canUndo).toBe(false);
   });
 
-  it("takes back the last point on Backspace", () => {
-    const store = drafting();
-    press("Backspace");
-    expect(store.getState().draft?.points).toHaveLength(1);
-    press("Backspace");
-    expect(store.getState().draft).toBeNull();
-  });
+  // Both keys, because on a Mac the key labelled Delete sends Backspace,
+  // and a tool whose only destructive key was forward delete would be a
+  // tool nothing could be deleted in.
+  for (const key of ["Backspace", "Delete"]) {
+    it(`takes back the last point on ${key}`, () => {
+      const store = drafting();
+      press(key);
+      expect(store.getState().draft?.points).toHaveLength(1);
+      press(key);
+      expect(store.getState().draft).toBeNull();
+    });
 
-  it("removes the selected point on Delete, and the guide when none is", () => {
-    const store = drafting();
-    store.appendDraftPoint({ x: 10, y: 2 });
-    store.finishDraft();
-    const id = store.getState().plate.splines[0]!.id;
+    it(`removes the selected point on ${key}, and the guide when none is`, () => {
+      const store = drafting();
+      store.appendDraftPoint({ x: 10, y: 2 });
+      store.finishDraft();
+      const id = store.getState().plate.splines[0]!.id;
 
-    store.selectSpline(id, 1);
-    press("Delete");
-    expect(store.getState().plate.splines[0]!.points).toHaveLength(2);
+      store.selectSpline(id, 1);
+      press(key);
+      expect(store.getState().plate.splines[0]!.points).toHaveLength(2);
 
-    store.selectSpline(id, null);
-    press("Delete");
-    expect(store.getState().plate.splines).toHaveLength(0);
-  });
+      store.selectSpline(id, null);
+      press(key);
+      expect(store.getState().plate.splines).toHaveLength(0);
+    });
+
+    it(`writes nothing to the plate on ${key}`, () => {
+      const store = drafting();
+      store.finishDraft();
+      store.setCursor(0, 0);
+      store.typeGrapheme("x");
+      store.setTool("spline");
+      store.selectSpline(store.getState().plate.splines[0]!.id, null);
+
+      press(key);
+      // The guide goes; the glyph the cursor is sitting beside does not.
+      expect(store.getState().plate.splines).toHaveLength(0);
+      expect(layerCharAt(0, 0)).toBe("x");
+    });
+  }
 
   it("leaves Escape and Delete alone under every other tool", () => {
     const { store } = setup();

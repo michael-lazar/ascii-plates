@@ -257,6 +257,36 @@ test.describe("splines", () => {
     expect(instance.errors).toEqual([]);
   });
 
+  test("deletes the guide the pointer selected, from the key the Mac calls Delete", async () => {
+    const { window } = instance;
+    await pickSpline();
+
+    const box = (await window.locator("canvas").boundingBox())!;
+    const off = { x: box.x + box.width * 0.5, y: box.y - 20 };
+    await window.mouse.move(off.x, off.y);
+    const bare = await window.locator("canvas").screenshot();
+
+    // Finishing a path leaves it selected whole, which is the state the
+    // key is about: a guide in hand, no one handle singled out.
+    await drawGuide();
+
+    // Backspace, because that is what the key labelled Delete sends on a
+    // Mac keyboard -- and the one this would have been unusable without.
+    await window.keyboard.press("Backspace");
+    await window.mouse.move(off.x, off.y);
+    await expect
+      .poll(async () => (await window.locator("canvas").screenshot()).equals(bare))
+      .toBe(true);
+
+    // And it was a step, not a quiet disappearance.
+    await sendMenuCommand(instance.app, "undo");
+    await expect
+      .poll(async () => (await window.locator("canvas").screenshot()).equals(bare))
+      .toBe(false);
+
+    expect(instance.errors).toEqual([]);
+  });
+
   test("never reaches an export", async () => {
     const plain = await exportPng("plain.png");
     await drawGuide();
