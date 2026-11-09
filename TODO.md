@@ -14,7 +14,3 @@ Always commit changes as you go.
   - Nib 5 w/ wide characters should be 5 tall / 8 wide
     - Currently the outline shows 9 wide for some reason?
 - The brush with emojis does not work as expected, especially with larger nibs. It ends up pushing characters around / erasing them as I drag across the screen. The behavior needs to be considered when writing wide characters from the brush like this.
-
-Not yet but likely next
-
-- Add a spline tool that allows adding drawing guides above the canvas that and be repositioned, curved, deleted, etc.

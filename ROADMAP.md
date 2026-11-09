@@ -139,8 +139,21 @@ to trace figures from. For plates built on figure drawing this is how the
 composition actually starts. It is a render-layer change plus a file
 reference in the document.
 
-**Guides and snapping.** Centre lines, thirds, and arbitrary guides, with
-the cursor snapping to them. Classical composition is built on these.
+**Snapping to a guide.** The guides themselves are built -- splines drawn
+over the artwork, repositioned, curved and deleted, saved with the plate
+and never exported. What is left is the stroke stepping onto the nearest
+point of one as it is dragged along it, which is a real feature with real
+questions: what it snaps (the cell, the glyph's centre, the nib), how it
+is turned off mid-stroke, what happens where two guides cross. The
+sampler it would need is already there.
+
+**Stroking a guide with the brush.** The other half of the same thought,
+and perhaps forty lines: `paintRun` already takes a list of points in
+row-major order, which is nearly what the spline sampler produces. Held
+back on purpose, because the moment a guide can become art, every
+decision behind it is up for renegotiation -- whether guides belong to a
+layer, whether they want a colour, whether they should be exported after
+all.
 
 **Editable palettes.** The five themes are fixed. Editing the sixteen
 colours and saving the result is expected in any art tool, and the theme is

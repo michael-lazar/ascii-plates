@@ -47,6 +47,72 @@ pending, so nothing here needs reading before picking something up.
   is a decision taken about the art that was there, and land added beside
   it was never part of that decision.
 
+- **The plate carries the lines it was composed on.** A spline tool:
+  construction lines drawn over the artwork and never into it. A plate
+  is composed before it is drawn, and the arcs, diagonals and thirds a
+  scene is built on cannot be sketched on a grid of fifty columns in
+  its own medium -- by the time enough glyphs are placed to see the
+  curve, the curve has been committed to.
+
+  The curve is centripetal Catmull-Rom. It interpolates its control
+  points, which is the whole reason it is not a Bezier: a guide is a
+  sighting line, and placing a point should be placing the curve rather
+  than placing two handles to argue with. The centripetal
+  parameterisation is what stops it cusping where two points sit close
+  together, which they do.
+
+  The geometry is done in aspect-corrected space. A cell is half as
+  wide as it is tall, so a curve computed in cell space and stretched
+  into pixels is not the curve that was drawn: the parameterisation
+  comes out wrong and the curvature piles up on the horizontal runs.
+  The same correction the shape tools make for a squared-off drag.
+  Uniform Catmull-Rom is affine-invariant and could have skipped it;
+  centripetal is not, and centripetal is the one worth having. One
+  sampler draws the curve and hit-tests it, so what can be grabbed is
+  what can be seen.
+
+  Click to place points, drag one to move it, alt-click to take one
+  away or to put one on the curve, double-click to kink it. Three rules
+  behind all of that. Press-and-drag always places and then adjusts, so
+  a point is held by the pointer until release whether it is new or was
+  already there, and there is no separate "now move it" mode. Alt is
+  the structural modifier, as it is in the selection tools where it
+  subtracts. And a press on nothing starts a path, because that is the
+  only thing it could mean.
+
+  The curve is one pixel wide in both of the states it is seen in:
+  magenta with its handles while the tool is in hand, because then it
+  is the thing being worked on, and a grey hairline under every other
+  tool, where it is a line to draw along and anything more insistent is
+  in the way of the drawing. Tension is three presets rather than a
+  number, the way the nib is five whole nibs rather than a shape
+  crossed with a size -- and Straight is not a throwaway rung, since a
+  tension of nought is the polyline through the points, which is how
+  the centre lines and thirds get drawn out of the same tool.
+
+  The guides live on the plate, not in preferences: a guide is a fact
+  about one composition and not a setting the application is in. Undo
+  gets a third entry kind rather than reusing the whole-plate snapshot,
+  which clones every layer grid twice -- right for a crop, wrong for
+  dragging a control point. A path being drawn is held out of the
+  document the way a lifted block is, and lands as one step when it is
+  finished, so undo during drawing is not a per-click stutter and a
+  path of one point is discarded rather than kept.
+
+  They are drawn from the preview layer, which is the whole of why they
+  cannot reach an export: `png.ts` builds a scene and never runs that
+  layer, so there is no flag to remember to turn off. The end-to-end
+  test exports the same plate twice, with a guide across it the second
+  time, and compares the bytes.
+
+  The crop rework settled four of the mechanics in advance and they
+  were copied rather than reinvented: a DOM-free geometry module, a
+  standing object drawn from state rather than from a drag, a press
+  resolving to what it took hold of before anything moves, and
+  hit-testing in pixels because a handle is chrome and does not zoom
+  with the artwork. The four numbers both of them measure against are
+  now one `GridView` in `metrics.ts` instead of a copy each.
+
 - **The record moved out of the way of the work.** Done had grown to
   some seven hundred lines above two open items and a pair of parked
   ones, so the file you open to find out what to do next was almost

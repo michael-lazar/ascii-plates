@@ -1,9 +1,12 @@
 # Splines — design and proposal
 
-**Status: proposal, not built.** Written to be reviewed before any code
-is cut. The open questions at the end are the ones I would want answered
-first; everything above them is a recommendation, not a decision already
-taken.
+**Status: built.** This was the proposal; it was reviewed, the seven
+questions in §13 were answered, and the tool exists. The answers, in
+order: Spline; last but one in the toolbar; `N`; the selection is killed
+like any other tool that does not use one; three presets; magenta while
+the tool is in hand and grey while it is not, a hairline in both; and
+rasterising stays a follow-up. Kept as the record of why the code looks
+the way it does -- see DONE.md for what was actually built.
 
 The ask, from TODO.md:
 
@@ -501,7 +504,9 @@ Easy, speculative, and nobody has wanted it yet.
    session lives in enough to displace `select` from the numbers?
 3. **`N` for the letter.** Free, mnemonic for "node", unclaimed by
    anything. Happy with it?
-4. **Does a selection survive picking up the Spline tool?** `types.ts`
+4. **Does a selection survive picking up the Spline tool?** _(Answered:
+   no -- it is killed, like every other tool that does not use one.)_
+   `types.ts`
    says a selection dies under any tool that is not Select, Lasso or
    Pan, because leaving the ants crawling promises that the next thing
    drawn will be about that rectangle. The Spline tool draws no cells
@@ -510,7 +515,9 @@ Easy, speculative, and nobody has wanted it yet.
    wrote deliberately.
 5. **Three curve presets, or a tension number?** Presets follow the nib
    precedent; a number is more honest about what it is.
-6. **Magenta.** It is the only strong colour not already spoken for, but
+6. **Magenta.** _(Answered: magenta while the tool is active, grey while
+   it is not, and a hairline in both.)_ It is the only strong colour not
+   already spoken for, but
    it is loud over a monochrome plate. Grey — the border guide's colour,
    at a different dash — would be quieter and harder to pick out.
 7. **Rasterising.** §12 parks "stroke along this guide" as a follow-up.

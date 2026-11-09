@@ -18,6 +18,10 @@ the ones that kind of work actually has:
   inset to eyeball the margin never disturbs what is underneath. They sit
   at the bottom of the stack, so a drawing may break its own frame and run
   out into the margin; Clear Margin sweeps it back out when it strays.
+- **A plate is composed before it is drawn.** Splines are construction
+  lines drawn over the artwork and never into it -- the arcs and thirds a
+  scene is built on, which a grid of fifty columns cannot be sketched on
+  in its own medium. They are saved with the plate and never exported.
 
 ## Running it
 
