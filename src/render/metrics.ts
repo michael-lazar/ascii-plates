@@ -275,6 +275,43 @@ export function clampZoom(zoom: number): number {
 
 export const IDENTITY_VIEWPORT: Viewport = { zoom: 1, offsetX: 0, offsetY: 0 };
 
+/**
+ * Where the grid sits on screen, and how big one cell is on it.
+ *
+ * The two numbers the viewport and the cell metrics come to between them,
+ * written out so the modules that measure against the grid -- the crop
+ * frame, the splines -- need neither. `gridView` takes both in their usual
+ * shapes and does the multiplying.
+ */
+export interface GridView {
+  cellWidth: number;
+  cellHeight: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+export function gridView(
+  metrics: { cellWidth: number; cellHeight: number },
+  viewport: Viewport,
+): GridView {
+  return {
+    cellWidth: metrics.cellWidth * viewport.zoom,
+    cellHeight: metrics.cellHeight * viewport.zoom,
+    offsetX: viewport.offsetX,
+    offsetY: viewport.offsetY,
+  };
+}
+
+/**
+ * A cell's width over its height, which is the space any curve or
+ * constrained shape has to be reasoned about in: a cell is about half as
+ * wide as it is tall, so a unit across and a unit down are not the same
+ * distance.
+ */
+export function gridAspect(view: GridView): number {
+  return view.cellHeight > 0 ? view.cellWidth / view.cellHeight : 1;
+}
+
 /** Pixel position of a cell's top-left corner. */
 export function cellToPixel(
   x: number,

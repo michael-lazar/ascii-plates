@@ -20,6 +20,7 @@
 import type { Rect } from "@/core/border";
 import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
 import { rectFromPoints } from "@/core/selection";
+import { type GridView, gridView } from "@/render/metrics";
 
 interface Point {
   x: number;
@@ -56,30 +57,15 @@ export const CROP_HANDLE_SIZE = 9;
 const CROP_HANDLE_REACH = 7;
 
 /**
- * Where the grid sits on screen, and how big one cell is on it.
+ * Where the grid sits on screen, under the name this module has always
+ * called it.
  *
- * The two numbers the viewport and the cell metrics come to between them,
- * written out so this module needs neither. `cropView` takes both in their
- * usual shapes and does the multiplying.
+ * The thing itself moved to `metrics.ts` when the splines turned out to
+ * want exactly the same four numbers measured exactly the same way. Two
+ * copies of that would be two chances to disagree about where a cell is.
  */
-export interface CropView {
-  cellWidth: number;
-  cellHeight: number;
-  offsetX: number;
-  offsetY: number;
-}
-
-export function cropView(
-  metrics: { cellWidth: number; cellHeight: number },
-  viewport: { zoom: number; offsetX: number; offsetY: number },
-): CropView {
-  return {
-    cellWidth: metrics.cellWidth * viewport.zoom,
-    cellHeight: metrics.cellHeight * viewport.zoom,
-    offsetX: viewport.offsetX,
-    offsetY: viewport.offsetY,
-  };
-}
+export type CropView = GridView;
+export const cropView = gridView;
 
 /** The frame as pixels: the four edges, in the canvas element's space. */
 export interface CropBox {
