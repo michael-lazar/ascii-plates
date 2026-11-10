@@ -182,10 +182,11 @@ test.describe("the panels", () => {
     const { window } = instance;
 
     await window.getByTitle("Add layer").click();
-    await expect(window.locator(".layer-row")).toHaveCount(2);
+    // The art rows only: the ground has a row of its own under them.
+    await expect(window.locator(".layer-row:not(.layer-row-ground)")).toHaveCount(2);
 
     await window.getByTitle("Delete layer").click();
-    await expect(window.locator(".layer-row")).toHaveCount(1);
+    await expect(window.locator(".layer-row:not(.layer-row-ground)")).toHaveCount(1);
     expect(instance.errors).toEqual([]);
   });
 
