@@ -50,6 +50,25 @@ describe("CanvasView", () => {
     expect(area).toHaveAttribute("tabindex", "0");
   });
 
+  it("resizes its backing store when the pixel ratio changes under it", () => {
+    const { store } = setup();
+    const before = canvas().width;
+    const ratio = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+
+    // The display changed density -- an external monitor unplugged -- and
+    // nothing resized the element, so only a redraw notices.
+    Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 });
+    try {
+      act(() => {
+        store.setCursor(1, 1);
+      });
+      expect(canvas().width).toBe(before * 2);
+    } finally {
+      if (ratio) Object.defineProperty(window, "devicePixelRatio", ratio);
+      else Reflect.deleteProperty(window, "devicePixelRatio");
+    }
+  });
+
   it("draws the plate on mount", () => {
     setup();
 

@@ -101,27 +101,76 @@ export function CanvasView(): React.ReactElement {
     [prefs.font, viewport],
   );
 
-  // Keep the backing store matched to the element and the device pixel ratio.
-  useLayoutEffect(() => {
+  /**
+   * Match the backing store to the element and the device pixel ratio.
+   *
+   * Returns true when it had to change something. Setting a canvas's
+   * width or height wipes it, so this is only done when the numbers
+   * disagree, and whoever called then redraws.
+   */
+  const syncBacking = (): boolean => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!container || !canvas) return false;
+    const ratio = window.devicePixelRatio || 1;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    sizeRef.current = { width, height };
+    const backingWidth = Math.max(1, Math.round(width * ratio));
+    const backingHeight = Math.max(1, Math.round(height * ratio));
+    if (canvas.width === backingWidth && canvas.height === backingHeight) return false;
+    canvas.width = backingWidth;
+    canvas.height = backingHeight;
+    return true;
+  };
+  const syncRef = useRef(syncBacking);
+  syncRef.current = syncBacking;
+
+  /*
+   * Resize the backing store when the element changes size, and when the
+   * display does.
+   *
+   * The second is the one that used to be missed. A ResizeObserver says
+   * nothing when the window moves to a screen of a different density --
+   * an external monitor unplugged, a lid shut with one attached -- because
+   * the element is the same size in CSS pixels. The ratio changes under
+   * the canvas, every draw then paints at the new ratio into a store
+   * sized for the old one, and the plate comes out small in the top-left
+   * corner with the stale picture still around it. `draw` checks the
+   * store on every pass now, so that could never last past the next
+   * redraw; this listener makes the redraw happen at once rather than on
+   * the next pointer move.
+   */
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
     const resize = () => {
-      const ratio = window.devicePixelRatio || 1;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      sizeRef.current = { width, height };
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
+      syncRef.current();
       drawRef.current();
     };
-
     const observer = new ResizeObserver(resize);
     observer.observe(container);
+
+    // A media query that matches the current ratio exactly stops matching
+    // the moment the ratio changes, which is the only notification the
+    // platform gives. Re-armed after each change for the new ratio.
+    let media: MediaQueryList | null = null;
+    const arm = () => {
+      media?.removeEventListener("change", onRatioChange);
+      media = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      media.addEventListener("change", onRatioChange);
+    };
+    const onRatioChange = () => {
+      arm();
+      resize();
+    };
+    arm();
+
     resize();
     return () => {
       observer.disconnect();
+      media?.removeEventListener("change", onRatioChange);
     };
   }, []);
 
@@ -131,6 +180,8 @@ export function CanvasView(): React.ReactElement {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // Never draw into a store sized for another ratio; see the effect above.
+    syncBacking();
     const ratio = window.devicePixelRatio || 1;
     const { width, height } = sizeRef.current;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
