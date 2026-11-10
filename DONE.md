@@ -6,6 +6,19 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Help > About, and the options bar as one strip.** About is a small
+  sheet under the app icon: the name, the version read from package.json,
+  and the line the macOS About panel carries. The browser's menu bar ends
+  Help with it, as does the native menu on Windows and Linux; on a Mac the
+  application menu already has the system's own About panel, which says
+  the same things, so Help is left alone there.
+
+  The options bar now runs over the tool column as well as the canvas, so
+  the tools start under it instead of in the window's corner. Its first
+  cell is empty and only carries the rule on, which keeps what the bar
+  says flush with the canvas edge. An app icon sat in that cell for a
+  while, and came out again: the bar read better as one strip.
+
 - **Pan, Box and Ellipse icons redrawn.** The glove was the weakest
   drawing in the set, and the box and ellipse said "frame" and "ring"
   rather than what the tools do. Eight candidates for each were mocked up
