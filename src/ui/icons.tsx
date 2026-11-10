@@ -181,48 +181,54 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
   ],
   /**
-   * A heavy blue frame, bevelled light to dark. The densest rectangle in
-   * the row, where the marquee is the lightest.
+   * A rectangle as it lands on the plate: a ring of character cells on a
+   * five-by-four grid, each a 2x3 block with a hard black shadow down and
+   * to the right. The shadow is the keyline -- on the light side the
+   * block's own edge holds against the grey. Kept apart from the marquee
+   * on mass and hue: solid blue blocks against one-pixel black dashes.
    */
   box: [
-    "................",
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KbbbbbbbbbbbbK.",
-    ".KbbbbbbbbbbbBK.",
-    ".KbbKKKKKKKKbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbbK......KbBK.",
-    ".KbBKKKKKKKKBBK.",
-    ".KBBBBBBBBBBBBK.",
-    ".KBBBBBBBBBBBBK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
+    "bb.bb.bb.bb.bb..",
+    "bBKbBKbBKbBKbBK.",
+    "BBKBBKBBKBBKBBK.",
+    ".KK.KK.KK.KK.KK.",
+    "bb..........bb..",
+    "bBK.........bBK.",
+    "BBK.........BBK.",
+    ".KK..........KK.",
+    "bb..........bb..",
+    "bBK.........bBK.",
+    "BBK.........BBK.",
+    ".KK..........KK.",
+    "bb.bb.bb.bb.bb..",
+    "bBKbBKbBKbBKbBK.",
+    "BBKBBKBBKBBKBBK.",
+    ".KK.KK.KK.KK.KK.",
   ],
   /**
-   * The same weight as the box, in green, rounded. Box and ellipse are a
-   * deliberate pair: same mass, different hue and curvature.
+   * The same ring with its four corner cells left out, in green: the
+   * difference between the two tools, at exactly the resolution it
+   * happens. Box and ellipse are a deliberate pair, told apart by the
+   * corners and the hue. Kept apart from the lasso as the box is from
+   * the marquee, and by having no tail.
    */
   ellipse: [
-    "................",
-    ".....KKKKKK.....",
-    "...KKeeeeeeKK...",
-    "..KeeeeeeeeeeK..",
-    ".KeeeeKKKKeeeeK.",
-    ".KeeeKK..KKeeeK.",
-    "KeeeK......KeeeK",
-    "KeeK........KeeK",
-    "KeeK........KEEK",
-    "KeeK........KEEK",
-    "KeeeK......KEEEK",
-    ".KeeeKK..KKEEEK.",
-    ".KEEEEKKKKEEEEK.",
-    "..KEEEEEEEEEEK..",
-    "...KKEEEEEEKK...",
-    ".....KKKKKK.....",
+    "...ee.ee.ee.....",
+    "...eEKeEKeEK....",
+    "...EEKEEKEEK....",
+    "....KK.KK.KK....",
+    "ee..........ee..",
+    "eEK.........eEK.",
+    "EEK.........EEK.",
+    ".KK..........KK.",
+    "ee..........ee..",
+    "eEK.........eEK.",
+    "EEK.........EEK.",
+    ".KK..........KK.",
+    "...ee.ee.ee.....",
+    "...eEKeEKeEK....",
+    "...EEKEEKEEK....",
+    "....KK.KK.KK....",
   ],
   /**
    * A paint can in profile, tipped, pouring off the bottom of the frame.
@@ -408,26 +414,28 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
   ],
   /**
-   * A white glove. A hand is unlike every other shape here, and survives
-   * being reduced to a single blob.
+   * The four-way move cross, at two-pixel shafts and full-width heads, lit
+   * from the upper left. It says the view goes any way you drag it, which
+   * the glove it replaced only said if you already knew the convention;
+   * nothing else in the row is radially symmetrical.
    */
   pan: [
-    ".....KK.........",
-    "....KWWK.KK.....",
-    "....KWWKKWWK....",
-    "..KKKWWKWWWKKK..",
-    ".KWWKWWKWWWKWWK.",
-    ".KWWKWWKWWWKWWK.",
-    ".KWWKWWKWWWKWWK.",
-    "KKWWWWWWWWWWWWK.",
-    "KWWWWWWWWWWWWWK.",
-    "KWWWWWWWWWWWWK..",
-    ".KWWWWWWWWWWWK..",
-    ".KWWWWWWWWWWK...",
-    "..KWWWWWWWWK....",
-    "..KWWWWWWWWK....",
-    "...KLLLLLLK.....",
-    "...KKKKKKKK.....",
+    ".......KK.......",
+    "......KWWK......",
+    ".....KWWWLK.....",
+    "....KKKWLKKK....",
+    "...K..KWLK..K...",
+    "..KK..KWLK..KK..",
+    ".KWKKKKWLKKKKWK.",
+    "KWWWWWWWWWWWWWWK",
+    "KWLLLLLWLLLLLLLK",
+    ".KLKKKKWLKKKKLK.",
+    "..KK..KWLK..KK..",
+    "...K..KWLK..K...",
+    "....KKKWLKKK....",
+    ".....KWWLLK.....",
+    "......KWLK......",
+    ".......KK.......",
   ],
 };
 

@@ -6,6 +6,19 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Pan, Box and Ellipse icons redrawn.** The glove was the weakest
+  drawing in the set, and the box and ellipse said "frame" and "ring"
+  rather than what the tools do. Eight candidates for each were mocked up
+  at 16px beside the real toolbar. Pan is now the four-way move cross,
+  bold, with two-pixel shafts. Box and ellipse are the shape as it lands
+  on the plate: a ring of character cells on a five-by-four grid, with
+  the ellipse's four corner cells left out. A first version of the cells
+  had no keyline and was hard to see against the grey. Of six ways to
+  give it contrast, a hard black shadow down and right of each cell won;
+  a shared black line round every cell only fits a five-by-three grid,
+  and at that size the ellipse reads as a plus sign. ICONS.md's budgets
+  and table follow.
+
 - **Rulers.** A white strip along the top of the canvas and one down the
   left, outside the sunken edge, counting cells from the plate's top-left
   corner -- the zero point -- so a size or a distance can be read off by

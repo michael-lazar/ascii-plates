@@ -169,7 +169,7 @@ mention again.
 ## Adding an icon
 
 1. **Name the object, not the action.** Draw a thing that exists — a
-   bucket, a glove, a pipette — rather than an abstraction of what the
+   bucket, a stamp, a pipette — rather than an abstraction of what the
    tool does. Things are recognised; abstractions are decoded.
 
 2. **Check the budgets below.** Pick a hue and a silhouette family that
@@ -208,7 +208,7 @@ mention again.
 Four icons are deliberately achromatic. They are drawing aids rather than
 objects — a rule, a marquee, a freehand marquee, a pair of crop marks —
 and their forms are far enough apart to carry themselves. Pan is a white
-glove, which is an absence of hue rather than a choice of one.
+cross, which is an absence of hue rather than a choice of one.
 
 ### The silhouette budget
 
@@ -217,14 +217,14 @@ glove, which is an absence of hue rather than a choice of one.
 | Letterform            | Type          |
 | Diagonal implement    | Brush         |
 | Thin diagonal rule    | Line          |
-| Heavy geometric frame | Box, Ellipse  |
+| Ring of cells         | Box, Ellipse  |
 | Cylinder, tipped      | Fill          |
 | Tilted block          | Erase         |
 | Upright, bottom-heavy | Stamp         |
 | Dashed outline        | Select, Lasso |
 | Upright, top-heavy    | Dropper       |
 | Asymmetric brackets   | Crop          |
-| Hand                  | Pan           |
+| Four-way cross        | Pan           |
 
 ## The set
 
@@ -233,8 +233,8 @@ glove, which is an absence of hue rather than a choice of one.
 | Type    | Bold `A` on a baseline     | black      | Everything — it is the only letterform                      |
 | Brush   | Wood, ferrule, loaded tip  | wood, red  | Line, on thickness and temperature                          |
 | Line    | Rule between two handles   | yellow     | Brush, on thickness; it is the sparsest thing in the row    |
-| Box     | Heavy bevelled frame       | blue       | Select, on mass — densest rectangle against the lightest    |
-| Ellipse | The same frame, rounded    | green      | Box, on curvature and hue; Lasso, on weight                 |
+| Box     | A ring of shadowed cells   | blue       | Select, on mass — solid blocks against one-pixel dashes     |
+| Ellipse | The same ring, corners out | green      | Box, on its corners and hue; Lasso, on weight               |
 | Fill    | Paint can, tipped, pouring | violet     | Stamp, on hue and on lying at an angle rather than upright  |
 | Erase   | Tilted block, crumbs       | pink       | Everything — the only pink, and the only tilted block       |
 | Stamp   | Upright stamp on a surface | teal       | Dropper, on where the weight sits                           |
@@ -242,19 +242,19 @@ glove, which is an absence of hue rather than a choice of one.
 | Lasso   | Marching ants, freehand    | none, wood | Select, on curvature and the rope tail; Ellipse, on weight  |
 | Dropper | Pipette, bulb and barrel   | red        | Stamp — top-heavy and pointed against bottom-heavy and flat |
 | Crop    | Two offset corner marks    | none       | Select, on weight and asymmetry                             |
-| Pan     | A white glove              | white      | Everything — nothing else is a hand                         |
+| Pan     | A four-way move cross      | white      | Everything — nothing else is radially symmetrical           |
 
 ### The pairs that were always going to collide
 
 Nearest-neighbour analysis is most of the real work, and these four are
 where it was spent:
 
-- **Box and select** are both rectangles. Resolved on mass and hue: a
-  thick blue bevelled frame against the thinnest possible black dashes on
-  nothing — opposite ends of the density scale.
-- **Ellipse and lasso** are both closed curves. Resolved on weight, hue
-  and continuity: a solid green band against a thin dashed loop with a
-  tail hanging off it.
+- **Box and select** are both rectangles, and both broken into pieces.
+  Resolved on mass and hue: solid blue blocks with black shadows against
+  the thinnest possible black dashes on nothing.
+- **Ellipse and lasso** are both closed loops. Resolved on weight, hue
+  and the tail: green blocks against a thin dashed loop with a rope
+  hanging off it.
 - **Stamp and dropper** are both upright and bilaterally symmetrical.
   Resolved on where the weight sits: the stamp is bottom-heavy,
   flat-based and seated on a surface line; the dropper is top-heavy and
