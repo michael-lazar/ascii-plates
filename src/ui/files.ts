@@ -72,9 +72,7 @@ export function loadPlateText(
 ): boolean {
   let plate: Plate;
   try {
-    // A plate saved before the font went into the file opens in the
-    // preferred one, which is the font it was being shown in anyway.
-    plate = deserializePlate(contents, { font: store.getState().prefs.font });
+    plate = deserializePlate(contents);
   } catch (error) {
     const reason = error instanceof PlateFormatError ? error.message : "Could not read the file";
     store.setMessage(`${fileName}: ${reason}`);

@@ -25,7 +25,7 @@ const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   colors: ColorPanel,
   characters: CharacterPanel,
   layers: LayerPanel,
-  plate: DocumentPanel,
+  document: DocumentPanel,
 };
 
 export function Sidebar(): React.ReactElement {

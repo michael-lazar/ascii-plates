@@ -7,7 +7,7 @@
  * producing a half-built plate.
  */
 
-import { BORDER_NONE_ID, type Inset } from "@/core/border";
+import type { Inset } from "@/core/border";
 import {
   COLOR_INHERIT,
   type ColorRef,
@@ -41,23 +41,11 @@ import { clampFont, DEFAULT_FONT, type FontSpec } from "@/render/metrics";
 
 export const FORMAT_NAME = "ascii-plates";
 /**
- * Version 2 made the ground a thing of its own: two palette slots and an
- * eye, where version 1 had canvas defaults that could defer to the theme,
- * a border with a Show flag and colours of its own, and a title and
- * caption with alignments and colours of their own. All of that still
- * reads; see `deserializeGround` and `deserializeBorder` for how.
- *
- * Version 3 put the font in the file. A plate from before it opens in
- * whatever font the reader is given as the default -- the preference,
- * which is the font it was being shown in anyway.
+ * Bumped when the shape of the file changes. Nothing reads an older
+ * shape: no plate was saved before the format settled, so each field is
+ * read as it is written today and a missing one takes its default.
  */
 export const FORMAT_VERSION = 3;
-
-/** What a reader fills in for a file that predates a field. */
-export interface ReadDefaults {
-  /** The font a plate saved before version 3 opens in. */
-  font?: FontSpec;
-}
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -178,86 +166,46 @@ function serializeTextBlock(block: TextBlock): Record<string, unknown> {
   return { text: block.text };
 }
 
-/**
- * Read a title or caption. Only the text survives: a version 1 block also
- * carried an alignment and two colours, and the lettering is centred in
- * the ground's ink now, so those are read past.
- */
 function deserializeTextBlock(raw: unknown): TextBlock {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   return { text: asString(obj.text, createTextBlock().text) };
 }
 
-/**
- * Read the ground.
- *
- * Version 2 writes it as `ground`. A version 1 file has `defaultFg` and
- * `defaultBg` instead, either of which may be the old "defer to the
- * theme" value; the theme's own ground stands in for that, which is the
- * colour the plate was showing.
- */
-function deserializeGround(doc: Record<string, unknown>, theme: Ground): GroundSpec {
-  const raw = doc.ground;
+/** Read the ground; a slot that is not a palette slot takes the theme's. */
+function deserializeGround(raw: unknown, theme: Ground): GroundSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const slot = (value: unknown, legacy: unknown, fallback: ColorRef): ColorRef => {
-    const n = asInt(value ?? legacy, fallback);
+  const slot = (value: unknown, fallback: ColorRef): ColorRef => {
+    const n = asInt(value, fallback);
     return isPaletteIndex(n) ? n : fallback;
   };
   return {
-    fg: slot(obj.fg, doc.defaultFg, theme.fg),
-    bg: slot(obj.bg, doc.defaultBg, theme.bg),
+    fg: slot(obj.fg, theme.fg),
+    bg: slot(obj.bg, theme.bg),
     visible: asBool(obj.visible, true),
   };
 }
 
-/**
- * Read a border inset.
- *
- * The inset used to carry all four sides. Files written then are still
- * read: the border is centred now, so each axis takes the smaller of the
- * two old margins, which is the one that still fits.
- */
+/** The border is centred, so the inset is one value per axis. */
 function deserializeInset(raw: unknown, fallback: Inset): Inset {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   const clamp = (v: unknown, d: number) => Math.max(0, Math.min(MAX_DIMENSION, asInt(v, d)));
-
-  if (obj.x !== undefined || obj.y !== undefined) {
-    return { x: clamp(obj.x, fallback.x), y: clamp(obj.y, fallback.y) };
-  }
-  if (obj.left !== undefined || obj.top !== undefined) {
-    return {
-      x: Math.min(clamp(obj.left, fallback.x), clamp(obj.right, fallback.x)),
-      y: Math.min(clamp(obj.top, fallback.y), clamp(obj.bottom, fallback.y)),
-    };
-  }
-  return { ...fallback };
+  return { x: clamp(obj.x, fallback.x), y: clamp(obj.y, fallback.y) };
 }
 
-/** Read the font, or fall back to the one the reader was given. */
-function deserializeFont(raw: unknown, fallback: FontSpec): FontSpec {
-  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : null;
-  if (!obj) return { ...fallback };
+function deserializeFont(raw: unknown): FontSpec {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   return clampFont({
-    family: asString(obj.family, fallback.family),
-    size: asNumber(obj.size, fallback.size),
-    letterSpacing: asNumber(obj.letterSpacing, fallback.letterSpacing),
-    lineHeight: asNumber(obj.lineHeight, fallback.lineHeight),
+    family: asString(obj.family, DEFAULT_FONT.family),
+    size: asNumber(obj.size, DEFAULT_FONT.size),
+    letterSpacing: asNumber(obj.letterSpacing, DEFAULT_FONT.letterSpacing),
+    lineHeight: asNumber(obj.lineHeight, DEFAULT_FONT.lineHeight),
   });
 }
 
-/**
- * Read the border.
- *
- * A version 1 border had a Show flag beside its style; a plate saved with
- * it off opens with a style of none, which is what that flag has become.
- * Its colours are read past: the rule is drawn in the ground's ink now.
- */
 function deserializeBorder(raw: unknown, fallback: BorderSpec): BorderSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const shown = asBool(obj.enabled, true);
-
   return {
-    styleId: shown ? asString(obj.styleId, fallback.styleId) : BORDER_NONE_ID,
+    styleId: asString(obj.styleId, fallback.styleId),
     inset: deserializeInset(obj.inset, fallback.inset),
   };
 }
@@ -333,7 +281,7 @@ export function serializePlate(plate: Plate): string {
 }
 
 /** Parse a .plate file. Throws PlateFormatError on anything unusable. */
-export function deserializePlate(text: string, readDefaults: ReadDefaults = {}): Plate {
+export function deserializePlate(text: string): Plate {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -366,11 +314,11 @@ export function deserializePlate(text: string, readDefaults: ReadDefaults = {}):
     height,
     layers,
     activeLayerId: layers[activeIndex]!.id,
-    ground: deserializeGround(doc, getTheme(themeId).ground),
+    ground: deserializeGround(doc.ground, getTheme(themeId).ground),
     border: deserializeBorder(doc.border, defaults.border),
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),
-    font: deserializeFont(doc.font, readDefaults.font ?? DEFAULT_FONT),
+    font: deserializeFont(doc.font),
     themeId,
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)

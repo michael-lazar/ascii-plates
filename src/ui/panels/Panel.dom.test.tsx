@@ -92,7 +92,7 @@ describe("Panel", () => {
     await user.click(screen.getByRole("button", { name: "Float Characters" }));
 
     expect(panel("characters")).toHaveClass("panel-floating");
-    expect(column()).toEqual(["colors", "layers", "plate"]);
+    expect(column()).toEqual(["colors", "layers", "document"]);
   });
 
   it("puts a panel back in its own place in the column", async () => {
@@ -102,7 +102,7 @@ describe("Panel", () => {
     await user.click(screen.getByRole("button", { name: "Dock Characters" }));
 
     expect(panel("characters")).not.toHaveClass("panel-floating");
-    expect(column()).toEqual(["colors", "characters", "layers", "plate"]);
+    expect(column()).toEqual(["colors", "characters", "layers", "document"]);
   });
 
   it("keeps what is inside a panel working once it is loose", async () => {
@@ -117,11 +117,11 @@ describe("Panel", () => {
   it("drags a panel out of the column and leaves it where it was dropped", () => {
     renderUI(<Sidebar />);
 
-    dragFrom(grip("plate"), [20, 20], [100, 140]);
+    dragFrom(grip("document"), [20, 20], [100, 140]);
 
-    expect(panel("plate")).toHaveClass("panel-floating");
-    expect(panel("plate").style.left).toBe("80px");
-    expect(panel("plate").style.top).toBe("120px");
+    expect(panel("document")).toHaveClass("panel-floating");
+    expect(panel("document").style.left).toBe("80px");
+    expect(panel("document").style.top).toBe("120px");
   });
 
   it("folds a docked panel when the press goes nowhere", async () => {
@@ -179,26 +179,26 @@ describe("Panel", () => {
   it("drops a panel in above the one it was let go over", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
-    acting.movePanel("plate", 100, 100);
+    acting.movePanel("document", 100, 100);
     // Three left in the column, a hundred tall each: colors, characters,
     // layers. Twenty into the second is above its middle.
     layOutColumn();
 
-    dragFrom(grip("plate"), [110, 110], [760, 120]);
+    dragFrom(grip("document"), [110, 110], [760, 120]);
 
-    expect(column()).toEqual(["colors", "plate", "characters", "layers"]);
+    expect(column()).toEqual(["colors", "document", "characters", "layers"]);
   });
 
   it("drops a panel in below the one it was let go over", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
-    acting.movePanel("plate", 100, 100);
+    acting.movePanel("document", 100, 100);
     layOutColumn();
 
     // Eighty into the second panel is past its middle, so it goes under it.
-    dragFrom(grip("plate"), [110, 110], [760, 180]);
+    dragFrom(grip("document"), [110, 110], [760, 180]);
 
-    expect(column()).toEqual(["colors", "characters", "plate", "layers"]);
+    expect(column()).toEqual(["colors", "characters", "document", "layers"]);
   });
 
   it("drops a panel at the foot when it is let go below them all", () => {
@@ -209,16 +209,16 @@ describe("Panel", () => {
 
     dragFrom(grip("colors"), [110, 110], [760, 560]);
 
-    expect(column()).toEqual(["characters", "layers", "plate", "colors"]);
+    expect(column()).toEqual(["characters", "layers", "document", "colors"]);
   });
 
   it("draws the line where the drop would land, and takes it away on release", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
-    acting.movePanel("plate", 100, 100);
+    acting.movePanel("document", 100, 100);
     layOutColumn();
 
-    fireEvent.pointerDown(grip("plate"), { button: 0, clientX: 110, clientY: 110 });
+    fireEvent.pointerDown(grip("document"), { button: 0, clientX: 110, clientY: 110 });
 
     // Above Characters' middle: the line sits on the join above it.
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
@@ -240,10 +240,10 @@ describe("Panel", () => {
   it("draws the line outside the column, so it can clear the panel in hand", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
-    acting.movePanel("plate", 100, 100);
+    acting.movePanel("document", 100, 100);
     layOutColumn();
 
-    fireEvent.pointerDown(grip("plate"), { button: 0, clientX: 110, clientY: 110 });
+    fireEvent.pointerDown(grip("document"), { button: 0, clientX: 110, clientY: 110 });
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
 
     // In the body beside the floating panels rather than among the docked
@@ -257,7 +257,7 @@ describe("Panel", () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float Colors" }));
     await user.click(screen.getByRole("button", { name: "Float Document" }));
-    expect(Number(panel("plate").style.zIndex)).toBeGreaterThan(
+    expect(Number(panel("document").style.zIndex)).toBeGreaterThan(
       Number(panel("colors").style.zIndex),
     );
 
@@ -265,36 +265,36 @@ describe("Panel", () => {
     fireEvent.pointerUp(document, {});
 
     expect(Number(panel("colors").style.zIndex)).toBeGreaterThan(
-      Number(panel("plate").style.zIndex),
+      Number(panel("document").style.zIndex),
     );
   });
 
   it("keeps a panel on screen", () => {
     renderUI(<Sidebar />);
 
-    dragFrom(grip("plate"), [40, 40], [-900, 100_000]);
+    dragFrom(grip("document"), [40, 40], [-900, 100_000]);
 
-    expect(panel("plate").style.left).toBe("0px");
-    expect(Number.parseInt(panel("plate").style.top, 10)).toBeLessThan(window.innerHeight);
+    expect(panel("document").style.left).toBe("0px");
+    expect(Number.parseInt(panel("document").style.top, 10)).toBeLessThan(window.innerHeight);
   });
 
   it("remembers where a panel was left", () => {
     renderUI(<Sidebar />);
 
-    dragFrom(grip("plate"), [10, 10], [210, 160]);
+    dragFrom(grip("document"), [10, 10], [210, 160]);
 
-    expect(reloaded().panels.plate).toMatchObject({ floating: true, x: 200, y: 150 });
+    expect(reloaded().panels.document).toMatchObject({ floating: true, x: 200, y: 150 });
   });
 
   it("remembers that a panel was put back, and where in the column", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
-    acting.movePanel("plate", 100, 100);
+    acting.movePanel("document", 100, 100);
     layOutColumn();
 
-    dragFrom(grip("plate"), [110, 110], [760, 120]);
+    dragFrom(grip("document"), [110, 110], [760, 120]);
 
-    expect(reloaded().panels.plate.floating).toBe(false);
-    expect(reloaded().panelOrder).toEqual(["colors", "plate", "characters", "layers"]);
+    expect(reloaded().panels.document.floating).toBe(false);
+    expect(reloaded().panelOrder).toEqual(["colors", "document", "characters", "layers"]);
   });
 });

@@ -6,6 +6,16 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Nothing reads an old file, and the Document panel is called that
+  inside too.** The format had grown three generations of reading code
+  -- canvas defaults that could defer to the theme, a border with a Show
+  flag and colours, lettering with alignments, four-sided insets, and a
+  plate with no font in it -- all of it for files that do not exist: no
+  plate was saved before the format settled. It is gone, and each field
+  is read as it is written today. The panel id "plate", kept so a saved
+  column order would hold, was holding nothing either; it is "document"
+  now, which is what the panel is.
+
 - **The View panel is gone, and its three parts went where they belonged.**
 
   The font went into the Document panel, and into the file. A plate's

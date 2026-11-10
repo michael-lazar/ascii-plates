@@ -231,12 +231,11 @@ export interface Point {
  * by this list -- dropping a panel back at a different height in the column
  * rewrites it -- so this is only where a fresh install starts.
  *
- * "plate" is the Document panel, under the name it had when the layout
- * was first saved. There was a View panel once; its font went to the
- * Document panel as part of the plate, its three switches went to the
- * foot of the tool column, and its zoom field went altogether.
+ * There was a View panel once; its font went to the Document panel as
+ * part of the plate, its three switches went to the foot of the tool
+ * column, and its zoom field went altogether.
  */
-export const PANEL_IDS = ["colors", "characters", "layers", "plate"] as const;
+export const PANEL_IDS = ["colors", "characters", "layers", "document"] as const;
 
 export type PanelId = (typeof PANEL_IDS)[number];
 

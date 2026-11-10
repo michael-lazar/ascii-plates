@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import { deserializePlate, PlateFormatError, serializePlate } from "@/core/format";
 import { EMPTY, getCell, setCell } from "@/core/grid";
@@ -213,92 +212,20 @@ describe("deserializePlate tolerance", () => {
   });
 });
 
-/**
- * Version 2 had no font in the file: the plate was shown in whatever the
- * preference said. A reader hands that preference in, and the plate opens
- * as it was being seen.
- */
-describe("reading a file from before the font was saved", () => {
-  const PREFERRED = { family: "Iosevka", size: 14, letterSpacing: 0, lineHeight: 1.3 };
-
-  it("opens in the font the reader was given", () => {
-    const out = deserializePlate('{"format":"ascii-plates","version":2}', { font: PREFERRED });
-    expect(out.font).toEqual(PREFERRED);
-  });
-
-  it("falls back to the built-in font when the reader gives none", () => {
-    const out = deserializePlate('{"format":"ascii-plates","version":2}');
-    expect(out.font).toEqual(DEFAULT_FONT);
-  });
-
-  it("clamps a saved font to its limits", () => {
+describe("a saved font", () => {
+  it("is clamped to its limits", () => {
     const out = deserializePlate(
       '{"format":"ascii-plates","version":3,"font":{"family":"Menlo","size":9999,"letterSpacing":-99,"lineHeight":0}}',
     );
     expect(out.font).toEqual({ family: "Menlo", size: 96, letterSpacing: -4, lineHeight: 0.6 });
   });
-});
 
-/**
- * Version 1 had canvas defaults that could defer to the theme, a border
- * with a Show flag and colours, and lettering with alignments and colours.
- * All of it still opens, as the plate it was showing.
- */
-describe("reading a version 1 file", () => {
-  it("takes the canvas defaults as the ground", () => {
-    const out = deserializePlate(
-      '{"format":"ascii-plates","version":1,"themeId":"vga","defaultFg":3,"defaultBg":5}',
-    );
-    expect(out.ground).toEqual({ fg: 3, bg: 5, visible: true });
-  });
-
-  it("stands the theme's ground in for a default that deferred to the theme", () => {
-    const out = deserializePlate(
-      '{"format":"ascii-plates","version":1,"themeId":"vga","defaultFg":-1,"defaultBg":-1}',
-    );
-    expect(out.ground).toMatchObject(getTheme("vga").ground);
-  });
-
-  it("reads a border that was switched off as a border of none", () => {
-    const out = deserializePlate(
-      '{"format":"ascii-plates","version":1,"border":{"enabled":false,"styleId":"double"}}',
-    );
-    expect(out.border.styleId).toBe(BORDER_NONE_ID);
-  });
-
-  it("keeps the style of a border that was on, and drops its colours", () => {
-    const out = deserializePlate(
-      '{"format":"ascii-plates","version":1,"border":{"enabled":true,"styleId":"double","color":4,"background":1}}',
-    );
-    expect(out.border).toEqual({ styleId: "double", inset: { x: 4, y: 2 } });
-  });
-
-  it("keeps the lettering's text and drops its alignment and colours", () => {
-    const out = deserializePlate(
-      '{"format":"ascii-plates","version":1,"title":{"text":"T","align":"left","color":3,"background":-2}}',
-    );
-    expect(out.title).toEqual({ text: "T" });
+  it("takes the built-in font where the file has none", () => {
+    expect(deserializePlate('{"format":"ascii-plates","version":3}').font).toEqual(DEFAULT_FONT);
   });
 });
 
-describe("border inset compatibility", () => {
-  it("reads a file written with four-sided insets", () => {
-    // The inset used to carry top/right/bottom/left. The border is centred
-    // now, so each axis takes the smaller of the old pair -- the one that
-    // still fits inside the canvas.
-    const document = JSON.parse(serializePlate(createPlate(20, 10))) as Record<string, unknown>;
-    (document.border as Record<string, unknown>).inset = {
-      top: 3,
-      right: 2,
-      bottom: 1,
-      left: 4,
-    };
-
-    const plate = deserializePlate(JSON.stringify(document));
-
-    expect(plate.border.inset).toEqual({ x: 2, y: 1 });
-  });
-
+describe("border inset", () => {
   it("round-trips the current two-axis inset", () => {
     const plate = createPlate(20, 10);
     plate.border.inset = { x: 3, y: 2 };

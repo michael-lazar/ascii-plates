@@ -41,8 +41,7 @@ export function DocumentPanel(): React.ReactElement {
   const known = families.includes(font.family) ? families : [font.family, ...families];
 
   return (
-    // Still "plate" to the layout, so a saved column order keeps its place.
-    <Panel id="plate" title="Document">
+    <Panel id="document" title="Document">
       <div className="row">
         <span className="row-label">Size</span>
         <NumberField
