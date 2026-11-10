@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { NIBS, type Nib } from "@/core/nib";
-import type { ToolId } from "@/state/types";
+import { TOOLS, type ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolOptions } from "@/ui/ToolOptions";
 
@@ -28,11 +28,12 @@ describe("ToolOptions", () => {
     store.setTool("brush");
     expect(screen.getByText("Brush")).toBeInTheDocument();
 
-    // Pan has nothing to set, and still says what it is: the bar is one
-    // height always, so the canvas below it never moves.
+    // Pan has nothing to set, only its two commands, and still says what
+    // it is: the bar is one height always, so the canvas below it never
+    // moves.
     store.setTool("pan");
     expect(screen.getByText("Pan")).toBeInTheDocument();
-    expect(screen.queryAllByRole("group")).toHaveLength(0);
+    expect(segments()).toEqual(["commands-label"]);
   });
 
   describe("writes", () => {
@@ -372,20 +373,45 @@ describe("ToolOptions", () => {
       store.setShapeStyle("fill");
       expect(segments()).toEqual(["writes-label", "style-label"]);
 
-      // Nothing about a selection is conditional, so its one segment
-      // never moves at all.
+      // Nothing about a selection is conditional, so its segments never
+      // move at all.
       store.setTool("select");
-      expect(segments()).toEqual(["paste-label"]);
+      expect(segments()).toEqual(["paste-label", "commands-label"]);
     });
 
     it("captions every segment, so no control is left unnamed", () => {
       const { store } = renderUI(<ToolOptions />);
-      for (const tool of ["brush", "box", "type", "erase"] as ToolId[]) {
+      for (const tool of TOOLS.map((def) => def.id)) {
         store.setTool(tool);
         for (const group of screen.queryAllByRole("group")) {
           expect(group).toHaveAccessibleName();
         }
+        // And every button on the bar sits in one of them.
+        for (const button of screen.queryAllByRole("button")) {
+          expect(button.closest("fieldset")).not.toBeNull();
+        }
       }
+    });
+
+    it("captions each tool's commands with what they act on", () => {
+      const { store } = renderUI(<ToolOptions />);
+      const captions: Array<[ToolId, string]> = [
+        ["select", "Selection"],
+        ["lasso", "Selection"],
+        ["crop", "Frame"],
+        ["pan", "View"],
+        ["spline", "Splines"],
+      ];
+      for (const [tool, caption] of captions) {
+        store.setTool(tool);
+        expect(screen.getByRole("group", { name: caption })).toBeInTheDocument();
+      }
+      store.setTool("spline");
+      expect(
+        within(screen.getByRole("group", { name: "View" })).getByRole("button", {
+          name: "Show all",
+        }),
+      ).toBeInTheDocument();
     });
   });
 });

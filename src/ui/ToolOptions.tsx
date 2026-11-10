@@ -107,94 +107,115 @@ function cropIsLive(state: CommandState): boolean {
   );
 }
 
-const NO_COMMANDS: readonly ToolCommand[] = [];
+/**
+ * A tool's commands, under the caption they are read with: "Selection
+ * All None", "Frame Apply Reset". Every other segment on the bar is
+ * captioned, and a row of bare verbs at the end read as belonging to
+ * whichever caption came last.
+ */
+interface CommandGroup {
+  label: string;
+  commands: readonly ToolCommand[];
+}
 
-const SELECTION_COMMANDS: readonly ToolCommand[] = [
-  {
-    name: "All",
-    hint: "Select the whole plate (Ctrl+A)",
-    run: (store) => {
-      store.selectAll();
+const SELECTION_COMMANDS: CommandGroup = {
+  label: "Selection",
+  commands: [
+    {
+      name: "All",
+      hint: "Select the whole plate (Ctrl+A)",
+      run: (store) => {
+        store.selectAll();
+      },
     },
-  },
-  {
-    name: "None",
-    hint: "Drop the selection (Ctrl+D)",
-    enabled: (state) => state.selection !== null,
-    run: (store) => {
-      store.clearSelection();
+    {
+      name: "None",
+      hint: "Drop the selection (Ctrl+D)",
+      enabled: (state) => state.selection !== null,
+      run: (store) => {
+        store.clearSelection();
+      },
     },
-  },
-];
+  ],
+};
 
-const COMMANDS: Record<ToolId, readonly ToolCommand[]> = {
-  type: NO_COMMANDS,
-  brush: NO_COMMANDS,
-  line: NO_COMMANDS,
-  box: NO_COMMANDS,
-  ellipse: NO_COMMANDS,
-  fill: NO_COMMANDS,
-  erase: NO_COMMANDS,
-  stamp: NO_COMMANDS,
+const COMMANDS: Record<ToolId, CommandGroup | null> = {
+  type: null,
+  brush: null,
+  line: null,
+  box: null,
+  ellipse: null,
+  fill: null,
+  erase: null,
+  stamp: null,
   select: SELECTION_COMMANDS,
   lasso: SELECTION_COMMANDS,
-  dropper: NO_COMMANDS,
-  spline: [
-    {
-      name: "Delete",
-      hint: "Remove the guide being worked on (Delete)",
-      enabled: (state) => state.draft !== null || state.activeSpline !== null,
-      run: (store) => {
-        const target = store.targetSpline();
-        if (target) store.deleteSpline(target.id);
+  dropper: null,
+  spline: {
+    label: "Splines",
+    commands: [
+      {
+        name: "Delete",
+        hint: "Remove the guide being worked on (Delete)",
+        enabled: (state) => state.draft !== null || state.activeSpline !== null,
+        run: (store) => {
+          const target = store.targetSpline();
+          if (target) store.deleteSpline(target.id);
+        },
       },
-    },
-    {
-      name: "Clear all",
-      hint: "Remove every guide on the plate",
-      enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
-      run: (store) => {
-        store.clearSplines();
+      {
+        name: "Clear all",
+        hint: "Remove every guide on the plate",
+        enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
+        run: (store) => {
+          store.clearSplines();
+        },
       },
-    },
-  ],
-  crop: [
-    {
-      name: "Apply",
-      hint: "Cut the canvas to the frame (Enter)",
-      // Only while the frame says something. One sitting exactly on the
-      // canvas edges has nothing to cut to, and applying it would push an
-      // undo step that changed nothing.
-      enabled: cropIsLive,
-      run: (store) => {
-        commitCrop(store);
+    ],
+  },
+  crop: {
+    label: "Frame",
+    commands: [
+      {
+        name: "Apply",
+        hint: "Cut the canvas to the frame (Enter)",
+        // Only while the frame says something. One sitting exactly on the
+        // canvas edges has nothing to cut to, and applying it would push an
+        // undo step that changed nothing.
+        enabled: cropIsLive,
+        run: (store) => {
+          commitCrop(store);
+        },
       },
-    },
-    {
-      name: "Reset",
-      hint: "Put the frame back around the whole canvas (Esc)",
-      enabled: cropIsLive,
-      run: (store) => {
-        store.resetCrop();
+      {
+        name: "Reset",
+        hint: "Put the frame back around the whole canvas (Esc)",
+        enabled: cropIsLive,
+        run: (store) => {
+          store.resetCrop();
+        },
       },
-    },
-  ],
-  pan: [
-    {
-      name: "Fit",
-      hint: "Scale the plate to the window and centre it",
-      run: (store) => {
-        store.requestFit();
+    ],
+  },
+  pan: {
+    label: "View",
+    commands: [
+      {
+        name: "Fit",
+        hint: "Scale the plate to the window and centre it",
+        run: (store) => {
+          store.requestFit();
+        },
       },
-    },
-    {
-      name: "Center",
-      hint: "Put the plate back in the middle, at this zoom",
-      run: (store) => {
-        store.requestCenter();
+      {
+        name: "Center",
+        hint: "Put the plate back in the middle, at this zoom",
+        run: (store) => {
+          store.requestCenter();
+        },
       },
-    },
-  ],
+    ],
+  },
 };
 
 const CHANNELS: Record<Channel, { name: string; hint: string }> = {
@@ -272,6 +293,7 @@ export function ToolOptions(): React.ReactElement {
    * under it belongs to all three.
    */
   const pastes = tool === "stamp" || tool === "select" || tool === "lasso";
+  const commands = COMMANDS[tool];
 
   return (
     <div className="tool-options">
@@ -437,17 +459,22 @@ export function ToolOptions(): React.ReactElement {
            * to the plate. The same switch as View > Show Splines; there
            * is only one of it.
            */}
-          <button
-            type="button"
-            className="tool-options-button"
-            aria-pressed={prefs.showSplines}
-            title="Show every guide on the plate, under every tool"
-            onClick={() => {
-              store.toggleSplines();
-            }}
-          >
-            Show all
-          </button>
+          <span className="tool-options-label" id="view-label">
+            View
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="view-label">
+            <button
+              type="button"
+              className="tool-options-button"
+              aria-pressed={prefs.showSplines}
+              title="Show every guide on the plate, under every tool"
+              onClick={() => {
+                store.toggleSplines();
+              }}
+            >
+              Show all
+            </button>
+          </fieldset>
         </>
       ) : null}
 
@@ -495,11 +522,14 @@ export function ToolOptions(): React.ReactElement {
        * is; a command is a thing you do with it, and the two should not be
        * read as one row.
        */}
-      {COMMANDS[tool].length > 0 ? (
+      {commands ? (
         <>
           <Separator />
-          <span className="tool-options-group">
-            {COMMANDS[tool].map((command) => (
+          <span className="tool-options-label" id="commands-label">
+            {commands.label}
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="commands-label">
+            {commands.commands.map((command) => (
               <button
                 key={command.name}
                 type="button"
@@ -522,7 +552,7 @@ export function ToolOptions(): React.ReactElement {
                 {command.name}
               </button>
             ))}
-          </span>
+          </fieldset>
         </>
       ) : null}
     </div>
