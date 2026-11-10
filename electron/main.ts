@@ -376,7 +376,7 @@ if (!app.requestSingleInstanceLock()) {
     app.setAboutPanelOptions({
       applicationName: APP_NAME,
       applicationVersion: app.getVersion(),
-      copyright: "An editor for unicode text art plates.",
+      copyright: "A unicode art editor.",
     });
 
     buildMenu();

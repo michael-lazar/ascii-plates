@@ -2,7 +2,7 @@
   "name": "ascii-plates",
   "version": "0.1.0",
   "private": true,
-  "description": "A special-purpose editor for unicode text art plates.",
+  "description": "A unicode art editor.",
   "author": {
     "name": "Michael Lazar",
     "email": "michael.lazar@endearhealth.com"

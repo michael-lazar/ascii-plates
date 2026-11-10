@@ -11,7 +11,7 @@ productName: 『🎨』Ascii Plates
 # typed in a shell and survive any download link or filesystem.
 executableName: ascii-plates
 artifactName: ${name}-${version}-${arch}.${ext}
-copyright: An editor for unicode text art plates.
+copyright: A unicode art editor.
 
 directories:
   output: release
@@ -55,7 +55,7 @@ mac:
   entitlementsInherit: build/entitlements.mac.inherit.plist
   minimumSystemVersion: "11.0"
   extendInfo:
-    NSHumanReadableCopyright: An editor for unicode text art plates.
+    NSHumanReadableCopyright: A unicode art editor.
     # The app reads and writes only what the user picks in a dialog, and
     # never touches the camera, microphone, or any personal data store.
     NSSupportsAutomaticGraphicsSwitching: true
@@ -95,7 +95,7 @@ linux:
   # Required for .deb. Change this with the author field in package.json.
   maintainer: Michael Lazar <michael.lazar@endearhealth.com>
   category: Graphics
-  synopsis: An editor for unicode text art plates
+  synopsis: A unicode art editor
   desktop:
     entry:
       MimeType: application/x-ascii-plate;text/plain;
