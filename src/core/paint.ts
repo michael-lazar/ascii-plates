@@ -11,6 +11,7 @@ import { COLOR_INHERIT } from "@/core/colors";
 import {
   anchorX,
   type Cell,
+  type CellStyle,
   cellWidth,
   copyRegion,
   createGrid,
@@ -402,6 +403,40 @@ export function stampGrid(
     }
   }
   return written;
+}
+
+/**
+ * Turn one style on or off across the selected cells of a layer.
+ *
+ * Sets rather than flips, so a selection that was half bold comes out
+ * all bold: the button says what the cells will be, not what to invert.
+ * Only the one bit changes -- an italic cell made bold stays italic --
+ * and only where there is a grapheme, since a style belongs to one.
+ * A wide grapheme is restyled once, by its anchor; a selection that
+ * clips one of its halves leaves it alone, as painting does.
+ */
+export function restyleSelection(
+  tx: Transaction,
+  ctx: PaintContext,
+  bit: CellStyle,
+  on: boolean,
+): number {
+  const layer = findLayer(ctx.plate, ctx.layerId);
+  if (!layer || !ctx.selection) return 0;
+
+  const { x: x0, y: y0, width, height } = ctx.selection.bounds;
+  let restyled = 0;
+  for (let y = y0; y < y0 + height; y++) {
+    for (let x = x0; x < x0 + width; x++) {
+      const cell = getCell(layer.grid, x, y);
+      if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
+      const before = styleOf(cell);
+      const style = on ? before | bit : before & ~bit;
+      if (style === before) continue;
+      if (paintCell(tx, ctx, x, y, { ...cell, style })) restyled++;
+    }
+  }
+  return restyled;
 }
 
 /** Lift the selected cells of a layer into a standalone grid. */

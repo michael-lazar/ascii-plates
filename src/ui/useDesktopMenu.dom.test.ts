@@ -9,6 +9,7 @@ import { act, renderHook } from "@testing-library/react";
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { STYLE_BOLD, STYLE_ITALIC, STYLE_STRIKE, STYLE_UNDERLINE } from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import type { DesktopCommands } from "@/ui/useDesktopMenu";
@@ -272,6 +273,16 @@ describe("commandMap", () => {
       expect(store.getState().prefs.showGuides).toBe(false);
     });
 
+    it("toggles the four styles", () => {
+      run("toggleBold");
+      run("toggleStrike");
+      expect(store.getState().brush.style).toBe(STYLE_BOLD | STYLE_STRIKE);
+      run("toggleItalic");
+      run("toggleUnderline");
+      run("toggleBold");
+      expect(store.getState().brush.style).toBe(STYLE_ITALIC | STYLE_UNDERLINE | STYLE_STRIKE);
+    });
+
     it("toggles the rulers", () => {
       run("toggleRulers");
       expect(store.getState().prefs.showRulers).toBe(false);
@@ -299,8 +310,14 @@ describe("useMenuState", () => {
     act(() => {
       store.toggleGrid();
       store.setPasteMode("over");
+      store.setBrushStyle(STYLE_ITALIC);
     });
-    expect(host.menuStates.at(-1)).toMatchObject({ showGrid: true, pasteMode: "over" });
+    expect(host.menuStates.at(-1)).toMatchObject({
+      showGrid: true,
+      pasteMode: "over",
+      bold: false,
+      italic: true,
+    });
   });
 
   it("says nothing to the host for a change the menu does not show", () => {

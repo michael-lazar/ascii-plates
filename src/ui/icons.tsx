@@ -19,7 +19,7 @@
 
 import { clampNib, type Nib, nibOffsets, nibRect } from "@/core/nib";
 import type { ShapeStyle } from "@/core/shapes";
-import type { ToolId } from "@/state/types";
+import type { StyleId, ToolId } from "@/state/types";
 
 /* --- pixel icons ------------------------------------------------------- */
 
@@ -446,6 +446,103 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
 export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
   Object.entries(TOOL_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
 ) as Record<ToolId, React.ReactElement>;
+
+/**
+ * The four style switches: bold, italic, underline, strikethrough.
+ *
+ * Letterforms, because B, I, U and S are what every editor has taught
+ * these buttons to look like, and a picture of "bold" that is not a bold
+ * letter has to be learned. That puts four letters in a column whose only
+ * letterform was Type's A, so they are kept apart by grouping as much as
+ * by drawing: they sit in their own block between two grooves, none of
+ * them is an A, and each casts the grey shadow down and to the right that
+ * no tool does.
+ *
+ * Among themselves, resolved on silhouette: weight (B) against slant (I),
+ * and a bar under the letter (U) against a bar through it (S).
+ */
+const STYLE_PIXELS: Record<StyleId, Pixels> = {
+  /** A heavy B: 3px stem and bars, the lower bowl wider than the upper. */
+  bold: [
+    "................",
+    "................",
+    "...KKKKKKKK.....",
+    "...KKKKKKKKK....",
+    "...KKKGGGKKKG...",
+    "...KKKG..KKKG...",
+    "...KKKKKKKKGG...",
+    "...KKKKKKKKKK...",
+    "...KKKGGGGKKKG..",
+    "...KKKG...KKKG..",
+    "...KKKG...KKKG..",
+    "...KKKKKKKKKKG..",
+    "...KKKKKKKKKGG..",
+    "....GGGGGGGGG...",
+    "................",
+    "................",
+  ],
+  /** A serifed I leaning one column every two rows. */
+  italic: [
+    "................",
+    "................",
+    ".......KKKKKK...",
+    "........GKKGGG..",
+    ".........KKG....",
+    "........KKGG....",
+    "........KKG.....",
+    ".......KKGG.....",
+    ".......KKG......",
+    "......KKGG......",
+    "......KKG.......",
+    ".....KKGG.......",
+    "...KKKKKK.......",
+    "....GGGGGG......",
+    "................",
+    "................",
+  ],
+  /** A U standing on a rule that runs past it on both sides. */
+  underline: [
+    "................",
+    "................",
+    "....KK....KK....",
+    "....KKG...KKG...",
+    "....KKG...KKG...",
+    "....KKG...KKG...",
+    "....KKG...KKG...",
+    "....KKG...KKG...",
+    "....KKG...KKG...",
+    "....KKK..KKKG...",
+    ".....KKKKKKGG...",
+    "......KKKKGG....",
+    ".......GGGG.....",
+    "..KKKKKKKKKKKK..",
+    "...GGGGGGGGGGGG.",
+    "................",
+  ],
+  /** An S with a bar through its spine, longer than the letter is wide. */
+  strike: [
+    "................",
+    "................",
+    ".....KKKKKK.....",
+    "....KKKKKKKK....",
+    "....KKGGGGKKG...",
+    "....KKG....GG...",
+    "....KKKKKKK.....",
+    ".KKKKKKKKKKKKKK.",
+    "..GGGGGGGGKKGGGG",
+    "....KK....KKG...",
+    "....KKKKKKKKG...",
+    ".....KKKKKKGG...",
+    "......GGGGGG....",
+    "................",
+    "................",
+    "................",
+  ],
+};
+
+export const STYLE_ICON: Record<StyleId, React.ReactElement> = Object.fromEntries(
+  Object.entries(STYLE_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
+) as Record<StyleId, React.ReactElement>;
 
 /**
  * The two things that can be drawn over the plate without being part of

@@ -1,6 +1,6 @@
-import { TOOLS, type ToolDef } from "@/state/types";
+import { STYLES, type StyleDef, TOOLS, type ToolDef } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
+import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 
 /**
  * What can be drawn over the plate without being part of it, as the two
@@ -30,6 +30,14 @@ function accelHint(def: ToolDef, index: number): string {
   return `${def.name} (${keys}) — ${def.hint}`;
 }
 
+const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd" : "Ctrl";
+
+/** The tooltip for a style switch, with its accelerator. */
+function styleHint(def: StyleDef): string {
+  const keys = `${ACCEL}+${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`;
+  return `${def.name} (${keys}) — Write in ${def.name.toLowerCase()}; with a selection, set it there too`;
+}
+
 /**
  * The tools, and nothing else.
  *
@@ -40,7 +48,7 @@ function accelHint(def: ToolDef, index: number): string {
  * took it away altogether. A grid of thirteen buttons cannot do that.
  */
 export function ToolBar(): React.ReactElement {
-  const { tool, prefs } = useEditor();
+  const { tool, prefs, brush } = useEditor();
   const store = useStore();
 
   const shown: Record<ViewToggle, boolean> = {
@@ -68,6 +76,29 @@ export function ToolBar(): React.ReactElement {
             }}
           >
             {TOOL_ICON[def.id]}
+          </button>
+        ))}
+      </div>
+      <div className="toolbar-separator" />
+      {/*
+       * The styles the brush writes in. The same bevel as the tools, but four
+       * independent switches rather than one choice among many, which is
+       * what the grooves either side of them are there to say.
+       */}
+      <div className="toolbar-styles">
+        {STYLES.map((def) => (
+          <button
+            key={def.id}
+            type="button"
+            className="tool-button style-toggle"
+            aria-pressed={(brush.style & def.bit) !== 0}
+            aria-label={def.name}
+            title={styleHint(def)}
+            onClick={() => {
+              store.toggleStyle(def);
+            }}
+          >
+            {STYLE_ICON[def.id]}
           </button>
         ))}
       </div>

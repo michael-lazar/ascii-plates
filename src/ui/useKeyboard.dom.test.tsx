@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { STYLE_BOLD, STYLE_ITALIC, STYLE_STRIKE, STYLE_UNDERLINE } from "@/core/grid";
 import { defaultHotkeySets } from "@/core/hotkeys";
 import { TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
@@ -285,6 +286,22 @@ describe("useKeyboard", () => {
       press("/", { ctrlKey: true });
 
       expect(actions.showShortcuts).toHaveBeenCalledOnce();
+    });
+
+    it("flips the four styles, keeping Cmd+X for cut", () => {
+      const { store, actions } = setup();
+
+      press("b", { metaKey: true });
+      press("i", { ctrlKey: true });
+      press("u", { metaKey: true });
+      expect(store.getState().brush.style).toBe(STYLE_BOLD | STYLE_ITALIC | STYLE_UNDERLINE);
+
+      press("X", { metaKey: true, shiftKey: true });
+      expect(store.getState().brush.style & STYLE_STRIKE).toBe(STYLE_STRIKE);
+      expect(actions.cutToSystem).not.toHaveBeenCalled();
+
+      press("x", { metaKey: true });
+      expect(actions.cutToSystem).toHaveBeenCalledOnce();
     });
 
     it("flips the grid and the guides on the quote and the semicolon", () => {

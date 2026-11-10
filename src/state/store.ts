@@ -11,7 +11,17 @@ import type { Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isPaletteIndex } from "@/core/colors";
 import { fullFrame } from "@/core/crop";
-import { type Cell, cellWidth, cloneGrid, type Grid, getCell, isWideCont } from "@/core/grid";
+import {
+  type Cell,
+  type CellStyle,
+  cellWidth,
+  cloneGrid,
+  type Grid,
+  getCell,
+  isWideCont,
+  STYLE_NONE,
+  styleOf,
+} from "@/core/grid";
 import {
   canRedo,
   canUndo,
@@ -33,6 +43,7 @@ import {
   type PaintContext,
   type PasteMode,
   paintCell,
+  restyleSelection,
   stampGrid,
 } from "@/core/paint";
 import {
@@ -83,6 +94,7 @@ import {
   type PanelId,
   type Point,
   type Preferences,
+  type StyleDef,
   type ToolId,
   type ViewRequest,
   writesBrushChar,
@@ -115,7 +127,7 @@ function initialState(prefs: Preferences): EditorState {
     filePath: null,
     dirty: false,
     tool: "type",
-    brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT },
+    brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT, style: STYLE_NONE },
     shapeStyle: "outline",
     nib: SINGLE_CELL,
     apply: { char: true, fg: true, bg: true },
@@ -209,13 +221,20 @@ export class EditorStore {
     return { ...this.context(), selection: null };
   }
 
-  /** Compose the cell a paint writes, honouring the apply flags. */
+  /**
+   * Compose the cell a paint writes, honouring the apply flags.
+   *
+   * The style goes wherever the character goes: a stroke that writes the
+   * character writes it in the brush's style, and one that only recolours
+   * leaves each cell's style as it found it.
+   */
   brushCell(existing: Cell): Cell {
     const { brush, apply } = this.state;
     return {
       char: apply.char ? brush.char : existing.char,
       fg: apply.fg ? brush.fg : existing.fg,
       bg: apply.bg ? brush.bg : existing.bg,
+      style: apply.char ? brush.style : styleOf(existing),
     };
   }
 
@@ -508,6 +527,28 @@ export class EditorStore {
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
   }
 
+  setBrushStyle(style: CellStyle): void {
+    this.set({ brush: { ...this.state.brush, style } });
+  }
+
+  /**
+   * Flip one style on the brush, and give the selection the same.
+   *
+   * The button shows the brush, and what the brush says is what a click
+   * makes the selected cells: turning bold on with half of them bold
+   * already makes the rest bold, rather than inverting each one.
+   */
+  toggleStyle(def: StyleDef): void {
+    const { brush, selection } = this.state;
+    const on = (brush.style & def.bit) === 0;
+    this.setBrushStyle(on ? brush.style | def.bit : brush.style & ~def.bit);
+    if (selection) {
+      this.edit(on ? def.setLabel : def.clearLabel, (tx, ctx) => {
+        restyleSelection(tx, ctx, def.bit, on);
+      });
+    }
+  }
+
   setBrushColor(role: "fg" | "bg", color: ColorRef): void {
     this.set({ brush: { ...this.state.brush, [role]: color } });
   }
@@ -606,6 +647,7 @@ export class EditorStore {
           char: g,
           fg: this.state.apply.fg ? this.state.brush.fg : existing.fg,
           bg: this.state.apply.bg ? this.state.brush.bg : existing.bg,
+          style: this.state.brush.style,
         })
       ) {
         written.push(g);

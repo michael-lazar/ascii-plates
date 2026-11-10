@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { TOOLS } from "@/state/types";
+import { STYLES, TOOLS } from "@/state/types";
 import { CLOSE_ICON } from "@/ui/icons";
 
 const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent) ? "Cmd" : "Ctrl";
@@ -51,6 +51,19 @@ function groups(): Group[] {
         ["Tab / Shift+Tab", "Jump four columns"],
         ["Enter", "Next row, or apply a crop"],
         ["F1 – F12", "Type the active hotkey set's bindings"],
+      ],
+    },
+    {
+      name: "Format",
+      rows: [
+        ...STYLES.map(
+          (def) =>
+            [`${ACCEL}+${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`, def.name] as [
+              string,
+              string,
+            ],
+        ),
+        ["", "With a selection, also sets the style on every selected cell"],
       ],
     },
     {

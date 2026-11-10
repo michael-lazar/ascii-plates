@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 import { layerIndex } from "@/core/plate";
 import type { EditorStore } from "@/state/store";
+import { type StyleId, styleDef } from "@/state/types";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile } from "@/ui/files";
 import type { MenuActions } from "@/ui/MenuBar";
@@ -39,7 +40,8 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  * same switches.
  */
 export function menuStateOf(store: EditorStore): MenuState {
-  const { prefs, plate, filePath, dirty } = store.getState();
+  const { prefs, plate, filePath, dirty, brush } = store.getState();
+  const styled = (id: StyleId) => (brush.style & styleDef(id).bit) !== 0;
   return {
     showGrid: prefs.showGrid,
     showGuides: prefs.showGuides,
@@ -47,6 +49,10 @@ export function menuStateOf(store: EditorStore): MenuState {
     showRulers: prefs.showRulers,
     groundVisible: plate.ground.visible,
     pasteMode: prefs.pasteMode,
+    bold: styled("bold"),
+    italic: styled("italic"),
+    underline: styled("underline"),
+    strike: styled("strike"),
     canRevert: filePath !== null && dirty,
   };
 }
@@ -134,6 +140,12 @@ export function commandMap(
     pasteTransparent: () => store.setPasteMode("transparent"),
     pasteOver: () => store.setPasteMode("over"),
     pasteUnder: () => store.setPasteMode("under"),
+
+    // format
+    toggleBold: () => store.toggleStyle(styleDef("bold")),
+    toggleItalic: () => store.toggleStyle(styleDef("italic")),
+    toggleUnderline: () => store.toggleStyle(styleDef("underline")),
+    toggleStrike: () => store.toggleStyle(styleDef("strike")),
 
     // document
     canvasSize: actions.showCanvasSize,

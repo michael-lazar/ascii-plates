@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { EMPTY, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import { EMPTY, getCell, STYLE_ITALIC, setCell, WIDE_CONT } from "@/core/grid";
 import { createHotkeySet } from "@/core/hotkeys";
 import { resetLayerIds } from "@/core/layer";
 import { activeLayer } from "@/core/plate";
@@ -643,7 +643,20 @@ describe("dropper tool", () => {
     setCell(activeLayer(store.getState().plate).grid, 2, 1, { char: "z", fg: 6, bg: 7 });
     store.setTool("dropper");
     pointerDown(store, at(2, 1));
-    expect(store.getState().brush).toEqual({ char: "z", fg: 6, bg: 7 });
+    expect(store.getState().brush).toEqual({ char: "z", fg: 6, bg: 7, style: 0 });
+  });
+
+  it("picks up the cell's style, plain included", () => {
+    const store = setup();
+    const grid = activeLayer(store.getState().plate).grid;
+    setCell(grid, 2, 1, { char: "z", fg: 6, bg: 7, style: STYLE_ITALIC });
+    setCell(grid, 3, 1, { char: "y", fg: 6, bg: 7 });
+    store.setTool("dropper");
+    pointerDown(store, at(2, 1));
+    expect(store.getState().brush.style).toBe(STYLE_ITALIC);
+
+    pointerDown(store, at(3, 1));
+    expect(store.getState().brush.style).toBe(0);
   });
 
   it("picks up colors from an empty cell without clearing the character", () => {

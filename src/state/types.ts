@@ -9,7 +9,14 @@
 import type { Rect } from "@/core/border";
 import type { ColorRef } from "@/core/colors";
 import type { CropGrip } from "@/core/crop";
-import type { Grid } from "@/core/grid";
+import {
+  type CellStyle,
+  type Grid,
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_STRIKE,
+  STYLE_UNDERLINE,
+} from "@/core/grid";
 import type { History } from "@/core/history";
 import type { HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
@@ -222,6 +229,72 @@ export interface Brush {
   char: string;
   fg: ColorRef;
   bg: ColorRef;
+  /** The styles the character is written in; they travel with it. */
+  style: CellStyle;
+}
+
+export type StyleId = "bold" | "italic" | "underline" | "strike";
+
+export interface StyleDef {
+  id: StyleId;
+  bit: CellStyle;
+  name: string;
+  /** The letter the accelerator is on, with or without Shift. */
+  key: string;
+  shift: boolean;
+  /** Undo labels, for setting the style on a selection and taking it off. */
+  setLabel: string;
+  clearLabel: string;
+}
+
+/**
+ * The four switches between the tools and the view toggles.
+ *
+ * Each is on a modifier, never a bare letter: B is the Brush and I the
+ * Dropper. Strikethrough has no letter of its own in any editor, so it
+ * takes the one Word and Pages give it on the Mac.
+ */
+export const STYLES: readonly StyleDef[] = [
+  {
+    id: "bold",
+    bit: STYLE_BOLD,
+    name: "Bold",
+    key: "b",
+    shift: false,
+    setLabel: "Bold",
+    clearLabel: "Remove bold",
+  },
+  {
+    id: "italic",
+    bit: STYLE_ITALIC,
+    name: "Italic",
+    key: "i",
+    shift: false,
+    setLabel: "Italic",
+    clearLabel: "Remove italic",
+  },
+  {
+    id: "underline",
+    bit: STYLE_UNDERLINE,
+    name: "Underline",
+    key: "u",
+    shift: false,
+    setLabel: "Underline",
+    clearLabel: "Remove underline",
+  },
+  {
+    id: "strike",
+    bit: STYLE_STRIKE,
+    name: "Strikethrough",
+    key: "x",
+    shift: true,
+    setLabel: "Strike through",
+    clearLabel: "Remove strikethrough",
+  },
+];
+
+export function styleDef(id: StyleId): StyleDef {
+  return STYLES.find((def) => def.id === id)!;
 }
 
 export interface Point {

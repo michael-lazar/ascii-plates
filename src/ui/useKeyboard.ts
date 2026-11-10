@@ -12,7 +12,7 @@ import { hotkeyIndex } from "@/core/hotkeys";
 import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
-import { TOOLS } from "@/state/types";
+import { STYLES, TOOLS } from "@/state/types";
 import { isTextEntry } from "@/ui/dom";
 
 export interface KeyboardActions {
@@ -80,6 +80,15 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         if (toolNumber >= 0 && toolNumber < TOOLS.length) {
           event.preventDefault();
           store.setTool(TOOLS[toolNumber]!.id);
+          return;
+        }
+
+        // Before the clipboard: Cmd+X cuts, and only with Shift is it
+        // strikethrough.
+        const style = STYLES.find((def) => def.key === key && def.shift === event.shiftKey);
+        if (style) {
+          event.preventDefault();
+          store.toggleStyle(style);
           return;
         }
 

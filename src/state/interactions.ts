@@ -7,7 +7,7 @@
  */
 
 import { cropChangesCanvas, cropGripAt, cropView, fullFrame, moveCropFrame } from "@/core/crop";
-import { anchorX, EMPTY } from "@/core/grid";
+import { anchorX, EMPTY, styleOf } from "@/core/grid";
 import type { Transaction } from "@/core/history";
 import { strokeCells } from "@/core/nib";
 import {
@@ -191,7 +191,10 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     case "dropper": {
       const picked = sampleCell(store.composited(), cell.x, cell.y);
       if (!picked) return;
-      if (picked.char !== EMPTY) store.setBrushChar(picked.char);
+      if (picked.char !== EMPTY) {
+        store.setBrushChar(picked.char);
+        store.setBrushStyle(styleOf(picked));
+      }
       store.setBrushColor("fg", picked.fg);
       store.setBrushColor("bg", picked.bg);
       return;

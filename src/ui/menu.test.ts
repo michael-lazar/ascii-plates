@@ -204,6 +204,21 @@ describe("menu state", () => {
     expect(reload?.accelerator).toBe("CmdOrCtrl+Shift+R");
   });
 
+  it("puts the styles in a Format menu after Edit, checked as the brush has them", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, italic: true } });
+    const labels = template.map((m) => m.label);
+    expect(labels.indexOf("Format")).toBe(labels.indexOf("Edit") + 1);
+    expect(find(template, "Bold")).toMatchObject({
+      type: "checkbox",
+      checked: false,
+      command: "toggleBold",
+      accelerator: "CmdOrCtrl+B",
+    });
+    expect(find(template, "Italic")).toMatchObject({ checked: true, accelerator: "CmdOrCtrl+I" });
+    expect(find(template, "Underline")?.accelerator).toBe("CmdOrCtrl+U");
+    expect(find(template, "Strikethrough")?.accelerator).toBe("CmdOrCtrl+Shift+X");
+  });
+
   it("draws the paste mode as radios, one of them chosen", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, pasteMode: "over" } });
     expect(find(template, "Transparent")).toMatchObject({ type: "radio", checked: false });

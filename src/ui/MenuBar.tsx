@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
+import { STYLES } from "@/state/types";
 import { APP_NAME } from "@/ui/AboutDialog";
 import { useEditor, useStore } from "@/ui/hooks";
 
@@ -182,6 +183,18 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
       ],
+    },
+    {
+      // The four switches beside the tools, checked as the brush has them.
+      name: "Format",
+      items: STYLES.map((def) => ({
+        label: def.name,
+        shortcut: `${ACCEL}+${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`,
+        checked: (state.brush.style & def.bit) !== 0,
+        run: () => {
+          store.toggleStyle(def);
+        },
+      })),
     },
     {
       // Named for the panel it pairs with: what is in here is what is in

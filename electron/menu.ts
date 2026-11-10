@@ -38,6 +38,11 @@ export interface MenuState {
   showRulers: boolean;
   groundVisible: boolean;
   pasteMode: "transparent" | "over" | "under";
+  /** The styles the brush writes in. */
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strike: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
 }
@@ -49,6 +54,10 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showRulers: true,
   groundVisible: true,
   pasteMode: "transparent",
+  bold: false,
+  italic: false,
+  underline: false,
+  strike: false,
   canRevert: false,
 };
 
@@ -227,9 +236,24 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     ],
   };
 
+  /*
+   * The four switches beside the tools, which are also what a selection
+   * is restyled with. Checkboxes, since each says how the brush is set.
+   */
+  const format: MenuNode = {
+    label: "Format",
+    submenu: [
+      checkbox("Bold", state.bold, "toggleBold", "CmdOrCtrl+B"),
+      checkbox("Italic", state.italic, "toggleItalic", "CmdOrCtrl+I"),
+      checkbox("Underline", state.underline, "toggleUnderline", "CmdOrCtrl+U"),
+      checkbox("Strikethrough", state.strike, "toggleStrike", "CmdOrCtrl+Shift+X"),
+    ],
+  };
+
   const template: MenuNode[] = [
     file,
     edit,
+    format,
     document,
     layer,
     view,
