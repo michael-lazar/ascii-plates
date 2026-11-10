@@ -598,6 +598,21 @@ describe("CharacterPanel", () => {
       expect(shown).toBe(hidden + 1);
     });
 
+    it("says how many there were before the font's gaps were taken out", async () => {
+      machineMissing("\u2501");
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      const text = (await screen.findByText(/ of \d+ shown$/)).textContent!;
+      const [hidden, total] = text.match(/\d+/g)!.map(Number);
+      expect(hidden).toBe(total! - 1);
+
+      // With nothing hidden there is nothing to be out of.
+      await user.click(screen.getByLabelText("Show Missing"));
+      expect(await screen.findByText(`${total} shown`)).toBeInTheDocument();
+    });
+
     it("offers nothing to toggle when coverage cannot be told", async () => {
       // The suite's canvas reports every character as the same blank, so
       // the probe refuses to guess and everything stays visible.

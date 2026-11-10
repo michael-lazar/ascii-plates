@@ -550,7 +550,11 @@ export function CharacterPanel(): React.ReactElement {
                 ? `Measuring ${progress.toLocaleString()} of ${results.length.toLocaleString()}…`
                 : settling
                   ? "Searching…"
-                  : `${shown.length} shown`}
+                  : // Out of how many, while the font is hiding some: the
+                    // gap is how much of the set this font cannot draw.
+                    probing
+                    ? `${shown.length} of ${results.length} shown`
+                    : `${shown.length} shown`}
         </span>
         {/*
          * Twice the size, for a catalogue that is mostly things you have
