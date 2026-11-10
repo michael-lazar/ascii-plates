@@ -11,6 +11,7 @@ import type { Cell, Grid } from "@/core/grid";
 import { cellIndex, getCell, STYLE_NONE, setCell, styleOf } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
+import { translateReference } from "@/core/reference";
 import { cloneSplines, type Spline } from "@/core/spline";
 
 export interface CellPatch {
@@ -22,7 +23,19 @@ export interface CellPatch {
 
 export type HistoryEntry =
   | { kind: "cells"; label: string; patches: CellPatch[] }
-  | { kind: "snapshot"; label: string; before: Plate; after: Plate }
+  | {
+      kind: "snapshot";
+      label: string;
+      before: Plate;
+      after: Plate;
+      /**
+       * How far the step moved the plate's origin, in cells: what a crop
+       * does to everything drawn on it. Carried so the reference image,
+       * which is not in the history, can be moved back and forth with the
+       * art all the same. Left out for a step that moves nothing.
+       */
+      shift?: { x: number; y: number };
+    }
   /**
    * The guides, before and after.
    *
@@ -181,12 +194,36 @@ export function commitSnapshot(
   plate: Plate,
   label: string,
   mutate: (draft: Plate) => void,
+  shift?: { x: number; y: number },
 ): Plate {
   const before = clonePlate(plate);
   const after = clonePlate(plate);
   mutate(after);
-  pushEntry(history, { kind: "snapshot", label, before, after: clonePlate(after) });
+  pushEntry(history, {
+    kind: "snapshot",
+    label,
+    before,
+    after: clonePlate(after),
+    ...(shift ? { shift } : {}),
+  });
   return after;
+}
+
+/**
+ * A snapshot put back, with the reference image left as it is now.
+ *
+ * The picture is not on the history: undoing a stroke must not also put
+ * it back where it stood an hour ago. But a snapshot is the whole plate,
+ * picture included, so restoring one as it was would do exactly that.
+ * The plate restored keeps the picture it has now instead, carried by
+ * whatever the step moved the origin -- a crop moves it with the art, and
+ * undoing the crop has to move it back.
+ */
+function restoreSnapshot(saved: Plate, current: Plate, dx: number, dy: number): Plate {
+  const plate = clonePlate(saved);
+  const ref = current.reference;
+  plate.reference = ref && (dx !== 0 || dy !== 0) ? translateReference(ref, dx, dy) : ref;
+  return plate;
 }
 
 /**
@@ -249,7 +286,9 @@ export function undo(history: History, plate: Plate): Plate | null {
   if (!canUndo(history)) return null;
   const entry = history.entries[history.position - 1]!;
   history.position--;
-  if (entry.kind === "snapshot") return clonePlate(entry.before);
+  if (entry.kind === "snapshot") {
+    return restoreSnapshot(entry.before, plate, -(entry.shift?.x ?? 0), -(entry.shift?.y ?? 0));
+  }
   // A new plate rather than a write through the old one: the guides are a
   // list on the plate, not cells inside a grid it happens to hold.
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.before) };
@@ -262,7 +301,9 @@ export function redo(history: History, plate: Plate): Plate | null {
   if (!canRedo(history)) return null;
   const entry = history.entries[history.position]!;
   history.position++;
-  if (entry.kind === "snapshot") return clonePlate(entry.after);
+  if (entry.kind === "snapshot") {
+    return restoreSnapshot(entry.after, plate, entry.shift?.x ?? 0, entry.shift?.y ?? 0);
+  }
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.after) };
   applyPatches(plate, entry.patches, "after");
   return plate;

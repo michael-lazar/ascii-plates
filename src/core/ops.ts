@@ -27,6 +27,7 @@ import {
   type Plate,
   plateBorderRect,
 } from "@/core/plate";
+import { translateReference } from "@/core/reference";
 import { translateSpline } from "@/core/spline";
 
 export function clampDimension(value: number): number {
@@ -64,30 +65,41 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
   const w = clampDimension(rect.width);
   const h = clampDimension(rect.height);
 
-  return commitSnapshot(history, plate, "Crop", (draft) => {
-    draft.width = w;
-    draft.height = h;
-    draft.layers = draft.layers.map((layer) => ({
-      ...layer,
-      grid: copyRegion(layer.grid, rect.x, rect.y, w, h),
-      mask: cropMask(layer, rect, w, h),
-    }));
-    // The guides go with the art: a crop moves the origin, so a
-    // construction line stays where it was relative to what it was drawn
-    // around. Points that end up off the plate are kept rather than
-    // clamped -- a guide is not pinned to the canvas, and flattening one
-    // against the new edge would destroy the curve to save nothing.
-    draft.splines = plate.splines.map((spline) => translateSpline(spline, -rect.x, -rect.y));
-    // The border keeps its distance from the new edges where it can. A
-    // centred border has one margin per axis, so it follows whichever side
-    // the crop brought closest.
-    const { inset } = plate.border;
-    draft.border.inset = {
-      x: Math.max(0, Math.min(inset.x - rect.x, inset.x - (plate.width - rect.x - rect.width))),
-      y: Math.max(0, Math.min(inset.y - rect.y, inset.y - (plate.height - rect.y - rect.height))),
-    };
-    clampInset(draft);
-  });
+  return commitSnapshot(
+    history,
+    plate,
+    "Crop",
+    (draft) => {
+      draft.width = w;
+      draft.height = h;
+      draft.layers = draft.layers.map((layer) => ({
+        ...layer,
+        grid: copyRegion(layer.grid, rect.x, rect.y, w, h),
+        mask: cropMask(layer, rect, w, h),
+      }));
+      // The guides go with the art: a crop moves the origin, so a
+      // construction line stays where it was relative to what it was drawn
+      // around. Points that end up off the plate are kept rather than
+      // clamped -- a guide is not pinned to the canvas, and flattening one
+      // against the new edge would destroy the curve to save nothing.
+      draft.splines = plate.splines.map((spline) => translateSpline(spline, -rect.x, -rect.y));
+      // And so does the picture being traced, for the same reason. It is not
+      // on the history, so the step carries the shift for undo to reverse.
+      draft.reference = plate.reference
+        ? translateReference(plate.reference, -rect.x, -rect.y)
+        : null;
+      // The border keeps its distance from the new edges where it can. A
+      // centred border has one margin per axis, so it follows whichever side
+      // the crop brought closest.
+      const { inset } = plate.border;
+      draft.border.inset = {
+        x: Math.max(0, Math.min(inset.x - rect.x, inset.x - (plate.width - rect.x - rect.width))),
+        y: Math.max(0, Math.min(inset.y - rect.y, inset.y - (plate.height - rect.y - rect.height))),
+      };
+      clampInset(draft);
+    },
+    { x: -rect.x, y: -rect.y },
+  );
 }
 
 /**

@@ -21,6 +21,7 @@ import {
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, type Ground } from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
+import type { ReferenceImage } from "@/core/reference";
 import { cloneSpline, type Spline } from "@/core/spline";
 import { centerOffset, wrapText } from "@/core/text";
 import { DEFAULT_THEME_ID, getTheme } from "@/core/themes";
@@ -92,6 +93,13 @@ export interface Plate {
    * editor draws them with the rest of its chrome.
    */
   splines: Spline[];
+  /**
+   * The picture being traced from, or null for none.
+   *
+   * Saved with the plate and never exported, like the guides. One at a
+   * time: a second one dropped on replaces the first.
+   */
+  reference: ReferenceImage | null;
 }
 
 export function createTextBlock(): TextBlock {
@@ -121,6 +129,7 @@ export function createPlate(
     caption: createTextBlock(),
     themeId: DEFAULT_THEME_ID,
     splines: [],
+    reference: null,
   };
 }
 
@@ -134,6 +143,7 @@ export function clonePlate(plate: Plate): Plate {
     caption: { ...plate.caption },
     font: { ...plate.font },
     splines: plate.splines.map(cloneSpline),
+    reference: plate.reference ? { ...plate.reference } : null,
   };
 }
 

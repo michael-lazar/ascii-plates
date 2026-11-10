@@ -45,7 +45,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(4);
+    expect(doc.version).toBe(5);
     expect(doc.width).toBe(4);
   });
 
@@ -347,5 +347,37 @@ describe("splines", () => {
     ];
     const point = deserializePlate(JSON.stringify(doc)).splines[0]!.points[1]!;
     expect(point).toEqual({ x: SPLINE_REACH, y: -SPLINE_REACH, corner: false });
+  });
+});
+
+describe("the reference image", () => {
+  const ref = {
+    src: "data:image/png;base64,AAAA",
+    naturalWidth: 640,
+    naturalHeight: 480,
+    x: 1.5,
+    y: -2,
+    width: 30.25,
+    height: 11,
+    opacity: 0.4,
+  };
+
+  it("is saved with the plate, whole", () => {
+    const plate = createPlate(8, 4);
+    plate.reference = { ...ref };
+    expect(roundTrip(plate).reference).toEqual(ref);
+  });
+
+  it("is absent from a plate that has none, and from an older file", () => {
+    expect(roundTrip(createPlate(8, 4)).reference).toBeNull();
+    expect(deserializePlate('{"format":"ascii-plates","version":4}').reference).toBeNull();
+  });
+
+  it("is dropped rather than failing the plate when it is malformed", () => {
+    const doc = JSON.parse(serializePlate(createPlate(8, 4)));
+    doc.reference = { ...ref, src: "not a picture" };
+    const plate = deserializePlate(JSON.stringify(doc));
+    expect(plate.reference).toBeNull();
+    expect(plate.width).toBe(8);
   });
 });

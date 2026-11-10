@@ -27,6 +27,7 @@ import {
   type Plate,
   type TextBlock,
 } from "@/core/plate";
+import { type ReferenceImage, readReference } from "@/core/reference";
 import {
   clampReach,
   clampTension,
@@ -45,7 +46,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 4;
+export const FORMAT_VERSION = 5;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -265,6 +266,26 @@ function deserializeSpline(raw: unknown): Spline | null {
   );
 }
 
+/**
+ * The picture being traced from, whole.
+ *
+ * The image goes in as the data URL it was loaded as, at full size: a
+ * plate reopened should have exactly the picture it was put away with.
+ * Its place is in fractional cells, rounded like a guide's points.
+ */
+function serializeReference(ref: ReferenceImage): Record<string, unknown> {
+  return {
+    src: ref.src,
+    naturalWidth: ref.naturalWidth,
+    naturalHeight: ref.naturalHeight,
+    x: round(ref.x),
+    y: round(ref.y),
+    width: round(ref.width),
+    height: round(ref.height),
+    opacity: round(ref.opacity),
+  };
+}
+
 export function serializePlate(plate: Plate): string {
   const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
   const document = {
@@ -282,6 +303,7 @@ export function serializePlate(plate: Plate): string {
     activeLayer: Math.max(0, activeIndex),
     layers: plate.layers.map(serializeLayer),
     splines: plate.splines.map(serializeSpline),
+    reference: plate.reference ? serializeReference(plate.reference) : null,
   };
   return `${JSON.stringify(document, null, 2)}\n`;
 }
@@ -329,5 +351,7 @@ export function deserializePlate(text: string): Plate {
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)
       .filter((s): s is Spline => s !== null),
+    // Absent before version 5, when there was no reference image.
+    reference: readReference(doc.reference),
   };
 }
