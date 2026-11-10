@@ -100,9 +100,6 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // No accelerator: an accelerator would consume Return everywhere,
       // including in the caption field. The renderer handles the key.
       { label: "Apply Crop", command: "applyCrop" },
-      separator,
-      { label: "Toggle Border", command: "toggleBorder" },
-      { label: "Invert Canvas Colors", command: "invertCanvas" },
     ],
   };
 
@@ -125,7 +122,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
       { label: "Show Grid", accelerator: "CmdOrCtrl+'", command: "toggleGrid" },
-      { label: "Show Guides", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
+      { label: "Show Border Outline", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
       { label: "Show Splines", command: "toggleSplines" },
       // Full screen, from whoever is going to supply it anyway.
       //

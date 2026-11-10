@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import { type Cell, createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { Transaction } from "@/core/history";
@@ -23,7 +24,7 @@ const INK: Cell = { char: "a", fg: 1, bg: 2 };
 
 function setup(width = 6, height = 3): { plate: Plate; ctx: PaintContext; tx: Transaction } {
   const plate = createPlate(width, height);
-  plate.border.enabled = false;
+  plate.border.styleId = BORDER_NONE_ID;
   const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
   return { plate, ctx, tx: new Transaction(plate) };
 }
@@ -146,7 +147,6 @@ describe("the drawable region", () => {
   /** A plate with its border shown, as a new document has. */
   function bordered(width = 20, height = 12) {
     const plate = createPlate(width, height);
-    plate.border.enabled = true;
     plate.border.inset = { x: 4, y: 2 };
     const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
     return { plate, ctx, tx: new Transaction(plate) };

@@ -94,8 +94,6 @@ export function commandMap(
     },
     cropBorder: () => store.cropToBorder(),
     applyCrop: actions.applyCrop,
-    toggleBorder: () => store.setBorder({ enabled: !plate().border.enabled }),
-    invertCanvas: () => store.invertDefaults(),
 
     // layer
     newLayer: () => store.addLayer(),

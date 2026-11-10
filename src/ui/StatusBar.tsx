@@ -172,12 +172,14 @@ export function StatusBar(): React.ReactElement {
        * the brush will paint.
        */}
       <div className="status-cell center" title="Foreground and background">
-        <span style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg") }} />
+        <span style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg", plate.ground) }} />
         <span
           style={{
             ...CHIP,
             background:
-              brush.bg === COLOR_INHERIT ? "transparent" : resolveColor(brush.bg, theme, "bg"),
+              brush.bg === COLOR_INHERIT
+                ? "transparent"
+                : resolveColor(brush.bg, theme, "bg", plate.ground),
           }}
         />
       </div>

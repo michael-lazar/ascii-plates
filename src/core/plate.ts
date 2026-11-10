@@ -1,9 +1,11 @@
 /**
  * A plate: the document model.
  *
- * Layers hold the art. The border and the title/caption text are overlays
- * computed on demand rather than painted into a layer, so adjusting the
- * inset or retyping a caption never disturbs the art underneath.
+ * Layers hold the art. Under them sits the ground: the sheet itself, with
+ * its paper and ink, the border, and the title and caption lettered above
+ * and below it. The ground's drawn parts are computed on demand rather
+ * than painted into a layer, so adjusting the margin or retyping a caption
+ * never disturbs the art.
  */
 
 import {
@@ -12,15 +14,16 @@ import {
   borderRect,
   DEFAULT_BORDER_STYLE_ID,
   getBorderStyle,
+  hasRule,
   type Inset,
   type Rect,
 } from "@/core/border";
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, type Ground } from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import { cloneSpline, type Spline } from "@/core/spline";
-import { type Align, alignOffset, wrapText } from "@/core/text";
-import { DEFAULT_THEME_ID } from "@/core/themes";
+import { centerOffset, wrapText } from "@/core/text";
+import { DEFAULT_THEME_ID, getTheme } from "@/core/themes";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
 
 /** A horizontal sheet, roughly the proportions of a printed plate. */
@@ -31,19 +34,30 @@ export const MIN_DIMENSION = 1;
 export const MAX_DIMENSION = 1000;
 
 export interface BorderSpec {
-  enabled: boolean;
+  /** A style from the border list, or BORDER_NONE_ID for no rule. */
   styleId: string;
   /** Distance from each canvas edge to the border line. */
   inset: Inset;
-  color: ColorRef;
-  background: ColorRef;
 }
 
+/** A title or caption: text only, centred on the border, in the ground's ink. */
 export interface TextBlock {
   text: string;
-  align: Align;
-  color: ColorRef;
-  background: ColorRef;
+}
+
+/**
+ * The sheet under every layer.
+ *
+ * Two palette slots and an eye. The background is the paper; the
+ * foreground is the ink the border and lettering are drawn in, and what a
+ * cell painted Default resolves to. Hiding it takes the whole sheet away
+ * -- paper, border and lettering -- and leaves the art standing on
+ * nothing, which is how you see what the art has and has not painted.
+ */
+export interface GroundSpec extends Ground {
+  fg: ColorRef;
+  bg: ColorRef;
+  visible: boolean;
 }
 
 export interface Plate {
@@ -51,9 +65,7 @@ export interface Plate {
   height: number;
   layers: Layer[];
   activeLayerId: LayerId;
-  /** Canvas-wide fallbacks; COLOR_DEFAULT defers to the theme. */
-  defaultFg: ColorRef;
-  defaultBg: ColorRef;
+  ground: GroundSpec;
   border: BorderSpec;
   title: TextBlock;
   caption: TextBlock;
@@ -71,12 +83,7 @@ export interface Plate {
 }
 
 export function createTextBlock(): TextBlock {
-  return {
-    text: "",
-    align: "center",
-    color: COLOR_DEFAULT,
-    background: COLOR_INHERIT,
-  };
+  return { text: "" };
 }
 
 export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Plate {
@@ -86,16 +93,12 @@ export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Pla
     height,
     layers: [layer],
     activeLayerId: layer.id,
-    defaultFg: COLOR_DEFAULT,
-    defaultBg: COLOR_DEFAULT,
+    ground: { ...getTheme(DEFAULT_THEME_ID).ground, visible: true },
     border: {
-      enabled: true,
       styleId: DEFAULT_BORDER_STYLE_ID,
       // Wider than it is tall, so the margin reads as even on a grid
       // whose cells are about half as wide as they are high.
       inset: { x: 4, y: 2 },
-      color: COLOR_DEFAULT,
-      background: COLOR_INHERIT,
     },
     title: createTextBlock(),
     caption: createTextBlock(),
@@ -108,6 +111,7 @@ export function clonePlate(plate: Plate): Plate {
   return {
     ...plate,
     layers: plate.layers.map(cloneLayer),
+    ground: { ...plate.ground },
     border: { ...plate.border, inset: { ...plate.border.inset } },
     title: { ...plate.title },
     caption: { ...plate.caption },
@@ -127,9 +131,14 @@ export function layerIndex(plate: Plate, id: LayerId): number {
   return plate.layers.findIndex((l) => l.id === id);
 }
 
-/** The rectangle the border sits on, independent of whether it is shown. */
+/** The rectangle the border sits on, whether or not a rule is drawn there. */
 export function plateBorderRect(plate: Plate): Rect | null {
   return borderRect(plate.width, plate.height, plate.border.inset);
+}
+
+/** True when the plate draws a rule, as opposed to a border style of none. */
+export function hasBorder(plate: Plate): boolean {
+  return hasRule(plate.border.styleId);
 }
 
 /**
@@ -157,11 +166,21 @@ export function textBlockWidth(plate: Plate): number {
   return rect ? rect.width : plate.width;
 }
 
-/** The span a text block is aligned within: the border, else the whole canvas. */
+/** The span a text block is centred within: the border, else the whole canvas. */
 function textField(plate: Plate): { x: number; width: number } {
   const rect = plateBorderRect(plate);
   return rect ? { x: rect.x, width: rect.width } : { x: 0, width: plate.width };
 }
+
+/**
+ * The colours everything on the ground is drawn in.
+ *
+ * Default for the ink and Transparent for the background: the border and
+ * the lettering are the ground's own marks, so they take the ground's
+ * foreground and sit straight on its paper. There is no separate colour
+ * for a rule or a caption to be.
+ */
+const GROUND_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
 
 function drawBorder(plate: Plate, overlay: Grid, rect: Rect): void {
   const style = getBorderStyle(plate.border.styleId);
@@ -169,11 +188,7 @@ function drawBorder(plate: Plate, overlay: Grid, rect: Rect): void {
     for (let x = rect.x; x < rect.x + rect.width; x++) {
       const glyph = borderGlyphAt(rect, style, x, y);
       if (glyph === null) continue;
-      setCell(overlay, x, y, {
-        char: glyph,
-        fg: plate.border.color,
-        bg: plate.border.background,
-      });
+      setCell(overlay, x, y, { char: glyph, ...GROUND_INK });
     }
   }
 }
@@ -203,7 +218,7 @@ function drawTextBlock(
   for (let i = 0; i < lines.length; i++) {
     const row = firstRow + i;
     if (row < 0 || row >= plate.height) continue;
-    drawCenteredLine(overlay, lines[i]!, row, field, block);
+    drawCenteredLine(overlay, lines[i]!, row, field);
   }
 }
 
@@ -212,7 +227,6 @@ function drawCenteredLine(
   line: string,
   row: number,
   field: { x: number; width: number },
-  block: TextBlock,
 ): void {
   if (line === "") return;
   const graphemes = toGraphemes(line);
@@ -220,9 +234,9 @@ function drawCenteredLine(
   let lineWidth = 0;
   for (const g of graphemes) lineWidth += graphemeWidth(g);
 
-  let cursor = field.x + alignOffset(lineWidth, field.width, block.align);
+  let cursor = field.x + centerOffset(lineWidth, field.width);
   for (const g of graphemes) {
-    if (!setCell(overlay, cursor, row, { char: g, fg: block.color, bg: block.background })) break;
+    if (!setCell(overlay, cursor, row, { char: g, ...GROUND_INK })) break;
     cursor += graphemeWidth(g);
   }
 }
@@ -236,14 +250,17 @@ function drawCenteredLine(
 export function buildOverlay(plate: Plate): Grid {
   const overlay = createGrid(plate.width, plate.height);
   const rect = plateBorderRect(plate);
-  if (plate.border.enabled && rect) drawBorder(plate, overlay, rect);
+  if (hasBorder(plate) && rect) drawBorder(plate, overlay, rect);
   drawTextBlock(plate, overlay, plate.title, "above");
   drawTextBlock(plate, overlay, plate.caption, "below");
   return overlay;
 }
 
+/** The id the ground goes by wherever a layer id is wanted. */
+export const GROUND_LAYER_ID = "ground";
+
 /**
- * The border and the title, dressed as a layer.
+ * The border and the lettering, dressed as a layer.
  *
  * It goes in underneath the real ones. The overlay used to be painted
  * last, over the top of everything, which was unarguable while art was
@@ -256,10 +273,10 @@ export function buildOverlay(plate: Plate): Grid {
  * Locked, because nothing edits it: it is rebuilt from the plate's own
  * border and text on every composite.
  */
-function overlayLayer(grid: Grid): Layer {
+function groundLayer(grid: Grid): Layer {
   return {
-    id: "overlay",
-    name: "Border and text",
+    id: GROUND_LAYER_ID,
+    name: "Ground",
     visible: true,
     locked: true,
     grid,
@@ -269,16 +286,27 @@ function overlayLayer(grid: Grid): Layer {
 }
 
 /**
- * Flatten layers and overlay into a single opaque grid.
+ * Flatten layers and ground into a single grid.
  *
- * Every cell comes back with a concrete grapheme and a palette reference
- * that is never COLOR_INHERIT, though it may still be COLOR_DEFAULT for the
- * theme to resolve at paint time.
+ * Every cell comes back with a concrete grapheme. Colours come back as
+ * palette slots or as Default, which the renderer and the exports resolve
+ * against the ground -- Default is kept rather than resolved here so that
+ * ANSI export can still say "the terminal's own colour" for it.
+ *
+ * With the ground hidden, a background nothing painted stays Transparent.
+ * That is the one case a flattened plate carries transparency, and it is
+ * the point: it is what the checker is drawn on, and what a PNG exported
+ * without its paper leaves clear.
  */
 export function compositePlate(plate: Plate): Grid {
   const out = createGrid(plate.width, plate.height);
-  const defaults = { fg: plate.defaultFg, bg: plate.defaultBg };
-  const stack = [overlayLayer(buildOverlay(plate)), ...plate.layers];
+  const defaults = {
+    fg: COLOR_DEFAULT,
+    bg: plate.ground.visible ? COLOR_DEFAULT : COLOR_INHERIT,
+  };
+  const stack = plate.ground.visible
+    ? [groundLayer(buildOverlay(plate)), ...plate.layers]
+    : plate.layers;
 
   // setCell keeps double-width footprints intact.
   for (let y = 0; y < plate.height; y++) {
@@ -289,12 +317,11 @@ export function compositePlate(plate: Plate): Grid {
     }
   }
 
-  // Nothing transparent survives into a flattened plate. Everything
-  // composited above is concrete already; this catches the cells a wide
-  // glyph clipped by the right edge left untouched.
+  // Everything composited above is concrete already; this catches the
+  // cells a wide glyph clipped by the right edge left untouched.
   for (let i = 0; i < out.chars.length; i++) {
-    if (out.fg[i] === COLOR_INHERIT) out.fg[i] = plate.defaultFg;
-    if (out.bg[i] === COLOR_INHERIT) out.bg[i] = plate.defaultBg;
+    if (out.fg[i] === COLOR_INHERIT) out.fg[i] = defaults.fg;
+    if (out.bg[i] === COLOR_INHERIT) out.bg[i] = defaults.bg;
   }
   return out;
 }

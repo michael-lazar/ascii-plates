@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import { BORDER_NONE_ID } from "@/core/border";
+import { COLOR_INHERIT } from "@/core/colors";
 import { deserializePlate, PlateFormatError, serializePlate } from "@/core/format";
 import { EMPTY, getCell, setCell } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
 import { createSpline, SPLINE_REACH, splinePoint } from "@/core/spline";
+import { getTheme } from "@/core/themes";
 
 function roundTrip(plate: Plate): Plate {
   return deserializePlate(serializePlate(plate));
@@ -13,22 +15,10 @@ function roundTrip(plate: Plate): Plate {
 function richPlate(): Plate {
   const plate = createPlate(8, 4);
   plate.themeId = "vga";
-  plate.defaultFg = 7;
-  plate.defaultBg = 0;
-  plate.border = {
-    enabled: true,
-    styleId: "double",
-    inset: { x: 2, y: 1 },
-    color: 4,
-    background: 1,
-  };
-  plate.title = {
-    text: "The Fall of Troy",
-    align: "center",
-    color: 3,
-    background: COLOR_INHERIT,
-  };
-  plate.caption = { ...plate.title, text: "Plate I", align: "right" };
+  plate.ground = { fg: 7, bg: 0, visible: false };
+  plate.border = { styleId: "double", inset: { x: 2, y: 1 } };
+  plate.title = { text: "The Fall of Troy" };
+  plate.caption = { text: "Plate I" };
 
   setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 5, bg: 6 });
   setCell(activeLayer(plate).grid, 4, 2, { char: "\u{1f30a}", fg: 2, bg: COLOR_INHERIT });
@@ -54,7 +44,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(1);
+    expect(doc.version).toBe(2);
     expect(doc.width).toBe(4);
   });
 
@@ -70,12 +60,20 @@ describe("round trip", () => {
     expect(out.width).toBe(8);
     expect(out.height).toBe(4);
     expect(out.themeId).toBe("vga");
-    expect(out.defaultFg).toBe(7);
-    expect(out.defaultBg).toBe(0);
+  });
+
+  it("preserves the ground, its eye included", () => {
+    expect(roundTrip(richPlate()).ground).toEqual({ fg: 7, bg: 0, visible: false });
   });
 
   it("preserves the border spec", () => {
     expect(roundTrip(richPlate()).border).toEqual(richPlate().border);
+  });
+
+  it("preserves the title and caption text", () => {
+    const out = roundTrip(richPlate());
+    expect(out.title).toEqual({ text: "The Fall of Troy" });
+    expect(out.caption).toEqual({ text: "Plate I" });
   });
 
   it("preserves title and caption", () => {
@@ -148,7 +146,7 @@ describe("deserializePlate tolerance", () => {
     expect(out.width).toBe(50);
     expect(out.height).toBe(16);
     expect(out.layers).toHaveLength(1);
-    expect(out.defaultFg).toBe(COLOR_DEFAULT);
+    expect(out.ground).toEqual({ ...getTheme("ink").ground, visible: true });
   });
 
   it("clamps an absurd canvas size", () => {
@@ -157,12 +155,11 @@ describe("deserializePlate tolerance", () => {
     expect(out.height).toBe(1);
   });
 
-  it("replaces an out-of-range color with the default", () => {
+  it("replaces an out-of-range ground colour with the theme's", () => {
     const out = deserializePlate(
-      '{"format":"ascii-plates","version":1,"defaultFg":42,"defaultBg":-9}',
+      '{"format":"ascii-plates","version":2,"ground":{"fg":42,"bg":-9}}',
     );
-    expect(out.defaultFg).toBe(COLOR_DEFAULT);
-    expect(out.defaultBg).toBe(COLOR_DEFAULT);
+    expect(out.ground).toMatchObject(getTheme("ink").ground);
   });
 
   it("pads a short run list to the full canvas", () => {
@@ -207,6 +204,48 @@ describe("deserializePlate tolerance", () => {
 
   it("accepts an older format version", () => {
     expect(() => deserializePlate('{"format":"ascii-plates","version":0}')).not.toThrow();
+  });
+});
+
+/**
+ * Version 1 had canvas defaults that could defer to the theme, a border
+ * with a Show flag and colours, and lettering with alignments and colours.
+ * All of it still opens, as the plate it was showing.
+ */
+describe("reading a version 1 file", () => {
+  it("takes the canvas defaults as the ground", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"themeId":"vga","defaultFg":3,"defaultBg":5}',
+    );
+    expect(out.ground).toEqual({ fg: 3, bg: 5, visible: true });
+  });
+
+  it("stands the theme's ground in for a default that deferred to the theme", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"themeId":"vga","defaultFg":-1,"defaultBg":-1}',
+    );
+    expect(out.ground).toMatchObject(getTheme("vga").ground);
+  });
+
+  it("reads a border that was switched off as a border of none", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"border":{"enabled":false,"styleId":"double"}}',
+    );
+    expect(out.border.styleId).toBe(BORDER_NONE_ID);
+  });
+
+  it("keeps the style of a border that was on, and drops its colours", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"border":{"enabled":true,"styleId":"double","color":4,"background":1}}',
+    );
+    expect(out.border).toEqual({ styleId: "double", inset: { x: 4, y: 2 } });
+  });
+
+  it("keeps the lettering's text and drops its alignment and colours", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"title":{"text":"T","align":"left","color":3,"background":-2}}',
+    );
+    expect(out.title).toEqual({ text: "T" });
   });
 });
 

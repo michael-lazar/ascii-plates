@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COLOR_DEFAULT } from "@/core/colors";
 import { createGrid, type Grid, setCell } from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { getTheme } from "@/core/themes";
@@ -97,11 +98,16 @@ const METRICS = measureCell(
   MEASURER,
 );
 const THEME = getTheme("vga");
+/** The paper and ink the VGA theme starts a plate with. */
+const PAPER = THEME.palette[THEME.ground.bg]!;
 
 function scene(grid: Grid, overrides: Partial<RenderScene> = {}): RenderScene {
   return {
     grid,
     theme: THEME,
+    ground: THEME.ground,
+    paper: true,
+    checker: true,
     metrics: METRICS,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     selection: null,
@@ -156,9 +162,9 @@ describe("visibleRange", () => {
 });
 
 describe("renderScene backgrounds", () => {
-  it("clears to the theme background first", () => {
+  it("clears to the paper first", () => {
     const first = render(createGrid(2, 1)).ops("fillRect")[0]!;
-    expect(first.style).toBe(THEME.defaultBg);
+    expect(first.style).toBe(PAPER);
     expect(first.args).toEqual([0, 0, 200, 100]);
   });
 
@@ -171,7 +177,7 @@ describe("renderScene backgrounds", () => {
     expect(fills[0]!.style).toBe("#808080");
     expect(fills[0]!.args).toEqual([0, 0, 200, 100]);
     // The sheet itself covers only its own cells.
-    expect(fills[1]!.style).toBe(THEME.defaultBg);
+    expect(fills[1]!.style).toBe(PAPER);
     expect(fills[1]!.args).toEqual([0, 0, 40, 20]);
   });
 
@@ -205,6 +211,58 @@ describe("renderScene backgrounds", () => {
     setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     setCell(grid, 1, 0, { char: "a", fg: 1, bg: 3 });
     expect(render(grid).ops("fillRect")).toHaveLength(3);
+  });
+
+  it("resolves Default against the ground, not the theme", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    // A ground of red on blue: the Default cell paints blue and inks red.
+    const recorder = render(grid, { ground: { fg: 1, bg: 4 } });
+    expect(recorder.ops("fillRect")[0]!.style).toBe(THEME.palette[4]);
+    expect(recorder.glyphs()[0]!.style).toBe(THEME.palette[1]);
+  });
+});
+
+describe("renderScene without the paper", () => {
+  /** A grid with one painted cell and the rest left transparent. */
+  function bare(): Grid {
+    const grid = createGrid(3, 1);
+    setCell(grid, 1, 0, { char: "a", fg: 1, bg: 2 });
+    return grid;
+  }
+
+  it("draws a checker in two tones of the paper where nothing has a background", () => {
+    const fills = render(bare(), { paper: false }).ops("fillRect");
+    // The paper tone across the visible range, then two quarter-cell
+    // squares in the other tone for each of the three cells.
+    expect(fills[0]!.style).toBe(PAPER);
+    const tones = new Set(fills.slice(1, 7).map((c) => c.style));
+    expect(tones.size).toBe(1);
+    expect(tones.has(PAPER)).toBe(false);
+    // Half a cell each: 5 by 5 at this metric.
+    expect(fills[1]!.args).toEqual([0, 0, 5, 5]);
+    expect(fills[2]!.args).toEqual([5, 5, 5, 5]);
+  });
+
+  it("still paints a cell's own background over the checker", () => {
+    const fills = render(bare(), { paper: false }).ops("fillRect");
+    const painted = fills.find((c) => c.style === THEME.palette[2]);
+    expect(painted?.args).toEqual([10, 0, 10, 10]);
+  });
+
+  it("paints a Default background, since it is the paper's colour asked for", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: COLOR_DEFAULT });
+    const fills = render(grid, { paper: false }).ops("fillRect");
+    // The checker's paper tone, its two squares, then the cell in paper.
+    expect(fills.at(-1)!.style).toBe(PAPER);
+    expect(fills.at(-1)!.args).toEqual([0, 0, 10, 10]);
+  });
+
+  it("leaves transparent cells clear with the checker off, as an export does", () => {
+    const fills = render(bare(), { paper: false, checker: false }).ops("fillRect");
+    expect(fills).toHaveLength(1);
+    expect(fills[0]!.style).toBe(THEME.palette[2]);
   });
 });
 

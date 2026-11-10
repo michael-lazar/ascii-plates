@@ -10,6 +10,7 @@
 import { act, type RenderResult, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { getCell } from "@/core/grid";
 import { gridToText } from "@/core/transfer";
 import { store } from "@/state/store";
@@ -173,12 +174,13 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
 /**
  * Turn the border off, so a test can draw anywhere on the plate.
  *
- * The border is an overlay drawn on top of every layer, so with it shown
- * a test asserting on what is at a cell has to know where the frame falls.
- * Tests that are actually about the border turn it back on and say so.
+ * The border shows wherever nothing is drawn over it, so with it on a
+ * test asserting on what the eye sees at a cell has to know where the
+ * frame falls. Tests that are actually about the border turn it back on
+ * and say so.
  */
 export function drawAnywhere(): void {
-  store.setBorder({ enabled: false });
+  store.setBorderStyle(BORDER_NONE_ID);
   // Arranging the plate is not an edit, so the document stays clean and
   // tests about the dirty flag still start from a clean slate.
   store.set({ dirty: false });

@@ -64,6 +64,65 @@ describe("LayerPanel", () => {
     expect(screen.getAllByLabelText("Show layer")).toHaveLength(1);
   });
 
+  describe("the ground row", () => {
+    it("sits under the art with an eye and a pin, and no lock", () => {
+      renderUI(<LayerPanel />);
+
+      const ground = screen.getByText("Ground").closest(".layer-row") as HTMLElement;
+      expect(within(ground).getByLabelText("Hide ground")).toBeInTheDocument();
+      expect(within(ground).getByTitle(/Fixed/)).toBeInTheDocument();
+      expect(within(ground).queryByLabelText(/lock layer/i)).not.toBeInTheDocument();
+      // Not one of the art rows: no rename, no count in the list of layers.
+      expect(rowNames()).toHaveLength(1);
+      // First in the DOM, because the list is reversed: it draws at the foot.
+      expect(ground.parentElement!.firstElementChild).toBe(ground);
+    });
+
+    it("hides and shows the ground from its eye", async () => {
+      const { store, user } = renderUI(<LayerPanel />);
+
+      await user.click(screen.getByLabelText("Hide ground"));
+      expect(store.getState().plate.ground.visible).toBe(false);
+
+      await user.click(screen.getByLabelText("Show ground"));
+      expect(store.getState().plate.ground.visible).toBe(true);
+    });
+
+    it("does nothing when its row is clicked", async () => {
+      const { store, user } = renderUI(<LayerPanel />);
+      await user.click(screen.getByTitle("Add layer"));
+      const before = store.getState();
+
+      await user.click(screen.getByText("Ground"));
+
+      expect(store.getState().plate.activeLayerId).toBe(before.plate.activeLayerId);
+      expect(store.getState().plate.ground.visible).toBe(true);
+    });
+  });
+
+  it("shows one layer alone on alt-click, and brings the rest back on another", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    await user.click(screen.getByTitle("Add layer"));
+    const [lower, upper] = store.getState().plate.layers;
+
+    // The eyes read bottom-first, as the store holds them.
+    const upperEye = screen.getAllByLabelText("Hide layer")[1]!;
+    await user.keyboard("{Alt>}");
+    await user.click(upperEye);
+    await user.keyboard("{/Alt}");
+
+    expect(store.getState().plate.layers.map((l) => l.visible)).toEqual([false, true]);
+    expect(store.getState().plate.ground.visible).toBe(false);
+    expect(lower!.id).not.toBe(upper!.id);
+
+    await user.keyboard("{Alt>}");
+    await user.click(screen.getAllByLabelText("Hide layer")[0]!);
+    await user.keyboard("{/Alt}");
+
+    expect(store.getState().plate.layers.map((l) => l.visible)).toEqual([true, true]);
+    expect(store.getState().plate.ground.visible).toBe(true);
+  });
+
   it("toggles the lock without changing the selection", async () => {
     const { store, user } = renderUI(<LayerPanel />);
     await user.click(screen.getByTitle("Add layer"));

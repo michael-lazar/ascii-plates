@@ -6,6 +6,70 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The sheet is a layer, and Default means the ground.** Two asks that
+  turned out to be one: seeing which cells a layer has painted, and giving
+  the border and the lettering a place in the stack where everything else
+  already was.
+
+  The composite had been dressing the border and text as a locked layer
+  and putting it under the art since strokes were allowed across the
+  frame; the Layers panel listed one row fewer than the stack had. It is
+  shown now, as **Ground**, under a divider, with an eye, a pin where the
+  padlock would be, and nothing else -- it cannot be painted on, moved,
+  deleted or selected, and its settings are not on its row but in the
+  Document panel, which is the Plate panel renamed for what it holds: the
+  size, which is the document's, and the ground, which is everything else
+  about the sheet.
+
+  The ground is two palette slots and an eye. Its background is the paper
+  and its foreground is the ink the rule and the lettering are drawn in,
+  which took six colour controls away -- the border's colour and
+  background and a colour and background each for the title and caption,
+  two of which had never had a control. The title and caption are centred,
+  which took six alignment buttons away. The Show checkbox is gone too:
+  hiding is the eye's job, and since the eye hides the lettering along
+  with the rule, a plate that wants a caption and no rule sets the border
+  to _None_. Invert canvas went with the canvas defaults it inverted;
+  pick the two colours. Style and inset are called Border and Margin.
+
+  Hiding the ground is the transparency view, and there is no other. The
+  cells no visible layer has given a background to show a checker in two
+  tones of the paper, half a cell per square, so it lands on the cell
+  boundaries and cannot crawl under a zoom. It is drawn under the glyphs,
+  so one mark covers both kinds of transparency: ink on checker, or a flat
+  cell with no glyph. The eye is saved with the plate and honoured in the
+  export -- a PNG made with the ground hidden has a transparent
+  background, and the text and ANSI exports leave those cells to the
+  terminal -- because an eye that meant one thing on screen and another in
+  a file would be two switches wearing one icon. Alt-click an eye to see a
+  layer alone; it is every other eye flipped, not a mode, so alt-click
+  again brings them back.
+
+  Default stays Default. It is what terminals call SGR 39 and 49 and what
+  the cell exports as, and renaming it would have changed a word everyone
+  had learned for no change in meaning. What changed is what it points
+  at: the ground's slot for that channel, rather than a canvas default
+  that could itself defer to the theme. The theme sets the ground once,
+  when it is chosen, and the three-step chain is two. The Default buttons
+  show the colour they stand for. The flattened grid keeps Default on the
+  cells that carry it, rather than resolving it, so that ANSI export can
+  still say "the terminal's own colour"; the renderer, the previews and
+  the panels resolve it against the ground.
+
+  The file format is at version 2. A version 1 plate opens as it looked:
+  canvas defaults become the ground, a default that deferred to the theme
+  takes the theme's slot, a border that was switched off becomes a border
+  of none, and the colours and alignments the rule and the lettering used
+  to carry are read past.
+
+  The open padlock was redrawn while the row was open. The old one lifted
+  the shackle a little, which at twelve pixels was a shut lock with a
+  hairline gap; the new one swings the shackle clear of the body, so the
+  two differ in silhouette. The eye is drawn fuller, and shut is a lower
+  lid with lashes rather than a slash. _Clear margin_ is _Erase outside
+  the border_, which says what it erases and where; and the View panel's
+  _Guides_ is _Border outline_, since the splines took the word.
+
 - **A wide glyph is a brush of its own.** Three things that all came
   back to the same fact: a double-width character occupies two columns,
   so only every second column can start one.

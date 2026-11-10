@@ -181,19 +181,6 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             !cropChangesCanvas(state.crop, state.plate.width, state.plate.height),
           run: actions.applyCrop,
         },
-        { separator: true, label: "" },
-        {
-          label: "Toggle Border",
-          run: () => {
-            store.setBorder({ enabled: !state.plate.border.enabled });
-          },
-        },
-        {
-          label: "Invert Canvas Colors",
-          run: () => {
-            store.invertDefaults();
-          },
-        },
       ],
     },
     {
@@ -265,7 +252,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         {
-          label: state.prefs.showGuides ? "Hide Guides" : "Show Guides",
+          label: state.prefs.showGuides ? "Hide Border Outline" : "Show Border Outline",
           run: () => {
             store.toggleGuides();
           },

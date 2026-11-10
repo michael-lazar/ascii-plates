@@ -533,42 +533,66 @@ function Icon({
   );
 }
 
-/** An open eye, lid and pupil. */
+/** An open eye: a fuller almond than the first drawing, with the pupil. */
 export const EYE_OPEN_ICON = (
   <Icon size={ROW_SIZE}>
-    <path d="M1.6 10q8.4-6.6 16.8 0-8.4 6.6-16.8 0Z" />
-    <circle cx="10" cy="10" r="2.6" />
+    <path d="M1.6 10c2.4-3.8 5.2-5.6 8.4-5.6s6 1.8 8.4 5.6c-2.4 3.8-5.2 5.6-8.4 5.6S4 13.8 1.6 10z" />
+    <circle cx="10" cy="10" r="2.7" />
   </Icon>
 );
 
 /**
- * The same eye, struck through. A shut lid was the first drawing, but at
- * twelve pixels a curve with lashes on it is a smudge; a slash is not.
+ * The eye shut: the lower lid, with three lashes hanging from it. The
+ * same silhouette as the open eye with its top half gone, which is what
+ * a closed eye looks like, and tellable from the open one at a glance
+ * without a slash across it.
  */
 export const EYE_SHUT_ICON = (
   <Icon size={ROW_SIZE}>
-    <path d="M1.6 10q8.4-6.6 16.8 0-8.4 6.6-16.8 0Z" />
-    <path d="M3.4 16.6 16.6 3.4" />
-  </Icon>
-);
-
-/** A padlock, shackle down. */
-export const LOCK_SHUT_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M3.6 9h12.8v8.4H3.6z" />
-    <path d="M6.6 9V6.2a3.4 3.4 0 0 1 6.8 0V9" />
+    <path d="M1.6 10c2.4 3.8 5.2 5.6 8.4 5.6s6-1.8 8.4-5.6" />
+    <path d="M4.4 13.2 3 15.8M10 15.6V18.4M15.6 13.2 17 15.8" />
   </Icon>
 );
 
 /**
- * The same padlock, sprung. The shackle is lifted clear of the body as
- * well as opened, because at this size a missing leg alone is not a
- * difference the eye catches.
+ * A padlock, shackle down: a loop centred over a box.
+ *
+ * Both locks share one body, set a little left of centre so that the
+ * open one's shackle has room to swing out to the right of it.
+ */
+export const LOCK_SHUT_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M2.6 9.4h10.8v8H2.6z" />
+    <path d="M5.2 9.4V6.4a2.8 2.8 0 0 1 5.6 0v3" />
+  </Icon>
+);
+
+/**
+ * The same padlock, undone: the shackle swung clear of the body, hinged
+ * on its right edge and hanging free beyond it, the way a real one hangs.
+ *
+ * The first drawing lifted the shackle a little, which at twelve pixels
+ * was a shut lock with a hairline gap. This one is a hook off a box
+ * rather than a box with a gap: the two differ in silhouette, which is
+ * the one thing that survives at this size.
  */
 export const LOCK_OPEN_ICON = (
   <Icon size={ROW_SIZE}>
-    <path d="M3.6 9h12.8v8.4H3.6z" />
-    <path d="M8.8 9V5a3.4 3.4 0 0 1 6.8 0v1.4" />
+    <path d="M2.6 9.4h10.8v8H2.6z" />
+    <path d="M10.8 9.4V6.4a2.8 2.8 0 0 1 5.6 0v2" />
+  </Icon>
+);
+
+/**
+ * A drawing pin: the mark on the ground row, in the slot the padlock
+ * takes on every other row. Not a button. It says the row is fixed --
+ * always at the foot of the stack, never painted on -- which is a fact
+ * about the row rather than a switch on it.
+ */
+export const PIN_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M7 2.6h6l-1.2 5.6 3 3H5.2l3-3z" />
+    <path d="M10 11.2v6.2" />
   </Icon>
 );
 

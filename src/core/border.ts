@@ -65,6 +65,22 @@ const STYLE_BY_ID = new Map(BORDER_STYLES.map((s) => [s.id, s]));
 
 export const DEFAULT_BORDER_STYLE_ID = "single";
 
+/**
+ * No rule at all.
+ *
+ * Not a style in the list above, because there are no glyphs to it: it is
+ * the border's way of being switched off. It used to be a Show checkbox
+ * beside the style. The ground layer's eye took over hiding things, and
+ * it hides the lettering along with the rule, so a plate that wants a
+ * caption and no rule says so here instead.
+ */
+export const BORDER_NONE_ID = "none";
+
+/** True when a style id draws a rule; false for "none" and nothing else. */
+export function hasRule(styleId: string): boolean {
+  return styleId !== BORDER_NONE_ID;
+}
+
 export function getBorderStyle(id: string): BorderStyle {
   return STYLE_BY_ID.get(id) ?? STYLE_BY_ID.get(DEFAULT_BORDER_STYLE_ID)!;
 }

@@ -96,6 +96,7 @@ function context(): PreviewContext {
   const blank = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
   return {
     theme: getTheme(plate.themeId),
+    ground: plate.ground,
     metrics: METRICS,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     paint: { plate, layerId: plate.activeLayerId, selection: null },

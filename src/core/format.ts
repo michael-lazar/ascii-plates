@@ -7,8 +7,14 @@
  * producing a half-built plate.
  */
 
-import type { Inset } from "@/core/border";
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isValidColorRef } from "@/core/colors";
+import { BORDER_NONE_ID, type Inset } from "@/core/border";
+import {
+  COLOR_INHERIT,
+  type ColorRef,
+  type Ground,
+  isPaletteIndex,
+  isValidColorRef,
+} from "@/core/colors";
 import { createGrid, type Grid } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
 import { clampDimension } from "@/core/ops";
@@ -16,6 +22,7 @@ import {
   type BorderSpec,
   createPlate,
   createTextBlock,
+  type GroundSpec,
   MAX_DIMENSION,
   type Plate,
   type TextBlock,
@@ -28,10 +35,17 @@ import {
   type Spline,
   type SplinePoint,
 } from "@/core/spline";
-import type { Align } from "@/core/text";
+import { getTheme } from "@/core/themes";
 
 export const FORMAT_NAME = "ascii-plates";
-export const FORMAT_VERSION = 1;
+/**
+ * Version 2 made the ground a thing of its own: two palette slots and an
+ * eye, where version 1 had canvas defaults that could defer to the theme,
+ * a border with a Show flag and colours of its own, and a title and
+ * caption with alignments and colours of their own. All of that still
+ * reads; see `deserializeGround` and `deserializeBorder` for how.
+ */
+export const FORMAT_VERSION = 2;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -89,15 +103,6 @@ function asBool(value: unknown, fallback: boolean): boolean {
 
 function asString(value: unknown, fallback: string): string {
   return typeof value === "string" ? value : fallback;
-}
-
-function asColor(value: unknown, fallback: ColorRef): ColorRef {
-  const n = asInt(value, fallback);
-  return isValidColorRef(n) ? n : fallback;
-}
-
-function asAlign(value: unknown): Align {
-  return value === "left" || value === "right" || value === "center" ? value : "center";
 }
 
 function serializeGrid(grid: Grid): Record<string, unknown> {
@@ -158,17 +163,38 @@ function deserializeLayer(raw: unknown, width: number, height: number, index: nu
 }
 
 function serializeTextBlock(block: TextBlock): Record<string, unknown> {
-  return { ...block };
+  return { text: block.text };
 }
 
+/**
+ * Read a title or caption. Only the text survives: a version 1 block also
+ * carried an alignment and two colours, and the lettering is centred in
+ * the ground's ink now, so those are read past.
+ */
 function deserializeTextBlock(raw: unknown): TextBlock {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const base = createTextBlock();
+  return { text: asString(obj.text, createTextBlock().text) };
+}
+
+/**
+ * Read the ground.
+ *
+ * Version 2 writes it as `ground`. A version 1 file has `defaultFg` and
+ * `defaultBg` instead, either of which may be the old "defer to the
+ * theme" value; the theme's own ground stands in for that, which is the
+ * colour the plate was showing.
+ */
+function deserializeGround(doc: Record<string, unknown>, theme: Ground): GroundSpec {
+  const raw = doc.ground;
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const slot = (value: unknown, legacy: unknown, fallback: ColorRef): ColorRef => {
+    const n = asInt(value ?? legacy, fallback);
+    return isPaletteIndex(n) ? n : fallback;
+  };
   return {
-    text: asString(obj.text, base.text),
-    align: asAlign(obj.align),
-    color: asColor(obj.color, base.color),
-    background: asColor(obj.background, base.background),
+    fg: slot(obj.fg, doc.defaultFg, theme.fg),
+    bg: slot(obj.bg, doc.defaultBg, theme.bg),
+    visible: asBool(obj.visible, true),
   };
 }
 
@@ -195,15 +221,20 @@ function deserializeInset(raw: unknown, fallback: Inset): Inset {
   return { ...fallback };
 }
 
+/**
+ * Read the border.
+ *
+ * A version 1 border had a Show flag beside its style; a plate saved with
+ * it off opens with a style of none, which is what that flag has become.
+ * Its colours are read past: the rule is drawn in the ground's ink now.
+ */
 function deserializeBorder(raw: unknown, fallback: BorderSpec): BorderSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const shown = asBool(obj.enabled, true);
 
   return {
-    enabled: asBool(obj.enabled, fallback.enabled),
-    styleId: asString(obj.styleId, fallback.styleId),
+    styleId: shown ? asString(obj.styleId, fallback.styleId) : BORDER_NONE_ID,
     inset: deserializeInset(obj.inset, fallback.inset),
-    color: asColor(obj.color, fallback.color),
-    background: asColor(obj.background, fallback.background),
   };
 }
 
@@ -260,9 +291,8 @@ export function serializePlate(plate: Plate): string {
     width: plate.width,
     height: plate.height,
     themeId: plate.themeId,
-    defaultFg: plate.defaultFg,
-    defaultBg: plate.defaultBg,
-    border: { ...plate.border, inset: { ...plate.border.inset } },
+    ground: { ...plate.ground },
+    border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
     title: serializeTextBlock(plate.title),
     caption: serializeTextBlock(plate.caption),
     // Layer ids are reassigned on load, so the active layer travels as an index.
@@ -292,6 +322,7 @@ export function deserializePlate(text: string): Plate {
   }
 
   const defaults = createPlate();
+  const themeId = asString(doc.themeId, defaults.themeId);
   const width = clampDimension(asInt(doc.width, defaults.width));
   const height = clampDimension(asInt(doc.height, defaults.height));
 
@@ -306,12 +337,11 @@ export function deserializePlate(text: string): Plate {
     height,
     layers,
     activeLayerId: layers[activeIndex]!.id,
-    defaultFg: asColor(doc.defaultFg, COLOR_DEFAULT),
-    defaultBg: asColor(doc.defaultBg, COLOR_DEFAULT),
+    ground: deserializeGround(doc, getTheme(themeId).ground),
     border: deserializeBorder(doc.border, defaults.border),
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),
-    themeId: asString(doc.themeId, defaults.themeId),
+    themeId,
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)
       .filter((s): s is Spline => s !== null),

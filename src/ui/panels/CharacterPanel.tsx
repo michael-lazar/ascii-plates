@@ -16,7 +16,7 @@ import {
   loadCatalog,
   searchCatalog,
 } from "@/core/characters";
-import { COLOR_INHERIT, type ColorRef, resolveColor, type Theme } from "@/core/colors";
+import { type ColorRef, type Ground, resolveColor, type Theme } from "@/core/colors";
 import { EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import { getTheme } from "@/core/themes";
 import { createGlyphProbe } from "@/render/glyphs";
@@ -217,15 +217,10 @@ function charactersInPlate(grid: Grid, names: Map<string, string>): CharEntry[] 
  * The colour a brush slot is actually drawn in.
  *
  * Transparent is not a colour of its own: on the canvas it lets the layer
- * below show through, and under the bottom layer is the canvas default.
+ * below show through, and under the bottom layer is the ground.
  */
-function brushColor(
-  color: ColorRef,
-  canvasDefault: ColorRef,
-  theme: Theme,
-  channel: "fg" | "bg",
-): string {
-  return resolveColor(color === COLOR_INHERIT ? canvasDefault : color, theme, channel);
+function brushColor(color: ColorRef, theme: Theme, channel: "fg" | "bg", ground: Ground): string {
+  return resolveColor(color, theme, channel, ground);
 }
 
 /**
@@ -422,8 +417,8 @@ export function CharacterPanel(): React.ReactElement {
         style={{
           height: GRID_HEIGHT,
           fontFamily: cssFamily(prefs.font.family),
-          color: brushColor(brush.fg, plate.defaultFg, theme, "fg"),
-          background: brushColor(brush.bg, plate.defaultBg, theme, "bg"),
+          color: brushColor(brush.fg, theme, "fg", plate.ground),
+          background: brushColor(brush.bg, theme, "bg", plate.ground),
           // The cell's own two measurements, from the same place the
           // windowing arithmetic takes them, so the stylesheet never has a
           // second opinion about how big a row is.

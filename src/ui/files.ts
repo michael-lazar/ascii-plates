@@ -6,6 +6,7 @@
  * and overwrite-in-place saving without the rest of the app knowing.
  */
 
+import { BORDER_NONE_ID } from "@/core/border";
 import { deserializePlate, FILE_EXTENSION, PlateFormatError, serializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
 import { createPlate } from "@/core/plate";
@@ -95,7 +96,7 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
 
   const plate = createPlate(grid.width, grid.height);
-  plate.border.enabled = false;
+  plate.border.styleId = BORDER_NONE_ID;
   // Imported ANSI assumes a dark terminal, which is what it was drawn for.
   if (ansi) plate.themeId = "vga";
   plate.layers[0]!.grid = grid;

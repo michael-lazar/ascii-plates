@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { EMPTY, getCell } from "@/core/grid";
 import { EditorStore } from "@/state/store";
 
 function setup(width = 8, height = 4): EditorStore {
   const store = new EditorStore({ storage: null });
   store.newDocument(width, height);
-  store.setBorder({ enabled: false });
+  store.setBorderStyle(BORDER_NONE_ID);
   return store;
 }
 

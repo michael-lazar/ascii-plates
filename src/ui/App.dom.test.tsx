@@ -1,5 +1,6 @@
 import { createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
 import { drawAnywhere, installDesktopBridge, layerCharAt, renderUI } from "@/test/utils";
@@ -22,7 +23,7 @@ function dropFile(file: File | null): void {
 /** A .plate file on disk, as text. */
 function platePayload(): string {
   const plate = createPlate(12, 4);
-  plate.border.enabled = false;
+  plate.border.styleId = BORDER_NONE_ID;
   plate.layers[0]!.grid.chars[0] = "Q";
   return serializePlate(plate);
 }
@@ -38,9 +39,9 @@ describe("App", () => {
     renderUI(<App />);
 
     expect(screen.getByRole("application", { name: "Plate canvas" })).toBeInTheDocument();
-    // "Plate" and "View" also name menus, so look inside the sidebar.
+    // "View" also names a menu, so look inside the sidebar.
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
-    for (const panel of ["Colors", "Characters", "Layers", "Plate", "View"]) {
+    for (const panel of ["Colors", "Characters", "Layers", "Document", "View"]) {
       // Exactly, because the panel's float button is named after it too.
       expect(sidebar.getByRole("button", { name: panel })).toBeInTheDocument();
     }
@@ -50,7 +51,7 @@ describe("App", () => {
     const { store, user } = renderUI(<App />);
     store.selectAll();
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
-    const trigger = sidebar.getByLabelText("Canvas default foreground");
+    const trigger = sidebar.getByLabelText("Ground foreground");
 
     await user.click(trigger);
     await user.keyboard("{Escape}");

@@ -199,14 +199,4 @@ describe("commandMap", () => {
     commands.zoomIn!();
     expect(store.getState().viewport.zoom).toBeCloseTo(1.25);
   });
-
-  it("toggles the border rather than always enabling it", () => {
-    const store = new EditorStore({ storage: null });
-    const commands = commandMap(store, stubActions());
-    const before = store.getState().plate.border.enabled;
-    commands.toggleBorder!();
-    expect(store.getState().plate.border.enabled).toBe(!before);
-    commands.toggleBorder!();
-    expect(store.getState().plate.border.enabled).toBe(before);
-  });
 });

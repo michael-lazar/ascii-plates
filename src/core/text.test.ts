@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alignOffset, wrapText } from "@/core/text";
+import { centerOffset, wrapText } from "@/core/text";
 
 describe("wrapText", () => {
   it("returns nothing for empty text", () => {
@@ -44,22 +44,13 @@ describe("wrapText", () => {
   });
 });
 
-describe("alignOffset", () => {
-  it("left aligns at zero", () => {
-    expect(alignOffset(4, 10, "left")).toBe(0);
-  });
-
+describe("centerOffset", () => {
   it("centers with a leftward bias on odd remainders", () => {
-    expect(alignOffset(4, 10, "center")).toBe(3);
-    expect(alignOffset(5, 10, "center")).toBe(2);
-  });
-
-  it("right aligns against the far edge", () => {
-    expect(alignOffset(4, 10, "right")).toBe(6);
+    expect(centerOffset(4, 10)).toBe(3);
+    expect(centerOffset(5, 10)).toBe(2);
   });
 
   it("never returns a negative offset when the line overflows", () => {
-    expect(alignOffset(20, 10, "center")).toBe(0);
-    expect(alignOffset(20, 10, "right")).toBe(0);
+    expect(centerOffset(20, 10)).toBe(0);
   });
 });

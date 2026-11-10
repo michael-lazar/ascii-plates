@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { EMPTY, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { createHotkeySet } from "@/core/hotkeys";
@@ -37,7 +38,7 @@ function at(x: number, y: number, overrides: Partial<PointerInfo> = {}): Pointer
 function setup(width = 8, height = 4): EditorStore {
   const store = new EditorStore({ storage: null });
   store.newDocument(width, height);
-  store.setBorder({ enabled: false });
+  store.setBorderStyle(BORDER_NONE_ID);
   store.setBrushChar("a");
   store.setBrushColor("fg", 1);
   store.setBrushColor("bg", 2);
@@ -655,7 +656,9 @@ describe("dropper tool", () => {
 
   it("reads the composite, so it picks up the border", () => {
     const store = setup(8, 5);
-    store.setBorder({ enabled: true, inset: { x: 1, y: 1 } });
+    store.setBorderStyle("single");
+    store.setBorderInset("x", 1);
+    store.setBorderInset("y", 1);
     store.setTool("dropper");
     pointerDown(store, at(1, 1));
     expect(store.getState().brush.char).toBe("┌");

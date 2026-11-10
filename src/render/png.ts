@@ -3,7 +3,8 @@
  *
  * Renders the flattened plate to an offscreen canvas at a multiple of the
  * on-screen size, with none of the editor chrome, so what lands in the file
- * is only the artwork.
+ * is only the artwork. A plate whose ground is hidden exports without its
+ * paper: the background is transparent wherever nothing painted one.
  */
 
 import type { Plate } from "@/core/plate";
@@ -18,8 +19,6 @@ export const DEFAULT_PNG_SCALE = 2;
 
 export interface PngOptions {
   scale?: number;
-  /** Paint the canvas background, rather than leaving it transparent. */
-  opaque?: boolean;
 }
 
 function createCanvas(width: number, height: number): HTMLCanvasElement {
@@ -49,13 +48,17 @@ export function renderPlateToCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not create a 2D drawing context");
 
-  if (!(options.opaque ?? true)) ctx.clearRect(0, 0, width, height);
-
+  // With the ground hidden nothing paints the paper, and the cells no
+  // layer gave a background to stay clear: the PNG comes out transparent
+  // there, which is what hiding the sheet means in a file.
   renderScene(
     ctx as unknown as Canvas2D,
     {
       grid,
       theme,
+      ground: plate.ground,
+      paper: plate.ground.visible,
+      checker: false,
       metrics,
       viewport: { zoom: scale, offsetX: 0, offsetY: 0 },
       selection: null,

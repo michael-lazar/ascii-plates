@@ -6,7 +6,7 @@
  */
 
 import type { Rect } from "@/core/border";
-import { COLOR_INHERIT, resolveColor, type Theme } from "@/core/colors";
+import { COLOR_INHERIT, type Ground, resolveColor, type Theme } from "@/core/colors";
 import {
   CROP_HANDLE_SIZE,
   type CropBox,
@@ -57,6 +57,8 @@ import type { DragState, Floating, Point } from "@/state/types";
  */
 export interface PreviewContext {
   theme: Theme;
+  /** The two slots Default resolves to. */
+  ground: Ground;
   metrics: CellMetrics;
   viewport: Viewport;
   paint: PaintContext;
@@ -140,12 +142,12 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
     // neighbouring cells meet without a seam between them.
     const [left, width] = snapX(geom, x + dx, x + dx + 1);
     const [top, height] = snapY(geom, y, y + 1);
-    ctx.fillStyle = resolveColor(bg, theme, "bg");
+    ctx.fillStyle = resolveColor(bg, theme, "bg", context.ground);
     ctx.fillRect(left, top, width, height);
   }
 
   const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
-  ctx.fillStyle = resolveColor(fg, theme, "fg");
+  ctx.fillStyle = resolveColor(fg, theme, "fg", context.ground);
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
   ctx.fillText(cell.char, box.x + (span / 2) * box.w, box.y + metrics.baseline * viewport.zoom);
 }

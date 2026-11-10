@@ -227,14 +227,17 @@ describe("MenuBar", () => {
     expect(actions.applyCrop).toHaveBeenCalled();
   });
 
-  it("toggles the border from the Plate menu", async () => {
-    const { user, store } = setup();
-    store.setBorder({ enabled: true });
+  it("no longer toggles the border or inverts the canvas from the Plate menu", async () => {
+    const { user } = setup();
 
     await user.click(screen.getByRole("button", { name: "Plate" }));
-    await user.click(item("Toggle Border"));
 
-    expect(store.getState().plate.border.enabled).toBe(false);
+    // Hiding is the ground's eye in the Layers panel, and the ground's
+    // colours are two swatches in the Document panel.
+    expect(screen.queryByRole("menuitem", { name: "Toggle Border" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Invert Canvas Colors" }),
+    ).not.toBeInTheDocument();
   });
 
   it("manages layers from the Layer menu", async () => {
@@ -292,8 +295,8 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "View" }));
     expect(item("Hide Grid")).toBeInTheDocument();
-    // Guides start on, so this one reads the other way round.
-    expect(item("Hide Guides")).toBeInTheDocument();
+    // The border outline starts on, so this one reads the other way round.
+    expect(item("Hide Border Outline")).toBeInTheDocument();
   });
 
   it("opens the shortcuts sheet from Help", async () => {

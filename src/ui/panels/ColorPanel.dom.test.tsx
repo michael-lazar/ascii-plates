@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
+import { getTheme, PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
 import { renderUI } from "@/test/utils";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
 
@@ -89,61 +89,36 @@ describe("ColorPanel", () => {
     expect(store.getState().plate.themeId).toBe(other!.id);
   });
 
-  it("sets the canvas default colours and inverts them", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
+  it("no longer holds the canvas colours: they are the ground's, in the Document panel", () => {
+    renderUI(<ColorPanel />);
 
-    await user.click(screen.getByLabelText("Canvas default foreground"));
-    await user.click(screen.getByLabelText("Canvas default foreground Black"));
-    await user.click(screen.getByLabelText("Canvas default background"));
-    await user.click(screen.getByLabelText("Canvas default background White"));
-    expect(store.getState().plate).toMatchObject({ defaultFg: 0, defaultBg: 7 });
-
-    await user.click(screen.getByRole("button", { name: "Invert canvas" }));
-    expect(store.getState().plate).toMatchObject({ defaultFg: 7, defaultBg: 0 });
+    expect(screen.queryByLabelText("Canvas default foreground")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Canvas default background")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Invert canvas" })).not.toBeInTheDocument();
   });
 
-  it("shows the canvas defaults as colours rather than as names", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    const theme = THEMES[0]!;
-    store.setDefaultColor("fg", PALETTE_SLOT_NAMES.indexOf("Red"));
+  it("shows the ground's colour on each Default button", () => {
+    const { store } = renderUI(<ColorPanel />);
+    const theme = getTheme(store.getState().plate.themeId);
+    store.setGroundColor("fg", PALETTE_SLOT_NAMES.indexOf("Red"));
+    store.setGroundColor("bg", PALETTE_SLOT_NAMES.indexOf("Blue"));
 
-    const trigger = screen.getByLabelText("Canvas default foreground");
-    expect(trigger.querySelector(".color-trigger-swatch")).toHaveStyle({
+    const [fgDefault, bgDefault] = screen.getAllByRole("button", { name: "Default" });
+    expect(fgDefault!.querySelector(".color-chip")).toHaveStyle({
       background: theme.palette[PALETTE_SLOT_NAMES.indexOf("Red")],
     });
-    // The name is still there for anyone who wants it, as the tooltip.
-    expect(trigger).toHaveAttribute("title", "Canvas default foreground: Red");
-
-    // The menu opens and closes from the trigger, and every slot is in it.
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    for (const name of PALETTE_SLOT_NAMES) {
-      expect(screen.getByLabelText(`Canvas default foreground ${name}`)).toBeInTheDocument();
-    }
-    expect(screen.getByLabelText("Canvas default foreground Default")).toBeInTheDocument();
-
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(bgDefault!.querySelector(".color-chip")).toHaveStyle({
+      background: theme.palette[PALETTE_SLOT_NAMES.indexOf("Blue")],
+    });
   });
 
-  it("closes the colour menu on Escape", async () => {
-    const { user } = renderUI(<ColorPanel />);
-    const trigger = screen.getByLabelText("Canvas default background");
+  it("sets the ground to the theme's pair when the theme changes", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setGroundColor("fg", 5);
 
-    await user.click(trigger);
-    await user.keyboard("{Escape}");
+    await user.selectOptions(screen.getByDisplayValue(THEMES[0]!.name), "vga");
 
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("closes the colour menu when the press lands elsewhere", async () => {
-    const { user } = renderUI(<ColorPanel />);
-    const trigger = screen.getByLabelText("Canvas default foreground");
-
-    await user.click(trigger);
-    await user.click(screen.getByRole("button", { name: "Invert canvas" }));
-
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(store.getState().plate.ground).toMatchObject(getTheme("vga").ground);
   });
 
   it("collapses and reopens from the panel title", async () => {

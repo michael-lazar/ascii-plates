@@ -7,8 +7,6 @@
 
 import { graphemeWidth, stringWidth, toGraphemes } from "@/core/unicode";
 
-export type Align = "left" | "center" | "right";
-
 /** Break a single word that is itself wider than the line. */
 function breakWord(word: string, width: number): string[] {
   const lines: string[] = [];
@@ -77,11 +75,13 @@ export function wrapText(text: string, width: number): string[] {
 }
 
 /**
- * Leading column offset that places a line of the given width inside a field.
- * Centering rounds left, which matches how text sits in a fixed grid.
+ * Leading column offset that centres a line of the given width in a field.
+ *
+ * Centering rounds left, which matches how text sits in a fixed grid. It
+ * is the only alignment there is: a title or caption on a plate is
+ * centred on the rule, and the left and right options that used to sit
+ * beside it were a choice the reference material never makes.
  */
-export function alignOffset(lineWidth: number, fieldWidth: number, align: Align): number {
-  if (align === "left") return 0;
-  if (align === "right") return Math.max(0, fieldWidth - lineWidth);
+export function centerOffset(lineWidth: number, fieldWidth: number): number {
   return Math.max(0, Math.floor((fieldWidth - lineWidth) / 2));
 }

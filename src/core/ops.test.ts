@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import { EMPTY, getCell, setCell } from "@/core/grid";
 import { createHistory, type History, redo, undo } from "@/core/history";
@@ -26,7 +27,7 @@ import { createSpline, splinePoint } from "@/core/spline";
 
 function setup(width = 6, height = 4): { plate: Plate; history: History } {
   const plate = createPlate(width, height);
-  plate.border.enabled = false;
+  plate.border.styleId = BORDER_NONE_ID;
   plate.border.inset = { x: 1, y: 1 };
   return { plate, history: createHistory() };
 }

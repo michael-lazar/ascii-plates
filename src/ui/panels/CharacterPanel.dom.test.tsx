@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
 import { resizeObserved } from "@/test/setup";
@@ -423,7 +424,7 @@ describe("CharacterPanel", () => {
   describe("the in-plate group", () => {
     it("lists the characters the plate actually uses, in code point order", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
-      store.setBorder({ enabled: false });
+      store.setBorderStyle(BORDER_NONE_ID);
       store.setCursor(0, 0);
       store.typeText("cab");
       await whenLoaded();
@@ -439,7 +440,7 @@ describe("CharacterPanel", () => {
 
     it("counts each character once however often it appears", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
-      store.setBorder({ enabled: false });
+      store.setBorderStyle(BORDER_NONE_ID);
       store.setCursor(0, 0);
       store.typeText("aaaa");
       await whenLoaded();
@@ -453,7 +454,7 @@ describe("CharacterPanel", () => {
 
     it("includes the border, which is on the page too", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
-      store.setBorder({ enabled: true, styleId: "single" });
+      store.setBorderStyle("single");
       await whenLoaded();
 
       await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
@@ -470,7 +471,7 @@ describe("CharacterPanel", () => {
 
     it("follows the plate as it is edited", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
-      store.setBorder({ enabled: false });
+      store.setBorderStyle(BORDER_NONE_ID);
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
       await waitFor(() => {
@@ -487,7 +488,7 @@ describe("CharacterPanel", () => {
 
     it("picks a character from the group as the brush", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
-      store.setBorder({ enabled: false });
+      store.setBorderStyle(BORDER_NONE_ID);
       store.setCursor(0, 0);
       store.typeText("q");
       await whenLoaded();
@@ -537,13 +538,13 @@ describe("CharacterPanel", () => {
     });
   });
 
-  it("shows a transparent brush over the canvas default, as the plate would", async () => {
+  it("shows a transparent brush over the ground, as the plate would", async () => {
     const { store } = renderUI(<CharacterPanel />);
     await whenLoaded();
     const theme = THEMES[0]!;
     const yellow = PALETTE_SLOT_NAMES.indexOf("Yellow");
 
-    store.setDefaultColor("bg", yellow);
+    store.setGroundColor("bg", yellow);
     store.setBrushColor("bg", COLOR_INHERIT);
 
     expect(document.querySelector(".char-grid")).toHaveStyle({

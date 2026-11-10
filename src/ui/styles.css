@@ -1329,6 +1329,39 @@ legend {
   padding: 0;
 }
 
+/* The pin on the ground row: a mark in the lock's place, not a button. */
+.layer-mark {
+  width: 20px;
+  height: 18px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-disabled);
+}
+
+/*
+ * The line between the art and the ground. A groove in the chrome's own
+ * language, so it reads as a part of the list rather than as a rule drawn
+ * across it.
+ */
+.layer-divider {
+  height: 0;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+  margin: 1px 0;
+}
+
+/* The ground's colour, shown on the button that paints with it. */
+.color-chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--chrome-dark);
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
 .icon-button {
   width: 24px;
   height: 21px;

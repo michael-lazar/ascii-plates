@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { layerIndex } from "@/core/plate";
+import type { LayerId } from "@/core/layer";
+import { GROUND_LAYER_ID, layerIndex } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
 import {
   DOWN_ICON,
@@ -11,10 +12,49 @@ import {
   MASK_OFF_ICON,
   MASK_ON_ICON,
   MINUS_ICON,
+  PIN_ICON,
   PLUS_ICON,
   UP_ICON,
 } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
+
+/**
+ * The eye on a row. One click flips the layer; alt-click shows it alone,
+ * or brings the others back if it already is alone. The ground's eye is
+ * the same control, and hiding the ground is how the art is seen on
+ * nothing -- the checker where the paper was.
+ */
+function EyeButton({
+  id,
+  what,
+  visible,
+}: {
+  id: LayerId;
+  what: string;
+  visible: boolean;
+}): React.ReactElement {
+  const store = useStore();
+  const label = visible ? `Hide ${what}` : `Show ${what}`;
+  return (
+    <button
+      type="button"
+      className="layer-toggle"
+      title={`${label} (alt-click: show only this)`}
+      aria-label={label}
+      onPointerDown={(event) => {
+        // The row selects on pointerdown, which runs before click.
+        event.stopPropagation();
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.altKey) store.soloLayer(id);
+        else store.setLayerVisible(id, !visible);
+      }}
+    >
+      {visible ? EYE_OPEN_ICON : EYE_SHUT_ICON}
+    </button>
+  );
+}
 
 export function LayerPanel(): React.ReactElement {
   const { plate, selection } = useEditor();
@@ -27,6 +67,23 @@ export function LayerPanel(): React.ReactElement {
     <Panel id="layers" title="Layers">
       {/* Reversed in CSS so the top of the list is the top of the stack. */}
       <div className="layer-list">
+        {/*
+         * The ground: the sheet under every layer, with its paper, its
+         * border and its lettering. It is first here because the list is
+         * reversed, so it draws at the foot, under a divider. An eye and a
+         * name and nothing else -- no lock, because there is nothing on it
+         * to paint over; no position, because it cannot move; and clicking
+         * the row does nothing, because its settings are in the Document
+         * panel. The pin stands where the padlock would, and says why.
+         */}
+        <div className="layer-row layer-row-ground">
+          <EyeButton id={GROUND_LAYER_ID} what="ground" visible={plate.ground.visible} />
+          <span className="layer-mark" title="Fixed: always at the bottom, never painted on">
+            {PIN_ICON}
+          </span>
+          <span className="layer-name">Ground</span>
+        </div>
+        <div className="layer-divider" />
         {plate.layers.map((layer) => (
           <div
             key={layer.id}
@@ -36,22 +93,7 @@ export function LayerPanel(): React.ReactElement {
               store.selectLayer(layer.id);
             }}
           >
-            <button
-              type="button"
-              className="layer-toggle"
-              title={layer.visible ? "Hide layer" : "Show layer"}
-              aria-label={layer.visible ? "Hide layer" : "Show layer"}
-              onPointerDown={(event) => {
-                // The row selects on pointerdown, which runs before click.
-                event.stopPropagation();
-              }}
-              onClick={(event) => {
-                event.stopPropagation();
-                store.setLayerVisible(layer.id, !layer.visible);
-              }}
-            >
-              {layer.visible ? EYE_OPEN_ICON : EYE_SHUT_ICON}
-            </button>
+            <EyeButton id={layer.id} what="layer" visible={layer.visible} />
             <button
               type="button"
               className="layer-toggle"

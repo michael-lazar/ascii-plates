@@ -7,6 +7,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
@@ -139,7 +140,7 @@ describe("loadTextAsPlate", () => {
 
     const { plate, fileName, message } = store.getState();
     expect(fileName).toBe("art.txt");
-    expect(plate.border.enabled).toBe(false);
+    expect(plate.border.styleId).toBe(BORDER_NONE_ID);
     expect(plate.width).toBe(3);
     expect(plate.height).toBe(2);
     expect(message).toBe("Imported art.txt");
@@ -314,7 +315,11 @@ describe("exportText", () => {
         return "/tmp/Untitled.ans";
       },
     });
-    store.setDefaultColor("fg", 1);
+    // A cell in a palette colour: a plate drawn only in Default exports
+    // as the terminal's own colours, which is no escape at all.
+    store.setBrushColor("fg", 1);
+    store.setCursor(0, 0);
+    store.typeText("a");
 
     await exportText(store, "ans");
 

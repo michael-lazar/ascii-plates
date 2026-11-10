@@ -247,7 +247,12 @@ export function ViewPanel(): React.ReactElement {
           />
           Grid
         </label>
-        <label title="Show where the border sits while it is hidden">
+        {/*
+         * Called Guides until the splines arrived and took the word: this
+         * is the dashed outline that stands where the border would be,
+         * shown while no rule is drawn there.
+         */}
+        <label title="Show where the border sits while no rule is drawn">
           <input
             type="checkbox"
             checked={prefs.showGuides}
@@ -255,7 +260,7 @@ export function ViewPanel(): React.ReactElement {
               store.toggleGuides();
             }}
           />
-          Guides
+          Border outline
         </label>
         <label title="Show the construction lines under the other tools">
           <input

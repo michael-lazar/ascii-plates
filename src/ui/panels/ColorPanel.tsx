@@ -1,6 +1,11 @@
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, resolveColor } from "@/core/colors";
+import {
+  COLOR_DEFAULT,
+  COLOR_INHERIT,
+  type ColorRef,
+  groundColor,
+  resolveColor,
+} from "@/core/colors";
 import { getTheme, PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
-import { ColorChooser } from "@/ui/ColorChooser";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Panel } from "@/ui/panels/Panel";
 
@@ -8,6 +13,7 @@ export function ColorPanel(): React.ReactElement {
   const { plate, brush } = useEditor();
   const store = useStore();
   const theme = getTheme(plate.themeId);
+  const { ground } = plate;
 
   const swatches = (role: "fg" | "bg", active: ColorRef) => (
     <div className="palette">
@@ -32,12 +38,17 @@ export function ColorPanel(): React.ReactElement {
     <Panel id="colors" title="Colors">
       <div className="row">
         <div className="swatch-pair" title="Foreground over background">
-          <span className="fg" style={{ background: resolveColor(brush.fg, theme, "fg") }} />
+          <span
+            className="fg"
+            style={{ background: resolveColor(brush.fg, theme, "fg", ground) }}
+          />
           <span
             className="bg"
             style={{
               background:
-                brush.bg === COLOR_INHERIT ? "transparent" : resolveColor(brush.bg, theme, "bg"),
+                brush.bg === COLOR_INHERIT
+                  ? "transparent"
+                  : resolveColor(brush.bg, theme, "bg", ground),
               backgroundImage:
                 brush.bg === COLOR_INHERIT
                   ? "repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 6px)"
@@ -70,16 +81,24 @@ export function ColorPanel(): React.ReactElement {
         <span className="row-label">Fg</span>
         <div className="grow">{swatches("fg", brush.fg)}</div>
       </div>
+      {/*
+       * Default is the ground's colour for the channel, and the button
+       * shows that colour rather than leaving the word to carry it. It is
+       * the one colour here that is a reference rather than a slot: paint
+       * in it and the cell follows the ground wherever the ground goes.
+       */}
       <div className="row">
         <span className="row-label" />
         <button
           type="button"
           className="grow"
           aria-pressed={brush.fg === COLOR_DEFAULT}
+          title="The ground's foreground"
           onClick={() => {
             store.setBrushColor("fg", COLOR_DEFAULT);
           }}
         >
+          <span className="color-chip" style={{ background: groundColor(theme, "fg", ground) }} />
           Default
         </button>
       </div>
@@ -105,10 +124,12 @@ export function ColorPanel(): React.ReactElement {
           type="button"
           className="grow"
           aria-pressed={brush.bg === COLOR_DEFAULT}
+          title="The ground's background"
           onClick={() => {
             store.setBrushColor("bg", COLOR_DEFAULT);
           }}
         >
+          <span className="color-chip" style={{ background: groundColor(theme, "bg", ground) }} />
           Default
         </button>
       </div>
@@ -135,44 +156,6 @@ export function ColorPanel(): React.ReactElement {
             </option>
           ))}
         </select>
-      </div>
-
-      <div className="row">
-        <span className="row-label">Canvas</span>
-        <ColorChooser
-          label="Canvas default foreground"
-          value={plate.defaultFg}
-          theme={theme}
-          channel="fg"
-          onChange={(color) => {
-            store.setDefaultColor("fg", color);
-          }}
-        />
-        <ColorChooser
-          label="Canvas default background"
-          value={plate.defaultBg}
-          theme={theme}
-          channel="bg"
-          // The second of the pair sits in the right half of the row, and
-          // the menu is wider than the trigger it hangs from.
-          align="right"
-          onChange={(color) => {
-            store.setDefaultColor("bg", color);
-          }}
-        />
-      </div>
-
-      <div className="row">
-        <button
-          type="button"
-          className="grow"
-          title="Swap the canvas default foreground and background"
-          onClick={() => {
-            store.invertDefaults();
-          }}
-        >
-          Invert canvas
-        </button>
       </div>
     </Panel>
   );

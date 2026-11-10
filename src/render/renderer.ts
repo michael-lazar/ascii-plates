@@ -8,7 +8,15 @@
  */
 
 import type { Rect } from "@/core/border";
-import { type ColorRef, resolveColor, type Theme } from "@/core/colors";
+import {
+  COLOR_INHERIT,
+  type ColorRef,
+  checkerTone,
+  type Ground,
+  groundColor,
+  resolveColor,
+  type Theme,
+} from "@/core/colors";
 import { cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import type { Selection } from "@/core/selection";
 import { blockRects } from "@/render/blocks";
@@ -18,6 +26,23 @@ export interface RenderScene {
   /** The flattened plate. */
   grid: Grid;
   theme: Theme;
+  /** The two slots Default resolves to. */
+  ground: Ground;
+  /**
+   * Whether the ground's paper is painted under the art.
+   *
+   * False when the ground layer is hidden. The cells nothing has given a
+   * background to are then left as they are: the checker on screen, or
+   * nothing at all in an export, which is how a PNG comes out with a
+   * transparent background.
+   */
+  paper: boolean;
+  /**
+   * Draw a checker where the paper would have been, so a transparent
+   * cell can be told from a paper-coloured one. On screen only; an export
+   * leaves those cells clear instead.
+   */
+  checker: boolean;
   metrics: CellMetrics;
   viewport: Viewport;
   selection: Selection | null;
@@ -185,25 +210,30 @@ export function renderScene(
   viewWidth: number,
   viewHeight: number,
 ): void {
-  const { theme, metrics, viewport } = scene;
+  const { metrics, viewport } = scene;
   const geom = cellGeometry(metrics, viewport, scene.pixelRatio);
+  const paper = paperColor(scene);
 
   ctx.save();
-  if (scene.backdrop === null) {
-    ctx.fillStyle = theme.defaultBg;
-    ctx.fillRect(0, 0, viewWidth, viewHeight);
-  } else {
+  if (scene.backdrop !== null) {
     ctx.fillStyle = scene.backdrop;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
-    ctx.fillStyle = theme.defaultBg;
-    const [plateX, plateW] = snapX(geom, 0, scene.grid.width);
-    const [plateY, plateH] = snapY(geom, 0, scene.grid.height);
-    ctx.fillRect(plateX, plateY, plateW, plateH);
+  }
+  if (scene.paper) {
+    ctx.fillStyle = paper;
+    if (scene.backdrop === null) {
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+    } else {
+      const [plateX, plateW] = snapX(geom, 0, scene.grid.width);
+      const [plateY, plateH] = snapY(geom, 0, scene.grid.height);
+      ctx.fillRect(plateX, plateY, plateW, plateH);
+    }
   }
 
   const range = visibleRange(scene, viewWidth, viewHeight);
   if (range.x1 >= range.x0 && range.y1 >= range.y0) {
-    drawBackgrounds(ctx, scene, range, geom);
+    if (!scene.paper && scene.checker) drawChecker(ctx, range, geom, paper);
+    drawBackgrounds(ctx, scene, range, geom, paper);
     drawGlyphs(ctx, scene, range, geom);
     if (scene.showGrid) drawGridLines(ctx, scene, range, geom);
   }
@@ -279,8 +309,25 @@ export function fillBlockGlyph(
   return true;
 }
 
-function colorOf(color: ColorRef, theme: Theme, role: "fg" | "bg"): string {
-  return resolveColor(color, theme, role);
+function colorOf(color: ColorRef, scene: RenderScene, role: "fg" | "bg"): string {
+  return resolveColor(color, scene.theme, role, scene.ground);
+}
+
+/** What the ground's paper is painted in, whether or not it is painted. */
+function paperColor(scene: RenderScene): string {
+  return groundColor(scene.theme, "bg", scene.ground);
+}
+
+/**
+ * The background a run is painted in, or null for a run that is left as
+ * it is: a transparent cell, which has nothing to paint, or a cell the
+ * colour of the paper when the paper is already down under it.
+ */
+function runFill(bg: ColorRef, scene: RenderScene, paper: string): string | null {
+  if (bg === COLOR_INHERIT) return null;
+  const color = colorOf(bg, scene, "bg");
+  if (scene.paper && color === paper) return null;
+  return color;
 }
 
 /** Paint backgrounds as horizontal runs so large flat areas stay cheap. */
@@ -289,16 +336,17 @@ function drawBackgrounds(
   scene: RenderScene,
   range: { x0: number; y0: number; x1: number; y1: number },
   geom: CellGeometry,
+  paper: string,
 ): void {
-  const { grid, theme } = scene;
+  const { grid } = scene;
 
   for (let y = range.y0; y <= range.y1; y++) {
     let runStart = range.x0;
-    let runColor = colorOf(getCell(grid, range.x0, y).bg, theme, "bg");
+    let runColor = runFill(getCell(grid, range.x0, y).bg, scene, paper);
 
     const flush = (endExclusive: number) => {
       if (endExclusive <= runStart) return;
-      if (runColor === theme.defaultBg) return; // already painted by the clear
+      if (runColor === null) return;
       const [left, width] = snapX(geom, runStart, endExclusive);
       const [top, height] = snapY(geom, y, y + 1);
       ctx.fillStyle = runColor;
@@ -306,13 +354,48 @@ function drawBackgrounds(
     };
 
     for (let x = range.x0 + 1; x <= range.x1; x++) {
-      const color = colorOf(getCell(grid, x, y).bg, theme, "bg");
+      const color = runFill(getCell(grid, x, y).bg, scene, paper);
       if (color === runColor) continue;
       flush(x);
       runStart = x;
       runColor = color;
     }
     flush(range.x1 + 1);
+  }
+}
+
+/**
+ * The checker that stands in for the paper when the ground is hidden.
+ *
+ * Two tones of the paper, half a cell per square, so every cell carries
+ * a 2x2 of them and the pattern is a fact about cells rather than a
+ * texture laid over them: it cannot crawl under a zoom, and it lands on
+ * the same boundaries the grid lines do. Drawn under the backgrounds and
+ * the glyphs, so a glyph with no background reads as ink on checker and a
+ * background with no glyph reads as a flat cell -- one mark covers both
+ * kinds of transparency.
+ */
+function drawChecker(
+  ctx: Canvas2D,
+  range: { x0: number; y0: number; x1: number; y1: number },
+  geom: CellGeometry,
+  paper: string,
+): void {
+  const [left, width] = snapX(geom, range.x0, range.x1 + 1);
+  const [top, height] = snapY(geom, range.y0, range.y1 + 1);
+  ctx.fillStyle = paper;
+  ctx.fillRect(left, top, width, height);
+
+  ctx.fillStyle = checkerTone(paper);
+  for (let y = range.y0; y <= range.y1; y++) {
+    const [upperTop, upperHeight] = snapY(geom, y, y + 0.5);
+    const [lowerTop, lowerHeight] = snapY(geom, y + 0.5, y + 1);
+    for (let x = range.x0; x <= range.x1; x++) {
+      const [leftX, leftW] = snapX(geom, x, x + 0.5);
+      const [rightX, rightW] = snapX(geom, x + 0.5, x + 1);
+      ctx.fillRect(leftX, upperTop, leftW, upperHeight);
+      ctx.fillRect(rightX, lowerTop, rightW, lowerHeight);
+    }
   }
 }
 
@@ -329,7 +412,7 @@ function drawGlyphs(
   range: { x0: number; y0: number; x1: number; y1: number },
   geom: CellGeometry,
 ): void {
-  const { grid, theme, metrics, viewport } = scene;
+  const { grid, metrics, viewport } = scene;
 
   ctx.font = scaledFont(metrics.fontString, viewport.zoom);
   ctx.textAlign = "center";
@@ -344,7 +427,7 @@ function drawGlyphs(
       const cell = getCell(grid, x, y);
       if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
 
-      const color = colorOf(cell.fg, theme, "fg");
+      const color = colorOf(cell.fg, scene, "fg");
       if (color !== activeColor) {
         ctx.fillStyle = color;
         activeColor = color;

@@ -520,7 +520,7 @@ describe("CanvasView", () => {
 
     it("outlines over the border, which is drawable now", () => {
       const { store } = setup();
-      store.setBorder({ enabled: true });
+      store.setBorderStyle("single");
       store.setTool("brush");
       store.setBrushChar("#");
       const before = outlines().length;
@@ -532,7 +532,7 @@ describe("CanvasView", () => {
 
     it("still outlines for the dropper, which only samples", () => {
       const { store } = setup();
-      store.setBorder({ enabled: true });
+      store.setBorderStyle("single");
       store.setTool("dropper");
       const before = outlines().length;
 

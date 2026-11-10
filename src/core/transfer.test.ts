@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { createGrid, EMPTY, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { resetLayerIds } from "@/core/layer";
@@ -145,7 +146,7 @@ describe("gridToAnsi", () => {
 describe("plate export", () => {
   it("exports the flattened art, not just the active layer", () => {
     const plate = createPlate(4, 1);
-    plate.border.enabled = false;
+    plate.border.styleId = BORDER_NONE_ID;
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     expect(plateToText(plate)).toBe("a");
   });

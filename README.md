@@ -14,10 +14,15 @@ the ones that kind of work actually has:
   presentation selectors measure correctly, occupy two columns, are written
   and erased as a unit, and never end up half-drawn. A brush stroke steps by
   the character's width instead of smearing it.
-- **The border and the title/caption are overlays, not art.** Adjusting the
-  inset to eyeball the margin never disturbs what is underneath. They sit
-  at the bottom of the stack, so a drawing may break its own frame and run
-  out into the margin; Clear Margin sweeps it back out when it strays.
+- **The sheet is a layer.** The paper, the border and the title/caption
+  are the **Ground**: a fixed layer under the art, with an eye in the
+  Layers panel and its settings in the Document panel. Adjusting the
+  margin to eyeball it never disturbs what is drawn, and because the
+  ground is underneath, a drawing may break its own frame and run out into
+  the margin; _Erase outside the border_ sweeps it back when it strays.
+  Hide the ground and the art stands on a checker, which is how you see
+  what a layer has and has not painted -- and a PNG exported that way has
+  a transparent background.
 - **A plate is composed before it is drawn.** Splines are construction
   lines drawn over the artwork and never into it -- the arcs and thirds a
   scene is built on, which a grid of fifty columns cannot be sketched on
@@ -211,6 +216,21 @@ stencil a layer for longer than that, make a mask.
 **Masks** stencil a layer without erasing anything: make a selection, then
 _From selection_ in the Layers panel. The mask can be inverted, turned off
 and on, or read back out as a selection.
+
+**The Ground** is the last row in the Layers panel, under a divider: the
+paper, the border and the lettering, as one layer that cannot be painted
+on, moved or deleted. Its eye hides all three together. With the ground
+hidden the cells nothing has given a background to show as a checker in
+two tones of the paper, half a cell per square, so a glyph with no
+background reads as ink on checker and a background with no glyph reads
+as a flat cell. Alt-click any eye to see that layer alone; alt-click again
+to bring the others back. The ground's two colours, its border, its margin
+and its title and caption are set in the Document panel.
+
+**Default**, on the Colors panel, is the ground's colour for that channel:
+a cell painted in it follows the ground wherever the ground goes, and
+exports to ANSI as the terminal's own colour. Choosing a theme sets the
+ground to the theme's pair; after that the ground is yours.
 
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a

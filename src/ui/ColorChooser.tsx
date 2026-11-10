@@ -12,6 +12,7 @@ import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
+  type Ground,
   resolveColor,
   type Theme,
 } from "@/core/colors";
@@ -22,11 +23,14 @@ export interface ColorChooserProps {
   label: string;
   value: ColorRef;
   theme: Theme;
-  /** Which of the canvas defaults the special slots resolve to. */
+  /** The ground, which is what Default is drawn as. */
+  ground: Ground;
+  /** Which of the ground's two colours the special slots resolve to. */
   channel: "fg" | "bg";
   /**
    * Non-palette slots offered above the palette, in order. COLOR_DEFAULT
-   * is the canvas default; COLOR_INHERIT lets the layer below show through.
+   * is the ground's colour; COLOR_INHERIT lets the layer below show
+   * through. Empty for a chooser that only ever holds a palette slot.
    */
   extras?: readonly ColorRef[];
   /**
@@ -46,7 +50,12 @@ function slotName(color: ColorRef): string {
 }
 
 /** The style a swatch of one slot is painted with. */
-function swatchStyle(color: ColorRef, theme: Theme, channel: "fg" | "bg"): React.CSSProperties {
+function swatchStyle(
+  color: ColorRef,
+  theme: Theme,
+  channel: "fg" | "bg",
+  ground: Ground,
+): React.CSSProperties {
   // Transparent has no colour of its own, so it shows the chequer the
   // brush's own background swatch uses.
   if (color === COLOR_INHERIT) {
@@ -54,13 +63,14 @@ function swatchStyle(color: ColorRef, theme: Theme, channel: "fg" | "bg"): React
       backgroundImage: "repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 6px)",
     };
   }
-  return { background: resolveColor(color, theme, channel) };
+  return { background: resolveColor(color, theme, channel, ground) };
 }
 
 export function ColorChooser({
   label,
   value,
   theme,
+  ground,
   channel,
   extras = [COLOR_DEFAULT],
   align = "left",
@@ -110,7 +120,7 @@ export function ColorChooser({
       aria-pressed={value === color}
       aria-label={`${label} ${slotName(color)}`}
       title={slotName(color)}
-      style={swatchStyle(color, theme, channel)}
+      style={swatchStyle(color, theme, channel, ground)}
       onClick={() => {
         choose(color);
       }}
@@ -132,7 +142,7 @@ export function ColorChooser({
           setOpen((wasOpen) => !wasOpen);
         }}
       >
-        <span className="color-trigger-swatch" style={swatchStyle(value, theme, channel)} />
+        <span className="color-trigger-swatch" style={swatchStyle(value, theme, channel, ground)} />
         <span className="color-trigger-caret" aria-hidden="true" />
       </button>
       {open ? (

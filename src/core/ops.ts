@@ -19,6 +19,7 @@ import {
 } from "@/core/layer";
 import {
   findLayer,
+  GROUND_LAYER_ID,
   inMargin,
   layerIndex,
   MAX_DIMENSION,
@@ -131,7 +132,7 @@ export function cropToBorder(history: History, plate: Plate): Plate {
 export function clearMargin(history: History, plate: Plate): Plate {
   if (!plateBorderRect(plate)) return plate;
 
-  return commitSnapshot(history, plate, "Clear margin", (draft) => {
+  return commitSnapshot(history, plate, "Erase outside the border", (draft) => {
     for (const layer of draft.layers) {
       if (layer.locked) continue;
       for (let y = 0; y < layer.grid.height; y++) {
@@ -234,7 +235,32 @@ function mergeInto(lower: Layer, upper: Layer): void {
 // are view-level switches that are trivial to flip back, and threading them
 // through history would bury real edits under toggle noise.
 export function setLayerVisible(plate: Plate, id: LayerId, visible: boolean): Plate {
+  if (id === GROUND_LAYER_ID) return { ...plate, ground: { ...plate.ground, visible } };
   return patchLayer(plate, id, (layer) => ({ ...layer, visible }));
+}
+
+/** True when a layer -- or the ground, by its id -- is shown. */
+export function isLayerVisible(plate: Plate, id: LayerId): boolean {
+  if (id === GROUND_LAYER_ID) return plate.ground.visible;
+  return findLayer(plate, id)?.visible ?? false;
+}
+
+/**
+ * Show one layer alone, or bring the others back.
+ *
+ * Nothing more than every other eye flipped at once, which is why it is
+ * not a mode: the eyes themselves hold the state, and the second alt-click
+ * is just the first one undone. "The others" includes the ground, since
+ * seeing a layer alone means seeing it on nothing.
+ */
+export function soloLayer(plate: Plate, id: LayerId): Plate {
+  const ids = [GROUND_LAYER_ID, ...plate.layers.map((l) => l.id)];
+  const alreadySolo = ids.every((other) => other === id || !isLayerVisible(plate, other));
+  let next = plate;
+  for (const other of ids) {
+    next = setLayerVisible(next, other, alreadySolo ? true : other === id);
+  }
+  return next;
 }
 
 export function setLayerLocked(plate: Plate, id: LayerId, locked: boolean): Plate {

@@ -9,7 +9,7 @@
 
 import type { Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isPaletteIndex } from "@/core/colors";
 import { fullFrame } from "@/core/crop";
 import { type Cell, cellWidth, cloneGrid, type Grid, getCell, isWideCont } from "@/core/grid";
 import {
@@ -37,13 +37,12 @@ import {
 } from "@/core/paint";
 import {
   activeLayer,
-  type BorderSpec,
   compositePlate,
   createPlate,
   findLayer,
+  GROUND_LAYER_ID,
   type Plate,
   plateBorderRect,
-  type TextBlock,
 } from "@/core/plate";
 import {
   rectSelection,
@@ -69,6 +68,7 @@ import {
   setCorner,
   splinePoint,
 } from "@/core/spline";
+import { getTheme } from "@/core/themes";
 import { textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
 import {
@@ -972,10 +972,11 @@ export class EditorStore {
 
   // ------------------------------------------------------------------ plate
 
-  setBorder(patch: Partial<BorderSpec>): void {
+  /** Pick the rule the border is drawn with, or BORDER_NONE_ID for none. */
+  setBorderStyle(styleId: string): void {
     this.restructureShallow(() => ({
       ...this.state.plate,
-      border: { ...this.state.plate.border, ...patch },
+      border: { ...this.state.plate.border, styleId },
     }));
   }
 
@@ -989,28 +990,49 @@ export class EditorStore {
     }));
   }
 
-  setTextBlock(which: "title" | "caption", patch: Partial<TextBlock>): void {
+  setTextBlock(which: "title" | "caption", text: string): void {
+    this.restructureShallow(() => ({ ...this.state.plate, [which]: { text } }));
+  }
+
+  /**
+   * Change the theme, and set the ground to the theme's own pair.
+   *
+   * A theme is a palette plus a starting paper and ink. Setting the ground
+   * here is what lets a plate drawn in Default flip from black-on-white
+   * to light-on-dark by choosing VGA. A ground that had been customised
+   * is overwritten; that is the price of the ground not having a "follows
+   * the theme" state of its own, and it is paid rarely.
+   */
+  setTheme(themeId: string): void {
+    const { ground } = getTheme(themeId);
     this.restructureShallow(() => ({
       ...this.state.plate,
-      [which]: { ...this.state.plate[which], ...patch },
+      themeId,
+      ground: { ...this.state.plate.ground, fg: ground.fg, bg: ground.bg },
     }));
   }
 
-  setTheme(themeId: string): void {
-    this.restructureShallow(() => ({ ...this.state.plate, themeId }));
+  /** Set the ground's paper (bg) or ink (fg). Palette slots only. */
+  setGroundColor(role: "fg" | "bg", color: ColorRef): void {
+    if (!isPaletteIndex(color)) return;
+    this.restructureShallow(() => ({
+      ...this.state.plate,
+      ground: { ...this.state.plate.ground, [role]: color },
+    }));
   }
 
-  setDefaultColor(role: "fg" | "bg", color: ColorRef): void {
-    const key = role === "fg" ? "defaultFg" : "defaultBg";
-    this.restructureShallow(() => ({ ...this.state.plate, [key]: color }));
+  /**
+   * Show or hide the ground: the paper, the border and the lettering,
+   * together. Hidden, the art stands on a checker, which is how you see
+   * which cells it has and has not painted.
+   */
+  setGroundVisible(visible: boolean): void {
+    this.restructureShallow(() => ops.setLayerVisible(this.state.plate, GROUND_LAYER_ID, visible));
   }
 
-  /** Swap the canvas defaults, which is how the plate is inverted. */
-  invertDefaults(): void {
-    this.restructureShallow(() => {
-      const { plate } = this.state;
-      return { ...plate, defaultFg: plate.defaultBg, defaultBg: plate.defaultFg };
-    });
+  /** Show one layer alone -- or, if it already is, bring the others back. */
+  soloLayer(id: LayerId): void {
+    this.restructureShallow(() => ops.soloLayer(this.state.plate, id));
   }
 
   // ------------------------------------------------------------------- view

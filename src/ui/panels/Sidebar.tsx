@@ -17,16 +17,17 @@ import type { PanelId } from "@/state/types";
 import { useEditor } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
+import { DocumentPanel } from "@/ui/panels/DocumentPanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 import { DOCK_TARGET_ATTR } from "@/ui/panels/Panel";
-import { PlatePanel } from "@/ui/panels/PlatePanel";
+
 import { ViewPanel } from "@/ui/panels/ViewPanel";
 
 const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   colors: ColorPanel,
   characters: CharacterPanel,
   layers: LayerPanel,
-  plate: PlatePanel,
+  plate: DocumentPanel,
   view: ViewPanel,
 };
 

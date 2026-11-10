@@ -170,22 +170,10 @@ describe("commandMap", () => {
       expect(run("applyCrop").applyCrop).toHaveBeenCalledOnce();
     });
 
-    it("toggles the border", () => {
-      store.setBorder({ enabled: true });
-      expect(store.getState().plate.border.enabled).toBe(true);
-      run("toggleBorder");
-      expect(store.getState().plate.border.enabled).toBe(false);
-      run("toggleBorder");
-      expect(store.getState().plate.border.enabled).toBe(true);
-    });
-
-    it("inverts the canvas colours", () => {
-      store.setDefaultColor("fg", 0);
-      store.setDefaultColor("bg", 7);
-
-      run("invertCanvas");
-
-      expect(store.getState().plate).toMatchObject({ defaultFg: 7, defaultBg: 0 });
+    it("has no border toggle or canvas invert: those are the ground's now", () => {
+      const commands = commandMap(store, stubCommands());
+      expect(commands.toggleBorder).toBeUndefined();
+      expect(commands.invertCanvas).toBeUndefined();
     });
   });
 

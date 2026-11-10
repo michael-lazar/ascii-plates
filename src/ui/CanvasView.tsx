@@ -3,6 +3,7 @@ import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
+import { hasBorder } from "@/core/plate";
 import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
@@ -136,7 +137,11 @@ export function CanvasView(): React.ReactElement {
 
     const metrics = measureCell(prefs.font, ctx);
     const theme = getTheme(plate.themeId);
-    const guide = prefs.showGuides && !plate.border.enabled ? store.borderRect() : null;
+    // The outline stands in for the rule whenever the rule is not drawn:
+    // because the border is set to none, or because the whole ground is
+    // hidden and the rule went with it.
+    const ruleShown = hasBorder(plate) && plate.ground.visible;
+    const guide = prefs.showGuides && !ruleShown ? store.borderRect() : null;
     const composited = store.composited();
 
     renderScene(
@@ -144,6 +149,9 @@ export function CanvasView(): React.ReactElement {
       {
         grid: composited,
         theme,
+        ground: plate.ground,
+        paper: plate.ground.visible,
+        checker: true,
         metrics,
         viewport,
         selection,
@@ -161,6 +169,7 @@ export function CanvasView(): React.ReactElement {
     );
     const preview: PreviewContext = {
       theme,
+      ground: plate.ground,
       metrics,
       viewport,
       pixelRatio: ratio,

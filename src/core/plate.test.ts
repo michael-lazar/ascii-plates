@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
@@ -8,11 +9,13 @@ import {
   clonePlate,
   compositePlate,
   createPlate,
+  hasBorder,
   type Plate,
   plateBorderRect,
   textBlockWidth,
 } from "@/core/plate";
 import { createSpline, splinePoint } from "@/core/spline";
+import { getTheme } from "@/core/themes";
 
 /** Compact row dump: "." for empty, ">" for a continuation cell. */
 function row(grid: Grid, y: number): string {
@@ -49,11 +52,17 @@ describe("createPlate", () => {
     expect(activeLayer(plate)).toBe(plate.layers[0]);
   });
 
-  it("starts with the border on and both text blocks empty", () => {
+  it("starts with a rule, a visible ground and both text blocks empty", () => {
     const plate = createPlate();
-    expect(plate.border.enabled).toBe(true);
+    expect(hasBorder(plate)).toBe(true);
+    expect(plate.ground.visible).toBe(true);
     expect(plate.title.text).toBe("");
     expect(plate.caption.text).toBe("");
+  });
+
+  it("takes its ground from the theme", () => {
+    const plate = createPlate();
+    expect(plate.ground).toMatchObject(getTheme(plate.themeId).ground);
   });
 });
 
@@ -108,10 +117,24 @@ describe("buildOverlay", () => {
     expect(dump(buildOverlay(plate))[1]).toBe(".┌────┐.");
   });
 
-  it("draws nothing when the border is disabled", () => {
+  it("draws nothing when the border is set to none", () => {
     const plate = smallPlate();
-    plate.border.enabled = false;
+    plate.border.styleId = BORDER_NONE_ID;
     expect(dump(buildOverlay(plate)).join("")).toBe(".".repeat(40));
+  });
+
+  it("draws the rule and the lettering in the ground's ink on nothing", () => {
+    const plate = smallPlate();
+    plate.title.text = "T";
+    const overlay = buildOverlay(plate);
+    expect(getCell(overlay, 1, 1)).toEqual({ char: "┌", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    const titleRow = dump(overlay).findIndex((row) => row.includes("T"));
+    const titleCol = dump(overlay)[titleRow]!.indexOf("T");
+    expect(getCell(overlay, titleCol, titleRow)).toEqual({
+      char: "T",
+      fg: COLOR_DEFAULT,
+      bg: COLOR_INHERIT,
+    });
   });
 
   it("places the title above the border and the caption below it", () => {
@@ -132,15 +155,6 @@ describe("buildOverlay", () => {
     plate.border.inset = { x: 1, y: 1 };
     plate.title.text = "ab";
     expect(dump(buildOverlay(plate))[0]).toBe("....ab....");
-  });
-
-  it("respects alignment", () => {
-    const plate = smallPlate();
-    plate.title.text = "ab";
-    plate.title.align = "left";
-    expect(dump(buildOverlay(plate))[0]).toBe(".ab.....");
-    plate.title.align = "right";
-    expect(dump(buildOverlay(plate))[0]).toBe(".....ab.");
   });
 
   it("stacks wrapped title lines upward from the border", () => {
@@ -221,7 +235,7 @@ describe("compositePlate", () => {
 
   it("keeps wide graphemes intact through the composite", () => {
     const plate = createPlate(8, 3);
-    plate.border.enabled = false;
+    plate.border.styleId = BORDER_NONE_ID;
     setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 1, bg: 2 });
     expect(dump(compositePlate(plate))[1]).toBe(".漢>.....");
   });
@@ -235,12 +249,62 @@ describe("compositePlate", () => {
     expect(dump(compositePlate(plate))[2]).toBe(".│...漢>.");
   });
 
-  it("applies canvas defaults to untouched cells", () => {
+  it("leaves untouched cells as Default, for the ground to resolve", () => {
     const plate = createPlate(3, 1);
-    plate.border.enabled = false;
-    plate.defaultFg = 9;
-    plate.defaultBg = 4;
-    expect(getCell(compositePlate(plate), 0, 0)).toEqual({ char: EMPTY, fg: 9, bg: 4 });
+    plate.border.styleId = BORDER_NONE_ID;
+    plate.ground = { fg: 9, bg: 4, visible: true };
+    expect(getCell(compositePlate(plate), 0, 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_DEFAULT,
+      bg: COLOR_DEFAULT,
+    });
+  });
+
+  it("keeps Default on a cell painted in it, so the export can say so", () => {
+    const plate = createPlate(3, 1);
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    expect(getCell(compositePlate(plate), 0, 0)).toEqual({
+      char: "a",
+      fg: COLOR_DEFAULT,
+      bg: COLOR_DEFAULT,
+    });
+  });
+});
+
+describe("compositePlate with the ground hidden", () => {
+  function hidden(): Plate {
+    const plate = smallPlate();
+    plate.title.text = "T";
+    plate.ground.visible = false;
+    return plate;
+  }
+
+  it("drops the rule and the lettering with the paper", () => {
+    expect(dump(compositePlate(hidden())).join("")).toBe(".".repeat(40));
+  });
+
+  it("leaves a background nothing painted transparent", () => {
+    const plate = hidden();
+    setCell(activeLayer(plate).grid, 2, 2, { char: "a", fg: 1, bg: COLOR_INHERIT });
+    const out = compositePlate(plate);
+    expect(getCell(out, 0, 0).bg).toBe(COLOR_INHERIT);
+    // A glyph with no background of its own stands on nothing too.
+    expect(getCell(out, 2, 2)).toEqual({ char: "a", fg: 1, bg: COLOR_INHERIT });
+  });
+
+  it("keeps a background that was painted, Default included", () => {
+    const plate = hidden();
+    setCell(activeLayer(plate).grid, 2, 2, { char: "a", fg: 1, bg: 3 });
+    setCell(activeLayer(plate).grid, 3, 2, { char: "b", fg: 1, bg: COLOR_DEFAULT });
+    const out = compositePlate(plate);
+    expect(getCell(out, 2, 2).bg).toBe(3);
+    expect(getCell(out, 3, 2).bg).toBe(COLOR_DEFAULT);
+  });
+
+  it("still inks a glyph painted Default", () => {
+    const plate = hidden();
+    setCell(activeLayer(plate).grid, 2, 2, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    expect(getCell(compositePlate(plate), 2, 2).fg).toBe(COLOR_DEFAULT);
   });
 });
 

@@ -256,7 +256,7 @@ describe("Panel", () => {
   it("brings the panel last pressed to the front", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float Colors" }));
-    await user.click(screen.getByRole("button", { name: "Float Plate" }));
+    await user.click(screen.getByRole("button", { name: "Float Document" }));
     expect(Number(panel("plate").style.zIndex)).toBeGreaterThan(
       Number(panel("colors").style.zIndex),
     );
