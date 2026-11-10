@@ -40,6 +40,16 @@ export interface GlyphCanvasOptions {
   missing?: Iterable<string>;
   /** Draw everything, including unassigned code points, as its own mark. */
   everythingDrawn?: boolean;
+  /** Report a bounding box from measureText, as a real canvas does. */
+  metrics?: boolean;
+  /** Drawn characters whose box happens to measure exactly like the tofu's. */
+  boxSized?: readonly string[];
+}
+
+/** What a test can ask the installed glyph canvas about afterwards. */
+export interface GlyphCanvas {
+  /** How many times the pixels were read back -- the slow part of a probe. */
+  reads(): number;
 }
 
 /**
@@ -49,11 +59,12 @@ export interface GlyphCanvasOptions {
  * is exactly the case the glyph probe refuses to conclude anything from --
  * so a test about coverage has to say what this machine can draw.
  */
-export function installGlyphCanvas(options: GlyphCanvasOptions = {}): void {
+export function installGlyphCanvas(options: GlyphCanvasOptions = {}): GlyphCanvas {
   const missing = new Set(
     options.everythingDrawn ? [] : [...(options.missing ?? []), ...UNDRAWABLE],
   );
   let drawn = "";
+  let reads = 0;
   const context = {
     font: "",
     textAlign: "center",
@@ -63,7 +74,24 @@ export function installGlyphCanvas(options: GlyphCanvasOptions = {}): void {
     fillText(text: string) {
       drawn = text;
     },
+    // The advance alone, as the suite's own stub reports it, unless asked
+    // for the bounding box too: then a missing character measures as the
+    // tofu box, a drawn one as a box of its own, and a character listed as
+    // measuring like tofu gets the box's metrics while still drawing.
+    measureText(text: string) {
+      const metrics: Record<string, number> = { width: 9.6 };
+      if (options.metrics) {
+        const boxed = missing.has(text) || options.boxSized?.includes(text);
+        const code = boxed ? 0 : (text.codePointAt(0) ?? 0);
+        metrics.actualBoundingBoxLeft = 0;
+        metrics.actualBoundingBoxRight = 8 + (code % 5);
+        metrics.actualBoundingBoxAscent = 10 + (code % 3);
+        metrics.actualBoundingBoxDescent = 2;
+      }
+      return metrics as unknown as TextMetrics;
+    },
     getImageData() {
+      reads++;
       // One pixel is enough: the probe hashes the alpha channel, so two
       // different alphas are two different marks.
       const alpha = missing.has(drawn) ? 7 : ((drawn.codePointAt(0) ?? 0) % 200) + 50;
@@ -72,6 +100,7 @@ export function installGlyphCanvas(options: GlyphCanvasOptions = {}): void {
   };
   HTMLCanvasElement.prototype.getContext = (() =>
     context) as unknown as HTMLCanvasElement["getContext"];
+  return { reads: () => reads };
 }
 
 /** Put the suite's own canvas stub back. */

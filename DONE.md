@@ -6,6 +6,25 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **"All" in the character picker answers in well under a second.** It
+  took a few, and not because of the list: scanning eleven thousand
+  catalogue entries is milliseconds. The cost was the glyph probe that
+  hides characters the font cannot draw, which drew every character it
+  had not seen onto a canvas and read the pixels back -- a trip to the
+  GPU and back each time, eleven thousand times in a row. Dropping All
+  would have hidden the most visible case and left a one-letter search,
+  which matches thousands of names, just as slow.
+
+  The pixels are the arbiter now rather than the first question. A
+  glyph's advance and the four edges of its ink come from `measureText`
+  for nothing, and a glyph whose box is not the tofu's box is not the
+  tofu; only the handful that measure the same -- a full block, some
+  box-drawing pieces -- are drawn and read. The shortcut is trusted only
+  where the canvas shows it can tell: every missing probe measures the
+  same and the letter measures differently. A canvas with no bounding
+  box, the test suite's among them, takes the road that was always
+  there.
+
 - **Canvas Size… in the Plate menu.** The same two numbers the Document
   panel holds, in a sheet of their own, so the size can be changed with
   the panel folded or scrolled away. The fields are a draft until Resize

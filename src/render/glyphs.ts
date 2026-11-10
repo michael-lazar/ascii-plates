@@ -4,9 +4,19 @@
  * A code point with no glyph in any installed font comes out as the "tofu"
  * box, and a catalogue full of identical empty rectangles is a catalogue
  * you cannot pick from. Coverage is found by drawing the character and
- * comparing the pixels against the box itself: measuring the advance
- * instead would be cheaper and wrong, because plenty of real glyphs are
- * exactly as wide as the box is.
+ * comparing the pixels against the box itself.
+ *
+ * Drawing and reading back is the expensive part: every read is a trip
+ * to the GPU and back, and "All" asks for eleven thousand of them, which
+ * was the few seconds the panel sat still for. So the pixels are the
+ * arbiter, not the first question. A glyph's advance and bounding box
+ * come from `measureText` for nothing, and a glyph whose box is not the
+ * tofu's box is not the tofu. Only the ones that measure the same -- a
+ * full block, a few box-drawing pieces -- are drawn and read. Measuring
+ * the advance alone would have been wrong, because plenty of real glyphs
+ * are exactly as wide as the box is; measuring all four edges with it is
+ * what makes the shortcut safe, and the pixel read is still there for the
+ * handful it cannot tell apart.
  */
 
 import { cssFamily } from "@/render/metrics";
@@ -73,12 +83,39 @@ export function createGlyphProbe(family: string): GlyphProbe | null {
   const agree = MISSING_PROBES.every((probe) => signature(probe) === tofu);
   if (!agree || signature(PRESENT_PROBE) === tofu) return null;
 
+  /**
+   * The shape of a glyph by its metrics alone: the advance and the four
+   * edges of the ink. A string, so two shapes compare with one `!==`.
+   */
+  const outline = (char: string): string => {
+    const m = ctx.measureText(char);
+    return [
+      m.width,
+      m.actualBoundingBoxLeft,
+      m.actualBoundingBoxRight,
+      m.actualBoundingBoxAscent,
+      m.actualBoundingBoxDescent,
+    ].join("|");
+  };
+
+  /*
+   * The shortcut is trusted only where it has shown it can tell: every
+   * missing probe measures the same, and the letter measures differently.
+   * A canvas that reports no bounding box -- the test suite's, for one --
+   * fails that and every character takes the slow road, which is the
+   * road that was always there.
+   */
+  const tofuOutline = outline(MISSING_PROBES[0]!);
+  const metricsTell =
+    MISSING_PROBES.every((probe) => outline(probe) === tofuOutline) &&
+    outline(PRESENT_PROBE) !== tofuOutline;
+
   const seen = new Map<string, boolean>();
   return {
     draws(char: string): boolean {
       const known = seen.get(char);
       if (known !== undefined) return known;
-      const drawn = signature(char) !== tofu;
+      const drawn = metricsTell && outline(char) !== tofuOutline ? true : signature(char) !== tofu;
       seen.set(char, drawn);
       return drawn;
     },
