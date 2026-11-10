@@ -209,7 +209,7 @@ body {
   flex: 1 1 auto;
   display: grid;
   grid-template:
-    "badge options sidebar" auto
+    "lead options sidebar" auto
     "tools canvas sidebar" minmax(0, 1fr)
     / auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -276,25 +276,12 @@ body {
 }
 
 /*
- * The application's mark, at the head of the tool column: the same height
- * as the options bar beside it and the same width as the tools below, so
- * the bar's rule and the column's rule meet at its corner.
+ * The options bar's head, over the tool column: empty, with the bar's rule
+ * carried along under it, so the two read as one strip.
  */
-.app-badge {
-  grid-area: badge;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 25px;
-  border-right: 1px solid var(--chrome-shadow);
+.tool-options-lead {
+  grid-area: lead;
   border-bottom: 1px solid var(--chrome-shadow);
-  user-select: none;
-}
-
-.app-badge img {
-  display: block;
-  width: 24px;
-  height: 24px;
 }
 
 /* --- the options bar ---------------------------------------------------

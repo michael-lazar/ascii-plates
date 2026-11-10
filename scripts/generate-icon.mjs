@@ -22,13 +22,8 @@ const CHROME_CANDIDATES = [
   "/usr/bin/chromium",
 ];
 
-/**
- * The copies the window shows, at 1x and 2x, as [file, pixels]: the one
- * at the head of the tool column, and the larger one in About.
- */
+/** The copy About shows, at 1x and 2x, as [file, pixels]. */
 const IN_APP = [
-  ["app-icon.png", 24],
-  ["app-icon@2x.png", 48],
   ["app-icon-large.png", 48],
   ["app-icon-large@2x.png", 96],
 ];
