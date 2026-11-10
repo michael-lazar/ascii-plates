@@ -114,23 +114,25 @@ function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement
  */
 const TOOL_PIXELS: Record<ToolId, Pixels> = {
   /**
-   * A bold letterform on a baseline, with a caret. Nothing else in the row
-   * is a letter, so it never has to be compared with anything.
+   * A Roman capital as it would be cut on a plate: a hairline left stroke,
+   * a heavy right one, a hairline bar and bracketed feet, on a baseline.
+   * Nothing else in the row is a letter, and the thick-thin contrast is
+   * what keeps it from reading as two diagonal rules beside the line.
    */
   type: [
     "................",
-    ".....KKKK.......",
-    ".....KKKK...bbbb",
-    "....KK..KK...bb.",
-    "....KK..KK...bb.",
-    "...KK....KK..bb.",
-    "...KKKKKKKK..bb.",
-    "...KKKKKKKK..bb.",
-    "..KK......KK.bb.",
-    "..KK......KK.bb.",
-    ".KK........KKbb.",
-    ".KK........KKbb.",
-    "............bbbb",
+    ".......KK.......",
+    ".......KKK......",
+    "......K.KK......",
+    "......K.KKK.....",
+    ".....K...KK.....",
+    ".....K...KKK....",
+    "....K.....KK....",
+    "....KKKKKKKKK...",
+    "...K.......KK...",
+    "...K.......KKK..",
+    "..K.........KK..",
+    ".KKK.......KKKK.",
     "................",
     ".GGGGGGGGGGGGGG.",
     "................",
@@ -367,10 +369,6 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     ".......KK.......",
   ],
   /**
-   * Two printer-s corner marks, offset and overshooting. The only
-   * asymmetric form in the row, and unmistakable under blur.
-   */
-  /**
    * A curve with its control points on it.
    *
    * The points are the whole of what distinguishes a spline from a
@@ -395,23 +393,29 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     ".KKKK...........",
     "................",
   ],
+  /**
+   * A sheet with a printer's trim marks standing off its four corners --
+   * the marks a plate is cut down to. The sheet carries the mass and the
+   * marks say where the knife goes. Kept apart from the marquee on mass:
+   * a solid white sheet against dashes on nothing.
+   */
   crop: [
+    "...K........K...",
+    "...K........K...",
     "................",
-    "...KK...........",
-    "...KK...........",
-    "KKKKKKKKKKKK....",
-    "KKKKKKKKKKKK....",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "...KK......KK...",
-    "....KKKKKKKKKKKK",
-    "....KKKKKKKKKKKK",
-    "...........KK...",
-    "...........KK...",
+    "KK.KKKKKKKKKK.KK",
+    "...KWWWWWWWWK...",
+    "...KWWWWWWWLK...",
+    "...KWWWWWWWLK...",
+    "...KWWWWWWWLK...",
+    "...KWWWWWWWLK...",
+    "...KWWWWWWWLK...",
+    "...KWWWWWWWLK...",
+    "...KWLLLLLLLK...",
+    "KK.KKKKKKKKKK.KK",
     "................",
+    "...K........K...",
+    "...K........K...",
   ],
   /**
    * The four-way move cross, at two-pixel shafts and full-width heads, lit

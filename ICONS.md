@@ -192,23 +192,24 @@ mention again.
 
 ### The hue budget
 
-| Hue          | Spent on                  |
-| ------------ | ------------------------- |
-| Wood and red | Brush                     |
-| Yellow       | Line (handles only)       |
-| Blue         | Box                       |
-| Green        | Ellipse                   |
-| Violet       | Fill                      |
-| Pink         | Erase                     |
-| Teal         | Stamp                     |
-| Red          | Dropper                   |
-| White        | Pan                       |
-| None         | Type, Select, Lasso, Crop |
+| Hue          | Spent on            |
+| ------------ | ------------------- |
+| Wood and red | Brush               |
+| Yellow       | Line (handles only) |
+| Blue         | Box                 |
+| Green        | Ellipse             |
+| Violet       | Fill                |
+| Pink         | Erase               |
+| Teal         | Stamp               |
+| Red          | Dropper             |
+| White        | Pan, Crop           |
+| None         | Type, Select, Lasso |
 
-Four icons are deliberately achromatic. They are drawing aids rather than
-objects — a rule, a marquee, a freehand marquee, a pair of crop marks —
-and their forms are far enough apart to carry themselves. Pan is a white
-cross, which is an absence of hue rather than a choice of one.
+Three icons are deliberately achromatic. They are drawing aids rather than
+objects — a letter, a marquee, a freehand marquee — and their forms are
+far enough apart to carry themselves. Pan is a white cross and Crop a
+white sheet, which is an absence of hue rather than a choice of one; they
+are told apart by shape, a radial cross against a square.
 
 ### The silhouette budget
 
@@ -223,14 +224,14 @@ cross, which is an absence of hue rather than a choice of one.
 | Upright, bottom-heavy | Stamp         |
 | Dashed outline        | Select, Lasso |
 | Upright, top-heavy    | Dropper       |
-| Asymmetric brackets   | Crop          |
+| Sheet with trim marks | Crop          |
 | Four-way cross        | Pan           |
 
 ## The set
 
 | Tool    | Object                     | Hue        | Kept apart from                                             |
 | ------- | -------------------------- | ---------- | ----------------------------------------------------------- |
-| Type    | Bold `A` on a baseline     | black      | Everything — it is the only letterform                      |
+| Type    | Roman `A` on a baseline    | black      | Everything — it is the only letterform                      |
 | Brush   | Wood, ferrule, loaded tip  | wood, red  | Line, on thickness and temperature                          |
 | Line    | Rule between two handles   | yellow     | Brush, on thickness; it is the sparsest thing in the row    |
 | Box     | A ring of shadowed cells   | blue       | Select, on mass — solid blocks against one-pixel dashes     |
@@ -241,7 +242,7 @@ cross, which is an absence of hue rather than a choice of one.
 | Select  | Marching ants, rectangular | none       | Box, on mass; Lasso, on curvature                           |
 | Lasso   | Marching ants, freehand    | none, wood | Select, on curvature and the rope tail; Ellipse, on weight  |
 | Dropper | Pipette, bulb and barrel   | red        | Stamp — top-heavy and pointed against bottom-heavy and flat |
-| Crop    | Two offset corner marks    | none       | Select, on weight and asymmetry                             |
+| Crop    | A sheet with trim marks    | white      | Select, on mass — a solid sheet against dashes on nothing   |
 | Pan     | A four-way move cross      | white      | Everything — nothing else is radially symmetrical           |
 
 ### The pairs that were always going to collide

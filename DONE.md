@@ -19,6 +19,15 @@ pending, so nothing here needs reading before picking something up.
   says flush with the canvas edge. An app icon sat in that cell for a
   while, and came out again: the bar read better as one strip.
 
+- **Type and Crop icons redrawn.** The type icon leaned: a bold A on
+  the left and a thin blue caret on the right, unequal in weight and
+  colour. The crop icon's two interlocking marks merged into blobs where
+  they crossed. Eight candidates for each were mocked up beside the real
+  toolbar. Type is now a Roman capital as it would be cut on a plate --
+  hairline and heavy strokes, bracketed feet -- centred on its baseline.
+  Crop is a white sheet with printer's trim marks off its corners, the
+  marks a plate is cut down to.
+
 - **Pan, Box and Ellipse icons redrawn.** The glove was the weakest
   drawing in the set, and the box and ellipse said "frame" and "ring"
   rather than what the tools do. Eight candidates for each were mocked up
