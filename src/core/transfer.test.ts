@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { createGrid, EMPTY, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import {
+  createGrid,
+  EMPTY,
+  getCell,
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_STRIKE,
+  STYLE_UNDERLINE,
+  setCell,
+  WIDE_CONT,
+} from "@/core/grid";
 import { resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate } from "@/core/plate";
 import { ansiToGrid, gridToAnsi, gridToText, plateToText, textToGrid } from "@/core/transfer";
@@ -140,6 +150,37 @@ describe("gridToAnsi", () => {
     const grid = createGrid(2, 1);
     setCell(grid, 0, 0, { char: "漢", fg: 1, bg: 2 });
     expect(gridToAnsi(grid)).toBe(`${ESC}[31;42m漢${ESC}[0m`);
+  });
+
+  it("writes each style as its attribute, and turns off only what goes off", () => {
+    const grid = createGrid(4, 1);
+    const ink = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT };
+    setCell(grid, 0, 0, { char: "a", ...ink, style: STYLE_BOLD | STYLE_UNDERLINE });
+    setCell(grid, 1, 0, { char: "b", ...ink, style: STYLE_UNDERLINE | STYLE_ITALIC });
+    setCell(grid, 2, 0, { char: "c", ...ink, style: STYLE_UNDERLINE | STYLE_ITALIC });
+    setCell(grid, 3, 0, { char: "d", ...ink, style: STYLE_STRIKE });
+    expect(gridToAnsi(grid)).toBe(
+      `${ESC}[1;4;39;49ma${ESC}[22;3;39;49mbc${ESC}[23;24;9;39;49md${ESC}[0m`,
+    );
+  });
+
+  it("carries an underline across a typed space", () => {
+    const grid = createGrid(3, 1);
+    for (const [x, char] of [
+      [0, "a"],
+      [1, " "],
+      [2, "b"],
+    ] as const) {
+      setCell(grid, x, 0, { char, fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_UNDERLINE });
+    }
+    expect(gridToAnsi(grid)).toBe(`${ESC}[4;39;49ma b${ESC}[0m`);
+  });
+
+  it("exports an unstyled plate exactly as before there were styles", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    setCell(grid, 1, 0, { char: "b", fg: 1, bg: 2 });
+    expect(gridToAnsi(grid)).toBe(`${ESC}[31;42mab${ESC}[0m`);
   });
 });
 

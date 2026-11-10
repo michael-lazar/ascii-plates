@@ -7,7 +7,21 @@
  */
 
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isPaletteIndex } from "@/core/colors";
-import { createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import {
+  type CellStyle,
+  createGrid,
+  EMPTY,
+  type Grid,
+  getCell,
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_NONE,
+  STYLE_STRIKE,
+  STYLE_UNDERLINE,
+  setCell,
+  styleOf,
+  WIDE_CONT,
+} from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
 
@@ -75,36 +89,81 @@ export function textToGrid(
 const ESC = "\u001b";
 const SGR_RESET = `${ESC}[0m`;
 
-function sgrFor(fg: ColorRef, bg: ColorRef): string {
+/**
+ * Each style's SGR attribute, and the code that turns that one off again.
+ *
+ * Export writes bold as 1, the only code there is for it, though import
+ * reads 1 the DOS way, as a brighter foreground (see `applySgr`). The two
+ * directions disagree on purpose: the .ans files in circulation mean
+ * brightness by it, and a terminal shown this export means weight.
+ */
+const SGR_STYLES: ReadonlyArray<[bit: CellStyle, on: number, off: number]> = [
+  [STYLE_BOLD, 1, 22],
+  [STYLE_ITALIC, 3, 23],
+  [STYLE_UNDERLINE, 4, 24],
+  [STYLE_STRIKE, 9, 29],
+];
+
+interface SgrState {
+  fg: ColorRef;
+  bg: ColorRef;
+  style: CellStyle;
+}
+
+const SGR_DEFAULT: SgrState = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE };
+
+/**
+ * The escape that takes the terminal from one state to the next.
+ *
+ * Both colours are always restated, as they always were. A style is only
+ * mentioned when it changes, so a plate with no styles exports exactly as
+ * it did before there were any.
+ */
+function sgrFor(next: SgrState, from: SgrState): string {
   const codes: number[] = [];
-  codes.push(isPaletteIndex(fg) ? (fg < 8 ? 30 + fg : 90 + (fg - 8)) : 39);
-  codes.push(isPaletteIndex(bg) ? (bg < 8 ? 40 + bg : 100 + (bg - 8)) : 49);
+  for (const [bit, on, off] of SGR_STYLES) {
+    if ((next.style & bit) !== (from.style & bit)) codes.push(next.style & bit ? on : off);
+  }
+  codes.push(fgCode(next.fg), bgCode(next.bg));
   return `${ESC}[${codes.join(";")}m`;
 }
 
+function fgCode(fg: ColorRef): number {
+  return isPaletteIndex(fg) ? (fg < 8 ? 30 + fg : 90 + (fg - 8)) : 39;
+}
+
+function bgCode(bg: ColorRef): number {
+  return isPaletteIndex(bg) ? (bg < 8 ? 40 + bg : 100 + (bg - 8)) : 49;
+}
+
+/** Compared as the terminal sees them: Default and Transparent both say 39 and 49. */
+function sameSgr(a: SgrState, b: SgrState): boolean {
+  return fgCode(a.fg) === fgCode(b.fg) && bgCode(a.bg) === bgCode(b.bg) && a.style === b.style;
+}
+
 /**
- * Render a grid as ANSI, emitting an escape only when the colour actually
- * changes. A line that uses no colour emits no escapes at all, and a line
- * that does resets at its end, so the output is safe to `cat`.
+ * Render a grid as ANSI, emitting an escape only when the colour or the
+ * style actually changes. A line that uses neither emits no escapes at
+ * all, and a line that does resets at its end, so the output is safe to
+ * `cat`.
  */
 export function gridToAnsi(grid: Grid): string {
-  const defaultSgr = sgrFor(COLOR_DEFAULT, COLOR_DEFAULT);
   const lines: string[] = [];
 
   for (let y = 0; y < grid.height; y++) {
     let line = "";
     // Every line starts from the terminal's own default state.
-    let active = defaultSgr;
+    let active = SGR_DEFAULT;
     let colored = false;
 
     for (let x = 0; x < grid.width; x++) {
       const cell = getCell(grid, x, y);
       if (cell.char === WIDE_CONT) continue;
 
-      const sgr = sgrFor(cell.fg, cell.bg);
-      if (sgr !== active) {
-        line += sgr;
-        active = sgr;
+      const next = { fg: cell.fg, bg: cell.bg, style: styleOf(cell) };
+      if (!sameSgr(next, active)) {
+        line += sgrFor(next, active);
+        active = next;
         colored = true;
       }
       line += cell.char === EMPTY ? " " : cell.char;
