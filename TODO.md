@@ -5,26 +5,14 @@ likely next", and what is finished moves to [DONE.md](DONE.md).
 
 Always commit changes as you go.
 
+## Notes on layers
+
 ## Open
 
+
+## Parked
+
+- I want to revisit the menu items, are they organized in a way aligns with the GUI and general art applications? Are there any stale or redundant options, or any that should be added. Now is the chance to d oa full sweep, I'm not attached to any of the current menu items.
+- I'm wondering if "Font" settings should be under the document tab. And if grid/splines should be checkboxes on the bar on the left side with icons next to them, rather than hidden in settings. The border outline toggle is redundant with the border style of none, right? And the zoom percentage edit does not justify it's space.
+- Add a ruler to the outside top and outside edge of the canvas area. The top left of the canvas itself should be coordinates 0,0 in the ruler. It should have ticks every cell, with larger ticks every 5 cells, and the numbers shown every 10 cells (0, 10, 20, 30, ...). There should be a line through the ruler that tracks where the mouse is and moves in realtime. Both on the horizontal axis and the vertical axis. The ticks and numbers should be thin/small. The purpose of this feature is to make it easier to eyeball size/measurements. I imagine there is a technical term for the feature I am describing, and I'm just not aware of it. This feature should be added using best conventions even if they do not one-to-one match my description. You get the gist of what it is.
 - Revisit all of the help dialogs, wording.
-- Resize and crop disagree about what a mask does with newly exposed ground.
-  `cropMask` fills with ones so new ground arrives open, and argues the case
-  in a comment: paint laid on a strip that was never part of the stencil's
-  decision should not silently do nothing. `resizeLayer` zero-fills, so the
-  new strip arrives masked out. Widening a 4x2 layer with an all-open mask
-  to 6x2 gives `111100 111100`; cropping to the same size gives `111111
-  111111`. Since nothing on the canvas draws a mask, the brush just stops
-  working at the old right edge with no visible cause.
-- A mask edge that cuts a double-width grapheme in half destroys it in the
-  composite. With a wide glyph on top of `ab` below, a mask that opens only
-  the anchor composites to `" b"`, and one that opens only the continuation
-  cell composites to `"a "`. Neither renders half a glyph, which is the
-  invariant the grid protects, but neither renders the glyph either.
-  `paintCell` already refuses to write a wide glyph across a boundary;
-  applying a mask afterwards is not checked anywhere.
-- Merge down consults the mask but neither `locked` nor `visible`. Merging a
-  hidden layer writes its art into the layer below, where it immediately
-  becomes visible, and a locked layer can be merged away or deleted. Decide
-  whether lock is meant to be a paint lock only -- which is what it is today
-  -- or whether the structural operations should respect it too.
