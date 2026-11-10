@@ -6,6 +6,39 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The View panel is gone, and its three parts went where they belonged.**
+
+  The font went into the Document panel, and into the file. A plate's
+  proportions are the font's -- the same grid at a different cell width
+  is a different picture -- so a plate opened under another font than it
+  was drawn in was wrong with nothing recording what it should have been,
+  which the roadmap had called the gap most likely to cause real loss.
+  The font is part of the plate now, saved at format version 3; the
+  preference is the font a new plate starts with and no more, with
+  _Reset_ to take it and _Make default_ to set it from the plate in hand.
+  A plate saved before opens in the preferred font, which is the one it
+  was being shown in anyway.
+
+  Grid, Guides and Splines went to the foot of the tool column as three
+  toggle buttons under a groove, drawn on the same sixteen-pixel grid as
+  the tools: the same framed sheet three times, with the cell grid ruled
+  across it, the border's place dashed on it, or one construction curve
+  sweeping over it. They read as a family apart from the tools, told
+  apart by what is on the sheet, and the splines toggle is told from the
+  Spline tool by the sheet itself -- the tool is a bare curve with
+  handles. They were checkboxes in the one panel that started folded,
+  which put the three things a drawing session reaches for most behind a
+  click; a toggle beside the tools is where every paint program keeps
+  them. The View menu still has the same three.
+
+  The zoom field went altogether. The status bar reads the zoom out, the
+  View menu steps it, and the wheel and the pinch set it under the
+  pointer; a field for typing a percentage did not justify its row.
+
+  With nothing left in it the panel came out. Its id lives on as
+  "plate" for the Document panel, so a saved column order keeps its
+  place.
+
 - **"All" in the character picker no longer stops the app.** It took a
   few seconds, and not because of the list: scanning eleven thousand
   catalogue entries is milliseconds. The cost was the glyph probe that

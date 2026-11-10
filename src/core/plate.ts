@@ -25,6 +25,7 @@ import { cloneSpline, type Spline } from "@/core/spline";
 import { centerOffset, wrapText } from "@/core/text";
 import { DEFAULT_THEME_ID, getTheme } from "@/core/themes";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
+import { DEFAULT_FONT, type FontSpec } from "@/render/metrics";
 
 /** A horizontal sheet, roughly the proportions of a printed plate. */
 export const DEFAULT_WIDTH = 50;
@@ -71,6 +72,17 @@ export interface Plate {
   caption: TextBlock;
   themeId: string;
   /**
+   * The face the plate is drawn in, with its size, spacing and line
+   * height.
+   *
+   * Part of the document, because a plate's proportions are the font's:
+   * the same grid at a different cell width is a different picture, and
+   * a plate opened under another font than it was drawn in is wrong with
+   * nothing recording what it should have been. The preference is the
+   * font a new plate starts with, and no more.
+   */
+  font: FontSpec;
+  /**
    * The construction lines the plate is composed on.
    *
    * Part of the document rather than a preference, because a guide is a
@@ -86,7 +98,11 @@ export function createTextBlock(): TextBlock {
   return { text: "" };
 }
 
-export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Plate {
+export function createPlate(
+  width = DEFAULT_WIDTH,
+  height = DEFAULT_HEIGHT,
+  font: FontSpec = DEFAULT_FONT,
+): Plate {
   const layer = createLayer(width, height, "Layer 1");
   return {
     width,
@@ -94,6 +110,7 @@ export function createPlate(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT): Pla
     layers: [layer],
     activeLayerId: layer.id,
     ground: { ...getTheme(DEFAULT_THEME_ID).ground, visible: true },
+    font: { ...font },
     border: {
       styleId: DEFAULT_BORDER_STYLE_ID,
       // Wider than it is tall, so the margin reads as even on a grid
@@ -115,6 +132,7 @@ export function clonePlate(plate: Plate): Plate {
     border: { ...plate.border, inset: { ...plate.border.inset } },
     title: { ...plate.title },
     caption: { ...plate.caption },
+    font: { ...plate.font },
     splines: plate.splines.map(cloneSpline),
   };
 }

@@ -103,7 +103,8 @@ test.describe("launching", () => {
     // Every tool, and twelve function keys. The Type tool is the one a
     // fresh document opens with, and it has no options of its own, so the
     // only .tool-buttons on screen are the tools themselves.
-    await expect(window.locator(".tool-button")).toHaveCount(TOOLS.length);
+    await expect(window.locator(".tool-button:not(.view-toggle)")).toHaveCount(TOOLS.length);
+    await expect(window.locator(".view-toggle")).toHaveCount(3);
     await expect(window.locator(".hotkey")).toHaveCount(12);
   });
 });
@@ -295,11 +296,6 @@ test.describe("the panels", () => {
     // the Border panel's controls well past the right edge of the sidebar.
     const { window } = instance;
 
-    // Open everything, so every control in every panel is measured.
-    for (const name of [/^View/]) {
-      await window.getByRole("button", { name }).click();
-    }
-
     const overflowing = await window.evaluate(() => {
       const sidebar = document.querySelector(".sidebar");
       if (!(sidebar instanceof HTMLElement)) return ["no sidebar"];
@@ -319,13 +315,14 @@ test.describe("the panels", () => {
     expect(instance.errors).toEqual([]);
   });
 
-  test("opens the View panel and toggles the grid", async () => {
+  test("toggles the grid from the tool column", async () => {
     const { window } = instance;
+    const grid = window.getByRole("button", { name: "Grid" });
 
-    await window.getByRole("button", { name: /^View/ }).click();
-    await window.getByLabel("Grid").check();
+    await expect(grid).toHaveAttribute("aria-pressed", "false");
+    await grid.click();
 
-    await expect(window.getByLabel("Grid")).toBeChecked();
+    await expect(grid).toHaveAttribute("aria-pressed", "true");
     expect(instance.errors).toEqual([]);
   });
 });

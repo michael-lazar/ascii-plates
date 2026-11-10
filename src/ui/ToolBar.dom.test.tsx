@@ -4,24 +4,28 @@ import { TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
+/** The three view toggles under the tools, in the order they are shown. */
+const VIEW_TOGGLES = ["Grid", "Guides", "Splines"];
+
 describe("ToolBar", () => {
-  it("offers a button for every tool, and nothing else", () => {
+  it("offers a button for every tool and the three view toggles, and nothing else", () => {
     const { store } = renderUI(<ToolBar />);
-    expect(screen.getAllByRole("button")).toHaveLength(TOOLS.length);
+    const count = TOOLS.length + VIEW_TOGGLES.length;
+    expect(screen.getAllByRole("button")).toHaveLength(count);
 
     // The shape style and the nib live on the options bar now. The column
     // holding them was what made it shuffle as tools were switched.
     store.setTool("box");
-    expect(screen.getAllByRole("button")).toHaveLength(TOOLS.length);
+    expect(screen.getAllByRole("button")).toHaveLength(count);
     store.setTool("brush");
-    expect(screen.getAllByRole("button")).toHaveLength(TOOLS.length);
+    expect(screen.getAllByRole("button")).toHaveLength(count);
   });
 
   it("draws every tool, rather than borrowing a font glyph", () => {
     const { container } = renderUI(<ToolBar />);
 
     const buttons = container.querySelectorAll(".tool-button");
-    expect(buttons).toHaveLength(TOOLS.length);
+    expect(buttons).toHaveLength(TOOLS.length + VIEW_TOGGLES.length);
     for (const button of buttons) {
       // An inline SVG, and nothing else: a glyph would depend on the
       // machine having a font that covers it.
@@ -57,7 +61,7 @@ describe("ToolBar", () => {
     // only thing separating two tools was their interior detail. Every
     // icon here has to differ in the pixels themselves.
     const drawn = [...container.querySelectorAll(".tool-button svg")].map((svg) => svg.innerHTML);
-    expect(new Set(drawn).size).toBe(TOOLS.length);
+    expect(new Set(drawn).size).toBe(TOOLS.length + VIEW_TOGGLES.length);
   });
 
   it("marks the active tool as pressed, and only that one", () => {
@@ -65,7 +69,11 @@ describe("ToolBar", () => {
     const pressed = () =>
       screen
         .getAllByRole("button")
-        .filter((button) => button.getAttribute("aria-pressed") === "true");
+        .filter(
+          (button) =>
+            button.getAttribute("aria-pressed") === "true" &&
+            !button.classList.contains("view-toggle"),
+        );
 
     // "type" is the tool a fresh document opens with.
     expect(pressed()).toHaveLength(1);
@@ -73,6 +81,49 @@ describe("ToolBar", () => {
 
     store.setTool("brush");
     expect(pressed()).toHaveLength(1);
+  });
+
+  describe("the view toggles", () => {
+    it("sit under the tools, after a groove, in a group of their own", () => {
+      const { container } = renderUI(<ToolBar />);
+      const groups = container.querySelectorAll(".toolbar-group");
+      expect(groups).toHaveLength(2);
+      expect(groups[0]!.querySelectorAll("button")).toHaveLength(TOOLS.length);
+      expect(
+        [...groups[1]!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")),
+      ).toEqual(VIEW_TOGGLES);
+      expect(container.querySelector(".toolbar-separator")).not.toBeNull();
+    });
+
+    it("show each switch's state, and flip it", async () => {
+      const { store, user } = renderUI(<ToolBar />);
+      const grid = screen.getByRole("button", { name: "Grid" });
+      const guides = screen.getByRole("button", { name: "Guides" });
+      const splines = screen.getByRole("button", { name: "Splines" });
+
+      // Grid starts off; the guides and the splines start on.
+      expect(grid).toHaveAttribute("aria-pressed", "false");
+      expect(guides).toHaveAttribute("aria-pressed", "true");
+      expect(splines).toHaveAttribute("aria-pressed", "true");
+
+      await user.click(grid);
+      expect(store.getState().prefs.showGrid).toBe(true);
+      expect(grid).toHaveAttribute("aria-pressed", "true");
+
+      await user.click(guides);
+      expect(store.getState().prefs.showGuides).toBe(false);
+      await user.click(splines);
+      expect(store.getState().prefs.showSplines).toBe(false);
+    });
+
+    it("leave the active tool alone", async () => {
+      const { store, user } = renderUI(<ToolBar />);
+      store.setTool("brush");
+
+      await user.click(screen.getByRole("button", { name: "Grid" }));
+
+      expect(store.getState().tool).toBe("brush");
+    });
   });
 
   it("selects the tool that was clicked", async () => {

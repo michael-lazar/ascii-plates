@@ -286,7 +286,7 @@ export function CharacterPanel(): React.ReactElement {
 
   // What the font can draw depends only on the family, so the probe and
   // everything it has already answered survive a change of size or zoom.
-  const probe = useMemo(() => createGlyphProbe(prefs.font.family), [prefs.font.family]);
+  const probe = useMemo(() => createGlyphProbe(plate.font.family), [plate.font.family]);
   const names = useMemo(() => nameIndex(catalog), [catalog]);
 
   useEffect(() => {
@@ -495,7 +495,7 @@ export function CharacterPanel(): React.ReactElement {
         onScroll={band.onScroll}
         style={{
           height: GRID_HEIGHT,
-          fontFamily: cssFamily(prefs.font.family),
+          fontFamily: cssFamily(plate.font.family),
           color: brushColor(brush.fg, theme, "fg", plate.ground),
           background: brushColor(brush.bg, theme, "bg", plate.ground),
           // The cell's own two measurements, from the same place the

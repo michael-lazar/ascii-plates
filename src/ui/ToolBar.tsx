@@ -1,6 +1,21 @@
 import { TOOLS, type ToolDef } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { TOOL_ICON } from "@/ui/icons";
+import { TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
+
+/**
+ * What can be drawn over the plate without being part of it, as the
+ * three switches at the foot of the column.
+ *
+ * They were checkboxes in the View panel, which meant the one panel that
+ * started folded held the three things a drawing session reaches for
+ * most. A toggle beside the tools is where every paint program keeps
+ * them, and a column of buttons can take three more without shuffling.
+ */
+const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }> = [
+  { id: "grid", name: "Grid", hint: "Show the cell grid" },
+  { id: "guides", name: "Guides", hint: "Show where the border sits while no rule is drawn" },
+  { id: "splines", name: "Splines", hint: "Show the construction lines under the other tools" },
+];
 
 /**
  * The tooltip for a tool.
@@ -23,8 +38,19 @@ function accelHint(def: ToolDef, index: number): string {
  * took it away altogether. A grid of thirteen buttons cannot do that.
  */
 export function ToolBar(): React.ReactElement {
-  const { tool } = useEditor();
+  const { tool, prefs } = useEditor();
   const store = useStore();
+
+  const shown: Record<ViewToggle, boolean> = {
+    grid: prefs.showGrid,
+    guides: prefs.showGuides,
+    splines: prefs.showSplines,
+  };
+  const toggle: Record<ViewToggle, () => void> = {
+    grid: () => store.toggleGrid(),
+    guides: () => store.toggleGuides(),
+    splines: () => store.toggleSplines(),
+  };
 
   return (
     <div className="toolbar">
@@ -42,6 +68,22 @@ export function ToolBar(): React.ReactElement {
             }}
           >
             {TOOL_ICON[def.id]}
+          </button>
+        ))}
+      </div>
+      <div className="toolbar-separator" />
+      <div className="toolbar-group">
+        {VIEW_TOGGLES.map((def) => (
+          <button
+            key={def.id}
+            type="button"
+            className="tool-button view-toggle"
+            aria-pressed={shown[def.id]}
+            aria-label={def.name}
+            title={`${def.name} — ${def.hint}`}
+            onClick={toggle[def.id]}
+          >
+            {VIEW_ICON[def.id]}
           </button>
         ))}
       </div>

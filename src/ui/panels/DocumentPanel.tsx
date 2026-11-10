@@ -1,8 +1,11 @@
 /**
- * The document: the sheet's size, and the ground under the art.
+ * The document: the sheet's size, the font it is drawn in, and the ground
+ * under the art.
  *
  * Everything here belongs to the file rather than to a layer or a tool.
- * Size is the one thing that is the whole document's; the rest is the
+ * Size and font are the whole document's: the font because the plate's
+ * proportions are the font's, so it is saved with the plate and the
+ * preference is only what a new plate starts with. The rest is the
  * Ground, named for the row it has in the Layers panel, which is where it
  * is shown and hidden. The two panels share the name so that the row that
  * hides a thing and the group that edits it are called the same thing.
@@ -11,10 +14,20 @@
 import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
 import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
 import { getTheme } from "@/core/themes";
+import {
+  MAX_FONT_SIZE,
+  MAX_LETTER_SPACING,
+  MAX_LINE_HEIGHT,
+  MIN_FONT_SIZE,
+  MIN_LETTER_SPACING,
+  MIN_LINE_HEIGHT,
+} from "@/render/metrics";
 import { ColorChooser } from "@/ui/ColorChooser";
 import { useEditor, useStore } from "@/ui/hooks";
+import { REFRESH_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
+import { useSystemFonts } from "@/ui/useSystemFonts";
 
 /** The ground's colours are palette slots: no Default, no Transparent. */
 const NO_EXTRAS: readonly number[] = [];
@@ -23,6 +36,9 @@ export function DocumentPanel(): React.ReactElement {
   const { plate } = useEditor();
   const store = useStore();
   const theme = getTheme(plate.themeId);
+  const { families, problem, refresh } = useSystemFonts();
+  const { font } = plate;
+  const known = families.includes(font.family) ? families : [font.family, ...families];
 
   return (
     // Still "plate" to the layout, so a saved column order keeps its place.
@@ -49,6 +65,114 @@ export function DocumentPanel(): React.ReactElement {
           }}
         />
       </div>
+
+      <fieldset style={{ marginTop: 4 }}>
+        <legend>Font</legend>
+        <div className="row">
+          <select
+            className="grow"
+            aria-label="Font family"
+            value={font.family}
+            onChange={(event) => {
+              store.setFont({ family: event.target.value });
+            }}
+          >
+            {known.map((family) => (
+              <option key={family} value={family}>
+                {family}
+              </option>
+            ))}
+          </select>
+          {/*
+           * Beside the list it refills, rather than a full-width button
+           * below it saying what it does over again.
+           */}
+          {refresh ? (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Refresh installed fonts"
+              title="Read the system's fixed-pitch families again"
+              onClick={refresh}
+            >
+              {REFRESH_ICON}
+            </button>
+          ) : null}
+        </div>
+        {problem === "" ? null : (
+          <div className="row">
+            <span className="muted grow">{problem}</span>
+          </div>
+        )}
+
+        <div className="row">
+          <span className="row-label">Size</span>
+          <NumberField
+            label="Font size"
+            min={MIN_FONT_SIZE}
+            max={MAX_FONT_SIZE}
+            value={font.size}
+            onCommit={(size) => {
+              store.setFont({ size });
+            }}
+          />
+          <span className="row-label">Spacing</span>
+          <NumberField
+            label="Letter spacing"
+            step={0.5}
+            min={MIN_LETTER_SPACING}
+            max={MAX_LETTER_SPACING}
+            value={font.letterSpacing}
+            title="Extra width added to every cell"
+            onCommit={(letterSpacing) => {
+              store.setFont({ letterSpacing });
+            }}
+          />
+        </div>
+
+        <div className="row">
+          <span className="row-label">Line</span>
+          <NumberField
+            label="Line height"
+            step={0.05}
+            min={MIN_LINE_HEIGHT}
+            max={MAX_LINE_HEIGHT}
+            value={font.lineHeight}
+            title="Cell height as a multiple of the font size"
+            onCommit={(lineHeight) => {
+              store.setFont({ lineHeight });
+            }}
+          />
+        </div>
+
+        {/*
+         * The preference is the font a new plate starts with, and these
+         * two are the whole of how it is used: take it, or set it from
+         * what this plate has.
+         */}
+        <div className="row">
+          <button
+            type="button"
+            className="grow"
+            title="Back to the font a new plate starts with"
+            onClick={() => {
+              store.resetFont();
+            }}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            className="grow"
+            title="Start every new plate in this font"
+            onClick={() => {
+              store.makeFontDefault();
+            }}
+          >
+            Make default
+          </button>
+        </div>
+      </fieldset>
 
       <fieldset style={{ marginTop: 4 }}>
         <legend>Ground</legend>

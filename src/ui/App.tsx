@@ -30,7 +30,7 @@ export function App(): React.ReactElement {
   const [dropping, setDropping] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
-  const font = state.prefs.font;
+  const font = state.plate.font;
 
   const actions: MenuActions = useMemo(
     () => ({

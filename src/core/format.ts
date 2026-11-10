@@ -37,6 +37,7 @@ import {
   type SplinePoint,
 } from "@/core/spline";
 import { getTheme } from "@/core/themes";
+import { clampFont, DEFAULT_FONT, type FontSpec } from "@/render/metrics";
 
 export const FORMAT_NAME = "ascii-plates";
 /**
@@ -45,8 +46,18 @@ export const FORMAT_NAME = "ascii-plates";
  * a border with a Show flag and colours of its own, and a title and
  * caption with alignments and colours of their own. All of that still
  * reads; see `deserializeGround` and `deserializeBorder` for how.
+ *
+ * Version 3 put the font in the file. A plate from before it opens in
+ * whatever font the reader is given as the default -- the preference,
+ * which is the font it was being shown in anyway.
  */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
+
+/** What a reader fills in for a file that predates a field. */
+export interface ReadDefaults {
+  /** The font a plate saved before version 3 opens in. */
+  font?: FontSpec;
+}
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -222,6 +233,18 @@ function deserializeInset(raw: unknown, fallback: Inset): Inset {
   return { ...fallback };
 }
 
+/** Read the font, or fall back to the one the reader was given. */
+function deserializeFont(raw: unknown, fallback: FontSpec): FontSpec {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : null;
+  if (!obj) return { ...fallback };
+  return clampFont({
+    family: asString(obj.family, fallback.family),
+    size: asNumber(obj.size, fallback.size),
+    letterSpacing: asNumber(obj.letterSpacing, fallback.letterSpacing),
+    lineHeight: asNumber(obj.lineHeight, fallback.lineHeight),
+  });
+}
+
 /**
  * Read the border.
  *
@@ -296,6 +319,7 @@ export function serializePlate(plate: Plate): string {
     width: plate.width,
     height: plate.height,
     themeId: plate.themeId,
+    font: { ...plate.font },
     ground: { ...plate.ground },
     border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
     title: serializeTextBlock(plate.title),
@@ -309,7 +333,7 @@ export function serializePlate(plate: Plate): string {
 }
 
 /** Parse a .plate file. Throws PlateFormatError on anything unusable. */
-export function deserializePlate(text: string): Plate {
+export function deserializePlate(text: string, readDefaults: ReadDefaults = {}): Plate {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -346,6 +370,7 @@ export function deserializePlate(text: string): Plate {
     border: deserializeBorder(doc.border, defaults.border),
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),
+    font: deserializeFont(doc.font, readDefaults.font ?? DEFAULT_FONT),
     themeId,
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)

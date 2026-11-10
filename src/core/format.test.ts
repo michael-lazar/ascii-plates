@@ -7,6 +7,7 @@ import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
 import { createSpline, SPLINE_REACH, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
+import { DEFAULT_FONT } from "@/render/metrics";
 
 function roundTrip(plate: Plate): Plate {
   return deserializePlate(serializePlate(plate));
@@ -19,6 +20,7 @@ function richPlate(): Plate {
   plate.border = { styleId: "double", inset: { x: 2, y: 1 } };
   plate.title = { text: "The Fall of Troy" };
   plate.caption = { text: "Plate I" };
+  plate.font = { family: "IBM Plex Mono", size: 18, letterSpacing: 0.5, lineHeight: 1.4 };
 
   setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 5, bg: 6 });
   setCell(activeLayer(plate).grid, 4, 2, { char: "\u{1f30a}", fg: 2, bg: COLOR_INHERIT });
@@ -44,7 +46,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(2);
+    expect(doc.version).toBe(3);
     expect(doc.width).toBe(4);
   });
 
@@ -68,6 +70,10 @@ describe("round trip", () => {
 
   it("preserves the border spec", () => {
     expect(roundTrip(richPlate()).border).toEqual(richPlate().border);
+  });
+
+  it("preserves the font", () => {
+    expect(roundTrip(richPlate()).font).toEqual(richPlate().font);
   });
 
   it("preserves the title and caption text", () => {
@@ -204,6 +210,32 @@ describe("deserializePlate tolerance", () => {
 
   it("accepts an older format version", () => {
     expect(() => deserializePlate('{"format":"ascii-plates","version":0}')).not.toThrow();
+  });
+});
+
+/**
+ * Version 2 had no font in the file: the plate was shown in whatever the
+ * preference said. A reader hands that preference in, and the plate opens
+ * as it was being seen.
+ */
+describe("reading a file from before the font was saved", () => {
+  const PREFERRED = { family: "Iosevka", size: 14, letterSpacing: 0, lineHeight: 1.3 };
+
+  it("opens in the font the reader was given", () => {
+    const out = deserializePlate('{"format":"ascii-plates","version":2}', { font: PREFERRED });
+    expect(out.font).toEqual(PREFERRED);
+  });
+
+  it("falls back to the built-in font when the reader gives none", () => {
+    const out = deserializePlate('{"format":"ascii-plates","version":2}');
+    expect(out.font).toEqual(DEFAULT_FONT);
+  });
+
+  it("clamps a saved font to its limits", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":3,"font":{"family":"Menlo","size":9999,"letterSpacing":-99,"lineHeight":0}}',
+    );
+    expect(out.font).toEqual({ family: "Menlo", size: 96, letterSpacing: -4, lineHeight: 0.6 });
   });
 });
 

@@ -232,6 +232,17 @@ a cell painted in it follows the ground wherever the ground goes, and
 exports to ANSI as the terminal's own colour. Choosing a theme sets the
 ground to the theme's pair; after that the ground is yours.
 
+**Grid, Guides and Splines** are the three buttons at the foot of the tool
+column: the cell grid, the dashed outline that shows where the border sits
+while no rule is drawn, and the construction lines. Each is a switch, and
+the View menu has the same three.
+
+**The font** is part of the plate and saved with it, because the plate's
+proportions are the font's: the same grid at a different cell width is a
+different picture. It is set in the Document panel -- family, size,
+spacing and line height -- where _Reset_ goes back to the font a new plate
+starts with and _Make default_ makes this plate's font that one.
+
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker

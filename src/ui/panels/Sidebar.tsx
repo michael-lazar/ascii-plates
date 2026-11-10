@@ -21,14 +21,11 @@ import { DocumentPanel } from "@/ui/panels/DocumentPanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 import { DOCK_TARGET_ATTR } from "@/ui/panels/Panel";
 
-import { ViewPanel } from "@/ui/panels/ViewPanel";
-
 const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   colors: ColorPanel,
   characters: CharacterPanel,
   layers: LayerPanel,
   plate: DocumentPanel,
-  view: ViewPanel,
 };
 
 export function Sidebar(): React.ReactElement {

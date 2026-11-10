@@ -58,7 +58,7 @@ function downloadBlob(blob: Blob, fileName: string): void {
 }
 
 export function newDocument(store: EditorStore): void {
-  const fresh = createPlate();
+  const fresh = createPlate(undefined, undefined, store.getState().prefs.font);
   store.openPlate(fresh, "Untitled", null);
   store.setMessage("New plate");
 }
@@ -72,7 +72,9 @@ export function loadPlateText(
 ): boolean {
   let plate: Plate;
   try {
-    plate = deserializePlate(contents);
+    // A plate saved before the font went into the file opens in the
+    // preferred one, which is the font it was being shown in anyway.
+    plate = deserializePlate(contents, { font: store.getState().prefs.font });
   } catch (error) {
     const reason = error instanceof PlateFormatError ? error.message : "Could not read the file";
     store.setMessage(`${fileName}: ${reason}`);
@@ -95,7 +97,7 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
   const ansi = looksLikeAnsi(contents);
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
 
-  const plate = createPlate(grid.width, grid.height);
+  const plate = createPlate(grid.width, grid.height, store.getState().prefs.font);
   plate.border.styleId = BORDER_NONE_ID;
   // Imported ANSI assumes a dark terminal, which is what it was drawn for.
   if (ansi) plate.themeId = "vga";

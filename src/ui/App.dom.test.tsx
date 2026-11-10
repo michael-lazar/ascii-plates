@@ -39,9 +39,10 @@ describe("App", () => {
     renderUI(<App />);
 
     expect(screen.getByRole("application", { name: "Plate canvas" })).toBeInTheDocument();
-    // "View" also names a menu, so look inside the sidebar.
+    // Looked for inside the sidebar, so a menu of the same name cannot
+    // stand in for a panel.
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
-    for (const panel of ["Colors", "Characters", "Layers", "Document", "View"]) {
+    for (const panel of ["Colors", "Characters", "Layers", "Document"]) {
       // Exactly, because the panel's float button is named after it too.
       expect(sidebar.getByRole("button", { name: panel })).toBeInTheDocument();
     }

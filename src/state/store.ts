@@ -71,14 +71,7 @@ import {
 import { getTheme } from "@/core/themes";
 import { textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
-import {
-  clampFont,
-  clampZoom,
-  DEFAULT_FONT,
-  type FontSpec,
-  type Viewport,
-  zoomAt,
-} from "@/render/metrics";
+import { clampFont, clampZoom, type FontSpec, type Viewport, zoomAt } from "@/render/metrics";
 import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import {
@@ -384,7 +377,7 @@ export class EditorStore {
     this.state = {
       ...initialState(this.state.prefs),
       viewport: this.state.viewport,
-      plate: createPlate(width, height),
+      plate: createPlate(width, height, this.state.prefs.font),
     };
     this.emit();
   }
@@ -1082,13 +1075,28 @@ export class EditorStore {
     });
   }
 
+  /**
+   * Change the plate's font.
+   *
+   * The plate's, not the preference's: the font is part of the document,
+   * because the plate's proportions are the font's. Not an undo step,
+   * like the theme -- a view-level choice that is trivial to change back.
+   */
   setFont(patch: Partial<FontSpec>): void {
-    this.updatePrefs({ font: clampFont({ ...this.state.prefs.font, ...patch }) });
+    this.restructureShallow(() => ({
+      ...this.state.plate,
+      font: clampFont({ ...this.state.plate.font, ...patch }),
+    }));
   }
 
-  /** Back to the default family, size, spacing and line height. */
+  /** Back to the font a new plate starts with. */
   resetFont(): void {
-    this.updatePrefs({ font: { ...DEFAULT_FONT } });
+    this.setFont(this.state.prefs.font);
+  }
+
+  /** Make this plate's font the one every new plate starts with. */
+  makeFontDefault(): void {
+    this.updatePrefs({ font: { ...this.state.plate.font } });
   }
 
   toggleGrid(): void {

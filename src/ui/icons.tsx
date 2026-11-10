@@ -436,6 +436,88 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
 ) as Record<ToolId, React.ReactElement>;
 
 /**
+ * The three things that can be drawn over the plate without being part
+ * of it: the cell grid, the border guide and the splines. They sit at the
+ * foot of the tool column as toggles, and each is drawn as the sheet with
+ * that one thing on it -- the same framed sheet three times, so they read
+ * as a family apart from the tools, told apart by what is on the sheet.
+ *
+ * Grid versus Guides, resolved on mass: the grid is lines right across
+ * the sheet, the guide is one dashed rectangle inside it. Splines versus
+ * the Spline tool, resolved on the sheet: the tool is a bare curve with
+ * handles, this is a curve on a page and has none.
+ */
+export type ViewToggle = "grid" | "guides" | "splines";
+
+const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
+  /** A sheet ruled into cells: two verticals and two horizontals. */
+  grid: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KDDDDDDDDDDDDK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KDDDDDDDDDDDDK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KLLLDLLLLDLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /** A sheet with the border's place marked on it in dashes. */
+  guides: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLKKLKKLKKLLK.",
+    ".KLLKLLLLLLKLLK.",
+    ".KLLKLLLLLLKLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLKLLLLLLKLLK.",
+    ".KLLKLLLLLLKLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLKKLKKLKKLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * A sheet with one construction curve sweeping across it: a pink band
+   * three wide with its keyline along the upper edge, so it has the mass
+   * to read at a glance where a hairline across the sheet did not.
+   */
+  splines: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLLLLLLLLKKPK.",
+    ".KLLLLLLLLKPPPK.",
+    ".KLLLLLLLKPPPLK.",
+    ".KLLLLLKKPPPLLK.",
+    ".KLLLLKPPPPLLLK.",
+    ".KLLLKPPPPLLLLK.",
+    ".KLLKPPPPLLLLLK.",
+    ".KLKPPPPLLLLLLK.",
+    ".KKPPPPLLLLLLLK.",
+    ".KPPPPLLLLLLLLK.",
+    ".KPPLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+};
+
+export const VIEW_ICON: Record<ViewToggle, React.ReactElement> = Object.fromEntries(
+  Object.entries(VIEW_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
+) as Record<ViewToggle, React.ReactElement>;
+
+/**
  * The two shape styles, as the shape itself.
  *
  * The only difference the tool makes is whether the inside is written, so

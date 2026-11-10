@@ -85,7 +85,7 @@ export function CanvasView(): React.ReactElement {
       const rect = canvas.getBoundingClientRect();
       const px = event.clientX - rect.left;
       const py = event.clientY - rect.top;
-      const metrics = measureCell(prefs.font, canvas.getContext("2d"));
+      const metrics = measureCell(plate.font, canvas.getContext("2d"));
       return {
         cell: pixelToCell(px, py, metrics, viewport),
         px,
@@ -98,7 +98,7 @@ export function CanvasView(): React.ReactElement {
         metrics,
       };
     },
-    [prefs.font, viewport],
+    [plate.font, viewport],
   );
 
   /**
@@ -186,7 +186,7 @@ export function CanvasView(): React.ReactElement {
     const { width, height } = sizeRef.current;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    const metrics = measureCell(prefs.font, ctx);
+    const metrics = measureCell(plate.font, ctx);
     const theme = getTheme(plate.themeId);
     // The outline stands in for the rule whenever the rule is not drawn:
     // because the border is set to none, or because the whole ground is
@@ -375,22 +375,22 @@ export function CanvasView(): React.ReactElement {
     (maxZoom: number) => {
       const { width, height } = sizeRef.current;
       if (width === 0) return;
-      const metrics = measureCell(prefs.font, canvasRef.current?.getContext("2d") ?? null);
+      const metrics = measureCell(plate.font, canvasRef.current?.getContext("2d") ?? null);
       const zoom = Math.min(maxZoom, fitZoom(plate.width, plate.height, metrics, width, height));
       store.setViewport(centerViewport(plate.width, plate.height, metrics, zoom, width, height));
     },
-    [plate.width, plate.height, prefs.font, store],
+    [plate.width, plate.height, plate.font, store],
   );
 
   /** Put the plate in the middle of the window without changing the zoom. */
   const centerInWindow = useCallback(() => {
     const { width, height } = sizeRef.current;
     if (width === 0) return;
-    const metrics = measureCell(prefs.font, canvasRef.current?.getContext("2d") ?? null);
+    const metrics = measureCell(plate.font, canvasRef.current?.getContext("2d") ?? null);
     store.setViewport(
       centerViewport(plate.width, plate.height, metrics, state.viewport.zoom, width, height),
     );
-  }, [plate.width, plate.height, prefs.font, state.viewport.zoom, store]);
+  }, [plate.width, plate.height, plate.font, state.viewport.zoom, store]);
 
   // Fit the plate into view the first time, and whenever a new one is opened.
   const fittedFor = useRef("");
