@@ -6,6 +6,30 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Canvas Size… in the Plate menu.** The same two numbers the Document
+  panel holds, in a sheet of their own, so the size can be changed with
+  the panel folded or scrolled away. The fields are a draft until Resize
+  or Return; Cancel, the close button and Escape leave the plate alone;
+  a number past the limits is clamped rather than refused with a
+  tooltip. The note under the fields says the one thing two numbers do
+  not: the art stays anchored top-left, and room on the left or the top
+  is the crop tool's to add.
+
+- **The canvas follows the display's density.** Moving the window to a
+  screen of a different pixel ratio -- unplugging an external monitor,
+  shutting a lid with one attached -- left the plate drawn small in the
+  top-left corner with the stale picture around it until a resize
+  happened to fix it. A ResizeObserver never fires for that: the element
+  is the same size in CSS pixels, only the ratio under it changed, so
+  every draw painted at the new ratio into a backing store sized for the
+  old one. Every draw checks the store against the ratio now, and a
+  media query on the current ratio redraws the moment it changes.
+
+- **The spline tool starts straight.** Most guides are the centre line, a
+  third or a diagonal; a curve is the exception and one click on the
+  bar, where a straight line from a tool that started curved was a
+  correction at the start of every guide.
+
 - **The sheet is a layer, and Default means the ground.** Two asks that
   turned out to be one: seeing which cells a layer has painted, and giving
   the border and the lettering a place in the stack where everything else
