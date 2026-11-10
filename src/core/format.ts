@@ -31,6 +31,7 @@ import {
   clampReach,
   clampTension,
   createSpline,
+  DEFAULT_TENSION,
   MIN_SPLINE_POINTS,
   type Spline,
   type SplinePoint,
@@ -280,7 +281,11 @@ function deserializeSpline(raw: unknown): Spline | null {
   }
   if (points.length < MIN_SPLINE_POINTS) return null;
 
-  return createSpline(points, asBool(obj.closed, false), clampTension(asNumber(obj.tension, 1)));
+  return createSpline(
+    points,
+    asBool(obj.closed, false),
+    clampTension(asNumber(obj.tension, DEFAULT_TENSION)),
+  );
 }
 
 export function serializePlate(plate: Plate): string {

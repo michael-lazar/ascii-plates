@@ -3,6 +3,7 @@ import {
   cellToView,
   createSpline,
   curveAt,
+  DEFAULT_TENSION,
   insertPoint,
   movePoint,
   pointAt,
@@ -61,7 +62,7 @@ describe("createSpline", () => {
 
   it("clamps a tension from anywhere else into range", () => {
     expect(createSpline([at(0, 0), at(1, 1)], false, -3).tension).toBe(0);
-    expect(createSpline([at(0, 0), at(1, 1)], false, Number.NaN).tension).toBe(1);
+    expect(createSpline([at(0, 0), at(1, 1)], false, Number.NaN).tension).toBe(DEFAULT_TENSION);
   });
 });
 
@@ -122,7 +123,7 @@ describe("splinePolyline", () => {
     });
     // Measured in a square view, so the circle is a circle in cells too.
     const square: GridView = { cellWidth: 10, cellHeight: 10, offsetX: 0, offsetY: 0 };
-    const samples = splinePolyline(createSpline(points, true), square);
+    const samples = splinePolyline(createSpline(points, true, 1), square);
 
     /** The worst radial error within half a span of the given control point. */
     const errorNear = (index: number) => {
@@ -142,8 +143,13 @@ describe("splinePolyline", () => {
   });
 
   it("kinks at a corner and sweeps past the same point without one", () => {
-    const smooth = splinePolyline(createSpline([at(1, 6), at(8, 1), at(15, 6)]), VIEW);
-    const kinked = splinePolyline(createSpline([at(1, 6), at(8, 1, true), at(15, 6)]), VIEW);
+    // Curved on purpose: the default is straight, and a straight guide
+    // has nothing to kink.
+    const smooth = splinePolyline(createSpline([at(1, 6), at(8, 1), at(15, 6)], false, 1), VIEW);
+    const kinked = splinePolyline(
+      createSpline([at(1, 6), at(8, 1, true), at(15, 6)], false, 1),
+      VIEW,
+    );
 
     // Both still go through the middle point; only the shape around it differs.
     expect(passesThrough(smooth, 8, 1)).toBe(true);
@@ -204,8 +210,8 @@ describe("splineTail", () => {
   });
 
   it("begins at a corner, which is where the curve breaks", () => {
-    const kinked = createSpline([at(1, 1), at(5, 3, true)]);
-    const smooth = createSpline([at(1, 1), at(5, 3)]);
+    const kinked = createSpline([at(1, 1), at(5, 3, true)], false, 1);
+    const smooth = createSpline([at(1, 1), at(5, 3)], false, 1);
     const to = { x: 9, y: 1 };
     // Past a corner the stretch is a plain run of two, so it is straight.
     for (const sample of splineTail(kinked, to, VIEW)) {

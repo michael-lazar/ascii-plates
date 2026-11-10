@@ -395,13 +395,17 @@ describe("the spline bar", () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
 
-    const straight = screen.getByRole("button", { name: "Straight" });
-    expect(screen.getByRole("button", { name: "Smooth" })).toHaveAttribute("aria-pressed", "true");
+    const smooth = screen.getByRole("button", { name: "Smooth" });
+    // Straight to begin with: most guides are the centre line or a third.
+    expect(screen.getByRole("button", { name: "Straight" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
-    await user.click(straight);
-    expect(straight).toHaveAttribute("aria-pressed", "true");
+    await user.click(smooth);
+    expect(smooth).toHaveAttribute("aria-pressed", "true");
     // Remembered for the next guide drawn, not only for the selected one.
-    expect(store.getState().splineTension).toBe(0);
+    expect(store.getState().splineTension).toBe(1);
   });
 
   it("only offers to close a path with enough points to close", async () => {

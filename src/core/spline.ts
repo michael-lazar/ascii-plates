@@ -84,7 +84,13 @@ export const TENSIONS: readonly TensionPreset[] = [
   { name: "Smooth", value: 1, hint: "An ordinary curve" },
 ];
 
-export const DEFAULT_TENSION = 1;
+/**
+ * Straight, because that is what most guides are: the centre line, the
+ * thirds, a diagonal. A curve is the exception, and asking for it is one
+ * click on the bar; asking for a straight line when the tool started
+ * curved meant every guide began with a correction.
+ */
+export const DEFAULT_TENSION = 0;
 
 /** Ids are sequential rather than random, so a test can predict them. */
 let nextSplineSeq = 1;
