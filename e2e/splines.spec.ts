@@ -81,10 +81,11 @@ test.describe("splines", () => {
     const { window } = instance;
     await drawGuide();
 
-    // The curve controls are live, with the default preset chosen.
+    // The curve controls are live, with the default preset -- Straight,
+    // the first of the three -- chosen.
     const curve = window.locator('.tool-options-group[aria-labelledby="curve-label"] button');
     await expect(curve).toHaveCount(3);
-    await expect(curve.nth(2)).toHaveAttribute("aria-pressed", "true");
+    await expect(curve.nth(0)).toHaveAttribute("aria-pressed", "true");
 
     // Closing the path is only offered once there is a path to close.
     const path = window.locator('.tool-options-group[aria-labelledby="path-label"] button');
