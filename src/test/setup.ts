@@ -78,6 +78,7 @@ const RECORDED = [
   "setTransform",
   "scale",
   "translate",
+  "rotate",
   "closePath",
   "fill",
   "rect",

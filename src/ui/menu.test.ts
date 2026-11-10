@@ -190,6 +190,19 @@ describe("menu state", () => {
     expect(find(on, "Show Ground")).toMatchObject({ type: "checkbox", checked: true });
   });
 
+  it("puts the rulers on Cmd+R, and moves the development reload out of their way", () => {
+    const template = menuTemplate({ ...ctx, isDev: true });
+    expect(find(template, "Rulers")).toMatchObject({
+      type: "checkbox",
+      checked: true,
+      command: "toggleRulers",
+      accelerator: "CmdOrCtrl+R",
+    });
+    const view = template.find((m) => m.label === "View")!;
+    const reload = view.submenu!.find((item) => item.role === "reload");
+    expect(reload?.accelerator).toBe("CmdOrCtrl+Shift+R");
+  });
+
   it("draws the paste mode as radios, one of them chosen", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, pasteMode: "over" } });
     expect(find(template, "Transparent")).toMatchObject({ type: "radio", checked: false });

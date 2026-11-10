@@ -35,6 +35,7 @@ export interface MenuState {
   showGrid: boolean;
   showGuides: boolean;
   showSplines: boolean;
+  showRulers: boolean;
   groundVisible: boolean;
   pasteMode: "transparent" | "over" | "under";
   /** A file on disk, with changes since it was saved. */
@@ -45,6 +46,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showGrid: false,
   showGuides: true,
   showSplines: true,
+  showRulers: true,
   groundVisible: true,
   pasteMode: "transparent",
   canRevert: false,
@@ -193,10 +195,11 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Actual Size", accelerator: "CmdOrCtrl+0", command: "zoomReset" },
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
-      // The same three switches as the foot of the tool column.
+      // The same four switches as the foot of the tool column.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
+      checkbox("Rulers", state.showRulers, "toggleRulers", "CmdOrCtrl+R"),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu
@@ -211,7 +214,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // supplies the only one there, and the template supplies the only one
       // everywhere else, where nothing is inserted and F11 is the custom.
       ...(isMac ? [] : [separator, { role: "togglefullscreen" }]),
-      ...(isDev ? [separator, { role: "reload" }, { role: "toggleDevTools" }] : []),
+      // Reload moves to the shifted chord in development: its own default is
+      // the rulers' Cmd+R, which every drawing program gives the rulers.
+      ...(isDev
+        ? [
+            separator,
+            { role: "reload", accelerator: "CmdOrCtrl+Shift+R" },
+            { role: "toggleDevTools" },
+          ]
+        : []),
     ],
   };
 

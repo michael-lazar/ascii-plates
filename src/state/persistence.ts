@@ -25,6 +25,7 @@ export function defaultPreferences(): Preferences {
     showGrid: false,
     showGuides: true,
     showSplines: true,
+    showRulers: true,
     hotkeySets: sets,
     activeHotkeySetId: sets[0]!.id,
     recentChars: [],
@@ -134,6 +135,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
     showSplines: typeof obj.showSplines === "boolean" ? obj.showSplines : defaults.showSplines,
+    showRulers: typeof obj.showRulers === "boolean" ? obj.showRulers : defaults.showRulers,
     hotkeySets,
     activeHotkeySetId: hotkeySets[Math.max(0, activeIndex)]?.id ?? hotkeySets[0]!.id,
     recentChars: Array.isArray(obj.recentChars)

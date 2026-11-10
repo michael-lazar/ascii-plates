@@ -436,18 +436,19 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
 ) as Record<ToolId, React.ReactElement>;
 
 /**
- * The three things that can be drawn over the plate without being part
- * of it: the cell grid, the border guide and the splines. They sit at the
- * foot of the tool column as toggles, and each is drawn as the sheet with
- * that one thing on it -- the same framed sheet three times, so they read
- * as a family apart from the tools, told apart by what is on the sheet.
+ * The things that can be drawn over the plate or around it without being
+ * part of it: the cell grid, the border guide, the splines and the
+ * rulers. They sit at the foot of the tool column as toggles, and each is
+ * drawn as the sheet with that one thing on it -- the same framed sheet
+ * each time, so they read as a family apart from the tools, told apart by
+ * what is on the sheet.
  *
  * Grid versus Guides, resolved on mass: the grid is lines right across
  * the sheet, the guide is one dashed rectangle inside it. Splines versus
  * the Spline tool, resolved on the sheet: the tool is a bare curve with
  * handles, this is a curve on a page and has none.
  */
-export type ViewToggle = "grid" | "guides" | "splines";
+export type ViewToggle = "grid" | "guides" | "splines" | "rulers";
 
 const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
   /** A sheet ruled into cells: two verticals and two horizontals. */
@@ -508,6 +509,28 @@ const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
     ".KKPPPPLLLLLLLK.",
     ".KPPPPLLLLLLLLK.",
     ".KPPLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * The sheet with a ruler along its top and left, ticked as the real
+   * ones are: short, with a longer one every other.
+   */
+  rulers: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KWWWWWWKWWWKWK.",
+    ".KWWWWKWKWKWKWK.",
+    ".KWWKKKKKKKKKKK.",
+    ".KWWKLLLLLLLLLK.",
+    ".KWKKLLLLLLLLLK.",
+    ".KWWKLLLLLLLLLK.",
+    ".KKKKLLLLLLLLLK.",
+    ".KWWKLLLLLLLLLK.",
+    ".KWKKLLLLLLLLLK.",
+    ".KWWKLLLLLLLLLK.",
+    ".KKKKLLLLLLLLLK.",
+    ".KWWKLLLLLLLLLK.",
     ".KKKKKKKKKKKKKK.",
     "................",
   ],

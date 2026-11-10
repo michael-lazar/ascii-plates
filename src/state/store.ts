@@ -72,6 +72,7 @@ import { getTheme } from "@/core/themes";
 import { textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
 import { clampFont, clampZoom, type FontSpec, type Viewport, zoomAt } from "@/render/metrics";
+import { RULER_SIZE } from "@/render/rulers";
 import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import {
@@ -1109,6 +1110,21 @@ export class EditorStore {
 
   toggleSplines(): void {
     this.updatePrefs({ showSplines: !this.state.prefs.showSplines });
+  }
+
+  /**
+   * Show or hide the rulers, and leave the art where it was on screen.
+   *
+   * The rulers take their room out of the canvas's top and left, so the
+   * canvas moves under the plate by a ruler's width each way. The view is
+   * moved back by the same amount, or every toggle would nudge the plate
+   * down and to the right and back again.
+   */
+  toggleRulers(): void {
+    const showRulers = !this.state.prefs.showRulers;
+    const shift = showRulers ? -RULER_SIZE : RULER_SIZE;
+    this.updatePrefs({ showRulers });
+    this.panBy(shift, shift);
   }
 
   // ---------------------------------------------------------------- splines

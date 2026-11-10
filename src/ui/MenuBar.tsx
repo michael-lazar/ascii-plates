@@ -330,7 +330,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
-        // The same three switches as the foot of the tool column.
+        // The same four switches as the foot of the tool column.
         {
           label: "Grid",
           shortcut: `${ACCEL}+'`,
@@ -352,6 +352,14 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           checked: state.prefs.showSplines,
           run: () => {
             store.toggleSplines();
+          },
+        },
+        {
+          label: "Rulers",
+          shortcut: `${ACCEL}+R`,
+          checked: state.prefs.showRulers,
+          run: () => {
+            store.toggleRulers();
           },
         },
       ],

@@ -143,8 +143,9 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.setViewport({ ...state.viewport, zoom: 1 });
             return;
-          // The two switches the native menu also binds, so the web build
-          // has them too.
+          // The switches the native menu also binds, so the web build has
+          // them too. Cmd+R is the browser's reload as well, which is why
+          // it has to be prevented here rather than left to fall through.
           case "'":
             event.preventDefault();
             store.toggleGrid();
@@ -152,6 +153,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case ";":
             event.preventDefault();
             store.toggleGuides();
+            return;
+          case "r":
+            event.preventDefault();
+            store.toggleRulers();
             return;
           // Layer order, on the brackets every paint program uses for it.
           case "]":
