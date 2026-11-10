@@ -73,13 +73,11 @@ describe("App", () => {
     expect(order).toEqual(["workspace", "hotkeybar", "statusbar"]);
   });
 
-  it("runs the options bar over the tool column from an empty head", () => {
+  it("opens the workspace with the options bar, ahead of the tools, the canvas and the panels", () => {
     renderUI(<App />);
     const workspace = document.querySelector(".workspace") as HTMLElement;
 
-    const [first, second] = [...workspace.children].map((child) => child.className);
-    expect([first, second]).toEqual(["tool-options-lead", "tool-options"]);
-    expect(workspace.querySelector(".tool-options-lead")?.childElementCount).toBe(0);
+    expect(workspace.firstElementChild).toHaveClass("tool-options");
   });
 
   describe("in the browser", () => {

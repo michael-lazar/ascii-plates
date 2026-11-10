@@ -13,11 +13,12 @@ pending, so nothing here needs reading before picking something up.
   application menu already has the system's own About panel, which says
   the same things, so Help is left alone there.
 
-  The options bar now runs over the tool column as well as the canvas, so
-  the tools start under it instead of in the window's corner. Its first
-  cell is empty and only carries the rule on, which keeps what the bar
-  says flush with the canvas edge. An app icon sat in that cell for a
-  while, and came out again: the bar read better as one strip.
+  The options bar now runs the full width of the window, over the tools,
+  the canvas and the panels, as Photoshop, Affinity and Krita have it, so
+  everything under it starts on one line and the tools no longer run up
+  into the window's corner. It got there by way of an app icon over the
+  tool column and then an empty head there; six layouts were mocked up
+  from screenshots of the real window before settling on this one.
 
 - **Type and Crop icons redrawn.** The type icon leaned: a bold A on
   the left and a thin blue caret on the right, unequal in weight and

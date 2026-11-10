@@ -209,7 +209,7 @@ body {
   flex: 1 1 auto;
   display: grid;
   grid-template:
-    "lead options sidebar" auto
+    "options options options" auto
     "tools canvas sidebar" minmax(0, 1fr)
     / auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -275,18 +275,9 @@ body {
   border-bottom: 1px solid var(--chrome-light);
 }
 
-/*
- * The options bar's head, over the tool column: empty, with the bar's rule
- * carried along under it, so the two read as one strip.
- */
-.tool-options-lead {
-  grid-area: lead;
-  border-bottom: 1px solid var(--chrome-shadow);
-}
-
 /* --- the options bar ---------------------------------------------------
  *
- * The strip above the tools and the canvas, where everything a tool can
+ * The strip across the top of the window, where everything a tool can
  * be adjusted by lives. It is one height whatever is in it: a tool with
  * no options still names itself, so the canvas below never shifts up or
  * down as tools are switched.
