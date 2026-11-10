@@ -388,15 +388,43 @@ function drawChecker(
 
   ctx.fillStyle = checkerTone(paper);
   for (let y = range.y0; y <= range.y1; y++) {
-    const [upperTop, upperHeight] = snapY(geom, y, y + 0.5);
-    const [lowerTop, lowerHeight] = snapY(geom, y + 0.5, y + 1);
-    for (let x = range.x0; x <= range.x1; x++) {
-      const [leftX, leftW] = snapX(geom, x, x + 0.5);
-      const [rightX, rightW] = snapX(geom, x + 0.5, x + 1);
-      ctx.fillRect(leftX, upperTop, leftW, upperHeight);
-      ctx.fillRect(rightX, lowerTop, rightW, lowerHeight);
-    }
+    for (let x = range.x0; x <= range.x1; x++) fillCheckerSquares(ctx, x, y, geom);
   }
+}
+
+/**
+ * The two darker quarters of one cell's checker. The fill style is the
+ * caller's: the whole-range pass sets it once, and a preview setting it
+ * per cell is drawing a handful.
+ */
+function fillCheckerSquares(ctx: Canvas2D, x: number, y: number, geom: CellGeometry): void {
+  const [upperTop, upperHeight] = snapY(geom, y, y + 0.5);
+  const [lowerTop, lowerHeight] = snapY(geom, y + 0.5, y + 1);
+  const [leftX, leftW] = snapX(geom, x, x + 0.5);
+  const [rightX, rightW] = snapX(geom, x + 0.5, x + 1);
+  ctx.fillRect(leftX, upperTop, leftW, upperHeight);
+  ctx.fillRect(rightX, lowerTop, rightW, lowerHeight);
+}
+
+/**
+ * One cell of checker, both tones, as the scene draws it where the paper
+ * is hidden. For a preview repainting a cell whose background is going to
+ * stay transparent: what the composite will leave there is the checker,
+ * so that is what the preview has to show.
+ */
+export function fillCheckerCell(
+  ctx: Canvas2D,
+  x: number,
+  y: number,
+  geom: CellGeometry,
+  paper: string,
+): void {
+  const [left, width] = snapX(geom, x, x + 1);
+  const [top, height] = snapY(geom, y, y + 1);
+  ctx.fillStyle = paper;
+  ctx.fillRect(left, top, width, height);
+  ctx.fillStyle = checkerTone(paper);
+  fillCheckerSquares(ctx, x, y, geom);
 }
 
 /**

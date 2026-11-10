@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_INHERIT } from "@/core/colors";
+import { COLOR_INHERIT, checkerTone } from "@/core/colors";
 import type { Cell } from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
@@ -260,6 +260,48 @@ describe("drawSplines", () => {
     expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(0);
     // The point is still shown, so the press that placed it had an effect.
     expect(ctx.calls.filter((c) => c.op === "fillRect")).toHaveLength(1);
+  });
+});
+
+/**
+ * What a ghosted cell stands on.
+ *
+ * The preview repaints the cell's background before the glyph, so what it
+ * paints has to be what the composite will leave there. Over a hidden
+ * ground that is the checker, not the paper the checker stands in for.
+ */
+describe("drawToolCursor backgrounds", () => {
+  function ghost(bg: number, underBg: number): Recorder {
+    const ctx = new Recorder();
+    const cell: Cell = { char: "a", fg: 1, bg };
+    const under: Cell = { char: "", fg: COLOR_INHERIT, bg: underBg };
+    const cursor: ToolCursor = {
+      x: 2,
+      y: 1,
+      span: 1,
+      cell,
+      nib: SINGLE_CELL,
+      phase: EMPTY_PHASE,
+    };
+    drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
+    return ctx;
+  }
+
+  it("paints a cell's own background flat", () => {
+    const fills = ghost(2, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
+    expect(fills).toHaveLength(1);
+    expect(fills[0]!.style).toBe(getTheme("ink").palette[2]);
+  });
+
+  it("draws the checker under a cell that stays transparent", () => {
+    const theme = getTheme("ink");
+    const paper = theme.palette[theme.ground.bg]!;
+    const fills = ghost(COLOR_INHERIT, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
+    // The paper tone across the cell, then the two darker quarters.
+    expect(fills).toHaveLength(3);
+    expect(fills[0]!.style).toBe(paper);
+    expect(fills[1]!.style).toBe(checkerTone(paper));
+    expect(fills[2]!.style).toBe(checkerTone(paper));
   });
 });
 
