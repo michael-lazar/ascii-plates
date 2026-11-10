@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { COLOR_INHERIT, resolveColor } from "@/core/colors";
+import type { CellStyle } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
 import { getTheme } from "@/core/themes";
@@ -7,6 +8,7 @@ import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/ren
 import type { DragState, Point } from "@/state/types";
 import { TOOLS } from "@/state/types";
 import { useEditor } from "@/ui/hooks";
+import { describeStyle, textStyleVars } from "@/ui/textStyle";
 
 /**
  * Hold a readout to the width of the longest thing it will ever say.
@@ -63,15 +65,22 @@ const CHAR_MARGIN = 2;
  *
  * Measured against the element's own computed font rather than against
  * the stylesheet written out a second time here, and remeasured only
- * when the character changes.
+ * when the character or its style changes.
  */
-function useGlyphSeat(char: string): {
+function useGlyphSeat(
+  char: string,
+  cellStyle: CellStyle,
+): {
   ref: React.RefObject<HTMLSpanElement | null>;
   seat: GlyphSeat;
 } {
   const ref = useRef<HTMLSpanElement>(null);
   const [seat, setSeat] = useState<GlyphSeat>(GLYPH_SEAT_AS_IS);
 
+  // The style is never read here: it reaches the element through CSS, and
+  // the effect reads the result back off the element's computed font. It
+  // is a dependency so that a change of style is remeasured all the same.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) {
@@ -80,11 +89,12 @@ function useGlyphSeat(char: string): {
     }
     const style = getComputedStyle(element);
     const size = Number.parseFloat(style.fontSize);
-    const glyph = measureGlyph(char, size, style.fontFamily);
+    const face = `${style.fontStyle} ${style.fontWeight} `;
+    const glyph = measureGlyph(char, size, style.fontFamily, face);
     const height = element.parentElement?.clientHeight ?? 0;
     // The span is set at `line-height: 1`, so its line box is the size.
     setSeat(glyph && height > 0 ? seatGlyph(glyph, size, height, CHAR_MARGIN) : GLYPH_SEAT_AS_IS);
-  }, [char]);
+  }, [char, cellStyle]);
 
   return { ref, seat };
 }
@@ -135,7 +145,8 @@ export function StatusBar(): React.ReactElement {
   const layer = activeLayer(plate);
   const point = hover ?? cursor;
   const tool = TOOLS.find((t) => t.id === state.tool);
-  const glyph = useGlyphSeat(brush.char);
+  const glyph = useGlyphSeat(brush.char, brush.style);
+  const styled = describeStyle(brush.style);
   /*
    * The crop frame outranks the selection in this cell, the way a marquee
    * being dragged outranks the selection it is on its way to replacing:
@@ -192,7 +203,11 @@ export function StatusBar(): React.ReactElement {
        * but invisible on mid grey. A white field is the one backdrop they
        * are all drawn to be legible against.
        */}
-      <div className="status-cell center mono" title="Current character" style={pinned(4)}>
+      <div
+        className="status-cell center mono"
+        title={styled ? `Current character, ${styled}` : "Current character"}
+        style={{ ...pinned(4), ...textStyleVars(brush.style) }}
+      >
         {brush.char === "" ? (
           <span className="muted">none</span>
         ) : (

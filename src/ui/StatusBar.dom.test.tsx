@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { TOOLS } from "@/state/types";
@@ -103,6 +104,17 @@ describe("StatusBar", () => {
 
     store.setBrushColor("fg", 3);
     expect(cell()).toHaveTextContent("");
+  });
+
+  it("sets the current character in the brush's style, and names it", () => {
+    const { store } = renderUI(<StatusBar />);
+    store.setBrushStyle(STYLE_BOLD | STYLE_UNDERLINE);
+    const cell = screen.getByTitle("Current character, bold and underline");
+    expect(cell.style.getPropertyValue("--glyph-weight")).toBe("bold");
+    expect(cell.style.getPropertyValue("--glyph-line")).toBe("underline");
+
+    store.setBrushStyle(0);
+    expect(screen.getByTitle("Current character")).toBeInTheDocument();
   });
 
   it("shows the current character on white, and says so when there is none", () => {

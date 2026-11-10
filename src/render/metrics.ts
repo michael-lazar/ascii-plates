@@ -146,12 +146,19 @@ export interface GlyphBox {
  * the engine does not report the bounding box; callers then leave the
  * glyph alone rather than move it on a guess.
  */
-export function measureGlyph(char: string, fontSize: number, fontFamily: string): GlyphBox | null {
+export function measureGlyph(
+  char: string,
+  fontSize: number,
+  fontFamily: string,
+  face = "",
+): GlyphBox | null {
   if (char === "") return null;
   const ctx = measuringContext();
   if (!ctx) return null;
 
-  ctx.font = `${fontSize}px ${fontFamily}`;
+  // `face` is whatever goes ahead of the size -- "italic bold " -- since a
+  // slanted or heavier cut is not always the same height as the upright.
+  ctx.font = `${face}${fontSize}px ${fontFamily}`;
   const m = ctx.measureText(char);
   const box = {
     ascent: m.actualBoundingBoxAscent,

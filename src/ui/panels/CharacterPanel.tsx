@@ -19,10 +19,12 @@ import {
 import { type ColorRef, type Ground, resolveColor, type Theme } from "@/core/colors";
 import { EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import { getTheme } from "@/core/themes";
+import { blockRects } from "@/render/blocks";
 import { createGlyphProbe } from "@/render/glyphs";
 import { cssFamily } from "@/render/metrics";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Panel } from "@/ui/panels/Panel";
+import { textStyleVars } from "@/ui/textStyle";
 
 const RECENT_ID = "recent";
 const IN_PLATE_ID = "in-plate";
@@ -485,8 +487,8 @@ export function CharacterPanel(): React.ReactElement {
       </div>
 
       {/*
-       * Set in the plate's own font and the brush's own colours, so a
-       * character is seen the way it would land. Transparent has nothing of
+       * Set in the plate's own font and the brush's own colours and style,
+       * so a character is seen the way it would land. Transparent has nothing of
        * its own to show, so it stands for what is under it: the canvas
        * default. The font is the same one the probe measures coverage in,
        * so what is hidden is exactly what would have come out as a box.
@@ -503,6 +505,7 @@ export function CharacterPanel(): React.ReactElement {
           fontFamily: cssFamily(plate.font.family),
           color: brushColor(brush.fg, theme, "fg", plate.ground),
           background: brushColor(brush.bg, theme, "bg", plate.ground),
+          ...textStyleVars(brush.style),
           // The cell's own two measurements, from the same place the
           // windowing arithmetic takes them, so the stylesheet never has a
           // second opinion about how big a row is.
@@ -527,7 +530,7 @@ export function CharacterPanel(): React.ReactElement {
                 // the name is part of what makes a result distinct.
                 key={`${entry.char}\u0000${entry.name}`}
                 type="button"
-                className="char-cell"
+                className={blockRects(entry.char) ? "char-cell char-block" : "char-cell"}
                 aria-pressed={brush.char === entry.char}
                 title={describe(entry)}
                 onClick={() => {

@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
+import { STYLE_ITALIC, STYLE_STRIKE } from "@/core/grid";
 import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
 import { resizeObserved } from "@/test/setup";
 import { drawAnywhere, installGlyphCanvas, layerCharAt, renderUI } from "@/test/utils";
@@ -51,6 +52,24 @@ describe("CharacterPanel", () => {
     await waitFor(() => {
       expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toBeInTheDocument();
     });
+  });
+
+  it("sets the catalogue in the brush's style, except the block elements", async () => {
+    const { store, user } = renderUI(<CharacterPanel />);
+    await whenLoaded();
+    store.setBrushStyle(STYLE_ITALIC | STYLE_STRIKE);
+
+    await user.selectOptions(screen.getByLabelText("Category"), "box");
+    const rule = await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/);
+    const host = rule.closest(".char-grid") as HTMLElement;
+    expect(host.style.getPropertyValue("--glyph-slant")).toBe("italic");
+    expect(host.style.getPropertyValue("--glyph-line")).toBe("line-through");
+    expect(rule).not.toHaveClass("char-block");
+
+    await user.selectOptions(screen.getByLabelText("Category"), "blocks");
+    const block = await screen.findByTitle(/^Full Block U\+2588$/);
+    // The canvas fills a block as a shape, so the picker leaves it plain.
+    expect(block).toHaveClass("char-block");
   });
 
   describe("All", () => {

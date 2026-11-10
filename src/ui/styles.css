@@ -1017,6 +1017,18 @@ legend {
 }
 
 /*
+ * The brush's style, on the characters the chrome sets as text. The
+ * properties come from the container (see textStyle.ts); a block element
+ * opts out, being a shape the canvas fills rather than a letter.
+ */
+.status-char,
+.char-cell:not(.char-block) {
+  font-weight: var(--glyph-weight, normal);
+  font-style: var(--glyph-slant, normal);
+  text-decoration-line: var(--glyph-line, none);
+}
+
+/*
  * The white field the character sits on.
  *
  * Most of what gets picked here is emoji, and an emoji is a small colour
