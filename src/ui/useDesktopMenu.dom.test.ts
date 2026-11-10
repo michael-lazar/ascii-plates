@@ -1,3 +1,4 @@
+import { act, renderHook } from "@testing-library/react";
 /**
  * The native menu command map.
  *
@@ -9,9 +10,9 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
-import { drawAnywhere, store } from "@/test/utils";
+import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import type { DesktopCommands } from "@/ui/useDesktopMenu";
-import { commandMap, isDesktop } from "@/ui/useDesktopMenu";
+import { commandMap, isDesktop, useMenuState } from "@/ui/useDesktopMenu";
 
 function stubCommands(): DesktopCommands {
   return {
@@ -24,7 +25,7 @@ function stubCommands(): DesktopCommands {
     copy: vi.fn(),
     cut: vi.fn(),
     paste: vi.fn(),
-    applyCrop: vi.fn(),
+    revert: vi.fn(),
     showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
   };
@@ -147,7 +148,7 @@ describe("commandMap", () => {
     });
   });
 
-  describe("plate", () => {
+  describe("document", () => {
     it("crops to the selection, and does nothing without one", () => {
       const before = store.getState().plate.width;
       run("cropSelection");
@@ -167,8 +168,18 @@ describe("commandMap", () => {
       expect(store.getState().plate.width).toBeLessThan(before);
     });
 
-    it("forwards Apply Crop", () => {
-      expect(run("applyCrop").applyCrop).toHaveBeenCalledOnce();
+    it("forwards Revert to Saved", () => {
+      expect(run("revert").revert).toHaveBeenCalledOnce();
+    });
+
+    it("erases outside the border", () => {
+      store.setBorderStyle("single");
+      store.setCursor(0, 0);
+      store.typeText("o");
+
+      run("eraseMargin");
+
+      expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
     });
 
     it("forwards Canvas Size", () => {
@@ -183,6 +194,39 @@ describe("commandMap", () => {
   });
 
   describe("layer", () => {
+    it("moves the active layer up and down", () => {
+      store.addLayer();
+      const upper = store.getState().plate.activeLayerId;
+
+      run("moveLayerDown");
+      expect(store.getState().plate.layers[0]!.id).toBe(upper);
+      run("moveLayerUp");
+      expect(store.getState().plate.layers[1]!.id).toBe(upper);
+    });
+
+    it("works the active layer's mask", () => {
+      const { width, height, activeLayerId } = store.getState().plate;
+      const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
+      store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 2 }, width, height));
+
+      run("maskFromSelection");
+      expect(layer().mask).not.toBeNull();
+      run("invertMask");
+      expect(layer().mask![0]).toBe(0);
+      store.clearSelection();
+      run("maskToSelection");
+      expect(store.getState().selection).not.toBeNull();
+      run("clearMask");
+      expect(layer().mask).toBeNull();
+    });
+
+    it("shows and hides the ground", () => {
+      run("toggleGround");
+      expect(store.getState().plate.ground.visible).toBe(false);
+      run("toggleGround");
+      expect(store.getState().plate.ground.visible).toBe(true);
+    });
+
     it("adds, duplicates, merges and deletes", () => {
       run("newLayer");
       expect(store.getState().plate.layers).toHaveLength(2);
@@ -230,5 +274,49 @@ describe("commandMap", () => {
 
   it("forwards the help command", () => {
     expect(run("showShortcuts").showShortcuts).toHaveBeenCalledOnce();
+  });
+});
+
+describe("useMenuState", () => {
+  it("tells the host which switches are on, and again when one changes", () => {
+    const host = installDesktopBridge();
+    renderHook(() => useMenuState(store));
+
+    expect(host.menuStates.at(-1)).toMatchObject({
+      showGrid: false,
+      showGuides: true,
+      pasteMode: "transparent",
+      groundVisible: true,
+      canRevert: false,
+    });
+
+    act(() => {
+      store.toggleGrid();
+      store.setPasteMode("over");
+    });
+    expect(host.menuStates.at(-1)).toMatchObject({ showGrid: true, pasteMode: "over" });
+  });
+
+  it("says nothing to the host for a change the menu does not show", () => {
+    const host = installDesktopBridge();
+    renderHook(() => useMenuState(store));
+    const sent = host.menuStates.length;
+
+    act(() => {
+      store.setCursor(3, 3);
+    });
+
+    expect(host.menuStates).toHaveLength(sent);
+  });
+
+  it("offers Revert once there is a saved file with changes", () => {
+    const host = installDesktopBridge();
+    renderHook(() => useMenuState(store));
+
+    act(() => {
+      store.set({ filePath: "/tmp/a.plate", dirty: true });
+    });
+
+    expect(host.menuStates.at(-1)?.canRevert).toBe(true);
   });
 });

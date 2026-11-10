@@ -6,6 +6,37 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The menus, swept.** Measured against the panels and the tool column
+  they sit beside, and against what every paint program puts where.
+
+  _Plate_ is _Document_, for the panel it pairs with. Apply Crop is gone
+  from it: it was the crop tool's Enter, which is also its Apply button,
+  and a tool's gesture is not a command on the document. Erase Outside
+  Border joined it, since the broom for the margin is a thing done to the
+  sheet. File gained Revert to Saved, offered only for a file on disk
+  with changes since -- the roadmap had it down as a missing basic, and
+  the browser build, which never has a path, never offers it. Layer
+  gained Move Layer Up and Down on the brackets every paint program uses
+  for layer order, the four mask operations the panel has, and Show
+  Ground, which is the ground's eye and so the transparency view. Help's
+  Keyboard Shortcuts took the slash. Paste As is Paste Mode, and sits by
+  Paste as the way a paste will land.
+
+  The switches are switches now. A native menu is a picture taken when
+  it is built, and the old one said "Show Grid" whatever the grid was
+  doing. The renderer tells the host which switches are on whenever one
+  changes -- and only then; the editor changes state on every pointer
+  move -- and the host builds the menu again, so Grid, Guides, Splines
+  and Show Ground are checkboxes that are ticked when they are on, the
+  paste mode is three radios with one chosen, and Revert is greyed when
+  there is nothing to go back to. The in-app bar, which has no submenus,
+  draws the same tick in the margin of a checked item, and names the
+  paste modes as three items in a group rather than one submenu.
+
+  The web build's keyboard took the native menu's accelerators it had
+  been missing: the quote and the semicolon for the grid and the guides,
+  the brackets for layer order, the slash for the sheet.
+
 - **Nothing reads an old file, and the Document panel is called that
   inside too.** The format had grown three generations of reading code
   -- canvas defaults that could defer to the theme, a border with a Show

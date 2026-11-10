@@ -19,7 +19,7 @@ import {
   shell,
 } from "electron";
 import { CHANNELS } from "./channels";
-import { type MenuNode, menuTemplate } from "./menu";
+import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import { loadWindowState, trackWindowState } from "./windowState";
 
 const isMac = process.platform === "darwin";
@@ -198,6 +198,8 @@ function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[
     const item: MenuItemConstructorOptions = {};
     if (node.label !== undefined) item.label = node.label;
     if (node.type !== undefined) item.type = node.type;
+    if (node.checked !== undefined) item.checked = node.checked;
+    if (node.enabled !== undefined) item.enabled = node.enabled;
     if (node.accelerator !== undefined) item.accelerator = node.accelerator;
     if (node.submenu) item.submenu = toElectronMenu(node.submenu);
 
@@ -217,14 +219,34 @@ function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[
   });
 }
 
+/** What the menu's switches show. The renderer sends a new one on change. */
+let menuState: MenuState = DEFAULT_MENU_STATE;
+
 function buildMenu(): void {
   const template = menuTemplate({
     appName: app.getName(),
     isMac,
     isDev: devServerUrl !== undefined,
+    state: menuState,
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate(toElectronMenu(template)));
 }
+
+// The menu is a picture taken when it is built, so it is built again
+// whenever the renderer says one of its switches has changed.
+ipcMain.on(CHANNELS.menuState, (_event, state: MenuState) => {
+  menuState = state;
+  buildMenu();
+});
+
+/** Read a plate back from disk, for Revert to Saved. Null when it cannot. */
+ipcMain.handle(CHANNELS.readPlate, async (_event, filePath: string) => {
+  try {
+    return { path: filePath, contents: await readFile(filePath, "utf8") };
+  } catch {
+    return null;
+  }
+});
 
 function buildDockMenu(): void {
   if (!isMac) return;

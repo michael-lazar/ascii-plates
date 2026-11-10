@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
-import { commitCrop } from "@/state/interactions";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import {
@@ -11,6 +10,7 @@ import {
   openDroppedFile,
   openFile,
   pasteFromSystem,
+  revertPlate,
   savePlate,
 } from "@/ui/files";
 import { HotkeyBar } from "@/ui/HotkeyBar";
@@ -21,7 +21,13 @@ import { ShortcutsDialog } from "@/ui/ShortcutsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
-import { isDesktop, useDesktopMenu, useDocumentState, useHostFileOpen } from "@/ui/useDesktopMenu";
+import {
+  isDesktop,
+  useDesktopMenu,
+  useDocumentState,
+  useHostFileOpen,
+  useMenuState,
+} from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
 export function App(): React.ReactElement {
@@ -61,8 +67,8 @@ export function App(): React.ReactElement {
       paste: () => {
         void pasteFromSystem(store);
       },
-      applyCrop: () => {
-        commitCrop(store);
+      revert: () => {
+        void revertPlate(store);
       },
       showCanvasSize: () => {
         setCanvasSizeOpen(true);
@@ -75,6 +81,7 @@ export function App(): React.ReactElement {
   );
 
   useDesktopMenu(store, actions);
+  useMenuState(store);
   useHostFileOpen(store);
   useDocumentState(state.fileName, state.filePath, state.dirty);
 

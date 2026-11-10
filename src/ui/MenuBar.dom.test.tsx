@@ -15,7 +15,7 @@ function stubActions(): MenuActions {
     copy: vi.fn(),
     cut: vi.fn(),
     paste: vi.fn(),
-    applyCrop: vi.fn(),
+    revert: vi.fn(),
     showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
   };
@@ -28,7 +28,7 @@ function setup() {
   return { actions, ...result };
 }
 
-const MENUS = ["File", "Edit", "Plate", "Layer", "View", "Help"];
+const MENUS = ["File", "Edit", "Document", "Layer", "View", "Help"];
 
 /**
  * A menu item by its label alone.
@@ -36,9 +36,11 @@ const MENUS = ["File", "Edit", "Plate", "Layer", "View", "Help"];
  * be ambiguous with "Save As…" and would not match on its own.
  */
 function item(label: string): HTMLElement {
-  const found = screen
-    .getAllByRole("menuitem")
-    .find((element) => element.querySelector("span")?.textContent === label);
+  // Switches are checkbox items; everything else is a plain item.
+  const found = [
+    ...screen.queryAllByRole("menuitem"),
+    ...screen.queryAllByRole("menuitemcheckbox"),
+  ].find((element) => element.querySelector("span")?.textContent === label);
   if (!found) throw new Error(`no menu item labelled ${label}`);
   return found;
 }
@@ -174,14 +176,28 @@ describe("MenuBar", () => {
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    // The bullet stands in for a radio control.
-    expect(item("  Paste transparent (skip blanks)")).toHaveTextContent("•");
+    expect(item("Paste Transparent")).toHaveAttribute("aria-checked", "true");
+    expect(item("Paste Over")).toHaveAttribute("aria-checked", "false");
 
-    await user.click(item("  Paste over (blanks included)"));
+    await user.click(item("Paste Over"));
     expect(store.getState().prefs.pasteMode).toBe("over");
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("  Paste over (blanks included)")).toHaveTextContent("•");
+    expect(item("Paste Over")).toHaveAttribute("aria-checked", "true");
+    expect(item("Paste Transparent")).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("offers Revert to Saved only for a file on disk with changes", async () => {
+    const { user, actions, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "File" }));
+    expect(item("Revert to Saved")).toBeDisabled();
+    await user.keyboard("{Escape}");
+
+    store.set({ filePath: "/tmp/a.plate", dirty: true });
+    await user.click(screen.getByRole("button", { name: "File" }));
+    await user.click(item("Revert to Saved"));
+    expect(actions.revert).toHaveBeenCalledOnce();
   });
 
   it("enables Deselect only while there is a selection", async () => {
@@ -208,46 +224,80 @@ describe("MenuBar", () => {
     expect(store.getState().selection).not.toBeNull();
   });
 
-  it("enables Apply Crop only while the crop frame says something", async () => {
-    const { user, actions, store } = setup();
+  it("has no Apply Crop: that is the crop tool's Enter and its Apply button", async () => {
+    const { user } = setup();
 
-    await user.click(screen.getByRole("button", { name: "Plate" }));
-    expect(item("Apply Crop")).toBeDisabled();
-    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Document" }));
 
-    store.setTool("crop");
-    // A fresh frame is the whole canvas, which is nothing to cut to.
-    await user.click(screen.getByRole("button", { name: "Plate" }));
-    expect(item("Apply Crop")).toBeDisabled();
-    await user.keyboard("{Escape}");
-
-    store.set({ crop: { x: 0, y: 0, width: 4, height: 4 } });
-
-    await user.click(screen.getByRole("button", { name: "Plate" }));
-    await user.click(item("Apply Crop"));
-    expect(actions.applyCrop).toHaveBeenCalled();
+    expect(screen.queryByRole("menuitem", { name: /Apply Crop/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Toggle Border" })).not.toBeInTheDocument();
   });
 
-  it("opens the canvas size dialog from the Plate menu", async () => {
+  it("opens the canvas size dialog from the Document menu", async () => {
     const { user, actions } = setup();
 
-    await user.click(screen.getByRole("button", { name: "Plate" }));
+    await user.click(screen.getByRole("button", { name: "Document" }));
     await user.click(item("Canvas Size…"));
 
     expect(actions.showCanvasSize).toHaveBeenCalledOnce();
   });
 
-  it("no longer toggles the border or inverts the canvas from the Plate menu", async () => {
-    const { user } = setup();
+  it("erases outside the border from the Document menu", async () => {
+    const { user, store } = setup();
+    store.setBorderStyle("single");
+    store.setCursor(0, 0);
+    store.typeText("o");
 
-    await user.click(screen.getByRole("button", { name: "Plate" }));
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    await user.click(item("Erase Outside Border"));
 
-    // Hiding is the ground's eye in the Layers panel, and the ground's
-    // colours are two swatches in the Document panel.
-    expect(screen.queryByRole("menuitem", { name: "Toggle Border" })).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("menuitem", { name: "Invert Canvas Colors" }),
-    ).not.toBeInTheDocument();
+    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
+  });
+
+  it("moves a layer up and down from the Layer menu, disabling the ends", async () => {
+    const { user, store } = setup();
+    store.addLayer();
+    const upper = store.getState().plate.activeLayerId;
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Move Layer Up")).toBeDisabled();
+    await user.click(item("Move Layer Down"));
+    expect(store.getState().plate.layers[0]!.id).toBe(upper);
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Move Layer Down")).toBeDisabled();
+    await user.click(item("Move Layer Up"));
+    expect(store.getState().plate.layers[1]!.id).toBe(upper);
+  });
+
+  it("works the mask from the Layer menu", async () => {
+    const { user, store } = setup();
+    const { width, height, activeLayerId } = store.getState().plate;
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Mask from Selection")).toBeDisabled();
+    expect(item("Invert Mask")).toBeDisabled();
+    await user.keyboard("{Escape}");
+
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 2 }, width, height));
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await user.click(item("Mask from Selection"));
+    const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
+    expect(layer().mask).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await user.click(item("Clear Mask"));
+    expect(layer().mask).toBeNull();
+  });
+
+  it("shows and hides the ground from the Layer menu", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Show Ground")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Show Ground"));
+
+    expect(store.getState().plate.ground.visible).toBe(false);
   });
 
   it("manages layers from the Layer menu", async () => {
@@ -296,17 +346,20 @@ describe("MenuBar", () => {
     expect(store.getState().viewRequest.id).toBe(before + 1);
   });
 
-  it("names the grid and guide items for what the click will do", async () => {
+  it("shows the grid, guide and spline switches as ticks, and flips them", async () => {
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "View" }));
-    await user.click(item("Show Grid"));
+    expect(item("Grid")).toHaveAttribute("aria-checked", "false");
+    // Guides and splines start on.
+    expect(item("Guides")).toHaveAttribute("aria-checked", "true");
+    expect(item("Splines")).toHaveAttribute("aria-checked", "true");
+
+    await user.click(item("Grid"));
     expect(store.getState().prefs.showGrid).toBe(true);
 
     await user.click(screen.getByRole("button", { name: "View" }));
-    expect(item("Hide Grid")).toBeInTheDocument();
-    // Guides start on, so this one reads the other way round.
-    expect(item("Hide Guides")).toBeInTheDocument();
+    expect(item("Grid")).toHaveAttribute("aria-checked", "true");
   });
 
   it("opens the shortcuts sheet from Help", async () => {

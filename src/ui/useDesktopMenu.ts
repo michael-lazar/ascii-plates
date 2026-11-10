@@ -8,10 +8,12 @@
  */
 
 import { useEffect } from "react";
+import { layerIndex } from "@/core/plate";
 import type { EditorStore } from "@/state/store";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile } from "@/ui/files";
 import type { MenuActions } from "@/ui/MenuBar";
+import type { MenuState } from "../../electron/menu";
 
 /** True when the desktop bridge is present. */
 export function isDesktop(): boolean {
@@ -27,6 +29,50 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
   useEffect(() => {
     bridge()?.setDocumentState({ fileName, filePath, dirty });
   }, [fileName, filePath, dirty]);
+}
+
+/**
+ * The menu's switches, as the editor has them.
+ *
+ * Built from the store's state rather than kept apart from it, so the
+ * menu cannot drift from the panels and the tool column that show the
+ * same switches.
+ */
+export function menuStateOf(store: EditorStore): MenuState {
+  const { prefs, plate, filePath, dirty } = store.getState();
+  return {
+    showGrid: prefs.showGrid,
+    showGuides: prefs.showGuides,
+    showSplines: prefs.showSplines,
+    groundVisible: plate.ground.visible,
+    pasteMode: prefs.pasteMode,
+    canRevert: filePath !== null && dirty,
+  };
+}
+
+/**
+ * Keep the native menu's checkboxes and radios true to the editor.
+ *
+ * A native menu is a picture taken when it is built, so the host is told
+ * whenever one of the things it pictures changes, and builds it again.
+ * Sent only when something it shows has changed, not on every state
+ * change: the editor changes state on every pointer move.
+ */
+export function useMenuState(store: EditorStore): void {
+  useEffect(() => {
+    const host = bridge();
+    if (!host) return;
+    let last = "";
+    const push = () => {
+      const state = menuStateOf(store);
+      const key = JSON.stringify(state);
+      if (key === last) return;
+      last = key;
+      host.setMenuState(state);
+    };
+    push();
+    return store.subscribe(push);
+  }, [store]);
 }
 
 /** Open files handed over by Finder, the dock, or Open Recent. */
@@ -60,6 +106,7 @@ export function commandMap(
     open: actions.open,
     save: actions.save,
     saveAs: actions.saveAs,
+    revert: actions.revert,
     exportTxt: () => actions.exportText("txt"),
     exportAns: () => actions.exportText("ans"),
     exportPng1: () => actions.exportPng(1),
@@ -87,20 +134,33 @@ export function commandMap(
     pasteOver: () => store.setPasteMode("over"),
     pasteUnder: () => store.setPasteMode("under"),
 
-    // plate
+    // document
+    canvasSize: actions.showCanvasSize,
     cropSelection: () => {
       const { selection } = store.getState();
       if (selection) store.crop(selection.bounds);
     },
     cropBorder: () => store.cropToBorder(),
-    applyCrop: actions.applyCrop,
-    canvasSize: actions.showCanvasSize,
+    eraseMargin: () => store.clearMargin(),
 
     // layer
     newLayer: () => store.addLayer(),
     duplicateLayer: () => store.duplicateLayer(plate().activeLayerId),
     deleteLayer: () => store.removeLayer(plate().activeLayerId),
+    moveLayerUp: () => {
+      const id = plate().activeLayerId;
+      store.moveLayer(id, layerIndex(plate(), id) + 1);
+    },
+    moveLayerDown: () => {
+      const id = plate().activeLayerId;
+      store.moveLayer(id, layerIndex(plate(), id) - 1);
+    },
     mergeDown: () => store.mergeLayerDown(plate().activeLayerId),
+    maskFromSelection: () => store.maskFromSelection(plate().activeLayerId),
+    maskToSelection: () => store.selectLayerMask(plate().activeLayerId),
+    invertMask: () => store.invertLayerMask(plate().activeLayerId),
+    clearMask: () => store.clearLayerMask(plate().activeLayerId),
+    toggleGround: () => store.setGroundVisible(!plate().ground.visible),
 
     // view
     zoomIn: () => store.zoomBy(1.25),

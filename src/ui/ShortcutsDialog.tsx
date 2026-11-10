@@ -19,6 +19,15 @@ function groups(): Group[] {
         [`${ACCEL}+S`, "Save"],
         [`${ACCEL}+Shift+S`, "Save as"],
         [`${ACCEL}+E`, "Export PNG at 2×"],
+        [`${ACCEL}+/`, "This sheet"],
+      ],
+    },
+    {
+      name: "Layers",
+      rows: [
+        [`${ACCEL}+Shift+N`, "New layer"],
+        [`${ACCEL}+] / ${ACCEL}+[`, "Move the layer up or down"],
+        [`${ACCEL}+Shift+M`, "Merge down"],
       ],
     },
     {
@@ -83,6 +92,7 @@ function groups(): Group[] {
         [`${ACCEL}+9`, "Fit to window"],
         [`${ACCEL}+Wheel / pinch`, "Zoom about the pointer"],
         ["Space-drag, middle-drag", "Pan"],
+        [`${ACCEL}+' / ${ACCEL}+;`, "Grid, guides"],
       ],
     },
     {

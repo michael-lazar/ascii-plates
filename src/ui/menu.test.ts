@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { EditorStore } from "@/state/store";
 import { commandMap, type DesktopCommands } from "@/ui/useDesktopMenu";
-import { type MenuNode, menuCommands, menuTemplate } from "../../electron/menu";
+import { DEFAULT_MENU_STATE, type MenuNode, menuCommands, menuTemplate } from "../../electron/menu";
 
 function stubActions(): DesktopCommands {
   return {
@@ -14,7 +14,7 @@ function stubActions(): DesktopCommands {
     copy: vi.fn(),
     cut: vi.fn(),
     paste: vi.fn(),
-    applyCrop: vi.fn(),
+    revert: vi.fn(),
     showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
   };
@@ -144,13 +144,8 @@ describe("accelerators that would clash with text fields", () => {
     expect(accelerators).not.toContain("Enter");
   });
 
-  it("still offers Apply Crop as a clickable item", () => {
-    const plate = menuTemplate({ appName: "x", isMac: true, isDev: false }).find(
-      (m) => m.label === "Plate",
-    );
-    const apply = plate!.submenu!.find((item) => item.label === "Apply Crop");
-    expect(apply?.command).toBe("applyCrop");
-    expect(apply?.accelerator).toBeUndefined();
+  it("offers no Apply Crop at all: it is the crop tool's Enter", () => {
+    expect(menuCommands(allTemplates())).not.toContain("applyCrop");
   });
 
   it("binds no bare key as an accelerator", () => {
@@ -169,6 +164,48 @@ function allAccelerators(nodes: readonly MenuNode[]): string[] {
   }
   return out;
 }
+
+describe("menu state", () => {
+  const ctx = { appName: "x", isMac: true, isDev: false };
+  const find = (nodes: MenuNode[], label: string): MenuNode | undefined => {
+    for (const node of nodes) {
+      if (node.label === label) return node;
+      const inner = node.submenu ? find(node.submenu, label) : undefined;
+      if (inner) return inner;
+    }
+    return undefined;
+  };
+
+  it("names the document menu for the panel it pairs with", () => {
+    const labels = menuTemplate(ctx).map((m) => m.label);
+    expect(labels).toContain("Document");
+    expect(labels).not.toContain("Plate");
+  });
+
+  it("draws the view switches as checkboxes that say what is on", () => {
+    const off = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showGrid: false } });
+    const on = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showGrid: true } });
+    expect(find(off, "Grid")).toMatchObject({ type: "checkbox", checked: false });
+    expect(find(on, "Grid")).toMatchObject({ type: "checkbox", checked: true });
+    expect(find(on, "Show Ground")).toMatchObject({ type: "checkbox", checked: true });
+  });
+
+  it("draws the paste mode as radios, one of them chosen", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, pasteMode: "over" } });
+    expect(find(template, "Transparent")).toMatchObject({ type: "radio", checked: false });
+    expect(find(template, "Over")).toMatchObject({ type: "radio", checked: true });
+  });
+
+  it("enables Revert to Saved only when there is something to go back to", () => {
+    expect(find(menuTemplate(ctx), "Revert to Saved")?.enabled).toBe(false);
+    const dirty = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, canRevert: true } });
+    expect(find(dirty, "Revert to Saved")?.enabled).toBe(true);
+  });
+
+  it("binds the shortcuts sheet to the slash every app uses for it", () => {
+    expect(find(menuTemplate(ctx), "Keyboard Shortcuts")?.accelerator).toBe("CmdOrCtrl+/");
+  });
+});
 
 describe("commandMap", () => {
   it("routes file commands to the supplied actions", () => {

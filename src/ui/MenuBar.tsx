@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { cropChangesCanvas } from "@/core/crop";
 import { PNG_SCALES } from "@/render/png";
 import { useEditor, useStore } from "@/ui/hooks";
 
@@ -8,12 +7,12 @@ export interface MenuActions {
   open: () => void;
   save: () => void;
   saveAs: () => void;
+  revert: () => void;
   exportText: (format: "txt" | "ans") => void;
   exportPng: (scale: number) => void;
   copy: () => void;
   cut: () => void;
   paste: () => void;
-  applyCrop: () => void;
   showCanvasSize: () => void;
   showShortcuts: () => void;
 }
@@ -24,13 +23,26 @@ interface Item {
   run?: (() => void) | undefined;
   disabled?: boolean | undefined;
   separator?: boolean | undefined;
+  /**
+   * For a switch: whether it is on. Drawn as a tick in the margin, the
+   * way a menu shows a setting, rather than as a label that changes
+   * between Show and Hide -- a label that says what the click will do
+   * has to be read; a tick is seen.
+   */
+  checked?: boolean | undefined;
 }
 
-/** Paste strategies, in the order they appear under Edit. */
+/**
+ * Paste strategies, in the order they appear under Edit.
+ *
+ * The native menu has them as a Paste Mode submenu of radio items. This
+ * bar has no submenus, so they are three checked items in a group of
+ * their own, each named as the way a paste will land.
+ */
 const PASTE_MODES = [
-  { id: "transparent", label: "transparent (skip blanks)" },
-  { id: "over", label: "over (blanks included)" },
-  { id: "under", label: "underneath (fill gaps only)" },
+  { id: "transparent", label: "Paste Transparent" },
+  { id: "over", label: "Paste Over" },
+  { id: "under", label: "Paste Underneath" },
 ] as const;
 
 const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd" : "Ctrl";
@@ -72,14 +84,26 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     };
   }, [open]);
 
+  const { plate } = state;
+  const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
+  const active = plate.layers[activeIndex];
+
   const menus: Array<{ name: string; items: Item[] }> = [
     {
       name: "File",
       items: [
         { label: "New", shortcut: `${ACCEL}+N`, run: actions.newDocument },
         { label: "Open…", shortcut: `${ACCEL}+O`, run: actions.open },
+        { separator: true, label: "" },
         { label: "Save", shortcut: `${ACCEL}+S`, run: actions.save },
         { label: "Save As…", shortcut: `${ACCEL}+Shift+S`, run: actions.saveAs },
+        {
+          label: "Revert to Saved",
+          // A file on disk, with changes since it was saved. The browser
+          // build never has a path, so it is never offered there.
+          disabled: state.filePath === null || !state.dirty,
+          run: actions.revert,
+        },
         { separator: true, label: "" },
         {
           label: "Export Text…",
@@ -126,9 +150,8 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { label: "Copy", shortcut: `${ACCEL}+C`, run: actions.copy },
         { label: "Paste", shortcut: `${ACCEL}+V`, run: actions.paste },
         ...PASTE_MODES.map((mode) => ({
-          label: `  Paste ${mode.label}`,
-          // A bullet marks the active mode, in place of a radio control.
-          shortcut: state.prefs.pasteMode === mode.id ? "•" : undefined,
+          label: mode.label,
+          checked: state.prefs.pasteMode === mode.id,
           run: () => {
             store.setPasteMode(mode.id);
           },
@@ -159,8 +182,12 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       ],
     },
     {
-      name: "Plate",
+      // Named for the panel it pairs with: what is in here is what is in
+      // there, the whole sheet.
+      name: "Document",
       items: [
+        { label: "Canvas Size…", run: actions.showCanvasSize },
+        { separator: true, label: "" },
         {
           label: "Crop to Selection",
           disabled: state.selection === null,
@@ -174,16 +201,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.cropToBorder();
           },
         },
-        {
-          label: "Apply Crop",
-          shortcut: "Enter",
-          disabled:
-            state.crop === null ||
-            !cropChangesCanvas(state.crop, state.plate.width, state.plate.height),
-          run: actions.applyCrop,
-        },
         { separator: true, label: "" },
-        { label: "Canvas Size…", run: actions.showCanvasSize },
+        {
+          label: "Erase Outside Border",
+          run: () => {
+            store.clearMargin();
+          },
+        },
       ],
     },
     {
@@ -191,6 +215,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       items: [
         {
           label: "New Layer",
+          shortcut: `${ACCEL}+Shift+N`,
           run: () => {
             store.addLayer();
           },
@@ -198,20 +223,77 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         {
           label: "Duplicate Layer",
           run: () => {
-            store.duplicateLayer(state.plate.activeLayerId);
+            store.duplicateLayer(plate.activeLayerId);
           },
         },
         {
           label: "Delete Layer",
-          disabled: state.plate.layers.length <= 1,
+          disabled: plate.layers.length <= 1,
           run: () => {
-            store.removeLayer(state.plate.activeLayerId);
+            store.removeLayer(plate.activeLayerId);
+          },
+        },
+        { separator: true, label: "" },
+        {
+          label: "Move Layer Up",
+          shortcut: `${ACCEL}+]`,
+          disabled: activeIndex >= plate.layers.length - 1,
+          run: () => {
+            store.moveLayer(plate.activeLayerId, activeIndex + 1);
+          },
+        },
+        {
+          label: "Move Layer Down",
+          shortcut: `${ACCEL}+[`,
+          disabled: activeIndex <= 0,
+          run: () => {
+            store.moveLayer(plate.activeLayerId, activeIndex - 1);
           },
         },
         {
           label: "Merge Down",
+          shortcut: `${ACCEL}+Shift+M`,
+          disabled: activeIndex <= 0,
           run: () => {
-            store.mergeLayerDown(state.plate.activeLayerId);
+            store.mergeLayerDown(plate.activeLayerId);
+          },
+        },
+        { separator: true, label: "" },
+        {
+          label: "Mask from Selection",
+          disabled: state.selection === null,
+          run: () => {
+            store.maskFromSelection(plate.activeLayerId);
+          },
+        },
+        {
+          label: "Mask to Selection",
+          disabled: !active?.mask,
+          run: () => {
+            store.selectLayerMask(plate.activeLayerId);
+          },
+        },
+        {
+          label: "Invert Mask",
+          disabled: !active?.mask,
+          run: () => {
+            store.invertLayerMask(plate.activeLayerId);
+          },
+        },
+        {
+          label: "Clear Mask",
+          disabled: !active?.mask,
+          run: () => {
+            store.clearLayerMask(plate.activeLayerId);
+          },
+        },
+        { separator: true, label: "" },
+        {
+          // The ground's eye, which is also the transparency view.
+          label: "Show Ground",
+          checked: plate.ground.visible,
+          run: () => {
+            store.setGroundVisible(!plate.ground.visible);
           },
         },
       ],
@@ -248,20 +330,26 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
+        // The same three switches as the foot of the tool column.
         {
-          label: state.prefs.showGrid ? "Hide Grid" : "Show Grid",
+          label: "Grid",
+          shortcut: `${ACCEL}+'`,
+          checked: state.prefs.showGrid,
           run: () => {
             store.toggleGrid();
           },
         },
         {
-          label: state.prefs.showGuides ? "Hide Guides" : "Show Guides",
+          label: "Guides",
+          shortcut: `${ACCEL}+;`,
+          checked: state.prefs.showGuides,
           run: () => {
             store.toggleGuides();
           },
         },
         {
-          label: state.prefs.showSplines ? "Hide Splines" : "Show Splines",
+          label: "Splines",
+          checked: state.prefs.showSplines,
           run: () => {
             store.toggleSplines();
           },
@@ -270,7 +358,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     },
     {
       name: "Help",
-      items: [{ label: "Keyboard Shortcuts", run: actions.showShortcuts }],
+      items: [{ label: "Keyboard Shortcuts", shortcut: `${ACCEL}+/`, run: actions.showShortcuts }],
     },
   ];
 
@@ -317,7 +405,15 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
                     key={item.label}
                     type="button"
                     className="menu-item"
-                    role="menuitem"
+                    // A switch is a checkbox item and says whether it is
+                    // on; everything else is a plain item.
+                    {...(item.checked === undefined
+                      ? { role: "menuitem" }
+                      : {
+                          role: "menuitemcheckbox",
+                          "aria-checked": item.checked,
+                          "data-checked": item.checked,
+                        })}
                     disabled={item.disabled}
                     onClick={() => {
                       setOpen(null);

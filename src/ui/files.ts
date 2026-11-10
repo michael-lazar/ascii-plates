@@ -115,6 +115,26 @@ export function openHostFile(store: EditorStore, file: { path: string; contents:
   loadTextAsPlate(store, file.contents, name);
 }
 
+/**
+ * Go back to the file as it is on disk.
+ *
+ * Only under the desktop, where there is a path to read: the browser
+ * build never has one, and the menu item stays disabled there. Reading
+ * is the host's, as every file operation is.
+ */
+export async function revertPlate(store: EditorStore): Promise<void> {
+  const { filePath } = store.getState();
+  const desktop = bridge();
+  if (!filePath || !desktop) return;
+  const file = await desktop.readPlate(filePath);
+  if (!file) {
+    store.setMessage(`Could not read ${baseName(filePath)}`);
+    return;
+  }
+  loadPlateText(store, file.contents, baseName(file.path), file.path);
+  store.setMessage(`Reverted to the saved ${baseName(file.path)}`);
+}
+
 export async function openFile(store: EditorStore): Promise<void> {
   const desktop = bridge();
   if (desktop) {

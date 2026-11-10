@@ -9,6 +9,7 @@
 
 import { useEffect } from "react";
 import { hotkeyIndex } from "@/core/hotkeys";
+import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import { TOOLS } from "@/state/types";
@@ -23,6 +24,7 @@ export interface KeyboardActions {
   copyToSystem: () => void;
   cutToSystem: () => void;
   pasteFromSystem: () => void;
+  showShortcuts: () => void;
 }
 
 /**
@@ -140,6 +142,29 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case "0":
             event.preventDefault();
             store.setViewport({ ...state.viewport, zoom: 1 });
+            return;
+          // The two switches the native menu also binds, so the web build
+          // has them too.
+          case "'":
+            event.preventDefault();
+            store.toggleGrid();
+            return;
+          case ";":
+            event.preventDefault();
+            store.toggleGuides();
+            return;
+          // Layer order, on the brackets every paint program uses for it.
+          case "]":
+          case "[": {
+            event.preventDefault();
+            const id = state.plate.activeLayerId;
+            const index = layerIndex(state.plate, id);
+            store.moveLayer(id, key === "]" ? index + 1 : index - 1);
+            return;
+          }
+          case "/":
+            event.preventDefault();
+            actions.showShortcuts();
             return;
           default:
             return;

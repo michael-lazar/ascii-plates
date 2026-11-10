@@ -11,24 +11,69 @@ export interface MenuNode {
   label?: string;
   /** An Electron role, for items the system implements. */
   role?: string;
-  type?: "separator";
+  type?: "separator" | "checkbox" | "radio";
+  /** For a checkbox or radio: whether it is on. */
+  checked?: boolean;
+  /** False for an item that cannot be chosen right now. */
+  enabled?: boolean;
   accelerator?: string;
   /** A command sent to the renderer when the item is chosen. */
   command?: string;
   submenu?: MenuNode[];
 }
 
+/**
+ * What the menu shows about the editor: which switches are on, and
+ * whether there is a saved file to go back to.
+ *
+ * A native menu is a picture taken when it is built, so the renderer
+ * sends this over whenever it changes and the menu is built again. The
+ * alternative -- items that always say "Show Grid" whatever the grid is
+ * doing -- was the menu lying about state it could have known.
+ */
+export interface MenuState {
+  showGrid: boolean;
+  showGuides: boolean;
+  showSplines: boolean;
+  groundVisible: boolean;
+  pasteMode: "transparent" | "over" | "under";
+  /** A file on disk, with changes since it was saved. */
+  canRevert: boolean;
+}
+
+export const DEFAULT_MENU_STATE: MenuState = {
+  showGrid: false,
+  showGuides: true,
+  showSplines: true,
+  groundVisible: true,
+  pasteMode: "transparent",
+  canRevert: false,
+};
+
 export interface MenuContext {
   appName: string;
   isMac: boolean;
   /** Show the reload and devtools items only when running against Vite. */
   isDev: boolean;
+  state?: MenuState;
 }
 
 const separator: MenuNode = { type: "separator" };
 
 export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const { isMac, isDev } = ctx;
+  const state = ctx.state ?? DEFAULT_MENU_STATE;
+  const checkbox = (label: string, checked: boolean, command: string, accelerator?: string) => {
+    const node: MenuNode = { label, type: "checkbox", checked, command };
+    if (accelerator) node.accelerator = accelerator;
+    return node;
+  };
+  const radio = (label: string, checked: boolean, command: string): MenuNode => ({
+    label,
+    type: "radio",
+    checked,
+    command,
+  });
 
   const file: MenuNode = {
     label: "File",
@@ -43,6 +88,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Save", accelerator: "CmdOrCtrl+S", command: "save" },
       { label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", command: "saveAs" },
+      { label: "Revert to Saved", command: "revert", enabled: state.canRevert },
       separator,
       {
         label: "Export",
@@ -72,19 +118,20 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { role: "cut" },
       { role: "copy" },
       { role: "paste" },
+      // A setting rather than an action, so it sits by Paste as the way
+      // Paste and the stamp will land, and shows which way is chosen.
+      {
+        label: "Paste Mode",
+        submenu: [
+          radio("Transparent", state.pasteMode === "transparent", "pasteTransparent"),
+          radio("Over", state.pasteMode === "over", "pasteOver"),
+          radio("Underneath", state.pasteMode === "under", "pasteUnder"),
+        ],
+      },
       { label: "Delete", command: "delete" },
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       { label: "Deselect", accelerator: "CmdOrCtrl+D", command: "deselect" },
-      separator,
-      {
-        label: "Paste As",
-        submenu: [
-          { label: "Transparent", command: "pasteTransparent" },
-          { label: "Over", command: "pasteOver" },
-          { label: "Underneath", command: "pasteUnder" },
-        ],
-      },
       // The system character palette, which is how most emoji get picked.
       ...(isMac
         ? [separator, { label: "Emoji & Symbols", accelerator: "Ctrl+Cmd+Space", role: "emoji" }]
@@ -92,16 +139,21 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     ],
   };
 
-  const plate: MenuNode = {
-    label: "Plate",
+  /*
+   * Named for the panel it pairs with: what is in here is what is in
+   * there, the whole sheet. Apply Crop is not: it was the crop tool's
+   * Enter, which is also its Apply button, and a tool's gesture is not a
+   * command on the document.
+   */
+  const document: MenuNode = {
+    label: "Document",
     submenu: [
+      { label: "Canvas Size…", command: "canvasSize" },
+      separator,
       { label: "Crop to Selection", command: "cropSelection" },
       { label: "Crop to Border", command: "cropBorder" },
-      // No accelerator: an accelerator would consume Return everywhere,
-      // including in the caption field. The renderer handles the key.
-      { label: "Apply Crop", command: "applyCrop" },
       separator,
-      { label: "Canvas Size…", command: "canvasSize" },
+      { label: "Erase Outside Border", command: "eraseMargin" },
     ],
   };
 
@@ -111,7 +163,25 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "New Layer", accelerator: "CmdOrCtrl+Shift+N", command: "newLayer" },
       { label: "Duplicate Layer", command: "duplicateLayer" },
       { label: "Delete Layer", command: "deleteLayer" },
+      separator,
+      { label: "Move Layer Up", accelerator: "CmdOrCtrl+]", command: "moveLayerUp" },
+      { label: "Move Layer Down", accelerator: "CmdOrCtrl+[", command: "moveLayerDown" },
       { label: "Merge Down", accelerator: "CmdOrCtrl+Shift+M", command: "mergeDown" },
+      separator,
+      {
+        label: "Mask",
+        submenu: [
+          { label: "From Selection", command: "maskFromSelection" },
+          { label: "To Selection", command: "maskToSelection" },
+          separator,
+          { label: "Invert Mask", command: "invertMask" },
+          { label: "Clear Mask", command: "clearMask" },
+        ],
+      },
+      separator,
+      // The ground's eye, which is also the transparency view: with it off
+      // the art stands on a checker.
+      checkbox("Show Ground", state.groundVisible, "toggleGround"),
     ],
   };
 
@@ -123,9 +193,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Actual Size", accelerator: "CmdOrCtrl+0", command: "zoomReset" },
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
-      { label: "Show Grid", accelerator: "CmdOrCtrl+'", command: "toggleGrid" },
-      { label: "Show Guides", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
-      { label: "Show Splines", command: "toggleSplines" },
+      // The same three switches as the foot of the tool column.
+      checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
+      checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
+      checkbox("Splines", state.showSplines, "toggleSplines"),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu
@@ -147,14 +218,16 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const template: MenuNode[] = [
     file,
     edit,
-    plate,
+    document,
     layer,
     view,
     { label: "Window", role: "windowMenu" },
     {
       label: "Help",
       role: "help",
-      submenu: [{ label: "Keyboard Shortcuts", command: "showShortcuts" }],
+      submenu: [
+        { label: "Keyboard Shortcuts", accelerator: "CmdOrCtrl+/", command: "showShortcuts" },
+      ],
     },
   ];
 

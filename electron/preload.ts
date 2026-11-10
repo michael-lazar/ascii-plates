@@ -1,14 +1,15 @@
 /**
  * The bridge between the renderer and the desktop.
  *
- * Deliberately narrow: four file operations, two event channels and one
- * report of document state. The renderer never sees Node, and the web
- * build simply finds no bridge and falls back to downloads and a file
- * input.
+ * Deliberately narrow: five file operations, two event channels and two
+ * reports of state -- the document's, for the window, and the menu's.
+ * The renderer never sees Node, and the web build simply finds no bridge
+ * and falls back to downloads and a file input.
  */
 
 import { contextBridge, ipcRenderer } from "electron";
 import { CHANNELS } from "./channels";
+import type { MenuState } from "./menu";
 
 function subscribe<T>(channel: string, handler: (payload: T) => void): () => void {
   const listener = (_event: unknown, payload: T) => {
@@ -42,6 +43,18 @@ const bridge = {
 
   /** Native menu commands. Returns an unsubscribe function. */
   onMenu: (handler: (command: string) => void) => subscribe(CHANNELS.menu, handler),
+
+  /** Tell the menu which of its switches are on, so it can say so. */
+  setMenuState: (state: MenuState) => {
+    ipcRenderer.send(CHANNELS.menuState, state);
+  },
+
+  /** Read a plate back from disk, for Revert to Saved. */
+  readPlate: (filePath: string) =>
+    ipcRenderer.invoke(CHANNELS.readPlate, filePath) as Promise<{
+      path: string;
+      contents: string;
+    } | null>,
 
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string }) => void) =>

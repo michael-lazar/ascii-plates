@@ -15,6 +15,7 @@ import { getCell } from "@/core/grid";
 import { gridToText } from "@/core/transfer";
 import { store } from "@/state/store";
 import type { DesktopBridge } from "@/ui/files";
+import type { MenuState } from "../../electron/menu";
 
 export { store };
 
@@ -153,22 +154,29 @@ export function renderUI(ui: React.ReactElement): RenderUIResult {
  */
 export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
   documentStates: Array<{ fileName: string; filePath: string | null; dirty: boolean }>;
+  /** Every picture of its switches the renderer sent the menu. */
+  menuStates: MenuState[];
   menuHandlers: Array<(command: string) => void>;
   fileHandlers: Array<(file: { path: string; contents: string }) => void>;
   sendMenu: (command: string) => void;
   sendFile: (file: { path: string; contents: string }) => void;
 } {
   const documentStates: Array<{ fileName: string; filePath: string | null; dirty: boolean }> = [];
+  const menuStates: MenuState[] = [];
   const menuHandlers: Array<(command: string) => void> = [];
   const fileHandlers: Array<(file: { path: string; contents: string }) => void> = [];
 
   const bridge = {
     openPlate: async () => null,
+    readPlate: async () => null,
     savePlate: async () => null,
     saveText: async () => null,
     saveBinary: async () => null,
     setDocumentState: (next: { fileName: string; filePath: string | null; dirty: boolean }) => {
       documentStates.push(next);
+    },
+    setMenuState: (next: MenuState) => {
+      menuStates.push(next);
     },
     onMenu: (handler: (command: string) => void) => {
       menuHandlers.push(handler);
@@ -189,6 +197,7 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
 
   return {
     documentStates,
+    menuStates,
     menuHandlers,
     fileHandlers,
     sendMenu: (command) => {

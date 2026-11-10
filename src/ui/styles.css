@@ -798,17 +798,25 @@ legend {
   gap: 24px;
   width: 100%;
   min-height: 19px;
-  padding: 1px 6px;
+  padding: 1px 6px 1px 18px;
   background: none;
   border: none;
   box-shadow: none;
+  position: relative;
   text-align: left;
 }
 
 .menu-item:not(:disabled):hover {
   background: var(--highlight);
   color: var(--highlight-text);
-  padding: 1px 6px;
+  padding: 1px 6px 1px 18px;
+}
+
+/* A switch that is on: a tick in the margin every item leaves for one. */
+.menu-item[data-checked="true"]::before {
+  content: "✓";
+  position: absolute;
+  left: 5px;
 }
 
 .menu-item:disabled:hover {

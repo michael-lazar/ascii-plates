@@ -16,6 +16,7 @@ function stubActions(): KeyboardActions {
     copyToSystem: vi.fn(),
     cutToSystem: vi.fn(),
     pasteFromSystem: vi.fn(),
+    showShortcuts: vi.fn(),
   };
 }
 
@@ -276,6 +277,34 @@ describe("useKeyboard", () => {
       press("s", { metaKey: true });
 
       expect(actions.save).toHaveBeenCalledOnce();
+    });
+
+    it("opens the shortcuts sheet on the slash", () => {
+      const { actions } = setup();
+
+      press("/", { ctrlKey: true });
+
+      expect(actions.showShortcuts).toHaveBeenCalledOnce();
+    });
+
+    it("flips the grid and the guides on the quote and the semicolon", () => {
+      const { store } = setup();
+
+      press("'", { ctrlKey: true });
+      expect(store.getState().prefs.showGrid).toBe(true);
+      press(";", { ctrlKey: true });
+      expect(store.getState().prefs.showGuides).toBe(false);
+    });
+
+    it("moves the active layer with the brackets", () => {
+      const { store } = setup();
+      store.addLayer();
+      const upper = store.getState().plate.activeLayerId;
+
+      press("[", { ctrlKey: true });
+      expect(store.getState().plate.layers[0]!.id).toBe(upper);
+      press("]", { ctrlKey: true });
+      expect(store.getState().plate.layers[1]!.id).toBe(upper);
     });
   });
 

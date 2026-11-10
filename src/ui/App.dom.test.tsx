@@ -354,7 +354,7 @@ describe("App", () => {
       const { user } = renderUI(<App />);
 
       await user.click(screen.getByRole("button", { name: "Help" }));
-      await user.click(screen.getByRole("menuitem", { name: "Keyboard Shortcuts" }));
+      await user.click(screen.getByRole("menuitem", { name: /^Keyboard Shortcuts/ }));
       expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "Close" }));
