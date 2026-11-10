@@ -15,6 +15,7 @@ function stubActions(): DesktopCommands {
     cut: vi.fn(),
     paste: vi.fn(),
     applyCrop: vi.fn(),
+    showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
   };
 }

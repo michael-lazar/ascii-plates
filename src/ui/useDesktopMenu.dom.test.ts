@@ -25,6 +25,7 @@ function stubCommands(): DesktopCommands {
     cut: vi.fn(),
     paste: vi.fn(),
     applyCrop: vi.fn(),
+    showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
   };
 }
@@ -168,6 +169,10 @@ describe("commandMap", () => {
 
     it("forwards Apply Crop", () => {
       expect(run("applyCrop").applyCrop).toHaveBeenCalledOnce();
+    });
+
+    it("forwards Canvas Size", () => {
+      expect(run("canvasSize").showCanvasSize).toHaveBeenCalledOnce();
     });
 
     it("has no border toggle or canvas invert: those are the ground's now", () => {

@@ -100,6 +100,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // No accelerator: an accelerator would consume Return everywhere,
       // including in the caption field. The renderer handles the key.
       { label: "Apply Crop", command: "applyCrop" },
+      separator,
+      { label: "Canvas Size…", command: "canvasSize" },
     ],
   };
 

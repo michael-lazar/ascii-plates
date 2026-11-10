@@ -94,6 +94,7 @@ export function commandMap(
     },
     cropBorder: () => store.cropToBorder(),
     applyCrop: actions.applyCrop,
+    canvasSize: actions.showCanvasSize,
 
     // layer
     newLayer: () => store.addLayer(),

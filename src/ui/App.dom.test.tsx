@@ -273,6 +273,21 @@ describe("App", () => {
 
       expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
     });
+
+    it("opens the canvas size dialog from the host menu, and resizes from it", async () => {
+      const host = installDesktopBridge();
+      const { store, user } = renderUI(<App />);
+
+      host.sendMenu("canvasSize");
+
+      const dialog = await screen.findByRole("dialog", { name: "Canvas size" });
+      await user.clear(within(dialog).getByLabelText("Width"));
+      await user.type(within(dialog).getByLabelText("Width"), "30");
+      await user.click(within(dialog).getByRole("button", { name: "Resize" }));
+
+      expect(store.getState().plate.width).toBe(30);
+      expect(screen.queryByRole("dialog", { name: "Canvas size" })).not.toBeInTheDocument();
+    });
   });
 
   describe("drag and drop", () => {

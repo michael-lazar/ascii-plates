@@ -1431,6 +1431,20 @@ legend {
   height: 21px;
 }
 
+/* A dialog that asks for two numbers does not need the width of a sheet. */
+.modal-narrow {
+  width: min(320px, calc(100vw - 48px));
+}
+
+.modal-note {
+  margin: 8px 0 4px;
+  line-height: 1.35;
+}
+
+.modal-actions {
+  margin-top: 6px;
+}
+
 .modal-body {
   overflow-y: auto;
   columns: 2;

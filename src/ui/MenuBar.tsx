@@ -14,6 +14,7 @@ export interface MenuActions {
   cut: () => void;
   paste: () => void;
   applyCrop: () => void;
+  showCanvasSize: () => void;
   showShortcuts: () => void;
 }
 
@@ -181,6 +182,8 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             !cropChangesCanvas(state.crop, state.plate.width, state.plate.height),
           run: actions.applyCrop,
         },
+        { separator: true, label: "" },
+        { label: "Canvas Size…", run: actions.showCanvasSize },
       ],
     },
     {

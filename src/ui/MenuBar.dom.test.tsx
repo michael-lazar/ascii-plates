@@ -16,6 +16,7 @@ function stubActions(): MenuActions {
     cut: vi.fn(),
     paste: vi.fn(),
     applyCrop: vi.fn(),
+    showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
   };
 }
@@ -225,6 +226,15 @@ describe("MenuBar", () => {
     await user.click(screen.getByRole("button", { name: "Plate" }));
     await user.click(item("Apply Crop"));
     expect(actions.applyCrop).toHaveBeenCalled();
+  });
+
+  it("opens the canvas size dialog from the Plate menu", async () => {
+    const { user, actions } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Plate" }));
+    await user.click(item("Canvas Size…"));
+
+    expect(actions.showCanvasSize).toHaveBeenCalledOnce();
   });
 
   it("no longer toggles the border or inverts the canvas from the Plate menu", async () => {
