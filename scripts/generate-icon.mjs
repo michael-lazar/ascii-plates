@@ -5,9 +5,10 @@
  *
  * Run with: npm run generate:icon
  *
- * Needs a local Chrome, because the icon is drawn on a canvas and drawn
- * per size rather than scaled from one master. The outputs are committed,
- * so packaging never needs this.
+ * Needs a Mac with a local Chrome, because the icon is drawn on a canvas
+ * per size rather than scaled from one master, and its palette is Apple
+ * Color Emoji. It also needs the network, for the bracket font. The
+ * outputs are committed, so packaging never needs this.
  */
 
 import { execFileSync, spawn } from "node:child_process";
@@ -150,10 +151,22 @@ async function main() {
         JSON.stringify({
           id: n,
           method: "Runtime.evaluate",
-          params: { expression: `window.renderIcon(${px})`, returnByValue: true },
+          params: {
+            // The page may still be loading its font stylesheet, which holds
+            // up the script that defines renderIcon.
+            expression: `(async () => {
+              while (!window.renderIcon) await new Promise((r) => setTimeout(r, 50));
+              return window.renderIcon(${px});
+            })()`,
+            awaitPromise: true,
+            returnByValue: true,
+          },
         }),
       );
       const msg = await reply;
+      if (msg.result?.exceptionDetails) {
+        throw new Error(msg.result.exceptionDetails.exception?.description ?? "Render failed");
+      }
       const url = msg.result?.result?.value;
       if (typeof url !== "string") throw new Error(`Render failed at ${px}px`);
       return Buffer.from(url.split(",")[1], "base64");

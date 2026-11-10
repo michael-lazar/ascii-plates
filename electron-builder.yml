@@ -6,7 +6,11 @@
 # PASSWORD/APPLE_TEAM_ID, to produce a signed and notarized build.
 
 appId: art.asciiplates.editor
-productName: Ascii Plates
+productName: 『🎨』Edit
+# Executables and release files keep a plain ASCII name, so they can be
+# typed in a shell and survive any download link or filesystem.
+executableName: ascii-plates
+artifactName: ${name}-${version}-${arch}.${ext}
 copyright: An editor for unicode text art plates.
 
 directories:
@@ -25,7 +29,7 @@ files:
 fileAssociations:
   - ext: plate
     name: Ascii Plate
-    description: Ascii Plates document
+    description: 『🎨』Edit document
     role: Editor
     rank: Owner
     icon: build/icon.icns
@@ -84,7 +88,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Ascii Plates
+  shortcutName: 『🎨』Edit
 
 linux:
   icon: build/icon.png

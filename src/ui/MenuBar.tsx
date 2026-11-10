@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
+import { APP_NAME } from "@/ui/AboutDialog";
 import { useEditor, useStore } from "@/ui/hooks";
 
 export interface MenuActions {
@@ -372,7 +373,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { label: "Keyboard Shortcuts", shortcut: `${ACCEL}+/`, run: actions.showShortcuts },
         { separator: true, label: "" },
         // Last in Help, where Windows and Linux programs keep it.
-        { label: "About Ascii Plates", run: actions.showAbout },
+        { label: `About ${APP_NAME}`, run: actions.showAbout },
       ],
     },
   ];

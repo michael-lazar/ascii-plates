@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
-import { AboutDialog } from "@/ui/AboutDialog";
+import { AboutDialog, APP_NAME } from "@/ui/AboutDialog";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import {
@@ -104,7 +104,7 @@ export function App(): React.ReactElement {
   // the desktop the host sets the window title and the modified dot.
   useEffect(() => {
     if (isDesktop()) return;
-    document.title = `${state.dirty ? "• " : ""}${state.fileName} — Ascii Plates`;
+    document.title = `${state.dirty ? "• " : ""}${state.fileName} — ${APP_NAME}`;
   }, [state.fileName, state.dirty]);
 
   // Warn before losing unsaved work.

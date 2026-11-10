@@ -1,5 +1,5 @@
 /**
- * About Ascii Plates, from the Help menu.
+ * About, from the Help menu.
  *
  * The name, the version and one line on what the program is, under the
  * icon. The browser build and the desktop build on Windows and Linux show
@@ -13,7 +13,7 @@ import icon from "@/ui/assets/app-icon-large.png";
 import { CLOSE_ICON } from "@/ui/icons";
 import { version } from "../../package.json";
 
-export const APP_NAME = "Ascii Plates";
+export const APP_NAME = "『🎨』Edit";
 export const APP_VERSION = version;
 /** The same line the macOS About panel carries. */
 export const APP_TAGLINE = "An editor for unicode text art plates.";

@@ -376,7 +376,7 @@ describe("MenuBar", () => {
     const { user, actions } = setup();
 
     await user.click(screen.getByRole("button", { name: "Help" }));
-    await user.click(item("About Ascii Plates"));
+    await user.click(item("About 『🎨』Edit"));
 
     expect(actions.showAbout).toHaveBeenCalled();
   });

@@ -25,6 +25,9 @@ import { loadWindowState, trackWindowState } from "./windowState";
 const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
+/** The same name the renderer's About shows. */
+const APP_NAME = "『🎨』Edit";
+
 /**
  * Run without putting a window on screen.
  *
@@ -70,7 +73,7 @@ function createWindow(): BrowserWindow {
     minWidth: 940,
     minHeight: 620,
     backgroundColor: "#c0c0c0",
-    title: "Ascii Plates",
+    title: APP_NAME,
     // The canvas is sized in CSS pixels and drawn at the device ratio.
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -369,9 +372,9 @@ if (!app.requestSingleInstanceLock()) {
     // Keep the dock icon out of the way too, so a test run does not steal
     // focus from whatever the person running it was actually doing.
     if (headless) app.dock?.hide();
-    app.setName("Ascii Plates");
+    app.setName(APP_NAME);
     app.setAboutPanelOptions({
-      applicationName: "Ascii Plates",
+      applicationName: APP_NAME,
       applicationVersion: app.getVersion(),
       copyright: "An editor for unicode text art plates.",
     });
