@@ -17,6 +17,7 @@ import {
   type ToolCursor,
 } from "@/render/preview";
 import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
+import { drawRuler, type RulerAxis, type RulerContext, rulerTicks } from "@/render/rulers";
 import {
   cancelDrag,
   commitCrop,
@@ -75,6 +76,22 @@ export function CanvasView(): React.ReactElement {
   const sizeRef = useRef({ width: 0, height: 0 });
   /** Always the current draw function, so the resize observer never goes stale. */
   const drawRef = useRef<() => void>(() => {});
+  const topRulerRef = useRef<HTMLCanvasElement>(null);
+  const leftRulerRef = useRef<HTMLCanvasElement>(null);
+  /**
+   * The rulers' contexts, asked for once. A canvas hands back the same
+   * context every time in a browser, but the test stub hands out a new
+   * one per call, and the plate's has to stay the latest one there.
+   */
+  const rulerContexts = useRef(new Map<HTMLCanvasElement, CanvasRenderingContext2D>());
+  /**
+   * Where the pointer is over the canvas, in canvas pixels, for the
+   * rulers' markers. Kept out of the store: it changes on every pixel of
+   * movement, and nothing but the rulers wants it at that grain.
+   */
+  const pointerRef = useRef<{ px: number; py: number } | null>(null);
+  /** Always the current rulers draw, for the pointer handlers. */
+  const drawRulersRef = useRef<() => void>(() => {});
 
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
 
@@ -276,6 +293,64 @@ export function CanvasView(): React.ReactElement {
         paint: store.unclippedContext(),
       });
     }
+    drawRulers();
+  };
+
+  /**
+   * Draw both rulers, if they are showing.
+   *
+   * Separate from the plate's draw so a pointer move can repaint the
+   * markers alone. Each ruler is lined up with the plate canvas by where
+   * the two actually sit on screen, rather than by the frame's layout,
+   * so the sunken edge between them is accounted for whatever it is.
+   */
+  const drawRulers = () => {
+    const plateCanvas = canvasRef.current;
+    if (!prefs.showRulers || !plateCanvas) return;
+    const ratio = window.devicePixelRatio || 1;
+    const at = plateCanvas.getBoundingClientRect();
+    const pointer = pointerRef.current;
+
+    const rulers: Array<[HTMLCanvasElement | null, RulerAxis]> = [
+      [topRulerRef.current, "horizontal"],
+      [leftRulerRef.current, "vertical"],
+    ];
+    for (const [ruler, axis] of rulers) {
+      if (!ruler) continue;
+      let ctx = rulerContexts.current.get(ruler);
+      if (!ctx) {
+        const fresh = ruler.getContext("2d");
+        if (!fresh) continue;
+        ctx = fresh;
+        rulerContexts.current.set(ruler, ctx);
+      }
+      // Measured here rather than on the plate's canvas, so a pointer move
+      // never asks the plate for a context it is not about to draw into.
+      const metrics = measureCell(plate.font, ctx);
+      const width = ruler.clientWidth;
+      const height = ruler.clientHeight;
+      const backingWidth = Math.max(1, Math.round(width * ratio));
+      const backingHeight = Math.max(1, Math.round(height * ratio));
+      if (ruler.width !== backingWidth) ruler.width = backingWidth;
+      if (ruler.height !== backingHeight) ruler.height = backingHeight;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const rect = ruler.getBoundingClientRect();
+      const horizontal = axis === "horizontal";
+      const shift = horizontal ? at.left - rect.left : at.top - rect.top;
+      const origin = shift + (horizontal ? viewport.offsetX : viewport.offsetY);
+      const cellPx = (horizontal ? metrics.cellWidth : metrics.cellHeight) * viewport.zoom;
+      const count = horizontal ? plate.width : plate.height;
+      const length = horizontal ? width : height;
+      const marker = pointer ? shift + (horizontal ? pointer.px : pointer.py) : null;
+      drawRuler(
+        ctx as unknown as RulerContext,
+        axis,
+        rulerTicks(origin, cellPx, count, length, axis),
+        length,
+        marker,
+      );
+    }
   };
 
   /**
@@ -323,6 +398,7 @@ export function CanvasView(): React.ReactElement {
   // which leave the plate reference untouched.
   useLayoutEffect(() => {
     drawRef.current = draw;
+    drawRulersRef.current = drawRulers;
     draw();
   });
 
@@ -458,6 +534,8 @@ export function CanvasView(): React.ReactElement {
 
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const info = describe(event);
+    pointerRef.current = { px: info.px, py: info.py };
+    drawRulersRef.current();
     pointerMove(store, info);
     showCropCursor(event.currentTarget, info);
   };
@@ -518,84 +596,101 @@ export function CanvasView(): React.ReactElement {
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="canvas-area"
-      data-tool={state.tool}
-      data-panning={state.tool === "pan" || drag?.kind === "pan" ? "" : undefined}
-      // The canvas is an editing surface: it has to take focus to receive
-      // typing, so it belongs in the tab order despite not being a control.
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: see above
-      tabIndex={0}
-      role="application"
-      aria-label="Plate canvas"
-      onFocus={(event) => {
-        // Reached by Tab rather than by a click: pass it on, so focus
-        // always ends up where an insertion can land.
-        if (event.target === event.currentTarget) entryRef.current?.focus();
-      }}
-    >
-      <canvas
-        ref={canvasRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={() => {
-          cancelDrag(store);
+    /*
+     * The canvas, with the rulers set round its top and left when they are
+     * showing. They are outside the sunken edge, in the frame, the way a
+     * paint program's are, and come after the canvas in the document so
+     * the plate's canvas is still the first one in it.
+     */
+    <div className="canvas-frame" data-rulers={prefs.showRulers ? "" : undefined}>
+      <div
+        ref={containerRef}
+        className="canvas-area"
+        data-tool={state.tool}
+        data-panning={state.tool === "pan" || drag?.kind === "pan" ? "" : undefined}
+        // The canvas is an editing surface: it has to take focus to receive
+        // typing, so it belongs in the tab order despite not being a control.
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: see above
+        tabIndex={0}
+        role="application"
+        aria-label="Plate canvas"
+        onFocus={(event) => {
+          // Reached by Tab rather than by a click: pass it on, so focus
+          // always ends up where an insertion can land.
+          if (event.target === event.currentTarget) entryRef.current?.focus();
         }}
-        onDoubleClick={(event) => {
-          const live = store.getState();
-          // Mid-path this ends the path; otherwise it kinks the point
-          // under it. Both are the gesture a pen tool already has.
-          if (live.tool === "spline") {
-            splineDoubleClick(store, describe(event));
-            return;
-          }
-          // Double-clicking inside the frame applies it, which is how a
-          // crop ends in every other editor and costs no reach for a key.
-          if (live.tool !== "crop" || !live.crop) return;
-          const info = describe(event);
-          const view = cropView(info.metrics, live.viewport);
-          if (cropGripAt(live.crop, info.px, info.py, view) === "move") commitCrop(store);
-        }}
-        onPointerLeave={() => {
-          store.setHover(null);
-          // The path stops trailing something that is no longer there.
-          store.setSplinePointer(null);
-        }}
-        onWheel={handleWheel}
-        onContextMenu={(event) => {
-          event.preventDefault();
-        }}
-      />
-      {/*
-       * Where the system character palette puts what it inserts.
-       *
-       * macOS's Emoji & Symbols window does not send keystrokes. It sends
-       * an insertion to whatever holds the focus, and a canvas is not
-       * something anything can be inserted into, so picking an emoji did
-       * nothing at all. This field is insertable-into: it takes the focus
-       * the canvas would otherwise hold, and hands straight on to the
-       * plate whatever turns up in it. Every key the editor cares about is
-       * handled and prevented before it can reach here, so what is left is
-       * exactly the insertions.
-       */}
-      <input
-        ref={entryRef}
-        className="canvas-entry"
-        {...{ [CANVAS_ENTRY_ATTR]: "" }}
-        aria-hidden="true"
-        tabIndex={-1}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        onInput={(event) => {
-          const text = event.currentTarget.value;
-          event.currentTarget.value = "";
-          if (text !== "") store.typeText(text);
-        }}
-      />
+      >
+        <canvas
+          ref={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            cancelDrag(store);
+          }}
+          onDoubleClick={(event) => {
+            const live = store.getState();
+            // Mid-path this ends the path; otherwise it kinks the point
+            // under it. Both are the gesture a pen tool already has.
+            if (live.tool === "spline") {
+              splineDoubleClick(store, describe(event));
+              return;
+            }
+            // Double-clicking inside the frame applies it, which is how a
+            // crop ends in every other editor and costs no reach for a key.
+            if (live.tool !== "crop" || !live.crop) return;
+            const info = describe(event);
+            const view = cropView(info.metrics, live.viewport);
+            if (cropGripAt(live.crop, info.px, info.py, view) === "move") commitCrop(store);
+          }}
+          onPointerLeave={() => {
+            pointerRef.current = null;
+            drawRulersRef.current();
+            store.setHover(null);
+            // The path stops trailing something that is no longer there.
+            store.setSplinePointer(null);
+          }}
+          onWheel={handleWheel}
+          onContextMenu={(event) => {
+            event.preventDefault();
+          }}
+        />
+        {/*
+         * Where the system character palette puts what it inserts.
+         *
+         * macOS's Emoji & Symbols window does not send keystrokes. It sends
+         * an insertion to whatever holds the focus, and a canvas is not
+         * something anything can be inserted into, so picking an emoji did
+         * nothing at all. This field is insertable-into: it takes the focus
+         * the canvas would otherwise hold, and hands straight on to the
+         * plate whatever turns up in it. Every key the editor cares about is
+         * handled and prevented before it can reach here, so what is left is
+         * exactly the insertions.
+         */}
+        <input
+          ref={entryRef}
+          className="canvas-entry"
+          {...{ [CANVAS_ENTRY_ATTR]: "" }}
+          aria-hidden="true"
+          tabIndex={-1}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onInput={(event) => {
+            const text = event.currentTarget.value;
+            event.currentTarget.value = "";
+            if (text !== "") store.typeText(text);
+          }}
+        />
+      </div>
+      {prefs.showRulers ? (
+        <>
+          <div className="ruler-corner" />
+          <canvas ref={topRulerRef} className="ruler ruler-top" />
+          <canvas ref={leftRulerRef} className="ruler ruler-left" />
+        </>
+      ) : null}
     </div>
   );
 }

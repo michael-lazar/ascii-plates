@@ -44,6 +44,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showGrid: prefs.showGrid,
     showGuides: prefs.showGuides,
     showSplines: prefs.showSplines,
+    showRulers: prefs.showRulers,
     groundVisible: plate.ground.visible,
     pasteMode: prefs.pasteMode,
     canRevert: filePath !== null && dirty,
@@ -170,6 +171,7 @@ export function commandMap(
     toggleGrid: () => store.toggleGrid(),
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),
+    toggleRulers: () => store.toggleRulers(),
 
     // help
     showShortcuts: actions.showShortcuts,

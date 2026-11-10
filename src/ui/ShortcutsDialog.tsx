@@ -93,6 +93,7 @@ function groups(): Group[] {
         [`${ACCEL}+Wheel / pinch`, "Zoom about the pointer"],
         ["Space-drag, middle-drag", "Pan"],
         [`${ACCEL}+' / ${ACCEL}+;`, "Grid, guides"],
+        [`${ACCEL}+R`, "Rulers"],
       ],
     },
     {

@@ -270,6 +270,11 @@ describe("commandMap", () => {
       run("toggleGuides");
       expect(store.getState().prefs.showGuides).toBe(false);
     });
+
+    it("toggles the rulers", () => {
+      run("toggleRulers");
+      expect(store.getState().prefs.showRulers).toBe(false);
+    });
   });
 
   it("forwards the help command", () => {

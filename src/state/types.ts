@@ -299,6 +299,8 @@ export interface Preferences {
    * this says, since a tool that edits a thing has to show the thing.
    */
   showSplines: boolean;
+  /** Cell rulers along the top and left of the canvas. */
+  showRulers: boolean;
   hotkeySets: HotkeySet[];
   activeHotkeySetId: string;
   recentChars: string[];

@@ -5,10 +5,10 @@ import { renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
 /** The view toggles under the tools, in the order they are shown. */
-const VIEW_TOGGLES = ["Grid", "Guides"];
+const VIEW_TOGGLES = ["Grid", "Guides", "Rulers"];
 
 describe("ToolBar", () => {
-  it("offers a button for every tool and the two view toggles, and nothing else", () => {
+  it("offers a button for every tool and the view toggles, and nothing else", () => {
     const { store } = renderUI(<ToolBar />);
     const count = TOOLS.length + VIEW_TOGGLES.length;
     expect(screen.getAllByRole("button")).toHaveLength(count);

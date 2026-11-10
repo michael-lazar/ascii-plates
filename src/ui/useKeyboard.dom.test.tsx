@@ -296,6 +296,14 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showGuides).toBe(false);
     });
 
+    it("flips the rulers on R, instead of letting the browser reload", () => {
+      const { store } = setup();
+
+      // fireEvent answers false when the default was prevented.
+      expect(press("r", { ctrlKey: true })).toBe(false);
+      expect(store.getState().prefs.showRulers).toBe(false);
+    });
+
     it("moves the active layer with the brackets", () => {
       const { store } = setup();
       store.addLayer();

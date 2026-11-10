@@ -848,10 +848,57 @@ legend {
 
 /* --- canvas ------------------------------------------------------------ */
 
+/*
+ * The canvas and, when they are showing, its rulers: a strip along the
+ * top, one down the left, and the square where they meet. Takes whatever
+ * height the options bar above it leaves, and no more.
+ */
+.canvas-frame {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template: "area" minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas-frame[data-rulers] {
+  grid-template:
+    "corner top" 17px
+    "left area" minmax(0, 1fr)
+    / 17px minmax(0, 1fr);
+}
+
+/*
+ * White, so the numbers stand off the frame's grey. The edge against the
+ * canvas is drawn by the rulers themselves; the corner draws its own to
+ * meet them.
+ */
+.ruler-corner {
+  grid-area: corner;
+  background: #ffffff;
+  border-right: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-shadow);
+}
+
+.ruler {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ruler-top {
+  grid-area: top;
+}
+
+.ruler-left {
+  grid-area: left;
+}
+
 .canvas-area {
   position: relative;
-  /* Takes whatever height the options bar above it leaves, and no more. */
-  flex: 1 1 auto;
+  grid-area: area;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
