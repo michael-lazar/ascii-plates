@@ -192,18 +192,19 @@ mention again.
 
 ### The hue budget
 
-| Hue          | Spent on            |
-| ------------ | ------------------- |
-| Wood and red | Brush               |
-| Yellow       | Line (handles only) |
-| Blue         | Box                 |
-| Green        | Ellipse             |
-| Violet       | Fill                |
-| Pink         | Erase               |
-| Teal         | Stamp               |
-| Red          | Dropper             |
-| White        | Pan, Crop           |
-| None         | Type, Select, Lasso |
+| Hue          | Spent on                               |
+| ------------ | -------------------------------------- |
+| Wood and red | Brush                                  |
+| Yellow       | Line (handles only)                    |
+| Blue         | Box                                    |
+| Green        | Ellipse                                |
+| Violet       | Fill                                   |
+| Pink         | Erase                                  |
+| Teal         | Stamp                                  |
+| Red          | Dropper                                |
+| White        | Pan, Crop                              |
+| None         | Type, Select, Lasso                    |
+| Grey shadow  | Bold, Italic, Underline, Strikethrough |
 
 Three icons are deliberately achromatic. They are drawing aids rather than
 objects — a letter, a marquee, a freehand marquee — and their forms are
@@ -213,19 +214,20 @@ are told apart by shape, a radial cross against a square.
 
 ### The silhouette budget
 
-| Family                | Spent on      |
-| --------------------- | ------------- |
-| Letterform            | Type          |
-| Diagonal implement    | Brush         |
-| Thin diagonal rule    | Line          |
-| Ring of cells         | Box, Ellipse  |
-| Cylinder, tipped      | Fill          |
-| Tilted block          | Erase         |
-| Upright, bottom-heavy | Stamp         |
-| Dashed outline        | Select, Lasso |
-| Upright, top-heavy    | Dropper       |
-| Sheet with trim marks | Crop          |
-| Four-way cross        | Pan           |
+| Family                | Spent on                               |
+| --------------------- | -------------------------------------- |
+| Letterform            | Type                                   |
+| Diagonal implement    | Brush                                  |
+| Thin diagonal rule    | Line                                   |
+| Ring of cells         | Box, Ellipse                           |
+| Cylinder, tipped      | Fill                                   |
+| Tilted block          | Erase                                  |
+| Upright, bottom-heavy | Stamp                                  |
+| Dashed outline        | Select, Lasso                          |
+| Upright, top-heavy    | Dropper                                |
+| Sheet with trim marks | Crop                                   |
+| Four-way cross        | Pan                                    |
+| Letterform, shadowed  | Bold, Italic, Underline, Strikethrough |
 
 ## The set
 
@@ -244,6 +246,26 @@ are told apart by shape, a radial cross against a square.
 | Dropper | Pipette, bulb and barrel   | red        | Stamp — top-heavy and pointed against bottom-heavy and flat |
 | Crop    | A sheet with trim marks    | white      | Select, on mass — a solid sheet against dashes on nothing   |
 | Pan     | A four-way move cross      | white      | Everything — nothing else is radially symmetrical           |
+
+### The style switches
+
+Bold, italic, underline and strikethrough sit in a block of their own
+between the tools and the view toggles, and they are letterforms: B, I,
+U and S, because that is what every editor has taught these four buttons
+to look like, and a picture of "bold" that is not a bold letter has to be
+learned.
+
+That spends the letterform silhouette four more times, and Type's A was
+supposed to be the only one. They are kept apart from it by three things
+at once: they are grouped behind their own grooves, none of them is an A,
+and each casts a mid-grey shadow down and to the right that no tool
+casts. Among themselves they are resolved on silhouette: weight (B)
+against slant (I), and a bar under the letter (U) against a bar through
+it (S).
+
+They were picked from eight drawings of each letter. The shadow was the
+deciding treatment: it makes the four read as a set, and as a different
+kind of control from the tools above them.
 
 ### The pairs that were always going to collide
 
@@ -323,7 +345,9 @@ shape chooser is ever wanted again.
 - **No anti-aliasing, and no hinting at it.** A soft edge on a 16px grid
   reads as a mistake next to twelve hard ones.
 - **No gradients, bevels or drop shadows inside the artwork.** The bevel
-  belongs to the button, not to the glyph.
+  belongs to the button, not to the glyph. The one exception is the
+  shadow on the four style switches, which is there to mark them as a
+  family apart from the tools; see _The style switches_.
 - **No glyphs from a font.** The characters that came closest were all
   meant for something else, and half of them rendered differently from
   one machine to the next. That was true of the old set and is still the

@@ -8,8 +8,10 @@ It is not a general-purpose ascii editor. The constraints it holds to are
 the ones that kind of work actually has:
 
 - **A cell holds one grapheme, one foreground, one background.** True
-  textmode throughout. Layers are transparent per cell rather than blended,
-  and flattening always yields something a terminal could print.
+  textmode throughout. The grapheme may be bold, italic, underlined or
+  struck through -- the four styles a terminal has an attribute for, and
+  no others. Layers are transparent per cell rather than blended, and
+  flattening always yields something a terminal could print.
 - **Double-width is first-class, not an edge case.** Emoji, CJK and
   presentation selectors measure correctly, occupy two columns, are written
   and erased as a unit, and never end up half-drawn. A brush stroke steps by

@@ -6,6 +6,21 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Bold, italic, underline and strikethrough.** Four switches between
+  the tools and the view toggles, on Cmd+B, Cmd+I, Cmd+U and
+  Cmd+Shift+X, and in a Format menu. They set the style the brush writes
+  in, and with a selection they set it on every selected cell as well, in
+  one undo step; a click sets rather than flips, so a half-bold selection
+  comes out all bold. A style is a fourth channel on the cell, a bitmask
+  beside the two colours, and it belongs to the grapheme: it composites,
+  merges and is cleared with it, a recolour leaves it alone, and on an
+  empty cell it is dropped. The canvas draws bold and italic as faces of
+  the plate's font and underline and strike as rules that join along a
+  run; block elements are shapes and no style touches them, in the
+  picker as on the canvas. The .plate format went to version 4, and ANSI
+  export writes SGR 1, 3, 4 and 9 -- though import still reads 1 the DOS
+  way, as brightness, since that is what .ans files mean by it.
+
 - **The program is called 『 🎨 Ascii Plates 』, and its icon is 『🎨』.**
   A name in the manner of (´д｀)Edit: a little text art, then the name
   it already had, the whole of it inside the double corner brackets
