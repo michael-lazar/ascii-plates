@@ -268,6 +268,11 @@ function describe(entry: CharEntry): string {
   return entry.name === label ? label : `${entry.name}\n${label}`;
 }
 
+/** A count of characters, in the singular for one. */
+function characters(count: number): string {
+  return `${count} ${count === 1 ? "character" : "characters"}`;
+}
+
 export function CharacterPanel(): React.ReactElement {
   const { plate, brush, prefs, revision } = useEditor();
   const store = useStore();
@@ -553,8 +558,8 @@ export function CharacterPanel(): React.ReactElement {
                   : // Out of how many, while the font is hiding some: the
                     // gap is how much of the set this font cannot draw.
                     probing
-                    ? `${shown.length} of ${results.length} shown`
-                    : `${shown.length} shown`}
+                    ? `${shown.length} of ${characters(results.length)}`
+                    : characters(shown.length)}
         </span>
         {/*
          * Twice the size, for a catalogue that is mostly things you have

@@ -10,7 +10,7 @@ import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 /** The catalogue loads asynchronously; wait for the count to replace "Loading". */
 async function whenLoaded(): Promise<void> {
   await waitFor(() => {
-    expect(screen.getByText(/shown$/)).toBeInTheDocument();
+    expect(screen.getByText(/characters?$/)).toBeInTheDocument();
   });
 }
 
@@ -27,11 +27,11 @@ beforeEach(() => {
 });
 
 describe("CharacterPanel", () => {
-  it("says it is loading, then reports how many are shown", async () => {
+  it("says it is loading, then reports how many characters there are", async () => {
     renderUI(<CharacterPanel />);
     await whenLoaded();
 
-    expect(screen.getByText(/shown$/)).toBeInTheDocument();
+    expect(screen.getByText(/characters?$/)).toBeInTheDocument();
   });
 
   it("opens on Recent, which is empty for a fresh profile", async () => {
@@ -39,7 +39,7 @@ describe("CharacterPanel", () => {
     await whenLoaded();
 
     expect(screen.getByLabelText("Category")).toHaveValue("recent");
-    expect(screen.getByText("0 shown")).toBeInTheDocument();
+    expect(screen.getByText("0 characters")).toBeInTheDocument();
   });
 
   it("lists a category's characters", async () => {
@@ -56,7 +56,7 @@ describe("CharacterPanel", () => {
   describe("All", () => {
     /** The number the count line reports. */
     async function count(): Promise<number> {
-      const text = (await screen.findByText(/shown$/)).textContent!;
+      const text = (await screen.findByText(/characters?$/)).textContent!;
       return Number(text.split(" ")[0]);
     }
 
@@ -238,7 +238,7 @@ describe("CharacterPanel", () => {
     await user.type(screen.getByLabelText("Search characters"), "zzzznotacharacter");
 
     await waitFor(() => {
-      expect(screen.getByText("0 shown")).toBeInTheDocument();
+      expect(screen.getByText("0 characters")).toBeInTheDocument();
     });
   });
 
@@ -328,7 +328,7 @@ describe("CharacterPanel", () => {
     store.notePlaced("★");
 
     await waitFor(() => {
-      expect(screen.getByText("2 shown")).toBeInTheDocument();
+      expect(screen.getByText("2 characters")).toBeInTheDocument();
     });
     const cells = grid().getAllByRole("button");
     expect(cells[0]).toHaveTextContent("★");
@@ -345,7 +345,7 @@ describe("CharacterPanel", () => {
     store.notePlaced("\u2605");
 
     await waitFor(() => {
-      expect(screen.getByText("1 shown")).toBeInTheDocument();
+      expect(screen.getByText("1 character")).toBeInTheDocument();
     });
     // Testing Library collapses the newline in the attribute to a space.
     expect(screen.getByTitle("Black Star U+2605")).toBeInTheDocument();
@@ -357,7 +357,7 @@ describe("CharacterPanel", () => {
     store.notePlaced("\u{E000}");
 
     await waitFor(() => {
-      expect(screen.getByText("1 shown")).toBeInTheDocument();
+      expect(screen.getByText("1 character")).toBeInTheDocument();
     });
     expect(screen.getByTitle("U+E000")).toBeInTheDocument();
 
@@ -375,7 +375,7 @@ describe("CharacterPanel", () => {
     store.notePlaced("★");
     store.notePlaced("☆");
     await waitFor(() => {
-      expect(screen.getByText("2 shown")).toBeInTheDocument();
+      expect(screen.getByText("2 characters")).toBeInTheDocument();
     });
 
     // Using one that is already there must not shuffle the row under the
@@ -432,7 +432,7 @@ describe("CharacterPanel", () => {
       await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
 
       await waitFor(() => {
-        expect(screen.getByText("3 shown")).toBeInTheDocument();
+        expect(screen.getByText("3 characters")).toBeInTheDocument();
       });
       const cells = grid().getAllByRole("button");
       expect(cells.map((c: HTMLElement) => c.textContent)).toEqual(["a", "b", "c"]);
@@ -448,7 +448,7 @@ describe("CharacterPanel", () => {
       await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
 
       await waitFor(() => {
-        expect(screen.getByText("1 shown")).toBeInTheDocument();
+        expect(screen.getByText("1 character")).toBeInTheDocument();
       });
     });
 
@@ -475,14 +475,14 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
       await waitFor(() => {
-        expect(screen.getByText("0 shown")).toBeInTheDocument();
+        expect(screen.getByText("0 characters")).toBeInTheDocument();
       });
 
       store.setCursor(0, 0);
       store.typeText("z");
 
       await waitFor(() => {
-        expect(screen.getByText("1 shown")).toBeInTheDocument();
+        expect(screen.getByText("1 character")).toBeInTheDocument();
       });
     });
 
@@ -494,7 +494,7 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
       await waitFor(() => {
-        expect(screen.getByText("1 shown")).toBeInTheDocument();
+        expect(screen.getByText("1 character")).toBeInTheDocument();
       });
 
       await user.click(grid().getAllByRole("button")[0]!);
@@ -591,9 +591,9 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      const hidden = Number((await screen.findByText(/shown$/)).textContent!.split(" ")[0]);
+      const hidden = Number((await screen.findByText(/characters?$/)).textContent!.split(" ")[0]);
       await user.click(screen.getByLabelText("Show Missing"));
-      const shown = Number((await screen.findByText(/shown$/)).textContent!.split(" ")[0]);
+      const shown = Number((await screen.findByText(/characters?$/)).textContent!.split(" ")[0]);
 
       expect(shown).toBe(hidden + 1);
     });
@@ -604,13 +604,13 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      const text = (await screen.findByText(/ of \d+ shown$/)).textContent!;
+      const text = (await screen.findByText(/ of \d+ characters?$/)).textContent!;
       const [hidden, total] = text.match(/\d+/g)!.map(Number);
       expect(hidden).toBe(total! - 1);
 
       // With nothing hidden there is nothing to be out of.
       await user.click(screen.getByLabelText("Show Missing"));
-      expect(await screen.findByText(`${total} shown`)).toBeInTheDocument();
+      expect(await screen.findByText(`${total} characters`)).toBeInTheDocument();
     });
 
     it("offers nothing to toggle when coverage cannot be told", async () => {

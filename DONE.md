@@ -16,10 +16,10 @@ pending, so nothing here needs reading before picking something up.
   other tool picks up Select, which is what Paint has always done, and
   the status bar says how to finish.
 
-- **The character count says out of how many.** "135 of 180 shown"
+- **The character count says out of how many.** "135 of 180 characters"
   while the font is hiding characters it has no glyph for, so the gap
   reads at a glance. With Show Missing on, or where the font cannot be
-  probed, nothing is hidden and it stays "180 shown".
+  probed, nothing is hidden and it stays "180 characters".
 
 - **Help > About, and the options bar as one strip.** About is a small
   sheet under the app icon: the name, the version read from package.json,
