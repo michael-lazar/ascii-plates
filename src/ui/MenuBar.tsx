@@ -330,8 +330,8 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
-        // The tool column's switches, and Splines, which the Spline tool
-        // shows in any case.
+        // The tool column's two switches, then Splines, which the Spline
+        // tool shows in any case, and Rulers, which have no button.
         {
           label: "Grid",
           shortcut: `${ACCEL}+'`,

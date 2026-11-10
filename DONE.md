@@ -18,8 +18,10 @@ pending, so nothing here needs reading before picking something up.
   far out the ticks thin to every two or five cells and the numbers to
   every twenty or fifty.
 
-  View > Rulers on Cmd+R, as every drawing program has it, and a third
-  switch under Grid and Guides in the tool column. The web build prevents
+  View > Rulers on Cmd+R, as every drawing program has it. There was a
+  third switch under Grid and Guides in the tool column at first; it
+  went, since rulers are set once and left, and its icon is kept in
+  `icons.tsx` as `RULERS_ICON`. The web build prevents
   the browser's reload on that chord; the development build's Reload
   moved to Shift+Cmd+R. Toggling moves the view by the ruler's width, so
   the art stays where it was on screen. Three directions were mocked up

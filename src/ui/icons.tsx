@@ -436,16 +436,16 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
 ) as Record<ToolId, React.ReactElement>;
 
 /**
- * The things that can be drawn over the plate or around it without being
- * part of it and have a switch beside the tools: the cell grid, the
- * border guide and the rulers. Each is the sheet with that one thing on
- * it -- the same framed sheet each time, so they read as a family apart
- * from the tools, told apart by what is on the sheet.
+ * The two things that can be drawn over the plate without being part of
+ * it and have a switch beside the tools: the cell grid and the border
+ * guide. Each is the sheet with that one thing on it -- the same framed
+ * sheet twice, so they read as a family apart from the tools, told apart
+ * by what is on the sheet.
  *
  * Grid versus Guides, resolved on mass: the grid is lines right across
  * the sheet, the guide is one dashed rectangle inside it.
  */
-export type ViewToggle = "grid" | "guides" | "rulers";
+export type ViewToggle = "grid" | "guides";
 
 const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
   /** A sheet ruled into cells: two verticals and two horizontals. */
@@ -486,33 +486,38 @@ const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
     ".KKKKKKKKKKKKKK.",
     "................",
   ],
-  /**
-   * The sheet with a ruler along its top and left, ticked as the real
-   * ones are: short, with a longer one every other.
-   */
-  rulers: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KWWWWWWKWWWKWK.",
-    ".KWWWWKWKWKWKWK.",
-    ".KWWKKKKKKKKKKK.",
-    ".KWWKLLLLLLLLLK.",
-    ".KWKKLLLLLLLLLK.",
-    ".KWWKLLLLLLLLLK.",
-    ".KKKKLLLLLLLLLK.",
-    ".KWWKLLLLLLLLLK.",
-    ".KWKKLLLLLLLLLK.",
-    ".KWWKLLLLLLLLLK.",
-    ".KKKKLLLLLLLLLK.",
-    ".KWWKLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
 };
 
 export const VIEW_ICON: Record<ViewToggle, React.ReactElement> = Object.fromEntries(
   Object.entries(VIEW_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
 ) as Record<ViewToggle, React.ReactElement>;
+
+/**
+ * The sheet with a ruler along its top and left, ticked as the real ones
+ * are: short, with a longer one every other.
+ *
+ * Drawn as a third view toggle, in the same family as the two above, and
+ * kept when the button went: the rulers are switched from the View menu
+ * and Cmd+R now. Nothing draws it at the moment.
+ */
+export const RULERS_ICON: React.ReactElement = pixelIcon([
+  "................",
+  ".KKKKKKKKKKKKKK.",
+  ".KWWWWWWKWWWKWK.",
+  ".KWWWWKWKWKWKWK.",
+  ".KWWKKKKKKKKKKK.",
+  ".KWWKLLLLLLLLLK.",
+  ".KWKKLLLLLLLLLK.",
+  ".KWWKLLLLLLLLLK.",
+  ".KKKKLLLLLLLLLK.",
+  ".KWWKLLLLLLLLLK.",
+  ".KWKKLLLLLLLLLK.",
+  ".KWWKLLLLLLLLLK.",
+  ".KKKKLLLLLLLLLK.",
+  ".KWWKLLLLLLLLLK.",
+  ".KKKKKKKKKKKKKK.",
+  "................",
+]);
 
 /**
  * The two shape styles, as the shape itself.

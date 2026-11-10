@@ -195,8 +195,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Actual Size", accelerator: "CmdOrCtrl+0", command: "zoomReset" },
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
-      // The tool column's switches, and Splines, which the Spline tool
-      // shows in any case.
+      // The tool column's two switches, then Splines, which the Spline
+      // tool shows in any case, and Rulers, which have no button.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
