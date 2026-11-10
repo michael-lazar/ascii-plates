@@ -231,7 +231,7 @@ are told apart by shape, a radial cross against a square.
 
 | Tool    | Object                     | Hue        | Kept apart from                                             |
 | ------- | -------------------------- | ---------- | ----------------------------------------------------------- |
-| Type    | Roman `A` on a baseline    | black      | Everything — it is the only letterform                      |
+| Type    | Bold `A` on a baseline     | black      | Everything — it is the only letterform                      |
 | Brush   | Wood, ferrule, loaded tip  | wood, red  | Line, on thickness and temperature                          |
 | Line    | Rule between two handles   | yellow     | Brush, on thickness; it is the sparsest thing in the row    |
 | Box     | A ring of shadowed cells   | blue       | Select, on mass — solid blocks against one-pixel dashes     |

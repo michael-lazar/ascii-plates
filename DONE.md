@@ -24,8 +24,8 @@ pending, so nothing here needs reading before picking something up.
   the left and a thin blue caret on the right, unequal in weight and
   colour. The crop icon's two interlocking marks merged into blobs where
   they crossed. Eight candidates for each were mocked up beside the real
-  toolbar. Type is now a Roman capital as it would be cut on a plate --
-  hairline and heavy strokes, bracketed feet -- centred on its baseline.
+  toolbar. Type is now the bold capital alone, centred on its baseline;
+  a Roman capital with hairline strokes was tried first and dropped.
   Crop is a white sheet with printer's trim marks off its corners, the
   marks a plate is cut down to.
 

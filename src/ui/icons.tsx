@@ -114,25 +114,25 @@ function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement
  */
 const TOOL_PIXELS: Record<ToolId, Pixels> = {
   /**
-   * A Roman capital as it would be cut on a plate: a hairline left stroke,
-   * a heavy right one, a hairline bar and bracketed feet, on a baseline.
-   * Nothing else in the row is a letter, and the thick-thin contrast is
-   * what keeps it from reading as two diagonal rules beside the line.
+   * A bold capital on a baseline, symmetrical on the centre line. It had
+   * a caret beside it once, which pulled the whole icon to one side; the
+   * letter alone is enough. Nothing else in the row is a letter, so it
+   * never has to be compared with anything.
    */
   type: [
     "................",
-    ".......KK.......",
-    ".......KKK......",
-    "......K.KK......",
-    "......K.KKK.....",
-    ".....K...KK.....",
-    ".....K...KKK....",
-    "....K.....KK....",
-    "....KKKKKKKKK...",
-    "...K.......KK...",
-    "...K.......KKK..",
-    "..K.........KK..",
-    ".KKK.......KKKK.",
+    "......KKKK......",
+    "......KKKK......",
+    ".....KKKKKK.....",
+    ".....KK..KK.....",
+    "....KKK..KKK....",
+    "....KK....KK....",
+    "...KKK....KKK...",
+    "...KKKKKKKKKK...",
+    "..KKKKKKKKKKKK..",
+    "..KK........KK..",
+    ".KKK........KKK.",
+    ".KK..........KK.",
     "................",
     ".GGGGGGGGGGGGGG.",
     "................",
