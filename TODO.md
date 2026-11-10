@@ -14,5 +14,4 @@ Always commit changes as you go.
 ## Parked
 
 - Revisit all of the help dialogs and their wording.
-- Add a reference image tool.
 - Color palette editor, support for 24-bit color copy-paste

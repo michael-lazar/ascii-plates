@@ -6,6 +6,25 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A reference image to trace from.** A picture laid over the plate:
+  dropped on the window, pasted, or loaded from the Reference tool's
+  options bar, and fitted inside the border at 40% opacity. The tool, on
+  K beside Spline, moves it from inside and resizes it from the crop
+  frame's own eight handles -- freely by default, Shift on a corner to
+  keep its shape, Alt about its middle -- and the arrows nudge it a cell
+  or, with Alt, a tenth of one. The options bar has the opacity as a
+  slider and a number, Fit, Original ratio and Remove. A switch at the
+  foot of the tool column and in the View menu hides it under any tool.
+  One picture at a time, saved inside the .plate file as a data URL at
+  full size, and drawn over the art and under the grid but never into an
+  export. It is not on the undo history: moving the picture is setting up
+  the desk. Its place is kept in fractional cells, so a crop carries it
+  with the art, and undoing the crop carries it back. There is no
+  placement setting, no snapping and no lock, which the mockup had and
+  review took out: opacity alone says how much of it shows. The .plate
+  format went to version 5. The tool's icon is the switch's grey picture
+  sheet in colour.
+
 - **Bold, italic, underline and strikethrough.** Four switches between
   the tools and the view toggles, on Cmd+B, Cmd+I, Cmd+U and
   Cmd+Shift+X, and in a Format menu. They set the style the brush writes

@@ -205,12 +205,20 @@ mention again.
 | White        | Pan, Crop                              |
 | None         | Type, Select, Lasso                    |
 | Grey shadow  | Bold, Italic, Underline, Strikethrough |
+| A picture    | Reference: blue sky, yellow, green     |
 
 Three icons are deliberately achromatic. They are drawing aids rather than
 objects — a letter, a marquee, a freehand marquee — and their forms are
 far enough apart to carry themselves. Pan is a white cross and Crop a
 white sheet, which is an absence of hue rather than a choice of one; they
 are told apart by shape, a radial cross against a square.
+
+Reference borrows three hues at once -- a blue sky, a yellow sun and a
+green hill -- because it is a picture, and a picture in one colour is not
+one. It is not mistaken for Box or Ellipse, which spend blue and green
+on rings of cells: it is the only icon that is a solid sheet of colour
+from edge to edge. Its switch at the foot of the column is the same
+drawing in greys, so the tool and the thing it moves read as one.
 
 ### The silhouette budget
 
@@ -226,26 +234,28 @@ are told apart by shape, a radial cross against a square.
 | Dashed outline        | Select, Lasso                          |
 | Upright, top-heavy    | Dropper                                |
 | Sheet with trim marks | Crop                                   |
+| Sheet with a picture  | Reference                              |
 | Four-way cross        | Pan                                    |
 | Letterform, shadowed  | Bold, Italic, Underline, Strikethrough |
 
 ## The set
 
-| Tool    | Object                     | Hue        | Kept apart from                                             |
-| ------- | -------------------------- | ---------- | ----------------------------------------------------------- |
-| Type    | Bold `A` on a baseline     | black      | Everything — it is the only letterform                      |
-| Brush   | Wood, ferrule, loaded tip  | wood, red  | Line, on thickness and temperature                          |
-| Line    | Rule between two handles   | yellow     | Brush, on thickness; it is the sparsest thing in the row    |
-| Box     | A ring of shadowed cells   | blue       | Select, on mass — solid blocks against one-pixel dashes     |
-| Ellipse | The same ring, corners out | green      | Box, on its corners and hue; Lasso, on weight               |
-| Fill    | Paint can, tipped, pouring | violet     | Stamp, on hue and on lying at an angle rather than upright  |
-| Erase   | Tilted block, crumbs       | pink       | Everything — the only pink, and the only tilted block       |
-| Stamp   | Upright stamp on a surface | teal       | Dropper, on where the weight sits                           |
-| Select  | Marching ants, rectangular | none       | Box, on mass; Lasso, on curvature                           |
-| Lasso   | Marching ants, freehand    | none, wood | Select, on curvature and the rope tail; Ellipse, on weight  |
-| Dropper | Pipette, bulb and barrel   | red        | Stamp — top-heavy and pointed against bottom-heavy and flat |
-| Crop    | A sheet with trim marks    | white      | Select, on mass — a solid sheet against dashes on nothing   |
-| Pan     | A four-way move cross      | white      | Everything — nothing else is radially symmetrical           |
+| Tool      | Object                     | Hue                 | Kept apart from                                                     |
+| --------- | -------------------------- | ------------------- | ------------------------------------------------------------------- |
+| Type      | Bold `A` on a baseline     | black               | Everything — it is the only letterform                              |
+| Brush     | Wood, ferrule, loaded tip  | wood, red           | Line, on thickness and temperature                                  |
+| Line      | Rule between two handles   | yellow              | Brush, on thickness; it is the sparsest thing in the row            |
+| Box       | A ring of shadowed cells   | blue                | Select, on mass — solid blocks against one-pixel dashes             |
+| Ellipse   | The same ring, corners out | green               | Box, on its corners and hue; Lasso, on weight                       |
+| Fill      | Paint can, tipped, pouring | violet              | Stamp, on hue and on lying at an angle rather than upright          |
+| Erase     | Tilted block, crumbs       | pink                | Everything — the only pink, and the only tilted block               |
+| Stamp     | Upright stamp on a surface | teal                | Dropper, on where the weight sits                                   |
+| Select    | Marching ants, rectangular | none                | Box, on mass; Lasso, on curvature                                   |
+| Lasso     | Marching ants, freehand    | none, wood          | Select, on curvature and the rope tail; Ellipse, on weight          |
+| Dropper   | Pipette, bulb and barrel   | red                 | Stamp — top-heavy and pointed against bottom-heavy and flat         |
+| Crop      | A sheet with trim marks    | white               | Select, on mass — a solid sheet against dashes on nothing           |
+| Reference | A picture on a sheet       | blue, yellow, green | Crop, on what is on the sheet — a full picture against an empty one |
+| Pan       | A four-way move cross      | white               | Everything — nothing else is radially symmetrical                   |
 
 ### The style switches
 

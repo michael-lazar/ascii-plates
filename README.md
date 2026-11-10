@@ -29,6 +29,9 @@ the ones that kind of work actually has:
   lines drawn over the artwork and never into it -- the arcs and thirds a
   scene is built on, which a grid of fifty columns cannot be sketched on
   in its own medium. They are saved with the plate and never exported.
+  A reference image is the same idea for a picture: a photograph or a
+  sketch laid over the plate to trace from, saved with it and never
+  exported.
 
 ## Running it
 
@@ -120,7 +123,8 @@ Click a cell and type. Arrow keys move the cursor; the character you last
 placed becomes the current one, so the brush is always loaded with it.
 
 **Tools** — `T` type, `B` brush, `L` line, `R` box, `O` ellipse, `G` fill,
-`E` erase, `P` stamp, `S` select, `Q` lasso, `I` dropper, `C` crop, `H` pan.
+`E` erase, `P` stamp, `S` select, `Q` lasso, `I` dropper, `N` spline,
+`K` reference, `C` crop, `H` pan.
 The painting tools outline the cell under the pointer and show the character
 they would leave there. Single letters work whenever the Type tool is not
 active; `Ctrl`/`Cmd` + `1`–`9` always works, because in Type mode every key
@@ -161,6 +165,25 @@ washed over, so the framing is judged against the art rather than in the
 abstract. `Enter`, the Apply button or a double-click inside cuts the canvas
 to it; `Esc` or Reset puts the frame back around the sheet, and changing
 tools drops it.
+
+**Reference** lays a picture over the plate to trace from. Drop an image
+file anywhere on the window, paste one, or choose _Load…_ on the options
+bar, and it comes in fitted inside the border at 40% opacity, with the
+Reference tool in hand. Drag the picture to move it; drag a corner or an
+edge to resize it freely, hold shift on a corner to keep its shape, and
+hold alt to resize it about its middle. The arrow keys nudge it a cell,
+or a tenth of one with alt. The options bar has its opacity, _Fit_ to put
+it back inside the border, _Original ratio_ to undo a stretch, and
+_Remove_. It is drawn over the art and under the grid, and it may run
+off the sheet onto the pasteboard.
+
+There is one picture at a time; a second one replaces the first and
+keeps its opacity. It is saved inside the .plate file at full size, so a
+plate reopens with what it was being traced from, and it never reaches an
+export. Moving it, resizing it and replacing it are not undo steps --
+setting up the desk is not drawing -- but its place is kept in cells, so
+zooming leaves it where it was on the plate, and a crop carries it with
+the art, both ways.
 
 **Nib** is what the brush, eraser, line and shape outlines draw with: five
 of them, shape and size together, with `[` and `]` to walk the ladder. One
@@ -234,10 +257,12 @@ a cell painted in it follows the ground wherever the ground goes, and
 exports to ANSI as the terminal's own colour. Choosing a theme sets the
 ground to the theme's pair; after that the ground is yours.
 
-**Grid and Guides** are the two buttons at the foot of the tool column:
-the cell grid, and the dashed outline that shows where the border sits
-while no rule is drawn. Each is a switch, and the View menu has them too,
-along with Splines, which the Spline tool shows in any case.
+**Grid, Guides and Reference image** are the three buttons at the foot of
+the tool column: the cell grid, the dashed outline that shows where the
+border sits while no rule is drawn, and the picture being traced from.
+Each is a switch, and the View menu has them too, along with Splines,
+which the Spline tool shows in any case. Picking up the Reference tool
+turns its picture back on.
 
 **Rulers** run along the top and left of the canvas, counting cells from
 the plate's top-left corner with a number every ten, and a line in each
