@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
+import { AboutDialog } from "@/ui/AboutDialog";
 import { AppBadge } from "@/ui/AppBadge";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
@@ -37,6 +38,7 @@ export function App(): React.ReactElement {
   const [dropping, setDropping] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const font = state.plate.font;
 
   const actions: MenuActions = useMemo(
@@ -76,6 +78,9 @@ export function App(): React.ReactElement {
       },
       showShortcuts: () => {
         setShortcutsOpen(true);
+      },
+      showAbout: () => {
+        setAboutOpen(true);
       },
     }),
     [store, font],
@@ -176,6 +181,13 @@ export function App(): React.ReactElement {
         <CanvasSizeDialog
           onClose={() => {
             setCanvasSizeOpen(false);
+          }}
+        />
+      ) : null}
+      {aboutOpen ? (
+        <AboutDialog
+          onClose={() => {
+            setAboutOpen(false);
           }}
         />
       ) : null}

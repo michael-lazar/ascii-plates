@@ -175,6 +175,7 @@ export function commandMap(
 
     // help
     showShortcuts: actions.showShortcuts,
+    showAbout: actions.showAbout,
   };
 }
 

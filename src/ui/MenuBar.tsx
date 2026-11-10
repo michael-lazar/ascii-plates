@@ -15,6 +15,7 @@ export interface MenuActions {
   paste: () => void;
   showCanvasSize: () => void;
   showShortcuts: () => void;
+  showAbout: () => void;
 }
 
 interface Item {
@@ -367,7 +368,12 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     },
     {
       name: "Help",
-      items: [{ label: "Keyboard Shortcuts", shortcut: `${ACCEL}+/`, run: actions.showShortcuts }],
+      items: [
+        { label: "Keyboard Shortcuts", shortcut: `${ACCEL}+/`, run: actions.showShortcuts },
+        { separator: true, label: "" },
+        // Last in Help, where Windows and Linux programs keep it.
+        { label: "About Ascii Plates", run: actions.showAbout },
+      ],
     },
   ];
 

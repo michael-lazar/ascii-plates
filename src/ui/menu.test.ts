@@ -17,6 +17,7 @@ function stubActions(): DesktopCommands {
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
+    showAbout: vi.fn(),
   };
 }
 
@@ -213,6 +214,16 @@ describe("menu state", () => {
     expect(find(menuTemplate(ctx), "Revert to Saved")?.enabled).toBe(false);
     const dirty = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, canRevert: true } });
     expect(find(dirty, "Revert to Saved")?.enabled).toBe(true);
+  });
+
+  it("keeps About in the application menu on a Mac, and at the end of Help elsewhere", () => {
+    const mac = menuTemplate(ctx);
+    const help = (template: MenuNode[]) => template.find((m) => m.label === "Help")!.submenu!;
+    expect(mac[0]!.submenu!.some((item) => item.role === "about")).toBe(true);
+    expect(help(mac).some((item) => item.command === "showAbout")).toBe(false);
+
+    const other = menuTemplate({ ...ctx, isMac: false });
+    expect(help(other).at(-1)).toMatchObject({ label: "About x", command: "showAbout" });
   });
 
   it("binds the shortcuts sheet to the slash every app uses for it", () => {

@@ -1,7 +1,7 @@
 /**
  * Renders the application icon at every size macOS, Windows and Linux ask
  * for, then assembles build/icon.icns. Also renders the small copy the
- * window shows at the head of the tool column, into src/ui/assets.
+ * window shows itself, into src/ui/assets.
  *
  * Run with: npm run generate:icon
  *
@@ -22,10 +22,15 @@ const CHROME_CANDIDATES = [
   "/usr/bin/chromium",
 ];
 
-/** The copy at the head of the tool column, at 1x and 2x, as [file, pixels]. */
+/**
+ * The copies the window shows, at 1x and 2x, as [file, pixels]: the one
+ * at the head of the tool column, and the larger one in About.
+ */
 const IN_APP = [
   ["app-icon.png", 24],
   ["app-icon@2x.png", 48],
+  ["app-icon-large.png", 48],
+  ["app-icon-large@2x.png", 96],
 ];
 
 /** The sizes a Windows .ico carries. */

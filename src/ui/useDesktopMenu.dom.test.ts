@@ -28,6 +28,7 @@ function stubCommands(): DesktopCommands {
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
+    showAbout: vi.fn(),
   };
 }
 

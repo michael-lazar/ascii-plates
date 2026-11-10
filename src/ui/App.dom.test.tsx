@@ -5,6 +5,7 @@ import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
 import { drawAnywhere, installDesktopBridge, layerCharAt, renderUI } from "@/test/utils";
 import { App } from "@/ui/App";
+import { version } from "../../package.json";
 
 /**
  * Drop a file on the window.
@@ -367,6 +368,20 @@ describe("App", () => {
       expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "Close" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("About", () => {
+    it("opens from the Help menu with the name and version, and closes on OK", async () => {
+      const { user } = renderUI(<App />);
+
+      await user.click(screen.getByRole("button", { name: "Help" }));
+      await user.click(screen.getByRole("menuitem", { name: "About Ascii Plates" }));
+      const dialog = screen.getByRole("dialog", { name: "About Ascii Plates" });
+      expect(dialog).toHaveTextContent(`Version ${version}`);
+
+      await user.click(screen.getByRole("button", { name: "OK" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });

@@ -18,6 +18,7 @@ function stubActions(): MenuActions {
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
     showShortcuts: vi.fn(),
+    showAbout: vi.fn(),
   };
 }
 
@@ -369,6 +370,15 @@ describe("MenuBar", () => {
     await user.click(item("Keyboard Shortcuts"));
 
     expect(actions.showShortcuts).toHaveBeenCalled();
+  });
+
+  it("ends Help with About", async () => {
+    const { user, actions } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Help" }));
+    await user.click(item("About Ascii Plates"));
+
+    expect(actions.showAbout).toHaveBeenCalled();
   });
 
   it("switches menus when one is clicked while another is open", async () => {

@@ -1543,6 +1543,36 @@ legend {
   column-gap: 10px;
 }
 
+/* About: the icon, the name and the version, centred over one OK. */
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 12px;
+  text-align: center;
+}
+
+.about-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+}
+
+.about-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.about-tagline {
+  margin: 6px 0 4px;
+}
+
+.about .modal-actions {
+  align-self: stretch;
+}
+
 .shortcut-group {
   break-inside: avoid;
   margin-bottom: 6px;

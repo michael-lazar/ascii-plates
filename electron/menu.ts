@@ -239,6 +239,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       role: "help",
       submenu: [
         { label: "Keyboard Shortcuts", accelerator: "CmdOrCtrl+/", command: "showShortcuts" },
+        // On a Mac, About lives in the application menu, as the system's
+        // own panel. Everywhere else it is the last thing in Help.
+        ...(isMac ? [] : [separator, { label: `About ${ctx.appName}`, command: "showAbout" }]),
       ],
     },
   ];
