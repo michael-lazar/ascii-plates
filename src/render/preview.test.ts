@@ -72,6 +72,7 @@ class Recorder implements Canvas2D {
     this.note("fill", this.fillStyle);
   }
   setLineDash(): void {}
+  drawImage(): void {}
 
   private at(x: number, y: number): void {
     this.xs.push(x);

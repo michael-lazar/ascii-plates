@@ -3,7 +3,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 
 /**
- * What can be drawn over the plate without being part of it, as the two
+ * What can be drawn over the plate without being part of it, as the
  * switches at the foot of the column.
  *
  * They were checkboxes in the View panel, which meant the one panel that
@@ -13,10 +13,15 @@ import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
  * View menu has the switch for seeing them under the other tools. Nor
  * are the rulers, which are set once and left: the View menu and Cmd+R
  * have them.
+ *
+ * The reference image is here even though its tool shows it too, because
+ * it is the one thing on the list that gets switched off and on again
+ * while drawing: hidden to see the lines alone, back to check them.
  */
 const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }> = [
   { id: "grid", name: "Grid", hint: "Show the cell grid" },
   { id: "guides", name: "Guides", hint: "Show where the border sits while no rule is drawn" },
+  { id: "reference", name: "Reference image", hint: "Show the picture being traced from" },
 ];
 
 /**
@@ -54,10 +59,12 @@ export function ToolBar(): React.ReactElement {
   const shown: Record<ViewToggle, boolean> = {
     grid: prefs.showGrid,
     guides: prefs.showGuides,
+    reference: prefs.showReference,
   };
   const toggle: Record<ViewToggle, () => void> = {
     grid: () => store.toggleGrid(),
     guides: () => store.toggleGuides(),
+    reference: () => store.toggleReference(),
   };
 
   return (
@@ -103,7 +110,7 @@ export function ToolBar(): React.ReactElement {
         ))}
       </div>
       <div className="toolbar-separator" />
-      {/* One column, centred: two switches under thirteen tools in two columns. */}
+      {/* One column, centred: the switches under the tools in two columns. */}
       <div className="toolbar-toggles">
         {VIEW_TOGGLES.map((def) => (
           <button

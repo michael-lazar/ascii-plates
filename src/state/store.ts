@@ -7,7 +7,7 @@
  * plate re-render on that.
  */
 
-import type { Rect } from "@/core/border";
+import { borderInterior, type Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
 import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isPaletteIndex } from "@/core/colors";
 import { fullFrame } from "@/core/crop";
@@ -55,6 +55,17 @@ import {
   type Plate,
   plateBorderRect,
 } from "@/core/plate";
+import {
+  clampOpacity,
+  createReference,
+  DEFAULT_REFERENCE_OPACITY,
+  fitRect,
+  placeReference,
+  type ReferenceImage,
+  referenceRect,
+  restoreRatio,
+  translateReference,
+} from "@/core/reference";
 import {
   rectSelection,
   resizeSelection,
@@ -470,6 +481,9 @@ export class EditorStore {
     // another tool; reaching for this one says the opposite.
     if (tool === "spline" && !this.state.prefs.showSplines) {
       this.updatePrefs({ showSplines: true });
+    }
+    if (tool === "reference" && !this.state.prefs.showReference) {
+      this.updatePrefs({ showReference: true });
     }
     this.set({
       tool,
@@ -1174,6 +1188,10 @@ export class EditorStore {
     this.updatePrefs({ showSplines: !this.state.prefs.showSplines });
   }
 
+  toggleReference(): void {
+    this.updatePrefs({ showReference: !this.state.prefs.showReference });
+  }
+
   /**
    * Show or hide the rulers, and leave the art where it was on screen.
    *
@@ -1439,6 +1457,102 @@ export class EditorStore {
 
   cancelDraft(): void {
     if (this.state.draft) this.set({ draft: null, activeSpline: null });
+  }
+
+  // -------------------------------------------------------------- reference
+
+  /*
+   * None of these are undo steps. The picture is set up on the desk rather
+   * than drawn, and an undo that moved it would have to be undone past
+   * before the stroke under it could be. They do dirty the document,
+   * because the picture is saved with it.
+   *
+   * The ones that work out a shape take a cell's width over its height:
+   * a picture keeps its proportions on screen, and only the canvas knows
+   * what the font measures there.
+   */
+
+  /**
+   * Lay a picture over the plate, fitted inside the border.
+   *
+   * One at a time: a picture already there is replaced. The new one keeps
+   * the old one's opacity, which is a setting for the tracing rather than
+   * for any one picture. The Reference tool is picked up with it, since
+   * the next thing wanted is to put the picture where it belongs.
+   */
+  setReferenceImage(
+    src: string,
+    naturalWidth: number,
+    naturalHeight: number,
+    aspect: number,
+    name?: string,
+  ): void {
+    const opacity = this.state.plate.reference?.opacity ?? DEFAULT_REFERENCE_OPACITY;
+    this.writeReference(
+      createReference(src, naturalWidth, naturalHeight, this.referenceBox(), aspect, opacity),
+    );
+    this.setTool("reference");
+    this.setMessage(name ? `Reference image set from ${name}` : "Reference image set");
+  }
+
+  /** Put the picture somewhere else, which is what every drag of it comes to. */
+  moveReference(rect: Rect): void {
+    const ref = this.state.plate.reference;
+    if (ref) this.writeReference(placeReference(ref, rect));
+  }
+
+  /** Carry the picture by a distance in cells, which is what the arrow keys do. */
+  nudgeReference(dx: number, dy: number): void {
+    const ref = this.state.plate.reference;
+    if (ref) this.writeReference(translateReference(ref, dx, dy));
+  }
+
+  setReferenceOpacity(opacity: number): void {
+    const ref = this.state.plate.reference;
+    if (!ref) return;
+    const next = clampOpacity(opacity);
+    if (next !== ref.opacity) this.writeReference({ ...ref, opacity: next });
+  }
+
+  /** Fit the picture back inside the border, in its own shape. */
+  fitReference(aspect: number): void {
+    const ref = this.state.plate.reference;
+    if (ref) this.writeReference(placeReference(ref, fitRect(ref, this.referenceBox(), aspect)));
+  }
+
+  /** Put the picture's own shape back after a free resize. */
+  restoreReferenceRatio(aspect: number): void {
+    const ref = this.state.plate.reference;
+    if (ref) this.writeReference(restoreRatio(ref, aspect));
+  }
+
+  removeReference(): void {
+    if (!this.state.plate.reference) return;
+    this.writeReference(null);
+    this.setMessage("Reference image removed");
+  }
+
+  /** The picture's frame, for the canvas to draw and hit, or null for none. */
+  referenceFrame(): Rect | null {
+    const ref = this.state.plate.reference;
+    return ref ? referenceRect(ref) : null;
+  }
+
+  /**
+   * Where a picture is fitted: inside the border's rule, where the drawing
+   * goes, or the whole canvas when there is no border to be inside.
+   */
+  private referenceBox(): Rect {
+    const { plate } = this.state;
+    const rect = plateBorderRect(plate);
+    const inner = rect ? borderInterior(rect) : null;
+    return inner && inner.width > 0 && inner.height > 0
+      ? inner
+      : { x: 0, y: 0, width: plate.width, height: plate.height };
+  }
+
+  private writeReference(reference: ReferenceImage | null): void {
+    this.touch({ plate: { ...this.state.plate, reference } });
   }
 
   // ----------------------------------------------------------------- panels

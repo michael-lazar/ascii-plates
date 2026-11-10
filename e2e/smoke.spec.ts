@@ -104,7 +104,7 @@ test.describe("launching", () => {
     // fresh document opens with, and it has no options of its own, so the
     // only .tool-buttons on screen are the tools themselves.
     await expect(window.locator(".tool-button:not(.view-toggle)")).toHaveCount(TOOLS.length);
-    await expect(window.locator(".view-toggle")).toHaveCount(2);
+    await expect(window.locator(".view-toggle")).toHaveCount(3);
     await expect(window.locator(".hotkey")).toHaveCount(12);
   });
 });

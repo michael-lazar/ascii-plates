@@ -1994,3 +1994,80 @@ describe("the spline tool", () => {
     expect(row(store, 2)).toBe("........");
   });
 });
+
+describe("the reference tool", () => {
+  /**
+   * A press at a cell's own top-left corner, in pixels. The picture's
+   * handles are hit where they are drawn, as the crop frame's are; the
+   * test metrics make a cell ten wide and twenty deep.
+   */
+  function point(x: number, y: number, overrides: Partial<PointerInfo> = {}): PointerInfo {
+    return at(x, y, { px: x * 10, py: y * 20, ...overrides });
+  }
+
+  /** A 20 by 10 cell plate with a picture on it at (4, 2), 8 by 4 cells. */
+  function withPicture(): EditorStore {
+    const store = setup(20, 10);
+    store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
+    store.moveReference({ x: 4, y: 2, width: 8, height: 4 });
+    return store;
+  }
+
+  const rect = (store: EditorStore) => store.referenceFrame();
+
+  it("moves the picture when it is dragged from inside", () => {
+    const store = withPicture();
+    pointerDown(store, point(6, 3));
+    pointerMove(store, point(9, 5));
+    pointerUp(store, point(9, 5));
+    expect(rect(store)).toEqual({ x: 7, y: 4, width: 8, height: 4 });
+  });
+
+  it("resizes it freely from a corner", () => {
+    const store = withPicture();
+    pointerDown(store, point(12, 6));
+    pointerMove(store, point(16, 7));
+    pointerUp(store, point(16, 7));
+    expect(rect(store)).toEqual({ x: 4, y: 2, width: 12, height: 5 });
+  });
+
+  it("keeps its shape from a corner while Shift is held", () => {
+    const store = withPicture();
+    pointerDown(store, point(12, 6));
+    pointerMove(store, point(16, 7, { shiftKey: true }));
+    pointerUp(store, point(16, 7, { shiftKey: true }));
+    expect(rect(store)).toEqual({ x: 4, y: 2, width: 12, height: 6 });
+  });
+
+  it("takes hold of nothing off the picture", () => {
+    const store = withPicture();
+    pointerDown(store, point(18, 9));
+    expect(store.getState().drag).toBeNull();
+    pointerMove(store, point(19, 9));
+    expect(rect(store)).toEqual({ x: 4, y: 2, width: 8, height: 4 });
+  });
+
+  it("takes hold of nothing while the picture is hidden", () => {
+    const store = withPicture();
+    store.toggleReference();
+    pointerDown(store, point(6, 3));
+    expect(store.getState().drag).toBeNull();
+  });
+
+  it("puts the picture back where it was when the drag is cancelled", () => {
+    const store = withPicture();
+    pointerDown(store, point(6, 3));
+    pointerMove(store, point(9, 5));
+    cancelDrag(store);
+    expect(rect(store)).toEqual({ x: 4, y: 2, width: 8, height: 4 });
+  });
+
+  it("leaves the art and the undo history alone", () => {
+    const store = withPicture();
+    pointerDown(store, point(6, 3));
+    pointerMove(store, point(9, 5));
+    pointerUp(store, point(9, 5));
+    expect(store.canUndo).toBe(false);
+    expect(row(store, 3)).toBe(".".repeat(20));
+  });
+});

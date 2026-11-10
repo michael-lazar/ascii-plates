@@ -69,6 +69,9 @@ class Recorder implements Canvas2D {
   setLineDash(segments: number[]): void {
     this.dash = [...segments];
   }
+  drawImage(_image: CanvasImageSource, x: number, y: number, w: number, h: number): void {
+    this.calls.push({ op: "drawImage", args: [x, y, w, h], style: String(this.globalAlpha) });
+  }
   clearRect(): void {}
 
   fillRect(x: number, y: number, w: number, h: number): void {

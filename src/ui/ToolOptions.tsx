@@ -22,6 +22,7 @@
 import { cropChangesCanvas } from "@/core/crop";
 import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
+import { MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { MIN_SPLINE_POINTS, TENSIONS } from "@/core/spline";
 import { commitCrop } from "@/state/interactions";
@@ -37,6 +38,8 @@ import {
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
+import { NumberField } from "@/ui/NumberField";
+import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
 /**
  * The two shape styles.
@@ -99,6 +102,11 @@ type CommandState = Pick<
   EditorState,
   "selection" | "drag" | "crop" | "plate" | "draft" | "activeSpline"
 >;
+
+/** Whether there is a reference image for a command to act on. */
+function hasReference(state: CommandState): boolean {
+  return state.plate.reference !== null;
+}
 
 /** Whether the crop frame would leave a canvas different from this one. */
 function cropIsLive(state: CommandState): boolean {
@@ -169,6 +177,42 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
         run: (store) => {
           store.clearSplines();
+        },
+      },
+    ],
+  },
+  reference: {
+    label: "Image",
+    commands: [
+      {
+        name: "Load…",
+        hint: "Choose a picture to trace from; dropping one on the window or pasting one works too",
+        run: (store) => {
+          chooseReferenceImage(store);
+        },
+      },
+      {
+        name: "Fit",
+        hint: "Fit the picture inside the border, in its own shape",
+        enabled: hasReference,
+        run: (store) => {
+          store.fitReference(cellAspect(store.getState().plate.font));
+        },
+      },
+      {
+        name: "Original ratio",
+        hint: "Keep the width and put the picture's own shape back",
+        enabled: hasReference,
+        run: (store) => {
+          store.restoreReferenceRatio(cellAspect(store.getState().plate.font));
+        },
+      },
+      {
+        name: "Remove",
+        hint: "Take the picture off the plate",
+        enabled: hasReference,
+        run: (store) => {
+          store.removeReference();
         },
       },
     ],
@@ -475,6 +519,45 @@ export function ToolOptions(): React.ReactElement {
               Show all
             </button>
           </fieldset>
+        </>
+      ) : null}
+
+      {/*
+       * How much of the picture shows. A slider for judging it by eye and
+       * a field for setting it to the number; both are the one setting.
+       */}
+      {tool === "reference" ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="opacity-label">
+            Opacity
+          </span>
+          <input
+            type="range"
+            id="reference-opacity"
+            className="tool-options-slider"
+            min={Math.round(MIN_REFERENCE_OPACITY * 100)}
+            max={100}
+            step={1}
+            value={Math.round((plate.reference?.opacity ?? 0) * 100)}
+            disabled={plate.reference === null}
+            aria-labelledby="opacity-label"
+            title="How much of the reference image shows over the art"
+            onChange={(event) => {
+              store.setReferenceOpacity(Number(event.target.value) / 100);
+            }}
+          />
+          <NumberField
+            label="Reference opacity, in percent"
+            className="field-narrow tool-options-number"
+            min={Math.round(MIN_REFERENCE_OPACITY * 100)}
+            max={100}
+            value={Math.round((plate.reference?.opacity ?? 0) * 100)}
+            onCommit={(percent) => {
+              store.setReferenceOpacity(percent / 100);
+            }}
+          />
+          <span aria-hidden="true">%</span>
         </>
       ) : null}
 

@@ -38,6 +38,22 @@ function isTypedCharacter(event: KeyboardEvent): boolean {
   return [...event.key].length === 1;
 }
 
+/** Which way each arrow key goes, in cells across and down. */
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/**
+ * How far Alt and an arrow nudge the reference image, in cells.
+ *
+ * A fraction of a cell rather than a pixel: the picture's place is kept
+ * in cells, and a pixel is a different fraction of one at every zoom.
+ */
+const REFERENCE_FINE_STEP = 0.1;
+
 /**
  * What Delete and Backspace do under the Spline tool.
  *
@@ -254,21 +270,22 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           return;
 
         case "ArrowLeft":
-          event.preventDefault();
-          store.moveCursor(-1, 0);
-          return;
         case "ArrowRight":
-          event.preventDefault();
-          store.moveCursor(1, 0);
-          return;
         case "ArrowUp":
+        case "ArrowDown": {
           event.preventDefault();
-          store.moveCursor(0, -1);
+          const [dx, dy] = ARROWS[event.key]!;
+          // Under the Reference tool the arrows carry the picture: a cell
+          // at a time, or a tenth of one with Alt for the last nudge into
+          // line. Everywhere else they move the cursor, as they always have.
+          if (state.tool === "reference" && state.plate.reference) {
+            const step = event.altKey ? REFERENCE_FINE_STEP : 1;
+            store.nudgeReference(dx * step, dy * step);
+            return;
+          }
+          store.moveCursor(dx, dy);
           return;
-        case "ArrowDown":
-          event.preventDefault();
-          store.moveCursor(0, 1);
-          return;
+        }
         case "Home":
           event.preventDefault();
           store.setCursor(0, state.cursor.y);

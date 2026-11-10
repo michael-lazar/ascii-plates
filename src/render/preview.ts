@@ -647,6 +647,13 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
     if (band.w > 0 && band.h > 0) ctx.fillRect(band.x, band.y, band.w, band.h);
   }
 
+  strokeFrame(ctx, rect, view);
+  ctx.restore();
+}
+
+/** A frame's outline and its eight handles, which the crop and the reference share. */
+function strokeFrame(ctx: Canvas2D, rect: Rect, view: GridView): void {
+  const frame = cropFrameBox(rect, view);
   const left = Math.round(frame.left) + 0.5;
   const top = Math.round(frame.top) + 0.5;
   const width = Math.round(frame.right - frame.left);
@@ -670,7 +677,21 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
     ctx.strokeStyle = CHROME.cursor;
     ctx.strokeRect(x, y, CROP_HANDLE_SIZE, CROP_HANDLE_SIZE);
   }
+}
 
+/**
+ * The reference image's frame and its eight handles.
+ *
+ * The crop frame's outline and handles exactly, without its shade: the
+ * same marks for the same gesture, so a handle is one thing in this
+ * editor. Drawn only while the Reference tool is in hand -- under the
+ * other tools the picture is something to trace from, and handles on it
+ * would be clutter promising a drag those tools do not offer.
+ */
+export function drawReferenceFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext): void {
+  ctx.save();
+  ctx.setLineDash([]);
+  strokeFrame(ctx, rect, cropView(context.metrics, context.viewport));
   ctx.restore();
 }
 

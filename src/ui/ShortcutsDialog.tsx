@@ -98,6 +98,18 @@ function groups(): Group[] {
       ],
     },
     {
+      name: "Reference image",
+      rows: [
+        ["Drag", "Move the picture"],
+        ["Drag a handle", "Resize it freely"],
+        ["Shift+Drag a corner", "Resize it and keep its shape"],
+        ["Alt+Drag a handle", "Resize it about its middle"],
+        ["Arrows", "Nudge it a cell"],
+        ["Alt+Arrows", "Nudge it a tenth of a cell"],
+        ["", "Drop or paste a picture anywhere to set it"],
+      ],
+    },
+    {
       name: "View",
       rows: [
         [`${ACCEL}+= / ${ACCEL}+-`, "Zoom in and out"],

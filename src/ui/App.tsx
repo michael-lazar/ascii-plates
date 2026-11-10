@@ -18,6 +18,7 @@ import { HotkeyBar } from "@/ui/HotkeyBar";
 import { useEditor, useStore } from "@/ui/hooks";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
+import { isImageFile, loadReferenceFile } from "@/ui/reference";
 import { ShortcutsDialog } from "@/ui/ShortcutsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
@@ -127,6 +128,8 @@ export function App(): React.ReactElement {
   return (
     // The whole window is a drop target for opening files. There is no
     // control here to attach that to, and dropping has a menu equivalent.
+    // A picture is not a document, so dropping one sets the reference
+    // image instead -- the Reference tool's Load is its equivalent.
     // biome-ignore lint/a11y/noStaticElementInteractions: see above
     <div
       className="app"
@@ -143,7 +146,9 @@ export function App(): React.ReactElement {
         event.preventDefault();
         setDropping(false);
         const file = event.dataTransfer.files[0];
-        if (file) void openDroppedFile(store, file);
+        if (!file) return;
+        if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
+        else void openDroppedFile(store, file);
       }}
       style={dropping ? { outline: "2px solid #000080", outlineOffset: -2 } : undefined}
     >

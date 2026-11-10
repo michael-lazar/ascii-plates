@@ -14,6 +14,7 @@ import { ansiToGrid, gridToText, plateToAnsi, plateToText, textToGrid } from "@/
 import type { FontSpec } from "@/render/metrics";
 import { plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
+import { pasteReferenceImage } from "@/ui/reference";
 
 /**
  * The surface the Electron preload script exposes, when there is one.
@@ -245,7 +246,8 @@ export async function copyToSystem(store: EditorStore, cut: boolean): Promise<vo
 
 /**
  * Paste from the OS clipboard, preferring the richer internal copy.
- * Text from another application comes in as a grid of graphemes.
+ * Text from another application comes in as a grid of graphemes, and a
+ * picture with no text alongside it becomes the reference image.
  */
 export async function pasteFromSystem(store: EditorStore): Promise<void> {
   let text = "";
@@ -254,6 +256,10 @@ export async function pasteFromSystem(store: EditorStore): Promise<void> {
   } catch {
     text = "";
   }
+
+  // A picture is never cells, so it can only mean one thing here. Asked
+  // only when there is no text, which is what a copied image leaves.
+  if (text === "" && (await pasteReferenceImage(store))) return;
 
   const internal = store.getState().clipboard;
   // When the OS clipboard holds exactly what this editor last copied, use the

@@ -4,12 +4,14 @@ import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
 import { hasBorder } from "@/core/plate";
+import { referenceRect } from "@/core/reference";
 import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
   drawCropFrame,
   drawDragPreview,
   drawFloating,
+  drawReferenceFrame,
   drawSplines,
   drawStampPreview,
   drawToolCursor,
@@ -30,6 +32,7 @@ import {
 import { type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
+import { useReferenceImage } from "@/ui/reference";
 
 /** Wheel delta that corresponds to one doubling of zoom. */
 const ZOOM_SENSITIVITY = 0.0025;
@@ -94,6 +97,8 @@ export function CanvasView(): React.ReactElement {
   const drawRulersRef = useRef<() => void>(() => {});
 
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
+  /** The picture being traced from, once it has decoded. */
+  const referenceImage = useReferenceImage(plate.reference?.src ?? null);
 
   /** Translate a pointer event into the information gestures need. */
   const describe = useCallback(
@@ -231,6 +236,16 @@ export function CanvasView(): React.ReactElement {
         showCanvasEdge: true,
         backdrop: CHROME.backdrop,
         pixelRatio: ratio,
+        // Hidden means hidden under every tool, its own included -- the
+        // tool turns the switch back on when it is picked up.
+        reference:
+          prefs.showReference && plate.reference && referenceImage
+            ? {
+                image: referenceImage,
+                rect: referenceRect(plate.reference),
+                opacity: plate.reference.opacity,
+              }
+            : null,
       },
       width,
       height,
@@ -284,6 +299,10 @@ export function CanvasView(): React.ReactElement {
     // because it stands between gestures: that is the whole of what makes
     // it a frame rather than a rectangle you get one attempt at.
     if (state.crop) drawCropFrame(ctx as unknown as Canvas2D, state.crop, preview);
+    // The picture's handles, while the tool that moves it is in hand.
+    if (state.tool === "reference" && prefs.showReference && plate.reference) {
+      drawReferenceFrame(ctx as unknown as Canvas2D, referenceRect(plate.reference), preview);
+    }
     drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
     // The stamp has no single cell to outline, so it shows the whole block.
     // Through the selection, because that is how the stamp itself writes.
@@ -541,7 +560,8 @@ export function CanvasView(): React.ReactElement {
   };
 
   /**
-   * Say what the pointer would take hold of, over the crop frame.
+   * Say what the pointer would take hold of, over the crop frame or the
+   * reference image.
    *
    * Set on the element rather than carried on the state: a hovered handle
    * put through the store would re-render the editor on every pixel of
@@ -550,6 +570,20 @@ export function CanvasView(): React.ReactElement {
   const showCropCursor = (canvas: HTMLCanvasElement, info: PointerInfo) => {
     const live = store.getState();
     if (live.tool === "spline") return;
+    if (live.tool === "reference") {
+      // The same handles as the crop frame, so the same cursors. Off the
+      // picture there is nothing to take hold of, and the pointer says so
+      // by being the plain one.
+      const frame = live.prefs.showReference ? store.referenceFrame() : null;
+      const grip =
+        live.drag?.kind === "reference"
+          ? live.drag.grip
+          : frame
+            ? cropGripAt(frame, info.px, info.py, cropView(info.metrics, live.viewport))
+            : null;
+      canvas.style.cursor = grip ? cropCursor(grip) : "";
+      return;
+    }
     if (live.tool !== "crop" || !live.crop) {
       canvas.style.cursor = "";
       return;

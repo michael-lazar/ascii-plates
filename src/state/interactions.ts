@@ -23,6 +23,7 @@ import {
   sampleCell,
 } from "@/core/paint";
 import { activeLayer } from "@/core/plate";
+import { dragReference } from "@/core/reference";
 import {
   combineSelection,
   polygonSelection,
@@ -250,6 +251,21 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
+    case "reference": {
+      // Taken hold of the way the crop frame is, in pixels: a handle is
+      // chrome, the same size at every zoom. A press off the picture, or
+      // with no picture at all, takes hold of nothing.
+      const origin = store.referenceFrame();
+      if (!origin || !state.prefs.showReference) return;
+      const view = gridView(info.metrics, state.viewport);
+      const grip = cropGripAt(origin, info.px, info.py, view);
+      if (grip === null) return;
+      store.set({
+        drag: { kind: "reference", grip, origin, from: viewToCell(info.px, info.py, view) },
+      });
+      return;
+    }
+
     case "pan":
       store.set({
         drag: { kind: "pan", from: { x: info.px, y: info.py }, origin: state.viewport },
@@ -333,6 +349,19 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
           info.shiftKey,
         ),
       });
+      return;
+    }
+
+    case "reference": {
+      // In fractional cells, measured from the press, so a drag that
+      // doubles back puts the picture exactly where it was.
+      const at = viewToCell(info.px, info.py, gridView(info.metrics, state.viewport));
+      store.moveReference(
+        dragReference(drag.origin, drag.grip, at.x - drag.from.x, at.y - drag.from.y, {
+          keepRatio: info.shiftKey,
+          fromCentre: info.altKey,
+        }),
+      );
       return;
     }
 
@@ -515,6 +544,12 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "crop":
       // Nothing to settle: every crop grip has been moving the frame as it
       // went, and the frame it leaves behind is the frame.
+      store.set({ drag: null });
+      return;
+
+    case "reference":
+      // Nor here: the picture has been moving as it went, and it is not on
+      // the history, so there is no step to close.
       store.set({ drag: null });
       return;
   }
@@ -713,6 +748,8 @@ export function cancelDrag(store: EditorStore): void {
   // A crop drag has been moving the frame as it went, so backing out of
   // one means putting the frame back where the press found it.
   if (drag.kind === "spline") store.cancelSplineEdit();
+  // The picture has been moving too, so it goes back where it was taken.
+  if (drag.kind === "reference") store.moveReference(drag.origin);
   store.set({ drag: null, ...(drag.kind === "crop" ? { crop: drag.before } : {}) });
 }
 

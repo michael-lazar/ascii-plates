@@ -394,6 +394,31 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
   ],
   /**
+   * A picture on a sheet: blue sky, yellow sun, a green hill on a darker
+   * field. The same drawing as the switch at the foot of the column, in
+   * colour, so the tool and the switch for what it moves read as one
+   * thing. Kept apart from Crop, the other framed sheet, on what is on it:
+   * Crop's sheet is empty and white, this one is a full picture.
+   */
+  reference: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KbbbbbbbbbbbbK.",
+    ".KbbbbbbbbYYbbK.",
+    ".KbbbbbbbbYYbbK.",
+    ".KbbbbbbbbbbbbK.",
+    ".KbbbbebbbbbbbK.",
+    ".KbbbeeebbbbbbK.",
+    ".KbbeeeeebbebbK.",
+    ".KbeeeeeeeeeebK.",
+    ".KEEEEEEEEEEEEK.",
+    ".KEEEEEEEEEEEEK.",
+    ".KEEEEEEEEEEEEK.",
+    ".KEEEEEEEEEEEEK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
    * A sheet with a printer's trim marks standing off its four corners --
    * the marks a plate is cut down to. The sheet carries the mass and the
    * marks say where the knife goes. Kept apart from the marquee on mass:
@@ -552,9 +577,10 @@ export const STYLE_ICON: Record<StyleId, React.ReactElement> = Object.fromEntrie
  * by what is on the sheet.
  *
  * Grid versus Guides, resolved on mass: the grid is lines right across
- * the sheet, the guide is one dashed rectangle inside it.
+ * the sheet, the guide is one dashed rectangle inside it. The reference
+ * switch is the third of the family, and the one with a picture on it.
  */
-export type ViewToggle = "grid" | "guides";
+export type ViewToggle = "grid" | "guides" | "reference";
 
 const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
   /** A sheet ruled into cells: two verticals and two horizontals. */
@@ -592,6 +618,28 @@ const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
     ".KLLKKLKKLKKLLK.",
     ".KLLLLLLLLLLLLK.",
     ".KLLLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * A sheet with a picture on it, in greys: sun, hill and field. The
+   * Reference tool is the same drawing in colour.
+   */
+  reference: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLLLLLLLDDLLK.",
+    ".KLLLLLLLLDDLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLLLDLLLLLLLK.",
+    ".KLLLDDDLLLLLLK.",
+    ".KLLDDDDDLLDLLK.",
+    ".KLDDDDDDDDDDLK.",
+    ".KDDDDDDDDDDDDK.",
+    ".KDDDDDDDDDDDDK.",
+    ".KDDDDDDDDDDDDK.",
+    ".KDDDDDDDDDDDDK.",
     ".KKKKKKKKKKKKKK.",
     "................",
   ],

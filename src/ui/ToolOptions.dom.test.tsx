@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { NIBS, type Nib } from "@/core/nib";
 import { TOOLS, type ToolId } from "@/state/types";
@@ -401,6 +401,7 @@ describe("ToolOptions", () => {
         ["crop", "Frame"],
         ["pan", "View"],
         ["spline", "Splines"],
+        ["reference", "Image"],
       ];
       for (const [tool, caption] of captions) {
         store.setTool(tool);
@@ -487,5 +488,40 @@ describe("the spline bar", () => {
     store.setTool("brush");
     expect(screen.queryByRole("button", { name: "Show all" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Straight" })).toBeNull();
+  });
+});
+
+describe("the reference bar", () => {
+  const SRC = "data:image/png;base64,AAAA";
+
+  it("offers to load a picture before there is one, and nothing that needs one", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("reference");
+
+    expect(screen.getByRole("button", { name: "Load…" })).toBeEnabled();
+    for (const name of ["Fit", "Original ratio", "Remove"]) {
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    }
+    expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
+  });
+
+  it("shows the picture's opacity, and sets it from the slider", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+
+    const slider = screen.getByRole("slider", { name: "Opacity" });
+    expect(slider).toHaveValue("40");
+    expect(screen.getByRole("spinbutton", { name: /Reference opacity/ })).toHaveValue(40);
+
+    fireEvent.change(slider, { target: { value: "65" } });
+    expect(store.getState().plate.reference!.opacity).toBe(0.65);
+  });
+
+  it("takes the picture off the plate", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    expect(store.getState().plate.reference).toBeNull();
   });
 });

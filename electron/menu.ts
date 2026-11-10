@@ -35,6 +35,7 @@ export interface MenuState {
   showGrid: boolean;
   showGuides: boolean;
   showSplines: boolean;
+  showReference: boolean;
   showRulers: boolean;
   groundVisible: boolean;
   pasteMode: "transparent" | "over" | "under";
@@ -51,6 +52,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showGrid: false,
   showGuides: true,
   showSplines: true,
+  showReference: true,
   showRulers: true,
   groundVisible: true,
   pasteMode: "transparent",
@@ -204,10 +206,11 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Actual Size", accelerator: "CmdOrCtrl+0", command: "zoomReset" },
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
-      // The tool column's two switches, then Splines, which the Spline
+      // The tool column's three switches, then Splines, which the Spline
       // tool shows in any case, and Rulers, which have no button.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
+      checkbox("Reference Image", state.showReference, "toggleReference"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
       checkbox("Rulers", state.showRulers, "toggleRulers", "CmdOrCtrl+R"),
       // Full screen, from whoever is going to supply it anyway.

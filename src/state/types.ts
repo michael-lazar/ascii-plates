@@ -40,6 +40,7 @@ export type ToolId =
   | "lasso"
   | "dropper"
   | "spline"
+  | "reference"
   | "crop"
   | "pan";
 
@@ -80,6 +81,12 @@ export const TOOLS: readonly ToolDef[] = [
     name: "Spline",
     key: "n",
     hint: "Click to place points; drag one to move it, alt-click to remove it",
+  },
+  {
+    id: "reference",
+    name: "Reference",
+    key: "k",
+    hint: "Drag the picture to move it; drag a handle to resize it, Shift on a corner keeps its shape",
   },
   { id: "crop", name: "Crop", key: "c", hint: "Drag the frame's edges, then Enter to apply" },
   { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view; space-drag does this too" },
@@ -380,6 +387,14 @@ export interface Preferences {
   showSplines: boolean;
   /** Cell rulers along the top and left of the canvas. */
   showRulers: boolean;
+  /**
+   * Whether the reference image is drawn.
+   *
+   * The switch at the foot of the tool column. Picking up the Reference
+   * tool turns it on, as the Spline tool does the guides: a tool that
+   * moves a thing has to show the thing.
+   */
+  showReference: boolean;
   hotkeySets: HotkeySet[];
   activeHotkeySetId: string;
   recentChars: string[];
@@ -575,5 +590,19 @@ export type DragState =
       origin: SplinePoint[];
       /** What the finished gesture is called in the undo stack. */
       label: string;
+    }
+  /**
+   * The reference image, or one of its handles, in hand. The picture is on
+   * the plate rather than here; this is only what the drag is measured
+   * from, and what a cancel puts back.
+   */
+  | {
+      kind: "reference";
+      /** Which part of the frame the press landed on. */
+      grip: CropGrip;
+      /** The frame as it stood when the press landed, in cells. */
+      origin: Rect;
+      /** Where the pointer was then, in fractional cells. */
+      from: Point;
     }
   | { kind: "pan"; from: Point; origin: Viewport };

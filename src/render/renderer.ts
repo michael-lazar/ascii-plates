@@ -89,6 +89,20 @@ export interface RenderScene {
    * out.
    */
   pixelRatio?: number;
+  /**
+   * The picture being traced from, drawn over the art and under the grid.
+   *
+   * On screen only: an export leaves it out, which is the whole of what
+   * makes it a reference rather than part of the plate.
+   */
+  reference?: SceneReference | null;
+}
+
+/** The reference image as the scene draws it: decoded, placed in cells, and faded. */
+export interface SceneReference {
+  image: CanvasImageSource;
+  rect: Rect;
+  opacity: number;
 }
 
 /** Width of the text caret, in CSS pixels. */
@@ -158,6 +172,7 @@ export interface Canvas2D {
   stroke(): void;
   fill(): void;
   setLineDash(segments: number[]): void;
+  drawImage(image: CanvasImageSource, dx: number, dy: number, dw: number, dh: number): void;
   lineDashOffset: number;
   globalAlpha: number;
   globalCompositeOperation: GlobalCompositeOperation;
@@ -248,13 +263,38 @@ export function renderScene(
     if (!scene.paper && scene.checker) drawChecker(ctx, range, geom, paper);
     drawBackgrounds(ctx, scene, range, geom, paper);
     drawGlyphs(ctx, scene, range, geom);
-    if (scene.showGrid) drawGridLines(ctx, scene, range, geom);
+  }
+  // Over the art, so it can be traced from wherever the art is; under
+  // the grid, so the cells it is being traced into still show.
+  if (scene.reference) drawReference(ctx, scene.reference, geom);
+  if (range.x1 >= range.x0 && range.y1 >= range.y0 && scene.showGrid) {
+    drawGridLines(ctx, scene, range, geom);
   }
 
   if (scene.guideRect) drawGuide(ctx, scene.guideRect, geom);
   if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
   if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, geom);
+  ctx.restore();
+}
+
+/**
+ * The reference image, at its place on the plate and its opacity.
+ *
+ * Not snapped to the device grid the way the cells are: a picture has no
+ * seams to show between one fill and the next, and snapping its edges
+ * would make it creep a pixel at a time as it was dragged.
+ */
+function drawReference(ctx: Canvas2D, ref: SceneReference, geom: CellGeometry): void {
+  ctx.save();
+  ctx.globalAlpha = ref.opacity;
+  ctx.drawImage(
+    ref.image,
+    geom.offsetX + ref.rect.x * geom.width,
+    geom.offsetY + ref.rect.y * geom.height,
+    ref.rect.width * geom.width,
+    ref.rect.height * geom.height,
+  );
   ctx.restore();
 }
 

@@ -166,6 +166,15 @@ const SplineIcon = (
   </Icon>
 );
 
+/** A framed picture, a hill and a sun, in the old line style. */
+const ReferenceIcon = (
+  <Icon>
+    <path d="M2.6 3.6h14.8v12.8H2.6z" />
+    <path d="M2.6 13.4 7.4 8.6l3.8 3.8 2.2-2.2 4 4" />
+    <path d="M13.4 5.6h1.6v1.6h-1.6z" />
+  </Icon>
+);
+
 export const LEGACY_TOOL_ICON: Record<ToolId, React.ReactElement> = {
   type: TypeIcon,
   brush: BrushIcon,
@@ -179,6 +188,7 @@ export const LEGACY_TOOL_ICON: Record<ToolId, React.ReactElement> = {
   lasso: LassoIcon,
   dropper: DropperIcon,
   spline: SplineIcon,
+  reference: ReferenceIcon,
   crop: CropIcon,
   pan: PanIcon,
 };

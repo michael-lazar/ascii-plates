@@ -375,6 +375,17 @@ body {
  * this strip is 25 tall, so the bar has its own icon button rather than
  * reaching across to squash that one.
  */
+/* The reference image's opacity: a slider, and the number beside it. */
+.tool-options-slider {
+  width: 96px;
+  margin: 0 2px;
+  accent-color: var(--highlight);
+}
+
+.tool-options-number {
+  height: 21px;
+}
+
 .tool-options-icon-button {
   display: flex;
   align-items: center;

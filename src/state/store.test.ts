@@ -103,3 +103,113 @@ describe("styles", () => {
     expect(cellAt(store, 0, 0).style).toBeUndefined();
   });
 });
+
+describe("the reference image", () => {
+  const SRC = "data:image/png;base64,AAAA";
+
+  /** A plate whose border's inside is 20 by 10 cells. */
+  function bordered(): EditorStore {
+    const store = new EditorStore({ storage: null });
+    store.newDocument(30, 16);
+    store.setBorderInset("x", 4);
+    store.setBorderInset("y", 2);
+    return store;
+  }
+
+  it("is fitted inside the border, in its own shape", () => {
+    const store = bordered();
+    // Square, on cells half as wide as they are tall: twice as many across.
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    const ref = store.getState().plate.reference!;
+    expect(ref.width).toBe(20);
+    expect(ref.height).toBe(10);
+    expect(ref.opacity).toBe(0.4);
+    expect(store.getState().tool).toBe("reference");
+  });
+
+  it("is saved with the document, so placing it dirties it", () => {
+    const store = bordered();
+    store.markSaved("plate.plate", null);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it("is not on the undo history", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.nudgeReference(1, 0);
+    store.setReferenceOpacity(0.7);
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("stays where it is when a stroke is undone, or a layer added is", () => {
+    const store = bordered();
+    store.typeGrapheme("x");
+    store.addLayer();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.nudgeReference(3, 1);
+    const placed = store.getState().plate.reference;
+
+    store.undo();
+    store.undo();
+    expect(store.getState().plate.reference).toEqual(placed);
+  });
+
+  it("moves with the art when the canvas is cropped, and back when that is undone", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    const placed = store.getState().plate.reference!;
+
+    store.crop({ x: 2, y: 1, width: 20, height: 10 });
+    const cropped = store.getState().plate.reference!;
+    expect([cropped.x, cropped.y]).toEqual([placed.x - 2, placed.y - 1]);
+
+    // Moved after the crop, which undo must not take back.
+    store.nudgeReference(1, 0);
+    store.undo();
+    const undone = store.getState().plate.reference!;
+    expect([undone.x, undone.y]).toEqual([placed.x + 1, placed.y]);
+
+    store.redo();
+    const redone = store.getState().plate.reference!;
+    expect([redone.x, redone.y]).toEqual([placed.x - 1, placed.y - 1]);
+  });
+
+  it("keeps the old picture's opacity when a new one replaces it", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.setReferenceOpacity(0.75);
+    store.setReferenceImage("data:image/png;base64,BBBB", 50, 100, 0.5);
+    const ref = store.getState().plate.reference!;
+    expect(ref.src).toBe("data:image/png;base64,BBBB");
+    expect(ref.opacity).toBe(0.75);
+  });
+
+  it("puts its own shape back, and fits back inside the border", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.moveReference({ x: 0, y: 0, width: 10, height: 20 });
+
+    store.restoreReferenceRatio(0.5);
+    expect(store.getState().plate.reference!.height).toBe(5);
+
+    store.fitReference(0.5);
+    const fitted = store.getState().plate.reference!;
+    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([5, 3, 20, 10]);
+  });
+
+  it("goes when it is removed", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.removeReference();
+    expect(store.getState().plate.reference).toBeNull();
+  });
+
+  it("is shown again when its tool is picked up", () => {
+    const store = bordered();
+    store.toggleReference();
+    expect(store.getState().prefs.showReference).toBe(false);
+    store.setTool("reference");
+    expect(store.getState().prefs.showReference).toBe(true);
+  });
+});
