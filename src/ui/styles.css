@@ -209,7 +209,7 @@ body {
   flex: 1 1 auto;
   display: grid;
   grid-template:
-    "options options sidebar" auto
+    "badge options sidebar" auto
     "tools canvas sidebar" minmax(0, 1fr)
     / auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -273,6 +273,28 @@ body {
   margin: 2px 1px;
   border-top: 1px solid var(--chrome-shadow);
   border-bottom: 1px solid var(--chrome-light);
+}
+
+/*
+ * The application's mark, at the head of the tool column: the same height
+ * as the options bar beside it and the same width as the tools below, so
+ * the bar's rule and the column's rule meet at its corner.
+ */
+.app-badge {
+  grid-area: badge;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 25px;
+  border-right: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-shadow);
+  user-select: none;
+}
+
+.app-badge img {
+  display: block;
+  width: 24px;
+  height: 24px;
 }
 
 /* --- the options bar ---------------------------------------------------
@@ -397,7 +419,7 @@ body {
  * scale in a button this size -- and the count is in the tooltip.
  */
 .nib-button {
-  width: 20px;
+  width: 24px;
   height: 21px;
   min-height: 0;
   padding: 0;
@@ -1393,7 +1415,7 @@ legend {
 }
 
 .layer-toggle {
-  width: 20px;
+  width: 24px;
   height: 18px;
   min-height: 0;
   padding: 0;
@@ -1401,7 +1423,7 @@ legend {
 
 /* The pin on the ground row: a mark in the lock's place, not a button. */
 .layer-mark {
-  width: 20px;
+  width: 24px;
   height: 18px;
   flex: none;
   display: inline-flex;

@@ -1,6 +1,7 @@
 /**
  * Renders the application icon at every size macOS, Windows and Linux ask
- * for, then assembles build/icon.icns.
+ * for, then assembles build/icon.icns. Also renders the small copy the
+ * window shows at the head of the tool column, into src/ui/assets.
  *
  * Run with: npm run generate:icon
  *
@@ -19,6 +20,12 @@ const CHROME_CANDIDATES = [
   "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
   "/usr/bin/google-chrome",
   "/usr/bin/chromium",
+];
+
+/** The copy at the head of the tool column, at 1x and 2x, as [file, pixels]. */
+const IN_APP = [
+  ["app-icon.png", 24],
+  ["app-icon@2x.png", 48],
 ];
 
 /** The sizes a Windows .ico carries. */
@@ -74,6 +81,7 @@ function buildIco(frames) {
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const buildDir = `${root}build`;
+const assetsDir = `${root}src/ui/assets`;
 const iconset = `${buildDir}/icon.iconset`;
 const page = `file://${root}scripts/icon.html`;
 const port = 9444;
@@ -163,6 +171,8 @@ async function main() {
     const frames = [];
     for (const size of ICO_SIZES) frames.push({ size, data: await render(size) });
     writeFileSync(`${buildDir}/icon.ico`, buildIco(frames));
+
+    for (const [file, px] of IN_APP) writeFileSync(`${assetsDir}/${file}`, await render(px));
     ws.close();
   } finally {
     // Wait for Chrome to let go of the profile before removing it.
@@ -174,7 +184,7 @@ async function main() {
 
   execFileSync("iconutil", ["-c", "icns", iconset, "-o", `${buildDir}/icon.icns`]);
   rmSync(iconset, { recursive: true, force: true });
-  console.log(`Wrote ${buildDir}/icon.icns, icon.ico and icon.png`);
+  console.log(`Wrote ${buildDir}/icon.icns, icon.ico and icon.png, and the in-app copy`);
 }
 
 main().catch((error) => {

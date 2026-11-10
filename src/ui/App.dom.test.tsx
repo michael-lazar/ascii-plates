@@ -72,6 +72,15 @@ describe("App", () => {
     expect(order).toEqual(["workspace", "hotkeybar", "statusbar"]);
   });
 
+  it("heads the tool column with the application's icon, ahead of the options bar", () => {
+    renderUI(<App />);
+    const workspace = document.querySelector(".workspace") as HTMLElement;
+
+    const [first, second] = [...workspace.children].map((child) => child.className);
+    expect([first, second]).toEqual(["app-badge", "tool-options"]);
+    expect(screen.getByRole("img", { name: "Ascii Plates" })).toBeInTheDocument();
+  });
+
   describe("in the browser", () => {
     it("shows its own menu bar", () => {
       renderUI(<App />);

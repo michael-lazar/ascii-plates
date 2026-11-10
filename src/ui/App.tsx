@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
+import { AppBadge } from "@/ui/AppBadge";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import {
@@ -146,13 +147,15 @@ export function App(): React.ReactElement {
       {isDesktop() ? null : <MenuBar actions={actions} />}
 
       {/*
-       * The options bar runs over the tool column and the canvas, and stops
-       * at the panels: the tools start under it, with the tool it names
-       * sitting just above them, rather than running up into the window's
-       * corner. Not on across the panels as well, where a strip the full
-       * width of the window would read as a second menu bar.
+       * The strip above the tools and the canvas: the application's mark
+       * over the tool column, so the tools start under something rather
+       * than in the window's corner, and the options bar over the canvas,
+       * above the drawing it is about. It stops at the panels, where a
+       * strip the full width of the window would read as a second menu
+       * bar.
        */}
       <div className="workspace">
+        <AppBadge />
         <ToolOptions />
         <ToolBar />
         <CanvasView />
