@@ -6,17 +6,23 @@
  * you cannot pick from. Coverage is found by drawing the character and
  * comparing the pixels against the box itself.
  *
- * Drawing and reading back is the expensive part: every read is a trip
- * to the GPU and back, and "All" asks for eleven thousand of them, which
- * was the few seconds the panel sat still for. So the pixels are the
- * arbiter, not the first question. A glyph's advance and bounding box
- * come from `measureText` for nothing, and a glyph whose box is not the
- * tofu's box is not the tofu. Only the ones that measure the same -- a
- * full block, a few box-drawing pieces -- are drawn and read. Measuring
- * the advance alone would have been wrong, because plenty of real glyphs
- * are exactly as wide as the box is; measuring all four edges with it is
- * what makes the shortcut safe, and the pixel read is still there for the
- * handful it cannot tell apart.
+ * The expensive part is shaping a character the font stack has never
+ * seen -- finding which font has it and laying it out -- which happens
+ * the first time anything draws or measures it, and once. Measured in
+ * the app, `measureText` shapes a fresh character in about a third of
+ * the time `fillText` takes to shape and rasterise it, and reading the
+ * pixels back afterwards is cheap. So the metrics are asked first: a
+ * glyph's advance and the four edges of its ink, and a glyph whose box
+ * is not the tofu's box is not the tofu. Only the ones that measure the
+ * same -- a full block, a few box-drawing pieces -- are drawn and read,
+ * and by then they are shaped. Measuring the advance alone would have
+ * been wrong, because plenty of real glyphs are exactly as wide as the
+ * box is; measuring all four edges with it is what makes the shortcut
+ * safe, and the pixel read is still there for the handful it cannot tell
+ * apart.
+ *
+ * Eleven thousand characters still take over a second the first time,
+ * whatever asks. The picker spreads that over frames; see there.
  */
 
 import { cssFamily } from "@/render/metrics";
@@ -42,6 +48,13 @@ const PROBE_BOX = PROBE_SIZE * 2;
 export interface GlyphProbe {
   /** False when the font stack has no glyph and the cell would show a box. */
   draws(char: string): boolean;
+  /**
+   * Whether `draws` has already answered for this character, and so would
+   * answer again for free. The first answer shapes the glyph, which is the
+   * expensive part; a caller with thousands to ask can tell from this
+   * whether to ask them all at once or a slice at a time.
+   */
+  known(char: string): boolean;
 }
 
 /**
@@ -112,6 +125,9 @@ export function createGlyphProbe(family: string): GlyphProbe | null {
 
   const seen = new Map<string, boolean>();
   return {
+    known(char: string): boolean {
+      return seen.has(char);
+    },
     draws(char: string): boolean {
       const known = seen.get(char);
       if (known !== undefined) return known;

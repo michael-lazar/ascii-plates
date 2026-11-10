@@ -255,7 +255,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         {
-          label: state.prefs.showGuides ? "Hide Border Outline" : "Show Border Outline",
+          label: state.prefs.showGuides ? "Hide Guides" : "Show Guides",
           run: () => {
             store.toggleGuides();
           },

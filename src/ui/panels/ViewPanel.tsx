@@ -248,9 +248,10 @@ export function ViewPanel(): React.ReactElement {
           Grid
         </label>
         {/*
-         * Called Guides until the splines arrived and took the word: this
-         * is the dashed outline that stands where the border would be,
-         * shown while no rule is drawn there.
+         * The dashed outline that stands where the border would be, shown
+         * while no rule is drawn there -- the border is none, or the ground
+         * is hidden. Not redundant with Border: none; it is the only way to
+         * see the margin while working without a rule.
          */}
         <label title="Show where the border sits while no rule is drawn">
           <input
@@ -260,7 +261,7 @@ export function ViewPanel(): React.ReactElement {
               store.toggleGuides();
             }}
           />
-          Border outline
+          Guides
         </label>
         <label title="Show the construction lines under the other tools">
           <input

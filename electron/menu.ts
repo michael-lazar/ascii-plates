@@ -124,7 +124,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
       { label: "Show Grid", accelerator: "CmdOrCtrl+'", command: "toggleGrid" },
-      { label: "Show Border Outline", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
+      { label: "Show Guides", accelerator: "CmdOrCtrl+;", command: "toggleGuides" },
       { label: "Show Splines", command: "toggleSplines" },
       // Full screen, from whoever is going to supply it anyway.
       //

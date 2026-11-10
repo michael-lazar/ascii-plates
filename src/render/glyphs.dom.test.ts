@@ -12,6 +12,16 @@ describe("createGlyphProbe", () => {
     expect(probe!.draws("\u2588")).toBe(false);
   });
 
+  it("says which characters it has already answered for", () => {
+    installGlyphCanvas({ missing: ["\u2588"] });
+    const probe = createGlyphProbe("Menlo")!;
+
+    expect(probe.known("A")).toBe(false);
+    probe.draws("A");
+    expect(probe.known("A")).toBe(true);
+    expect(probe.known("B")).toBe(false);
+  });
+
   it("answers the same character the same way twice", () => {
     installGlyphCanvas({ missing: ["\u2588"] });
     const probe = createGlyphProbe("Menlo")!;

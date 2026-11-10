@@ -109,7 +109,7 @@ describe("ViewPanel", () => {
     expect(store.getState().prefs.showGrid).toBe(true);
 
     expect(store.getState().prefs.showGuides).toBe(true);
-    await user.click(screen.getByLabelText("Border outline"));
+    await user.click(screen.getByLabelText("Guides"));
     expect(store.getState().prefs.showGuides).toBe(false);
   });
 

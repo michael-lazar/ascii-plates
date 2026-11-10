@@ -6,24 +6,43 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **"All" in the character picker answers in well under a second.** It
-  took a few, and not because of the list: scanning eleven thousand
+- **"All" in the character picker no longer stops the app.** It took a
+  few seconds, and not because of the list: scanning eleven thousand
   catalogue entries is milliseconds. The cost was the glyph probe that
-  hides characters the font cannot draw, which drew every character it
-  had not seen onto a canvas and read the pixels back -- a trip to the
-  GPU and back each time, eleven thousand times in a row. Dropping All
-  would have hidden the most visible case and left a one-letter search,
-  which matches thousands of names, just as slow.
+  hides characters the font cannot draw, and within that, the first
+  shaping of each character the font stack had never seen -- finding
+  which font has it and laying it out -- which happens once, whichever
+  call does it first. Measured in the app, per two thousand fresh
+  characters: `measureText` 220 ms, `fillText` 612 ms, and reading the
+  pixels back after a draw 28 ms. The read-back was never the problem.
 
-  The pixels are the arbiter now rather than the first question. A
-  glyph's advance and the four edges of its ink come from `measureText`
-  for nothing, and a glyph whose box is not the tofu's box is not the
-  tofu; only the handful that measure the same -- a full block, some
-  box-drawing pieces -- are drawn and read. The shortcut is trusted only
-  where the canvas shows it can tell: every missing probe measures the
-  same and the letter measures differently. A canvas with no bounding
-  box, the test suite's among them, takes the road that was always
-  there.
+  Two changes. The probe asks for the metrics first -- the advance and
+  the four edges of the ink -- and a glyph whose box is not the tofu's
+  box is not the tofu; only the handful that measure the same, a full
+  block and a few box-drawing pieces, are drawn and read, and by then
+  they are shaped. The shortcut is trusted only where the canvas shows
+  it can tell: every missing probe measures alike and the letter
+  differs, so a canvas without bounding boxes takes the old road. That
+  took All from a few seconds to about one and a half.
+
+  A second and a half in one render was still a second and a half the
+  app stood still for, and the "Measuring" notice meant to cover it
+  rarely painted, because React began the long render before the browser
+  had drawn the short one. So when a list holds characters the probe has
+  not yet answered for, the picker measures them a twelve-millisecond
+  slice at a time, yielding through a MessageChannel between slices --
+  a nested `setTimeout(0)` is clamped to four milliseconds and a hundred
+  of those is half a second of waiting for nothing. The pointer keeps
+  moving, the notice shows and counts up, and the old list stands until
+  the new one is ready: 1.6 seconds end to end against 1.4 standing
+  still, with no task over fifty milliseconds on the main thread. A list
+  the probe has already answered for -- every search after the first,
+  every category seen once -- is filtered in the render as before, with
+  nothing to wait for.
+
+  Dropping All, which was on the table, would have hidden the most
+  visible case and left a one-letter search, which matches thousands of
+  names, just as slow.
 
 - **Canvas Size… in the Plate menu.** The same two numbers the Document
   panel holds, in a sheet of their own, so the size can be changed with
@@ -110,8 +129,10 @@ pending, so nothing here needs reading before picking something up.
   hairline gap; the new one swings the shackle clear of the body, so the
   two differ in silhouette. The eye is drawn fuller, and shut is a lower
   lid with lashes rather than a slash. _Clear margin_ is _Erase outside
-  the border_, which says what it erases and where; and the View panel's
-  _Guides_ is _Border outline_, since the splines took the word.
+  the border_, which says what it erases and where. The View panel's
+  _Guides_ was briefly _Border outline_, the splines having taken the
+  word in prose; it is Guides again, since nothing on screen calls a
+  spline that.
 
 - **A wide glyph is a brush of its own.** Three things that all came
   back to the same fact: a double-width character occupies two columns,

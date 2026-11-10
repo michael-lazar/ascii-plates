@@ -305,8 +305,8 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "View" }));
     expect(item("Hide Grid")).toBeInTheDocument();
-    // The border outline starts on, so this one reads the other way round.
-    expect(item("Hide Border Outline")).toBeInTheDocument();
+    // Guides start on, so this one reads the other way round.
+    expect(item("Hide Guides")).toBeInTheDocument();
   });
 
   it("opens the shortcuts sheet from Help", async () => {

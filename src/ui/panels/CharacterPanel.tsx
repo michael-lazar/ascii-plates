@@ -39,6 +39,40 @@ const ALL_ID = "";
  */
 const RESULT_LIMIT = 100_000;
 
+/**
+ * How long one slice of measuring may hold the main thread, in
+ * milliseconds. Short of a frame, so the pointer and the notice keep up
+ * while the catalogue is shaped a few hundred characters at a time.
+ */
+const MEASURE_SLICE_MS = 12;
+
+/**
+ * Hand the thread back and run `fn` as soon as the browser is done.
+ *
+ * Not `setTimeout(fn, 0)`: a timer set from inside a timer is clamped to
+ * four milliseconds once it has nested a few deep, and a hundred slices
+ * of that is half a second of waiting for nothing. A message to oneself
+ * has no clamp and still lets paint and input through.
+ */
+function yieldThen(fn: () => void): () => void {
+  if (typeof MessageChannel === "undefined") {
+    const timer = setTimeout(fn, 0);
+    return () => {
+      clearTimeout(timer);
+    };
+  }
+  const channel = new MessageChannel();
+  let cancelled = false;
+  channel.port1.onmessage = () => {
+    channel.port1.close();
+    if (!cancelled) fn();
+  };
+  channel.port2.postMessage(null);
+  return () => {
+    cancelled = true;
+  };
+}
+
 /** The grid's height, and the height of one row in it. Both in pixels. */
 const GRID_HEIGHT = 196;
 const ROW_HEIGHT = 19;
@@ -315,25 +349,70 @@ export function CharacterPanel(): React.ReactElement {
     });
   }, [catalog, names, deferredCategory, deferredQuery, prefs.recentChars, store, revision]);
 
-  // Every result is probed, which is how the count below the grid can be
-  // trusted and how the scrollbar knows its length. The probe remembers
-  // each answer, so the catalogue is measured once per font and the
-  // searches after that are free.
-  const shown = useMemo(() => {
-    if (showMissing || !probe) return results;
-    return results.filter((entry) => probe.draws(entry.char));
-  }, [results, probe, showMissing]);
-
-  /**
-   * Whether the list on screen is still the old one.
-   *
-   * Picking "All" is eleven thousand characters to draw and measure, and
-   * on a catalogue never measured before that is a second or two. The
-   * deferred render keeps the app answering throughout, but with nothing
-   * said the panel looks stuck rather than busy.
+  /*
+   * Every result is probed, which is how the count below the grid can be
+   * trusted and how the scrollbar knows its length. The probe remembers
+   * each answer, so the catalogue is measured once per font and every
+   * search after that is free -- and when every character in the list has
+   * been answered already, the list is filtered right here, in the render,
+   * with nothing to wait for.
    */
-  const settling = deferredCategory !== categoryId || deferredQuery !== query;
-  const measuring = probe !== null && !showMissing;
+  const probing = probe !== null && !showMissing;
+  const immediate = useMemo((): CharEntry[] | null => {
+    if (!probing) return results;
+    if (!results.every((entry) => probe.known(entry.char))) return null;
+    return results.filter((entry) => probe.draws(entry.char));
+  }, [results, probe, probing]);
+
+  /*
+   * Otherwise the measuring is spread over frames.
+   *
+   * Picking "All" on a catalogue never measured before is eleven thousand
+   * characters to shape, which is over a second however it is done. Done
+   * in one render it was a second the whole app stood still for, and the
+   * "Measuring" notice meant to cover it rarely painted, because React
+   * began the long render before the browser had drawn the short one. A
+   * slice at a time, between frames, the pointer keeps moving, the notice
+   * shows and counts, and the old list stands until the new one is ready.
+   */
+  const [measured, setMeasured] = useState<{ results: CharEntry[]; shown: CharEntry[] } | null>(
+    null,
+  );
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (immediate || !probe) return;
+    let index = 0;
+    const out: CharEntry[] = [];
+    let cancel: () => void = () => {};
+    const step = () => {
+      const start = performance.now();
+      while (index < results.length && performance.now() - start < MEASURE_SLICE_MS) {
+        const entry = results[index++]!;
+        if (probe.draws(entry.char)) out.push(entry);
+      }
+      if (index < results.length) {
+        setProgress(index);
+        cancel = yieldThen(step);
+      } else {
+        setMeasured({ results, shown: out });
+      }
+    };
+    setProgress(0);
+    cancel = yieldThen(step);
+    return () => {
+      cancel();
+    };
+  }, [immediate, results, probe]);
+
+  const lastShown = useRef<CharEntry[]>([]);
+  const measuring = immediate === null && measured?.results !== results;
+  const shown = immediate ?? (measuring ? lastShown.current : measured!.shown);
+  useEffect(() => {
+    lastShown.current = shown;
+  }, [shown]);
+
+  /** Whether the list on screen is still the old one. */
+  const settling = deferredCategory !== categoryId || deferredQuery !== query || measuring;
 
   const scale = large ? LARGE_SCALE : 1;
   const band = useGridWindow(shown.length, MIN_CELL_WIDTH * scale, ROW_HEIGHT * scale);
@@ -467,11 +546,11 @@ export function CharacterPanel(): React.ReactElement {
             ? "Character data unavailable"
             : !catalog
               ? "Loading"
-              : settling
-                ? measuring
-                  ? "Measuring…"
-                  : "Searching…"
-                : `${shown.length} shown`}
+              : measuring
+                ? `Measuring ${progress.toLocaleString()} of ${results.length.toLocaleString()}…`
+                : settling
+                  ? "Searching…"
+                  : `${shown.length} shown`}
         </span>
         {/*
          * Twice the size, for a catalogue that is mostly things you have
