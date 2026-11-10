@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { EMPTY, getCell, setCell } from "@/core/grid";
+import { EMPTY, getCell, STYLE_BOLD, setCell } from "@/core/grid";
 import {
   canRedo,
   canUndo,
@@ -121,6 +121,22 @@ describe("undo / redo of cell edits", () => {
     expect(charAt(plate, 1, 0)).toBe(EMPTY);
     redo(history, plate);
     expect(charAt(plate, 1, 0)).toBe("a");
+  });
+
+  it("restores and reapplies a change of style alone", () => {
+    const { plate, history } = plateAndHistory();
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 1, 0, { char: "a", fg: 1, bg: 2 });
+
+    const tx = new Transaction(plate);
+    tx.setCell(plate.activeLayerId, 1, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD });
+    commit(history, tx, "Bold");
+
+    expect(getCell(grid, 1, 0).style).toBe(STYLE_BOLD);
+    undo(history, plate);
+    expect(getCell(grid, 1, 0).style).toBeUndefined();
+    redo(history, plate);
+    expect(getCell(grid, 1, 0).style).toBe(STYLE_BOLD);
   });
 
   it("restores both halves of a detached wide grapheme", () => {

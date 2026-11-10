@@ -1,7 +1,7 @@
 /**
  * The native .plate file format.
  *
- * Plain JSON, versioned, with the three cell channels run-length encoded so
+ * Plain JSON, versioned, with the four cell channels run-length encoded so
  * a mostly-empty canvas stays small and a diff stays readable. Reading is
  * defensive throughout: a malformed file reports an error rather than
  * producing a half-built plate.
@@ -15,7 +15,7 @@ import {
   isPaletteIndex,
   isValidColorRef,
 } from "@/core/colors";
-import { createGrid, type Grid } from "@/core/grid";
+import { createGrid, EMPTY, type Grid, STYLE_MASK, STYLE_NONE } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
 import { clampDimension } from "@/core/ops";
 import {
@@ -45,7 +45,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -110,6 +110,7 @@ function serializeGrid(grid: Grid): Record<string, unknown> {
     chars: encodeRuns(grid.chars),
     fg: encodeRuns(Array.from(grid.fg)),
     bg: encodeRuns(Array.from(grid.bg)),
+    style: encodeRuns(Array.from(grid.style)),
   };
 }
 
@@ -122,11 +123,16 @@ function deserializeGrid(raw: unknown, width: number, height: number): Grid {
   const chars = decodeRuns((cells.chars ?? []) as Array<Run<string>>, size, "");
   const fg = decodeRuns((cells.fg ?? []) as Array<Run<number>>, size, COLOR_INHERIT);
   const bg = decodeRuns((cells.bg ?? []) as Array<Run<number>>, size, COLOR_INHERIT);
+  // Absent before version 4, when every cell was plain.
+  const style = decodeRuns((cells.style ?? []) as Array<Run<number>>, size, STYLE_NONE);
 
   for (let i = 0; i < size; i++) {
     grid.chars[i] = typeof chars[i] === "string" ? chars[i]! : "";
     grid.fg[i] = isValidColorRef(fg[i]!) ? fg[i]! : COLOR_INHERIT;
     grid.bg[i] = isValidColorRef(bg[i]!) ? bg[i]! : COLOR_INHERIT;
+    const bits = style[i]!;
+    grid.style[i] =
+      grid.chars[i] !== EMPTY && Number.isInteger(bits) ? bits & STYLE_MASK : STYLE_NONE;
   }
   return grid;
 }

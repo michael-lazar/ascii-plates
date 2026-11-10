@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { EMPTY, getCell, setCell } from "@/core/grid";
+import { EMPTY, getCell, STYLE_BOLD, setCell } from "@/core/grid";
 import { createHistory, type History, redo, undo } from "@/core/history";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
@@ -354,6 +354,18 @@ describe("mergeLayerDown", () => {
     expect(next.layers).toHaveLength(1);
     expect(getCell(next.layers[0]!.grid, 0, 0).char).toBe("a");
     expect(getCell(next.layers[0]!.grid, 1, 0)).toEqual({ char: "B", fg: 3, bg: 4 });
+  });
+
+  it("carries the upper grapheme's style down with it", () => {
+    const { plate, history } = setup(2, 1);
+    const two = addLayer(history, plate);
+    setCell(two.layers[0]!.grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD });
+    setCell(two.layers[0]!.grid, 1, 0, { char: "b", fg: 1, bg: 2, style: STYLE_BOLD });
+    setCell(two.layers[1]!.grid, 1, 0, { char: "B", fg: 3, bg: 4 });
+
+    const next = mergeLayerDown(history, two, two.layers[1]!.id);
+    expect(getCell(next.layers[0]!.grid, 0, 0).style).toBe(STYLE_BOLD);
+    expect(getCell(next.layers[0]!.grid, 1, 0).style).toBeUndefined();
   });
 
   it("keeps the lower background under a transparent upper cell", () => {

@@ -8,7 +8,7 @@
  */
 
 import type { Cell, Grid } from "@/core/grid";
-import { cellIndex, getCell, setCell } from "@/core/grid";
+import { cellIndex, getCell, STYLE_NONE, setCell, styleOf } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
 import { cloneSplines, type Spline } from "@/core/spline";
@@ -73,7 +73,7 @@ export function pushEntry(history: History, entry: HistoryEntry): void {
 }
 
 function cellsEqual(a: Cell, b: Cell): boolean {
-  return a.char === b.char && a.fg === b.fg && a.bg === b.bg;
+  return a.char === b.char && a.fg === b.fg && a.bg === b.bg && styleOf(a) === styleOf(b);
 }
 
 /**
@@ -135,6 +135,7 @@ export class Transaction {
       ref.grid.chars[ref.index] = before.char;
       ref.grid.fg[ref.index] = before.fg;
       ref.grid.bg[ref.index] = before.bg;
+      ref.grid.style[ref.index] = styleOf(before);
     }
     this.before.clear();
     this.layers.clear();
@@ -145,10 +146,12 @@ export class Transaction {
     const out: CellPatch[] = [];
     for (const [key, before] of this.before) {
       const ref = this.layers.get(key)!;
+      const style = ref.grid.style[ref.index]!;
       const after: Cell = {
         char: ref.grid.chars[ref.index]!,
         fg: ref.grid.fg[ref.index]!,
         bg: ref.grid.bg[ref.index]!,
+        ...(style === STYLE_NONE ? {} : { style }),
       };
       if (!cellsEqual(before, after)) {
         out.push({ layerId: ref.layerId, index: ref.index, before, after });
@@ -237,6 +240,7 @@ function applyPatches(
     grid.chars[patch.index] = cell.char;
     grid.fg[patch.index] = cell.fg;
     grid.bg[patch.index] = cell.bg;
+    grid.style[patch.index] = styleOf(cell);
   }
 }
 

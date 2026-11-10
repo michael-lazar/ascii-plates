@@ -13,6 +13,9 @@ import {
   getCell,
   gridsEqual,
   resizeGrid,
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_UNDERLINE,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
@@ -112,6 +115,61 @@ describe("setCell", () => {
   it("never stores a continuation marker as a real grapheme", () => {
     setCell(grid, 0, 0, cell(WIDE_CONT));
     expect(getCell(grid, 0, 0).char).toBe(EMPTY);
+  });
+});
+
+describe("styles", () => {
+  it("reads a plain cell back without a style", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, cell("a"));
+    expect(getCell(grid, 0, 0)).toEqual({ char: "a", fg: FG, bg: BG });
+  });
+
+  it("keeps a style with its grapheme", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, { ...cell("a"), style: STYLE_BOLD | STYLE_ITALIC });
+    expect(getCell(grid, 0, 0).style).toBe(STYLE_BOLD | STYLE_ITALIC);
+  });
+
+  it("styles both halves of a wide grapheme", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { ...cell("漢"), style: STYLE_UNDERLINE });
+    expect(getCell(grid, 0, 0).style).toBe(STYLE_UNDERLINE);
+    expect(getCell(grid, 1, 0).style).toBe(STYLE_UNDERLINE);
+  });
+
+  it("drops a style that has no grapheme to belong to", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { char: EMPTY, fg: FG, bg: BG, style: STYLE_BOLD });
+    expect(getCell(grid, 0, 0).style).toBeUndefined();
+  });
+
+  it("drops bits that are not a style", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { ...cell("a"), style: 0xf0 | STYLE_BOLD });
+    expect(getCell(grid, 0, 0).style).toBe(STYLE_BOLD);
+  });
+
+  it("clears the style with the cell", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { ...cell("a"), style: STYLE_BOLD });
+    clearCell(grid, 0, 0);
+    expect(grid.style[0]).toBe(0);
+  });
+
+  it("tells grids apart by style alone", () => {
+    const a = createGrid(1, 1);
+    setCell(a, 0, 0, cell("a"));
+    const b = cloneGrid(a);
+    expect(gridsEqual(a, b)).toBe(true);
+    setCell(b, 0, 0, { ...cell("a"), style: STYLE_BOLD });
+    expect(gridsEqual(a, b)).toBe(false);
+  });
+
+  it("copies styles with a region", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 1, 0, { ...cell("a"), style: STYLE_ITALIC });
+    expect(getCell(copyRegion(grid, 1, 0, 1, 1), 0, 0).style).toBe(STYLE_ITALIC);
   });
 });
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
-import { cellIndex, EMPTY, setCell } from "@/core/grid";
+import { cellIndex, EMPTY, STYLE_BOLD, STYLE_UNDERLINE, setCell } from "@/core/grid";
 import {
   cloneLayer,
   compositeCell,
@@ -48,6 +48,26 @@ describe("compositeCell", () => {
     const bottom = layerWith([[0, 0, "a", 1, 2]]);
     const top = layerWith([[0, 0, "b", 3, 4]]);
     expect(compositeCell([bottom, top], 0, 0, DEFAULTS)).toEqual({ char: "b", fg: 3, bg: 4 });
+  });
+
+  it("takes the style from whichever layer's grapheme shows", () => {
+    const bottom = createLayer(4, 2, "bottom");
+    setCell(bottom.grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD });
+    const top = createLayer(4, 2, "top");
+    // A background wash above, with no grapheme, leaves the bold alone.
+    setCell(top.grid, 0, 0, { char: EMPTY, fg: 1, bg: 5 });
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS)).toEqual({
+      char: "a",
+      fg: 1,
+      bg: 5,
+      style: STYLE_BOLD,
+    });
+
+    setCell(top.grid, 0, 0, { char: "b", fg: 1, bg: 5, style: STYLE_UNDERLINE });
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS).style).toBe(STYLE_UNDERLINE);
+
+    setCell(top.grid, 0, 0, { char: "b", fg: 1, bg: 5 });
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS).style).toBeUndefined();
   });
 
   it("shows a lower grapheme through a transparent cell above", () => {

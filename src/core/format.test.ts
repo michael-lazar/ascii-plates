@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
 import { deserializePlate, PlateFormatError, serializePlate } from "@/core/format";
-import { EMPTY, getCell, setCell } from "@/core/grid";
+import { EMPTY, getCell, STYLE_ITALIC, STYLE_STRIKE, setCell } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
 import { createSpline, SPLINE_REACH, splinePoint } from "@/core/spline";
@@ -29,7 +29,7 @@ function richPlate(): Plate {
   upper.locked = true;
   upper.mask = new Uint8Array(32);
   upper.mask[3] = 1;
-  setCell(upper.grid, 0, 0, { char: "x", fg: 1, bg: 2 });
+  setCell(upper.grid, 0, 0, { char: "x", fg: 1, bg: 2, style: STYLE_ITALIC | STYLE_STRIKE });
   plate.layers.push(upper);
 
   return plate;
@@ -45,7 +45,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(3);
+    expect(doc.version).toBe(4);
     expect(doc.width).toBe(4);
   });
 
@@ -94,6 +94,12 @@ describe("round trip", () => {
     // The continuation cell comes back with it.
     expect(getCell(grid, 2, 1).char).not.toBe(EMPTY);
     expect(getCell(grid, 4, 2).char).toBe("\u{1f30a}");
+  });
+
+  it("preserves styles", () => {
+    const out = roundTrip(richPlate());
+    expect(getCell(out.layers[1]!.grid, 0, 0).style).toBe(STYLE_ITALIC | STYLE_STRIKE);
+    expect(getCell(out.layers[0]!.grid, 1, 1).style).toBeUndefined();
   });
 
   it("preserves layer flags, names and masks", () => {
@@ -181,6 +187,42 @@ describe("deserializePlate tolerance", () => {
     );
     expect(getCell(out.layers[0]!.grid, 0, 0).char).toBe("a");
     expect(getCell(out.layers[0]!.grid, 1, 1).char).toBe(EMPTY);
+  });
+
+  it("reads a file from before styles as all plain", () => {
+    const out = deserializePlate(
+      JSON.stringify({
+        format: "ascii-plates",
+        version: 3,
+        width: 2,
+        height: 1,
+        layers: [{ cells: { chars: [["a", 2]] } }],
+      }),
+    );
+    expect(Array.from(out.layers[0]!.grid.style)).toEqual([0, 0]);
+  });
+
+  it("drops style bits that are not a style, or sit on an empty cell", () => {
+    const out = deserializePlate(
+      JSON.stringify({
+        format: "ascii-plates",
+        version: 4,
+        width: 3,
+        height: 1,
+        layers: [
+          {
+            cells: {
+              chars: [
+                ["a", 2],
+                ["", 1],
+              ],
+              style: [[0xf2, 3]],
+            },
+          },
+        ],
+      }),
+    );
+    expect(Array.from(out.layers[0]!.grid.style)).toEqual([STYLE_ITALIC, STYLE_ITALIC, 0]);
   });
 
   it("truncates a run list that overruns the canvas", () => {

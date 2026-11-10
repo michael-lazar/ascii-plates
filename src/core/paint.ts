@@ -18,6 +18,8 @@ import {
   type Grid,
   getCell,
   inBounds,
+  STYLE_NONE,
+  styleOf,
   WIDE_CONT,
 } from "@/core/grid";
 import type { Transaction } from "@/core/history";
@@ -249,7 +251,7 @@ export function eraseLine(
 }
 
 function sameCell(a: Cell, b: Cell): boolean {
-  return a.char === b.char && a.fg === b.fg && a.bg === b.bg;
+  return a.char === b.char && a.fg === b.fg && a.bg === b.bg && styleOf(a) === styleOf(b);
 }
 
 /**
@@ -417,6 +419,7 @@ export function copySelection(plate: Plate, layerId: LayerId, selection: Selecti
       out.chars[i] = EMPTY;
       out.fg[i] = COLOR_INHERIT;
       out.bg[i] = COLOR_INHERIT;
+      out.style[i] = STYLE_NONE;
     }
   }
   return out;

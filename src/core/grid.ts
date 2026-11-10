@@ -1,7 +1,8 @@
 /**
  * A fixed-size grid of text cells.
  *
- * Every cell holds at most one grapheme, one foreground and one background.
+ * Every cell holds at most one grapheme, one foreground and one background,
+ * and the grapheme may be set in any of four styles.
  * A double-width grapheme occupies two cells: the anchor carries the
  * grapheme, and the cell to its right carries WIDE_CONT. The two are always
  * written and cleared together, so the grid can never hold a half-glyph.
@@ -16,10 +17,38 @@ export const EMPTY = "";
 /** Right half of a double-width grapheme anchored one cell to the left. */
 export const WIDE_CONT = "\u0000";
 
+/**
+ * Bold, italic, underline and strikethrough, as bits.
+ *
+ * The four a terminal has an SGR attribute for, so a styled plate still
+ * flattens to something a terminal could print. A style belongs to the
+ * grapheme: it composites with it, merges with it and is cleared with it,
+ * and on a cell with no grapheme it means nothing.
+ */
+export type CellStyle = number;
+
+export const STYLE_NONE: CellStyle = 0;
+export const STYLE_BOLD: CellStyle = 1;
+export const STYLE_ITALIC: CellStyle = 2;
+export const STYLE_UNDERLINE: CellStyle = 4;
+export const STYLE_STRIKE: CellStyle = 8;
+
+/** Every bit a style may carry; anything outside it is not a style. */
+export const STYLE_MASK: CellStyle = 15;
+
 export interface Cell {
   readonly char: string;
   readonly fg: ColorRef;
   readonly bg: ColorRef;
+  /**
+   * Left out for a plain cell, which is most of them -- so a plain cell is
+   * still written, and compared, as the three channels it always was.
+   */
+  readonly style?: CellStyle;
+}
+
+export function styleOf(cell: Cell): CellStyle {
+  return cell.style ?? STYLE_NONE;
 }
 
 export interface Grid {
@@ -29,6 +58,7 @@ export interface Grid {
   chars: string[];
   fg: Int16Array;
   bg: Int16Array;
+  style: Uint8Array;
 }
 
 export const TRANSPARENT_CELL: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
@@ -51,6 +81,7 @@ export function createGrid(width: number, height: number): Grid {
     chars: new Array<string>(size).fill(EMPTY),
     fg: new Int16Array(size).fill(COLOR_INHERIT),
     bg: new Int16Array(size).fill(COLOR_INHERIT),
+    style: new Uint8Array(size),
   };
 }
 
@@ -61,6 +92,7 @@ export function cloneGrid(grid: Grid): Grid {
     chars: grid.chars.slice(),
     fg: grid.fg.slice(),
     bg: grid.bg.slice(),
+    style: grid.style.slice(),
   };
 }
 
@@ -75,18 +107,28 @@ export function cellIndex(grid: Grid, x: number, y: number): number {
 export function getCell(grid: Grid, x: number, y: number): Cell {
   if (!inBounds(grid, x, y)) return TRANSPARENT_CELL;
   const i = cellIndex(grid, x, y);
-  return { char: grid.chars[i]!, fg: grid.fg[i]!, bg: grid.bg[i]! };
+  const style = grid.style[i]!;
+  const cell = { char: grid.chars[i]!, fg: grid.fg[i]!, bg: grid.bg[i]! };
+  return style === STYLE_NONE ? cell : { ...cell, style };
 }
 
 /** Raw write of one cell with no double-width bookkeeping. */
-function writeRaw(grid: Grid, i: number, char: string, fg: ColorRef, bg: ColorRef): void {
+function writeRaw(
+  grid: Grid,
+  i: number,
+  char: string,
+  fg: ColorRef,
+  bg: ColorRef,
+  style: CellStyle,
+): void {
   grid.chars[i] = char;
   grid.fg[i] = fg;
   grid.bg[i] = bg;
+  grid.style[i] = style;
 }
 
 function blank(grid: Grid, i: number): void {
-  writeRaw(grid, i, EMPTY, COLOR_INHERIT, COLOR_INHERIT);
+  writeRaw(grid, i, EMPTY, COLOR_INHERIT, COLOR_INHERIT, STYLE_NONE);
 }
 
 /** Clear only a wide grapheme's *other* half if (x, y) is part of one. */
@@ -125,9 +167,11 @@ export function setCell(grid: Grid, x: number, y: number, cell: Cell): boolean {
 
   for (let dx = 0; dx < width; dx++) clearOverlap(grid, x + dx, y);
 
+  // A style without a grapheme has nothing to style, so it is not kept.
+  const style = char === EMPTY ? STYLE_NONE : styleOf(cell) & STYLE_MASK;
   const i = cellIndex(grid, x, y);
-  writeRaw(grid, i, char, cell.fg, cell.bg);
-  if (width === 2) writeRaw(grid, i + 1, WIDE_CONT, cell.fg, cell.bg);
+  writeRaw(grid, i, char, cell.fg, cell.bg, style);
+  if (width === 2) writeRaw(grid, i + 1, WIDE_CONT, cell.fg, cell.bg, style);
   return true;
 }
 
@@ -182,6 +226,7 @@ export function gridsEqual(a: Grid, b: Grid): boolean {
   if (a.width !== b.width || a.height !== b.height) return false;
   for (let i = 0; i < a.chars.length; i++) {
     if (a.chars[i] !== b.chars[i] || a.fg[i] !== b.fg[i] || a.bg[i] !== b.bg[i]) return false;
+    if (a.style[i] !== b.style[i]) return false;
   }
   return true;
 }
