@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT } from "@/core/colors";
-import { createGrid, type Grid, setCell } from "@/core/grid";
+import {
+  createGrid,
+  type Grid,
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_STRIKE,
+  STYLE_UNDERLINE,
+  setCell,
+} from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { getTheme } from "@/core/themes";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
@@ -306,6 +314,72 @@ describe("renderScene glyphs", () => {
     setCell(grid, 9, 0, { char: "漢", fg: 1, bg: 2 });
     const recorder = render(grid, { viewport: { zoom: 1, offsetX: -100, offsetY: 0 } });
     expect(recorder.glyphs().map((g) => g.text)).toContain("漢");
+  });
+});
+
+describe("styled glyphs", () => {
+  /** The one-pixel rules drawn in the ink colour: the decorations. */
+  const rules = (recorder: Recorder, ink: string) =>
+    recorder.ops("fillRect").filter((c) => c.style === ink && c.args[3] === 1);
+
+  it("sets a bold or italic glyph in that face, and the next plain one plain", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD | STYLE_ITALIC });
+    setCell(grid, 1, 0, { char: "b", fg: 1, bg: 2, style: STYLE_UNDERLINE });
+    setCell(grid, 2, 0, { char: "c", fg: 1, bg: 2, style: STYLE_BOLD });
+    expect(
+      render(grid)
+        .glyphs()
+        .map((g) => g.font),
+    ).toEqual(['italic bold 10px "mono"', '10px "mono"', 'bold 10px "mono"']);
+  });
+
+  it("still scales a styled font with the zoom", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_ITALIC });
+    const recorder = render(grid, { viewport: { zoom: 2, offsetX: 0, offsetY: 0 } });
+    expect(recorder.glyphs()[0]!.font).toBe('italic 20px "mono"');
+  });
+
+  it("underlines below the baseline and strikes above it, in the ink", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, style: STYLE_UNDERLINE });
+    setCell(grid, 1, 0, { char: "b", fg: 4, bg: 2, style: STYLE_STRIKE });
+    const [under, strike] = rules(render(grid), THEME.palette[4]!);
+    // A ten-pixel cell with its baseline at 8.5: the underline sits under
+    // it, kept inside the cell, and the strike crosses the x-height.
+    expect(under!.args).toEqual([0, 9, 10, 1]);
+    expect(strike!.args).toEqual([10, 5, 10, 1]);
+  });
+
+  it("joins an underlined run into one unbroken line", () => {
+    const grid = createGrid(3, 1);
+    for (let x = 0; x < 3; x++) {
+      setCell(grid, x, 0, { char: "a", fg: 4, bg: 2, style: STYLE_UNDERLINE });
+    }
+    const spans = rules(render(grid), THEME.palette[4]!).map((c) => [
+      c.args[0],
+      c.args[0]! + c.args[2]!,
+    ]);
+    expect(spans).toEqual([
+      [0, 10],
+      [10, 20],
+      [20, 30],
+    ]);
+  });
+
+  it("underlines a wide glyph across both of its columns", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { char: "漢", fg: 4, bg: 2, style: STYLE_UNDERLINE });
+    expect(rules(render(grid), THEME.palette[4]!).map((c) => c.args[2])).toEqual([20]);
+  });
+
+  it("leaves a block element as the shape it is", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { char: "▄", fg: 4, bg: 2, style: STYLE_UNDERLINE | STYLE_ITALIC });
+    const recorder = render(grid);
+    expect(recorder.glyphs()).toHaveLength(0);
+    expect(rules(recorder, THEME.palette[4]!)).toHaveLength(0);
   });
 });
 

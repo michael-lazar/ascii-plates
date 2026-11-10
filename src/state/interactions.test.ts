@@ -30,7 +30,13 @@ function at(x: number, y: number, overrides: Partial<PointerInfo> = {}): Pointer
     spaceKey: false,
     // Half as wide as it is tall, which is about what every monospace font
     // measures and what the shape tools square a drag against.
-    metrics: { cellWidth: 10, cellHeight: 20, baseline: 16, fontString: "20px monospace" },
+    metrics: {
+      cellWidth: 10,
+      cellHeight: 20,
+      baseline: 16,
+      fontSize: 20,
+      fontString: "20px monospace",
+    },
     ...overrides,
   };
 }

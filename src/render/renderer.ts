@@ -17,7 +17,20 @@ import {
   resolveColor,
   type Theme,
 } from "@/core/colors";
-import { cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
+import {
+  type CellStyle,
+  cellWidth,
+  EMPTY,
+  type Grid,
+  getCell,
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_NONE,
+  STYLE_STRIKE,
+  STYLE_UNDERLINE,
+  styleOf,
+  WIDE_CONT,
+} from "@/core/grid";
 import type { Selection } from "@/core/selection";
 import { blockRects } from "@/render/blocks";
 import type { CellMetrics, Viewport } from "@/render/metrics";
@@ -442,11 +455,15 @@ function drawGlyphs(
 ): void {
   const { grid, metrics, viewport } = scene;
 
-  ctx.font = scaledFont(metrics.fontString, viewport.zoom);
+  const font = scaledFont(metrics.fontString, viewport.zoom);
+  ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
   let activeColor = "";
+  // Assigning a font has it parsed again, so it is only done when the
+  // weight or the slant actually changes, the way the colour is.
+  let activeFace = STYLE_NONE;
   // Start one column left so a wide glyph anchored just off-screen still draws.
   const from = Math.max(0, range.x0 - 1);
 
@@ -461,7 +478,15 @@ function drawGlyphs(
         activeColor = color;
       }
 
+      // A block is a filled shape, not a letter: no style changes it.
       if (fillBlockGlyph(ctx, cell.char, x, y, geom)) continue;
+
+      const style = styleOf(cell);
+      const face = style & FACE_BITS;
+      if (face !== activeFace) {
+        ctx.font = styledFont(font, face);
+        activeFace = face;
+      }
 
       const span = cellWidth(cell.char);
       ctx.fillText(
@@ -469,8 +494,69 @@ function drawGlyphs(
         geom.offsetX + (x + span / 2) * geom.width,
         geom.offsetY + y * geom.height + metrics.baseline * viewport.zoom,
       );
+      fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
     }
   }
+}
+
+/** The styles that are a different face of the font, rather than a line drawn. */
+const FACE_BITS = STYLE_BOLD | STYLE_ITALIC;
+
+/**
+ * A font string set bold, italic or both.
+ *
+ * Prefixed to a string already scaled for the zoom, never before: the
+ * scaling finds the size at the head of the string. Where the family has
+ * no bold or italic face of its own, the browser makes one up.
+ */
+export function styledFont(font: string, style: CellStyle): string {
+  const italic = style & STYLE_ITALIC ? "italic " : "";
+  const bold = style & STYLE_BOLD ? "bold " : "";
+  return `${italic}${bold}${font}`;
+}
+
+/** An underline's drop below the baseline, and a strike's rise above it, in ems. */
+const UNDERLINE_DROP = 0.12;
+const STRIKE_RISE = 0.28;
+
+/** A line's weight in ems: a fourteenth, which is what text faces use. */
+const DECORATION_WEIGHT = 1 / 14;
+
+/**
+ * Draw a cell's underline and strikethrough in the current fill.
+ *
+ * The canvas has no text decoration, so both are rules filled under or
+ * through the glyph. Their ends are snapped the way the backgrounds are,
+ * so a run of underlined cells joins into one line without seams, and a
+ * wide glyph's line spans both of its columns. Each is at least one
+ * device pixel, and kept inside its own cell: at a short line height an
+ * underline would otherwise land on the row below.
+ */
+export function fillDecorations(
+  ctx: Canvas2D,
+  style: CellStyle,
+  x: number,
+  y: number,
+  span: number,
+  geom: CellGeometry,
+  metrics: CellMetrics,
+  zoom: number,
+): void {
+  if ((style & (STYLE_UNDERLINE | STYLE_STRIKE)) === 0) return;
+
+  const snap = (value: number) => Math.round(value * geom.ratio) / geom.ratio;
+  const em = metrics.fontSize * zoom;
+  const weight = Math.max(1 / geom.ratio, snap(em * DECORATION_WEIGHT));
+  const top = geom.offsetY + y * geom.height;
+  const baseline = top + metrics.baseline * zoom;
+  const [left, width] = snapX(geom, x, x + span);
+
+  const rule = (at: number) => {
+    const clamped = Math.min(Math.max(at, top), top + geom.height - weight);
+    ctx.fillRect(left, snap(clamped), width, weight);
+  };
+  if (style & STYLE_UNDERLINE) rule(baseline + em * UNDERLINE_DROP);
+  if (style & STYLE_STRIKE) rule(baseline - em * STRIKE_RISE - weight / 2);
 }
 
 /** Scale the px size inside a font string without reparsing the family. */

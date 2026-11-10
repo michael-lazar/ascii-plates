@@ -21,6 +21,8 @@ export interface CellMetrics {
   cellHeight: number;
   /** Baseline offset from the top of the cell. */
   baseline: number;
+  /** The em size, which an underline's offset and weight are taken from. */
+  fontSize: number;
   /** A ready-to-assign canvas font string. */
   fontString: string;
 }
@@ -241,6 +243,7 @@ export function measureCell(font: FontSpec, measurer?: TextMeasurer | null): Cel
     cellHeight,
     // Sit the glyph on a baseline that leaves even room above and below.
     baseline: cellHeight / 2 + font.size * 0.35,
+    fontSize: font.size,
     fontString: fontString(font),
   };
 }

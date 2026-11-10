@@ -15,7 +15,7 @@ import {
   cropView,
   fullFrame,
 } from "@/core/crop";
-import { type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
+import { type Cell, cellWidth, EMPTY, type Grid, getCell, styleOf, WIDE_CONT } from "@/core/grid";
 import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
 import {
   canPlace,
@@ -43,9 +43,11 @@ import {
   cellGeometry,
   fillBlockGlyph,
   fillCheckerCell,
+  fillDecorations,
   scaledFont,
   snapX,
   snapY,
+  styledFont,
 } from "@/render/renderer";
 import type { DragState, Floating, Point } from "@/state/types";
 
@@ -158,7 +160,12 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
   const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
   ctx.fillStyle = resolveColor(fg, theme, "fg", context.ground);
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
+  const style = styleOf(cell);
+  const font = ctx.font;
+  ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style);
   ctx.fillText(cell.char, box.x + (span / 2) * box.w, box.y + metrics.baseline * viewport.zoom);
+  ctx.font = font;
+  fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
 }
 
 /** Put the context into the text state the renderer uses for glyphs. */

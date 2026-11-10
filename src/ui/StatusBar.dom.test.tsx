@@ -17,7 +17,13 @@ function at(x: number, y: number): PointerInfo {
     altKey: false,
     accelKey: false,
     spaceKey: false,
-    metrics: { cellWidth: 10, cellHeight: 20, baseline: 16, fontString: "20px monospace" },
+    metrics: {
+      cellWidth: 10,
+      cellHeight: 20,
+      baseline: 16,
+      fontSize: 20,
+      fontString: "20px monospace",
+    },
   };
 }
 

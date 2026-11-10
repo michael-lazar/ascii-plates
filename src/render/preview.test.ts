@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_INHERIT, checkerTone } from "@/core/colors";
-import type { Cell } from "@/core/grid";
+import { type Cell, STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
 import { createPlate } from "@/core/plate";
@@ -51,8 +51,11 @@ class Recorder implements Canvas2D {
   strokeRect(): void {
     this.note("strokeRect", this.strokeStyle);
   }
+  /** The font each glyph was set in, in order. */
+  fonts: string[] = [];
   fillText(): void {
     this.glyphs++;
+    this.fonts.push(this.font);
   }
   beginPath(): void {}
   closePath(): void {}
@@ -286,6 +289,28 @@ describe("drawToolCursor backgrounds", () => {
     drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
     return ctx;
   }
+
+  it("sets the ghost in the brush's style, rule and all", () => {
+    const ctx = new Recorder();
+    const cell: Cell = { char: "a", fg: 1, bg: 2, style: STYLE_BOLD | STYLE_UNDERLINE };
+    const under: Cell = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
+    const cursor: ToolCursor = {
+      x: 2,
+      y: 1,
+      span: 1,
+      cell,
+      nib: SINGLE_CELL,
+      phase: EMPTY_PHASE,
+    };
+    drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
+    expect(ctx.fonts[0]).toMatch(/^bold /);
+    // The background, then the underline in the ink.
+    const fills = ctx.calls.filter((c) => c.op === "fillRect");
+    expect(fills.map((c) => c.style)).toEqual([
+      getTheme("ink").palette[2],
+      getTheme("ink").palette[1],
+    ]);
+  });
 
   it("paints a cell's own background flat", () => {
     const fills = ghost(2, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
