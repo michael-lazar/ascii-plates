@@ -436,18 +436,16 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
 ) as Record<ToolId, React.ReactElement>;
 
 /**
- * The three things that can be drawn over the plate without being part
- * of it: the cell grid, the border guide and the splines. They sit at the
- * foot of the tool column as toggles, and each is drawn as the sheet with
- * that one thing on it -- the same framed sheet three times, so they read
- * as a family apart from the tools, told apart by what is on the sheet.
+ * The two things that can be drawn over the plate without being part of
+ * it and have a switch beside the tools: the cell grid and the border
+ * guide. Each is the sheet with that one thing on it -- the same framed
+ * sheet twice, so they read as a family apart from the tools, told apart
+ * by what is on the sheet.
  *
  * Grid versus Guides, resolved on mass: the grid is lines right across
- * the sheet, the guide is one dashed rectangle inside it. Splines versus
- * the Spline tool, resolved on the sheet: the tool is a bare curve with
- * handles, this is a curve on a page and has none.
+ * the sheet, the guide is one dashed rectangle inside it.
  */
-export type ViewToggle = "grid" | "guides" | "splines";
+export type ViewToggle = "grid" | "guides";
 
 const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
   /** A sheet ruled into cells: two verticals and two horizontals. */
@@ -485,29 +483,6 @@ const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
     ".KLLKKLKKLKKLLK.",
     ".KLLLLLLLLLLLLK.",
     ".KLLLLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /**
-   * A sheet with one construction curve sweeping across it: a pink band
-   * three wide with its keyline along the upper edge, so it has the mass
-   * to read at a glance where a hairline across the sheet did not.
-   */
-  splines: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLLLLLLLLKKPK.",
-    ".KLLLLLLLLKPPPK.",
-    ".KLLLLLLLKPPPLK.",
-    ".KLLLLLKKPPPLLK.",
-    ".KLLLLKPPPPLLLK.",
-    ".KLLLKPPPPLLLLK.",
-    ".KLLKPPPPLLLLLK.",
-    ".KLKPPPPLLLLLLK.",
-    ".KKPPPPLLLLLLLK.",
-    ".KPPPPLLLLLLLLK.",
-    ".KPPLLLLLLLLLLK.",
     ".KKKKKKKKKKKKKK.",
     "................",
   ],

@@ -4,11 +4,11 @@ import { TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
-/** The three view toggles under the tools, in the order they are shown. */
-const VIEW_TOGGLES = ["Grid", "Guides", "Splines"];
+/** The view toggles under the tools, in the order they are shown. */
+const VIEW_TOGGLES = ["Grid", "Guides"];
 
 describe("ToolBar", () => {
-  it("offers a button for every tool and the three view toggles, and nothing else", () => {
+  it("offers a button for every tool and the two view toggles, and nothing else", () => {
     const { store } = renderUI(<ToolBar />);
     const count = TOOLS.length + VIEW_TOGGLES.length;
     expect(screen.getAllByRole("button")).toHaveLength(count);
@@ -84,27 +84,32 @@ describe("ToolBar", () => {
   });
 
   describe("the view toggles", () => {
-    it("sit under the tools, after a groove, in a group of their own", () => {
+    it("sit under the tools, after a groove, in a column of their own", () => {
       const { container } = renderUI(<ToolBar />);
-      const groups = container.querySelectorAll(".toolbar-group");
-      expect(groups).toHaveLength(2);
-      expect(groups[0]!.querySelectorAll("button")).toHaveLength(TOOLS.length);
+      expect(container.querySelectorAll(".toolbar-group")).toHaveLength(1);
+      expect(container.querySelector(".toolbar-group")!.querySelectorAll("button")).toHaveLength(
+        TOOLS.length,
+      );
+      const column = container.querySelector(".toolbar-toggles")!;
       expect(
-        [...groups[1]!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")),
+        [...column.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")),
       ).toEqual(VIEW_TOGGLES);
       expect(container.querySelector(".toolbar-separator")).not.toBeNull();
+    });
+
+    it("leave the splines to the Spline tool and the View menu", () => {
+      renderUI(<ToolBar />);
+      expect(screen.queryByRole("button", { name: "Splines" })).not.toBeInTheDocument();
     });
 
     it("show each switch's state, and flip it", async () => {
       const { store, user } = renderUI(<ToolBar />);
       const grid = screen.getByRole("button", { name: "Grid" });
       const guides = screen.getByRole("button", { name: "Guides" });
-      const splines = screen.getByRole("button", { name: "Splines" });
 
-      // Grid starts off; the guides and the splines start on.
+      // Grid starts off; the guides start on.
       expect(grid).toHaveAttribute("aria-pressed", "false");
       expect(guides).toHaveAttribute("aria-pressed", "true");
-      expect(splines).toHaveAttribute("aria-pressed", "true");
 
       await user.click(grid);
       expect(store.getState().prefs.showGrid).toBe(true);
@@ -112,8 +117,6 @@ describe("ToolBar", () => {
 
       await user.click(guides);
       expect(store.getState().prefs.showGuides).toBe(false);
-      await user.click(splines);
-      expect(store.getState().prefs.showSplines).toBe(false);
     });
 
     it("leave the active tool alone", async () => {

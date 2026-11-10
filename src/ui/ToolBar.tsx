@@ -3,18 +3,18 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 
 /**
- * What can be drawn over the plate without being part of it, as the
- * three switches at the foot of the column.
+ * What can be drawn over the plate without being part of it, as the two
+ * switches at the foot of the column.
  *
  * They were checkboxes in the View panel, which meant the one panel that
- * started folded held the three things a drawing session reaches for
- * most. A toggle beside the tools is where every paint program keeps
- * them, and a column of buttons can take three more without shuffling.
+ * started folded held the things a drawing session reaches for most. A
+ * toggle beside the tools is where every paint program keeps them. The
+ * splines are not here: picking up the Spline tool shows them, and the
+ * View menu has the switch for seeing them under the other tools.
  */
 const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }> = [
   { id: "grid", name: "Grid", hint: "Show the cell grid" },
   { id: "guides", name: "Guides", hint: "Show where the border sits while no rule is drawn" },
-  { id: "splines", name: "Splines", hint: "Show the construction lines under the other tools" },
 ];
 
 /**
@@ -44,12 +44,10 @@ export function ToolBar(): React.ReactElement {
   const shown: Record<ViewToggle, boolean> = {
     grid: prefs.showGrid,
     guides: prefs.showGuides,
-    splines: prefs.showSplines,
   };
   const toggle: Record<ViewToggle, () => void> = {
     grid: () => store.toggleGrid(),
     guides: () => store.toggleGuides(),
-    splines: () => store.toggleSplines(),
   };
 
   return (
@@ -72,7 +70,8 @@ export function ToolBar(): React.ReactElement {
         ))}
       </div>
       <div className="toolbar-separator" />
-      <div className="toolbar-group">
+      {/* One column, centred: two switches under thirteen tools in two columns. */}
+      <div className="toolbar-toggles">
         {VIEW_TOGGLES.map((def) => (
           <button
             key={def.id}

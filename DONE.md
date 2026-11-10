@@ -60,17 +60,17 @@ pending, so nothing here needs reading before picking something up.
   A plate saved before opens in the preferred font, which is the one it
   was being shown in anyway.
 
-  Grid, Guides and Splines went to the foot of the tool column as three
-  toggle buttons under a groove, drawn on the same sixteen-pixel grid as
-  the tools: the same framed sheet three times, with the cell grid ruled
-  across it, the border's place dashed on it, or one construction curve
-  sweeping over it. They read as a family apart from the tools, told
-  apart by what is on the sheet, and the splines toggle is told from the
-  Spline tool by the sheet itself -- the tool is a bare curve with
-  handles. They were checkboxes in the one panel that started folded,
-  which put the three things a drawing session reaches for most behind a
+  Grid and Guides went to the foot of the tool column as two toggle
+  buttons under a groove, in a single column down the middle, drawn on
+  the same sixteen-pixel grid as the tools: the same framed sheet twice,
+  with the cell grid ruled across it or the border's place dashed on it.
+  They read as a family apart from the tools, told apart by what is on
+  the sheet. They were checkboxes in the one panel that started folded,
+  which put the things a drawing session reaches for most behind a
   click; a toggle beside the tools is where every paint program keeps
-  them. The View menu still has the same three.
+  them. Splines had a toggle there for a day and lost it: the Spline tool
+  shows them, and the View menu keeps the switch for seeing them under
+  the other tools.
 
   The zoom field went altogether. The status bar reads the zoom out, the
   View menu steps it, and the wheel and the pinch set it under the

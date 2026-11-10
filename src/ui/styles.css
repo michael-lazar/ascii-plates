@@ -254,6 +254,14 @@ body {
   gap: 2px;
 }
 
+/* The view toggles: a single column down the middle of the tool column. */
+.toolbar-toggles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
 /* The groove between the tools and the view toggles under them. */
 .toolbar-separator {
   height: 0;

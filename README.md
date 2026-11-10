@@ -232,10 +232,10 @@ a cell painted in it follows the ground wherever the ground goes, and
 exports to ANSI as the terminal's own colour. Choosing a theme sets the
 ground to the theme's pair; after that the ground is yours.
 
-**Grid, Guides and Splines** are the three buttons at the foot of the tool
-column: the cell grid, the dashed outline that shows where the border sits
-while no rule is drawn, and the construction lines. Each is a switch, and
-the View menu has the same three.
+**Grid and Guides** are the two buttons at the foot of the tool column:
+the cell grid, and the dashed outline that shows where the border sits
+while no rule is drawn. Each is a switch, and the View menu has them too,
+along with Splines, which the Spline tool shows in any case.
 
 **The font** is part of the plate and saved with it, because the plate's
 proportions are the font's: the same grid at a different cell width is a
