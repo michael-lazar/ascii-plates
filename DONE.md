@@ -6,12 +6,12 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The program is called 『🎨』Edit, and its icon is 『🎨』.** A name
-  in the manner of (´д｀)Edit: a little text art, then what it does. The
-  icon is the name without its word -- the artist's palette between
-  Japanese double corner brackets, black Noto Sans JP on white with the
-  palette the only colour, set tight the way the font's proportional
-  widths (palt) set it. The palette is Apple Color Emoji, so the icon
+- **The program is called 『🎨』ASCII Plates, and its icon is 『🎨』.**
+  A name in the manner of (´д｀)Edit: a little text art, then the name
+  it already had. The icon is the name without its words -- the artist's
+  palette between Japanese double corner brackets, black Noto Sans JP on
+  white with the palette the only colour, set tight the way the font's
+  proportional widths (palt) set it. The palette is Apple Color Emoji, so the icon
   matches what macOS shows in the menu bar, and generating it now needs
   a Mac. Executables and release files keep the ASCII name ascii-plates,
   and so do the file format and the bridge, so existing documents still

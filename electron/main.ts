@@ -26,7 +26,7 @@ const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
 /** The same name the renderer's About shows. */
-const APP_NAME = "『🎨』Edit";
+const APP_NAME = "『🎨』ASCII Plates";
 
 /**
  * Run without putting a window on screen.

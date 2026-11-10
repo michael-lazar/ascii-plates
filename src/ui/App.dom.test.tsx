@@ -91,13 +91,13 @@ describe("App", () => {
       const { store } = renderUI(<App />);
 
       await waitFor(() => {
-        expect(document.title).toBe("Untitled — 『🎨』Edit");
+        expect(document.title).toBe("Untitled — 『🎨』ASCII Plates");
       });
 
       store.setCursor(0, 0);
       store.typeText("A");
       await waitFor(() => {
-        expect(document.title).toBe("• Untitled — 『🎨』Edit");
+        expect(document.title).toBe("• Untitled — 『🎨』ASCII Plates");
       });
     });
 
@@ -375,8 +375,8 @@ describe("App", () => {
       const { user } = renderUI(<App />);
 
       await user.click(screen.getByRole("button", { name: "Help" }));
-      await user.click(screen.getByRole("menuitem", { name: "About 『🎨』Edit" }));
-      const dialog = screen.getByRole("dialog", { name: "About 『🎨』Edit" });
+      await user.click(screen.getByRole("menuitem", { name: "About 『🎨』ASCII Plates" }));
+      const dialog = screen.getByRole("dialog", { name: "About 『🎨』ASCII Plates" });
       expect(dialog).toHaveTextContent(`Version ${version}`);
 
       await user.click(screen.getByRole("button", { name: "OK" }));
