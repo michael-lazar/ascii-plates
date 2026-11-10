@@ -1048,6 +1048,76 @@ describe("moving a selection", () => {
   });
 });
 
+describe("pasting", () => {
+  /** A plate with "bb" on the clipboard, pasted at the cursor. */
+  function pasted(at: [number, number] = [0, 0], tool: "brush" | "select" = "brush"): EditorStore {
+    const store = setup();
+    store.setTool(tool);
+    store.setCursor(at[0], at[1]);
+    store.pasteText("bb");
+    return store;
+  }
+
+  it("holds the block over the plate, under Select, instead of writing it", () => {
+    const store = pasted([1, 1]);
+
+    expect(row(store, 1)).toBe("........");
+    expect(store.getState().floating).toMatchObject({ at: { x: 1, y: 1 }, pasted: true });
+    expect(store.getState().selection?.bounds).toEqual({ x: 1, y: 1, width: 2, height: 1 });
+    expect(store.getState().tool).toBe("select");
+  });
+
+  it("leaves a selection tool in hand as it was", () => {
+    const store = setup();
+    store.setTool("lasso");
+    store.pasteText("bb");
+    expect(store.getState().tool).toBe("lasso");
+  });
+
+  it("drags into place, and lands where it is let go once something sets it down", () => {
+    const store = pasted([0, 0]);
+    drag(store, [0, 0], [4, 2]);
+
+    expect(row(store, 2)).toBe("........");
+    expect(store.getState().floating).toMatchObject({ at: { x: 4, y: 2 } });
+
+    drag(store, [0, 3], [0, 3]);
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 0)).toBe("........");
+    expect(row(store, 2)).toBe("....bb..");
+  });
+
+  it("is one undo step, however far it was carried", () => {
+    const store = pasted([0, 0]);
+    drag(store, [0, 0], [2, 0]);
+    drag(store, [2, 0], [5, 1]);
+    store.commitFloating();
+    expect(row(store, 1)).toBe(".....bb.");
+
+    store.undo();
+    expect(row(store, 1)).toBe("........");
+    expect(row(store, 0)).toBe("........");
+  });
+
+  it("goes entirely when it is cancelled, since it was never anywhere", () => {
+    const store = pasted([1, 1]);
+    drag(store, [1, 1], [3, 2]);
+
+    store.cancelFloating();
+    expect(store.getState().floating).toBeNull();
+    expect(store.getState().selection).toBeNull();
+    for (let y = 0; y < 4; y++) expect(row(store, y)).toBe("........");
+  });
+
+  it("sets down where it is on a click that does not move it", () => {
+    const store = pasted([2, 1]);
+    drag(store, [2, 1], [2, 1]);
+
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 1)).toBe("..bb....");
+  });
+});
+
 describe("switching between typing and selecting", () => {
   it("places the cursor on a plain click in the Type tool", () => {
     const store = setup();

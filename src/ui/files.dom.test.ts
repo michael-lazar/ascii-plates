@@ -428,6 +428,9 @@ describe("pasteFromSystem", () => {
     store.setCursor(0, 0);
 
     await pasteFromSystem(store);
+    // Held over the plate until it is set down.
+    expect(store.getState().floating?.pasted).toBe(true);
+    store.commitFloating();
 
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("Z");
   });
@@ -451,6 +454,7 @@ describe("pasteFromSystem", () => {
 
     store.setCursor(0, 2);
     await pasteFromSystem(store);
+    store.commitFloating();
 
     expect(store.getState().plate.layers[0]!.grid.chars[2 * store.getState().plate.width]).toBe(
       "A",

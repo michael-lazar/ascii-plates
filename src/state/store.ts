@@ -319,10 +319,13 @@ export class EditorStore {
       floating.at.y,
       this.state.prefs.pasteMode,
     );
-    return this.commit(tx, "Move");
+    return this.commit(tx, floating.pasted ? "Paste" : "Move");
   }
 
-  /** Put a held block back where it was lifted from, as if it never left. */
+  /**
+   * Put a held block back where it was lifted from, as if it never left.
+   * A pasted one was never anywhere, so it goes, and its selection with it.
+   */
   cancelFloating(): void {
     const floating = this.state.floating;
     if (!floating) return;
@@ -330,7 +333,7 @@ export class EditorStore {
     // selection goes back round where they came from, which is where they
     // now are again.
     this.cancelStroke();
-    this.set({ selection: floating.base });
+    this.set({ selection: floating.pasted ? null : floating.base });
   }
 
   /** The open stroke transaction, or null between strokes. */
@@ -711,20 +714,37 @@ export class EditorStore {
     this.updatePrefs({ pasteMode });
   }
 
-  /** Stamp the clipboard at the cursor, or at an explicit position. */
+  /**
+   * Put the clipboard down at the cursor, or at an explicit position, as a
+   * block held over the plate rather than written into it.
+   *
+   * It can be dragged to where it belongs before it lands, the same way a
+   * selection lifted off the layer is moved: Enter or a press elsewhere
+   * sets it down, Escape throws it away. Only the selection tools can take
+   * hold of a block, so pasting under any other tool picks up Select,
+   * which is what Paint has always done.
+   */
   paste(at?: Point): void {
     const grid = this.state.clipboard;
     if (!grid) return;
+    this.commitFloating();
     const target = at ?? this.state.cursor;
-    this.edit("Paste", (tx, ctx) => {
-      stampGrid(tx, ctx, grid, target.x, target.y, this.state.prefs.pasteMode);
-    });
+    const base = rectSelection(
+      { x: target.x, y: target.y, width: grid.width, height: grid.height },
+      this.state.plate.width,
+      this.state.plate.height,
+    );
+    // Nowhere on the plate for it to go: wholly off its edge.
+    if (!base) return;
+    if (this.state.tool !== "select" && this.state.tool !== "lasso") this.setTool("select");
+    // An empty stroke, held open for as long as the block is, which the
+    // landing writes into: the same arrangement a lifted block has, minus
+    // the erase.
+    this.pending = this.transaction();
     this.set({
-      selection: rectSelection(
-        { x: target.x, y: target.y, width: grid.width, height: grid.height },
-        this.state.plate.width,
-        this.state.plate.height,
-      ),
+      floating: { grid, at: { x: target.x, y: target.y }, base, pasted: true },
+      selection: base,
+      message: "Pasted. Drag it into place; Enter sets it down, Esc discards it",
     });
   }
 

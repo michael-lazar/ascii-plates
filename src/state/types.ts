@@ -191,6 +191,12 @@ export interface Floating {
   at: Point;
   /** The selection it was lifted with, where it was lifted from. */
   base: Selection;
+  /**
+   * Whether it came off the clipboard rather than off the layer. A pasted
+   * block left no hole behind, so letting it go puts nothing back -- it
+   * is dropped -- and it lands as a Paste rather than a Move.
+   */
+  pasted?: boolean;
 }
 
 /**

@@ -428,7 +428,10 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
         floating.at.x === floating.base.bounds.x && floating.at.y === floating.base.bounds.y;
       const grabMovedNothing = drag.origin.x === floating.at.x && drag.origin.y === floating.at.y;
       if (stillHome && grabMovedNothing) {
-        store.cancelFloating();
+        // A pasted block has no home to go back to, so a click on it sets
+        // it down where it is instead of throwing it away.
+        if (floating.pasted) store.commitFloating();
+        else store.cancelFloating();
         returnToTyping(store, cell);
       }
       return;
