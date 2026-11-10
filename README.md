@@ -1,4 +1,4 @@
-# 『🎨』ASCII Plates
+# 『🎨』Ascii Plates
 
 An editor for unicode text art, built around one specific kind of picture:
 the **plate** — a scene inside a ruled border, with a title above it and a

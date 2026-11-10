@@ -6,7 +6,7 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The program is called 『🎨』ASCII Plates, and its icon is 『🎨』.**
+- **The program is called 『🎨』Ascii Plates, and its icon is 『🎨』.**
   A name in the manner of (´д｀)Edit: a little text art, then the name
   it already had. The icon is the name without its words -- the artist's
   palette between Japanese double corner brackets, black Noto Sans JP on
