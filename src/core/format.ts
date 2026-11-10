@@ -291,7 +291,7 @@ export function deserializePlate(text: string): Plate {
 
   const doc = asRecord(parsed, "the document");
   if (doc.format !== FORMAT_NAME) {
-    throw new PlateFormatError("Not a 『🎨Ascii Plates』 file");
+    throw new PlateFormatError("Not a 『 🎨 Ascii Plates 』 file");
   }
   const version = asInt(doc.version, 0);
   if (version > FORMAT_VERSION) {

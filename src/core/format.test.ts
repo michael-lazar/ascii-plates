@@ -138,7 +138,7 @@ describe("deserializePlate error handling", () => {
 
   it("rejects a foreign format", () => {
     expect(() => deserializePlate('{"format":"something-else"}')).toThrow(
-      /Not a 『🎨Ascii Plates』 file/,
+      /Not a 『 🎨 Ascii Plates 』 file/,
     );
   });
 

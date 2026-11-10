@@ -13,7 +13,7 @@ import icon from "@/ui/assets/app-icon-large.png";
 import { CLOSE_ICON } from "@/ui/icons";
 import { version } from "../../package.json";
 
-export const APP_NAME = "『🎨Ascii Plates』";
+export const APP_NAME = "『 🎨 Ascii Plates 』";
 export const APP_VERSION = version;
 /** The same line the macOS About panel carries. */
 export const APP_TAGLINE = "A unicode art editor.";
