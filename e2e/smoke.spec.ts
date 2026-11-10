@@ -48,7 +48,7 @@ test.describe("launching", () => {
     await expect(window.locator(".sidebar")).toBeVisible();
     await expect(window.locator(".hotkeybar")).toBeVisible();
     await expect(window.locator(".statusbar")).toBeVisible();
-    expect(await window.title()).toBe("『 🎨 Ascii Plates 』");
+    expect(await window.title()).toBe("『\u2009🎨\u2009Ascii Plates\u2009』");
   });
 
   test("stacks the hotkey bar and the status bar below the canvas", async () => {
