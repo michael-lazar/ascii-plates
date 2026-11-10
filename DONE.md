@@ -6,6 +6,27 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Rulers.** A white strip along the top of the canvas and one down the
+  left, outside the sunken edge, counting cells from the plate's top-left
+  corner -- the zero point -- so a size or a distance can be read off by
+  eye. A tick every cell, one as tall every five and every ten, and a
+  number every ten; the ten is no taller than the five, so the number is
+  what marks it. Only over the plate: nothing negative, nothing past the
+  far edge, which gets a plain tick and a number only when it lands on a
+  ten. A navy hairline in each follows the pointer anywhere over the
+  canvas, at the exact position rather than snapped to the cell. Zoomed
+  far out the ticks thin to every two or five cells and the numbers to
+  every twenty or fifty.
+
+  View > Rulers on Cmd+R, as every drawing program has it, and a third
+  switch under Grid and Guides in the tool column. The web build prevents
+  the browser's reload on that chord; the development build's Reload
+  moved to Shift+Cmd+R. Toggling moves the view by the ruler's width, so
+  the art stays where it was on screen. Three directions were mocked up
+  first -- chrome strips, spreadsheet-style cell headers, and rulers
+  that also measure the selection -- and the chrome strips won, with
+  the changes above.
+
 - **The menus, swept.** Measured against the panels and the tool column
   they sit beside, and against what every paint program puts where.
 
