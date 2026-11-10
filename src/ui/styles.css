@@ -208,7 +208,10 @@ body {
 .workspace {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template:
+    "options options sidebar" auto
+    "tools canvas sidebar" minmax(0, 1fr)
+    / auto minmax(0, 1fr) auto;
   min-height: 0;
 }
 
@@ -229,6 +232,7 @@ body {
  * the scrollbar is reserved in, this box's own padding, and the rule.
  */
 .sidebar {
+  grid-area: sidebar;
   display: flex;
   flex-direction: column;
   width: calc(var(--panel-width) + var(--scrollbar) + 4px + 1px);
@@ -241,6 +245,7 @@ body {
 }
 
 .toolbar {
+  grid-area: tools;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -272,20 +277,14 @@ body {
 
 /* --- the options bar ---------------------------------------------------
  *
- * The strip above the canvas, where everything a tool can be adjusted by
- * lives. It is one height whatever is in it: a tool with no options still
- * names itself, so the canvas below never shifts up or down as tools are
- * switched.
+ * The strip above the tools and the canvas, where everything a tool can
+ * be adjusted by lives. It is one height whatever is in it: a tool with
+ * no options still names itself, so the canvas below never shifts up or
+ * down as tools are switched.
  */
 
-.canvas-column {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
 .tool-options {
+  grid-area: options;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -854,7 +853,7 @@ legend {
  * height the options bar above it leaves, and no more.
  */
 .canvas-frame {
-  flex: 1 1 auto;
+  grid-area: canvas;
   display: grid;
   grid-template: "area" minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;

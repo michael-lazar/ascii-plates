@@ -145,17 +145,17 @@ export function App(): React.ReactElement {
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
       {isDesktop() ? null : <MenuBar actions={actions} />}
 
+      {/*
+       * The options bar runs over the tool column and the canvas, and stops
+       * at the panels: the tools start under it, with the tool it names
+       * sitting just above them, rather than running up into the window's
+       * corner. Not on across the panels as well, where a strip the full
+       * width of the window would read as a second menu bar.
+       */}
       <div className="workspace">
+        <ToolOptions />
         <ToolBar />
-        {/*
-         * The options bar sits with the canvas rather than above the whole
-         * workspace: it is about the drawing, and a strip running the full
-         * width of the window would read as a second menu bar.
-         */}
-        <div className="canvas-column">
-          <ToolOptions />
-          <CanvasView />
-        </div>
+        <CanvasView />
         <Sidebar />
       </div>
 
