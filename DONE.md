@@ -6,6 +6,21 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A paste can be placed before it lands.** Ctrl+V no longer writes
+  into the layer. The block comes in held over the plate -- the same kind
+  of held block a selection becomes when it is dragged -- so it can be
+  carried to where it belongs first. Enter, a press elsewhere, or a click
+  on it sets it down, as one Paste undo step however far it travelled;
+  Escape throws it away, since it was never anywhere to go back to. Only
+  the selection tools can take hold of a block, so pasting under any
+  other tool picks up Select, which is what Paint has always done, and
+  the status bar says how to finish.
+
+- **The character count says out of how many.** "135 of 180 shown"
+  while the font is hiding characters it has no glyph for, so the gap
+  reads at a glance. With Show Missing on, or where the font cannot be
+  probed, nothing is hidden and it stays "180 shown".
+
 - **Help > About, and the options bar as one strip.** About is a small
   sheet under the app icon: the name, the version read from package.json,
   and the line the macOS About panel carries. The browser's menu bar ends
