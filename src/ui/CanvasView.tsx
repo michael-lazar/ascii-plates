@@ -219,14 +219,16 @@ export function CanvasView(): React.ReactElement {
     const ruleShown = hasBorder(plate) && plate.ground.visible;
     const guide = prefs.showGuides && !ruleShown ? store.borderRect() : null;
     // The thirds are of where the art goes: inside the border, rule or no
-    // rule, or the whole sheet when there is no room for one.
+    // rule, or the whole sheet when there is no room for one. The lines run
+    // on out to the border's outline, so they meet it.
     const border = store.borderRect();
     const inside = border ? borderInterior(border) : null;
+    const sheet = { x: 0, y: 0, width: plate.width, height: plate.height };
     const thirds = !prefs.showGuides
       ? null
-      : inside && inside.width > 0 && inside.height > 0
-        ? inside
-        : { x: 0, y: 0, width: plate.width, height: plate.height };
+      : border && inside && inside.width > 0 && inside.height > 0
+        ? { area: inside, reach: border }
+        : { area: sheet, reach: sheet };
     const composited = store.composited();
 
     renderScene(
@@ -244,7 +246,7 @@ export function CanvasView(): React.ReactElement {
         cursor: state.tool === "type" ? cursor : null,
         cursorVisible: caretOnRef.current,
         guideRect: guide,
-        thirdsRect: thirds,
+        thirds,
         showGrid: prefs.showGrid,
         showCanvasEdge: true,
         backdrop: CHROME.backdrop,

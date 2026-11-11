@@ -71,10 +71,12 @@ export interface RenderScene {
   /** Dashed guide showing where the border sits; drawn when the border is off. */
   guideRect: Rect | null;
   /**
-   * The area divided into thirds by dashed guides, across and down, for
-   * placing things by the rule of thirds. Left out, there are none.
+   * Dashed guides dividing `area` into thirds, across and down, for
+   * placing things by the rule of thirds. Each line runs the full width or
+   * height of `reach`, which holds the area, so it can meet an outline
+   * drawn round it. Left out, there are none.
    */
-  thirdsRect?: Rect | null;
+  thirds?: { area: Rect; reach: Rect } | null;
   showGrid: boolean;
   /** Outline marking where the plate ends. */
   showCanvasEdge: boolean;
@@ -276,7 +278,7 @@ export function renderScene(
     drawGridLines(ctx, scene, range, geom);
   }
 
-  if (scene.thirdsRect) drawThirds(ctx, scene.thirdsRect, geom);
+  if (scene.thirds) drawThirds(ctx, scene.thirds.area, scene.thirds.reach, geom);
   if (scene.guideRect) drawGuide(ctx, scene.guideRect, geom);
   if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
@@ -674,11 +676,11 @@ function drawGuide(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
  * is to see where the third is, and a cell either side of it can then be
  * chosen by eye.
  */
-function drawThirds(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
-  const left = Math.round(geom.offsetX + rect.x * geom.width) + 0.5;
-  const top = Math.round(geom.offsetY + rect.y * geom.height) + 0.5;
-  const right = Math.round(geom.offsetX + (rect.x + rect.width) * geom.width) + 0.5;
-  const bottom = Math.round(geom.offsetY + (rect.y + rect.height) * geom.height) + 0.5;
+function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry): void {
+  const left = Math.round(geom.offsetX + reach.x * geom.width) + 0.5;
+  const top = Math.round(geom.offsetY + reach.y * geom.height) + 0.5;
+  const right = Math.round(geom.offsetX + (reach.x + reach.width) * geom.width) + 0.5;
+  const bottom = Math.round(geom.offsetY + (reach.y + reach.height) * geom.height) + 0.5;
 
   ctx.strokeStyle = CHROME.guide;
   ctx.lineWidth = 1;

@@ -403,10 +403,9 @@ describe("renderScene chrome", () => {
     expect(guide!.args).toEqual([10.5, 10.5, 60, 40]);
   });
 
-  it("divides the thirds rect into thirds across and down", () => {
-    const recorder = render(createGrid(8, 6), {
-      thirdsRect: { x: 1, y: 0, width: 6, height: 6 },
-    });
+  it("divides the area into thirds across and down", () => {
+    const area = { x: 1, y: 0, width: 6, height: 6 };
+    const recorder = render(createGrid(8, 6), { thirds: { area, reach: area } });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
     // Two verticals at columns 3 and 5, two horizontals at rows 2 and 4.
     expect(lines.map((c) => c.args)).toEqual([
@@ -418,9 +417,35 @@ describe("renderScene chrome", () => {
   });
 
   it("puts a third where it falls, between cell edges if need be", () => {
-    const recorder = render(createGrid(4, 2), { thirdsRect: { x: 0, y: 0, width: 4, height: 2 } });
+    const area = { x: 0, y: 0, width: 4, height: 2 };
+    const recorder = render(createGrid(4, 2), { thirds: { area, reach: area } });
     const first = recorder.ops("moveTo").find((c) => c.style === CHROME.guide)!;
     expect(first.args[0]).toBe(Math.round(40 / 3) + 0.5);
+  });
+
+  it("runs the thirds out to the reach, past the area they divide", () => {
+    // A border at the sheet's edge: the thirds are of the inside, and the
+    // lines carry on across the border cells to meet its outline.
+    const recorder = render(createGrid(8, 5), {
+      thirds: {
+        area: { x: 1, y: 1, width: 6, height: 3 },
+        reach: { x: 0, y: 0, width: 8, height: 5 },
+      },
+    });
+    const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
+    const ends = recorder.ops("lineTo").filter((c) => c.style === CHROME.guide);
+    expect(lines.map((c) => c.args)).toEqual([
+      [30.5, 0.5],
+      [0.5, 20.5],
+      [50.5, 0.5],
+      [0.5, 30.5],
+    ]);
+    expect(ends.map((c) => c.args)).toEqual([
+      [30.5, 50.5],
+      [80.5, 20.5],
+      [50.5, 50.5],
+      [80.5, 30.5],
+    ]);
   });
 
   it("draws no thirds unless asked", () => {
