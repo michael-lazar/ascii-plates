@@ -252,28 +252,38 @@ as a flat cell. Alt-click any eye to see that layer alone; alt-click again
 to bring the others back. The ground's two colours, its border, its margin
 and its title and caption are set in the Document panel.
 
-**Colors** are one set of swatches for both channels. The left button
-sets the foreground and the right button the background, on every swatch
-alike; Shift-click is the right button. A corner mark shows which swatch
-each channel is on, top-left for the foreground and bottom-right for the
-background, the way the two chips above them sit. Clicking a chip, or the
-plus at the end of _Recent_, opens the colour window for any colour at
-all: an RGB value, one of the 256-colour table's fixed colours, or one the
-plate already uses. _Recent_ keeps the last eight such colours you chose
-there or picked up with the dropper.
+**Colors** has a section for each channel. A click on one of the sixteen
+under _Fg_ sets the foreground and one under _Bg_ the background; the
+pressed swatch shows which slot each is on. **Default**, under each, is
+the ground's colour for that channel: a cell painted in it follows the
+ground wherever the ground goes, and exports to ANSI as the terminal's own
+colour. **Transparent**, under _Bg_ only, lets the layer below show
+through. The two chips at the top show the brush, with its colours named
+beside them; _Swap_ exchanges them (not while the background is
+transparent, since a foreground cannot be) and _Reset_ goes back to
+Default on Transparent.
 
-**Default**, the swatch with a letter on it, is the ground's colour for
-that channel: a cell painted in it follows the ground wherever the ground
-goes, and exports to ANSI as the terminal's own colour. **Transparent**,
-the checkered one under it, lets the layer below show through. Only a
-background can be transparent, so only the right button does anything
-there.
+**Swatches**, under the palette, keeps colours from outside it to hand.
+One you pick in the colour window or with the dropper joins at the end and
+stays until you change it, up to 32. Here one set serves both channels:
+the left button sets the foreground and the right button the background,
+and Shift-click is the right button. Double-click a swatch to change it,
+or press Delete with it focused to remove it.
+
+**The colour window** opens from a chip, the plus in Swatches, or a
+double-click on any swatch. _True Color_ picks any RGB value from a
+spectrum, by its R, G and B values or its hex, or from the system's own
+picker. _256_ shows the 256-colour table's fixed colours: the colour cube
+seen down its grey axis, one lightness layer at a time, and the grey ramp
+under it, or type the colour's index. New and Current, at the bottom, show
+what is changing. Nothing changes until OK.
 
 **The palette** is the plate's own. A theme is sixteen colours and a
 ground pair loaded into it, and choosing one sets both. Double-click a
 swatch to change that slot; the theme then reads as _modified_, and
 _Revert_ puts its colours back. _Save…_ keeps the palette as a theme of
-your own, listed after the five built-in ones for any plate to use, and
+your own, listed under a rule after the five built-in ones for any plate
+to use, and
 _Delete_ removes one. A plate carries its own copy of the colours either
 way, so deleting or changing a theme never recolours a plate.
 

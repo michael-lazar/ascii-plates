@@ -6,6 +6,30 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Colors panel, second pass.** Back to a section of sixteen for
+  each channel. One set under a left-and-right-button rule was tidy, but
+  it was a rule to remember on every click, and the two sections say the
+  channel by where you are looking. The rule stays where it earns its
+  place: Swatches, the one set both channels share. Reset is back beside
+  Swap. Swap is off while the background is transparent, because the
+  foreground cannot be, and the swap it used to make (transparent coming
+  across as Default) could not be undone by swapping again.
+
+  Recent became Swatches. A recent list reshuffles and forgets; a colour
+  you went looking for should stay where you put it. Colours still join
+  on their own when picked, on the end, up to 32, and leave only when
+  deleted. Editing or deleting one is a step to undo, recorded by colour
+  rather than by position, so undoing it does not take away swatches that
+  joined since.
+
+  The colour window has one title, "Color", whatever it was opened for;
+  New beside Current says what is changing. True Color is the familiar
+  spectrum and hue bar, with a button through to the system picker. The
+  256 tab draws the cube looked at down its grey axis, a lightness layer
+  at a time, so hue runs around a hexagon. The old 6×36 strip put
+  neighbouring colours far apart and its cells were too small to hit. In
+  use went: the colours a plate uses are the ones you are already using.
+
 - **Colours beyond the sixteen, and a palette that can be edited.** A
   cell's colour is now a palette slot, a fixed colour from the 256-colour
   table, or a direct RGB value: the three kinds a terminal has, and only
