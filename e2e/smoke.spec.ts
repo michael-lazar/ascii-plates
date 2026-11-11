@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { TOOLS } from "../src/state/types";
+import { STYLES, TOOLS } from "../src/state/types";
 import { type LaunchedApp, launchApp, sendMenuCommand, sendOpenFile } from "./app";
 
 let instance: LaunchedApp;
@@ -25,7 +25,7 @@ test.afterEach(async () => {
 
 /** Click the middle of the canvas, which puts the text cursor there. */
 async function clickCanvas(offsetX = 0, offsetY = 0): Promise<void> {
-  const canvas = instance.window.locator("canvas");
+  const canvas = instance.window.locator(".canvas-area canvas");
   const box = await canvas.boundingBox();
   if (!box) throw new Error("the canvas has no box");
   await instance.window.mouse.click(
@@ -43,7 +43,7 @@ test.describe("launching", () => {
   test("opens a window with the editor in it", async () => {
     const { window } = instance;
 
-    await expect(window.locator("canvas")).toBeVisible();
+    await expect(window.locator(".canvas-area canvas")).toBeVisible();
     await expect(window.locator(".toolbar")).toBeVisible();
     await expect(window.locator(".sidebar")).toBeVisible();
     await expect(window.locator(".hotkeybar")).toBeVisible();
@@ -55,7 +55,7 @@ test.describe("launching", () => {
     const { window } = instance;
 
     const bar = await window.locator(".hotkeybar").boundingBox();
-    const canvas = await window.locator("canvas").boundingBox();
+    const canvas = await window.locator(".canvas-area canvas").boundingBox();
     const status = await window.locator(".statusbar").boundingBox();
 
     expect(bar!.y).toBeGreaterThanOrEqual(canvas!.y + canvas!.height);
@@ -89,7 +89,7 @@ test.describe("launching", () => {
 
     expect(visible).toEqual([false]);
     // Hidden, but still rendering and still answering to the driver.
-    await expect(instance.window.locator("canvas")).toBeVisible();
+    await expect(instance.window.locator(".canvas-area canvas")).toBeVisible();
   });
 
   test("reports no console errors on a clean start", async () => {
@@ -100,10 +100,13 @@ test.describe("launching", () => {
   test("shows a usable set of controls", async () => {
     const { window } = instance;
 
-    // Every tool, and twelve function keys. The Type tool is the one a
-    // fresh document opens with, and it has no options of its own, so the
-    // only .tool-buttons on screen are the tools themselves.
-    await expect(window.locator(".tool-button:not(.view-toggle)")).toHaveCount(TOOLS.length);
+    // Every tool, every style switch, and twelve function keys. The Type
+    // tool is the one a fresh document opens with, and it has no options of
+    // its own, so the only other .tool-buttons on screen are the tools.
+    await expect(window.locator(".tool-button:not(.view-toggle, .style-toggle)")).toHaveCount(
+      TOOLS.length,
+    );
+    await expect(window.locator(".style-toggle")).toHaveCount(STYLES.length);
     await expect(window.locator(".view-toggle")).toHaveCount(3);
     await expect(window.locator(".hotkey")).toHaveCount(12);
   });
@@ -127,7 +130,7 @@ test.describe("drawing", () => {
     await window.locator(".tool-button").nth(1).click();
     await expect(window.locator(".tool-button").nth(1)).toHaveAttribute("aria-pressed", "true");
 
-    const box = await window.locator("canvas").boundingBox();
+    const box = await window.locator(".canvas-area canvas").boundingBox();
     if (!box) throw new Error("the canvas has no box");
     await window.mouse.move(box.x + 200, box.y + 200);
     await window.mouse.down();
@@ -216,7 +219,7 @@ test.describe("the panels", () => {
    */
   async function frameCorner(): Promise<{ x: number; y: number }> {
     const { window } = instance;
-    const canvas = window.locator("canvas");
+    const canvas = window.locator(".canvas-area canvas");
     const box = (await canvas.boundingBox())!;
     const cursor = () => canvas.evaluate((el: HTMLElement) => el.style.cursor);
 
@@ -242,7 +245,7 @@ test.describe("the panels", () => {
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     const corner = await frameCorner();
 
     // The frame's own top-left handle, dragged to the middle of the
@@ -265,7 +268,7 @@ test.describe("the panels", () => {
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     const corner = await frameCorner();
     // Only run this where there is backdrop to press on: a sheet that
     // fills the canvas has no outside to click in.

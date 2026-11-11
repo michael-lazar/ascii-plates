@@ -36,7 +36,7 @@ async function pickSpline(): Promise<void> {
 
 /** Press at a point given as a fraction of the canvas. */
 async function pressAt(fx: number, fy: number): Promise<void> {
-  const box = (await instance.window.locator("canvas").boundingBox())!;
+  const box = (await instance.window.locator(".canvas-area canvas").boundingBox())!;
   await instance.window.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
 }
 
@@ -109,7 +109,7 @@ test.describe("splines", () => {
      */
     const curveShot = async () => {
       await window.locator(".tool-button").nth(1).click();
-      return window.locator("canvas").screenshot();
+      return window.locator(".canvas-area canvas").screenshot();
     };
 
     await drawGuide();
@@ -117,7 +117,7 @@ test.describe("splines", () => {
 
     // Take hold of the middle point and carry it.
     await pickSpline();
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     const from = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.35 };
     await window.mouse.move(from.x, from.y);
     await window.mouse.down();
@@ -142,22 +142,22 @@ test.describe("splines", () => {
     await pressAt(0.5, 0.35);
 
     // Double-click ends the path without reaching for a key.
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     await window.mouse.dblclick(box.x + box.width * 0.7, box.y + box.height * 0.6);
-    const first = await window.locator("canvas").screenshot();
+    const first = await window.locator(".canvas-area canvas").screenshot();
 
     // A press on open canvas now starts a second guide rather than
     // carrying on with the first.
     await pressAt(0.4, 0.8);
     await pressAt(0.6, 0.8);
     await window.keyboard.press("Enter");
-    expect((await window.locator("canvas").screenshot()).equals(first)).toBe(false);
+    expect((await window.locator(".canvas-area canvas").screenshot()).equals(first)).toBe(false);
 
     // Two guides, so two steps back to an empty plate.
     await sendMenuCommand(instance.app, "undo");
     await sendMenuCommand(instance.app, "undo");
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(first))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(first))
       .toBe(false);
     expect(instance.errors).toEqual([]);
   });
@@ -168,23 +168,23 @@ test.describe("splines", () => {
     await pressAt(0.3, 0.6);
     await pressAt(0.5, 0.35);
 
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     const off = { x: box.x + box.width * 0.5, y: box.y - 20 };
 
     // Taken with the pointer off the canvas, so neither a trail nor a lit
     // handle is in it -- the press that placed the last point left the
     // pointer resting on it, and a handle under the pointer lights up.
     await window.mouse.move(off.x, off.y);
-    const settled = await window.locator("canvas").screenshot();
+    const settled = await window.locator(".canvas-area canvas").screenshot();
 
     // Moving over bare canvas draws the stretch the next press would add.
     await window.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.55);
-    expect((await window.locator("canvas").screenshot()).equals(settled)).toBe(false);
+    expect((await window.locator(".canvas-area canvas").screenshot()).equals(settled)).toBe(false);
 
     // And taking the pointer away takes the trail with it.
     await window.mouse.move(off.x, off.y);
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(settled))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(settled))
       .toBe(true);
 
     expect(instance.errors).toEqual([]);
@@ -194,14 +194,14 @@ test.describe("splines", () => {
     const { window } = instance;
     await drawGuide();
 
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     // Off the guide entirely, then onto the point placed at 0.5, 0.35.
     await window.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1);
-    const away = await window.locator("canvas").screenshot();
+    const away = await window.locator(".canvas-area canvas").screenshot();
 
     await window.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.35);
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(away))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(away))
       .toBe(false);
 
     expect(instance.errors).toEqual([]);
@@ -210,23 +210,23 @@ test.describe("splines", () => {
   test("abandons the path on Escape, and keeps it on Enter", async () => {
     const { window } = instance;
     await pickSpline();
-    const bare = await window.locator("canvas").screenshot();
+    const bare = await window.locator(".canvas-area canvas").screenshot();
 
     await pressAt(0.3, 0.6);
     await pressAt(0.5, 0.35);
     await window.keyboard.press("Escape");
 
     // Gone, and the pointer goes with it so no trail is left behind.
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     await window.mouse.move(box.x + box.width * 0.5, box.y - 20);
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(bare))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(bare))
       .toBe(true);
 
     await pressAt(0.3, 0.6);
     await pressAt(0.5, 0.35);
     await window.keyboard.press("Enter");
-    expect((await window.locator("canvas").screenshot()).equals(bare)).toBe(false);
+    expect((await window.locator(".canvas-area canvas").screenshot()).equals(bare)).toBe(false);
     expect(instance.errors).toEqual([]);
   });
 
@@ -235,24 +235,24 @@ test.describe("splines", () => {
     await drawGuide();
 
     // Off the canvas, so no handle is lit and only the guide differs.
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     await window.mouse.move(box.x + box.width * 0.5, box.y - 20);
-    const shown = await window.locator("canvas").screenshot();
+    const shown = await window.locator(".canvas-area canvas").screenshot();
 
     await window.locator(".tool-options-button", { hasText: "Show all" }).click();
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(shown))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(shown))
       .toBe(false);
 
     // Hidden under the other tools too, which is the point of hiding them.
     await window.locator(".tool-button").nth(1).click();
-    const hidden = await window.locator("canvas").screenshot();
+    const hidden = await window.locator(".canvas-area canvas").screenshot();
 
     // And picking the tool back up turns them on again.
     await pickSpline();
     await window.mouse.move(box.x + box.width * 0.5, box.y - 20);
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(hidden))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(hidden))
       .toBe(false);
 
     expect(instance.errors).toEqual([]);
@@ -262,10 +262,10 @@ test.describe("splines", () => {
     const { window } = instance;
     await pickSpline();
 
-    const box = (await window.locator("canvas").boundingBox())!;
+    const box = (await window.locator(".canvas-area canvas").boundingBox())!;
     const off = { x: box.x + box.width * 0.5, y: box.y - 20 };
     await window.mouse.move(off.x, off.y);
-    const bare = await window.locator("canvas").screenshot();
+    const bare = await window.locator(".canvas-area canvas").screenshot();
 
     // Finishing a path leaves it selected whole, which is the state the
     // key is about: a guide in hand, no one handle singled out.
@@ -276,13 +276,13 @@ test.describe("splines", () => {
     await window.keyboard.press("Backspace");
     await window.mouse.move(off.x, off.y);
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(bare))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(bare))
       .toBe(true);
 
     // And it was a step, not a quiet disappearance.
     await sendMenuCommand(instance.app, "undo");
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(bare))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(bare))
       .toBe(false);
 
     expect(instance.errors).toEqual([]);
@@ -306,14 +306,14 @@ test.describe("splines", () => {
     // On the Spline tool the guide is drawn in full: magenta hairline and
     // control points, because it is the thing being worked on.
     const editing = await window
-      .locator("canvas")
+      .locator(".canvas-area canvas")
       .screenshot({ path: "test-results/splines-editing.png" });
 
     // Under the brush it is a grey hairline with no handles: a line to
     // draw along, and nothing competing with the glyph about to be placed.
     await window.locator(".tool-button").nth(1).click();
     const idle = await window
-      .locator("canvas")
+      .locator(".canvas-area canvas")
       .screenshot({ path: "test-results/splines-idle.png" });
 
     expect(idle.equals(editing)).toBe(false);
@@ -322,7 +322,7 @@ test.describe("splines", () => {
     // the other tools, so the plate comes back bare.
     await sendMenuCommand(instance.app, "toggleSplines");
     await expect
-      .poll(async () => (await window.locator("canvas").screenshot()).equals(idle))
+      .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(idle))
       .toBe(false);
 
     expect(instance.errors).toEqual([]);

@@ -129,7 +129,7 @@ export async function launchApp(plan: DialogPlan = {}): Promise<LaunchedApp> {
   });
 
   await window.waitForLoadState("domcontentloaded");
-  await window.locator("canvas").waitFor({ state: "visible", timeout: 15_000 });
+  await window.locator(".canvas-area canvas").waitFor({ state: "visible", timeout: 15_000 });
 
   // Captured now: once the app is closed, `app.process()` throws.
   const child = app.process();
