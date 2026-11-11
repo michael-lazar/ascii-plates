@@ -25,33 +25,31 @@ export function HotkeyBar(): React.ReactElement {
 
   return (
     <div className="hotkeybar">
-      <div className="hotkey-keys">
-        {HOTKEY_KEYS.map((key, index) => {
-          const binding = getBinding(active, index);
-          return (
-            <button
-              key={key}
-              type="button"
-              className="hotkey"
-              title={
-                binding === ""
-                  ? `${key}: unbound — shift-click to bind the current character`
-                  : `${key}: ${binding} — shift-click to rebind, alt-click to clear`
-              }
-              onClick={(event) => {
-                if (event.shiftKey) rebind(index, brush.char);
-                else if (event.altKey) rebind(index, "");
-                else store.pressHotkey(index);
-              }}
-            >
-              <span className="hotkey-glyph">{bindingLabel(binding, 2)}</span>
-              <span className="hotkey-key">{key}</span>
-            </button>
-          );
-        })}
-      </div>
+      {HOTKEY_KEYS.map((key, index) => {
+        const binding = getBinding(active, index);
+        return (
+          <button
+            key={key}
+            type="button"
+            className="hotkey"
+            title={
+              binding === ""
+                ? `${key}: unbound — shift-click to bind the current character`
+                : `${key}: ${binding} — shift-click to rebind, alt-click to clear`
+            }
+            onClick={(event) => {
+              if (event.shiftKey) rebind(index, brush.char);
+              else if (event.altKey) rebind(index, "");
+              else store.pressHotkey(index);
+            }}
+          >
+            <span className="hotkey-glyph">{bindingLabel(binding, 2)}</span>
+            <span className="hotkey-key">{key}</span>
+          </button>
+        );
+      })}
 
-      <div className="row">
+      <div className="row grow" style={{ marginLeft: 6 }}>
         {renaming && active ? (
           <input
             type="text"

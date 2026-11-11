@@ -1350,22 +1350,12 @@ legend {
 
 /* --- hotkey bar -------------------------------------------------------- */
 
-/*
- * The keys and the set controls, centred together as one group. Safe, so
- * a window too narrow for the row loses its right end rather than F1.
- */
 .hotkeybar {
   display: flex;
-  justify-content: safe center;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   padding: 2px;
   border-top: 1px solid var(--chrome-shadow);
-}
-
-.hotkey-keys {
-  display: flex;
-  gap: 2px;
 }
 
 .hotkey {
