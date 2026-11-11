@@ -1350,12 +1350,29 @@ legend {
 
 /* --- hotkey bar -------------------------------------------------------- */
 
+/*
+ * Three columns: the keys in the middle, centred on the whole bar, and the
+ * set controls on the right. The empty left column matches the right one
+ * so the keys stay centred; when the window is too narrow for both, the
+ * right column keeps what it needs and the keys give up their centring.
+ */
 .hotkeybar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   padding: 2px;
   border-top: 1px solid var(--chrome-shadow);
+}
+
+.hotkey-keys {
+  grid-column: 2;
+  display: flex;
+  gap: 2px;
+}
+
+.hotkey-sets {
+  justify-self: end;
 }
 
 .hotkey {
