@@ -6,6 +6,7 @@ import {
   directFromHex,
   extendedHex,
   isExtendedColor,
+  isIndexedColor,
   isPaletteIndex,
   resolveColor,
 } from "@/core/colors";
@@ -54,12 +55,15 @@ function roleOf(event: React.MouseEvent): Role {
 
 /**
  * A colour as the panel names it: a palette colour, Default and
- * Transparent by name, anything else by its hex.
+ * Transparent by name, one from the 256-colour table by its ANSI number,
+ * and a true colour by its hex. The number rather than the hex, so the
+ * two kinds can be told apart: one exports as itself, the other as RGB.
  */
 function colorLabel(color: ColorRef): string {
   if (color === COLOR_DEFAULT) return "Default";
   if (color === COLOR_INHERIT) return "Transparent";
   if (isPaletteIndex(color)) return PALETTE_SLOT_NAMES[color]!;
+  if (isIndexedColor(color)) return `ANSI ${color}`;
   return extendedHex(color) ?? "Unknown";
 }
 

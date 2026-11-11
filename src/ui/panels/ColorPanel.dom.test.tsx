@@ -62,7 +62,7 @@ describe("ColorPanel", () => {
     expect(screen.getAllByRole("button", { name: "Transparent" })).toHaveLength(1);
   });
 
-  it("names a palette colour, Default and Transparent, and any other colour by its hex", () => {
+  it("names a palette colour by name, a 256 colour by its ANSI number, and a true colour by hex", () => {
     const { store } = renderUI(<ColorPanel />);
     const readout = () => document.querySelector(".color-readout")!;
 
@@ -74,7 +74,7 @@ describe("ColorPanel", () => {
     store.setBrushColor("fg", directColor(240, 120, 60));
     store.setBrushColor("bg", 208);
     expect(within(readout() as HTMLElement).getByText("#f0783c")).toBeInTheDocument();
-    expect(within(readout() as HTMLElement).getByText("#ff8700")).toBeInTheDocument();
+    expect(within(readout() as HTMLElement).getByText("ANSI 208")).toBeInTheDocument();
   });
 
   it("swaps foreground and background", async () => {
@@ -141,7 +141,7 @@ describe("ColorPanel swatches", () => {
 
     const wells = [...container.querySelectorAll(".swatch-heading + .palette > *")];
     expect(wells.map((el) => el.getAttribute("aria-label"))).toEqual([
-      "#ff8700",
+      "ANSI 208",
       "#f0783c",
       "Add a color",
       null,
@@ -170,12 +170,12 @@ describe("ColorPanel swatches", () => {
     store.addSwatch(208);
     store.addSwatch(209);
 
-    await user.click(swatch("#ff8700"));
-    fireEvent.contextMenu(swatch("#ff875f"));
+    await user.click(swatch("ANSI 208"));
+    fireEvent.contextMenu(swatch("ANSI 209"));
 
     expect(store.getState().brush).toMatchObject({ fg: 208, bg: 209 });
-    expect(swatch("#ff8700")).toHaveClass("is-fg");
-    expect(swatch("#ff875f")).toHaveAccessibleName("#ff875f, background");
+    expect(swatch("ANSI 208")).toHaveClass("is-fg");
+    expect(swatch("ANSI 209")).toHaveAccessibleName("ANSI 209, background");
     // Using a swatch does not reorder them.
     expect(store.getState().plate.swatches).toEqual([208, 209]);
   });
@@ -185,7 +185,7 @@ describe("ColorPanel swatches", () => {
     store.addSwatch(208);
 
     await user.keyboard("{Shift>}");
-    await user.click(swatch("#ff8700"));
+    await user.click(swatch("ANSI 208"));
     await user.keyboard("{/Shift}");
 
     expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 208 });
@@ -196,7 +196,7 @@ describe("ColorPanel swatches", () => {
     store.addSwatch(208);
     store.addSwatch(209);
 
-    swatch("#ff8700").focus();
+    swatch("ANSI 208").focus();
     await user.keyboard("{Delete}");
 
     expect(store.getState().plate.swatches).toEqual([209]);
@@ -212,7 +212,7 @@ describe("ColorPanel colour window", () => {
       () => user.click(button("Foreground color")),
       () => user.click(button("Add a color")),
       () => user.dblClick(button("Foreground Red")),
-      () => user.dblClick(swatch("#ff8700")),
+      () => user.dblClick(swatch("ANSI 208")),
     ]) {
       await open();
       expect(colorWindow()).toBeInTheDocument();
@@ -391,7 +391,7 @@ describe("ColorPanel colour window", () => {
     store.addSwatch(208);
     store.addSwatch(209);
 
-    await user.dblClick(swatch("#ff8700"));
+    await user.dblClick(swatch("ANSI 208"));
     const dialog = colorWindow();
     await user.click(within(dialog).getByRole("tab", { name: "True Color" }));
     const hex = within(dialog).getByLabelText("Hex");
@@ -410,7 +410,7 @@ describe("ColorPanel colour window", () => {
     expect(within(colorWindow()).queryByRole("button", { name: "Delete" })).toBeNull();
     await user.click(within(colorWindow()).getByRole("button", { name: "Cancel" }));
 
-    await user.dblClick(swatch("#ff8700"));
+    await user.dblClick(swatch("ANSI 208"));
     await user.click(within(colorWindow()).getByRole("button", { name: "Delete" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
