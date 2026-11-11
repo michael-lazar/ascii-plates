@@ -310,7 +310,7 @@ describe("useKeyboard", () => {
       press("'", { ctrlKey: true });
       expect(store.getState().prefs.showGrid).toBe(true);
       press(";", { ctrlKey: true });
-      expect(store.getState().prefs.showGuides).toBe(false);
+      expect(store.getState().prefs.showGuides).toBe(true);
     });
 
     it("flips the rulers on R, instead of letting the browser reload", () => {

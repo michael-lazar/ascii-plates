@@ -176,16 +176,17 @@ describe("ToolBar", () => {
       const grid = screen.getByRole("button", { name: "Grid" });
       const guides = screen.getByRole("button", { name: "Guides" });
 
-      // Grid starts off; the guides start on.
+      // Both start off.
       expect(grid).toHaveAttribute("aria-pressed", "false");
-      expect(guides).toHaveAttribute("aria-pressed", "true");
+      expect(guides).toHaveAttribute("aria-pressed", "false");
 
       await user.click(grid);
       expect(store.getState().prefs.showGrid).toBe(true);
       expect(grid).toHaveAttribute("aria-pressed", "true");
 
       await user.click(guides);
-      expect(store.getState().prefs.showGuides).toBe(false);
+      expect(store.getState().prefs.showGuides).toBe(true);
+      expect(guides).toHaveAttribute("aria-pressed", "true");
     });
 
     it("leave the active tool alone", async () => {

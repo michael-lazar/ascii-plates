@@ -352,8 +352,8 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "View" }));
     expect(item("Grid")).toHaveAttribute("aria-checked", "false");
-    // Guides and splines start on.
-    expect(item("Guides")).toHaveAttribute("aria-checked", "true");
+    // The guides start off and the splines on.
+    expect(item("Guides")).toHaveAttribute("aria-checked", "false");
     expect(item("Splines")).toHaveAttribute("aria-checked", "true");
 
     await user.click(item("Grid"));

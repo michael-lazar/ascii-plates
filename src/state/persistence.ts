@@ -24,7 +24,7 @@ export function defaultPreferences(): Preferences {
   const sets = defaultHotkeySets();
   return {
     showGrid: false,
-    showGuides: true,
+    showGuides: false,
     showSplines: true,
     showRulers: true,
     showReference: true,

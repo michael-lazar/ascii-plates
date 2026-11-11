@@ -300,8 +300,8 @@ way, so deleting or changing a theme never recolours a plate.
 the tool column: the cell grid, the guides, and the picture being traced from. The guides
 are a dashed outline that shows where the border sits while no rule is
 drawn, and dashed lines a third and two thirds of the way across and down
-the space inside the border, for composing by the rule of thirds.
-Each is a switch, and the View menu has them too, along with Splines,
+the space inside the border, for composing by the rule of thirds. The
+grid and the guides start off. Each is a switch, and the View menu has them too, along with Splines,
 which the Spline tool shows in any case. Picking up the Reference tool
 turns its picture back on.
 

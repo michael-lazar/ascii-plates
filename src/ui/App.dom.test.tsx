@@ -207,7 +207,7 @@ describe("App", () => {
       [
         "toggleGuides",
         (s: ReturnType<typeof renderUI>["store"]) => s.getState().prefs.showGuides,
-        false,
+        true,
       ],
     ] as const)("routes the %s menu command", async (command, read, expected) => {
       const host = installDesktopBridge();

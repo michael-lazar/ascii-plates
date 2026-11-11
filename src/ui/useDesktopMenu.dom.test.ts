@@ -271,7 +271,7 @@ describe("commandMap", () => {
       expect(store.getState().prefs.showGrid).toBe(true);
 
       run("toggleGuides");
-      expect(store.getState().prefs.showGuides).toBe(false);
+      expect(store.getState().prefs.showGuides).toBe(true);
     });
 
     it("toggles the four styles", () => {
@@ -302,7 +302,7 @@ describe("useMenuState", () => {
 
     expect(host.menuStates.at(-1)).toMatchObject({
       showGrid: false,
-      showGuides: true,
+      showGuides: false,
       pasteMode: "transparent",
       groundVisible: true,
       canRevert: false,
