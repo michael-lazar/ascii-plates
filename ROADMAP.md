@@ -155,10 +155,6 @@ decision behind it is up for renegotiation -- whether guides belong to a
 layer, whether they want a colour, whether they should be exported after
 all.
 
-**Editable palettes.** The five themes are fixed. Editing the sixteen
-colours and saving the result is expected in any art tool, and the theme is
-already a plain data structure.
-
 **A character cast per document.** Hotkey sets are global. A plate usually
 has a cast of twenty or thirty characters it draws from; that set belongs
 with the document, and the picker should be able to show just it.

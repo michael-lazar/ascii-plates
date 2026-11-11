@@ -6,6 +6,39 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Colours beyond the sixteen, and a palette that can be edited.** A
+  cell's colour is now a palette slot, a fixed colour from the 256-colour
+  table, or a direct RGB value: the three kinds a terminal has, and only
+  the first is something a palette decides. The palette stays sixteen
+  slots for that reason. A seventeenth would have no SGR code and would
+  export as RGB anyway. All three are one integer, so the grid's colour
+  channels went from `Int16Array` to `Int32Array` and nothing else about
+  a cell changed. The file format is version 6: it carries the plate's own
+  palette, and writes a direct colour as the hex it is.
+
+  The palette belongs to the plate, and a theme is a set loaded into it.
+  That is what lets a slot be edited without a theme having to exist for
+  the result, and why deleting a saved theme changes no plate. Colour
+  changes are their own kind of undo step, as the guides are, since they
+  touch sixteen strings and no cell.
+
+  The Colors panel is one set of swatches under one rule: left button
+  foreground, right button background. The two grids it replaced said the
+  channel by where you clicked; a single palette with a switch said it by
+  a mode, which is one more thing to be wrong about. Default and
+  Transparent are swatches under the same rule, so Reset went: it is two
+  clicks now. A left-click on Transparent does nothing, because a
+  foreground cannot be transparent and borrowing the click for the
+  background would be an exception to the one rule there is.
+
+  ANSI import read an extended colour one number at a time, so
+  `38;2;30;40;50` set black on black from its `30` and `40`. It is read
+  whole now, in semicolon and colon form. Bold is read as weight and no
+  longer brightens the foreground, and italic, underline and
+  strikethrough are read at all, so a plate exported and reopened comes
+  back as it left. That gives up reading DOS-era art the way it was
+  meant, on purpose.
+
 - **Guides at the thirds.** The Guides switch also draws dashed lines a
   third and two thirds of the way across and down the space inside the
   border, or the whole sheet when the border leaves no room. The lines
