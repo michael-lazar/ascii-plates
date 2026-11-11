@@ -558,10 +558,10 @@ export function CharacterPanel(): React.ReactElement {
                 ? `Measuring ${progress.toLocaleString()} of ${results.length.toLocaleString()}…`
                 : settling
                   ? "Searching…"
-                  : // Out of how many, while the font is hiding some: the
-                    // gap is how much of the set this font cannot draw.
-                    probing
-                    ? `${shown.length} of ${characters(results.length)}`
+                  : // How many the font is hiding, while it hides any: the
+                    // set this font cannot draw.
+                    probing && results.length > shown.length
+                    ? `${characters(shown.length)} (${results.length - shown.length} hidden)`
                     : characters(shown.length)}
         </span>
         {/*

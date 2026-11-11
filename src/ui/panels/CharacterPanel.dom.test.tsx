@@ -610,24 +610,25 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      const hidden = Number((await screen.findByText(/characters?$/)).textContent!.split(" ")[0]);
+      const hidden = Number((await screen.findByText(/characters? \(1 hidden\)$/)).textContent!.split(" ")[0]);
       await user.click(screen.getByLabelText("Show Missing"));
       const shown = Number((await screen.findByText(/characters?$/)).textContent!.split(" ")[0]);
 
       expect(shown).toBe(hidden + 1);
     });
 
-    it("says how many there were before the font's gaps were taken out", async () => {
+    it("says how many the font's gaps took out", async () => {
       machineMissing("\u2501");
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      const text = (await screen.findByText(/ of \d+ characters?$/)).textContent!;
-      const [hidden, total] = text.match(/\d+/g)!.map(Number);
-      expect(hidden).toBe(total! - 1);
+      const text = (await screen.findByText(/^\d+ characters? \(\d+ hidden\)$/)).textContent!;
+      const [shown, hidden] = text.match(/\d+/g)!.map(Number);
+      expect(hidden).toBe(1);
+      const total = shown! + hidden!;
 
-      // With nothing hidden there is nothing to be out of.
+      // With nothing hidden there is nothing to mention.
       await user.click(screen.getByLabelText("Show Missing"));
       expect(await screen.findByText(`${total} characters`)).toBeInTheDocument();
     });
