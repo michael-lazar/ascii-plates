@@ -8,8 +8,7 @@
  */
 
 import type { Plate } from "@/core/plate";
-import { compositePlate } from "@/core/plate";
-import { getTheme } from "@/core/themes";
+import { compositePlate, plateTheme } from "@/core/plate";
 import { type FontSpec, measureCell } from "@/render/metrics";
 import { type Canvas2D, renderScene } from "@/render/renderer";
 
@@ -35,7 +34,7 @@ export function renderPlateToCanvas(
   options: PngOptions = {},
 ): HTMLCanvasElement {
   const scale = options.scale ?? DEFAULT_PNG_SCALE;
-  const theme = getTheme(plate.themeId);
+  const theme = plateTheme(plate);
   const grid = compositePlate(plate);
 
   const probe = createCanvas(1, 1).getContext("2d");

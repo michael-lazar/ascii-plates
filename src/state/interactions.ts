@@ -198,6 +198,10 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       }
       store.setBrushColor("fg", picked.fg);
       store.setBrushColor("bg", picked.bg);
+      // Foreground first, so it is the one that ends up at the head of
+      // the row when both are new.
+      store.noteColorUsed(picked.bg);
+      store.noteColorUsed(picked.fg);
       return;
     }
 

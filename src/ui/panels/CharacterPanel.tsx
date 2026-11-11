@@ -18,7 +18,7 @@ import {
 } from "@/core/characters";
 import { type ColorRef, type Ground, resolveColor, type Theme } from "@/core/colors";
 import { EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
-import { getTheme } from "@/core/themes";
+import { plateTheme } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
 import { createGlyphProbe } from "@/render/glyphs";
 import { cssFamily } from "@/render/metrics";
@@ -278,7 +278,7 @@ function characters(count: number): string {
 export function CharacterPanel(): React.ReactElement {
   const { plate, brush, prefs, revision } = useEditor();
   const store = useStore();
-  const theme = getTheme(plate.themeId);
+  const theme = plateTheme(plate);
 
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   const [failed, setFailed] = useState(false);

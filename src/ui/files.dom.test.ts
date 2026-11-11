@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
+import { getTheme } from "@/core/themes";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import {
   baseName,
@@ -150,7 +151,10 @@ describe("loadTextAsPlate", () => {
     loadTextAsPlate(store, "\u001b[31mred\u001b[0m", "notes.txt");
 
     // Imported ANSI assumes the dark terminal it was drawn for.
-    expect(store.getState().plate.themeId).toBe("vga");
+    const { plate } = store.getState();
+    expect(plate.themeId).toBe("vga");
+    expect(plate.palette).toEqual(getTheme("vga").palette);
+    expect(plate.ground).toMatchObject(getTheme("vga").ground);
     expect(store.getState().message).toBe("Imported notes.txt as ANSI");
   });
 });
@@ -324,6 +328,25 @@ describe("exportText", () => {
     await exportText(store, "ans");
 
     expect(written[0]).toContain("\u001b[");
+  });
+
+  it("exports ANSI with every colour as 24-bit, under the same extension", async () => {
+    const written: string[] = [];
+    installDesktopBridge({
+      saveText: async (contents: string, name: string) => {
+        written.push(contents);
+        expect(name).toBe("Untitled.ans");
+        return "/tmp/Untitled.ans";
+      },
+    });
+    store.setBrushColor("fg", 1);
+    store.setCursor(0, 0);
+    store.typeText("a");
+
+    await exportText(store, "ans24");
+
+    expect(written[0]).toContain("\u001b[38;2;");
+    expect(written[0]).not.toContain("\u001b[31");
   });
 
   it("downloads in the browser", async () => {

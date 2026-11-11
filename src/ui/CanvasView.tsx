@@ -4,9 +4,8 @@ import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
-import { hasBorder } from "@/core/plate";
+import { hasBorder, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
-import { getTheme } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
   drawCropFrame,
@@ -212,7 +211,7 @@ export function CanvasView(): React.ReactElement {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const metrics = measureCell(plate.font, ctx);
-    const theme = getTheme(plate.themeId);
+    const theme = plateTheme(plate);
     // The outline stands in for the rule whenever the rule is not drawn:
     // because the border is set to none, or because the whole ground is
     // hidden and the rule went with it.

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
+import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
-import { activeLayer } from "@/core/plate";
+import { activeLayer, plateTheme } from "@/core/plate";
+import { getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { EditorStore } from "@/state/store";
 import { styleDef } from "@/state/types";
 
@@ -211,5 +213,192 @@ describe("the reference image", () => {
     expect(store.getState().prefs.showReference).toBe(false);
     store.setTool("reference");
     expect(store.getState().prefs.showReference).toBe(true);
+  });
+});
+
+describe("the plate's palette", () => {
+  it("changes one slot on this plate, as a step that can be undone", () => {
+    const store = setup();
+    const before = store.getState().plate.palette;
+
+    store.setPaletteColor(1, "#C2452D");
+    expect(store.getState().plate.palette[1]).toBe("#c2452d");
+    expect(store.getState().dirty).toBe(true);
+    // The theme itself is untouched: the colours are the plate's.
+    expect(getTheme("ink").palette).toEqual(before);
+
+    store.undo();
+    expect(store.getState().plate.palette).toEqual(before);
+    store.redo();
+    expect(store.getState().plate.palette[1]).toBe("#c2452d");
+  });
+
+  it("ignores a colour that is not one, and a slot that is not one", () => {
+    const store = setup();
+    const before = store.getState().plate.palette;
+    store.setPaletteColor(1, "red");
+    store.setPaletteColor(16, "#000000");
+    expect(store.getState().plate.palette).toBe(before);
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("hands the renderer the plate's colours, not the theme's", () => {
+    const store = setup();
+    store.setPaletteColor(4, "#123456");
+    expect(plateTheme(store.getState().plate).palette[4]).toBe("#123456");
+  });
+
+  it("loads a theme's colours and ground, and undoes back to the edited ones", () => {
+    const store = setup();
+    store.setPaletteColor(1, "#c2452d");
+
+    store.setTheme("vga");
+    const { plate } = store.getState();
+    expect(plate.themeId).toBe("vga");
+    expect(plate.palette).toEqual(getTheme("vga").palette);
+    expect(plate.ground).toMatchObject(getTheme("vga").ground);
+
+    store.undo();
+    expect(store.getState().plate.themeId).toBe("ink");
+    expect(store.getState().plate.palette[1]).toBe("#c2452d");
+    expect(store.getState().plate.ground).toMatchObject(getTheme("ink").ground);
+  });
+
+  it("does nothing for a theme it does not have", () => {
+    const store = setup();
+    store.setTheme("user:Nowhere");
+    expect(store.getState().plate.themeId).toBe("ink");
+  });
+
+  it("reverts the palette to the named theme and leaves the ground", () => {
+    const store = setup();
+    store.setGroundColor("fg", 5);
+    store.setPaletteColor(1, "#c2452d");
+
+    store.revertPalette();
+
+    expect(store.getState().plate.palette).toEqual(getTheme("ink").palette);
+    expect(store.getState().plate.ground.fg).toBe(5);
+  });
+});
+
+describe("saved themes", () => {
+  it("saves the plate's palette under a name and points the plate at it", () => {
+    const store = setup();
+    store.setPaletteColor(1, "#c2452d");
+
+    expect(store.saveTheme("  Dusk ")).toBe(true);
+
+    const { plate, prefs } = store.getState();
+    expect(prefs.themes).toHaveLength(1);
+    expect(prefs.themes[0]).toMatchObject({ id: userThemeId("Dusk"), name: "Dusk" });
+    expect(prefs.themes[0]!.palette[1]).toBe("#c2452d");
+    expect(plate.themeId).toBe(userThemeId("Dusk"));
+    expect(themeStatus(plate.themeId, plate.palette, prefs.themes)).toBe("clean");
+  });
+
+  it("replaces a theme saved again under the same name", () => {
+    const store = setup();
+    store.saveTheme("Dusk");
+    store.setPaletteColor(2, "#010203");
+    store.saveTheme("Dusk");
+
+    const { themes } = store.getState().prefs;
+    expect(themes).toHaveLength(1);
+    expect(themes[0]!.palette[2]).toBe("#010203");
+  });
+
+  it("refuses an empty name and the name of a built-in theme", () => {
+    const store = setup();
+    expect(store.saveTheme("   ")).toBe(false);
+    expect(store.saveTheme("vga")).toBe(false);
+    expect(store.getState().prefs.themes).toEqual([]);
+  });
+
+  it("can be chosen like any other theme", () => {
+    const store = setup();
+    store.setPaletteColor(1, "#c2452d");
+    store.saveTheme("Dusk");
+    store.setTheme("vga");
+
+    store.setTheme(userThemeId("Dusk"));
+
+    expect(store.getState().plate.palette[1]).toBe("#c2452d");
+  });
+
+  it("deletes a saved theme without touching the plate that names it", () => {
+    const store = setup();
+    store.setPaletteColor(1, "#c2452d");
+    store.saveTheme("Dusk");
+
+    store.deleteTheme(userThemeId("Dusk"));
+
+    const { plate, prefs } = store.getState();
+    expect(prefs.themes).toEqual([]);
+    expect(plate.palette[1]).toBe("#c2452d");
+    expect(themeStatus(plate.themeId, plate.palette, prefs.themes)).toBe("unsaved");
+  });
+
+  it("never deletes a built-in theme", () => {
+    const store = setup();
+    store.deleteTheme("vga");
+    store.setTheme("vga");
+    expect(store.getState().plate.themeId).toBe("vga");
+  });
+});
+
+describe("brush colours", () => {
+  it("swaps a transparent background across as Default", () => {
+    const store = setup();
+    store.setBrushColor("fg", 3);
+    store.setBrushColor("bg", COLOR_INHERIT);
+
+    store.swapBrushColors();
+
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 3 });
+  });
+
+  it("keeps the colours lately picked from outside the palette, newest first", () => {
+    const store = setup();
+    store.set({ dirty: false });
+    store.noteColorUsed(208);
+    store.noteColorUsed(directColor(1, 2, 3));
+    // A slot is one click away in the palette already.
+    store.noteColorUsed(4);
+    store.noteColorUsed(COLOR_DEFAULT);
+
+    expect(store.getState().plate.recentColors).toEqual([directColor(1, 2, 3), 208]);
+    expect(store.getState().dirty).toBe(false);
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("leaves a colour already in the row where it is", () => {
+    const store = setup();
+    store.noteColorUsed(208);
+    store.noteColorUsed(209);
+    store.noteColorUsed(208);
+    expect(store.getState().plate.recentColors).toEqual([209, 208]);
+  });
+
+  it("keeps one row of recent colours and no more", () => {
+    const store = setup();
+    for (let i = 0; i < 12; i++) store.noteColorUsed(100 + i);
+    expect(store.getState().plate.recentColors).toEqual([111, 110, 109, 108, 107, 106, 105, 104]);
+  });
+});
+
+describe("pasting text", () => {
+  it("reads text with escapes as ANSI, colours and styles included", () => {
+    const store = setup();
+    store.setCursor(0, 0);
+    store.pasteText("\u001b[1;38;2;30;40;50;48;5;208mA\u001b[0m");
+
+    store.commitFloating();
+    expect(getCell(activeLayer(store.getState().plate).grid, 0, 0)).toEqual({
+      char: "A",
+      fg: directColor(30, 40, 50),
+      bg: 208,
+      style: STYLE_BOLD,
+    });
   });
 });

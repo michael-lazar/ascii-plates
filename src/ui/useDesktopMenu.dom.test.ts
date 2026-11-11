@@ -71,6 +71,7 @@ describe("commandMap", () => {
   it("passes the format to the text exports", () => {
     expect(run("exportTxt").exportText).toHaveBeenCalledWith("txt");
     expect(run("exportAns").exportText).toHaveBeenCalledWith("ans");
+    expect(run("exportAns24").exportText).toHaveBeenCalledWith("ans24");
   });
 
   it.each([1, 2, 3, 4])("passes scale %i to the PNG export", (scale) => {

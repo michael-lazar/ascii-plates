@@ -9,7 +9,15 @@
 
 import { borderInterior, type Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isPaletteIndex } from "@/core/colors";
+import {
+  COLOR_DEFAULT,
+  COLOR_INHERIT,
+  type ColorRef,
+  isExtendedColor,
+  isPaletteIndex,
+  normalizeHex,
+  type Theme,
+} from "@/core/colors";
 import { fullFrame } from "@/core/crop";
 import {
   type Cell,
@@ -26,6 +34,7 @@ import {
   canRedo,
   canUndo,
   commit,
+  commitColors,
   commitSplines,
   createHistory,
   redo as redoHistory,
@@ -52,8 +61,10 @@ import {
   createPlate,
   findLayer,
   GROUND_LAYER_ID,
+  MAX_RECENT_COLORS,
   type Plate,
   plateBorderRect,
+  withTheme,
 } from "@/core/plate";
 import {
   clampOpacity,
@@ -90,8 +101,8 @@ import {
   setCorner,
   splinePoint,
 } from "@/core/spline";
-import { getTheme } from "@/core/themes";
-import { textToGrid } from "@/core/transfer";
+import { findTheme, isBuiltInTheme, THEMES, userThemeId } from "@/core/themes";
+import { ansiToGrid, looksLikeAnsi, textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
 import { clampFont, clampZoom, type FontSpec, type Viewport, zoomAt } from "@/render/metrics";
 import { RULER_SIZE } from "@/render/rulers";
@@ -580,9 +591,34 @@ export class EditorStore {
     this.set({ brush: { ...this.state.brush, [role]: color } });
   }
 
+  /**
+   * Exchange the two colours.
+   *
+   * A transparent background comes across as Default: there is no such
+   * thing as a transparent foreground, and the ground's colour is what a
+   * transparent background was showing.
+   */
   swapBrushColors(): void {
     const { fg, bg } = this.state.brush;
-    this.set({ brush: { ...this.state.brush, fg: bg, bg: fg } });
+    this.set({
+      brush: { ...this.state.brush, fg: bg === COLOR_INHERIT ? COLOR_DEFAULT : bg, bg: fg },
+    });
+  }
+
+  /**
+   * Note a colour from outside the palette as lately picked.
+   *
+   * Called where a colour is chosen afresh -- the dropper, the colour
+   * window -- and not where one is clicked in the Recent row, so the row
+   * does not reshuffle under the pointer. One already in the row stays
+   * where it is for the same reason. Not an edit: the plate is no
+   * dirtier for it, and it is not a step to undo.
+   */
+  noteColorUsed(color: ColorRef): void {
+    const { plate } = this.state;
+    if (!isExtendedColor(color) || plate.recentColors.includes(color)) return;
+    const recentColors = [color, ...plate.recentColors].slice(0, MAX_RECENT_COLORS);
+    this.set({ plate: { ...plate, recentColors } });
   }
 
   setApply(patch: Partial<ApplyFlags>): void {
@@ -842,7 +878,12 @@ export class EditorStore {
   /** Paste text from the host clipboard as a grid at the cursor. */
   pasteText(text: string): void {
     if (text === "") return;
-    this.set({ clipboard: textToGrid(text, this.state.brush.fg, this.state.brush.bg) });
+    // Text with escapes in it brings its own colours and styles; plain
+    // text takes the brush's.
+    const grid = looksLikeAnsi(text)
+      ? ansiToGrid(text)
+      : textToGrid(text, this.state.brush.fg, this.state.brush.bg);
+    this.set({ clipboard: grid });
     this.paste();
   }
 
@@ -1087,12 +1128,80 @@ export class EditorStore {
    * the theme" state of its own, and it is paid rarely.
    */
   setTheme(themeId: string): void {
-    const { ground } = getTheme(themeId);
-    this.restructureShallow(() => ({
-      ...this.state.plate,
-      themeId,
-      ground: { ...this.state.plate.ground, fg: ground.fg, bg: ground.bg },
+    const theme = findTheme(themeId, this.state.prefs.themes);
+    if (theme) this.editColors("Change theme", (plate) => withTheme(plate, theme));
+  }
+
+  /**
+   * Change the plate's colours as one undo step.
+   *
+   * Through the history, unlike the ground's other settings: a palette is
+   * sixteen choices made one at a time, and choosing a theme over them
+   * throws all sixteen away at once.
+   */
+  private editColors(label: string, build: (plate: Plate) => Plate): boolean {
+    this.commitFloating();
+    const before = this.state.plate;
+    const after = build(before);
+    if (!commitColors(this.state.history, label, before, after)) return false;
+    this.touch({ plate: after });
+    return true;
+  }
+
+  /** Change what one palette slot looks like, on this plate only. */
+  setPaletteColor(slot: number, color: string): void {
+    const hex = normalizeHex(color);
+    if (hex === null || !isPaletteIndex(slot)) return;
+    this.editColors("Edit color", (plate) => ({
+      ...plate,
+      palette: plate.palette.map((entry, i) => (i === slot ? hex : entry)),
     }));
+  }
+
+  /** Put the palette back to the theme the plate names, leaving the ground. */
+  revertPalette(): void {
+    const theme = findTheme(this.state.plate.themeId, this.state.prefs.themes);
+    if (!theme) return;
+    this.editColors("Revert theme", (plate) => ({ ...plate, palette: [...theme.palette] }));
+  }
+
+  /**
+   * Save the plate's palette and ground pair as a theme of that name.
+   *
+   * A name already saved is replaced, which is how a theme is edited. A
+   * built-in theme's name is refused, so the list never shows two of one
+   * name with different colours behind them. The plate then names the
+   * saved theme; other plates that named it keep the colours they have.
+   */
+  saveTheme(name: string): boolean {
+    const trimmed = name.trim();
+    if (trimmed === "") return false;
+    if (THEMES.some((theme) => theme.name.toLowerCase() === trimmed.toLowerCase())) {
+      this.setMessage(`${trimmed} is a built-in theme; choose another name`);
+      return false;
+    }
+    const { plate, prefs } = this.state;
+    const theme: Theme = {
+      id: userThemeId(trimmed),
+      name: trimmed,
+      palette: [...plate.palette],
+      ground: { fg: plate.ground.fg, bg: plate.ground.bg },
+    };
+    const themes = prefs.themes.some((entry) => entry.id === theme.id)
+      ? prefs.themes.map((entry) => (entry.id === theme.id ? theme : entry))
+      : [...prefs.themes, theme];
+    this.updatePrefs({ themes });
+    this.editColors("Save theme", (current) => ({ ...current, themeId: theme.id }));
+    this.setMessage(`Saved theme ${trimmed}`);
+    return true;
+  }
+
+  /** Remove a saved theme. No plate changes: each has its own colours. */
+  deleteTheme(themeId: string): void {
+    if (isBuiltInTheme(themeId)) return;
+    const { themes } = this.state.prefs;
+    if (!themes.some((theme) => theme.id === themeId)) return;
+    this.updatePrefs({ themes: themes.filter((theme) => theme.id !== themeId) });
   }
 
   /** Set the ground's paper (bg) or ink (fg). Palette slots only. */

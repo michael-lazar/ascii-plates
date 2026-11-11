@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { COLOR_INHERIT, resolveColor } from "@/core/colors";
 import type { CellStyle } from "@/core/grid";
-import { activeLayer } from "@/core/plate";
+import { activeLayer, plateTheme } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
-import { getTheme } from "@/core/themes";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
 import { TOOLS } from "@/state/types";
@@ -141,7 +140,7 @@ function seatStyle(seat: GlyphSeat): React.CSSProperties | undefined {
 export function StatusBar(): React.ReactElement {
   const state = useEditor();
   const { plate, cursor, hover, selection, brush, viewport, message } = state;
-  const theme = getTheme(plate.themeId);
+  const theme = plateTheme(plate);
   const layer = activeLayer(plate);
   const point = hover ?? cursor;
   const tool = TOOLS.find((t) => t.id === state.tool);

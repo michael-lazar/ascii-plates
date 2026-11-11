@@ -117,6 +117,7 @@ export function commandMap(
     revert: actions.revert,
     exportTxt: () => actions.exportText("txt"),
     exportAns: () => actions.exportText("ans"),
+    exportAns24: () => actions.exportText("ans24"),
     exportPng1: () => actions.exportPng(1),
     exportPng2: () => actions.exportPng(2),
     exportPng3: () => actions.exportPng(3),

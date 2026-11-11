@@ -10,7 +10,7 @@ export interface MenuActions {
   save: () => void;
   saveAs: () => void;
   revert: () => void;
-  exportText: (format: "txt" | "ans") => void;
+  exportText: (format: "txt" | "ans" | "ans24") => void;
   exportPng: (scale: number) => void;
   copy: () => void;
   cut: () => void;
@@ -118,6 +118,14 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           label: "Export ANSI…",
           run: () => {
             actions.exportText("ans");
+          },
+        },
+        {
+          // Every colour spelled out, the palette's and the ground's too,
+          // so the file does not depend on the terminal that shows it.
+          label: "Export ANSI (24-bit color)…",
+          run: () => {
+            actions.exportText("ans24");
           },
         },
         ...PNG_SCALES.map((scale) => ({

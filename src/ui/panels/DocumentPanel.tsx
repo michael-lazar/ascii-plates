@@ -12,8 +12,7 @@
  */
 
 import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
-import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
-import { getTheme } from "@/core/themes";
+import { MAX_DIMENSION, MIN_DIMENSION, plateTheme } from "@/core/plate";
 import {
   MAX_FONT_SIZE,
   MAX_LETTER_SPACING,
@@ -35,7 +34,7 @@ const NO_EXTRAS: readonly number[] = [];
 export function DocumentPanel(): React.ReactElement {
   const { plate } = useEditor();
   const store = useStore();
-  const theme = getTheme(plate.themeId);
+  const theme = plateTheme(plate);
   const { families, problem, refresh } = useSystemFonts();
   const { font } = plate;
   const known = families.includes(font.family) ? families : [font.family, ...families];

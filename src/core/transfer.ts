@@ -226,6 +226,11 @@ export function plateToAnsi(plate: Plate, options: { truecolor?: boolean } = {})
   );
 }
 
+/** True when the text carries escape sequences, whatever the file is called. */
+export function looksLikeAnsi(contents: string): boolean {
+  return contents.includes(`${ESC}[`);
+}
+
 /** DOS end-of-file marker; SAUCE metadata follows it and is not art. */
 const SUB = "\u001a";
 

@@ -5,6 +5,7 @@
  * back to the defaults rather than preventing the editor from starting.
  */
 
+import { isPaletteIndex, type Theme } from "@/core/colors";
 import {
   createHotkeySet,
   defaultHotkeySets,
@@ -12,6 +13,7 @@ import {
   normalizeBindings,
 } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
+import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
 import { clampFont, DEFAULT_FONT } from "@/render/metrics";
 import { defaultPanelLayout, defaultPanelOrder, defaultPlacement, restack } from "@/state/panels";
 import { PANEL_IDS, type PanelId, type PanelLayout, type Preferences } from "@/state/types";
@@ -30,6 +32,7 @@ export function defaultPreferences(): Preferences {
     hotkeySets: sets,
     activeHotkeySetId: sets[0]!.id,
     recentChars: [],
+    themes: [],
     pasteMode: "transparent",
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
@@ -93,6 +96,33 @@ function readPanels(value: unknown): PanelLayout {
   return restack(panels, null);
 }
 
+/**
+ * The saved themes, each read on its own.
+ *
+ * One that is not a name, sixteen colours and a ground pair is dropped
+ * rather than repaired: a theme with a guessed colour in it is worse than
+ * a theme that is gone. The id is rebuilt from the name, so two entries
+ * cannot share one and none can pass for a built-in theme.
+ */
+function readThemes(value: unknown): Theme[] {
+  const themes = new Map<string, Theme>();
+  for (const raw of Array.isArray(value) ? value : []) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const obj = raw as Record<string, unknown>;
+    const name = typeof obj.name === "string" ? obj.name.trim() : "";
+    const palette = readPalette(obj.palette);
+    const ground = (obj.ground ?? {}) as Record<string, unknown>;
+    const { fg, bg } = ground;
+    if (name === "" || palette === null) continue;
+    if (typeof fg !== "number" || typeof bg !== "number") continue;
+    if (!isPaletteIndex(fg) || !isPaletteIndex(bg)) continue;
+    const id = userThemeId(name);
+    if (isBuiltInTheme(id)) continue;
+    themes.set(id, { id, name, palette, ground: { fg, bg } });
+  }
+  return [...themes.values()];
+}
+
 function readHotkeySets(value: unknown): HotkeySet[] {
   if (!Array.isArray(value) || value.length === 0) return defaultHotkeySets();
   const sets: HotkeySet[] = [];
@@ -144,6 +174,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     recentChars: Array.isArray(obj.recentChars)
       ? (obj.recentChars as unknown[]).filter((c): c is string => typeof c === "string")
       : [],
+    themes: readThemes(obj.themes),
     pasteMode: asPasteMode(obj.pasteMode),
     panels: readPanels(obj.panels),
     panelOrder: readPanelOrder(obj.panelOrder),

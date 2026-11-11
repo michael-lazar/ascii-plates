@@ -7,7 +7,7 @@
  */
 
 import type { Rect } from "@/core/border";
-import type { ColorRef } from "@/core/colors";
+import type { ColorRef, Theme } from "@/core/colors";
 import type { CropGrip } from "@/core/crop";
 import {
   type CellStyle,
@@ -398,6 +398,14 @@ export interface Preferences {
   hotkeySets: HotkeySet[];
   activeHotkeySetId: string;
   recentChars: string[];
+  /**
+   * The themes saved from a plate's palette, after the built-in ones.
+   *
+   * Here rather than with a document because a theme is what several
+   * plates start from. Each plate still carries its own copy of the
+   * colours, so deleting one changes no plate.
+   */
+  themes: Theme[];
   pasteMode: PasteMode;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;

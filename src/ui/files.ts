@@ -9,8 +9,16 @@
 import { BORDER_NONE_ID } from "@/core/border";
 import { deserializePlate, FILE_EXTENSION, PlateFormatError, serializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
-import { createPlate } from "@/core/plate";
-import { ansiToGrid, gridToText, plateToAnsi, plateToText, textToGrid } from "@/core/transfer";
+import { createPlate, withTheme } from "@/core/plate";
+import { getTheme } from "@/core/themes";
+import {
+  ansiToGrid,
+  gridToText,
+  looksLikeAnsi,
+  plateToAnsi,
+  plateToText,
+  textToGrid,
+} from "@/core/transfer";
 import type { FontSpec } from "@/render/metrics";
 import { plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
@@ -83,11 +91,6 @@ export function loadPlateText(
   return true;
 }
 
-/** True when the text carries escape sequences, whatever the file is called. */
-function looksLikeAnsi(contents: string): boolean {
-  return contents.includes("\u001b[");
-}
-
 /**
  * Import text as a new plate, reading it as ANSI when it carries escapes.
  * Detection is by content, so a .txt full of escapes still comes in colored.
@@ -96,10 +99,11 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
   const ansi = looksLikeAnsi(contents);
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
 
-  const plate = createPlate(grid.width, grid.height, store.getState().prefs.font);
+  const fresh = createPlate(grid.width, grid.height, store.getState().prefs.font);
+  // Imported ANSI assumes a dark terminal, which is what it was drawn for:
+  // VGA's colours, and its light ink on dark paper with them.
+  const plate = ansi ? withTheme(fresh, getTheme("vga")) : fresh;
   plate.border.styleId = BORDER_NONE_ID;
-  // Imported ANSI assumes a dark terminal, which is what it was drawn for.
-  if (ansi) plate.themeId = "vga";
   plate.layers[0]!.grid = grid;
 
   store.openPlate(plate, fileName, null);
@@ -184,13 +188,26 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
   store.markSaved(suggested, null);
 }
 
-export async function exportText(store: EditorStore, format: "txt" | "ans"): Promise<void> {
+/**
+ * Export the flattened plate as text.
+ *
+ * `ans` leaves the sixteen slots and the ground to the terminal that
+ * reads the file. `ans24` writes every colour as 24-bit instead, so the
+ * file looks the way the plate does wherever it is shown.
+ */
+export async function exportText(
+  store: EditorStore,
+  format: "txt" | "ans" | "ans24",
+): Promise<void> {
   // A block still in hand is part of the drawing: set it down first,
   // or what is written out has a hole where it was lifted from.
   store.commitFloating();
   const state = store.getState();
-  const contents = format === "ans" ? plateToAnsi(state.plate) : plateToText(state.plate);
-  const suggested = `${stripExtension(state.fileName)}.${format}`;
+  const contents =
+    format === "txt"
+      ? plateToText(state.plate)
+      : plateToAnsi(state.plate, { truecolor: format === "ans24" });
+  const suggested = `${stripExtension(state.fileName)}.${format === "txt" ? "txt" : "ans"}`;
 
   const desktop = bridge();
   if (desktop) {
