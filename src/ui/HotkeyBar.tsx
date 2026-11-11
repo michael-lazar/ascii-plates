@@ -51,7 +51,7 @@ export function HotkeyBar(): React.ReactElement {
         })}
       </div>
 
-      <div className="row hotkey-sets">
+      <div className="row">
         {renaming && active ? (
           <input
             type="text"

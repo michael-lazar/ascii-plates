@@ -1351,14 +1351,12 @@ legend {
 /* --- hotkey bar -------------------------------------------------------- */
 
 /*
- * Three columns: the keys in the middle, centred on the whole bar, and the
- * set controls on the right. The empty left column matches the right one
- * so the keys stay centred; when the window is too narrow for both, the
- * right column keeps what it needs and the keys give up their centring.
+ * The keys and the set controls, centred together as one group. Safe, so
+ * a window too narrow for the row loses its right end rather than F1.
  */
 .hotkeybar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  display: flex;
+  justify-content: safe center;
   align-items: center;
   gap: 6px;
   padding: 2px;
@@ -1366,13 +1364,8 @@ legend {
 }
 
 .hotkey-keys {
-  grid-column: 2;
   display: flex;
   gap: 2px;
-}
-
-.hotkey-sets {
-  justify-self: end;
 }
 
 .hotkey {
