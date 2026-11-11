@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
+import { MAX_SWATCHES } from "@/core/plate";
 import { getTheme, PALETTE_SLOT_NAMES, THEMES, userThemeId } from "@/core/themes";
 import { renderUI } from "@/test/utils";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
@@ -8,57 +9,72 @@ import { ColorPanel } from "@/ui/panels/ColorPanel";
 const RED = PALETTE_SLOT_NAMES.indexOf("Red");
 const BLUE = PALETTE_SLOT_NAMES.indexOf("Blue");
 
-/** A swatch by the start of its name, whatever channels it says it holds. */
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+
+/** A swatch in the Swatches grid, by the start of its name. */
 function swatch(name: string): HTMLElement {
   return screen.getByRole("button", { name: new RegExp(`^${name}(,|$)`) });
 }
 
+/** The colour window, open. */
+const colorWindow = () => screen.getByRole("dialog", { name: "Color" });
+
 describe("ColorPanel", () => {
-  it("sets the foreground with the left button and the background with the right", async () => {
+  it("sets the foreground from the Fg section and the background from the Bg section", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    await user.click(swatch("Red"));
-    expect(store.getState().brush.fg).toBe(RED);
+    await user.click(button("Foreground Red"));
+    await user.click(button("Background Blue"));
 
-    fireEvent.contextMenu(swatch("Blue"));
-    expect(store.getState().brush.bg).toBe(BLUE);
-    // The right button chose a colour; the left one's choice is untouched.
-    expect(store.getState().brush.fg).toBe(RED);
+    expect(store.getState().brush).toMatchObject({ fg: RED, bg: BLUE });
+    expect(button("Foreground Red")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Background Blue")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Background Red")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("takes a shift-click as the right button", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-
-    await user.keyboard("{Shift>}");
-    await user.click(swatch("Blue"));
-    await user.keyboard("{/Shift}");
-
-    expect(store.getState().brush.bg).toBe(BLUE);
-    expect(store.getState().brush.fg).toBe(COLOR_DEFAULT);
-  });
-
-  it("offers every palette slot once", () => {
+  it("offers every palette slot once in each section", () => {
     renderUI(<ColorPanel />);
     for (const name of PALETTE_SLOT_NAMES) {
-      expect(screen.getAllByRole("button", { name: new RegExp(`^${name}(,|$)`) })).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: `Foreground ${name}` })).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: `Background ${name}` })).toHaveLength(1);
     }
   });
 
-  it("marks the swatch each channel is on, and says so in its name", async () => {
-    const { user } = renderUI(<ColorPanel />);
+  it("sets each channel to Default from the button under its section", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", 2);
+    store.setBrushColor("bg", 3);
 
-    await user.click(swatch("Green"));
-    expect(swatch("Green")).toHaveClass("is-fg");
-    expect(swatch("Green")).toHaveAccessibleName("Green, foreground");
+    await user.click(button("Foreground Default"));
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 3 });
 
-    fireEvent.contextMenu(swatch("Green"));
-    expect(swatch("Green")).toHaveClass("is-fg", "is-bg");
-    expect(swatch("Green")).toHaveAccessibleName("Green, foreground and background");
+    await user.click(button("Background Default"));
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+  });
 
-    // Picking another slot moves that channel's mark and leaves the other.
-    await user.click(swatch("Red"));
-    expect(swatch("Green")).not.toHaveClass("is-fg");
-    expect(swatch("Green")).toHaveClass("is-bg");
+  it("offers Transparent for the background only", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("bg", 3);
+
+    await user.click(button("Transparent"));
+
+    expect(store.getState().brush.bg).toBe(COLOR_INHERIT);
+    expect(screen.getAllByRole("button", { name: "Transparent" })).toHaveLength(1);
+  });
+
+  it("names a palette colour, Default and Transparent, and any other colour by its hex", () => {
+    const { store } = renderUI(<ColorPanel />);
+    const readout = () => document.querySelector(".color-readout")!;
+
+    store.setBrushColor("fg", RED);
+    store.setBrushColor("bg", COLOR_INHERIT);
+    expect(readout()).toHaveTextContent("Red");
+    expect(readout()).toHaveTextContent("Transparent");
+
+    store.setBrushColor("fg", directColor(240, 120, 60));
+    store.setBrushColor("bg", 208);
+    expect(within(readout() as HTMLElement).getByText("#f0783c")).toBeInTheDocument();
+    expect(within(readout() as HTMLElement).getByText("#ff8700")).toBeInTheDocument();
   });
 
   it("swaps foreground and background", async () => {
@@ -66,84 +82,39 @@ describe("ColorPanel", () => {
     store.setBrushColor("fg", 1);
     store.setBrushColor("bg", 4);
 
-    await user.click(screen.getByRole("button", { name: "Swap" }));
+    await user.click(button("Swap"));
 
     expect(store.getState().brush).toMatchObject({ fg: 4, bg: 1 });
   });
 
-  it("has no Reset: Default and Transparent are two swatches away", () => {
-    renderUI(<ColorPanel />);
-    expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
-  });
-
-  it("sets either channel to Default from the one Default swatch", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    store.setBrushColor("fg", 2);
-    store.setBrushColor("bg", 3);
-
-    await user.click(swatch("Default"));
-    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 3 });
-
-    fireEvent.contextMenu(swatch("Default"));
-    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-  });
-
-  it("sets Transparent with the right button, and does nothing with the left", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    store.setBrushColor("fg", 2);
-    store.setBrushColor("bg", 3);
-
-    // The foreground cannot be transparent, so the left button has no
-    // meaning here -- and is not borrowed to mean the background.
-    await user.click(swatch("Transparent"));
-    expect(store.getState().brush).toMatchObject({ fg: 2, bg: 3 });
-
-    fireEvent.contextMenu(swatch("Transparent"));
-    expect(store.getState().brush).toMatchObject({ fg: 2, bg: COLOR_INHERIT });
-    expect(swatch("Transparent")).toHaveClass("is-bg");
-  });
-
-  it("draws Default as the ground's ink on the ground's paper", () => {
+  it("cannot swap while the background is Transparent", () => {
     const { store } = renderUI(<ColorPanel />);
-    const theme = getTheme(store.getState().plate.themeId);
-    store.setGroundColor("fg", RED);
-    store.setGroundColor("bg", BLUE);
+    store.setBrushColor("fg", 1);
+    store.setBrushColor("bg", COLOR_INHERIT);
 
-    expect(swatch("Default")).toHaveStyle({
-      color: theme.palette[RED],
-      background: theme.palette[BLUE],
-    });
+    expect(button("Swap")).toBeDisabled();
   });
 
-  it("names what each channel holds", () => {
-    const { store } = renderUI(<ColorPanel />);
-    store.setBrushColor("fg", directColor(240, 120, 60));
-    store.setBrushColor("bg", 208);
+  it("resets to Default on Transparent, and has nothing to reset after", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", 1);
+    store.setBrushColor("bg", 4);
 
-    expect(screen.getByText("#f0783c")).toBeInTheDocument();
-    expect(screen.getByText("256 · 208")).toBeInTheDocument();
+    await user.click(button("Reset"));
+
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    expect(button("Reset")).toBeDisabled();
   });
 
-  // Which channels a paint writes is on the options bar now, not here:
-  // it belongs to the tool rather than to the palette. The tests for it
-  // went with it, to ToolOptions.dom.test.tsx.
   it("leaves the channels a paint writes to the tool", () => {
     renderUI(<ColorPanel />);
     expect(screen.queryByRole("group", { name: "Apply" })).toBeNull();
     expect(screen.queryByLabelText("Character")).toBeNull();
   });
 
-  it("no longer holds the canvas colours: they are the ground's, in the Document panel", () => {
-    renderUI(<ColorPanel />);
-
-    expect(screen.queryByLabelText("Canvas default foreground")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Canvas default background")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Invert canvas" })).not.toBeInTheDocument();
-  });
-
   it("collapses and reopens from the panel title", async () => {
     const { user } = renderUI(<ColorPanel />);
-    const title = screen.getByRole("button", { name: "Colors" });
+    const title = button("Colors");
 
     expect(title).toHaveAttribute("aria-expanded", "true");
     await user.click(title);
@@ -151,139 +122,287 @@ describe("ColorPanel", () => {
     expect(screen.queryByRole("button", { name: "Swap" })).not.toBeInTheDocument();
 
     await user.click(title);
-    expect(screen.getByRole("button", { name: "Swap" })).toBeInTheDocument();
+    expect(button("Swap")).toBeInTheDocument();
   });
 });
 
-describe("ColorPanel recent colours", () => {
-  it("keeps the row, empty, on a plate with no colours outside the palette", () => {
+describe("ColorPanel swatches", () => {
+  it("shows a row of wells with the plus in the first, on a plate with none", () => {
     const { container } = renderUI(<ColorPanel />);
-    expect(container.querySelectorAll(".swatch-empty")).toHaveLength(8);
-    expect(screen.getByRole("button", { name: "Other color" })).toBeInTheDocument();
+    expect(container.querySelectorAll(".swatch-empty")).toHaveLength(7);
+    expect(button("Add a color")).toBeInTheDocument();
+    expect(screen.getByText(`0 of ${MAX_SWATCHES}`)).toBeInTheDocument();
   });
 
-  it("fills from the left with the colours lately picked", () => {
+  it("fills in the order colours were kept, with the plus after them", () => {
     const { store, container } = renderUI(<ColorPanel />);
-    store.noteColorUsed(208);
-    store.noteColorUsed(directColor(240, 120, 60));
+    store.addSwatch(208);
+    store.addSwatch(directColor(240, 120, 60));
 
-    expect(container.querySelectorAll(".swatch-empty")).toHaveLength(6);
+    const wells = [...container.querySelectorAll(".swatch-heading + .palette > *")];
+    expect(wells.map((el) => el.getAttribute("aria-label"))).toEqual([
+      "#ff8700",
+      "#f0783c",
+      "Add a color",
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
     expect(swatch("#f0783c")).toHaveStyle({ background: "#f0783c" });
-    expect(swatch("256 · 208")).toHaveStyle({ background: "#ff8700" });
   });
 
-  it("sets either channel from a recent colour, without reordering the row", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    store.noteColorUsed(208);
-    store.noteColorUsed(209);
+  it("opens another row when one fills, and drops the plus when all are used", () => {
+    const { store, container } = renderUI(<ColorPanel />);
+    const wells = () => container.querySelectorAll(".swatch-heading + .palette > *");
 
-    await user.click(swatch("256 · 208"));
-    fireEvent.contextMenu(swatch("256 · 209"));
+    for (let i = 0; i < 8; i++) store.addSwatch(100 + i);
+    expect(wells()).toHaveLength(16);
+
+    for (let i = 8; i < MAX_SWATCHES; i++) store.addSwatch(100 + i);
+    expect(wells()).toHaveLength(MAX_SWATCHES);
+    expect(screen.queryByRole("button", { name: "Add a color" })).toBeNull();
+  });
+
+  it("sets the foreground with the left button and the background with the right", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+    store.addSwatch(209);
+
+    await user.click(swatch("#ff8700"));
+    fireEvent.contextMenu(swatch("#ff875f"));
 
     expect(store.getState().brush).toMatchObject({ fg: 208, bg: 209 });
-    expect(store.getState().plate.recentColors).toEqual([209, 208]);
+    expect(swatch("#ff8700")).toHaveClass("is-fg");
+    expect(swatch("#ff875f")).toHaveAccessibleName("#ff875f, background");
+    // Using a swatch does not reorder them.
+    expect(store.getState().plate.swatches).toEqual([208, 209]);
+  });
+
+  it("takes a shift-click as the right button", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+
+    await user.keyboard("{Shift>}");
+    await user.click(swatch("#ff8700"));
+    await user.keyboard("{/Shift}");
+
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 208 });
+  });
+
+  it("deletes the focused swatch with the Delete key", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+    store.addSwatch(209);
+
+    swatch("#ff8700").focus();
+    await user.keyboard("{Delete}");
+
+    expect(store.getState().plate.swatches).toEqual([209]);
   });
 });
 
 describe("ColorPanel colour window", () => {
-  it("opens for the foreground from the plus, and sets a typed colour", async () => {
+  it("is called Color whatever it is opened for", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+
+    for (const open of [
+      () => user.click(button("Foreground color")),
+      () => user.click(button("Add a color")),
+      () => user.dblClick(button("Foreground Red")),
+      () => user.dblClick(swatch("#ff8700")),
+    ]) {
+      await open();
+      expect(colorWindow()).toBeInTheDocument();
+      await user.click(within(colorWindow()).getByRole("button", { name: "Cancel" }));
+    }
+  });
+
+  it("sets a typed hex for the foreground from the plus, and keeps it as a swatch", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    await user.click(screen.getByRole("button", { name: "Other color" }));
-    const dialog = screen.getByRole("dialog", { name: "Foreground Color" });
-    const hex = within(dialog).getByRole("textbox");
+    await user.click(button("Add a color"));
+    const hex = within(colorWindow()).getByLabelText("Hex");
     await user.clear(hex);
     await user.type(hex, "f0783c");
-    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await user.click(within(colorWindow()).getByRole("button", { name: "OK" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(store.getState().brush.fg).toBe(directColor(240, 120, 60));
-    // A colour chosen here is one to get back to.
-    expect(store.getState().plate.recentColors).toEqual([directColor(240, 120, 60)]);
+    expect(store.getState().plate.swatches).toEqual([directColor(240, 120, 60)]);
   });
 
-  it("opens for the background from a right-click on the plus", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: "Other color" }));
-    const dialog = screen.getByRole("dialog", { name: "Background Color" });
-    await user.click(within(dialog).getByRole("button", { name: "256" }));
-    await user.click(within(dialog).getByRole("button", { name: "256 · 208" }));
-    await user.click(within(dialog).getByRole("button", { name: "OK" }));
-
-    expect(store.getState().brush.bg).toBe(208);
-    expect(store.getState().brush.fg).toBe(COLOR_DEFAULT);
-  });
-
-  it("opens from each chip for that chip's channel", async () => {
+  it("keeps the RGB fields and the hex in step", async () => {
     const { user } = renderUI(<ColorPanel />);
 
-    await user.click(screen.getByRole("button", { name: "Background color" }));
-    expect(screen.getByRole("dialog", { name: "Background Color" })).toBeInTheDocument();
+    await user.click(button("Add a color"));
+    const dialog = colorWindow();
+    const red = within(dialog).getByLabelText("R");
+    await user.clear(red);
+    await user.type(red, "255");
+
+    // It opened on the Ink theme's black.
+    expect(within(dialog).getByLabelText("Hex")).toHaveValue("ff0000");
+  });
+
+  it("picks from the 256 table by index for the background, from a right-click on the plus", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+
+    fireEvent.contextMenu(button("Add a color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.type(within(dialog).getByLabelText("Index"), "208");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 208 });
+  });
+
+  it("picks a cell of the cube from its lightness layer", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+
+    await user.click(button("Add a color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    // 208 is red 5, green 2, blue 0: the eighth layer up.
+    await user.click(within(dialog).getByRole("button", { name: "Lightness 8 of 16" }));
+    await user.click(within(dialog).getByRole("button", { name: "208" }));
+
+    expect(within(dialog).getByLabelText("Index")).toHaveValue("208");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    expect(store.getState().brush.fg).toBe(208);
+  });
+
+  it("does not apply an index out of range, and puts the last one back", async () => {
+    const { user } = renderUI(<ColorPanel />);
+
+    await user.click(button("Add a color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    const index = within(dialog).getByLabelText("Index");
+    await user.type(index, "208");
+    await user.clear(index);
+    await user.type(index, "9");
+    expect(within(dialog).getByTestId("color-new")).toHaveStyle({ background: "#ff8700" });
+
+    await user.tab();
+    expect(index).toHaveValue("208");
+  });
+
+  it("steps through the indices with the arrow keys", async () => {
+    const { user } = renderUI(<ColorPanel />);
+
+    await user.click(button("Add a color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    const index = within(dialog).getByLabelText("Index");
+    await user.type(index, "208");
+    await user.keyboard("{ArrowUp}{ArrowUp}{ArrowDown}");
+
+    expect(index).toHaveValue("209");
+  });
+
+  it("opens on the 256 tab for a colour from the table", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", 208);
+
+    await user.click(button("Foreground color"));
+
+    expect(within(colorWindow()).getByRole("tab", { name: "256" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(within(colorWindow()).getByLabelText("Index")).toHaveValue("208");
+  });
+
+  it("shows the colour being changed beside the new one", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", 208);
+
+    await user.click(button("Foreground color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "True Color" }));
+    const hex = within(dialog).getByLabelText("Hex");
+    await user.clear(hex);
+    await user.type(hex, "010203");
+
+    expect(within(dialog).getByTestId("color-current")).toHaveStyle({ background: "#ff8700" });
+    expect(within(dialog).getByTestId("color-new")).toHaveStyle({ background: "#010203" });
   });
 
   it("changes nothing when cancelled", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    await user.click(screen.getByRole("button", { name: "Other color" }));
-    const dialog = screen.getByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "256" }));
-    await user.click(within(dialog).getByRole("button", { name: "256 · 208" }));
+    await user.click(button("Add a color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.type(within(dialog).getByLabelText("Index"), "208");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
     expect(store.getState().brush.fg).toBe(COLOR_DEFAULT);
-    expect(store.getState().plate.recentColors).toEqual([]);
+    expect(store.getState().plate.swatches).toEqual([]);
   });
 
-  it("lists the colours the plate uses, most used first", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    store.setBrushColor("fg", 208);
-    store.setBrushColor("bg", directColor(1, 2, 3));
-    store.setCursor(0, 0);
-    store.typeText("ab");
-    store.setBrushColor("bg", COLOR_INHERIT);
-    store.typeText("c");
-
-    await user.click(screen.getByRole("button", { name: "Other color" }));
-    const dialog = screen.getByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "In use" }));
-
-    const used = dialog.querySelectorAll(".color-used .swatch");
-    expect([...used].map((el) => el.getAttribute("aria-label"))).toEqual([
-      "256 · 208, 3 cells",
-      "#010203, 2 cells",
-    ]);
-  });
-
-  it("says so when the plate uses no colour outside the palette", async () => {
+  it("has no In use tab", async () => {
     const { user } = renderUI(<ColorPanel />);
-
-    await user.click(screen.getByRole("button", { name: "Other color" }));
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "In use" }));
-
-    expect(screen.getByText(/no colors outside the palette/)).toBeInTheDocument();
+    await user.click(button("Add a color"));
+    expect(
+      within(colorWindow())
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["True Color", "256"]);
   });
 
   it("edits a palette slot on a double-click", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    await user.dblClick(swatch("Red"));
-    const dialog = screen.getByRole("dialog", { name: "Slot 1: Red" });
-    const hex = within(dialog).getByRole("textbox");
+    await user.dblClick(button("Background Red"));
+    const hex = within(colorWindow()).getByLabelText("Hex");
     await user.clear(hex);
     await user.type(hex, "#c2452d");
-    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await user.click(within(colorWindow()).getByRole("button", { name: "OK" }));
 
     expect(store.getState().plate.palette[RED]).toBe("#c2452d");
-    expect(swatch("Red")).toHaveStyle({ background: "#c2452d" });
+    expect(button("Foreground Red")).toHaveStyle({ background: "#c2452d" });
     // The slot was edited, not the brush sent somewhere new.
-    expect(store.getState().plate.recentColors).toEqual([]);
+    expect(store.getState().plate.swatches).toEqual([]);
+  });
+
+  it("edits a swatch on a double-click, in its place", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+    store.addSwatch(209);
+
+    await user.dblClick(swatch("#ff8700"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "True Color" }));
+    const hex = within(dialog).getByLabelText("Hex");
+    await user.clear(hex);
+    await user.type(hex, "010203");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+
+    expect(store.getState().plate.swatches).toEqual([directColor(1, 2, 3), 209]);
+  });
+
+  it("deletes a swatch from the window opened on it, and only then offers to", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+
+    await user.click(button("Foreground color"));
+    expect(within(colorWindow()).queryByRole("button", { name: "Delete" })).toBeNull();
+    await user.click(within(colorWindow()).getByRole("button", { name: "Cancel" }));
+
+    await user.dblClick(swatch("#ff8700"));
+    await user.click(within(colorWindow()).getByRole("button", { name: "Delete" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(store.getState().plate.swatches).toEqual([]);
   });
 });
 
 describe("ColorPanel theme", () => {
   const theme = () => screen.getByRole("combobox", { name: "Theme" });
-  const button = (name: string) => screen.getByRole("button", { name });
 
   it("changes the plate theme, and the ground to the theme's pair", async () => {
     const { store, user } = renderUI(<ColorPanel />);
@@ -364,6 +483,20 @@ describe("ColorPanel theme", () => {
     // It can be saved again from the plate that still has it.
     expect(button("Save…")).toBeEnabled();
     expect(button("Delete")).toBeDisabled();
+  });
+
+  it("sets the saved themes apart from the built-in ones", () => {
+    const { store, container } = renderUI(<ColorPanel />);
+    expect(container.querySelector("select hr")).toBeNull();
+
+    store.setPaletteColor(RED, "#c2452d");
+    store.saveTheme("Dusk");
+
+    const select = container.querySelector("select")!;
+    const children = [...select.children];
+    const rule = children.findIndex((el) => el.tagName === "HR");
+    expect(rule).toBe(THEMES.length);
+    expect(children[rule + 1]).toHaveTextContent("Dusk");
   });
 
   it("offers a saved theme to another plate", async () => {

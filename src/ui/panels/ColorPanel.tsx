@@ -6,11 +6,11 @@ import {
   directFromHex,
   extendedHex,
   isExtendedColor,
+  isPaletteIndex,
   resolveColor,
 } from "@/core/colors";
-import { MAX_RECENT_COLORS, plateTheme } from "@/core/plate";
+import { MAX_SWATCHES, plateTheme } from "@/core/plate";
 import {
-  colorName,
   isBuiltInTheme,
   PALETTE_SLOT_NAMES,
   THEMES,
@@ -20,7 +20,6 @@ import {
 } from "@/core/themes";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { useEditor, useStore } from "@/ui/hooks";
-import { SWAP_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 import { DeleteThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
 
@@ -30,26 +29,44 @@ const ROLE_NAME: Record<Role, string> = { fg: "Foreground", bg: "Background" };
 
 const CHECKER = "repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 6px)";
 
+/** A row of the Swatches grid. */
+const SWATCH_ROW = 8;
+
 /** What the colour window has been opened for, or null while it is shut. */
-type Picking = { kind: "brush"; role: Role } | { kind: "slot"; slot: number } | null;
+type Picking =
+  | { kind: "brush"; role: Role }
+  | { kind: "slot"; slot: number }
+  | { kind: "swatch"; index: number }
+  | null;
 
 /**
- * Which channel a press is for.
+ * Which channel a press on a swatch is for.
  *
- * The one rule of the panel: the left button is the foreground and the
- * right button the background, on every swatch alike. Shift with the
- * left button is the right button, for a trackpad and for the keyboard.
- * There is no switch to be in the wrong position of.
+ * Only the Swatches grid needs asking: it is one set for both channels,
+ * where the palette has a set each. The left button is the foreground and
+ * the right button the background; Shift with the left button is the
+ * right button, for a trackpad and for the keyboard.
  */
 function roleOf(event: React.MouseEvent): Role {
   return event.type === "contextmenu" || event.shiftKey ? "bg" : "fg";
+}
+
+/**
+ * A colour as the panel names it: a palette colour, Default and
+ * Transparent by name, anything else by its hex.
+ */
+function colorLabel(color: ColorRef): string {
+  if (color === COLOR_DEFAULT) return "Default";
+  if (color === COLOR_INHERIT) return "Transparent";
+  if (isPaletteIndex(color)) return PALETTE_SLOT_NAMES[color]!;
+  return extendedHex(color) ?? "Unknown";
 }
 
 export function ColorPanel(): React.ReactElement {
   const { plate, brush, prefs } = useEditor();
   const store = useStore();
   const theme = plateTheme(plate);
-  const { ground } = plate;
+  const { ground, swatches } = plate;
   const [picking, setPicking] = useState<Picking>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -57,7 +74,62 @@ export function ColorPanel(): React.ReactElement {
   const status = themeStatus(plate.themeId, plate.palette, prefs.themes);
   const saved = prefs.themes.some((entry) => entry.id === plate.themeId);
 
-  /** A swatch says in its name which channels are on it, as its corners do. */
+  const paint = (color: ColorRef, role: Role) =>
+    color === COLOR_INHERIT ? CHECKER : resolveColor(color, theme, role, ground);
+
+  const chip = (role: Role) => (
+    <button
+      type="button"
+      className={`color-chip-${role}`}
+      aria-label={`${ROLE_NAME[role]} color`}
+      title={`${ROLE_NAME[role]}: click for any color`}
+      style={{ background: paint(brush[role], role) }}
+      onClick={() => {
+        setPicking({ kind: "brush", role });
+      }}
+    />
+  );
+
+  /** One channel's sixteen: a click sets that channel, a double-click edits the slot. */
+  const palette = (role: Role) => (
+    <div className="palette grow">
+      {PALETTE_SLOT_NAMES.map((name, slot) => (
+        <button
+          key={name}
+          type="button"
+          className="swatch"
+          aria-pressed={brush[role] === slot}
+          aria-label={`${ROLE_NAME[role]} ${name}`}
+          title={`${name} (double-click to edit)`}
+          style={{ background: plate.palette[slot] }}
+          onClick={() => {
+            store.setBrushColor(role, slot);
+          }}
+          onDoubleClick={() => {
+            setPicking({ kind: "slot", slot });
+          }}
+        />
+      ))}
+    </div>
+  );
+
+  const groundButton = (role: Role) => (
+    <button
+      type="button"
+      className="grow"
+      aria-pressed={brush[role] === COLOR_DEFAULT}
+      aria-label={`${ROLE_NAME[role]} Default`}
+      title={`The ground's ${role === "fg" ? "foreground" : "background"}`}
+      onClick={() => {
+        store.setBrushColor(role, COLOR_DEFAULT);
+      }}
+    >
+      <span className="color-chip" style={{ background: paint(COLOR_DEFAULT, role) }} />
+      Default
+    </button>
+  );
+
+  /** Which channels a swatch holds, in its name as in its corners. */
   const held = (color: ColorRef): string => {
     const fg = brush.fg === color;
     const bg = brush.bg === color;
@@ -69,70 +141,45 @@ export function ColorPanel(): React.ReactElement {
   const marks = (color: ColorRef): string =>
     `${brush.fg === color ? " is-fg" : ""}${brush.bg === color ? " is-bg" : ""}`;
 
-  /** The two presses every swatch answers, as props. */
-  const press = (act: (role: Role) => void) => ({
-    onClick: (event: React.MouseEvent) => {
-      act(roleOf(event));
-    },
-    onContextMenu: (event: React.MouseEvent) => {
-      event.preventDefault();
-      act("bg");
-    },
-  });
-
-  const colorSwatch = (color: ColorRef, name: string, onDoubleClick?: () => void) => (
-    <button
-      key={color}
-      type="button"
-      className={`swatch${marks(color)}`}
-      aria-label={`${name}${held(color)}`}
-      title={name}
-      style={{ background: resolveColor(color, theme, "fg", ground) }}
-      onDoubleClick={onDoubleClick}
-      {...press((role) => {
-        store.setBrushColor(role, color);
-      })}
-    />
+  /** Rows of eight, one more than the swatches need for the plus, up to the limit. */
+  const wells = Math.min(
+    MAX_SWATCHES,
+    Math.max(SWATCH_ROW, Math.ceil((swatches.length + 1) / SWATCH_ROW) * SWATCH_ROW),
   );
 
-  const chip = (role: Role) => (
-    <button
-      type="button"
-      className={`color-chip-${role}`}
-      aria-label={`${ROLE_NAME[role]} color`}
-      title={`${ROLE_NAME[role]}: ${colorName(brush[role])}. Click for any color`}
-      style={{
-        background:
-          role === "bg" && brush.bg === COLOR_INHERIT
-            ? CHECKER
-            : resolveColor(brush[role], theme, role, ground),
-      }}
-      onClick={() => {
-        setPicking({ kind: "brush", role });
-      }}
-    />
-  );
-
-  /** The colour the window opens on: the one in hand, as a colour of its own. */
+  /** The colour the window opens on: the one being changed, as a colour of its own. */
   const startingColor = (): ColorRef => {
     if (picking?.kind === "slot") return directFromHex(plate.palette[picking.slot]!)!;
+    if (picking?.kind === "swatch") return swatches[picking.index]!;
     const role = picking?.kind === "brush" ? picking.role : "fg";
-    const current = brush[role];
-    if (isExtendedColor(current)) return current;
-    return directFromHex(resolveColor(current, theme, role, ground))!;
+    const now = brush[role];
+    if (isExtendedColor(now)) return now;
+    return directFromHex(resolveColor(now, theme, role, ground))!;
+  };
+
+  /** What the window is changing, as it looks now. */
+  const currentPaint = (): string => {
+    if (picking?.kind === "slot") return plate.palette[picking.slot]!;
+    if (picking?.kind === "swatch") return extendedHex(swatches[picking.index]!) ?? "";
+    const role = picking?.kind === "brush" ? picking.role : "fg";
+    return paint(brush[role], role);
   };
 
   const choose = (color: ColorRef) => {
     if (picking?.kind === "slot") {
       store.setPaletteColor(picking.slot, extendedHex(color)!);
+    } else if (picking?.kind === "swatch") {
+      store.editSwatch(picking.index, color);
     } else if (picking?.kind === "brush") {
       store.setBrushColor(picking.role, color);
-      store.noteColorUsed(color);
+      store.addSwatch(color);
     }
     setPicking(null);
   };
 
-  const recent = plate.recentColors;
+  const customThemes = [...prefs.themes];
+  // A theme this machine does not have still has to be what is shown.
+  const unsaved = status === "unsaved";
 
   return (
     <Panel id="colors" title="Colors">
@@ -140,116 +187,152 @@ export function ColorPanel(): React.ReactElement {
         <div className="color-chips">
           {chip("fg")}
           {chip("bg")}
+        </div>
+        <dl className="color-readout grow">
+          <dt>Foreground</dt>
+          <dd className={isExtendedColor(brush.fg) ? "mono" : undefined}>{colorLabel(brush.fg)}</dd>
+          <dt>Background</dt>
+          <dd className={isExtendedColor(brush.bg) ? "mono" : undefined}>{colorLabel(brush.bg)}</dd>
+        </dl>
+        <div className="stack color-current-actions">
+          {/*
+           * Not with a transparent background: the foreground cannot be
+           * transparent, so the swap would have to change a colour, and
+           * swapping back would not undo it.
+           */}
           <button
             type="button"
-            className="color-swap"
-            aria-label="Swap"
-            title="Swap foreground and background"
+            disabled={brush.bg === COLOR_INHERIT}
+            title={
+              brush.bg === COLOR_INHERIT
+                ? "Can't swap: the foreground can't be Transparent"
+                : "Swap foreground and background"
+            }
             onClick={() => {
               store.swapBrushColors();
             }}
           >
-            {SWAP_ICON}
+            Swap
           </button>
-        </div>
-        {/*
-         * What each channel holds, by name. The chips show it, but a
-         * colour from outside the palette is on no swatch below, and its
-         * value is the only other way to know which one it is.
-         */}
-        <dl className="color-readout grow">
-          <dt>Fg</dt>
-          <dd className="mono">{colorName(brush.fg)}</dd>
-          <dt>Bg</dt>
-          <dd className="mono">{colorName(brush.bg)}</dd>
-        </dl>
-      </div>
-
-      {/*
-       * The palette, and beside it the two colours that are not in it.
-       * They are swatches like the rest and answer the same two presses,
-       * rather than buttons with a channel of their own to keep track of.
-       */}
-      <div className="swatch-block">
-        <div className="palette">
-          {PALETTE_SLOT_NAMES.map((name, slot) =>
-            colorSwatch(slot, name, () => {
-              setPicking({ kind: "slot", slot });
-            }),
-          )}
-        </div>
-        <div className="swatch-side">
-          {/*
-           * Default is a different colour for each channel, so it is
-           * drawn as both: a letter in the ground's ink on its paper.
-           */}
           <button
             type="button"
-            className={`swatch swatch-glyph${marks(COLOR_DEFAULT)}`}
-            aria-label={`Default${held(COLOR_DEFAULT)}`}
-            title="Default: the ground's color"
-            style={{
-              background: resolveColor(COLOR_DEFAULT, theme, "bg", ground),
-              color: resolveColor(COLOR_DEFAULT, theme, "fg", ground),
+            disabled={brush.fg === COLOR_DEFAULT && brush.bg === COLOR_INHERIT}
+            title="Default on Transparent"
+            onClick={() => {
+              store.resetBrushColors();
             }}
-            {...press((role) => {
-              store.setBrushColor(role, COLOR_DEFAULT);
-            })}
           >
-            A
+            Reset
           </button>
-          {/*
-           * Only a background can be transparent, so only the press that
-           * means background does anything here. The left button does
-           * nothing rather than something else: the rule stays the rule.
-           */}
-          <button
-            type="button"
-            className={`swatch${brush.bg === COLOR_INHERIT ? " is-bg" : ""}`}
-            aria-label={`Transparent${brush.bg === COLOR_INHERIT ? ", background" : ""}`}
-            title="Transparent: background only (right-click)"
-            style={{ backgroundImage: CHECKER }}
-            {...press((role) => {
-              if (role === "bg") store.setBrushColor("bg", COLOR_INHERIT);
-            })}
-          />
         </div>
       </div>
 
-      {/*
-       * The colours lately picked from outside the palette. The row is
-       * there while it is empty, so the panel does not change height the
-       * first time the dropper lands on such a colour, and so the plus
-       * has somewhere to be before there is one.
-       */}
-      <div className="swatch-heading muted">Recent</div>
-      <div className="swatch-block">
-        <div className="palette">
-          {Array.from({ length: MAX_RECENT_COLORS }, (_, i) => {
-            const color = recent[i];
-            return color === undefined ? (
-              // biome-ignore lint/suspicious/noArrayIndexKey: an empty well is its position
-              <span key={`empty-${i}`} className="swatch swatch-empty" />
-            ) : (
-              colorSwatch(color, colorName(color))
-            );
-          })}
-        </div>
-        <div className="swatch-side">
-          <button
-            type="button"
-            className="swatch-plus"
-            aria-label="Other color"
-            title="Other color… (right-click for the background)"
-            {...press((role) => {
-              setPicking({ kind: "brush", role });
-            })}
-          >
-            +
-          </button>
-        </div>
+      <div className="panel-rule" />
+      <div className="row">
+        <span className="color-section">Fg</span>
+        {palette("fg")}
       </div>
-      <div className="color-hint">Click: foreground · Right-click: background</div>
+      <div className="row">
+        <span className="color-section" />
+        {groundButton("fg")}
+      </div>
+
+      <div className="row color-section-gap">
+        <span className="color-section">Bg</span>
+        {palette("bg")}
+      </div>
+      <div className="row">
+        <span className="color-section" />
+        <button
+          type="button"
+          className="grow"
+          aria-pressed={brush.bg === COLOR_INHERIT}
+          title="Let the layer below show through"
+          onClick={() => {
+            store.setBrushColor("bg", COLOR_INHERIT);
+          }}
+        >
+          <span className="color-chip" style={{ background: CHECKER }} />
+          Transparent
+        </button>
+        {groundButton("bg")}
+      </div>
+
+      {/*
+       * Colours from outside the palette, kept to hand. Here one set
+       * serves both channels, so the press says which: left for the
+       * foreground, right for the background, as the hint says.
+       */}
+      <div className="panel-rule" />
+      <div className="swatch-heading">
+        <span>Swatches</span>
+        <span className="muted">
+          {swatches.length} of {MAX_SWATCHES}
+        </span>
+      </div>
+      <div className="palette">
+        {Array.from({ length: wells }, (_, i) => {
+          const color = swatches[i];
+          if (color !== undefined) {
+            const name = colorLabel(color);
+            return (
+              <button
+                key={color}
+                type="button"
+                className={`swatch${marks(color)}`}
+                aria-label={`${name}${held(color)}`}
+                title={`${name} (double-click to edit)`}
+                style={{ background: extendedHex(color) ?? undefined }}
+                onClick={(event) => {
+                  store.setBrushColor(roleOf(event), color);
+                }}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  store.setBrushColor("bg", color);
+                }}
+                onDoubleClick={() => {
+                  setPicking({ kind: "swatch", index: i });
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Delete" && event.key !== "Backspace") return;
+                  event.preventDefault();
+                  // Focus moves to the swatch that takes this one's place.
+                  const grid = event.currentTarget.parentElement;
+                  store.deleteSwatch(i);
+                  requestAnimationFrame(() => {
+                    const next = grid?.querySelectorAll<HTMLElement>("button")[i];
+                    next?.focus();
+                  });
+                }}
+              />
+            );
+          }
+          if (i === swatches.length) {
+            return (
+              <button
+                key="add"
+                type="button"
+                className="swatch swatch-add"
+                aria-label="Add a color"
+                title="Add a color… (right-click for the background)"
+                onClick={(event) => {
+                  setPicking({ kind: "brush", role: roleOf(event) });
+                }}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  setPicking({ kind: "brush", role: "bg" });
+                }}
+              >
+                +
+              </button>
+            );
+          }
+          // A well with nothing in it yet. Not a button: there is nothing to press.
+          // biome-ignore lint/suspicious/noArrayIndexKey: an empty well is its position
+          return <span key={`empty-${i}`} className="swatch swatch-empty" />;
+        })}
+      </div>
+      <div className="color-hint muted">Click: foreground · Right-click: background</div>
 
       <div className="panel-rule" />
       <div className="row">
@@ -262,15 +345,23 @@ export function ColorPanel(): React.ReactElement {
             store.setTheme(event.target.value);
           }}
         >
-          {[...THEMES, ...prefs.themes].map((entry) => (
+          {THEMES.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.id === plate.themeId
                 ? themeLabel(entry.id, plate.palette, prefs.themes)
                 : entry.name}
             </option>
           ))}
-          {/* A theme this machine does not have still has to be what is shown. */}
-          {status === "unsaved" ? (
+          {/* The built-in themes, then a rule, then your own. */}
+          {customThemes.length > 0 || unsaved ? <hr /> : null}
+          {customThemes.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.id === plate.themeId
+                ? themeLabel(entry.id, plate.palette, prefs.themes)
+                : entry.name}
+            </option>
+          ))}
+          {unsaved ? (
             <option value={plate.themeId}>
               {themeLabel(plate.themeId, plate.palette, prefs.themes)}
             </option>
@@ -316,16 +407,20 @@ export function ColorPanel(): React.ReactElement {
 
       {picking ? (
         <ColorDialog
-          title={
-            picking.kind === "slot"
-              ? `Slot ${picking.slot}: ${PALETTE_SLOT_NAMES[picking.slot]}`
-              : `${ROLE_NAME[picking.role]} Color`
-          }
           initial={startingColor()}
+          current={currentPaint()}
           onChoose={choose}
           onClose={() => {
             setPicking(null);
           }}
+          onDelete={
+            picking.kind === "swatch"
+              ? () => {
+                  store.deleteSwatch(picking.index);
+                  setPicking(null);
+                }
+              : undefined
+          }
         />
       ) : null}
       {saving ? (
