@@ -109,7 +109,7 @@ describe("Panel", () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float Colors" }));
 
-    await user.click(within(panel("colors")).getByLabelText("Foreground Red"));
+    await user.click(within(panel("colors")).getByRole("button", { name: "Red" }));
 
     expect(store.getState().brush.fg).toBe(1);
   });

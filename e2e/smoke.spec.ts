@@ -165,8 +165,8 @@ test.describe("the panels", () => {
   test("picks a colour", async () => {
     const { window } = instance;
 
-    await window.getByLabel("Foreground Red").click();
-    await expect(window.getByLabel("Foreground Red")).toHaveAttribute("aria-pressed", "true");
+    await window.getByRole("button", { name: "Red", exact: true }).click();
+    await expect(window.getByRole("button", { name: "Red, foreground" })).toHaveClass(/is-fg/);
     expect(instance.errors).toEqual([]);
   });
 

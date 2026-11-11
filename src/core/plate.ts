@@ -23,6 +23,7 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   type Ground,
+  isExtendedColor,
   type Theme,
 } from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
@@ -205,6 +206,27 @@ export function plateTheme(plate: Plate): Theme {
   };
   THEME_CACHE.set(plate.palette, theme);
   return theme;
+}
+
+/**
+ * Every colour from outside the palette that the layers use, with how
+ * many cells use it, most used first.
+ *
+ * Counted over the layers as they are stored rather than the flattened
+ * plate: a colour on a hidden layer is still a colour the plate has.
+ */
+export function usedExtendedColors(plate: Plate): Array<{ color: ColorRef; count: number }> {
+  const counts = new Map<ColorRef, number>();
+  for (const layer of plate.layers) {
+    for (const channel of [layer.grid.fg, layer.grid.bg]) {
+      for (const color of channel) {
+        if (isExtendedColor(color)) counts.set(color, (counts.get(color) ?? 0) + 1);
+      }
+    }
+  }
+  return [...counts]
+    .map(([color, count]) => ({ color, count }))
+    .sort((a, b) => b.count - a.count || a.color - b.color);
 }
 
 /** Load a theme into a plate: its sixteen colours and its ground pair. */

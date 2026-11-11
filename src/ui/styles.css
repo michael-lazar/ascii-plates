@@ -1094,6 +1094,8 @@ legend {
 
 .swatch {
   position: relative;
+  /* Clips the corner marks, which sit a pixel outside the border. */
+  overflow: hidden;
   height: 18px;
   min-height: 0;
   padding: 0;
@@ -1108,29 +1110,222 @@ legend {
   outline-offset: -2px;
 }
 
-.swatch-pair {
-  position: relative;
-  width: 44px;
-  height: 36px;
-  flex: none;
-}
-
-.swatch-pair > span {
+/*
+ * The marks that say which swatch each channel is on.
+ *
+ * A corner each, where the two chips above sit: the foreground top-left,
+ * the background bottom-right. Corners rather than an outline, because
+ * one swatch can hold both and two outlines cannot be told apart. White
+ * with a black edge, so the mark shows on any colour it lands on.
+ */
+.swatch.is-fg::before,
+.swatch.is-bg::after {
+  content: "";
   position: absolute;
-  width: 26px;
-  height: 22px;
+  width: 7px;
+  height: 7px;
+  background: var(--chrome-light);
   border: 1px solid var(--chrome-dark);
 }
 
-.swatch-pair .fg {
+.swatch.is-fg::before {
+  top: -1px;
+  left: -1px;
+}
+
+.swatch.is-bg::after {
+  right: -1px;
+  bottom: -1px;
+}
+
+/* The swatches, and the narrow column of things beside them. */
+.swatch-block {
+  display: grid;
+  grid-template-columns: 1fr 30px;
+  gap: 1px 4px;
+}
+
+.swatch-side {
+  display: grid;
+  gap: 1px;
+}
+
+/* Default: a letter in the ground's ink on the ground's paper. */
+.swatch-glyph {
+  font-family: var(--mono-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* A well with nothing in it yet. Not a button: there is nothing to press. */
+.swatch-empty {
+  display: block;
+  background: var(--chrome);
+}
+
+.swatch-plus {
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.swatch-plus:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+.swatch-heading {
+  margin: 6px 0 2px;
+}
+
+.color-hint {
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.panel-rule {
+  height: 0;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+  margin: 6px 0 4px;
+}
+
+/* --- the two colours in hand ------------------------------------------- */
+
+.color-current {
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+/*
+ * The foreground over the background, as they have always been drawn,
+ * with the swap in the corner the two leave free.
+ */
+.color-chips {
+  position: relative;
+  width: 58px;
+  height: 44px;
+  flex: none;
+}
+
+.color-chip-fg,
+.color-chip-bg,
+.color-chip-fg:active:not(:disabled),
+.color-chip-bg:active:not(:disabled) {
+  position: absolute;
+  width: 34px;
+  height: 25px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--chrome-dark);
+  box-shadow: none;
+}
+
+.color-chip-fg {
   top: 0;
   left: 0;
   z-index: 1;
 }
 
-.swatch-pair .bg {
+.color-chip-bg {
   right: 0;
   bottom: 0;
+}
+
+.color-swap,
+.color-swap:active:not(:disabled) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-swap svg {
+  display: block;
+}
+
+.color-readout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 6px;
+  align-items: center;
+  margin: 0;
+}
+
+.color-readout dd {
+  margin: 0;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- colour window ----------------------------------------------------- */
+
+.color-tabs {
+  display: flex;
+  margin-bottom: 6px;
+}
+
+.color-tabs button {
+  flex: 1 1 0;
+}
+
+/* Tall enough for the tallest tab, so the buttons under it do not move. */
+.color-tab-body {
+  min-height: 106px;
+}
+
+.color-channel {
+  width: 12px;
+  flex: none;
+}
+
+.color-cube,
+.color-ramp,
+.color-used {
+  display: grid;
+}
+
+.color-cube {
+  grid-template-columns: repeat(36, 1fr);
+}
+
+.color-ramp {
+  grid-template-columns: repeat(24, 1fr);
+  margin-top: 4px;
+}
+
+.color-cube .swatch,
+.color-ramp .swatch {
+  height: 11px;
+  border: 0;
+}
+
+.color-used {
+  grid-template-columns: repeat(16, 1fr);
+  gap: 1px;
+  max-height: 104px;
+  overflow-y: scroll;
+}
+
+.color-chosen {
+  margin-top: 6px;
+  gap: 6px;
+}
+
+.color-preview {
+  width: 34px;
+  height: 21px;
+  flex: none;
+  border: 1px solid var(--chrome-dark);
 }
 
 /* --- colour chooser ---------------------------------------------------- */
@@ -1452,16 +1647,6 @@ legend {
   margin: 1px 0;
 }
 
-/* The ground's colour, shown on the button that paints with it. */
-.color-chip {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--chrome-dark);
-  margin-right: 5px;
-  vertical-align: -2px;
-}
-
 .icon-button {
   width: 24px;
   height: 21px;
@@ -1527,8 +1712,12 @@ legend {
     3px 3px 0 rgba(0, 0, 0, 0.35);
 }
 
+/* The title at one end and the close button at the other. */
 .modal .panel-title {
   height: 21px;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 4px;
 }
 
 /* A dialog that asks for two numbers does not need the width of a sheet. */

@@ -865,6 +865,14 @@ export const REFRESH_ICON = (
   </Icon>
 );
 
+/** Two arrows passing each other: exchange the two colours. */
+export const SWAP_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M3.4 6.6h13M12.8 3 16.4 6.6 12.8 10.2" />
+    <path d="M16.6 13.4h-13M7.2 9.8 3.6 13.4 7.2 17" />
+  </Icon>
+);
+
 export const PLUS_ICON = (
   <Icon size={PANEL_SIZE}>
     <path d="M10 3.4v13.2M3.4 10h13.2" />
