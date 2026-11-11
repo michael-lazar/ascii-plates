@@ -70,6 +70,11 @@ export interface RenderScene {
   cursorVisible?: boolean;
   /** Dashed guide showing where the border sits; drawn when the border is off. */
   guideRect: Rect | null;
+  /**
+   * The area divided into thirds by dashed guides, across and down, for
+   * placing things by the rule of thirds. Left out, there are none.
+   */
+  thirdsRect?: Rect | null;
   showGrid: boolean;
   /** Outline marking where the plate ends. */
   showCanvasEdge: boolean;
@@ -271,6 +276,7 @@ export function renderScene(
     drawGridLines(ctx, scene, range, geom);
   }
 
+  if (scene.thirdsRect) drawThirds(ctx, scene.thirdsRect, geom);
   if (scene.guideRect) drawGuide(ctx, scene.guideRect, geom);
   if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
@@ -659,6 +665,34 @@ function drawGuide(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
     Math.round(rect.width * geom.width),
     Math.round(rect.height * geom.height),
   );
+  ctx.setLineDash([]);
+}
+
+/**
+ * Lines a third and two thirds of the way across the area and down it.
+ * They fall where the thirds do, not on the nearest cell edge: the point
+ * is to see where the third is, and a cell either side of it can then be
+ * chosen by eye.
+ */
+function drawThirds(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
+  const left = Math.round(geom.offsetX + rect.x * geom.width) + 0.5;
+  const top = Math.round(geom.offsetY + rect.y * geom.height) + 0.5;
+  const right = Math.round(geom.offsetX + (rect.x + rect.width) * geom.width) + 0.5;
+  const bottom = Math.round(geom.offsetY + (rect.y + rect.height) * geom.height) + 0.5;
+
+  ctx.strokeStyle = CHROME.guide;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  for (const third of [1, 2]) {
+    const x = Math.round(geom.offsetX + (rect.x + (rect.width * third) / 3) * geom.width) + 0.5;
+    const y = Math.round(geom.offsetY + (rect.y + (rect.height * third) / 3) * geom.height) + 0.5;
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, bottom);
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+  }
+  ctx.stroke();
   ctx.setLineDash([]);
 }
 

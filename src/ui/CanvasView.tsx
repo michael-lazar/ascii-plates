@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { borderInterior } from "@/core/border";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
@@ -217,6 +218,15 @@ export function CanvasView(): React.ReactElement {
     // hidden and the rule went with it.
     const ruleShown = hasBorder(plate) && plate.ground.visible;
     const guide = prefs.showGuides && !ruleShown ? store.borderRect() : null;
+    // The thirds are of where the art goes: inside the border, rule or no
+    // rule, or the whole sheet when there is no room for one.
+    const border = store.borderRect();
+    const inside = border ? borderInterior(border) : null;
+    const thirds = !prefs.showGuides
+      ? null
+      : inside && inside.width > 0 && inside.height > 0
+        ? inside
+        : { x: 0, y: 0, width: plate.width, height: plate.height };
     const composited = store.composited();
 
     renderScene(
@@ -234,6 +244,7 @@ export function CanvasView(): React.ReactElement {
         cursor: state.tool === "type" ? cursor : null,
         cursorVisible: caretOnRef.current,
         guideRect: guide,
+        thirdsRect: thirds,
         showGrid: prefs.showGrid,
         showCanvasEdge: true,
         backdrop: CHROME.backdrop,
