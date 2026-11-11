@@ -1438,10 +1438,17 @@ legend {
   color: #505050;
 }
 
-/* Beside a field, in the columns it leaves free. */
+/*
+ * Beside a field, in the columns it leaves free: at the foot of the row
+ * and as tall as the field, so the text centres on the box rather than on
+ * the box and its label together.
+ */
 .color-field-help {
   grid-column: 2 / -1;
   align-self: end;
+  display: flex;
+  align-items: center;
+  min-height: 21px;
   margin: 0;
   font-size: 11px;
   line-height: 1.3;
