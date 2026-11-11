@@ -656,17 +656,33 @@ function drawCanvasEdge(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): 
   );
 }
 
-/** Dashed outline showing where the border sits when it is not drawn. */
+/**
+ * The line through the middles of a ring of cells, in pixels: where a rule
+ * drawn in box-drawing glyphs round `rect` runs, since each glyph's stroke
+ * goes down the middle of its cell.
+ */
+function midline(
+  rect: Rect,
+  geom: CellGeometry,
+): { left: number; top: number; right: number; bottom: number } {
+  return {
+    left: Math.round(geom.offsetX + (rect.x + 0.5) * geom.width) + 0.5,
+    top: Math.round(geom.offsetY + (rect.y + 0.5) * geom.height) + 0.5,
+    right: Math.round(geom.offsetX + (rect.x + rect.width - 0.5) * geom.width) + 0.5,
+    bottom: Math.round(geom.offsetY + (rect.y + rect.height - 0.5) * geom.height) + 0.5,
+  };
+}
+
+/**
+ * Dashed outline showing where the border sits when it is not drawn:
+ * through the middles of its cells, where the rule itself would run.
+ */
 function drawGuide(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
+  const { left, top, right, bottom } = midline(rect, geom);
   ctx.strokeStyle = CHROME.guide;
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]);
-  ctx.strokeRect(
-    Math.round(geom.offsetX + rect.x * geom.width) + 0.5,
-    Math.round(geom.offsetY + rect.y * geom.height) + 0.5,
-    Math.round(rect.width * geom.width),
-    Math.round(rect.height * geom.height),
-  );
+  ctx.strokeRect(left, top, right - left, bottom - top);
   ctx.setLineDash([]);
 }
 
@@ -674,13 +690,11 @@ function drawGuide(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
  * Lines a third and two thirds of the way across the area and down it.
  * They fall where the thirds do, not on the nearest cell edge: the point
  * is to see where the third is, and a cell either side of it can then be
- * chosen by eye.
+ * chosen by eye. They end on the middles of `reach`'s outer cells, so they
+ * meet the border's outline, or its rule, exactly.
  */
 function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry): void {
-  const left = Math.round(geom.offsetX + reach.x * geom.width) + 0.5;
-  const top = Math.round(geom.offsetY + reach.y * geom.height) + 0.5;
-  const right = Math.round(geom.offsetX + (reach.x + reach.width) * geom.width) + 0.5;
-  const bottom = Math.round(geom.offsetY + (reach.y + reach.height) * geom.height) + 0.5;
+  const { left, top, right, bottom } = midline(reach, geom);
 
   ctx.strokeStyle = CHROME.guide;
   ctx.lineWidth = 1;

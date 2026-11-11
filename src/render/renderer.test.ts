@@ -400,7 +400,8 @@ describe("renderScene chrome", () => {
       guideRect: { x: 1, y: 1, width: 6, height: 4 },
     });
     const guide = recorder.ops("strokeRect").find((c) => c.style === CHROME.guide);
-    expect(guide!.args).toEqual([10.5, 10.5, 60, 40]);
+    // Through the middles of the border's cells, where its rule would run.
+    expect(guide!.args).toEqual([15.5, 15.5, 50, 30]);
   });
 
   it("divides the area into thirds across and down", () => {
@@ -409,10 +410,10 @@ describe("renderScene chrome", () => {
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
     // Two verticals at columns 3 and 5, two horizontals at rows 2 and 4.
     expect(lines.map((c) => c.args)).toEqual([
-      [30.5, 0.5],
-      [10.5, 20.5],
-      [50.5, 0.5],
-      [10.5, 40.5],
+      [30.5, 5.5],
+      [15.5, 20.5],
+      [50.5, 5.5],
+      [15.5, 40.5],
     ]);
   });
 
@@ -423,29 +424,32 @@ describe("renderScene chrome", () => {
     expect(first.args[0]).toBe(Math.round(40 / 3) + 0.5);
   });
 
-  it("runs the thirds out to the reach, past the area they divide", () => {
+  it("runs the thirds out to the border's outline, through its cells' middles", () => {
     // A border at the sheet's edge: the thirds are of the inside, and the
-    // lines carry on across the border cells to meet its outline.
+    // lines carry on into the border cells as far as the outline.
+    const border = { x: 0, y: 0, width: 8, height: 5 };
     const recorder = render(createGrid(8, 5), {
-      thirds: {
-        area: { x: 1, y: 1, width: 6, height: 3 },
-        reach: { x: 0, y: 0, width: 8, height: 5 },
-      },
+      guideRect: border,
+      thirds: { area: { x: 1, y: 1, width: 6, height: 3 }, reach: border },
     });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
     const ends = recorder.ops("lineTo").filter((c) => c.style === CHROME.guide);
     expect(lines.map((c) => c.args)).toEqual([
-      [30.5, 0.5],
-      [0.5, 20.5],
-      [50.5, 0.5],
-      [0.5, 30.5],
+      [30.5, 5.5],
+      [5.5, 20.5],
+      [50.5, 5.5],
+      [5.5, 30.5],
     ]);
     expect(ends.map((c) => c.args)).toEqual([
-      [30.5, 50.5],
-      [80.5, 20.5],
-      [50.5, 50.5],
-      [80.5, 30.5],
+      [30.5, 45.5],
+      [75.5, 20.5],
+      [50.5, 45.5],
+      [75.5, 30.5],
     ]);
+
+    // And that is exactly where the outline is.
+    const [x, y, w, h] = recorder.ops("strokeRect").find((c) => c.style === CHROME.guide)!.args;
+    expect([x, y, x! + w!, y! + h!]).toEqual([5.5, 5.5, 75.5, 45.5]);
   });
 
   it("draws no thirds unless asked", () => {

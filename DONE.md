@@ -9,7 +9,9 @@ pending, so nothing here needs reading before picking something up.
 - **Guides at the thirds.** The Guides switch also draws dashed lines a
   third and two thirds of the way across and down the space inside the
   border, or the whole sheet when the border leaves no room. The lines
-  carry on across the border's own cells to meet its outline. Unlike the
+  carry on into the border's own cells and end in their middles, on the
+  outline. The outline itself moved there too, from the outer edge of
+  those cells, so it runs where the rule's glyphs would. Unlike the
   border's outline they stay while a rule is drawn, since they are about
   the picture rather than the frame. They fall where the thirds do and
   not on the nearest cell edge, so a third can land mid-cell and the cell
