@@ -104,7 +104,7 @@ import {
 } from "@/core/spline";
 import { findTheme, isBuiltInTheme, THEMES, userThemeId } from "@/core/themes";
 import { ansiToGrid, looksLikeAnsi, textToGrid } from "@/core/transfer";
-import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
+import { firstGrapheme, graphemeWidth, setAmbiguousWidth, toGraphemes } from "@/core/unicode";
 import {
   clampFont,
   clampZoom,
@@ -209,6 +209,10 @@ export class EditorStore {
   };
 
   private emit(): void {
+    // Before anyone looks: how wide an ambiguous character is belongs to
+    // the plate on screen, and every width worked out from here on is
+    // worked out for it.
+    setAmbiguousWidth(this.state.plate.font.ambiguousWidth);
     for (const listener of this.listeners) listener();
   }
 
@@ -1328,15 +1332,32 @@ export class EditorStore {
    * like the theme -- a view-level choice that is trivial to change back.
    */
   setFont(patch: Partial<FontSpec>): void {
+    // The ambiguous width is the one part of the font that moves the art,
+    // so it only changes through setAmbiguousWidth, which moves it too.
+    const { ambiguousWidth } = this.state.plate.font;
     this.restructureShallow(() => ({
       ...this.state.plate,
-      font: clampFont({ ...this.state.plate.font, ...patch }),
+      font: clampFont({ ...this.state.plate.font, ...patch, ambiguousWidth }),
     }));
+  }
+
+  /**
+   * How many columns an ambiguous character takes on this plate, with the
+   * art laid out again to match. An undo step, since it moves characters.
+   */
+  setAmbiguousWidth(width: 1 | 2): void {
+    this.restructure(() => ops.setAmbiguousWidth(this.state.history, this.state.plate, width));
+  }
+
+  /** How many characters setAmbiguousWidth would lose, for the question before it. */
+  ambiguousWidthLosses(width: 1 | 2): number {
+    return ops.ambiguousWidthLosses(this.state.plate, width);
   }
 
   /** Back to the font a new plate starts with. */
   resetFont(): void {
     this.setFont(this.state.prefs.font);
+    this.setAmbiguousWidth(this.state.prefs.font.ambiguousWidth);
   }
 
   /**

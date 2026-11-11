@@ -7,7 +7,18 @@
 
 import type { Rect } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { clearCell, copyRegion, EMPTY } from "@/core/grid";
+import {
+  type Cell,
+  cellWidth,
+  clearCell,
+  copyRegion,
+  createGrid,
+  EMPTY,
+  type Grid,
+  getCell,
+  setCell,
+  WIDE_CONT,
+} from "@/core/grid";
 import { commitSnapshot, type History } from "@/core/history";
 import {
   cloneLayer,
@@ -29,6 +40,7 @@ import {
 } from "@/core/plate";
 import { translateReference } from "@/core/reference";
 import { translateSpline } from "@/core/spline";
+import { withAmbiguousWidth } from "@/core/unicode";
 
 export function clampDimension(value: number): number {
   if (!Number.isFinite(value)) return MIN_DIMENSION;
@@ -323,4 +335,65 @@ export function invertLayerMask(history: History, plate: Plate, id: LayerId): Pl
   if (!layer?.mask) return plate;
   const inverted = Uint8Array.from(layer.mask, (v) => (v ? 0 : 1));
   return setLayerMask(history, plate, id, inverted);
+}
+
+/**
+ * A grid laid out again with ambiguous characters at a new width.
+ *
+ * Each row is walked left to right and every grapheme put back where it
+ * was. One that has become two columns wide takes the column to its right,
+ * and whatever was there is lost -- counted, so the change can be weighed
+ * before it is made. One that no longer fits, in the last column, is lost
+ * too. One that has become narrow leaves its old right half as an empty
+ * cell in the same colours, so a painted background does not lose a
+ * column.
+ */
+export function relayAmbiguous(grid: Grid, width: 1 | 2): { grid: Grid; lost: number } {
+  return withAmbiguousWidth(width, () => {
+    const out = createGrid(grid.width, grid.height);
+    let lost = 0;
+    for (let y = 0; y < grid.height; y++) {
+      let covered = -1;
+      for (let x = 0; x < grid.width; x++) {
+        const cell = getCell(grid, x, y);
+        if (x <= covered) {
+          if (cell.char !== EMPTY && cell.char !== WIDE_CONT) lost++;
+          continue;
+        }
+        if (cell.char === WIDE_CONT) {
+          const blank: Cell = { char: EMPTY, fg: cell.fg, bg: cell.bg };
+          setCell(out, x, y, blank);
+          continue;
+        }
+        if (!setCell(out, x, y, cell)) {
+          lost++;
+          continue;
+        }
+        covered = x + cellWidth(cell.char) - 1;
+      }
+    }
+    return { grid: out, lost };
+  });
+}
+
+/** How many characters on the plate's layers a change of ambiguous width would lose. */
+export function ambiguousWidthLosses(plate: Plate, width: 1 | 2): number {
+  if (width === plate.font.ambiguousWidth) return 0;
+  return plate.layers.reduce((total, layer) => total + relayAmbiguous(layer.grid, width).lost, 0);
+}
+
+/**
+ * Change how many columns ambiguous characters take, and lay every layer
+ * out again to match. One undo step puts the setting and the art back
+ * together.
+ */
+export function setAmbiguousWidth(history: History, plate: Plate, width: 1 | 2): Plate {
+  if (width === plate.font.ambiguousWidth) return plate;
+  return commitSnapshot(history, plate, "Ambiguous width", (draft) => {
+    draft.font = { ...draft.font, ambiguousWidth: width };
+    draft.layers = draft.layers.map((layer) => ({
+      ...layer,
+      grid: relayAmbiguous(layer.grid, width).grid,
+    }));
+  });
 }

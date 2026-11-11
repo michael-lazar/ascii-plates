@@ -4,6 +4,7 @@ import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
 import { activeLayer, MAX_SWATCHES, plateTheme } from "@/core/plate";
 import { getTheme, themeStatus, userThemeId } from "@/core/themes";
+import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { EditorStore } from "@/state/store";
 import { styleDef } from "@/state/types";
 
@@ -489,5 +490,53 @@ describe("pasting text", () => {
       bg: 208,
       style: STYLE_BOLD,
     });
+  });
+});
+
+describe("ambiguous width", () => {
+  function layerRow(store: EditorStore): string {
+    const grid = activeLayer(store.getState().plate).grid;
+    return Array.from({ length: grid.width }, (_, x) => getCell(grid, x, 0).char || ".").join("");
+  }
+
+  it("follows the plate on screen", () => {
+    const store = setup();
+    setAmbiguousWidth(2);
+    store.newDocument();
+    expect(getAmbiguousWidth()).toBe(1);
+
+    store.setAmbiguousWidth(2);
+    expect(getAmbiguousWidth()).toBe(2);
+    store.undo();
+    expect(getAmbiguousWidth()).toBe(1);
+  });
+
+  it("lays the art out again, and undoes as one step", () => {
+    const store = setup(4, 1);
+    store.setCursor(0, 0);
+    store.typeText("─x");
+    expect(store.ambiguousWidthLosses(2)).toBe(1);
+
+    store.setAmbiguousWidth(2);
+    expect(store.getState().plate.font.ambiguousWidth).toBe(2);
+    expect(layerRow(store)).toBe("─\u0000..");
+
+    store.undo();
+    expect(store.getState().plate.font.ambiguousWidth).toBe(1);
+    expect(layerRow(store)).toBe("─x..");
+  });
+
+  it("is left alone by the rest of the font", () => {
+    const store = setup();
+    store.setAmbiguousWidth(2);
+    store.setFont({ size: 20, ambiguousWidth: 1 });
+    expect(store.getState().plate.font.ambiguousWidth).toBe(2);
+  });
+
+  it("goes back to the preference with the rest of the font on Reset", () => {
+    const store = setup();
+    store.setAmbiguousWidth(2);
+    store.resetFont();
+    expect(store.getState().plate.font.ambiguousWidth).toBe(1);
   });
 });

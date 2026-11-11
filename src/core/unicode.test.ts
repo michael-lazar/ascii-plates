@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { firstGrapheme, graphemeWidth, stringWidth, toGraphemes } from "@/core/unicode";
+import {
+  firstGrapheme,
+  getAmbiguousWidth,
+  graphemeWidth,
+  isAmbiguousCodePoint,
+  stringWidth,
+  toGraphemes,
+  withAmbiguousWidth,
+} from "@/core/unicode";
 
 describe("graphemeWidth", () => {
   it("treats ascii and latin as single width", () => {
@@ -78,5 +86,37 @@ describe("firstGrapheme", () => {
     expect(firstGrapheme("abc")).toBe("a");
     expect(firstGrapheme("\u{1f468}‍\u{1f469}x")).toBe("\u{1f468}‍\u{1f469}");
     expect(firstGrapheme("")).toBe("");
+  });
+});
+
+describe("ambiguous width", () => {
+  it("knows the characters Unicode leaves to the context", () => {
+    for (const char of ["─", "▒", "○", "→", "°", "Ω", "①"]) {
+      expect(isAmbiguousCodePoint(char.codePointAt(0)!)).toBe(true);
+    }
+    for (const char of ["a", "漢", "\u0301", "\ue000"]) {
+      expect(isAmbiguousCodePoint(char.codePointAt(0)!)).toBe(false);
+    }
+  });
+
+  it("takes one column unless told otherwise", () => {
+    expect(getAmbiguousWidth()).toBe(1);
+    expect(graphemeWidth("─")).toBe(1);
+  });
+
+  it("takes two where ambiguous characters are wide, and goes back after", () => {
+    withAmbiguousWidth(2, () => {
+      expect(graphemeWidth("─")).toBe(2);
+      expect(stringWidth("┌──┐")).toBe(8);
+    });
+    expect(graphemeWidth("─")).toBe(1);
+  });
+
+  it("changes nothing that is not ambiguous", () => {
+    withAmbiguousWidth(2, () => {
+      expect(graphemeWidth("a")).toBe(1);
+      expect(graphemeWidth("漢")).toBe(2);
+      expect(graphemeWidth("\u2764\ufe0e")).toBe(1);
+    });
   });
 });

@@ -282,13 +282,29 @@ function textField(plate: Plate): { x: number; width: number } {
  */
 const GROUND_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
 
+/**
+ * Draw the frame, a row at a time.
+ *
+ * Where ambiguous characters are two columns wide, so is every box-drawing
+ * glyph, and the frame is laid the way a terminal would lay it: each glyph
+ * covers two columns and the next starts after it. A glyph on the right
+ * edge starts one column in, so it still ends on the edge -- and on a
+ * frame of odd width that leaves one column of the top and bottom rules
+ * open, as it would in the terminal.
+ */
 function drawBorder(plate: Plate, overlay: Grid, rect: Rect): void {
   const style = getBorderStyle(plate.border.styleId);
+  const right = rect.x + rect.width - 1;
   for (let y = rect.y; y < rect.y + rect.height; y++) {
-    for (let x = rect.x; x < rect.x + rect.width; x++) {
+    let covered = -1;
+    for (let x = rect.x; x <= right; x++) {
       const glyph = borderGlyphAt(rect, style, x, y);
       if (glyph === null) continue;
-      setCell(overlay, x, y, { char: glyph, ...GROUND_INK });
+      const width = graphemeWidth(glyph);
+      if (width === 2 && x === right - 1) continue; // the edge's glyph takes this column
+      if (x <= covered && !(width === 2 && x === right)) continue;
+      const at = width === 2 && x === right ? Math.max(rect.x, right - 1) : x;
+      if (setCell(overlay, at, y, { char: glyph, ...GROUND_INK })) covered = at + width - 1;
     }
   }
 }

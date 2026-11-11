@@ -16,7 +16,13 @@ import {
 } from "@/render/preview";
 import { type Canvas2D, CHROME } from "@/render/renderer";
 
-const METRICS = measureCell({ family: "monospace", size: 16, letterSpacing: 0, lineHeight: 1.2 });
+const METRICS = measureCell({
+  family: "monospace",
+  size: 16,
+  letterSpacing: 0,
+  lineHeight: 1.2,
+  ambiguousWidth: 1,
+});
 
 /** Records the marks a preview makes, so it can be drawn without a DOM. */
 class Recorder implements Canvas2D {

@@ -4,8 +4,11 @@
  * A plate cell holds exactly one grapheme cluster, which occupies either one
  * or two columns. Width follows the usual terminal convention: East Asian
  * Wide/Fullwidth and emoji-presentation characters take two columns,
- * everything else takes one.
+ * everything else takes one -- except the East Asian Ambiguous characters,
+ * which take whichever the open plate's font says (see `setAmbiguousWidth`).
  */
+
+import { AMBIGUOUS_RANGES } from "@/core/ambiguous";
 
 /** Ranges with East Asian Width W or F, plus default-emoji-presentation. */
 // biome-ignore format: tabular data reads better unwrapped
@@ -93,6 +96,41 @@ export function isWideCodePoint(cp: number): boolean {
   return inRanges(cp, WIDE_RANGES);
 }
 
+/** True for a code point whose width Unicode leaves to the context: one column or two. */
+export function isAmbiguousCodePoint(cp: number): boolean {
+  return inRanges(cp, AMBIGUOUS_RANGES);
+}
+
+/**
+ * How many columns an ambiguous character takes.
+ *
+ * One setting for the whole app rather than an argument through every
+ * function that lays a character down, because the app has one plate
+ * open and the plate's font decides it. The store sets it from the plate
+ * every time the plate changes, before anything draws; a caller laying out
+ * some other plate wraps the work in `withAmbiguousWidth`.
+ */
+let ambiguousWidth: 1 | 2 = 1;
+
+export function setAmbiguousWidth(width: 1 | 2): void {
+  ambiguousWidth = width;
+}
+
+export function getAmbiguousWidth(): 1 | 2 {
+  return ambiguousWidth;
+}
+
+/** Run `fn` with ambiguous characters taking `width` columns, then put the setting back. */
+export function withAmbiguousWidth<T>(width: 1 | 2, fn: () => T): T {
+  const before = ambiguousWidth;
+  ambiguousWidth = width;
+  try {
+    return fn();
+  } finally {
+    ambiguousWidth = before;
+  }
+}
+
 /** True for a lone code point that does not advance the cursor at all. */
 export function isZeroWidthCodePoint(cp: number): boolean {
   return inRanges(cp, ZERO_WIDTH_RANGES);
@@ -115,7 +153,8 @@ export function graphemeWidth(grapheme: string): 1 | 2 {
   if (grapheme.includes(VARIATION_SELECTOR_16)) return 2;
   if (grapheme.includes(VARIATION_SELECTOR_15)) return 1;
 
-  return isWideCodePoint(first) ? 2 : 1;
+  if (isWideCodePoint(first)) return 2;
+  return isAmbiguousCodePoint(first) ? ambiguousWidth : 1;
 }
 
 const segmenter =

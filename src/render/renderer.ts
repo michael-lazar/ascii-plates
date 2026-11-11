@@ -362,8 +362,10 @@ export function fillBlockGlyph(
 ): boolean {
   const rects = blockRects(char);
   if (!rects) return false;
+  // Where ambiguous characters are wide, a block covers both its columns.
+  const span = cellWidth(char);
   for (const [rx, ry, rw, rh] of rects) {
-    const [left, width] = snapX(geom, x + rx, x + rx + rw);
+    const [left, width] = snapX(geom, x + rx * span, x + (rx + rw) * span);
     const [top, height] = snapY(geom, y + ry, y + ry + rh);
     ctx.fillRect(left, top, width, height);
   }

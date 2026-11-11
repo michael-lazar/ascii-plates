@@ -381,6 +381,33 @@ describe("DocumentPanel", () => {
       expect(screen.getByLabelText("Font family")).toHaveValue("Iosevka Term");
     });
 
+    it("makes ambiguous characters wide straight away when nothing is in the way", async () => {
+      const { store, user } = renderUI(<DocumentPanel />);
+
+      await user.selectOptions(screen.getByLabelText("Ambiguous"), "Wide (2 cells)");
+
+      expect(store.getState().plate.font.ambiguousWidth).toBe(2);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("asks first when making them wide would overwrite something", async () => {
+      const { store, user } = renderUI(<DocumentPanel />);
+      store.setCursor(0, 0);
+      store.typeText("─x");
+
+      await user.selectOptions(screen.getByLabelText("Ambiguous"), "Wide (2 cells)");
+
+      const dialog = screen.getByRole("dialog", { name: "Ambiguous Width" });
+      expect(dialog).toHaveTextContent("overwrites 1 character");
+      await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      expect(store.getState().plate.font.ambiguousWidth).toBe(1);
+
+      await user.selectOptions(screen.getByLabelText("Ambiguous"), "Wide (2 cells)");
+      await user.click(screen.getByRole("button", { name: "Change" }));
+      expect(store.getState().plate.font.ambiguousWidth).toBe(2);
+      expect(screen.getByLabelText("Ambiguous")).toHaveValue("2");
+    });
+
     it("shows no refresh button when the browser cannot list fonts", () => {
       renderUI(<DocumentPanel />);
 

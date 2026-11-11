@@ -16,6 +16,7 @@ import {
 } from "@/core/plate";
 import { createSpline, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
+import { withAmbiguousWidth } from "@/core/unicode";
 
 /** Compact row dump: "." for empty, ">" for a continuation cell. */
 function row(grid: Grid, y: number): string {
@@ -178,6 +179,24 @@ describe("buildOverlay", () => {
     plate.title.text = "T";
     // Row 1 is the last row above the border on row 2.
     expect(dump(buildOverlay(plate))[1]).toBe("...T....");
+  });
+});
+
+describe("a border where ambiguous characters are wide", () => {
+  it("lays each glyph across two columns, the right edge ending on the edge", () => {
+    expect(withAmbiguousWidth(2, () => dump(buildOverlay(smallPlate())))).toEqual([
+      "........",
+      ".┌>─>┐>.",
+      ".│>..│>.",
+      ".└>─>┘>.",
+      "........",
+    ]);
+  });
+
+  it("leaves a column of the rules open on a frame of odd width", () => {
+    const plate = createPlate(9, 3);
+    plate.border.inset = { x: 1, y: 0 };
+    expect(withAmbiguousWidth(2, () => dump(buildOverlay(plate)))[0]).toBe(".┌>─>.┐>.");
   });
 });
 

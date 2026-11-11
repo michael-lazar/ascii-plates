@@ -51,7 +51,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 6;
+export const FORMAT_VERSION = 7;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -245,6 +245,8 @@ function deserializeFont(raw: unknown): FontSpec {
     size: asNumber(obj.size, DEFAULT_FONT.size),
     letterSpacing: asNumber(obj.letterSpacing, DEFAULT_FONT.letterSpacing),
     lineHeight: asNumber(obj.lineHeight, DEFAULT_FONT.lineHeight),
+    // Absent before version 7, when ambiguous characters were always narrow.
+    ambiguousWidth: obj.ambiguousWidth === 2 ? 2 : 1,
   });
 }
 

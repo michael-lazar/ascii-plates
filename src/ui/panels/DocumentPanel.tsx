@@ -11,6 +11,7 @@
  * hides a thing and the group that edits it are called the same thing.
  */
 
+import { useState } from "react";
 import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
 import { MAX_DIMENSION, MIN_DIMENSION, plateTheme } from "@/core/plate";
 import {
@@ -24,6 +25,7 @@ import {
 import { ColorChooser } from "@/ui/ColorChooser";
 import { useEditor, useStore } from "@/ui/hooks";
 import { REFRESH_ICON } from "@/ui/icons";
+import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
 import { useSystemFonts } from "@/ui/useSystemFonts";
@@ -41,6 +43,7 @@ export function DocumentPanel(): React.ReactElement {
   // it: before the list has arrived, and when this machine does not have
   // it -- which is worth saying, since the plate is drawn in the default.
   const missing = status === "ready" && !families.includes(font.family);
+  const [pendingWidth, setPendingWidth] = useState<1 | 2 | null>(null);
   const showOwn = status !== "ready" || missing;
 
   return (
@@ -147,6 +150,27 @@ export function DocumentPanel(): React.ReactElement {
               store.setFont({ lineHeight });
             }}
           />
+        </div>
+
+        <div className="row">
+          <label className="row-label" htmlFor="font-ambiguous-width">
+            Ambiguous
+          </label>
+          <select
+            id="font-ambiguous-width"
+            className="grow"
+            title="How many cells a character Unicode marks as ambiguous width takes, such as ─ ░ ○ → °. Wide matches a terminal set to treat them as wide."
+            value={font.ambiguousWidth}
+            onChange={(event) => {
+              const width = event.target.value === "2" ? 2 : 1;
+              // Asked first only when the change would cost something.
+              if (store.ambiguousWidthLosses(width) > 0) setPendingWidth(width);
+              else store.setAmbiguousWidth(width);
+            }}
+          >
+            <option value={1}>Narrow (1 cell)</option>
+            <option value={2}>Wide (2 cells)</option>
+          </select>
         </div>
 
         {/*
@@ -323,6 +347,55 @@ export function DocumentPanel(): React.ReactElement {
           />
         </div>
       </fieldset>
+      {pendingWidth === null ? null : (
+        <AmbiguousWidthDialog
+          width={pendingWidth}
+          losses={store.ambiguousWidthLosses(pendingWidth)}
+          onClose={() => {
+            setPendingWidth(null);
+          }}
+        />
+      )}
     </Panel>
+  );
+}
+
+interface AmbiguousWidthDialogProps {
+  width: 1 | 2;
+  /** How many characters the change would overwrite or push off the edge. */
+  losses: number;
+  onClose: () => void;
+}
+
+/** The question before a change of ambiguous width that would lose characters. */
+function AmbiguousWidthDialog({
+  width,
+  losses,
+  onClose,
+}: AmbiguousWidthDialogProps): React.ReactElement {
+  const store = useStore();
+  return (
+    <Modal
+      title="Ambiguous Width"
+      onClose={onClose}
+      onSubmit={() => {
+        store.setAmbiguousWidth(width);
+        onClose();
+      }}
+    >
+      <p className="modal-note">
+        Making ambiguous characters {width === 2 ? "two cells wide" : "one cell wide"} overwrites{" "}
+        {losses === 1 ? "1 character" : `${losses} characters`} next to them. You can undo it.
+      </p>
+      <div className="row modal-actions">
+        <button type="submit" className="grow">
+          Change
+        </button>
+        {/* biome-ignore lint/a11y/noAutofocus: the safe answer is the one under the hand */}
+        <button type="button" className="grow" autoFocus onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
   );
 }

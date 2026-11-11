@@ -14,6 +14,12 @@ export interface FontSpec {
   letterSpacing: number;
   /** Cell height as a multiple of the font size. */
   lineHeight: number;
+  /**
+   * Columns an East Asian Ambiguous character takes: 1 as in a Western
+   * terminal, 2 as in an East Asian one. Box drawing, the shades and most
+   * geometric shapes are ambiguous, so this decides how a frame is laid.
+   */
+  ambiguousWidth: 1 | 2;
 }
 
 export interface CellMetrics {
@@ -43,6 +49,7 @@ export const DEFAULT_FONT: FontSpec = {
   size: 16,
   letterSpacing: 0,
   lineHeight: 1.2,
+  ambiguousWidth: 1,
 };
 
 export const MIN_FONT_SIZE = 6;
@@ -286,6 +293,7 @@ export function clampFont(font: FontSpec): FontSpec {
     size: clamp(font.size, MIN_FONT_SIZE, MAX_FONT_SIZE),
     letterSpacing: clamp(font.letterSpacing, MIN_LETTER_SPACING, MAX_LETTER_SPACING),
     lineHeight: clamp(font.lineHeight, MIN_LINE_HEIGHT, MAX_LINE_HEIGHT),
+    ambiguousWidth: font.ambiguousWidth === 2 ? 2 : 1,
   };
 }
 

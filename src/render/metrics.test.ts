@@ -123,7 +123,13 @@ describe("measureCell", () => {
 
 describe("clampFont", () => {
   it("clamps each dimension into range", () => {
-    const font = clampFont({ family: "x", size: 500, letterSpacing: -99, lineHeight: 99 });
+    const font = clampFont({
+      family: "x",
+      size: 500,
+      letterSpacing: -99,
+      lineHeight: 99,
+      ambiguousWidth: 1,
+    });
     expect(font.size).toBe(96);
     expect(font.letterSpacing).toBe(-4);
     expect(font.lineHeight).toBe(3);
@@ -212,20 +218,29 @@ describe("zoomAt", () => {
 
 describe("centerViewport", () => {
   it("centres the grid in the view", () => {
-    const metrics = measureCell({ ...DEFAULT_FONT, size: 10, lineHeight: 1 }, measurer(10));
+    const metrics = measureCell(
+      { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1 },
+      measurer(10),
+    );
     const viewport = centerViewport(10, 10, metrics, 1, 300, 200);
     expect(viewport.offsetX).toBe(100);
     expect(viewport.offsetY).toBe(50);
   });
 
   it("allows a negative offset when the grid is larger than the view", () => {
-    const metrics = measureCell({ ...DEFAULT_FONT, size: 10, lineHeight: 1 }, measurer(10));
+    const metrics = measureCell(
+      { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1 },
+      measurer(10),
+    );
     expect(centerViewport(100, 1, metrics, 1, 200, 200).offsetX).toBe(-400);
   });
 });
 
 describe("fitZoom", () => {
-  const metrics = measureCell({ ...DEFAULT_FONT, size: 10, lineHeight: 1 }, measurer(10));
+  const metrics = measureCell(
+    { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1 },
+    measurer(10),
+  );
 
   it("picks the zoom that makes the grid fit with margin", () => {
     // 10 cells * 10px = 100px of content; 100px of usable width after margins.

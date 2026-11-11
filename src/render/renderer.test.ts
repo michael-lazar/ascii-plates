@@ -11,6 +11,7 @@ import {
 } from "@/core/grid";
 import { rectSelection, selectionFromMask } from "@/core/selection";
 import { getTheme } from "@/core/themes";
+import { withAmbiguousWidth } from "@/core/unicode";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
   CARET_WIDTH,
@@ -107,7 +108,7 @@ class Recorder implements Canvas2D {
 
 const MEASURER: TextMeasurer = { font: "", measureText: () => ({ width: 10 }) };
 const METRICS = measureCell(
-  { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1 },
+  { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1, ambiguousWidth: 1 },
   MEASURER,
 );
 const THEME = getTheme("vga");
@@ -511,7 +512,7 @@ describe("renderScene background seams", () => {
       for (let x = 0; x < 3; x++) setCell(grid, x, y, { char: "", fg: 0, bg: 1 });
     }
     const metrics = measureCell(
-      { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1.15 },
+      { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1.15, ambiguousWidth: 1 },
       MEASURER,
     );
     const recorder = render(grid, { metrics, viewport: { zoom: 1, offsetX: 0.5, offsetY: 0.5 } });
@@ -639,7 +640,7 @@ describe("renderScene selection", () => {
 describe("renderScene seams", () => {
   /** Fractional in both axes, which is what every real font gives. */
   const ODD = measureCell(
-    { family: "mono", size: 16, letterSpacing: 0, lineHeight: 1.2 },
+    { family: "mono", size: 16, letterSpacing: 0, lineHeight: 1.2, ambiguousWidth: 1 },
     { font: "", measureText: () => ({ width: 9.6328125 }) },
   );
 
@@ -670,6 +671,17 @@ describe("renderScene seams", () => {
 
     expect(recorder.glyphs()).toHaveLength(0);
     expect(glyphFills(recorder)).toHaveLength(2);
+  });
+
+  it("stretches a block across both columns where ambiguous characters are wide", () => {
+    const fills = withAmbiguousWidth(2, () => {
+      const grid = createGrid(4, 1);
+      setCell(grid, 0, 0, { char: "█", fg: 0, bg: -1 });
+      return glyphFills(render(grid, { metrics: ODD }));
+    });
+
+    expect(fills).toHaveLength(1);
+    expect(fills[0]!.args[2]).toBeCloseTo(2 * ODD.cellWidth, 0);
   });
 
   it("still sets an ordinary character as text", () => {

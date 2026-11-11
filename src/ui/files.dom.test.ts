@@ -27,7 +27,13 @@ import {
   savePlate,
 } from "@/ui/files";
 
-const FONT = { family: "monospace", size: 12, letterSpacing: 0, lineHeight: 1.2 };
+const FONT = {
+  family: "monospace",
+  size: 12,
+  letterSpacing: 0,
+  lineHeight: 1.2,
+  ambiguousWidth: 1 as const,
+};
 
 /**
  * Replace document.createElement.

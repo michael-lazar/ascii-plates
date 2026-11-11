@@ -30,6 +30,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "check:all": "npm run check && npm run test:e2e",
     "generate:characters": "node scripts/generate-characters.ts",
+    "generate:ambiguous": "node scripts/generate-ambiguous.ts",
     "generate:icon": "node scripts/generate-icon.mjs",
     "electron:dev": "npm run build:electron && VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
     "electron:start": "npm run build && npm run build:electron && electron .",

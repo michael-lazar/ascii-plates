@@ -320,6 +320,15 @@ starts in whatever font the system draws `monospace` in, under that font's
 real name. A plate whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
+_Ambiguous_ sets how many cells a character Unicode lists as ambiguous
+width takes -- most box drawing, the block elements, `○ ● → °`, Greek and
+Cyrillic letters. Narrow (one cell) matches a Western terminal; Wide (two)
+matches an East Asian one, or any terminal told to treat them as wide.
+Changing it lays the art out again, asks first if that would overwrite
+anything, and is one step to undo. Text export is unchanged: a Wide plate
+only lines up in a terminal set the same way. The table comes from the
+Unicode Character Database; regenerate it with `npm run generate:ambiguous`.
+
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker

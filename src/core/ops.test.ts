@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { EMPTY, getCell, STYLE_BOLD, setCell } from "@/core/grid";
+import { createGrid, EMPTY, type Grid, getCell, STYLE_BOLD, setCell, WIDE_CONT } from "@/core/grid";
 import { createHistory, type History, redo, undo } from "@/core/history";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   addLayer,
+  ambiguousWidthLosses,
   clampDimension,
   clearMargin,
   cropPlate,
@@ -14,9 +15,11 @@ import {
   invertLayerMask,
   mergeLayerDown,
   moveLayer,
+  relayAmbiguous,
   removeLayer,
   renameLayer,
   resizePlate,
+  setAmbiguousWidth,
   setLayerLocked,
   setLayerMask,
   setLayerMaskEnabled,
@@ -24,6 +27,7 @@ import {
 } from "@/core/ops";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
 import { createSpline, splinePoint } from "@/core/spline";
+import { withAmbiguousWidth } from "@/core/unicode";
 
 function setup(width = 6, height = 4): { plate: Plate; history: History } {
   const plate = createPlate(width, height);
@@ -464,5 +468,69 @@ describe("layer masks", () => {
   it("ignores an unknown layer", () => {
     const { plate, history } = setup(4, 1);
     expect(setLayerMask(history, plate, "nope", new Uint8Array(4))).toBe(plate);
+  });
+});
+
+describe("ambiguous width", () => {
+  /** One row, written at the narrow width. */
+  function rowOf(text: string, width = text.length): Grid {
+    const grid = createGrid(width, 1);
+    [...text].forEach((char, x) => {
+      if (char !== ".") setCell(grid, x, 0, { char, fg: 1, bg: 2 });
+    });
+    return grid;
+  }
+
+  function chars(grid: Grid): string {
+    return grid.chars.map((c) => (c === EMPTY ? "." : c === WIDE_CONT ? ">" : c)).join("");
+  }
+
+  it("widens an ambiguous character into the empty column after it", () => {
+    const { grid, lost } = relayAmbiguous(rowOf("─.x."), 2);
+    expect(chars(grid)).toBe("─>x.");
+    expect(lost).toBe(0);
+  });
+
+  it("counts what a widened character covers", () => {
+    const { grid, lost } = relayAmbiguous(rowOf("─x─y"), 2);
+    expect(chars(grid)).toBe("─>─>");
+    expect(lost).toBe(2);
+  });
+
+  it("counts one that no longer fits in the last column", () => {
+    const { grid, lost } = relayAmbiguous(rowOf("ab─"), 2);
+    expect(chars(grid)).toBe("ab.");
+    expect(lost).toBe(1);
+  });
+
+  it("leaves a narrowed character's old right half empty, in its colours", () => {
+    const wide = withAmbiguousWidth(2, () => rowOf("─.", 2));
+    expect(chars(wide)).toBe("─>");
+
+    const { grid, lost } = relayAmbiguous(wide, 1);
+    expect(chars(grid)).toBe("─.");
+    expect(getCell(grid, 1, 0).bg).toBe(2);
+    expect(lost).toBe(0);
+  });
+
+  it("changes the setting and every layer in one undo step", () => {
+    const { plate, history } = setup(4, 1);
+    setCell(activeLayer(plate).grid, 0, 0, { char: "─", fg: 1, bg: 2 });
+    setCell(activeLayer(plate).grid, 1, 0, { char: "x", fg: 1, bg: 2 });
+    expect(ambiguousWidthLosses(plate, 2)).toBe(1);
+
+    const wide = setAmbiguousWidth(history, plate, 2);
+    expect(wide.font.ambiguousWidth).toBe(2);
+    expect(chars(activeLayer(wide).grid)).toBe("─>..");
+
+    const back = undo(history, wide)!;
+    expect(back.font.ambiguousWidth).toBe(1);
+    expect(chars(activeLayer(back).grid)).toBe("─x..");
+  });
+
+  it("does nothing when the width is already the one asked for", () => {
+    const { plate, history } = setup();
+    expect(setAmbiguousWidth(history, plate, 1)).toBe(plate);
+    expect(ambiguousWidthLosses(plate, 1)).toBe(0);
   });
 });

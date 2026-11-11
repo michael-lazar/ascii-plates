@@ -19,7 +19,13 @@ function richPlate(): Plate {
   plate.border = { styleId: "double", inset: { x: 2, y: 1 } };
   plate.title = { text: "The Fall of Troy" };
   plate.caption = { text: "Plate I" };
-  plate.font = { family: "IBM Plex Mono", size: 18, letterSpacing: 0.5, lineHeight: 1.4 };
+  plate.font = {
+    family: "IBM Plex Mono",
+    size: 18,
+    letterSpacing: 0.5,
+    lineHeight: 1.4,
+    ambiguousWidth: 1,
+  };
 
   setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 5, bg: 6 });
   setCell(activeLayer(plate).grid, 4, 2, { char: "\u{1f30a}", fg: 2, bg: COLOR_INHERIT });
@@ -45,7 +51,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(6);
+    expect(doc.version).toBe(7);
     expect(doc.width).toBe(4);
   });
 
@@ -333,7 +339,23 @@ describe("a saved font", () => {
     const out = deserializePlate(
       '{"format":"ascii-plates","version":3,"font":{"family":"Menlo","size":9999,"letterSpacing":-99,"lineHeight":0}}',
     );
-    expect(out.font).toEqual({ family: "Menlo", size: 96, letterSpacing: -4, lineHeight: 0.6 });
+    expect(out.font).toEqual({
+      family: "Menlo",
+      size: 96,
+      letterSpacing: -4,
+      lineHeight: 0.6,
+      ambiguousWidth: 1,
+    });
+  });
+
+  it("keeps its ambiguous width, and reads a file from before it as narrow", () => {
+    const wide = { ...createPlate(4, 2) };
+    wide.font = { ...wide.font, ambiguousWidth: 2 };
+    expect(deserializePlate(serializePlate(wide)).font.ambiguousWidth).toBe(2);
+    expect(
+      deserializePlate('{"format":"ascii-plates","version":6,"font":{"family":"Menlo"}}').font
+        .ambiguousWidth,
+    ).toBe(1);
   });
 
   it("takes the built-in font where the file has none", () => {
