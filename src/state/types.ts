@@ -399,6 +399,16 @@ export interface Preferences {
   activeHotkeySetId: string;
   recentChars: string[];
   /**
+   * Whether the character picker lists glyphs the plate's font lacks but
+   * another installed font can draw, under a Fallback heading.
+   */
+  showFallbackGlyphs: boolean;
+  /**
+   * The skin tone the picker shows emoji in, as an index into SKIN_TONES,
+   * or null for the default yellow.
+   */
+  skinTone: number | null;
+  /**
    * The themes saved from a plate's palette, after the built-in ones.
    *
    * Here rather than with a document because a theme is what several

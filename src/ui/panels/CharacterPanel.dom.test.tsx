@@ -4,22 +4,55 @@ import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import { STYLE_ITALIC, STYLE_STRIKE } from "@/core/grid";
 import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
+import { installFontFile } from "@/test/fontFile";
 import { resizeObserved } from "@/test/setup";
-import { drawAnywhere, installGlyphCanvas, layerCharAt, renderUI } from "@/test/utils";
+import {
+  drawAnywhere,
+  installDesktopBridge,
+  installGlyphCanvas,
+  layerCharAt,
+  renderUI,
+} from "@/test/utils";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 
-/** The catalogue loads asynchronously; wait for the count to replace "Loading". */
+/** The catalogue loads asynchronously; wait for the grid's first heading. */
 async function whenLoaded(): Promise<void> {
   await waitFor(() => {
-    expect(screen.getByText(/characters?$/)).toBeInTheDocument();
+    expect(document.querySelector(".char-line-head")).not.toBeNull();
   });
 }
 
-/** The scrolling grid of character buttons. */
+/** The scrolling grid. */
 function grid(): ReturnType<typeof within> {
-  const cell = screen.queryAllByRole("button").find((b) => b.className === "char-cell");
-  return within((cell?.parentElement ?? document.body) as HTMLElement);
+  return within(document.querySelector(".char-grid") as HTMLElement);
 }
+
+/** The characters in the grid, in order. */
+function cells(): string[] {
+  return [...document.querySelectorAll(".char-cell")].map((c) => c.textContent ?? "");
+}
+
+/** The headings, block labels and empty notices, in order, as kind:text. */
+function lines(): string[] {
+  return [
+    ...document.querySelectorAll(".char-line-head, .char-line-section, .char-line-empty"),
+  ].map((line) => `${line.className.replace("char-line char-line-", "")}:${line.textContent}`);
+}
+
+/** Make the plate's font one whose character map holds `runs`, and nothing else. */
+async function plateFont(
+  store: ReturnType<typeof renderUI>["store"],
+  runs: Array<[number, number]>,
+): Promise<void> {
+  installFontFile("Test Mono", runs);
+  store.setFont({ family: "Test Mono" });
+  await waitFor(() => {
+    expect(lines()[0]).toBe("head:Test Mono");
+  });
+}
+
+const BASIC_LATIN: [number, number] = [0x20, 0x7e];
+const LIGHT_LINES: [number, number] = [0x2500, 0x2503];
 
 // The border is an overlay over every layer; these tests are about other
 // things, so they work on an unbordered plate.
@@ -28,19 +61,12 @@ beforeEach(() => {
 });
 
 describe("CharacterPanel", () => {
-  it("says it is loading, then reports how many characters there are", async () => {
-    renderUI(<CharacterPanel />);
-    await whenLoaded();
-
-    expect(screen.getByText(/characters?$/)).toBeInTheDocument();
-  });
-
   it("opens on Recent, which is empty for a fresh profile", async () => {
     renderUI(<CharacterPanel />);
     await whenLoaded();
 
     expect(screen.getByLabelText("Category")).toHaveValue("recent");
-    expect(screen.getByText("0 characters")).toBeInTheDocument();
+    expect(lines()).toEqual(["head:monospace", "empty:No glyphs found"]);
   });
 
   it("lists a category's characters", async () => {
@@ -52,6 +78,22 @@ describe("CharacterPanel", () => {
     await waitFor(() => {
       expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toBeInTheDocument();
     });
+  });
+
+  it("lists Recent and Used above the groups, and the categories under their groups", async () => {
+    renderUI(<CharacterPanel />);
+    await whenLoaded();
+
+    const select = screen.getByLabelText("Category");
+    const top = [...select.children].filter(
+      (c) => c.tagName === "OPTION" && !(c as HTMLOptionElement).hidden,
+    );
+    expect(top.map((o) => o.textContent)).toEqual(["Recent", "Used"]);
+    const groups = [...select.querySelectorAll("optgroup")].map((g) => g.label);
+    expect(groups).toEqual(["Drawing", "Symbols", "Text"]);
+    expect(
+      within(select).getByRole("option", { name: "Box Drawing" }).parentElement,
+    ).toHaveAttribute("label", "Drawing");
   });
 
   it("sets the catalogue in the brush's style, except the block elements", async () => {
@@ -72,64 +114,353 @@ describe("CharacterPanel", () => {
     expect(block).toHaveClass("char-block");
   });
 
-  describe("All", () => {
-    /** The number the count line reports. */
-    async function count(): Promise<number> {
-      const text = (await screen.findByText(/characters?$/)).textContent!;
-      return Number(text.split(" ")[0]);
-    }
+  describe("the font and fallback headings", () => {
+    it("puts the font's own glyphs under its name, and the rest under Fallback", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN, LIGHT_LINES]);
 
-    it("shows the whole catalogue, not the first few hundred of it", async () => {
-      const { user } = renderUI(<CharacterPanel />);
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:Test Mono", "head:Fallback"]);
+      });
+      expect(cells().slice(0, 5)).toEqual(["─", "━", "│", "┃", "┄"]);
+      // Heading, row, heading, row: the second row is the fallback one.
+      const fallback = document.querySelectorAll(".char-line-cells")[1]!;
+      expect(fallback.textContent).toContain("┄");
+    });
+
+    it("drops the fallback part when fallback glyphs are not shown", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN, LIGHT_LINES]);
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await user.click(screen.getByLabelText("Show fallback glyphs"));
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:Test Mono"]);
+      });
+      expect(cells()).toEqual(["─", "━", "│", "┃"]);
+      expect(store.getState().prefs.showFallbackGlyphs).toBe(false);
+    });
+
+    it("shows fallback glyphs by default", async () => {
+      const { store } = renderUI(<CharacterPanel />);
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "");
+      expect(screen.getByLabelText("Show fallback glyphs")).toBeChecked();
+      expect(store.getState().prefs.showFallbackGlyphs).toBe(true);
+    });
 
-      // It used to stop at six hundred, which made "All" the name of a
-      // sample. The stub font draws everything, so this is the catalogue.
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
+    it("keeps the font's heading over a category it has nothing in", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN]);
+
+      await user.selectOptions(screen.getByLabelText("Category"), "braille");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:Test Mono", "empty:No glyphs found", "head:Fallback"]);
       });
     });
 
-    it("builds only the rows on screen, however long the list is", async () => {
+    it("keeps the empty notice short only when fallback glyphs follow it", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN]);
+      await user.selectOptions(screen.getByLabelText("Category"), "braille");
+
+      const notice = () => document.querySelector(".char-line-empty") as HTMLElement;
+      await waitFor(() => {
+        expect(notice().style.height).toBe("21px");
+      });
+
+      await user.click(screen.getByLabelText("Show fallback glyphs"));
+      await waitFor(() => {
+        expect(notice().style.height).toBe("56px");
+      });
+    });
+
+    it("leaves out what no font can draw", async () => {
+      installGlyphCanvas({ missing: ["\u2501"] });
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN]);
+
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await waitFor(() => {
+        expect(cells()).toContain("─");
+        expect(cells()).not.toContain("━");
+      });
+    });
+
+    it("counts everything as the font's own where its file cannot be read", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:monospace"]);
       });
+      expect(cells()).toContain("─");
+    });
+
+    it("does not count an emoji-style sequence as the font's own", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN, [0x2194, 0x2195]]);
+
+      await user.type(screen.getByLabelText("Search characters"), "left right arrow");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:Test Mono", "head:Fallback"]);
+      });
+      const parts = [...document.querySelectorAll(".char-line")];
+      expect(parts[1]!.textContent).toContain("↔");
+      expect(parts[1]!.textContent).not.toContain("↔️");
+    });
+  });
+
+  describe("block labels", () => {
+    it("labels each block of a category made of several", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "shapes");
+
+      await waitFor(() => {
+        expect(lines().slice(0, 2)).toEqual(["head:monospace", "section:Geometric Shapes"]);
+      });
+    });
+
+    it("labels nothing in a category of one block", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:monospace"]);
+      });
+    });
+
+    it("repeats the labels under Fallback", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN, [0x25a0, 0x25a1]]);
+
+      await user.selectOptions(screen.getByLabelText("Category"), "shapes");
+
+      await waitFor(() => {
+        expect(lines().slice(0, 4)).toEqual([
+          "head:Test Mono",
+          "section:Geometric Shapes",
+          "head:Fallback",
+          "section:Geometric Shapes",
+        ]);
+      });
+    });
+  });
+
+  describe("search", () => {
+    it("searches across the whole catalogue, whatever the category", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "arrows");
+
+      await user.type(screen.getByLabelText("Search characters"), "heavy horizontal");
+
+      await waitFor(() => {
+        expect(screen.getByTitle(/^Box Drawings Heavy Horizontal U\+2501$/)).toBeInTheDocument();
+      });
+    });
+
+    it("sets the category aside while it searches, and brings it back after", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "arrows");
+      const category = screen.getByLabelText("Category") as HTMLSelectElement;
+
+      await user.type(screen.getByLabelText("Search characters"), "star");
+      expect(category).toBeDisabled();
+      expect(category.selectedOptions[0]).toHaveTextContent("All categories");
+
+      await user.click(screen.getByRole("button", { name: "Clear" }));
+      expect(screen.getByLabelText("Search characters")).toHaveValue("");
+      expect(category).toBeEnabled();
+      expect(category).toHaveValue("arrows");
+    });
+
+    it("clears on Escape", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      const search = screen.getByLabelText("Search characters");
+
+      await user.type(search, "star{Escape}");
+
+      expect(search).toHaveValue("");
+    });
+
+    it("disables Clear while there is nothing to clear", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      const clear = screen.getByRole("button", { name: "Clear" });
+      expect(clear).toBeDisabled();
+
+      await user.type(screen.getByLabelText("Search characters"), "x");
+      expect(clear).toBeEnabled();
+    });
+
+    it("says plainly when nothing matches", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.type(screen.getByLabelText("Search characters"), "zzzznotacharacter");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["head:monospace", "empty:No glyphs found"]);
+      });
+    });
+  });
+
+  describe("skin tones", () => {
+    it("shows each emoji that takes a tone once, in the chosen tone", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "Medium");
+      await user.type(screen.getByLabelText("Search characters"), "waving hand");
+
+      await waitFor(() => {
+        expect(cells()).toEqual(["👋🏽"]);
+      });
+      expect(screen.getByTitle(/^waving hand: medium skin tone/)).toBeInTheDocument();
+      expect(store.getState().prefs.skinTone).toBe(2);
+    });
+
+    it("shows the default yellow until a tone is chosen", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      expect(screen.getByLabelText("Skin tone")).toHaveValue("");
+      await user.type(screen.getByLabelText("Search characters"), "waving hand");
+
+      await waitFor(() => {
+        expect(cells()).toEqual(["👋"]);
+      });
+    });
+
+    it("leaves an emoji without tones as it is", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "Dark");
+
+      await user.type(screen.getByLabelText("Search characters"), "water wave");
+
+      await waitFor(() => {
+        expect(cells()).toContain("🌊");
+      });
+    });
+  });
+
+  describe("the selection line", () => {
+    it("names the selected character and its code point", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      store.setBrushChar("─");
+
+      const line = document.querySelector(".char-selection") as HTMLElement;
+      await waitFor(() => {
+        expect(line).toHaveTextContent("Box Drawings Light Horizontal");
+      });
+      expect(line).toHaveTextContent("U+2500");
+    });
+
+    it("names the plate's font when the font has the character", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN]);
+
+      store.setBrushChar("A");
+
+      await waitFor(() => {
+        expect(document.querySelector(".char-selection")).toHaveTextContent("U+0041 · Test Mono");
+      });
+    });
+
+    it("names no font where it cannot tell which drew the character", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await plateFont(store, [BASIC_LATIN]);
+
+      store.setBrushChar("─");
+
+      await waitFor(() => {
+        expect(document.querySelector(".char-selection")).toHaveTextContent("U+2500");
+      });
+      expect(document.querySelector(".char-selection")).not.toHaveTextContent("·");
+    });
+
+    it("asks the desktop which font drew it, where it can", async () => {
+      installDesktopBridge({ renderedFonts: async () => ["Apple Symbols"] });
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      store.setBrushChar("⌘");
+
+      await waitFor(() => {
+        expect(document.querySelector(".char-selection")).toHaveTextContent(
+          "U+2318 · Apple Symbols",
+        );
+      });
+    });
+
+    it("says so when nothing is selected", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      store.setBrushChar("");
+
+      expect(document.querySelector(".char-selection")).toHaveTextContent("No character selected");
+    });
+  });
+
+  describe("the grid", () => {
+    it("builds only the lines on screen, however long the list is", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "emoji");
 
       // A couple of screenfuls of cells, not a couple of thousand.
-      const cells = document.querySelectorAll(".char-cell");
-      expect(cells.length).toBeGreaterThan(0);
-      expect(cells.length).toBeLessThan(400);
+      await waitFor(() => {
+        expect(cells().length).toBeGreaterThan(0);
+      });
+      expect(cells().length).toBeLessThan(400);
     });
 
     it("gives the spacer the height of the whole list", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
-      });
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      // Twelve columns of 19px rows: the scrollbar has to be as long as
-      // the list, or scrolling cannot reach the end of it.
+      // The heading, then twelve columns of 19px rows.
       const sizer = document.querySelector(".char-grid-sizer") as HTMLElement;
-      const rows = Math.ceil((await count()) / 12);
-      expect(sizer.style.height).toBe(`${rows * 19}px`);
+      await waitFor(() => {
+        expect(sizer.style.height).toBe(`${17 + Math.ceil(128 / 12) * 19}px`);
+      });
     });
 
     it("measures the frame that is on screen after a collapse and reopen", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
-      });
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
 
       const title = screen.getByRole("button", { name: "Characters" });
       await user.click(title);
@@ -141,90 +472,89 @@ describe("CharacterPanel", () => {
       // nothing and lay the picker out one character to a row.
       const frame = document.querySelector(".char-grid") as HTMLElement;
       expect(resizeObserved.has(frame)).toBe(true);
-      const rows = document.querySelector(".char-grid-rows") as HTMLElement;
-      expect(rows.style.gridTemplateColumns).toBe("repeat(12, 1fr)");
+      await waitFor(() => {
+        const row = document.querySelector(".char-line-cells") as HTMLElement;
+        expect(row.style.gridTemplateColumns).toBe("repeat(12, 1fr)");
+      });
     });
 
     it("shows a later part of the list once it is scrolled to", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
+      await user.selectOptions(screen.getByLabelText("Category"), "emoji");
+      await waitFor(() => {
+        expect(cells().length).toBeGreaterThan(0);
       });
-      const first = document.querySelector(".char-cell")!.textContent;
+      const first = cells()[0];
 
       const frame = document.querySelector(".char-grid") as HTMLElement;
       frame.scrollTop = 4000;
       fireEvent.scroll(frame);
 
       await waitFor(() => {
-        expect(document.querySelector(".char-cell")!.textContent).not.toBe(first);
+        expect(cells()[0]).not.toBe(first);
       });
     });
 
     it("doubles the cell, the row and the character on the 2x toggle", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
-      });
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      const rows = () => document.querySelector(".char-grid-rows") as HTMLElement;
-      expect(rows().style.gridAutoRows).toBe("19px");
-      expect(rows().style.gridTemplateColumns).toBe("repeat(12, 1fr)");
+      const row = () => document.querySelector(".char-line-cells") as HTMLElement;
+      await waitFor(() => {
+        expect(row().style.height).toBe("19px");
+      });
+      expect(row().style.gridTemplateColumns).toBe("repeat(12, 1fr)");
 
       await user.click(screen.getByRole("button", { name: "2×" }));
 
-      // Twice the row, half the columns, and a list twice as tall to
-      // scroll through -- all from the one multiplier, so the stylesheet
-      // and the windowing cannot end up disagreeing about a cell.
-      expect(rows().style.gridAutoRows).toBe("38px");
-      expect(rows().style.gridTemplateColumns).toBe("repeat(6, 1fr)");
+      // Twice the row and half the columns, from the one multiplier, so the
+      // stylesheet and the windowing cannot disagree about a cell.
+      expect(row().style.height).toBe("38px");
+      expect(row().style.gridTemplateColumns).toBe("repeat(6, 1fr)");
       const frame = document.querySelector(".char-grid") as HTMLElement;
       expect(frame.style.getPropertyValue("--char-cell")).toBe("38px");
       expect(frame.style.getPropertyValue("--char-size")).toBe("30px");
-      const sizer = document.querySelector(".char-grid-sizer") as HTMLElement;
-      expect(sizer.style.height).toBe(`${Math.ceil((await count()) / 6) * 38}px`);
     });
 
     it("keeps the top character in view when the size changes", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
+      await user.selectOptions(screen.getByLabelText("Category"), "emoji");
+      await waitFor(() => {
+        expect(cells().length).toBeGreaterThan(0);
       });
 
       const frame = document.querySelector(".char-grid") as HTMLElement;
-      frame.scrollTop = 19 * 100;
+      frame.scrollTop = 1900;
       fireEvent.scroll(frame);
-
-      // The band is built four rows above the frame, so the character at
-      // the top of the frame is four rows into the rendered cells.
-      const cells = () => [...document.querySelectorAll(".char-cell")].map((c) => c.textContent);
       await waitFor(() => {
-        expect(cells().length).toBeGreaterThan(4 * 12);
+        expect(cells().length).toBeGreaterThan(12);
       });
-      const top = cells()[4 * 12];
+      // The row at the top of the frame, which may be partly scrolled past.
+      const rowAtTop = () =>
+        [...document.querySelectorAll<HTMLElement>(".char-line-cells")].find((r) => {
+          const top = Number.parseFloat(r.style.top);
+          return (
+            top <= frame.scrollTop && frame.scrollTop < top + Number.parseFloat(r.style.height)
+          );
+        });
+      const top = rowAtTop()!.firstChild!.textContent;
 
       await user.click(screen.getByRole("button", { name: "2×" }));
 
       // The same offset on twice the row and half the columns would land
-      // about four times further down the catalogue; this stays put.
+      // somewhere else entirely; this stays put.
       await waitFor(() => {
-        expect(cells()[4 * 6]).toBe(top);
+        expect([...rowAtTop()!.children].map((c) => c.textContent)).toContain(top);
       });
     });
 
     it("starts a new list back at the top", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "");
-      await waitFor(async () => {
-        expect(await count()).toBeGreaterThan(5000);
-      });
+      await user.selectOptions(screen.getByLabelText("Category"), "emoji");
 
       const frame = document.querySelector(".char-grid") as HTMLElement;
       frame.scrollTop = 4000;
@@ -239,28 +569,6 @@ describe("CharacterPanel", () => {
     });
   });
 
-  it("searches across the whole catalogue", async () => {
-    const { user } = renderUI(<CharacterPanel />);
-    await whenLoaded();
-
-    await user.type(screen.getByLabelText("Search characters"), "heavy horizontal");
-
-    await waitFor(() => {
-      expect(screen.getByTitle(/^Box Drawings Heavy Horizontal U\+2501$/)).toBeInTheDocument();
-    });
-  });
-
-  it("reports an empty search plainly", async () => {
-    const { user } = renderUI(<CharacterPanel />);
-    await whenLoaded();
-
-    await user.type(screen.getByLabelText("Search characters"), "zzzznotacharacter");
-
-    await waitFor(() => {
-      expect(screen.getByText("0 characters")).toBeInTheDocument();
-    });
-  });
-
   it("picks a character as the brush on a single click", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
     await whenLoaded();
@@ -272,7 +580,6 @@ describe("CharacterPanel", () => {
     expect(store.getState().brush.char).toBe("─");
     expect(cell).toHaveAttribute("aria-pressed", "true");
   });
-
   it.each(["type", "erase", "crop", "select", "dropper", "stamp"] as const)(
     "reaches for the brush when a character is picked in the %s tool",
     async (tool) => {
@@ -315,29 +622,6 @@ describe("CharacterPanel", () => {
     expect(layerCharAt(1, 1)).toBe("│");
   });
 
-  it("inserts the current character with the Insert button", async () => {
-    const { store, user } = renderUI(<CharacterPanel />);
-    store.setCursor(4, 2);
-    store.setBrushChar("@");
-    await whenLoaded();
-
-    await user.click(screen.getByRole("button", { name: "Insert" }));
-
-    expect(layerCharAt(4, 2)).toBe("@");
-  });
-
-  it("disables Insert when the brush holds no character", async () => {
-    const { store, user } = renderUI(<CharacterPanel />);
-    await whenLoaded();
-
-    store.setBrushChar("");
-    expect(screen.getByRole("button", { name: "Insert" })).toBeDisabled();
-
-    store.setBrushChar("x");
-    expect(screen.getByRole("button", { name: "Insert" })).toBeEnabled();
-    await user.click(screen.getByRole("button", { name: "Insert" }));
-  });
-
   it("shows characters placed earlier under Recent", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
     await whenLoaded();
@@ -347,13 +631,10 @@ describe("CharacterPanel", () => {
     store.notePlaced("★");
 
     await waitFor(() => {
-      expect(screen.getByText("2 characters")).toBeInTheDocument();
+      expect(cells()).toEqual(["★", "☆"]);
     });
-    const cells = grid().getAllByRole("button");
-    expect(cells[0]).toHaveTextContent("★");
-    expect(cells[1]).toHaveTextContent("☆");
 
-    await user.click(cells[0]!);
+    await user.click(grid().getByText("★"));
     expect(store.getState().brush.char).toBe("★");
   });
 
@@ -364,7 +645,7 @@ describe("CharacterPanel", () => {
     store.notePlaced("\u2605");
 
     await waitFor(() => {
-      expect(screen.getByText("1 character")).toBeInTheDocument();
+      expect(cells()).toEqual(["\u2605"]);
     });
     // Testing Library collapses the newline in the attribute to a space.
     expect(screen.getByTitle("Black Star U+2605")).toBeInTheDocument();
@@ -376,9 +657,8 @@ describe("CharacterPanel", () => {
     store.notePlaced("\u{E000}");
 
     await waitFor(() => {
-      expect(screen.getByText("1 character")).toBeInTheDocument();
+      expect(screen.getByTitle("U+E000")).toBeInTheDocument();
     });
-    expect(screen.getByTitle("U+E000")).toBeInTheDocument();
   });
 
   it("keeps Recent in the same order as characters are added to it", async () => {
@@ -388,14 +668,13 @@ describe("CharacterPanel", () => {
     store.notePlaced("★");
     store.notePlaced("☆");
     await waitFor(() => {
-      expect(screen.getByText("2 characters")).toBeInTheDocument();
+      expect(cells()).toEqual(["★", "☆"]);
     });
 
     // Using one that is already there must not shuffle the row under the
     // pointer; the palette stays where it was.
     store.notePlaced("★");
-    const cells = grid().getAllByRole("button");
-    expect(cells.map((cell: HTMLElement) => cell.textContent)).toEqual(["★", "☆"]);
+    expect(cells()).toEqual(["★", "☆"]);
   });
 
   it("does not count a character as recent just for being selected", async () => {
@@ -419,22 +698,7 @@ describe("CharacterPanel", () => {
     expect(store.getState().prefs.recentChars).toEqual(["─"]);
   });
 
-  it("searches within a category rather than across everything", async () => {
-    const { user } = renderUI(<CharacterPanel />);
-    await whenLoaded();
-
-    await user.selectOptions(screen.getByLabelText("Category"), "arrows");
-    await user.type(screen.getByLabelText("Search characters"), "horizontal");
-
-    // "Box Drawings Light Horizontal" lives under box, so it must not appear.
-    await waitFor(() => {
-      expect(
-        screen.queryByTitle(/^Box Drawings Light Horizontal U\+2500$/),
-      ).not.toBeInTheDocument();
-    });
-  });
-
-  describe("the in-plate group", () => {
+  describe("Used", () => {
     it("lists the characters the plate actually uses, in code point order", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
       store.setBorderStyle(BORDER_NONE_ID);
@@ -442,13 +706,11 @@ describe("CharacterPanel", () => {
       store.typeText("cab");
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
 
       await waitFor(() => {
-        expect(screen.getByText("3 characters")).toBeInTheDocument();
+        expect(cells()).toEqual(["a", "b", "c"]);
       });
-      const cells = grid().getAllByRole("button");
-      expect(cells.map((c: HTMLElement) => c.textContent)).toEqual(["a", "b", "c"]);
     });
 
     it("counts each character once however often it appears", async () => {
@@ -458,10 +720,10 @@ describe("CharacterPanel", () => {
       store.typeText("aaaa");
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
 
       await waitFor(() => {
-        expect(screen.getByText("1 character")).toBeInTheDocument();
+        expect(cells()).toEqual(["a"]);
       });
     });
 
@@ -470,32 +732,28 @@ describe("CharacterPanel", () => {
       store.setBorderStyle("single");
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
 
       await waitFor(() => {
-        expect(grid().getAllByRole("button").length).toBeGreaterThan(0);
+        expect(cells()).toContain("─");
       });
-      const chars = grid()
-        .getAllByRole("button")
-        .map((c: HTMLElement) => c.textContent);
-      expect(chars).toContain("─");
-      expect(chars).toContain("┌");
+      expect(cells()).toContain("┌");
     });
 
     it("follows the plate as it is edited", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
       store.setBorderStyle(BORDER_NONE_ID);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
       await waitFor(() => {
-        expect(screen.getByText("0 characters")).toBeInTheDocument();
+        expect(lines()).toContain("empty:No glyphs found");
       });
 
       store.setCursor(0, 0);
       store.typeText("z");
 
       await waitFor(() => {
-        expect(screen.getByText("1 character")).toBeInTheDocument();
+        expect(cells()).toEqual(["z"]);
       });
     });
 
@@ -505,12 +763,12 @@ describe("CharacterPanel", () => {
       store.setCursor(0, 0);
       store.typeText("q");
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "in-plate");
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
       await waitFor(() => {
-        expect(screen.getByText("1 character")).toBeInTheDocument();
+        expect(cells()).toEqual(["q"]);
       });
 
-      await user.click(grid().getAllByRole("button")[0]!);
+      await user.click(grid().getByText("q"));
 
       expect(store.getState().brush.char).toBe("q");
     });
@@ -531,8 +789,11 @@ describe("CharacterPanel", () => {
 
     store.setFont({ family: "IBM 3270" });
 
-    // Quoted, because a bare `IBM 3270` is not a name CSS will accept.
-    expect(document.querySelector(".char-grid")).toHaveStyle({ fontFamily: '"IBM 3270"' });
+    // Quoted, because a bare `IBM 3270` is not a name CSS will accept; and
+    // with the default behind it, as the plate draws it.
+    expect(document.querySelector(".char-grid")).toHaveStyle({
+      fontFamily: '"IBM 3270", monospace',
+    });
   });
 
   it("shows the characters in the brush's own colours", async () => {
@@ -562,80 +823,6 @@ describe("CharacterPanel", () => {
 
     expect(document.querySelector(".char-grid")).toHaveStyle({
       background: theme.palette[yellow],
-    });
-  });
-
-  describe("characters the font cannot draw", () => {
-    /** A machine with every box-drawing glyph but the heavy horizontal. */
-    function machineMissing(char: string): void {
-      installGlyphCanvas({ missing: [char] });
-    }
-
-    it("hides them by default", async () => {
-      machineMissing("\u2501");
-      const { user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      await waitFor(() => {
-        expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toBeInTheDocument();
-      });
-      expect(
-        screen.queryByTitle(/^Box Drawings Heavy Horizontal U\+2501$/),
-      ).not.toBeInTheDocument();
-    });
-
-    it("shows them when asked", async () => {
-      machineMissing("\u2501");
-      const { user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      await user.click(screen.getByLabelText("Show Missing"));
-
-      await waitFor(() => {
-        expect(screen.getByTitle(/^Box Drawings Heavy Horizontal U\+2501$/)).toBeInTheDocument();
-      });
-    });
-
-    it("counts only what is shown", async () => {
-      machineMissing("\u2501");
-      const { user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      const hidden = Number(
-        (await screen.findByText(/characters? \(1 hidden\)$/)).textContent!.split(" ")[0],
-      );
-      await user.click(screen.getByLabelText("Show Missing"));
-      const shown = Number((await screen.findByText(/characters?$/)).textContent!.split(" ")[0]);
-
-      expect(shown).toBe(hidden + 1);
-    });
-
-    it("says how many the font's gaps took out", async () => {
-      machineMissing("\u2501");
-      const { user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      const text = (await screen.findByText(/^\d+ characters? \(\d+ hidden\)$/)).textContent!;
-      const [shown, hidden] = text.match(/\d+/g)!.map(Number);
-      expect(hidden).toBe(1);
-      const total = shown! + hidden!;
-
-      // With nothing hidden there is nothing to mention.
-      await user.click(screen.getByLabelText("Show Missing"));
-      expect(await screen.findByText(`${total} characters`)).toBeInTheDocument();
-    });
-
-    it("offers nothing to toggle when coverage cannot be told", async () => {
-      // The suite's canvas reports every character as the same blank, so
-      // the probe refuses to guess and everything stays visible.
-      renderUI(<CharacterPanel />);
-      await whenLoaded();
-
-      expect(screen.getByLabelText("Show Missing")).toBeDisabled();
     });
   });
 

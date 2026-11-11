@@ -31,8 +31,19 @@ export function canListFonts(): boolean {
 }
 
 let installed: Promise<LocalFont[]> | null = null;
-/** The API the cached answer came from, so a different one is asked afresh. */
-let installedFrom: unknown = null;
+/** The API the cached answers came from, so a different one is asked afresh. */
+let answeredBy: unknown = null;
+
+const coverages = new Map<string, Promise<Coverage | null>>();
+
+/** Forget what was learned from a font API that is no longer the one installed. */
+function checkSource(): void {
+  const source = (window as unknown as { queryLocalFonts?: unknown }).queryLocalFonts;
+  if (source === answeredBy) return;
+  answeredBy = source;
+  installed = null;
+  coverages.clear();
+}
 
 /**
  * Every installed face, read once and shared.
@@ -42,11 +53,10 @@ let installedFrom: unknown = null;
  * carries one.
  */
 export function installedFonts(fresh = false): Promise<LocalFont[]> {
+  checkSource();
   const query = fontQuery();
   if (!query) return Promise.reject(new Error("This browser cannot list fonts"));
-  const source = (window as unknown as { queryLocalFonts?: unknown }).queryLocalFonts;
-  if (fresh || !installed || installedFrom !== source) {
-    installedFrom = source;
+  if (fresh || !installed) {
     const asked = query();
     installed = asked;
     coverages.clear();
@@ -56,8 +66,6 @@ export function installedFonts(fresh = false): Promise<LocalFont[]> {
   }
   return installed;
 }
-
-const coverages = new Map<string, Promise<Coverage | null>>();
 
 /** The face a family's coverage is read from: its regular one, else whichever comes first. */
 function regularFace(faces: LocalFont[], family: string): LocalFont | undefined {
@@ -72,6 +80,7 @@ function regularFace(faces: LocalFont[], family: string): LocalFont | undefined 
  * show everything rather than guess.
  */
 export function fontCoverage(family: string): Promise<Coverage | null> {
+  checkSource();
   let pending = coverages.get(family);
   if (!pending) {
     pending = (async () => {

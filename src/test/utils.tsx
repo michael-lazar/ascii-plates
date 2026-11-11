@@ -14,6 +14,7 @@ import { BORDER_NONE_ID } from "@/core/border";
 import { getCell } from "@/core/grid";
 import { gridToText } from "@/core/transfer";
 import { store } from "@/state/store";
+import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import type { DesktopBridge } from "@/ui/files";
 import type { MenuState } from "../../electron/menu";
 
@@ -27,6 +28,8 @@ beforeEach(() => {
 
 afterEach(() => {
   delete window.asciiPlates;
+  Reflect.deleteProperty(window, "queryLocalFonts");
+  drawableGlyphs.reset();
   restoreGlyphCanvas();
   store.reset();
 });

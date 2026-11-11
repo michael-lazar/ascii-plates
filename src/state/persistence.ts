@@ -5,6 +5,7 @@
  * back to the defaults rather than preventing the editor from starting.
  */
 
+import { SKIN_TONES } from "@/core/characters";
 import { isPaletteIndex, type Theme } from "@/core/colors";
 import {
   createHotkeySet,
@@ -32,6 +33,8 @@ export function defaultPreferences(): Preferences {
     hotkeySets: sets,
     activeHotkeySetId: sets[0]!.id,
     recentChars: [],
+    showFallbackGlyphs: true,
+    skinTone: null,
     themes: [],
     pasteMode: "transparent",
     panels: defaultPanelLayout(),
@@ -41,6 +44,15 @@ export function defaultPreferences(): Preferences {
 
 function asPasteMode(value: unknown): PasteMode {
   return value === "over" || value === "under" || value === "transparent" ? value : "transparent";
+}
+
+function asSkinTone(value: unknown): number | null {
+  return typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value < SKIN_TONES.length
+    ? value
+    : null;
 }
 
 function isPanelId(value: unknown): value is PanelId {
@@ -174,6 +186,11 @@ export function loadPreferences(storage: Storage | null): Preferences {
     recentChars: Array.isArray(obj.recentChars)
       ? (obj.recentChars as unknown[]).filter((c): c is string => typeof c === "string")
       : [],
+    showFallbackGlyphs:
+      typeof obj.showFallbackGlyphs === "boolean"
+        ? obj.showFallbackGlyphs
+        : defaults.showFallbackGlyphs,
+    skinTone: asSkinTone(obj.skinTone),
     themes: readThemes(obj.themes),
     pasteMode: asPasteMode(obj.pasteMode),
     panels: readPanels(obj.panels),

@@ -22,7 +22,7 @@
  * apart.
  *
  * Eleven thousand characters still take over a second the first time,
- * whatever asks. The picker spreads that over frames; see there.
+ * whatever asks. That happens once, in the background; see drawableGlyphs.
  */
 
 import { cssFamily } from "@/render/metrics";

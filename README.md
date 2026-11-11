@@ -218,15 +218,24 @@ single character or a whole run. Shift-click a key to bind it to the current
 character, alt-click to clear it. Sets are switchable, so a different cast of
 characters can sit under the keys for each scene.
 
-**Characters** are searchable by Unicode name, by alias, or by code point
-(`U+2500`, `2500`). The **In this plate** group lists every character the
-drawing already uses, in code point order. Click a character to load the
-brush with it, double-click to place it at the cursor. **Recent** holds the
-characters that have actually been placed — browsing the catalogue does not
-fill it — and is shown in code point order, so a palette you have learned
-the shape of does not reshuffle every time you use something from it. The
-catalogue is generated from the Unicode Character Database; regenerate it
-with `npm run generate:characters`.
+**Characters** are browsed by category — Unicode blocks, grouped under
+Drawing, Symbols and Text — or searched by Unicode name, by alias, or by
+code point (`U+2500`, `2500`). A search always looks through everything;
+the category select reads "All categories" while it is on, and comes back
+when the search is cleared. The grid lists the glyphs the plate's own font
+has under the font's name, and, with **Show fallback glyphs** on, the ones
+another installed font draws under **Fallback**. What the font has is read
+from its file, so the split is exact; characters no font can draw are left
+out. Categories made of several blocks label each block. Emoji that take a
+skin tone are listed once, in the tone chosen under **Skin tone**. The line
+under the grid names the selected character and the font that actually
+drew it. **Used** lists every character the drawing already uses, in code
+point order. Click a character to load the brush with it, double-click to
+place it at the cursor. **Recent** holds the characters that have actually
+been placed — browsing the catalogue does not fill it — and is shown in code
+point order, so a palette you have learned the shape of does not reshuffle
+every time you use something from it. The catalogue is generated from the
+Unicode Character Database; regenerate it with `npm run generate:characters`.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so
@@ -305,7 +314,11 @@ View menu or Cmd+R.
 proportions are the font's: the same grid at a different cell width is a
 different picture. It is set in the Document panel -- family, size,
 spacing and line height -- where _Reset_ goes back to the font a new plate
-starts with and _Make default_ makes this plate's font that one.
+starts with and _Make default_ makes this plate's font that one. The family
+list is the installed fixed-pitch fonts. Until you choose otherwise, a plate
+starts in whatever font the system draws `monospace` in, under that font's
+real name. A plate whose font this machine does not have says so in the
+list, and is drawn in the default until another is chosen.
 
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a

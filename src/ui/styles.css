@@ -1711,22 +1711,123 @@ input.color-number {
   position: relative;
 }
 
-.char-grid-rows {
+/*
+ * One line of the grid: a heading, a block's label, the empty notice or a
+ * row of characters. Each is placed by JavaScript at the offset the
+ * windowing arithmetic gave it, so the two cannot disagree about where
+ * anything is.
+ */
+.char-line {
   position: absolute;
   left: 0;
   right: 0;
+}
+
+/*
+ * A row of characters. The column count is set from JavaScript, which
+ * measured the frame.
+ *
+ * No gap. Box-drawing glyphs are designed to tile, so any space between
+ * rows breaks the lines they are meant to form.
+ */
+.char-line-cells {
   display: grid;
-  /*
-   * The column count and the row height are set from JavaScript, which
-   * measured the frame: the windowing arithmetic has to know how many
-   * cells are on a row and how tall a row is, and a second opinion here
-   * would only be a chance to disagree.
-   *
-   * No gap. Box-drawing glyphs are designed to tile, so any space between
-   * rows breaks the lines they are meant to form.
-   */
-  align-content: start;
   gap: 0;
+}
+
+/*
+ * The headings are chrome, not part of the picture: the grid is painted in
+ * the brush's colours, which can be anything, so the words sit on bars of
+ * their own. The font's heading is a raised bar; a block's label is a
+ * plainer one under it.
+ */
+.char-line-head,
+.char-line-section,
+.char-line-empty,
+.char-empty {
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--ui-font);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: normal;
+  text-decoration: none;
+}
+
+.char-line-head {
+  background: var(--chrome-face);
+  color: var(--text);
+  font-weight: bold;
+  border-top: 1px solid var(--chrome-light);
+  border-bottom: 1px solid var(--chrome-shadow);
+}
+
+.char-line-section {
+  background: var(--field);
+  color: #505050;
+}
+
+.char-line-empty,
+.char-empty {
+  justify-content: center;
+  background: var(--field);
+  color: #505050;
+}
+
+.char-empty {
+  height: 100%;
+}
+
+/*
+ * The selected character: the glyph large on its own white field, then
+ * what it is called and which font drew it.
+ */
+.char-selection {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  min-height: 36px;
+}
+
+.char-selection-glyph {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 24px;
+  line-height: 1;
+  overflow: hidden;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+.char-selection-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Two lines at most; the full name is in the tooltip. */
+.char-selection-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.char-selection-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /*

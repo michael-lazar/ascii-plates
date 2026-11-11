@@ -1362,6 +1362,16 @@ export class EditorStore {
     }
   }
 
+  /** Whether the picker lists glyphs that only a fallback font draws. */
+  setShowFallbackGlyphs(showFallbackGlyphs: boolean): void {
+    this.updatePrefs({ showFallbackGlyphs });
+  }
+
+  /** The skin tone the picker shows emoji in; null for the default. */
+  setSkinTone(skinTone: number | null): void {
+    this.updatePrefs({ skinTone });
+  }
+
   /** Make this plate's font the one every new plate starts with. */
   makeFontDefault(): void {
     this.updatePrefs({ font: { ...this.state.plate.font } });
