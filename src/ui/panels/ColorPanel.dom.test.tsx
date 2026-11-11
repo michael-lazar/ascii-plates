@@ -296,6 +296,17 @@ describe("ColorPanel colour window", () => {
     expect(index).toHaveValue("208");
   });
 
+  it("says what the Index field takes, beside it", async () => {
+    const { user } = renderUI(<ColorPanel />);
+
+    await user.click(button("Add a color"));
+    await user.click(within(colorWindow()).getByRole("tab", { name: "256 Color" }));
+
+    expect(within(colorWindow()).getByLabelText("Index")).toHaveAccessibleDescription(
+      /from 16\s+to\s+255/,
+    );
+  });
+
   it("steps through the indices with the arrow keys", async () => {
     const { user } = renderUI(<ColorPanel />);
 

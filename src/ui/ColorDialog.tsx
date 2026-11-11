@@ -9,7 +9,7 @@
  * 256-colour table. Nothing happens until OK.
  */
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   type ColorRef,
   directColor,
@@ -209,6 +209,7 @@ export function ColorDialog({
   const [drafts, setDrafts] = useState<Drafts>(() => draftsFor(initial));
   const [layer, setLayer] = useState(() => layerOf(initial));
   const systemRef = useRef<HTMLInputElement>(null);
+  const indexHelpId = useId();
 
   const hex = extendedHex(color) ?? "#000000";
 
@@ -515,7 +516,7 @@ export function ColorDialog({
                   inputMode="numeric"
                   className="color-number"
                   maxLength={3}
-                  title="The color's number in the 256-color table, from 16 to 255."
+                  aria-describedby={indexHelpId}
                   value={drafts.index}
                   onChange={(event) => {
                     typeIndex(event.target.value);
@@ -531,6 +532,10 @@ export function ColorDialog({
                   }}
                 />
               </label>
+              {/* Said rather than tucked in a tooltip: the range is not obvious. */}
+              <p id={indexHelpId} className="color-field-help">
+                The color's number in the table, from 16 to 255. 0–15 are the palette.
+              </p>
             </div>
           </>
         )}

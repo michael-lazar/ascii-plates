@@ -1438,6 +1438,17 @@ legend {
   color: #505050;
 }
 
+/* Beside a field, in the columns it leaves free. */
+.color-field-help {
+  grid-column: 2 / -1;
+  align-self: end;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-wrap: pretty;
+  color: #505050;
+}
+
 input.color-number {
   width: 100%;
   min-width: 0;
