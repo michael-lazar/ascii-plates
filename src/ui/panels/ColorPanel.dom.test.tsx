@@ -68,8 +68,8 @@ describe("ColorPanel", () => {
 
     store.setBrushColor("fg", RED);
     store.setBrushColor("bg", COLOR_INHERIT);
-    expect(readout()).toHaveTextContent("Red");
-    expect(readout()).toHaveTextContent("Transparent");
+    expect(readout()).toHaveTextContent("Fg:Red");
+    expect(readout()).toHaveTextContent("Bg:Transparent");
 
     store.setBrushColor("fg", directColor(240, 120, 60));
     store.setBrushColor("bg", 208);
@@ -247,16 +247,22 @@ describe("ColorPanel colour window", () => {
     expect(within(dialog).getByLabelText("Hex")).toHaveValue("ff0000");
   });
 
-  it("picks from the 256 table by index for the background, from a right-click on the plus", async () => {
+  it("picks from the 256 table by index", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    fireEvent.contextMenu(button("Add a color"));
+    await user.click(button("Add a color"));
     const dialog = colorWindow();
     await user.click(within(dialog).getByRole("tab", { name: "256" }));
     await user.type(within(dialog).getByLabelText("Index"), "208");
     await user.click(within(dialog).getByRole("button", { name: "OK" }));
 
-    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 208 });
+    expect(store.getState().brush).toMatchObject({ fg: 208, bg: COLOR_INHERIT });
+  });
+
+  it("adds for the foreground even from a right-click on the plus", () => {
+    renderUI(<ColorPanel />);
+    fireEvent.contextMenu(button("Add a color"));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("picks a cell of the cube from its lightness layer", async () => {

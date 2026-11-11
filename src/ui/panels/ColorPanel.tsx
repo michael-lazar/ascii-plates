@@ -189,9 +189,9 @@ export function ColorPanel(): React.ReactElement {
           {chip("bg")}
         </div>
         <dl className="color-readout grow">
-          <dt>Foreground</dt>
+          <dt title="Foreground">Fg:</dt>
           <dd className={isExtendedColor(brush.fg) ? "mono" : undefined}>{colorLabel(brush.fg)}</dd>
-          <dt>Background</dt>
+          <dt title="Background">Bg:</dt>
           <dd className={isExtendedColor(brush.bg) ? "mono" : undefined}>{colorLabel(brush.bg)}</dd>
         </dl>
         <div className="stack color-current-actions">
@@ -314,13 +314,11 @@ export function ColorPanel(): React.ReactElement {
                 type="button"
                 className="swatch swatch-add"
                 aria-label="Add a color"
-                title="Add a color… (right-click for the background)"
-                onClick={(event) => {
-                  setPicking({ kind: "brush", role: roleOf(event) });
-                }}
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  setPicking({ kind: "brush", role: "bg" });
+                title="Add a color…"
+                // For the foreground, always: the plus adds a colour, and
+                // the new swatch can be right-clicked for the background.
+                onClick={() => {
+                  setPicking({ kind: "brush", role: "fg" });
                 }}
               >
                 +
