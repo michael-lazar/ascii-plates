@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!dist", "!dist-electron", "!release", "!.idea", "!.claude"]
+    "includes": ["**", "!dist", "!dist-electron", "!release", "!.idea", "!.claude", "!src/data"]
   },
   "formatter": {
     "enabled": true,
