@@ -51,6 +51,13 @@ test.describe("launching", () => {
     expect(await window.title()).toBe("『\u2009🎨\u2009Ascii Plates\u2009』");
   });
 
+  test("names the default font by the face monospace draws in", async () => {
+    // The probe asks Chromium while the character panel asks too, in a
+    // window that is never shown: both used to leave it with the keyword.
+    await expect(instance.window.getByLabel("Font family")).not.toHaveValue("monospace");
+    await expect(instance.window.locator(".char-line-head").first()).not.toHaveText("monospace");
+  });
+
   test("stacks the hotkey bar and the status bar below the canvas", async () => {
     const { window } = instance;
 

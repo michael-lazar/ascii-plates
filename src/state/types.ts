@@ -375,7 +375,6 @@ export interface DockTarget {
 
 /** Preferences that outlive a document and are persisted. */
 export interface Preferences {
-  font: FontSpec;
   showGrid: boolean;
   showGuides: boolean;
   /**
@@ -398,11 +397,6 @@ export interface Preferences {
   hotkeySets: HotkeySet[];
   activeHotkeySetId: string;
   recentChars: string[];
-  /**
-   * Whether the character picker lists glyphs the plate's font lacks but
-   * another installed font can draw, under a Fallback heading.
-   */
-  showFallbackGlyphs: boolean;
   /**
    * The skin tone the picker shows emoji in, as an index into SKIN_TONES,
    * or null for the default yellow.
@@ -510,6 +504,12 @@ export interface EditorState {
    * requests, and the canvas acts on each.
    */
   viewRequest: ViewRequest;
+  /**
+   * The font a new plate starts in: the built-in one, under the real name
+   * of the face `monospace` draws in once the machine has said. Found out
+   * on every launch rather than saved, so it is never stale.
+   */
+  defaultFont: FontSpec;
   prefs: Preferences;
 
   /**

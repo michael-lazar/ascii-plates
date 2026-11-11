@@ -747,6 +747,11 @@ legend {
   white-space: nowrap;
 }
 
+/* A column of labels with a longer word in it, such as the font's Ambiguous. */
+.row-label-wide {
+  width: 68px;
+}
+
 .grow {
   flex: 1 1 0;
   min-width: 0;

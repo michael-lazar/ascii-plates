@@ -138,9 +138,14 @@ export async function resolveMonospace(): Promise<string | null> {
     left: "-9999px",
     top: "0",
     fontFamily: "monospace",
-    visibility: "hidden",
+    // Off the page, but not hidden: Chromium names no font for text it
+    // does not draw, and a hidden probe always came back empty.
   });
   document.body.appendChild(probe);
+  // Laid out now: Chromium reports the fonts the text was shaped with, and
+  // a window not yet drawing -- hidden, or still opening -- may not have
+  // shaped it by the time the question arrives.
+  void probe.offsetWidth;
   try {
     const [family] = await renderedFonts('[data-font-probe="monospace"]');
     return family ?? null;

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { EMPTY } from "@/core/grid";
@@ -220,16 +220,16 @@ describe("DocumentPanel", () => {
       expect(screen.queryByLabelText("Zoom")).not.toBeInTheDocument();
     });
 
-    it("changes the plate's family, and leaves the preference alone", async () => {
+    it("changes the plate's family, and leaves the default alone", async () => {
       installFontQuery(vi.fn().mockResolvedValue([{ family: "Courier New" }]));
       const { store, user } = renderUI(<DocumentPanel />);
-      const before = store.getState().prefs.font;
+      const before = store.getState().defaultFont;
 
       await screen.findByRole("option", { name: "Courier New" });
       await user.selectOptions(screen.getByLabelText("Font family"), "Courier New");
 
       expect(store.getState().plate.font.family).toBe("Courier New");
-      expect(store.getState().prefs.font).toEqual(before);
+      expect(store.getState().defaultFont).toEqual(before);
     });
 
     it("always offers the current family, even when it is not in the list", () => {
@@ -273,7 +273,7 @@ describe("DocumentPanel", () => {
 
     it("resets to the font a new plate starts with", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
-      const preferred = store.getState().prefs.font;
+      const preferred = store.getState().defaultFont;
       store.setFont({ family: "Courier New", size: 24, letterSpacing: 2, lineHeight: 1.8 });
 
       await user.click(screen.getByRole("button", { name: "Reset" }));
@@ -281,15 +281,15 @@ describe("DocumentPanel", () => {
       expect(store.getState().plate.font).toEqual(preferred);
     });
 
-    it("makes the plate's font the default for new plates", async () => {
-      const { store, user } = renderUI(<DocumentPanel />);
-      store.setFont({ family: "Courier New", size: 24 });
+    it("disables Reset while the plate is in the default font", () => {
+      const { store } = renderUI(<DocumentPanel />);
+      const reset = screen.getByRole("button", { name: "Reset" });
+      expect(reset).toBeDisabled();
 
-      await user.click(screen.getByRole("button", { name: "Make default" }));
-
-      expect(store.getState().prefs.font).toMatchObject({ family: "Courier New", size: 24 });
-      store.newDocument();
-      expect(store.getState().plate.font).toMatchObject({ family: "Courier New", size: 24 });
+      act(() => {
+        store.setFont({ size: 24 });
+      });
+      expect(reset).toBeEnabled();
     });
 
     it("reads the installed fonts on its own where the browser allows it", async () => {
@@ -327,7 +327,7 @@ describe("DocumentPanel", () => {
       installFontQuery(queryLocalFonts);
 
       const { user, findByRole } = renderUI(<DocumentPanel />);
-      expect(screen.getByRole("option", { name: "monospace" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "monospace (default)" })).toBeInTheDocument();
 
       await user.click(await findByRole("button", { name: "Refresh installed fonts" }));
 
@@ -341,7 +341,7 @@ describe("DocumentPanel", () => {
       await user.click(await findByRole("button", { name: "Refresh installed fonts" }));
 
       expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
-      expect(screen.getByRole("option", { name: "monospace" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "monospace (default)" })).toBeInTheDocument();
     });
 
     it("says it is loading until the list arrives, and nothing else", () => {
@@ -351,11 +351,11 @@ describe("DocumentPanel", () => {
       const options = within(screen.getByLabelText("Font family"))
         .getAllByRole("option")
         .map((o) => o.textContent);
-      expect(options).toEqual(["monospace", "Loading…"]);
+      expect(options).toEqual(["monospace (default)", "Loading…"]);
       expect(screen.getByRole("option", { name: "Loading…" })).toBeDisabled();
     });
 
-    it("lists only installed families once the list arrives", async () => {
+    it("lists the default first, then the installed families", async () => {
       installFontQuery(
         vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
       );
@@ -367,7 +367,24 @@ describe("DocumentPanel", () => {
         within(screen.getByLabelText("Font family"))
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["Berkeley Mono", "Iosevka"]);
+      ).toEqual(["monospace (default)", "Berkeley Mono", "Iosevka"]);
+    });
+
+    it("lists the default once when it is installed too", async () => {
+      installFontQuery(
+        vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
+      );
+      const { store } = renderUI(<DocumentPanel />);
+      act(() => {
+        store.resolveDefaultFont("Iosevka");
+      });
+
+      await screen.findByRole("option", { name: "Berkeley Mono" });
+      expect(
+        within(screen.getByLabelText("Font family"))
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Iosevka (default)", "Berkeley Mono"]);
     });
 
     it("marks the plate's font when this machine does not have it", async () => {
@@ -379,6 +396,11 @@ describe("DocumentPanel", () => {
         await screen.findByRole("option", { name: "Iosevka Term (not installed)" }),
       ).toBeInTheDocument();
       expect(screen.getByLabelText("Font family")).toHaveValue("Iosevka Term");
+      expect(
+        within(screen.getByLabelText("Font family"))
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Iosevka Term (not installed)", "monospace (default)", "Iosevka"]);
     });
 
     it("makes ambiguous characters wide straight away when nothing is in the way", async () => {

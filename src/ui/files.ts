@@ -67,7 +67,7 @@ function downloadBlob(blob: Blob, fileName: string): void {
 }
 
 export function newDocument(store: EditorStore): void {
-  const fresh = createPlate(undefined, undefined, store.getState().prefs.font);
+  const fresh = createPlate(undefined, undefined, store.getState().defaultFont);
   store.openPlate(fresh, "Untitled", null);
   store.setMessage("New plate");
 }
@@ -99,7 +99,7 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
   const ansi = looksLikeAnsi(contents);
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
 
-  const fresh = createPlate(grid.width, grid.height, store.getState().prefs.font);
+  const fresh = createPlate(grid.width, grid.height, store.getState().defaultFont);
   // Imported ANSI assumes a dark terminal, which is what it was drawn for:
   // VGA's colours, and its light ink on dark paper with them.
   const plate = ansi ? withTheme(fresh, getTheme("vga")) : fresh;

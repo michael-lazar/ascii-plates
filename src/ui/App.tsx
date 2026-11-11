@@ -88,8 +88,9 @@ export function App(): React.ReactElement {
   );
 
   // Name the default font. Until the machine says which face `monospace`
-  // is, the preference and a new plate hold the keyword; once it has, they
-  // hold that face's name like any other font.
+  // is, the default and a new plate hold the keyword; once it has, they
+  // hold that face's name like any other font. Asked on every launch, so
+  // nothing is saved that could go stale.
   useEffect(() => {
     let cancelled = false;
     void resolveMonospace().then((family) => {

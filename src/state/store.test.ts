@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
-import { activeLayer, MAX_SWATCHES, plateTheme } from "@/core/plate";
+import { activeLayer, createPlate, MAX_SWATCHES, plateTheme } from "@/core/plate";
 import { getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { EditorStore } from "@/state/store";
@@ -14,6 +14,56 @@ function setup(width = 8, height = 4): EditorStore {
   store.setBorderStyle(BORDER_NONE_ID);
   return store;
 }
+
+describe("the default font", () => {
+  it("is named once the machine says what monospace is, along with an untouched plate", () => {
+    const store = new EditorStore({ storage: null });
+    expect(store.getState().plate.font.family).toBe("monospace");
+
+    store.resolveDefaultFont("Menlo");
+
+    expect(store.getState().defaultFont.family).toBe("Menlo");
+    expect(store.getState().plate.font.family).toBe("Menlo");
+    expect(store.getState().dirty).toBe(false);
+    store.newDocument();
+    expect(store.getState().plate.font.family).toBe("Menlo");
+  });
+
+  it("leaves a plate that names its own family alone", () => {
+    const store = new EditorStore({ storage: null });
+    store.setFont({ family: "Iosevka" });
+
+    store.resolveDefaultFont("Menlo");
+
+    expect(store.getState().plate.font.family).toBe("Iosevka");
+  });
+
+  it("names a generic font in a file opened afterwards", () => {
+    const store = new EditorStore({ storage: null });
+    store.resolveDefaultFont("Menlo");
+
+    store.openPlate(createPlate(), "old.plate");
+
+    expect(store.getState().plate.font.family).toBe("Menlo");
+  });
+
+  it("is not saved: every launch finds it out again", () => {
+    const saved = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        saved.set(key, value);
+      },
+    } as Storage;
+    const first = new EditorStore({ storage });
+    first.resolveDefaultFont("Menlo");
+    first.toggleGrid();
+
+    const next = new EditorStore({ storage });
+
+    expect(next.getState().defaultFont.family).toBe("monospace");
+  });
+});
 
 describe("the composited plate", () => {
   it("is kept until something changes it", () => {

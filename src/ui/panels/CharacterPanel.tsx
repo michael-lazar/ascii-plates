@@ -20,8 +20,8 @@ import {
   withSkinTone,
 } from "@/core/characters";
 import { type ColorRef, type Ground, resolveColor, type Theme } from "@/core/colors";
-import { EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
-import { plateTheme } from "@/core/plate";
+import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
+import { compositePlate, type Plate, plateTheme } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
 import type { Coverage } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
@@ -33,6 +33,11 @@ import { textStyleVars } from "@/ui/textStyle";
 
 const RECENT_ID = "recent";
 const USED_ID = "used";
+
+/** The emoji each skin tone is shown on in its select. */
+const SKIN_TONE_SAMPLE = "\u{1F44B}";
+/** The first Fitzpatrick modifier, light; SKIN_TONES runs in the same order. */
+const SKIN_TONE_MODIFIER = 0x1f3fb;
 /** What the category select reads while a search has taken over from it. */
 const SEARCH_ID = "";
 
@@ -260,13 +265,16 @@ function looseEntry(char: string, names: Map<string, string>, categoryId: string
 }
 
 /**
- * Every distinct grapheme on the plate, in code point order.
+ * Every distinct grapheme drawn on the plate, in code point order.
  *
- * Taken from the flattened plate, so the border and the title count: they
- * are on the page, and reaching for a character already in the drawing is
- * the whole point of the list.
+ * Taken from the layers flattened without the ground, so the border, the
+ * title and the caption do not count: they are set from the Document
+ * panel rather than drawn, and their characters filling the list would
+ * push out the ones the drawing is actually made of. One the art uses as
+ * well is still listed, from the art.
  */
-function charactersInPlate(grid: Grid, names: Map<string, string>): CharEntry[] {
+function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[] {
+  const grid = compositePlate({ ...plate, ground: { ...plate.ground, visible: false } });
   const seen = new Set<string>();
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {
@@ -430,8 +438,8 @@ export function CharacterPanel(): React.ReactElement {
   }, [catalog]);
 
   // The entries the current view is made of, before the font sorts them.
-  // The plate's characters are read through the store, so `revision` is
-  // the only thing that says those grids changed underneath us.
+  // The plate's grids are written in place, so `revision` is the only
+  // thing that says they changed underneath us.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   const listed = useMemo((): { entries: CharEntry[]; sections: string[] } => {
     if (!catalog) return { entries: [], sections: [] };
@@ -450,7 +458,7 @@ export function CharacterPanel(): React.ReactElement {
       return { entries: recent.map((char) => looseEntry(char, names, RECENT_ID)), sections: [] };
     }
     if (categoryId === USED_ID) {
-      return { entries: charactersInPlate(store.composited(), names), sections: [] };
+      return { entries: charactersInPlate(plate, names), sections: [] };
     }
     const category = catalog.categories.find((c) => c.id === categoryId);
     return {
@@ -458,7 +466,7 @@ export function CharacterPanel(): React.ReactElement {
       // A category of one block needs no label for it.
       sections: category && category.sections.length > 1 ? category.sections : [],
     };
-  }, [catalog, names, searching, deferredQuery, categoryId, prefs.recentChars, store, revision]);
+  }, [catalog, names, searching, deferredQuery, categoryId, prefs.recentChars, plate, revision]);
 
   const tone: SkinTone = prefs.skinTone;
   // `drawable` is not read, but it changing is what says the answers did.
@@ -478,12 +486,11 @@ export function CharacterPanel(): React.ReactElement {
         entries: toned.filter((entry) => entry.section === index),
       }));
     };
-    const result: Part[] = [{ heading: family, always: true, sections: split(own) }];
-    if (prefs.showFallbackGlyphs) {
-      result.push({ heading: "Fallback", always: false, sections: split(borrowed) });
-    }
-    return result;
-  }, [listed, fontCover, tone, family, prefs.showFallbackGlyphs, drawable]);
+    return [
+      { heading: family, always: true, sections: split(own) },
+      { heading: "Fallback", always: false, sections: split(borrowed) },
+    ];
+  }, [listed, fontCover, tone, family, drawable]);
 
   const scale = large ? LARGE_SCALE : 1;
   const rowHeight = ROW_HEIGHT * scale;
@@ -526,7 +533,7 @@ export function CharacterPanel(): React.ReactElement {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the list is the trigger
   useEffect(() => {
     if (frame.ref.current && frame.ref.current.scrollTop !== 0) scrollTo(0);
-  }, [listed, prefs.showFallbackGlyphs, scrollTo]);
+  }, [listed, scrollTo]);
 
   const clear = () => {
     setQuery("");
@@ -667,16 +674,31 @@ export function CharacterPanel(): React.ReactElement {
       </div>
 
       <div className="row">
-        <label className="grow">
-          <input
-            type="checkbox"
-            checked={prefs.showFallbackGlyphs}
-            onChange={(event) => {
-              store.setShowFallbackGlyphs(event.target.checked);
-            }}
-          />
-          Show fallback glyphs
+        <label className="row-label" htmlFor="char-skin-tone">
+          Skin tone
         </label>
+        {/*
+         * Each tone is shown on a waving hand, so the choice is made by
+         * the colour rather than by its name.
+         */}
+        <select
+          id="char-skin-tone"
+          className="grow"
+          title="The skin tone for emoji that have one"
+          value={tone === null ? "" : String(tone)}
+          onChange={(event) => {
+            const value = event.target.value;
+            store.setSkinTone(value === "" ? null : Number(value));
+          }}
+        >
+          <option value="">{SKIN_TONE_SAMPLE} Default</option>
+          {SKIN_TONES.map((name, index) => (
+            <option key={name} value={index}>
+              {SKIN_TONE_SAMPLE}
+              {String.fromCodePoint(SKIN_TONE_MODIFIER + index)} {name}
+            </option>
+          ))}
+        </select>
         {/*
          * Twice the size, for a catalogue that is mostly things you have
          * to look at closely to tell apart. A toggle rather than a range:
@@ -692,29 +714,6 @@ export function CharacterPanel(): React.ReactElement {
         >
           2×
         </button>
-      </div>
-
-      <div className="row">
-        <label className="row-label" htmlFor="char-skin-tone">
-          Skin tone
-        </label>
-        <select
-          id="char-skin-tone"
-          className="grow"
-          title="The skin tone for emoji that have one"
-          value={tone === null ? "" : String(tone)}
-          onChange={(event) => {
-            const value = event.target.value;
-            store.setSkinTone(value === "" ? null : Number(value));
-          }}
-        >
-          <option value="">Default</option>
-          {SKIN_TONES.map((name, index) => (
-            <option key={name} value={index}>
-              {name}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/*

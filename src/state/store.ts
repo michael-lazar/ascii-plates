@@ -108,6 +108,7 @@ import { firstGrapheme, graphemeWidth, setAmbiguousWidth, toGraphemes } from "@/
 import {
   clampFont,
   clampZoom,
+  DEFAULT_FONT,
   type FontSpec,
   isGenericFamily,
   type Viewport,
@@ -148,9 +149,15 @@ function armedCrop(tool: ToolId, plate: Plate): Rect | null {
   return tool === "crop" ? fullFrame(plate.width, plate.height) : null;
 }
 
-function initialState(prefs: Preferences): EditorState {
+/** The plate with a generic font named as `family`; any other font is kept. */
+function namedFont(plate: Plate, family: string): Plate {
+  if (!isGenericFamily(plate.font.family)) return plate;
+  return { ...plate, font: { ...plate.font, family } };
+}
+
+function initialState(prefs: Preferences, defaultFont: FontSpec = DEFAULT_FONT): EditorState {
   return {
-    plate: createPlate(),
+    plate: createPlate(undefined, undefined, defaultFont),
     history: createHistory(),
     revision: 0,
     fileName: "Untitled",
@@ -174,6 +181,7 @@ function initialState(prefs: Preferences): EditorState {
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
+    defaultFont,
     prefs,
     docking: null,
     message: "",
@@ -445,9 +453,9 @@ export class EditorStore {
     this.pending = null;
     this.pendingSplines = null;
     this.state = {
-      ...initialState(this.state.prefs),
+      ...initialState(this.state.prefs, this.state.defaultFont),
       viewport: this.state.viewport,
-      plate: createPlate(width, height, this.state.prefs.font),
+      plate: createPlate(width, height, this.state.defaultFont),
     };
     this.emit();
   }
@@ -456,9 +464,14 @@ export class EditorStore {
     // Whatever was in hand belonged to the document being replaced.
     this.pending = null;
     this.pendingSplines = null;
+    // A file saved before the default had a name, or on a machine that
+    // could not say, comes in under the name this one knows.
+    const named = isGenericFamily(this.state.defaultFont.family)
+      ? plate
+      : namedFont(plate, this.state.defaultFont.family);
     this.state = {
       ...this.state,
-      plate,
+      plate: named,
       history: createHistory(),
       revision: this.state.revision + 1,
       fileName,
@@ -469,7 +482,7 @@ export class EditorStore {
       cursor: { x: 0, y: 0 },
       hover: null,
       drag: null,
-      crop: armedCrop(this.state.tool, plate),
+      crop: armedCrop(this.state.tool, named),
       draft: null,
       activeSpline: null,
       message: `Opened ${fileName}`,
@@ -1327,7 +1340,7 @@ export class EditorStore {
   /**
    * Change the plate's font.
    *
-   * The plate's, not the preference's: the font is part of the document,
+   * The plate's, not the default's: the font is part of the document,
    * because the plate's proportions are the font's. Not an undo step,
    * like the theme -- a view-level choice that is trivial to change back.
    */
@@ -1356,46 +1369,33 @@ export class EditorStore {
 
   /** Back to the font a new plate starts with. */
   resetFont(): void {
-    this.setFont(this.state.prefs.font);
-    this.setAmbiguousWidth(this.state.prefs.font.ambiguousWidth);
+    this.setFont(this.state.defaultFont);
+    this.setAmbiguousWidth(this.state.defaultFont.ambiguousWidth);
   }
 
   /**
    * Put a real name to the default font, once the machine has said which
    * face the generic `monospace` draws in.
    *
-   * The preference and an untouched plate both still hold the keyword at
-   * launch. Each that does takes the name; anything that names a family
-   * already is left alone. Naming the plate's font is not an edit -- the
-   * plate draws exactly as before -- so it neither dirties the document
-   * nor goes on the undo stack.
+   * The default and an untouched plate both hold the keyword at launch,
+   * and both take the name; a plate that names a family already is left
+   * alone. Naming the plate's font is not an edit -- the plate draws
+   * exactly as before -- so it neither dirties the document nor goes on
+   * the undo stack.
    */
   resolveDefaultFont(family: string): void {
-    const { prefs, plate } = this.state;
-    if (isGenericFamily(prefs.font.family)) {
-      this.updatePrefs({ font: { ...prefs.font, family } });
-    }
-    if (isGenericFamily(plate.font.family)) {
-      this.set({
-        plate: { ...plate, font: { ...plate.font, family } },
-        revision: this.state.revision + 1,
-      });
-    }
-  }
-
-  /** Whether the picker lists glyphs that only a fallback font draws. */
-  setShowFallbackGlyphs(showFallbackGlyphs: boolean): void {
-    this.updatePrefs({ showFallbackGlyphs });
+    const { defaultFont, plate, revision } = this.state;
+    const named = namedFont(plate, family);
+    this.set({
+      defaultFont: { ...defaultFont, family },
+      plate: named,
+      revision: named === plate ? revision : revision + 1,
+    });
   }
 
   /** The skin tone the picker shows emoji in; null for the default. */
   setSkinTone(skinTone: number | null): void {
     this.updatePrefs({ skinTone });
-  }
-
-  /** Make this plate's font the one every new plate starts with. */
-  makeFontDefault(): void {
-    this.updatePrefs({ font: { ...this.state.plate.font } });
   }
 
   toggleGrid(): void {

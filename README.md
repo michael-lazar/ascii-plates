@@ -223,14 +223,14 @@ Drawing, Symbols and Text — or searched by Unicode name, by alias, or by
 code point (`U+2500`, `2500`). A search always looks through everything;
 the category select reads "All categories" while it is on, and comes back
 when the search is cleared. The grid lists the glyphs the plate's own font
-has under the font's name, and, with **Show fallback glyphs** on, the ones
-another installed font draws under **Fallback**. What the font has is read
+has under the font's name, and the ones another installed font draws under
+**Fallback**. What the font has is read
 from its file, so the split is exact; characters no font can draw are left
 out. Categories made of several blocks label each block. Emoji that take a
-skin tone are listed once, in the tone chosen under **Skin tone**. The line
+skin tone are listed once, in the tone chosen beside the grid. The line
 under the grid names the selected character and the font that actually
 drew it. **Used** lists every character the drawing already uses, in code
-point order. Click a character to load the brush with it, double-click to
+point order, leaving out the border, the title and the caption. Click a character to load the brush with it, double-click to
 place it at the cursor. **Recent** holds the characters that have actually
 been placed — browsing the catalogue does not fill it — and is shown in code
 point order, so a palette you have learned the shape of does not reshuffle
@@ -314,8 +314,8 @@ View menu or Cmd+R.
 proportions are the font's: the same grid at a different cell width is a
 different picture. It is set in the Document panel -- family, size,
 spacing and line height -- where _Reset_ goes back to the font a new plate
-starts with and _Make default_ makes this plate's font that one. The family
-list is the installed fixed-pitch fonts. Until you choose otherwise, a plate
+starts with. The family list starts with that default, followed by the
+installed fixed-pitch fonts. Until you choose otherwise, a plate
 starts in whatever font the system draws `monospace` in, under that font's
 real name. A plate whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.

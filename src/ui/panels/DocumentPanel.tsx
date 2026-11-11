@@ -5,7 +5,7 @@
  * Everything here belongs to the file rather than to a layer or a tool.
  * Size and font are the whole document's: the font because the plate's
  * proportions are the font's, so it is saved with the plate and the
- * preference is only what a new plate starts with. The rest is the
+ * default is only what a new plate starts with. The rest is the
  * Ground, named for the row it has in the Layers panel, which is where it
  * is shown and hidden. The two panels share the name so that the row that
  * hides a thing and the group that edits it are called the same thing.
@@ -15,6 +15,7 @@ import { useState } from "react";
 import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
 import { MAX_DIMENSION, MIN_DIMENSION, plateTheme } from "@/core/plate";
 import {
+  type FontSpec,
   MAX_FONT_SIZE,
   MAX_LETTER_SPACING,
   MAX_LINE_HEIGHT,
@@ -30,21 +31,35 @@ import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
 import { useSystemFonts } from "@/ui/useSystemFonts";
 
+/** Whether two fonts draw a plate the same way. */
+function sameFont(a: FontSpec, b: FontSpec): boolean {
+  return (
+    a.family === b.family &&
+    a.size === b.size &&
+    a.letterSpacing === b.letterSpacing &&
+    a.lineHeight === b.lineHeight &&
+    a.ambiguousWidth === b.ambiguousWidth
+  );
+}
+
 /** The ground's colours are palette slots: no Default, no Transparent. */
 const NO_EXTRAS: readonly number[] = [];
 
 export function DocumentPanel(): React.ReactElement {
-  const { plate } = useEditor();
+  const { plate, defaultFont } = useEditor();
   const store = useStore();
   const theme = plateTheme(plate);
   const { families, status, refresh } = useSystemFonts();
   const { font } = plate;
-  // The plate's own font heads the list whenever the list does not hold
-  // it: before the list has arrived, and when this machine does not have
-  // it -- which is worth saying, since the plate is drawn in the default.
+  // The plate's font heads the list whenever the list does not hold it:
+  // before the list has arrived, and when this machine does not have it --
+  // which is worth saying, since the plate is drawn in the default. The
+  // default comes next, then the installed families.
+  const defaultFamily = defaultFont.family;
+  const installed = families.filter((family) => family !== defaultFamily);
   const missing = status === "ready" && !families.includes(font.family);
+  const showOwn = font.family !== defaultFamily && (status !== "ready" || missing);
   const [pendingWidth, setPendingWidth] = useState<1 | 2 | null>(null);
-  const showOwn = status !== "ready" || missing;
 
   return (
     <Panel id="document" title="Document">
@@ -87,7 +102,8 @@ export function DocumentPanel(): React.ReactElement {
                 {missing ? `${font.family} (not installed)` : font.family}
               </option>
             ) : null}
-            {families.map((family) => (
+            <option value={defaultFamily}>{defaultFamily} (default)</option>
+            {installed.map((family) => (
               <option key={family} value={family}>
                 {family}
               </option>
@@ -113,7 +129,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         <div className="row">
-          <span className="row-label">Size</span>
+          <span className="row-label row-label-wide">Size</span>
           <NumberField
             label="Font size"
             min={MIN_FONT_SIZE}
@@ -123,7 +139,10 @@ export function DocumentPanel(): React.ReactElement {
               store.setFont({ size });
             }}
           />
-          <span className="row-label">Spacing</span>
+        </div>
+
+        <div className="row">
+          <span className="row-label row-label-wide">Spacing</span>
           <NumberField
             label="Letter spacing"
             step={0.5}
@@ -138,7 +157,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         <div className="row">
-          <span className="row-label">Line</span>
+          <span className="row-label row-label-wide">Line</span>
           <NumberField
             label="Line height"
             step={0.05}
@@ -153,7 +172,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         <div className="row">
-          <label className="row-label" htmlFor="font-ambiguous-width">
+          <label className="row-label row-label-wide" htmlFor="font-ambiguous-width">
             Ambiguous
           </label>
           <select
@@ -174,30 +193,20 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         {/*
-         * The preference is the font a new plate starts with, and these
-         * two are the whole of how it is used: take it, or set it from
-         * what this plate has.
+         * Disabled when there is nothing to go back to, so that whether
+         * the plate is in the default font can be read off the button.
          */}
         <div className="row">
           <button
             type="button"
             className="grow"
             title="Back to the font a new plate starts with"
+            disabled={sameFont(font, defaultFont)}
             onClick={() => {
               store.resetFont();
             }}
           >
             Reset
-          </button>
-          <button
-            type="button"
-            className="grow"
-            title="Start every new plate in this font"
-            onClick={() => {
-              store.makeFontDefault();
-            }}
-          >
-            Make default
           </button>
         </div>
       </fieldset>

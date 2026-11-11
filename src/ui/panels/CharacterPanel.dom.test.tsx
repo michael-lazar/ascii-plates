@@ -131,29 +131,6 @@ describe("CharacterPanel", () => {
       expect(fallback.textContent).toContain("┄");
     });
 
-    it("drops the fallback part when fallback glyphs are not shown", async () => {
-      const { store, user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await plateFont(store, [BASIC_LATIN, LIGHT_LINES]);
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      await user.click(screen.getByLabelText("Show fallback glyphs"));
-
-      await waitFor(() => {
-        expect(lines()).toEqual(["head:Test Mono"]);
-      });
-      expect(cells()).toEqual(["─", "━", "│", "┃"]);
-      expect(store.getState().prefs.showFallbackGlyphs).toBe(false);
-    });
-
-    it("shows fallback glyphs by default", async () => {
-      const { store } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-
-      expect(screen.getByLabelText("Show fallback glyphs")).toBeChecked();
-      expect(store.getState().prefs.showFallbackGlyphs).toBe(true);
-    });
-
     it("keeps the font's heading over a category it has nothing in", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
       await whenLoaded();
@@ -177,7 +154,9 @@ describe("CharacterPanel", () => {
         expect(notice().style.height).toBe("21px");
       });
 
-      await user.click(screen.getByLabelText("Show fallback glyphs"));
+      // Nothing drawn and no border: nothing in either part.
+      store.setBorderStyle(BORDER_NONE_ID);
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
       await waitFor(() => {
         expect(notice().style.height).toBe("56px");
       });
@@ -332,7 +311,7 @@ describe("CharacterPanel", () => {
       const { store, user } = renderUI(<CharacterPanel />);
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Skin tone"), "Medium");
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "2");
       await user.type(screen.getByLabelText("Search characters"), "waving hand");
 
       await waitFor(() => {
@@ -354,10 +333,24 @@ describe("CharacterPanel", () => {
       });
     });
 
+    it("shows each tone on a sample emoji", async () => {
+      renderUI(<CharacterPanel />);
+
+      const options = within(screen.getByLabelText("Skin tone")).getAllByRole("option");
+      expect(options.map((o) => o.textContent)).toEqual([
+        "👋 Default",
+        "👋🏻 Light",
+        "👋🏼 Medium-light",
+        "👋🏽 Medium",
+        "👋🏾 Medium-dark",
+        "👋🏿 Dark",
+      ]);
+    });
+
     it("leaves an emoji without tones as it is", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Skin tone"), "Dark");
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "4");
 
       await user.type(screen.getByLabelText("Search characters"), "water wave");
 
@@ -727,17 +720,34 @@ describe("CharacterPanel", () => {
       });
     });
 
-    it("includes the border, which is on the page too", async () => {
+    it("leaves out the border, the title and the caption", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
       store.setBorderStyle("single");
+      store.setTextBlock("title", "T");
+      store.setTextBlock("caption", "C");
+      store.setCursor(0, 0);
+      store.typeText("x");
       await whenLoaded();
 
       await user.selectOptions(screen.getByLabelText("Category"), "used");
 
       await waitFor(() => {
-        expect(cells()).toContain("─");
+        expect(cells()).toEqual(["x"]);
       });
-      expect(cells()).toContain("┌");
+    });
+
+    it("keeps a border character the art uses too", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      store.setBorderStyle("single");
+      store.setCursor(0, 0);
+      store.typeText("─");
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "used");
+
+      await waitFor(() => {
+        expect(cells()).toEqual(["─"]);
+      });
     });
 
     it("follows the plate as it is edited", async () => {

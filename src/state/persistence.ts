@@ -15,7 +15,6 @@ import {
 } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
-import { clampFont, DEFAULT_FONT } from "@/render/metrics";
 import { defaultPanelLayout, defaultPanelOrder, defaultPlacement, restack } from "@/state/panels";
 import { PANEL_IDS, type PanelId, type PanelLayout, type Preferences } from "@/state/types";
 
@@ -24,7 +23,6 @@ const STORAGE_KEY = "ascii-plates.preferences.v1";
 export function defaultPreferences(): Preferences {
   const sets = defaultHotkeySets();
   return {
-    font: { ...DEFAULT_FONT },
     showGrid: false,
     showGuides: true,
     showSplines: true,
@@ -33,7 +31,6 @@ export function defaultPreferences(): Preferences {
     hotkeySets: sets,
     activeHotkeySetId: sets[0]!.id,
     recentChars: [],
-    showFallbackGlyphs: true,
     skinTone: null,
     themes: [],
     pasteMode: "transparent",
@@ -174,7 +171,6 @@ export function loadPreferences(storage: Storage | null): Preferences {
       : -1;
 
   return {
-    font: clampFont({ ...defaults.font, ...(obj.font as object) }),
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
     showSplines: typeof obj.showSplines === "boolean" ? obj.showSplines : defaults.showSplines,
@@ -186,10 +182,6 @@ export function loadPreferences(storage: Storage | null): Preferences {
     recentChars: Array.isArray(obj.recentChars)
       ? (obj.recentChars as unknown[]).filter((c): c is string => typeof c === "string")
       : [],
-    showFallbackGlyphs:
-      typeof obj.showFallbackGlyphs === "boolean"
-        ? obj.showFallbackGlyphs
-        : defaults.showFallbackGlyphs,
     skinTone: asSkinTone(obj.skinTone),
     themes: readThemes(obj.themes),
     pasteMode: asPasteMode(obj.pasteMode),

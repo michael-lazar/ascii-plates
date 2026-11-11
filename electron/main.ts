@@ -274,9 +274,28 @@ interface PlatformFont {
   glyphCount: number;
 }
 
-ipcMain.handle(CHANNELS.renderedFonts, async (event, selector: string) => {
+/**
+ * The last question asked of each page, which the next one waits behind.
+ *
+ * One at a time: every question starts with DOM.getDocument, which throws
+ * away the node ids handed out before it, so a second question asked
+ * while the first is under way leaves the first holding a dead node and
+ * coming back empty. At launch the default font's probe and the
+ * character panel's ask together, and the probe lost.
+ */
+const fontQueues = new WeakMap<Electron.WebContents, Promise<unknown>>();
+
+ipcMain.handle(CHANNELS.renderedFonts, (event, selector: string) => {
+  const before = fontQueues.get(event.sender) ?? Promise.resolve();
+  const answer = before.then(() => renderedFonts(event.sender, selector));
+  fontQueues.set(event.sender, answer);
+  return answer;
+});
+
+/** The fonts Chromium drew the element with, most glyphs first; [] on any failure. */
+async function renderedFonts(contents: Electron.WebContents, selector: string): Promise<string[]> {
   try {
-    const debug = await protocolFor(event.sender);
+    const debug = await protocolFor(contents);
     const { root } = await debug.sendCommand("DOM.getDocument", { depth: 0 });
     const { nodeId } = await debug.sendCommand("DOM.querySelector", {
       nodeId: root.nodeId,
@@ -290,7 +309,7 @@ ipcMain.handle(CHANNELS.renderedFonts, async (event, selector: string) => {
   } catch {
     return [];
   }
-});
+}
 
 /** Read a plate back from disk, for Revert to Saved. Null when it cannot. */
 ipcMain.handle(CHANNELS.readPlate, async (_event, filePath: string) => {
