@@ -1,6 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { COLOR_INHERIT, directColor } from "@/core/colors";
 import { STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
+import { plateTheme } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { TOOLS } from "@/state/types";
@@ -59,7 +61,7 @@ describe("StatusBar", () => {
   it("pins every readout that changes, so nothing after it shifts", () => {
     renderUI(<StatusBar />);
 
-    for (const title of ["Cursor position", "Canvas size", "Current character", "Zoom"]) {
+    for (const title of ["Cursor position", "Canvas size", /^Current character/, "Zoom"]) {
       expect(screen.getByTitle(title).style.minWidth).not.toBe("");
     }
   });
@@ -96,7 +98,7 @@ describe("StatusBar", () => {
 
   it("shows the brush colours as colours, not as slot names", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle("Foreground and background");
+    const cell = () => screen.getByTitle(/^Foreground: .* Background: /);
 
     // Two chips and no caption: "default/none" named the mechanism.
     expect(cell()).toHaveTextContent("");
@@ -106,20 +108,47 @@ describe("StatusBar", () => {
     expect(cell()).toHaveTextContent("");
   });
 
+  it("names each brush colour, and what it comes out as, on hover", () => {
+    const { store } = renderUI(<StatusBar />);
+    const palette = plateTheme(store.getState().plate).palette;
+
+    store.setBrushColor("fg", 1);
+    store.setBrushColor("bg", COLOR_INHERIT);
+    expect(screen.getByTitle(`Foreground: Red (${palette[1]})`)).toBeInTheDocument();
+    expect(screen.getByTitle("Background: Transparent")).toBeInTheDocument();
+    expect(
+      screen.getByTitle(`Foreground: Red (${palette[1]}) Background: Transparent`),
+    ).toBeInTheDocument();
+
+    store.setBrushColor("fg", 208);
+    store.setBrushColor("bg", directColor(240, 120, 60));
+    expect(screen.getByTitle("Foreground: ANSI 208 (#ff8700)")).toBeInTheDocument();
+    expect(screen.getByTitle("Background: #f0783c")).toBeInTheDocument();
+  });
+
+  it("names the current character on hover, once the catalogue is in", async () => {
+    const { store } = renderUI(<StatusBar />);
+    store.setBrushChar("─");
+
+    expect(
+      await screen.findByTitle("Current character: Box Drawings Light Horizontal (U+2500)"),
+    ).toBeInTheDocument();
+  });
+
   it("sets the current character in the brush's style, and names it", () => {
     const { store } = renderUI(<StatusBar />);
     store.setBrushStyle(STYLE_BOLD | STYLE_UNDERLINE);
-    const cell = screen.getByTitle("Current character, bold and underline");
+    const cell = screen.getByTitle(/^Current character: .*, bold and underline$/);
     expect(cell.style.getPropertyValue("--glyph-weight")).toBe("bold");
     expect(cell.style.getPropertyValue("--glyph-line")).toBe("underline");
 
     store.setBrushStyle(0);
-    expect(screen.getByTitle("Current character")).toBeInTheDocument();
+    expect(screen.getByTitle(/^Current character: [^,]*$/)).toBeInTheDocument();
   });
 
   it("shows the current character on white, and says so when there is none", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle("Current character");
+    const cell = () => screen.getByTitle(/^Current character/);
 
     store.setBrushChar("@");
     expect(cell()).toHaveTextContent("@");

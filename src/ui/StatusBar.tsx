@@ -1,8 +1,22 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { COLOR_INHERIT, resolveColor } from "@/core/colors";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CharacterCatalog,
+  characterNames,
+  codePointLabel,
+  loadCatalog,
+} from "@/core/characters";
+import {
+  COLOR_INHERIT,
+  type ColorRef,
+  extendedHex,
+  type Ground,
+  resolveColor,
+  type Theme,
+} from "@/core/colors";
 import type { CellStyle } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
+import { colorName } from "@/core/themes";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
 import { TOOLS } from "@/state/types";
@@ -131,6 +145,45 @@ function boundsOf(points: readonly Point[]): Size | null {
   return { width: maxX - minX + 1, height: maxY - minY + 1 };
 }
 
+/**
+ * A brush colour as its tooltip gives it: the name the Colour panel uses,
+ * and the colour it comes out as where the name does not already say.
+ * Transparent comes out as whatever is under it, so it has no hex.
+ */
+function describeColor(color: ColorRef, theme: Theme, role: "fg" | "bg", ground: Ground): string {
+  const name = colorName(color);
+  if (color === COLOR_INHERIT || extendedHex(color) === name) return name;
+  return `${name} (${resolveColor(color, theme, role, ground)})`;
+}
+
+/**
+ * The character's Unicode name, once the catalogue has arrived.
+ *
+ * The catalogue is the same one the picker loads, fetched once and kept,
+ * so asking for it here costs nothing past the first time. Until it is in,
+ * and for a character it has no name for, there is the code point.
+ */
+function useCharacterName(char: string): string {
+  const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalog().then(
+      (loaded) => {
+        if (!cancelled) setCatalog(loaded);
+      },
+      () => {
+        // No names to give; the code point stands in.
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const label = codePointLabel(char);
+  const name = catalog ? characterNames(catalog).get(char) : undefined;
+  return name ? `${name} (${label})` : label;
+}
+
 /** The transform a seat asks for, or none where it asks for nothing. */
 function seatStyle(seat: GlyphSeat): React.CSSProperties | undefined {
   if (seat.scale === 1 && seat.shift === 0) return undefined;
@@ -146,6 +199,9 @@ export function StatusBar(): React.ReactElement {
   const tool = TOOLS.find((t) => t.id === state.tool);
   const glyph = useGlyphSeat(brush.char, brush.style);
   const styled = describeStyle(brush.style);
+  const charName = useCharacterName(brush.char);
+  const fgName = describeColor(brush.fg, theme, "fg", plate.ground);
+  const bgName = describeColor(brush.bg, theme, "bg", plate.ground);
   /*
    * The crop frame outranks the selection in this cell, the way a marquee
    * being dragged outranks the selection it is on its way to replacing:
@@ -181,9 +237,13 @@ export function StatusBar(): React.ReactElement {
        * rather than the colour, and the chips beside them already say what
        * the brush will paint.
        */}
-      <div className="status-cell center" title="Foreground and background">
-        <span style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg", plate.ground) }} />
+      <div className="status-cell center" title={`Foreground: ${fgName}\nBackground: ${bgName}`}>
         <span
+          title={`Foreground: ${fgName}`}
+          style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg", plate.ground) }}
+        />
+        <span
+          title={`Background: ${bgName}`}
           style={{
             ...CHIP,
             background:
@@ -204,7 +264,11 @@ export function StatusBar(): React.ReactElement {
        */}
       <div
         className="status-cell center mono"
-        title={styled ? `Current character, ${styled}` : "Current character"}
+        title={
+          brush.char === ""
+            ? "Current character: none"
+            : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
+        }
         style={{ ...pinned(4), ...textStyleVars(brush.style) }}
       >
         {brush.char === "" ? (

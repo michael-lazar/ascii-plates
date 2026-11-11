@@ -102,6 +102,31 @@ export function withSkinTone(entry: CharEntry, tone: SkinTone): CharEntry {
   };
 }
 
+/**
+ * What each character in the catalogue is called, toned emoji included.
+ *
+ * The lists that are not drawn from the catalogue -- Recent, and the
+ * plate's own characters -- and the status bar's readout still want the
+ * real names, and a code point repeated where a name should be is no use
+ * to anyone. Built once per catalogue.
+ */
+export function characterNames(catalog: CharacterCatalog): Map<string, string> {
+  let names = nameIndexes.get(catalog);
+  if (names) return names;
+  names = new Map<string, string>();
+  for (const entry of catalog.entries) {
+    if (!names.has(entry.char)) names.set(entry.char, entry.name);
+    entry.tones?.forEach((_, tone) => {
+      const toned = withSkinTone(entry, tone);
+      names!.set(toned.char, toned.name);
+    });
+  }
+  nameIndexes.set(catalog, names);
+  return names;
+}
+
+const nameIndexes = new WeakMap<CharacterCatalog, Map<string, string>>();
+
 /** Recognise a query that names a code point directly. */
 export function parseCodePointQuery(query: string): string | null {
   const match = /^(?:u\+|0x|\\u)?([0-9a-f]{2,6})$/i.exec(query.trim());

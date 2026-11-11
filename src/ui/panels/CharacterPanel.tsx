@@ -11,6 +11,7 @@ import {
 import {
   type CharacterCatalog,
   type CharEntry,
+  characterNames,
   codePointLabel,
   compareByCodePoint,
   loadCatalog,
@@ -235,25 +236,6 @@ function useGridFrame(cellWidth: number): {
   };
 }
 
-/**
- * What each character in the catalogue is called, toned emoji included.
- *
- * The lists that are not drawn from the catalogue -- Recent, and the
- * plate's own characters -- still want the real names, and a code point
- * repeated where a name should be is no use to anyone.
- */
-function nameIndex(catalog: CharacterCatalog | null): Map<string, string> {
-  const names = new Map<string, string>();
-  for (const entry of catalog?.entries ?? []) {
-    if (!names.has(entry.char)) names.set(entry.char, entry.name);
-    entry.tones?.forEach((_, tone) => {
-      const toned = withSkinTone(entry, tone);
-      names.set(toned.char, toned.name);
-    });
-  }
-  return names;
-}
-
 function looseEntry(char: string, names: Map<string, string>, categoryId: string): CharEntry {
   return {
     char,
@@ -382,7 +364,10 @@ export function CharacterPanel(): React.ReactElement {
   const [large, setLarge] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const searching = deferredQuery.trim() !== "";
-  const names = useMemo(() => nameIndex(catalog), [catalog]);
+  const names = useMemo(
+    () => (catalog ? characterNames(catalog) : new Map<string, string>()),
+    [catalog],
+  );
 
   useEffect(() => {
     let cancelled = false;

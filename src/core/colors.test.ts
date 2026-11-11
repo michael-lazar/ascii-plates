@@ -162,8 +162,8 @@ describe("themes", () => {
   it("names each kind of colour", () => {
     expect(colorName(COLOR_DEFAULT)).toBe("Default");
     expect(colorName(COLOR_INHERIT)).toBe("Transparent");
-    expect(colorName(1)).toBe("1: Red");
-    expect(colorName(208)).toBe("256 \u00b7 208");
+    expect(colorName(1)).toBe("Red");
+    expect(colorName(208)).toBe("ANSI 208");
     expect(colorName(directColor(240, 120, 60))).toBe("#f0783c");
   });
 });

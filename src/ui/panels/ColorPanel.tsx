@@ -6,12 +6,11 @@ import {
   directFromHex,
   extendedHex,
   isExtendedColor,
-  isIndexedColor,
-  isPaletteIndex,
   resolveColor,
 } from "@/core/colors";
 import { MAX_SWATCHES, plateTheme } from "@/core/plate";
 import {
+  colorName,
   isBuiltInTheme,
   PALETTE_SLOT_NAMES,
   THEMES,
@@ -51,20 +50,6 @@ type Picking =
  */
 function roleOf(event: React.MouseEvent): Role {
   return event.type === "contextmenu" || event.shiftKey ? "bg" : "fg";
-}
-
-/**
- * A colour as the panel names it: a palette colour, Default and
- * Transparent by name, one from the 256-colour table by its ANSI number,
- * and a true colour by its hex. The number rather than the hex, so the
- * two kinds can be told apart: one exports as itself, the other as RGB.
- */
-function colorLabel(color: ColorRef): string {
-  if (color === COLOR_DEFAULT) return "Default";
-  if (color === COLOR_INHERIT) return "Transparent";
-  if (isPaletteIndex(color)) return PALETTE_SLOT_NAMES[color]!;
-  if (isIndexedColor(color)) return `ANSI ${color}`;
-  return extendedHex(color) ?? "Unknown";
 }
 
 export function ColorPanel(): React.ReactElement {
@@ -195,9 +180,9 @@ export function ColorPanel(): React.ReactElement {
         </div>
         <dl className="color-readout grow">
           <dt title="Foreground">Fg:</dt>
-          <dd className={isExtendedColor(brush.fg) ? "mono" : undefined}>{colorLabel(brush.fg)}</dd>
+          <dd className={isExtendedColor(brush.fg) ? "mono" : undefined}>{colorName(brush.fg)}</dd>
           <dt title="Background">Bg:</dt>
-          <dd className={isExtendedColor(brush.bg) ? "mono" : undefined}>{colorLabel(brush.bg)}</dd>
+          <dd className={isExtendedColor(brush.bg) ? "mono" : undefined}>{colorName(brush.bg)}</dd>
         </dl>
         <div className="stack color-current-actions">
           {/*
@@ -279,7 +264,7 @@ export function ColorPanel(): React.ReactElement {
         {Array.from({ length: wells }, (_, i) => {
           const color = swatches[i];
           if (color !== undefined) {
-            const name = colorLabel(color);
+            const name = colorName(color);
             return (
               <button
                 key={color}

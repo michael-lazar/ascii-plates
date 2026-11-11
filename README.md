@@ -237,6 +237,10 @@ point order, so a palette you have learned the shape of does not reshuffle
 every time you use something from it. The catalogue is generated from the
 Unicode Character Database; regenerate it with `npm run generate:characters`.
 
+**The footer** shows the brush: its two colours as chips and its
+character on white. Hover a chip for the colour's name and the hex it comes
+out as, and the character for its Unicode name and code point.
+
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so
 the artwork reads true inside one. Drag inside one to move its contents --

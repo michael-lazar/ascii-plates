@@ -180,11 +180,17 @@ export function readPalette(value: unknown): string[] | null {
   return palette;
 }
 
-/** What a colour is called, for a tooltip or a readout. */
+/**
+ * What a colour is called, for a tooltip or a readout: a palette colour,
+ * Default and Transparent by name, one from the 256-colour table by its
+ * ANSI number, and a true colour by its hex. The number rather than the
+ * hex, so the two kinds can be told apart: one exports as itself, the
+ * other as RGB.
+ */
 export function colorName(color: ColorRef): string {
   if (color === COLOR_DEFAULT) return "Default";
   if (color === COLOR_INHERIT) return "Transparent";
-  if (isPaletteIndex(color)) return `${color}: ${PALETTE_SLOT_NAMES[color]}`;
-  if (isIndexedColor(color)) return `256 \u00b7 ${color}`;
+  if (isPaletteIndex(color)) return PALETTE_SLOT_NAMES[color]!;
+  if (isIndexedColor(color)) return `ANSI ${color}`;
   return extendedHex(color) ?? "Unknown";
 }
