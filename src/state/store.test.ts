@@ -88,11 +88,11 @@ describe("undo and redo", () => {
     const store = painted();
 
     store.undo();
-    expect(store.getState().message).toBe("Undid Change theme");
+    expect(store.getState().message).toBe("Undone: Change theme");
     store.undo();
-    expect(store.getState().message).toBe("Undid Type text");
+    expect(store.getState().message).toBe("Undone: Type text");
     store.redo();
-    expect(store.getState().message).toBe("Redid Type text");
+    expect(store.getState().message).toBe("Redone: Type text");
   });
 
   it("says when there is nothing left", () => {
@@ -107,7 +107,7 @@ describe("undo and redo", () => {
     const store = painted();
     store.undo();
     store.setCursor(5, 0);
-    expect(store.getState().message).toBe("Undid Change theme");
+    expect(store.getState().message).toBe("Undone: Change theme");
 
     store.typeText("b");
 

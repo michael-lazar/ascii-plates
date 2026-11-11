@@ -969,7 +969,7 @@ export class EditorStore {
     this.commitFloating();
     const label = undoLabel(this.state.history);
     const next = undoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Undid ${label}`);
+    if (next) this.applyHistoryResult(next, `Undone: ${label}`);
     else this.sayOfHistory("Nothing to undo");
   }
 
@@ -977,7 +977,7 @@ export class EditorStore {
     this.commitFloating();
     const label = redoLabel(this.state.history);
     const next = redoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Redid ${label}`);
+    if (next) this.applyHistoryResult(next, `Redone: ${label}`);
     else this.sayOfHistory("Nothing to redo");
   }
 
