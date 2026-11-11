@@ -371,6 +371,19 @@ export class EditorStore {
     return this.pending;
   }
 
+  /**
+   * Note that an open stroke has written to the grids, and notify.
+   *
+   * The writes are in place, so without a new revision the flattened plate
+   * is handed back from before them, and nothing the stroke lays down shows
+   * until it is committed. The document is not marked dirty here: a stroke
+   * that changes nothing commits nothing, and should leave it clean.
+   */
+  strokeWrote(patch: Partial<EditorState> = {}): void {
+    this.state = { ...this.state, ...patch, revision: this.state.revision + 1 };
+    this.emit();
+  }
+
   /** Commit the open stroke, reporting whether it changed anything. */
   endStroke(label: string): boolean {
     const tx = this.pending;

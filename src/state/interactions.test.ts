@@ -106,6 +106,24 @@ describe("brush tool", () => {
     expect(row(store, 0)).toBe(".a......");
   });
 
+  it("shows the stroke in the composited plate while it is still being drawn", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.composited();
+    pointerDown(store, at(0, 0));
+    expect(getCell(store.composited(), 0, 0).char).toBe("a");
+    pointerMove(store, at(3, 0));
+    expect(getCell(store.composited(), 3, 0).char).toBe("a");
+  });
+
+  it("does not mark the document dirty for a stroke that changes nothing", () => {
+    const store = setup();
+    store.set({ dirty: false });
+    store.setTool("erase");
+    drag(store, [0, 2], [3, 2]);
+    expect(store.getState().dirty).toBe(false);
+  });
+
   it("joins cells across a fast drag so the stroke has no gaps", () => {
     const store = setup();
     store.setTool("brush");

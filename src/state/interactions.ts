@@ -148,7 +148,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // Shift extends a stroke from the cursor, like a terminal editor.
       const from = info.shiftKey ? state.cursor : cell;
       const phase = strokeBetween(store, tx, ctx, from, cell, eraseTool, EMPTY_PHASE);
-      store.set({ drag: { kind: "paint", last: cell, erasing: eraseTool, phase } });
+      store.strokeWrote({ drag: { kind: "paint", last: cell, erasing: eraseTool, phase } });
       store.setCursor(cell.x, cell.y);
       return;
     }
@@ -327,7 +327,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
         drag.erasing,
         drag.phase,
       );
-      store.set({ drag: { ...drag, last: cell, phase } });
+      store.strokeWrote({ drag: { ...drag, last: cell, phase } });
       return;
     }
 
