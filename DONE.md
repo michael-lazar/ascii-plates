@@ -6,6 +6,23 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Guides at the thirds.** The Guides switch also draws dashed lines a
+  third and two thirds of the way across and down the space inside the
+  border, or the whole sheet when the border leaves no room. Unlike the
+  border's outline they stay while a rule is drawn, since they are about
+  the picture rather than the frame. They fall where the thirds do and
+  not on the nearest cell edge, so a third can land mid-cell and the cell
+  either side is chosen by eye.
+
+- **Marching ants without the shimmer.** The selection was outlined one
+  cell edge at a time, so the dash pattern started over at every cell, and
+  with cells no multiple of the eight-pixel period the seams jumped as the
+  ants moved. The edges are now chained into closed loops, clockwise round
+  the selection and the other way round a hole, each one subpath the
+  dashes run on unbroken. The phase also stepped by fractions of a pixel,
+  which left dash ends between pixels for the antialiasing to smear; it
+  now steps a whole pixel at a time, and the canvas redraws only then.
+
 - **A reference image to trace from.** A picture laid over the plate:
   dropped on the window, pasted, or loaded from the Reference tool's
   options bar, and fitted inside the border at 40% opacity. The tool, on
@@ -67,7 +84,9 @@ pending, so nothing here needs reading before picking something up.
 - **The character count says out of how many.** "135 of 180 characters"
   while the font is hiding characters it has no glyph for, so the gap
   reads at a glance. With Show Missing on, or where the font cannot be
-  probed, nothing is hidden and it stays "180 characters".
+  probed, nothing is hidden and it stays "180 characters". Later it
+  became "135 characters (45 hidden)", which leads with what is on
+  screen and names the gap outright.
 
 - **Help > About, and the options bar as one strip.** About is a small
   sheet under the app icon: the name, the version read from package.json,

@@ -9,8 +9,6 @@ Always commit changes as you go.
 
 ## Open
 
-- Rather than "10 of 12" characters on the character picker, it should show "10 characters (2 hidden)"
-
 ## Parked
 
 - Revisit all of the help dialogs and their wording.

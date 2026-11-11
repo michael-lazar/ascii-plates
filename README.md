@@ -258,8 +258,10 @@ exports to ANSI as the terminal's own colour. Choosing a theme sets the
 ground to the theme's pair; after that the ground is yours.
 
 **Grid, Guides and Reference image** are the three buttons at the foot of
-the tool column: the cell grid, the dashed outline that shows where the
-border sits while no rule is drawn, and the picture being traced from.
+the tool column: the cell grid, the guides, and the picture being traced from. The guides
+are a dashed outline that shows where the border sits while no rule is
+drawn, and dashed lines a third and two thirds of the way across and down
+the space inside the border, for composing by the rule of thirds.
 Each is a switch, and the View menu has them too, along with Splines,
 which the Spline tool shows in any case. Picking up the Reference tool
 turns its picture back on.
