@@ -59,10 +59,12 @@ const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "fill", "dropp
 
 /** One full dash period of the selection's marching ants, in pixels. */
 const ANT_PERIOD = 8;
-/** How fast the ants crawl, in pixels per second. */
+/**
+ * How fast the ants crawl, in pixels per second. They step a whole pixel
+ * at a time: a fractional phase leaves the dash ends between pixels, and
+ * the antialiasing shimmers as it moves.
+ */
 const ANT_SPEED = 16;
-/** Redraw interval while they are crawling. Ants do not need 60fps. */
-const ANT_FRAME_MS = 66;
 
 /** Half the caret's blink period, in milliseconds. */
 const CARET_BLINK_MS = 530;
@@ -422,19 +424,18 @@ export function CanvasView(): React.ReactElement {
   });
 
   // Crawl the selection's marching ants. Only while there is a selection to
-  // crawl, and well under a full frame rate -- the whole scene redraws each
-  // tick, and the effect reads the same at this speed.
+  // crawl, and only when they have moved a pixel -- the whole scene redraws
+  // each step, and nothing between the steps would look any different.
   useEffect(() => {
     if (!selection) {
       antPhaseRef.current = 0;
       return;
     }
     let frame = 0;
-    let lastDrawn = 0;
     const step = (now: number) => {
-      if (now - lastDrawn >= ANT_FRAME_MS) {
-        lastDrawn = now;
-        antPhaseRef.current = ((now / 1000) * ANT_SPEED) % ANT_PERIOD;
+      const phase = Math.floor((now / 1000) * ANT_SPEED) % ANT_PERIOD;
+      if (phase !== antPhaseRef.current) {
+        antPhaseRef.current = phase;
         drawRef.current();
       }
       frame = requestAnimationFrame(step);

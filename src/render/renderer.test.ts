@@ -9,7 +9,7 @@ import {
   STYLE_UNDERLINE,
   setCell,
 } from "@/core/grid";
-import { rectSelection } from "@/core/selection";
+import { rectSelection, selectionFromMask } from "@/core/selection";
 import { getTheme } from "@/core/themes";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
@@ -52,7 +52,9 @@ class Recorder implements Canvas2D {
   private dash: number[] = [];
 
   beginPath(): void {}
-  closePath(): void {}
+  closePath(): void {
+    this.calls.push({ op: "closePath", args: [], style: this.strokeStyle });
+  }
   fill(): void {
     this.calls.push({ op: "fill", args: [], style: this.fillStyle });
   }
@@ -486,11 +488,53 @@ describe("renderScene selection", () => {
     expect(selected.ops("fillRect")).toHaveLength(plain.ops("fillRect").length);
   });
 
-  it("strokes only the outside edges of the selection", () => {
+  /** The outline's loops, each as the corners it turns at. */
+  function loops(recorder: Recorder): number[][][] {
+    const out: number[][][] = [];
+    for (const call of recorder.calls) {
+      if (call.style !== CHROME.selection) continue;
+      if (call.op === "moveTo") out.push([call.args]);
+      else if (call.op === "lineTo") out.at(-1)!.push(call.args);
+    }
+    return out;
+  }
+
+  it("strokes only the outside edges of the selection, as one closed loop", () => {
     const selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 2);
     const recorder = render(createGrid(4, 2), { selection });
-    // A 2x1 selection has six outer edges, not eight.
-    expect(recorder.ops("moveTo").filter((c) => c.style === CHROME.selection)).toHaveLength(6);
+    // A 2x1 selection is a single rectangle: four corners, not six edges
+    // drawn one by one, so the dashes run on unbroken round it.
+    const outline = loops(recorder);
+    expect(outline).toHaveLength(1);
+    expect(outline[0]).toHaveLength(4);
+    expect(recorder.ops("closePath").filter((c) => c.style === CHROME.selection)).toHaveLength(1);
+  });
+
+  it("puts a corner only where the outline turns", () => {
+    // An L: three cells down the left, one more along the bottom.
+    const mask = new Uint8Array([1, 0, 1, 0, 1, 1]);
+    const recorder = render(createGrid(2, 3), { selection: selectionFromMask(mask, 2, 3) });
+    const outline = loops(recorder);
+    expect(outline).toHaveLength(1);
+    expect(outline[0]).toHaveLength(6);
+  });
+
+  it("outlines a hole as a loop of its own", () => {
+    const mask = new Uint8Array([1, 1, 1, 1, 0, 1, 1, 1, 1]);
+    const recorder = render(createGrid(3, 3), { selection: selectionFromMask(mask, 3, 3) });
+    expect(loops(recorder).map((loop) => loop.length)).toEqual([4, 4]);
+  });
+
+  it("closes every loop where cells touch only at a corner", () => {
+    const mask = new Uint8Array([1, 0, 0, 1]);
+    const recorder = render(createGrid(2, 2), { selection: selectionFromMask(mask, 2, 2) });
+    const outline = loops(recorder);
+    // However the walk turns at the shared corner, it uses every edge once
+    // and ends where it began.
+    expect(outline.flat()).toHaveLength(8);
+    expect(recorder.ops("closePath").filter((c) => c.style === CHROME.selection)).toHaveLength(
+      outline.length,
+    );
   });
 
   it("lays the ants over a pale underlay, so they read on any artwork", () => {

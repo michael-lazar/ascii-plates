@@ -686,32 +686,54 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): v
     return selection.mask[y * selection.width + x] !== 0;
   };
 
-  ctx.strokeStyle = CHROME.selection;
-  ctx.beginPath();
+  // Every exposed cell edge, directed so the selection is on its right:
+  // clockwise round the outside of a region and anticlockwise round a hole.
+  // Keyed by the lattice point it starts from, so the edges chain into
+  // loops. A point where two selected cells touch only at a corner has two
+  // edges leaving it; either serves, since every loop still closes.
+  const stride = selection.width + 1;
+  const outgoing = new Map<number, number[]>();
+  const addEdge = (x0: number, y0: number, x1: number, y1: number): void => {
+    const from = y0 * stride + x0;
+    const list = outgoing.get(from);
+    if (list) list.push(y1 * stride + x1);
+    else outgoing.set(from, [y1 * stride + x1]);
+  };
   for (let y = bounds.y; y < bounds.y + bounds.height; y++) {
     for (let x = bounds.x; x < bounds.x + bounds.width; x++) {
       if (!isSet(x, y)) continue;
-      const left = Math.round(geom.offsetX + x * geom.width) + 0.5;
-      const top = Math.round(geom.offsetY + y * geom.height) + 0.5;
-      const right = Math.round(geom.offsetX + (x + 1) * geom.width) + 0.5;
-      const bottom = Math.round(geom.offsetY + (y + 1) * geom.height) + 0.5;
+      if (!isSet(x, y - 1)) addEdge(x, y, x + 1, y);
+      if (!isSet(x + 1, y)) addEdge(x + 1, y, x + 1, y + 1);
+      if (!isSet(x, y + 1)) addEdge(x + 1, y + 1, x, y + 1);
+      if (!isSet(x - 1, y)) addEdge(x, y + 1, x, y);
+    }
+  }
 
-      if (!isSet(x, y - 1)) {
-        ctx.moveTo(left, top);
-        ctx.lineTo(right, top);
+  const px = (point: number): number =>
+    Math.round(geom.offsetX + (point % stride) * geom.width) + 0.5;
+  const py = (point: number): number =>
+    Math.round(geom.offsetY + Math.floor(point / stride) * geom.height) + 0.5;
+
+  // Each loop is one subpath, so the dashes run on unbroken round it. Drawn
+  // edge by edge, the pattern started over at every cell, and the seams
+  // flickered as the ants crawled. Points only go down where the outline
+  // turns.
+  ctx.strokeStyle = CHROME.selection;
+  ctx.beginPath();
+  // Every point has as many edges in as out, so a walk from any edge can
+  // only stop where it started.
+  for (const [start, ends] of outgoing) {
+    while (ends.length > 0) {
+      ctx.moveTo(px(start), py(start));
+      let from = start;
+      let to = ends.pop()!;
+      while (to !== start) {
+        const after = outgoing.get(to)!.pop()!;
+        if (to - from !== after - to) ctx.lineTo(px(to), py(to));
+        from = to;
+        to = after;
       }
-      if (!isSet(x, y + 1)) {
-        ctx.moveTo(left, bottom);
-        ctx.lineTo(right, bottom);
-      }
-      if (!isSet(x - 1, y)) {
-        ctx.moveTo(left, top);
-        ctx.lineTo(left, bottom);
-      }
-      if (!isSet(x + 1, y)) {
-        ctx.moveTo(right, top);
-        ctx.lineTo(right, bottom);
-      }
+      ctx.closePath();
     }
   }
 
