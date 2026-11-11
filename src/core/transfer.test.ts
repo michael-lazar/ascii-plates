@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
-import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import {
   createGrid,
   EMPTY,
@@ -14,7 +14,15 @@ import {
 } from "@/core/grid";
 import { resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate } from "@/core/plate";
-import { ansiToGrid, gridToAnsi, gridToText, plateToText, textToGrid } from "@/core/transfer";
+import { getTheme } from "@/core/themes";
+import {
+  ansiToGrid,
+  gridToAnsi,
+  gridToText,
+  plateToAnsi,
+  plateToText,
+  textToGrid,
+} from "@/core/transfer";
 
 const ESC = "\u001b";
 
@@ -182,6 +190,36 @@ describe("gridToAnsi", () => {
     setCell(grid, 1, 0, { char: "b", fg: 1, bg: 2 });
     expect(gridToAnsi(grid)).toBe(`${ESC}[31;42mab${ESC}[0m`);
   });
+
+  it("writes a fixed colour as its index and a direct colour as its RGB", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 208, bg: 17 });
+    setCell(grid, 1, 0, { char: "b", fg: directColor(30, 40, 50), bg: directColor(255, 0, 9) });
+    expect(gridToAnsi(grid)).toBe(
+      `${ESC}[38;5;208;48;5;17ma${ESC}[38;2;30;40;50;48;2;255;0;9mb${ESC}[0m`,
+    );
+  });
+
+  it("writes every colour as 24-bit when asked, the ground's included", () => {
+    const theme = getTheme("vga");
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: COLOR_DEFAULT });
+    setCell(grid, 1, 0, { char: "b", fg: COLOR_DEFAULT, bg: 208 });
+    setCell(grid, 2, 0, { char: "c", fg: COLOR_DEFAULT, bg: 208 });
+    // VGA red is #aa0000; its ground is slot 7 (#aaaaaa) on slot 0.
+    expect(gridToAnsi(grid, { truecolor: { theme, ground: theme.ground } })).toBe(
+      `${ESC}[38;2;170;0;0;48;2;0;0;0ma${ESC}[38;2;170;170;170;48;2;255;135;0mbc${ESC}[0m`,
+    );
+  });
+
+  it("spells out the paper of an unpainted line when baking colours", () => {
+    const theme = getTheme("vga");
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    expect(gridToAnsi(grid, { truecolor: { theme, ground: theme.ground } })).toBe(
+      `${ESC}[38;2;170;170;170;48;2;0;0;0ma${ESC}[0m`,
+    );
+  });
 });
 
 describe("plate export", () => {
@@ -190,6 +228,17 @@ describe("plate export", () => {
     plate.border.styleId = BORDER_NONE_ID;
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     expect(plateToText(plate)).toBe("a");
+  });
+
+  it("bakes the plate's own palette, not the theme it started as", () => {
+    const plate = createPlate(1, 1);
+    plate.border.styleId = BORDER_NONE_ID;
+    plate.palette = plate.palette.map((color, slot) => (slot === 1 ? "#102030" : color));
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 1 });
+    expect(plateToAnsi(plate, { truecolor: true })).toBe(
+      `${ESC}[38;2;16;32;48;48;2;16;32;48ma${ESC}[0m`,
+    );
+    expect(plateToAnsi(plate)).toBe(`${ESC}[31;41ma${ESC}[0m`);
   });
 });
 
@@ -204,12 +253,60 @@ describe("ansiToGrid", () => {
     expect(getCell(ansiToGrid(`${E}[31;42mX`), 0, 0)).toEqual({ char: "X", fg: 1, bg: 2 });
   });
 
-  it("maps bold to the bright half of the palette", () => {
-    expect(getCell(ansiToGrid(`${E}[1;31mX`), 0, 0).fg).toBe(9);
+  it("reads bold as weight, and leaves the colour as it is", () => {
+    expect(getCell(ansiToGrid(`${E}[1;31mX`), 0, 0)).toEqual({
+      char: "X",
+      fg: 1,
+      bg: COLOR_DEFAULT,
+      style: STYLE_BOLD,
+    });
   });
 
-  it("does not brighten a color that is already bright", () => {
-    expect(getCell(ansiToGrid(`${E}[1;91mX`), 0, 0).fg).toBe(9);
+  it("reads a bright colour from its own code", () => {
+    expect(getCell(ansiToGrid(`${E}[91;104mX`), 0, 0)).toEqual({ char: "X", fg: 9, bg: 12 });
+  });
+
+  it("reads italic, underline and strikethrough, and turns each off alone", () => {
+    const grid = ansiToGrid(`${E}[3;4;9mA${E}[23mB${E}[24;29mC`);
+    expect(getCell(grid, 0, 0).style).toBe(STYLE_ITALIC | STYLE_UNDERLINE | STYLE_STRIKE);
+    expect(getCell(grid, 1, 0).style).toBe(STYLE_UNDERLINE | STYLE_STRIKE);
+    expect(getCell(grid, 2, 0).style).toBeUndefined();
+  });
+
+  it("drops every style on a reset, bare or spelled out", () => {
+    const grid = ansiToGrid(`${E}[1;31mA${E}[mB${E}[4mC${E}[0mD`);
+    expect(getCell(grid, 1, 0)).toEqual({ char: "B", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    expect(getCell(grid, 3, 0).style).toBeUndefined();
+  });
+
+  it("reads a 256-colour index: a slot below sixteen, a fixed colour above", () => {
+    const grid = ansiToGrid(`${E}[38;5;1;48;5;208mX${E}[38;5;255mY`);
+    expect(getCell(grid, 0, 0)).toEqual({ char: "X", fg: 1, bg: 208 });
+    expect(getCell(grid, 1, 0).fg).toBe(255);
+  });
+
+  it("reads a 24-bit colour whole, not as the codes its channels spell", () => {
+    // Read one number at a time, 30 and 40 here are black on black.
+    const cell = getCell(ansiToGrid(`${E}[38;2;30;40;50mX`), 0, 0);
+    expect(cell).toEqual({ char: "X", fg: directColor(30, 40, 50), bg: COLOR_DEFAULT });
+  });
+
+  it("carries on with the codes that follow an extended colour", () => {
+    const cell = getCell(ansiToGrid(`${E}[38;2;1;2;3;44;1mX`), 0, 0);
+    expect(cell).toEqual({ char: "X", fg: directColor(1, 2, 3), bg: 4, style: STYLE_BOLD });
+  });
+
+  it("reads the colon forms, with or without the colour-space slot", () => {
+    const grid = ansiToGrid(`${E}[38:2::30:40:50mA${E}[48:2:1:2:3mB${E}[38:5:208mC`);
+    expect(getCell(grid, 0, 0).fg).toBe(directColor(30, 40, 50));
+    expect(getCell(grid, 1, 0).bg).toBe(directColor(1, 2, 3));
+    expect(getCell(grid, 2, 0).fg).toBe(208);
+  });
+
+  it("ignores an extended colour it cannot read, without drawing it", () => {
+    const grid = ansiToGrid(`${E}[38;5;999mA${E}[38mB`);
+    expect(gridToText(grid)).toBe("AB");
+    expect(getCell(grid, 0, 0).fg).toBe(COLOR_DEFAULT);
   });
 
   it("resets on SGR 0", () => {
@@ -277,5 +374,21 @@ describe("ansiToGrid", () => {
     const back = ansiToGrid(gridToAnsi(grid));
     expect(getCell(back, 0, 0)).toEqual({ char: "a", fg: 1, bg: 2 });
     expect(getCell(back, 1, 0)).toEqual({ char: "b", fg: 9, bg: 0 });
+  });
+
+  it("round trips extended colours and every style", () => {
+    const grid = createGrid(3, 1);
+    const cells = [
+      { char: "a", fg: 208, bg: directColor(1, 2, 3), style: STYLE_BOLD | STYLE_ITALIC },
+      { char: "b", fg: directColor(250, 214, 110), bg: 17, style: STYLE_UNDERLINE },
+      { char: "c", fg: 3, bg: COLOR_DEFAULT, style: STYLE_STRIKE | STYLE_BOLD },
+    ];
+    cells.forEach((cell, x) => {
+      setCell(grid, x, 0, cell);
+    });
+    const back = ansiToGrid(gridToAnsi(grid));
+    cells.forEach((cell, x) => {
+      expect(getCell(back, x, 0)).toEqual(cell);
+    });
   });
 });

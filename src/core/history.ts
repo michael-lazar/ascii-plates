@@ -44,7 +44,63 @@ export type HistoryEntry =
    * wrong for dragging a control point, which is done constantly and
    * touches nothing but a pair of numbers.
    */
-  | { kind: "splines"; label: string; before: Spline[]; after: Spline[] };
+  | { kind: "splines"; label: string; before: Spline[]; after: Spline[] }
+  /**
+   * The plate's colours, before and after: a slot edited, a theme chosen.
+   *
+   * Its own kind for the same reason the guides have one. Changing a
+   * colour touches sixteen strings and no cell at all.
+   */
+  | { kind: "colors"; label: string; before: PlateColors; after: PlateColors };
+
+/** The part of a plate a change of colour can touch. */
+export interface PlateColors {
+  themeId: string;
+  palette: readonly string[];
+  ground: { fg: number; bg: number };
+}
+
+function colorsOf(plate: Plate): PlateColors {
+  return {
+    themeId: plate.themeId,
+    palette: plate.palette,
+    ground: { fg: plate.ground.fg, bg: plate.ground.bg },
+  };
+}
+
+function withColors(plate: Plate, colors: PlateColors): Plate {
+  return {
+    ...plate,
+    themeId: colors.themeId,
+    palette: colors.palette,
+    ground: { ...plate.ground, ...colors.ground },
+  };
+}
+
+function sameColors(a: PlateColors, b: PlateColors): boolean {
+  if (a.themeId !== b.themeId) return false;
+  if (a.ground.fg !== b.ground.fg || a.ground.bg !== b.ground.bg) return false;
+  return a.palette.length === b.palette.length && a.palette.every((c, i) => c === b.palette[i]);
+}
+
+/**
+ * Record a change of colour as one step.
+ *
+ * Returns false when the two plates are coloured alike, so choosing the
+ * theme a plate already has does not push a step that does nothing.
+ */
+export function commitColors(
+  history: History,
+  label: string,
+  before: Plate,
+  after: Plate,
+): boolean {
+  const from = colorsOf(before);
+  const to = colorsOf(after);
+  if (sameColors(from, to)) return false;
+  pushEntry(history, { kind: "colors", label, before: from, after: to });
+  return true;
+}
 
 export interface History {
   entries: HistoryEntry[];
@@ -221,6 +277,8 @@ export function commitSnapshot(
  */
 function restoreSnapshot(saved: Plate, current: Plate, dx: number, dy: number): Plate {
   const plate = clonePlate(saved);
+  // The recent colours are off the history too, for the same reason.
+  plate.recentColors = current.recentColors;
   const ref = current.reference;
   plate.reference = ref && (dx !== 0 || dy !== 0) ? translateReference(ref, dx, dy) : ref;
   return plate;
@@ -292,6 +350,7 @@ export function undo(history: History, plate: Plate): Plate | null {
   // A new plate rather than a write through the old one: the guides are a
   // list on the plate, not cells inside a grid it happens to hold.
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.before) };
+  if (entry.kind === "colors") return withColors(plate, entry.before);
   applyPatches(plate, entry.patches, "before");
   return plate;
 }
@@ -305,6 +364,7 @@ export function redo(history: History, plate: Plate): Plate | null {
     return restoreSnapshot(entry.after, plate, entry.shift?.x ?? 0, entry.shift?.y ?? 0);
   }
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.after) };
+  if (entry.kind === "colors") return withColors(plate, entry.after);
   applyPatches(plate, entry.patches, "after");
   return plate;
 }

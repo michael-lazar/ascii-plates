@@ -11,7 +11,16 @@
  * the ground is two ordinary slots from then on.
  */
 
-import type { Theme } from "@/core/colors";
+import {
+  COLOR_DEFAULT,
+  COLOR_INHERIT,
+  type ColorRef,
+  extendedHex,
+  isIndexedColor,
+  isPaletteIndex,
+  PALETTE_SIZE,
+  type Theme,
+} from "@/core/colors";
 
 export const PALETTE_SLOT_NAMES: readonly string[] = [
   "Black",
@@ -92,4 +101,90 @@ const THEME_BY_ID = new Map(THEMES.map((t) => [t.id, t]));
 
 export function getTheme(id: string): Theme {
   return THEME_BY_ID.get(id) ?? THEME_BY_ID.get(DEFAULT_THEME_ID)!;
+}
+
+/**
+ * A theme someone saved, as opposed to one of the five above.
+ *
+ * Its id is its name behind a prefix, so a plate that names one says what
+ * it was called even on a machine that has never had it, and so no name
+ * can collide with a built-in id.
+ */
+const USER_THEME_PREFIX = "user:";
+
+export function userThemeId(name: string): string {
+  return `${USER_THEME_PREFIX}${name}`;
+}
+
+export function isBuiltInTheme(id: string): boolean {
+  return THEME_BY_ID.has(id);
+}
+
+/** A theme by id among the built-in ones and the saved ones, or undefined. */
+export function findTheme(id: string, saved: readonly Theme[]): Theme | undefined {
+  return THEME_BY_ID.get(id) ?? saved.find((theme) => theme.id === id);
+}
+
+/** What a theme id is called, whether or not the theme is to hand. */
+export function themeName(id: string): string {
+  const builtIn = THEME_BY_ID.get(id);
+  if (builtIn) return builtIn.name;
+  return id.startsWith(USER_THEME_PREFIX) ? id.slice(USER_THEME_PREFIX.length) : id;
+}
+
+/** True when two palettes are the same sixteen colours. */
+export function samePalette(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((color, i) => color.toLowerCase() === b[i]!.toLowerCase());
+}
+
+/**
+ * How a plate's palette stands against the theme it names.
+ *
+ * A plate carries its own sixteen colours, so it can differ from the
+ * theme it started as, and it can name a theme this machine does not
+ * have -- one deleted since, or saved somewhere else.
+ */
+export type ThemeStatus = "clean" | "modified" | "unsaved";
+
+export function themeStatus(
+  themeId: string,
+  palette: readonly string[],
+  saved: readonly Theme[],
+): ThemeStatus {
+  const theme = findTheme(themeId, saved);
+  if (!theme) return "unsaved";
+  return samePalette(theme.palette, palette) ? "clean" : "modified";
+}
+
+/** The theme's name as the panel shows it, with how the plate stands to it. */
+export function themeLabel(
+  themeId: string,
+  palette: readonly string[],
+  saved: readonly Theme[],
+): string {
+  const status = themeStatus(themeId, palette, saved);
+  const name = themeName(themeId);
+  if (status === "modified") return `${name} (modified)`;
+  return status === "unsaved" ? `${name} (not saved)` : name;
+}
+
+/** Sixteen "#rrggbb" entries, or null for anything else. */
+export function readPalette(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length !== PALETTE_SIZE) return null;
+  const palette: string[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "string" || !/^#[0-9a-fA-F]{6}$/.test(entry)) return null;
+    palette.push(entry.toLowerCase());
+  }
+  return palette;
+}
+
+/** What a colour is called, for a tooltip or a readout. */
+export function colorName(color: ColorRef): string {
+  if (color === COLOR_DEFAULT) return "Default";
+  if (color === COLOR_INHERIT) return "Transparent";
+  if (isPaletteIndex(color)) return `${color}: ${PALETTE_SLOT_NAMES[color]}`;
+  if (isIndexedColor(color)) return `256 \u00b7 ${color}`;
+  return extendedHex(color) ?? "Unknown";
 }

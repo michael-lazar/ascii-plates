@@ -1,6 +1,11 @@
 /**
- * Colors are palette indices, not RGB. A plate stores "slot 4", and the
- * active theme decides what slot 4 looks like. Two slots are special.
+ * A cell's colour is one of three kinds, the three a terminal has.
+ *
+ * A palette slot, 0..15: the plate stores "slot 4" and its palette decides
+ * what slot 4 looks like, as a terminal's own settings do. A fixed colour,
+ * 16..255: the cube and the grey ramp of the 256-colour table, which mean
+ * the same thing everywhere. Or a direct colour, which is its own RGB.
+ * Two more values are special.
  */
 
 /**
@@ -15,17 +20,100 @@ export const COLOR_DEFAULT = -1;
 /** Transparent: let the layer below show through at this cell. */
 export const COLOR_INHERIT = -2;
 
-/** A palette index 0..15, or one of the two special values above. */
+/**
+ * A palette slot 0..15, a fixed colour 16..255, a direct colour, or one of
+ * the two special values above.
+ */
 export type ColorRef = number;
 
 export const PALETTE_SIZE = 16;
+
+/** How many colours SGR 38;5 can name: the palette, the cube and the greys. */
+export const INDEXED_SIZE = 256;
+
+/**
+ * The bit that marks a direct colour, above the 24 its RGB takes.
+ *
+ * So every kind of colour is one integer and a grid channel is one typed
+ * array, with no second array saying which kind each cell holds.
+ */
+const DIRECT_FLAG = 0x1000000;
 
 export function isPaletteIndex(color: ColorRef): boolean {
   return Number.isInteger(color) && color >= 0 && color < PALETTE_SIZE;
 }
 
+/** A fixed colour from the 256-colour table, past the sixteen slots. */
+export function isIndexedColor(color: ColorRef): boolean {
+  return Number.isInteger(color) && color >= PALETTE_SIZE && color < INDEXED_SIZE;
+}
+
+export function isDirectColor(color: ColorRef): boolean {
+  return Number.isInteger(color) && color >= DIRECT_FLAG && color <= DIRECT_FLAG + 0xffffff;
+}
+
+/** A colour the palette does not decide: a fixed one or a direct one. */
+export function isExtendedColor(color: ColorRef): boolean {
+  return isIndexedColor(color) || isDirectColor(color);
+}
+
 export function isValidColorRef(color: ColorRef): boolean {
-  return color === COLOR_DEFAULT || color === COLOR_INHERIT || isPaletteIndex(color);
+  return (
+    color === COLOR_DEFAULT ||
+    color === COLOR_INHERIT ||
+    isPaletteIndex(color) ||
+    isExtendedColor(color)
+  );
+}
+
+function clampChannel(value: number): number {
+  return Math.round(Math.max(0, Math.min(255, value)));
+}
+
+export function directColor(r: number, g: number, b: number): ColorRef {
+  return DIRECT_FLAG + (clampChannel(r) << 16) + (clampChannel(g) << 8) + clampChannel(b);
+}
+
+/** "#rrggbb" for anything that reads as a hex colour, or null. */
+export function normalizeHex(value: string): string | null {
+  const hex = value.trim().replace(/^#/, "").toLowerCase();
+  if (/^[0-9a-f]{3}$/.test(hex)) return `#${hex.replace(/./g, "$&$&")}`;
+  return /^[0-9a-f]{6}$/.test(hex) ? `#${hex}` : null;
+}
+
+/** The direct colour a hex string names, or null when it names none. */
+export function directFromHex(value: string): ColorRef | null {
+  const hex = normalizeHex(value);
+  return hex === null ? null : DIRECT_FLAG + Number.parseInt(hex.slice(1), 16);
+}
+
+/** The six levels a channel takes in the 256-colour cube. */
+const CUBE_LEVELS = [0, 95, 135, 175, 215, 255];
+
+/**
+ * What a fixed colour looks like, as xterm defines the table.
+ *
+ * 16..231 are a 6x6x6 cube, red slowest; 232..255 are a ramp of greys
+ * that stops short of black and white, which the cube already has.
+ */
+export function indexedHex(index: number): string {
+  if (index >= 232) {
+    const grey = 8 + 10 * (index - 232);
+    return toHex([grey, grey, grey]);
+  }
+  const i = index - PALETTE_SIZE;
+  return toHex([
+    CUBE_LEVELS[Math.floor(i / 36)]!,
+    CUBE_LEVELS[Math.floor(i / 6) % 6]!,
+    CUBE_LEVELS[i % 6]!,
+  ]);
+}
+
+/** A fixed or direct colour as "#rrggbb"; null for a slot or a special. */
+export function extendedHex(color: ColorRef): string | null {
+  if (isIndexedColor(color)) return indexedHex(color);
+  if (isDirectColor(color)) return `#${(color - DIRECT_FLAG).toString(16).padStart(6, "0")}`;
+  return null;
 }
 
 /**
@@ -53,6 +141,9 @@ export interface Theme {
 /**
  * Resolve a ColorRef to a concrete "#rrggbb" string.
  *
+ * A slot is looked up in the palette; a fixed or direct colour is what it
+ * is whatever the palette says.
+ *
  * Default and Transparent both come back as the ground's colour for the
  * channel: Default because that is what it means, Transparent because
  * anything still transparent when it is being painted has the ground
@@ -65,6 +156,8 @@ export function resolveColor(
   ground: Ground,
 ): string {
   if (isPaletteIndex(color)) return theme.palette[color]!;
+  const fixed = extendedHex(color);
+  if (fixed !== null) return fixed;
   const slot = role === "fg" ? ground.fg : ground.bg;
   return theme.palette[isPaletteIndex(slot) ? slot : 0]!;
 }
@@ -74,20 +167,14 @@ export function groundColor(theme: Theme, role: "fg" | "bg", ground: Ground): st
   return resolveColor(COLOR_DEFAULT, theme, role, ground);
 }
 
-function parseHex(color: string): [number, number, number] {
+export function hexToRgb(color: string): [number, number, number] {
   const hex = color.replace("#", "");
   const n = Number.parseInt(hex.length === 3 ? hex.replace(/./g, "$&$&") : hex, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function toHex(rgb: readonly number[]): string {
-  return `#${rgb
-    .map((c) =>
-      Math.round(Math.max(0, Math.min(255, c)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+export function toHex(rgb: readonly number[]): string {
+  return `#${rgb.map((c) => clampChannel(c).toString(16).padStart(2, "0")).join("")}`;
 }
 
 /**
@@ -102,7 +189,7 @@ function toHex(rgb: readonly number[]): string {
  * enough to be seen and no more.
  */
 export function checkerTone(paper: string): string {
-  const rgb = parseHex(paper);
+  const rgb = hexToRgb(paper);
   const luma = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
   const toward = luma > 0.5 ? 0 : 255;
   const amount = 0.11;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { COLOR_INHERIT } from "@/core/colors";
+import { COLOR_INHERIT, directColor } from "@/core/colors";
 import { deserializePlate, PlateFormatError, serializePlate } from "@/core/format";
 import { EMPTY, getCell, STYLE_ITALIC, STYLE_STRIKE, setCell } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
@@ -45,13 +45,78 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(5);
+    expect(doc.version).toBe(6);
     expect(doc.width).toBe(4);
   });
 
   it("run-length encodes an empty canvas compactly", () => {
     const doc = JSON.parse(serializePlate(createPlate(100, 100)));
     expect(doc.layers[0].cells.chars).toEqual([["", 10000]]);
+  });
+});
+
+describe("colours", () => {
+  it("round trips fixed and direct colours in cells", () => {
+    const plate = createPlate(4, 1);
+    const cell = { char: "x", fg: directColor(240, 120, 60), bg: 208 };
+    setCell(activeLayer(plate).grid, 2, 0, cell);
+    expect(getCell(activeLayer(roundTrip(plate)).grid, 2, 0)).toEqual(cell);
+  });
+
+  it("writes a direct colour as the hex it is", () => {
+    const plate = createPlate(2, 1);
+    setCell(activeLayer(plate).grid, 0, 0, { char: "x", fg: directColor(240, 120, 60), bg: 1 });
+    const doc = JSON.parse(serializePlate(plate));
+    expect(doc.layers[0].cells.fg[0]).toEqual(["#f0783c", 1]);
+    expect(doc.layers[0].cells.bg[0]).toEqual([1, 1]);
+  });
+
+  it("carries the plate's own palette, edited or not", () => {
+    const plate = createPlate(2, 1);
+    plate.palette = plate.palette.map((color, slot) => (slot === 4 ? "#123456" : color));
+    const out = roundTrip(plate);
+    expect(out.palette).toEqual(plate.palette);
+    expect(out.themeId).toBe(plate.themeId);
+  });
+
+  it("gives a file from before palettes the colours of the theme it names", () => {
+    const doc = JSON.parse(serializePlate(createPlate(2, 1)));
+    doc.version = 5;
+    doc.themeId = "vga";
+    delete doc.palette;
+    expect(deserializePlate(JSON.stringify(doc)).palette).toEqual(getTheme("vga").palette);
+  });
+
+  it("falls back to the theme for a palette that is not sixteen colours", () => {
+    const doc = JSON.parse(serializePlate(createPlate(2, 1)));
+    doc.palette = ["#000000", "red"];
+    expect(deserializePlate(JSON.stringify(doc)).palette).toEqual(getTheme("ink").palette);
+  });
+
+  it("keeps the name of a theme this machine does not have", () => {
+    const plate = createPlate(2, 1);
+    plate.themeId = "user:Dusk";
+    expect(roundTrip(plate).themeId).toBe("user:Dusk");
+  });
+
+  it("round trips the recent colours, dropping anything that is not one", () => {
+    const plate = createPlate(2, 1);
+    plate.recentColors = [directColor(1, 2, 3), 208];
+    expect(roundTrip(plate).recentColors).toEqual([directColor(1, 2, 3), 208]);
+
+    const doc = JSON.parse(serializePlate(plate));
+    doc.recentColors = ["#010203", 4, "nope", 208, 208];
+    expect(deserializePlate(JSON.stringify(doc)).recentColors).toEqual([directColor(1, 2, 3), 208]);
+  });
+
+  it("reads a colour it does not know as transparent", () => {
+    const doc = JSON.parse(serializePlate(createPlate(2, 1)));
+    doc.layers[0].cells.fg = [
+      [99999999, 1],
+      ["#zzz", 1],
+    ];
+    const grid = activeLayer(deserializePlate(JSON.stringify(doc))).grid;
+    expect(Array.from(grid.fg)).toEqual([COLOR_INHERIT, COLOR_INHERIT]);
   });
 });
 

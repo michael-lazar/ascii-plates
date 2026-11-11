@@ -11,7 +11,11 @@ import type { Inset } from "@/core/border";
 import {
   COLOR_INHERIT,
   type ColorRef,
+  directFromHex,
+  extendedHex,
   type Ground,
+  isDirectColor,
+  isExtendedColor,
   isPaletteIndex,
   isValidColorRef,
 } from "@/core/colors";
@@ -24,6 +28,7 @@ import {
   createTextBlock,
   type GroundSpec,
   MAX_DIMENSION,
+  MAX_RECENT_COLORS,
   type Plate,
   type TextBlock,
 } from "@/core/plate";
@@ -37,7 +42,7 @@ import {
   type Spline,
   type SplinePoint,
 } from "@/core/spline";
-import { getTheme } from "@/core/themes";
+import { getTheme, readPalette } from "@/core/themes";
 import { clampFont, DEFAULT_FONT, type FontSpec } from "@/render/metrics";
 
 export const FORMAT_NAME = "ascii-plates";
@@ -46,7 +51,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 5;
+export const FORMAT_VERSION = 6;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -106,11 +111,34 @@ function asString(value: unknown, fallback: string): string {
   return typeof value === "string" ? value : fallback;
 }
 
+/**
+ * A colour as the file holds it.
+ *
+ * A slot, a fixed colour and the two specials go out as the numbers they
+ * are. A direct colour goes out as "#rrggbb": it is an RGB value, and it
+ * should read as one in a diff rather than as the integer it is packed
+ * into.
+ */
+function encodeColor(color: ColorRef): number | string {
+  return isDirectColor(color) ? extendedHex(color)! : color;
+}
+
+/** Read a colour back; anything that is not one comes in Transparent. */
+function decodeColor(value: unknown): ColorRef {
+  if (typeof value === "string") return directFromHex(value) ?? COLOR_INHERIT;
+  // A direct colour is only ever written as a string, so a number that
+  // large is not one of ours.
+  if (typeof value !== "number" || !isValidColorRef(value) || isDirectColor(value)) {
+    return COLOR_INHERIT;
+  }
+  return value;
+}
+
 function serializeGrid(grid: Grid): Record<string, unknown> {
   return {
     chars: encodeRuns(grid.chars),
-    fg: encodeRuns(Array.from(grid.fg)),
-    bg: encodeRuns(Array.from(grid.bg)),
+    fg: encodeRuns(Array.from(grid.fg, encodeColor)),
+    bg: encodeRuns(Array.from(grid.bg, encodeColor)),
     style: encodeRuns(Array.from(grid.style)),
   };
 }
@@ -122,15 +150,15 @@ function deserializeGrid(raw: unknown, width: number, height: number): Grid {
   const cells = raw as Record<string, unknown>;
 
   const chars = decodeRuns((cells.chars ?? []) as Array<Run<string>>, size, "");
-  const fg = decodeRuns((cells.fg ?? []) as Array<Run<number>>, size, COLOR_INHERIT);
-  const bg = decodeRuns((cells.bg ?? []) as Array<Run<number>>, size, COLOR_INHERIT);
+  const fg = decodeRuns<unknown>((cells.fg ?? []) as Array<Run<unknown>>, size, COLOR_INHERIT);
+  const bg = decodeRuns<unknown>((cells.bg ?? []) as Array<Run<unknown>>, size, COLOR_INHERIT);
   // Absent before version 4, when every cell was plain.
   const style = decodeRuns((cells.style ?? []) as Array<Run<number>>, size, STYLE_NONE);
 
   for (let i = 0; i < size; i++) {
     grid.chars[i] = typeof chars[i] === "string" ? chars[i]! : "";
-    grid.fg[i] = isValidColorRef(fg[i]!) ? fg[i]! : COLOR_INHERIT;
-    grid.bg[i] = isValidColorRef(bg[i]!) ? bg[i]! : COLOR_INHERIT;
+    grid.fg[i] = decodeColor(fg[i]);
+    grid.bg[i] = decodeColor(bg[i]);
     const bits = style[i]!;
     grid.style[i] =
       grid.chars[i] !== EMPTY && Number.isInteger(bits) ? bits & STYLE_MASK : STYLE_NONE;
@@ -190,6 +218,17 @@ function deserializeGround(raw: unknown, theme: Ground): GroundSpec {
     bg: slot(obj.bg, theme.bg),
     visible: asBool(obj.visible, true),
   };
+}
+
+/** The colours lately picked: extended ones only, each once, a row's worth. */
+function deserializeRecentColors(raw: unknown): ColorRef[] {
+  const colors: ColorRef[] = [];
+  for (const entry of Array.isArray(raw) ? raw : []) {
+    const color = decodeColor(entry);
+    if (!isExtendedColor(color) || colors.includes(color)) continue;
+    colors.push(color);
+  }
+  return colors.slice(0, MAX_RECENT_COLORS);
 }
 
 /** The border is centred, so the inset is one value per axis. */
@@ -294,6 +333,8 @@ export function serializePlate(plate: Plate): string {
     width: plate.width,
     height: plate.height,
     themeId: plate.themeId,
+    palette: [...plate.palette],
+    recentColors: plate.recentColors.map(encodeColor),
     font: { ...plate.font },
     ground: { ...plate.ground },
     border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
@@ -348,6 +389,9 @@ export function deserializePlate(text: string): Plate {
     caption: deserializeTextBlock(doc.caption),
     font: deserializeFont(doc.font),
     themeId,
+    // Absent before version 6, when a plate took its colours from the theme.
+    palette: readPalette(doc.palette) ?? [...getTheme(themeId).palette],
+    recentColors: deserializeRecentColors(doc.recentColors),
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)
       .filter((s): s is Spline => s !== null),

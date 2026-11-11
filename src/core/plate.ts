@@ -18,13 +18,19 @@ import {
   type Inset,
   type Rect,
 } from "@/core/border";
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, type Ground } from "@/core/colors";
+import {
+  COLOR_DEFAULT,
+  COLOR_INHERIT,
+  type ColorRef,
+  type Ground,
+  type Theme,
+} from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import type { ReferenceImage } from "@/core/reference";
 import { cloneSpline, type Spline } from "@/core/spline";
 import { centerOffset, wrapText } from "@/core/text";
-import { DEFAULT_THEME_ID, getTheme } from "@/core/themes";
+import { DEFAULT_THEME_ID, getTheme, themeName } from "@/core/themes";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
 import { DEFAULT_FONT, type FontSpec } from "@/render/metrics";
 
@@ -71,7 +77,32 @@ export interface Plate {
   border: BorderSpec;
   title: TextBlock;
   caption: TextBlock;
+  /**
+   * The theme the palette was loaded from, by id.
+   *
+   * A name rather than a link: the colours are the palette below, and
+   * this says which set they started as, so the panel can tell whether
+   * they still match it.
+   */
   themeId: string;
+  /**
+   * The sixteen colours the slots resolve to, as "#rrggbb".
+   *
+   * Part of the document, so a plate looks the same wherever it is
+   * opened and a slot can be changed without a theme having to exist for
+   * the result. Replaced rather than written into, so anything holding
+   * the old array still has the old colours.
+   */
+  palette: readonly string[];
+  /**
+   * Colours from outside the palette that were lately picked, newest
+   * first.
+   *
+   * Kept with the plate and off the history, like the reference image:
+   * they are a convenience for getting back to a colour, not part of the
+   * picture.
+   */
+  recentColors: readonly ColorRef[];
   /**
    * The face the plate is drawn in, with its size, spacing and line
    * height.
@@ -128,6 +159,8 @@ export function createPlate(
     title: createTextBlock(),
     caption: createTextBlock(),
     themeId: DEFAULT_THEME_ID,
+    palette: [...getTheme(DEFAULT_THEME_ID).palette],
+    recentColors: [],
     splines: [],
     reference: null,
   };
@@ -144,6 +177,43 @@ export function clonePlate(plate: Plate): Plate {
     font: { ...plate.font },
     splines: plate.splines.map(cloneSpline),
     reference: plate.reference ? { ...plate.reference } : null,
+  };
+}
+
+/** How many recent colours a plate keeps: one row of the panel. */
+export const MAX_RECENT_COLORS = 8;
+
+const THEME_CACHE = new WeakMap<readonly string[], Theme>();
+
+/**
+ * The plate's own colours in the shape the renderer takes a theme in.
+ *
+ * Cached against the palette, so a plate that has not changed colour
+ * hands back the same object and anything keyed on it stays valid.
+ */
+export function plateTheme(plate: Plate): Theme {
+  const { fg, bg } = plate.ground;
+  const cached = THEME_CACHE.get(plate.palette);
+  if (cached?.id === plate.themeId && cached.ground.fg === fg && cached.ground.bg === bg) {
+    return cached;
+  }
+  const theme: Theme = {
+    id: plate.themeId,
+    name: themeName(plate.themeId),
+    palette: plate.palette,
+    ground: { fg, bg },
+  };
+  THEME_CACHE.set(plate.palette, theme);
+  return theme;
+}
+
+/** Load a theme into a plate: its sixteen colours and its ground pair. */
+export function withTheme(plate: Plate, theme: Theme): Plate {
+  return {
+    ...plate,
+    themeId: theme.id,
+    palette: [...theme.palette],
+    ground: { ...plate.ground, fg: theme.ground.fg, bg: theme.ground.bg },
   };
 }
 

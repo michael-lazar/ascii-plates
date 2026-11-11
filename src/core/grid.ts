@@ -56,8 +56,9 @@ export interface Grid {
   height: number;
   /** Row-major, length width*height. */
   chars: string[];
-  fg: Int16Array;
-  bg: Int16Array;
+  /** Wide enough for a direct colour, which is 25 bits. */
+  fg: Int32Array;
+  bg: Int32Array;
   style: Uint8Array;
 }
 
@@ -79,8 +80,8 @@ export function createGrid(width: number, height: number): Grid {
     width,
     height,
     chars: new Array<string>(size).fill(EMPTY),
-    fg: new Int16Array(size).fill(COLOR_INHERIT),
-    bg: new Int16Array(size).fill(COLOR_INHERIT),
+    fg: new Int32Array(size).fill(COLOR_INHERIT),
+    bg: new Int32Array(size).fill(COLOR_INHERIT),
     style: new Uint8Array(size),
   };
 }

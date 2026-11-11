@@ -6,8 +6,23 @@
  * pasted block of CJK or emoji keeps its columns.
  */
 
-import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef, isPaletteIndex } from "@/core/colors";
 import {
+  COLOR_DEFAULT,
+  COLOR_INHERIT,
+  type ColorRef,
+  directColor,
+  extendedHex,
+  type Ground,
+  hexToRgb,
+  INDEXED_SIZE,
+  isDirectColor,
+  isIndexedColor,
+  isPaletteIndex,
+  resolveColor,
+  type Theme,
+} from "@/core/colors";
+import {
+  type Cell,
   type CellStyle,
   createGrid,
   EMPTY,
@@ -22,7 +37,7 @@ import {
   styleOf,
   WIDE_CONT,
 } from "@/core/grid";
-import { compositePlate, type Plate } from "@/core/plate";
+import { compositePlate, type Plate, plateTheme } from "@/core/plate";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
 
 export interface TextExportOptions {
@@ -92,10 +107,9 @@ const SGR_RESET = `${ESC}[0m`;
 /**
  * Each style's SGR attribute, and the code that turns that one off again.
  *
- * Export writes bold as 1, the only code there is for it, though import
- * reads 1 the DOS way, as a brighter foreground (see `applySgr`). The two
- * directions disagree on purpose: the .ans files in circulation mean
- * brightness by it, and a terminal shown this export means weight.
+ * Read and written the way a terminal of today means them: 1 is weight,
+ * and a bright colour is its own code. The DOS reading of 1, as a brighter
+ * foreground, is not made in either direction.
  */
 const SGR_STYLES: ReadonlyArray<[bit: CellStyle, on: number, off: number]> = [
   [STYLE_BOLD, 1, 22],
@@ -103,6 +117,17 @@ const SGR_STYLES: ReadonlyArray<[bit: CellStyle, on: number, off: number]> = [
   [STYLE_UNDERLINE, 4, 24],
   [STYLE_STRIKE, 9, 29],
 ];
+
+export interface AnsiExportOptions {
+  /**
+   * Write every colour as 24-bit RGB, as this theme and ground draw it.
+   *
+   * A slot otherwise goes out as a slot, and Default as the terminal's
+   * own colour, both of which the terminal reading the file decides the
+   * look of. With this, what is written is what the plate looks like.
+   */
+  truecolor?: { theme: Theme; ground: Ground };
+}
 
 interface SgrState {
   fg: ColorRef;
@@ -113,32 +138,51 @@ interface SgrState {
 const SGR_DEFAULT: SgrState = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE };
 
 /**
+ * The parameters that select one colour, for the foreground or the
+ * background.
+ *
+ * A slot is its own code, a fixed colour is 38;5 and a direct one 38;2.
+ * Default and Transparent both say "the terminal's own" -- except a
+ * Default written as 24-bit, which is the ground's colour: the point of
+ * asking for that is that nothing is left to the terminal. Transparent is
+ * left alone even then, since it is only there when the ground is hidden.
+ */
+function colorCodes(color: ColorRef, role: "fg" | "bg", options: AnsiExportOptions): number[] {
+  const extended = role === "fg" ? 38 : 48;
+  const { truecolor } = options;
+  if (truecolor && color !== COLOR_INHERIT) {
+    const hex = resolveColor(color, truecolor.theme, role, truecolor.ground);
+    return [extended, 2, ...hexToRgb(hex)];
+  }
+  const base = role === "fg" ? 30 : 40;
+  if (isPaletteIndex(color)) return [color < 8 ? base + color : base + 60 + (color - 8)];
+  if (isIndexedColor(color)) return [extended, 5, color];
+  if (isDirectColor(color)) return [extended, 2, ...hexToRgb(extendedHex(color)!)];
+  return [base + 9];
+}
+
+/**
  * The escape that takes the terminal from one state to the next.
  *
  * Both colours are always restated, as they always were. A style is only
  * mentioned when it changes, so a plate with no styles exports exactly as
  * it did before there were any.
  */
-function sgrFor(next: SgrState, from: SgrState): string {
+function sgrFor(next: SgrState, from: SgrState, options: AnsiExportOptions): string {
   const codes: number[] = [];
   for (const [bit, on, off] of SGR_STYLES) {
     if ((next.style & bit) !== (from.style & bit)) codes.push(next.style & bit ? on : off);
   }
-  codes.push(fgCode(next.fg), bgCode(next.bg));
+  codes.push(...colorCodes(next.fg, "fg", options), ...colorCodes(next.bg, "bg", options));
   return `${ESC}[${codes.join(";")}m`;
 }
 
-function fgCode(fg: ColorRef): number {
-  return isPaletteIndex(fg) ? (fg < 8 ? 30 + fg : 90 + (fg - 8)) : 39;
-}
-
-function bgCode(bg: ColorRef): number {
-  return isPaletteIndex(bg) ? (bg < 8 ? 40 + bg : 100 + (bg - 8)) : 49;
-}
-
 /** Compared as the terminal sees them: Default and Transparent both say 39 and 49. */
-function sameSgr(a: SgrState, b: SgrState): boolean {
-  return fgCode(a.fg) === fgCode(b.fg) && bgCode(a.bg) === bgCode(b.bg) && a.style === b.style;
+function sameSgr(a: SgrState, b: SgrState, options: AnsiExportOptions): boolean {
+  if (a.style !== b.style) return false;
+  const same = (role: "fg" | "bg") =>
+    colorCodes(a[role], role, options).join(";") === colorCodes(b[role], role, options).join(";");
+  return same("fg") && same("bg");
 }
 
 /**
@@ -147,7 +191,7 @@ function sameSgr(a: SgrState, b: SgrState): boolean {
  * all, and a line that does resets at its end, so the output is safe to
  * `cat`.
  */
-export function gridToAnsi(grid: Grid): string {
+export function gridToAnsi(grid: Grid, options: AnsiExportOptions = {}): string {
   const lines: string[] = [];
 
   for (let y = 0; y < grid.height; y++) {
@@ -161,8 +205,10 @@ export function gridToAnsi(grid: Grid): string {
       if (cell.char === WIDE_CONT) continue;
 
       const next = { fg: cell.fg, bg: cell.bg, style: styleOf(cell) };
-      if (!sameSgr(next, active)) {
-        line += sgrFor(next, active);
+      // The terminal's own state is never the same as a colour spelled out
+      // in 24 bits, so the first cell of a baked line always says its own.
+      if (!sameSgr(next, active, options) || (options.truecolor && !colored)) {
+        line += sgrFor(next, active, options);
         active = next;
         colored = true;
       }
@@ -173,8 +219,11 @@ export function gridToAnsi(grid: Grid): string {
   return lines.join("\n");
 }
 
-export function plateToAnsi(plate: Plate): string {
-  return gridToAnsi(compositePlate(plate));
+export function plateToAnsi(plate: Plate, options: { truecolor?: boolean } = {}): string {
+  return gridToAnsi(
+    compositePlate(plate),
+    options.truecolor ? { truecolor: { theme: plateTheme(plate), ground: plate.ground } } : {},
+  );
 }
 
 /** DOS end-of-file marker; SAUCE metadata follows it and is not art. */
@@ -183,30 +232,80 @@ const SUB = "\u001a";
 interface AnsiState {
   fg: ColorRef;
   bg: ColorRef;
-  bold: boolean;
+  style: CellStyle;
   reverse: boolean;
 }
 
 function initialAnsiState(): AnsiState {
-  return { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, bold: false, reverse: false };
+  return { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE, reverse: false };
+}
+
+/** The colour SGR 38;5 names: a slot below sixteen, a fixed colour above. */
+function indexedColor(index: number | undefined): ColorRef | null {
+  if (index === undefined || !Number.isInteger(index)) return null;
+  return index >= 0 && index < INDEXED_SIZE ? index : null;
+}
+
+/**
+ * The colour an extended sequence selects, and how many parameters it
+ * took after the 38 or 48 that opened it.
+ *
+ * `rest` is what follows that opener: `5;n` or `2;r;g;b`. Anything else
+ * selects nothing and takes nothing, so the parameters after it are read
+ * as the codes they would otherwise be.
+ */
+function extendedColor(rest: readonly number[]): { color: ColorRef | null; taken: number } {
+  if (rest[0] === 5) return { color: indexedColor(rest[1]), taken: 2 };
+  if (rest[0] === 2 && rest.length >= 4) {
+    return { color: directColor(rest[1]!, rest[2]!, rest[3]!), taken: 4 };
+  }
+  return { color: null, taken: 0 };
+}
+
+/**
+ * The same sequence in its colon form, which is one parameter: `38:5:n`,
+ * `38:2:r:g:b`, or `38:2::r:g:b` with a colour-space slot left empty.
+ * The channels are counted from the end, so the slot does not matter.
+ */
+function colonColor(group: readonly number[]): ColorRef | null {
+  if (group[1] === 5) return indexedColor(group[2]);
+  if (group[1] === 2 && group.length >= 5) {
+    const [r, g, b] = group.slice(-3);
+    return directColor(r!, g!, b!);
+  }
+  return null;
 }
 
 /**
  * Apply one SGR parameter list.
  *
- * Bold is treated the way DOS ANSI art uses it -- as a brightness bit on the
- * foreground -- because that is what the files in circulation mean by it.
+ * Each entry of `groups` is one semicolon-separated parameter, split
+ * again at its colons. An extended colour is read whole, in either form:
+ * its numbers are not codes, and read as codes a `38;2;30;40;50` would
+ * set the foreground and the background to black.
  */
-function applySgr(state: AnsiState, params: number[]): void {
-  for (const code of params) {
-    if (code === 0) {
-      const reset = initialAnsiState();
-      state.fg = reset.fg;
-      state.bg = reset.bg;
-      state.bold = false;
-      state.reverse = false;
-    } else if (code === 1) state.bold = true;
-    else if (code === 22) state.bold = false;
+function applySgr(state: AnsiState, groups: ReadonlyArray<readonly number[]>): void {
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i]!;
+    const code = group[0]!;
+
+    if (code === 38 || code === 48) {
+      const role = code === 38 ? "fg" : "bg";
+      if (group.length > 1) {
+        const color = colonColor(group);
+        if (color !== null) state[role] = color;
+        continue;
+      }
+      const rest = groups.slice(i + 1, i + 5).map((g) => g[0]!);
+      const { color, taken } = extendedColor(rest);
+      if (color !== null) state[role] = color;
+      i += taken;
+      continue;
+    }
+
+    if (code === 0) Object.assign(state, initialAnsiState());
+    // 4:0 is the colon form's way of turning an underline off.
+    else if (code === 4 && group.length > 1 && group[1] === 0) state.style &= ~STYLE_UNDERLINE;
     else if (code === 7) state.reverse = true;
     else if (code === 27) state.reverse = false;
     else if (code >= 30 && code <= 37) state.fg = code - 30;
@@ -215,31 +314,34 @@ function applySgr(state: AnsiState, params: number[]): void {
     else if (code === 49) state.bg = COLOR_DEFAULT;
     else if (code >= 90 && code <= 97) state.fg = code - 90 + 8;
     else if (code >= 100 && code <= 107) state.bg = code - 100 + 8;
+    else {
+      for (const [bit, on, off] of SGR_STYLES) {
+        if (code === on) state.style |= bit;
+        else if (code === off) state.style &= ~bit;
+      }
+    }
   }
 }
 
-/** The pair of colours a cell should be painted with, after bold and reverse. */
+/** The pair of colours a cell should be painted with, after reverse. */
 function resolveAnsiColors(state: AnsiState): { fg: ColorRef; bg: ColorRef } {
-  let fg = state.fg;
-  if (state.bold && isPaletteIndex(fg) && fg < 8) fg += 8;
-  let bg = state.bg;
-  if (state.reverse) [fg, bg] = [bg, fg];
-  return { fg, bg };
+  return state.reverse ? { fg: state.bg, bg: state.fg } : { fg: state.fg, bg: state.bg };
 }
 
 /**
  * Parse ANSI art into a grid.
  *
- * Covers what art files actually use: SGR colour, cursor movement, and the
- * line-erase that often ends a row. Sequences outside that set are skipped
- * rather than drawn, so an unrecognised one never lands as literal text.
+ * Covers what art files actually use: SGR colour and style, cursor
+ * movement, and the line-erase that often ends a row. Sequences outside
+ * that set are skipped rather than drawn, so an unrecognised one never
+ * lands as literal text.
  */
 export function ansiToGrid(text: string): Grid {
   const source = text.split(SUB)[0]!.replace(/\r\n?/g, "\n");
   const state = initialAnsiState();
 
   // Collect cells first, since the extent is not known until the end.
-  const placed: Array<{ x: number; y: number; char: string; fg: ColorRef; bg: ColorRef }> = [];
+  const placed: Array<{ x: number; y: number; cell: Cell }> = [];
   let x = 0;
   let y = 0;
   let maxX = 0;
@@ -252,12 +354,14 @@ export function ansiToGrid(text: string): Grid {
     if (g === ESC) {
       const consumed = readEscape(graphemes, i);
       if (consumed === null) continue;
-      const { next, final, params } = consumed;
+      const { next, final, groups } = consumed;
+      const params = groups.map((group) => group[0]!);
       i = next;
 
       switch (final) {
         case "m":
-          applySgr(state, params);
+          // A bare ESC[m is a reset, the same as ESC[0m.
+          applySgr(state, groups.length > 0 ? groups : [[0]]);
           break;
         case "C":
           x += Math.max(1, params[0] ?? 1);
@@ -296,7 +400,7 @@ export function ansiToGrid(text: string): Grid {
     const { fg, bg } = resolveAnsiColors(state);
     // Spaces still carry their background, which is how ANSI art fills areas.
     if (g !== " " || bg !== COLOR_DEFAULT) {
-      placed.push({ x, y, char: g === " " ? EMPTY : g, fg, bg });
+      placed.push({ x, y, cell: { char: g === " " ? EMPTY : g, fg, bg, style: state.style } });
     }
     x += graphemeWidth(g);
     maxX = Math.max(maxX, x);
@@ -304,46 +408,42 @@ export function ansiToGrid(text: string): Grid {
   }
 
   const grid = createGrid(Math.max(1, maxX), Math.max(1, maxY));
-  for (const cell of placed) {
-    setCell(grid, cell.x, cell.y, { char: cell.char, fg: cell.fg, bg: cell.bg });
-  }
+  for (const { x: cx, y: cy, cell } of placed) setCell(grid, cx, cy, cell);
   return grid;
 }
 
 /**
  * Read one escape sequence starting at `index`.
- * Returns the index of its final byte, that byte, and any numeric parameters.
+ * Returns the index of its final byte, that byte, and its parameters, each
+ * split at its colons.
  */
 function readEscape(
   graphemes: readonly string[],
   index: number,
-): { next: number; final: string; params: number[] } | null {
+): { next: number; final: string; groups: number[][] } | null {
   if (graphemes[index + 1] !== "[") {
     // A two-character escape; skip the one that follows.
-    return { next: index + 1, final: "", params: [] };
+    return { next: index + 1, final: "", groups: [] };
   }
 
   let i = index + 2;
   let raw = "";
   while (i < graphemes.length) {
     const g = graphemes[i]!;
-    if (g >= "0" && g <= "9") {
-      raw += g;
-    } else if (g === ";" || g === "?") {
+    if ((g >= "0" && g <= "9") || g === ";" || g === ":" || g === "?") {
       raw += g;
     } else {
-      return { next: i, final: g, params: parseParams(raw) };
+      return { next: i, final: g, groups: parseParams(raw) };
     }
     i++;
   }
   return null;
 }
 
-function parseParams(raw: string): number[] {
+function parseParams(raw: string): number[][] {
   if (raw === "") return [];
   return raw
     .replace(/\?/g, "")
     .split(";")
-    .map((part) => (part === "" ? 0 : Number.parseInt(part, 10)))
-    .filter((n) => Number.isFinite(n));
+    .map((part) => part.split(":").map((n) => (n === "" ? 0 : Number.parseInt(n, 10))));
 }
