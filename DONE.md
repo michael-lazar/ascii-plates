@@ -6,6 +6,52 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Saying what Undo undoes.** The Edit menus, native and in-app, name
+  the step: Undo Paint, Redo Change theme. The footer says what happened,
+  "Undone: Paint" or "Nothing to undo", until the next step is taken. A
+  step can be nowhere on screen (a palette edit, a mask, cells scrolled
+  away), and with no word there was no telling what changed or whether
+  to press again. Both use the labels the history already kept; the vague
+  ones now say more: Move selection, Type text, Make ambiguous
+  characters wide. "Undid" and "Redid" read badly and were dropped for
+  "Undone:" and "Redone:", which work with every label, long ones too. A
+  History panel was left for later: it is a panel of its own, and these
+  two places answer the question asked.
+
+- **Footer tooltips.** Hovering a colour chip names the colour the way
+  the Colors panel does (Red, ANSI 208, a hex) and the hex it comes out
+  as; hovering the character gives its Unicode name and code point. The
+  colour naming and the character name index are each in one place now,
+  shared by the panels and the footer.
+
+- **Guides off to start with.** The border outline and the thirds are an
+  aid to reach for, not something every plate wants drawn over it.
+
+- **The default font, found on every launch.** It was a saved preference
+  set by Make default; with Make default gone nothing could change it,
+  and an old one stayed forever. It is now the built-in font under the
+  real name of the face `monospace` draws in, asked of Chromium each
+  launch. That asking had never worked from a fresh profile, for three
+  reasons: the probe was `visibility: hidden`, and Chromium names no font
+  for text it does not draw; it raced the character panel's own question,
+  and each question's DOM.getDocument left the other holding a dead node;
+  and in a window not yet drawing, the text could be unshaped when asked.
+  The probe is now off the page but visible and laid out first, and the
+  main process answers one question at a time. A file whose font is the
+  bare keyword opens under the real name.
+
+- **Review of the character picker and the font.** Reset is disabled
+  while the plate is in the default font; Make default is gone. Size,
+  Spacing, Line and Ambiguous each take a row with one label column, so
+  the fields line up and Ambiguous is not cut off. The family list leads
+  with a plate's font that is not installed, then the default, marked as
+  such. In the picker, Show fallback glyphs went (the Fallback section
+  already sets those glyphs apart) and the skin tone select took its
+  place, each tone shown on a waving hand. Used lists only what the
+  layers draw: the border, the title and the caption are set from the
+  Document panel, not drawn, and filled the list with characters nobody
+  picked.
+
 - **The Colors panel, second pass.** Back to a section of sixteen for
   each channel. One set under a left-and-right-button rule was tidy, but
   it was a rule to remember on every click, and the two sections say the
