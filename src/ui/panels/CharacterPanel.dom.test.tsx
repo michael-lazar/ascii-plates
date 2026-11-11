@@ -610,7 +610,9 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
-      const hidden = Number((await screen.findByText(/characters? \(1 hidden\)$/)).textContent!.split(" ")[0]);
+      const hidden = Number(
+        (await screen.findByText(/characters? \(1 hidden\)$/)).textContent!.split(" ")[0],
+      );
       await user.click(screen.getByLabelText("Show Missing"));
       const shown = Number((await screen.findByText(/characters?$/)).textContent!.split(" ")[0]);
 
