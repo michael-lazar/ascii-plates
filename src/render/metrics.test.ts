@@ -29,15 +29,20 @@ function measurer(advance: number): TextMeasurer {
 const VIEWPORT: Viewport = { zoom: 1, offsetX: 0, offsetY: 0 };
 
 describe("fontString", () => {
-  it("builds a canvas font string", () => {
-    expect(fontString({ ...DEFAULT_FONT, size: 14, family: "Courier" })).toBe('14px "Courier"');
+  it("builds a canvas font string, with the default behind the family", () => {
+    expect(fontString({ ...DEFAULT_FONT, size: 14, family: "Courier" })).toBe(
+      '14px "Courier", monospace',
+    );
   });
 
-  it("leaves a stack and a generic keyword alone", () => {
-    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "Menlo, Consolas, monospace" })).toBe(
-      "12px Menlo, Consolas, monospace",
-    );
+  it("leaves the generic default alone", () => {
     expect(fontString({ ...DEFAULT_FONT, size: 12, family: "monospace" })).toBe("12px monospace");
+  });
+
+  it("treats a comma as part of a name rather than a stack", () => {
+    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "Menlo, Consolas" })).toBe(
+      '12px "Menlo, Consolas", monospace',
+    );
   });
 });
 

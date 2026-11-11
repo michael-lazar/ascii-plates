@@ -22,7 +22,7 @@
   --highlight: #000080;
   --highlight-text: #ffffff;
   --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
-  --mono-font: Menlo, Consolas, monospace;
+  --mono-font: monospace;
   --ui-size: 12px;
   /* The chrome's own scrollbar, below, and the gutter reserved for it. */
   --scrollbar: 16px;

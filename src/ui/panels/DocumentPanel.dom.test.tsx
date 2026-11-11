@@ -221,9 +221,11 @@ describe("DocumentPanel", () => {
     });
 
     it("changes the plate's family, and leaves the preference alone", async () => {
+      installFontQuery(vi.fn().mockResolvedValue([{ family: "Courier New" }]));
       const { store, user } = renderUI(<DocumentPanel />);
       const before = store.getState().prefs.font;
 
+      await screen.findByRole("option", { name: "Courier New" });
       await user.selectOptions(screen.getByLabelText("Font family"), "Courier New");
 
       expect(store.getState().plate.font.family).toBe("Courier New");
@@ -332,14 +334,51 @@ describe("DocumentPanel", () => {
       expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
     });
 
-    it("keeps the fallback list when permission is refused, and says so", async () => {
+    it("says the list is not available when permission is refused", async () => {
       installFontQuery(vi.fn().mockRejectedValue(new Error("denied")));
 
       const { user, findByRole } = renderUI(<DocumentPanel />);
       await user.click(await findByRole("button", { name: "Refresh installed fonts" }));
 
-      expect(await screen.findByText("Permission refused")).toBeInTheDocument();
+      expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
       expect(screen.getByRole("option", { name: "monospace" })).toBeInTheDocument();
+    });
+
+    it("says it is loading until the list arrives, and nothing else", () => {
+      installFontQuery(() => new Promise(() => {}));
+      renderUI(<DocumentPanel />);
+
+      const options = within(screen.getByLabelText("Font family"))
+        .getAllByRole("option")
+        .map((o) => o.textContent);
+      expect(options).toEqual(["monospace", "Loading…"]);
+      expect(screen.getByRole("option", { name: "Loading…" })).toBeDisabled();
+    });
+
+    it("lists only installed families once the list arrives", async () => {
+      installFontQuery(
+        vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
+      );
+      const { store } = renderUI(<DocumentPanel />);
+      store.setFont({ family: "Iosevka" });
+
+      await screen.findByRole("option", { name: "Iosevka" });
+      expect(
+        within(screen.getByLabelText("Font family"))
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Berkeley Mono", "Iosevka"]);
+    });
+
+    it("marks the plate's font when this machine does not have it", async () => {
+      installFontQuery(vi.fn().mockResolvedValue([{ family: "Iosevka" }]));
+      const { store } = renderUI(<DocumentPanel />);
+      store.setFont({ family: "Iosevka Term" });
+
+      expect(
+        await screen.findByRole("option", { name: "Iosevka Term (not installed)" }),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("Font family")).toHaveValue("Iosevka Term");
     });
 
     it("shows no refresh button when the browser cannot list fonts", () => {

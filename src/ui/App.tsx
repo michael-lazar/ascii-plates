@@ -14,6 +14,7 @@ import {
   revertPlate,
   savePlate,
 } from "@/ui/files";
+import { resolveMonospace } from "@/ui/fonts";
 import { HotkeyBar } from "@/ui/HotkeyBar";
 import { useEditor, useStore } from "@/ui/hooks";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
@@ -85,6 +86,19 @@ export function App(): React.ReactElement {
     }),
     [store, font],
   );
+
+  // Name the default font. Until the machine says which face `monospace`
+  // is, the preference and a new plate hold the keyword; once it has, they
+  // hold that face's name like any other font.
+  useEffect(() => {
+    let cancelled = false;
+    void resolveMonospace().then((family) => {
+      if (!cancelled && family) store.resolveDefaultFont(family);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [store]);
 
   useDesktopMenu(store, actions);
   useMenuState(store);

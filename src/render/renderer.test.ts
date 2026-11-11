@@ -311,7 +311,7 @@ describe("renderScene glyphs", () => {
     setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     const recorder = render(grid, { viewport: { zoom: 2, offsetX: 0, offsetY: 0 } });
     // The family is quoted: a bare name is not always valid CSS.
-    expect(recorder.glyphs()[0]!.font).toBe('20px "mono"');
+    expect(recorder.glyphs()[0]!.font).toBe('20px "mono", monospace');
   });
 
   it("still draws a wide glyph anchored just off the left edge", () => {
@@ -336,14 +336,18 @@ describe("styled glyphs", () => {
       render(grid)
         .glyphs()
         .map((g) => g.font),
-    ).toEqual(['italic bold 10px "mono"', '10px "mono"', 'bold 10px "mono"']);
+    ).toEqual([
+      'italic bold 10px "mono", monospace',
+      '10px "mono", monospace',
+      'bold 10px "mono", monospace',
+    ]);
   });
 
   it("still scales a styled font with the zoom", () => {
     const grid = createGrid(1, 1);
     setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_ITALIC });
     const recorder = render(grid, { viewport: { zoom: 2, offsetX: 0, offsetY: 0 } });
-    expect(recorder.glyphs()[0]!.font).toBe('italic 20px "mono"');
+    expect(recorder.glyphs()[0]!.font).toBe('italic 20px "mono", monospace');
   });
 
   it("underlines below the baseline and strikes above it, in the ink", () => {

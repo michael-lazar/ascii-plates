@@ -242,6 +242,56 @@ ipcMain.on(CHANNELS.menuState, (_event, state: MenuState) => {
   buildMenu();
 });
 
+/**
+ * Chromium's debugging protocol, attached once per page.
+ *
+ * It is the one place that says which font actually drew some text --
+ * the "Rendered Fonts" DevTools shows -- and no web API does. Attaching
+ * is asynchronous and must happen once, so the attachment is kept as a
+ * promise the next question waits on.
+ */
+const protocols = new WeakMap<Electron.WebContents, Promise<Electron.Debugger>>();
+
+function protocolFor(contents: Electron.WebContents): Promise<Electron.Debugger> {
+  let ready = protocols.get(contents);
+  if (!ready) {
+    ready = (async () => {
+      const debug = contents.debugger;
+      if (!debug.isAttached()) debug.attach("1.3");
+      await debug.sendCommand("DOM.enable");
+      await debug.sendCommand("CSS.enable");
+      return debug;
+    })();
+    // A failed attachment is not remembered, so the next question tries again.
+    ready.catch(() => protocols.delete(contents));
+    protocols.set(contents, ready);
+  }
+  return ready;
+}
+
+interface PlatformFont {
+  familyName: string;
+  glyphCount: number;
+}
+
+ipcMain.handle(CHANNELS.renderedFonts, async (event, selector: string) => {
+  try {
+    const debug = await protocolFor(event.sender);
+    const { root } = await debug.sendCommand("DOM.getDocument", { depth: 0 });
+    const { nodeId } = await debug.sendCommand("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector,
+    });
+    if (!nodeId) return [];
+    const { fonts } = (await debug.sendCommand("CSS.getPlatformFontsForNode", { nodeId })) as {
+      fonts: PlatformFont[];
+    };
+    return [...fonts].sort((a, b) => b.glyphCount - a.glyphCount).map((f) => f.familyName);
+  } catch {
+    return [];
+  }
+});
+
 /** Read a plate back from disk, for Revert to Saved. Null when it cannot. */
 ipcMain.handle(CHANNELS.readPlate, async (_event, filePath: string) => {
   try {

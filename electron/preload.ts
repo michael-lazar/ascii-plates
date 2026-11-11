@@ -1,8 +1,9 @@
 /**
  * The bridge between the renderer and the desktop.
  *
- * Deliberately narrow: five file operations, two event channels and two
- * reports of state -- the document's, for the window, and the menu's.
+ * Deliberately narrow: five file operations, two event channels, two
+ * reports of state -- the document's, for the window, and the menu's --
+ * and one question about fonts that only the browser engine can answer.
  * The renderer never sees Node, and the web build simply finds no bridge
  * and falls back to downloads and a file input.
  */
@@ -55,6 +56,14 @@ const bridge = {
       path: string;
       contents: string;
     } | null>,
+
+  /**
+   * The fonts Chromium drew the first element matching `selector` with,
+   * most glyphs first. Empty when there is no such element or it cannot
+   * be asked.
+   */
+  renderedFonts: (selector: string) =>
+    ipcRenderer.invoke(CHANNELS.renderedFonts, selector) as Promise<string[]>,
 
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string }) => void) =>

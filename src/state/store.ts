@@ -105,7 +105,14 @@ import {
 import { findTheme, isBuiltInTheme, THEMES, userThemeId } from "@/core/themes";
 import { ansiToGrid, looksLikeAnsi, textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, toGraphemes } from "@/core/unicode";
-import { clampFont, clampZoom, type FontSpec, type Viewport, zoomAt } from "@/render/metrics";
+import {
+  clampFont,
+  clampZoom,
+  type FontSpec,
+  isGenericFamily,
+  type Viewport,
+  zoomAt,
+} from "@/render/metrics";
 import { RULER_SIZE } from "@/render/rulers";
 import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
@@ -1330,6 +1337,29 @@ export class EditorStore {
   /** Back to the font a new plate starts with. */
   resetFont(): void {
     this.setFont(this.state.prefs.font);
+  }
+
+  /**
+   * Put a real name to the default font, once the machine has said which
+   * face the generic `monospace` draws in.
+   *
+   * The preference and an untouched plate both still hold the keyword at
+   * launch. Each that does takes the name; anything that names a family
+   * already is left alone. Naming the plate's font is not an edit -- the
+   * plate draws exactly as before -- so it neither dirties the document
+   * nor goes on the undo stack.
+   */
+  resolveDefaultFont(family: string): void {
+    const { prefs, plate } = this.state;
+    if (isGenericFamily(prefs.font.family)) {
+      this.updatePrefs({ font: { ...prefs.font, family } });
+    }
+    if (isGenericFamily(plate.font.family)) {
+      this.set({
+        plate: { ...plate, font: { ...plate.font, family } },
+        revision: this.state.revision + 1,
+      });
+    }
   }
 
   /** Make this plate's font the one every new plate starts with. */

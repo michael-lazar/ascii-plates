@@ -27,8 +27,19 @@ export interface CellMetrics {
   fontString: string;
 }
 
+/**
+ * The font a plate starts in before the machine has named one.
+ *
+ * The generic keyword is a stand-in, and the only one a plate ever holds:
+ * on the desktop it is replaced at launch by the real name of the face
+ * `monospace` draws in (see `resolveMonospace`), so that from then on a
+ * font is always a family name. A plain browser cannot be asked, and
+ * keeps the keyword.
+ */
+export const DEFAULT_FAMILY = "monospace";
+
 export const DEFAULT_FONT: FontSpec = {
-  family: "Menlo, Consolas, monospace",
+  family: DEFAULT_FAMILY,
   size: 16,
   letterSpacing: 0,
   lineHeight: 1.2,
@@ -64,20 +75,34 @@ const GENERIC_FAMILIES = new Set([
  * An unquoted name is a run of identifiers, and an identifier cannot begin
  * with a digit -- so `16px IBM 3270` is not merely untidy, it is invalid,
  * and assigning it to a canvas leaves the previous font in place. Every
- * real name is therefore quoted. A generic keyword must not be, and a
- * string holding a comma is a stack the app itself supplies, already
- * written out.
+ * real name is therefore quoted. A generic keyword must not be.
  */
 export function cssFamily(family: string): string {
   const name = family.trim();
-  if (name === "" || name.includes(",") || GENERIC_FAMILIES.has(name.toLowerCase())) {
-    return name === "" ? "monospace" : name;
-  }
+  if (name === "") return DEFAULT_FAMILY;
+  if (isGenericFamily(name)) return name;
   return `"${name.replace(/["\\]/g, "\\$&")}"`;
 }
 
+export function isGenericFamily(family: string): boolean {
+  return GENERIC_FAMILIES.has(family.trim().toLowerCase());
+}
+
+/**
+ * A plate's font as it is drawn: the family, then the default.
+ *
+ * The default stands behind it so that a plate opened on a machine
+ * without its font is drawn in the default monospace face rather than
+ * the browser's proportional one. Measuring a family is a different
+ * question and uses `cssFamily` alone.
+ */
+export function drawingFamily(family: string): string {
+  const css = cssFamily(family);
+  return isGenericFamily(family) || family.trim() === "" ? css : `${css}, ${DEFAULT_FAMILY}`;
+}
+
 export function fontString(font: FontSpec): string {
-  return `${font.size}px ${cssFamily(font.family)}`;
+  return `${font.size}px ${drawingFamily(font.family)}`;
 }
 
 /**

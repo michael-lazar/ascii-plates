@@ -35,9 +35,13 @@ export function DocumentPanel(): React.ReactElement {
   const { plate } = useEditor();
   const store = useStore();
   const theme = plateTheme(plate);
-  const { families, problem, refresh } = useSystemFonts();
+  const { families, status, refresh } = useSystemFonts();
   const { font } = plate;
-  const known = families.includes(font.family) ? families : [font.family, ...families];
+  // The plate's own font heads the list whenever the list does not hold
+  // it: before the list has arrived, and when this machine does not have
+  // it -- which is worth saying, since the plate is drawn in the default.
+  const missing = status === "ready" && !families.includes(font.family);
+  const showOwn = status !== "ready" || missing;
 
   return (
     <Panel id="document" title="Document">
@@ -75,11 +79,18 @@ export function DocumentPanel(): React.ReactElement {
               store.setFont({ family: event.target.value });
             }}
           >
-            {known.map((family) => (
+            {showOwn ? (
+              <option value={font.family}>
+                {missing ? `${font.family} (not installed)` : font.family}
+              </option>
+            ) : null}
+            {families.map((family) => (
               <option key={family} value={family}>
                 {family}
               </option>
             ))}
+            {status === "loading" ? <option disabled>Loading…</option> : null}
+            {status === "unavailable" ? <option disabled>Not available</option> : null}
           </select>
           {/*
            * Beside the list it refills, rather than a full-width button
@@ -97,11 +108,6 @@ export function DocumentPanel(): React.ReactElement {
             </button>
           ) : null}
         </div>
-        {problem === "" ? null : (
-          <div className="row">
-            <span className="muted grow">{problem}</span>
-          </div>
-        )}
 
         <div className="row">
           <span className="row-label">Size</span>

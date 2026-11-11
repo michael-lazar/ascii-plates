@@ -14,4 +14,6 @@ export const CHANNELS = {
   menuState: "menu:state",
   openFile: "open-file",
   readPlate: "plate:read",
+  /** Which fonts Chromium drew an element with. */
+  renderedFonts: "fonts:rendered",
 } as const;
