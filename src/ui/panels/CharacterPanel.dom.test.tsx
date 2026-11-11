@@ -371,7 +371,7 @@ describe("CharacterPanel", () => {
   });
 
   it("names a character the catalogue has no name for only once", async () => {
-    const { store, user } = renderUI(<CharacterPanel />);
+    const { store } = renderUI(<CharacterPanel />);
     await whenLoaded();
     store.notePlaced("\u{E000}");
 
@@ -379,12 +379,6 @@ describe("CharacterPanel", () => {
       expect(screen.getByText("1 character")).toBeInTheDocument();
     });
     expect(screen.getByTitle("U+E000")).toBeInTheDocument();
-
-    // And the same for a range category, which is numbered rather than named.
-    await user.selectOptions(screen.getByLabelText("Category"), "cjk");
-    await waitFor(() => {
-      expect(screen.getByTitle("U+4E00")).toBeInTheDocument();
-    });
   });
 
   it("keeps Recent in the same order as characters are added to it", async () => {

@@ -12,7 +12,6 @@ import {
   type CharEntry,
   codePointLabel,
   compareByCodePoint,
-  expandRange,
   loadCatalog,
   searchCatalog,
 } from "@/core/characters";
@@ -245,6 +244,7 @@ function charactersInPlate(grid: Grid, names: Map<string, string>): CharEntry[] 
     char,
     name: names.get(char) ?? codePointLabel(char),
     categoryId: IN_PLATE_ID,
+    section: 0,
     width: 1,
   }));
 }
@@ -328,6 +328,7 @@ export function CharacterPanel(): React.ReactElement {
         char,
         name: names.get(char) ?? codePointLabel(char),
         categoryId: RECENT_ID,
+        section: 0,
         width: 1,
       }));
     }
@@ -338,13 +339,6 @@ export function CharacterPanel(): React.ReactElement {
       return needle === ""
         ? used
         : used.filter((e) => e.name.toLowerCase().includes(needle) || e.char === needle);
-    }
-
-    const category = catalog.categories.find((c) => c.id === deferredCategory);
-    if (category?.kind === "range") {
-      const entries = expandRange(category);
-      const needle = deferredQuery.trim().toLowerCase();
-      return needle === "" ? entries : entries.filter((e) => e.name.toLowerCase().includes(needle));
     }
 
     return searchCatalog(catalog, deferredQuery, {

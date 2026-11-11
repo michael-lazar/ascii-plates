@@ -2,12 +2,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   type CharacterCatalog,
   codePointLabel,
-  expandRange,
   loadCatalog,
   MAX_RECENT_CHARS,
   parseCodePointQuery,
   pushRecent,
+  SKIN_TONES,
   searchCatalog,
+  withSkinTone,
 } from "@/core/characters";
 
 let catalog: CharacterCatalog;
@@ -36,13 +37,57 @@ describe("loadCatalog", () => {
     expect(catalog.entries.find((e) => e.char === "─")!.width).toBe(1);
   });
 
-  it("includes the art-relevant categories and the emoji groups", () => {
+  it("includes the art-relevant categories, and emoji as one category", () => {
     const ids = catalog.categories.map((c) => c.id);
     expect(ids).toContain("box");
     expect(ids).toContain("blocks");
     expect(ids).toContain("braille");
-    expect(ids).toContain("emoji:Smileys & Emotion");
-    expect(ids).toContain("cjk");
+    expect(ids).toContain("emoji");
+    expect(ids.filter((id) => id.startsWith("emoji"))).toEqual(["emoji"]);
+  });
+
+  it("gives every category a group and at least one section", () => {
+    for (const category of catalog.categories) {
+      expect(["Drawing", "Symbols", "Text"]).toContain(category.group);
+      expect(category.sections.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("names every category uniquely", () => {
+    const names = catalog.categories.map((c) => c.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("points every entry at a section its category has", () => {
+    const sections = new Map(catalog.categories.map((c) => [c.id, c.sections.length]));
+    for (const entry of catalog.entries) {
+      expect(entry.section).toBeLessThan(sections.get(entry.categoryId)!);
+    }
+  });
+
+  it("lays a multi-block category out by block", () => {
+    const arrows = catalog.categories.find((c) => c.id === "arrows")!;
+    expect(arrows.sections[0]).toBe("Arrows");
+    const leftwards = catalog.entries.find((e) => e.char === "←")!;
+    expect(arrows.sections[leftwards.section]).toBe("Arrows");
+  });
+
+  it("leaves out the ideographs, the combining marks and the emoji components", () => {
+    expect(catalog.entries.find((e) => e.char === "一")).toBeUndefined();
+    expect(catalog.entries.find((e) => e.char === "\u0301")).toBeUndefined();
+    expect(catalog.entries.find((e) => e.char === "\u{1f3fd}")).toBeUndefined();
+  });
+
+  it("lists an emoji once, with its skin tones as variants", () => {
+    const waves = catalog.entries.filter((e) => e.name === "waving hand");
+    expect(waves).toHaveLength(1);
+    expect(waves[0]!.tones).toEqual(["👋🏻", "👋🏼", "👋🏽", "👋🏾", "👋🏿"]);
+    expect(catalog.entries.some((e) => /[\u{1f3fb}-\u{1f3ff}]/u.test(e.char))).toBe(false);
+  });
+
+  it("finds the toned form of a sequence whose base carries a VS16", () => {
+    const victory = catalog.entries.find((e) => e.char === "✌️")!;
+    expect(victory.tones![2]).toBe("✌🏽");
   });
 });
 
@@ -73,9 +118,9 @@ describe("searchCatalog", () => {
       unicodeVersion: "test",
       categories: [],
       entries: [
-        { char: "1", name: "Deep Seawave", categoryId: "x", width: 1 },
-        { char: "2", name: "Wave Arrow", categoryId: "x", width: 1 },
-        { char: "3", name: "Leftwards Wave", categoryId: "x", width: 1 },
+        { char: "1", name: "Deep Seawave", categoryId: "x", section: 0, width: 1 },
+        { char: "2", name: "Wave Arrow", categoryId: "x", section: 0, width: 1 },
+        { char: "3", name: "Leftwards Wave", categoryId: "x", section: 0, width: 1 },
       ],
       haystack: ["deep seawave", "wave arrow", "leftwards wave"],
     };
@@ -141,18 +186,39 @@ describe("parseCodePointQuery", () => {
   });
 });
 
-describe("expandRange", () => {
-  it("enumerates a range category with code point labels", () => {
-    const category = catalog.categories.find((c) => c.id === "cjk")!;
-    const entries = expandRange(category);
-    expect(entries[0]!.char).toBe("一");
-    expect(entries[0]!.name).toBe("U+4E00");
-    expect(entries[0]!.width).toBe(2);
-    expect(entries.length).toBeGreaterThan(20000);
+describe("withSkinTone", () => {
+  const wave = {
+    char: "👋",
+    name: "waving hand",
+    categoryId: "emoji",
+    section: 1,
+    width: 2 as const,
+    tones: ["👋🏻", "👋🏼", "👋🏽", "👋🏾", "👋🏿"],
+  };
+
+  it("leaves an entry alone at the default tone", () => {
+    expect(withSkinTone(wave, null)).toBe(wave);
   });
 
-  it("returns nothing for a category with no ranges", () => {
-    expect(expandRange({ id: "x", name: "x", kind: "named" })).toEqual([]);
+  it("swaps in the variant and names its tone", () => {
+    const toned = withSkinTone(wave, 2);
+    expect(toned.char).toBe("👋🏽");
+    expect(toned.name).toBe("waving hand: medium skin tone");
+  });
+
+  it("leaves an entry with no tones alone", () => {
+    const box = {
+      char: "─",
+      name: "Box Drawings Light Horizontal",
+      categoryId: "box",
+      section: 0,
+      width: 1 as const,
+    };
+    expect(withSkinTone(box, 4)).toBe(box);
+  });
+
+  it("names the five tones Unicode does", () => {
+    expect(SKIN_TONES).toEqual(["Light", "Medium-light", "Medium", "Medium-dark", "Dark"]);
   });
 });
 

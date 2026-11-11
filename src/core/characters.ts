@@ -8,29 +8,39 @@
 
 import { graphemeWidth } from "@/core/unicode";
 
-export type CategoryKind = "named" | "emoji" | "range";
-
 export interface CharCategory {
   id: string;
   name: string;
-  kind: CategoryKind;
-  /** Present only for range categories, which are enumerated on demand. */
-  ranges?: Array<[number, number]>;
+  /** The heading it sits under in the picker's list. */
+  group: string;
+  /**
+   * The Unicode blocks (or emoji groups) it is made of, in order. An entry
+   * points into this by index; a category of one block has one section.
+   */
+  sections: string[];
 }
 
 export interface CharEntry {
   char: string;
   name: string;
   categoryId: string;
+  /** Index into the category's sections. */
+  section: number;
   /** Column width, 1 or 2. */
   width: 1 | 2;
+  /** The same emoji in each skin tone, lightest first, when it takes one. */
+  tones?: readonly string[];
 }
+
+type RawEntry =
+  | [string, string, string, number, string]
+  | [string, string, string, number, string, string[]];
 
 interface RawData {
   unicodeVersion: string;
   categories: CharCategory[];
-  /** [char, name, categoryId, keywords] */
-  entries: Array<[string, string, string, string]>;
+  /** [char, name, categoryId, section, keywords, tones?] */
+  entries: RawEntry[];
 }
 
 export interface CharacterCatalog {
@@ -55,28 +65,41 @@ function build(raw: RawData): CharacterCatalog {
   const entries: CharEntry[] = [];
   const haystack: string[] = [];
 
-  for (const [char, name, categoryId, keywords] of raw.entries) {
-    entries.push({ char, name, categoryId, width: graphemeWidth(char) });
+  for (const [char, name, categoryId, section, keywords, tones] of raw.entries) {
+    const entry: CharEntry = { char, name, categoryId, section, width: graphemeWidth(char) };
+    if (tones) entry.tones = tones;
+    entries.push(entry);
     haystack.push(keywords ? `${name} ${keywords}`.toLowerCase() : name.toLowerCase());
   }
   return { unicodeVersion: raw.unicodeVersion, categories: raw.categories, entries, haystack };
 }
 
-/** Enumerate a range category, which carries no per-character names. */
-export function expandRange(category: CharCategory): CharEntry[] {
-  const out: CharEntry[] = [];
-  for (const [start, end] of category.ranges ?? []) {
-    for (let cp = start; cp <= end; cp++) {
-      const char = String.fromCodePoint(cp);
-      out.push({
-        char,
-        name: `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`,
-        categoryId: category.id,
-        width: graphemeWidth(char),
-      });
-    }
-  }
-  return out;
+/** The skin tones an emoji can take, lightest first, by their Unicode names. */
+export const SKIN_TONES = ["Light", "Medium-light", "Medium", "Medium-dark", "Dark"] as const;
+
+/**
+ * A skin tone by its index into SKIN_TONES, or null for the default --
+ * the yellow an emoji has when nothing says otherwise.
+ */
+export type SkinTone = number | null;
+
+/**
+ * An entry as the picker shows it, in the chosen skin tone.
+ *
+ * Only an emoji that takes a tone changes; everything else comes back as
+ * it is. The name gains the tone the way Unicode names its own variants,
+ * so the toned emoji reads as what it is.
+ */
+export function withSkinTone(entry: CharEntry, tone: SkinTone): CharEntry {
+  if (tone === null || !entry.tones) return entry;
+  const char = entry.tones[tone];
+  if (char === undefined) return entry;
+  return {
+    ...entry,
+    char,
+    name: `${entry.name}: ${SKIN_TONES[tone]!.toLowerCase()} skin tone`,
+    width: graphemeWidth(char),
+  };
 }
 
 /** Recognise a query that names a code point directly. */
@@ -160,6 +183,7 @@ export function searchCatalog(
       char: direct,
       name: codePointLabel(direct),
       categoryId: "",
+      section: 0,
       width: graphemeWidth(direct),
     });
   }
