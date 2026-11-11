@@ -36,6 +36,7 @@ import {
   commit,
   commitColors,
   commitSplines,
+  commitSwatch,
   createHistory,
   redo as redoHistory,
   Transaction,
@@ -61,7 +62,7 @@ import {
   createPlate,
   findLayer,
   GROUND_LAYER_ID,
-  MAX_RECENT_COLORS,
+  MAX_SWATCHES,
   type Plate,
   plateBorderRect,
   withTheme,
@@ -594,31 +595,69 @@ export class EditorStore {
   /**
    * Exchange the two colours.
    *
-   * A transparent background comes across as Default: there is no such
-   * thing as a transparent foreground, and the ground's colour is what a
-   * transparent background was showing.
+   * Not while the background is transparent: there is no such thing as
+   * a transparent foreground, so the swap could only be made by changing
+   * a colour, and swapping again would not bring it back.
    */
   swapBrushColors(): void {
     const { fg, bg } = this.state.brush;
-    this.set({
-      brush: { ...this.state.brush, fg: bg === COLOR_INHERIT ? COLOR_DEFAULT : bg, bg: fg },
-    });
+    if (bg === COLOR_INHERIT) return;
+    this.set({ brush: { ...this.state.brush, fg: bg, bg: fg } });
+  }
+
+  /** Back to the colours a new brush has: Default on Transparent. */
+  resetBrushColors(): void {
+    this.set({ brush: { ...this.state.brush, fg: COLOR_DEFAULT, bg: COLOR_INHERIT } });
   }
 
   /**
-   * Note a colour from outside the palette as lately picked.
+   * Keep a colour from outside the palette as a swatch.
    *
    * Called where a colour is chosen afresh -- the dropper, the colour
-   * window -- and not where one is clicked in the Recent row, so the row
-   * does not reshuffle under the pointer. One already in the row stays
-   * where it is for the same reason. Not an edit: the plate is no
-   * dirtier for it, and it is not a step to undo.
+   * window -- and not where a swatch is clicked. It goes on the end, so
+   * no swatch moves under the pointer, and one already there stays where
+   * it is. A slot is never kept: it is one click away in the palette.
+   * Not an edit: the plate is no dirtier for it, and it is not a step to
+   * undo.
    */
-  noteColorUsed(color: ColorRef): void {
+  addSwatch(color: ColorRef): void {
     const { plate } = this.state;
-    if (!isExtendedColor(color) || plate.recentColors.includes(color)) return;
-    const recentColors = [color, ...plate.recentColors].slice(0, MAX_RECENT_COLORS);
-    this.set({ plate: { ...plate, recentColors } });
+    if (!isExtendedColor(color) || plate.swatches.includes(color)) return;
+    if (plate.swatches.length >= MAX_SWATCHES) {
+      this.setMessage("Swatches is full; delete one to keep this color");
+      return;
+    }
+    this.set({ plate: { ...plate, swatches: [...plate.swatches, color] } });
+  }
+
+  /**
+   * Change the colour of one swatch.
+   *
+   * The cells painted with it keep the colour they have: a swatch is a
+   * way back to a colour, not a slot the cells refer to.
+   */
+  editSwatch(index: number, color: ColorRef): void {
+    const { swatches } = this.state.plate;
+    const before = swatches[index];
+    if (before === undefined || !isExtendedColor(color) || color === before) return;
+    if (swatches.includes(color)) {
+      this.setMessage("That color is already a swatch");
+      return;
+    }
+    this.commitFloating();
+    commitSwatch(this.state.history, "Edit swatch", index, before, color);
+    const next = swatches.map((entry, i) => (i === index ? color : entry));
+    this.touch({ plate: { ...this.state.plate, swatches: next } });
+  }
+
+  deleteSwatch(index: number): void {
+    const { swatches } = this.state.plate;
+    const before = swatches[index];
+    if (before === undefined) return;
+    this.commitFloating();
+    commitSwatch(this.state.history, "Delete swatch", index, before, null);
+    const next = swatches.filter((_, i) => i !== index);
+    this.touch({ plate: { ...this.state.plate, swatches: next } });
   }
 
   setApply(patch: Partial<ApplyFlags>): void {

@@ -7,6 +7,7 @@
  * grid anyway and they are rare enough that the cost does not matter.
  */
 
+import type { ColorRef } from "@/core/colors";
 import type { Cell, Grid } from "@/core/grid";
 import { cellIndex, getCell, STYLE_NONE, setCell, styleOf } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
@@ -51,7 +52,23 @@ export type HistoryEntry =
    * Its own kind for the same reason the guides have one. Changing a
    * colour touches sixteen strings and no cell at all.
    */
-  | { kind: "colors"; label: string; before: PlateColors; after: PlateColors };
+  | { kind: "colors"; label: string; before: PlateColors; after: PlateColors }
+  /**
+   * One swatch edited or deleted: the colour it was and the colour it
+   * became, null for none.
+   *
+   * By colour rather than by list, because swatches join without a step
+   * of their own: putting the whole list back would take away any that
+   * joined since. A swatch is found by its colour, which is never in the
+   * list twice, and the index is only where a deleted one goes back.
+   */
+  | {
+      kind: "swatch";
+      label: string;
+      index: number;
+      before: ColorRef | null;
+      after: ColorRef | null;
+    };
 
 /** The part of a plate a change of colour can touch. */
 export interface PlateColors {
@@ -100,6 +117,33 @@ export function commitColors(
   if (sameColors(from, to)) return false;
   pushEntry(history, { kind: "colors", label, before: from, after: to });
   return true;
+}
+
+/** Record a swatch edited or deleted as one step. */
+export function commitSwatch(
+  history: History,
+  label: string,
+  index: number,
+  before: ColorRef | null,
+  after: ColorRef | null,
+): void {
+  pushEntry(history, { kind: "swatch", label, index, before, after });
+}
+
+/** The swatches with one colour taken out and another put in its place. */
+function withSwatch(
+  plate: Plate,
+  index: number,
+  remove: ColorRef | null,
+  add: ColorRef | null,
+): Plate {
+  const swatches = [...plate.swatches];
+  const at = remove === null ? -1 : swatches.indexOf(remove);
+  if (at >= 0) swatches.splice(at, 1);
+  if (add !== null && !swatches.includes(add)) {
+    swatches.splice(at >= 0 ? at : Math.min(index, swatches.length), 0, add);
+  }
+  return { ...plate, swatches };
 }
 
 export interface History {
@@ -277,8 +321,8 @@ export function commitSnapshot(
  */
 function restoreSnapshot(saved: Plate, current: Plate, dx: number, dy: number): Plate {
   const plate = clonePlate(saved);
-  // The recent colours are off the history too, for the same reason.
-  plate.recentColors = current.recentColors;
+  // The swatches are kept as they are too, for the same reason.
+  plate.swatches = current.swatches;
   const ref = current.reference;
   plate.reference = ref && (dx !== 0 || dy !== 0) ? translateReference(ref, dx, dy) : ref;
   return plate;
@@ -351,6 +395,7 @@ export function undo(history: History, plate: Plate): Plate | null {
   // list on the plate, not cells inside a grid it happens to hold.
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.before) };
   if (entry.kind === "colors") return withColors(plate, entry.before);
+  if (entry.kind === "swatch") return withSwatch(plate, entry.index, entry.after, entry.before);
   applyPatches(plate, entry.patches, "before");
   return plate;
 }
@@ -365,6 +410,7 @@ export function redo(history: History, plate: Plate): Plate | null {
   }
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.after) };
   if (entry.kind === "colors") return withColors(plate, entry.after);
+  if (entry.kind === "swatch") return withSwatch(plate, entry.index, entry.before, entry.after);
   applyPatches(plate, entry.patches, "after");
   return plate;
 }

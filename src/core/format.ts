@@ -28,7 +28,7 @@ import {
   createTextBlock,
   type GroundSpec,
   MAX_DIMENSION,
-  MAX_RECENT_COLORS,
+  MAX_SWATCHES,
   type Plate,
   type TextBlock,
 } from "@/core/plate";
@@ -220,15 +220,15 @@ function deserializeGround(raw: unknown, theme: Ground): GroundSpec {
   };
 }
 
-/** The colours lately picked: extended ones only, each once, a row's worth. */
-function deserializeRecentColors(raw: unknown): ColorRef[] {
+/** The swatches: extended colours only, each once, as many as the panel holds. */
+function deserializeSwatches(raw: unknown): ColorRef[] {
   const colors: ColorRef[] = [];
   for (const entry of Array.isArray(raw) ? raw : []) {
     const color = decodeColor(entry);
     if (!isExtendedColor(color) || colors.includes(color)) continue;
     colors.push(color);
   }
-  return colors.slice(0, MAX_RECENT_COLORS);
+  return colors.slice(0, MAX_SWATCHES);
 }
 
 /** The border is centred, so the inset is one value per axis. */
@@ -334,7 +334,7 @@ export function serializePlate(plate: Plate): string {
     height: plate.height,
     themeId: plate.themeId,
     palette: [...plate.palette],
-    recentColors: plate.recentColors.map(encodeColor),
+    swatches: plate.swatches.map(encodeColor),
     font: { ...plate.font },
     ground: { ...plate.ground },
     border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
@@ -391,7 +391,8 @@ export function deserializePlate(text: string): Plate {
     themeId,
     // Absent before version 6, when a plate took its colours from the theme.
     palette: readPalette(doc.palette) ?? [...getTheme(themeId).palette],
-    recentColors: deserializeRecentColors(doc.recentColors),
+    // Called recentColors for a while before it was a set kept on purpose.
+    swatches: deserializeSwatches(doc.swatches ?? doc.recentColors),
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)
       .filter((s): s is Spline => s !== null),

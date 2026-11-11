@@ -23,7 +23,6 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   type Ground,
-  isExtendedColor,
   type Theme,
 } from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
@@ -96,14 +95,16 @@ export interface Plate {
    */
   palette: readonly string[];
   /**
-   * Colours from outside the palette that were lately picked, newest
-   * first.
+   * Colours from outside the palette kept to hand, in the order they
+   * joined.
    *
-   * Kept with the plate and off the history, like the reference image:
-   * they are a convenience for getting back to a colour, not part of the
-   * picture.
+   * A colour joins when it is picked from outside the palette and stays
+   * until it is edited or deleted; nothing is pushed out to make room.
+   * Joining is not an edit, like moving the reference image: it is a
+   * convenience for getting back to a colour, not part of the picture.
+   * Editing or deleting one is, and is a step to undo.
    */
-  recentColors: readonly ColorRef[];
+  swatches: readonly ColorRef[];
   /**
    * The face the plate is drawn in, with its size, spacing and line
    * height.
@@ -161,7 +162,7 @@ export function createPlate(
     caption: createTextBlock(),
     themeId: DEFAULT_THEME_ID,
     palette: [...getTheme(DEFAULT_THEME_ID).palette],
-    recentColors: [],
+    swatches: [],
     splines: [],
     reference: null,
   };
@@ -181,8 +182,8 @@ export function clonePlate(plate: Plate): Plate {
   };
 }
 
-/** How many recent colours a plate keeps: one row of the panel. */
-export const MAX_RECENT_COLORS = 8;
+/** How many swatches a plate keeps: four rows of the panel. */
+export const MAX_SWATCHES = 32;
 
 const THEME_CACHE = new WeakMap<readonly string[], Theme>();
 
@@ -206,27 +207,6 @@ export function plateTheme(plate: Plate): Theme {
   };
   THEME_CACHE.set(plate.palette, theme);
   return theme;
-}
-
-/**
- * Every colour from outside the palette that the layers use, with how
- * many cells use it, most used first.
- *
- * Counted over the layers as they are stored rather than the flattened
- * plate: a colour on a hidden layer is still a colour the plate has.
- */
-export function usedExtendedColors(plate: Plate): Array<{ color: ColorRef; count: number }> {
-  const counts = new Map<ColorRef, number>();
-  for (const layer of plate.layers) {
-    for (const channel of [layer.grid.fg, layer.grid.bg]) {
-      for (const color of channel) {
-        if (isExtendedColor(color)) counts.set(color, (counts.get(color) ?? 0) + 1);
-      }
-    }
-  }
-  return [...counts]
-    .map(([color, count]) => ({ color, count }))
-    .sort((a, b) => b.count - a.count || a.color - b.color);
 }
 
 /** Load a theme into a plate: its sixteen colours and its ground pair. */

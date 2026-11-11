@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
-import { activeLayer, plateTheme } from "@/core/plate";
+import { activeLayer, MAX_SWATCHES, plateTheme } from "@/core/plate";
 import { getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { EditorStore } from "@/state/store";
 import { styleDef } from "@/state/types";
@@ -348,42 +348,131 @@ describe("saved themes", () => {
 });
 
 describe("brush colours", () => {
-  it("swaps a transparent background across as Default", () => {
+  it("swaps the two colours", () => {
+    const store = setup();
+    store.setBrushColor("fg", 3);
+    store.setBrushColor("bg", 208);
+
+    store.swapBrushColors();
+
+    expect(store.getState().brush).toMatchObject({ fg: 208, bg: 3 });
+  });
+
+  it("will not swap a transparent background, which could not come back", () => {
     const store = setup();
     store.setBrushColor("fg", 3);
     store.setBrushColor("bg", COLOR_INHERIT);
 
     store.swapBrushColors();
 
-    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 3 });
+    expect(store.getState().brush).toMatchObject({ fg: 3, bg: COLOR_INHERIT });
   });
 
-  it("keeps the colours lately picked from outside the palette, newest first", () => {
+  it("resets to Default on Transparent", () => {
+    const store = setup();
+    store.setBrushColor("fg", 3);
+    store.setBrushColor("bg", 4);
+
+    store.resetBrushColors();
+
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+  });
+});
+
+describe("swatches", () => {
+  it("keeps colours picked from outside the palette, in the order they came", () => {
     const store = setup();
     store.set({ dirty: false });
-    store.noteColorUsed(208);
-    store.noteColorUsed(directColor(1, 2, 3));
+    store.addSwatch(208);
+    store.addSwatch(directColor(1, 2, 3));
     // A slot is one click away in the palette already.
-    store.noteColorUsed(4);
-    store.noteColorUsed(COLOR_DEFAULT);
+    store.addSwatch(4);
+    store.addSwatch(COLOR_DEFAULT);
 
-    expect(store.getState().plate.recentColors).toEqual([directColor(1, 2, 3), 208]);
+    expect(store.getState().plate.swatches).toEqual([208, directColor(1, 2, 3)]);
     expect(store.getState().dirty).toBe(false);
     expect(store.canUndo).toBe(false);
   });
 
-  it("leaves a colour already in the row where it is", () => {
+  it("leaves a colour already kept where it is", () => {
     const store = setup();
-    store.noteColorUsed(208);
-    store.noteColorUsed(209);
-    store.noteColorUsed(208);
-    expect(store.getState().plate.recentColors).toEqual([209, 208]);
+    store.addSwatch(208);
+    store.addSwatch(209);
+    store.addSwatch(208);
+    expect(store.getState().plate.swatches).toEqual([208, 209]);
   });
 
-  it("keeps one row of recent colours and no more", () => {
+  it("stops at the limit rather than pushing one out, and says so", () => {
     const store = setup();
-    for (let i = 0; i < 12; i++) store.noteColorUsed(100 + i);
-    expect(store.getState().plate.recentColors).toEqual([111, 110, 109, 108, 107, 106, 105, 104]);
+    for (let i = 0; i < MAX_SWATCHES + 2; i++) store.addSwatch(100 + i);
+
+    const { swatches } = store.getState().plate;
+    expect(swatches).toHaveLength(MAX_SWATCHES);
+    expect(swatches[0]).toBe(100);
+    expect(store.getState().message).toMatch(/Swatches is full/);
+  });
+
+  it("edits a swatch as a step to undo, leaving the others where they are", () => {
+    const store = setup();
+    store.addSwatch(208);
+    store.addSwatch(209);
+    store.addSwatch(210);
+
+    store.editSwatch(1, directColor(1, 2, 3));
+    expect(store.getState().plate.swatches).toEqual([208, directColor(1, 2, 3), 210]);
+    expect(store.getState().dirty).toBe(true);
+
+    store.undo();
+    expect(store.getState().plate.swatches).toEqual([208, 209, 210]);
+    store.redo();
+    expect(store.getState().plate.swatches).toEqual([208, directColor(1, 2, 3), 210]);
+  });
+
+  it("refuses to edit a swatch into one that is already kept", () => {
+    const store = setup();
+    store.addSwatch(208);
+    store.addSwatch(209);
+
+    store.editSwatch(0, 209);
+
+    expect(store.getState().plate.swatches).toEqual([208, 209]);
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("deletes a swatch as a step, and undo puts it back in its place", () => {
+    const store = setup();
+    store.addSwatch(208);
+    store.addSwatch(209);
+    store.addSwatch(210);
+
+    store.deleteSwatch(1);
+    expect(store.getState().plate.swatches).toEqual([208, 210]);
+
+    store.undo();
+    expect(store.getState().plate.swatches).toEqual([208, 209, 210]);
+  });
+
+  it("keeps a swatch that joined after a delete when the delete is undone", () => {
+    const store = setup();
+    store.addSwatch(208);
+    store.addSwatch(209);
+    store.deleteSwatch(0);
+    store.addSwatch(220);
+
+    store.undo();
+
+    expect(store.getState().plate.swatches).toEqual([208, 209, 220]);
+  });
+
+  it("leaves the swatches alone when a stroke is undone", () => {
+    const store = setup();
+    store.setCursor(0, 0);
+    store.typeText("a");
+    store.addSwatch(208);
+
+    store.undo();
+
+    expect(store.getState().plate.swatches).toEqual([208]);
   });
 });
 

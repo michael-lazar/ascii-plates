@@ -99,14 +99,21 @@ describe("colours", () => {
     expect(roundTrip(plate).themeId).toBe("user:Dusk");
   });
 
-  it("round trips the recent colours, dropping anything that is not one", () => {
+  it("round trips the swatches, dropping anything that is not one", () => {
     const plate = createPlate(2, 1);
-    plate.recentColors = [directColor(1, 2, 3), 208];
-    expect(roundTrip(plate).recentColors).toEqual([directColor(1, 2, 3), 208]);
+    plate.swatches = [directColor(1, 2, 3), 208];
+    expect(roundTrip(plate).swatches).toEqual([directColor(1, 2, 3), 208]);
 
     const doc = JSON.parse(serializePlate(plate));
-    doc.recentColors = ["#010203", 4, "nope", 208, 208];
-    expect(deserializePlate(JSON.stringify(doc)).recentColors).toEqual([directColor(1, 2, 3), 208]);
+    doc.swatches = ["#010203", 4, "nope", 208, 208];
+    expect(deserializePlate(JSON.stringify(doc)).swatches).toEqual([directColor(1, 2, 3), 208]);
+  });
+
+  it("reads the swatches of a file from when they were recent colours", () => {
+    const doc = JSON.parse(serializePlate(createPlate(2, 1)));
+    delete doc.swatches;
+    doc.recentColors = [208, "#010203"];
+    expect(deserializePlate(JSON.stringify(doc)).swatches).toEqual([208, directColor(1, 2, 3)]);
   });
 
   it("reads a colour it does not know as transparent", () => {
