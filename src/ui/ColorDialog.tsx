@@ -534,7 +534,7 @@ export function ColorDialog({
               </label>
               {/* Said rather than tucked in a tooltip: the range is not obvious. */}
               <p id={indexHelpId} className="color-field-help">
-                The color's number in the table, from 16 to 255. 0–15 are the palette.
+                ANSI 256-color index, from 16 to 255.
               </p>
             </div>
           </>
