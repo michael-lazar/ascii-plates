@@ -273,7 +273,7 @@ or press Delete with it focused to remove it.
 **The colour window** opens from a chip, the plus in Swatches, or a
 double-click on any swatch. _True Color_ picks any RGB value from a
 spectrum, by its R, G and B values or its hex, or from the system's own
-picker. _256_ shows the 256-colour table's fixed colours: the colour cube
+picker. _256 Color_ shows the 256-colour table's fixed colours: the colour cube
 seen down its grey axis, one lightness layer at a time, and the grey ramp
 under it, or type the colour's index. New and Current, at the bottom, show
 what is changing. Nothing changes until OK.

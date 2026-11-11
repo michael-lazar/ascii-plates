@@ -25,7 +25,7 @@ pending, so nothing here needs reading before picking something up.
   The colour window has one title, "Color", whatever it was opened for;
   New beside Current says what is changing. True Color is the familiar
   spectrum and hue bar, with a button through to the system picker. The
-  256 tab draws the cube looked at down its grey axis, a lightness layer
+  256 Color tab draws the cube looked at down its grey axis, a lightness layer
   at a time, so hue runs around a hexagon. The old 6×36 strip put
   neighbouring colours far apart and its cells were too small to hit. In
   use went: the colours a plate uses are the ones you are already using.

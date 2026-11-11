@@ -16,4 +16,9 @@ Always commit changes as you go.
 
 ## Parked
 
+- Open the macOS Colors window from System Picker… in the colour window.
+  It opens Chromium's own picker, since Electron has no way to the native
+  one. Doable through AppleScript's `choose color` from the main process
+  (modal, macOS only) or a native add-on (live, but a native build step).
+  Parked: the Chromium picker is fine for now.
 - Revisit all of the help dialogs and their wording.

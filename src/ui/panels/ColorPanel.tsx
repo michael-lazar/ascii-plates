@@ -20,6 +20,7 @@ import {
 } from "@/core/themes";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { useEditor, useStore } from "@/ui/hooks";
+import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 import { DeleteThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
 
@@ -321,7 +322,7 @@ export function ColorPanel(): React.ReactElement {
                   setPicking({ kind: "brush", role: "fg" });
                 }}
               >
-                +
+                {SWATCH_PLUS_ICON}
               </button>
             );
           }

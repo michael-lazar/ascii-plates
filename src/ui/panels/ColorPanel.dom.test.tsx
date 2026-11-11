@@ -252,7 +252,7 @@ describe("ColorPanel colour window", () => {
 
     await user.click(button("Add a color"));
     const dialog = colorWindow();
-    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.click(within(dialog).getByRole("tab", { name: "256 Color" }));
     await user.type(within(dialog).getByLabelText("Index"), "208");
     await user.click(within(dialog).getByRole("button", { name: "OK" }));
 
@@ -270,7 +270,7 @@ describe("ColorPanel colour window", () => {
 
     await user.click(button("Add a color"));
     const dialog = colorWindow();
-    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.click(within(dialog).getByRole("tab", { name: "256 Color" }));
     // 208 is red 5, green 2, blue 0: the eighth layer up.
     await user.click(within(dialog).getByRole("button", { name: "Lightness 8 of 16" }));
     await user.click(within(dialog).getByRole("button", { name: "208" }));
@@ -285,7 +285,7 @@ describe("ColorPanel colour window", () => {
 
     await user.click(button("Add a color"));
     const dialog = colorWindow();
-    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.click(within(dialog).getByRole("tab", { name: "256 Color" }));
     const index = within(dialog).getByLabelText("Index");
     await user.type(index, "208");
     await user.clear(index);
@@ -301,7 +301,7 @@ describe("ColorPanel colour window", () => {
 
     await user.click(button("Add a color"));
     const dialog = colorWindow();
-    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.click(within(dialog).getByRole("tab", { name: "256 Color" }));
     const index = within(dialog).getByLabelText("Index");
     await user.type(index, "208");
     await user.keyboard("{ArrowUp}{ArrowUp}{ArrowDown}");
@@ -315,7 +315,7 @@ describe("ColorPanel colour window", () => {
 
     await user.click(button("Foreground color"));
 
-    expect(within(colorWindow()).getByRole("tab", { name: "256" })).toHaveAttribute(
+    expect(within(colorWindow()).getByRole("tab", { name: "256 Color" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -342,7 +342,7 @@ describe("ColorPanel colour window", () => {
 
     await user.click(button("Add a color"));
     const dialog = colorWindow();
-    await user.click(within(dialog).getByRole("tab", { name: "256" }));
+    await user.click(within(dialog).getByRole("tab", { name: "256 Color" }));
     await user.type(within(dialog).getByLabelText("Index"), "208");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
@@ -357,7 +357,7 @@ describe("ColorPanel colour window", () => {
       within(colorWindow())
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
-    ).toEqual(["True Color", "256"]);
+    ).toEqual(["True Color", "256 Color"]);
   });
 
   it("edits a palette slot on a double-click", async () => {

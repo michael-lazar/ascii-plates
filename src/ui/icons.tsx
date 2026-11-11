@@ -879,6 +879,13 @@ export const PLUS_ICON = (
   </Icon>
 );
 
+/** The same plus, small enough to sit in a swatch well. */
+export const SWATCH_PLUS_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M10 3.4v13.2M3.4 10h13.2" />
+  </Icon>
+);
+
 export const MINUS_ICON = (
   <Icon size={PANEL_SIZE}>
     <path d="M3.4 10h13.2" />

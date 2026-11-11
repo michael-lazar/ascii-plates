@@ -327,7 +327,7 @@ export function ColorDialog({
             setTab("indexed");
           }}
         >
-          256
+          256 Color
         </button>
       </div>
 

@@ -1149,13 +1149,32 @@ legend {
   background: var(--chrome);
 }
 
-/* The plus, in the first empty well. */
-.swatch-add,
-.swatch-add:active:not(:disabled) {
+/*
+ * The plus, in the first empty well: a raised button among sunken wells,
+ * so it reads as the one thing there to press.
+ */
+.swatch.swatch-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--chrome);
-  color: var(--text-disabled);
-  font-size: 13px;
-  line-height: 1;
+  color: var(--text);
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset -1px -1px 0 var(--chrome-shadow);
+}
+
+.swatch.swatch-add:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-face);
+}
+
+.swatch-add svg {
+  display: block;
 }
 
 .swatch-heading {
