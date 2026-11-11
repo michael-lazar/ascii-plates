@@ -46,11 +46,14 @@ export interface MenuState {
   strike: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
+  /** The steps Undo and Redo would take, by their labels; null for none. */
+  undoLabel: string | null;
+  redoLabel: string | null;
 }
 
 export const DEFAULT_MENU_STATE: MenuState = {
   showGrid: false,
-  showGuides: true,
+  showGuides: false,
   showSplines: true,
   showReference: true,
   showRulers: true,
@@ -61,6 +64,8 @@ export const DEFAULT_MENU_STATE: MenuState = {
   underline: false,
   strike: false,
   canRevert: false,
+  undoLabel: null,
+  redoLabel: null,
 };
 
 export interface MenuContext {
@@ -124,8 +129,18 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const edit: MenuNode = {
     label: "Edit",
     submenu: [
-      { label: "Undo", accelerator: "CmdOrCtrl+Z", command: "undo" },
-      { label: "Redo", accelerator: "CmdOrCtrl+Shift+Z", command: "redo" },
+      // Named for the step, and never disabled: Cmd+Z with nothing left
+      // still reaches the editor, which says so in the footer.
+      {
+        label: state.undoLabel ? `Undo ${state.undoLabel}` : "Undo",
+        accelerator: "CmdOrCtrl+Z",
+        command: "undo",
+      },
+      {
+        label: state.redoLabel ? `Redo ${state.redoLabel}` : "Redo",
+        accelerator: "CmdOrCtrl+Shift+Z",
+        command: "redo",
+      },
       separator,
       // Standard roles, so clipboard shortcuts work inside the text fields.
       // The canvas handles these keys itself and sees them first.

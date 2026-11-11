@@ -39,8 +39,10 @@ import {
   commitSwatch,
   createHistory,
   redo as redoHistory,
+  redoLabel,
   Transaction,
   undo as undoHistory,
+  undoLabel,
 } from "@/core/history";
 import { getBinding, type HotkeySet } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
@@ -217,6 +219,7 @@ export class EditorStore {
   };
 
   private emit(): void {
+    this.forgetStaleHistoryMessage();
     // Before anyone looks: how wide an ambiguous character is belongs to
     // the plate on screen, and every width worked out from here on is
     // worked out for it.
@@ -380,7 +383,7 @@ export class EditorStore {
       floating.at.y,
       this.state.prefs.pasteMode,
     );
-    return this.commit(tx, floating.pasted ? "Paste" : "Move");
+    return this.commit(tx, floating.pasted ? "Paste" : "Move selection");
   }
 
   /**
@@ -781,7 +784,7 @@ export class EditorStore {
       x += width;
     }
 
-    this.commit(tx, "Type");
+    this.commit(tx, "Type text");
     this.setCursor(x, y);
 
     // The last character placed becomes the current one, so the status
@@ -952,19 +955,76 @@ export class EditorStore {
 
   // ---------------------------------------------------------------- history
 
+  /*
+   * Undo and redo say in the footer what they took back or put back.
+   *
+   * The step may be nowhere on screen -- a palette edit, a mask, cells
+   * scrolled out of view -- and without a word there is no telling what
+   * changed, or whether to press again. The word lasts until the next
+   * step is taken, when the tool's hint comes back: by then it describes
+   * a history that has moved on.
+   */
+
   undo(): void {
     this.commitFloating();
+    const label = undoLabel(this.state.history);
     const next = undoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next);
+    if (next) this.applyHistoryResult(next, `Undid ${label}`);
+    else this.sayOfHistory("Nothing to undo");
   }
 
   redo(): void {
     this.commitFloating();
+    const label = redoLabel(this.state.history);
     const next = redoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next);
+    if (next) this.applyHistoryResult(next, `Redid ${label}`);
+    else this.sayOfHistory("Nothing to redo");
   }
 
-  private applyHistoryResult(plate: Plate): void {
+  /** What the next undo would take back, or null when there is nothing. */
+  get undoLabel(): string | null {
+    return undoLabel(this.state.history);
+  }
+
+  /** What the next redo would put back, or null when there is nothing. */
+  get redoLabel(): string | null {
+    return redoLabel(this.state.history);
+  }
+
+  /**
+   * A message about where the history stands, and the step it stands at.
+   *
+   * The history is written in place, so the step on top is remembered by
+   * identity: a new step put on after this is a different object at the
+   * top, and that is what `emit` takes as the cue to let the message go.
+   */
+  private historyMessage: { message: string; top: unknown; position: number } | null = null;
+
+  private sayOfHistory(message: string): void {
+    this.markHistoryMessage(message);
+    this.set({ message });
+  }
+
+  private markHistoryMessage(message: string): void {
+    const { entries, position } = this.state.history;
+    this.historyMessage = { message, top: entries[position - 1], position };
+  }
+
+  /** Let an undo's message go once a new step has been taken. */
+  private forgetStaleHistoryMessage(): void {
+    const said = this.historyMessage;
+    if (!said) return;
+    if (this.state.message !== said.message) {
+      this.historyMessage = null;
+      return;
+    }
+    const { entries, position } = this.state.history;
+    if (position === said.position && entries[position - 1] === said.top) return;
+    this.historyMessage = null;
+    this.state = { ...this.state, message: "" };
+  }
+
+  private applyHistoryResult(plate: Plate, message: string): void {
     // A structural step returns a different plate, which may be a new size.
     const structural = plate !== this.state.plate;
     this.state = {
@@ -981,7 +1041,9 @@ export class EditorStore {
       hover: null,
       revision: this.state.revision + 1,
       dirty: true,
+      message,
     };
+    this.markHistoryMessage(message);
     this.emit();
   }
 

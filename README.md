@@ -237,6 +237,11 @@ point order, so a palette you have learned the shape of does not reshuffle
 every time you use something from it. The catalogue is generated from the
 Unicode Character Database; regenerate it with `npm run generate:characters`.
 
+**Undo and Redo** name the step they would take, in the Edit menu --
+_Undo Paint_, _Redo Change theme_ -- and say in the footer what they did,
+which matters most for a step nowhere on screen: a palette edit, a mask,
+cells scrolled out of view. The footer's word lasts until the next step.
+
 **The footer** shows the brush: its two colours as chips and its
 character on white. Hover a chip for the colour's name and the hex it comes
 out as, and the character for its Unicode name and code point.

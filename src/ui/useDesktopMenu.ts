@@ -55,6 +55,8 @@ export function menuStateOf(store: EditorStore): MenuState {
     underline: styled("underline"),
     strike: styled("strike"),
     canRevert: filePath !== null && dirty,
+    undoLabel: store.undoLabel,
+    redoLabel: store.redoLabel,
   };
 }
 

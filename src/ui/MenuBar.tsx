@@ -141,7 +141,9 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       name: "Edit",
       items: [
         {
-          label: "Undo",
+          // Named for the step, as a Mac menu does: the step to be taken
+          // back may be nowhere on screen.
+          label: store.undoLabel ? `Undo ${store.undoLabel}` : "Undo",
           shortcut: `${ACCEL}+Z`,
           disabled: !store.canUndo,
           run: () => {
@@ -149,7 +151,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         {
-          label: "Redo",
+          label: store.redoLabel ? `Redo ${store.redoLabel}` : "Redo",
           shortcut: `${ACCEL}+Shift+Z`,
           disabled: !store.canRedo,
           run: () => {

@@ -389,7 +389,8 @@ export function ambiguousWidthLosses(plate: Plate, width: 1 | 2): number {
  */
 export function setAmbiguousWidth(history: History, plate: Plate, width: 1 | 2): Plate {
   if (width === plate.font.ambiguousWidth) return plate;
-  return commitSnapshot(history, plate, "Ambiguous width", (draft) => {
+  const label = `Make ambiguous characters ${width === 2 ? "wide" : "narrow"}`;
+  return commitSnapshot(history, plate, label, (draft) => {
     draft.font = { ...draft.font, ambiguousWidth: width };
     draft.layers = draft.layers.map((layer) => ({
       ...layer,

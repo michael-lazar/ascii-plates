@@ -65,6 +65,66 @@ describe("the default font", () => {
   });
 });
 
+describe("undo and redo", () => {
+  function painted(): EditorStore {
+    const store = setup();
+    store.setCursor(0, 0);
+    store.typeText("a");
+    store.setTheme("vga");
+    return store;
+  }
+
+  it("names the step each would take", () => {
+    const store = painted();
+    expect(store.undoLabel).toBe("Change theme");
+    expect(store.redoLabel).toBeNull();
+
+    store.undo();
+    expect(store.undoLabel).toBe("Type text");
+    expect(store.redoLabel).toBe("Change theme");
+  });
+
+  it("says in the footer what was undone and redone", () => {
+    const store = painted();
+
+    store.undo();
+    expect(store.getState().message).toBe("Undid Change theme");
+    store.undo();
+    expect(store.getState().message).toBe("Undid Type text");
+    store.redo();
+    expect(store.getState().message).toBe("Redid Type text");
+  });
+
+  it("says when there is nothing left", () => {
+    const store = setup();
+    store.undo();
+    expect(store.getState().message).toBe("Nothing to undo");
+    store.redo();
+    expect(store.getState().message).toBe("Nothing to redo");
+  });
+
+  it("lets the message go once a new step is taken", () => {
+    const store = painted();
+    store.undo();
+    store.setCursor(5, 0);
+    expect(store.getState().message).toBe("Undid Change theme");
+
+    store.typeText("b");
+
+    expect(store.getState().message).toBe("");
+  });
+
+  it("leaves a message that came after it alone", () => {
+    const store = painted();
+    store.undo();
+    store.setMessage("Copied");
+
+    store.typeText("b");
+
+    expect(store.getState().message).toBe("Copied");
+  });
+});
+
 describe("the composited plate", () => {
   it("is kept until something changes it", () => {
     const store = setup();

@@ -44,6 +44,19 @@ describe("menuTemplate", () => {
     expect(roles).toEqual(["about", "services", "hide", "hideOthers", "unhide", "quit"]);
   });
 
+  it("names the steps Undo and Redo would take", () => {
+    const edit = (state = DEFAULT_MENU_STATE) =>
+      menuTemplate({ appName: "x", isMac: true, isDev: false, state }).find(
+        (menu) => menu.label === "Edit",
+      )!.submenu!;
+    expect(edit()[0]!.label).toBe("Undo");
+    expect(edit()[1]!.label).toBe("Redo");
+
+    const named = edit({ ...DEFAULT_MENU_STATE, undoLabel: "Paint", redoLabel: "Erase" });
+    expect(named[0]!.label).toBe("Undo Paint");
+    expect(named[1]!.label).toBe("Redo Erase");
+  });
+
   it("includes a Window menu, so Minimize and Zoom are present", () => {
     const labels = menuTemplate({ appName: "x", isMac: true, isDev: false }).map((m) => m.label);
     expect(labels).toContain("Window");

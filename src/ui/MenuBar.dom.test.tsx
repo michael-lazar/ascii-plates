@@ -156,20 +156,21 @@ describe("MenuBar", () => {
     store.typeText("A");
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Undo")).toBeEnabled();
+    expect(item("Undo Type text")).toBeEnabled();
   });
 
-  it("undoes and redoes an edit", async () => {
+  it("undoes and redoes an edit, naming it", async () => {
     const { user, store } = setup();
     store.setCursor(0, 0);
     store.typeText("A");
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    await user.click(item("Undo"));
+    await user.click(item("Undo Type text"));
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    await user.click(item("Redo"));
+    expect(item("Undo")).toBeDisabled();
+    await user.click(item("Redo Type text"));
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("A");
   });
 
