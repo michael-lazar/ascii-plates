@@ -33,11 +33,11 @@ async function setNumber(
 }
 
 describe("DocumentPanel", () => {
-  it("is titled Document and holds the size and the ground", () => {
+  it("is titled Document and holds the size and the border", () => {
     renderUI(<DocumentPanel />);
 
     expect(screen.getByRole("button", { name: /^Document/ })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Ground" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Border" })).toBeInTheDocument();
   });
 
   it("shows the plate's current size", () => {
@@ -124,7 +124,7 @@ describe("DocumentPanel", () => {
 
   it("ends the group with the broom, after the lettering", () => {
     renderUI(<DocumentPanel />);
-    const group = screen.getByRole("group", { name: "Ground" });
+    const group = screen.getByRole("group", { name: "Border" });
     const controls = group.querySelectorAll("button, input, select, textarea");
 
     expect([...controls].at(-1)).toHaveAccessibleName("Erase outside the border");
@@ -150,10 +150,10 @@ describe("DocumentPanel", () => {
 
       it("has no alignment or colour of its own", () => {
         renderUI(<DocumentPanel />);
-        const ground = within(screen.getByRole("group", { name: "Ground" }));
+        const border = within(screen.getByRole("group", { name: "Border" }));
 
-        expect(ground.queryByRole("button", { name: "left" })).not.toBeInTheDocument();
-        expect(ground.queryByRole("button", { name: "center" })).not.toBeInTheDocument();
+        expect(border.queryByRole("button", { name: "left" })).not.toBeInTheDocument();
+        expect(border.queryByRole("button", { name: "center" })).not.toBeInTheDocument();
         expect(screen.queryByLabelText(`${which} color`)).not.toBeInTheDocument();
       });
     });

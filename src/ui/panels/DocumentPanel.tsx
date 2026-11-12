@@ -1,14 +1,14 @@
 /**
- * The document: the sheet's size, the font it is drawn in, and the ground
- * under the art.
+ * The document: the sheet's size, the font it is drawn in, and the border
+ * round the art.
  *
  * Everything here belongs to the file rather than to a layer or a tool.
  * Size and font are the whole document's: the font because the plate's
  * proportions are the font's, so it is saved with the plate and the
- * default is only what a new plate starts with. The rest is the
- * Ground, named for the row it has in the Layers panel, which is where it
- * is shown and hidden. The two panels share the name so that the row that
- * hides a thing and the group that edits it are called the same thing.
+ * default is only what a new plate starts with. The rest is the Border:
+ * its rule, how far in it sits, and the lettering centred on it. All of
+ * it is measured from the border line or drawn on it. The colours it is
+ * drawn in are Default's, chosen in the Colors panel.
  */
 
 import { useState } from "react";
@@ -207,7 +207,7 @@ export function DocumentPanel(): React.ReactElement {
       </fieldset>
 
       <fieldset style={{ marginTop: 4 }}>
-        <legend>Ground</legend>
+        <legend>Border</legend>
 
         {/*
          * None is in the list rather than a checkbox beside it. Hiding is
@@ -216,7 +216,7 @@ export function DocumentPanel(): React.ReactElement {
          * says so here.
          */}
         <div className="row">
-          <span className="row-label">Border</span>
+          <span className="row-label">Style</span>
           <select
             className="grow"
             aria-label="Border style"
