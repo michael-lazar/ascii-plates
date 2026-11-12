@@ -6,6 +6,33 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Default is changed where it is used, and the Ground is the
+  Background.** The ground's two colours were set in the Document panel,
+  far from the Default buttons that paint with them and from the theme
+  that saves them. Double-clicking Default in the Colors panel, or Alt+Down
+  on it, now opens the sixteen to choose which slot it is. Default and
+  Transparent were wide buttons, though they are pressed like swatches and
+  nothing about a button says it can be double-clicked; they are swatches
+  now, a palette column wide with their names beside them, lined up under
+  the grid. A cell-sized column at the palette's left edge was tried in a
+  mockup and was too cramped; headings in place of the Fg and Bg labels
+  were tried and the labels kept. The theme's _modified_ and _Revert_ now
+  count the pair, which a saved theme always kept but neither looked at,
+  and changing it is a colour step on the undo history.
+
+  With the colours gone, the Document panel's group is the rule, its
+  margin, the lettering centred on it and the broom: **Border**, with the
+  rule's own row called Style. _Erase outside the border_ is last in it,
+  as the one control there that acts on the art. And with the word left
+  only on the Layers row and one menu item, "Ground" went: the layer is
+  the **Background**, as in Photoshop, GIMP, Krita, Aseprite and
+  Procreate, and the pair is the **default colours**, as the brush
+  already called them and as terminal themes call the two they add to
+  the sixteen. "Background" now names a layer and a channel both;
+  Photoshop lives with the same, and the phrase "the Background's
+  background" never has to be written. The model and the file format
+  follow, defaultColors and backgroundVisible, without a migration.
+
 - **Saying what Undo undoes.** The Edit menus, native and in-app, name
   the step: Undo Paint, Redo Change theme. The footer says what happened,
   "Undone: Paint" or "Nothing to undo", until the next step is taken. A
