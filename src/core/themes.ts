@@ -77,6 +77,19 @@ export const THEMES: readonly Theme[] = [
     defaultColors: { fg: 7, bg: 0 },
   },
   {
+    id: "windows",
+    name: "Windows 3.1",
+    // The sixteen Windows set the card to in place of DOS's, from 00, 80,
+    // c0 and ff alone, and black on white as its windows were. HTML took
+    // its sixteen colour names from these.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#000000", "#800000", "#008000", "#808000", "#000080", "#800080", "#008080", "#c0c0c0",
+      "#808080", "#ff0000", "#00ff00", "#ffff00", "#0000ff", "#ff00ff", "#00ffff", "#ffffff",
+    ],
+    defaultColors: { fg: 0, bg: 15 },
+  },
+  {
     id: "xterm",
     name: "xterm",
     // biome-ignore format: palette rows read better 8-up
@@ -119,6 +132,19 @@ export const THEMES: readonly Theme[] = [
       "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
     ],
     defaultColors: { fg: directFromHex("#d8dee9")!, bg: directFromHex("#2e3440")! },
+  },
+  {
+    id: "papercolor",
+    name: "PaperColor",
+    // PaperColor Light, slot for slot as its author has it, though that is
+    // not ANSI's order: the paper is slot 0, magenta is a grey and bright
+    // green a pink.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#eeeeee", "#af0000", "#008700", "#5f8700", "#0087af", "#878787", "#005f87", "#444444",
+      "#bcbcbc", "#d70000", "#d70087", "#8700af", "#d75f00", "#d75f00", "#005faf", "#005f87",
+    ],
+    defaultColors: { fg: 7, bg: 0 },
   },
   {
     id: "grayscale",
