@@ -16,6 +16,7 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   extendedHex,
+  type Ground,
   isIndexedColor,
   isPaletteIndex,
   PALETTE_SIZE,
@@ -139,31 +140,36 @@ export function samePalette(a: readonly string[], b: readonly string[]): boolean
 }
 
 /**
- * How a plate's palette stands against the theme it names.
+ * How a plate's colours stand against the theme it names.
  *
- * A plate carries its own sixteen colours, so it can differ from the
- * theme it started as, and it can name a theme this machine does not
- * have -- one deleted since, or saved somewhere else.
+ * A plate carries its own sixteen colours and its own ground pair, so it
+ * can differ from the theme it started as, and it can name a theme this
+ * machine does not have -- one deleted since, or saved somewhere else.
+ * The pair counts: a theme saves it, so a plate whose pair has moved is
+ * as modified as one whose palette has.
  */
 export type ThemeStatus = "clean" | "modified" | "unsaved";
 
 export function themeStatus(
   themeId: string,
   palette: readonly string[],
+  ground: Ground,
   saved: readonly Theme[],
 ): ThemeStatus {
   const theme = findTheme(themeId, saved);
   if (!theme) return "unsaved";
-  return samePalette(theme.palette, palette) ? "clean" : "modified";
+  const sameGround = theme.ground.fg === ground.fg && theme.ground.bg === ground.bg;
+  return sameGround && samePalette(theme.palette, palette) ? "clean" : "modified";
 }
 
 /** The theme's name as the panel shows it, with how the plate stands to it. */
 export function themeLabel(
   themeId: string,
   palette: readonly string[],
+  ground: Ground,
   saved: readonly Theme[],
 ): string {
-  const status = themeStatus(themeId, palette, saved);
+  const status = themeStatus(themeId, palette, ground, saved);
   const name = themeName(themeId);
   if (status === "modified") return `${name} (modified)`;
   return status === "unsaved" ? `${name} (not saved)` : name;

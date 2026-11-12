@@ -61,7 +61,7 @@ export function ColorPanel(): React.ReactElement {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const status = themeStatus(plate.themeId, plate.palette, prefs.themes);
+  const status = themeStatus(plate.themeId, plate.palette, ground, prefs.themes);
   const saved = prefs.themes.some((entry) => entry.id === plate.themeId);
 
   const paint = (color: ColorRef, role: Role) =>
@@ -336,7 +336,7 @@ export function ColorPanel(): React.ReactElement {
           {THEMES.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.id === plate.themeId
-                ? themeLabel(entry.id, plate.palette, prefs.themes)
+                ? themeLabel(entry.id, plate.palette, ground, prefs.themes)
                 : entry.name}
             </option>
           ))}
@@ -345,13 +345,13 @@ export function ColorPanel(): React.ReactElement {
           {customThemes.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.id === plate.themeId
-                ? themeLabel(entry.id, plate.palette, prefs.themes)
+                ? themeLabel(entry.id, plate.palette, ground, prefs.themes)
                 : entry.name}
             </option>
           ))}
           {unsaved ? (
             <option value={plate.themeId}>
-              {themeLabel(plate.themeId, plate.palette, prefs.themes)}
+              {themeLabel(plate.themeId, plate.palette, ground, prefs.themes)}
             </option>
           ) : null}
         </select>
@@ -375,7 +375,7 @@ export function ColorPanel(): React.ReactElement {
           disabled={status !== "modified"}
           title="Put the theme's colors back"
           onClick={() => {
-            store.revertPalette();
+            store.revertTheme();
           }}
         >
           Revert

@@ -455,6 +455,18 @@ describe("ColorPanel theme", () => {
     expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
   });
 
+  it("says a theme is modified once the ground pair moves, and reverts it", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setGroundColor("bg", 4);
+
+    expect(theme()).toHaveDisplayValue(`${THEMES[0]!.name} (modified)`);
+
+    await user.click(button("Revert"));
+
+    expect(store.getState().plate.ground).toMatchObject(THEMES[0]!.ground);
+    expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
+  });
+
   it("saves the palette as a named theme and lists it", async () => {
     const { store, user } = renderUI(<ColorPanel />);
     store.setPaletteColor(RED, "#c2452d");

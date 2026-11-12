@@ -140,16 +140,21 @@ describe("themes", () => {
   });
 
   it("says how a palette stands against the theme it names", () => {
-    expect(themeStatus("vga", VGA.palette, [])).toBe("clean");
-    expect(themeStatus("vga", dusk.palette, [])).toBe("modified");
-    expect(themeStatus(dusk.id, dusk.palette, [dusk])).toBe("clean");
-    expect(themeStatus(dusk.id, dusk.palette, [])).toBe("unsaved");
+    expect(themeStatus("vga", VGA.palette, VGA.ground, [])).toBe("clean");
+    expect(themeStatus("vga", dusk.palette, VGA.ground, [])).toBe("modified");
+    expect(themeStatus(dusk.id, dusk.palette, VGA.ground, [dusk])).toBe("clean");
+    expect(themeStatus(dusk.id, dusk.palette, VGA.ground, [])).toBe("unsaved");
+  });
+
+  it("counts a moved ground pair as a modification", () => {
+    expect(themeStatus("vga", VGA.palette, { ...VGA.ground, bg: 4 }, [])).toBe("modified");
+    expect(themeStatus("vga", VGA.palette, { ...VGA.ground, fg: 1 }, [])).toBe("modified");
   });
 
   it("labels the theme with its state", () => {
-    expect(themeLabel("vga", VGA.palette, [])).toBe("VGA");
-    expect(themeLabel("vga", dusk.palette, [])).toBe("VGA (modified)");
-    expect(themeLabel(dusk.id, dusk.palette, [])).toBe("Dusk (not saved)");
+    expect(themeLabel("vga", VGA.palette, VGA.ground, [])).toBe("VGA");
+    expect(themeLabel("vga", dusk.palette, VGA.ground, [])).toBe("VGA (modified)");
+    expect(themeLabel(dusk.id, dusk.palette, VGA.ground, [])).toBe("Dusk (not saved)");
   });
 
   it("reads a palette only when it is sixteen hex colours", () => {

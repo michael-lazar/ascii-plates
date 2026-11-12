@@ -1283,11 +1283,11 @@ export class EditorStore {
     }));
   }
 
-  /** Put the palette back to the theme the plate names, leaving the ground. */
-  revertPalette(): void {
+  /** Put the palette and the ground pair back to the theme the plate names. */
+  revertTheme(): void {
     const theme = findTheme(this.state.plate.themeId, this.state.prefs.themes);
     if (!theme) return;
-    this.editColors("Revert theme", (plate) => ({ ...plate, palette: [...theme.palette] }));
+    this.editColors("Revert theme", (plate) => withTheme(plate, theme));
   }
 
   /**
@@ -1329,12 +1329,17 @@ export class EditorStore {
     this.updatePrefs({ themes: themes.filter((theme) => theme.id !== themeId) });
   }
 
-  /** Set the ground's paper (bg) or ink (fg). Palette slots only. */
+  /**
+   * Set the ground's paper (bg) or ink (fg). Palette slots only.
+   *
+   * A colour step like a palette edit: the pair is half of what a theme
+   * saves, so it undoes with the palette rather than with the art.
+   */
   setGroundColor(role: "fg" | "bg", color: ColorRef): void {
     if (!isPaletteIndex(color)) return;
-    this.restructureShallow(() => ({
-      ...this.state.plate,
-      ground: { ...this.state.plate.ground, [role]: color },
+    this.editColors("Change default color", (plate) => ({
+      ...plate,
+      ground: { ...plate.ground, [role]: color },
     }));
   }
 
