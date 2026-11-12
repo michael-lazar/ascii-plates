@@ -5,7 +5,7 @@ likely next", and what is finished moves to [DONE.md](DONE.md).
 
 Always commit changes as you go.
 
-## Notes on layers
+This application is alpha level! You can break compatability without migrations. 
 
 ## Open
 
