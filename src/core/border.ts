@@ -70,7 +70,7 @@ export const DEFAULT_BORDER_STYLE_ID = "single";
  *
  * Not a style in the list above, because there are no glyphs to it: it is
  * the border's way of being switched off. It used to be a Show checkbox
- * beside the style. The ground layer's eye took over hiding things, and
+ * beside the style. The Background's eye took over hiding things, and
  * it hides the lettering along with the rule, so a plate that wants a
  * caption and no rule says so here instead.
  */

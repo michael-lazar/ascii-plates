@@ -292,14 +292,14 @@ describe("MenuBar", () => {
     expect(layer().mask).toBeNull();
   });
 
-  it("shows and hides the ground from the Layer menu", async () => {
+  it("shows and hides the Background from the Layer menu", async () => {
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Layer" }));
-    expect(item("Show Ground")).toHaveAttribute("aria-checked", "true");
-    await user.click(item("Show Ground"));
+    expect(item("Show Background")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Show Background"));
 
-    expect(store.getState().plate.ground.visible).toBe(false);
+    expect(store.getState().plate.backgroundVisible).toBe(false);
   });
 
   it("manages layers from the Layer menu", async () => {

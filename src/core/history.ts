@@ -74,14 +74,14 @@ export type HistoryEntry =
 export interface PlateColors {
   themeId: string;
   palette: readonly string[];
-  ground: { fg: number; bg: number };
+  defaultColors: { fg: number; bg: number };
 }
 
 function colorsOf(plate: Plate): PlateColors {
   return {
     themeId: plate.themeId,
     palette: plate.palette,
-    ground: { fg: plate.ground.fg, bg: plate.ground.bg },
+    defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
   };
 }
 
@@ -90,13 +90,14 @@ function withColors(plate: Plate, colors: PlateColors): Plate {
     ...plate,
     themeId: colors.themeId,
     palette: colors.palette,
-    ground: { ...plate.ground, ...colors.ground },
+    defaultColors: { ...plate.defaultColors, ...colors.defaultColors },
   };
 }
 
 function sameColors(a: PlateColors, b: PlateColors): boolean {
   if (a.themeId !== b.themeId) return false;
-  if (a.ground.fg !== b.ground.fg || a.ground.bg !== b.ground.bg) return false;
+  if (a.defaultColors.fg !== b.defaultColors.fg || a.defaultColors.bg !== b.defaultColors.bg)
+    return false;
   return a.palette.length === b.palette.length && a.palette.every((c, i) => c === b.palette[i]);
 }
 

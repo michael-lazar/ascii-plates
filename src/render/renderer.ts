@@ -12,8 +12,8 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   checkerTone,
-  type Ground,
-  groundColor,
+  type DefaultColors,
+  defaultHex,
   resolveColor,
   type Theme,
 } from "@/core/colors";
@@ -40,11 +40,11 @@ export interface RenderScene {
   grid: Grid;
   theme: Theme;
   /** The two slots Default resolves to. */
-  ground: Ground;
+  defaultColors: DefaultColors;
   /**
-   * Whether the ground's paper is painted under the art.
+   * Whether the Background's paper is painted under the art.
    *
-   * False when the ground layer is hidden. The cells nothing has given a
+   * False when the Background is hidden. The cells nothing has given a
    * background to are then left as they are: the checker on screen, or
    * nothing at all in an export, which is how a PNG comes out with a
    * transparent background.
@@ -373,12 +373,12 @@ export function fillBlockGlyph(
 }
 
 function colorOf(color: ColorRef, scene: RenderScene, role: "fg" | "bg"): string {
-  return resolveColor(color, scene.theme, role, scene.ground);
+  return resolveColor(color, scene.theme, role, scene.defaultColors);
 }
 
-/** What the ground's paper is painted in, whether or not it is painted. */
+/** What the Background's paper is painted in, whether or not it is painted. */
 function paperColor(scene: RenderScene): string {
-  return groundColor(scene.theme, "bg", scene.ground);
+  return defaultHex(scene.theme, "bg", scene.defaultColors);
 }
 
 /**
@@ -428,7 +428,7 @@ function drawBackgrounds(
 }
 
 /**
- * The checker that stands in for the paper when the ground is hidden.
+ * The checker that stands in for the paper when the Background is hidden.
  *
  * Two tones of the paper, half a cell per square, so every cell carries
  * a 2x2 of them and the pattern is a fact about cells rather than a

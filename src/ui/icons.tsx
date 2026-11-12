@@ -825,7 +825,7 @@ export const LOCK_OPEN_ICON = (
 );
 
 /**
- * A drawing pin: the mark on the ground row, in the slot the padlock
+ * A drawing pin: the mark on the Background row, in the slot the padlock
  * takes on every other row. Not a button. It says the row is fixed --
  * always at the foot of the stack, never painted on -- which is a fact
  * about the row rather than a switch on it.

@@ -10,9 +10,9 @@ import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
+  type DefaultColors,
   directColor,
   extendedHex,
-  type Ground,
   hexToRgb,
   INDEXED_SIZE,
   isDirectColor,
@@ -120,13 +120,13 @@ const SGR_STYLES: ReadonlyArray<[bit: CellStyle, on: number, off: number]> = [
 
 export interface AnsiExportOptions {
   /**
-   * Write every colour as 24-bit RGB, as this theme and ground draw it.
+   * Write every colour as 24-bit RGB, as this theme and its default colours draw it.
    *
    * A slot otherwise goes out as a slot, and Default as the terminal's
    * own colour, both of which the terminal reading the file decides the
    * look of. With this, what is written is what the plate looks like.
    */
-  truecolor?: { theme: Theme; ground: Ground };
+  truecolor?: { theme: Theme; defaultColors: DefaultColors };
 }
 
 interface SgrState {
@@ -143,15 +143,15 @@ const SGR_DEFAULT: SgrState = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STY
  *
  * A slot is its own code, a fixed colour is 38;5 and a direct one 38;2.
  * Default and Transparent both say "the terminal's own" -- except a
- * Default written as 24-bit, which is the ground's colour: the point of
+ * Default written as 24-bit, which is the default colour: the point of
  * asking for that is that nothing is left to the terminal. Transparent is
- * left alone even then, since it is only there when the ground is hidden.
+ * left alone even then, since it is only there when the Background is hidden.
  */
 function colorCodes(color: ColorRef, role: "fg" | "bg", options: AnsiExportOptions): number[] {
   const extended = role === "fg" ? 38 : 48;
   const { truecolor } = options;
   if (truecolor && color !== COLOR_INHERIT) {
-    const hex = resolveColor(color, truecolor.theme, role, truecolor.ground);
+    const hex = resolveColor(color, truecolor.theme, role, truecolor.defaultColors);
     return [extended, 2, ...hexToRgb(hex)];
   }
   const base = role === "fg" ? 30 : 40;
@@ -222,7 +222,9 @@ export function gridToAnsi(grid: Grid, options: AnsiExportOptions = {}): string 
 export function plateToAnsi(plate: Plate, options: { truecolor?: boolean } = {}): string {
   return gridToAnsi(
     compositePlate(plate),
-    options.truecolor ? { truecolor: { theme: plateTheme(plate), ground: plate.ground } } : {},
+    options.truecolor
+      ? { truecolor: { theme: plateTheme(plate), defaultColors: plate.defaultColors } }
+      : {},
   );
 }
 

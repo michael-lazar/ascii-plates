@@ -108,7 +108,7 @@ function readPanels(value: unknown): PanelLayout {
 /**
  * The saved themes, each read on its own.
  *
- * One that is not a name, sixteen colours and a ground pair is dropped
+ * One that is not a name, sixteen colours and two default colours is dropped
  * rather than repaired: a theme with a guessed colour in it is worse than
  * a theme that is gone. The id is rebuilt from the name, so two entries
  * cannot share one and none can pass for a built-in theme.
@@ -120,14 +120,14 @@ function readThemes(value: unknown): Theme[] {
     const obj = raw as Record<string, unknown>;
     const name = typeof obj.name === "string" ? obj.name.trim() : "";
     const palette = readPalette(obj.palette);
-    const ground = (obj.ground ?? {}) as Record<string, unknown>;
-    const { fg, bg } = ground;
+    const defaultColors = (obj.defaultColors ?? {}) as Record<string, unknown>;
+    const { fg, bg } = defaultColors;
     if (name === "" || palette === null) continue;
     if (typeof fg !== "number" || typeof bg !== "number") continue;
     if (!isPaletteIndex(fg) || !isPaletteIndex(bg)) continue;
     const id = userThemeId(name);
     if (isBuiltInTheme(id)) continue;
-    themes.set(id, { id, name, palette, ground: { fg, bg } });
+    themes.set(id, { id, name, palette, defaultColors: { fg, bg } });
   }
   return [...themes.values()];
 }

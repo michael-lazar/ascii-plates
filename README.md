@@ -17,12 +17,13 @@ the ones that kind of work actually has:
   and erased as a unit, and never end up half-drawn. A brush stroke steps by
   the character's width instead of smearing it.
 - **The sheet is a layer.** The paper, the border and the title/caption
-  are the **Ground**: a fixed layer under the art, with an eye in the
-  Layers panel and its settings in the Document panel. Adjusting the
-  margin to eyeball it never disturbs what is drawn, and because the
-  ground is underneath, a drawing may break its own frame and run out into
-  the margin; _Erase outside the border_ sweeps it back when it strays.
-  Hide the ground and the art stands on a checker, which is how you see
+  are the **Background**: a fixed layer under the art, with an eye in the
+  Layers panel, its colours in the Colors panel and its border in the
+  Document panel. Adjusting the margin to eyeball it never disturbs what
+  is drawn, and because the Background is underneath, a drawing may break
+  its own frame and run out into the margin; _Erase outside the border_
+  sweeps it back when it strays. Hide the Background and the art stands on
+  a checker, which is how you see
   what a layer has and has not painted -- and a PNG exported that way has
   a transparent background.
 - **A plate is composed before it is drawn.** Splines are construction
@@ -260,23 +261,25 @@ stencil a layer for longer than that, make a mask.
 _From selection_ in the Layers panel. The mask can be inverted, turned off
 and on, or read back out as a selection.
 
-**The Ground** is the last row in the Layers panel, under a divider: the
-paper, the border and the lettering, as one layer that cannot be painted
-on, moved or deleted. Its eye hides all three together. With the ground
-hidden the cells nothing has given a background to show as a checker in
+**The Background** is the last row in the Layers panel, under a divider:
+the paper, the border and the lettering, as one layer that cannot be
+painted on, moved or deleted. Its eye hides all three together. With the
+Background hidden the cells nothing has given a background to show as a checker in
 two tones of the paper, half a cell per square, so a glyph with no
 background reads as ink on checker and a background with no glyph reads
 as a flat cell. Alt-click any eye to see that layer alone; alt-click again
-to bring the others back. The ground's two colours, its border, its margin
-and its title and caption are set in the Document panel.
+to bring the others back. Its colours are Default's, set in the Colors
+panel; its border, margin, title and caption are under _Border_ in the
+Document panel.
 
 **Colors** has a section for each channel. A click on one of the sixteen
 under _Fg_ sets the foreground and one under _Bg_ the background; the
 pressed swatch shows which slot each is on. **Default**, under each, is
-the ground's colour for that channel: a cell painted in it follows the
-ground wherever the ground goes, and exports to ANSI as the terminal's own
-colour. **Transparent**, under _Bg_ only, lets the layer below show
-through. The two chips at the top show the brush, with its colours named
+the plate's default colour for that channel: the Background's paper and
+ink. A cell painted in it follows Default wherever it goes, and exports
+to ANSI as the terminal's own colour. Double-click Default (or press
+Alt+Down on it) to choose which of the sixteen it is. **Transparent**,
+under _Bg_ only, lets the layer below show through. The two chips at the top show the brush, with its colours named
 beside them; _Swap_ exchanges them (not while the background is
 transparent, since a foreground cannot be) and _Reset_ goes back to
 Default on Transparent.
@@ -297,11 +300,11 @@ under it, or type the colour's index. New and Current, at the bottom, show
 what is changing. Nothing changes until OK.
 
 **The palette** is the plate's own. A theme is sixteen colours and a
-ground pair loaded into it, and choosing one sets both. Double-click a
-swatch to change that slot; the theme then reads as _modified_, and
-_Revert_ puts its colours back. _Save…_ keeps the palette as a theme of
-your own, listed under a rule after the five built-in ones for any plate
-to use, and
+pair of default colours loaded into it, and choosing one sets both.
+Double-click a swatch to change that slot; the theme then reads as
+_modified_, and _Revert_ puts its colours back. Changing Default marks it
+modified too. _Save…_ keeps the palette as a theme of your own, listed
+under a rule after the five built-in ones for any plate to use, and
 _Delete_ removes one. A plate carries its own copy of the colours either
 way, so deleting or changing a theme never recolours a plate.
 
@@ -365,9 +368,9 @@ export to plain text, to ANSI, and to PNG at up to 4× for print.
 A cell's colour is one of the three kinds a terminal has: a palette slot,
 a fixed colour from the 256-colour table, or a 24-bit colour of its own.
 ANSI export writes each as what it is — `31`, `38;5;208`, `38;2;240;120;60`
-— so the sixteen slots and the ground are left to the terminal that shows
-the file. _ANSI (24-bit color)_ writes every colour as RGB instead, the
-palette's and the ground's included, so the file looks the way the plate
+— so the sixteen slots and the default colours are left to the terminal
+that shows the file. _ANSI (24-bit color)_ writes every colour as RGB
+instead, the palette's and Default included, so the file looks the way the plate
 does wherever it is opened.
 
 Dropping a file on the window opens it. Plain text comes in as characters;

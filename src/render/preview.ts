@@ -6,7 +6,13 @@
  */
 
 import type { Rect } from "@/core/border";
-import { COLOR_INHERIT, type Ground, groundColor, resolveColor, type Theme } from "@/core/colors";
+import {
+  COLOR_INHERIT,
+  type DefaultColors,
+  defaultHex,
+  resolveColor,
+  type Theme,
+} from "@/core/colors";
 import {
   CROP_HANDLE_SIZE,
   type CropBox,
@@ -61,7 +67,7 @@ import type { DragState, Floating, Point } from "@/state/types";
 export interface PreviewContext {
   theme: Theme;
   /** The two slots Default resolves to. */
-  ground: Ground;
+  defaultColors: DefaultColors;
   metrics: CellMetrics;
   viewport: Viewport;
   paint: PaintContext;
@@ -141,24 +147,24 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
   for (let dx = 0; dx < span; dx++) {
     const under = context.under(x + dx, y);
     const bg = cell.bg === COLOR_INHERIT ? under.bg : cell.bg;
-    // Still transparent after the write: the ground is hidden and nothing
+    // Still transparent after the write: the Background is hidden and nothing
     // under this cell has a background either, so what shows is the
     // checker, and the preview draws that rather than the paper it stands
     // in for.
     if (bg === COLOR_INHERIT) {
-      fillCheckerCell(ctx, x + dx, y, geom, groundColor(theme, "bg", context.ground));
+      fillCheckerCell(ctx, x + dx, y, geom, defaultHex(theme, "bg", context.defaultColors));
       continue;
     }
     // Snapped the way the renderer snaps its background runs, so
     // neighbouring cells meet without a seam between them.
     const [left, width] = snapX(geom, x + dx, x + dx + 1);
     const [top, height] = snapY(geom, y, y + 1);
-    ctx.fillStyle = resolveColor(bg, theme, "bg", context.ground);
+    ctx.fillStyle = resolveColor(bg, theme, "bg", context.defaultColors);
     ctx.fillRect(left, top, width, height);
   }
 
   const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
-  ctx.fillStyle = resolveColor(fg, theme, "fg", context.ground);
+  ctx.fillStyle = resolveColor(fg, theme, "fg", context.defaultColors);
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
   const style = styleOf(cell);
   const font = ctx.font;

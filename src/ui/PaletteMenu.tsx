@@ -3,7 +3,7 @@
  *
  * Opened by double-clicking Default in the Colors panel, to choose which
  * slot Default is. Only palette slots: Default is what it is choosing, and
- * the ground has no Transparent. The menu is the palette laid out the same
+ * the default colours have no Transparent. The menu is the palette laid out the same
  * way it is everywhere else in the panel, so the colour chosen is the one
  * seen rather than a name to be looked up.
  */

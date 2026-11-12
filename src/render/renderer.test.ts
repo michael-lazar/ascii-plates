@@ -113,13 +113,13 @@ const METRICS = measureCell(
 );
 const THEME = getTheme("vga");
 /** The paper and ink the VGA theme starts a plate with. */
-const PAPER = THEME.palette[THEME.ground.bg]!;
+const PAPER = THEME.palette[THEME.defaultColors.bg]!;
 
 function scene(grid: Grid, overrides: Partial<RenderScene> = {}): RenderScene {
   return {
     grid,
     theme: THEME,
-    ground: THEME.ground,
+    defaultColors: THEME.defaultColors,
     paper: true,
     checker: true,
     metrics: METRICS,
@@ -227,11 +227,11 @@ describe("renderScene backgrounds", () => {
     expect(render(grid).ops("fillRect")).toHaveLength(3);
   });
 
-  it("resolves Default against the ground, not the theme", () => {
+  it("resolves Default against the plate's default colours, not the theme", () => {
     const grid = createGrid(2, 1);
     setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    // A ground of red on blue: the Default cell paints blue and inks red.
-    const recorder = render(grid, { ground: { fg: 1, bg: 4 } });
+    // Default colours of red on blue: the Default cell paints blue and inks red.
+    const recorder = render(grid, { defaultColors: { fg: 1, bg: 4 } });
     expect(recorder.ops("fillRect")[0]!.style).toBe(THEME.palette[4]);
     expect(recorder.glyphs()[0]!.style).toBe(THEME.palette[1]);
   });

@@ -1952,7 +1952,7 @@ input.color-number {
   padding: 0;
 }
 
-/* The pin on the ground row: a mark in the lock's place, not a button. */
+/* The pin on the Background row: a mark in the lock's place, not a button. */
 .layer-mark {
   width: 24px;
   height: 18px;
@@ -1964,7 +1964,7 @@ input.color-number {
 }
 
 /*
- * The line between the art and the ground. A groove in the chrome's own
+ * The line between the art and the Background. A groove in the chrome's own
  * language, so it reads as a part of the list rather than as a rule drawn
  * across it.
  */

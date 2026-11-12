@@ -359,7 +359,7 @@ describe("the plate's palette", () => {
     expect(plateTheme(store.getState().plate).palette[4]).toBe("#123456");
   });
 
-  it("loads a theme's colours and ground, and undoes back to the edited ones", () => {
+  it("loads a theme's colours and default colours, and undoes back to the edited ones", () => {
     const store = setup();
     store.setPaletteColor(1, "#c2452d");
 
@@ -367,12 +367,12 @@ describe("the plate's palette", () => {
     const { plate } = store.getState();
     expect(plate.themeId).toBe("vga");
     expect(plate.palette).toEqual(getTheme("vga").palette);
-    expect(plate.ground).toMatchObject(getTheme("vga").ground);
+    expect(plate.defaultColors).toMatchObject(getTheme("vga").defaultColors);
 
     store.undo();
     expect(store.getState().plate.themeId).toBe("ink");
     expect(store.getState().plate.palette[1]).toBe("#c2452d");
-    expect(store.getState().plate.ground).toMatchObject(getTheme("ink").ground);
+    expect(store.getState().plate.defaultColors).toMatchObject(getTheme("ink").defaultColors);
   });
 
   it("does nothing for a theme it does not have", () => {
@@ -381,26 +381,26 @@ describe("the plate's palette", () => {
     expect(store.getState().plate.themeId).toBe("ink");
   });
 
-  it("reverts the palette and the ground pair to the named theme", () => {
+  it("reverts the palette and the default colours to the named theme", () => {
     const store = setup();
-    store.setGroundColor("fg", 5);
+    store.setDefaultColor("fg", 5);
     store.setPaletteColor(1, "#c2452d");
 
     store.revertTheme();
 
     expect(store.getState().plate.palette).toEqual(getTheme("ink").palette);
-    expect(store.getState().plate.ground).toMatchObject(getTheme("ink").ground);
+    expect(store.getState().plate.defaultColors).toMatchObject(getTheme("ink").defaultColors);
   });
 
-  it("undoes a change to the ground pair as a colour step", () => {
+  it("undoes a change to a default colour as a colour step", () => {
     const store = setup();
-    const before = store.getState().plate.ground.bg;
-    store.setGroundColor("bg", 4);
-    expect(store.getState().plate.ground.bg).toBe(4);
+    const before = store.getState().plate.defaultColors.bg;
+    store.setDefaultColor("bg", 4);
+    expect(store.getState().plate.defaultColors.bg).toBe(4);
 
     store.undo();
 
-    expect(store.getState().plate.ground.bg).toBe(before);
+    expect(store.getState().plate.defaultColors.bg).toBe(before);
   });
 });
 
@@ -416,7 +416,9 @@ describe("saved themes", () => {
     expect(prefs.themes[0]).toMatchObject({ id: userThemeId("Dusk"), name: "Dusk" });
     expect(prefs.themes[0]!.palette[1]).toBe("#c2452d");
     expect(plate.themeId).toBe(userThemeId("Dusk"));
-    expect(themeStatus(plate.themeId, plate.palette, plate.ground, prefs.themes)).toBe("clean");
+    expect(themeStatus(plate.themeId, plate.palette, plate.defaultColors, prefs.themes)).toBe(
+      "clean",
+    );
   });
 
   it("replaces a theme saved again under the same name", () => {
@@ -458,7 +460,9 @@ describe("saved themes", () => {
     const { plate, prefs } = store.getState();
     expect(prefs.themes).toEqual([]);
     expect(plate.palette[1]).toBe("#c2452d");
-    expect(themeStatus(plate.themeId, plate.palette, plate.ground, prefs.themes)).toBe("unsaved");
+    expect(themeStatus(plate.themeId, plate.palette, plate.defaultColors, prefs.themes)).toBe(
+      "unsaved",
+    );
   });
 
   it("never deletes a built-in theme", () => {

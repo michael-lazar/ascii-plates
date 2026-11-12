@@ -37,7 +37,7 @@ export interface MenuState {
   showSplines: boolean;
   showReference: boolean;
   showRulers: boolean;
-  groundVisible: boolean;
+  backgroundVisible: boolean;
   pasteMode: "transparent" | "over" | "under";
   /** The styles the brush writes in. */
   bold: boolean;
@@ -57,7 +57,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showSplines: true,
   showReference: true,
   showRulers: true,
-  groundVisible: true,
+  backgroundVisible: true,
   pasteMode: "transparent",
   bold: false,
   italic: false,
@@ -208,9 +208,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         ],
       },
       separator,
-      // The ground's eye, which is also the transparency view: with it off
+      // The Background's eye, which is also the transparency view: with it off
       // the art stands on a checker.
-      checkbox("Show Ground", state.groundVisible, "toggleGround"),
+      checkbox("Show Background", state.backgroundVisible, "toggleBackground"),
     ],
   };
 

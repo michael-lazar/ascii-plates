@@ -29,8 +29,8 @@ import {
   resizeLayer,
 } from "@/core/layer";
 import {
+  BACKGROUND_LAYER_ID,
   findLayer,
-  GROUND_LAYER_ID,
   inMargin,
   layerIndex,
   MAX_DIMENSION,
@@ -260,13 +260,13 @@ function mergeInto(lower: Layer, upper: Layer): void {
 // are view-level switches that are trivial to flip back, and threading them
 // through history would bury real edits under toggle noise.
 export function setLayerVisible(plate: Plate, id: LayerId, visible: boolean): Plate {
-  if (id === GROUND_LAYER_ID) return { ...plate, ground: { ...plate.ground, visible } };
+  if (id === BACKGROUND_LAYER_ID) return { ...plate, backgroundVisible: visible };
   return patchLayer(plate, id, (layer) => ({ ...layer, visible }));
 }
 
-/** True when a layer -- or the ground, by its id -- is shown. */
+/** True when a layer -- or the Background, by its id -- is shown. */
 export function isLayerVisible(plate: Plate, id: LayerId): boolean {
-  if (id === GROUND_LAYER_ID) return plate.ground.visible;
+  if (id === BACKGROUND_LAYER_ID) return plate.backgroundVisible;
   return findLayer(plate, id)?.visible ?? false;
 }
 
@@ -275,11 +275,11 @@ export function isLayerVisible(plate: Plate, id: LayerId): boolean {
  *
  * Nothing more than every other eye flipped at once, which is why it is
  * not a mode: the eyes themselves hold the state, and the second alt-click
- * is just the first one undone. "The others" includes the ground, since
+ * is just the first one undone. "The others" includes the Background, since
  * seeing a layer alone means seeing it on nothing.
  */
 export function soloLayer(plate: Plate, id: LayerId): Plate {
-  const ids = [GROUND_LAYER_ID, ...plate.layers.map((l) => l.id)];
+  const ids = [BACKGROUND_LAYER_ID, ...plate.layers.map((l) => l.id)];
   const alreadySolo = ids.every((other) => other === id || !isLayerVisible(plate, other));
   let next = plate;
   for (const other of ids) {

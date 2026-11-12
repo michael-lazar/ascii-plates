@@ -57,7 +57,7 @@ export function ColorPanel(): React.ReactElement {
   const { plate, brush, prefs } = useEditor();
   const store = useStore();
   const theme = plateTheme(plate);
-  const { ground, swatches } = plate;
+  const { defaultColors, swatches } = plate;
   const [picking, setPicking] = useState<Picking>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -69,11 +69,11 @@ export function ColorPanel(): React.ReactElement {
     setChanging(null);
   }, []);
 
-  const status = themeStatus(plate.themeId, plate.palette, ground, prefs.themes);
+  const status = themeStatus(plate.themeId, plate.palette, defaultColors, prefs.themes);
   const saved = prefs.themes.some((entry) => entry.id === plate.themeId);
 
   const paint = (color: ColorRef, role: Role) =>
-    color === COLOR_INHERIT ? CHECKER : resolveColor(color, theme, role, ground);
+    color === COLOR_INHERIT ? CHECKER : resolveColor(color, theme, role, defaultColors);
 
   const chip = (role: Role) => (
     <button
@@ -113,8 +113,8 @@ export function ColorPanel(): React.ReactElement {
 
   /**
    * Default, under its channel's sixteen: pressed like a swatch, and
-   * double-clicked like one to change what it is. What it is is a slot of
-   * the ground's, so the menu that opens is the palette.
+   * double-clicked like one to change what it is. What it is is a palette
+   * slot, so the menu that opens is the palette.
    */
   const defaultSwatch = (role: Role) => {
     const anchor = role === "fg" ? fgDefaultRef : bgDefaultRef;
@@ -128,7 +128,7 @@ export function ColorPanel(): React.ReactElement {
           aria-label={`${ROLE_NAME[role]} Default`}
           aria-haspopup="true"
           aria-expanded={changing === role}
-          title={`Default: ${colorName(ground[role])} (double-click to change)`}
+          title={`Default: ${colorName(defaultColors[role])} (double-click to change)`}
           onClick={() => {
             store.setBrushColor(role, COLOR_DEFAULT);
           }}
@@ -152,11 +152,11 @@ export function ColorPanel(): React.ReactElement {
         {changing === role ? (
           <PaletteMenu
             label={`Default ${ROLE_NAME[role].toLowerCase()}`}
-            value={ground[role]}
+            value={defaultColors[role]}
             palette={plate.palette}
             anchor={anchor}
             onChoose={(color) => {
-              store.setGroundColor(role, color);
+              store.setDefaultColor(role, color);
             }}
             onClose={closeMenu}
           />
@@ -190,7 +190,7 @@ export function ColorPanel(): React.ReactElement {
     const role = picking?.kind === "brush" ? picking.role : "fg";
     const now = brush[role];
     if (isExtendedColor(now)) return now;
-    return directFromHex(resolveColor(now, theme, role, ground))!;
+    return directFromHex(resolveColor(now, theme, role, defaultColors))!;
   };
 
   /** What the window is changing, as it looks now. */
@@ -386,7 +386,7 @@ export function ColorPanel(): React.ReactElement {
           {THEMES.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.id === plate.themeId
-                ? themeLabel(entry.id, plate.palette, ground, prefs.themes)
+                ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
                 : entry.name}
             </option>
           ))}
@@ -395,13 +395,13 @@ export function ColorPanel(): React.ReactElement {
           {customThemes.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.id === plate.themeId
-                ? themeLabel(entry.id, plate.palette, ground, prefs.themes)
+                ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
                 : entry.name}
             </option>
           ))}
           {unsaved ? (
             <option value={plate.themeId}>
-              {themeLabel(plate.themeId, plate.palette, ground, prefs.themes)}
+              {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
             </option>
           ) : null}
         </select>

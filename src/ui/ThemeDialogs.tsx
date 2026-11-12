@@ -51,8 +51,8 @@ export function SaveThemeDialog({
         />
       </div>
       <p className="muted modal-note">
-        Saves the sixteen colors and the ground pair. A theme already saved under this name is
-        replaced.
+        Saves the sixteen colors and the two default colors. A theme already saved under this name
+        is replaced.
       </p>
       <div className="row modal-actions">
         <button type="submit" className="grow" disabled={name.trim() === ""}>

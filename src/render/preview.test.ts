@@ -106,7 +106,7 @@ function context(): PreviewContext {
   const blank = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
   return {
     theme: getTheme(plate.themeId),
-    ground: plate.ground,
+    defaultColors: plate.defaultColors,
     metrics: METRICS,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     paint: { plate, layerId: plate.activeLayerId, selection: null },
@@ -278,7 +278,7 @@ describe("drawSplines", () => {
  *
  * The preview repaints the cell's background before the glyph, so what it
  * paints has to be what the composite will leave there. Over a hidden
- * ground that is the checker, not the paper the checker stands in for.
+ * Background that is the checker, not the paper the checker stands in for.
  */
 describe("drawToolCursor backgrounds", () => {
   function ghost(bg: number, underBg: number): Recorder {
@@ -327,7 +327,7 @@ describe("drawToolCursor backgrounds", () => {
 
   it("draws the checker under a cell that stays transparent", () => {
     const theme = getTheme("ink");
-    const paper = theme.palette[theme.ground.bg]!;
+    const paper = theme.palette[theme.defaultColors.bg]!;
     const fills = ghost(COLOR_INHERIT, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
     // The paper tone across the cell, then the two darker quarters.
     expect(fills).toHaveLength(3);

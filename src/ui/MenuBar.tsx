@@ -121,7 +121,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         {
-          // Every colour spelled out, the palette's and the ground's too,
+          // Every colour spelled out, the palette's and the default colours too,
           // so the file does not depend on the terminal that shows it.
           label: "Export ANSI (24-bit color)…",
           run: () => {
@@ -314,11 +314,11 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         { separator: true, label: "" },
         {
-          // The ground's eye, which is also the transparency view.
-          label: "Show Ground",
-          checked: plate.ground.visible,
+          // The Background's eye, which is also the transparency view.
+          label: "Show Background",
+          checked: plate.backgroundVisible,
           run: () => {
-            store.setGroundVisible(!plate.ground.visible);
+            store.setBackgroundVisible(!plate.backgroundVisible);
           },
         },
       ],

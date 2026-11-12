@@ -213,9 +213,9 @@ export function CanvasView(): React.ReactElement {
     const metrics = measureCell(plate.font, ctx);
     const theme = plateTheme(plate);
     // The outline stands in for the rule whenever the rule is not drawn:
-    // because the border is set to none, or because the whole ground is
+    // because the border is set to none, or because the whole Background is
     // hidden and the rule went with it.
-    const ruleShown = hasBorder(plate) && plate.ground.visible;
+    const ruleShown = hasBorder(plate) && plate.backgroundVisible;
     const guide = prefs.showGuides && !ruleShown ? store.borderRect() : null;
     // The thirds are of where the art goes: inside the border, rule or no
     // rule, or the whole sheet when there is no room for one. The lines run
@@ -235,8 +235,8 @@ export function CanvasView(): React.ReactElement {
       {
         grid: composited,
         theme,
-        ground: plate.ground,
-        paper: plate.ground.visible,
+        defaultColors: plate.defaultColors,
+        paper: plate.backgroundVisible,
         checker: true,
         metrics,
         viewport,
@@ -266,7 +266,7 @@ export function CanvasView(): React.ReactElement {
     );
     const preview: PreviewContext = {
       theme,
-      ground: plate.ground,
+      defaultColors: plate.defaultColors,
       metrics,
       viewport,
       pixelRatio: ratio,

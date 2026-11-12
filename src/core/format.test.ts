@@ -15,7 +15,8 @@ function roundTrip(plate: Plate): Plate {
 function richPlate(): Plate {
   const plate = createPlate(8, 4);
   plate.themeId = "vga";
-  plate.ground = { fg: 7, bg: 0, visible: false };
+  plate.defaultColors = { fg: 7, bg: 0 };
+  plate.backgroundVisible = false;
   plate.border = { styleId: "double", inset: { x: 2, y: 1 } };
   plate.title = { text: "The Fall of Troy" };
   plate.caption = { text: "Plate I" };
@@ -141,8 +142,10 @@ describe("round trip", () => {
     expect(out.themeId).toBe("vga");
   });
 
-  it("preserves the ground, its eye included", () => {
-    expect(roundTrip(richPlate()).ground).toEqual({ fg: 7, bg: 0, visible: false });
+  it("preserves the default colours and the Background's eye", () => {
+    const plate = roundTrip(richPlate());
+    expect(plate.defaultColors).toEqual({ fg: 7, bg: 0 });
+    expect(plate.backgroundVisible).toBe(false);
   });
 
   it("preserves the border spec", () => {
@@ -237,7 +240,8 @@ describe("deserializePlate tolerance", () => {
     expect(out.width).toBe(50);
     expect(out.height).toBe(16);
     expect(out.layers).toHaveLength(1);
-    expect(out.ground).toEqual({ ...getTheme("ink").ground, visible: true });
+    expect(out.defaultColors).toEqual(getTheme("ink").defaultColors);
+    expect(out.backgroundVisible).toBe(true);
   });
 
   it("clamps an absurd canvas size", () => {
@@ -246,11 +250,11 @@ describe("deserializePlate tolerance", () => {
     expect(out.height).toBe(1);
   });
 
-  it("replaces an out-of-range ground colour with the theme's", () => {
+  it("replaces an out-of-range default colour with the theme's", () => {
     const out = deserializePlate(
-      '{"format":"ascii-plates","version":2,"ground":{"fg":42,"bg":-9}}',
+      '{"format":"ascii-plates","version":2,"defaultColors":{"fg":42,"bg":-9}}',
     );
-    expect(out.ground).toMatchObject(getTheme("ink").ground);
+    expect(out.defaultColors).toMatchObject(getTheme("ink").defaultColors);
   });
 
   it("pads a short run list to the full canvas", () => {

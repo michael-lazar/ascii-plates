@@ -11,9 +11,9 @@ import type { Inset } from "@/core/border";
 import {
   COLOR_INHERIT,
   type ColorRef,
+  type DefaultColors,
   directFromHex,
   extendedHex,
-  type Ground,
   isDirectColor,
   isExtendedColor,
   isPaletteIndex,
@@ -26,7 +26,6 @@ import {
   type BorderSpec,
   createPlate,
   createTextBlock,
-  type GroundSpec,
   MAX_DIMENSION,
   MAX_SWATCHES,
   type Plate,
@@ -206,8 +205,8 @@ function deserializeTextBlock(raw: unknown): TextBlock {
   return { text: asString(obj.text, createTextBlock().text) };
 }
 
-/** Read the ground; a slot that is not a palette slot takes the theme's. */
-function deserializeGround(raw: unknown, theme: Ground): GroundSpec {
+/** Read the default colours; a slot that is not a palette slot takes the theme's. */
+function deserializeDefaultColors(raw: unknown, theme: DefaultColors): DefaultColors {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   const slot = (value: unknown, fallback: ColorRef): ColorRef => {
     const n = asInt(value, fallback);
@@ -216,7 +215,6 @@ function deserializeGround(raw: unknown, theme: Ground): GroundSpec {
   return {
     fg: slot(obj.fg, theme.fg),
     bg: slot(obj.bg, theme.bg),
-    visible: asBool(obj.visible, true),
   };
 }
 
@@ -338,7 +336,8 @@ export function serializePlate(plate: Plate): string {
     palette: [...plate.palette],
     swatches: plate.swatches.map(encodeColor),
     font: { ...plate.font },
-    ground: { ...plate.ground },
+    defaultColors: { ...plate.defaultColors },
+    backgroundVisible: plate.backgroundVisible,
     border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
     title: serializeTextBlock(plate.title),
     caption: serializeTextBlock(plate.caption),
@@ -385,7 +384,8 @@ export function deserializePlate(text: string): Plate {
     height,
     layers,
     activeLayerId: layers[activeIndex]!.id,
-    ground: deserializeGround(doc.ground, getTheme(themeId).ground),
+    defaultColors: deserializeDefaultColors(doc.defaultColors, getTheme(themeId).defaultColors),
+    backgroundVisible: asBool(doc.backgroundVisible, true),
     border: deserializeBorder(doc.border, defaults.border),
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),

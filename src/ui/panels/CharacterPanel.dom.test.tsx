@@ -822,13 +822,13 @@ describe("CharacterPanel", () => {
     });
   });
 
-  it("shows a transparent brush over the ground, as the plate would", async () => {
+  it("shows a transparent brush over the Background, as the plate would", async () => {
     const { store } = renderUI(<CharacterPanel />);
     await whenLoaded();
     const theme = THEMES[0]!;
     const yellow = PALETTE_SLOT_NAMES.indexOf("Yellow");
 
-    store.setGroundColor("bg", yellow);
+    store.setDefaultColor("bg", yellow);
     store.setBrushColor("bg", COLOR_INHERIT);
 
     expect(document.querySelector(".char-grid")).toHaveStyle({

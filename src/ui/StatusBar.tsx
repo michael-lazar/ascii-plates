@@ -8,8 +8,8 @@ import {
 import {
   COLOR_INHERIT,
   type ColorRef,
+  type DefaultColors,
   extendedHex,
-  type Ground,
   resolveColor,
   type Theme,
 } from "@/core/colors";
@@ -150,10 +150,15 @@ function boundsOf(points: readonly Point[]): Size | null {
  * and the colour it comes out as where the name does not already say.
  * Transparent comes out as whatever is under it, so it has no hex.
  */
-function describeColor(color: ColorRef, theme: Theme, role: "fg" | "bg", ground: Ground): string {
+function describeColor(
+  color: ColorRef,
+  theme: Theme,
+  role: "fg" | "bg",
+  defaultColors: DefaultColors,
+): string {
   const name = colorName(color);
   if (color === COLOR_INHERIT || extendedHex(color) === name) return name;
-  return `${name} (${resolveColor(color, theme, role, ground)})`;
+  return `${name} (${resolveColor(color, theme, role, defaultColors)})`;
 }
 
 /**
@@ -200,8 +205,8 @@ export function StatusBar(): React.ReactElement {
   const glyph = useGlyphSeat(brush.char, brush.style);
   const styled = describeStyle(brush.style);
   const charName = useCharacterName(brush.char);
-  const fgName = describeColor(brush.fg, theme, "fg", plate.ground);
-  const bgName = describeColor(brush.bg, theme, "bg", plate.ground);
+  const fgName = describeColor(brush.fg, theme, "fg", plate.defaultColors);
+  const bgName = describeColor(brush.bg, theme, "bg", plate.defaultColors);
   /*
    * The crop frame outranks the selection in this cell, the way a marquee
    * being dragged outranks the selection it is on its way to replacing:
@@ -240,7 +245,7 @@ export function StatusBar(): React.ReactElement {
       <div className="status-cell center" title={`Foreground: ${fgName}\nBackground: ${bgName}`}>
         <span
           title={`Foreground: ${fgName}`}
-          style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg", plate.ground) }}
+          style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg", plate.defaultColors) }}
         />
         <span
           title={`Background: ${bgName}`}
@@ -249,7 +254,7 @@ export function StatusBar(): React.ReactElement {
             background:
               brush.bg === COLOR_INHERIT
                 ? "transparent"
-                : resolveColor(brush.bg, theme, "bg", plate.ground),
+                : resolveColor(brush.bg, theme, "bg", plate.defaultColors),
           }}
         />
       </div>

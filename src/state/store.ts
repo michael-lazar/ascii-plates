@@ -60,10 +60,10 @@ import {
 } from "@/core/paint";
 import {
   activeLayer,
+  BACKGROUND_LAYER_ID,
   compositePlate,
   createPlate,
   findLayer,
-  GROUND_LAYER_ID,
   MAX_SWATCHES,
   type Plate,
   plateBorderRect,
@@ -1244,13 +1244,14 @@ export class EditorStore {
   }
 
   /**
-   * Change the theme, and set the ground to the theme's own pair.
+   * Change the theme, and set the default colours to the theme's own pair.
    *
-   * A theme is a palette plus a starting paper and ink. Setting the ground
-   * here is what lets a plate drawn in Default flip from black-on-white
-   * to light-on-dark by choosing VGA. A ground that had been customised
-   * is overwritten; that is the price of the ground not having a "follows
-   * the theme" state of its own, and it is paid rarely.
+   * A theme is a palette plus a starting paper and ink. Setting the
+   * default colours here is what lets a plate drawn in Default flip from
+   * black-on-white to light-on-dark by choosing VGA. Default colours that
+   * had been customised are overwritten; that is the price of their not
+   * having a "follows the theme" state of their own, and it is paid
+   * rarely.
    */
   setTheme(themeId: string): void {
     const theme = findTheme(themeId, this.state.prefs.themes);
@@ -1260,9 +1261,9 @@ export class EditorStore {
   /**
    * Change the plate's colours as one undo step.
    *
-   * Through the history, unlike the ground's other settings: a palette is
-   * sixteen choices made one at a time, and choosing a theme over them
-   * throws all sixteen away at once.
+   * Through the history, unlike the Background's other settings: a
+   * palette is sixteen choices made one at a time, and choosing a theme
+   * over them throws all sixteen away at once.
    */
   private editColors(label: string, build: (plate: Plate) => Plate): boolean {
     this.commitFloating();
@@ -1283,7 +1284,7 @@ export class EditorStore {
     }));
   }
 
-  /** Put the palette and the ground pair back to the theme the plate names. */
+  /** Put the palette and the default colours back to the theme the plate names. */
   revertTheme(): void {
     const theme = findTheme(this.state.plate.themeId, this.state.prefs.themes);
     if (!theme) return;
@@ -1291,7 +1292,7 @@ export class EditorStore {
   }
 
   /**
-   * Save the plate's palette and ground pair as a theme of that name.
+   * Save the plate's palette and default colours as a theme of that name.
    *
    * A name already saved is replaced, which is how a theme is edited. A
    * built-in theme's name is refused, so the list never shows two of one
@@ -1310,7 +1311,7 @@ export class EditorStore {
       id: userThemeId(trimmed),
       name: trimmed,
       palette: [...plate.palette],
-      ground: { fg: plate.ground.fg, bg: plate.ground.bg },
+      defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
     };
     const themes = prefs.themes.some((entry) => entry.id === theme.id)
       ? prefs.themes.map((entry) => (entry.id === theme.id ? theme : entry))
@@ -1330,26 +1331,28 @@ export class EditorStore {
   }
 
   /**
-   * Set the ground's paper (bg) or ink (fg). Palette slots only.
+   * Set a default colour: the paper (bg) or the ink (fg). Palette slots only.
    *
    * A colour step like a palette edit: the pair is half of what a theme
    * saves, so it undoes with the palette rather than with the art.
    */
-  setGroundColor(role: "fg" | "bg", color: ColorRef): void {
+  setDefaultColor(role: "fg" | "bg", color: ColorRef): void {
     if (!isPaletteIndex(color)) return;
     this.editColors("Change default color", (plate) => ({
       ...plate,
-      ground: { ...plate.ground, [role]: color },
+      defaultColors: { ...plate.defaultColors, [role]: color },
     }));
   }
 
   /**
-   * Show or hide the ground: the paper, the border and the lettering,
+   * Show or hide the Background: the paper, the border and the lettering,
    * together. Hidden, the art stands on a checker, which is how you see
    * which cells it has and has not painted.
    */
-  setGroundVisible(visible: boolean): void {
-    this.restructureShallow(() => ops.setLayerVisible(this.state.plate, GROUND_LAYER_ID, visible));
+  setBackgroundVisible(visible: boolean): void {
+    this.restructureShallow(() =>
+      ops.setLayerVisible(this.state.plate, BACKGROUND_LAYER_ID, visible),
+    );
   }
 
   /** Show one layer alone -- or, if it already is, bring the others back. */

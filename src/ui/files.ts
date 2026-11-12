@@ -191,7 +191,7 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
 /**
  * Export the flattened plate as text.
  *
- * `ans` leaves the sixteen slots and the ground to the terminal that
+ * `ans` leaves the sixteen slots and the default colours to the terminal that
  * reads the file. `ans24` writes every colour as 24-bit instead, so the
  * file looks the way the plate does wherever it is shown.
  */

@@ -200,14 +200,14 @@ describe("gridToAnsi", () => {
     );
   });
 
-  it("writes every colour as 24-bit when asked, the ground's included", () => {
+  it("writes every colour as 24-bit when asked, Default included", () => {
     const theme = getTheme("vga");
     const grid = createGrid(3, 1);
     setCell(grid, 0, 0, { char: "a", fg: 1, bg: COLOR_DEFAULT });
     setCell(grid, 1, 0, { char: "b", fg: COLOR_DEFAULT, bg: 208 });
     setCell(grid, 2, 0, { char: "c", fg: COLOR_DEFAULT, bg: 208 });
-    // VGA red is #aa0000; its ground is slot 7 (#aaaaaa) on slot 0.
-    expect(gridToAnsi(grid, { truecolor: { theme, ground: theme.ground } })).toBe(
+    // VGA red is #aa0000; its default colours are slot 7 (#aaaaaa) on slot 0.
+    expect(gridToAnsi(grid, { truecolor: { theme, defaultColors: theme.defaultColors } })).toBe(
       `${ESC}[38;2;170;0;0;48;2;0;0;0ma${ESC}[38;2;170;170;170;48;2;255;135;0mbc${ESC}[0m`,
     );
   });
@@ -216,7 +216,7 @@ describe("gridToAnsi", () => {
     const theme = getTheme("vga");
     const grid = createGrid(1, 1);
     setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    expect(gridToAnsi(grid, { truecolor: { theme, ground: theme.ground } })).toBe(
+    expect(gridToAnsi(grid, { truecolor: { theme, defaultColors: theme.defaultColors } })).toBe(
       `${ESC}[38;2;170;170;170;48;2;0;0;0ma${ESC}[0m`,
     );
   });

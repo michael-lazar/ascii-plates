@@ -189,7 +189,7 @@ describe("commandMap", () => {
       expect(run("canvasSize").showCanvasSize).toHaveBeenCalledOnce();
     });
 
-    it("has no border toggle or canvas invert: those are the ground's now", () => {
+    it("has no border toggle or canvas invert: those are the Background's now", () => {
       const commands = commandMap(store, stubCommands());
       expect(commands.toggleBorder).toBeUndefined();
       expect(commands.invertCanvas).toBeUndefined();
@@ -223,11 +223,11 @@ describe("commandMap", () => {
       expect(layer().mask).toBeNull();
     });
 
-    it("shows and hides the ground", () => {
-      run("toggleGround");
-      expect(store.getState().plate.ground.visible).toBe(false);
-      run("toggleGround");
-      expect(store.getState().plate.ground.visible).toBe(true);
+    it("shows and hides the Background", () => {
+      run("toggleBackground");
+      expect(store.getState().plate.backgroundVisible).toBe(false);
+      run("toggleBackground");
+      expect(store.getState().plate.backgroundVisible).toBe(true);
     });
 
     it("adds, duplicates, merges and deletes", () => {
@@ -304,7 +304,7 @@ describe("useMenuState", () => {
       showGrid: false,
       showGuides: false,
       pasteMode: "transparent",
-      groundVisible: true,
+      backgroundVisible: true,
       canRevert: false,
     });
 

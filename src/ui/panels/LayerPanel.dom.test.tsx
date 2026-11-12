@@ -64,28 +64,28 @@ describe("LayerPanel", () => {
     expect(screen.getAllByLabelText("Show layer")).toHaveLength(1);
   });
 
-  describe("the ground row", () => {
+  describe("the Background row", () => {
     it("sits under the art with an eye and a pin, and no lock", () => {
       renderUI(<LayerPanel />);
 
-      const ground = screen.getByText("Ground").closest(".layer-row") as HTMLElement;
-      expect(within(ground).getByLabelText("Hide ground")).toBeInTheDocument();
-      expect(within(ground).getByTitle(/Fixed/)).toBeInTheDocument();
-      expect(within(ground).queryByLabelText(/lock layer/i)).not.toBeInTheDocument();
+      const row = screen.getByText("Background").closest(".layer-row") as HTMLElement;
+      expect(within(row).getByLabelText("Hide Background")).toBeInTheDocument();
+      expect(within(row).getByTitle(/Fixed/)).toBeInTheDocument();
+      expect(within(row).queryByLabelText(/lock layer/i)).not.toBeInTheDocument();
       // Not one of the art rows: no rename, no count in the list of layers.
       expect(rowNames()).toHaveLength(1);
       // First in the DOM, because the list is reversed: it draws at the foot.
-      expect(ground.parentElement!.firstElementChild).toBe(ground);
+      expect(row.parentElement!.firstElementChild).toBe(row);
     });
 
-    it("hides and shows the ground from its eye", async () => {
+    it("hides and shows the Background from its eye", async () => {
       const { store, user } = renderUI(<LayerPanel />);
 
-      await user.click(screen.getByLabelText("Hide ground"));
-      expect(store.getState().plate.ground.visible).toBe(false);
+      await user.click(screen.getByLabelText("Hide Background"));
+      expect(store.getState().plate.backgroundVisible).toBe(false);
 
-      await user.click(screen.getByLabelText("Show ground"));
-      expect(store.getState().plate.ground.visible).toBe(true);
+      await user.click(screen.getByLabelText("Show Background"));
+      expect(store.getState().plate.backgroundVisible).toBe(true);
     });
 
     it("does nothing when its row is clicked", async () => {
@@ -93,10 +93,10 @@ describe("LayerPanel", () => {
       await user.click(screen.getByTitle("Add layer"));
       const before = store.getState();
 
-      await user.click(screen.getByText("Ground"));
+      await user.click(screen.getByText("Background"));
 
       expect(store.getState().plate.activeLayerId).toBe(before.plate.activeLayerId);
-      expect(store.getState().plate.ground.visible).toBe(true);
+      expect(store.getState().plate.backgroundVisible).toBe(true);
     });
   });
 
@@ -112,7 +112,7 @@ describe("LayerPanel", () => {
     await user.keyboard("{/Alt}");
 
     expect(store.getState().plate.layers.map((l) => l.visible)).toEqual([false, true]);
-    expect(store.getState().plate.ground.visible).toBe(false);
+    expect(store.getState().plate.backgroundVisible).toBe(false);
     expect(lower!.id).not.toBe(upper!.id);
 
     await user.keyboard("{Alt>}");
@@ -120,7 +120,7 @@ describe("LayerPanel", () => {
     await user.keyboard("{/Alt}");
 
     expect(store.getState().plate.layers.map((l) => l.visible)).toEqual([true, true]);
-    expect(store.getState().plate.ground.visible).toBe(true);
+    expect(store.getState().plate.backgroundVisible).toBe(true);
   });
 
   it("toggles the lock without changing the selection", async () => {
@@ -141,10 +141,10 @@ describe("LayerPanel", () => {
     await user.dblClick(screen.getByText(original));
     const field = screen.getByDisplayValue(original);
     await user.clear(field);
-    await user.type(field, "Background{Enter}");
+    await user.type(field, "Sky{Enter}");
 
-    expect(store.getState().plate.layers[0]!.name).toBe("Background");
-    expect(screen.getByText("Background")).toBeInTheDocument();
+    expect(store.getState().plate.layers[0]!.name).toBe("Sky");
+    expect(screen.getByText("Sky")).toBeInTheDocument();
   });
 
   it("keeps the old name when a rename is left blank", async () => {

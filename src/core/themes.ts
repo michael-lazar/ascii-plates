@@ -4,19 +4,19 @@
  * Slots follow ANSI order -- 0-7 normal, 8-15 bright -- so a palette index
  * maps straight onto an SGR code when exporting ANSI.
  *
- * Each theme also names a ground: the two slots a plate's paper and ink
- * start as. A theme used to carry those as colours of its own, outside
- * the palette, and a plate could defer to them with a third kind of
- * colour reference. Now the theme sets the ground when it is chosen, and
- * the ground is two ordinary slots from then on.
+ * Each theme also names two default colours: the slots a plate's paper
+ * and ink start as. A theme used to carry those as colours of its own,
+ * outside the palette, and a plate could defer to them with a third kind
+ * of colour reference. Now the theme sets them when it is chosen, and
+ * they are two ordinary slots from then on.
  */
 
 import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
+  type DefaultColors,
   extendedHex,
-  type Ground,
   isIndexedColor,
   isPaletteIndex,
   PALETTE_SIZE,
@@ -52,7 +52,7 @@ export const THEMES: readonly Theme[] = [
       "#000000", "#8b1a1a", "#1a6b2a", "#8a6d00", "#1a3a8b", "#6b1a6b", "#1a6b6b", "#b0b0b0",
       "#5a5a5a", "#c23b3b", "#2f9e4a", "#c2a01e", "#3a5fc2", "#9e3b9e", "#2f9e9e", "#ffffff",
     ],
-    ground: { fg: 0, bg: 15 },
+    defaultColors: { fg: 0, bg: 15 },
   },
   {
     id: "vga",
@@ -62,7 +62,7 @@ export const THEMES: readonly Theme[] = [
       "#000000", "#aa0000", "#00aa00", "#aa5500", "#0000aa", "#aa00aa", "#00aaaa", "#aaaaaa",
       "#555555", "#ff5555", "#55ff55", "#ffff55", "#5555ff", "#ff55ff", "#55ffff", "#ffffff",
     ],
-    ground: { fg: 7, bg: 0 },
+    defaultColors: { fg: 7, bg: 0 },
   },
   {
     id: "xterm",
@@ -72,7 +72,7 @@ export const THEMES: readonly Theme[] = [
       "#000000", "#cd0000", "#00cd00", "#cdcd00", "#0000ee", "#cd00cd", "#00cdcd", "#e5e5e5",
       "#7f7f7f", "#ff0000", "#00ff00", "#ffff00", "#5c5cff", "#ff00ff", "#00ffff", "#ffffff",
     ],
-    ground: { fg: 0, bg: 15 },
+    defaultColors: { fg: 0, bg: 15 },
   },
   {
     id: "terminal",
@@ -82,7 +82,7 @@ export const THEMES: readonly Theme[] = [
       "#000000", "#c23621", "#25bc24", "#adad27", "#492ee1", "#d338d3", "#33bbc8", "#cbcccd",
       "#818383", "#fc391f", "#31e722", "#eaec23", "#5833ff", "#f935f8", "#14f0f0", "#e9ebeb",
     ],
-    ground: { fg: 0, bg: 15 },
+    defaultColors: { fg: 0, bg: 15 },
   },
   {
     id: "grayscale",
@@ -92,7 +92,7 @@ export const THEMES: readonly Theme[] = [
       "#000000", "#222222", "#333333", "#444444", "#555555", "#666666", "#777777", "#888888",
       "#999999", "#aaaaaa", "#bbbbbb", "#cccccc", "#dddddd", "#eeeeee", "#f5f5f5", "#ffffff",
     ],
-    ground: { fg: 0, bg: 15 },
+    defaultColors: { fg: 0, bg: 15 },
   },
 ];
 
@@ -142,7 +142,7 @@ export function samePalette(a: readonly string[], b: readonly string[]): boolean
 /**
  * How a plate's colours stand against the theme it names.
  *
- * A plate carries its own sixteen colours and its own ground pair, so it
+ * A plate carries its own sixteen colours and its own default colours, so it
  * can differ from the theme it started as, and it can name a theme this
  * machine does not have -- one deleted since, or saved somewhere else.
  * The pair counts: a theme saves it, so a plate whose pair has moved is
@@ -153,23 +153,24 @@ export type ThemeStatus = "clean" | "modified" | "unsaved";
 export function themeStatus(
   themeId: string,
   palette: readonly string[],
-  ground: Ground,
+  defaultColors: DefaultColors,
   saved: readonly Theme[],
 ): ThemeStatus {
   const theme = findTheme(themeId, saved);
   if (!theme) return "unsaved";
-  const sameGround = theme.ground.fg === ground.fg && theme.ground.bg === ground.bg;
-  return sameGround && samePalette(theme.palette, palette) ? "clean" : "modified";
+  const sameDefaultColors =
+    theme.defaultColors.fg === defaultColors.fg && theme.defaultColors.bg === defaultColors.bg;
+  return sameDefaultColors && samePalette(theme.palette, palette) ? "clean" : "modified";
 }
 
 /** The theme's name as the panel shows it, with how the plate stands to it. */
 export function themeLabel(
   themeId: string,
   palette: readonly string[],
-  ground: Ground,
+  defaultColors: DefaultColors,
   saved: readonly Theme[],
 ): string {
-  const status = themeStatus(themeId, palette, ground, saved);
+  const status = themeStatus(themeId, palette, defaultColors, saved);
   const name = themeName(themeId);
   if (status === "modified") return `${name} (modified)`;
   return status === "unsaved" ? `${name} (not saved)` : name;

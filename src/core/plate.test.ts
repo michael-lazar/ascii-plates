@@ -53,17 +53,17 @@ describe("createPlate", () => {
     expect(activeLayer(plate)).toBe(plate.layers[0]);
   });
 
-  it("starts with a rule, a visible ground and both text blocks empty", () => {
+  it("starts with a rule, a visible Background and both text blocks empty", () => {
     const plate = createPlate();
     expect(hasBorder(plate)).toBe(true);
-    expect(plate.ground.visible).toBe(true);
+    expect(plate.backgroundVisible).toBe(true);
     expect(plate.title.text).toBe("");
     expect(plate.caption.text).toBe("");
   });
 
-  it("takes its ground from the theme", () => {
+  it("takes its default colours from the theme", () => {
     const plate = createPlate();
-    expect(plate.ground).toMatchObject(getTheme(plate.themeId).ground);
+    expect(plate.defaultColors).toMatchObject(getTheme(plate.themeId).defaultColors);
   });
 });
 
@@ -124,7 +124,7 @@ describe("buildOverlay", () => {
     expect(dump(buildOverlay(plate)).join("")).toBe(".".repeat(40));
   });
 
-  it("draws the rule and the lettering in the ground's ink on nothing", () => {
+  it("draws the rule and the lettering in the default ink on nothing", () => {
     const plate = smallPlate();
     plate.title.text = "T";
     const overlay = buildOverlay(plate);
@@ -268,10 +268,10 @@ describe("compositePlate", () => {
     expect(dump(compositePlate(plate))[2]).toBe(".│...漢>.");
   });
 
-  it("leaves untouched cells as Default, for the ground to resolve", () => {
+  it("leaves untouched cells as Default, for the default colours to resolve", () => {
     const plate = createPlate(3, 1);
     plate.border.styleId = BORDER_NONE_ID;
-    plate.ground = { fg: 9, bg: 4, visible: true };
+    plate.defaultColors = { fg: 9, bg: 4 };
     expect(getCell(compositePlate(plate), 0, 0)).toEqual({
       char: EMPTY,
       fg: COLOR_DEFAULT,
@@ -290,11 +290,11 @@ describe("compositePlate", () => {
   });
 });
 
-describe("compositePlate with the ground hidden", () => {
+describe("compositePlate with the Background hidden", () => {
   function hidden(): Plate {
     const plate = smallPlate();
     plate.title.text = "T";
-    plate.ground.visible = false;
+    plate.backgroundVisible = false;
     return plate;
   }
 

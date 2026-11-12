@@ -9,10 +9,10 @@
  */
 
 /**
- * The ground's colour for this channel.
+ * The plate's default colour for this channel.
  *
  * Not a fallback at the end of a chain but a reference: a cell painted
- * Default follows the ground wherever the ground goes, and exports as the
+ * Default follows the default colours wherever they go, and exports as the
  * terminal's own default colour, which is what SGR 39 and 49 mean.
  */
 export const COLOR_DEFAULT = -1;
@@ -117,14 +117,15 @@ export function extendedHex(color: ColorRef): string | null {
 }
 
 /**
- * The two colours the ground is made of, as palette slots.
+ * The two colours Default is, and the Background is drawn in, as palette
+ * slots.
  *
  * The background is the paper; the foreground is what the border, the
  * lettering and every cell painted Default are drawn in. Always palette
- * slots, never Default themselves: the ground is where Default resolves,
+ * slots, never Default themselves: this is where Default resolves,
  * so it has to be concrete.
  */
-export interface Ground {
+export interface DefaultColors {
   readonly fg: ColorRef;
   readonly bg: ColorRef;
 }
@@ -134,8 +135,8 @@ export interface Theme {
   readonly name: string;
   /** Exactly PALETTE_SIZE "#rrggbb" entries. */
   readonly palette: readonly string[];
-  /** The ground a new plate starts with, and what choosing the theme sets. */
-  readonly ground: Ground;
+  /** The default colours a new plate starts with, and what choosing the theme sets. */
+  readonly defaultColors: DefaultColors;
 }
 
 /**
@@ -144,27 +145,27 @@ export interface Theme {
  * A slot is looked up in the palette; a fixed or direct colour is what it
  * is whatever the palette says.
  *
- * Default and Transparent both come back as the ground's colour for the
+ * Default and Transparent both come back as the default colour for the
  * channel: Default because that is what it means, Transparent because
- * anything still transparent when it is being painted has the ground
+ * anything still transparent when it is being painted has the Background
  * under it.
  */
 export function resolveColor(
   color: ColorRef,
   theme: Theme,
   role: "fg" | "bg",
-  ground: Ground,
+  defaultColors: DefaultColors,
 ): string {
   if (isPaletteIndex(color)) return theme.palette[color]!;
   const fixed = extendedHex(color);
   if (fixed !== null) return fixed;
-  const slot = role === "fg" ? ground.fg : ground.bg;
+  const slot = role === "fg" ? defaultColors.fg : defaultColors.bg;
   return theme.palette[isPaletteIndex(slot) ? slot : 0]!;
 }
 
-/** The ground's own colour for a channel, as "#rrggbb". */
-export function groundColor(theme: Theme, role: "fg" | "bg", ground: Ground): string {
-  return resolveColor(COLOR_DEFAULT, theme, role, ground);
+/** The default colour for a channel, as "#rrggbb". */
+export function defaultHex(theme: Theme, role: "fg" | "bg", defaultColors: DefaultColors): string {
+  return resolveColor(COLOR_DEFAULT, theme, role, defaultColors);
 }
 
 export function hexToRgb(color: string): [number, number, number] {
@@ -182,7 +183,7 @@ export function toHex(rgb: readonly number[]): string {
  * away.
  *
  * Derived from the paper rather than fixed, so the checker reads as the
- * ground interrupted rather than as a second surface, and so ink drawn
+ * paper interrupted rather than as a second surface, and so ink drawn
  * over it stays as legible as it was on the paper -- a light theme's
  * black on a near-white checker, a dark theme's grey on a near-black
  * one. Shifted toward whichever of black and white is further away, by

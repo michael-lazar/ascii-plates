@@ -1,9 +1,9 @@
 /**
  * A plate: the document model.
  *
- * Layers hold the art. Under them sits the ground: the sheet itself, with
- * its paper and ink, the border, and the title and caption lettered above
- * and below it. The ground's drawn parts are computed on demand rather
+ * Layers hold the art. Under them sits the Background: the sheet itself,
+ * with its paper and ink, the border, and the title and caption lettered
+ * above and below it. The Background's drawn parts are computed on demand rather
  * than painted into a layer, so adjusting the margin or retyping a caption
  * never disturbs the art.
  */
@@ -22,7 +22,7 @@ import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
-  type Ground,
+  type DefaultColors,
   type Theme,
 } from "@/core/colors";
 import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
@@ -48,24 +48,9 @@ export interface BorderSpec {
   inset: Inset;
 }
 
-/** A title or caption: text only, centred on the border, in the ground's ink. */
+/** A title or caption: text only, centred on the border, in the default ink. */
 export interface TextBlock {
   text: string;
-}
-
-/**
- * The sheet under every layer.
- *
- * Two palette slots and an eye. The background is the paper; the
- * foreground is the ink the border and lettering are drawn in, and what a
- * cell painted Default resolves to. Hiding it takes the whole sheet away
- * -- paper, border and lettering -- and leaves the art standing on
- * nothing, which is how you see what the art has and has not painted.
- */
-export interface GroundSpec extends Ground {
-  fg: ColorRef;
-  bg: ColorRef;
-  visible: boolean;
 }
 
 export interface Plate {
@@ -73,7 +58,18 @@ export interface Plate {
   height: number;
   layers: Layer[];
   activeLayerId: LayerId;
-  ground: GroundSpec;
+  /**
+   * The two palette slots Default is, and the Background is drawn in.
+   * The bg is the paper; the fg is the ink the border and lettering are
+   * drawn in, and what a cell painted Default resolves to.
+   */
+  defaultColors: DefaultColors;
+  /**
+   * The Background's eye. Hiding it takes the whole sheet away -- paper,
+   * border and lettering -- and leaves the art standing on nothing, which
+   * is how you see what the art has and has not painted.
+   */
+  backgroundVisible: boolean;
   border: BorderSpec;
   title: TextBlock;
   caption: TextBlock;
@@ -150,7 +146,8 @@ export function createPlate(
     height,
     layers: [layer],
     activeLayerId: layer.id,
-    ground: { ...getTheme(DEFAULT_THEME_ID).ground, visible: true },
+    defaultColors: { ...getTheme(DEFAULT_THEME_ID).defaultColors },
+    backgroundVisible: true,
     font: { ...font },
     border: {
       styleId: DEFAULT_BORDER_STYLE_ID,
@@ -172,7 +169,7 @@ export function clonePlate(plate: Plate): Plate {
   return {
     ...plate,
     layers: plate.layers.map(cloneLayer),
-    ground: { ...plate.ground },
+    defaultColors: { ...plate.defaultColors },
     border: { ...plate.border, inset: { ...plate.border.inset } },
     title: { ...plate.title },
     caption: { ...plate.caption },
@@ -194,28 +191,36 @@ const THEME_CACHE = new WeakMap<readonly string[], Theme>();
  * hands back the same object and anything keyed on it stays valid.
  */
 export function plateTheme(plate: Plate): Theme {
-  const { fg, bg } = plate.ground;
+  const { fg, bg } = plate.defaultColors;
   const cached = THEME_CACHE.get(plate.palette);
-  if (cached?.id === plate.themeId && cached.ground.fg === fg && cached.ground.bg === bg) {
+  if (
+    cached?.id === plate.themeId &&
+    cached.defaultColors.fg === fg &&
+    cached.defaultColors.bg === bg
+  ) {
     return cached;
   }
   const theme: Theme = {
     id: plate.themeId,
     name: themeName(plate.themeId),
     palette: plate.palette,
-    ground: { fg, bg },
+    defaultColors: { fg, bg },
   };
   THEME_CACHE.set(plate.palette, theme);
   return theme;
 }
 
-/** Load a theme into a plate: its sixteen colours and its ground pair. */
+/** Load a theme into a plate: its sixteen colours and its default colours. */
 export function withTheme(plate: Plate, theme: Theme): Plate {
   return {
     ...plate,
     themeId: theme.id,
     palette: [...theme.palette],
-    ground: { ...plate.ground, fg: theme.ground.fg, bg: theme.ground.bg },
+    defaultColors: {
+      ...plate.defaultColors,
+      fg: theme.defaultColors.fg,
+      bg: theme.defaultColors.bg,
+    },
   };
 }
 
@@ -273,14 +278,14 @@ function textField(plate: Plate): { x: number; width: number } {
 }
 
 /**
- * The colours everything on the ground is drawn in.
+ * The colours everything on the Background is drawn in.
  *
  * Default for the ink and Transparent for the background: the border and
- * the lettering are the ground's own marks, so they take the ground's
+ * the lettering are the Background's own marks, so they take the default
  * foreground and sit straight on its paper. There is no separate colour
  * for a rule or a caption to be.
  */
-const GROUND_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
+const BACKGROUND_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
 
 /**
  * Draw the frame, a row at a time.
@@ -304,7 +309,7 @@ function drawBorder(plate: Plate, overlay: Grid, rect: Rect): void {
       if (width === 2 && x === right - 1) continue; // the edge's glyph takes this column
       if (x <= covered && !(width === 2 && x === right)) continue;
       const at = width === 2 && x === right ? Math.max(rect.x, right - 1) : x;
-      if (setCell(overlay, at, y, { char: glyph, ...GROUND_INK })) covered = at + width - 1;
+      if (setCell(overlay, at, y, { char: glyph, ...BACKGROUND_INK })) covered = at + width - 1;
     }
   }
 }
@@ -352,7 +357,7 @@ function drawCenteredLine(
 
   let cursor = field.x + centerOffset(lineWidth, field.width);
   for (const g of graphemes) {
-    if (!setCell(overlay, cursor, row, { char: g, ...GROUND_INK })) break;
+    if (!setCell(overlay, cursor, row, { char: g, ...BACKGROUND_INK })) break;
     cursor += graphemeWidth(g);
   }
 }
@@ -372,8 +377,8 @@ export function buildOverlay(plate: Plate): Grid {
   return overlay;
 }
 
-/** The id the ground goes by wherever a layer id is wanted. */
-export const GROUND_LAYER_ID = "ground";
+/** The id the Background goes by wherever a layer id is wanted. */
+export const BACKGROUND_LAYER_ID = "background";
 
 /**
  * The border and the lettering, dressed as a layer.
@@ -389,10 +394,10 @@ export const GROUND_LAYER_ID = "ground";
  * Locked, because nothing edits it: it is rebuilt from the plate's own
  * border and text on every composite.
  */
-function groundLayer(grid: Grid): Layer {
+function backgroundLayer(grid: Grid): Layer {
   return {
-    id: GROUND_LAYER_ID,
-    name: "Ground",
+    id: BACKGROUND_LAYER_ID,
+    name: "Background",
     visible: true,
     locked: true,
     grid,
@@ -402,14 +407,14 @@ function groundLayer(grid: Grid): Layer {
 }
 
 /**
- * Flatten layers and ground into a single grid.
+ * Flatten layers and Background into a single grid.
  *
  * Every cell comes back with a concrete grapheme. Colours come back as
  * palette slots or as Default, which the renderer and the exports resolve
- * against the ground -- Default is kept rather than resolved here so that
+ * against the default colours -- Default is kept rather than resolved here so that
  * ANSI export can still say "the terminal's own colour" for it.
  *
- * With the ground hidden, a background nothing painted stays Transparent.
+ * With the Background hidden, a background nothing painted stays Transparent.
  * That is the one case a flattened plate carries transparency, and it is
  * the point: it is what the checker is drawn on, and what a PNG exported
  * without its paper leaves clear.
@@ -418,10 +423,10 @@ export function compositePlate(plate: Plate): Grid {
   const out = createGrid(plate.width, plate.height);
   const defaults = {
     fg: COLOR_DEFAULT,
-    bg: plate.ground.visible ? COLOR_DEFAULT : COLOR_INHERIT,
+    bg: plate.backgroundVisible ? COLOR_DEFAULT : COLOR_INHERIT,
   };
-  const stack = plate.ground.visible
-    ? [groundLayer(buildOverlay(plate)), ...plate.layers]
+  const stack = plate.backgroundVisible
+    ? [backgroundLayer(buildOverlay(plate)), ...plate.layers]
     : plate.layers;
 
   // setCell keeps double-width footprints intact.

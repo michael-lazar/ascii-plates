@@ -160,7 +160,7 @@ describe("loadTextAsPlate", () => {
     const { plate } = store.getState();
     expect(plate.themeId).toBe("vga");
     expect(plate.palette).toEqual(getTheme("vga").palette);
-    expect(plate.ground).toMatchObject(getTheme("vga").ground);
+    expect(plate.defaultColors).toMatchObject(getTheme("vga").defaultColors);
     expect(store.getState().message).toBe("Imported notes.txt as ANSI");
   });
 });

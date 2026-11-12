@@ -201,7 +201,7 @@ describe("menu state", () => {
     const on = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showGrid: true } });
     expect(find(off, "Grid")).toMatchObject({ type: "checkbox", checked: false });
     expect(find(on, "Grid")).toMatchObject({ type: "checkbox", checked: true });
-    expect(find(on, "Show Ground")).toMatchObject({ type: "checkbox", checked: true });
+    expect(find(on, "Show Background")).toMatchObject({ type: "checkbox", checked: true });
   });
 
   it("puts the rulers on Cmd+R, and moves the development reload out of their way", () => {

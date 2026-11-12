@@ -20,7 +20,7 @@ import {
   searchCatalog,
   withSkinTone,
 } from "@/core/characters";
-import { type ColorRef, type Ground, resolveColor, type Theme } from "@/core/colors";
+import { type ColorRef, type DefaultColors, resolveColor, type Theme } from "@/core/colors";
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate, plateTheme } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
@@ -249,14 +249,14 @@ function looseEntry(char: string, names: Map<string, string>, categoryId: string
 /**
  * Every distinct grapheme drawn on the plate, in code point order.
  *
- * Taken from the layers flattened without the ground, so the border, the
+ * Taken from the layers flattened without the Background, so the border, the
  * title and the caption do not count: they are set from the Document
  * panel rather than drawn, and their characters filling the list would
  * push out the ones the drawing is actually made of. One the art uses as
  * well is still listed, from the art.
  */
 function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[] {
-  const grid = compositePlate({ ...plate, ground: { ...plate.ground, visible: false } });
+  const grid = compositePlate({ ...plate, backgroundVisible: false });
   const seen = new Set<string>();
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {
@@ -288,10 +288,15 @@ function inFont(char: string, coverage: Coverage | null): boolean {
  * The colour a brush slot is actually drawn in.
  *
  * Transparent is not a colour of its own: on the canvas it lets the layer
- * below show through, and under the bottom layer is the ground.
+ * below show through, and under the bottom layer is the Background.
  */
-function brushColor(color: ColorRef, theme: Theme, channel: "fg" | "bg", ground: Ground): string {
-  return resolveColor(color, theme, channel, ground);
+function brushColor(
+  color: ColorRef,
+  theme: Theme,
+  channel: "fg" | "bg",
+  defaultColors: DefaultColors,
+): string {
+  return resolveColor(color, theme, channel, defaultColors);
 }
 
 /**
@@ -606,8 +611,8 @@ export function CharacterPanel(): React.ReactElement {
         style={{
           height: GRID_HEIGHT,
           fontFamily: drawingFamily(family),
-          color: brushColor(brush.fg, theme, "fg", plate.ground),
-          background: brushColor(brush.bg, theme, "bg", plate.ground),
+          color: brushColor(brush.fg, theme, "fg", plate.defaultColors),
+          background: brushColor(brush.bg, theme, "bg", plate.defaultColors),
           ...textStyleVars(brush.style),
           ...cellStyle,
         }}

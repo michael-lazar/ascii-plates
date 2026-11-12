@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { LayerId } from "@/core/layer";
-import { GROUND_LAYER_ID, layerIndex } from "@/core/plate";
+import { BACKGROUND_LAYER_ID, layerIndex } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
 import {
   DOWN_ICON,
@@ -20,9 +20,9 @@ import { Panel } from "@/ui/panels/Panel";
 
 /**
  * The eye on a row. One click flips the layer; alt-click shows it alone,
- * or brings the others back if it already is alone. The ground's eye is
- * the same control, and hiding the ground is how the art is seen on
- * nothing -- the checker where the paper was.
+ * or brings the others back if it already is alone. The Background's eye
+ * is the same control, and hiding the Background is how the art is seen
+ * on nothing -- the checker where the paper was.
  */
 function EyeButton({
   id,
@@ -68,20 +68,22 @@ export function LayerPanel(): React.ReactElement {
       {/* Reversed in CSS so the top of the list is the top of the stack. */}
       <div className="layer-list">
         {/*
-         * The ground: the sheet under every layer, with its paper, its
+         * The Background: the sheet under every layer, with its paper, its
          * border and its lettering. It is first here because the list is
          * reversed, so it draws at the foot, under a divider. An eye and a
          * name and nothing else -- no lock, because there is nothing on it
          * to paint over; no position, because it cannot move; and clicking
-         * the row does nothing, because its settings are in the Document
-         * panel. The pin stands where the padlock would, and says why.
+         * the row does nothing, because its settings are elsewhere: its
+         * colours are Default's, in the Colors panel, and its border and
+         * lettering are in the Document panel. The pin stands where the
+         * padlock would, and says why.
          */}
-        <div className="layer-row layer-row-ground">
-          <EyeButton id={GROUND_LAYER_ID} what="ground" visible={plate.ground.visible} />
+        <div className="layer-row layer-row-background">
+          <EyeButton id={BACKGROUND_LAYER_ID} what="Background" visible={plate.backgroundVisible} />
           <span className="layer-mark" title="Fixed: always at the bottom, never painted on">
             {PIN_ICON}
           </span>
-          <span className="layer-name">Ground</span>
+          <span className="layer-name">Background</span>
         </div>
         <div className="layer-divider" />
         {plate.layers.map((layer) => (

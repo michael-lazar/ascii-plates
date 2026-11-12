@@ -71,9 +71,9 @@ describe("ColorPanel", () => {
     expect(button("Transparent")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("shows Default as the ground's colour and names it", () => {
+  it("shows Default as its colour and names it", () => {
     const { store } = renderUI(<ColorPanel />);
-    store.setGroundColor("fg", RED);
+    store.setDefaultColor("fg", RED);
 
     const fg = button("Foreground Default");
     expect(fg.querySelector(".color-special-swatch")).toHaveStyle({
@@ -90,7 +90,7 @@ describe("ColorPanel", () => {
     await user.dblClick(button("Background Default"));
     await user.click(button("Default background Blue"));
 
-    expect(store.getState().plate.ground).toMatchObject({ fg: RED, bg: BLUE });
+    expect(store.getState().plate.defaultColors).toMatchObject({ fg: RED, bg: BLUE });
     expect(screen.queryByRole("group", { name: /^Default/ })).toBeNull();
     // The first click of the double-click put Default on the brush.
     expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
@@ -110,7 +110,7 @@ describe("ColorPanel", () => {
 
   it("opens Default's menu from the keyboard, on its current slot", async () => {
     const { store, user } = renderUI(<ColorPanel />);
-    const slot = store.getState().plate.ground.bg;
+    const slot = store.getState().plate.defaultColors.bg;
 
     button("Background Default").focus();
     await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
@@ -499,16 +499,16 @@ describe("ColorPanel colour window", () => {
 describe("ColorPanel theme", () => {
   const theme = () => screen.getByRole("combobox", { name: "Theme" });
 
-  it("changes the plate theme, and the ground to the theme's pair", async () => {
+  it("changes the plate theme, and the default colours to the theme's pair", async () => {
     const { store, user } = renderUI(<ColorPanel />);
-    store.setGroundColor("fg", 5);
+    store.setDefaultColor("fg", 5);
 
     await user.selectOptions(theme(), "vga");
 
     const { plate } = store.getState();
     expect(plate.themeId).toBe("vga");
     expect(plate.palette).toEqual(getTheme("vga").palette);
-    expect(plate.ground).toMatchObject(getTheme("vga").ground);
+    expect(plate.defaultColors).toMatchObject(getTheme("vga").defaultColors);
   });
 
   it("has nothing to save, revert or delete on an untouched built-in theme", () => {
@@ -533,15 +533,15 @@ describe("ColorPanel theme", () => {
     expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
   });
 
-  it("says a theme is modified once the ground pair moves, and reverts it", async () => {
+  it("says a theme is modified once a default colour moves, and reverts it", async () => {
     const { store, user } = renderUI(<ColorPanel />);
-    store.setGroundColor("bg", 4);
+    store.setDefaultColor("bg", 4);
 
     expect(theme()).toHaveDisplayValue(`${THEMES[0]!.name} (modified)`);
 
     await user.click(button("Revert"));
 
-    expect(store.getState().plate.ground).toMatchObject(THEMES[0]!.ground);
+    expect(store.getState().plate.defaultColors).toMatchObject(THEMES[0]!.defaultColors);
     expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
   });
 

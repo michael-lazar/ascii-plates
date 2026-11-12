@@ -211,7 +211,7 @@ export function DocumentPanel(): React.ReactElement {
 
         {/*
          * None is in the list rather than a checkbox beside it. Hiding is
-         * the Layers panel's job, and the Ground's eye hides the lettering
+         * the Layers panel's job, and the Background's eye hides the lettering
          * along with the rule; a plate that wants a caption and no rule
          * says so here.
          */}
@@ -264,7 +264,7 @@ export function DocumentPanel(): React.ReactElement {
 
         {/*
          * Text only. The lettering is centred on the border, in the
-         * ground's ink; the alignment buttons and the colour pickers that
+         * default ink; the alignment buttons and the colour pickers that
          * used to sit under each block were choices the reference
          * material never makes.
          */}

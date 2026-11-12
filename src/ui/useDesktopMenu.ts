@@ -48,7 +48,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showSplines: prefs.showSplines,
     showReference: prefs.showReference,
     showRulers: prefs.showRulers,
-    groundVisible: plate.ground.visible,
+    backgroundVisible: plate.backgroundVisible,
     pasteMode: prefs.pasteMode,
     bold: styled("bold"),
     italic: styled("italic"),
@@ -177,7 +177,7 @@ export function commandMap(
     maskToSelection: () => store.selectLayerMask(plate().activeLayerId),
     invertMask: () => store.invertLayerMask(plate().activeLayerId),
     clearMask: () => store.clearLayerMask(plate().activeLayerId),
-    toggleGround: () => store.setGroundVisible(!plate().ground.visible),
+    toggleBackground: () => store.setBackgroundVisible(!plate().backgroundVisible),
 
     // view
     zoomIn: () => store.zoomBy(1.25),
