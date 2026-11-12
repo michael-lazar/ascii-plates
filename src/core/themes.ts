@@ -15,7 +15,6 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   type DefaultColors,
-  directFromHex,
   extendedHex,
   isIndexedColor,
   isPaletteIndex,
@@ -110,28 +109,6 @@ export const THEMES: readonly Theme[] = [
       "#75715e", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f9f8f5",
     ],
     defaultColors: { fg: 7, bg: 0 },
-  },
-  {
-    id: "dracula",
-    name: "Dracula",
-    // The paper is a shade lighter than slot 0, as the spec has it.
-    // biome-ignore format: palette rows read better 8-up
-    palette: [
-      "#21222c", "#ff5555", "#50fa7b", "#f1fa8c", "#bd93f9", "#ff79c6", "#8be9fd", "#f8f8f2",
-      "#6272a4", "#ff6e6e", "#69ff94", "#ffffa5", "#d6acff", "#ff92df", "#a4ffff", "#ffffff",
-    ],
-    defaultColors: { fg: 7, bg: directFromHex("#282a36")! },
-  },
-  {
-    id: "nord",
-    name: "Nord",
-    // Neither the paper (nord0) nor the ink (nord4) is one of the sixteen.
-    // biome-ignore format: palette rows read better 8-up
-    palette: [
-      "#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
-      "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
-    ],
-    defaultColors: { fg: directFromHex("#d8dee9")!, bg: directFromHex("#2e3440")! },
   },
   {
     id: "papercolor",
