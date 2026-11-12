@@ -1203,14 +1203,51 @@ legend {
   margin-top: 6px;
 }
 
-/* A colour beside a button's label: Default's ink or paper, Transparent's checker. */
-.color-chip {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 5px;
-  vertical-align: -1px;
-  border: 1px solid var(--chrome-dark);
+/*
+ * Default and Transparent, under the sixteen: a swatch one palette column
+ * wide with its name beside it, in a cell four columns wide, so the two
+ * line up with the grid above. Swatches because they are pressed and
+ * double-clicked like the sixteen; named because neither is a colour of
+ * its own. No button face: the swatch is the thing to press.
+ */
+.color-special-cell {
+  position: relative;
+  grid-column: span 4;
+  min-width: 0;
+}
+
+.color-special,
+.color-special:active:not(:disabled),
+.color-special[aria-pressed="true"] {
+  display: grid;
+  grid-template-columns: calc((100% - 3px) / 4) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+.color-special-swatch {
+  height: 18px;
+  border: 1px solid;
+  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+}
+
+/* Marked as a pressed swatch of the sixteen is. */
+.color-special[aria-pressed="true"] .color-special-swatch {
+  outline: 2px solid var(--chrome-dark);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--chrome-light);
+}
+
+.color-special-name {
+  overflow: hidden;
+  padding-left: 4px;
+  text-overflow: ellipsis;
 }
 
 .panel-rule {
@@ -1587,51 +1624,9 @@ input.color-number {
   min-width: 72px;
 }
 
-/* --- colour chooser ---------------------------------------------------- */
+/* --- palette menu ------------------------------------------------------ */
 
-/*
- * A dropdown that shows colours rather than their names. The trigger is a
- * field, like the select it replaces; the menu hangs under it.
- */
-.color-chooser {
-  position: relative;
-}
-
-.color-trigger {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 21px;
-  padding: 2px 4px;
-  background: var(--field);
-  border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow: inset 1px 1px 0 var(--chrome-dark);
-}
-
-/* Held open, it stays pressed rather than popping back out. */
-.color-trigger[aria-expanded="true"] {
-  padding: 2px 4px;
-}
-
-.color-trigger-swatch {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 13px;
-  border: 1px solid var(--chrome-shadow);
-}
-
-/* The same solid triangle the panel disclosure uses, pointing down. */
-.color-trigger-caret {
-  flex: none;
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid var(--chrome-dark);
-}
-
+/* The sixteen, in a menu hung under the Default that opened it. */
 .color-menu {
   position: absolute;
   z-index: 20;
@@ -1640,33 +1635,6 @@ input.color-number {
   width: 152px;
   padding: 3px;
   background: var(--chrome);
-}
-
-/* Hung from the right edge, for a trigger too near the sidebar's. */
-.color-menu.align-right {
-  left: auto;
-  right: 0;
-}
-
-.color-menu-extras {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-bottom: 3px;
-}
-
-/*
- * Named rather than swatched. Default and Transparent are what a slot is
- * for want of a colour, and standing a chip of one next to the palette's
- * own row of them only invited reading it as a seventeenth colour.
- */
-.color-menu-extra {
-  min-height: 19px;
-  padding: 1px 4px;
-}
-
-.color-menu-extra[aria-pressed="true"] {
-  padding: 2px 3px 0 5px;
 }
 
 /* --- character grids --------------------------------------------------- */

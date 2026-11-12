@@ -2,7 +2,6 @@ import { act, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { EMPTY } from "@/core/grid";
-import { getTheme, PALETTE_SLOT_NAMES } from "@/core/themes";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/render/metrics";
 import { layerCharAt, renderUI } from "@/test/utils";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
@@ -121,61 +120,6 @@ describe("DocumentPanel", () => {
     // Cells are about half as wide as they are high.
     expect(screen.getByLabelText("Margin columns")).toHaveValue(4);
     expect(screen.getByLabelText("Margin rows")).toHaveValue(2);
-  });
-
-  it("sets the ground's two colours from the palette", async () => {
-    const { store, user } = renderUI(<DocumentPanel />);
-
-    await user.click(screen.getByLabelText("Ground foreground"));
-    await user.click(screen.getByLabelText("Ground foreground Red"));
-    await user.click(screen.getByLabelText("Ground background"));
-    await user.click(screen.getByLabelText("Ground background Blue"));
-
-    expect(store.getState().plate.ground).toMatchObject({ fg: 1, bg: 4 });
-  });
-
-  it("offers the ground only palette slots: no Default, no Transparent", async () => {
-    const { user } = renderUI(<DocumentPanel />);
-
-    await user.click(screen.getByLabelText("Ground background"));
-    expect(screen.queryByLabelText("Ground background Default")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Ground background Transparent")).not.toBeInTheDocument();
-    for (const name of PALETTE_SLOT_NAMES) {
-      expect(screen.getByLabelText(`Ground background ${name}`)).toBeInTheDocument();
-    }
-  });
-
-  it("shows the ground's colours as colours", () => {
-    const { store } = renderUI(<DocumentPanel />);
-    const theme = getTheme(store.getState().plate.themeId);
-    store.setGroundColor("fg", PALETTE_SLOT_NAMES.indexOf("Red"));
-
-    const trigger = screen.getByLabelText("Ground foreground");
-    expect(trigger.querySelector(".color-trigger-swatch")).toHaveStyle({
-      background: theme.palette[PALETTE_SLOT_NAMES.indexOf("Red")],
-    });
-    expect(trigger).toHaveAttribute("title", "Ground foreground: Red");
-  });
-
-  it("closes the colour menu on Escape", async () => {
-    const { user } = renderUI(<DocumentPanel />);
-    const trigger = screen.getByLabelText("Ground background");
-
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await user.keyboard("{Escape}");
-
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("closes the colour menu when the press lands elsewhere", async () => {
-    const { user } = renderUI(<DocumentPanel />);
-    const trigger = screen.getByLabelText("Ground foreground");
-
-    await user.click(trigger);
-    await user.click(screen.getByRole("button", { name: "Erase outside the border" }));
-
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("ends the group with the broom, after the lettering", () => {

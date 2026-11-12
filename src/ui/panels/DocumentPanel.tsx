@@ -13,7 +13,7 @@
 
 import { useState } from "react";
 import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
-import { MAX_DIMENSION, MIN_DIMENSION, plateTheme } from "@/core/plate";
+import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
 import {
   type FontSpec,
   MAX_FONT_SIZE,
@@ -23,7 +23,6 @@ import {
   MIN_LETTER_SPACING,
   MIN_LINE_HEIGHT,
 } from "@/render/metrics";
-import { ColorChooser } from "@/ui/ColorChooser";
 import { useEditor, useStore } from "@/ui/hooks";
 import { REFRESH_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
@@ -42,13 +41,9 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
   );
 }
 
-/** The ground's colours are palette slots: no Default, no Transparent. */
-const NO_EXTRAS: readonly number[] = [];
-
 export function DocumentPanel(): React.ReactElement {
   const { plate, defaultFont } = useEditor();
   const store = useStore();
-  const theme = plateTheme(plate);
   const { families, status, refresh } = useSystemFonts();
   const { font } = plate;
   // The plate's font heads the list whenever the list does not hold it:
@@ -213,42 +208,6 @@ export function DocumentPanel(): React.ReactElement {
 
       <fieldset style={{ marginTop: 4 }}>
         <legend>Ground</legend>
-
-        {/*
-         * One pair for the whole ground. The paper is the background; the
-         * border, the lettering and every cell painted Default take the
-         * foreground. The rule and the two text blocks used to carry
-         * colours of their own -- six choices, two of which had no control
-         * anywhere -- and a plate with a red rule on white paper is not a
-         * plate this editor needs to make.
-         */}
-        <div className="row">
-          <span className="row-label">Color</span>
-          <ColorChooser
-            label="Ground foreground"
-            value={plate.ground.fg}
-            theme={theme}
-            ground={plate.ground}
-            channel="fg"
-            extras={NO_EXTRAS}
-            onChange={(color) => {
-              store.setGroundColor("fg", color);
-            }}
-          />
-          <ColorChooser
-            label="Ground background"
-            value={plate.ground.bg}
-            theme={theme}
-            ground={plate.ground}
-            channel="bg"
-            extras={NO_EXTRAS}
-            // Second of the pair, so its menu hangs from the right edge.
-            align="right"
-            onChange={(color) => {
-              store.setGroundColor("bg", color);
-            }}
-          />
-        </div>
 
         {/*
          * None is in the list rather than a checkbox beside it. Hiding is

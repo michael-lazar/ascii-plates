@@ -53,9 +53,9 @@ describe("App", () => {
     const { store, user } = renderUI(<App />);
     store.selectAll();
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
-    const trigger = sidebar.getByLabelText("Ground foreground");
+    const trigger = sidebar.getByRole("button", { name: "Foreground Default" });
 
-    await user.click(trigger);
+    await user.dblClick(trigger);
     await user.keyboard("{Escape}");
 
     // The menu closes; the selection Escape would otherwise clear stands.

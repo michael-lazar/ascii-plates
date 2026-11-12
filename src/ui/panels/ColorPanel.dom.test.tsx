@@ -62,6 +62,84 @@ describe("ColorPanel", () => {
     expect(screen.getAllByRole("button", { name: "Transparent" })).toHaveLength(1);
   });
 
+  it("marks Default and Transparent as pressed like the swatches above them", async () => {
+    const { user } = renderUI(<ColorPanel />);
+
+    await user.click(button("Background Default"));
+
+    expect(button("Background Default")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Transparent")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("shows Default as the ground's colour and names it", () => {
+    const { store } = renderUI(<ColorPanel />);
+    store.setGroundColor("fg", RED);
+
+    const fg = button("Foreground Default");
+    expect(fg.querySelector(".color-special-swatch")).toHaveStyle({
+      background: store.getState().plate.palette[RED],
+    });
+    expect(fg).toHaveAttribute("title", "Default: Red (double-click to change)");
+  });
+
+  it("changes what Default is from the palette menu its double-click opens", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+
+    await user.dblClick(button("Foreground Default"));
+    await user.click(button("Default foreground Red"));
+    await user.dblClick(button("Background Default"));
+    await user.click(button("Default background Blue"));
+
+    expect(store.getState().plate.ground).toMatchObject({ fg: RED, bg: BLUE });
+    expect(screen.queryByRole("group", { name: /^Default/ })).toBeNull();
+    // The first click of the double-click put Default on the brush.
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+  });
+
+  it("offers Default only the palette slots: no Default, no Transparent", async () => {
+    const { user } = renderUI(<ColorPanel />);
+
+    await user.dblClick(button("Background Default"));
+
+    const menu = within(screen.getByRole("group", { name: "Default background" }));
+    expect(menu.getAllByRole("button")).toHaveLength(PALETTE_SLOT_NAMES.length);
+    for (const name of PALETTE_SLOT_NAMES) {
+      expect(menu.getByRole("button", { name: `Default background ${name}` })).toBeInTheDocument();
+    }
+  });
+
+  it("opens Default's menu from the keyboard, on its current slot", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    const slot = store.getState().plate.ground.bg;
+
+    button("Background Default").focus();
+    await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
+
+    expect(button("Background Default")).toHaveAttribute("aria-expanded", "true");
+    expect(button(`Default background ${PALETTE_SLOT_NAMES[slot]}`)).toHaveFocus();
+  });
+
+  it("closes Default's menu on Escape, with the focus back on Default", async () => {
+    const { user } = renderUI(<ColorPanel />);
+    const fg = button("Foreground Default");
+
+    await user.dblClick(fg);
+    await user.keyboard("{Escape}");
+
+    expect(fg).toHaveAttribute("aria-expanded", "false");
+    expect(fg).toHaveFocus();
+  });
+
+  it("closes Default's menu when the press lands elsewhere", async () => {
+    const { user } = renderUI(<ColorPanel />);
+    const fg = button("Foreground Default");
+
+    await user.dblClick(fg);
+    await user.click(button("Swap"));
+
+    expect(fg).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("names a palette colour by name, a 256 colour by its ANSI number, and a true colour by hex", () => {
     const { store } = renderUI(<ColorPanel />);
     const readout = () => document.querySelector(".color-readout")!;

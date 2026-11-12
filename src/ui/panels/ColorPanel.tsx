@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
@@ -21,6 +21,7 @@ import {
 import { ColorDialog } from "@/ui/ColorDialog";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
+import { PaletteMenu } from "@/ui/PaletteMenu";
 import { Panel } from "@/ui/panels/Panel";
 import { DeleteThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
 
@@ -60,6 +61,13 @@ export function ColorPanel(): React.ReactElement {
   const [picking, setPicking] = useState<Picking>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // Which channel's Default is having its slot chosen, or null.
+  const [changing, setChanging] = useState<Role | null>(null);
+  const fgDefaultRef = useRef<HTMLButtonElement>(null);
+  const bgDefaultRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => {
+    setChanging(null);
+  }, []);
 
   const status = themeStatus(plate.themeId, plate.palette, ground, prefs.themes);
   const saved = prefs.themes.some((entry) => entry.id === plate.themeId);
@@ -103,21 +111,59 @@ export function ColorPanel(): React.ReactElement {
     </div>
   );
 
-  const groundButton = (role: Role) => (
-    <button
-      type="button"
-      className="grow"
-      aria-pressed={brush[role] === COLOR_DEFAULT}
-      aria-label={`${ROLE_NAME[role]} Default`}
-      title={`The ground's ${role === "fg" ? "foreground" : "background"}`}
-      onClick={() => {
-        store.setBrushColor(role, COLOR_DEFAULT);
-      }}
-    >
-      <span className="color-chip" style={{ background: paint(COLOR_DEFAULT, role) }} />
-      Default
-    </button>
-  );
+  /**
+   * Default, under its channel's sixteen: pressed like a swatch, and
+   * double-clicked like one to change what it is. What it is is a slot of
+   * the ground's, so the menu that opens is the palette.
+   */
+  const defaultSwatch = (role: Role) => {
+    const anchor = role === "fg" ? fgDefaultRef : bgDefaultRef;
+    return (
+      <div className="color-special-cell">
+        <button
+          type="button"
+          ref={anchor}
+          className="color-special"
+          aria-pressed={brush[role] === COLOR_DEFAULT}
+          aria-label={`${ROLE_NAME[role]} Default`}
+          aria-haspopup="true"
+          aria-expanded={changing === role}
+          title={`Default: ${colorName(ground[role])} (double-click to change)`}
+          onClick={() => {
+            store.setBrushColor(role, COLOR_DEFAULT);
+          }}
+          onDoubleClick={() => {
+            setChanging(role);
+          }}
+          // There is no double-click from the keyboard; Alt+Down opens a
+          // menu here as it opens a select.
+          onKeyDown={(event) => {
+            if (!event.altKey || event.key !== "ArrowDown") return;
+            event.preventDefault();
+            setChanging(role);
+          }}
+        >
+          <span
+            className="color-special-swatch"
+            style={{ background: paint(COLOR_DEFAULT, role) }}
+          />
+          <span className="color-special-name">Default</span>
+        </button>
+        {changing === role ? (
+          <PaletteMenu
+            label={`Default ${ROLE_NAME[role].toLowerCase()}`}
+            value={ground[role]}
+            palette={plate.palette}
+            anchor={anchor}
+            onChoose={(color) => {
+              store.setGroundColor(role, color);
+            }}
+            onClose={closeMenu}
+          />
+        ) : null}
+      </div>
+    );
+  };
 
   /** Which channels a swatch holds, in its name as in its corners. */
   const held = (color: ColorRef): string => {
@@ -224,7 +270,7 @@ export function ColorPanel(): React.ReactElement {
       </div>
       <div className="row">
         <span className="color-section" />
-        {groundButton("fg")}
+        <div className="palette grow">{defaultSwatch("fg")}</div>
       </div>
 
       <div className="row color-section-gap">
@@ -233,19 +279,23 @@ export function ColorPanel(): React.ReactElement {
       </div>
       <div className="row">
         <span className="color-section" />
-        <button
-          type="button"
-          className="grow"
-          aria-pressed={brush.bg === COLOR_INHERIT}
-          title="Let the layer below show through"
-          onClick={() => {
-            store.setBrushColor("bg", COLOR_INHERIT);
-          }}
-        >
-          <span className="color-chip" style={{ background: CHECKER }} />
-          Transparent
-        </button>
-        {groundButton("bg")}
+        <div className="palette grow">
+          {defaultSwatch("bg")}
+          <div className="color-special-cell">
+            <button
+              type="button"
+              className="color-special"
+              aria-pressed={brush.bg === COLOR_INHERIT}
+              title="Transparent: let the layer below show through"
+              onClick={() => {
+                store.setBrushColor("bg", COLOR_INHERIT);
+              }}
+            >
+              <span className="color-special-swatch" style={{ background: CHECKER }} />
+              <span className="color-special-name">Transparent</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/*
