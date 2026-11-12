@@ -14,9 +14,9 @@ import {
   type DefaultColors,
   directFromHex,
   extendedHex,
+  isConcreteColor,
   isDirectColor,
   isExtendedColor,
-  isPaletteIndex,
   isValidColorRef,
 } from "@/core/colors";
 import { createGrid, EMPTY, type Grid, STYLE_MASK, STYLE_NONE } from "@/core/grid";
@@ -50,7 +50,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 7;
+export const FORMAT_VERSION = 8;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -205,16 +205,16 @@ function deserializeTextBlock(raw: unknown): TextBlock {
   return { text: asString(obj.text, createTextBlock().text) };
 }
 
-/** Read the default colours; a slot that is not a palette slot takes the theme's. */
+/** Read the default colours; one that is not a colour takes the theme's. */
 function deserializeDefaultColors(raw: unknown, theme: DefaultColors): DefaultColors {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const slot = (value: unknown, fallback: ColorRef): ColorRef => {
-    const n = asInt(value, fallback);
-    return isPaletteIndex(n) ? n : fallback;
+  const concrete = (value: unknown, fallback: ColorRef): ColorRef => {
+    const color = decodeColor(value);
+    return isConcreteColor(color) ? color : fallback;
   };
   return {
-    fg: slot(obj.fg, theme.fg),
-    bg: slot(obj.bg, theme.bg),
+    fg: concrete(obj.fg, theme.fg),
+    bg: concrete(obj.bg, theme.bg),
   };
 }
 
@@ -336,7 +336,10 @@ export function serializePlate(plate: Plate): string {
     palette: [...plate.palette],
     swatches: plate.swatches.map(encodeColor),
     font: { ...plate.font },
-    defaultColors: { ...plate.defaultColors },
+    defaultColors: {
+      fg: encodeColor(plate.defaultColors.fg),
+      bg: encodeColor(plate.defaultColors.bg),
+    },
     backgroundVisible: plate.backgroundVisible,
     border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
     title: serializeTextBlock(plate.title),

@@ -6,7 +6,7 @@
  */
 
 import { SKIN_TONES } from "@/core/characters";
-import { isPaletteIndex, type Theme } from "@/core/colors";
+import { isConcreteColor, type Theme } from "@/core/colors";
 import {
   createHotkeySet,
   defaultHotkeySets,
@@ -124,7 +124,7 @@ function readThemes(value: unknown): Theme[] {
     const { fg, bg } = defaultColors;
     if (name === "" || palette === null) continue;
     if (typeof fg !== "number" || typeof bg !== "number") continue;
-    if (!isPaletteIndex(fg) || !isPaletteIndex(bg)) continue;
+    if (!isConcreteColor(fg) || !isConcreteColor(bg)) continue;
     const id = userThemeId(name);
     if (isBuiltInTheme(id)) continue;
     themes.set(id, { id, name, palette, defaultColors: { fg, bg } });

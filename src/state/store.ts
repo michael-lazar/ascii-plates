@@ -13,6 +13,7 @@ import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
+  isConcreteColor,
   isExtendedColor,
   isPaletteIndex,
   normalizeHex,
@@ -1331,13 +1332,14 @@ export class EditorStore {
   }
 
   /**
-   * Set a default colour: the paper (bg) or the ink (fg). Palette slots only.
+   * Set a default colour: the paper (bg) or the ink (fg). A slot or a
+   * colour of its own, never Default or Transparent.
    *
    * A colour step like a palette edit: the pair is half of what a theme
    * saves, so it undoes with the palette rather than with the art.
    */
   setDefaultColor(role: "fg" | "bg", color: ColorRef): void {
-    if (!isPaletteIndex(color)) return;
+    if (!isConcreteColor(color)) return;
     this.editColors("Change default color", (plate) => ({
       ...plate,
       defaultColors: { ...plate.defaultColors, [role]: color },

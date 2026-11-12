@@ -4,11 +4,10 @@
  * Slots follow ANSI order -- 0-7 normal, 8-15 bright -- so a palette index
  * maps straight onto an SGR code when exporting ANSI.
  *
- * Each theme also names two default colours: the slots a plate's paper
- * and ink start as. A theme used to carry those as colours of its own,
- * outside the palette, and a plate could defer to them with a third kind
- * of colour reference. Now the theme sets them when it is chosen, and
- * they are two ordinary slots from then on.
+ * Each theme also names two default colours: what a plate's paper and
+ * ink start as. The theme sets them when it is chosen, and the plate keeps
+ * them from then on. Each is a palette slot or a colour of its own, since
+ * plenty of schemes put their paper outside the sixteen.
  */
 
 import {
@@ -16,6 +15,7 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   type DefaultColors,
+  directFromHex,
   extendedHex,
   isIndexedColor,
   isPaletteIndex,
@@ -55,6 +55,18 @@ export const THEMES: readonly Theme[] = [
     defaultColors: { fg: 0, bg: 15 },
   },
   {
+    id: "cga",
+    name: "CGA",
+    // RGBI as the card sends it, so slot 3 is dark yellow. The IBM 5153
+    // monitor turned that into the brown VGA keeps.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#000000", "#aa0000", "#00aa00", "#aaaa00", "#0000aa", "#aa00aa", "#00aaaa", "#aaaaaa",
+      "#555555", "#ff5555", "#55ff55", "#ffff55", "#5555ff", "#ff55ff", "#55ffff", "#ffffff",
+    ],
+    defaultColors: { fg: 7, bg: 0 },
+  },
+  {
     id: "vga",
     name: "VGA",
     // biome-ignore format: palette rows read better 8-up
@@ -75,14 +87,38 @@ export const THEMES: readonly Theme[] = [
     defaultColors: { fg: 0, bg: 15 },
   },
   {
-    id: "terminal",
-    name: "Terminal",
+    id: "monokai",
+    name: "Monokai",
+    // Monokai was an editor theme with no sixteen of its own; these are
+    // the base16 port's, the one terminals mostly take.
     // biome-ignore format: palette rows read better 8-up
     palette: [
-      "#000000", "#c23621", "#25bc24", "#adad27", "#492ee1", "#d338d3", "#33bbc8", "#cbcccd",
-      "#818383", "#fc391f", "#31e722", "#eaec23", "#5833ff", "#f935f8", "#14f0f0", "#e9ebeb",
+      "#272822", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f8f8f2",
+      "#75715e", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f9f8f5",
     ],
-    defaultColors: { fg: 0, bg: 15 },
+    defaultColors: { fg: 7, bg: 0 },
+  },
+  {
+    id: "dracula",
+    name: "Dracula",
+    // The paper is a shade lighter than slot 0, as the spec has it.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#21222c", "#ff5555", "#50fa7b", "#f1fa8c", "#bd93f9", "#ff79c6", "#8be9fd", "#f8f8f2",
+      "#6272a4", "#ff6e6e", "#69ff94", "#ffffa5", "#d6acff", "#ff92df", "#a4ffff", "#ffffff",
+    ],
+    defaultColors: { fg: 7, bg: directFromHex("#282a36")! },
+  },
+  {
+    id: "nord",
+    name: "Nord",
+    // Neither the paper (nord0) nor the ink (nord4) is one of the sixteen.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+      "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
+    ],
+    defaultColors: { fg: directFromHex("#d8dee9")!, bg: directFromHex("#2e3440")! },
   },
   {
     id: "grayscale",
@@ -105,7 +141,7 @@ export function getTheme(id: string): Theme {
 }
 
 /**
- * A theme someone saved, as opposed to one of the five above.
+ * A theme someone saved, as opposed to one of the built-in ones above.
  *
  * Its id is its name behind a prefix, so a plate that names one says what
  * it was called even on a machine that has never had it, and so no name

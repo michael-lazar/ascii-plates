@@ -1,15 +1,16 @@
 /**
  * The sixteen palette slots in a menu, hung from the control that opened it.
  *
- * Opened by double-clicking Default in the Colors panel, to choose which
- * slot Default is. Only palette slots: Default is what it is choosing, and
- * the default colours have no Transparent. The menu is the palette laid out the same
- * way it is everywhere else in the panel, so the colour chosen is the one
- * seen rather than a name to be looked up.
+ * Opened by double-clicking Default in the Colors panel, to choose what
+ * Default is. No Default or Transparent: Default is what it is choosing,
+ * and the default colours have no Transparent. The menu is the palette
+ * laid out the same way it is everywhere else in the panel, so the colour
+ * chosen is the one seen rather than a name to be looked up; anything
+ * else is behind More colors, which hands over to the colour window.
  */
 
 import { useEffect, useRef } from "react";
-import type { ColorRef } from "@/core/colors";
+import { type ColorRef, isPaletteIndex } from "@/core/colors";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
 
 export interface PaletteMenuProps {
@@ -21,6 +22,8 @@ export interface PaletteMenuProps {
   /** The control the menu hangs from, which has the focus back on close. */
   anchor: React.RefObject<HTMLElement | null>;
   onChoose: (color: ColorRef) => void;
+  /** Close the menu for the colour window, to choose a colour of its own. */
+  onMore: () => void;
   onClose: () => void;
 }
 
@@ -30,14 +33,19 @@ export function PaletteMenu({
   palette,
   anchor,
   onChoose,
+  onMore,
   onClose,
 }: PaletteMenuProps): React.ReactElement {
   const menuRef = useRef<HTMLFieldSetElement>(null);
 
   // Opened from the keyboard, the arrow keys and Enter need somewhere to
-  // start: the slot it is on now.
+  // start: the slot it is on now, or More colors when it is on none.
   useEffect(() => {
-    menuRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    const menu = menuRef.current;
+    (
+      menu?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+      menu?.querySelector<HTMLElement>(".color-menu-more")
+    )?.focus();
   }, []);
 
   // A press anywhere else closes the menu. Pointerdown rather than click,
@@ -85,6 +93,14 @@ export function PaletteMenu({
           />
         ))}
       </div>
+      <button
+        type="button"
+        className="color-menu-more"
+        aria-pressed={!isPaletteIndex(value)}
+        onClick={onMore}
+      >
+        More colors…
+      </button>
     </fieldset>
   );
 }

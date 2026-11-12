@@ -52,7 +52,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(7);
+    expect(doc.version).toBe(8);
     expect(doc.width).toBe(4);
   });
 
@@ -146,6 +146,14 @@ describe("round trip", () => {
     const plate = roundTrip(richPlate());
     expect(plate.defaultColors).toEqual({ fg: 7, bg: 0 });
     expect(plate.backgroundVisible).toBe(false);
+  });
+
+  it("preserves default colours outside the palette, a direct one as hex", () => {
+    const plate = richPlate();
+    plate.defaultColors = { fg: 208, bg: directColor(0x27, 0x28, 0x22) };
+    const doc = JSON.parse(serializePlate(plate));
+    expect(doc.defaultColors).toEqual({ fg: 208, bg: "#272822" });
+    expect(deserializePlate(serializePlate(plate)).defaultColors).toEqual(plate.defaultColors);
   });
 
   it("preserves the border spec", () => {
@@ -250,9 +258,9 @@ describe("deserializePlate tolerance", () => {
     expect(out.height).toBe(1);
   });
 
-  it("replaces an out-of-range default colour with the theme's", () => {
+  it("replaces a default colour that is not a colour with the theme's", () => {
     const out = deserializePlate(
-      '{"format":"ascii-plates","version":2,"defaultColors":{"fg":42,"bg":-9}}',
+      '{"format":"ascii-plates","version":2,"defaultColors":{"fg":-1,"bg":-9}}',
     );
     expect(out.defaultColors).toMatchObject(getTheme("ink").defaultColors);
   });

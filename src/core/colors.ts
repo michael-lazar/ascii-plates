@@ -57,6 +57,11 @@ export function isExtendedColor(color: ColorRef): boolean {
   return isIndexedColor(color) || isDirectColor(color);
 }
 
+/** A colour that is one, not a special: what a default colour can be. */
+export function isConcreteColor(color: ColorRef): boolean {
+  return isPaletteIndex(color) || isExtendedColor(color);
+}
+
 export function isValidColorRef(color: ColorRef): boolean {
   return (
     color === COLOR_DEFAULT ||
@@ -117,13 +122,13 @@ export function extendedHex(color: ColorRef): string | null {
 }
 
 /**
- * The two colours Default is, and the Background is drawn in, as palette
- * slots.
+ * The two colours Default is, and the Background is drawn in.
  *
  * The background is the paper; the foreground is what the border, the
- * lettering and every cell painted Default are drawn in. Always palette
- * slots, never Default themselves: this is where Default resolves,
- * so it has to be concrete.
+ * lettering and every cell painted Default are drawn in. Each is a palette
+ * slot or a colour of its own -- a scheme's paper is often none of its
+ * sixteen -- but never Default or Transparent: this is where Default
+ * resolves, so it has to be concrete.
  */
 export interface DefaultColors {
   readonly fg: ColorRef;
@@ -159,8 +164,9 @@ export function resolveColor(
   if (isPaletteIndex(color)) return theme.palette[color]!;
   const fixed = extendedHex(color);
   if (fixed !== null) return fixed;
-  const slot = role === "fg" ? defaultColors.fg : defaultColors.bg;
-  return theme.palette[isPaletteIndex(slot) ? slot : 0]!;
+  const own = role === "fg" ? defaultColors.fg : defaultColors.bg;
+  if (isPaletteIndex(own)) return theme.palette[own]!;
+  return extendedHex(own) ?? theme.palette[0]!;
 }
 
 /** The default colour for a channel, as "#rrggbb". */

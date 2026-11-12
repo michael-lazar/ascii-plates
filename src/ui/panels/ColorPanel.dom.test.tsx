@@ -96,16 +96,37 @@ describe("ColorPanel", () => {
     expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
   });
 
-  it("offers Default only the palette slots: no Default, no Transparent", async () => {
+  it("offers Default the palette slots and More colors: no Default, no Transparent", async () => {
     const { user } = renderUI(<ColorPanel />);
 
     await user.dblClick(button("Background Default"));
 
     const menu = within(screen.getByRole("group", { name: "Default background" }));
-    expect(menu.getAllByRole("button")).toHaveLength(PALETTE_SLOT_NAMES.length);
+    expect(menu.getAllByRole("button")).toHaveLength(PALETTE_SLOT_NAMES.length + 1);
     for (const name of PALETTE_SLOT_NAMES) {
       expect(menu.getByRole("button", { name: `Default background ${name}` })).toBeInTheDocument();
     }
+    expect(menu.getByRole("button", { name: "More colors…" })).toBeInTheDocument();
+  });
+
+  it("sets Default to a colour of its own from More colors", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+
+    await user.dblClick(button("Background Default"));
+    await user.click(button("More colors…"));
+    expect(screen.queryByRole("group", { name: "Default background" })).toBeNull();
+    const hex = within(colorWindow()).getByLabelText("Hex");
+    await user.clear(hex);
+    await user.type(hex, "272822");
+    await user.click(within(colorWindow()).getByRole("button", { name: "OK" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(store.getState().plate.defaultColors.bg).toBe(directColor(0x27, 0x28, 0x22));
+    expect(store.getState().plate.swatches).toEqual([]);
+    expect(button("Background Default")).toHaveAttribute(
+      "title",
+      expect.stringContaining("#272822"),
+    );
   });
 
   it("opens Default's menu from the keyboard, on its current slot", async () => {

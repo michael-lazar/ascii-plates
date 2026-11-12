@@ -1637,6 +1637,11 @@ input.color-number {
   background: var(--chrome);
 }
 
+.color-menu-more {
+  width: 100%;
+  margin-top: 3px;
+}
+
 /* --- character grids --------------------------------------------------- */
 
 /*

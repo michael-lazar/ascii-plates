@@ -39,6 +39,7 @@ type Picking =
   | { kind: "brush"; role: Role }
   | { kind: "slot"; slot: number }
   | { kind: "swatch"; index: number }
+  | { kind: "default"; role: Role }
   | null;
 
 /**
@@ -113,8 +114,9 @@ export function ColorPanel(): React.ReactElement {
 
   /**
    * Default, under its channel's sixteen: pressed like a swatch, and
-   * double-clicked like one to change what it is. What it is is a palette
-   * slot, so the menu that opens is the palette.
+   * double-clicked like one to change what it is. What it is is usually a
+   * palette slot, so the menu that opens is the palette, with a way on to
+   * the colour window for anything else.
    */
   const defaultSwatch = (role: Role) => {
     const anchor = role === "fg" ? fgDefaultRef : bgDefaultRef;
@@ -158,6 +160,10 @@ export function ColorPanel(): React.ReactElement {
             onChoose={(color) => {
               store.setDefaultColor(role, color);
             }}
+            onMore={() => {
+              setChanging(null);
+              setPicking({ kind: "default", role });
+            }}
             onClose={closeMenu}
           />
         ) : null}
@@ -187,8 +193,8 @@ export function ColorPanel(): React.ReactElement {
   const startingColor = (): ColorRef => {
     if (picking?.kind === "slot") return directFromHex(plate.palette[picking.slot]!)!;
     if (picking?.kind === "swatch") return swatches[picking.index]!;
-    const role = picking?.kind === "brush" ? picking.role : "fg";
-    const now = brush[role];
+    const role = picking?.kind === "brush" || picking?.kind === "default" ? picking.role : "fg";
+    const now = picking?.kind === "default" ? defaultColors[role] : brush[role];
     if (isExtendedColor(now)) return now;
     return directFromHex(resolveColor(now, theme, role, defaultColors))!;
   };
@@ -197,6 +203,7 @@ export function ColorPanel(): React.ReactElement {
   const currentPaint = (): string => {
     if (picking?.kind === "slot") return plate.palette[picking.slot]!;
     if (picking?.kind === "swatch") return extendedHex(swatches[picking.index]!) ?? "";
+    if (picking?.kind === "default") return paint(COLOR_DEFAULT, picking.role);
     const role = picking?.kind === "brush" ? picking.role : "fg";
     return paint(brush[role], role);
   };
@@ -206,6 +213,8 @@ export function ColorPanel(): React.ReactElement {
       store.setPaletteColor(picking.slot, extendedHex(color)!);
     } else if (picking?.kind === "swatch") {
       store.editSwatch(picking.index, color);
+    } else if (picking?.kind === "default") {
+      store.setDefaultColor(picking.role, color);
     } else if (picking?.kind === "brush") {
       store.setBrushColor(picking.role, color);
       store.addSwatch(color);

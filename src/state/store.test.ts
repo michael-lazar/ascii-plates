@@ -5,6 +5,7 @@ import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/cor
 import { activeLayer, createPlate, MAX_SWATCHES, plateTheme } from "@/core/plate";
 import { getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
+import { loadPreferences, savePreferences } from "@/state/persistence";
 import { EditorStore } from "@/state/store";
 import { styleDef } from "@/state/types";
 
@@ -390,6 +391,37 @@ describe("the plate's palette", () => {
 
     expect(store.getState().plate.palette).toEqual(getTheme("ink").palette);
     expect(store.getState().plate.defaultColors).toMatchObject(getTheme("ink").defaultColors);
+  });
+
+  it("takes a default colour outside the palette, but not Default or Transparent", () => {
+    const store = setup();
+    const paper = directColor(0x27, 0x28, 0x22);
+
+    store.setDefaultColor("bg", paper);
+    store.setDefaultColor("fg", COLOR_DEFAULT);
+    store.setDefaultColor("bg", COLOR_INHERIT);
+
+    expect(store.getState().plate.defaultColors).toMatchObject({
+      fg: getTheme("ink").defaultColors.fg,
+      bg: paper,
+    });
+    expect(plateTheme(store.getState().plate).defaultColors.bg).toBe(paper);
+  });
+
+  it("saves and reloads a theme whose paper is outside the palette", () => {
+    const store = setup();
+    const paper = directColor(0x27, 0x28, 0x22);
+    store.setDefaultColor("bg", paper);
+    store.saveTheme("Dusk");
+
+    const storage = new Map<string, string>();
+    const fake = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    } as unknown as Storage;
+    savePreferences(store.getState().prefs, fake);
+
+    expect(loadPreferences(fake).themes[0]!.defaultColors.bg).toBe(paper);
   });
 
   it("undoes a change to a default colour as a colour step", () => {
