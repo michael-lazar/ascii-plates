@@ -178,6 +178,14 @@ describe("DocumentPanel", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("ends the group with the broom, after the lettering", () => {
+    renderUI(<DocumentPanel />);
+    const group = screen.getByRole("group", { name: "Ground" });
+    const controls = group.querySelectorAll("button, input, select, textarea");
+
+    expect([...controls].at(-1)).toHaveAccessibleName("Erase outside the border");
+  });
+
   it("has no border colours or swap of its own", () => {
     renderUI(<DocumentPanel />);
 

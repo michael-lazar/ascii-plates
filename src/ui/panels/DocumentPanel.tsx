@@ -304,24 +304,6 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         {/*
-         * Art may be drawn over the border and out into the margin, which
-         * means it can land there by accident too. This is the broom.
-         */}
-        <div className="row">
-          <span className="row-label" />
-          <button
-            type="button"
-            className="grow"
-            title="Erase every layer's cells on the border and outside it"
-            onClick={() => {
-              store.clearMargin();
-            }}
-          >
-            Erase outside the border
-          </button>
-        </div>
-
-        {/*
          * Text only. The lettering is centred on the border, in the
          * ground's ink; the alignment buttons and the colour pickers that
          * used to sit under each block were choices the reference
@@ -354,6 +336,25 @@ export function DocumentPanel(): React.ReactElement {
               store.setTextBlock("caption", event.target.value);
             }}
           />
+        </div>
+
+        {/*
+         * Art may be drawn over the border and out into the margin, which
+         * means it can land there by accident too. This is the broom, last in the group: the
+         * one control here that acts on the art rather than setting the plate.
+         */}
+        <div className="row">
+          <span className="row-label" />
+          <button
+            type="button"
+            className="grow"
+            title="Erase every layer's cells on the border and outside it"
+            onClick={() => {
+              store.clearMargin();
+            }}
+          >
+            Erase outside the border
+          </button>
         </div>
       </fieldset>
       {pendingWidth === null ? null : (
