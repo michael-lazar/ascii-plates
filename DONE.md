@@ -6,6 +6,20 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The checker is drawn in square, cell-aligned squares.** It split
+  every cell into a 2x2, so its squares were tall half-cell rectangles
+  that shrank with the zoom to a pixel or two across, came out uneven
+  from snapping, and shimmered. Photoshop, GIMP and Krita fix the checker
+  to the screen instead; Aseprite's _Apply Zoom_ measures it in sprite
+  pixels but never in fractions of one. The checker here keeps to cells,
+  as Apply Zoom does with pixels: a square is a row tall and as many
+  columns as makes it square on screen, two for the usual cell, and
+  drops to half a row once that is at least 14px -- 156% at the default
+  font. A mockup also doubled the squares as the zoom went out, but
+  nobody zooms out that far, and big squares looked wrong against the
+  letters. The tone went from 11% to 6% to suit the larger squares. The
+  Transparent swatch keeps its diagonal stripe.
+
 - **Default is changed where it is used, and the Ground is the
   Background.** The ground's two colours were set in the Document panel,
   far from the Default buttons that paint with them and from the theme
