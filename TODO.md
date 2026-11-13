@@ -9,6 +9,8 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
+- Add preview tool (show/hide toggle on the left, pinned to the corner of the canvas window, can be dragged to make smaller or larger.)
+- When I select a skin color, it does not change the preview in the character panel, or the preview in the footer.
 
 ## Parked
 
