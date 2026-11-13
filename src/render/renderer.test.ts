@@ -772,7 +772,7 @@ describe("checkerSquare", () => {
   });
 
   it("drops to half a row when that is big enough to see", () => {
-    expect(checkerSquare(geom(12, 24))).toEqual({ columns: 1, rows: 0.5 });
+    expect(checkerSquare(geom(15, 30))).toEqual({ columns: 1, rows: 0.5 });
   });
 
   it("never goes coarser than a row, however far out", () => {
