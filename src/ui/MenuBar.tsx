@@ -355,7 +355,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
-        // The tool column's three switches, then Splines, which the Spline
+        // The tool column's four switches, then Splines, which the Spline
         // tool shows in any case, and Rulers, which have no button.
         {
           label: "Grid",
@@ -378,6 +378,14 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           checked: state.prefs.showReference,
           run: () => {
             store.toggleReference();
+          },
+        },
+        {
+          label: "Preview",
+          shortcut: `${ACCEL}+Shift+P`,
+          checked: state.prefs.showPreview,
+          run: () => {
+            store.togglePreview();
           },
         },
         {

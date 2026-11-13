@@ -1,0 +1,138 @@
+import { act, fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { canvasContexts } from "@/test/setup";
+import { renderUI } from "@/test/utils";
+import { PreviewWindow } from "@/ui/PreviewWindow";
+
+/** Let the window's next frame happen. */
+async function nextFrame(): Promise<void> {
+  await act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      }),
+  );
+}
+
+function open() {
+  const result = renderUI(<PreviewWindow />);
+  act(() => {
+    result.store.togglePreview();
+  });
+  return result;
+}
+
+describe("PreviewWindow", () => {
+  it("is shut until it is asked for", () => {
+    renderUI(<PreviewWindow />);
+    expect(screen.queryByRole("region", { name: "Preview" })).not.toBeInTheDocument();
+  });
+
+  it("opens when the switch is turned on", () => {
+    open();
+    expect(screen.getByRole("region", { name: "Preview" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "The plate as it will export" })).toBeInTheDocument();
+  });
+
+  it("shuts from its own title bar", async () => {
+    const { store, user } = open();
+    await user.click(screen.getByRole("button", { name: "Hide preview" }));
+    expect(store.getState().prefs.showPreview).toBe(false);
+    expect(screen.queryByRole("region", { name: "Preview" })).not.toBeInTheDocument();
+  });
+
+  it("draws the plate", async () => {
+    open();
+    await nextFrame();
+    const drawn = canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));
+    // The default plate's single-line border, drawn as it would export.
+    expect(drawn).toContain("─");
+  });
+
+  it("draws a line still being dragged, before it is let go", async () => {
+    const { store } = open();
+    act(() => {
+      store.setBrushChar("@");
+      store.set({
+        drag: { kind: "line", from: { x: 3, y: 3 }, to: { x: 6, y: 3 }, erasing: false },
+      });
+    });
+    await nextFrame();
+    const drawn = canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));
+    expect(drawn.filter((text) => text === "@")).toHaveLength(4);
+  });
+
+  describe("the right-click menu", () => {
+    function menu() {
+      fireEvent.contextMenu(screen.getByRole("region", { name: "Preview" }));
+      return screen.getByRole("menu", { name: "Preview" });
+    }
+
+    it("says which corner it is pinned to", () => {
+      open();
+      menu();
+      expect(screen.getByRole("menuitemradio", { name: "Bottom Right" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      expect(screen.getByRole("menuitemradio", { name: "Top Left" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+    });
+
+    it("pins it to another corner", async () => {
+      const { store, user } = open();
+      menu();
+      await user.click(screen.getByRole("menuitemradio", { name: "Top Left" }));
+      expect(store.getState().prefs.previewCorner).toBe("top-left");
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+
+    it("switches smooth scaling", async () => {
+      const { store, user } = open();
+      menu();
+      const smooth = screen.getByRole("menuitemcheckbox", { name: "Smooth Scaling" });
+      expect(smooth).toHaveAttribute("aria-checked", "true");
+      await user.click(smooth);
+      expect(store.getState().prefs.previewSmooth).toBe(false);
+    });
+
+    it("hides the window", async () => {
+      const { store, user } = open();
+      menu();
+      await user.click(screen.getByRole("menuitem", { name: "Hide Preview" }));
+      expect(store.getState().prefs.showPreview).toBe(false);
+    });
+
+    it("shuts on Escape, without the editor seeing the key", () => {
+      const { store } = open();
+      act(() => {
+        store.selectAll();
+      });
+      menu();
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(store.getState().selection).not.toBeNull();
+    });
+  });
+
+  it("offers only the two edges facing into the canvas to resize by", () => {
+    const { container, store } = open();
+    const edges = () =>
+      [...container.querySelectorAll(".preview-edge:not(.preview-edge-corner)")].map(
+        (edge) => edge.className,
+      );
+    expect(edges()).toEqual(["preview-edge preview-edge-left", "preview-edge preview-edge-top"]);
+
+    act(() => {
+      store.setPreviewCorner("top-left");
+    });
+    expect(edges()).toEqual([
+      "preview-edge preview-edge-right",
+      "preview-edge preview-edge-bottom",
+    ]);
+  });
+});

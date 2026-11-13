@@ -183,6 +183,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.toggleRulers();
             return;
+          case "p":
+            if (!event.shiftKey) return;
+            event.preventDefault();
+            store.togglePreview();
+            return;
           // Layer order, on the brackets every paint program uses for it.
           case "]":
           case "[": {

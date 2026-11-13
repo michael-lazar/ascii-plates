@@ -8,6 +8,8 @@ import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
 import { measureCell } from "@/render/metrics";
 import {
+  drawDragGlyphs,
+  drawDragPreview,
   drawSplines,
   drawToolCursor,
   type PreviewContext,
@@ -388,5 +390,62 @@ describe("drawToolCursor", () => {
     expect(ctx.columns()).toBe(2);
     expect(ctx.rows()).toBe(1);
     expect(ctx.glyphs).toBe(1);
+  });
+});
+
+describe("drawDragGlyphs", () => {
+  const ink = { char: "#", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
+  const inked = (): PreviewContext => ({ ...context(), cellFor: () => ink });
+  const line = { kind: "line", from: { x: 1, y: 1 }, to: { x: 5, y: 1 } } as const;
+
+  it("draws the glyphs a line in flight will set down", () => {
+    const ctx = new Recorder();
+    drawDragGlyphs(ctx, { ...line, erasing: false }, inked());
+    expect(ctx.glyphs).toBe(5);
+  });
+
+  it("draws none of the chrome the canvas shows round it", () => {
+    const ctx = new Recorder();
+    drawDragGlyphs(ctx, { ...line, erasing: false }, inked());
+    // The canvas's own preview strokes a dashed run through the cells.
+    expect(ctx.calls.filter((c) => c.op === "stroke")).toEqual([]);
+
+    const canvas = new Recorder();
+    drawDragPreview(canvas, { ...line, erasing: false }, inked());
+    expect(canvas.calls.some((c) => c.op === "stroke")).toBe(true);
+  });
+
+  it("draws the cells of a shape in flight", () => {
+    const ctx = new Recorder();
+    drawDragGlyphs(
+      ctx,
+      {
+        kind: "shape",
+        shape: "box",
+        from: { x: 1, y: 1 },
+        to: { x: 4, y: 3 },
+        square: false,
+        aspect: 1,
+        erasing: false,
+      },
+      inked(),
+    );
+    // A 4x3 outline: everything but the two cells in the middle.
+    expect(ctx.glyphs).toBe(10);
+  });
+
+  it("draws nothing for an erasing drag, or any other kind", () => {
+    const erasing = new Recorder();
+    drawDragGlyphs(erasing, { ...line, erasing: true }, inked());
+    expect(erasing.calls).toEqual([]);
+    expect(erasing.glyphs).toBe(0);
+
+    const marquee = new Recorder();
+    drawDragGlyphs(
+      marquee,
+      { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 3, y: 3 }, mode: "replace" },
+      inked(),
+    );
+    expect(marquee.calls).toEqual([]);
   });
 });

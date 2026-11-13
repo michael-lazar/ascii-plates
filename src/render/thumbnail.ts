@@ -1,0 +1,123 @@
+/**
+ * The preview window's picture.
+ *
+ * The plate as PNG export draws it -- no grid, no guides, no splines, no
+ * reference image, no selection -- then scaled down to the window. It is
+ * drawn at its real size first and shrunk afterwards, rather than drawn
+ * small, so that what the window shows is the exported picture made
+ * smaller: a glyph drawn at four pixels is the font's idea of a tiny
+ * glyph, which is not what a thumbnail of the file would look like.
+ *
+ * The one difference from an export is the checker. With the Background
+ * hidden a PNG is transparent there, and the window shows that the way
+ * the canvas does.
+ */
+
+import type { Grid } from "@/core/grid";
+import type { Plate } from "@/core/plate";
+import { plateTheme } from "@/core/plate";
+import type { CellMetrics, Viewport } from "@/render/metrics";
+import { type Canvas2D, renderScene } from "@/render/renderer";
+
+/**
+ * The longest side the full-size picture is drawn at, in device pixels.
+ * Past this a large plate is drawn smaller to begin with, which is still
+ * many times the size of any window it is going into.
+ */
+const MAX_SOURCE_SIDE = 4096;
+
+export interface ThumbnailInput {
+  plate: Plate;
+  /** The flattened plate, as the scene draws it. */
+  grid: Grid;
+  metrics: CellMetrics;
+  /** The picture's size in the window, in CSS pixels. */
+  width: number;
+  height: number;
+  /** Device pixels per CSS pixel. */
+  pixelRatio: number;
+  /** Smooth scaling, or nearest pixel. */
+  smooth: boolean;
+  /**
+   * Anything that belongs in the picture but is not in the layers yet --
+   * a block held by a move, the glyphs of a line still being dragged --
+   * drawn over the full-size picture at the zoom it was drawn at.
+   */
+  overlay?: (ctx: Canvas2D, viewport: Viewport) => void;
+}
+
+/**
+ * The zoom the full-size picture is drawn at.
+ *
+ * Actual size on this display, unless the window is showing the plate
+ * larger than that -- then the window's own size, so it is never scaled
+ * up -- and never so large that the picture runs past MAX_SOURCE_SIDE.
+ */
+export function sourceZoom(
+  plateWidth: number,
+  plateHeight: number,
+  width: number,
+  pixelRatio: number,
+): number {
+  const across = Math.max(1, plateWidth);
+  const scale = width / across;
+  const zoom = pixelRatio * Math.max(1, scale);
+  return Math.min(zoom, MAX_SOURCE_SIDE / Math.max(across, plateHeight, 1));
+}
+
+/**
+ * Draw the plate into a context sized for the window.
+ *
+ * `source` is a scratch canvas kept by the caller, so a redraw on every
+ * stroke does not allocate a new full-size canvas each time.
+ */
+export function renderThumbnail(
+  target: CanvasRenderingContext2D,
+  source: HTMLCanvasElement,
+  input: ThumbnailInput,
+): void {
+  const { plate, grid, metrics, pixelRatio } = input;
+  const plateWidth = grid.width * metrics.cellWidth;
+  const plateHeight = grid.height * metrics.cellHeight;
+  const zoom = sourceZoom(plateWidth, plateHeight, input.width, pixelRatio);
+
+  const sourceWidth = Math.max(1, Math.ceil(plateWidth * zoom));
+  const sourceHeight = Math.max(1, Math.ceil(plateHeight * zoom));
+  if (source.width !== sourceWidth) source.width = sourceWidth;
+  if (source.height !== sourceHeight) source.height = sourceHeight;
+  const ctx = source.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, sourceWidth, sourceHeight);
+
+  const viewport: Viewport = { zoom, offsetX: 0, offsetY: 0 };
+  renderScene(
+    ctx as unknown as Canvas2D,
+    {
+      grid,
+      theme: plateTheme(plate),
+      defaultColors: plate.defaultColors,
+      paper: plate.backgroundVisible,
+      checker: true,
+      metrics,
+      viewport,
+      selection: null,
+      cursor: null,
+      guideRect: null,
+      showGrid: false,
+      showCanvasEdge: false,
+      backdrop: null,
+    },
+    sourceWidth,
+    sourceHeight,
+  );
+  input.overlay?.(ctx as unknown as Canvas2D, viewport);
+
+  const width = target.canvas.width;
+  const height = target.canvas.height;
+  target.setTransform(1, 0, 0, 1, 0, 0);
+  target.clearRect(0, 0, width, height);
+  target.imageSmoothingEnabled = input.smooth;
+  if (input.smooth) target.imageSmoothingQuality = "high";
+  target.drawImage(source, 0, 0, width, height);
+}

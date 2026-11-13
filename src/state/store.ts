@@ -120,6 +120,7 @@ import {
 import { RULER_SIZE } from "@/render/rulers";
 import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
+import { clampPreviewWidth } from "@/state/previewWindow";
 import {
   type ApplyFlags,
   type DockTarget,
@@ -128,6 +129,7 @@ import {
   type PanelId,
   type Point,
   type Preferences,
+  type PreviewCorner,
   type StyleDef,
   type ToolId,
   type ViewRequest,
@@ -1484,6 +1486,27 @@ export class EditorStore {
 
   toggleReference(): void {
     this.updatePrefs({ showReference: !this.state.prefs.showReference });
+  }
+
+  togglePreview(): void {
+    this.updatePrefs({ showPreview: !this.state.prefs.showPreview });
+  }
+
+  /** Pin the preview to a corner, which also opens it if it was shut. */
+  setPreviewCorner(previewCorner: PreviewCorner): void {
+    this.updatePrefs({ previewCorner, showPreview: true });
+  }
+
+  /**
+   * Size the preview. Called once when a resize is let go rather than on
+   * every move of one, since each call writes the preferences out.
+   */
+  setPreviewWidth(width: number): void {
+    this.updatePrefs({ previewWidth: clampPreviewWidth(width) });
+  }
+
+  togglePreviewSmooth(): void {
+    this.updatePrefs({ previewSmooth: !this.state.prefs.previewSmooth });
   }
 
   /**

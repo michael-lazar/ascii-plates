@@ -321,6 +321,22 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showRulers).toBe(false);
     });
 
+    it("opens and shuts the preview on Shift+P", () => {
+      const { store } = setup();
+
+      expect(press("P", { ctrlKey: true, shiftKey: true })).toBe(false);
+      expect(store.getState().prefs.showPreview).toBe(true);
+      press("P", { ctrlKey: true, shiftKey: true });
+      expect(store.getState().prefs.showPreview).toBe(false);
+    });
+
+    it("leaves Cmd+P without Shift alone", () => {
+      const { store } = setup();
+
+      expect(press("p", { ctrlKey: true })).toBe(true);
+      expect(store.getState().prefs.showPreview).toBe(false);
+    });
+
     it("moves the active layer with the brackets", () => {
       const { store } = setup();
       store.addLayer();

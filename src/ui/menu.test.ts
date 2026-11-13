@@ -217,6 +217,16 @@ describe("menu state", () => {
     expect(reload?.accelerator).toBe("CmdOrCtrl+Shift+R");
   });
 
+  it("puts the preview on Cmd+Shift+P, since the function keys type characters", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showPreview: true } });
+    expect(find(template, "Preview")).toMatchObject({
+      type: "checkbox",
+      checked: true,
+      command: "togglePreview",
+      accelerator: "CmdOrCtrl+Shift+P",
+    });
+  });
+
   it("puts the styles in a Format menu after Edit, checked as the brush has them", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, italic: true } });
     const labels = template.map((m) => m.label);

@@ -16,7 +16,15 @@ import {
 import type { PasteMode } from "@/core/paint";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
 import { defaultPanelLayout, defaultPanelOrder, defaultPlacement, restack } from "@/state/panels";
-import { PANEL_IDS, type PanelId, type PanelLayout, type Preferences } from "@/state/types";
+import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
+import {
+  PANEL_IDS,
+  type PanelId,
+  type PanelLayout,
+  PREVIEW_CORNERS,
+  type Preferences,
+  type PreviewCorner,
+} from "@/state/types";
 
 const STORAGE_KEY = "ascii-plates.preferences.v1";
 
@@ -28,6 +36,10 @@ export function defaultPreferences(): Preferences {
     showSplines: true,
     showRulers: true,
     showReference: true,
+    showPreview: false,
+    previewCorner: "bottom-right",
+    previewWidth: DEFAULT_PREVIEW_WIDTH,
+    previewSmooth: true,
     hotkeySets: sets,
     activeHotkeySetId: sets[0]!.id,
     recentChars: [],
@@ -50,6 +62,18 @@ function asSkinTone(value: unknown): number | null {
     value < SKIN_TONES.length
     ? value
     : null;
+}
+
+function asPreviewCorner(value: unknown): PreviewCorner {
+  return (PREVIEW_CORNERS as readonly unknown[]).includes(value)
+    ? (value as PreviewCorner)
+    : "bottom-right";
+}
+
+function asPreviewWidth(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? clampPreviewWidth(value)
+    : DEFAULT_PREVIEW_WIDTH;
 }
 
 function isPanelId(value: unknown): value is PanelId {
@@ -177,6 +201,11 @@ export function loadPreferences(storage: Storage | null): Preferences {
     showRulers: typeof obj.showRulers === "boolean" ? obj.showRulers : defaults.showRulers,
     showReference:
       typeof obj.showReference === "boolean" ? obj.showReference : defaults.showReference,
+    showPreview: typeof obj.showPreview === "boolean" ? obj.showPreview : defaults.showPreview,
+    previewCorner: asPreviewCorner(obj.previewCorner),
+    previewWidth: asPreviewWidth(obj.previewWidth),
+    previewSmooth:
+      typeof obj.previewSmooth === "boolean" ? obj.previewSmooth : defaults.previewSmooth,
     hotkeySets,
     activeHotkeySetId: hotkeySets[Math.max(0, activeIndex)]?.id ?? hotkeySets[0]!.id,
     recentChars: Array.isArray(obj.recentChars)

@@ -47,6 +47,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showGuides: prefs.showGuides,
     showSplines: prefs.showSplines,
     showReference: prefs.showReference,
+    showPreview: prefs.showPreview,
     showRulers: prefs.showRulers,
     backgroundVisible: plate.backgroundVisible,
     pasteMode: prefs.pasteMode,
@@ -188,6 +189,7 @@ export function commandMap(
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),
     toggleReference: () => store.toggleReference(),
+    togglePreview: () => store.togglePreview(),
     toggleRulers: () => store.toggleRulers(),
 
     // help

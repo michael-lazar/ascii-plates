@@ -119,6 +119,7 @@ function groups(): Group[] {
         ["Space-drag, middle-drag", "Pan"],
         [`${ACCEL}+' / ${ACCEL}+;`, "Grid, guides"],
         [`${ACCEL}+R`, "Rulers"],
+        [`${ACCEL}+Shift+P`, "Preview"],
       ],
     },
     {

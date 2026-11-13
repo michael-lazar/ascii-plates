@@ -6,6 +6,24 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A preview window shows the plate as it will export.** Small, in a
+  corner of the canvas, with none of the grid, guides, splines or
+  reference image, and following the drawing as it happens: a stroke, a
+  line or shape still being dragged, and a block held by a move all show
+  before they are let go. It is drawn at full size and scaled down, so it
+  looks like the exported file made smaller; Smooth Scaling, in its
+  right-click menu, can be turned off for hard-edged glyphs. Aseprite's
+  Preview was the model. Unlike Aseprite, it always sits in a corner:
+  dragging the title moves it, and letting go settles it in the nearest
+  corner, which keeps it in place when the window or the sidebar changes
+  size. It resizes from the two edges facing into the canvas rather than
+  from a grip, which would have covered the close button when pinned
+  bottom left. Shown from a fourth switch under Grid, Guides and Reference,
+  the shrink arrow, and View > Preview on Cmd+Shift+P, since F7, which
+  Aseprite uses, types a character here. The same work replaced the drop
+  line for panels, a dithered groove that disappeared across a carried
+  panel's title, with a black line between two white ones. The preview's
+  edges and the corner it is about to snap to use the same line.
 - **The checker is drawn in square, cell-aligned squares.** It split
   every cell into a 2x2, so its squares were tall half-cell rectangles
   that shrank with the zoom to a pixel or two across, came out uneven

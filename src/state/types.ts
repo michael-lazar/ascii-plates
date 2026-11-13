@@ -373,6 +373,11 @@ export interface DockTarget {
   width: number;
 }
 
+export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+
+/** A corner of the canvas the preview window can be pinned to. */
+export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
+
 /** Preferences that outlive a document and are persisted. */
 export interface Preferences {
   showGrid: boolean;
@@ -394,6 +399,25 @@ export interface Preferences {
    * moves a thing has to show the thing.
    */
   showReference: boolean;
+  /**
+   * Whether the preview window is open: the plate as it would export,
+   * small, in a corner of the canvas.
+   */
+  showPreview: boolean;
+  /** The corner of the canvas the preview is pinned to. */
+  previewCorner: PreviewCorner;
+  /**
+   * The width the preview was last sized to, in CSS pixels. Its height
+   * follows from the plate, and both give way when the canvas is smaller.
+   */
+  previewWidth: number;
+  /**
+   * Whether the preview is scaled down smoothly or by nearest pixel.
+   *
+   * Smooth reads like a thumbnail; nearest keeps every glyph's edge hard
+   * but shimmers at scales that are not whole fractions.
+   */
+  previewSmooth: boolean;
   hotkeySets: HotkeySet[];
   activeHotkeySetId: string;
   recentChars: string[];

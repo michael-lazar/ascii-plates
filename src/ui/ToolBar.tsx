@@ -16,12 +16,15 @@ import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
  *
  * The reference image is here even though its tool shows it too, because
  * it is the one thing on the list that gets switched off and on again
- * while drawing: hidden to see the lines alone, back to check them.
+ * while drawing: hidden to see the lines alone, back to check them. The
+ * preview is here for the same reason: opened to check how the plate
+ * reads at a glance, and shut again when it is in the way.
  */
 const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }> = [
   { id: "grid", name: "Grid", hint: "Show the cell grid" },
   { id: "guides", name: "Guides", hint: "Show where the border sits while no rule is drawn" },
   { id: "reference", name: "Reference image", hint: "Show the picture being traced from" },
+  { id: "preview", name: "Preview", hint: "Show the plate as it will export, small, in a corner" },
 ];
 
 /**
@@ -60,11 +63,13 @@ export function ToolBar(): React.ReactElement {
     grid: prefs.showGrid,
     guides: prefs.showGuides,
     reference: prefs.showReference,
+    preview: prefs.showPreview,
   };
   const toggle: Record<ViewToggle, () => void> = {
     grid: () => store.toggleGrid(),
     guides: () => store.toggleGuides(),
     reference: () => store.toggleReference(),
+    preview: () => store.togglePreview(),
   };
 
   return (

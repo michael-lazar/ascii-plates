@@ -578,9 +578,10 @@ export const STYLE_ICON: Record<StyleId, React.ReactElement> = Object.fromEntrie
  *
  * Grid versus Guides, resolved on mass: the grid is lines right across
  * the sheet, the guide is one dashed rectangle inside it. The reference
- * switch is the third of the family, and the one with a picture on it.
+ * switch is the third of the family, and the one with a picture on it;
+ * the preview switch is the fourth.
  */
-export type ViewToggle = "grid" | "guides" | "reference";
+export type ViewToggle = "grid" | "guides" | "reference" | "preview";
 
 const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
   /** A sheet ruled into cells: two verticals and two horizontals. */
@@ -640,6 +641,33 @@ const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
     ".KDDDDDDDDDDDDK.",
     ".KDDDDDDDDDDDDK.",
     ".KDDDDDDDDDDDDK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * The sheet with an arrow down to a small copy of itself, for the
+   * preview window: the plate, shrunk.
+   *
+   * Preview versus Reference, resolved on orientation: the only diagonal
+   * in the family, where Reference is a mass across its foot. A window
+   * in the corner of the sheet was the other candidate, and under a
+   * squint it was a sheet with something dark low down, as Reference is.
+   */
+  preview: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLDLLLLLLLLLLK.",
+    ".KLLDLLDLLLLLLK.",
+    ".KLLLDLDLLLLLLK.",
+    ".KLLLLDDLLLLLLK.",
+    ".KLLDDDDLLLLLLK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KLLLLLLLKKKKLK.",
+    ".KLLLLLLLKDDKLK.",
+    ".KLLLLLLLKDDKLK.",
+    ".KLLLLLLLKKKKLK.",
+    ".KLLLLLLLLLLLLK.",
     ".KKKKKKKKKKKKKK.",
     "................",
   ],

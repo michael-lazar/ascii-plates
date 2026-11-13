@@ -32,6 +32,7 @@ import {
 import { type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
+import { PreviewWindow } from "@/ui/PreviewWindow";
 import { useReferenceImage } from "@/ui/reference";
 
 /** Wheel delta that corresponds to one doubling of zoom. */
@@ -738,6 +739,7 @@ export function CanvasView(): React.ReactElement {
           <canvas ref={leftRulerRef} className="ruler ruler-left" />
         </>
       ) : null}
+      <PreviewWindow />
     </div>
   );
 }

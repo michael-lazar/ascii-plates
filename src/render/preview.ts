@@ -489,6 +489,55 @@ export function drawStampPreview(
   ctx.restore();
 }
 
+/**
+ * The cells a line or shape drag would write, or null for any other drag.
+ *
+ * Only what lands on the plate: the rest of a shape this big is off the
+ * sheet, and the dashed outline is what shows where it runs.
+ */
+function dragCells(drag: DragState, context: PreviewContext): Point[] | null {
+  if (drag.kind === "line") return strokeCells(drag.from, drag.to, context.nib);
+  if (drag.kind !== "shape") return null;
+  const { plate } = context.paint;
+  const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
+  return shapeStrokePoints(drag.shape, context.shapeStyle, rect, context.nib, {
+    x: 0,
+    y: 0,
+    width: plate.width,
+    height: plate.height,
+  });
+}
+
+/** The glyphs a run of cells would be written with, where they will land. */
+function drawRunGlyphs(ctx: Canvas2D, points: Point[], context: PreviewContext): void {
+  applyGlyphFont(ctx, context.metrics, context.viewport);
+  for (const spot of runPositions(context.paint, points, context.cellFor)) {
+    drawCell(ctx, spot.cell, spot.x, spot.y, context);
+  }
+}
+
+/**
+ * What a line or shape drag will set down, and none of the chrome round it.
+ *
+ * For the preview window, which shows the plate as it will be rather
+ * than the gesture making it: the glyphs a drag in flight would write,
+ * but no dashed outline and no wash. An erasing drag draws nothing, since
+ * what it leaves is the absence the scene under it already shows once
+ * the drag is let go -- and a wash of where it will be is editor chrome.
+ */
+export function drawDragGlyphs(
+  ctx: Canvas2D,
+  drag: DragState | null,
+  context: PreviewContext,
+): void {
+  if (!drag || (drag.kind !== "line" && drag.kind !== "shape") || drag.erasing) return;
+  const points = dragCells(drag, context);
+  if (!points) return;
+  ctx.save();
+  drawRunGlyphs(ctx, points, context);
+  ctx.restore();
+}
+
 export function drawDragPreview(
   ctx: Canvas2D,
   drag: DragState | null,
@@ -507,7 +556,7 @@ export function drawDragPreview(
       break;
 
     case "line": {
-      const points = strokeCells(drag.from, drag.to, context.nib);
+      const points = dragCells(drag, context)!;
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
@@ -519,10 +568,7 @@ export function drawDragPreview(
       } else {
         // The glyphs themselves, in the positions they will land, so the
         // stroke is judged on how it reads rather than on a wash.
-        applyGlyphFont(ctx, metrics, viewport);
-        for (const spot of runPositions(context.paint, points, context.cellFor)) {
-          drawCell(ctx, spot.cell, spot.x, spot.y, context);
-        }
+        drawRunGlyphs(ctx, points, context);
       }
 
       // A dashed run through the cell centres, so the true path of a
@@ -540,16 +586,8 @@ export function drawDragPreview(
     }
 
     case "shape": {
-      const { plate } = context.paint;
       const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
-      // Only what lands on the plate: the rest of a shape this big is off
-      // the sheet, and the dashed outline is what shows where it runs.
-      const points = shapeStrokePoints(drag.shape, context.shapeStyle, rect, context.nib, {
-        x: 0,
-        y: 0,
-        width: plate.width,
-        height: plate.height,
-      });
+      const points = dragCells(drag, context)!;
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
@@ -559,10 +597,7 @@ export function drawDragPreview(
           ctx.fillRect(box.x, box.y, box.w, box.h);
         }
       } else {
-        applyGlyphFont(ctx, metrics, viewport);
-        for (const spot of runPositions(context.paint, points, context.cellFor)) {
-          drawCell(ctx, spot.cell, spot.x, spot.y, context);
-        }
+        drawRunGlyphs(ctx, points, context);
       }
 
       // The shape the drag is describing, dashed, the way the line tool
