@@ -6,6 +6,11 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Floating title bars are grey.** A loose panel's title, and the
+  preview window's, were the highlight's navy, which is how the era
+  marked a window. Over the canvas that was the loudest thing on screen
+  and said nothing the hard shadow and the dock button did not already
+  say, so they now use the same grey as a docked panel's title.
 - **A preview window shows the plate as it will export.** Small, in a
   corner of the canvas, with none of the grid, guides, splines or
   reference image, and following the drawing as it happens: a stroke, a

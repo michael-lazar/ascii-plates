@@ -674,8 +674,8 @@ legend {
  * where a dragged panel would land in the column, where the preview would
  * settle, and which of the preview's edges is under the pointer. Black
  * between two white lines, the keyline the icons are drawn with, so it
- * reads on whatever it crosses -- the grey of the column, the navy of a
- * title bar, the plate itself.
+ * reads on whatever it crosses -- the grey of the column, a carried
+ * panel's title, the plate itself.
  *
  * It replaced an etched groove round the scrollbar's dither, drawn in the
  * chrome's own language so as not to shout. That was the trouble with it:
@@ -733,19 +733,14 @@ legend {
 }
 
 /*
- * A loose panel's title bar, in the highlight colour.
+ * A loose panel's title bar is the same grey as a docked one's.
  *
- * One of the few places colour is spent here, and it is doing the work
- * this chrome has always had it do: a bar in the highlight is what the
- * era meant by a window, as against a heading inside one. Five grey
- * title bars in the column and one navy over the canvas is the whole
- * distinction, read without looking for it.
+ * It was the highlight's navy, which is what the era meant by a window,
+ * as against a heading inside one. Over the canvas it was the loudest
+ * thing on screen and said nothing the panel did not already say: the
+ * hard shadow and the dock button tell a loose panel from a docked one,
+ * and where it is tells the rest.
  */
-.panel-floating .panel-title {
-  background: var(--highlight);
-  color: var(--highlight-text);
-  border-bottom-color: var(--chrome-dark);
-}
 
 .row {
   display: flex;
@@ -2161,8 +2156,8 @@ input.color-number {
 }
 
 /*
- * A window in the era's sense: a raised frame, a title in the highlight
- * and a hard offset shadow, as a floating panel has. The frame is the
+ * A window in the era's sense: a raised frame, a grey title bar and a
+ * hard offset shadow, as a floating panel has. The frame is the
  * bevel and three pixels inside it, which is where the edges that resize
  * it live.
  */
@@ -2183,9 +2178,6 @@ input.color-number {
 
 .preview-window .preview-title {
   flex: none;
-  background: var(--highlight);
-  color: var(--highlight-text);
-  border-bottom: 0;
 }
 
 .preview-window .panel-grip {
