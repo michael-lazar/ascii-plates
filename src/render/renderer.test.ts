@@ -260,14 +260,14 @@ describe("renderScene without the paper", () => {
   it("halves the checker's squares once they are big enough to see", () => {
     const fills = render(bare(), {
       paper: false,
-      viewport: { zoom: 2, offsetX: 0, offsetY: 0 },
+      viewport: { zoom: 3, offsetX: 0, offsetY: 0 },
     }).ops("fillRect");
-    // Half a 20px cell each, two darker quarters to every cell.
+    // Half a 30px cell each, two darker quarters to every cell.
     const tone = fills[1]!.style;
     const squares = fills.filter((c) => c.style === tone);
     expect(squares).toHaveLength(6);
-    expect(squares[0]!.args).toEqual([10, 0, 10, 10]);
-    expect(squares[3]!.args).toEqual([0, 10, 10, 10]);
+    expect(squares[0]!.args).toEqual([15, 0, 15, 15]);
+    expect(squares[3]!.args).toEqual([0, 15, 15, 15]);
   });
 
   it("still paints a cell's own background over the checker", () => {
@@ -768,11 +768,11 @@ describe("checkerSquare", () => {
   });
 
   it("is a row tall and square on screen, so two columns of a tall cell", () => {
-    expect(checkerSquare(geom(8, 14))).toEqual({ columns: 2, rows: 1 });
+    expect(checkerSquare(geom(10, 20))).toEqual({ columns: 2, rows: 1 });
   });
 
   it("drops to half a row when that is big enough to see", () => {
-    expect(checkerSquare(geom(10, 20))).toEqual({ columns: 1, rows: 0.5 });
+    expect(checkerSquare(geom(12, 24))).toEqual({ columns: 1, rows: 0.5 });
   });
 
   it("never goes coarser than a row, however far out", () => {

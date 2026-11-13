@@ -457,7 +457,7 @@ function drawChecker(
  * before it is drawn at the coarser of its two sizes. Any finer and the
  * squares are a pixel or two across, uneven from snapping, and shimmer.
  */
-const CHECKER_MIN_SQUARE = 8;
+const CHECKER_MIN_SQUARE = 11;
 
 /**
  * The size of one checker square, in cells.

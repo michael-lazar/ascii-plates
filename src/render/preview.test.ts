@@ -281,13 +281,13 @@ describe("drawSplines", () => {
  * Background that is the checker, not the paper the checker stands in for.
  */
 describe("drawToolCursor backgrounds", () => {
-  function ghost(bg: number, underBg: number): Recorder {
+  function ghost(bg: number, underBg: number, x = 2, y = 1): Recorder {
     const ctx = new Recorder();
     const cell: Cell = { char: "a", fg: 1, bg };
     const under: Cell = { char: "", fg: COLOR_INHERIT, bg: underBg };
     const cursor: ToolCursor = {
-      x: 2,
-      y: 1,
+      x,
+      y,
       span: 1,
       cell,
       nib: SINGLE_CELL,
@@ -328,12 +328,13 @@ describe("drawToolCursor backgrounds", () => {
   it("draws the checker under a cell that stays transparent", () => {
     const theme = getTheme("ink");
     const paper = theme.palette[theme.defaultColors.bg]!;
-    const fills = ghost(COLOR_INHERIT, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
-    // The paper tone across the cell, then the checker's darker tone over
-    // whatever of the cell falls on a dark square.
-    expect(fills.length).toBeGreaterThan(1);
-    expect(fills[0]!.style).toBe(paper);
-    for (const fill of fills.slice(1)) expect(fill.style).toBe(checkerTone(paper));
+    const fills = (x: number, y: number) =>
+      ghost(COLOR_INHERIT, COLOR_INHERIT, x, y).calls.filter((c) => c.op === "fillRect");
+    // The paper tone across the cell, then the darker tone where the cell
+    // falls on a dark square: a row tall at this zoom, so the corner cell
+    // is all light and the one below it all dark.
+    expect(fills(0, 0).map((c) => c.style)).toEqual([paper]);
+    expect(fills(0, 1).map((c) => c.style)).toEqual([paper, checkerTone(paper)]);
   });
 });
 
