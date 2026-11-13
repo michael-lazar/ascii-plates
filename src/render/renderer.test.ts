@@ -17,6 +17,7 @@ import {
   CARET_WIDTH,
   type Canvas2D,
   CHROME,
+  checkerSquare,
   type RenderScene,
   renderScene,
   visibleRange,
@@ -247,15 +248,26 @@ describe("renderScene without the paper", () => {
 
   it("draws a checker in two tones of the paper where nothing has a background", () => {
     const fills = render(bare(), { paper: false }).ops("fillRect");
-    // The paper tone across the visible range, then two quarter-cell
-    // squares in the other tone for each of the three cells.
+    // The paper tone across the visible range, then the darker squares:
+    // at 10px a half cell is too small, so a square is a whole cell, and
+    // of the three only the middle one is dark.
     expect(fills[0]!.style).toBe(PAPER);
-    const tones = new Set(fills.slice(1, 7).map((c) => c.style));
-    expect(tones.size).toBe(1);
-    expect(tones.has(PAPER)).toBe(false);
-    // Half a cell each: 5 by 5 at this metric.
-    expect(fills[1]!.args).toEqual([0, 0, 5, 5]);
-    expect(fills[2]!.args).toEqual([5, 5, 5, 5]);
+    expect(fills[1]!.style).not.toBe(PAPER);
+    expect(fills[1]!.args).toEqual([10, 0, 10, 10]);
+    expect(fills[2]!.style).toBe(THEME.palette[2]);
+  });
+
+  it("halves the checker's squares once they are big enough to see", () => {
+    const fills = render(bare(), {
+      paper: false,
+      viewport: { zoom: 2, offsetX: 0, offsetY: 0 },
+    }).ops("fillRect");
+    // Half a 20px cell each, two darker quarters to every cell.
+    const tone = fills[1]!.style;
+    const squares = fills.filter((c) => c.style === tone);
+    expect(squares).toHaveLength(6);
+    expect(squares[0]!.args).toEqual([10, 0, 10, 10]);
+    expect(squares[3]!.args).toEqual([0, 10, 10, 10]);
   });
 
   it("still paints a cell's own background over the checker", () => {
@@ -743,5 +755,31 @@ describe("renderScene seams", () => {
     // the boundary between them had to be rounded to.
     const covered = fills[0]!.args[3]! + fills[1]!.args[3]!;
     expect(Math.abs(covered - ODD.cellHeight)).toBeLessThanOrEqual(1 / 2);
+  });
+});
+
+describe("checkerSquare", () => {
+  const geom = (width: number, height: number) => ({
+    offsetX: 0,
+    offsetY: 0,
+    width,
+    height,
+    ratio: 1,
+  });
+
+  it("is a row tall and square on screen, so two columns of a tall cell", () => {
+    expect(checkerSquare(geom(8, 14))).toEqual({ columns: 2, rows: 1 });
+  });
+
+  it("drops to half a row when that is big enough to see", () => {
+    expect(checkerSquare(geom(10, 20))).toEqual({ columns: 1, rows: 0.5 });
+  });
+
+  it("never goes coarser than a row, however far out", () => {
+    expect(checkerSquare(geom(1, 2))).toEqual({ columns: 2, rows: 1 });
+  });
+
+  it("is one column of a square cell", () => {
+    expect(checkerSquare(geom(10, 10))).toEqual({ columns: 1, rows: 1 });
   });
 });

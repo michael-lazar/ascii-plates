@@ -430,13 +430,12 @@ function drawBackgrounds(
 /**
  * The checker that stands in for the paper when the Background is hidden.
  *
- * Two tones of the paper, half a cell per square, so every cell carries
- * a 2x2 of them and the pattern is a fact about cells rather than a
- * texture laid over them: it cannot crawl under a zoom, and it lands on
- * the same boundaries the grid lines do. Drawn under the backgrounds and
- * the glyphs, so a glyph with no background reads as ink on checker and a
- * background with no glyph reads as a flat cell -- one mark covers both
- * kinds of transparency.
+ * Two tones of the paper in squares measured in cells, so the pattern is a
+ * fact about cells rather than a texture laid over them: it cannot crawl
+ * under a zoom, and its edges land on the same boundaries the grid lines
+ * do. Drawn under the backgrounds and the glyphs, so a glyph with no
+ * background reads as ink on checker and a background with no glyph reads
+ * as a flat cell -- one mark covers both kinds of transparency.
  */
 function drawChecker(
   ctx: Canvas2D,
@@ -450,23 +449,53 @@ function drawChecker(
   ctx.fillRect(left, top, width, height);
 
   ctx.fillStyle = checkerTone(paper);
-  for (let y = range.y0; y <= range.y1; y++) {
-    for (let x = range.x0; x <= range.x1; x++) fillCheckerSquares(ctx, x, y, geom);
-  }
+  fillCheckerSquares(ctx, range.x0, range.y0, range.x1 + 1, range.y1 + 1, geom);
 }
 
 /**
- * The two darker quarters of one cell's checker. The fill style is the
- * caller's: the whole-range pass sets it once, and a preview setting it
- * per cell is drawing a handful.
+ * The smallest a checker square may be on screen, in the context's units,
+ * before it is drawn at the coarser of its two sizes. Any finer and the
+ * squares are a pixel or two across, uneven from snapping, and shimmer.
  */
-function fillCheckerSquares(ctx: Canvas2D, x: number, y: number, geom: CellGeometry): void {
-  const [upperTop, upperHeight] = snapY(geom, y, y + 0.5);
-  const [lowerTop, lowerHeight] = snapY(geom, y + 0.5, y + 1);
-  const [leftX, leftW] = snapX(geom, x, x + 0.5);
-  const [rightX, rightW] = snapX(geom, x + 0.5, x + 1);
-  ctx.fillRect(leftX, upperTop, leftW, upperHeight);
-  ctx.fillRect(rightX, lowerTop, rightW, lowerHeight);
+const CHECKER_MIN_SQUARE = 8;
+
+/**
+ * The size of one checker square, in cells.
+ *
+ * Square on screen rather than in cells: a row's height across, as many
+ * columns as that takes -- two, for the usual tall cell. Half a row when
+ * that is big enough to see, a whole row when it is not. Both are whole
+ * halves of a cell, so every edge is a cell edge or a cell's middle.
+ */
+export function checkerSquare(geom: CellGeometry): { columns: number; rows: number } {
+  const aspect = Math.max(1, Math.round(geom.height / geom.width));
+  const rows = geom.height / 2 >= CHECKER_MIN_SQUARE ? 0.5 : 1;
+  return { columns: rows * aspect, rows };
+}
+
+/**
+ * The darker squares of the checker over a span of cells, cut to that
+ * span. The squares are counted from the plate's corner rather than the
+ * span's, so a span drawn on its own lines up with the rest. The fill
+ * style is the caller's.
+ */
+function fillCheckerSquares(
+  ctx: Canvas2D,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  geom: CellGeometry,
+): void {
+  const { columns, rows } = checkerSquare(geom);
+  for (let b = Math.floor(y0 / rows); b * rows < y1; b++) {
+    const [top, height] = snapY(geom, Math.max(y0, b * rows), Math.min(y1, (b + 1) * rows));
+    for (let a = Math.floor(x0 / columns); a * columns < x1; a++) {
+      if ((a + b) % 2 === 0) continue;
+      const [left, width] = snapX(geom, Math.max(x0, a * columns), Math.min(x1, (a + 1) * columns));
+      ctx.fillRect(left, top, width, height);
+    }
+  }
 }
 
 /**
@@ -487,7 +516,7 @@ export function fillCheckerCell(
   ctx.fillStyle = paper;
   ctx.fillRect(left, top, width, height);
   ctx.fillStyle = checkerTone(paper);
-  fillCheckerSquares(ctx, x, y, geom);
+  fillCheckerSquares(ctx, x, y, x + 1, y + 1, geom);
 }
 
 /**

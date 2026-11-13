@@ -199,6 +199,6 @@ export function checkerTone(paper: string): string {
   const rgb = hexToRgb(paper);
   const luma = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
   const toward = luma > 0.5 ? 0 : 255;
-  const amount = 0.11;
+  const amount = 0.06;
   return toHex(rgb.map((c) => c + (toward - c) * amount));
 }

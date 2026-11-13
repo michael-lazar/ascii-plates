@@ -329,11 +329,11 @@ describe("drawToolCursor backgrounds", () => {
     const theme = getTheme("ink");
     const paper = theme.palette[theme.defaultColors.bg]!;
     const fills = ghost(COLOR_INHERIT, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
-    // The paper tone across the cell, then the two darker quarters.
-    expect(fills).toHaveLength(3);
+    // The paper tone across the cell, then the checker's darker tone over
+    // whatever of the cell falls on a dark square.
+    expect(fills.length).toBeGreaterThan(1);
     expect(fills[0]!.style).toBe(paper);
-    expect(fills[1]!.style).toBe(checkerTone(paper));
-    expect(fills[2]!.style).toBe(checkerTone(paper));
+    for (const fill of fills.slice(1)) expect(fill.style).toBe(checkerTone(paper));
   });
 });
 
