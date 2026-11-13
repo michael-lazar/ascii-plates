@@ -15,6 +15,7 @@ import {
   codePointLabel,
   compareByCodePoint,
   loadCatalog,
+  retone,
   SKIN_TONES,
   type SkinTone,
   searchCatalog,
@@ -678,7 +679,11 @@ export function CharacterPanel(): React.ReactElement {
           value={tone === null ? "" : String(tone)}
           onChange={(event) => {
             const value = event.target.value;
-            store.setSkinTone(value === "" ? null : Number(value));
+            const next = value === "" ? null : Number(value);
+            store.setSkinTone(next);
+            // The brush follows, if it holds an emoji that takes a tone:
+            // otherwise it goes on drawing one the picker no longer shows.
+            if (catalog) store.setBrushChar(retone(catalog, brush.char, next));
           }}
         >
           <option value="">{SKIN_TONE_SAMPLE} Default</option>

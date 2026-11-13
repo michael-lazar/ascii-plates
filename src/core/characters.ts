@@ -127,6 +127,31 @@ export function characterNames(catalog: CharacterCatalog): Map<string, string> {
 
 const nameIndexes = new WeakMap<CharacterCatalog, Map<string, string>>();
 
+/**
+ * A character in another skin tone: the same emoji, toned as asked.
+ *
+ * For the brush, which holds whichever tone was showing when it was picked
+ * and would otherwise go on drawing it after the picker has moved on. The
+ * character may be in any tone, the default included. One that takes no
+ * tone comes back as it is.
+ */
+export function retone(catalog: CharacterCatalog, char: string, tone: SkinTone): string {
+  let toned = tonedIndexes.get(catalog);
+  if (!toned) {
+    toned = new Map<string, CharEntry>();
+    for (const entry of catalog.entries) {
+      if (!entry.tones) continue;
+      toned.set(entry.char, entry);
+      for (const variant of entry.tones) toned.set(variant, entry);
+    }
+    tonedIndexes.set(catalog, toned);
+  }
+  const entry = toned.get(char);
+  return entry ? withSkinTone(entry, tone).char : char;
+}
+
+const tonedIndexes = new WeakMap<CharacterCatalog, Map<string, CharEntry>>();
+
 /** Recognise a query that names a code point directly. */
 export function parseCodePointQuery(query: string): string | null {
   const match = /^(?:u\+|0x|\\u)?([0-9a-f]{2,6})$/i.exec(query.trim());

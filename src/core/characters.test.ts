@@ -6,6 +6,7 @@ import {
   MAX_RECENT_CHARS,
   parseCodePointQuery,
   pushRecent,
+  retone,
   SKIN_TONES,
   searchCatalog,
   withSkinTone,
@@ -219,6 +220,25 @@ describe("withSkinTone", () => {
 
   it("names the five tones Unicode does", () => {
     expect(SKIN_TONES).toEqual(["Light", "Medium-light", "Medium", "Medium-dark", "Dark"]);
+  });
+});
+
+describe("retone", () => {
+  it("tones a default emoji", () => {
+    expect(retone(catalog, "👋", 2)).toBe("👋🏽");
+  });
+
+  it("moves a toned emoji to another tone", () => {
+    expect(retone(catalog, "👋🏻", 4)).toBe("👋🏿");
+  });
+
+  it("takes a toned emoji back to the default", () => {
+    expect(retone(catalog, "👋🏾", null)).toBe("👋");
+  });
+
+  it("leaves a character that takes no tone alone", () => {
+    expect(retone(catalog, "─", 2)).toBe("─");
+    expect(retone(catalog, "🌊", 2)).toBe("🌊");
   });
 });
 

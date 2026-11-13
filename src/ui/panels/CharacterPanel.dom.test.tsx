@@ -358,6 +358,30 @@ describe("CharacterPanel", () => {
         expect(cells()).toContain("🌊");
       });
     });
+
+    it("tones the brush's emoji along with the grid", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.chooseBrushChar("👋");
+
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "2");
+      expect(store.getState().brush.char).toBe("👋🏽");
+      expect(document.querySelector("[data-selection-glyph]")).toHaveTextContent("👋🏽");
+
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "");
+      expect(store.getState().brush.char).toBe("👋");
+    });
+
+    it("leaves a brush that takes no tone as it is", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.chooseBrushChar("─");
+      store.setTool("erase");
+
+      await user.selectOptions(screen.getByLabelText("Skin tone"), "2");
+      expect(store.getState().brush.char).toBe("─");
+      expect(store.getState().tool).toBe("erase");
+    });
   });
 
   describe("the selection line", () => {
