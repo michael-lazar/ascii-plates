@@ -423,12 +423,11 @@ describe("ToolOptions", () => {
         store.setTool(tool);
         expect(screen.getByRole("group", { name: caption })).toBeInTheDocument();
       }
-      store.setTool("spline");
-      expect(
-        within(screen.getByRole("group", { name: "View" })).getByRole("button", {
-          name: "Show all",
-        }),
-      ).toBeInTheDocument();
+      for (const tool of ["spline", "reference"] as const) {
+        store.setTool(tool);
+        const view = within(screen.getByRole("group", { name: "View" }));
+        expect(view.getAllByRole("button").map((b) => b.textContent)).toEqual(["Show", "Hide"]);
+      }
     });
   });
 });
@@ -469,11 +468,18 @@ describe("the spline bar", () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
 
-    const toggle = screen.getByRole("button", { name: "Show all" });
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const show = screen.getByRole("button", { name: "Show" });
+    const hide = screen.getByRole("button", { name: "Hide" });
+    expect(show).toHaveAttribute("aria-pressed", "true");
+    expect(hide).toHaveAttribute("aria-pressed", "false");
 
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await user.click(hide);
+    expect(show).toHaveAttribute("aria-pressed", "false");
+    expect(hide).toHaveAttribute("aria-pressed", "true");
+    expect(store.getState().prefs.showSplines).toBe(false);
+
+    // Hide again is not a toggle: it stays hidden.
+    await user.click(hide);
     expect(store.getState().prefs.showSplines).toBe(false);
 
     // And picking the tool up again turns them back on, because a tool
@@ -502,7 +508,7 @@ describe("the spline bar", () => {
   it("keeps its controls away from every other tool", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("brush");
-    expect(screen.queryByRole("button", { name: "Show all" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Straight" })).toBeNull();
   });
 });
@@ -515,7 +521,7 @@ describe("the reference bar", () => {
     store.setTool("reference");
 
     expect(screen.getByRole("button", { name: "Load…" })).toBeEnabled();
-    for (const name of ["Reset", "Remove"]) {
+    for (const name of ["Reset", "Remove", "Show", "Hide"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
@@ -531,6 +537,22 @@ describe("the reference bar", () => {
 
     fireEvent.change(slider, { target: { value: "65" } });
     expect(store.getState().plate.reference!.opacity).toBe(0.65);
+  });
+
+  it("shows and hides the picture from the View switch", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+
+    const show = screen.getByRole("button", { name: "Show" });
+    const hide = screen.getByRole("button", { name: "Hide" });
+    expect(show).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(hide);
+    expect(hide).toHaveAttribute("aria-pressed", "true");
+    expect(store.getState().prefs.showReference).toBe(false);
+
+    await user.click(show);
+    expect(store.getState().prefs.showReference).toBe(true);
   });
 
   it("takes the picture off the plate", async () => {

@@ -353,6 +353,29 @@ export function ToolOptions(): React.ReactElement {
    */
   const pastes = tool === "stamp" || tool === "select" || tool === "lasso";
   const commands = COMMANDS[tool];
+  /*
+   * What the tool's View switch shows and hides: the thing the tool
+   * edits. The reference image's is idle until there is a picture, as
+   * its opacity is.
+   */
+  const view =
+    tool === "spline"
+      ? {
+          shown: prefs.showSplines,
+          disabled: false,
+          showHint: "Show every guide on the plate, under every tool",
+          hideHint: "Hide every guide on the plate, under every tool",
+          toggle: () => store.toggleSplines(),
+        }
+      : tool === "reference"
+        ? {
+            shown: prefs.showReference,
+            disabled: plate.reference === null,
+            showHint: "Show the picture being traced from, under every tool",
+            hideHint: "Hide the picture being traced from, under every tool",
+            toggle: () => store.toggleReference(),
+          }
+        : null;
 
   return (
     <div className="tool-options">
@@ -506,33 +529,41 @@ export function ToolOptions(): React.ReactElement {
         </>
       ) : null}
 
-      {tool === "spline" ? (
+      {view ? (
         <>
           <Separator />
           {/*
            * The one switch here that is about seeing rather than drawing.
            *
            * It belongs on this bar because this is the tool whose work it
-           * is about -- and it is a toggle rather than a command, because
-           * it says what the canvas is showing rather than doing anything
-           * to the plate. The same switch as View > Show Splines; there
-           * is only one of it.
+           * is about -- and it is Show and Hide rather than a command,
+           * because it says what the canvas is showing rather than doing
+           * anything to the plate. The same switch as the one in the View
+           * menu; there is only one of it. Picking the tool up shows the
+           * thing again, so Hide is for a look without it before moving on.
            */}
           <span className="tool-options-label" id="view-label">
             View
           </span>
           <fieldset className="tool-options-group" aria-labelledby="view-label">
-            <button
-              type="button"
-              className="tool-options-button"
-              aria-pressed={prefs.showSplines}
-              title="Show every guide on the plate, under every tool"
-              onClick={() => {
-                store.toggleSplines();
-              }}
-            >
-              Show all
-            </button>
+            {[
+              { shown: true, name: "Show", hint: view.showHint },
+              { shown: false, name: "Hide", hint: view.hideHint },
+            ].map((option) => (
+              <button
+                key={option.name}
+                type="button"
+                className="tool-options-button"
+                aria-pressed={view.shown === option.shown}
+                disabled={view.disabled}
+                title={option.hint}
+                onClick={() => {
+                  if (view.shown !== option.shown) view.toggle();
+                }}
+              >
+                {option.name}
+              </button>
+            ))}
           </fieldset>
         </>
       ) : null}
