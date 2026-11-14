@@ -2378,27 +2378,6 @@ button:disabled .hotkey-key {
   align-self: stretch;
 }
 
-.shortcut-group {
-  break-inside: avoid;
-  margin-bottom: 6px;
-}
-
-.shortcut-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.shortcut-table td {
-  padding: 1px 0;
-  vertical-align: top;
-}
-
-.shortcut-keys {
-  width: 44%;
-  padding-right: 8px;
-  white-space: nowrap;
-}
-
 /* --- the preview window ------------------------------------------------
  *
  * The plate as it would export, small, pinned in a corner of the canvas.

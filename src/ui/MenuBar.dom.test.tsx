@@ -17,7 +17,6 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
-    showShortcuts: vi.fn(),
     showAbout: vi.fn(),
   };
 }
@@ -362,15 +361,6 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "View" }));
     expect(item("Grid")).toHaveAttribute("aria-checked", "true");
-  });
-
-  it("opens the shortcuts sheet from Help", async () => {
-    const { user, actions } = setup();
-
-    await user.click(screen.getByRole("button", { name: "Help" }));
-    await user.click(item("Keyboard Shortcuts"));
-
-    expect(actions.showShortcuts).toHaveBeenCalled();
   });
 
   it("ends Help with About", async () => {

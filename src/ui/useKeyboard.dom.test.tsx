@@ -17,7 +17,6 @@ function stubActions(): KeyboardActions {
     copyToSystem: vi.fn(),
     cutToSystem: vi.fn(),
     pasteFromSystem: vi.fn(),
-    showShortcuts: vi.fn(),
   };
 }
 
@@ -278,14 +277,6 @@ describe("useKeyboard", () => {
       press("s", { metaKey: true });
 
       expect(actions.save).toHaveBeenCalledOnce();
-    });
-
-    it("opens the shortcuts sheet on the slash", () => {
-      const { actions } = setup();
-
-      press("/", { ctrlKey: true });
-
-      expect(actions.showShortcuts).toHaveBeenCalledOnce();
     });
 
     it("flips the four styles, keeping Cmd+X for cut", () => {

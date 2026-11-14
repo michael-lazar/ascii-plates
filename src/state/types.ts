@@ -58,6 +58,23 @@ export interface ToolDef {
  * Only the first nine get a Ctrl+digit accelerator, so the order decides
  * which ones have a number: the tools a drawing session lives in. The rest
  * keep their letter, which is the shortcut that was always there.
+ *
+ * The hints are the only place most gestures are written down, since the
+ * keyboard shortcuts sheet went. These still work but no hint names them:
+ *
+ * - Type: Tab / Shift+Tab jump four columns, Home / End go to the row's
+ *   ends, Enter goes to the next row, Backspace erases and steps back,
+ *   and F1–F12 type the active hotkey set's bindings.
+ * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a
+ *   point to the middle of a cell, Shift-drag holds to a row or column,
+ *   double-click finishes the path (on a point, kinks the curve there),
+ *   Enter finishes and Esc abandons, Backspace / Delete takes back the
+ *   last point mid-path and otherwise removes the selected point or guide.
+ * - Reference: Alt-drag a handle resizes about the middle, the arrows
+ *   nudge a cell and Alt+arrows a tenth of one, and a picture dropped or
+ *   pasted anywhere sets it.
+ * - Anywhere: middle-drag pans, Ctrl/Cmd+wheel or a pinch zooms about the
+ *   pointer, and Esc cancels a drag, resets a crop, or else deselects.
  */
 export const TOOLS: readonly ToolDef[] = [
   { id: "type", name: "Type", key: "t", hint: "Click a cell, then type" },

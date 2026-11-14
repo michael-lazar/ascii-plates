@@ -20,7 +20,6 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { isImageFile, loadReferenceFile } from "@/ui/reference";
-import { ShortcutsDialog } from "@/ui/ShortcutsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
@@ -37,7 +36,6 @@ export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const [dropping, setDropping] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const font = state.plate.font;
@@ -76,9 +74,6 @@ export function App(): React.ReactElement {
       },
       showCanvasSize: () => {
         setCanvasSizeOpen(true);
-      },
-      showShortcuts: () => {
-        setShortcutsOpen(true);
       },
       showAbout: () => {
         setAboutOpen(true);
@@ -187,13 +182,6 @@ export function App(): React.ReactElement {
       <HotkeyBar />
       <StatusBar onCanvasSize={actions.showCanvasSize} />
 
-      {shortcutsOpen ? (
-        <ShortcutsDialog
-          onClose={() => {
-            setShortcutsOpen(false);
-          }}
-        />
-      ) : null}
       {canvasSizeOpen ? (
         <CanvasSizeDialog
           onClose={() => {

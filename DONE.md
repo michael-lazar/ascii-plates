@@ -6,6 +6,14 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The keyboard shortcuts sheet is gone.** It was large, hard to read,
+  and had drifted: it listed Cmd+R for rulers, which nothing bound. The
+  menus show their own accelerators and the tool, style, stroke and
+  hotkey buttons name theirs in their tooltips, so it said little that
+  was not already in front of you. Help lost the item and the slash its
+  binding; on a Mac, where About sits in the application menu, Help had
+  nothing left and went too. The gestures no hint names yet are listed
+  in a comment above the tools in `src/state/types.ts`.
 - **The starter hotkey sets are built in.** Box Drawing, Blocks, Shapes
   and Scene live in the code, as the themes do, rather than being copied
   into preferences, so they cannot be deleted or renamed. Rebinding one

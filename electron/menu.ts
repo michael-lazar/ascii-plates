@@ -245,16 +245,18 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     layer,
     view,
     { label: "Window", role: "windowMenu" },
-    {
-      label: "Help",
-      role: "help",
-      submenu: [
-        { label: "Keyboard Shortcuts", accelerator: "CmdOrCtrl+/", command: "showShortcuts" },
-        // On a Mac, About lives in the application menu, as the system's
-        // own panel. Everywhere else it is the last thing in Help.
-        ...(isMac ? [] : [separator, { label: `About ${ctx.appName}`, command: "showAbout" }]),
-      ],
-    },
+    // On a Mac, About lives in the application menu, as the system's own
+    // panel, which leaves Help nothing to hold. Everywhere else About is
+    // all there is in it.
+    ...(isMac
+      ? []
+      : [
+          {
+            label: "Help",
+            role: "help",
+            submenu: [{ label: `About ${ctx.appName}`, command: "showAbout" }],
+          } satisfies MenuNode,
+        ]),
   ];
 
   if (isMac) {

@@ -11,10 +11,10 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
-import type { DesktopCommands } from "@/ui/useDesktopMenu";
+import type { MenuActions } from "@/ui/MenuBar";
 import { commandMap, isDesktop, useMenuState } from "@/ui/useDesktopMenu";
 
-function stubCommands(): DesktopCommands {
+function stubCommands(): MenuActions {
   return {
     newDocument: vi.fn(),
     open: vi.fn(),
@@ -27,7 +27,6 @@ function stubCommands(): DesktopCommands {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
-    showShortcuts: vi.fn(),
     showAbout: vi.fn(),
   };
 }
@@ -38,7 +37,7 @@ beforeEach(() => {
   drawAnywhere();
 });
 
-function run(command: string, actions = stubCommands()): DesktopCommands {
+function run(command: string, actions = stubCommands()): MenuActions {
   commandMap(store, actions)[command]?.();
   return actions;
 }
@@ -267,7 +266,7 @@ describe("commandMap", () => {
   });
 
   it("forwards the help command", () => {
-    expect(run("showShortcuts").showShortcuts).toHaveBeenCalledOnce();
+    expect(run("showAbout").showAbout).toHaveBeenCalledOnce();
   });
 });
 

@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { EditorStore } from "@/state/store";
-import { commandMap, type DesktopCommands } from "@/ui/useDesktopMenu";
+import type { MenuActions } from "@/ui/MenuBar";
+import { commandMap } from "@/ui/useDesktopMenu";
 import { DEFAULT_MENU_STATE, type MenuNode, menuCommands, menuTemplate } from "../../electron/menu";
 
-function stubActions(): DesktopCommands {
+function stubActions(): MenuActions {
   return {
     newDocument: vi.fn(),
     open: vi.fn(),
@@ -16,7 +17,6 @@ function stubActions(): DesktopCommands {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
-    showShortcuts: vi.fn(),
     showAbout: vi.fn(),
   };
 }
@@ -226,18 +226,14 @@ describe("menu state", () => {
     expect(find(dirty, "Revert to Saved")?.enabled).toBe(true);
   });
 
-  it("keeps About in the application menu on a Mac, and at the end of Help elsewhere", () => {
+  it("keeps About in the application menu on a Mac, and in Help elsewhere", () => {
     const mac = menuTemplate(ctx);
-    const help = (template: MenuNode[]) => template.find((m) => m.label === "Help")!.submenu!;
     expect(mac[0]!.submenu!.some((item) => item.role === "about")).toBe(true);
-    expect(help(mac).some((item) => item.command === "showAbout")).toBe(false);
+    expect(mac.some((m) => m.label === "Help")).toBe(false);
 
     const other = menuTemplate({ ...ctx, isMac: false });
-    expect(help(other).at(-1)).toMatchObject({ label: "About x", command: "showAbout" });
-  });
-
-  it("binds the shortcuts sheet to the slash every app uses for it", () => {
-    expect(find(menuTemplate(ctx), "Keyboard Shortcuts")?.accelerator).toBe("CmdOrCtrl+/");
+    const help = other.find((m) => m.label === "Help")!.submenu!;
+    expect(help).toEqual([{ label: "About x", command: "showAbout" }]);
   });
 });
 

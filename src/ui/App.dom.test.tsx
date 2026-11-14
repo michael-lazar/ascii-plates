@@ -274,15 +274,6 @@ describe("App", () => {
       expect(addEventListener).not.toHaveBeenCalledWith("beforeunload", expect.any(Function));
     });
 
-    it("opens the shortcuts sheet from the host menu", async () => {
-      const host = installDesktopBridge();
-      renderUI(<App />);
-
-      host.sendMenu("showShortcuts");
-
-      expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
-    });
-
     it("opens the canvas size dialog from the host menu, and resizes from it", async () => {
       const host = installDesktopBridge();
       const { store, user } = renderUI(<App />);
@@ -362,19 +353,6 @@ describe("App", () => {
       dropFile(null);
 
       expect(store.getState().fileName).toBe("Untitled");
-    });
-  });
-
-  describe("the shortcuts sheet", () => {
-    it("opens from the Help menu and closes again", async () => {
-      const { user } = renderUI(<App />);
-
-      await user.click(screen.getByRole("button", { name: "Help" }));
-      await user.click(screen.getByRole("menuitem", { name: /^Keyboard Shortcuts/ }));
-      expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
-
-      await user.click(screen.getByRole("button", { name: "Close" }));
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 

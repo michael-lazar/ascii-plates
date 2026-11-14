@@ -14,7 +14,6 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - The reference image tool should have a button to show/hide.
-- I want to revisit the design for the keyboard shortcuts window.
 - Use US English ("center", "color", etc.)
 - revisit the hotkey bar
 - How do you edit a hotkey?

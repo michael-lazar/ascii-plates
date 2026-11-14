@@ -88,20 +88,13 @@ export function useHostFileOpen(store: EditorStore): void {
   }, [store]);
 }
 
-export interface DesktopCommands extends MenuActions {
-  showShortcuts: () => void;
-}
-
 /**
  * What each native menu command does.
  *
  * A plain map rather than a switch, so a test can check it covers every
  * command the menu is capable of sending.
  */
-export function commandMap(
-  store: EditorStore,
-  actions: DesktopCommands,
-): Record<string, () => void> {
+export function commandMap(store: EditorStore, actions: MenuActions): Record<string, () => void> {
   const plate = () => store.getState().plate;
 
   return {
@@ -178,12 +171,11 @@ export function commandMap(
     togglePreview: () => store.togglePreview(),
 
     // help
-    showShortcuts: actions.showShortcuts,
     showAbout: actions.showAbout,
   };
 }
 
-export function useDesktopMenu(store: EditorStore, actions: DesktopCommands): void {
+export function useDesktopMenu(store: EditorStore, actions: MenuActions): void {
   useEffect(() => {
     const commands = commandMap(store, actions);
     return bridge()?.onMenu((command) => {

@@ -24,7 +24,6 @@ export interface KeyboardActions {
   copyToSystem: () => void;
   cutToSystem: () => void;
   pasteFromSystem: () => void;
-  showShortcuts: () => void;
 }
 
 /**
@@ -192,10 +191,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             store.moveLayer(id, key === "]" ? index + 1 : index - 1);
             return;
           }
-          case "/":
-            event.preventDefault();
-            actions.showShortcuts();
-            return;
           default:
             return;
         }
