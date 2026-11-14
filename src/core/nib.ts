@@ -96,16 +96,22 @@ export function sameNib(a: Nib, b: Nib): boolean {
  * So the ladder is a short list of whole nibs instead. One rung per width,
  * each in the shape that width is actually good for: the block at 1 and 2,
  * where there is nothing else it could be; the cross at 3, which is the
- * one thing three cells can be that a block is not; the disc at 5, which
- * is the first width the rounding shows at; and the block again at 6, for
- * a wash.
+ * one thing three cells can be that a block is not; the disc, big enough
+ * for the rounding to show; and the block again, for a wash.
  *
- * The last one is six across by four down rather than six by six. The
- * first four are square in cells, which at these sizes is near enough --
- * a three-cell nib is a mark, not an area, and nobody reads its
- * proportion. The largest is the one that covers enough ground to look
- * like a shape, and the shape it should look like is a square, which on a
- * grid of half-width cells means fewer rows than columns.
+ * The last two are wider than they are deep, because they are the two
+ * that cover enough ground to look like a shape, and on a grid of
+ * half-width cells a shape that looks square or round on screen has about
+ * twice as many columns as rows. The disc is seven by four: five by five,
+ * which it was, drew a tall ellipse. The wash is six by four, about as
+ * much ground as the disc but every cell of its block, so it is still the
+ * one for covering an area. The first three are square in cells, which at
+ * these sizes is near enough -- a three-cell nib is a mark, not an area,
+ * and nobody reads its proportion.
+ *
+ * So the rungs are not in order of width: the disc is a column wider than
+ * the wash. The ladder is in order of what each is for, from a mark to a
+ * wash, and that is the order the buttons and the bracket keys walk.
  *
  * It stops being a grid, and the model behind it does not care: any shape
  * at any width and height from 1 to 16 is still a legal nib, which is what
@@ -116,7 +122,7 @@ export const NIBS: readonly Nib[] = [
   { width: 1, height: 1, shape: "square" },
   { width: 2, height: 2, shape: "square" },
   { width: 3, height: 3, shape: "cross" },
-  { width: 5, height: 5, shape: "round" },
+  { width: 7, height: 4, shape: "round" },
   { width: 6, height: 4, shape: "square" },
 ];
 
@@ -152,7 +158,7 @@ const WIDE_NIBS: ReadonlyArray<readonly [Nib, Nib]> = [
     { width: 6, height: 3, shape: "cross" },
   ],
   [
-    { width: 5, height: 5, shape: "round" },
+    { width: 7, height: 4, shape: "round" },
     { width: 8, height: 5, shape: "round" },
   ],
   [

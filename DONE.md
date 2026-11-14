@@ -6,6 +6,12 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The disc nib is seven by four.** Five by five drew a tall ellipse:
+  a cell is about half as wide as it is tall, so a nib looks round with
+  about twice as many columns as rows. Nine by five was the roundest, but
+  more than the wash covers; seven by four is near enough round and about
+  the wash's ground, which keeps the wash the one for covering an area.
+  With an emoji it still cuts from eight by five.
 - **The cross and the disc keep their shape with an emoji.** An emoji
   takes two columns and can only start on every other one, so a nib cut
   for narrow glyphs lost the cells between: the cross came out a bar

@@ -205,11 +205,11 @@ describe("ToolOptions", () => {
         "title",
         "1 cell ([ and ])",
       );
-      expect(nib().getByRole("button", { name: "5 cells, round" })).toHaveAttribute(
+      // A rung that is not as deep as it is wide says both counts.
+      expect(nib().getByRole("button", { name: "7 by 4 cells, round" })).toHaveAttribute(
         "title",
-        "5 cells, round ([ and ])",
+        "7 by 4 cells, round ([ and ])",
       );
-      // The one rung that is not as deep as it is wide says both counts.
       expect(nib().getByRole("button", { name: "6 by 4 cells, square" })).toHaveAttribute(
         "title",
         "6 by 4 cells, square ([ and ])",

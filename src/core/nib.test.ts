@@ -181,6 +181,7 @@ describe("nibFor", () => {
   });
 
   it("widens the disc, so its rows round off in whole emoji", () => {
+    expect(rung(3)).toEqual({ width: 7, height: 4, shape: "round" });
     expect(nibFor(rung(3), 2)).toEqual({ width: 8, height: 5, shape: "round" });
   });
 
@@ -204,7 +205,7 @@ describe("nibFor", () => {
 
 describe("the ladder", () => {
   it("is the five nibs the bar offers, one rung per width", () => {
-    expect(NIBS.map((rung) => rung.width)).toEqual([1, 2, 3, 5, 6]);
+    expect(NIBS.map((rung) => rung.width)).toEqual([1, 2, 3, 7, 6]);
     expect(NIBS.map((rung) => rung.shape)).toEqual([
       "square",
       "square",
@@ -215,15 +216,15 @@ describe("the ladder", () => {
   });
 
   /**
-   * The first four are square in cells, which at those sizes reads well
-   * enough -- a three-cell nib is a mark, not an area. The largest covers
-   * enough ground to look like a shape, and the shape it should look like
-   * is a square, which on half-width cells is fewer rows than columns.
+   * The first three are square in cells, which at those sizes reads well
+   * enough -- a three-cell nib is a mark, not an area. The disc and the
+   * wash cover enough ground to look like a shape, and on half-width cells
+   * a shape that looks round or square has fewer rows than columns.
    */
-  it("makes only the largest rung square on screen rather than in cells", () => {
-    const [, ...rest] = NIBS;
-    for (const rung of NIBS.slice(0, 4)) expect(rung.height).toBe(rung.width);
-    expect(rest.at(-1)).toEqual({ width: 6, height: 4, shape: "square" });
+  it("makes the disc and the wash round and square on screen rather than in cells", () => {
+    for (const rung of NIBS.slice(0, 3)) expect(rung.height).toBe(rung.width);
+    expect(NIBS[3]).toEqual({ width: 7, height: 4, shape: "round" });
+    expect(NIBS.at(-1)).toEqual({ width: 6, height: 4, shape: "square" });
   });
 
   it("offers only nibs the rest of the module will accept", () => {
@@ -247,7 +248,7 @@ describe("the ladder", () => {
     // Up from the two-cell block lands on the cross, not a block at three.
     expect(stepNib(sq(2), 1)).toEqual({ width: 3, height: 3, shape: "cross" });
     // And up from the disc lands on the wide block, not a six-tall one.
-    expect(stepNib(nibOf(5, "round"), 1)).toEqual({ width: 6, height: 4, shape: "square" });
+    expect(stepNib(NIBS[3]!, 1)).toEqual({ width: 6, height: 4, shape: "square" });
   });
 
   it("stays put at either end rather than falling off", () => {
@@ -259,9 +260,11 @@ describe("the ladder", () => {
     // Nothing offers four, nor a square at five, nor an eight-tall block,
     // but any of them can arrive from elsewhere -- and a step has to
     // move, the way it was asked to.
-    expect(stepNib(sq(4), 1)).toEqual({ width: 5, height: 5, shape: "round" });
+    expect(stepNib(sq(4), 1)).toEqual({ width: 7, height: 4, shape: "round" });
     expect(stepNib(sq(4), -1)).toEqual({ width: 3, height: 3, shape: "cross" });
-    expect(stepNib(sq(5), 1)).toEqual({ width: 6, height: 4, shape: "square" });
+    // The disc as it was, five by five, which an older session may hold.
+    expect(stepNib(nibOf(5, "round"), 1)).toEqual({ width: 7, height: 4, shape: "round" });
+    expect(stepNib(nibOf(5, "round"), -1)).toEqual({ width: 3, height: 3, shape: "cross" });
     expect(stepNib(sq(8), -1)).toEqual({ width: 6, height: 4, shape: "square" });
     expect(stepNib(sq(MAX_TOOL_SIZE), -1)).toEqual({ width: 6, height: 4, shape: "square" });
     expect(stepNib(sq(MAX_TOOL_SIZE), 1)).toEqual({ width: 6, height: 4, shape: "square" });

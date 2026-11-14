@@ -447,7 +447,7 @@ describe("a wide brush", () => {
 
   it("dabs the disc with rounded rows, not a block", () => {
     const store = wideSetup(14, 7);
-    store.setNib({ width: 5, height: 5, shape: "round" });
+    store.setNib({ width: 7, height: 4, shape: "round" });
 
     pointerDown(store, at(6, 3));
     pointerUp(store, at(6, 3));

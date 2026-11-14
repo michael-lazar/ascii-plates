@@ -337,15 +337,15 @@ describe("useKeyboard", () => {
       const { store } = setup();
       store.setTool("brush");
 
-      // Along the rungs the bar offers -- 1, 2, 3, 5, 8 -- rather than by
-      // one: a key that stepped through 4 would be pressing a size the
-      // window has no button for.
+      // Along the rungs the bar offers -- 1, 2, 3, the disc, the wash --
+      // rather than by one: a key that stepped through 4 would be pressing
+      // a size the window has no button for.
       press("]");
       press("]");
       expect(store.getState().nib.width).toBe(3);
 
       press("]");
-      expect(store.getState().nib.width).toBe(5);
+      expect(store.getState().nib).toEqual({ width: 7, height: 4, shape: "round" });
 
       press("[");
       expect(store.getState().nib.width).toBe(3);
