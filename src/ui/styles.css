@@ -465,12 +465,10 @@ body {
 /*
  * A nib, drawn rather than named or numbered.
  *
- * Each button is the nib it sets: the real cells, so the row reads as a
- * ladder of five whole nibs rather than a size crossed with a shape. The
- * mark is twice as tall as it is wide, because that is what a nib leaves:
- * it is square in cells, and a cell is about half as wide as it is tall.
- * The rungs step rather than scale -- 1 and 8 cannot both be drawn to one
- * scale in a button this size -- and the count is in the tooltip.
+ * Each button is a mark of the nib it sets, drawn in `nibMark` to show its
+ * shape and how big it is beside the others, so the row reads as a ladder
+ * of five whole nibs rather than a size crossed with a shape. The counts
+ * are in the tooltip.
  */
 .nib-button {
   width: 24px;

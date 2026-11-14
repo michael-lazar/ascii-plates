@@ -17,7 +17,7 @@
  * and interior detail never carrying the weight on its own.
  */
 
-import { clampNib, type Nib, nibOffsets, nibRect } from "@/core/nib";
+import { NIBS, type Nib, sameNib } from "@/core/nib";
 import type { ShapeStyle } from "@/core/shapes";
 import type { StyleId, ToolId } from "@/state/types";
 
@@ -987,82 +987,95 @@ export const DOCK_ICON = (
   </Icon>
 );
 
-/* --- the nib's own mark -------------------------------------------------
+/* --- the nib's mark ------------------------------------------------------
  *
- * Not an icon of a nib but the nib itself, cell for cell, which is why it
- * is drawn from `nibOffsets` rather than written out as pixel art: the
- * mark cannot fall out of step with what the tool lays down, because it is
- * the same answer asked for twice.
+ * Drawn, not measured. The marks used to be the nib's own cells, stretched
+ * to a cell's proportion and stepped in size, which was faithful and hard
+ * to read: the small ones fell between pixels and went soft, and the disc
+ * and the wide block came out near enough the same size that which was
+ * bigger was a guess. A mark only has to say how big the nib is next to
+ * its neighbours and what shape it makes, so each is drawn for that: whole
+ * pixels, square, and each one larger than the last. The cell counts are
+ * in the tooltip.
  */
 
-/**
- * How wide each rung of the ladder is drawn, in pixels.
- *
- * The marks step rather than scale -- 1 and 8 drawn to one scale would be
- * a speck and a block wider than the button -- so they are read in order,
- * with the counts themselves in the tooltip. Only the width is listed:
- * the height follows from the nib, below, so a mark cannot claim a
- * proportion the nib does not have.
- *
- * Eight pixels across at the top of the ladder is a whole pixel per cell,
- * so the largest mark -- the one with the most to say about its shape --
- * lands exactly on the pixel grid. The rungs below it fall between pixels
- * and are left to the renderer to soften, which at four pixels across is
- * the lesser of the two wrongs: snapping them would drop whole columns of
- * a five-cell nib rather than blur them.
- */
-const NIB_MARK_WIDTH: Record<number, number> = { 1: 2, 2: 3, 3: 4, 5: 6, 8: 8 };
+/** Every cell of a `width` by `height` grid that `covers` keeps, as rows. */
+function markRows(
+  width: number,
+  height: number,
+  covers: (x: number, y: number) => boolean,
+): string[] {
+  return Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x) => (covers(x, y) ? "#" : ".")).join(""),
+  );
+}
 
-/**
- * The box one nib is drawn in.
- *
- * A cell is about half as wide as it is tall, so a cell drawn `u` pixels
- * across is drawn `2u` down, and a nib `w` by `h` cells comes out `w * u`
- * by `h * 2u`. Which is why a block square in cells draws an upright
- * rectangle, and why the eight-by-four nib -- the only rung that is not
- * square in cells -- is the only one that draws a square.
- */
-function nibMarkBox(nib: Nib): { width: number; height: number } {
-  const width = NIB_MARK_WIDTH[nib.width] ?? 4;
-  return { width, height: (nib.height * 2 * width) / nib.width };
+/** A block, `size` pixels a side. */
+function markBlock(size: number): string[] {
+  return markRows(size, size, () => true);
+}
+
+/** A plus, `size` pixels a side, with arms `arm` pixels thick. */
+function markCross(size: number, arm: number): string[] {
+  const lo = (size - arm) / 2;
+  const inArm = (n: number) => n >= lo && n < lo + arm;
+  return markRows(size, size, (x, y) => inArm(x) || inArm(y));
+}
+
+/** A disc, `size` pixels across, sampled at pixel centres. */
+function markDisc(size: number): string[] {
+  const r = size / 2;
+  return markRows(size, size, (x, y) => (x + 0.5 - r) ** 2 + (y + 0.5 - r) ** 2 <= r * r + 0.5);
 }
 
 /**
- * One nib, drawn at its rung of the ladder.
+ * The marks, rung for rung: a dot, a small block, a cross, a disc and a
+ * large block, at 2, 4, 9, 11 and 13 pixels.
  *
- * The view box is the nib in cells and the element is the rung in pixels,
- * with `preserveAspectRatio` off so the cells stretch into their true
- * proportion. Runs of covered cells along a row become one rectangle
- * each, so a solid nib is one node rather than thirty-two.
+ * The wide nib is drawn square, not six by four. That is how it looks on
+ * the canvas, where a cell is half as wide as it is tall, and it is the
+ * shape it is there for.
+ */
+const NIB_MARKS: ReadonlyArray<readonly string[]> = [
+  markBlock(2),
+  markBlock(4),
+  markCross(9, 3),
+  markDisc(11),
+  markBlock(13),
+];
+
+/**
+ * The mark for one rung of the ladder.
+ *
+ * Runs of pixels along a row become one rectangle each, in the button's
+ * text colour, so a disabled button greys its mark with its label. A nib
+ * that is on no rung has no button to draw, but gets the mark of the
+ * nearest rung by width rather than nothing.
  */
 export function nibMark(nib: Nib): React.ReactElement {
-  const { width, height } = clampNib(nib);
-  const box = nibMarkBox({ ...nib, width, height });
-  const rect = nibRect(nib);
-  const covered = new Set(nibOffsets(nib).map((point) => `${point.x},${point.y}`));
-  const at = (column: number, row: number) => covered.has(`${rect.x + column},${rect.y + row}`);
+  const rung = NIBS.findIndex((candidate) => sameNib(candidate, nib));
+  const nearest = NIBS.reduce(
+    (best, candidate, index) =>
+      Math.abs(candidate.width - nib.width) < Math.abs(NIBS[best]!.width - nib.width)
+        ? index
+        : best,
+    0,
+  );
+  const rows = NIB_MARKS[rung < 0 ? nearest : rung]!;
+  const size = rows.length;
 
   let d = "";
-  for (let row = 0; row < height; row++) {
-    let column = 0;
-    while (column < width) {
-      if (!at(column, row)) {
-        column++;
-        continue;
-      }
-      let run = 1;
-      while (column + run < width && at(column + run, row)) run++;
-      d += `M${column} ${row}h${run}v1h-${run}z`;
-      column += run;
-    }
-  }
+  rows.forEach((row, y) => {
+    for (const run of row.matchAll(/#+/g))
+      d += `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`;
+  });
 
   return (
     <svg
-      width={box.width}
-      height={box.height}
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="none"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
     >

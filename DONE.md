@@ -6,6 +6,14 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The nib buttons have drawn marks.** A dot, a small block, a cross, a
+  disc and a large block, in whole pixels, each larger than the last. The
+  marks used to be the nib's own cells stretched to a cell's proportion,
+  and the size table behind them still had a rung of eight: the 6×4 block
+  fell back to a mark smaller than the cross, and the disc was tall enough
+  to crowd its button. Drawn, they only have to show shape and size beside
+  each other, which is what the row is read for; the counts are in the
+  tooltips.
 - **The Spline and Reference tools have View: Show / Hide.** The Spline
   tool's "Show all" toggle became a pair, and the Reference tool got the
   same pair before Opacity, so each tool can hide the thing it edits from
