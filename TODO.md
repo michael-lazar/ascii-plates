@@ -13,8 +13,8 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
-- The reference image tool and the split tool should both have button groups which are View "Show" "Hide"
 - Use US English ("center", "color", etc.)
+- Pan option buttons re-organize
 
 ## Parked
 

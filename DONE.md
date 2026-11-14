@@ -6,6 +6,25 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Spline and Reference tools have View: Show / Hide.** The Spline
+  tool's "Show all" toggle became a pair, and the Reference tool got the
+  same pair before Opacity, so each tool can hide the thing it edits from
+  its own bar. Both are the same setting as the View menu and the tool
+  column switch. A pair rather than one toggle, so the bar says which
+  state you are in, not only that a switch exists. A Splines switch in
+  the tool column was tried and dropped: hiding the guides is uncommon
+  enough not to earn a button there.
+- **Latched tool column buttons have a checked face.** The selected tool
+  and any style or view switch that is on show a one-pixel checker of
+  white and chrome as well as the sunken bevel, the way the era's
+  toolbars marked a button that stays down. Sunken alone was the same as
+  a button mid-click, and on the view switches a one-pixel bevel change
+  was all that told on from off. Checkboxes beside the icons were
+  considered and turned down: they are a dialog and menu control, and
+  the View menu already has check marks for the same switches.
+- **The options bar holds still while a button is held down.** The
+  chrome's pressed padding was a pixel wider a side than an options bar
+  button's, so clicking one pushed the rest of the row along and back.
 - **The hotkey bar was laid out again.** The keys sit in banks of four,
   as on a keyboard, so one can be found by eye, and widen with the window
   up to a point. The set list follows them in a "Hotkey Set" group box
