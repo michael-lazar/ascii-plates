@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { defaultHotkeySets, HOTKEY_KEYS } from "@/core/hotkeys";
+import { HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
 import { drawAnywhere, layerCharAt, renderUI } from "@/test/utils";
 import { HotkeyBar } from "@/ui/HotkeyBar";
 
@@ -23,7 +23,7 @@ describe("HotkeyBar", () => {
 
   it("shows the active set's bindings", () => {
     renderUI(<HotkeyBar />);
-    const first = defaultHotkeySets()[0]!;
+    const first = HOTKEY_SETS[0]!;
 
     expect(hotkey("F1")).toHaveTextContent(first.bindings[0]!);
     expect(hotkey("F2")).toHaveTextContent(first.bindings[1]!);
@@ -32,7 +32,7 @@ describe("HotkeyBar", () => {
   it("types the binding when a key is clicked", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.setCursor(2, 1);
-    const binding = defaultHotkeySets()[0]!.bindings[0]!;
+    const binding = HOTKEY_SETS[0]!.bindings[0]!;
 
     await user.click(hotkey("F1"));
 
@@ -41,7 +41,7 @@ describe("HotkeyBar", () => {
     expect(store.getState().cursor).toMatchObject({ x: 3, y: 1 });
   });
 
-  it("binds the current character on shift-click", async () => {
+  it("binds the current character on shift-click, marking a built-in set modified", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.setBrushChar("§");
 
@@ -49,11 +49,29 @@ describe("HotkeyBar", () => {
     await user.click(hotkey("F4"));
     await user.keyboard("{/Shift}");
 
-    const active = store
-      .getState()
-      .prefs.hotkeySets.find((set) => set.id === store.getState().prefs.activeHotkeySetId);
-    expect(active?.bindings[3]).toBe("§");
+    expect(store.activeHotkeySet().bindings[3]).toBe("§");
     expect(hotkey("F4")).toHaveTextContent("§");
+    // Only the edits are kept; the built-in set itself never changes.
+    expect(store.getState().prefs.hotkeySets).toEqual([]);
+    expect(HOTKEY_SETS[0]!.bindings[3]).not.toBe("§");
+
+    const select = screen.getByLabelText("Hotkey set");
+    expect(select).toHaveDisplayValue(`${HOTKEY_SETS[0]!.name} (modified)`);
+    expect(select.firstElementChild).toHaveTextContent(`${HOTKEY_SETS[0]!.name} (modified)`);
+  });
+
+  it("puts a modified built-in set back when its plain name is picked", async () => {
+    const { store, user } = renderUI(<HotkeyBar />);
+    store.bindHotkey(0, "§");
+
+    const select = screen.getByLabelText("Hotkey set");
+    const plain = within(within(select).getByRole("group", { name: "Built-in" })).getAllByRole(
+      "option",
+    )[0]!;
+    await user.selectOptions(select, plain);
+
+    expect(store.activeHotkeySet().bindings).toEqual(HOTKEY_SETS[0]!.bindings);
+    expect(select).toHaveDisplayValue(HOTKEY_SETS[0]!.name);
   });
 
   it("clears a binding on alt-click", async () => {
@@ -63,10 +81,7 @@ describe("HotkeyBar", () => {
     await user.click(hotkey("F1"));
     await user.keyboard("{/Alt}");
 
-    const active = store
-      .getState()
-      .prefs.hotkeySets.find((set) => set.id === store.getState().prefs.activeHotkeySetId);
-    expect(active?.bindings[0]).toBe("");
+    expect(store.activeHotkeySet().bindings[0]).toBe("");
     expect(hotkey("F1").getAttribute("title")).toContain("unbound");
   });
 
@@ -85,28 +100,55 @@ describe("HotkeyBar", () => {
 
   it("switches between sets", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
-    const sets = store.getState().prefs.hotkeySets;
 
-    await user.selectOptions(screen.getByLabelText("Hotkey set"), sets[1]!.id);
+    await user.selectOptions(screen.getByLabelText("Hotkey set"), HOTKEY_SETS[1]!.id);
 
-    expect(store.getState().prefs.activeHotkeySetId).toBe(sets[1]!.id);
-    expect(hotkey("F1")).toHaveTextContent(sets[1]!.bindings[0]!);
+    expect(store.getState().prefs.activeHotkeySetId).toBe(HOTKEY_SETS[1]!.id);
+    expect(hotkey("F1")).toHaveTextContent(HOTKEY_SETS[1]!.bindings[0]!);
+  });
+
+  it("lists the built-in sets apart from your own", async () => {
+    const { user } = renderUI(<HotkeyBar />);
+    const select = () => screen.getByLabelText("Hotkey set");
+    const group = (name: string) => within(select()).queryByRole("group", { name });
+
+    expect(within(group("Built-in")!).getAllByRole("option")).toHaveLength(HOTKEY_SETS.length);
+    expect(group("Saved")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "New" }));
+
+    expect(
+      within(group("Saved")!)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Set 1"]);
   });
 
   it("adds a new empty set and makes it active", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
-    const before = store.getState().prefs.hotkeySets.length;
 
     await user.click(screen.getByRole("button", { name: "New" }));
 
     const prefs = store.getState().prefs;
-    expect(prefs.hotkeySets).toHaveLength(before + 1);
-    expect(prefs.activeHotkeySetId).toBe(prefs.hotkeySets.at(-1)!.id);
+    expect(prefs.hotkeySets).toHaveLength(1);
+    expect(prefs.activeHotkeySetId).toBe(prefs.hotkeySets[0]!.id);
     expect(hotkey("F1").getAttribute("title")).toContain("unbound");
+  });
+
+  it("renames and deletes only sets of your own", async () => {
+    const { store, user } = renderUI(<HotkeyBar />);
+    expect(screen.getByRole("button", { name: "Rename" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "New" }));
+    expect(screen.getByRole("button", { name: "Rename" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(store.getState().prefs.hotkeySets).toHaveLength(1);
   });
 
   it("renames a set", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
+    store.addHotkeySet();
     const active = store.getState().prefs.activeHotkeySetId;
 
     await user.click(screen.getByRole("button", { name: "Rename" }));
@@ -119,51 +161,39 @@ describe("HotkeyBar", () => {
     expect(screen.getByLabelText("Hotkey set")).toBeInTheDocument();
   });
 
-  it("keeps the old name when a rename is left blank", async () => {
+  it("keeps the old name when a rename is blank or a built-in set's", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
-    const active = store.getState().prefs.hotkeySets[0]!;
+    store.addHotkeySet();
 
-    await user.click(screen.getByRole("button", { name: "Rename" }));
-    const field = screen.getByLabelText("Hotkey set name");
-    await user.clear(field);
-    await user.type(field, "  {Enter}");
-
-    expect(store.getState().prefs.hotkeySets[0]!.name).toBe(active.name);
+    for (const name of ["  ", HOTKEY_SETS[1]!.name]) {
+      await user.click(screen.getByRole("button", { name: "Rename" }));
+      const field = screen.getByLabelText("Hotkey set name");
+      await user.clear(field);
+      await user.type(field, `${name}{Enter}`);
+      expect(store.getState().prefs.hotkeySets[0]!.name).toBe("Set 1");
+    }
   });
 
   it("abandons a rename on Escape", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
-    const active = store.getState().prefs.hotkeySets[0]!;
+    store.addHotkeySet();
 
     await user.click(screen.getByRole("button", { name: "Rename" }));
     await user.type(screen.getByLabelText("Hotkey set name"), "Scratch{Escape}");
 
-    expect(store.getState().prefs.hotkeySets[0]!.name).toBe(active.name);
+    expect(store.getState().prefs.hotkeySets[0]!.name).toBe("Set 1");
     expect(screen.getByLabelText("Hotkey set")).toBeInTheDocument();
   });
 
-  it("deletes a set, and refuses to delete the last one", async () => {
+  it("deletes a set of your own and goes back to the default", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
-    const total = store.getState().prefs.hotkeySets.length;
-
-    await user.click(screen.getByRole("button", { name: "Delete" }));
-    expect(store.getState().prefs.hotkeySets).toHaveLength(total - 1);
-
-    // Delete down to one, then the control locks.
-    for (let i = store.getState().prefs.hotkeySets.length; i > 1; i--) {
-      await user.click(screen.getByRole("button", { name: "Delete" }));
-    }
-    expect(store.getState().prefs.hotkeySets).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
-  });
-
-  it("falls back to a sound set when the active one is deleted", async () => {
-    const { store, user } = renderUI(<HotkeyBar />);
+    store.addHotkeySet();
 
     await user.click(screen.getByRole("button", { name: "Delete" }));
 
     const prefs = store.getState().prefs;
-    expect(prefs.hotkeySets.some((set) => set.id === prefs.activeHotkeySetId)).toBe(true);
+    expect(prefs.hotkeySets).toEqual([]);
+    expect(prefs.activeHotkeySetId).toBe(HOTKEY_SETS[0]!.id);
   });
 
   it("truncates a long binding in the label but types it whole", async () => {

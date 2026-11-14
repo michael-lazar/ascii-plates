@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { bindingLabel, createHotkeySet, getBinding, HOTKEY_KEYS, setBinding } from "@/core/hotkeys";
+import {
+  bindingLabel,
+  getBinding,
+  HOTKEY_KEYS,
+  HOTKEY_SETS,
+  isBuiltInHotkeySet,
+  isHotkeySetModified,
+} from "@/core/hotkeys";
 import { useEditor, useStore } from "@/ui/hooks";
 
 /**
@@ -7,21 +14,20 @@ import { useEditor, useStore } from "@/ui/hooks";
  *
  * Clicking a key types its binding. Shift-clicking binds it to the current
  * character instead, which is the fastest way to load a set while working.
+ *
+ * The set list works as the Theme list does: the built-in sets, then your
+ * own, and a built-in set that has been rebound shown on its own at the
+ * top as modified, with its plain name below to put its keys back.
  */
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush } = useEditor();
   const store = useStore();
   const [renaming, setRenaming] = useState(false);
 
-  const sets = prefs.hotkeySets;
-  const active = sets.find((s) => s.id === prefs.activeHotkeySetId) ?? sets[0];
-
-  const rebind = (index: number, value: string) => {
-    if (!active) return;
-    store.setHotkeySets(
-      sets.map((set) => (set.id === active.id ? setBinding(set, index, value) : set)),
-    );
-  };
+  const saved = prefs.hotkeySets;
+  const active = store.activeHotkeySet();
+  const builtIn = isBuiltInHotkeySet(active.id);
+  const modified = isHotkeySetModified(active.id, prefs.hotkeyEdits);
 
   return (
     <div className="hotkeybar">
@@ -38,8 +44,8 @@ export function HotkeyBar(): React.ReactElement {
                 : `${key}: ${binding} — shift-click to rebind, alt-click to clear`
             }
             onClick={(event) => {
-              if (event.shiftKey) rebind(index, brush.char);
-              else if (event.altKey) rebind(index, "");
+              if (event.shiftKey) store.bindHotkey(index, brush.char);
+              else if (event.altKey) store.bindHotkey(index, "");
               else store.pressHotkey(index);
             }}
           >
@@ -50,7 +56,7 @@ export function HotkeyBar(): React.ReactElement {
       })}
 
       <div className="row grow hotkey-set">
-        {renaming && active ? (
+        {renaming && !builtIn ? (
           <input
             type="text"
             className="grow"
@@ -59,12 +65,8 @@ export function HotkeyBar(): React.ReactElement {
             defaultValue={active.name}
             aria-label="Hotkey set name"
             onBlur={(event) => {
-              const name = event.target.value.trim();
-              store.setHotkeySets(
-                sets.map((set) =>
-                  set.id === active.id ? { ...set, name: name || set.name } : set,
-                ),
-              );
+              // A blank or refused name keeps the old one.
+              store.renameHotkeySet(active.id, event.target.value);
               setRenaming(false);
             }}
             onKeyDown={(event) => {
@@ -75,23 +77,36 @@ export function HotkeyBar(): React.ReactElement {
         ) : (
           <select
             aria-label="Hotkey set"
-            value={active?.id ?? ""}
+            value={active.id}
             onChange={(event) => {
               store.setActiveHotkeySet(event.target.value);
             }}
           >
-            {sets.map((set) => (
-              <option key={set.id} value={set.id}>
-                {set.name}
-              </option>
-            ))}
+            {/* First, so the select shows it. */}
+            {modified ? <option value={active.id}>{active.name} (modified)</option> : null}
+            <optgroup label="Built-in">
+              {HOTKEY_SETS.map((set) => (
+                <option key={set.id} value={set.id}>
+                  {set.name}
+                </option>
+              ))}
+            </optgroup>
+            {saved.length > 0 ? (
+              <optgroup label="Saved">
+                {saved.map((set) => (
+                  <option key={set.id} value={set.id}>
+                    {set.name}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
           </select>
         )}
 
         <button
           type="button"
           title="Rename this set"
-          disabled={!active}
+          disabled={builtIn}
           onClick={() => {
             setRenaming(true);
           }}
@@ -102,8 +117,7 @@ export function HotkeyBar(): React.ReactElement {
           type="button"
           title="Add an empty set"
           onClick={() => {
-            const created = createHotkeySet(`Set ${sets.length + 1}`);
-            store.setHotkeySets([...sets, created], created.id);
+            store.addHotkeySet();
           }}
         >
           New
@@ -111,10 +125,9 @@ export function HotkeyBar(): React.ReactElement {
         <button
           type="button"
           title="Delete this set"
-          disabled={sets.length <= 1 || !active}
+          disabled={builtIn}
           onClick={() => {
-            if (!active) return;
-            store.setHotkeySets(sets.filter((set) => set.id !== active.id));
+            store.deleteHotkeySet(active.id);
           }}
         >
           Delete

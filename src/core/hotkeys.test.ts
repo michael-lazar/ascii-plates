@@ -3,11 +3,13 @@ import {
   bindingGraphemes,
   bindingLabel,
   createHotkeySet,
-  defaultHotkeySets,
+  findHotkeySet,
   getBinding,
   HOTKEY_COUNT,
   HOTKEY_KEYS,
+  HOTKEY_SETS,
   hotkeyIndex,
+  isHotkeySetModified,
   normalizeBindings,
   resetHotkeySetIds,
   setBinding,
@@ -116,22 +118,40 @@ describe("bindingLabel", () => {
   });
 });
 
-describe("defaultHotkeySets", () => {
-  it("ships a few starter sets with full binding lists", () => {
-    const sets = defaultHotkeySets();
-    expect(sets.length).toBeGreaterThan(1);
-    for (const set of sets) {
+describe("HOTKEY_SETS", () => {
+  it("ships a few built-in sets with full binding lists", () => {
+    expect(HOTKEY_SETS.length).toBeGreaterThan(1);
+    for (const set of HOTKEY_SETS) {
       expect(set.bindings).toHaveLength(HOTKEY_COUNT);
       expect(set.name).not.toBe("");
     }
   });
 
   it("gives every set a distinct id", () => {
-    const sets = defaultHotkeySets();
-    expect(new Set(sets.map((s) => s.id)).size).toBe(sets.length);
+    expect(new Set(HOTKEY_SETS.map((s) => s.id)).size).toBe(HOTKEY_SETS.length);
   });
 
   it("binds the box drawing set to box drawing characters", () => {
-    expect(defaultHotkeySets()[0]!.bindings[0]).toBe("─");
+    expect(HOTKEY_SETS[0]!.bindings[0]).toBe("─");
+  });
+});
+
+describe("findHotkeySet", () => {
+  it("applies a built-in set's edits, and finds a saved one", () => {
+    const edited = ["x", ...HOTKEY_SETS[0]!.bindings.slice(1)];
+    const found = findHotkeySet(HOTKEY_SETS[0]!.id, [], { [HOTKEY_SETS[0]!.id]: edited });
+    expect(found?.bindings[0]).toBe("x");
+    expect(found?.name).toBe(HOTKEY_SETS[0]!.name);
+
+    const mine = createHotkeySet("Mine", ["a"]);
+    expect(findHotkeySet(mine.id, [mine], {})).toBe(mine);
+    expect(findHotkeySet("nowhere", [mine], {})).toBeUndefined();
+  });
+
+  it("calls a built-in set modified only when its edits differ", () => {
+    const id = HOTKEY_SETS[0]!.id;
+    expect(isHotkeySetModified(id, {})).toBe(false);
+    expect(isHotkeySetModified(id, { [id]: [...HOTKEY_SETS[0]!.bindings] })).toBe(false);
+    expect(isHotkeySetModified(id, { [id]: ["x"] })).toBe(true);
   });
 });

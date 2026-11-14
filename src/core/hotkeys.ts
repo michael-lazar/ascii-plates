@@ -82,16 +82,78 @@ export function bindingLabel(binding: string, maxGraphemes = 3): string {
 }
 
 /**
- * Starter sets.
+ * The built-in sets, as the themes are built in: always there, never
+ * stored, with fixed ids so a choice of one survives a restart.
  *
- * These are a scaffold to replace, not a house style: a few obvious
- * groupings so the keys do something useful before any are bound by hand.
+ * They can be rebound all the same. What is stored then is only the
+ * edited bindings, by the set's id (see `HotkeyEdits`), and the set reads
+ * as modified until it is put back.
  */
-export function defaultHotkeySets(): HotkeySet[] {
-  return [
-    createHotkeySet("Box Drawing", ["─", "│", "┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "┼", "╌"]),
-    createHotkeySet("Blocks", ["█", "▀", "▄", "▌", "▐", "░", "▒", "▓", "▖", "▗", "▘", "▝"]),
-    createHotkeySet("Shapes", ["●", "○", "◆", "◇", "■", "□", "▲", "△", "▼", "▽", "★", "☆"]),
-    createHotkeySet("Scene", ["🌊", "⛰", "🌲", "🏛", "⚓", "🔥", "☁", "☀", "🌙", "⭐", "🕊", "🏺"]),
-  ];
+export const HOTKEY_SETS: readonly HotkeySet[] = [
+  {
+    id: "box-drawing",
+    name: "Box Drawing",
+    bindings: ["─", "│", "┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "┼", "╌"],
+  },
+  {
+    id: "blocks",
+    name: "Blocks",
+    bindings: ["█", "▀", "▄", "▌", "▐", "░", "▒", "▓", "▖", "▗", "▘", "▝"],
+  },
+  {
+    id: "shapes",
+    name: "Shapes",
+    bindings: ["●", "○", "◆", "◇", "■", "□", "▲", "△", "▼", "▽", "★", "☆"],
+  },
+  {
+    id: "scene",
+    name: "Scene",
+    bindings: ["🌊", "⛰", "🌲", "🏛", "⚓", "🔥", "☁", "☀", "🌙", "⭐", "🕊", "🏺"],
+  },
+];
+
+export const DEFAULT_HOTKEY_SET_ID = "box-drawing";
+
+const HOTKEY_SET_BY_ID = new Map(HOTKEY_SETS.map((set) => [set.id, set]));
+
+/** A built-in set's bindings as edited, by its id; absent when it is as shipped. */
+export type HotkeyEdits = Readonly<Record<string, readonly string[]>>;
+
+export function isBuiltInHotkeySet(id: string): boolean {
+  return HOTKEY_SET_BY_ID.has(id);
+}
+
+/** The built-in set with that name, ignoring case, or undefined. */
+export function builtInHotkeySetNamed(name: string): HotkeySet | undefined {
+  const wanted = name.trim().toLowerCase();
+  return HOTKEY_SETS.find((set) => set.name.toLowerCase() === wanted);
+}
+
+/** True when two binding lists bind every key the same. */
+export function sameBindings(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, i) => value === b[i]);
+}
+
+/** Whether a built-in set has been rebound away from how it ships. */
+export function isHotkeySetModified(id: string, edits: HotkeyEdits): boolean {
+  const builtIn = HOTKEY_SET_BY_ID.get(id);
+  const edited = edits[id];
+  return builtIn !== undefined && edited !== undefined && !sameBindings(builtIn.bindings, edited);
+}
+
+/**
+ * A set as it stands, by id: a built-in one with its edits applied, or a
+ * saved one. Undefined for an id that is neither.
+ */
+export function findHotkeySet(
+  id: string,
+  saved: readonly HotkeySet[],
+  edits: HotkeyEdits,
+): HotkeySet | undefined {
+  const builtIn = HOTKEY_SET_BY_ID.get(id);
+  if (builtIn) {
+    const edited = edits[id];
+    return edited ? { ...builtIn, bindings: normalizeBindings(edited) } : builtIn;
+  }
+  return saved.find((set) => set.id === id);
 }

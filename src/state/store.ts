@@ -45,7 +45,19 @@ import {
   undo as undoHistory,
   undoLabel,
 } from "@/core/history";
-import { getBinding, type HotkeySet } from "@/core/hotkeys";
+import {
+  builtInHotkeySetNamed,
+  createHotkeySet,
+  DEFAULT_HOTKEY_SET_ID,
+  findHotkeySet,
+  getBinding,
+  HOTKEY_SETS,
+  type HotkeySet,
+  isBuiltInHotkeySet,
+  isHotkeySetModified,
+  sameBindings,
+  setBinding,
+} from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
 import { clampNib, type Nib, nibFor, SINGLE_CELL, stepNib } from "@/core/nib";
 import * as ops from "@/core/ops";
@@ -1938,22 +1950,109 @@ export class EditorStore {
 
   // ---------------------------------------------------------------- hotkeys
 
+  /*
+   * The built-in sets are always there and are never stored; the saved
+   * sets are yours. A built-in set can be rebound all the same, which is
+   * kept as edits by its id and reads as modified, the way a theme does,
+   * until it is picked again from the list.
+   */
+
+  /** Replace the saved sets, and choose one if asked; an id that is not a set falls back to the default. */
   setHotkeySets(hotkeySets: HotkeySet[], activeHotkeySetId?: string): void {
+    const { hotkeyEdits } = this.state.prefs;
     const active = activeHotkeySetId ?? this.state.prefs.activeHotkeySetId;
-    const exists = hotkeySets.some((s) => s.id === active);
+    const exists = findHotkeySet(active, hotkeySets, hotkeyEdits) !== undefined;
     this.updatePrefs({
       hotkeySets,
-      activeHotkeySetId: exists ? active : (hotkeySets[0]?.id ?? ""),
+      activeHotkeySetId: exists ? active : DEFAULT_HOTKEY_SET_ID,
     });
   }
 
+  /**
+   * Choose a set. Choosing the built-in set that is already active, while
+   * it is modified, puts its keys back as they ship: that is the list's
+   * plain entry under the modified one at the top.
+   */
   setActiveHotkeySet(id: string): void {
+    const { hotkeySets, hotkeyEdits, activeHotkeySetId } = this.state.prefs;
+    if (!findHotkeySet(id, hotkeySets, hotkeyEdits)) return;
+    if (id === activeHotkeySetId && isHotkeySetModified(id, hotkeyEdits)) {
+      this.resetHotkeySet(id);
+      return;
+    }
     this.updatePrefs({ activeHotkeySetId: id });
   }
 
-  activeHotkeySet(): HotkeySet | undefined {
-    const { hotkeySets, activeHotkeySetId } = this.state.prefs;
-    return hotkeySets.find((s) => s.id === activeHotkeySetId) ?? hotkeySets[0];
+  activeHotkeySet(): HotkeySet {
+    const { hotkeySets, hotkeyEdits, activeHotkeySetId } = this.state.prefs;
+    return (
+      findHotkeySet(activeHotkeySetId, hotkeySets, hotkeyEdits) ??
+      findHotkeySet(DEFAULT_HOTKEY_SET_ID, hotkeySets, hotkeyEdits) ??
+      HOTKEY_SETS[0]!
+    );
+  }
+
+  /** Bind one key of the active set; "" unbinds it. */
+  bindHotkey(index: number, value: string): void {
+    const active = this.activeHotkeySet();
+    const next = setBinding(active, index, value);
+    const { hotkeySets, hotkeyEdits } = this.state.prefs;
+    if (isBuiltInHotkeySet(active.id)) {
+      const shipped = HOTKEY_SETS.find((set) => set.id === active.id)!;
+      const { [active.id]: _, ...rest } = hotkeyEdits;
+      // Rebinding a key back to how it ships can leave nothing edited.
+      this.updatePrefs({
+        hotkeyEdits: sameBindings(shipped.bindings, next.bindings)
+          ? rest
+          : { ...rest, [active.id]: next.bindings },
+      });
+      return;
+    }
+    this.updatePrefs({
+      hotkeySets: hotkeySets.map((set) => (set.id === active.id ? next : set)),
+    });
+  }
+
+  /** Put a built-in set's keys back as they ship. */
+  resetHotkeySet(id: string): void {
+    const { [id]: _, ...rest } = this.state.prefs.hotkeyEdits;
+    this.updatePrefs({ hotkeyEdits: rest });
+  }
+
+  /** Add an empty set of your own, named "Set N", and make it active. */
+  addHotkeySet(): void {
+    const { hotkeySets } = this.state.prefs;
+    const taken = new Set(hotkeySets.map((set) => set.name.toLowerCase()));
+    let n = hotkeySets.length + 1;
+    while (taken.has(`set ${n}`)) n++;
+    const created = createHotkeySet(`Set ${n}`);
+    this.setHotkeySets([...hotkeySets, created], created.id);
+  }
+
+  /**
+   * Rename a set of your own. A built-in set keeps its name, and a saved
+   * one cannot take a built-in one's, so the list never shows two of one
+   * name with different keys behind them.
+   */
+  renameHotkeySet(id: string, name: string): boolean {
+    const trimmed = name.trim();
+    const { hotkeySets } = this.state.prefs;
+    if (trimmed === "" || !hotkeySets.some((set) => set.id === id)) return false;
+    if (builtInHotkeySetNamed(trimmed)) {
+      this.setMessage(`${trimmed} is a built-in hotkey set; choose another name`);
+      return false;
+    }
+    this.updatePrefs({
+      hotkeySets: hotkeySets.map((set) => (set.id === id ? { ...set, name: trimmed } : set)),
+    });
+    return true;
+  }
+
+  /** Delete a set of your own; if it was active, the default set is. */
+  deleteHotkeySet(id: string): void {
+    const { hotkeySets } = this.state.prefs;
+    if (!hotkeySets.some((set) => set.id === id)) return;
+    this.setHotkeySets(hotkeySets.filter((set) => set.id !== id));
   }
 
   /** Type whatever a function key is bound to. Returns false when unbound. */

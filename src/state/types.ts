@@ -18,7 +18,7 @@ import {
   STYLE_UNDERLINE,
 } from "@/core/grid";
 import type { History } from "@/core/history";
-import type { HotkeySet } from "@/core/hotkeys";
+import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
 import type { PasteMode, RunPhase } from "@/core/paint";
 import type { Plate } from "@/core/plate";
@@ -416,8 +416,12 @@ export interface Preferences {
    * but shimmers at scales that are not whole fractions.
    */
   previewSmooth: boolean;
+  /** The sets of your own; the built-in ones are in HOTKEY_SETS. */
   hotkeySets: HotkeySet[];
+  /** A built-in set's id or a saved one's. */
   activeHotkeySetId: string;
+  /** Built-in sets that have been rebound, and what to. */
+  hotkeyEdits: HotkeyEdits;
   recentChars: string[];
   /**
    * The skin tone the picker shows emoji in, as an index into SKIN_TONES,

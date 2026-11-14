@@ -217,7 +217,11 @@ the cursor back where you clicked.
 **Function keys** type whatever the active hotkey set binds them to — a
 single character or a whole run. Shift-click a key to bind it to the current
 character, alt-click to clear it. Sets are switchable, so a different cast of
-characters can sit under the keys for each scene.
+characters can sit under the keys for each scene. The built-in sets are
+always there, as the themes are; rebinding one marks it _modified_ at the
+top of the list, and picking its plain name below puts its keys back.
+_New_ adds a set of your own, listed under Saved, which can be renamed
+and deleted.
 
 **Characters** are browsed by category — Unicode blocks, grouped under
 Drawing, Symbols and Text — or searched by Unicode name, by alias, or by

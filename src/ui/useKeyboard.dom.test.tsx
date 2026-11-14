@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { STYLE_BOLD, STYLE_ITALIC, STYLE_STRIKE, STYLE_UNDERLINE } from "@/core/grid";
-import { defaultHotkeySets } from "@/core/hotkeys";
+import { HOTKEY_SETS } from "@/core/hotkeys";
 import { TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
 import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
@@ -460,7 +460,7 @@ describe("useKeyboard", () => {
     it("types the binding behind a function key", () => {
       const { store } = setup();
       store.setCursor(0, 0);
-      const binding = defaultHotkeySets()[0]!.bindings[0]!;
+      const binding = HOTKEY_SETS[0]!.bindings[0]!;
 
       press("F1");
 

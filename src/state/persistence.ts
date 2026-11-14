@@ -8,10 +8,13 @@
 import { SKIN_TONES } from "@/core/characters";
 import { isConcreteColor, type Theme } from "@/core/colors";
 import {
+  builtInHotkeySetNamed,
   createHotkeySet,
-  defaultHotkeySets,
+  DEFAULT_HOTKEY_SET_ID,
   type HotkeySet,
+  isBuiltInHotkeySet,
   normalizeBindings,
+  sameBindings,
 } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
@@ -29,7 +32,6 @@ import {
 const STORAGE_KEY = "ascii-plates.preferences.v1";
 
 export function defaultPreferences(): Preferences {
-  const sets = defaultHotkeySets();
   return {
     showGrid: false,
     showGuides: false,
@@ -39,8 +41,9 @@ export function defaultPreferences(): Preferences {
     previewCorner: "bottom-right",
     previewWidth: DEFAULT_PREVIEW_WIDTH,
     previewSmooth: true,
-    hotkeySets: sets,
-    activeHotkeySetId: sets[0]!.id,
+    hotkeySets: [],
+    activeHotkeySetId: DEFAULT_HOTKEY_SET_ID,
+    hotkeyEdits: {},
     recentChars: [],
     skinTone: null,
     themes: [],
@@ -155,19 +158,62 @@ function readThemes(value: unknown): Theme[] {
   return [...themes.values()];
 }
 
-function readHotkeySets(value: unknown): HotkeySet[] {
-  if (!Array.isArray(value) || value.length === 0) return defaultHotkeySets();
-  const sets: HotkeySet[] = [];
-  for (const raw of value) {
-    if (typeof raw !== "object" || raw === null) continue;
-    const obj = raw as Record<string, unknown>;
-    const bindings = Array.isArray(obj.bindings) ? (obj.bindings as string[]) : [];
-    // Ids are reissued so a stale file can never collide with a new set.
-    sets.push(
-      createHotkeySet(typeof obj.name === "string" ? obj.name : "Set", normalizeBindings(bindings)),
-    );
+interface StoredHotkeys {
+  hotkeySets: HotkeySet[];
+  hotkeyEdits: Record<string, string[]>;
+  activeHotkeySetId: string;
+}
+
+/** A binding list as stored, or null for anything that is not one. */
+function readBindings(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  return normalizeBindings(value.filter((entry): entry is string => typeof entry === "string"));
+}
+
+/**
+ * The saved sets, the edits to built-in ones, and which is active.
+ *
+ * A saved set's id is reissued, so a stale file can never collide with a
+ * new set, and the active one is followed to its new id. A saved set
+ * named for a built-in one is from before the starter sets were built in,
+ * when they were stored like any other: it becomes that set's edits if
+ * its keys were changed, and nothing if they were not.
+ */
+function readHotkeys(obj: Record<string, unknown>): StoredHotkeys {
+  const hotkeySets: HotkeySet[] = [];
+  const hotkeyEdits: Record<string, string[]> = {};
+  const idFor = new Map<string, string>();
+
+  if (typeof obj.hotkeyEdits === "object" && obj.hotkeyEdits !== null) {
+    for (const [id, value] of Object.entries(obj.hotkeyEdits)) {
+      const bindings = readBindings(value);
+      if (bindings && isBuiltInHotkeySet(id)) hotkeyEdits[id] = bindings;
+    }
   }
-  return sets.length > 0 ? sets : defaultHotkeySets();
+
+  for (const raw of Array.isArray(obj.hotkeySets) ? obj.hotkeySets : []) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const entry = raw as Record<string, unknown>;
+    const name = typeof entry.name === "string" ? entry.name : "Set";
+    const bindings = readBindings(entry.bindings) ?? normalizeBindings([]);
+    const builtIn = builtInHotkeySetNamed(name);
+    let id: string;
+    if (builtIn) {
+      if (!sameBindings(builtIn.bindings, bindings)) hotkeyEdits[builtIn.id] ??= bindings;
+      id = builtIn.id;
+    } else {
+      const set = createHotkeySet(name, bindings);
+      hotkeySets.push(set);
+      id = set.id;
+    }
+    if (typeof entry.id === "string") idFor.set(entry.id, id);
+  }
+
+  const stored = typeof obj.activeHotkeySetId === "string" ? obj.activeHotkeySetId : "";
+  const activeHotkeySetId = isBuiltInHotkeySet(stored)
+    ? stored
+    : (idFor.get(stored) ?? DEFAULT_HOTKEY_SET_ID);
+  return { hotkeySets, hotkeyEdits, activeHotkeySetId };
 }
 
 export function loadPreferences(storage: Storage | null): Preferences {
@@ -185,13 +231,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
   if (typeof parsed !== "object" || parsed === null) return defaults;
   const obj = parsed as Record<string, unknown>;
 
-  const hotkeySets = readHotkeySets(obj.hotkeySets);
-  const storedActive = obj.activeHotkeySetId;
-  // Ids were reissued, so match the stored selection by position instead.
-  const activeIndex =
-    typeof storedActive === "string" && Array.isArray(obj.hotkeySets)
-      ? (obj.hotkeySets as Array<Record<string, unknown>>).findIndex((s) => s?.id === storedActive)
-      : -1;
+  const hotkeys = readHotkeys(obj);
 
   return {
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
@@ -204,8 +244,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     previewWidth: asPreviewWidth(obj.previewWidth),
     previewSmooth:
       typeof obj.previewSmooth === "boolean" ? obj.previewSmooth : defaults.previewSmooth,
-    hotkeySets,
-    activeHotkeySetId: hotkeySets[Math.max(0, activeIndex)]?.id ?? hotkeySets[0]!.id,
+    ...hotkeys,
     recentChars: Array.isArray(obj.recentChars)
       ? (obj.recentChars as unknown[]).filter((c): c is string => typeof c === "string")
       : [],

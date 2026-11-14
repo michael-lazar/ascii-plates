@@ -6,6 +6,13 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The starter hotkey sets are built in.** Box Drawing, Blocks, Shapes
+  and Scene live in the code, as the themes do, rather than being copied
+  into preferences, so they cannot be deleted or renamed. Rebinding one
+  keeps only the edits, by its id, and it reads "(modified)" at the top
+  of the list until its plain name is picked again. Sets of your own sit
+  under Saved. Preferences that stored the starter sets as ordinary ones
+  are read back as the built-in sets, with any changed keys as edits.
 - **The selection readout is a bare size.** "12 × 6" for a selection or a
   crop frame, with the tooltip saying which, and a dash for nothing
   selected, in place of "selection 12×6", "crop 12×6" and "no selection".

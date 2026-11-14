@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
+import { HOTKEY_SETS } from "@/core/hotkeys";
 import { activeLayer, createPlate, MAX_SWATCHES, plateTheme } from "@/core/plate";
 import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
@@ -533,6 +534,82 @@ describe("saved themes", () => {
     store.deleteTheme("vga");
     store.setTheme("vga");
     expect(store.getState().plate.themeId).toBe("vga");
+  });
+});
+
+describe("hotkey sets", () => {
+  function fakeStorage(stored?: unknown): Storage {
+    const storage = new Map<string, string>();
+    if (stored !== undefined) storage.set("ascii-plates.preferences.v1", JSON.stringify(stored));
+    return {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    } as unknown as Storage;
+  }
+
+  it("keeps a built-in set's edits, and forgets them once it is put back", () => {
+    const store = setup();
+    const id = HOTKEY_SETS[0]!.id;
+
+    store.bindHotkey(0, "§");
+    expect(store.getState().prefs.hotkeyEdits[id]?.[0]).toBe("§");
+
+    // Choosing the active, modified set again resets it.
+    store.setActiveHotkeySet(id);
+    expect(store.getState().prefs.hotkeyEdits).toEqual({});
+    expect(store.activeHotkeySet()).toBe(HOTKEY_SETS[0]);
+  });
+
+  it("keeps a set's edits while another set is in use", () => {
+    const store = setup();
+    store.bindHotkey(0, "§");
+    store.setActiveHotkeySet(HOTKEY_SETS[1]!.id);
+    store.setActiveHotkeySet(HOTKEY_SETS[0]!.id);
+
+    expect(store.activeHotkeySet().bindings[0]).toBe("§");
+  });
+
+  it("stores nothing for a key bound back to how it ships", () => {
+    const store = setup();
+    store.bindHotkey(0, "§");
+    store.bindHotkey(0, HOTKEY_SETS[0]!.bindings[0]!);
+
+    expect(store.getState().prefs.hotkeyEdits).toEqual({});
+  });
+
+  it("round-trips saved sets, edits and the active set", () => {
+    const store = setup();
+    store.bindHotkey(2, "§");
+    store.addHotkeySet();
+    store.bindHotkey(0, "q");
+    const fake = fakeStorage();
+    savePreferences(store.getState().prefs, fake);
+
+    const prefs = loadPreferences(fake);
+
+    expect(prefs.hotkeySets.map((set) => [set.name, set.bindings[0]])).toEqual([["Set 1", "q"]]);
+    expect(prefs.activeHotkeySetId).toBe(prefs.hotkeySets[0]!.id);
+    expect(prefs.hotkeyEdits[HOTKEY_SETS[0]!.id]?.[2]).toBe("§");
+  });
+
+  it("turns starter sets stored as saved ones into the built-in sets", () => {
+    const blocks = HOTKEY_SETS[1]!;
+    const prefs = loadPreferences(
+      fakeStorage({
+        hotkeySets: [
+          { id: "set-1", name: HOTKEY_SETS[0]!.name, bindings: HOTKEY_SETS[0]!.bindings },
+          { id: "set-2", name: blocks.name, bindings: ["x", ...blocks.bindings.slice(1)] },
+          { id: "set-3", name: "Mine", bindings: ["m"] },
+        ],
+        activeHotkeySetId: "set-2",
+      }),
+    );
+
+    // An untouched starter set is simply the built-in one; a changed one
+    // is that set's edits.
+    expect(prefs.hotkeySets.map((set) => set.name)).toEqual(["Mine"]);
+    expect(prefs.hotkeyEdits).toEqual({ [blocks.id]: ["x", ...blocks.bindings.slice(1)] });
+    expect(prefs.activeHotkeySetId).toBe(blocks.id);
   });
 });
 
