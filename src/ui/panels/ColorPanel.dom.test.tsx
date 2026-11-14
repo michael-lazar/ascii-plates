@@ -613,18 +613,17 @@ describe("ColorPanel theme", () => {
     expect(button("Delete")).toBeDisabled();
   });
 
-  it("sets the saved themes apart from the built-in ones", () => {
-    const { store, container } = renderUI(<ColorPanel />);
-    expect(container.querySelector("select hr")).toBeNull();
+  it("groups the built-in themes apart from the saved ones", () => {
+    const { store } = renderUI(<ColorPanel />);
+    const group = (label: string) => within(theme()).queryByRole("group", { name: label });
+    expect(within(group("Built-in")!).getAllByRole("option")).toHaveLength(THEMES.length);
+    expect(group("Saved")).toBeNull();
 
     store.setPaletteColor(RED, "#c2452d");
     store.saveTheme("Dusk");
 
-    const select = container.querySelector("select")!;
-    const children = [...select.children];
-    const rule = children.findIndex((el) => el.tagName === "HR");
-    expect(rule).toBe(THEMES.length);
-    expect(children[rule + 1]).toHaveTextContent("Dusk");
+    const saved = within(group("Saved")!).getAllByRole("option");
+    expect(saved.map((option) => option.textContent)).toEqual(["Dusk"]);
   });
 
   it("offers a saved theme to another plate", async () => {

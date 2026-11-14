@@ -391,26 +391,34 @@ export function ColorPanel(): React.ReactElement {
             store.setTheme(event.target.value);
           }}
         >
-          {THEMES.map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {entry.id === plate.themeId
-                ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
-                : entry.name}
-            </option>
-          ))}
-          {/* The built-in themes, then a rule, then your own. */}
-          {customThemes.length > 0 || unsaved ? <hr /> : null}
-          {customThemes.map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {entry.id === plate.themeId
-                ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
-                : entry.name}
-            </option>
-          ))}
-          {unsaved ? (
-            <option value={plate.themeId}>
-              {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
-            </option>
+          {/*
+           * The built-in themes, then your own, each under its own heading.
+           * The Saved heading only appears once there is something under it.
+           */}
+          <optgroup label="Built-in">
+            {THEMES.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.id === plate.themeId
+                  ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
+                  : entry.name}
+              </option>
+            ))}
+          </optgroup>
+          {customThemes.length > 0 || unsaved ? (
+            <optgroup label="Saved">
+              {customThemes.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.id === plate.themeId
+                    ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
+                    : entry.name}
+                </option>
+              ))}
+              {unsaved ? (
+                <option value={plate.themeId}>
+                  {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
+                </option>
+              ) : null}
+            </optgroup>
           ) : null}
         </select>
       </div>

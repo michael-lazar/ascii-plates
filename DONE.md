@@ -6,6 +6,10 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Themes are grouped.** The Theme list puts the built-in themes under
+  a Built-in heading and your own under Saved, which appears once there
+  is one. It was a rule between them, which a native list does not
+  always draw.
 - **Dialog title bars are navy.** Every dialog's bar is the highlight's
   navy with its title in white, at body size and in the case it is
   written, and its close is a small raised button. Floating panels and
