@@ -127,7 +127,7 @@ test.describe("drawing", () => {
 
     // The status bar is the visible proof the cursor advanced five columns.
     await expect(status("Cursor position")).toBeVisible();
-    await expect(window.locator(".statusbar")).toContainText("50 × 16");
+    await expect(window.locator(".statusbar")).toContainText("50×16");
     expect(instance.errors).toEqual([]);
   });
 
@@ -212,7 +212,7 @@ test.describe("the panels", () => {
     await width.fill("40");
     await width.press("Enter");
 
-    await expect(window.locator(".statusbar")).toContainText("40 × 16");
+    await expect(window.locator(".statusbar")).toContainText("40×16");
     expect(instance.errors).toEqual([]);
   });
 
@@ -249,7 +249,7 @@ test.describe("the panels", () => {
 
   test("crops the canvas by dragging a corner in and applying it", async () => {
     const { window } = instance;
-    const size = status("Canvas size");
+    const size = status("Canvas size: click to resize");
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();
@@ -272,7 +272,7 @@ test.describe("the panels", () => {
 
   test("leaves the frame alone when the press lands out on the backdrop", async () => {
     const { window } = instance;
-    const size = status("Canvas size");
+    const size = status("Canvas size: click to resize");
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();

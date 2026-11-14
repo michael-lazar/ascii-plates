@@ -185,7 +185,7 @@ export function App(): React.ReactElement {
       </div>
 
       <HotkeyBar />
-      <StatusBar />
+      <StatusBar onCanvasSize={actions.showCanvasSize} />
 
       {shortcutsOpen ? (
         <ShortcutsDialog

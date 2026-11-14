@@ -188,7 +188,12 @@ function seatStyle(seat: GlyphSeat): React.CSSProperties | undefined {
   return { transform: `translateY(${seat.shift}px) scale(${seat.scale})` };
 }
 
-export function StatusBar(): React.ReactElement {
+export function StatusBar({
+  onCanvasSize,
+}: {
+  /** Open Canvas Size, which a press on the size readout does. */
+  onCanvasSize?: () => void;
+} = {}): React.ReactElement {
   const state = useEditor();
   const { plate, cursor, hover, selection, brush, viewport, message } = state;
   const theme = plateTheme(plate);
@@ -219,13 +224,16 @@ export function StatusBar(): React.ReactElement {
       >
         {point.x}, {point.y}
       </div>
-      <div
-        className="status-cell mono"
-        title="Canvas size"
-        style={pinned(digits(plate.width) + digits(plate.height) + 3)}
+      {/* A button, since the size is the one readout that can be changed from here. */}
+      <button
+        type="button"
+        className="status-cell status-button mono"
+        title="Canvas size: click to resize"
+        style={pinned(digits(plate.width) + digits(plate.height) + 1)}
+        onClick={onCanvasSize}
       >
-        {plate.width} × {plate.height}
-      </div>
+        {plate.width}×{plate.height}
+      </button>
       <div className="status-cell" title="Active layer">
         {layer.name}
       </div>
@@ -281,7 +289,7 @@ export function StatusBar(): React.ReactElement {
         )}
       </div>
       {/*
-       * The size, captioned "sel", and the whole cell reading from the
+       * The size, captioned "selection", and the whole cell reading from the
        * left.
        *
        * The marquee icon that stood in for the caption had to be hidden
@@ -309,13 +317,13 @@ export function StatusBar(): React.ReactElement {
           Math.max(
             EMPTY_SELECTION.length,
             frame
-              ? digits(plate.width) + digits(plate.height) + 10
-              : digits(plate.width) + digits(plate.height) + 7,
+              ? digits(plate.width) + digits(plate.height) + 8
+              : digits(plate.width) + digits(plate.height) + 11,
           ),
         )}
       >
         {size ? (
-          `${frame ? "crop" : "sel"} ${size.width} × ${size.height}`
+          `${frame ? "crop" : "selection"} ${size.width}×${size.height}`
         ) : (
           <span className="muted">{EMPTY_SELECTION}</span>
         )}

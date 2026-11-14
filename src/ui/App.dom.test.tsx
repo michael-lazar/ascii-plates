@@ -297,6 +297,14 @@ describe("App", () => {
       expect(store.getState().plate.width).toBe(30);
       expect(screen.queryByRole("dialog", { name: "Canvas size" })).not.toBeInTheDocument();
     });
+
+    it("opens the canvas size dialog from the size in the status bar", async () => {
+      const { user } = renderUI(<App />);
+
+      await user.click(screen.getByTitle(/^Canvas size/));
+
+      expect(await screen.findByRole("dialog", { name: "Canvas size" })).toBeInTheDocument();
+    });
   });
 
   describe("drag and drop", () => {

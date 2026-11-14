@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
 import { STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
 import { plateTheme } from "@/core/plate";
@@ -61,7 +61,7 @@ describe("StatusBar", () => {
   it("pins every readout that changes, so nothing after it shifts", () => {
     renderUI(<StatusBar />);
 
-    for (const title of ["Cursor position", "Canvas size", /^Current character/, "Zoom"]) {
+    for (const title of ["Cursor position", /^Canvas size/, /^Current character/, "Zoom"]) {
       expect(screen.getByTitle(title).style.minWidth).not.toBe("");
     }
   });
@@ -81,10 +81,18 @@ describe("StatusBar", () => {
   it("shows the canvas size and follows a resize", () => {
     const { store } = renderUI(<StatusBar />);
     const { width, height } = store.getState().plate;
-    expect(screen.getByTitle("Canvas size")).toHaveTextContent(`${width} × ${height}`);
+    expect(screen.getByTitle(/^Canvas size/)).toHaveTextContent(`${width}×${height}`);
 
     store.resize(20, 10);
-    expect(screen.getByTitle("Canvas size")).toHaveTextContent("20 × 10");
+    expect(screen.getByTitle(/^Canvas size/)).toHaveTextContent("20×10");
+  });
+
+  it("opens Canvas Size from the size readout", async () => {
+    const onCanvasSize = vi.fn();
+    const { user } = renderUI(<StatusBar onCanvasSize={onCanvasSize} />);
+
+    await user.click(screen.getByRole("button", { name: /×/ }));
+    expect(onCanvasSize).toHaveBeenCalledOnce();
   });
 
   it("names the active layer and follows a rename", () => {
@@ -171,10 +179,10 @@ describe("StatusBar", () => {
 
     // The one dimension readout for a gesture that is entirely about a
     // size, so it is worth most while the size is still being chosen.
-    expect(cell()).toHaveTextContent("sel 6 × 4");
+    expect(cell()).toHaveTextContent("selection 6×4");
 
     pointerUp(store, at(7, 4));
-    expect(cell()).toHaveTextContent("sel 6 × 4");
+    expect(cell()).toHaveTextContent("selection 6×4");
   });
 
   it("counts the lasso's box as it is drawn", () => {
@@ -186,7 +194,7 @@ describe("StatusBar", () => {
     pointerMove(store, at(5, 2));
     pointerMove(store, at(5, 6));
 
-    expect(cell()).toHaveTextContent("sel 3 × 5");
+    expect(cell()).toHaveTextContent("selection 3×5");
   });
 
   it("captions the selection size in words, from the left", () => {
@@ -201,7 +209,7 @@ describe("StatusBar", () => {
 
     const { width, height } = store.getState().plate;
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(cell()).toHaveTextContent("sel 6 × 4");
+    expect(cell()).toHaveTextContent("selection 6×4");
 
     store.clearSelection();
     expect(cell()).toHaveTextContent("no selection");

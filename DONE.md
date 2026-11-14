@@ -6,6 +6,11 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The footer's size opens Canvas Size, and sizes are tighter.** The
+  canvas size in the status bar is a button that opens the Canvas Size
+  dialog; it still looks like the readouts beside it. Sizes read
+  "50×16", "selection 12×6" and "crop 20×10", with no spaces round the
+  ×, and the selection's caption is the word rather than "sel".
 - **Canvas Size is compact.** Width and height are two equal 60px
   fields, right-aligned, with their units after them; Resize and Cancel
   sit at the right at one width; the note about the top-left anchor is

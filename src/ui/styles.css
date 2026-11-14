@@ -1157,6 +1157,25 @@ legend {
   box-sizing: content-box;
 }
 
+/*
+ * A readout that is also a button: Canvas size. It looks like the cells
+ * beside it, and only its tooltip and a press say otherwise.
+ */
+.status-cell.status-button {
+  min-height: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-family: var(--mono-font);
+  justify-content: center;
+}
+
+.status-cell.status-button:active:not(:disabled) {
+  padding: 0 6px;
+  box-shadow: none;
+  background: var(--chrome-face);
+}
+
 /* Readouts whose content is narrower than their pin sit in the middle. */
 .status-cell.center {
   justify-content: center;
