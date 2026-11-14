@@ -425,26 +425,36 @@ export function drawToolCursor(
     for (const key of marked) {
       const [x, y] = key.split(",").map(Number) as [number, number];
       const box = cellBox({ x: cursor.x + x, y: cursor.y + y }, metrics, viewport);
-      const left = Math.round(box.x) + 0.5;
-      const top = Math.round(box.y) + 0.5;
-      const right = Math.round(box.x + box.w) - 0.5;
-      const bottom = Math.round(box.y + box.h) - 0.5;
+      // The cell's edges on whole pixels, and the line a half pixel in
+      // from each, so it is one crisp pixel inside the cell.
+      const x0 = Math.round(box.x);
+      const y0 = Math.round(box.y);
+      const x1 = Math.round(box.x + box.w);
+      const y1 = Math.round(box.y + box.h);
+      const left = x0 + 0.5;
+      const top = y0 + 0.5;
+      const right = x1 - 0.5;
+      const bottom = y1 - 0.5;
 
+      // Each run reaches the cell's pixel edges, not the line's centres
+      // a half pixel short of them. Stopped short, two cells side by side
+      // left the pixels where they meet half covered, and a dent showed in
+      // the outline at every join.
       if (!marked.has(`${x},${y - 1}`)) {
-        ctx.moveTo(left, top);
-        ctx.lineTo(right, top);
+        ctx.moveTo(x0, top);
+        ctx.lineTo(x1, top);
       }
       if (!marked.has(`${x},${y + 1}`)) {
-        ctx.moveTo(left, bottom);
-        ctx.lineTo(right, bottom);
+        ctx.moveTo(x0, bottom);
+        ctx.lineTo(x1, bottom);
       }
       if (!marked.has(`${x - 1},${y}`)) {
-        ctx.moveTo(left, top);
-        ctx.lineTo(left, bottom);
+        ctx.moveTo(left, y0);
+        ctx.lineTo(left, y1);
       }
       if (!marked.has(`${x + 1},${y}`)) {
-        ctx.moveTo(right, top);
-        ctx.lineTo(right, bottom);
+        ctx.moveTo(right, y0);
+        ctx.lineTo(right, y1);
       }
     }
     ctx.stroke();

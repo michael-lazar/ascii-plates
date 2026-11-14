@@ -347,11 +347,15 @@ describe("CanvasView", () => {
       return segments;
     }
 
-    /** The box the cursor's outline encloses. */
+    /**
+     * The box the cursor's outline encloses, measured between its lines:
+     * the uprights give the sides and the rules the top and bottom. Not
+     * from the runs' ends, which reach past the line to the cell's edge.
+     */
     function outlineBox() {
       const segments = outlineSegments();
-      const xs = segments.flatMap((s) => [s[0]!, s[2]!]);
-      const ys = segments.flatMap((s) => [s[1]!, s[3]!]);
+      const xs = segments.filter((s) => s[0] === s[2]).map((s) => s[0]!);
+      const ys = segments.filter((s) => s[1] === s[3]).map((s) => s[1]!);
       const left = Math.min(...xs);
       const top = Math.min(...ys);
       return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
@@ -369,6 +373,28 @@ describe("CanvasView", () => {
       expect(box.top).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
       // One cell is four edges, and no more: a square nib has no notches.
       expect(outlineSegments()).toHaveLength(4);
+    });
+
+    it("runs each edge to the cells' pixel edges, so joins leave no dent", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setNib({ width: 3, height: 3, shape: "square" });
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      // The top edge is three runs, one per cell, and each starts on the
+      // whole pixel the last one ended on. A run stopped half a pixel short
+      // left the pixels at the join half covered, a dent in the line.
+      const rules = outlineSegments().filter((s) => s[1] === s[3]);
+      const topY = Math.min(...rules.map((s) => s[1]!));
+      const top = rules.filter((s) => s[1] === topY).sort((a, b) => a[0]! - b[0]!);
+      expect(top).toHaveLength(3);
+      for (let i = 1; i < top.length; i++) expect(top[i]![0]).toBe(top[i - 1]![2]);
+      for (const run of top) {
+        expect(Number.isInteger(run[0])).toBe(true);
+        expect(Number.isInteger(run[2])).toBe(true);
+      }
     });
 
     it("draws the box as the inverse of whatever is under it", () => {

@@ -6,6 +6,11 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The brush cursor's outline has no dents.** Each cell's edge was
+  drawn as its own run, stopped half a pixel short at both ends, so where
+  two cells met the pixels were half covered and the outline had a notch
+  at every join: black bumps along a large nib loaded with a full block.
+  The runs now reach the cells' pixel edges and meet cleanly.
 - **The disc nib is seven by four.** Five by five drew a tall ellipse:
   a cell is about half as wide as it is tall, so a nib looks round with
   about twice as many columns as rows. Nine by five was the roundest, but
