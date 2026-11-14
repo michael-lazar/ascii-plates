@@ -253,6 +253,13 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         },
       },
       {
+        name: "Actual size",
+        hint: "Zoom back to 100% (Ctrl+0)",
+        run: (store) => {
+          store.setZoom(1);
+        },
+      },
+      {
         name: "Fit",
         hint: "Scale the plate to the window and centre it",
         run: (store) => {

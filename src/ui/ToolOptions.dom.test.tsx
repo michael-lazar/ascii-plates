@@ -351,6 +351,10 @@ describe("ToolOptions", () => {
 
       await user.click(screen.getByRole("button", { name: "Zoom out" }));
       expect(store.getState().viewport.zoom).toBeCloseTo(zoom);
+
+      store.zoomBy(2);
+      await user.click(screen.getByRole("button", { name: "Actual size" }));
+      expect(store.getState().viewport.zoom).toBe(1);
     });
 
     it("leaves the drawing tools without any", () => {
