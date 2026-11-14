@@ -2070,9 +2070,71 @@ input.color-number {
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
 
-/* What follows the hotkeys in their bar: the set's name and its controls. */
+/*
+ * The keys in banks of four, as on a keyboard. A bank widens with the
+ * window, up to a point; past that the room is left over at the bar's
+ * end, so the set controls stay beside the keys rather than across the
+ * window from them.
+ */
+.hotkey-banks {
+  --bank-max: calc(4 * 72px + 3 * 2px);
+
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-width: 0;
+  max-width: calc(3 * var(--bank-max) + 2 * 8px);
+}
+
+.hotkey-bank {
+  display: flex;
+  flex: 1 1 0;
+  gap: 2px;
+  max-width: var(--bank-max);
+}
+
+/*
+ * What follows the hotkeys in their bar: the set they come from and its
+ * Edit menu, in a group box so they read as one control. Its padding is
+ * trimmed from a panel's so the box, legend and all, stands no taller
+ * than a key.
+ */
 .hotkey-set {
+  flex: none;
+  width: 248px;
   margin-left: 6px;
+  padding: 0 3px 3px;
+}
+
+.hotkey-set legend {
+  line-height: 12px;
+}
+
+/* The menu hangs up from its button, the bar being at the window's foot. */
+.hotkey-edit {
+  position: relative;
+  flex: none;
+}
+
+.hotkey-edit-button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 3px;
+}
+
+.hotkey-edit-button[aria-expanded="true"] {
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+  padding: 3px 2px 1px 9px;
+}
+
+.hotkey-menu {
+  top: auto;
+  bottom: 100%;
+  left: auto;
+  right: 0;
+  min-width: 140px;
 }
 
 .hotkey {
@@ -2081,7 +2143,8 @@ input.color-number {
   align-items: center;
   justify-content: center;
   gap: 1px;
-  width: 44px;
+  flex: 1 1 0;
+  min-width: 44px;
   height: 38px;
   padding: 1px;
 }

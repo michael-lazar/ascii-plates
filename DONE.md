@@ -6,6 +6,15 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey bar was laid out again.** The keys sit in banks of four,
+  as on a keyboard, so one can be found by eye, and widen with the window
+  up to a point. The set list follows them in a "Hotkey Set" group box
+  with an Edit menu, so the two read as one control and stay beside the
+  keys rather than across the window. Rename, New, Duplicate and Delete
+  each ask first in a dialog, as the Theme row does; Rename used to swap
+  the list for a text field in the bar, which jumped the layout and had
+  no way to cancel but Escape. Duplicate is new, the quick way to start a
+  set of your own from a built-in one.
 - **The keyboard shortcuts sheet is gone.** It was large, hard to read,
   and had drifted: it listed Cmd+R for rulers, which nothing bound. The
   menus show their own accelerators and the tool, style, stroke and

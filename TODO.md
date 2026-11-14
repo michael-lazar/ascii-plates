@@ -13,10 +13,8 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
-- The reference image tool should have a button to show/hide.
+- The reference image tool and the split tool should both have button groups which are View "Show" "Hide"
 - Use US English ("center", "color", etc.)
-- revisit the hotkey bar
-- How do you edit a hotkey?
 
 ## Parked
 

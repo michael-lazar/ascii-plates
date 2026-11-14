@@ -2019,29 +2019,49 @@ export class EditorStore {
     this.updatePrefs({ hotkeyEdits: rest });
   }
 
-  /** Add an empty set of your own, named "Set N", and make it active. */
-  addHotkeySet(): void {
+  /** The first "Set N" no set of your own is called yet. */
+  nextHotkeySetName(): string {
     const { hotkeySets } = this.state.prefs;
     const taken = new Set(hotkeySets.map((set) => set.name.toLowerCase()));
     let n = hotkeySets.length + 1;
     while (taken.has(`set ${n}`)) n++;
-    const created = createHotkeySet(`Set ${n}`);
-    this.setHotkeySets([...hotkeySets, created], created.id);
+    return `Set ${n}`;
   }
 
   /**
-   * Rename a set of your own. A built-in set keeps its name, and a saved
-   * one cannot take a built-in one's, so the list never shows two of one
-   * name with different keys behind them.
+   * Add a set of your own and make it active: empty, or holding the keys
+   * given, which is how a set is duplicated. Named as a rename is, so a
+   * refused name adds nothing.
    */
-  renameHotkeySet(id: string, name: string): boolean {
+  addHotkeySet(name = this.nextHotkeySetName(), bindings: readonly string[] = []): boolean {
+    const trimmed = this.checkHotkeySetName(name);
+    if (trimmed === null) return false;
+    const created = createHotkeySet(trimmed, bindings);
+    this.setHotkeySets([...this.state.prefs.hotkeySets, created], created.id);
+    return true;
+  }
+
+  /**
+   * A set name trimmed, or null when it cannot be one. A saved set cannot
+   * take a built-in one's name, so the list never shows two of one name
+   * with different keys behind them.
+   */
+  private checkHotkeySetName(name: string): string | null {
     const trimmed = name.trim();
-    const { hotkeySets } = this.state.prefs;
-    if (trimmed === "" || !hotkeySets.some((set) => set.id === id)) return false;
+    if (trimmed === "") return null;
     if (builtInHotkeySetNamed(trimmed)) {
       this.setMessage(`${trimmed} is a built-in hotkey set; choose another name`);
-      return false;
+      return null;
     }
+    return trimmed;
+  }
+
+  /** Rename a set of your own. A built-in set keeps its name. */
+  renameHotkeySet(id: string, name: string): boolean {
+    const { hotkeySets } = this.state.prefs;
+    if (!hotkeySets.some((set) => set.id === id)) return false;
+    const trimmed = this.checkHotkeySetName(name);
+    if (trimmed === null) return false;
     this.updatePrefs({
       hotkeySets: hotkeySets.map((set) => (set.id === id ? { ...set, name: trimmed } : set)),
     });
