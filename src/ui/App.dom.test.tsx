@@ -97,7 +97,7 @@ describe("App", () => {
       store.setCursor(0, 0);
       store.typeText("A");
       await waitFor(() => {
-        expect(document.title).toBe("• Untitled — 『\u2009🎨\u2009Ascii Plates\u2009』");
+        expect(document.title).toBe("Untitled* — 『\u2009🎨\u2009Ascii Plates\u2009』");
       });
     });
 

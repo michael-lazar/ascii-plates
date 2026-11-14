@@ -10,9 +10,7 @@ import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
  * started folded held the things a drawing session reaches for most. A
  * toggle beside the tools is where every paint program keeps them. The
  * splines are not here: picking up the Spline tool shows them, and the
- * View menu has the switch for seeing them under the other tools. Nor
- * are the rulers, which are set once and left: the View menu and Cmd+R
- * have them.
+ * View menu has the switch for seeing them under the other tools.
  *
  * The reference image is here even though its tool shows it too, because
  * it is the one thing on the list that gets switched off and on again

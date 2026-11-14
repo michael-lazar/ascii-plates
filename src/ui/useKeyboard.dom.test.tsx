@@ -313,14 +313,6 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showGuides).toBe(true);
     });
 
-    it("flips the rulers on R, instead of letting the browser reload", () => {
-      const { store } = setup();
-
-      // fireEvent answers false when the default was prevented.
-      expect(press("r", { ctrlKey: true })).toBe(false);
-      expect(store.getState().prefs.showRulers).toBe(false);
-    });
-
     it("opens and shuts the preview on Shift+P", () => {
       const { store } = setup();
 

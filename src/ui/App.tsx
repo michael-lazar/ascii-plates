@@ -117,10 +117,11 @@ export function App(): React.ReactElement {
   });
 
   // In the browser the tab is the only place a document name can show. On
-  // the desktop the host sets the window title and the modified dot.
+  // the desktop the host sets the window title. Either way an asterisk
+  // after the name says there are unsaved changes.
   useEffect(() => {
     if (isDesktop()) return;
-    document.title = `${state.dirty ? "• " : ""}${state.fileName} — ${APP_NAME}`;
+    document.title = `${state.fileName}${state.dirty ? "*" : ""} — ${APP_NAME}`;
   }, [state.fileName, state.dirty]);
 
   // Warn before losing unsaved work.

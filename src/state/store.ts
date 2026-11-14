@@ -117,7 +117,6 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
-import { RULER_SIZE } from "@/render/rulers";
 import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewWidth } from "@/state/previewWindow";
@@ -790,14 +789,9 @@ export class EditorStore {
     this.commit(tx, "Type text");
     this.setCursor(x, y);
 
-    // The last character placed becomes the current one, so the status
-    // readout means something and the brush is loaded with it.
-    const last = written.at(-1);
-    if (last !== undefined) {
-      this.set({ brush: { ...this.state.brush, char: last } });
-      // Oldest first, so the newest ends up at the front of the recents.
-      for (const g of written) this.notePlaced(g);
-    }
+    // The brush keeps its character: typing is writing, not picking one.
+    // Oldest first, so the newest ends up at the front of the recents.
+    for (const g of written) this.notePlaced(g);
   }
 
   /** Type one grapheme at the cursor, then step past it. */
@@ -1066,11 +1060,6 @@ export class EditorStore {
 
   crop(rect: Rect): void {
     this.restructure(() => ops.cropPlate(this.state.history, this.state.plate, rect));
-    this.set({ selection: null });
-  }
-
-  cropToBorder(): void {
-    this.restructure(() => ops.cropToBorder(this.state.history, this.state.plate));
     this.set({ selection: null });
   }
 
@@ -1507,21 +1496,6 @@ export class EditorStore {
 
   togglePreviewSmooth(): void {
     this.updatePrefs({ previewSmooth: !this.state.prefs.previewSmooth });
-  }
-
-  /**
-   * Show or hide the rulers, and leave the art where it was on screen.
-   *
-   * The rulers take their room out of the canvas's top and left, so the
-   * canvas moves under the plate by a ruler's width each way. The view is
-   * moved back by the same amount, or every toggle would nudge the plate
-   * down and to the right and back again.
-   */
-  toggleRulers(): void {
-    const showRulers = !this.state.prefs.showRulers;
-    const shift = showRulers ? -RULER_SIZE : RULER_SIZE;
-    this.updatePrefs({ showRulers });
-    this.panBy(shift, shift);
   }
 
   // ---------------------------------------------------------------- splines

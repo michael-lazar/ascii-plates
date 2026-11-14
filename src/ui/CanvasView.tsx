@@ -331,7 +331,7 @@ export function CanvasView(): React.ReactElement {
   };
 
   /**
-   * Draw both rulers, if they are showing.
+   * Draw both rulers.
    *
    * Separate from the plate's draw so a pointer move can repaint the
    * markers alone. Each ruler is lined up with the plate canvas by where
@@ -340,7 +340,7 @@ export function CanvasView(): React.ReactElement {
    */
   const drawRulers = () => {
     const plateCanvas = canvasRef.current;
-    if (!prefs.showRulers || !plateCanvas) return;
+    if (!plateCanvas) return;
     const ratio = window.devicePixelRatio || 1;
     const at = plateCanvas.getBoundingClientRect();
     const pointer = pointerRef.current;
@@ -645,12 +645,11 @@ export function CanvasView(): React.ReactElement {
 
   return (
     /*
-     * The canvas, with the rulers set round its top and left when they are
-     * showing. They are outside the sunken edge, in the frame, the way a
+     * The canvas, with the rulers set round its top and left. They are outside the sunken edge, in the frame, the way a
      * paint program's are, and come after the canvas in the document so
      * the plate's canvas is still the first one in it.
      */
-    <div className="canvas-frame" data-rulers={prefs.showRulers ? "" : undefined}>
+    <div className="canvas-frame">
       <div
         ref={containerRef}
         className="canvas-area"
@@ -732,13 +731,9 @@ export function CanvasView(): React.ReactElement {
           }}
         />
       </div>
-      {prefs.showRulers ? (
-        <>
-          <div className="ruler-corner" />
-          <canvas ref={topRulerRef} className="ruler ruler-top" />
-          <canvas ref={leftRulerRef} className="ruler ruler-left" />
-        </>
-      ) : null}
+      <div className="ruler-corner" />
+      <canvas ref={topRulerRef} className="ruler ruler-top" />
+      <canvas ref={leftRulerRef} className="ruler ruler-left" />
       <PreviewWindow />
     </div>
   );

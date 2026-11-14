@@ -9,7 +9,6 @@ import { act, renderHook } from "@testing-library/react";
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { STYLE_BOLD, STYLE_ITALIC, STYLE_STRIKE, STYLE_UNDERLINE } from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import type { DesktopCommands } from "@/ui/useDesktopMenu";
@@ -163,14 +162,6 @@ describe("commandMap", () => {
       expect(store.getState().plate).toMatchObject({ width: 5, height: 3 });
     });
 
-    it("crops to the border", () => {
-      const before = store.getState().plate.width;
-
-      run("cropBorder");
-
-      expect(store.getState().plate.width).toBeLessThan(before);
-    });
-
     it("forwards Revert to Saved", () => {
       expect(run("revert").revert).toHaveBeenCalledOnce();
     });
@@ -273,21 +264,6 @@ describe("commandMap", () => {
       run("toggleGuides");
       expect(store.getState().prefs.showGuides).toBe(true);
     });
-
-    it("toggles the four styles", () => {
-      run("toggleBold");
-      run("toggleStrike");
-      expect(store.getState().brush.style).toBe(STYLE_BOLD | STYLE_STRIKE);
-      run("toggleItalic");
-      run("toggleUnderline");
-      run("toggleBold");
-      expect(store.getState().brush.style).toBe(STYLE_ITALIC | STYLE_UNDERLINE | STYLE_STRIKE);
-    });
-
-    it("toggles the rulers", () => {
-      run("toggleRulers");
-      expect(store.getState().prefs.showRulers).toBe(false);
-    });
   });
 
   it("forwards the help command", () => {
@@ -311,13 +287,10 @@ describe("useMenuState", () => {
     act(() => {
       store.toggleGrid();
       store.setPasteMode("over");
-      store.setBrushStyle(STYLE_ITALIC);
     });
     expect(host.menuStates.at(-1)).toMatchObject({
       showGrid: true,
       pasteMode: "over",
-      bold: false,
-      italic: true,
     });
   });
 

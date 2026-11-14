@@ -138,13 +138,6 @@ function cropMask(layer: Layer, rect: Rect, width: number, height: number): Uint
   return out;
 }
 
-/** Crop to the border's interior, trimming the margins away. */
-export function cropToBorder(history: History, plate: Plate): Plate {
-  const rect = plateBorderRect(plate);
-  if (!rect) return plate;
-  return cropPlate(history, plate, rect);
-}
-
 /**
  * Erase every cell on the border line and outside it, on every layer.
  *

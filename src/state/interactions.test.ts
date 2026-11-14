@@ -142,13 +142,13 @@ describe("brush tool", () => {
     expect(row(store, 0)).toBe("........");
   });
 
-  it("extends from the cursor on a shift-click", () => {
+  it("stamps only the clicked cell on a shift-click", () => {
     const store = setup();
     store.setTool("brush");
     store.setCursor(0, 0);
     pointerDown(store, at(4, 0, { shiftKey: true }));
     pointerUp(store, at(4, 0, { shiftKey: true }));
-    expect(row(store, 0)).toBe("aaaaa...");
+    expect(row(store, 0)).toBe("....a...");
   });
 
   it("erases on the right button", () => {
@@ -1586,27 +1586,21 @@ describe("current character", () => {
     expect(store.getState().brush.char).not.toBe("");
   });
 
-  it("follows the last character typed", () => {
-    const store = setup();
-    store.setCursor(0, 0);
-    store.typeText("xy");
-    expect(store.getState().brush.char).toBe("y");
-  });
-
-  it("follows a hotkey binding", () => {
-    const store = setup();
-    store.setHotkeySets([createHotkeySet("t", ["─"])]);
-    store.setCursor(0, 0);
-    store.pressHotkey(0);
-    expect(store.getState().brush.char).toBe("─");
-  });
-
-  it("is not cleared by a newline", () => {
+  it("stays put when text is typed", () => {
     const store = setup();
     store.setBrushChar("z");
     store.setCursor(0, 0);
-    store.typeText("a\n");
-    expect(store.getState().brush.char).toBe("a");
+    store.typeText("xy\n");
+    expect(store.getState().brush.char).toBe("z");
+  });
+
+  it("stays put when a hotkey types its binding", () => {
+    const store = setup();
+    store.setBrushChar("z");
+    store.setHotkeySets([createHotkeySet("t", ["─"])]);
+    store.setCursor(0, 0);
+    store.pressHotkey(0);
+    expect(store.getState().brush.char).toBe("z");
   });
 });
 

@@ -886,23 +886,19 @@ legend {
 /* --- canvas ------------------------------------------------------------ */
 
 /*
- * The canvas and, when they are showing, its rulers: a strip along the
- * top, one down the left, and the square where they meet. Takes whatever
- * height the options bar above it leaves, and no more.
+ * The canvas and its rulers: a strip along the top, one down the left,
+ * and the square where they meet. Takes whatever height the options bar
+ * above it leaves, and no more.
  */
 .canvas-frame {
   grid-area: canvas;
   display: grid;
-  grid-template: "area" minmax(0, 1fr) / minmax(0, 1fr);
-  min-width: 0;
-  min-height: 0;
-}
-
-.canvas-frame[data-rulers] {
   grid-template:
     "corner top" 17px
     "left area" minmax(0, 1fr)
     / 17px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
 }
 
 /*

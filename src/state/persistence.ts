@@ -34,7 +34,6 @@ export function defaultPreferences(): Preferences {
     showGrid: false,
     showGuides: false,
     showSplines: true,
-    showRulers: true,
     showReference: true,
     showPreview: false,
     previewCorner: "bottom-right",
@@ -198,7 +197,6 @@ export function loadPreferences(storage: Storage | null): Preferences {
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
     showSplines: typeof obj.showSplines === "boolean" ? obj.showSplines : defaults.showSplines,
-    showRulers: typeof obj.showRulers === "boolean" ? obj.showRulers : defaults.showRulers,
     showReference:
       typeof obj.showReference === "boolean" ? obj.showReference : defaults.showReference,
     showPreview: typeof obj.showPreview === "boolean" ? obj.showPreview : defaults.showPreview,

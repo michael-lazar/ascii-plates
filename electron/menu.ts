@@ -37,14 +37,8 @@ export interface MenuState {
   showSplines: boolean;
   showReference: boolean;
   showPreview: boolean;
-  showRulers: boolean;
   backgroundVisible: boolean;
   pasteMode: "transparent" | "over" | "under";
-  /** The styles the brush writes in. */
-  bold: boolean;
-  italic: boolean;
-  underline: boolean;
-  strike: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
   /** The steps Undo and Redo would take, by their labels; null for none. */
@@ -58,13 +52,8 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showSplines: true,
   showReference: true,
   showPreview: false,
-  showRulers: true,
   backgroundVisible: true,
   pasteMode: "transparent",
-  bold: false,
-  italic: false,
-  underline: false,
-  strike: false,
   canRevert: false,
   undoLabel: null,
   redoLabel: null,
@@ -182,7 +171,6 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Canvas Size…", command: "canvasSize" },
       separator,
       { label: "Crop to Selection", command: "cropSelection" },
-      { label: "Crop to Border", command: "cropBorder" },
       separator,
       { label: "Erase Outside Border", command: "eraseMargin" },
     ],
@@ -225,15 +213,13 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
       separator,
       // The tool column's four switches, then Splines, which the Spline
-      // tool shows in any case, and Rulers, which have no button. The
-      // preview cannot have F7, as other editors give it: the function
-      // keys are the character hotkeys.
+      // tool shows in any case. The preview cannot have F7, as other
+      // editors give it: the function keys are the character hotkeys.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Reference Image", state.showReference, "toggleReference"),
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
-      checkbox("Rulers", state.showRulers, "toggleRulers", "CmdOrCtrl+R"),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu
@@ -248,36 +234,13 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // supplies the only one there, and the template supplies the only one
       // everywhere else, where nothing is inserted and F11 is the custom.
       ...(isMac ? [] : [separator, { role: "togglefullscreen" }]),
-      // Reload moves to the shifted chord in development: its own default is
-      // the rulers' Cmd+R, which every drawing program gives the rulers.
-      ...(isDev
-        ? [
-            separator,
-            { role: "reload", accelerator: "CmdOrCtrl+Shift+R" },
-            { role: "toggleDevTools" },
-          ]
-        : []),
-    ],
-  };
-
-  /*
-   * The four switches beside the tools, which are also what a selection
-   * is restyled with. Checkboxes, since each says how the brush is set.
-   */
-  const format: MenuNode = {
-    label: "Format",
-    submenu: [
-      checkbox("Bold", state.bold, "toggleBold", "CmdOrCtrl+B"),
-      checkbox("Italic", state.italic, "toggleItalic", "CmdOrCtrl+I"),
-      checkbox("Underline", state.underline, "toggleUnderline", "CmdOrCtrl+U"),
-      checkbox("Strikethrough", state.strike, "toggleStrike", "CmdOrCtrl+Shift+X"),
+      ...(isDev ? [separator, { role: "reload" }, { role: "toggleDevTools" }] : []),
     ],
   };
 
   const template: MenuNode[] = [
     file,
     edit,
-    format,
     document,
     layer,
     view,

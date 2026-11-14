@@ -10,7 +10,6 @@ import {
   clampDimension,
   clearMargin,
   cropPlate,
-  cropToBorder,
   duplicateLayer,
   invertLayerMask,
   mergeLayerDown,
@@ -173,22 +172,6 @@ describe("cropPlate", () => {
     const mask = next.layers[0]!.mask!;
     expect(mask[0]).toBe(1);
     expect(mask[1]).toBe(0);
-  });
-
-  it("cropToBorder trims the margins to the border rectangle", () => {
-    const { plate, history } = setup(8, 6);
-    plate.border.inset = { x: 1, y: 1 };
-    setCell(activeLayer(plate).grid, 1, 1, { char: "a", fg: 1, bg: 2 });
-    const next = cropToBorder(history, plate);
-    expect(next.width).toBe(6);
-    expect(next.height).toBe(4);
-    expect(getCell(activeLayer(next).grid, 0, 0).char).toBe("a");
-  });
-
-  it("cropToBorder is a no-op when there is no border rectangle", () => {
-    const { plate, history } = setup(3, 3);
-    plate.border.inset = { x: 2, y: 2 };
-    expect(cropToBorder(history, plate)).toBe(plate);
   });
 });
 

@@ -169,8 +169,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             store.setViewport({ ...state.viewport, zoom: 1 });
             return;
           // The switches the native menu also binds, so the web build has
-          // them too. Cmd+R is the browser's reload as well, which is why
-          // it has to be prevented here rather than left to fall through.
+          // them too.
           case "'":
             event.preventDefault();
             store.toggleGrid();
@@ -178,10 +177,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case ";":
             event.preventDefault();
             store.toggleGuides();
-            return;
-          case "r":
-            event.preventDefault();
-            store.toggleRulers();
             return;
           case "p":
             if (!event.shiftKey) return;

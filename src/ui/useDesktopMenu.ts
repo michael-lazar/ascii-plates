@@ -10,7 +10,6 @@
 import { useEffect } from "react";
 import { layerIndex } from "@/core/plate";
 import type { EditorStore } from "@/state/store";
-import { type StyleId, styleDef } from "@/state/types";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile } from "@/ui/files";
 import type { MenuActions } from "@/ui/MenuBar";
@@ -40,21 +39,15 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  * same switches.
  */
 export function menuStateOf(store: EditorStore): MenuState {
-  const { prefs, plate, filePath, dirty, brush } = store.getState();
-  const styled = (id: StyleId) => (brush.style & styleDef(id).bit) !== 0;
+  const { prefs, plate, filePath, dirty } = store.getState();
   return {
     showGrid: prefs.showGrid,
     showGuides: prefs.showGuides,
     showSplines: prefs.showSplines,
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
-    showRulers: prefs.showRulers,
     backgroundVisible: plate.backgroundVisible,
     pasteMode: prefs.pasteMode,
-    bold: styled("bold"),
-    italic: styled("italic"),
-    underline: styled("underline"),
-    strike: styled("strike"),
     canRevert: filePath !== null && dirty,
     undoLabel: store.undoLabel,
     redoLabel: store.redoLabel,
@@ -146,19 +139,12 @@ export function commandMap(
     pasteOver: () => store.setPasteMode("over"),
     pasteUnder: () => store.setPasteMode("under"),
 
-    // format
-    toggleBold: () => store.toggleStyle(styleDef("bold")),
-    toggleItalic: () => store.toggleStyle(styleDef("italic")),
-    toggleUnderline: () => store.toggleStyle(styleDef("underline")),
-    toggleStrike: () => store.toggleStyle(styleDef("strike")),
-
     // document
     canvasSize: actions.showCanvasSize,
     cropSelection: () => {
       const { selection } = store.getState();
       if (selection) store.crop(selection.bounds);
     },
-    cropBorder: () => store.cropToBorder(),
     eraseMargin: () => store.clearMargin(),
 
     // layer
@@ -190,7 +176,6 @@ export function commandMap(
     toggleSplines: () => store.toggleSplines(),
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),
-    toggleRulers: () => store.toggleRulers(),
 
     // help
     showShortcuts: actions.showShortcuts,

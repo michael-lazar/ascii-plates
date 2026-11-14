@@ -6,6 +6,20 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fewer menu items and gestures.** The Format menu is gone: the four
+  styles have their buttons beside the tools, and Cmd+B, I, U and
+  Shift+X still work from the keyboard. The rulers are always shown,
+  so their View item and Cmd+R are gone, and the development reload
+  has Cmd+R back. Crop to Border is gone from the Document menu; Crop to
+  Selection covers it. A shift-click with the brush no longer draws a
+  line from the cursor: the Line tool does that.
+- **An asterisk marks unsaved changes.** The window title, and the tab
+  title in the browser, read "Untitled*" when there are changes since
+  the last save. On a Mac the close button's dot is still there too.
+- **Typing leaves the brush alone.** Typing on the canvas, or a hotkey
+  typing its binding, used to make the last character typed the current
+  one, so writing a label swapped out the brush's character. It no longer
+  does; what is typed still goes into Recent.
 - **Floating title bars are grey.** A loose panel's title, and the
   preview window's, were the highlight's navy, which is how the era
   marked a window. Over the canvas that was the loudest thing on screen

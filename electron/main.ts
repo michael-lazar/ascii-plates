@@ -401,13 +401,15 @@ ipcMain.handle(CHANNELS.saveBinary, async (_event, data: Uint8Array, suggestedNa
 
 /**
  * The renderer reports the open document so the window can carry a proxy
- * icon and the modified dot, the way a document-based app does.
+ * icon and the modified dot, the way a document-based app does. The title
+ * carries an asterisk too, since the dot is easy to miss and is
+ * macOS's alone.
  */
 ipcMain.on(CHANNELS.documentState, (_event, state: DocumentState) => {
   documentState = state;
   if (!mainWindow) return;
 
-  mainWindow.setTitle(state.fileName);
+  mainWindow.setTitle(`${state.fileName}${state.dirty ? "*" : ""}`);
   mainWindow.setDocumentEdited(state.dirty);
   mainWindow.setRepresentedFilename(state.filePath ?? "");
 
