@@ -416,7 +416,14 @@ body {
   padding: 0 7px;
 }
 
-.tool-options-button[aria-pressed="true"] {
+/*
+ * Pressed, and while the mouse is down: the same width either way. The
+ * chrome's own pressed padding is a pixel wider a side than this button's
+ * at rest, and on a row of auto-width buttons that pushed everything after
+ * the one being clicked along by two pixels, and back on release.
+ */
+.tool-options-button[aria-pressed="true"],
+.tool-options-button:active:not(:disabled) {
   padding: 1px 6px 0 8px;
 }
 
@@ -446,7 +453,8 @@ body {
   padding: 0;
 }
 
-.tool-options-icon-button[aria-pressed="true"] {
+.tool-options-icon-button[aria-pressed="true"],
+.tool-options-icon-button:active:not(:disabled) {
   padding: 0;
 }
 
@@ -475,7 +483,8 @@ body {
   color: var(--text);
 }
 
-.nib-button[aria-pressed="true"] {
+.nib-button[aria-pressed="true"],
+.nib-button:active:not(:disabled) {
   padding: 0;
 }
 
