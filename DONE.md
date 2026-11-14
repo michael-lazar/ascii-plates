@@ -9,9 +9,11 @@ pending, so nothing here needs reading before picking something up.
 - **Themes are grouped.** The Theme list puts the built-in themes under
   a Built-in heading and your own under Saved, which appears once there
   is one. It was a rule between them, which a native list does not
-  always draw. A modified theme sits on its own at the very top, as
-  "Ink (modified)", and Ink keeps its plain name under Built-in, where
-  picking it puts its colours back.
+  always draw. When the plate's colours are not one of the listed themes
+  -- "Ink (modified)", or "Dusk (not saved)" for a theme this machine
+  does not have -- that entry sits on its own at the very top. A modified
+  theme keeps its plain name in its group, where picking it puts its
+  colours back, and Saved holds only themes that are saved.
 - **Dialog title bars are navy.** Every dialog's bar is the highlight's
   navy with its title in white, at body size and in the case it is
   written, and its close is a small raised button. Floating panels and

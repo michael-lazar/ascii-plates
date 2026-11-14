@@ -222,9 +222,14 @@ export function ColorPanel(): React.ReactElement {
   };
 
   const customThemes = [...prefs.themes];
-  // A theme this machine does not have still has to be what is shown.
-  const unsaved = status === "unsaved";
-  const modified = status === "modified";
+  /*
+   * The plate's colours when they are not one of the listed themes: a
+   * theme edited since it was chosen, or one this machine does not have
+   * (deleted since, or saved on another machine). Either is shown on its
+   * own at the top of the list rather than among the themes that can be
+   * picked.
+   */
+  const ownColors = status !== "clean";
 
   return (
     <Panel id="colors" title="Colors">
@@ -393,13 +398,10 @@ export function ColorPanel(): React.ReactElement {
           }}
         >
           {/*
-           * A modified theme is the plate's own colours rather than any one
-           * entry in the list, so it is shown on its own at the top, and the
-           * theme it came from keeps its plain name in its group. It comes
-           * first, so the select shows it; picking the plain name below
-           * puts the theme's colours back.
+           * First, so the select shows it. A modified theme keeps its plain
+           * name in its group too, and picking that puts its colours back.
            */}
-          {modified ? (
+          {ownColors ? (
             <option value={plate.themeId}>
               {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
             </option>
@@ -415,18 +417,13 @@ export function ColorPanel(): React.ReactElement {
               </option>
             ))}
           </optgroup>
-          {customThemes.length > 0 || unsaved ? (
+          {customThemes.length > 0 ? (
             <optgroup label="Saved">
               {customThemes.map((entry) => (
                 <option key={entry.id} value={entry.id}>
                   {entry.name}
                 </option>
               ))}
-              {unsaved ? (
-                <option value={plate.themeId}>
-                  {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
-                </option>
-              ) : null}
             </optgroup>
           ) : null}
         </select>

@@ -617,6 +617,10 @@ describe("ColorPanel theme", () => {
     expect(store.getState().prefs.themes).toEqual([]);
     expect(store.getState().plate.palette[RED]).toBe("#c2452d");
     expect(theme()).toHaveDisplayValue("Dusk (not saved)");
+    // At the top with a modified theme's, not under a Saved heading that
+    // now has nothing in it.
+    expect(theme().firstElementChild).toHaveTextContent("Dusk (not saved)");
+    expect(within(theme()).queryByRole("group", { name: "Saved" })).toBeNull();
     // It can be saved again from the plate that still has it.
     expect(button("Save…")).toBeEnabled();
     expect(button("Delete")).toBeDisabled();
