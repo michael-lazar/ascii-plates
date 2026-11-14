@@ -126,14 +126,18 @@ export const NIBS: readonly Nib[] = [
  * A nib is a count of cells, and a cell is not what an emoji occupies: it
  * takes two columns, and only every second column of the block can start
  * one. So a nib measured for narrow glyphs lays down half as many wide
- * ones, and the two rungs whose whole purpose is coverage -- the small
- * block and the wash -- come out thin.
+ * ones. The blocks come out thin, and the shapes lose themselves: the
+ * cross's arms are one column each side of the middle, which is never on
+ * the lattice, so it was a bar three emoji tall; and the disc's rounded
+ * rows trimmed to the same two emoji as its full ones, so it was a block.
  *
- * Both are given a wider block to be cut from, sized so the area they
- * cover reads the same as it does with narrow glyphs. The other three
- * rungs keep their block. One cell is one glyph wherever it starts; three
- * cells is a mark rather than an area; and the disc is a silhouette, which
- * widening would not make rounder, only bigger.
+ * So every rung but the single cell is given a wider block to be cut
+ * from. The two blocks are sized so the area they cover reads the same as
+ * it does with narrow glyphs. The cross is six across, which makes its
+ * upright two columns -- one emoji -- with an emoji to each side of it, a
+ * plus of five. The disc is eight by five, rows of two, four, four, four
+ * and two emoji: round, and still smaller than the wash. One cell is one
+ * glyph wherever it starts, and keeps its block.
  *
  * Listed as pairs rather than derived, because the sizes are judged by eye
  * and no arithmetic on the narrow block produces both of them.
@@ -142,6 +146,14 @@ const WIDE_NIBS: ReadonlyArray<readonly [Nib, Nib]> = [
   [
     { width: 2, height: 2, shape: "square" },
     { width: 4, height: 2, shape: "square" },
+  ],
+  [
+    { width: 3, height: 3, shape: "cross" },
+    { width: 6, height: 3, shape: "cross" },
+  ],
+  [
+    { width: 5, height: 5, shape: "round" },
+    { width: 8, height: 5, shape: "round" },
   ],
   [
     { width: 6, height: 4, shape: "square" },

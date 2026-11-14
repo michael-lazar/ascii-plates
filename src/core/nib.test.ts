@@ -176,13 +176,16 @@ describe("nibFor", () => {
     expect(nibFor(rung(4), 2)).toEqual({ width: 8, height: 5, shape: "square" });
   });
 
-  /**
-   * One cell is one glyph wherever it starts; three cells is a mark
-   * rather than an area; and the disc is a silhouette, which widening
-   * would make bigger without making rounder.
-   */
-  it("leaves the rungs that have nothing to gain from a wider block", () => {
-    for (const index of [0, 2, 3]) expect(nibFor(rung(index), 2)).toEqual(rung(index));
+  it("widens the cross, so its arms land on the emoji lattice", () => {
+    expect(nibFor(rung(2), 2)).toEqual({ width: 6, height: 3, shape: "cross" });
+  });
+
+  it("widens the disc, so its rows round off in whole emoji", () => {
+    expect(nibFor(rung(3), 2)).toEqual({ width: 8, height: 5, shape: "round" });
+  });
+
+  it("leaves the single cell, which is one glyph wherever it starts", () => {
+    expect(nibFor(rung(0), 2)).toEqual(rung(0));
   });
 
   it("leaves a nib that is on no rung at all, there being no pair for it", () => {

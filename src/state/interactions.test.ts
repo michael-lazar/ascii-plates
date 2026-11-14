@@ -428,6 +428,40 @@ describe("a wide brush", () => {
       "..............",
     ]);
   });
+
+  it("dabs the cross as a plus of five, not a bar three tall", () => {
+    const store = wideSetup(12, 5);
+    store.setNib({ width: 3, height: 3, shape: "cross" });
+
+    pointerDown(store, at(5, 2));
+    pointerUp(store, at(5, 2));
+
+    expect(rows(store)).toEqual([
+      "............",
+      ".....\u6f22>.....",
+      "...\u6f22>\u6f22>\u6f22>...",
+      ".....\u6f22>.....",
+      "............",
+    ]);
+  });
+
+  it("dabs the disc with rounded rows, not a block", () => {
+    const store = wideSetup(14, 7);
+    store.setNib({ width: 5, height: 5, shape: "round" });
+
+    pointerDown(store, at(6, 3));
+    pointerUp(store, at(6, 3));
+
+    expect(rows(store)).toEqual([
+      "..............",
+      ".....\u6f22>\u6f22>.....",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
+      ".....\u6f22>\u6f22>.....",
+      "..............",
+    ]);
+  });
 });
 
 describe("recent characters", () => {

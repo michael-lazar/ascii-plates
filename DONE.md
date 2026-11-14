@@ -6,6 +6,13 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The cross and the disc keep their shape with an emoji.** An emoji
+  takes two columns and can only start on every other one, so a nib cut
+  for narrow glyphs lost the cells between: the cross came out a bar
+  three emoji tall, and the disc a block two wide. Both now have a wider
+  block for wide glyphs, as the two block nibs already had: the cross is
+  six by three, a plus of five emoji, and the disc eight by five, rows of
+  two, four, four, four and two, still smaller than the wash.
 - **The nib buttons have drawn marks.** A dot, a small block, a cross, a
   disc and a large block, in whole pixels, each larger than the last. The
   marks used to be the nib's own cells stretched to a cell's proportion,
