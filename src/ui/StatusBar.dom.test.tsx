@@ -179,10 +179,10 @@ describe("StatusBar", () => {
 
     // The one dimension readout for a gesture that is entirely about a
     // size, so it is worth most while the size is still being chosen.
-    expect(cell()).toHaveTextContent("selection 6×4");
+    expect(cell()).toHaveTextContent("6×4");
 
     pointerUp(store, at(7, 4));
-    expect(cell()).toHaveTextContent("selection 6×4");
+    expect(cell()).toHaveTextContent("6×4");
   });
 
   it("counts the lasso's box as it is drawn", () => {
@@ -194,25 +194,21 @@ describe("StatusBar", () => {
     pointerMove(store, at(5, 2));
     pointerMove(store, at(5, 6));
 
-    expect(cell()).toHaveTextContent("selection 3×5");
+    expect(cell()).toHaveTextContent("3×5");
   });
 
-  it("captions the selection size in words, from the left", () => {
+  it("shows the bare size, and a dash when nothing is selected", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle("Selection");
 
-    // A caption that is there in both states, rather than an icon that has
-    // to be hidden when there is nothing selected and leaves its space
-    // behind -- which read as a number pushed clear of the left edge.
-    expect(cell()).toHaveTextContent("no selection");
-    expect(cell().querySelector(".status-icon")).toBeNull();
+    expect(cell()).toHaveTextContent(/^–$/);
 
     const { width, height } = store.getState().plate;
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(cell()).toHaveTextContent("selection 6×4");
+    expect(cell()).toHaveTextContent("6×4");
 
     store.clearSelection();
-    expect(cell()).toHaveTextContent("no selection");
+    expect(cell()).toHaveTextContent(/^–$/);
   });
 
   it("shows the zoom as a percentage", () => {

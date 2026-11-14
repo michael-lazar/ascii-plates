@@ -38,15 +38,8 @@ function pinned(characters: number): React.CSSProperties {
 
 const digits = (value: number): number => String(Math.max(0, Math.trunc(value))).length;
 
-/**
- * What the selection readout says when nothing is selected.
- *
- * "none" on its own is an answer to a question the bar never asked out
- * loud: the cell is captioned only by the marquee beside it, and that
- * marquee is hidden in exactly this state, so the word has to carry the
- * whole readout by itself.
- */
-const EMPTY_SELECTION = "no selection";
+/** What the selection readout says when nothing is selected: a dash, as a blank table cell does. */
+const EMPTY_SELECTION = "–";
 
 /** Widest the zoom readout gets: 1200% at the top of the range. */
 const ZOOM_WIDTH = 5;
@@ -289,16 +282,9 @@ export function StatusBar({
         )}
       </div>
       {/*
-       * The size, captioned "selection", and the whole cell reading from the
-       * left.
-       *
-       * The marquee icon that stood in for the caption had to be hidden
-       * when there was nothing selected -- a marquee drawn around nothing
-       * is a picture of a selection that is not there -- and its space was
-       * still held, so "no selection" was read pushed clear of the left
-       * edge, looking like a number that had been right-aligned under a
-       * missing label. A word costs the same room and is there in both
-       * states.
+       * The selection's size, or the crop frame's while the crop tool is in
+       * hand, bare: the tooltip says which, and the cell sits next to the
+       * canvas size, which reads the same way. A dash when there is none.
        *
        * The size is shown while the marquee is still being dragged, which
        * is the moment it is worth most: it is the one dimension readout
@@ -307,26 +293,14 @@ export function StatusBar({
       <div
         className="status-cell mono"
         title={frame ? "Crop frame" : "Selection"}
-        // Whichever is longest: the words for having nothing selected, a
-        // selection as big as the plate it is on, or a crop frame, which
-        // has the longer caption and may reach past the plate's edges --
-        // a column of headroom on each of its numbers covers that, so the
-        // cell does not breathe while the frame is dragged. It changes
-        // width when the crop tool is picked up, and not after.
-        style={pinned(
-          Math.max(
-            EMPTY_SELECTION.length,
-            frame
-              ? digits(plate.width) + digits(plate.height) + 8
-              : digits(plate.width) + digits(plate.height) + 11,
-          ),
-        )}
+        // A selection as big as the plate it is on, or a crop frame, which
+        // may reach past the plate's edges -- a column of headroom on each
+        // of its numbers covers that, so the cell does not breathe while
+        // the frame is dragged. It changes width when the crop tool is
+        // picked up, and not after.
+        style={pinned(digits(plate.width) + digits(plate.height) + (frame ? 3 : 1))}
       >
-        {size ? (
-          `${frame ? "crop" : "selection"} ${size.width}×${size.height}`
-        ) : (
-          <span className="muted">{EMPTY_SELECTION}</span>
-        )}
+        {size ? `${size.width}×${size.height}` : <span className="muted">{EMPTY_SELECTION}</span>}
       </div>
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%
