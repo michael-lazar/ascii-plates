@@ -16,11 +16,12 @@ import type { PreviewCorner } from "@/state/types";
 
 /**
  * The gap between the window and the canvas edges it is pinned to: the
- * canvas's own sunken edge, and nothing more, so the window sits in its
- * corner rather than hovering near it. A wider gap left a strip of plate
- * round two sides of it that could be drawn in but hardly seen.
+ * canvas's own sunken edge, its border and the inner line drawn over the
+ * canvas, and nothing more, so the window sits in its corner rather than
+ * hovering near it. A wider gap left a strip of plate round two sides of
+ * it that could be drawn in but hardly seen.
  */
-export const PREVIEW_MARGIN = 1;
+export const PREVIEW_MARGIN = 2;
 
 /** The bevel and the padding inside it, on each side of the picture. */
 export const PREVIEW_FRAME = 4;

@@ -18,12 +18,42 @@
   --chrome-dark: #000000;
   --field: #ffffff;
   --text: #000000;
+  /*
+   * Quieter text that still has to be read: units, hints, shortcuts, field
+   * labels. Kept apart from the disabled grey, which is meant to be hard to
+   * read and is, at about 2:1 on the chrome.
+   */
+  --text-secondary: #404040;
   --text-disabled: #808080;
   --highlight: #000080;
   --highlight-text: #ffffff;
   --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
   --mono-font: monospace;
+  /*
+   * The chrome's type scale. Body, small (hints and help), caps (the
+   * uppercase captions on title bars and field labels) and display (the
+   * one heading in About). Glyphs shown as content are sized apart.
+   */
   --ui-size: 12px;
+  --ui-size-small: 11px;
+  --ui-size-caps: 10px;
+  --ui-size-display: 13px;
+  --caps-tracking: 0.05em;
+  /* A control, and a compact one for list rows and tight spots. */
+  --control-height: 21px;
+  --control-compact: 18px;
+  /*
+   * The bevels. A border and an inner line make each one; see CHROME.md
+   * for which is used where. Nothing below writes these colours out.
+   */
+  --bevel-raised-border: var(--chrome-light) var(--chrome-dark) var(--chrome-dark)
+    var(--chrome-light);
+  --bevel-raised-inner: inset 1px 1px 0 var(--chrome-face), inset -1px -1px 0 var(--chrome-shadow);
+  --bevel-sunken-border: var(--chrome-shadow) var(--chrome-light) var(--chrome-light)
+    var(--chrome-shadow);
+  --bevel-sunken-inner: inset 1px 1px 0 var(--chrome-dark), inset -1px -1px 0 var(--chrome-face);
+  /* The hard offset shadow that marks anything floating over the window. */
+  --drop-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
   /* The chrome's own scrollbar, below, and the gutter reserved for it. */
   --scrollbar: 16px;
   /* What a panel lays out in, whether it is in the sidebar or loose. */
@@ -72,23 +102,19 @@ body {
 
 .raised {
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
 }
 
-.sunken {
+/*
+ * A white well: the field's bevel, with a pixel inside it for the inner
+ * line, so whatever fills the well cannot paint over it.
+ */
+.well {
+  padding: 1px;
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-dark),
-    inset -1px -1px 0 var(--chrome-face);
-}
-
-.groove {
-  border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 /* --- scrollbars -------------------------------------------------------- */
@@ -126,10 +152,8 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--chrome);
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
 }
 
 /* A thumb shorter than it is wide has no room left for its own bevel. */
@@ -169,10 +193,8 @@ body {
   background-repeat: no-repeat;
   background-position: center;
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
 }
 
 ::-webkit-scrollbar-button:vertical:start:decrement {
@@ -194,10 +216,8 @@ body {
 /* Pressed: the bevel inverts, the way every other button here does. */
 ::-webkit-scrollbar-thumb:active,
 ::-webkit-scrollbar-button:active {
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-dark),
-    inset -1px -1px 0 var(--chrome-face);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 /* --- layout ------------------------------------------------------------ */
@@ -258,6 +278,7 @@ body {
   overflow-x: hidden;
   overflow-y: scroll;
   border-left: 1px solid var(--chrome-shadow);
+  box-shadow: inset 1px 0 0 var(--chrome-light);
 }
 
 .toolbar {
@@ -266,7 +287,8 @@ body {
   flex-direction: column;
   gap: 2px;
   padding: 3px;
-  border-right: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-light);
+  box-shadow: inset -1px 0 0 var(--chrome-shadow);
 }
 
 .toolbar-group {
@@ -290,12 +312,22 @@ body {
   gap: 2px;
 }
 
-/* The groove between the tools and the view toggles under them. */
-.toolbar-separator {
+/*
+ * The etched rule, across: a shadow line over a light one. Every separator
+ * is this, whatever it separates; each sets only its own margin.
+ */
+.toolbar-separator,
+.menu-separator,
+.panel-rule,
+.layer-divider {
   height: 0;
-  margin: 2px 1px;
   border-top: 1px solid var(--chrome-shadow);
   border-bottom: 1px solid var(--chrome-light);
+}
+
+/* The groove between the tools and the view toggles under them. */
+.toolbar-separator {
+  margin: 2px 1px;
 }
 
 /* --- the options bar ---------------------------------------------------
@@ -314,7 +346,8 @@ body {
   height: 25px;
   flex: none;
   padding: 1px 4px;
-  border-bottom: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+  box-shadow: inset 0 -1px 0 var(--chrome-shadow);
   white-space: nowrap;
   overflow: hidden;
   user-select: none;
@@ -360,6 +393,7 @@ body {
   margin: 0;
   padding: 0;
   border: 0;
+  box-shadow: none;
   min-inline-size: 0;
 }
 
@@ -377,7 +411,7 @@ body {
  * every other control in the chrome is: a button, pressed when it is on.
  */
 .tool-options-button {
-  height: 21px;
+  height: var(--control-height);
   min-height: 0;
   padding: 0 7px;
 }
@@ -399,7 +433,7 @@ body {
 }
 
 .tool-options-number {
-  height: 21px;
+  height: var(--control-height);
 }
 
 .tool-options-icon-button {
@@ -407,7 +441,7 @@ body {
   align-items: center;
   justify-content: center;
   width: 30px;
-  height: 21px;
+  height: var(--control-height);
   min-height: 0;
   padding: 0;
 }
@@ -432,7 +466,7 @@ body {
  */
 .nib-button {
   width: 24px;
-  height: 21px;
+  height: var(--control-height);
   min-height: 0;
   padding: 0;
   display: flex;
@@ -464,24 +498,20 @@ input {
 }
 
 button {
-  min-height: 21px;
+  min-height: var(--control-height);
   padding: 2px 8px;
   background: var(--chrome);
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
   cursor: default;
   white-space: nowrap;
 }
 
 button:active:not(:disabled),
 button[aria-pressed="true"] {
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-dark),
-    inset -1px -1px 0 var(--chrome-face);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
   padding: 3px 7px 1px 9px;
 }
 
@@ -528,12 +558,12 @@ input[type="number"],
 input[type="search"],
 textarea,
 select {
-  min-height: 21px;
+  min-height: var(--control-height);
   padding: 2px 4px;
   background: var(--field);
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 textarea {
@@ -553,11 +583,17 @@ label {
   white-space: nowrap;
 }
 
+/*
+ * The group box: the etched rule, all the way round. A shadow rectangle
+ * with a light one a pixel down and right of it.
+ */
 fieldset {
   margin: 0;
   padding: 6px 6px 8px;
-  border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border: 1px solid var(--chrome-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-light),
+    1px 1px 0 var(--chrome-light);
   /*
    * Fieldsets default to min-inline-size: min-content, which stops them
    * shrinking and pushes their contents out past the sidebar.
@@ -565,16 +601,29 @@ fieldset {
   min-inline-size: 0;
 }
 
+/* On the chrome, so the group box's inner line does not run through it. */
 legend {
   padding: 0 3px;
+  background: var(--chrome);
+}
+
+/* A group box in a panel, after the rows or the group box before it. */
+.panel-body > * + fieldset {
+  margin-top: 4px;
 }
 
 /* --- panels ------------------------------------------------------------ */
 
+/*
+ * The full raised bevel, with a pixel inside it for the inner line: the
+ * title bar has a background, and would otherwise paint over it.
+ */
 .panel {
+  padding: 1px;
   background: var(--chrome);
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
 }
 
 /*
@@ -594,8 +643,8 @@ legend {
   border-bottom: 1px solid var(--chrome-shadow);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 10px;
+  letter-spacing: var(--caps-tracking);
+  font-size: var(--ui-size-caps);
   user-select: none;
   cursor: default;
 }
@@ -613,15 +662,15 @@ legend {
 }
 
 /*
- * Neither takes the pressed treatment the rest of the chrome's buttons do.
- * There is no bevel here to invert, and the global rule's padding shift --
- * which is how every other button sinks -- would slide the title sideways
- * under a pointer that is in the middle of picking the panel up. Both
- * states are declared together so the global `button:active`, which is the
- * more specific selector of the two, has nothing left to win.
+ * The grip does not take the pressed treatment the rest of the chrome's
+ * buttons do. There is no bevel here to invert, and the global rule's
+ * padding shift -- which is how every other button sinks -- would slide
+ * the title sideways under a pointer that is in the middle of picking the
+ * panel up. Both states are declared together so the global
+ * `button:active`, which is the more specific selector of the two, has
+ * nothing left to win.
  */
-.panel-grip:active:not(:disabled),
-.panel-dock:active:not(:disabled) {
+.panel-grip:active:not(:disabled) {
   border: 0;
   box-shadow: none;
 }
@@ -631,9 +680,27 @@ legend {
   padding: 0 2px 0 4px;
 }
 
-.panel-dock,
-.panel-dock:active:not(:disabled) {
+.panel-dock {
   padding: 0;
+}
+
+/*
+ * The buttons at the end of a title bar -- dock, float, close, the
+ * preview's menu -- are flat at rest, as a toolbar's are, and sink while
+ * pressed: the full sunken bevel, drawn as shadows so the button keeps
+ * its size, and the icon a pixel down and right. The menu button stays
+ * sunk while its menu is open. Each is its own fixed width, so nothing
+ * beside it moves.
+ */
+.panel-dock:active:not(:disabled),
+.panel-dock[aria-expanded="true"] {
+  border: 0;
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-shadow),
+    inset -1px -1px 0 var(--chrome-light),
+    inset 2px 2px 0 var(--chrome-dark),
+    inset -2px -2px 0 var(--chrome-face);
+  padding: 2px 0 0 2px;
 }
 
 .panel-grip {
@@ -649,6 +716,7 @@ legend {
 .panel-grip > span {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A loose panel is dragged by its title, so it says so under the pointer. */
@@ -720,7 +788,7 @@ legend {
   display: flex;
   flex-direction: column;
   max-height: 100vh;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 
 /*
@@ -733,14 +801,47 @@ legend {
 }
 
 /*
- * A loose panel's title bar is the same grey as a docked one's.
+ * A window's title bar, raised: a loose panel's, a dialog's and the
+ * preview's.
  *
- * It was the highlight's navy, which is what the era meant by a window,
- * as against a heading inside one. Over the canvas it was the loudest
- * thing on screen and said nothing the panel did not already say: the
- * hard shadow and the dock button tell a loose panel from a docked one,
- * and where it is tells the rest.
+ * A window needs telling from a heading inside one, and the era's way was
+ * a bar in the highlight. Navy was the loudest thing on screen over the
+ * canvas, and a toned-down slate sat beside the navy of a selected row as
+ * a near miss. So the bar stays grey and stands off the window instead:
+ * a strip of its own, lit along the top and shaded along the bottom.
  */
+.panel-floating .panel-title,
+.modal .panel-title,
+.preview-window .preview-title {
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-light),
+    inset -1px -1px 0 var(--chrome-shadow);
+}
+
+.panel-floating .panel-title {
+  border-bottom-color: var(--chrome-dark);
+}
+
+/*
+ * The grip: three raised ridges in the title bar after the name, saying
+ * the bar is something to take hold of -- which every title here that has
+ * one is, docked or loose. The same grip on both; the raised bar is what
+ * tells a window from a docked panel. A dialog stays where it opens, so
+ * it has none.
+ */
+.title-grip {
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 0;
+  margin: 0 2px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--chrome-light) 0 1px,
+    var(--chrome-shadow) 1px 2px,
+    transparent 2px 3px
+  );
+}
 
 .row {
   display: flex;
@@ -765,6 +866,15 @@ legend {
 /* A column of labels with a longer word in it, such as the font's Ambiguous. */
 .row-label-wide {
   width: 68px;
+}
+
+/* A row whose label sits at the top, beside something taller than a line. */
+.row-top {
+  align-items: flex-start;
+}
+
+.row-top > .row-label {
+  padding-top: 4px;
 }
 
 .grow {
@@ -796,8 +906,9 @@ legend {
 .menubar {
   display: flex;
   align-items: stretch;
-  height: 21px;
-  border-bottom: 1px solid var(--chrome-shadow);
+  height: var(--control-height);
+  border-bottom: 1px solid var(--chrome-light);
+  box-shadow: inset 0 -1px 0 var(--chrome-shadow);
   user-select: none;
 }
 
@@ -829,11 +940,8 @@ legend {
   padding: 2px;
   background: var(--chrome);
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow),
-    2px 2px 0 rgba(0, 0, 0, 0.35);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 
 .menu-item {
@@ -869,7 +977,11 @@ legend {
 }
 
 .menu-shortcut {
-  color: var(--text-disabled);
+  color: var(--text-secondary);
+}
+
+.menu-item:disabled .menu-shortcut {
+  color: inherit;
 }
 
 .menu-item:not(:disabled):hover .menu-shortcut {
@@ -877,10 +989,7 @@ legend {
 }
 
 .menu-separator {
-  height: 0;
   margin: 3px 1px;
-  border-top: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-light);
 }
 
 /* --- canvas ------------------------------------------------------------ */
@@ -890,9 +999,14 @@ legend {
  * and the square where they meet. Takes whatever height the options bar
  * above it leaves, and no more.
  */
+/*
+ * Two pixels of chrome round the well, so its bevel sits on the frame's
+ * grey rather than against the seams of the bars beside it.
+ */
 .canvas-frame {
   grid-area: canvas;
   display: grid;
+  padding: 2px;
   grid-template:
     "corner top" 17px
     "left area" minmax(0, 1fr)
@@ -902,15 +1016,13 @@ legend {
 }
 
 /*
- * White, so the numbers stand off the frame's grey. The edge against the
- * canvas is drawn by the rulers themselves; the corner draws its own to
- * meet them.
+ * White, so the numbers stand off the frame's grey. Neither the rulers
+ * nor the corner draw an edge against the canvas: the well's bevel runs
+ * along their inner sides and is that edge.
  */
 .ruler-corner {
   grid-area: corner;
-  background: #ffffff;
-  border-right: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-shadow);
+  background: var(--field);
 }
 
 .ruler {
@@ -937,7 +1049,25 @@ legend {
   overflow: hidden;
   background: var(--chrome-shadow);
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
+}
+
+/*
+ * The well's inner line, over the canvas rather than under it.
+ *
+ * The backdrop is the shadow grey, so the border's top and left -- the
+ * same grey -- vanish into it on their own, and only the white bottom and
+ * right showed: a well that looked sunk along two sides and flat along the
+ * other two. The black line inside is what the eye reads as the edge.
+ * Drawn on top because the canvas fills the box and would cover an inset
+ * shadow; it costs the outermost pixel of backdrop, which is nothing.
+ */
+.canvas-area::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--bevel-sunken-inner);
+  pointer-events: none;
 }
 
 .canvas-area canvas {
@@ -1003,7 +1133,8 @@ legend {
   gap: 2px;
   height: 22px;
   padding: 2px;
-  border-top: 1px solid var(--chrome-light);
+  border-top: 1px solid var(--chrome-shadow);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
 }
 
 .status-cell {
@@ -1012,7 +1143,7 @@ legend {
   gap: 4px;
   padding: 0 6px;
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
   white-space: nowrap;
   user-select: none;
   /*
@@ -1076,6 +1207,14 @@ legend {
 }
 
 /* Each icon in the bar is its own flex item, so it centres like one. */
+/* The brush's two colours, as chips. */
+.status-chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--chrome-dark);
+}
+
 .status-icon {
   display: flex;
   flex: none;
@@ -1113,21 +1252,27 @@ legend {
   position: relative;
   /* Clips the corner marks, which sit a pixel outside the border. */
   overflow: hidden;
-  height: 18px;
+  height: var(--control-compact);
   min-height: 0;
   padding: 0;
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
   box-shadow: none;
 }
 
 /* The slot a channel is on, in that channel's own sixteen. */
 .swatch[aria-pressed="true"] {
   padding: 0;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
   outline: 2px solid var(--chrome-dark);
   outline-offset: -2px;
   box-shadow: inset 0 0 0 3px var(--chrome-light);
+}
+
+/* Focused as well: the same outline, dotted, so the two can be told apart. */
+.swatch[aria-pressed="true"]:focus-visible,
+.color-greys button[aria-pressed="true"]:focus-visible {
+  outline-style: dotted;
 }
 
 /*
@@ -1175,18 +1320,14 @@ legend {
   justify-content: center;
   background: var(--chrome);
   color: var(--text);
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
 }
 
 .swatch.swatch-add:active:not(:disabled) {
   padding: 1px 0 0 1px;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-dark),
-    inset -1px -1px 0 var(--chrome-face);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 .swatch-add svg {
@@ -1201,7 +1342,7 @@ legend {
 
 .color-hint {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--ui-size-small);
 }
 
 /* The Fg and Bg labels, narrower than a row label: the swatches want the room. */
@@ -1243,9 +1384,9 @@ legend {
 }
 
 .color-special-swatch {
-  height: 18px;
+  height: var(--control-compact);
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
 }
 
 /* Marked as a pressed swatch of the sixteen is. */
@@ -1262,9 +1403,6 @@ legend {
 }
 
 .panel-rule {
-  height: 0;
-  border-top: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-light);
   margin: 6px 0 4px;
 }
 
@@ -1316,7 +1454,7 @@ legend {
 }
 
 .color-readout dt {
-  color: var(--text-disabled);
+  color: var(--text-secondary);
 }
 
 .color-readout dd {
@@ -1326,19 +1464,15 @@ legend {
   white-space: nowrap;
 }
 
-.color-readout dd.mono {
-  font-size: 11px;
-}
-
 .color-current-actions {
   width: 50px;
   flex: none;
 }
 
 .color-current-actions button {
-  min-height: 18px;
+  min-height: var(--control-compact);
   padding: 1px 6px;
-  font-size: 11px;
+  font-size: var(--ui-size-small);
 }
 
 .color-current-actions button:active:not(:disabled) {
@@ -1366,7 +1500,7 @@ legend {
   margin-top: 3px;
   padding: 1px 10px;
   border-bottom: 0;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
+  border-color: var(--bevel-raised-border);
   box-shadow: inset 1px 1px 0 var(--chrome-face);
 }
 
@@ -1386,16 +1520,15 @@ legend {
   min-height: 262px;
   padding: 12px 8px 8px;
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
 }
 
 .color-well {
   position: relative;
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 .color-pick-row {
@@ -1418,9 +1551,9 @@ legend {
   width: 11px;
   height: 11px;
   margin: -5px 0 0 -5px;
-  border: 1px solid #000;
+  border: 1px solid var(--chrome-dark);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #fff;
+  box-shadow: inset 0 0 0 1px var(--chrome-light);
   pointer-events: none;
 }
 
@@ -1485,10 +1618,10 @@ legend {
 }
 
 .color-field-label {
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: var(--ui-size-caps);
+  letter-spacing: var(--caps-tracking);
   text-transform: uppercase;
-  color: #505050;
+  color: var(--text-secondary);
 }
 
 /*
@@ -1501,12 +1634,12 @@ legend {
   align-self: end;
   display: flex;
   align-items: center;
-  min-height: 21px;
+  min-height: var(--control-height);
   margin: 0;
-  font-size: 11px;
+  font-size: var(--ui-size-small);
   line-height: 1.3;
   text-wrap: pretty;
-  color: #505050;
+  color: var(--text-secondary);
 }
 
 input.color-number {
@@ -1514,7 +1647,6 @@ input.color-number {
   min-width: 0;
   text-align: right;
   font-family: var(--mono-font);
-  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1522,18 +1654,17 @@ input.color-number {
 .color-hex {
   display: flex;
   align-items: center;
-  min-height: 21px;
+  min-height: var(--control-height);
   background: var(--field);
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
-  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
   font-family: var(--mono-font);
-  font-size: 11px;
 }
 
 .color-hex > span {
   padding-left: 4px;
-  color: #505050;
+  color: var(--text-secondary);
 }
 
 .color-hex input[type="text"] {
@@ -1646,6 +1777,7 @@ input.color-number {
   width: 152px;
   padding: 3px;
   background: var(--chrome);
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 
 .color-menu-more {
@@ -1666,14 +1798,6 @@ input.color-number {
 .char-grid {
   position: relative;
   /*
-   * The same gap the rows keep from each other, on both sides. The row
-   * under the grid holds the count and the 2x and Insert buttons, and
-   * `.row + .row` has nothing to say about a row whose neighbour above
-   * is not one -- so the buttons used to sit against the grid's sunken
-   * edge as though they belonged inside it.
-   */
-  margin-block: 2px;
-  /*
    * `scroll`, not `auto`: the column count is worked out from this frame's
    * measured width, so a bar arriving or leaving would relay the grid.
    */
@@ -1685,8 +1809,6 @@ input.color-number {
    */
   font-family: var(--mono-font);
   background: var(--field);
-  border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
   /*
    * The cells' rings difference against what is below them, and this is
    * what "below" means: the grid's own background and glyphs, rather than
@@ -1696,6 +1818,22 @@ input.color-number {
 }
 
 /* As tall as the whole list, so the scrollbar is the right length. */
+/*
+ * The well the grid sits in. Outside the grid rather than on it, because
+ * the grid measures its own width for the column count, and the well's
+ * border and inner pixel would come out of that.
+ */
+.char-grid-well {
+  /*
+   * The same gap the rows keep from each other, on both sides. The row
+   * under the grid holds the count and the 2x and Insert buttons, and
+   * `.row + .row` has nothing to say about a row whose neighbour above
+   * is not one -- so the buttons used to sit against the grid's sunken
+   * edge as though they belonged inside it.
+   */
+  margin-block: 2px;
+}
+
 .char-grid-sizer {
   position: relative;
 }
@@ -1741,7 +1879,7 @@ input.color-number {
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--ui-font);
-  font-size: 11px;
+  font-size: var(--ui-size-small);
   font-style: normal;
   font-weight: normal;
   text-decoration: none;
@@ -1757,14 +1895,14 @@ input.color-number {
 
 .char-line-section {
   background: var(--field);
-  color: #505050;
+  color: var(--text-secondary);
 }
 
 .char-line-empty,
 .char-empty {
   justify-content: center;
   background: var(--field);
-  color: #505050;
+  color: var(--text-secondary);
 }
 
 .char-empty {
@@ -1796,7 +1934,8 @@ input.color-number {
   background: var(--field);
   color: var(--text);
   border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 .char-selection-text {
@@ -1895,6 +2034,12 @@ input.color-number {
   gap: 2px;
   padding: 2px;
   border-top: 1px solid var(--chrome-shadow);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+
+/* What follows the hotkeys in their bar: the set's name and its controls. */
+.hotkey-set {
+  margin-left: 6px;
 }
 
 .hotkey {
@@ -1921,9 +2066,13 @@ input.color-number {
 }
 
 .hotkey-key {
-  font-size: 9px;
-  color: var(--text-disabled);
-  line-height: 10px;
+  font-size: var(--ui-size-caps);
+  color: var(--text-secondary);
+  line-height: 11px;
+}
+
+button:disabled .hotkey-key {
+  color: inherit;
 }
 
 /* --- layer list -------------------------------------------------------- */
@@ -1934,8 +2083,6 @@ input.color-number {
   max-height: 168px;
   overflow-y: auto;
   background: var(--field);
-  border: 1px solid;
-  border-color: var(--chrome-shadow) var(--chrome-light) var(--chrome-light) var(--chrome-shadow);
 }
 
 .layer-row {
@@ -1961,9 +2108,14 @@ input.color-number {
   white-space: nowrap;
 }
 
+/* The add, duplicate and delete buttons under the list. */
+.layer-actions {
+  margin-top: 4px;
+}
+
 .layer-toggle {
   width: 24px;
-  height: 18px;
+  height: var(--control-compact);
   min-height: 0;
   padding: 0;
 }
@@ -1971,12 +2123,12 @@ input.color-number {
 /* The pin on the Background row: a mark in the lock's place, not a button. */
 .layer-mark {
   width: 24px;
-  height: 18px;
+  height: var(--control-compact);
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-disabled);
+  color: var(--text-secondary);
 }
 
 /*
@@ -1985,15 +2137,12 @@ input.color-number {
  * across it.
  */
 .layer-divider {
-  height: 0;
-  border-top: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-light);
   margin: 1px 0;
 }
 
 .icon-button {
   width: 24px;
-  height: 21px;
+  height: var(--control-height);
   padding: 0;
 }
 
@@ -2012,15 +2161,11 @@ input.color-number {
 }
 
 .muted {
-  color: var(--text-disabled);
+  color: var(--text-secondary);
 }
 
 .mono {
   font-family: var(--mono-font);
-}
-
-.scroll {
-  overflow-y: auto;
 }
 
 .stack {
@@ -2031,6 +2176,12 @@ input.color-number {
 
 .hidden-input {
   display: none;
+}
+
+/* A file held over the window, before it is let go. */
+.app[data-dropping] {
+  outline: 2px solid var(--highlight);
+  outline-offset: -2px;
 }
 
 /* --- modal ------------------------------------------------------------- */
@@ -2045,23 +2196,33 @@ input.color-number {
   background: rgba(0, 0, 0, 0.35);
 }
 
+/*
+ * A dialog is a window as the preview is: the bevel and three pixels of
+ * frame inside it, the title bar sitting in the frame.
+ */
 .modal {
   width: min(680px, calc(100vw - 48px));
   max-height: calc(100vh - 80px);
   display: flex;
   flex-direction: column;
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow),
-    3px 3px 0 rgba(0, 0, 0, 0.35);
+  padding: 3px;
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 
-/* The title at one end and the close button at the other. */
 .modal .panel-title {
-  height: 21px;
-  align-items: center;
-  justify-content: space-between;
+  flex: none;
+  border-bottom: 0;
+}
+
+/* A title that is only words, beside its close button. */
+.panel-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
   padding-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A dialog that asks for two numbers does not need the width of a sheet. */
@@ -2103,7 +2264,7 @@ input.color-number {
 
 .about-name {
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--ui-size-display);
 }
 
 .about-tagline {
@@ -2152,7 +2313,7 @@ input.color-number {
 }
 
 /*
- * A window in the era's sense: a raised frame, a grey title bar and a
+ * A window in the era's sense: a raised frame, a raised title bar and a
  * hard offset shadow, as a floating panel has. The frame is the
  * bevel and three pixels inside it, which is where the edges that resize
  * it live.
@@ -2164,16 +2325,14 @@ input.color-number {
   padding: 3px;
   background: var(--chrome);
   border: 1px solid;
-  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px -1px 0 var(--chrome-shadow),
-    3px 3px 0 rgba(0, 0, 0, 0.35);
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
   pointer-events: auto;
 }
 
 .preview-window .preview-title {
   flex: none;
+  border-bottom: 0;
 }
 
 .preview-window .panel-grip {

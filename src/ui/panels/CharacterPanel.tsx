@@ -605,63 +605,65 @@ export function CharacterPanel(): React.ReactElement {
        * nothing of its own to show, so it stands for what is under it: the
        * canvas default.
        */}
-      <div
-        ref={frame.attach}
-        className="char-grid"
-        onScroll={frame.onScroll}
-        style={{
-          height: GRID_HEIGHT,
-          fontFamily: drawingFamily(family),
-          color: brushColor(brush.fg, theme, "fg", plate.defaultColors),
-          background: brushColor(brush.bg, theme, "bg", plate.defaultColors),
-          ...textStyleVars(brush.style),
-          ...cellStyle,
-        }}
-      >
-        {failed || !catalog ? (
-          <div className="char-empty">{failed ? "Character data unavailable" : "Loading…"}</div>
-        ) : (
-          <div className="char-grid-sizer" style={{ height }}>
-            {lines.slice(from, to).map(({ line, top, height: lineHeight, key }) => (
-              <div
-                key={key}
-                className={`char-line char-line-${line.kind}`}
-                style={{
-                  top,
-                  height: lineHeight,
-                  ...(line.kind === "cells"
-                    ? { gridTemplateColumns: `repeat(${frame.columns}, 1fr)` }
-                    : {}),
-                }}
-              >
-                {line.kind === "head" || line.kind === "section" ? line.text : null}
-                {line.kind === "empty" ? "No glyphs found" : null}
-                {line.kind === "cells"
-                  ? line.entries.map((entry) => (
-                      <button
-                        // The same character can appear under more than one
-                        // name, so the name is part of what makes it distinct.
-                        key={`${entry.char}\u0000${entry.name}`}
-                        type="button"
-                        className={blockRects(entry.char) ? "char-cell char-block" : "char-cell"}
-                        aria-pressed={selected === entry.char}
-                        title={describe(entry)}
-                        onClick={() => {
-                          store.chooseBrushChar(entry.char);
-                        }}
-                        onDoubleClick={() => {
-                          // Double-click places it without binding it to a key first.
-                          store.typeText(entry.char);
-                        }}
-                      >
-                        {entry.char}
-                      </button>
-                    ))
-                  : null}
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="well char-grid-well">
+        <div
+          ref={frame.attach}
+          className="char-grid"
+          onScroll={frame.onScroll}
+          style={{
+            height: GRID_HEIGHT,
+            fontFamily: drawingFamily(family),
+            color: brushColor(brush.fg, theme, "fg", plate.defaultColors),
+            background: brushColor(brush.bg, theme, "bg", plate.defaultColors),
+            ...textStyleVars(brush.style),
+            ...cellStyle,
+          }}
+        >
+          {failed || !catalog ? (
+            <div className="char-empty">{failed ? "Character data unavailable" : "Loading…"}</div>
+          ) : (
+            <div className="char-grid-sizer" style={{ height }}>
+              {lines.slice(from, to).map(({ line, top, height: lineHeight, key }) => (
+                <div
+                  key={key}
+                  className={`char-line char-line-${line.kind}`}
+                  style={{
+                    top,
+                    height: lineHeight,
+                    ...(line.kind === "cells"
+                      ? { gridTemplateColumns: `repeat(${frame.columns}, 1fr)` }
+                      : {}),
+                  }}
+                >
+                  {line.kind === "head" || line.kind === "section" ? line.text : null}
+                  {line.kind === "empty" ? "No glyphs found" : null}
+                  {line.kind === "cells"
+                    ? line.entries.map((entry) => (
+                        <button
+                          // The same character can appear under more than one
+                          // name, so the name is part of what makes it distinct.
+                          key={`${entry.char}\u0000${entry.name}`}
+                          type="button"
+                          className={blockRects(entry.char) ? "char-cell char-block" : "char-cell"}
+                          aria-pressed={selected === entry.char}
+                          title={describe(entry)}
+                          onClick={() => {
+                            store.chooseBrushChar(entry.char);
+                          }}
+                          onDoubleClick={() => {
+                            // Double-click places it without binding it to a key first.
+                            store.typeText(entry.char);
+                          }}
+                        >
+                          {entry.char}
+                        </button>
+                      ))
+                    : null}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="row">

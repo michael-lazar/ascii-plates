@@ -66,7 +66,7 @@ export function LayerPanel(): React.ReactElement {
   return (
     <Panel id="layers" title="Layers">
       {/* Reversed in CSS so the top of the list is the top of the stack. */}
-      <div className="layer-list">
+      <div className="layer-list well">
         {/*
          * The Background: the sheet under every layer, with its paper, its
          * border and its lettering. It is first here because the list is
@@ -170,7 +170,7 @@ export function LayerPanel(): React.ReactElement {
         ))}
       </div>
 
-      <div className="row" style={{ marginTop: 3 }}>
+      <div className="row layer-actions">
         <button
           type="button"
           className="icon-button"
@@ -242,7 +242,7 @@ export function LayerPanel(): React.ReactElement {
         </button>
       </div>
 
-      <fieldset style={{ marginTop: 4 }}>
+      <fieldset>
         <legend>Mask</legend>
         <div className="row">
           <button

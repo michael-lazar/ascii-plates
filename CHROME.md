@@ -1,0 +1,89 @@
+# Chrome
+
+How the window around the plate is drawn: flat, grey and bevelled, in the
+manner of a mid-90s desktop application. Every value here is a token in
+`:root` at the top of `src/ui/styles.css`; a rule names the token rather
+than writing the value out again. Icons have their own guide, in
+[ICONS.md](ICONS.md).
+
+## Colour
+
+Three greys, white and black make the chrome. Colour beyond that has to be
+doing work.
+
+| Token | Value | For |
+| --- | --- | --- |
+| `--chrome` | #c0c0c0 | The frame, and every face |
+| `--chrome-face` | #dfdfdf | A bevel's inner light line |
+| `--chrome-shadow` | #808080 | A bevel's shadow line; the canvas backdrop |
+| `--chrome-light` / `--field` | #ffffff | A bevel's outer light line; fields and wells |
+| `--chrome-dark` | #000000 | A bevel's darkest line |
+| `--text` | #000000 | Text |
+| `--text-secondary` | #404040 | Text that is quieter but still read: units, hints, shortcuts, field labels |
+| `--text-disabled` | #808080 | Disabled controls only. About 2:1 on the chrome, on purpose |
+| `--highlight` | #000080 | A selection, an open menu, a file held over the window |
+
+Title bars are grey, all of them. A window's is told from a docked
+panel's by depth and a grip rather than by colour; see Windows.
+
+## Bevels
+
+Four, and nothing else. Each is a border colour and, for the two-line ones,
+an inner line drawn as an inset shadow.
+
+| Bevel | Tokens | For |
+| --- | --- | --- |
+| Raised | `--bevel-raised-border`, `--bevel-raised-inner` | Anything pressed, and anything that floats or frames: buttons, panels, menus, windows |
+| Sunken | `--bevel-sunken-border`, `--bevel-sunken-inner` | Fields, a pressed button, and every well holding white or the canvas (`.well`) |
+| Thin sunken | `--bevel-sunken-border` alone | Status cells and swatches, which are too small to give up two pixels a side |
+| Etched | a shadow line then a light one | Separators, the seams between the window's regions, group boxes |
+
+An inset shadow paints under a box's children. Where a child has a
+background that would cover the inner line -- a title bar, a list row, the
+canvas -- the box takes a pixel of padding (`.panel`, `.well`) or draws the
+line over the top in a pseudo-element (`.canvas-area::after`).
+
+## Type
+
+`--ui-font` throughout, `--mono-font` for readouts and keys. Glyphs shown as
+content -- the hotkeys, the character grid, the selected character -- are
+sized apart from this.
+
+| Token | Size | For |
+| --- | --- | --- |
+| `--ui-size` | 12px | Everything, mono included |
+| `--ui-size-small` | 11px | Hints, help text, the character grid's headings, compact buttons |
+| `--ui-size-caps` | 10px | Uppercase captions: title bars, field labels, hotkey keys, ruler numbers. `--caps-tracking` |
+| `--ui-size-display` | 13px | The name in About |
+
+## Controls
+
+`--control-height` (21px) for a control, `--control-compact` (18px) for one
+in a list row or a tight spot. A pressed button sinks: the bevel inverts and
+its content moves a pixel down and right.
+
+The buttons at the end of a title bar are flat at rest and take the same
+sunken bevel while pressed, drawn as shadows so they keep their size. A
+button that opens a menu stays sunk while the menu is open.
+
+## Windows
+
+A window is a raised frame, a grey title bar 19px tall with a flat close or
+dock button at its end, and `--drop-shadow`, the hard offset shadow that
+says it is above the rest. The title bar is itself raised, a strip lit
+along the top and shaded along the bottom.
+
+A title bar that can be dragged carries a grip after its name: raised
+ridges, a light line over a shadow one, three of them, the same docked or
+floating. A dialog cannot be moved, so its bar is raised but has no grip.
+
+Dialogs and the preview have three pixels of frame inside the bevel; a
+floating panel has one, as it did in the sidebar, so nothing inside it
+lays itself out again on the way out. Menus are raised and take the same
+shadow.
+
+## Spacing
+
+2, 4, 6 and 8 pixels. Rows are 2 apart, a panel's body is padded 4, a group
+box 6, and a dialog's sections sit 8 apart. Odd numbers belong to pressed
+states, where content moves by one.

@@ -37,7 +37,7 @@ import {
 } from "@/state/previewWindow";
 import { PREVIEW_CORNERS, type PreviewCorner } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CLOSE_ICON } from "@/ui/icons";
+import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
 
 const CORNER_LABELS: Record<PreviewCorner, string> = {
   "top-left": "Top Left",
@@ -175,7 +175,8 @@ export function PreviewWindow(): React.ReactElement {
     if (!menu) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
-      if (target?.closest?.(".preview-menu")) return;
+      // The menu's own button toggles it, on its click.
+      if (target?.closest?.(".preview-menu, .preview-menu-button")) return;
       setMenu(null);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -287,7 +288,30 @@ export function PreviewWindow(): React.ReactElement {
             <div className="panel-title preview-title">
               <div className="panel-grip" onPointerDown={beginMove}>
                 <span>Preview</span>
+                <span className="title-grip" aria-hidden="true" />
               </div>
+              {/*
+               * The same menu the window gives on a right-click, for anyone
+               * who would not think to right-click a title bar.
+               */}
+              <button
+                type="button"
+                className="panel-dock preview-menu-button"
+                aria-label="Preview options"
+                title="Preview options"
+                aria-haspopup="menu"
+                aria-expanded={menu !== null}
+                onClick={(event) => {
+                  if (menu) {
+                    setMenu(null);
+                    return;
+                  }
+                  const button = event.currentTarget.getBoundingClientRect();
+                  setMenu({ x: button.left, y: button.bottom });
+                }}
+              >
+                {MENU_ICON}
+              </button>
               <button
                 type="button"
                 className="panel-dock"
@@ -369,7 +393,7 @@ interface PreviewMenuProps {
   onClose: () => void;
 }
 
-/** The window's right-click menu, in the menu bar's own dress. */
+/** The window's menu, from a right-click or its button, in the menu bar's own dress. */
 function PreviewMenu({
   x,
   y,

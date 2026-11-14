@@ -20,6 +20,7 @@ import { colorName } from "@/core/themes";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
 import { TOOLS } from "@/state/types";
+import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useEditor } from "@/ui/hooks";
 import { describeStyle, textStyleVars } from "@/ui/textStyle";
 
@@ -50,19 +51,11 @@ const EMPTY_SELECTION = "no selection";
 /** Widest the zoom readout gets: 1200% at the top of the range. */
 const ZOOM_WIDTH = 5;
 
-/** The two chips showing what the brush paints with. */
 /** Just the two numbers a readout says, whatever they were measured off. */
 interface Size {
   width: number;
   height: number;
 }
-
-const CHIP: React.CSSProperties = {
-  display: "inline-block",
-  width: 12,
-  height: 12,
-  border: "1px solid #000",
-};
 
 /**
  * Clear space kept above and below the current character, in pixels.
@@ -244,16 +237,17 @@ export function StatusBar(): React.ReactElement {
        */}
       <div className="status-cell center" title={`Foreground: ${fgName}\nBackground: ${bgName}`}>
         <span
+          className="status-chip"
           title={`Foreground: ${fgName}`}
-          style={{ ...CHIP, background: resolveColor(brush.fg, theme, "fg", plate.defaultColors) }}
+          style={{ background: resolveColor(brush.fg, theme, "fg", plate.defaultColors) }}
         />
         <span
+          className="status-chip"
           title={`Background: ${bgName}`}
           style={{
-            ...CHIP,
             background:
               brush.bg === COLOR_INHERIT
-                ? "transparent"
+                ? TRANSPARENT_SWATCH
                 : resolveColor(brush.bg, theme, "bg", plate.defaultColors),
           }}
         />

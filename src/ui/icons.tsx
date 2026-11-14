@@ -953,6 +953,13 @@ export const CLOSED_ICON = (
   </Icon>
 );
 
+/** A menu hangs from here: the scrollbar's own triangle, pointing down. */
+export const MENU_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M5 7.6h10L10 12.6z" fill="currentColor" />
+  </Icon>
+);
+
 export const CLOSE_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M4.4 4.4 15.6 15.6M15.6 4.4 4.4 15.6" />

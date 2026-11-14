@@ -81,7 +81,7 @@ export function DocumentPanel(): React.ReactElement {
         />
       </div>
 
-      <fieldset style={{ marginTop: 4 }}>
+      <fieldset>
         <legend>Font</legend>
         <div className="row">
           <select
@@ -206,7 +206,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
       </fieldset>
 
-      <fieldset style={{ marginTop: 4 }}>
+      <fieldset>
         <legend>Border</legend>
 
         {/*
@@ -268,10 +268,8 @@ export function DocumentPanel(): React.ReactElement {
          * used to sit under each block were choices the reference
          * material never makes.
          */}
-        <div className="row" style={{ alignItems: "flex-start" }}>
-          <span className="row-label" style={{ paddingTop: 4 }}>
-            Title
-          </span>
+        <div className="row row-top">
+          <span className="row-label">Title</span>
           <textarea
             className="grow"
             rows={2}
@@ -282,10 +280,8 @@ export function DocumentPanel(): React.ReactElement {
             }}
           />
         </div>
-        <div className="row" style={{ alignItems: "flex-start" }}>
-          <span className="row-label" style={{ paddingTop: 4 }}>
-            Caption
-          </span>
+        <div className="row row-top">
+          <span className="row-label">Caption</span>
           <textarea
             className="grow"
             rows={2}

@@ -245,6 +245,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
           // a panel gets back to somewhere it can be reached, has one.
           <div className="panel-grip" onPointerDown={beginDrag}>
             <span>{title}</span>
+            <span className="title-grip" aria-hidden="true" />
           </div>
         ) : (
           <button
@@ -258,6 +259,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
             }}
           >
             <span>{title}</span>
+            <span className="title-grip" aria-hidden="true" />
             {open ? OPEN_ICON : CLOSED_ICON}
           </button>
         )}

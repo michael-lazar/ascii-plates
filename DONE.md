@@ -20,6 +20,31 @@ pending, so nothing here needs reading before picking something up.
   typing its binding, used to make the last character typed the current
   one, so writing a label swapped out the brush's character. It no longer
   does; what is typed still goes into Recent.
+- **Title bars are grey, with grips.** Slate sat beside the navy of a
+  selected row as a near miss, two blues a few degrees apart. Every title
+  bar is grey again, and what tells a window from a docked panel is depth:
+  a floating panel's, the preview's and a dialog's bar is a raised strip,
+  and any bar that can be dragged, docked or floating, carries three
+  raised ridges after its name.
+- **The chrome has a style guide, and keeps to it.** [CHROME.md](CHROME.md)
+  sets out the colours, four bevels, a type scale of four sizes and two
+  control heights, all as tokens in `styles.css`; the 27 bevels written
+  out by hand now name them. The canvas well takes the full sunken bevel
+  in a two-pixel gutter: its border was the backdrop's own grey, so the
+  top and left vanished and only the white bottom and right showed, a
+  well sunk along two sides and flat along the other two. Region seams
+  and group boxes are etched; white wells and fields have all four lines;
+  secondary text has its own darker grey rather than the disabled one;
+  dialogs share Modal and the floating windows' slate title; menus take
+  the windows' shadow; the rulers read their colours and type off the
+  stylesheet; Transparent is the swatch's grey and white stripes in the
+  status bar too, rather than a see-through chip. The canvas's checker
+  was tried in the swatches and read as white at that size.
+- **Floating title bars are slate.** The grey left a loose panel and the
+  preview reading as headings rather than windows, so they take a bar
+  again, in a slate (`--title-floating`) that is the highlight's blue
+  with most of its saturation removed: still a window, without the navy
+  pulling the eye off the plate.
 - **Floating title bars are grey.** A loose panel's title, and the
   preview window's, were the highlight's navy, which is how the era
   marked a window. Over the canvas that was the loudest thing on screen

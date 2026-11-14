@@ -49,7 +49,7 @@ export function HotkeyBar(): React.ReactElement {
         );
       })}
 
-      <div className="row grow" style={{ marginLeft: 6 }}>
+      <div className="row grow hotkey-set">
         {renaming && active ? (
           <input
             type="text"

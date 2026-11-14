@@ -14,18 +14,24 @@ import { CLOSE_ICON } from "@/ui/icons";
 
 interface ModalProps {
   title: string;
+  /** What a screen reader calls it, when that is not the title as written. */
+  label?: string;
   onClose: () => void;
-  onSubmit: () => void;
+  /** Absent for a dialog that only shows something, and closes. */
+  onSubmit?: () => void;
   children: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
 }
 
 export function Modal({
   title,
+  label = title,
   onClose,
   onSubmit,
   children,
   className = "modal-narrow",
+  bodyClassName,
 }: ModalProps): React.ReactElement {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -52,20 +58,22 @@ export function Modal({
         className={`modal ${className} panel`}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={label}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          onSubmit();
+          onSubmit?.();
         }}
       >
         <div className="panel-title">
-          <span>{title}</span>
-          <button type="button" className="layer-toggle" aria-label="Close" onClick={onClose}>
+          <span className="panel-caption">{title}</span>
+          <button type="button" className="panel-dock" aria-label="Close" onClick={onClose}>
             {CLOSE_ICON}
           </button>
         </div>
-        <div className="panel-body">{children}</div>
+        <div className={bodyClassName ? `panel-body ${bodyClassName}` : "panel-body"}>
+          {children}
+        </div>
       </form>
     </div>,
     document.body,

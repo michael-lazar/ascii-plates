@@ -120,7 +120,7 @@ describe("drawRuler", () => {
       x: 20,
       y: 0,
       w: 1,
-      h: RULER_SIZE - 1,
+      h: RULER_SIZE,
     });
   });
 

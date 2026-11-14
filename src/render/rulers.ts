@@ -19,17 +19,42 @@
 /** Thickness of a ruler, in CSS pixels. The corner square is this on a side. */
 export const RULER_SIZE = 17;
 
-/** Colours for the rulers, kept with the other chrome rather than the palette. */
-export const RULER_CHROME = {
+/**
+ * What a ruler is drawn in: the chrome's own colours and caption type.
+ *
+ * Taken from the stylesheet's tokens when there is a stylesheet to take
+ * them from (see `rulerChrome`), so the rulers cannot drift from the
+ * chrome round them; these are the same values, for when there is not.
+ * There is no edge colour: the canvas's sunken bevel runs along the
+ * ruler's inner side and is the edge.
+ */
+export interface RulerChrome {
+  ground: string;
+  ink: string;
+  /** The navy the rest of the chrome highlights in. */
+  marker: string;
+  font: string;
+}
+
+export const RULER_CHROME: RulerChrome = {
   ground: "#ffffff",
   ink: "#000000",
-  /** The edge against the canvas, in the frame's own shadow grey. */
-  edge: "#808080",
-  /** The navy the rest of the chrome highlights in. */
   marker: "#000080",
-} as const;
+  font: "10px system-ui, 'Segoe UI', Tahoma, sans-serif",
+};
 
-const RULER_FONT = "9px system-ui, 'Segoe UI', Tahoma, sans-serif";
+/** The ruler's chrome, read off the stylesheet's tokens on `root`. */
+export function rulerChrome(style: Pick<CSSStyleDeclaration, "getPropertyValue">): RulerChrome {
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  const size = token("--ui-size-caps");
+  const family = token("--ui-font");
+  return {
+    ground: token("--field") || RULER_CHROME.ground,
+    ink: token("--text") || RULER_CHROME.ink,
+    marker: token("--highlight") || RULER_CHROME.marker,
+    font: size && family ? `${size} ${family}` : RULER_CHROME.font,
+  };
+}
 
 /** Steps a number may fall on, finest first. */
 const LABEL_STEPS = [10, 20, 50, 100, 200, 500, 1000];
@@ -146,20 +171,19 @@ export function drawRuler(
   ticks: readonly RulerTick[],
   length: number,
   marker: number | null,
+  chrome: RulerChrome = RULER_CHROME,
 ): void {
   const horizontal = axis === "horizontal";
-  const inner = RULER_SIZE - 1;
+  // The ticks run right up to the canvas's bevel, which is the edge.
+  const inner = RULER_SIZE;
   const width = horizontal ? length : RULER_SIZE;
   const height = horizontal ? RULER_SIZE : length;
 
-  ctx.fillStyle = RULER_CHROME.ground;
+  ctx.fillStyle = chrome.ground;
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = RULER_CHROME.edge;
-  if (horizontal) ctx.fillRect(0, inner, length, 1);
-  else ctx.fillRect(inner, 0, 1, length);
 
-  ctx.fillStyle = RULER_CHROME.ink;
-  ctx.font = RULER_FONT;
+  ctx.fillStyle = chrome.ink;
+  ctx.font = chrome.font;
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
   for (const tick of ticks) {
@@ -183,7 +207,7 @@ export function drawRuler(
   }
 
   if (marker === null) return;
-  ctx.fillStyle = RULER_CHROME.marker;
+  ctx.fillStyle = chrome.marker;
   const at = Math.round(marker);
   if (horizontal) ctx.fillRect(at, 0, 1, inner);
   else ctx.fillRect(0, at, inner, 1);

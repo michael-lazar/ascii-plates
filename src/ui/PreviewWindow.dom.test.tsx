@@ -64,6 +64,25 @@ describe("PreviewWindow", () => {
     expect(drawn.filter((text) => text === "@")).toHaveLength(4);
   });
 
+  describe("the menu button", () => {
+    it("opens the same menu as a right-click", async () => {
+      const { user } = open();
+      const button = screen.getByRole("button", { name: "Preview options" });
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      await user.click(button);
+      expect(screen.getByRole("menu", { name: "Preview" })).toBeInTheDocument();
+      expect(button).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("shuts the menu when pressed again", async () => {
+      const { user } = open();
+      const button = screen.getByRole("button", { name: "Preview options" });
+      await user.click(button);
+      await user.click(button);
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+  });
+
   describe("the right-click menu", () => {
     function menu() {
       fireEvent.contextMenu(screen.getByRole("region", { name: "Preview" }));

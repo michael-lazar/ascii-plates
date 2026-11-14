@@ -19,7 +19,14 @@ import {
   type ToolCursor,
 } from "@/render/preview";
 import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
-import { drawRuler, type RulerAxis, type RulerContext, rulerTicks } from "@/render/rulers";
+import {
+  drawRuler,
+  type RulerAxis,
+  type RulerChrome,
+  type RulerContext,
+  rulerChrome,
+  rulerTicks,
+} from "@/render/rulers";
 import {
   cancelDrag,
   commitCrop,
@@ -90,6 +97,8 @@ export function CanvasView(): React.ReactElement {
    * one per call, and the plate's has to stay the latest one there.
    */
   const rulerContexts = useRef(new Map<HTMLCanvasElement, CanvasRenderingContext2D>());
+  /** The rulers' colours and type, read off the stylesheet the first time they draw. */
+  const rulerChromeRef = useRef<RulerChrome | null>(null);
   /**
    * Where the pointer is over the canvas, in canvas pixels, for the
    * rulers' markers. Kept out of the store: it changes on every pixel of
@@ -344,6 +353,8 @@ export function CanvasView(): React.ReactElement {
     const ratio = window.devicePixelRatio || 1;
     const at = plateCanvas.getBoundingClientRect();
     const pointer = pointerRef.current;
+    rulerChromeRef.current ??= rulerChrome(getComputedStyle(document.documentElement));
+    const chrome = rulerChromeRef.current;
 
     const rulers: Array<[HTMLCanvasElement | null, RulerAxis]> = [
       [topRulerRef.current, "horizontal"],
@@ -383,6 +394,7 @@ export function CanvasView(): React.ReactElement {
         rulerTicks(origin, cellPx, count, length, axis),
         length,
         marker,
+        chrome,
       );
     }
   };

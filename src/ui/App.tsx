@@ -166,7 +166,7 @@ export function App(): React.ReactElement {
         if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
         else void openDroppedFile(store, file);
       }}
-      style={dropping ? { outline: "2px solid #000080", outlineOffset: -2 } : undefined}
+      data-dropping={dropping ? "" : undefined}
     >
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
       {isDesktop() ? null : <MenuBar actions={actions} />}

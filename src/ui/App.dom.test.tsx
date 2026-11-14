@@ -342,10 +342,10 @@ describe("App", () => {
       const app = document.querySelector(".app") as HTMLElement;
 
       fireEvent.dragOver(app, { dataTransfer: { types: ["Files"] } });
-      expect(app).toHaveStyle({ outline: "2px solid #000080" });
+      expect(app).toHaveAttribute("data-dropping");
 
       fireEvent.dragLeave(app, { dataTransfer: { types: ["Files"] } });
-      expect(app.getAttribute("style")).toBe("");
+      expect(app).not.toHaveAttribute("data-dropping");
     });
 
     it("ignores a drop that carries no file", () => {

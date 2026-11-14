@@ -19,6 +19,7 @@ import {
   themeStatus,
 } from "@/core/themes";
 import { ColorDialog } from "@/ui/ColorDialog";
+import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { PaletteMenu } from "@/ui/PaletteMenu";
@@ -28,8 +29,6 @@ import { DeleteThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
 type Role = "fg" | "bg";
 
 const ROLE_NAME: Record<Role, string> = { fg: "Foreground", bg: "Background" };
-
-const CHECKER = "repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 6px)";
 
 /** A row of the Swatches grid. */
 const SWATCH_ROW = 8;
@@ -74,7 +73,7 @@ export function ColorPanel(): React.ReactElement {
   const saved = prefs.themes.some((entry) => entry.id === plate.themeId);
 
   const paint = (color: ColorRef, role: Role) =>
-    color === COLOR_INHERIT ? CHECKER : resolveColor(color, theme, role, defaultColors);
+    color === COLOR_INHERIT ? TRANSPARENT_SWATCH : resolveColor(color, theme, role, defaultColors);
 
   const chip = (role: Role) => (
     <button
@@ -300,7 +299,7 @@ export function ColorPanel(): React.ReactElement {
                 store.setBrushColor("bg", COLOR_INHERIT);
               }}
             >
-              <span className="color-special-swatch" style={{ background: CHECKER }} />
+              <span className="color-special-swatch" style={{ background: TRANSPARENT_SWATCH }} />
               <span className="color-special-name">Transparent</span>
             </button>
           </div>

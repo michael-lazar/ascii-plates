@@ -1,6 +1,5 @@
-import { useEffect } from "react";
 import { STYLES, TOOLS } from "@/state/types";
-import { CLOSE_ICON } from "@/ui/icons";
+import { Modal } from "@/ui/Modal";
 
 const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent) ? "Cmd" : "Ctrl";
 
@@ -134,52 +133,29 @@ function groups(): Group[] {
 }
 
 export function ShortcutsDialog({ onClose }: { onClose: () => void }): React.ReactElement {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    // Capture, so the canvas does not also act on the key.
-    window.addEventListener("keydown", onKey, true);
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-    };
-  }, [onClose]);
-
   return (
-    <div
-      className="modal-backdrop"
-      onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <Modal
+      title="Keyboard Shortcuts"
+      label="Keyboard shortcuts"
+      className=""
+      bodyClassName="modal-body"
+      onClose={onClose}
     >
-      <div className="modal panel" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
-        <div className="panel-title">
-          <span>Keyboard Shortcuts</span>
-          <button type="button" className="layer-toggle" aria-label="Close" onClick={onClose}>
-            {CLOSE_ICON}
-          </button>
-        </div>
-        <div className="panel-body modal-body">
-          {groups().map((group) => (
-            <fieldset key={group.name} className="shortcut-group">
-              <legend>{group.name}</legend>
-              <table className="shortcut-table">
-                <tbody>
-                  {group.rows.map(([keys, description]) => (
-                    <tr key={`${group.name}-${keys}-${description}`}>
-                      <td className="mono shortcut-keys">{keys}</td>
-                      <td>{description}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </fieldset>
-          ))}
-        </div>
-      </div>
-    </div>
+      {groups().map((group) => (
+        <fieldset key={group.name} className="shortcut-group">
+          <legend>{group.name}</legend>
+          <table className="shortcut-table">
+            <tbody>
+              {group.rows.map(([keys, description]) => (
+                <tr key={`${group.name}-${keys}-${description}`}>
+                  <td className="mono shortcut-keys">{keys}</td>
+                  <td>{description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </fieldset>
+      ))}
+    </Modal>
   );
 }
