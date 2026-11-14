@@ -619,7 +619,7 @@ describe("ColorPanel theme", () => {
     expect(store.getState().prefs.themes).toEqual([]);
   });
 
-  it("deletes a saved theme after asking, and leaves the plate its colours", async () => {
+  it("deletes a saved theme after asking, and goes back to the default theme", async () => {
     const { store, user } = renderUI(<ColorPanel />);
     store.setPaletteColor(RED, "#c2452d");
     store.saveTheme("Dusk");
@@ -630,14 +630,9 @@ describe("ColorPanel theme", () => {
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
 
     expect(store.getState().prefs.themes).toEqual([]);
-    expect(store.getState().plate.palette[RED]).toBe("#c2452d");
-    expect(theme()).toHaveDisplayValue("Dusk (not saved)");
-    // At the top with a modified theme's, not under a Saved heading that
-    // now has nothing in it.
-    expect(theme().firstElementChild).toHaveTextContent("Dusk (not saved)");
+    expect(store.getState().plate.palette).toEqual(THEMES[0]!.palette);
+    expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
     expect(within(theme()).queryByRole("group", { name: "Saved" })).toBeNull();
-    // It can be saved again from the plate that still has it.
-    expect(button("Save…")).toBeEnabled();
     expect(button("Delete")).toBeDisabled();
   });
 

@@ -148,7 +148,8 @@ export function DeleteThemeDialog({
       <p className="modal-note">
         Delete the theme {"\u201c"}
         {name}
-        {"\u201d"}? Plates that use it keep their colors.
+        {"\u201d"}? This plate goes back to the default theme; other plates that use it keep their
+        colors.
       </p>
       <div className="row modal-actions">
         <button type="submit" className="grow">

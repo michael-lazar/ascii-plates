@@ -104,7 +104,7 @@ import {
   setCorner,
   splinePoint,
 } from "@/core/spline";
-import { findTheme, isBuiltInTheme, THEMES, userThemeId } from "@/core/themes";
+import { DEFAULT_THEME_ID, findTheme, isBuiltInTheme, THEMES, userThemeId } from "@/core/themes";
 import { ansiToGrid, looksLikeAnsi, textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, setAmbiguousWidth, toGraphemes } from "@/core/unicode";
 import {
@@ -1342,12 +1342,18 @@ export class EditorStore {
     return true;
   }
 
-  /** Remove a saved theme. No plate changes: each has its own colours. */
+  /**
+   * Remove a saved theme. The open plate, if it names it, goes back to the
+   * default theme rather than keeping colours that no longer belong to
+   * anything in the list; that is an undo step like any change of theme.
+   * Other plates keep their own copy of the colours.
+   */
   deleteTheme(themeId: string): void {
     if (isBuiltInTheme(themeId)) return;
     const { themes } = this.state.prefs;
     if (!themes.some((theme) => theme.id === themeId)) return;
     this.updatePrefs({ themes: themes.filter((theme) => theme.id !== themeId) });
+    if (this.state.plate.themeId === themeId) this.setTheme(DEFAULT_THEME_ID);
   }
 
   /**

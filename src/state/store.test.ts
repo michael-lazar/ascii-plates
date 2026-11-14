@@ -3,7 +3,7 @@ import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
 import { activeLayer, createPlate, MAX_SWATCHES, plateTheme } from "@/core/plate";
-import { getTheme, themeStatus, userThemeId } from "@/core/themes";
+import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import { EditorStore } from "@/state/store";
@@ -502,7 +502,7 @@ describe("saved themes", () => {
     expect(store.getState().plate.palette[1]).toBe("#c2452d");
   });
 
-  it("deletes a saved theme without touching the plate that names it", () => {
+  it("deletes a saved theme, and puts the plate that names it on the default", () => {
     const store = setup();
     store.setPaletteColor(1, "#c2452d");
     store.saveTheme("Dusk");
@@ -511,10 +511,21 @@ describe("saved themes", () => {
 
     const { plate, prefs } = store.getState();
     expect(prefs.themes).toEqual([]);
-    expect(plate.palette[1]).toBe("#c2452d");
+    expect(plate.themeId).toBe(DEFAULT_THEME_ID);
+    expect(plate.palette).toEqual(getTheme(DEFAULT_THEME_ID).palette);
     expect(themeStatus(plate.themeId, plate.palette, plate.defaultColors, prefs.themes)).toBe(
-      "unsaved",
+      "clean",
     );
+  });
+
+  it("leaves the plate alone when another theme is deleted", () => {
+    const store = setup();
+    store.saveTheme("Dusk");
+    store.setTheme("vga");
+
+    store.deleteTheme(userThemeId("Dusk"));
+
+    expect(store.getState().plate.themeId).toBe("vga");
   });
 
   it("never deletes a built-in theme", () => {

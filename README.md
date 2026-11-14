@@ -306,8 +306,9 @@ _modified_ at the top of the list, and picking its own name below puts
 its colours back. Changing Default marks it modified too. _Save…_ keeps
 the palette as a theme of your own, listed under Saved after the
 built-in ones for any plate to use; _Rename_ renames one and _Delete_
-removes one. A plate carries its own copy of the colours either
-way, so deleting or changing a theme never recolours a plate.
+removes one, putting the open plate back on the default theme if it was
+using it. Every other plate carries its own copy of the colours, so
+deleting or changing a theme never recolours it.
 
 **Grid, Guides and Reference image** are the three buttons at the foot of
 the tool column: the cell grid, the guides, and the picture being traced from. The guides

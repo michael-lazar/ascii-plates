@@ -6,6 +6,10 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Deleting a theme goes back to the default.** The open plate, when
+  it was using the theme, switches to Ink rather than keeping the colours
+  as "(not saved)"; the switch is an undo step. Other plates keep their
+  own copy of the colours.
 - **Rename replaces Revert.** Picking a modified theme's own name in the
   list puts its colours back, so the Revert button became Rename, which
   renames the saved theme in place. A built-in name, or another saved
