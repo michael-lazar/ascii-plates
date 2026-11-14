@@ -14,8 +14,6 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - The reference image tool should have a button to show/hide.
-- The reference image Load... and Remove... should be in a separate section from the resize buttons.
-- The fit size for the reference image should fit the whole canvas, not just inside the border.
 - The pan tool should have buttons to zoom in / zoom out for parity with the menu options.
 - The canvas size box is awkward
   - The width and height input boxes should be the same width, they can be smaller.

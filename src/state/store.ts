@@ -7,7 +7,7 @@
  * plate re-render on that.
  */
 
-import { borderInterior, type Rect } from "@/core/border";
+import type { Rect } from "@/core/border";
 import { pushRecent } from "@/core/characters";
 import {
   COLOR_DEFAULT,
@@ -1764,7 +1764,7 @@ export class EditorStore {
    */
 
   /**
-   * Lay a picture over the plate, fitted inside the border.
+   * Lay a picture over the plate, fitted to the whole canvas.
    *
    * One at a time: a picture already there is replaced. The new one keeps
    * the old one's opacity, which is a setting for the tracing rather than
@@ -1805,7 +1805,7 @@ export class EditorStore {
     if (next !== ref.opacity) this.writeReference({ ...ref, opacity: next });
   }
 
-  /** Fit the picture back inside the border, in its own shape. */
+  /** Fit the picture back to the whole canvas, in its own shape. */
   fitReference(aspect: number): void {
     const ref = this.state.plate.reference;
     if (ref) this.writeReference(placeReference(ref, fitRect(ref, this.referenceBox(), aspect)));
@@ -1830,16 +1830,12 @@ export class EditorStore {
   }
 
   /**
-   * Where a picture is fitted: inside the border's rule, where the drawing
-   * goes, or the whole canvas when there is no border to be inside.
+   * Where a picture is fitted: the whole canvas, margins and all. A picture
+   * traced for a bordered plate is usually meant to fill it, frame included.
    */
   private referenceBox(): Rect {
     const { plate } = this.state;
-    const rect = plateBorderRect(plate);
-    const inner = rect ? borderInterior(rect) : null;
-    return inner && inner.width > 0 && inner.height > 0
-      ? inner
-      : { x: 0, y: 0, width: plate.width, height: plate.height };
+    return { x: 0, y: 0, width: plate.width, height: plate.height };
   }
 
   private writeReference(reference: ReferenceImage | null): void {

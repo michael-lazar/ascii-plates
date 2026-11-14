@@ -230,13 +230,13 @@ describe("the reference image", () => {
     return store;
   }
 
-  it("is fitted inside the border, in its own shape", () => {
+  it("is fitted to the whole canvas, border and all, in its own shape", () => {
     const store = bordered();
     // Square, on cells half as wide as they are tall: twice as many across.
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const ref = store.getState().plate.reference!;
-    expect(ref.width).toBe(20);
-    expect(ref.height).toBe(10);
+    expect(ref.width).toBe(30);
+    expect(ref.height).toBe(15);
     expect(ref.opacity).toBe(0.4);
     expect(store.getState().tool).toBe("reference");
   });
@@ -299,7 +299,7 @@ describe("the reference image", () => {
     expect(ref.opacity).toBe(0.75);
   });
 
-  it("puts its own shape back, and fits back inside the border", () => {
+  it("puts its own shape back, and fits back to the whole canvas", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
     store.moveReference({ x: 0, y: 0, width: 10, height: 20 });
@@ -309,7 +309,7 @@ describe("the reference image", () => {
 
     store.fitReference(0.5);
     const fitted = store.getState().plate.reference!;
-    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([5, 3, 20, 10]);
+    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([0, 0.5, 30, 15]);
   });
 
   it("goes when it is removed", () => {

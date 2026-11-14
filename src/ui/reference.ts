@@ -5,7 +5,7 @@
  * Every route ends in the same place. The file is read into a data URL --
  * which is what the plate saves, so a plate carries its picture with it
  * -- decoded once to learn its size, and handed to the store to be fitted
- * inside the border.
+ * to the canvas.
  */
 
 import { useEffect, useState } from "react";

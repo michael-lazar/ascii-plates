@@ -33,7 +33,7 @@ describe("ToolOptions", () => {
     // moves.
     store.setTool("pan");
     expect(screen.getByText("Pan")).toBeInTheDocument();
-    expect(segments()).toEqual(["commands-label"]);
+    expect(segments()).toEqual(["commands-0-label"]);
   });
 
   describe("writes", () => {
@@ -376,7 +376,7 @@ describe("ToolOptions", () => {
       // Nothing about a selection is conditional, so its segments never
       // move at all.
       store.setTool("select");
-      expect(segments()).toEqual(["paste-label", "commands-label"]);
+      expect(segments()).toEqual(["paste-label", "commands-0-label"]);
     });
 
     it("captions every segment, so no control is left unnamed", () => {
@@ -493,6 +493,18 @@ describe("the spline bar", () => {
 
 describe("the reference bar", () => {
   const SRC = "data:image/png;base64,AAAA";
+
+  it("keeps loading and removing apart from sizing", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("reference");
+
+    const buttons = (name: string) =>
+      within(screen.getByRole("group", { name }))
+        .getAllByRole("button")
+        .map((button) => button.textContent);
+    expect(buttons("Image")).toEqual(["Load…", "Remove"]);
+    expect(buttons("Size")).toEqual(["Fit", "Original ratio"]);
+  });
 
   it("offers to load a picture before there is one, and nothing that needs one", () => {
     const { store } = renderUI(<ToolOptions />);
