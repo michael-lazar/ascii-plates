@@ -535,8 +535,8 @@ describe("ColorPanel theme", () => {
   it("has nothing to save, rename or delete on an untouched built-in theme", () => {
     renderUI(<ColorPanel />);
     expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
-    expect(button("Save…")).toBeDisabled();
-    expect(button("Rename…")).toBeDisabled();
+    expect(button("Save")).toBeDisabled();
+    expect(button("Rename")).toBeDisabled();
     expect(button("Delete")).toBeDisabled();
   });
 
@@ -545,7 +545,7 @@ describe("ColorPanel theme", () => {
     store.setPaletteColor(RED, "#c2452d");
 
     expect(theme()).toHaveDisplayValue(`${THEMES[0]!.name} (modified)`);
-    expect(button("Save…")).toBeEnabled();
+    expect(button("Save")).toBeEnabled();
     expect(button("Delete")).toBeDisabled();
 
     // At the very top, outside the groups, with the theme it came from
@@ -577,7 +577,7 @@ describe("ColorPanel theme", () => {
     store.setPaletteColor(RED, "#c2452d");
     store.saveTheme("Dusk");
 
-    await user.click(button("Rename…"));
+    await user.click(button("Rename"));
     const dialog = screen.getByRole("dialog", { name: "Rename Theme" });
     const field = within(dialog).getByLabelText("Name");
     expect(field).toHaveValue("Dusk");
@@ -594,7 +594,7 @@ describe("ColorPanel theme", () => {
     const { store, user } = renderUI(<ColorPanel />);
     store.setPaletteColor(RED, "#c2452d");
 
-    await user.click(button("Save…"));
+    await user.click(button("Save"));
     const dialog = screen.getByRole("dialog", { name: "Save Theme" });
     await user.type(within(dialog).getByRole("textbox"), "Dusk");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -602,7 +602,7 @@ describe("ColorPanel theme", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(store.getState().prefs.themes.map((entry) => entry.name)).toEqual(["Dusk"]);
     expect(theme()).toHaveDisplayValue("Dusk");
-    expect(button("Save…")).toBeDisabled();
+    expect(button("Save")).toBeDisabled();
     expect(button("Delete")).toBeEnabled();
   });
 
@@ -610,7 +610,7 @@ describe("ColorPanel theme", () => {
     const { store, user } = renderUI(<ColorPanel />);
     store.setPaletteColor(RED, "#c2452d");
 
-    await user.click(button("Save…"));
+    await user.click(button("Save"));
     const dialog = screen.getByRole("dialog", { name: "Save Theme" });
     await user.type(within(dialog).getByRole("textbox"), "VGA");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -637,7 +637,7 @@ describe("ColorPanel theme", () => {
     expect(theme().firstElementChild).toHaveTextContent("Dusk (not saved)");
     expect(within(theme()).queryByRole("group", { name: "Saved" })).toBeNull();
     // It can be saved again from the plate that still has it.
-    expect(button("Save…")).toBeEnabled();
+    expect(button("Save")).toBeEnabled();
     expect(button("Delete")).toBeDisabled();
   });
 

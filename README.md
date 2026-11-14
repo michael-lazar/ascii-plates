@@ -303,9 +303,9 @@ what is changing. Nothing changes until OK.
 pair of default colours loaded into it, and choosing one sets both.
 Double-click a swatch to change that slot; the theme then reads as
 _modified_ at the top of the list, and picking its own name below puts
-its colours back. Changing Default marks it modified too. _Save…_ keeps
+its colours back. Changing Default marks it modified too. _Save_ keeps
 the palette as a theme of your own, listed under Saved after the
-built-in ones for any plate to use; _Rename…_ renames one and _Delete_
+built-in ones for any plate to use; _Rename_ renames one and _Delete_
 removes one. A plate carries its own copy of the colours either
 way, so deleting or changing a theme never recolours a plate.
 

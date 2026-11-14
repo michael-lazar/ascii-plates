@@ -7,7 +7,7 @@ This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
 - **Rename replaces Revert.** Picking a modified theme's own name in the
-  list puts its colours back, so the Revert button became Rename…, which
+  list puts its colours back, so the Revert button became Rename, which
   renames the saved theme in place. A built-in name, or another saved
   theme's, is refused; the open plate follows the theme to its new name.
 - **Themes are grouped.** The Theme list puts the built-in themes under
