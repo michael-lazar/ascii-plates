@@ -1,5 +1,5 @@
 /**
- * Canvas Size, from the Plate menu.
+ * Canvas Size, from the Document menu.
  *
  * The same two numbers the Document panel shows, in a sheet of their own,
  * so the size can be changed without the panel being open or in view. The
@@ -34,7 +34,13 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
   return (
     // The fields say their range, but a number past it is clamped on the
     // way in rather than refused with a tooltip.
-    <Modal title="Canvas Size" label="Canvas size" onClose={onClose} onSubmit={submit}>
+    <Modal
+      title="Canvas Size"
+      label="Canvas size"
+      className="modal-compact canvas-size"
+      onClose={onClose}
+      onSubmit={submit}
+    >
       <div className="row">
         <label className="row-label" htmlFor={widthId}>
           Width
@@ -42,7 +48,7 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
         <input
           id={widthId}
           type="number"
-          className="grow"
+          className="canvas-size-field"
           min={MIN_DIMENSION}
           max={MAX_DIMENSION}
           value={width}
@@ -64,7 +70,7 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
         <input
           id={heightId}
           type="number"
-          className="grow"
+          className="canvas-size-field"
           min={MIN_DIMENSION}
           max={MAX_DIMENSION}
           value={height}
@@ -77,19 +83,9 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
         />
         <span className="muted">rows</span>
       </div>
-      {/*
-       * Said here because it is the one thing about resizing that is
-       * not obvious from two numbers: which edge moves.
-       */}
-      <p className="muted modal-note">
-        The art stays anchored at the top-left. To add room on the left or the top, use the Crop
-        tool and drag the frame outwards.
-      </p>
-      <div className="row modal-actions">
-        <button type="submit" className="grow">
-          Resize
-        </button>
-        <button type="button" className="grow" onClick={onClose}>
+      <div className="row modal-actions modal-actions-end">
+        <button type="submit">Resize</button>
+        <button type="button" onClick={onClose}>
           Cancel
         </button>
       </div>

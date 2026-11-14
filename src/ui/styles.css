@@ -2239,6 +2239,44 @@ button:disabled .hotkey-key {
   margin-top: 6px;
 }
 
+/*
+ * Canvas Size: two short numbers. The fields are one width, sized for the
+ * largest dimension, and the buttons sit at the right at one width.
+ */
+.modal-compact {
+  width: min(200px, calc(100vw - 48px));
+}
+
+.canvas-size .panel-body {
+  padding: 8px 8px 6px;
+}
+
+.canvas-size .row {
+  gap: 6px;
+}
+
+.canvas-size .row-label {
+  width: 44px;
+}
+
+.canvas-size-field {
+  width: 60px;
+  flex: none;
+  text-align: right;
+}
+
+.modal-actions-end {
+  justify-content: flex-end;
+}
+
+.canvas-size .modal-actions {
+  margin-top: 10px;
+}
+
+.canvas-size .modal-actions > button {
+  width: 64px;
+}
+
 .modal-body {
   overflow-y: auto;
   columns: 2;
