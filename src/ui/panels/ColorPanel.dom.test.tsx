@@ -548,6 +548,15 @@ describe("ColorPanel theme", () => {
     expect(button("Save…")).toBeEnabled();
     expect(button("Delete")).toBeDisabled();
 
+    // At the very top, outside the groups, with the theme it came from
+    // still under Built-in by its plain name.
+    const first = theme().firstElementChild!;
+    expect(first.tagName).toBe("OPTION");
+    expect(first).toHaveTextContent(`${THEMES[0]!.name} (modified)`);
+    expect(
+      within(within(theme()).getByRole("group", { name: "Built-in" })).getAllByRole("option")[0],
+    ).toHaveTextContent(new RegExp(`^${THEMES[0]!.name}$`));
+
     await user.click(button("Revert"));
 
     expect(store.getState().plate.palette).toEqual(THEMES[0]!.palette);

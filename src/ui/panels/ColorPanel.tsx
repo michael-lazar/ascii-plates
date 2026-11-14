@@ -224,6 +224,7 @@ export function ColorPanel(): React.ReactElement {
   const customThemes = [...prefs.themes];
   // A theme this machine does not have still has to be what is shown.
   const unsaved = status === "unsaved";
+  const modified = status === "modified";
 
   return (
     <Panel id="colors" title="Colors">
@@ -392,15 +393,25 @@ export function ColorPanel(): React.ReactElement {
           }}
         >
           {/*
+           * A modified theme is the plate's own colours rather than any one
+           * entry in the list, so it is shown on its own at the top, and the
+           * theme it came from keeps its plain name in its group. It comes
+           * first, so the select shows it; picking the plain name below
+           * puts the theme's colours back.
+           */}
+          {modified ? (
+            <option value={plate.themeId}>
+              {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
+            </option>
+          ) : null}
+          {/*
            * The built-in themes, then your own, each under its own heading.
            * The Saved heading only appears once there is something under it.
            */}
           <optgroup label="Built-in">
             {THEMES.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                {entry.id === plate.themeId
-                  ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
-                  : entry.name}
+                {entry.name}
               </option>
             ))}
           </optgroup>
@@ -408,9 +419,7 @@ export function ColorPanel(): React.ReactElement {
             <optgroup label="Saved">
               {customThemes.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.id === plate.themeId
-                    ? themeLabel(entry.id, plate.palette, defaultColors, prefs.themes)
-                    : entry.name}
+                  {entry.name}
                 </option>
               ))}
               {unsaved ? (
