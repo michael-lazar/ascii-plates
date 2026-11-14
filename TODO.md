@@ -14,7 +14,6 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - The reference image tool should have a button to show/hide.
-- The pan tool should have buttons to zoom in / zoom out for parity with the menu options.
 - The canvas size box is awkward
   - The width and height input boxes should be the same width, they can be smaller.
   - The help text is unnecessary.

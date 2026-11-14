@@ -83,8 +83,8 @@ function pasteLabel(name: string): string {
  *
  * A command earns its place here by being part of the tool's own gesture
  * -- the thing you reach for while that tool is in your hand, mid-task.
- * Applying a crop is how a crop ends; Fit and Center are the whole of
- * what panning is for; selecting everything and selecting nothing are
+ * Applying a crop is how a crop ends; zooming, Fit and Center are the
+ * whole of what panning is for; selecting everything and selecting nothing are
  * where a selection starts and stops. Undo, Copy, Export and the rest are
  * things done to a document rather than with a tool, and they stay in the
  * menus. Without that line this strip becomes a second menu bar.
@@ -236,6 +236,22 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   pan: {
     label: "View",
     commands: [
+      // The View menu's zoom steps, so the tool that moves the view can
+      // also scale it without a trip to the menu or the keyboard.
+      {
+        name: "Zoom in",
+        hint: "Zoom in a step (Ctrl+=)",
+        run: (store) => {
+          store.zoomBy(1.25);
+        },
+      },
+      {
+        name: "Zoom out",
+        hint: "Zoom out a step (Ctrl+-)",
+        run: (store) => {
+          store.zoomBy(1 / 1.25);
+        },
+      },
       {
         name: "Fit",
         hint: "Scale the plate to the window and centre it",
@@ -589,8 +605,8 @@ export function ToolOptions(): React.ReactElement {
 
       {/*
        * The commands that are part of the tool's own gesture, and only
-       * those: Apply is how a crop ends, Fit and Center are what panning
-       * is for, All and None are where a selection starts and stops.
+       * those: Apply is how a crop ends, zooming, Fit and Center are what
+       * panning is for, All and None are where a selection starts and stops.
        * Everything else a tool can be the subject of stays in the menus.
        *
        * They come last, after the options. An option says what the tool

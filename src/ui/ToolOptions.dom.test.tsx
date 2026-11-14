@@ -341,6 +341,18 @@ describe("ToolOptions", () => {
       expect(store.getState().viewRequest.id).toBe(id + 1);
     });
 
+    it("zooms in and out a step from the pan tool", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("pan");
+      const zoom = store.getState().viewport.zoom;
+
+      await user.click(screen.getByRole("button", { name: "Zoom in" }));
+      expect(store.getState().viewport.zoom).toBeCloseTo(zoom * 1.25);
+
+      await user.click(screen.getByRole("button", { name: "Zoom out" }));
+      expect(store.getState().viewport.zoom).toBeCloseTo(zoom);
+    });
+
     it("leaves the drawing tools without any", () => {
       const { store } = renderUI(<ToolOptions />);
       for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper"] as const) {

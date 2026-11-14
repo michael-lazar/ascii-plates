@@ -6,6 +6,9 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The pan tool zooms.** Its options bar has Zoom in and Zoom out
+  before Fit and Center, the same steps as the View menu's, so the tool
+  that moves the view can scale it too.
 - **The reference image fits the canvas, and Reset replaces Fit.** A
   picture comes in fitted to the whole canvas rather than inside the
   border, since a traced picture is usually meant to fill the plate,
