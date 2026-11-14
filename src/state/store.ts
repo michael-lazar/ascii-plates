@@ -1276,12 +1276,6 @@ export class EditorStore {
   }
 
   /** Put the palette and the default colours back to the theme the plate names. */
-  revertTheme(): void {
-    const theme = findTheme(this.state.plate.themeId, this.state.prefs.themes);
-    if (!theme) return;
-    this.editColors("Revert theme", (plate) => withTheme(plate, theme));
-  }
-
   /**
    * Save the plate's palette and default colours as a theme of that name.
    *
@@ -1310,6 +1304,41 @@ export class EditorStore {
     this.updatePrefs({ themes });
     this.editColors("Save theme", (current) => ({ ...current, themeId: theme.id }));
     this.setMessage(`Saved theme ${trimmed}`);
+    return true;
+  }
+
+  /**
+   * Give a saved theme a new name, keeping its place in the list.
+   *
+   * Refused for a built-in name or the name of another saved theme, for
+   * the same reason Save refuses a built-in one. The open plate follows
+   * the theme to its new name; that is not an undo step, as renaming is
+   * a change to the list of themes rather than to the plate's colours.
+   * Other plates that named it read as not saved, as after a delete.
+   */
+  renameTheme(themeId: string, name: string): boolean {
+    const trimmed = name.trim();
+    if (trimmed === "") return false;
+    const { plate, prefs } = this.state;
+    const theme = prefs.themes.find((entry) => entry.id === themeId);
+    if (!theme) return false;
+    const id = userThemeId(trimmed);
+    if (id === themeId) return true;
+    if (THEMES.some((entry) => entry.name.toLowerCase() === trimmed.toLowerCase())) {
+      this.setMessage(`${trimmed} is a built-in theme; choose another name`);
+      return false;
+    }
+    if (prefs.themes.some((entry) => entry.id === id)) {
+      this.setMessage(`A theme named ${trimmed} is already saved`);
+      return false;
+    }
+    this.updatePrefs({
+      themes: prefs.themes.map((entry) =>
+        entry.id === themeId ? { ...entry, id, name: trimmed } : entry,
+      ),
+    });
+    if (plate.themeId === themeId) this.touch({ plate: { ...plate, themeId: id } });
+    this.setMessage(`Renamed theme ${theme.name} to ${trimmed}`);
     return true;
   }
 

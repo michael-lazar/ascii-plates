@@ -24,7 +24,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { PaletteMenu } from "@/ui/PaletteMenu";
 import { Panel } from "@/ui/panels/Panel";
-import { DeleteThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
+import { DeleteThemeDialog, RenameThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
 
 type Role = "fg" | "bg";
 
@@ -60,6 +60,7 @@ export function ColorPanel(): React.ReactElement {
   const { defaultColors, swatches } = plate;
   const [picking, setPicking] = useState<Picking>(null);
   const [saving, setSaving] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // Which channel's Default is having its slot chosen, or null.
   const [changing, setChanging] = useState<Role | null>(null);
@@ -441,16 +442,20 @@ export function ColorPanel(): React.ReactElement {
         >
           Save…
         </button>
+        {/*
+         * No Revert: picking the theme's own name in the list, under the
+         * modified entry at the top, puts its colours back.
+         */}
         <button
           type="button"
           className="grow"
-          disabled={status !== "modified"}
-          title="Put the theme's colors back"
+          disabled={!saved}
+          title="Rename this saved theme"
           onClick={() => {
-            store.revertTheme();
+            setRenaming(true);
           }}
         >
-          Revert
+          Rename…
         </button>
         <button
           type="button"
@@ -488,6 +493,15 @@ export function ColorPanel(): React.ReactElement {
           initialName={isBuiltInTheme(plate.themeId) ? "" : themeName(plate.themeId)}
           onClose={() => {
             setSaving(false);
+          }}
+        />
+      ) : null}
+      {renaming ? (
+        <RenameThemeDialog
+          themeId={plate.themeId}
+          name={themeName(plate.themeId)}
+          onClose={() => {
+            setRenaming(false);
           }}
         />
       ) : null}

@@ -387,15 +387,30 @@ describe("the plate's palette", () => {
     expect(store.getState().plate.themeId).toBe("ink");
   });
 
-  it("reverts the palette and the default colours to the named theme", () => {
+  it("renames a saved theme in place, and the plate follows it", () => {
     const store = setup();
-    store.setDefaultColor("fg", 5);
     store.setPaletteColor(1, "#c2452d");
+    store.saveTheme("Dusk");
+    store.saveTheme("Dawn");
+    store.setTheme(userThemeId("Dusk"));
 
-    store.revertTheme();
+    expect(store.renameTheme(userThemeId("Dusk"), " Ember ")).toBe(true);
 
-    expect(store.getState().plate.palette).toEqual(getTheme("ink").palette);
-    expect(store.getState().plate.defaultColors).toMatchObject(getTheme("ink").defaultColors);
+    const { prefs, plate } = store.getState();
+    expect(prefs.themes.map((theme) => theme.name)).toEqual(["Ember", "Dawn"]);
+    expect(plate.themeId).toBe(userThemeId("Ember"));
+    expect(plate.palette[1]).toBe("#c2452d");
+  });
+
+  it("refuses to rename a theme to a built-in name or another saved one", () => {
+    const store = setup();
+    store.saveTheme("Dusk");
+    store.saveTheme("Dawn");
+
+    expect(store.renameTheme(userThemeId("Dusk"), "vga")).toBe(false);
+    expect(store.renameTheme(userThemeId("Dusk"), "Dawn")).toBe(false);
+    expect(store.renameTheme(userThemeId("Dusk"), "  ")).toBe(false);
+    expect(store.getState().prefs.themes.map((theme) => theme.name)).toEqual(["Dusk", "Dawn"]);
   });
 
   it("takes a default colour outside the palette, but not Default or Transparent", () => {

@@ -1,6 +1,6 @@
 /**
- * The two questions the Theme rows ask: what to call a saved theme, and
- * whether a saved one is really to go.
+ * The questions the Theme rows ask: what to call a theme being saved,
+ * what to rename a saved one to, and whether a saved one is really to go.
  */
 
 import { useId, useState } from "react";
@@ -57,6 +57,63 @@ export function SaveThemeDialog({
       <div className="row modal-actions">
         <button type="submit" className="grow" disabled={name.trim() === ""}>
           Save
+        </button>
+        <button type="button" className="grow" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+interface RenameThemeDialogProps {
+  themeId: string;
+  /** The theme's name now, which the field starts as. */
+  name: string;
+  onClose: () => void;
+}
+
+export function RenameThemeDialog({
+  themeId,
+  name: initialName,
+  onClose,
+}: RenameThemeDialogProps): React.ReactElement {
+  const store = useStore();
+  const [name, setName] = useState(initialName);
+  const nameId = useId();
+
+  return (
+    <Modal
+      title="Rename Theme"
+      onClose={onClose}
+      onSubmit={() => {
+        // As Save: a refused name leaves the dialog up, the reason in the
+        // status bar.
+        if (store.renameTheme(themeId, name)) onClose();
+      }}
+    >
+      <div className="row">
+        <label className="row-label" htmlFor={nameId}>
+          Name
+        </label>
+        <input
+          id={nameId}
+          type="text"
+          className="grow"
+          value={name}
+          // biome-ignore lint/a11y/noAutofocus: the dialog exists to take this name
+          autoFocus
+          onFocus={(event) => {
+            event.currentTarget.select();
+          }}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+      </div>
+      <div className="row modal-actions">
+        <button type="submit" className="grow" disabled={name.trim() === ""}>
+          Rename
         </button>
         <button type="button" className="grow" onClick={onClose}>
           Cancel

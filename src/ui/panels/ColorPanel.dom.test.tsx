@@ -532,15 +532,15 @@ describe("ColorPanel theme", () => {
     expect(plate.defaultColors).toMatchObject(getTheme("vga").defaultColors);
   });
 
-  it("has nothing to save, revert or delete on an untouched built-in theme", () => {
+  it("has nothing to save, rename or delete on an untouched built-in theme", () => {
     renderUI(<ColorPanel />);
     expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
     expect(button("Save…")).toBeDisabled();
-    expect(button("Revert")).toBeDisabled();
+    expect(button("Rename…")).toBeDisabled();
     expect(button("Delete")).toBeDisabled();
   });
 
-  it("says a theme is modified once a slot is edited, and reverts it", async () => {
+  it("says a theme is modified once a slot is edited, and reverts it from the list", async () => {
     const { store, user } = renderUI(<ColorPanel />);
     store.setPaletteColor(RED, "#c2452d");
 
@@ -553,26 +553,41 @@ describe("ColorPanel theme", () => {
     const first = theme().firstElementChild!;
     expect(first.tagName).toBe("OPTION");
     expect(first).toHaveTextContent(`${THEMES[0]!.name} (modified)`);
-    expect(
-      within(within(theme()).getByRole("group", { name: "Built-in" })).getAllByRole("option")[0],
-    ).toHaveTextContent(new RegExp(`^${THEMES[0]!.name}$`));
+    const plain = within(within(theme()).getByRole("group", { name: "Built-in" })).getAllByRole(
+      "option",
+    )[0]!;
+    expect(plain).toHaveTextContent(new RegExp(`^${THEMES[0]!.name}$`));
 
-    await user.click(button("Revert"));
+    // Picking it puts its colours back.
+    await user.selectOptions(theme(), plain);
 
     expect(store.getState().plate.palette).toEqual(THEMES[0]!.palette);
     expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
   });
 
-  it("says a theme is modified once a default colour moves, and reverts it", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
+  it("says a theme is modified once a default colour moves", () => {
+    const { store } = renderUI(<ColorPanel />);
     store.setDefaultColor("bg", 4);
 
     expect(theme()).toHaveDisplayValue(`${THEMES[0]!.name} (modified)`);
+  });
 
-    await user.click(button("Revert"));
+  it("renames a saved theme", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setPaletteColor(RED, "#c2452d");
+    store.saveTheme("Dusk");
 
-    expect(store.getState().plate.defaultColors).toMatchObject(THEMES[0]!.defaultColors);
-    expect(theme()).toHaveDisplayValue(THEMES[0]!.name);
+    await user.click(button("Rename…"));
+    const dialog = screen.getByRole("dialog", { name: "Rename Theme" });
+    const field = within(dialog).getByLabelText("Name");
+    expect(field).toHaveValue("Dusk");
+    await user.clear(field);
+    await user.type(field, "Ember");
+    await user.click(within(dialog).getByRole("button", { name: "Rename" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(theme()).toHaveDisplayValue("Ember");
+    expect(store.getState().prefs.themes.map((entry) => entry.name)).toEqual(["Ember"]);
   });
 
   it("saves the palette as a named theme and lists it", async () => {
