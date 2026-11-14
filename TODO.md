@@ -14,9 +14,9 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - The reference image tool should have a button to show/hide.
-- I want to revisit the titlebar style for dialogue windows.
 - I want to revisit the design for the keyboard shortcuts window.
 - Use US English ("center", "color", etc.)
+- For "no selection" let's just show a dash, and then drop the "selection" and "crop" prefixes.
 
 ## Parked
 

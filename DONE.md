@@ -6,6 +6,12 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Dialog title bars are navy.** Every dialog's bar is the highlight's
+  navy with its title in white, at body size and in the case it is
+  written, and its close is a small raised button. Floating panels and
+  the preview keep the raised grey bar: they sit over the canvas beside
+  selected rows in the same navy, where a dialog is alone over a dimmed
+  window.
 - **The footer's size opens Canvas Size, and sizes are tighter.** The
   canvas size in the status bar is a button that opens the Canvas Size
   dialog; it still looks like the readouts beside it. Sizes read

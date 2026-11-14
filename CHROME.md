@@ -23,8 +23,9 @@ doing work.
 | `--text-disabled` | #808080 | Disabled controls only. About 2:1 on the chrome, on purpose |
 | `--highlight` | #000080 | A selection, an open menu, a file held over the window |
 
-Title bars are grey, all of them. A window's is told from a docked
-panel's by depth and a grip rather than by colour; see Windows.
+Title bars are grey, except a dialog's. A floating window's is told from
+a docked panel's by depth and a grip rather than by colour; a dialog's is
+navy, since it is alone over a dimmed window; see Windows.
 
 ## Bevels
 
@@ -73,9 +74,13 @@ dock button at its end, and `--drop-shadow`, the hard offset shadow that
 says it is above the rest. The title bar is itself raised, a strip lit
 along the top and shaded along the bottom.
 
+A dialog's title bar is different: `--highlight` navy, 18px tall, its
+title in white at body size and in the case it is written, and its close
+a small raised button, 16 by 14, at the end of the bar.
+
 A title bar that can be dragged carries a grip after its name: raised
 ridges, a light line over a shadow one, three of them, the same docked or
-floating. A dialog cannot be moved, so its bar is raised but has no grip.
+floating. A dialog cannot be moved, so its bar has no grip.
 
 Dialogs and the preview have three pixels of frame inside the bevel; a
 floating panel has one, as it did in the sidebar, so nothing inside it

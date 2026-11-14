@@ -801,8 +801,8 @@ legend {
 }
 
 /*
- * A window's title bar, raised: a loose panel's, a dialog's and the
- * preview's.
+ * A window's title bar, raised: a loose panel's and the preview's. A
+ * dialog's is navy instead; see "modal" below.
  *
  * A window needs telling from a heading inside one, and the era's way was
  * a bar in the highlight. Navy was the loudest thing on screen over the
@@ -811,7 +811,6 @@ legend {
  * a strip of its own, lit along the top and shaded along the bottom.
  */
 .panel-floating .panel-title,
-.modal .panel-title,
 .preview-window .preview-title {
   box-shadow:
     inset 1px 1px 0 var(--chrome-light),
@@ -2228,9 +2227,41 @@ button:disabled .hotkey-key {
   box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 
+/*
+ * A dialog's title bar is the era's navy, with its title in white and
+ * written as it is rather than in capitals. A floating panel's bar stays
+ * grey because it sits over the canvas beside selected rows in the same
+ * navy; a dialog is alone over a dimmed window, the one thing to look at,
+ * so it can be the loudest thing there.
+ */
 .modal .panel-title {
   flex: none;
+  height: 18px;
+  padding-right: 2px;
+  background: var(--highlight);
+  color: var(--highlight-text);
   border-bottom: 0;
+  font-size: var(--ui-size);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Close, as a small raised button on the bar rather than a flat glyph. */
+.modal .panel-dock {
+  align-self: center;
+  width: 16px;
+  height: 14px;
+  background: var(--chrome);
+  color: var(--text);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
+}
+
+.modal .panel-dock:active:not(:disabled) {
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+  padding: 1px 0 0 1px;
 }
 
 /* A title that is only words, beside its close button. */
@@ -2238,7 +2269,7 @@ button:disabled .hotkey-key {
   flex: 1 1 auto;
   min-width: 0;
   align-self: center;
-  padding-left: 4px;
+  padding-left: 3px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
