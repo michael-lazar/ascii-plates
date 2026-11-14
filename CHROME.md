@@ -61,7 +61,10 @@ sized apart from this.
 
 `--control-height` (21px) for a control, `--control-compact` (18px) for one
 in a list row or a tight spot. A pressed button sinks: the bevel inverts and
-its content moves a pixel down and right.
+its content moves a pixel down and right. A button in the tool column that
+stays down (the selected tool, a style or view switch that is on) also
+takes a one-pixel checker of white and chrome on its face, so it reads
+apart from one being clicked.
 
 The buttons at the end of a title bar are flat at rest and take the same
 sunken bevel while pressed, drawn as shadows so they keep their size. A

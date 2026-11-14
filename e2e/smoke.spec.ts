@@ -114,7 +114,7 @@ test.describe("launching", () => {
       TOOLS.length,
     );
     await expect(window.locator(".style-toggle")).toHaveCount(STYLES.length);
-    await expect(window.locator(".view-toggle")).toHaveCount(3);
+    await expect(window.locator(".view-toggle")).toHaveCount(4);
     await expect(window.locator(".hotkey")).toHaveCount(12);
   });
 });

@@ -553,6 +553,20 @@ input:focus-visible {
   padding: 2px 0 0 2px;
 }
 
+/*
+ * Latched: the selected tool, and a style or view switch that is on.
+ *
+ * Sunken alone was the same as a button mid-click, and on the view
+ * switches a one-pixel bevel swap was all that told on from off. A
+ * one-pixel checker of white and chrome on the face is how the era's
+ * toolbars marked a button that stays down, and it reads as texture
+ * rather than as a line, so it is seen at a glance.
+ */
+.tool-button[aria-pressed="true"] {
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+}
+
 input[type="text"],
 input[type="number"],
 input[type="search"],
