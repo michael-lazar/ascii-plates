@@ -440,7 +440,7 @@ export function ColorPanel(): React.ReactElement {
             setSaving(true);
           }}
         >
-          Save
+          Save…
         </button>
         {/*
          * No Revert: picking the theme's own name in the list, under the
