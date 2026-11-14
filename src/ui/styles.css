@@ -1497,6 +1497,21 @@ legend {
   padding: 2px 5px 0 7px;
 }
 
+/*
+ * Save…, Rename and Delete share the width beside the label column, and
+ * with the usual eight pixels a side "Rename" was cut off by half a
+ * pixel. Four a side leaves it room; pressed, the label still moves a
+ * pixel down and right.
+ */
+.theme-actions > button {
+  padding-right: 4px;
+  padding-left: 4px;
+}
+
+.theme-actions > button:active:not(:disabled) {
+  padding: 3px 3px 1px 5px;
+}
+
 /* --- colour window ----------------------------------------------------- */
 
 .color-window {

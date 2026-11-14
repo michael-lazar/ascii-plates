@@ -429,7 +429,7 @@ export function ColorPanel(): React.ReactElement {
           ) : null}
         </select>
       </div>
-      <div className="row">
+      <div className="row theme-actions">
         <span className="row-label" />
         <button
           type="button"
