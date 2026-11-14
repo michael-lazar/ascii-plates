@@ -22,7 +22,7 @@ import type { CropGrip } from "@/core/crop";
 export interface ReferenceImage {
   /** The picture itself, as a data URL, so the plate file carries it. */
   src: string;
-  /** Its own size in pixels, which is what Original ratio puts back. */
+  /** Its own size in pixels, which is what Reset puts its shape back from. */
   naturalWidth: number;
   naturalHeight: number;
   /** Where its top-left corner sits, in cells. */
@@ -144,18 +144,6 @@ export function createReference(
     opacity: clampOpacity(opacity),
   };
   return placeReference(bare, fitRect(bare, box, aspect));
-}
-
-/**
- * Put the picture's own shape back after a free resize.
- *
- * The width is kept and the height follows it, about the middle, so the
- * picture stays roughly where it was rather than growing off one edge.
- */
-export function restoreRatio(ref: ReferenceImage, aspect: number): ReferenceImage {
-  const height = ref.width / naturalCellRatio(ref, aspect);
-  const middle = ref.y + ref.height / 2;
-  return placeReference(ref, { x: ref.x, y: middle - height / 2, width: ref.width, height });
 }
 
 /** Carry the picture by a distance in cells, which is what a crop does to it. */

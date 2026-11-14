@@ -299,17 +299,22 @@ describe("the reference image", () => {
     expect(ref.opacity).toBe(0.75);
   });
 
-  it("puts its own shape back, and fits back to the whole canvas", () => {
+  it("resets to where it was loaded, and keeps its opacity", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    store.moveReference({ x: 0, y: 0, width: 10, height: 20 });
+    const loaded = store.getState().plate.reference!;
+    store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
+    store.setReferenceOpacity(0.7);
 
-    store.restoreReferenceRatio(0.5);
-    expect(store.getState().plate.reference!.height).toBe(5);
-
-    store.fitReference(0.5);
-    const fitted = store.getState().plate.reference!;
-    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([0, 0.5, 30, 15]);
+    store.resetReference(0.5);
+    const reset = store.getState().plate.reference!;
+    expect([reset.x, reset.y, reset.width, reset.height]).toEqual([
+      loaded.x,
+      loaded.y,
+      loaded.width,
+      loaded.height,
+    ]);
+    expect(reset.opacity).toBe(0.7);
   });
 
   it("goes when it is removed", () => {

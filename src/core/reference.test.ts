@@ -10,7 +10,6 @@ import {
   naturalCellRatio,
   type ReferenceImage,
   readReference,
-  restoreRatio,
   translateReference,
 } from "@/core/reference";
 
@@ -55,14 +54,6 @@ describe("the reference image's shape", () => {
     const ref = createReference(SRC, 200, 100, { x: 0, y: 0, width: 40, height: 40 }, ASPECT);
     expect(ref.opacity).toBe(0.4);
     expect([ref.x, ref.y, ref.width, ref.height]).toEqual([0, 15, 40, 10]);
-  });
-
-  it("puts its own shape back about its middle, keeping the width", () => {
-    const stretched = picture({ y: 10, height: 30 });
-    const restored = restoreRatio(stretched, ASPECT);
-    expect(restored.width).toBe(40);
-    expect(restored.height).toBe(10);
-    expect(restored.y).toBe(20);
   });
 
   it("moves by whole or fractional cells", () => {

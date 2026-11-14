@@ -6,11 +6,12 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The reference image fits the canvas, and its buttons are grouped.**
-  A picture comes in, and Fit puts it back, fitted to the whole canvas
-  rather than inside the border, since a traced picture is usually meant
-  to fill the plate frame and all. On the options bar, Load… and Remove
-  sit under Image, apart from Fit and Original ratio under Size.
+- **The reference image fits the canvas, and Reset replaces Fit.** A
+  picture comes in fitted to the whole canvas rather than inside the
+  border, since a traced picture is usually meant to fill the plate,
+  frame and all. The options bar has Load…, Reset and Remove: Reset puts
+  the picture back where loading put it, which covers what Fit and
+  Original ratio did between them. It leaves the opacity alone.
 - **Fewer menu items and gestures.** The Format menu is gone: the four
   styles have their buttons beside the tools, and Cmd+B, I, U and
   Shift+X still work from the keyboard. The rulers are always shown,

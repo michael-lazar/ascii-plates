@@ -78,7 +78,6 @@ import {
   placeReference,
   type ReferenceImage,
   referenceRect,
-  restoreRatio,
   translateReference,
 } from "@/core/reference";
 import {
@@ -1805,16 +1804,10 @@ export class EditorStore {
     if (next !== ref.opacity) this.writeReference({ ...ref, opacity: next });
   }
 
-  /** Fit the picture back to the whole canvas, in its own shape. */
-  fitReference(aspect: number): void {
+  /** Put the picture back where loading it put it: fitted to the canvas, in its own shape. */
+  resetReference(aspect: number): void {
     const ref = this.state.plate.reference;
     if (ref) this.writeReference(placeReference(ref, fitRect(ref, this.referenceBox(), aspect)));
-  }
-
-  /** Put the picture's own shape back after a free resize. */
-  restoreReferenceRatio(aspect: number): void {
-    const ref = this.state.plate.reference;
-    if (ref) this.writeReference(restoreRatio(ref, aspect));
   }
 
   removeReference(): void {

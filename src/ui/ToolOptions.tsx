@@ -19,7 +19,6 @@
  *   must have nothing after it to drag along.
  */
 
-import { Fragment } from "react";
 import { cropChangesCanvas } from "@/core/crop";
 import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
@@ -148,137 +147,111 @@ const SELECTION_COMMANDS: CommandGroup = {
   ],
 };
 
-/**
- * Each tool's command groups, left to right. Most have one; the
- * reference image keeps getting and dropping the picture apart from
- * sizing it.
- */
-const COMMANDS: Record<ToolId, readonly CommandGroup[]> = {
-  type: [],
-  brush: [],
-  line: [],
-  box: [],
-  ellipse: [],
-  fill: [],
-  erase: [],
-  stamp: [],
-  select: [SELECTION_COMMANDS],
-  lasso: [SELECTION_COMMANDS],
-  dropper: [],
-  spline: [
-    {
-      label: "Splines",
-      commands: [
-        {
-          name: "Delete",
-          hint: "Remove the guide being worked on (Delete)",
-          enabled: (state) => state.draft !== null || state.activeSpline !== null,
-          run: (store) => {
-            const target = store.targetSpline();
-            if (target) store.deleteSpline(target.id);
-          },
+const COMMANDS: Record<ToolId, CommandGroup | null> = {
+  type: null,
+  brush: null,
+  line: null,
+  box: null,
+  ellipse: null,
+  fill: null,
+  erase: null,
+  stamp: null,
+  select: SELECTION_COMMANDS,
+  lasso: SELECTION_COMMANDS,
+  dropper: null,
+  spline: {
+    label: "Splines",
+    commands: [
+      {
+        name: "Delete",
+        hint: "Remove the guide being worked on (Delete)",
+        enabled: (state) => state.draft !== null || state.activeSpline !== null,
+        run: (store) => {
+          const target = store.targetSpline();
+          if (target) store.deleteSpline(target.id);
         },
-        {
-          name: "Clear all",
-          hint: "Remove every guide on the plate",
-          enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
-          run: (store) => {
-            store.clearSplines();
-          },
+      },
+      {
+        name: "Clear all",
+        hint: "Remove every guide on the plate",
+        enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
+        run: (store) => {
+          store.clearSplines();
         },
-      ],
-    },
-  ],
-  reference: [
-    {
-      label: "Image",
-      commands: [
-        {
-          name: "Load…",
-          hint: "Choose a picture to trace from; dropping one on the window or pasting one works too",
-          run: (store) => {
-            chooseReferenceImage(store);
-          },
+      },
+    ],
+  },
+  reference: {
+    label: "Image",
+    commands: [
+      {
+        name: "Load…",
+        hint: "Choose a picture to trace from; dropping one on the window or pasting one works too",
+        run: (store) => {
+          chooseReferenceImage(store);
         },
-        {
-          name: "Remove",
-          hint: "Take the picture off the plate",
-          enabled: hasReference,
-          run: (store) => {
-            store.removeReference();
-          },
+      },
+      {
+        name: "Reset",
+        hint: "Put the picture back as it was loaded: fitted to the canvas, in its own shape",
+        enabled: hasReference,
+        run: (store) => {
+          store.resetReference(cellAspect(store.getState().plate.font));
         },
-      ],
-    },
-    {
-      label: "Size",
-      commands: [
-        {
-          name: "Fit",
-          hint: "Fit the picture to the whole canvas, in its own shape",
-          enabled: hasReference,
-          run: (store) => {
-            store.fitReference(cellAspect(store.getState().plate.font));
-          },
+      },
+      {
+        name: "Remove",
+        hint: "Take the picture off the plate",
+        enabled: hasReference,
+        run: (store) => {
+          store.removeReference();
         },
-        {
-          name: "Original ratio",
-          hint: "Keep the width and put the picture's own shape back",
-          enabled: hasReference,
-          run: (store) => {
-            store.restoreReferenceRatio(cellAspect(store.getState().plate.font));
-          },
+      },
+    ],
+  },
+  crop: {
+    label: "Frame",
+    commands: [
+      {
+        name: "Apply",
+        hint: "Cut the canvas to the frame (Enter)",
+        // Only while the frame says something. One sitting exactly on the
+        // canvas edges has nothing to cut to, and applying it would push an
+        // undo step that changed nothing.
+        enabled: cropIsLive,
+        run: (store) => {
+          commitCrop(store);
         },
-      ],
-    },
-  ],
-  crop: [
-    {
-      label: "Frame",
-      commands: [
-        {
-          name: "Apply",
-          hint: "Cut the canvas to the frame (Enter)",
-          // Only while the frame says something. One sitting exactly on the
-          // canvas edges has nothing to cut to, and applying it would push an
-          // undo step that changed nothing.
-          enabled: cropIsLive,
-          run: (store) => {
-            commitCrop(store);
-          },
+      },
+      {
+        name: "Reset",
+        hint: "Put the frame back around the whole canvas (Esc)",
+        enabled: cropIsLive,
+        run: (store) => {
+          store.resetCrop();
         },
-        {
-          name: "Reset",
-          hint: "Put the frame back around the whole canvas (Esc)",
-          enabled: cropIsLive,
-          run: (store) => {
-            store.resetCrop();
-          },
+      },
+    ],
+  },
+  pan: {
+    label: "View",
+    commands: [
+      {
+        name: "Fit",
+        hint: "Scale the plate to the window and centre it",
+        run: (store) => {
+          store.requestFit();
         },
-      ],
-    },
-  ],
-  pan: [
-    {
-      label: "View",
-      commands: [
-        {
-          name: "Fit",
-          hint: "Scale the plate to the window and centre it",
-          run: (store) => {
-            store.requestFit();
-          },
+      },
+      {
+        name: "Center",
+        hint: "Put the plate back in the middle, at this zoom",
+        run: (store) => {
+          store.requestCenter();
         },
-        {
-          name: "Center",
-          hint: "Put the plate back in the middle, at this zoom",
-          run: (store) => {
-            store.requestCenter();
-          },
-        },
-      ],
-    },
-  ],
+      },
+    ],
+  },
 };
 
 const CHANNELS: Record<Channel, { name: string; hint: string }> = {
@@ -624,14 +597,14 @@ export function ToolOptions(): React.ReactElement {
        * is; a command is a thing you do with it, and the two should not be
        * read as one row.
        */}
-      {commands.map((group, index) => (
-        <Fragment key={group.label}>
+      {commands ? (
+        <>
           <Separator />
-          <span className="tool-options-label" id={`commands-${index}-label`}>
-            {group.label}
+          <span className="tool-options-label" id="commands-label">
+            {commands.label}
           </span>
-          <fieldset className="tool-options-group" aria-labelledby={`commands-${index}-label`}>
-            {group.commands.map((command) => (
+          <fieldset className="tool-options-group" aria-labelledby="commands-label">
+            {commands.commands.map((command) => (
               <button
                 key={command.name}
                 type="button"
@@ -655,8 +628,8 @@ export function ToolOptions(): React.ReactElement {
               </button>
             ))}
           </fieldset>
-        </Fragment>
-      ))}
+        </>
+      ) : null}
     </div>
   );
 }

@@ -173,10 +173,10 @@ bar, and it comes in fitted to the whole canvas at 40% opacity, with the
 Reference tool in hand. Drag the picture to move it; drag a corner or an
 edge to resize it freely, hold shift on a corner to keep its shape, and
 hold alt to resize it about its middle. The arrow keys nudge it a cell,
-or a tenth of one with alt. The options bar has its opacity, _Load…_ and
-_Remove_ under Image, and under Size _Fit_ to fit it back to the canvas
-and _Original ratio_ to undo a stretch. It is drawn over the art and under the grid, and it may run
-off the sheet onto the pasteboard.
+or a tenth of one with alt. The options bar has its opacity, _Load…_,
+_Reset_ to put it back as it was loaded, and _Remove_. It is drawn over
+the art and under the grid, and it may run off the sheet onto the
+pasteboard.
 
 There is one picture at a time; a second one replaces the first and
 keeps its opacity. It is saved inside the .plate file at full size, so a
