@@ -283,8 +283,7 @@ export function StatusBar({
       </div>
       {/*
        * The selection's size, or the crop frame's while the crop tool is in
-       * hand, bare: the tooltip says which, and the cell sits next to the
-       * canvas size, which reads the same way. A dash when there is none.
+       * hand, bare: the tooltip says which. A dash when there is none.
        *
        * The size is shown while the marquee is still being dragged, which
        * is the moment it is worth most: it is the one dimension readout
@@ -298,9 +297,9 @@ export function StatusBar({
         // of its numbers covers that, so the cell does not breathe while
         // the frame is dragged. It changes width when the crop tool is
         // picked up, and not after.
-        style={pinned(digits(plate.width) + digits(plate.height) + (frame ? 3 : 1))}
+        style={pinned(digits(plate.width) + digits(plate.height) + (frame ? 5 : 3))}
       >
-        {size ? `${size.width}×${size.height}` : <span className="muted">{EMPTY_SELECTION}</span>}
+        {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_SELECTION}</span>}
       </div>
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%

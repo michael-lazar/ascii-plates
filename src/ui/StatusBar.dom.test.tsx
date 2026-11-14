@@ -179,10 +179,10 @@ describe("StatusBar", () => {
 
     // The one dimension readout for a gesture that is entirely about a
     // size, so it is worth most while the size is still being chosen.
-    expect(cell()).toHaveTextContent("6×4");
+    expect(cell()).toHaveTextContent("6 × 4");
 
     pointerUp(store, at(7, 4));
-    expect(cell()).toHaveTextContent("6×4");
+    expect(cell()).toHaveTextContent("6 × 4");
   });
 
   it("counts the lasso's box as it is drawn", () => {
@@ -194,7 +194,7 @@ describe("StatusBar", () => {
     pointerMove(store, at(5, 2));
     pointerMove(store, at(5, 6));
 
-    expect(cell()).toHaveTextContent("3×5");
+    expect(cell()).toHaveTextContent("3 × 5");
   });
 
   it("shows the bare size, and a dash when nothing is selected", () => {
@@ -205,7 +205,7 @@ describe("StatusBar", () => {
 
     const { width, height } = store.getState().plate;
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(cell()).toHaveTextContent("6×4");
+    expect(cell()).toHaveTextContent("6 × 4");
 
     store.clearSelection();
     expect(cell()).toHaveTextContent(/^–$/);

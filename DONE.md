@@ -6,7 +6,7 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The selection readout is a bare size.** "12×6" for a selection or a
+- **The selection readout is a bare size.** "12 × 6" for a selection or a
   crop frame, with the tooltip saying which, and a dash for nothing
   selected, in place of "selection 12×6", "crop 12×6" and "no selection".
 - **Deleting a theme goes back to the default.** The open plate, when
