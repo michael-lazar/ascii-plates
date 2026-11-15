@@ -4,7 +4,7 @@ How the window around the plate is drawn: flat, grey and bevelled, in the
 manner of a mid-90s desktop application. Every value here is a token in
 `:root` at the top of `src/ui/styles.css`; a rule names the token rather
 than writing the value out again. Icons have their own guide, in
-[ICONS.md](ICONS.md).
+[ICONS.md](ICONS.md), and so do the words, in [COPY.md](COPY.md).
 
 ## Colour
 

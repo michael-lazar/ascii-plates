@@ -1,0 +1,154 @@
+# Copy
+
+How the app's words are written: labels, menu items, tooltips, status
+messages, dialogs and screen-reader names. The aim is one voice
+throughout: clear, direct and professional. The chrome they sit in has its
+own guide, in [CHROME.md](CHROME.md).
+
+These rules came out of a review of every string in the app. Where an
+example below is marked _not_, it is wording that was once in the app and
+was rewritten.
+
+## Spelling
+
+US English: center, color, gray, behavior. This is for what the user
+reads; code comments and the docs may keep whatever spelling they were
+written in.
+
+## Names
+
+**"Plate" is the app and the file format, nothing else.** Ascii Plates,
+and a `.plate` file. It never means the surface being drawn on or the
+document that is open.
+
+| Thing | Call it | Not |
+| --- | --- | --- |
+| The surface you draw on | canvas | plate, sheet |
+| What you open, save and close | document (or the file, when it is about the disk) | plate |
+| The curves drawn with the Spline tool | splines | guides |
+| The thirds lines and the border's outline (the Guides toggle) | guides | |
+| The image traced over | reference image | picture |
+| The rectangle the Crop tool drags | crop area | frame |
+| The space between the canvas edge and the border | margin | outside the border |
+| The craft | ASCII art | unicode art |
+
+Use the name the control itself shows. If a button says _Reference
+image_, its tooltip and its status messages say reference image too. A
+word should mean one thing: when two controls want the same caption, one
+of them gets a different word (the Pan tool's commands are _Zoom_ because
+the Show / Hide switch beside other tools is _Visible_; both were once
+_View_).
+
+Name things the way the user sees them, not how the code is built. Not
+_Writes_ (the options-bar caption for which parts of a cell a tool
+changes; it is _Affects_), not _fixed-pitch families_ (monospaced fonts),
+not _render_ (export), not _this build_ (this version).
+
+## Casing
+
+| Where | Case | Examples |
+| --- | --- | --- |
+| Menu items, menu names | Title Case | Clear Margin, Fit to Window, Revert to Saved |
+| Window and dialog titles | Title Case | Delete Theme, Ambiguous Width |
+| Native dialog buttons and file types | Title Case | Don't Save, Text and ANSI Files |
+| Everything else | Sentence case | Zoom in, Merge down, Font size, Clear margin |
+
+"Everything else" is panel buttons and labels, options-bar captions and
+buttons, tooltips, status messages and screen-reader names. The same
+command can appear in both: _Clear Margin_ in the Document menu, _Clear
+margin_ on the Document panel's button.
+
+## Tooltips
+
+A tooltip says what the control does.
+
+- **Start with a verb.** _Show the reference image_, _Delete all
+  splines_. A tooltip on an option describes what choosing it does: _Skip
+  blank cells, so what is underneath shows through_, not _Skip the
+  blanks: what is under them shows_.
+- **Describe the result, not the mechanism.** _Turn the mask into a
+  selection_, not _Select the cells the mask lets through_.
+- **One idea per sentence.** Split with a period, never a semicolon.
+  No colon followed by an explanation (not _Fixed: always at the bottom,
+  never painted on_). No fragments that leave out the verb (not _shift
+  for a square_).
+- **End punctuation.** A single phrase has no final period: _Reset to the
+  default font_. Two sentences both end in one: _Drag to draw a box. Hold
+  Shift for a square._
+- **Keep it short.** If the control's own label already says it, the
+  tooltip can be the label made specific: _Reference image opacity_.
+
+### Tool hints
+
+The `hint` on each entry of `TOOLS` in `src/state/types.ts` is shown in
+the tool's tooltip and in the status bar while nothing else is showing.
+It names the main gesture first, then a modifier or second gesture as its
+own sentence:
+
+> Drag to select an area. Drag inside the selection to move it.
+
+A tool's hint must stay true: when a gesture is added or removed, change
+the hint in the same commit. The comment above `TOOLS` lists the gestures
+no hint mentions.
+
+## Keys and gestures
+
+Write keys as they are printed on the keyboard: Shift, Alt, Ctrl, Cmd,
+Esc, Enter, Space, Delete. Gestures are hyphenated with the key
+capitalized: Shift-drag, Alt-click, right-drag, Space-drag.
+
+A shortcut goes at the end of a tooltip, in parentheses: _Select the whole
+canvas (Cmd+A)_. Never write `Ctrl` or `Cmd` into a string by hand: use
+`ACCEL` from `src/ui/dom.ts`, which says Cmd on a Mac and Ctrl elsewhere.
+
+```ts
+hint: `Zoom in a step (${ACCEL}+=)`,
+```
+
+## Status bar messages
+
+- **A finished action gets a word or two,** in the past tense where that
+  reads naturally: _Copied_, _Saved theme Seaside_, _Exported harbor.png_.
+- **A problem says what failed, then what to do.** _Swatches are full.
+  Delete one to add this color._ _Could not open harbor.plate. It was
+  saved by a newer version of Ascii Plates._
+- **No contractions:** _Could not_, _is not_, _cannot_.
+- **No internals.** Report what the person can act on, not which step of
+  the code failed. A bad file is _damaged or is not an Ascii Plates
+  document_, not _File is not valid JSON_.
+- **End punctuation** follows the tooltip rule: one sentence has no final
+  period; two or more each end in one.
+
+## Dialogs and menus
+
+- A menu item or button that opens a dialog before acting ends in an
+  ellipsis: _Open…_, _Canvas Size…_, _Load…_. One that acts at once does
+  not.
+- A confirmation names the thing in curly quotes and says what will
+  happen: _Delete the theme “Seaside”? This document will be reverted to
+  the default theme._
+- The desktop app's native alerts keep the platform's own wording, such as
+  macOS's unsaved-changes alert (_Do you want to save the changes you
+  made to…_, _Don't Save_). People read those at a glance.
+
+## Screen-reader names
+
+An `aria-label` is a name, not a description: _Canvas_, _Preview_,
+_Refresh installed fonts_. Where a control's visible label only makes
+sense next to its caption, fold the caption into the name: the paste-mode
+button showing _Under_ is named _Paste under_.
+
+## Checking a new string
+
+Before adding a label, tooltip or message:
+
+1. Does it use the names in the table above, and the name its own
+   control shows?
+2. Is it the right case for where it appears?
+3. Does a tooltip start with a verb, and does each sentence hold one idea,
+   with no semicolons or colon-then-explanation?
+4. Are keys written as printed, and do shortcuts use `ACCEL`?
+5. Does a problem say what to do next, without contractions?
+6. Does it fit? Options-bar labels have to fit in the narrowest window
+   (940px), and panel labels in the label column. Long text there is cut
+   off with an ellipsis rather than wrapped.
