@@ -44,7 +44,7 @@ interface Item {
 const PASTE_MODES = [
   { id: "transparent", label: "Paste Transparent" },
   { id: "over", label: "Paste Over" },
-  { id: "under", label: "Paste Underneath" },
+  { id: "under", label: "Paste Under" },
 ] as const;
 
 export function MenuBar({ actions }: { actions: MenuActions }): React.ReactElement {

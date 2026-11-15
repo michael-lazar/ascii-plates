@@ -20,7 +20,6 @@ This application is alpha level! You can break compatability without migrations.
 - In the browser build, Ctrl+9 picks the ninth tool (Select) instead of Fit to Window, which the
   menu bar and the Pan tool's Fit to window tooltip both promise. The desktop menu's accelerator
   catches it first, so only the browser is affected.
-- Paste modes: the options bar says "Under", both menus say "Underneath". Pick one.
 
 ## Parked
 

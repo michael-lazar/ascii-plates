@@ -145,7 +145,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         submenu: [
           radio("Transparent", state.pasteMode === "transparent", "pasteTransparent"),
           radio("Over", state.pasteMode === "over", "pasteOver"),
-          radio("Underneath", state.pasteMode === "under", "pasteUnder"),
+          radio("Under", state.pasteMode === "under", "pasteUnder"),
         ],
       },
       { label: "Delete", command: "delete" },
