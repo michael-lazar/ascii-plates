@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { STYLE_BOLD, STYLE_ITALIC, setCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
-import { STYLES, TOOLS } from "@/state/types";
+import { NUMBERED_TOOLS, STYLES, TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
@@ -216,8 +216,8 @@ describe("ToolBar", () => {
       const title = screen.getByTitle(new RegExp(`^${tool.name} \\(`)).getAttribute("title") ?? "";
       expect(title).toContain(tool.key.toUpperCase());
       expect(title).toContain(tool.hint);
-      // The accelerator is a single digit, so only the first nine have one.
-      if (index < 9) expect(title).toContain(`Ctrl+${index + 1}`);
+      // Only the first few have a number; Ctrl+9 is Fit to Window.
+      if (index < NUMBERED_TOOLS) expect(title).toContain(`Ctrl+${index + 1}`);
       else expect(title).not.toContain("Ctrl+");
     });
   });

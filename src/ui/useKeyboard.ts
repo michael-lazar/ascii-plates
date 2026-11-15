@@ -12,7 +12,7 @@ import { hotkeyIndex } from "@/core/hotkeys";
 import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
-import { STYLES, TOOLS } from "@/state/types";
+import { NUMBERED_TOOLS, STYLES, TOOLS } from "@/state/types";
 import { isTextEntry } from "@/ui/dom";
 
 export interface KeyboardActions {
@@ -92,7 +92,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         // Tools are always reachable by number, because in the Type tool
         // every bare letter is a character rather than a shortcut.
         const toolNumber = /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
-        if (toolNumber >= 0 && toolNumber < TOOLS.length) {
+        if (toolNumber >= 0 && toolNumber < NUMBERED_TOOLS) {
           event.preventDefault();
           store.setTool(TOOLS[toolNumber]!.id);
           return;
@@ -166,6 +166,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case "0":
             event.preventDefault();
             store.setViewport({ ...state.viewport, zoom: 1 });
+            return;
+          case "9":
+            event.preventDefault();
+            store.requestFit();
             return;
           // The switches the native menu also binds, so the web build has
           // them too.
@@ -254,7 +258,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
         case "Delete":
           event.preventDefault();
-          // Under the Spline tool this is about the guide in hand. Under
+          // Under the Spline tool this is about the spline in hand. Under
           // every other tool it still clears cells.
           if (state.tool === "spline") {
             removeFromSpline(store);

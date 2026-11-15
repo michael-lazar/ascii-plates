@@ -1,4 +1,4 @@
-import { STYLES, type StyleDef, TOOLS, type ToolDef } from "@/state/types";
+import { NUMBERED_TOOLS, STYLES, type StyleDef, TOOLS, type ToolDef } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
@@ -29,12 +29,14 @@ const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }
 /**
  * The tooltip for a tool.
  *
- * Only the first nine get a number shortcut: the accelerator is a single
- * digit, so a tenth tool has no number to claim and must not advertise one.
+ * Only the first few get a number shortcut (NUMBERED_TOOLS), and a tool
+ * without one must not advertise one.
  */
 function accelHint(def: ToolDef, index: number): string {
   const keys =
-    index < 9 ? `${def.key.toUpperCase()} or ${ACCEL}+${index + 1}` : def.key.toUpperCase();
+    index < NUMBERED_TOOLS
+      ? `${def.key.toUpperCase()} or ${ACCEL}+${index + 1}`
+      : def.key.toUpperCase();
   return `${def.name} (${keys}) — ${def.hint}`;
 }
 

@@ -364,6 +364,33 @@ describe("ColorPanel colour window", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("follows a drag along the lightness strip", async () => {
+    const { user } = renderUI(<ColorPanel />);
+    await user.click(button("Add a color"));
+    const dialog = colorWindow();
+    await user.click(within(dialog).getByRole("tab", { name: "256 Color" }));
+
+    const step = (n: number) =>
+      within(dialog).getByRole("button", { name: `Lightness ${n} of 16` });
+    const strip = step(1).parentElement as HTMLElement;
+    // Sixteen steps of ten pixels, lightest at the top.
+    strip.getBoundingClientRect = () => new DOMRect(0, 0, 20, 160);
+
+    fireEvent.pointerDown(strip, { clientX: 10, clientY: 5, pointerId: 1 });
+    expect(step(16)).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.pointerMove(strip, { clientX: 10, clientY: 85, pointerId: 1 });
+    expect(step(8)).toHaveAttribute("aria-pressed", "true");
+
+    // Past the end it holds at the last step rather than losing the drag.
+    fireEvent.pointerMove(strip, { clientX: 10, clientY: 400, pointerId: 1 });
+    expect(step(1)).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.pointerUp(strip, { pointerId: 1 });
+    fireEvent.pointerMove(strip, { clientX: 10, clientY: 5, pointerId: 1 });
+    expect(step(1)).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("picks a cell of the cube from its lightness layer", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 

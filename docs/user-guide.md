@@ -14,10 +14,10 @@ placed becomes the current one, so the brush is always loaded with it.
 `K` reference, `C` crop, `H` pan.
 The painting tools outline the cell under the pointer and show the character
 they would leave there. Single letters work whenever the Text tool is not
-active; `Ctrl`/`Cmd` + `1`–`9` always works, because with the Text tool
-every key is a character. Only the first nine have a number — the
-accelerator is a single digit — so the order puts the drawing tools first
-and leaves the rest on their letters.
+active; `Ctrl`/`Cmd` + `1`–`8` always works, because with the Text tool
+every key is a character. Only the first eight have a number — `9` is Fit
+to Window and `0` Actual Size, as in the View menu — so the order puts the
+drawing tools first and leaves the rest on their letters.
 
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
@@ -153,6 +153,11 @@ released. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it. To
 mask a layer for longer than that, make a mask.
 
+**Layers** are added, duplicated, deleted and reordered from the buttons
+under the list, or the Layer menu. Click a layer's row and press Delete
+(or Backspace) to delete it; with the canvas in focus, Delete clears cells
+as usual.
+
 **Masks** hide part of a layer without erasing anything: make a selection,
 then _From selection_ in the Layers panel. The mask can be inverted,
 turned off and on, or turned back into a selection with _To selection_.
@@ -192,7 +197,8 @@ double-click on any swatch. _True Color_ picks any RGB value from a
 spectrum, by its R, G and B values or its hex, or from the system's own
 picker. _256 Color_ shows the 256-color table's fixed colors: the color
 cube seen down its gray axis, one lightness layer at a time, and the gray
-ramp under it, or type the color's index. New and Current, at the bottom,
+ramp under it, or type the color's index. Click a step on the lightness
+strip beside the cube, or drag along it to sweep through the layers. New and Current, at the bottom,
 show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a

@@ -474,7 +474,20 @@ export function ColorDialog({
                   ) : null}
                 </svg>
               </div>
-              <div className="color-well color-layers">
+              {/*
+               * Pressed and dragged like the hue bar beside the spectrum:
+               * the step under the pointer is the one shown, all the way
+               * along. The buttons stay for anything that clicks one.
+               */}
+              <div
+                className="color-well color-layers"
+                onPointerDown={(event) => {
+                  dragIn(event, (_, y) => {
+                    const row = Math.min(LAYERS - 1, Math.floor(y * LAYERS));
+                    setLayer(LAYERS - 1 - row);
+                  });
+                }}
+              >
                 {Array.from({ length: LAYERS }, (_, i) => LAYERS - 1 - i).map((entry) => (
                   <button
                     key={entry}

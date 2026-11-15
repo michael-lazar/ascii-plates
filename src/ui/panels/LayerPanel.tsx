@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { LayerId } from "@/core/layer";
 import { BACKGROUND_LAYER_ID, layerIndex } from "@/core/plate";
+import { isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import {
   DOWN_ICON,
@@ -90,12 +91,28 @@ export function LayerPanel(): React.ReactElement {
         </div>
         <div className="layer-divider" />
         {plate.layers.map((layer) => (
+          // biome-ignore lint/a11y/noStaticElementInteractions: the row holds its own buttons, so it cannot be an option; it is focused by a press only so that Delete reaches it
           <div
             key={layer.id}
             className="layer-row"
             data-active={layer.id === plate.activeLayerId}
-            onPointerDown={() => {
+            // Focusable so that a click on the row takes the keyboard with
+            // it, and Delete then means this layer rather than the cells
+            // under the canvas cursor.
+            tabIndex={-1}
+            onPointerDown={(event) => {
               store.selectLayer(layer.id);
+              // Not from the rename field, which a press inside would blur.
+              if (!isTextEntry(event.target)) event.currentTarget.focus({ preventScroll: true });
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Delete" && event.key !== "Backspace") return;
+              // The rename field takes its own Backspace.
+              if (isTextEntry(event.target)) return;
+              event.preventDefault();
+              // Not the window's handler too, which would clear cells.
+              event.stopPropagation();
+              if (plate.layers.length > 1) store.removeLayer(layer.id);
             }}
           >
             <EyeButton id={layer.id} what="layer" visible={layer.visible} />

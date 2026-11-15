@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { STYLE_BOLD, STYLE_ITALIC, STYLE_STRIKE, STYLE_UNDERLINE } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
-import { TOOLS } from "@/state/types";
+import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
 import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
 import { type KeyboardActions, useKeyboard } from "@/ui/useKeyboard";
@@ -387,15 +387,24 @@ describe("useKeyboard", () => {
       expect(store.getState().tool).toBe("type");
     });
 
-    it("numbers only the first nine tools", () => {
+    it("numbers only the first eight tools", () => {
       const { store } = setup();
       store.setTool("brush");
 
-      // Nine is the last digit there is, so it lands on the ninth tool and
-      // the ones after it are reachable by letter only.
+      press("8", { ctrlKey: true });
+      expect(store.getState().tool).toBe(TOOLS[NUMBERED_TOOLS - 1]!.id);
+      expect(TOOLS.length).toBeGreaterThan(NUMBERED_TOOLS);
+    });
+
+    it("leaves Ctrl+9 to Fit to Window, as the View menu says", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      const before = store.getState().viewRequest.id;
+
       press("9", { ctrlKey: true });
-      expect(store.getState().tool).toBe(TOOLS[8]!.id);
-      expect(TOOLS.length).toBeGreaterThan(9);
+
+      expect(store.getState().tool).toBe("brush");
+      expect(store.getState().viewRequest).toMatchObject({ kind: "fit", id: before + 1 });
     });
 
     it("picks a tool with a bare letter outside the Type tool", () => {

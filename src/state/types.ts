@@ -55,9 +55,10 @@ export interface ToolDef {
 /**
  * The drawing tools come first.
  *
- * Only the first nine get a Ctrl+digit accelerator, so the order decides
- * which ones have a number: the tools a drawing session lives in. The rest
- * keep their letter, which is the shortcut that was always there.
+ * Only the first eight get a Ctrl+digit accelerator (see NUMBERED_TOOLS),
+ * so the order decides which ones have a number: the tools a drawing
+ * session lives in. The rest keep their letter, which is the shortcut that
+ * was always there.
  *
  * The hints are the only place most gestures are written down, since the
  * keyboard shortcuts sheet went. These still work but no hint names them:
@@ -128,6 +129,14 @@ export const TOOLS: readonly ToolDef[] = [
   },
   { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view" },
 ];
+
+/**
+ * How many tools, from the front of TOOLS, Ctrl+1 to Ctrl+8 pick.
+ *
+ * Eight rather than nine because Ctrl+9 is Fit to Window, as in the View
+ * menu, and Ctrl+0 is Actual Size beside it.
+ */
+export const NUMBERED_TOOLS = 8;
 
 /**
  * The shape a tool drags out, or null when it is not a shape tool.

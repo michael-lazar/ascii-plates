@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { renderUI } from "@/test/utils";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
@@ -26,6 +26,44 @@ describe("LayerPanel", () => {
     expect(store.getState().plate.layers).toHaveLength(3);
 
     await user.click(screen.getByTitle("Delete layer"));
+    expect(store.getState().plate.layers).toHaveLength(2);
+  });
+
+  it("deletes the layer whose row was pressed, with Delete or Backspace", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    store.addLayer();
+    store.addLayer();
+    const [first, second] = store.getState().plate.layers;
+    // The window's own Delete clears cells, so it must not hear this one.
+    const windowHeard = vi.fn();
+    window.addEventListener("keydown", windowHeard);
+
+    const rowOf = (name: string) => screen.getByText(name).closest(".layer-row") as HTMLElement;
+    await user.pointer({ keys: "[MouseLeft]", target: rowOf(second!.name) });
+    await user.keyboard("{Delete}");
+    expect(store.getState().plate.layers.map((layer) => layer.id)).not.toContain(second!.id);
+
+    // Backspace too: on a Mac keyboard it is the key labelled Delete.
+    await user.pointer({ keys: "[MouseLeft]", target: rowOf(first!.name) });
+    await user.keyboard("{Backspace}");
+    expect(store.getState().plate.layers).toHaveLength(1);
+
+    window.removeEventListener("keydown", windowHeard);
+    expect(windowHeard).not.toHaveBeenCalled();
+  });
+
+  it("keeps the last layer, and leaves Backspace to the rename field", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const only = store.getState().plate.layers[0]!;
+    const row = screen.getByText(only.name).closest(".layer-row") as HTMLElement;
+
+    await user.pointer({ keys: "[MouseLeft]", target: row });
+    await user.keyboard("{Delete}");
+    expect(store.getState().plate.layers).toHaveLength(1);
+
+    store.addLayer();
+    await user.dblClick(screen.getAllByTitle("Double-click to rename")[0]!);
+    await user.keyboard("{Backspace}");
     expect(store.getState().plate.layers).toHaveLength(2);
   });
 

@@ -6,6 +6,22 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The 256 Color lightness strip drags.** It was sixteen buttons, so
+  sweeping through the cube's layers meant a click per step. A press on
+  the strip now follows the pointer the way the True Color hue bar does,
+  holding at either end when the drag runs past it.
+- **Delete deletes a layer from the Layers panel.** Pressing a layer's
+  row now takes the keyboard focus with it, and Delete or Backspace there
+  deletes that layer; Backspace too, because on a Mac it is the key
+  labelled Delete. The window's own Delete still clears cells whenever the
+  focus is anywhere else, the canvas included, and the rename field keeps
+  its Backspace. The last layer is never deleted, as with the button.
+- **Ctrl+9 is Fit to Window everywhere.** The desktop menu has always
+  caught it first, but in the browser the keyboard handler numbered tools
+  up to nine and Ctrl+9 picked Select, though the menu bar and the Pan
+  tool's tooltip both promised a fit. Tools are now numbered one to eight
+  (`NUMBERED_TOOLS`), which is what the desktop app was already doing in
+  effect, and Select keeps its letter.
 - **The copy has one voice.** Every label, tooltip and message was
   listed and reviewed, and the ones flagged as confusing, inconsistent or
   awkward were rewritten to a few rules. US spelling. "Plate" names only
