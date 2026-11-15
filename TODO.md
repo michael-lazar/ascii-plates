@@ -7,10 +7,6 @@ Always commit changes as you go.
 
 This application is alpha level! You can break compatability without migrations.
 
-## Questions
-
-- Why do we have two options for exporting ANSI?
-
 ## Open
 
 - Use US English ("center", "color", etc.)

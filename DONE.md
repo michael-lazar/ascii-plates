@@ -6,6 +6,11 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The second ANSI export says what it converts.** It was _ANSI (24-bit
+  color)_, which named the encoding but not why to pick it: plain ANSI
+  leaves the sixteen slots and Default to the terminal that shows the
+  file, and this one turns those into RGB too, so the plate's theme goes
+  with it. It is now _ANSI (all colors as RGB)_.
 - **The brush cursor's outline has no dents.** Each cell's edge was
   drawn as its own run, stopped half a pixel short at both ends, so where
   two cells met the pixels were half covered and the outline had a notch

@@ -104,7 +104,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         submenu: [
           { label: "Plain Text…", command: "exportTxt" },
           { label: "ANSI…", command: "exportAns" },
-          { label: "ANSI (24-bit color)…", command: "exportAns24" },
+          { label: "ANSI (all colors as RGB)…", command: "exportAns24" },
           separator,
           { label: "PNG 1×…", command: "exportPng1" },
           { label: "PNG 2×…", accelerator: "CmdOrCtrl+E", command: "exportPng2" },

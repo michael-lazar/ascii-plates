@@ -121,7 +121,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         {
           // Every colour spelled out, the palette's and the default colours too,
           // so the file does not depend on the terminal that shows it.
-          label: "Export ANSI (24-bit color)…",
+          label: "Export ANSI (all colors as RGB)…",
           run: () => {
             actions.exportText("ans24");
           },

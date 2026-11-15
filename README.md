@@ -375,7 +375,7 @@ A cell's colour is one of the three kinds a terminal has: a palette slot,
 a fixed colour from the 256-colour table, or a 24-bit colour of its own.
 ANSI export writes each as what it is — `31`, `38;5;208`, `38;2;240;120;60`
 — so the sixteen slots and the default colours are left to the terminal
-that shows the file. _ANSI (24-bit color)_ writes every colour as RGB
+that shows the file. _ANSI (all colors as RGB)_ writes every colour as RGB
 instead, the palette's and Default included, so the file looks the way the plate
 does wherever it is opened.
 
