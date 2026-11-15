@@ -1,10 +1,10 @@
 # 『 🎨 Ascii Plates 』
 
-An editor for unicode text art, built around one specific kind of picture:
-the **plate** — a scene inside a ruled border, with a title above it and a
-caption below, in the manner of a 16th or 17th century engraving.
+An ASCII art editor built around one kind of picture, the one it is named
+for: a **plate** in the sense of a 16th or 17th century engraving — a scene
+inside a ruled border, with a title above it and a caption below.
 
-It is not a general-purpose ascii editor. The constraints it holds to are
+It is not a general-purpose ASCII art editor. The constraints it holds to are
 the ones that kind of work actually has:
 
 - **A cell holds one grapheme, one foreground, one background.** True
@@ -18,21 +18,20 @@ the ones that kind of work actually has:
   the character's width instead of smearing it.
 - **The sheet is a layer.** The paper, the border and the title/caption
   are the **Background**: a fixed layer under the art, with an eye in the
-  Layers panel, its colours in the Colors panel and its border in the
+  Layers panel, its colors in the Colors panel and its border in the
   Document panel. Adjusting the margin to eyeball it never disturbs what
   is drawn, and because the Background is underneath, a drawing may break
-  its own frame and run out into the margin; _Erase outside the border_
-  sweeps it back when it strays. Hide the Background and the art stands on
-  a checker, which is how you see
-  what a layer has and has not painted -- and a PNG exported that way has
-  a transparent background.
-- **A plate is composed before it is drawn.** Splines are construction
+  its own border and run out into the margin, and _Clear margin_ sweeps
+  it back when it strays. Hide the Background and the art stands on a
+  checker, which is how you see what a layer has and has not painted --
+  and a PNG exported that way has a transparent background.
+- **A picture is composed before it is drawn.** Splines are construction
   lines drawn over the artwork and never into it -- the arcs and thirds a
   scene is built on, which a grid of fifty columns cannot be sketched on
-  in its own medium. They are saved with the plate and never exported.
+  in its own medium. They are saved with the document and never exported.
   A reference image is the same idea for a picture: a photograph or a
-  sketch laid over the plate to trace from, saved with it and never
-  exported.
+  sketch laid over the canvas to trace from, saved with the document and
+  never exported.
 
 ## Running it
 

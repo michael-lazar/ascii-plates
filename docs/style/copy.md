@@ -12,8 +12,9 @@ was rewritten.
 ## Spelling
 
 US English: center, color, gray, behavior. This is for what the user
-reads; code comments and the docs may keep whatever spelling they were
-written in.
+reads, which includes the README and the [user guide](../user-guide.md).
+Those follow the naming rules below too. Code comments and the internal
+docs may keep whatever spelling they were written in.
 
 ## Names
 

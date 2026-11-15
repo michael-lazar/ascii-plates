@@ -23,7 +23,6 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Parked
 
-- Revisit all of the help dialogs and their wording.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Search for a unicode character by drawing it.
 - Do a sweep over hotkeys
