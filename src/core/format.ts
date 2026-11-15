@@ -86,6 +86,14 @@ export class PlateFormatError extends Error {
   }
 }
 
+/** A file written by a newer format than this build reads. */
+export class PlateVersionError extends PlateFormatError {
+  constructor(message: string) {
+    super(message);
+    this.name = "PlateVersionError";
+  }
+}
+
 function asRecord(value: unknown, what: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new PlateFormatError(`Expected ${what} to be an object`);
@@ -368,7 +376,7 @@ export function deserializePlate(text: string): Plate {
   }
   const version = asInt(doc.version, 0);
   if (version > FORMAT_VERSION) {
-    throw new PlateFormatError(`File is version ${version}, which this build does not understand`);
+    throw new PlateVersionError(`File is version ${version}, which this build does not understand`);
   }
 
   const defaults = createPlate();

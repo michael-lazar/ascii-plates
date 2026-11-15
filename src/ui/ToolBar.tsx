@@ -1,4 +1,5 @@
 import { STYLES, type StyleDef, TOOLS, type ToolDef } from "@/state/types";
+import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 
@@ -20,9 +21,9 @@ import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
  */
 const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }> = [
   { id: "grid", name: "Grid", hint: "Show the cell grid" },
-  { id: "guides", name: "Guides", hint: "Show where the border sits while no rule is drawn" },
-  { id: "reference", name: "Reference image", hint: "Show the picture being traced from" },
-  { id: "preview", name: "Preview", hint: "Show the plate as it will export, small, in a corner" },
+  { id: "guides", name: "Guides", hint: "Show composition guides" },
+  { id: "reference", name: "Reference image", hint: "Show the reference image" },
+  { id: "preview", name: "Preview", hint: "Show a small preview of the canvas" },
 ];
 
 /**
@@ -32,16 +33,15 @@ const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }
  * digit, so a tenth tool has no number to claim and must not advertise one.
  */
 function accelHint(def: ToolDef, index: number): string {
-  const keys = index < 9 ? `${def.key.toUpperCase()} or Ctrl+${index + 1}` : def.key.toUpperCase();
+  const keys =
+    index < 9 ? `${def.key.toUpperCase()} or ${ACCEL}+${index + 1}` : def.key.toUpperCase();
   return `${def.name} (${keys}) — ${def.hint}`;
 }
-
-const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd" : "Ctrl";
 
 /** The tooltip for a style switch, with its accelerator. */
 function styleHint(def: StyleDef): string {
   const keys = `${ACCEL}+${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`;
-  return `${def.name} (${keys}) — Write in ${def.name.toLowerCase()}; with a selection, set it there too`;
+  return `${def.name} (${keys}) — Turn ${def.name.toLowerCase()} on or off. Also applies to the selection.`;
 }
 
 /**

@@ -33,7 +33,7 @@ describe("PreviewWindow", () => {
   it("opens when the switch is turned on", () => {
     open();
     expect(screen.getByRole("region", { name: "Preview" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "The plate as it will export" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Preview" })).toBeInTheDocument();
   });
 
   it("shuts from its own title bar", async () => {

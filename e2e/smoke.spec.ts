@@ -263,7 +263,7 @@ test.describe("the panels", () => {
     await window.mouse.down();
     await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
     await window.mouse.up();
-    await expect(status("Crop frame")).toContainText("×");
+    await expect(status("Crop area")).toContainText("×");
 
     await window.keyboard.press("Enter");
     await expect(size).not.toHaveText(before);
@@ -448,7 +448,7 @@ test.describe("files", () => {
 
     await sendMenuCommand(app, "new");
 
-    await expect(window.locator(".statusbar")).toContainText("New plate");
+    await expect(window.locator(".statusbar")).toContainText("New document");
     expect(instance.errors).toEqual([]);
   });
 });

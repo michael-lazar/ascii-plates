@@ -677,7 +677,7 @@ export function CharacterPanel(): React.ReactElement {
         <select
           id="char-skin-tone"
           className="grow"
-          title="The skin tone for emoji that have one"
+          title="Skin tone for emoji that support it"
           value={tone === null ? "" : String(tone)}
           onChange={(event) => {
             const value = event.target.value;

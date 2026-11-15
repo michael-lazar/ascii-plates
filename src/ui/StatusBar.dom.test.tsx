@@ -106,7 +106,7 @@ describe("StatusBar", () => {
 
   it("shows the brush colours as colours, not as slot names", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle(/^Foreground: .* Background: /);
+    const cell = () => screen.getByTitle(/^Foreground: /).parentElement as HTMLElement;
 
     // Two chips and no caption: "default/none" named the mechanism.
     expect(cell()).toHaveTextContent("");
@@ -124,9 +124,10 @@ describe("StatusBar", () => {
     store.setBrushColor("bg", COLOR_INHERIT);
     expect(screen.getByTitle(`Foreground: Red (${palette[1]})`)).toBeInTheDocument();
     expect(screen.getByTitle("Background: Transparent")).toBeInTheDocument();
-    expect(
-      screen.getByTitle(`Foreground: Red (${palette[1]}) Background: Transparent`),
-    ).toBeInTheDocument();
+    // Each chip names itself; the cell around them has no tooltip of its own.
+    expect(screen.getByTitle(`Foreground: Red (${palette[1]})`).parentElement).not.toHaveAttribute(
+      "title",
+    );
 
     store.setBrushColor("fg", 208);
     store.setBrushColor("bg", directColor(240, 120, 60));

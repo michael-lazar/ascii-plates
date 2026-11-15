@@ -40,7 +40,7 @@ const headless = process.env.ASCII_PLATES_HEADLESS === "1";
 
 const PLATE_FILTER = { name: "Ascii Plate", extensions: ["plate"] };
 const TEXT_FILTERS = [
-  { name: "Text and ANSI", extensions: ["txt", "ans", "asc", "nfo", "diz"] },
+  { name: "Text and ANSI Files", extensions: ["txt", "ans", "asc", "nfo", "diz"] },
   { name: "All Files", extensions: ["*"] },
 ];
 
@@ -325,7 +325,7 @@ function buildDockMenu(): void {
   app.dock?.setMenu(
     Menu.buildFromTemplate([
       {
-        label: "New Plate",
+        label: "New Document",
         click: () => {
           focusWindow();
           send("new");
@@ -447,7 +447,7 @@ if (!app.requestSingleInstanceLock()) {
     app.setAboutPanelOptions({
       applicationName: APP_NAME,
       applicationVersion: app.getVersion(),
-      copyright: "A unicode art editor.",
+      copyright: "An ASCII art editor.",
     });
 
     buildMenu();

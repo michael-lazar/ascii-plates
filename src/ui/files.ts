@@ -7,7 +7,7 @@
  */
 
 import { BORDER_NONE_ID } from "@/core/border";
-import { deserializePlate, FILE_EXTENSION, PlateFormatError, serializePlate } from "@/core/format";
+import { deserializePlate, FILE_EXTENSION, PlateVersionError, serializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
 import { createPlate, withTheme } from "@/core/plate";
 import { getTheme } from "@/core/themes";
@@ -69,7 +69,7 @@ function downloadBlob(blob: Blob, fileName: string): void {
 export function newDocument(store: EditorStore): void {
   const fresh = createPlate(undefined, undefined, store.getState().defaultFont);
   store.openPlate(fresh, "Untitled", null);
-  store.setMessage("New plate");
+  store.setMessage("New document");
 }
 
 /** Read a .plate file's text into the editor, reporting a bad file plainly. */
@@ -83,8 +83,13 @@ export function loadPlateText(
   try {
     plate = deserializePlate(contents);
   } catch (error) {
-    const reason = error instanceof PlateFormatError ? error.message : "Could not read the file";
-    store.setMessage(`${fileName}: ${reason}`);
+    // What went wrong inside the file is for a developer; the person
+    // opening it can only act on whether a newer version would read it.
+    const reason =
+      error instanceof PlateVersionError
+        ? "It was saved by a newer version of Ascii Plates."
+        : "It is damaged or is not an Ascii Plates document.";
+    store.setMessage(`Could not open ${fileName}. ${reason}`);
     return false;
   }
   store.openPlate(plate, fileName, filePath);
@@ -133,7 +138,7 @@ export async function revertPlate(store: EditorStore): Promise<void> {
   if (!filePath || !desktop) return;
   const file = await desktop.readPlate(filePath);
   if (!file) {
-    store.setMessage(`Could not read ${baseName(filePath)}`);
+    store.setMessage(`Could not revert. ${baseName(filePath)} is missing or cannot be read.`);
     return;
   }
   loadPlateText(store, file.contents, baseName(file.path), file.path);
@@ -231,7 +236,7 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
   try {
     blob = await plateToPngBlob(state.plate, font, { scale });
   } catch {
-    store.setMessage("Could not render the PNG");
+    store.setMessage("Could not export the PNG");
     return;
   }
 

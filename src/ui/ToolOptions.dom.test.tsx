@@ -10,7 +10,7 @@ function segments(): string[] {
   return screen.getAllByRole("group").map((group) => group.getAttribute("aria-labelledby") ?? "");
 }
 
-const writes = () => within(screen.getByRole("group", { name: "Writes" }));
+const writes = () => within(screen.getByRole("group", { name: "Affects" }));
 const nib = () => within(screen.getByRole("group", { name: "Nib" }));
 
 /** What a rung is called on the bar: the counts, then the shape. */
@@ -59,7 +59,7 @@ describe("ToolOptions", () => {
       // Erase clears a cell outright and never looks at the flags.
       for (const tool of ["erase", "stamp", "select", "dropper", "crop", "pan"] as const) {
         store.setTool(tool);
-        expect(screen.queryByRole("group", { name: "Writes" })).toBeNull();
+        expect(screen.queryByRole("group", { name: "Affects" })).toBeNull();
       }
     });
 
@@ -203,16 +203,16 @@ describe("ToolOptions", () => {
 
       expect(nib().getByRole("button", { name: "1 cell" })).toHaveAttribute(
         "title",
-        "1 cell ([ and ])",
+        "1 cell. Press [ or ] to step through nibs.",
       );
       // A rung that is not as deep as it is wide says both counts.
       expect(nib().getByRole("button", { name: "7 by 4 cells, round" })).toHaveAttribute(
         "title",
-        "7 by 4 cells, round ([ and ])",
+        "7 by 4 cells, round. Press [ or ] to step through nibs.",
       );
       expect(nib().getByRole("button", { name: "6 by 4 cells, square" })).toHaveAttribute(
         "title",
-        "6 by 4 cells, square ([ and ])",
+        "6 by 4 cells, square. Press [ or ] to step through nibs.",
       );
     });
 
@@ -329,7 +329,7 @@ describe("ToolOptions", () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("pan");
 
-      await user.click(screen.getByRole("button", { name: "Fit" }));
+      await user.click(screen.getByRole("button", { name: "Fit to window" }));
       expect(store.getState().viewRequest).toMatchObject({ kind: "fit" });
 
       await user.click(screen.getByRole("button", { name: "Center" }));
@@ -379,15 +379,15 @@ describe("ToolOptions", () => {
       const { store } = renderUI(<ToolOptions />);
 
       store.setTool("brush");
-      expect(segments()).toEqual(["writes-label", "nib-label"]);
+      expect(segments()).toEqual(["affects-label", "nib-label"]);
 
       store.setTool("box");
-      expect(segments()).toEqual(["writes-label", "style-label", "nib-label"]);
+      expect(segments()).toEqual(["affects-label", "style-label", "nib-label"]);
 
       // Filling the shape takes Size away, and takes nothing with it:
       // Writes and Style are where they were.
       store.setShapeStyle("fill");
-      expect(segments()).toEqual(["writes-label", "style-label"]);
+      expect(segments()).toEqual(["affects-label", "style-label"]);
 
       // Nothing about a selection is conditional, so its segments never
       // move at all.
@@ -414,8 +414,8 @@ describe("ToolOptions", () => {
       const captions: Array<[ToolId, string]> = [
         ["select", "Selection"],
         ["lasso", "Selection"],
-        ["crop", "Frame"],
-        ["pan", "View"],
+        ["crop", "Crop area"],
+        ["pan", "Zoom"],
         ["spline", "Splines"],
         ["reference", "Image"],
       ];
@@ -425,7 +425,7 @@ describe("ToolOptions", () => {
       }
       for (const tool of ["spline", "reference"] as const) {
         store.setTool(tool);
-        const view = within(screen.getByRole("group", { name: "View" }));
+        const view = within(screen.getByRole("group", { name: "Visible" }));
         expect(view.getAllByRole("button").map((b) => b.textContent)).toEqual(["Show", "Hide"]);
       }
     });

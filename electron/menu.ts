@@ -92,7 +92,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       {
         label: "Open Recent",
         role: "recentDocuments",
-        submenu: [{ label: "Clear Menu", role: "clearRecentDocuments" }],
+        submenu: [{ label: "Clear Recent Files", role: "clearRecentDocuments" }],
       },
       separator,
       { label: "Save", accelerator: "CmdOrCtrl+S", command: "save" },
@@ -172,7 +172,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Crop to Selection", command: "cropSelection" },
       separator,
-      { label: "Erase Outside Border", command: "eraseMargin" },
+      { label: "Clear Margin", command: "eraseMargin" },
     ],
   };
 

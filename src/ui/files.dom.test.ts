@@ -116,7 +116,7 @@ describe("newDocument", () => {
 
     expect(store.getState().fileName).toBe("Untitled");
     expect(store.getState().dirty).toBe(false);
-    expect(store.getState().message).toBe("New plate");
+    expect(store.getState().message).toBe("New document");
   });
 });
 
@@ -137,7 +137,18 @@ describe("loadPlateText", () => {
 
     expect(loaded).toBe(false);
     expect(store.getState().plate).toBe(before);
-    expect(store.getState().message).toContain("bad.plate");
+    expect(store.getState().message).toBe(
+      "Could not open bad.plate. It is damaged or is not an Ascii Plates document.",
+    );
+  });
+
+  it("says when a document needs a newer version to open", () => {
+    const newer = JSON.stringify({ ...JSON.parse(plateFile()), version: 999 });
+
+    expect(loadPlateText(store, newer, "new.plate", null)).toBe(false);
+    expect(store.getState().message).toBe(
+      "Could not open new.plate. It was saved by a newer version of Ascii Plates.",
+    );
   });
 });
 
@@ -383,7 +394,7 @@ describe("exportPng", () => {
 
     await exportPng(store, FONT, 2);
 
-    expect(store.getState().message).toBe("Could not render the PNG");
+    expect(store.getState().message).toBe("Could not export the PNG");
   });
 });
 

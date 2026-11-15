@@ -115,7 +115,7 @@ export function DocumentPanel(): React.ReactElement {
               type="button"
               className="icon-button"
               aria-label="Refresh installed fonts"
-              title="Read the system's fixed-pitch families again"
+              title="Reload the list of installed monospaced fonts"
               onClick={refresh}
             >
               {REFRESH_ICON}
@@ -124,7 +124,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         <div className="row">
-          <span className="row-label row-label-wide">Size</span>
+          <span className="row-label row-label-wide">Font size</span>
           <NumberField
             label="Font size"
             min={MIN_FONT_SIZE}
@@ -137,7 +137,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         <div className="row">
-          <span className="row-label row-label-wide">Spacing</span>
+          <span className="row-label row-label-wide">Letter spacing</span>
           <NumberField
             label="Letter spacing"
             step={0.5}
@@ -152,7 +152,7 @@ export function DocumentPanel(): React.ReactElement {
         </div>
 
         <div className="row">
-          <span className="row-label row-label-wide">Line</span>
+          <span className="row-label row-label-wide">Line height</span>
           <NumberField
             label="Line height"
             step={0.05}
@@ -168,12 +168,12 @@ export function DocumentPanel(): React.ReactElement {
 
         <div className="row">
           <label className="row-label row-label-wide" htmlFor="font-ambiguous-width">
-            Ambiguous
+            Ambiguous width
           </label>
           <select
             id="font-ambiguous-width"
             className="grow"
-            title="How many cells a character Unicode marks as ambiguous width takes, such as ─ ░ ○ → °. Wide matches a terminal set to treat them as wide."
+            title="How many cells to give characters of ambiguous width, such as ─ ░ ○ → °"
             value={font.ambiguousWidth}
             onChange={(event) => {
               const width = event.target.value === "2" ? 2 : 1;
@@ -195,7 +195,7 @@ export function DocumentPanel(): React.ReactElement {
           <button
             type="button"
             className="grow"
-            title="Back to the font a new plate starts with"
+            title="Reset to the default font"
             disabled={sameFont(font, defaultFont)}
             onClick={() => {
               store.resetFont();
@@ -244,7 +244,7 @@ export function DocumentPanel(): React.ReactElement {
             max={MAX_DIMENSION}
             value={plate.border.inset.x}
             label="Margin columns"
-            title="Columns between the canvas edge and the border, each side"
+            title="Left and right margin, in columns"
             onCommit={(x) => {
               store.setBorderInset("x", x);
             }}
@@ -255,7 +255,7 @@ export function DocumentPanel(): React.ReactElement {
             max={MAX_DIMENSION}
             value={plate.border.inset.y}
             label="Margin rows"
-            title="Rows between the canvas edge and the border, top and bottom"
+            title="Top and bottom margin, in rows"
             onCommit={(y) => {
               store.setBorderInset("y", y);
             }}
@@ -303,12 +303,12 @@ export function DocumentPanel(): React.ReactElement {
           <button
             type="button"
             className="grow"
-            title="Erase every layer's cells on the border and outside it"
+            title="Erase art on the border and in the margin, on every layer"
             onClick={() => {
               store.clearMargin();
             }}
           >
-            Erase outside the border
+            Clear margin
           </button>
         </div>
       </fieldset>

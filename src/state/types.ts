@@ -62,7 +62,7 @@ export interface ToolDef {
  * The hints are the only place most gestures are written down, since the
  * keyboard shortcuts sheet went. These still work but no hint names them:
  *
- * - Type: Tab / Shift+Tab jump four columns, Home / End go to the row's
+ * - Text: Tab / Shift+Tab jump four columns, Home / End go to the row's
  *   ends, Enter goes to the next row, Backspace erases and steps back,
  *   and F1–F12 type the active hotkey set's bindings.
  * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a
@@ -73,40 +73,60 @@ export interface ToolDef {
  * - Reference: Alt-drag a handle resizes about the middle, the arrows
  *   nudge a cell and Alt+arrows a tenth of one, and a picture dropped or
  *   pasted anywhere sets it.
- * - Anywhere: middle-drag pans, Ctrl/Cmd+wheel or a pinch zooms about the
+ * - Anywhere: Space-drag or middle-drag pans, Ctrl/Cmd+wheel or a pinch zooms about the
  *   pointer, and Esc cancels a drag, resets a crop, or else deselects.
  */
 export const TOOLS: readonly ToolDef[] = [
-  { id: "type", name: "Type", key: "t", hint: "Click a cell, then type" },
-  { id: "brush", name: "Brush", key: "b", hint: "Drag to paint; shift-click to line" },
-  { id: "line", name: "Line", key: "l", hint: "Drag from one end to the other" },
-  { id: "box", name: "Box", key: "r", hint: "Drag out a rectangle; shift for a square" },
+  { id: "type", name: "Text", key: "t", hint: "Click a cell to place the cursor, then type" },
+  { id: "brush", name: "Brush", key: "b", hint: "Drag to paint. Right-drag to erase." },
+  {
+    id: "line",
+    name: "Line",
+    key: "l",
+    hint: "Drag to draw a straight line. Right-drag to erase along it.",
+  },
+  { id: "box", name: "Box", key: "r", hint: "Drag to draw a box. Hold Shift for a square." },
   {
     id: "ellipse",
     name: "Ellipse",
     key: "o",
-    hint: "Drag from the centre out; shift for a circle",
+    hint: "Drag from the center to draw an ellipse. Hold Shift for a circle.",
   },
-  { id: "fill", name: "Fill", key: "g", hint: "Click to flood fill matching cells" },
-  { id: "erase", name: "Erase", key: "e", hint: "Drag to clear cells" },
-  { id: "stamp", name: "Stamp", key: "p", hint: "Click to stamp what was last copied" },
-  { id: "select", name: "Select", key: "s", hint: "Drag a box; drag inside it to move" },
-  { id: "lasso", name: "Lasso", key: "q", hint: "Trace a shape to select it" },
-  { id: "dropper", name: "Dropper", key: "i", hint: "Click to pick up a cell" },
+  { id: "fill", name: "Fill", key: "g", hint: "Click to fill an area of matching cells" },
+  { id: "erase", name: "Erase", key: "e", hint: "Drag to erase cells" },
+  { id: "stamp", name: "Stamp", key: "p", hint: "Click to stamp what you last copied" },
+  {
+    id: "select",
+    name: "Select",
+    key: "s",
+    hint: "Drag to select an area. Drag inside the selection to move it.",
+  },
+  { id: "lasso", name: "Lasso", key: "q", hint: "Drag around an area to select it" },
+  {
+    id: "dropper",
+    name: "Dropper",
+    key: "i",
+    hint: "Click a cell to pick up its character and colors",
+  },
   {
     id: "spline",
     name: "Spline",
     key: "n",
-    hint: "Click to place points; drag one to move it, alt-click to remove it",
+    hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
   {
     id: "reference",
     name: "Reference",
     key: "k",
-    hint: "Drag the picture to move it; drag a handle to resize it, Shift on a corner keeps its shape",
+    hint: "Drag to move the image. Drag a handle to resize it, or Shift-drag a corner to keep its proportions.",
   },
-  { id: "crop", name: "Crop", key: "c", hint: "Drag the frame's edges, then Enter to apply" },
-  { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view; space-drag does this too" },
+  {
+    id: "crop",
+    name: "Crop",
+    key: "c",
+    hint: "Drag the edges of the crop area, then press Enter to crop",
+  },
+  { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view" },
 ];
 
 /**

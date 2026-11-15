@@ -39,7 +39,7 @@ describe("App", () => {
   it("renders the whole editor", () => {
     renderUI(<App />);
 
-    expect(screen.getByRole("application", { name: "Plate canvas" })).toBeInTheDocument();
+    expect(screen.getByRole("application", { name: "Canvas" })).toBeInTheDocument();
     // Looked for inside the sidebar, so a menu of the same name cannot
     // stand in for a panel.
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);

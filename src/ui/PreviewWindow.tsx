@@ -328,7 +328,7 @@ export function PreviewWindow(): React.ReactElement {
               ref={canvasRef}
               className="preview-picture"
               role="img"
-              aria-label="The plate as it will export"
+              aria-label="Preview"
               style={{ width: picture.width, height: picture.height }}
             />
             {/*

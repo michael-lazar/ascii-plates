@@ -883,9 +883,9 @@ legend {
   white-space: nowrap;
 }
 
-/* A column of labels with a longer word in it, such as the font's Ambiguous. */
+/* A column of labels with longer names in it, such as the font's Letter spacing. */
 .row-label-wide {
-  width: 68px;
+  width: 104px;
 }
 
 /* A row whose label sits at the top, beside something taller than a line. */

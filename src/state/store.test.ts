@@ -90,11 +90,11 @@ describe("undo and redo", () => {
     const store = painted();
 
     store.undo();
-    expect(store.getState().message).toBe("Undone: Change theme");
+    expect(store.getState().message).toBe("Undo: Change theme");
     store.undo();
-    expect(store.getState().message).toBe("Undone: Type text");
+    expect(store.getState().message).toBe("Undo: Type text");
     store.redo();
-    expect(store.getState().message).toBe("Redone: Type text");
+    expect(store.getState().message).toBe("Redo: Type text");
   });
 
   it("says when there is nothing left", () => {
@@ -109,7 +109,7 @@ describe("undo and redo", () => {
     const store = painted();
     store.undo();
     store.setCursor(5, 0);
-    expect(store.getState().message).toBe("Undone: Change theme");
+    expect(store.getState().message).toBe("Undo: Change theme");
 
     store.typeText("b");
 
@@ -675,7 +675,7 @@ describe("swatches", () => {
     const { swatches } = store.getState().plate;
     expect(swatches).toHaveLength(MAX_SWATCHES);
     expect(swatches[0]).toBe(100);
-    expect(store.getState().message).toMatch(/Swatches is full/);
+    expect(store.getState().message).toMatch(/Swatches are full/);
   });
 
   it("edits a swatch as a step to undo, leaving the others where they are", () => {

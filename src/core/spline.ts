@@ -79,9 +79,9 @@ export interface TensionPreset {
 }
 
 export const TENSIONS: readonly TensionPreset[] = [
-  { name: "Straight", value: 0, hint: "A polyline: thirds, diagonals, a straight edge" },
-  { name: "Gentle", value: 0.5, hint: "A long shallow sweep" },
-  { name: "Smooth", value: 1, hint: "An ordinary curve" },
+  { name: "Straight", value: 0, hint: "Straight lines between points" },
+  { name: "Gentle", value: 0.5, hint: "Gentle curves between points" },
+  { name: "Smooth", value: 1, hint: "Smooth curves through the points" },
 ];
 
 /**

@@ -12,7 +12,7 @@
  * - The bar is one height, always. A tool with no options still names
  *   itself, so the strip never collapses and the canvas below it never
  *   shifts.
- * - The steady segments come first and the conditional ones trail. Writes
+ * - The steady segments come first and the conditional ones trail. Affects
  *   is there for every tool that paints; Style can take Size away, so it
  *   sits before it; Size is last, because it is the only segment that can
  *   vanish while its tool is still selected, and a segment that vanishes
@@ -36,6 +36,7 @@ import {
   usesNib,
   writableChannels,
 } from "@/state/types";
+import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
@@ -60,9 +61,13 @@ const SHAPE_STYLES: ReadonlyArray<{ id: ShapeStyle; name: string; hint: string }
  * not, so the explanation is the tooltip.
  */
 const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> = [
-  { id: "transparent", name: "Transparent", hint: "Skip the blanks: what is under them shows" },
-  { id: "over", name: "Over", hint: "Blanks included: the block covers everything it lands on" },
-  { id: "under", name: "Under", hint: "Fill the gaps only: nothing already drawn is disturbed" },
+  {
+    id: "transparent",
+    name: "Transparent",
+    hint: "Skip blank cells, so what is underneath shows through",
+  },
+  { id: "over", name: "Over", hint: "Paste every cell, blanks included, over what is there" },
+  { id: "under", name: "Under", hint: "Fill only empty cells, leaving existing art alone" },
 ];
 
 /**
@@ -117,7 +122,7 @@ function cropIsLive(state: CommandState): boolean {
 
 /**
  * A tool's commands, under the caption they are read with: "Selection
- * All None", "Frame Apply Reset". Every other segment on the bar is
+ * All None", "Crop area Apply Reset". Every other segment on the bar is
  * captioned, and a row of bare verbs at the end read as belonging to
  * whichever caption came last.
  */
@@ -131,14 +136,14 @@ const SELECTION_COMMANDS: CommandGroup = {
   commands: [
     {
       name: "All",
-      hint: "Select the whole plate (Ctrl+A)",
+      hint: `Select the whole canvas (${ACCEL}+A)`,
       run: (store) => {
         store.selectAll();
       },
     },
     {
       name: "None",
-      hint: "Drop the selection (Ctrl+D)",
+      hint: `Deselect (${ACCEL}+D)`,
       enabled: (state) => state.selection !== null,
       run: (store) => {
         store.clearSelection();
@@ -164,7 +169,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     commands: [
       {
         name: "Delete",
-        hint: "Remove the guide being worked on (Delete)",
+        hint: "Delete the selected spline",
         enabled: (state) => state.draft !== null || state.activeSpline !== null,
         run: (store) => {
           const target = store.targetSpline();
@@ -173,7 +178,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       },
       {
         name: "Clear all",
-        hint: "Remove every guide on the plate",
+        hint: "Delete all splines",
         enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
         run: (store) => {
           store.clearSplines();
@@ -186,14 +191,14 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     commands: [
       {
         name: "Load…",
-        hint: "Choose a picture to trace from; dropping one on the window or pasting one works too",
+        hint: "Choose a reference image. You can also drag one onto the window or paste it.",
         run: (store) => {
           chooseReferenceImage(store);
         },
       },
       {
         name: "Reset",
-        hint: "Put the picture back as it was loaded: fitted to the canvas, in its own shape",
+        hint: "Reset the reference image to fit the canvas, keeping its proportions",
         enabled: hasReference,
         run: (store) => {
           store.resetReference(cellAspect(store.getState().plate.font));
@@ -201,7 +206,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       },
       {
         name: "Remove",
-        hint: "Take the picture off the plate",
+        hint: "Remove the reference image",
         enabled: hasReference,
         run: (store) => {
           store.removeReference();
@@ -210,11 +215,11 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     ],
   },
   crop: {
-    label: "Frame",
+    label: "Crop area",
     commands: [
       {
         name: "Apply",
-        hint: "Cut the canvas to the frame (Enter)",
+        hint: "Crop the canvas to this area (Enter)",
         // Only while the frame says something. One sitting exactly on the
         // canvas edges has nothing to cut to, and applying it would push an
         // undo step that changed nothing.
@@ -225,7 +230,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       },
       {
         name: "Reset",
-        hint: "Put the frame back around the whole canvas (Esc)",
+        hint: "Reset the crop area to the whole canvas (Esc)",
         enabled: cropIsLive,
         run: (store) => {
           store.resetCrop();
@@ -234,41 +239,41 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     ],
   },
   pan: {
-    label: "View",
+    label: "Zoom",
     commands: [
       // The View menu's zoom steps, so the tool that moves the view can
       // also scale it without a trip to the menu or the keyboard.
       {
         name: "Zoom in",
-        hint: "Zoom in a step (Ctrl+=)",
+        hint: `Zoom in a step (${ACCEL}+=)`,
         run: (store) => {
           store.zoomBy(1.25);
         },
       },
       {
         name: "Zoom out",
-        hint: "Zoom out a step (Ctrl+-)",
+        hint: `Zoom out a step (${ACCEL}+-)`,
         run: (store) => {
           store.zoomBy(1 / 1.25);
         },
       },
       {
         name: "Actual size",
-        hint: "Zoom back to 100% (Ctrl+0)",
+        hint: `Zoom back to 100% (${ACCEL}+0)`,
         run: (store) => {
           store.setZoom(1);
         },
       },
       {
-        name: "Fit",
-        hint: "Scale the plate to the window and centre it",
+        name: "Fit to window",
+        hint: `Zoom to fit the canvas in the window (${ACCEL}+9)`,
         run: (store) => {
           store.requestFit();
         },
       },
       {
         name: "Center",
-        hint: "Put the plate back in the middle, at this zoom",
+        hint: "Center the canvas in the window",
         run: (store) => {
           store.requestCenter();
         },
@@ -278,9 +283,9 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
 };
 
 const CHANNELS: Record<Channel, { name: string; hint: string }> = {
-  char: { name: "Char", hint: "Write the character" },
-  fg: { name: "Fg", hint: "Write the foreground colour" },
-  bg: { name: "Bg", hint: "Write the background colour" },
+  char: { name: "Char", hint: "Change the character" },
+  fg: { name: "Fg", hint: "Change the foreground color" },
+  bg: { name: "Bg", hint: "Change the background color" },
 };
 
 const NIB_SHAPE_NAMES: Record<NibShape, string> = {
@@ -363,16 +368,16 @@ export function ToolOptions(): React.ReactElement {
       ? {
           shown: prefs.showSplines,
           disabled: false,
-          showHint: "Show every guide on the plate, under every tool",
-          hideHint: "Hide every guide on the plate, under every tool",
+          showHint: "Show splines",
+          hideHint: "Hide splines",
           toggle: () => store.toggleSplines(),
         }
       : tool === "reference"
         ? {
             shown: prefs.showReference,
             disabled: plate.reference === null,
-            showHint: "Show the picture being traced from, under every tool",
-            hideHint: "Hide the picture being traced from, under every tool",
+            showHint: "Show the reference image",
+            hideHint: "Hide the reference image",
             toggle: () => store.toggleReference(),
           }
         : null;
@@ -394,8 +399,8 @@ export function ToolOptions(): React.ReactElement {
       {channels.length > 0 ? (
         <>
           <Separator />
-          <span className="tool-options-label" id="writes-label">
-            Writes
+          <span className="tool-options-label" id="affects-label">
+            Affects
           </span>
           {/*
            * Toggle buttons rather than checkboxes: three of each say the
@@ -403,7 +408,7 @@ export function ToolOptions(): React.ReactElement {
            * control on this bar is already speaking -- and in about
            * two-thirds of the width, which this line has none of to spare.
            */}
-          <fieldset className="tool-options-group" aria-labelledby="writes-label">
+          <fieldset className="tool-options-group" aria-labelledby="affects-label">
             {channels.map((channel) => (
               <button
                 key={channel}
@@ -468,7 +473,7 @@ export function ToolOptions(): React.ReactElement {
                 className="nib-button"
                 aria-pressed={sameNib(liveNib, nib)}
                 aria-label={nibLabel(nib)}
-                title={`${nibLabel(nib)} ([ and ])`}
+                title={`${nibLabel(nib)}. Press [ or ] to step through nibs.`}
                 onClick={() => {
                   store.setNib(nib);
                 }}
@@ -508,8 +513,8 @@ export function ToolOptions(): React.ReactElement {
           </span>
           <fieldset className="tool-options-group" aria-labelledby="path-label">
             {[
-              { closed: false, name: "Open", hint: "The curve stops at its last point" },
-              { closed: true, name: "Closed", hint: "The last point joins back to the first" },
+              { closed: false, name: "Open", hint: "End the spline at its last point" },
+              { closed: true, name: "Closed", hint: "Join the last point back to the first" },
             ].map((option) => (
               <button
                 key={option.name}
@@ -543,7 +548,7 @@ export function ToolOptions(): React.ReactElement {
            * thing again, so Hide is for a look without it before moving on.
            */}
           <span className="tool-options-label" id="view-label">
-            View
+            Visible
           </span>
           <fieldset className="tool-options-group" aria-labelledby="view-label">
             {[
@@ -588,7 +593,7 @@ export function ToolOptions(): React.ReactElement {
             value={Math.round((plate.reference?.opacity ?? 0) * 100)}
             disabled={plate.reference === null}
             aria-labelledby="opacity-label"
-            title="How much of the reference image shows over the art"
+            title="Reference image opacity"
             onChange={(event) => {
               store.setReferenceOpacity(Number(event.target.value) / 100);
             }}

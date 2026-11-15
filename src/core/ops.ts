@@ -149,7 +149,7 @@ function cropMask(layer: Layer, rect: Rect, width: number, height: number): Uint
 export function clearMargin(history: History, plate: Plate): Plate {
   if (!plateBorderRect(plate)) return plate;
 
-  return commitSnapshot(history, plate, "Erase outside the border", (draft) => {
+  return commitSnapshot(history, plate, "Clear margin", (draft) => {
     for (const layer of draft.layers) {
       if (layer.locked) continue;
       for (let y = 0; y < layer.grid.height; y++) {

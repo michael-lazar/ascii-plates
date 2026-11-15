@@ -69,7 +69,7 @@ describe("DocumentPanel", () => {
     store.setCursor(10, 6);
     store.typeText("i");
 
-    await user.click(screen.getByRole("button", { name: "Erase outside the border" }));
+    await user.click(screen.getByRole("button", { name: "Clear margin" }));
 
     expect(layerCharAt(0, 0)).toBe(EMPTY);
     expect(layerCharAt(10, 6)).toBe("i");
@@ -127,7 +127,7 @@ describe("DocumentPanel", () => {
     const group = screen.getByRole("group", { name: "Border" });
     const controls = group.querySelectorAll("button, input, select, textarea");
 
-    expect([...controls].at(-1)).toHaveAccessibleName("Erase outside the border");
+    expect([...controls].at(-1)).toHaveAccessibleName("Clear margin");
   });
 
   it("has no border colours or swap of its own", () => {
@@ -358,7 +358,7 @@ describe("DocumentPanel", () => {
     it("makes ambiguous characters wide straight away when nothing is in the way", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
 
-      await user.selectOptions(screen.getByLabelText("Ambiguous"), "Wide (2 cells)");
+      await user.selectOptions(screen.getByLabelText("Ambiguous width"), "Wide (2 cells)");
 
       expect(store.getState().plate.font.ambiguousWidth).toBe(2);
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -369,17 +369,17 @@ describe("DocumentPanel", () => {
       store.setCursor(0, 0);
       store.typeText("─x");
 
-      await user.selectOptions(screen.getByLabelText("Ambiguous"), "Wide (2 cells)");
+      await user.selectOptions(screen.getByLabelText("Ambiguous width"), "Wide (2 cells)");
 
       const dialog = screen.getByRole("dialog", { name: "Ambiguous Width" });
       expect(dialog).toHaveTextContent("overwrites 1 character");
       await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
       expect(store.getState().plate.font.ambiguousWidth).toBe(1);
 
-      await user.selectOptions(screen.getByLabelText("Ambiguous"), "Wide (2 cells)");
+      await user.selectOptions(screen.getByLabelText("Ambiguous width"), "Wide (2 cells)");
       await user.click(screen.getByRole("button", { name: "Change" }));
       expect(store.getState().plate.font.ambiguousWidth).toBe(2);
-      expect(screen.getByLabelText("Ambiguous")).toHaveValue("2");
+      expect(screen.getByLabelText("Ambiguous width")).toHaveValue("2");
     });
 
     it("shows no refresh button when the browser cannot list fonts", () => {

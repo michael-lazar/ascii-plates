@@ -15,7 +15,7 @@ import { version } from "../../package.json";
 export const APP_NAME = "『\u2009🎨\u2009Ascii Plates\u2009』";
 export const APP_VERSION = version;
 /** The same line the macOS About panel carries. */
-export const APP_TAGLINE = "A unicode art editor.";
+export const APP_TAGLINE = "An ASCII art editor.";
 
 export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   return (

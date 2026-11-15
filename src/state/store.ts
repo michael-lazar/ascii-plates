@@ -664,7 +664,7 @@ export class EditorStore {
     const { plate } = this.state;
     if (!isExtendedColor(color) || plate.swatches.includes(color)) return;
     if (plate.swatches.length >= MAX_SWATCHES) {
-      this.setMessage("Swatches is full; delete one to keep this color");
+      this.setMessage("Swatches are full. Delete one to add this color.");
       return;
     }
     this.set({ plate: { ...plate, swatches: [...plate.swatches, color] } });
@@ -923,7 +923,7 @@ export class EditorStore {
     this.set({
       floating: { grid, at: { x: target.x, y: target.y }, base, pasted: true },
       selection: base,
-      message: "Pasted. Drag it into place; Enter sets it down, Esc discards it",
+      message: "Pasted. Drag to position it, then press Enter to place it or Esc to cancel.",
     });
   }
 
@@ -977,7 +977,7 @@ export class EditorStore {
     this.commitFloating();
     const label = undoLabel(this.state.history);
     const next = undoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Undone: ${label}`);
+    if (next) this.applyHistoryResult(next, `Undo: ${label}`);
     else this.sayOfHistory("Nothing to undo");
   }
 
@@ -985,7 +985,7 @@ export class EditorStore {
     this.commitFloating();
     const label = redoLabel(this.state.history);
     const next = redoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Redone: ${label}`);
+    if (next) this.applyHistoryResult(next, `Redo: ${label}`);
     else this.sayOfHistory("Nothing to redo");
   }
 
@@ -1300,7 +1300,7 @@ export class EditorStore {
     const trimmed = name.trim();
     if (trimmed === "") return false;
     if (THEMES.some((theme) => theme.name.toLowerCase() === trimmed.toLowerCase())) {
-      this.setMessage(`${trimmed} is a built-in theme; choose another name`);
+      this.setMessage(`${trimmed} is a built-in theme. Choose another name.`);
       return false;
     }
     const { plate, prefs } = this.state;
@@ -1337,7 +1337,7 @@ export class EditorStore {
     const id = userThemeId(trimmed);
     if (id === themeId) return true;
     if (THEMES.some((entry) => entry.name.toLowerCase() === trimmed.toLowerCase())) {
-      this.setMessage(`${trimmed} is a built-in theme; choose another name`);
+      this.setMessage(`${trimmed} is a built-in theme. Choose another name.`);
       return false;
     }
     if (prefs.themes.some((entry) => entry.id === id)) {
@@ -2050,7 +2050,7 @@ export class EditorStore {
     const trimmed = name.trim();
     if (trimmed === "") return null;
     if (builtInHotkeySetNamed(trimmed)) {
-      this.setMessage(`${trimmed} is a built-in hotkey set; choose another name`);
+      this.setMessage(`${trimmed} is a built-in hotkey set. Choose another name.`);
       return null;
     }
     return trimmed;

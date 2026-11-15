@@ -44,7 +44,7 @@ describe("CanvasView", () => {
   it("exposes the canvas as a labelled editing surface", () => {
     setup();
 
-    const area = screen.getByRole("application", { name: "Plate canvas" });
+    const area = screen.getByRole("application", { name: "Canvas" });
     expect(area).toBeInTheDocument();
     // The surface has to be focusable to receive typing.
     expect(area).toHaveAttribute("tabindex", "0");

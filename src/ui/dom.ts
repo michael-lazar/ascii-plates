@@ -21,6 +21,10 @@ interface MaybeElement {
  */
 export const CANVAS_ENTRY_ATTR = "data-canvas-entry";
 
+/** The accelerator key as a Mac or PC keyboard prints it, for shortcuts shown in the chrome. */
+export const ACCEL =
+  typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd" : "Ctrl";
+
 function asElement(value: unknown): MaybeElement | null {
   if (typeof value !== "object" || value === null) return null;
   const candidate = value as MaybeElement;

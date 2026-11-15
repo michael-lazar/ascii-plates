@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
 import { APP_NAME } from "@/ui/AboutDialog";
+import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 
 export interface MenuActions {
@@ -45,8 +46,6 @@ const PASTE_MODES = [
   { id: "over", label: "Paste Over" },
   { id: "under", label: "Paste Underneath" },
 ] as const;
-
-const ACCEL = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd" : "Ctrl";
 
 export function MenuBar({ actions }: { actions: MenuActions }): React.ReactElement {
   const state = useEditor();
@@ -208,7 +207,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         { separator: true, label: "" },
         {
-          label: "Erase Outside Border",
+          label: "Clear Margin",
           run: () => {
             store.clearMargin();
           },

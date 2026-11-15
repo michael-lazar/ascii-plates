@@ -39,7 +39,7 @@ function EyeButton({
     <button
       type="button"
       className="layer-toggle"
-      title={`${label} (alt-click: show only this)`}
+      title={`${label} (Alt-click to show only this layer)`}
       aria-label={label}
       onPointerDown={(event) => {
         // The row selects on pointerdown, which runs before click.
@@ -80,7 +80,10 @@ export function LayerPanel(): React.ReactElement {
          */}
         <div className="layer-row layer-row-background">
           <EyeButton id={BACKGROUND_LAYER_ID} what="Background" visible={plate.backgroundVisible} />
-          <span className="layer-mark" title="Fixed: always at the bottom, never painted on">
+          <span
+            className="layer-mark"
+            title="The background is always the bottom layer and cannot be painted on"
+          >
             {PIN_ICON}
           </span>
           <span className="layer-name">Background</span>
@@ -248,7 +251,7 @@ export function LayerPanel(): React.ReactElement {
           <button
             type="button"
             className="grow"
-            title="Stencil this layer to the selection"
+            title="Mask this layer to the selection"
             disabled={!selection}
             onClick={() => {
               store.maskFromSelection(plate.activeLayerId);
@@ -259,7 +262,7 @@ export function LayerPanel(): React.ReactElement {
           <button
             type="button"
             className="grow"
-            title="Select the cells the mask lets through"
+            title="Turn the mask into a selection"
             disabled={!active?.mask}
             onClick={() => {
               store.selectLayerMask(plate.activeLayerId);
@@ -272,7 +275,7 @@ export function LayerPanel(): React.ReactElement {
           <button
             type="button"
             className="grow"
-            title="Swap which cells the mask lets through"
+            title="Swap the masked and unmasked areas"
             disabled={!active?.mask}
             onClick={() => {
               store.invertLayerMask(plate.activeLayerId);

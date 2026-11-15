@@ -70,7 +70,7 @@ describe("LayerPanel", () => {
 
       const row = screen.getByText("Background").closest(".layer-row") as HTMLElement;
       expect(within(row).getByLabelText("Hide Background")).toBeInTheDocument();
-      expect(within(row).getByTitle(/Fixed/)).toBeInTheDocument();
+      expect(within(row).getByTitle(/always the bottom layer/)).toBeInTheDocument();
       expect(within(row).queryByLabelText(/lock layer/i)).not.toBeInTheDocument();
       // Not one of the art rows: no rename, no count in the list of layers.
       expect(rowNames()).toHaveLength(1);

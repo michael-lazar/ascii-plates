@@ -6,6 +6,26 @@ Current work is in [TODO.md](TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The copy has one voice.** Every label, tooltip and message was
+  listed and reviewed, and the ones flagged as confusing, inconsistent or
+  awkward were rewritten to a few rules. US spelling. "Plate" names only
+  the app and the .plate file: what you draw on is the canvas, and what
+  you open and save is a document. One name for each thing: splines (not
+  guides), the reference image (not the picture), the crop area (not the
+  frame). Tooltips start with a verb, say what the control does, and keep
+  to one idea per sentence, with no semicolons or colon-then-explanation;
+  keys are written as printed, and shortcuts say Cmd on a Mac. Title Case
+  for menus and dialog titles, sentence case everywhere else. Status
+  messages say what failed and what to do, without contractions. The
+  biggest renames: the Type tool is Text, Erase Outside Border is Clear
+  Margin, the options bar's Writes is Affects, Frame is Crop area, the
+  Pan tool's View is Zoom (with Fit to window), and the Spline and
+  Reference tools' View is Visible. The Font labels are spelled out
+  (Font size, Letter spacing, Line height, Ambiguous width), and their
+  column is wider to fit them. A bad .plate file now says it is damaged
+  or not an Ascii Plates document, rather than which parse step failed,
+  unless a newer version wrote it.
+
 - **The second ANSI export says what it converts.** It was _ANSI (24-bit
   color)_, which named the encoding but not why to pick it: plain ANSI
   leaves the sixteen slots and Default to the terminal that shows the

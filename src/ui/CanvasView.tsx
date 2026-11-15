@@ -672,7 +672,7 @@ export function CanvasView(): React.ReactElement {
         // biome-ignore lint/a11y/noNoninteractiveTabindex: see above
         tabIndex={0}
         role="application"
-        aria-label="Plate canvas"
+        aria-label="Canvas"
         onFocus={(event) => {
           // Reached by Tab rather than by a click: pass it on, so focus
           // always ends up where an insertion can land.

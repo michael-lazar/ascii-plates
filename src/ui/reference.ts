@@ -60,7 +60,7 @@ export async function loadReferenceFile(
 ): Promise<void> {
   const called = name ?? "That file";
   if (!isImageFile(file)) {
-    store.setMessage(`${called} isn't an image. Use a PNG, JPEG, GIF or WebP.`);
+    store.setMessage(`Unsupported file type: ${called}. Use PNG, JPEG, GIF or WebP.`);
     return;
   }
   try {
@@ -68,7 +68,7 @@ export async function loadReferenceFile(
     const { width, height } = await decodeSize(src);
     store.setReferenceImage(src, width, height, cellAspect(store.getState().plate.font), name);
   } catch {
-    store.setMessage(`${called} couldn't be read as an image.`);
+    store.setMessage(`${called} could not be read as an image`);
   }
 }
 

@@ -250,7 +250,7 @@ describe("MenuBar", () => {
     store.typeText("o");
 
     await user.click(screen.getByRole("button", { name: "Document" }));
-    await user.click(item("Erase Outside Border"));
+    await user.click(item("Clear Margin"));
 
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
   });

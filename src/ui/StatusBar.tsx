@@ -236,7 +236,7 @@ export function StatusBar({
        * rather than the colour, and the chips beside them already say what
        * the brush will paint.
        */}
-      <div className="status-cell center" title={`Foreground: ${fgName}\nBackground: ${bgName}`}>
+      <div className="status-cell center">
         <span
           className="status-chip"
           title={`Foreground: ${fgName}`}
@@ -291,7 +291,7 @@ export function StatusBar({
        */}
       <div
         className="status-cell mono"
-        title={frame ? "Crop frame" : "Selection"}
+        title={frame ? "Crop area" : "Selection"}
         // A selection as big as the plate it is on, or a crop frame, which
         // may reach past the plate's edges -- a column of headroom on each
         // of its numbers covers that, so the cell does not breathe while
