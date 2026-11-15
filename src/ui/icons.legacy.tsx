@@ -9,7 +9,7 @@
  * What it does not do is tell thirteen tools apart at a glance. The only
  * cue separating them is interior detail, which needs a fixation to
  * resolve and is the first thing to go at small sizes -- so the row went
- * uniform exactly when it was being used. `ICONS.md` has the argument in
+ * uniform exactly when it was being used. `docs/style/icons.md` has the argument in
  * full.
  *
  * Nothing imports this. It is here so the old drawings are recoverable

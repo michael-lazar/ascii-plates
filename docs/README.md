@@ -1,0 +1,48 @@
+# Documentation
+
+What each document is for, and when to read it. The project's front page
+is the [README](../README.md); the open work is in [TODO.md](../TODO.md).
+
+## Using the app
+
+- [user-guide.md](user-guide.md) -- the tools, panels, keys and gestures,
+  the files Ascii Plates reads and writes, and how it behaves on a Mac.
+
+## Working on it
+
+- [development.md](development.md) -- where the code lives, the three
+  layers of tests and when to run each, and packaging and signing.
+- [roadmap.md](roadmap.md) -- what is missing, what is deliberately out of
+  scope, and the rough edges in what exists. Longer-range than the TODO.
+- [done.md](done.md) -- what has been finished, newest first, and why it
+  was done that way. Search it before changing a behavior that looks odd:
+  the reason is usually here.
+
+## Style guides
+
+Rules to follow when changing what the app looks like or says.
+
+- [style/chrome.md](style/chrome.md) -- the window's colors, bevels, type,
+  controls and spacing, as tokens in `src/ui/styles.css`.
+- [style/icons.md](style/icons.md) -- how the pixel icons are drawn, their
+  palette and budgets, and how to add one.
+- [style/copy.md](style/copy.md) -- how labels, tooltips and messages are
+  written: names, casing, voice, keys, and a checklist for a new string.
+
+## Design proposals
+
+Written before something was built, and kept as the record of why it
+works the way it does.
+
+- [design/initial-plan.md](design/initial-plan.md) -- the original brief
+  for the app.
+- [design/splines.md](design/splines.md) -- the Spline tool. Built.
+- [design/brushes.md](design/brushes.md) -- brush presets and engines. Not
+  built yet.
+
+## Where a new document goes
+
+A rule others must follow goes in `style/`. A proposal for something not
+yet built goes in `design/`, with its status at the top; when it is built,
+say so there and record what was done in `done.md`. Anything that describes
+how to use the app belongs in the user guide.

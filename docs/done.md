@@ -1,7 +1,7 @@
 # Done
 
 What has been finished, newest first, and why it was done that way.
-Current work is in [TODO.md](TODO.md).
+Current work is in [TODO.md](../TODO.md).
 
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
@@ -163,7 +163,7 @@ pending, so nothing here needs reading before picking something up.
   a floating panel's, the preview's and a dialog's bar is a raised strip,
   and any bar that can be dragged, docked or floating, carries three
   raised ridges after its name.
-- **The chrome has a style guide, and keeps to it.** [CHROME.md](CHROME.md)
+- **The chrome has a style guide, and keeps to it.** [style/chrome.md](style/chrome.md)
   sets out the colours, four bevels, a type scale of four sizes and two
   control heights, all as tokens in `styles.css`; the 27 bevels written
   out by hand now name them. The canvas well takes the full sunken bevel
@@ -467,7 +467,7 @@ pending, so nothing here needs reading before picking something up.
   had no keyline and was hard to see against the grey. Of six ways to
   give it contrast, a hard black shadow down and right of each cell won;
   a shared black line round every cell only fits a five-by-three grid,
-  and at that size the ellipse reads as a plus sign. ICONS.md's budgets
+  and at that size the ellipse reads as a plus sign. icons.md's budgets
   and table follow.
 
 - **Rulers.** A white strip along the top of the canvas and one down the

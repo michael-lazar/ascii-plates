@@ -3,7 +3,7 @@
 How the app's words are written: labels, menu items, tooltips, status
 messages, dialogs and screen-reader names. The aim is one voice
 throughout: clear, direct and professional. The chrome they sit in has its
-own guide, in [CHROME.md](CHROME.md).
+own guide, in [chrome.md](chrome.md).
 
 These rules came out of a review of every string in the app. Where an
 example below is marked _not_, it is wording that was once in the app and

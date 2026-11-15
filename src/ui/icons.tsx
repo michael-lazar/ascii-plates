@@ -12,7 +12,7 @@
  * by its interior detail: the slowest cue the eye has, and the first one to
  * go at sixteen pixels. It is kept in `icons.legacy.tsx` as a spare.
  *
- * `ICONS.md` at the repo root has the rules, the palette, and what to hold
+ * `docs/style/icons.md` has the rules, the palette, and what to hold
  * to when adding one. The short version: silhouette first, colour second,
  * and interior detail never carrying the weight on its own.
  */

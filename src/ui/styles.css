@@ -7,7 +7,7 @@
  * Colour is allowed, but only where it is doing work. The tool icons carry
  * it because thirteen hairline glyphs in one grey were impossible to tell
  * apart at a glance; everything else here stays in the three greys. See
- * ICONS.md.
+ * docs/style/icons.md.
  */
 
 :root {
@@ -43,8 +43,9 @@
   --control-height: 21px;
   --control-compact: 18px;
   /*
-   * The bevels. A border and an inner line make each one; see CHROME.md
-   * for which is used where. Nothing below writes these colours out.
+   * The bevels. A border and an inner line make each one; see
+   * docs/style/chrome.md for which is used where. Nothing below writes
+   * these colours out.
    */
   --bevel-raised-border: var(--chrome-light) var(--chrome-dark) var(--chrome-dark)
     var(--chrome-light);

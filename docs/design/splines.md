@@ -6,7 +6,7 @@ order: Spline; last but one in the toolbar; `N`; the selection is killed
 like any other tool that does not use one; three presets; magenta while
 the tool is in hand and grey while it is not, a hairline in both; and
 rasterising stays a follow-up. Kept as the record of why the code looks
-the way it does -- see DONE.md for what was actually built.
+the way it does -- see [done.md](../done.md) for what was actually built.
 
 The ask, from TODO.md:
 
@@ -420,7 +420,7 @@ than two points.
 | `src/ui/MenuBar.tsx`                            | `View ▸ Show Splines`.                                                                                                                       |
 | `src/ui/useKeyboard.ts`                         | Guards on `Delete`, `Enter`, `Escape`.                                                                                                       |
 | `src/ui/ShortcutsDialog.tsx`                    | The new keys.                                                                                                                                |
-| `README.md`, `ROADMAP.md`, `TODO.md`, `DONE.md` | The usual.                                                                                                                                   |
+| `README.md`, `TODO.md`, `docs/roadmap.md`, `docs/done.md` | The usual.                                                                                                                                   |
 
 Nothing above is a rewrite of anything. The largest single piece is
 `core/spline.ts`, which is self-contained maths with no dependencies on
