@@ -225,7 +225,7 @@ export function DocumentPanel(): React.ReactElement {
          * grey out and keep their values for when it comes back.
          */}
         <div className="row">
-          <label title="Give the canvas a border, a margin, a title and a caption">
+          <label title="Give the canvas a border and a margin">
             <input
               type="checkbox"
               checked={frame.enabled}
