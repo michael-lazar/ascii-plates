@@ -33,6 +33,17 @@ async function setNumber(
 }
 
 describe("DocumentPanel", () => {
+  it("labels the size and margin boxes with what they hold", () => {
+    renderUI(<DocumentPanel />);
+    const rowOf = (label: string) => screen.getByLabelText(label).closest(".row") as HTMLElement;
+
+    expect(rowOf("Canvas width")).toHaveTextContent(/^Width\s*columns$/);
+    expect(rowOf("Canvas height")).toHaveTextContent(/^Height\s*rows$/);
+    // One row for the margin, each box with its unit and no × between them.
+    expect(rowOf("Margin columns")).toBe(rowOf("Margin rows"));
+    expect(rowOf("Margin columns")).toHaveTextContent(/^Margin\s*cols\s*rows$/);
+  });
+
   it("is titled Document and holds the size and the border", () => {
     renderUI(<DocumentPanel />);
 

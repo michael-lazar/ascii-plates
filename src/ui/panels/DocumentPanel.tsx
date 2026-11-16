@@ -58,8 +58,13 @@ export function DocumentPanel(): React.ReactElement {
 
   return (
     <Panel id="document" title="Document">
+      {/*
+       * A row each, labelled and with its unit, as the Canvas Size dialog
+       * has them: two bare boxes with a × between them left which was the
+       * width, and in what, to the tooltip.
+       */}
       <div className="row">
-        <span className="row-label">Size</span>
+        <span className="row-label">Width</span>
         <NumberField
           label="Canvas width"
           min={MIN_DIMENSION}
@@ -69,7 +74,10 @@ export function DocumentPanel(): React.ReactElement {
             store.resize(width, plate.height);
           }}
         />
-        <span>×</span>
+        <span className="muted">columns</span>
+      </div>
+      <div className="row">
+        <span className="row-label">Height</span>
         <NumberField
           label="Canvas height"
           min={MIN_DIMENSION}
@@ -79,6 +87,7 @@ export function DocumentPanel(): React.ReactElement {
             store.resize(plate.width, height);
           }}
         />
+        <span className="muted">rows</span>
       </div>
 
       <fieldset>
@@ -236,7 +245,12 @@ export function DocumentPanel(): React.ReactElement {
           </select>
         </div>
 
-        {/* The border is centred, so one margin per axis says everything. */}
+        {/*
+         * The border is centered, so one margin per axis says everything.
+         * Each box has its unit after it, abbreviated to fit the group box,
+         * and no × between them: the two are not a width by a height but
+         * the space at each side and at each end.
+         */}
         <div className="row">
           <span className="row-label">Margin</span>
           <NumberField
@@ -249,7 +263,7 @@ export function DocumentPanel(): React.ReactElement {
               store.setBorderInset("x", x);
             }}
           />
-          <span className="muted">x</span>
+          <span className="muted">cols</span>
           <NumberField
             min={0}
             max={MAX_DIMENSION}
@@ -260,6 +274,7 @@ export function DocumentPanel(): React.ReactElement {
               store.setBorderInset("y", y);
             }}
           />
+          <span className="muted">rows</span>
         </div>
 
         {/*

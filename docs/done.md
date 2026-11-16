@@ -6,6 +6,18 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Document panel's size and margin boxes say what they hold.** The
+  canvas size was two boxes with a × between them, and the margin two
+  with a gray x, so which box was which, and in what unit, was left to the
+  tooltips. The size is now a row each, _Width … columns_ and _Height …
+  rows_, as the Canvas Size dialog has always had it. The margin stays on
+  one row, inside the narrower Border group, as _Margin … cols … rows_:
+  abbreviated to fit, and without the x, since the two numbers are the
+  space at each side and at each end rather than a width by a height. The
+  units are fixed rather than following the value ("1 rows"), because
+  they name what the box holds and so never shift the row as you type.
+  Captions above the boxes, as the Color dialog has, and W / H prefixes
+  were mocked up too.
 - **The character grid's block labels have room, and the labels grow at
   2×.** A block's label (Smileys & Emotion, Supplemental Arrows-A) sat
   right on the rows, so in a category of many blocks the names were easy
