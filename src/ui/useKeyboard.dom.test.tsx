@@ -206,7 +206,7 @@ describe("useKeyboard", () => {
       const { store } = setup();
       store.selectAll();
       store.set({
-        drag: { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 2, y: 2 }, mode: "replace" },
+        drag: { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 2, y: 2 }, mode: "replace", strayed: true },
       });
 
       press("Escape");

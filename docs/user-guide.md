@@ -121,7 +121,8 @@ draws a stroke; a filled shape has none, so it does not show.
 
 Text and Select hand off to each other on intent: dragging with the Text
 tool starts a selection, and clicking without dragging with Select or
-Lasso puts the cursor back where you clicked.
+Lasso puts the cursor back where you clicked. To select a single cell,
+drag off it and back onto it before letting go.
 
 **Function keys** type whatever the active hotkey set binds them to — a
 single character or a whole run. Shift-click a key to bind it to the

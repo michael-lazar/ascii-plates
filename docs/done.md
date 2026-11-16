@@ -6,6 +6,11 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Selecting one cell.** A click with Select puts the cursor back and
+  goes to typing, so a one-cell marquee could never be finished. A drag
+  now remembers whether it has left the cell it began on: one that has,
+  released back on that cell, selects it alone. Only a press that never
+  went anywhere is a click. This works from the Type tool's drag too.
 - **Guides are just the thirds.** The dashed outline that stood in for
   the border when its rule was set to None is gone; _Guides_ now draws
   only the thirds. The thirds still run out to the middle of the border's

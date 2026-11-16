@@ -443,7 +443,7 @@ describe("drawDragGlyphs", () => {
     const marquee = new Recorder();
     drawDragGlyphs(
       marquee,
-      { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 3, y: 3 }, mode: "replace" },
+      { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 3, y: 3 }, mode: "replace", strayed: true },
       inked(),
     );
     expect(marquee.calls).toEqual([]);

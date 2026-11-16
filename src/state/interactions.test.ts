@@ -1236,6 +1236,31 @@ describe("switching between typing and selecting", () => {
     expect(store.getState().cursor).toEqual({ x: 6, y: 2 });
   });
 
+  it("selects a single cell when the drag leaves it and comes back", () => {
+    const store = setup();
+    store.setTool("select");
+
+    pointerDown(store, at(3, 1));
+    pointerMove(store, at(4, 2));
+    pointerMove(store, at(3, 1));
+    pointerUp(store, at(3, 1));
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().selection!.bounds).toEqual({ x: 3, y: 1, width: 1, height: 1 });
+  });
+
+  it("selects a single cell from the Type tool the same way", () => {
+    const store = setup();
+
+    pointerDown(store, at(3, 1));
+    pointerMove(store, at(4, 1));
+    pointerMove(store, at(3, 1));
+    pointerUp(store, at(3, 1));
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().selection!.bounds).toEqual({ x: 3, y: 1, width: 1, height: 1 });
+  });
+
   it("goes back to typing when the click lands inside the selection", () => {
     const store = setup();
     store.setTool("brush");

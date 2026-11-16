@@ -664,7 +664,18 @@ export type DragState =
       aspect: number;
       erasing: boolean;
     }
-  | { kind: "marquee"; from: Point; to: Point; mode: SelectionMode }
+  | {
+      kind: "marquee";
+      from: Point;
+      to: Point;
+      mode: SelectionMode;
+      /**
+       * The pointer has been off the cell the drag began on. Released back
+       * on that cell, the drag selects it alone: only a press that never
+       * went anywhere is a click.
+       */
+      strayed: boolean;
+    }
   | { kind: "lasso"; points: Point[]; mode: SelectionMode }
   /**
    * A grab on the floating block. The block itself is on the state, not

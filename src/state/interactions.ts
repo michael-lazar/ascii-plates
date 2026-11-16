@@ -223,7 +223,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
         selection: mode === "replace" ? null : state.selection,
         drag:
           state.tool === "select"
-            ? { kind: "marquee", from: cell, to: cell, mode }
+            ? { kind: "marquee", from: cell, to: cell, mode, strayed: false }
             : { kind: "lasso", points: [cell], mode },
       });
       return;
@@ -297,7 +297,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       store.set({
         tool: "select",
         selection: null,
-        drag: { kind: "marquee", from: drag.from, to: cell, mode: "replace" },
+        drag: { kind: "marquee", from: drag.from, to: cell, mode: "replace", strayed: true },
       });
       return;
     }
@@ -394,7 +394,8 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       return;
 
     case "marquee": {
-      store.set({ drag: { ...drag, to: cell } });
+      const strayed = drag.strayed || cell.x !== drag.from.x || cell.y !== drag.from.y;
+      store.set({ drag: { ...drag, to: cell, strayed } });
       return;
     }
 
@@ -508,7 +509,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
 
     case "marquee": {
-      if (isBareClick(drag.mode, drag.from, cell)) {
+      if (!drag.strayed && isBareClick(drag.mode, drag.from, cell)) {
         returnToTyping(store, cell);
         return;
       }
