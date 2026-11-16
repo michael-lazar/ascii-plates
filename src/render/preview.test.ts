@@ -415,6 +415,25 @@ describe("drawDragGlyphs", () => {
     expect(canvas.calls.some((c) => c.op === "stroke")).toBe(true);
   });
 
+  it("draws no marquee for a press that has not left its cell", () => {
+    const press = { kind: "marquee", from: { x: 2, y: 1 }, to: { x: 2, y: 1 } } as const;
+
+    // A click away from a selection would otherwise flash a one-cell box.
+    const click = new Recorder();
+    drawDragPreview(click, { ...press, mode: "replace", strayed: false }, inked());
+    expect(click.calls).toEqual([]);
+
+    // Back on its cell after a drag, it is a selection of that cell.
+    const back = new Recorder();
+    drawDragPreview(back, { ...press, mode: "replace", strayed: true }, inked());
+    expect(back.calls.some((c) => c.op === "strokeRect" || c.op === "stroke")).toBe(true);
+
+    // Shift or alt held, the click itself adds or takes away that cell.
+    const adding = new Recorder();
+    drawDragPreview(adding, { ...press, mode: "add", strayed: false }, inked());
+    expect(adding.calls.some((c) => c.op === "strokeRect" || c.op === "stroke")).toBe(true);
+  });
+
   it("draws the cells of a shape in flight", () => {
     const ctx = new Recorder();
     drawDragGlyphs(

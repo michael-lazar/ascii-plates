@@ -738,3 +738,14 @@ export type DragState =
       from: Point;
     }
   | { kind: "pan"; from: Point; origin: Viewport };
+
+/**
+ * True while a marquee is still only a click: a plain press that has not
+ * left its cell, which on release goes back to typing rather than
+ * selecting. Nothing is drawn or counted for it, or every click away from
+ * a selection would flash a one-cell box. A press with shift or alt held
+ * is a deliberate add or subtract, so it shows from the start.
+ */
+export function marqueeIsClick(drag: Extract<DragState, { kind: "marquee" }>): boolean {
+  return !drag.strayed && drag.mode === "replace";
+}

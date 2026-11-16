@@ -56,7 +56,7 @@ import {
   snapY,
   styledFont,
 } from "@/render/renderer";
-import type { DragState, Floating, Point } from "@/state/types";
+import { type DragState, type Floating, marqueeIsClick, type Point } from "@/state/types";
 
 /**
  * Everything a preview needs to show what an edit would actually do.
@@ -640,6 +640,7 @@ export function drawDragPreview(
     }
 
     case "marquee": {
+      if (marqueeIsClick(drag)) break;
       ctx.strokeStyle = CHROME.selectionAlt;
       ctx.setLineDash([]);
       strokeCellRect(ctx, drag.from, drag.to, metrics, viewport);

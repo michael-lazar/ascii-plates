@@ -19,7 +19,7 @@ import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
-import { TOOLS } from "@/state/types";
+import { marqueeIsClick, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useEditor } from "@/ui/hooks";
 import { describeStyle, textStyleVars } from "@/ui/textStyle";
@@ -109,7 +109,9 @@ function useGlyphSeat(
  */
 function selectionSize(drag: DragState | null, selection: Selection | null): Size | null {
   if (drag?.kind === "marquee")
-    return rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y);
+    return marqueeIsClick(drag)
+      ? null
+      : rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y);
   if (drag?.kind === "lasso") return boundsOf(drag.points);
   return selection?.bounds ?? null;
 }

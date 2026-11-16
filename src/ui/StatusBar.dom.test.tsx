@@ -186,6 +186,17 @@ describe("StatusBar", () => {
     expect(cell()).toHaveTextContent("6 × 4");
   });
 
+  it("counts nothing for a click that has not dragged", () => {
+    const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle("Selection");
+    store.setTool("select");
+    store.selectAll();
+
+    // The press clears the selection, and is not yet one of its own.
+    pointerDown(store, at(2, 1));
+    expect(cell()).not.toHaveTextContent("1 × 1");
+  });
+
   it("counts the lasso's box as it is drawn", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle("Selection");

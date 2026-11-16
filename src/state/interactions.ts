@@ -43,7 +43,7 @@ import {
 } from "@/core/spline";
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
-import type { Point } from "@/state/types";
+import { marqueeIsClick, type Point } from "@/state/types";
 
 export interface PointerInfo {
   /** Cell under the pointer; may be outside the canvas. */
@@ -509,7 +509,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
 
     case "marquee": {
-      if (!drag.strayed && isBareClick(drag.mode, drag.from, cell)) {
+      if (marqueeIsClick(drag) && isBareClick(drag.mode, drag.from, cell)) {
         returnToTyping(store, cell);
         return;
       }
