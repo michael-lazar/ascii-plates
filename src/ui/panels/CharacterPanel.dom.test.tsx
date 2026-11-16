@@ -535,6 +535,36 @@ describe("CharacterPanel", () => {
       expect(frame.style.getPropertyValue("--char-size")).toBe("30px");
     });
 
+    it("spaces the block labels off the rows, and grows them by half at 2x", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      // Two short blocks, so both labels are inside the rendered window.
+      await user.selectOptions(screen.getByLabelText("Category"), "letterlike");
+      const labels = () => [...document.querySelectorAll<HTMLElement>(".char-line-section")];
+      await waitFor(() => {
+        expect(labels().length).toBeGreaterThan(1);
+      });
+
+      // Less space under the heading than between one block and the next.
+      const [first, second] = labels();
+      expect(first!.style.paddingTop).toBe("4px");
+      expect(second!.style.paddingTop).toBe("8px");
+      expect(second!.style.paddingBottom).toBe("4px");
+      expect(second!.style.height).toBe("27px");
+
+      await user.click(screen.getByRole("button", { name: "2×" }));
+
+      // The labels grow by half rather than doubling with the cells.
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      expect(frame.style.getPropertyValue("--char-label-scale")).toBe("1.5");
+      expect((document.querySelector(".char-line-head") as HTMLElement).style.height).toBe(
+        "25.5px",
+      );
+      await waitFor(() => {
+        expect(labels()[0]!.style.paddingTop).toBe("6px");
+      });
+    });
+
     it("keeps the top character in view when the size changes", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
@@ -549,13 +579,12 @@ describe("CharacterPanel", () => {
       await waitFor(() => {
         expect(cells().length).toBeGreaterThan(12);
       });
-      // The row at the top of the frame, which may be partly scrolled past.
+      // The first row in view, which may be partly scrolled past -- or just
+      // below the top, when a block's label is what the top edge cuts.
       const rowAtTop = () =>
         [...document.querySelectorAll<HTMLElement>(".char-line-cells")].find((r) => {
           const top = Number.parseFloat(r.style.top);
-          return (
-            top <= frame.scrollTop && frame.scrollTop < top + Number.parseFloat(r.style.height)
-          );
+          return frame.scrollTop < top + Number.parseFloat(r.style.height);
         });
       const top = rowAtTop()!.firstChild!.textContent;
 

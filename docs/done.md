@@ -6,6 +6,20 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The character grid's block labels have room, and the labels grow at
+  2×.** A block's label (Smileys & Emotion, Supplemental Arrows-A) sat
+  right on the rows, so in a category of many blocks the names were easy
+  to scroll past. Each label now has 8px of white above it, 4px under a
+  font heading so the two read as a pair, and 4px below. It stays gray and
+  regular: bold black was tried and read too much like the characters,
+  and gray keeps the label plainly not part of the grid. A rule between
+  blocks and a flat gray bar were tried too; the rule could read as part
+  of gray art, and the bars striped the Emoji grid. At 2× the headings,
+  labels and their space grow by half rather than doubling with the
+  cells. Doubled, the heading, the empty notice and the first label took
+  a third of the frame; kept at one, they looked stranded beside cells
+  twice their size. Pinning the current label to the top while scrolling
+  was considered and left out.
 - **The 256 Color lightness strip drags.** It was sixteen buttons, so
   sweeping through the cube's layers meant a click per step. A press on
   the strip now follows the pointer the way the True Color hue bar does,

@@ -1929,12 +1929,13 @@ input.color-number {
 .char-empty {
   display: flex;
   align-items: center;
-  padding: 0 5px;
+  /* Grown with the labels at 2x, which the grid sets; see LARGE_LABEL_SCALE. */
+  padding: 0 calc(5px * var(--char-label-scale, 1));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--ui-font);
-  font-size: var(--ui-size-small);
+  font-size: calc(var(--ui-size-small) * var(--char-label-scale, 1));
   font-style: normal;
   font-weight: normal;
   text-decoration: none;

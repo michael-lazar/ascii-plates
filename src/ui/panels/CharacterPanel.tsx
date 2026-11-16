@@ -62,6 +62,19 @@ const EMPTY_HEIGHT = 56;
 /** An empty notice with another section right under it only needs the one line. */
 const EMPTY_COMPACT_HEIGHT = 21;
 
+/**
+ * The space around a block's label, on its own white line.
+ *
+ * Without it the label sits right on the rows, and in a category of many
+ * blocks -- Emoji has nine -- the names were easy to scroll past. The
+ * label stays gray and regular, which is what keeps it from reading as
+ * one more row of characters; the space is what sets it apart. Less above
+ * when the font's heading is directly over it, so the two read as a pair.
+ */
+const SECTION_SPACE_ABOVE = 8;
+const SECTION_SPACE_UNDER_HEADING = 4;
+const SECTION_SPACE_BELOW = 4;
+
 /** Narrowest a cell may be, which is what decides the column count. */
 const MIN_CELL_WIDTH = 22;
 
@@ -74,10 +87,19 @@ const CHAR_SIZE = 15;
  * Two, exactly. The cell, the row and the character all take the same
  * multiplier, so the grid at this size is the grid at the other one
  * photographed closer -- a cell four times the area, with a quarter as
- * many of them on the frame. Headings keep their size: they are read,
- * not looked at.
+ * many of them on the frame.
  */
 const LARGE_SCALE = 2;
+
+/**
+ * How much the headings, the labels and the space around them grow at
+ * the big setting.
+ *
+ * Less than the cells: at two, the heading, the empty notice and the first
+ * label took a third of the frame before a character showed. At one they
+ * looked stranded beside cells twice their size.
+ */
+const LARGE_LABEL_SCALE = 1.5;
 
 /** Pixels kept rendered past each edge, so a scroll does not flicker. */
 const OVERSCAN = 80;
@@ -97,7 +119,7 @@ const SEQUENCE_CONTROLS = /\u200d|\ufe0e/gu;
  */
 type Line =
   | { kind: "head"; text: string }
-  | { kind: "section"; text: string }
+  | { kind: "section"; text: string; above: number; below: number }
   | { kind: "empty"; compact: boolean }
   | { kind: "cells"; entries: CharEntry[] };
 
@@ -124,7 +146,12 @@ interface Part {
  * heading is one line high when the fallback part follows, so the glyphs
  * that are there are in view, and taller when it is all there is.
  */
-function layoutLines(parts: Part[], columns: number, rowHeight: number): PlacedLine[] {
+function layoutLines(
+  parts: Part[],
+  columns: number,
+  rowHeight: number,
+  labelScale: number,
+): PlacedLine[] {
   const placed: PlacedLine[] = [];
   let top = 0;
   const add = (line: Line, height: number, key: string) => {
@@ -134,16 +161,27 @@ function layoutLines(parts: Part[], columns: number, rowHeight: number): PlacedL
 
   const shown = parts.filter((part) => part.always || part.sections.some((s) => s.entries.length));
   shown.forEach((part, p) => {
-    add({ kind: "head", text: part.heading }, HEAD_HEIGHT, `h${p}`);
+    add({ kind: "head", text: part.heading }, HEAD_HEIGHT * labelScale, `h${p}`);
     const sections = part.sections.filter((s) => s.entries.length > 0);
     if (sections.length === 0) {
       const compact = p < shown.length - 1;
-      add({ kind: "empty", compact }, compact ? EMPTY_COMPACT_HEIGHT : EMPTY_HEIGHT, `e${p}`);
+      add(
+        { kind: "empty", compact },
+        (compact ? EMPTY_COMPACT_HEIGHT : EMPTY_HEIGHT) * labelScale,
+        `e${p}`,
+      );
       return;
     }
     sections.forEach((section, s) => {
-      if (section.label)
-        add({ kind: "section", text: section.label }, SECTION_HEIGHT, `s${p}.${s}`);
+      if (section.label) {
+        const above = (s > 0 ? SECTION_SPACE_ABOVE : SECTION_SPACE_UNDER_HEADING) * labelScale;
+        const below = SECTION_SPACE_BELOW * labelScale;
+        add(
+          { kind: "section", text: section.label, above, below },
+          SECTION_HEIGHT * labelScale + above + below,
+          `s${p}.${s}`,
+        );
+      }
       for (let i = 0; i < section.entries.length; i += columns) {
         add(
           { kind: "cells", entries: section.entries.slice(i, i + columns) },
@@ -484,11 +522,12 @@ export function CharacterPanel(): React.ReactElement {
   }, [listed, fontCover, tone, family, drawable]);
 
   const scale = large ? LARGE_SCALE : 1;
+  const labelScale = large ? LARGE_LABEL_SCALE : 1;
   const rowHeight = ROW_HEIGHT * scale;
   const frame = useGridFrame(MIN_CELL_WIDTH * scale);
   const lines = useMemo(
-    () => layoutLines(parts, frame.columns, rowHeight),
-    [parts, frame.columns, rowHeight],
+    () => layoutLines(parts, frame.columns, rowHeight, labelScale),
+    [parts, frame.columns, rowHeight, labelScale],
   );
   const last = lines[lines.length - 1];
   const height = last ? last.top + last.height : 0;
@@ -537,6 +576,7 @@ export function CharacterPanel(): React.ReactElement {
   const cellStyle = {
     "--char-cell": `${rowHeight}px`,
     "--char-size": `${CHAR_SIZE * scale}px`,
+    "--char-label-scale": labelScale,
   } as React.CSSProperties;
 
   return (
@@ -632,6 +672,9 @@ export function CharacterPanel(): React.ReactElement {
                     height: lineHeight,
                     ...(line.kind === "cells"
                       ? { gridTemplateColumns: `repeat(${frame.columns}, 1fr)` }
+                      : {}),
+                    ...(line.kind === "section"
+                      ? { paddingTop: line.above, paddingBottom: line.below }
                       : {}),
                   }}
                 >
