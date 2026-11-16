@@ -36,7 +36,7 @@ import {
   type Size,
 } from "@/state/previewWindow";
 import { PREVIEW_CORNERS, type PreviewCorner } from "@/state/types";
-import { useEditor, useStore } from "@/ui/hooks";
+import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
 
 const CORNER_LABELS: Record<PreviewCorner, string> = {
@@ -55,6 +55,8 @@ export function PreviewWindow(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const { plate, prefs } = state;
+  // In step with the canvas: both read the one clock.
+  const lit = useBlinkLit(useBlinking() && prefs.showPreview);
 
   const layerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -129,6 +131,7 @@ export function PreviewWindow(): React.ReactElement {
         height: picture.height,
         pixelRatio: ratio,
         smooth: live.prefs.previewSmooth,
+        blinkLit: lit,
         // What is on its way into the plate but not in it yet: the block a
         // move is holding, and the glyphs of a line or shape in flight.
         overlay: (sourceCtx, viewport) => {
@@ -166,6 +169,7 @@ export function PreviewWindow(): React.ReactElement {
     state.shapeStyle,
     state.nib,
     state.brush,
+    lit,
   ]);
 
   // A press anywhere else, or Escape, closes the menu. Escape is caught on

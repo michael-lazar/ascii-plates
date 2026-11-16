@@ -25,6 +25,21 @@ held steady, or the whole cell blinking with its character shown in
 reverse. All three take their colour from the cell's background, so the
 cursor stays visible on any art.
 
+**Styles** — the six switches under the tools set what the brush writes
+in, and with a selection they set it on every selected cell too: bold
+(`Cmd+B`), italic (`Cmd+I`), underline (`Cmd+U`), strikethrough
+(`Cmd+Shift+X`), blink (`Cmd+Shift+B`) and reverse (`Cmd+Shift+V`). Reverse
+fills the cell with the character's colour and cuts the character out in
+the background's, the way a terminal draws reverse video; with no
+background of its own, the character is cut out in the paper's colour.
+Blink shows the character for half a second and hides it for half a
+second, keeping its background. Everything that blinks on the plate keeps
+time by one clock, so the canvas and the preview always blink together.
+The text cursor blinks at the same rate but on its own timer, restarted
+whenever it moves, so it never disappears into blinking text around it.
+_View > Animate Blinking_ stops both on screen, and so does the system's
+reduce-motion setting; blinking cells then hold lit.
+
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
 Erase tool it is the other way round, and right-drag paints.
@@ -289,7 +304,9 @@ with the wheel — or a trackpad pinch — zooms about the pointer.
 A `.plate` file is versioned JSON with the three cell channels run-length
 encoded, so an empty canvas is a single run and a diff stays readable.
 Documents also export to plain text, to ANSI, and to PNG at up to 4× for
-print.
+print. A plate with anything blinking on it exports as an animated PNG of
+two frames, lit and dark, that loops at the canvas's rate; the lit frame
+is also what a viewer without animated PNG support shows.
 
 A cell's color is one of the three kinds a terminal has: a palette slot,
 a fixed color from the 256-color table, or a 24-bit color of its own.
@@ -301,12 +318,15 @@ does in the app wherever it is opened.
 
 Dropping a file on the window opens it. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
-kinds, bold, italic, underline and strikethrough, cursor movement, and
+kinds, bold, italic, underline, strikethrough, blink and reverse, cursor
+movement, and
 SAUCE metadata trimmed off the end — so existing art opens colored rather
 than full of literal escapes. Detection is by content, not by extension,
 and pasted text is read the same way. The reading is a modern terminal's:
-bold is weight, and a bright color is `90`–`97`. Art drawn for DOS, where
-bold meant a brighter foreground, opens with those cells bold instead.
+bold is weight, blink is blink, and a bright color is `90`–`97`. Art drawn
+for DOS, where bold meant a brighter foreground and blink a brighter
+background, opens with those cells bold or blinking instead. Rapid blink,
+`6`, is not read.
 
 ## On macOS
 

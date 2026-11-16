@@ -28,9 +28,11 @@ import {
   EMPTY,
   type Grid,
   getCell,
+  STYLE_BLINK,
   STYLE_BOLD,
   STYLE_ITALIC,
   STYLE_NONE,
+  STYLE_REVERSE,
   STYLE_STRIKE,
   STYLE_UNDERLINE,
   setCell,
@@ -108,13 +110,17 @@ const SGR_RESET = `${ESC}[0m`;
  * Each style's SGR attribute, and the code that turns that one off again.
  *
  * Read and written the way a terminal of today means them: 1 is weight,
- * and a bright colour is its own code. The DOS reading of 1, as a brighter
- * foreground, is not made in either direction.
+ * 5 is blink, and a bright colour is its own code. The DOS readings of 1
+ * as a brighter foreground and of 5 as a brighter background are not made
+ * in either direction. 6, rapid blink, is not read at all: there is one
+ * rate of blinking, and a second one would be a second clock.
  */
 const SGR_STYLES: ReadonlyArray<[bit: CellStyle, on: number, off: number]> = [
   [STYLE_BOLD, 1, 22],
   [STYLE_ITALIC, 3, 23],
   [STYLE_UNDERLINE, 4, 24],
+  [STYLE_BLINK, 5, 25],
+  [STYLE_REVERSE, 7, 27],
   [STYLE_STRIKE, 9, 29],
 ];
 
@@ -240,11 +246,10 @@ interface AnsiState {
   fg: ColorRef;
   bg: ColorRef;
   style: CellStyle;
-  reverse: boolean;
 }
 
 function initialAnsiState(): AnsiState {
-  return { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE, reverse: false };
+  return { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE };
 }
 
 /** The colour SGR 38;5 names: a slot below sixteen, a fixed colour above. */
@@ -313,8 +318,6 @@ function applySgr(state: AnsiState, groups: ReadonlyArray<readonly number[]>): v
     if (code === 0) Object.assign(state, initialAnsiState());
     // 4:0 is the colon form's way of turning an underline off.
     else if (code === 4 && group.length > 1 && group[1] === 0) state.style &= ~STYLE_UNDERLINE;
-    else if (code === 7) state.reverse = true;
-    else if (code === 27) state.reverse = false;
     else if (code >= 30 && code <= 37) state.fg = code - 30;
     else if (code === 39) state.fg = COLOR_DEFAULT;
     else if (code >= 40 && code <= 47) state.bg = code - 40;
@@ -328,11 +331,6 @@ function applySgr(state: AnsiState, groups: ReadonlyArray<readonly number[]>): v
       }
     }
   }
-}
-
-/** The pair of colours a cell should be painted with, after reverse. */
-function resolveAnsiColors(state: AnsiState): { fg: ColorRef; bg: ColorRef } {
-  return state.reverse ? { fg: state.bg, bg: state.fg } : { fg: state.fg, bg: state.bg };
 }
 
 /**
@@ -404,10 +402,14 @@ export function ansiToGrid(text: string): Grid {
       continue;
     }
 
-    const { fg, bg } = resolveAnsiColors(state);
-    // Spaces still carry their background, which is how ANSI art fills areas.
-    if (g !== " " || bg !== COLOR_DEFAULT) {
-      placed.push({ x, y, cell: { char: g === " " ? EMPTY : g, fg, bg, style: state.style } });
+    const { fg, bg, style } = state;
+    // Spaces still carry their background, which is how ANSI art fills
+    // areas. A reversed space is filled with its foreground instead, so it
+    // is kept as a space: an empty cell cannot carry the style.
+    const reversed = (style & STYLE_REVERSE) !== 0;
+    if (g !== " " || bg !== COLOR_DEFAULT || reversed) {
+      const char = g === " " && !reversed ? EMPTY : g;
+      placed.push({ x, y, cell: { char, fg, bg, style } });
     }
     x += graphemeWidth(g);
     maxX = Math.max(maxX, x);

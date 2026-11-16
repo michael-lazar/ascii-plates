@@ -93,7 +93,7 @@ describe("ToolBar", () => {
       const block = container.querySelector(".toolbar-styles")!;
       expect(
         [...block.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")),
-      ).toEqual(["Bold", "Italic", "Underline", "Strikethrough"]);
+      ).toEqual(["Bold", "Italic", "Underline", "Strikethrough", "Blink", "Reverse"]);
       const children = [...container.querySelector(".toolbar")!.children].map((c) => c.className);
       expect(children).toEqual([
         "toolbar-group",

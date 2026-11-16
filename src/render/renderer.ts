@@ -19,14 +19,17 @@ import {
   type Theme,
 } from "@/core/colors";
 import {
+  type Cell,
   type CellStyle,
   cellWidth,
   EMPTY,
   type Grid,
   getCell,
+  STYLE_BLINK,
   STYLE_BOLD,
   STYLE_ITALIC,
   STYLE_NONE,
+  STYLE_REVERSE,
   STYLE_STRIKE,
   STYLE_UNDERLINE,
   styleOf,
@@ -71,6 +74,12 @@ export interface RenderScene {
   cursorStyle?: CursorStyle;
   /** False during the dark half of the cursor's blink. Defaults to shown. */
   cursorVisible?: boolean;
+  /**
+   * False during the dark half of the shared blink clock, when blinking
+   * cells show only their background. Defaults to lit, which is what any
+   * still picture of the plate wants.
+   */
+  blinkLit?: boolean;
   /** Dashed guide showing where the border sits; drawn when the border is off. */
   guideRect: Rect | null;
   /**
@@ -399,13 +408,34 @@ function paperColor(scene: RenderScene): string {
 }
 
 /**
+ * Whether a cell is drawn with its colours exchanged.
+ *
+ * Only a grapheme, or the right half of one, can be: a style on an empty
+ * cell means nothing.
+ */
+export function isReversed(cell: Cell): boolean {
+  return (styleOf(cell) & STYLE_REVERSE) !== 0 && cell.char !== EMPTY;
+}
+
+/**
+ * What a cell's glyph is drawn in: its foreground, or under reverse its
+ * background, which is the paper's colour when it has none of its own --
+ * the glyph is cut out of the ink to show what would have been behind it.
+ */
+function glyphColor(cell: Cell, scene: RenderScene): string {
+  return isReversed(cell) ? colorOf(cell.bg, scene, "bg") : colorOf(cell.fg, scene, "fg");
+}
+
+/**
  * The background a run is painted in, or null for a run that is left as
  * it is: a transparent cell, which has nothing to paint, or a cell the
- * colour of the paper when the paper is already down under it.
+ * colour of the paper when the paper is already down under it. A
+ * reversed cell is painted in its foreground, which always has a colour.
  */
-function runFill(bg: ColorRef, scene: RenderScene, paper: string): string | null {
-  if (bg === COLOR_INHERIT) return null;
-  const color = colorOf(bg, scene, "bg");
+function runFill(cell: Cell, scene: RenderScene, paper: string): string | null {
+  const reversed = isReversed(cell);
+  if (!reversed && cell.bg === COLOR_INHERIT) return null;
+  const color = reversed ? colorOf(cell.fg, scene, "fg") : colorOf(cell.bg, scene, "bg");
   if (scene.paper && color === paper) return null;
   return color;
 }
@@ -422,7 +452,7 @@ function drawBackgrounds(
 
   for (let y = range.y0; y <= range.y1; y++) {
     let runStart = range.x0;
-    let runColor = runFill(getCell(grid, range.x0, y).bg, scene, paper);
+    let runColor = runFill(getCell(grid, range.x0, y), scene, paper);
 
     const flush = (endExclusive: number) => {
       if (endExclusive <= runStart) return;
@@ -434,7 +464,7 @@ function drawBackgrounds(
     };
 
     for (let x = range.x0 + 1; x <= range.x1; x++) {
-      const color = runFill(getCell(grid, x, y).bg, scene, paper);
+      const color = runFill(getCell(grid, x, y), scene, paper);
       if (color === runColor) continue;
       flush(x);
       runStart = x;
@@ -542,6 +572,10 @@ export function fillCheckerCell(
  *
  * Except for the block elements, which are filled as the rectangles they
  * stand for rather than set as text; see `blocks.ts` for why.
+ *
+ * On the dark half of the blink a blinking cell draws nothing here: its
+ * glyph goes, and its underline and strike with it, since they are part
+ * of the glyph. Its background stays, the way a terminal's does.
  */
 function drawGlyphs(
   ctx: Canvas2D,
@@ -567,17 +601,18 @@ function drawGlyphs(
     for (let x = from; x <= range.x1; x++) {
       const cell = getCell(grid, x, y);
       if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
+      const style = styleOf(cell);
+      if (scene.blinkLit === false && style & STYLE_BLINK) continue;
 
-      const color = colorOf(cell.fg, scene, "fg");
+      const color = glyphColor(cell, scene);
       if (color !== activeColor) {
         ctx.fillStyle = color;
         activeColor = color;
       }
 
-      // A block is a filled shape, not a letter: no style changes it.
+      // A block is a filled shape, not a letter: no other style changes it.
       if (fillBlockGlyph(ctx, cell.char, x, y, geom)) continue;
 
-      const style = styleOf(cell);
       const face = style & FACE_BITS;
       if (face !== activeFace) {
         ctx.font = styledFont(font, face);
@@ -867,7 +902,12 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
   const cell = getCell(scene.grid, x, y);
   const drawn = cell.char !== EMPTY && cell.char !== WIDE_CONT;
   const span = drawn ? cellWidth(cell.char) : 1;
-  const background = cell.bg === COLOR_INHERIT ? paperColor(scene) : colorOf(cell.bg, scene, "bg");
+  // What fills the cell as it is drawn, which under reverse is its ink.
+  const background = isReversed(cell)
+    ? colorOf(cell.fg, scene, "fg")
+    : cell.bg === COLOR_INHERIT
+      ? paperColor(scene)
+      : colorOf(cell.bg, scene, "bg");
 
   const [left, width] = snapX(geom, x, x + span);
   const [top, height] = snapY(geom, y, y + 1);

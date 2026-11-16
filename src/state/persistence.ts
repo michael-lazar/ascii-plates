@@ -50,6 +50,7 @@ export function defaultPreferences(): Preferences {
     themes: [],
     pasteMode: "transparent",
     cursorStyle: "blinking-underline",
+    animateBlink: true,
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
   };
@@ -260,6 +261,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     themes: readThemes(obj.themes),
     pasteMode: asPasteMode(obj.pasteMode),
     cursorStyle: asCursorStyle(obj.cursorStyle),
+    animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
     panels: readPanels(obj.panels),
     panelOrder: readPanelOrder(obj.panelOrder),
   };

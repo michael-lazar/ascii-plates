@@ -51,6 +51,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     frameMasked: plate.frame.masked,
     pasteMode: prefs.pasteMode,
     cursorStyle: prefs.cursorStyle,
+    animateBlink: prefs.animateBlink,
     canRevert: filePath !== null && dirty,
     undoLabel: store.undoLabel,
     redoLabel: store.redoLabel,
@@ -176,6 +177,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     cursorUnderline: () => store.setCursorStyle("underline"),
     cursorBlinkingUnderline: () => store.setCursorStyle("blinking-underline"),
     cursorBlock: () => store.setCursorStyle("block"),
+    toggleBlinkAnimation: () => store.toggleBlinkAnimation(),
 
     // help
     showAbout: actions.showAbout,

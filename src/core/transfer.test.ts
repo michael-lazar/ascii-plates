@@ -5,8 +5,10 @@ import {
   createGrid,
   EMPTY,
   getCell,
+  STYLE_BLINK,
   STYLE_BOLD,
   STYLE_ITALIC,
+  STYLE_REVERSE,
   STYLE_STRIKE,
   STYLE_UNDERLINE,
   setCell,
@@ -315,8 +317,30 @@ describe("ansiToGrid", () => {
     expect(getCell(grid, 1, 0).fg).toBe(COLOR_DEFAULT);
   });
 
-  it("swaps colors on reverse video", () => {
-    expect(getCell(ansiToGrid(`${E}[31;42;7mX`), 0, 0)).toEqual({ char: "X", fg: 2, bg: 1 });
+  it("keeps reverse video as a style, with the colours as they were set", () => {
+    expect(getCell(ansiToGrid(`${E}[31;42;7mX`), 0, 0)).toEqual({
+      char: "X",
+      fg: 1,
+      bg: 2,
+      style: STYLE_REVERSE,
+    });
+    expect(getCell(ansiToGrid(`${E}[7;27mX`), 0, 0).style).toBeUndefined();
+  });
+
+  it("keeps a reversed space as a space, since it is filled with its foreground", () => {
+    expect(getCell(ansiToGrid(`${E}[7m `), 0, 0)).toEqual({
+      char: " ",
+      fg: COLOR_DEFAULT,
+      bg: COLOR_DEFAULT,
+      style: STYLE_REVERSE,
+    });
+  });
+
+  it("reads 5 as blink and 25 as its end, and ignores rapid blink", () => {
+    const grid = ansiToGrid(`${E}[5mA${E}[25mB${E}[6mC`);
+    expect(getCell(grid, 0, 0).style).toBe(STYLE_BLINK);
+    expect(getCell(grid, 1, 0).style).toBeUndefined();
+    expect(getCell(grid, 2, 0).style).toBeUndefined();
   });
 
   it("keeps a background-filled space as a painted cell", () => {
@@ -377,11 +401,12 @@ describe("ansiToGrid", () => {
   });
 
   it("round trips extended colours and every style", () => {
-    const grid = createGrid(3, 1);
+    const grid = createGrid(4, 1);
     const cells = [
       { char: "a", fg: 208, bg: directColor(1, 2, 3), style: STYLE_BOLD | STYLE_ITALIC },
       { char: "b", fg: directColor(250, 214, 110), bg: 17, style: STYLE_UNDERLINE },
       { char: "c", fg: 3, bg: COLOR_DEFAULT, style: STYLE_STRIKE | STYLE_BOLD },
+      { char: "d", fg: 4, bg: 5, style: STYLE_BLINK | STYLE_REVERSE },
     ];
     cells.forEach((cell, x) => {
       setCell(grid, x, 0, cell);

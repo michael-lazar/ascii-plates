@@ -7,7 +7,7 @@ size.
 Features are weighed against the app's purpose. Text-art editors
 (Moebius, PabloDraw, lvllvl, Petmate) and general art tools have plenty
 this lacks, but much of it exists to serve constraints this app does not
-share — 80-column terminals, bitmap fonts, blink attributes, animation.
+share — 80-column terminals, bitmap fonts, animation.
 Where something is deliberately out of scope, it says so and why.
 
 ---

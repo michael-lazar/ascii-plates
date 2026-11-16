@@ -36,10 +36,10 @@ than the drawing:
 
 | Cue                 | Speed            | Survives 16px |
 | ------------------- | ---------------- | ------------- |
-| Hue                 | Pre-attentive    | Yes           |
-| Mass and silhouette | Pre-attentive    | Yes           |
-| Orientation         | Pre-attentive    | Yes           |
-| Interior detail     | Needs a fixation | Barely        |
+| Hue                 | Pre-attentive    |
+| Mass and silhouette | Pre-attentive    |
+| Orientation         | Pre-attentive    |
+| Interior detail     | Needs a fixation |
 
 Hue and mass resolve in peripheral vision, before you have looked at
 anything. Interior detail needs a fixation, and it is the first casualty
@@ -204,7 +204,7 @@ mention again.
 | Red          | Dropper                                |
 | White        | Pan, Crop                              |
 | None         | Type, Select, Lasso                    |
-| Grey shadow  | Bold, Italic, Underline, Strikethrough |
+| Grey shadow  | The six style switches                 |
 | A picture    | Reference: blue sky, yellow, green     |
 
 Three icons are deliberately achromatic. They are drawing aids rather than
@@ -237,6 +237,7 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Sheet with a picture  | Reference                              |
 | Four-way cross        | Pan                                    |
 | Letterform, shadowed  | Bold, Italic, Underline, Strikethrough |
+| Cell, shadowed        | Blink, Reverse                         |
 
 ## The set
 
@@ -276,6 +277,23 @@ it (S).
 They were picked from eight drawings of each letter. The shadow was the
 deciding treatment: it makes the four read as a set, and as a different
 kind of control from the tools above them.
+
+Blink and reverse, under the four, are not letters, because no editor has
+taught a letter for either. They are drawn as what each does to a cell,
+in the same shadow, and the cell is the plate's own shape: upright, a
+little narrower than it is tall. Blink is a solid cell beside the same
+cell in dots, the two frames a blinking plate exports as; it is the only
+switch of two masses. Reverse is one cell of ink with an R cut out of it.
+Between the two, resolved on mass: two cells against one, and the one
+with a letter in it.
+
+Blink was picked from eight drawings. The ones turned down were radial --
+rays, a sparkle, an asterisk -- which put them against Pan, the only
+radially symmetrical icon; a closed eye, which is the layer panel's
+"hidden"; a light bulb, the only hued switch, which reads as "idea"; and
+a block with its letter knocked out, which is what reverse wanted. That
+block was too heavy as it stood, a square nearly the size of the grid,
+and reverse is it redrawn to the shape of a cell.
 
 ### The pairs that were always going to collide
 

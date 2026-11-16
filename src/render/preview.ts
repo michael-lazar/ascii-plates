@@ -50,6 +50,7 @@ import {
   fillBlockGlyph,
   fillCheckerCell,
   fillDecorations,
+  isReversed,
   scaledFont,
   snapX,
   snapY,
@@ -136,6 +137,10 @@ const ELLIPSE_STEPS = 72;
  * a colour of its own: it keeps whatever the composited scene already has
  * at that column, which is exactly what compositing the written cell would
  * leave there.
+ *
+ * A reversed cell is filled with its ink and has its glyph cut out of it
+ * in the background, as the renderer draws it. A blinking one is shown
+ * lit: a preview is of what is being put down, not of when it shows.
  */
 function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: PreviewContext): void {
   if (cell.char === EMPTY || cell.char === WIDE_CONT) return;
@@ -143,10 +148,19 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
   const box = cellBox({ x, y }, metrics, viewport);
   const geom = cellGeometry(metrics, viewport, context.pixelRatio);
   const span = cellWidth(cell.char);
+  const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
+  const reversed = isReversed(cell);
 
   for (let dx = 0; dx < span; dx++) {
     const under = context.under(x + dx, y);
     const bg = cell.bg === COLOR_INHERIT ? under.bg : cell.bg;
+    if (reversed) {
+      const [left, width] = snapX(geom, x + dx, x + dx + 1);
+      const [top, height] = snapY(geom, y, y + 1);
+      ctx.fillStyle = resolveColor(fg, theme, "fg", context.defaultColors);
+      ctx.fillRect(left, top, width, height);
+      continue;
+    }
     // Still transparent after the write: the Background is hidden and nothing
     // under this cell has a background either, so what shows is the
     // checker, and the preview draws that rather than the paper it stands
@@ -163,8 +177,12 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
     ctx.fillRect(left, top, width, height);
   }
 
-  const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
-  ctx.fillStyle = resolveColor(fg, theme, "fg", context.defaultColors);
+  // Under reverse a background that is still transparent resolves to the
+  // paper's colour, which is what the glyph is cut out in.
+  const bg = cell.bg === COLOR_INHERIT ? context.under(x, y).bg : cell.bg;
+  ctx.fillStyle = reversed
+    ? resolveColor(bg, theme, "bg", context.defaultColors)
+    : resolveColor(fg, theme, "fg", context.defaultColors);
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
   const style = styleOf(cell);
   const font = ctx.font;

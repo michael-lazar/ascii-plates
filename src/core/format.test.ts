@@ -323,7 +323,7 @@ describe("deserializePlate tolerance", () => {
                 ["a", 2],
                 ["", 1],
               ],
-              style: [[0xf2, 3]],
+              style: [[0xc2, 3]],
             },
           },
         ],

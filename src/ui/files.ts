@@ -19,7 +19,7 @@ import {
   textToGrid,
 } from "@/core/transfer";
 import type { FontSpec } from "@/render/metrics";
-import { plateToPngBlob } from "@/render/png";
+import { plateBlinks, plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
 import { pasteReferenceImage } from "@/ui/reference";
 
@@ -239,15 +239,18 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
     return;
   }
 
+  // Said, because the file's name does not: a PNG that blinks is animated.
+  const animated = plateBlinks(state.plate) ? ", animated" : "";
+
   const desktop = bridge();
   if (desktop) {
     const path = await desktop.saveBinary(new Uint8Array(await blob.arrayBuffer()), suggested);
-    if (path) store.setMessage(`Exported ${baseName(path)}`);
+    if (path) store.setMessage(`Exported ${baseName(path)}${animated}`);
     return;
   }
 
   downloadBlob(blob, suggested);
-  store.setMessage(`Exported ${suggested} at ${scale}x`);
+  store.setMessage(`Exported ${suggested} at ${scale}x${animated}`);
 }
 
 /** Copy the selection to the OS clipboard as text, and keep a grid copy. */

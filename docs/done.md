@@ -6,6 +6,34 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Blink and reverse.** Two more style switches, under the four, on
+  Cmd+Shift+B and Cmd+Shift+V, written and read as SGR 5 and 7. Reverse
+  fills the cell with its ink and cuts the glyph out in its background,
+  or in the paper's colour where it has none. Before, reverse was only
+  read, and baked into the colours on the way in: a glyph in the
+  default colours came out not reversed at all, since Default swapped
+  for Default is still each channel's own default, and a reversed space
+  with no colour of its own was dropped. A reversed space is now kept as
+  a space, so it can carry the style. Blink hides the glyph and its rules
+  on the dark half and keeps the background. Everything that blinks
+  keeps time by one clock read off the wall (`render/blink.ts`), so the
+  canvas and the preview window turn on the same frame, and the clock
+  only runs while something visible blinks. The cursor was going to
+  share it, restarting it on every move; that would have held every
+  blinking cell lit for as long as you typed, and left the cursor
+  turning with the cells around it, so it keeps its own timer at the
+  same rate. A plate that blinks exports as an APNG of two frames, lit
+  first so that a viewer without APNG still shows the whole picture,
+  assembled by hand from two canvas encodes with no new dependency.
+  Each frame replaces the one before rather than being laid over it,
+  or a transparent plate would show the lit glyphs through the dark
+  frame. _View > Animate Blinking_ and the system's reduce-motion
+  setting both stop it on screen. Rapid blink is not read: a second
+  rate would be a second clock. No .plate version change, since the
+  style mask is applied on read. The icons are a lit cell beside a
+  dotted one for blink, and a cell of ink with an R cut out of it for
+  reverse.
+
 - **The text cursor is an underline or a blinking block, and is never
   lost on the art.** The cursor was a two-pixel blue bar on the cell's
   leading edge, which vanished on blue and was easy to miss on anything

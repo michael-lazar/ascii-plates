@@ -2,7 +2,7 @@
  * A fixed-size grid of text cells.
  *
  * Every cell holds at most one grapheme, one foreground and one background,
- * and the grapheme may be set in any of four styles.
+ * and the grapheme may be set in any of six styles.
  * A double-width grapheme occupies two cells: the anchor carries the
  * grapheme, and the cell to its right carries WIDE_CONT. The two are always
  * written and cleared together, so the grid can never hold a half-glyph.
@@ -18,9 +18,9 @@ export const EMPTY = "";
 export const WIDE_CONT = "\u0000";
 
 /**
- * Bold, italic, underline and strikethrough, as bits.
+ * Bold, italic, underline, strikethrough, blink and reverse, as bits.
  *
- * The four a terminal has an SGR attribute for, so a styled plate still
+ * Six a terminal has an SGR attribute for, so a styled plate still
  * flattens to something a terminal could print. A style belongs to the
  * grapheme: it composites with it, merges with it and is cleared with it,
  * and on a cell with no grapheme it means nothing.
@@ -32,9 +32,13 @@ export const STYLE_BOLD: CellStyle = 1;
 export const STYLE_ITALIC: CellStyle = 2;
 export const STYLE_UNDERLINE: CellStyle = 4;
 export const STYLE_STRIKE: CellStyle = 8;
+/** Shown on one half of the shared blink clock and gone on the other. */
+export const STYLE_BLINK: CellStyle = 16;
+/** Drawn with its two colours exchanged: the ink fills the cell, and the glyph is cut from it. */
+export const STYLE_REVERSE: CellStyle = 32;
 
 /** Every bit a style may carry; anything outside it is not a style. */
-export const STYLE_MASK: CellStyle = 15;
+export const STYLE_MASK: CellStyle = 63;
 
 export interface Cell {
   readonly char: string;
@@ -95,6 +99,11 @@ export function cloneGrid(grid: Grid): Grid {
     bg: grid.bg.slice(),
     style: grid.style.slice(),
   };
+}
+
+/** Whether any cell carries this style. A style is only ever kept with a grapheme. */
+export function gridHasStyle(grid: Grid, bit: CellStyle): boolean {
+  return grid.style.some((style) => (style & bit) !== 0);
 }
 
 export function inBounds(grid: Grid, x: number, y: number): boolean {

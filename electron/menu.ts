@@ -42,6 +42,7 @@ export interface MenuState {
   frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
   cursorStyle: "underline" | "blinking-underline" | "block";
+  animateBlink: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
   /** The steps Undo and Redo would take, by their labels; null for none. */
@@ -60,6 +61,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   frameMasked: false,
   pasteMode: "transparent",
   cursorStyle: "blinking-underline",
+  animateBlink: true,
   canRevert: false,
   undoLabel: null,
   redoLabel: null,
@@ -245,6 +247,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           radio("Blinking Block", state.cursorStyle === "block", "cursorBlock"),
         ],
       },
+      checkbox("Animate Blinking", state.animateBlink, "toggleBlinkAnimation"),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

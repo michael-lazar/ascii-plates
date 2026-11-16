@@ -404,6 +404,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.setCursorStyle(style.id);
           },
         })),
+        {
+          label: "Animate Blinking",
+          checked: state.prefs.animateBlink,
+          run: () => {
+            store.toggleBlinkAnimation();
+          },
+        },
       ],
     },
     {

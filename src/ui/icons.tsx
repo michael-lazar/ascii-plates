@@ -473,18 +473,24 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
 ) as Record<ToolId, React.ReactElement>;
 
 /**
- * The four style switches: bold, italic, underline, strikethrough.
+ * The six style switches: bold, italic, underline, strikethrough, blink
+ * and reverse.
  *
- * Letterforms, because B, I, U and S are what every editor has taught
- * these buttons to look like, and a picture of "bold" that is not a bold
- * letter has to be learned. That puts four letters in a column whose only
- * letterform was Type's A, so they are kept apart by grouping as much as
- * by drawing: they sit in their own block between two grooves, none of
- * them is an A, and each casts the grey shadow down and to the right that
- * no tool does.
+ * The first four are letterforms, because B, I, U and S are what every
+ * editor has taught these buttons to look like, and a picture of "bold"
+ * that is not a bold letter has to be learned. That puts four letters in a
+ * column whose only letterform was Type's A, so they are kept apart by
+ * grouping as much as by drawing: they sit in their own block between two
+ * grooves, none of them is an A, and each casts the grey shadow down and
+ * to the right that no tool does.
+ *
+ * Blink and reverse have no letter any editor has taught, so they are
+ * drawn as what they do to a cell, in the same shadow: a cell upright and
+ * a little narrower than it is tall, the shape the plate is made of.
  *
  * Among themselves, resolved on silhouette: weight (B) against slant (I),
- * and a bar under the letter (U) against a bar through it (S).
+ * a bar under the letter (U) against a bar through it (S), and two cells
+ * (blink) against one with a letter cut from it (reverse).
  */
 const STYLE_PIXELS: Record<StyleId, Pixels> = {
   /** A heavy B: 3px stem and bars, the lower bowl wider than the upper. */
@@ -560,6 +566,51 @@ const STYLE_PIXELS: Record<StyleId, Pixels> = {
     ".....KKKKKKGG...",
     "......GGGGGG....",
     "................",
+    "................",
+    "................",
+  ],
+  /**
+   * A lit cell beside the same cell in dots: the two frames a blinking
+   * plate exports as, side by side. The only switch of two masses.
+   */
+  blink: [
+    "................",
+    "................",
+    "KKKKKK..K.K.K.K.",
+    "KKKKKKG.........",
+    "KKKKKKG.K.....K.",
+    "KKKKKKG.........",
+    "KKKKKKG.K.....K.",
+    "KKKKKKG.........",
+    "KKKKKKG.K.....K.",
+    "KKKKKKG.........",
+    "KKKKKKG.K.....K.",
+    "KKKKKKG.........",
+    "KKKKKKG.K.K.K.K.",
+    ".GGGGGG.........",
+    "................",
+    "................",
+  ],
+  /**
+   * A cell of ink with an R cut out of it: what reverse does to a glyph.
+   * Against blink's lit cell, resolved on the letter in it and on standing
+   * alone.
+   */
+  reverse: [
+    "................",
+    "................",
+    "....KKKKKKK.....",
+    "....KKKKKKKG....",
+    "....KWWWWKKG....",
+    "....KWKKKWKG....",
+    "....KWKKKWKG....",
+    "....KWWWWKKG....",
+    "....KWKWKKKG....",
+    "....KWKKWKKG....",
+    "....KWKKKWKG....",
+    "....KKKKKKKG....",
+    "....KKKKKKKG....",
+    ".....GGGGGGG....",
     "................",
     "................",
   ],

@@ -146,7 +146,7 @@ describe("styles", () => {
 
   it("drops bits that are not a style", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { ...cell("a"), style: 0xf0 | STYLE_BOLD });
+    setCell(grid, 0, 0, { ...cell("a"), style: 0xc0 | STYLE_BOLD });
     expect(getCell(grid, 0, 0).style).toBe(STYLE_BOLD);
   });
 

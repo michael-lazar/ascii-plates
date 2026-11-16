@@ -10,7 +10,6 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - Do a pass over the UI for options for tools
-- Add support for blink
 
 ## Parked
 

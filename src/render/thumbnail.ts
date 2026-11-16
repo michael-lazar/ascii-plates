@@ -38,6 +38,8 @@ export interface ThumbnailInput {
   pixelRatio: number;
   /** Smooth scaling, or nearest pixel. */
   smooth: boolean;
+  /** False on the dark half of the shared blink clock. Defaults to lit. */
+  blinkLit?: boolean;
   /**
    * Anything that belongs in the picture but is not in the layers yet --
    * a block held by a move, the glyphs of a line still being dragged --
@@ -103,6 +105,7 @@ export function renderThumbnail(
       viewport,
       selection: null,
       cursor: null,
+      blinkLit: input.blinkLit ?? true,
       guideRect: null,
       showGrid: false,
       showCanvasEdge: false,

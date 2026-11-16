@@ -12,8 +12,10 @@ import type { CropGrip } from "@/core/crop";
 import {
   type CellStyle,
   type Grid,
+  STYLE_BLINK,
   STYLE_BOLD,
   STYLE_ITALIC,
+  STYLE_REVERSE,
   STYLE_STRIKE,
   STYLE_UNDERLINE,
 } from "@/core/grid";
@@ -287,7 +289,7 @@ export interface Brush {
   style: CellStyle;
 }
 
-export type StyleId = "bold" | "italic" | "underline" | "strike";
+export type StyleId = "bold" | "italic" | "underline" | "strike" | "blink" | "reverse";
 
 export interface StyleDef {
   id: StyleId;
@@ -302,11 +304,13 @@ export interface StyleDef {
 }
 
 /**
- * The four switches between the tools and the view toggles.
+ * The six switches between the tools and the view toggles.
  *
  * Each is on a modifier, never a bare letter: B is the Brush and I the
  * Dropper. Strikethrough has no letter of its own in any editor, so it
- * takes the one Word and Pages give it on the Mac.
+ * takes the one Word and Pages give it on the Mac. Blink is Bold's letter
+ * with Shift. Reverse is on V, for reverse video: R with Shift is a hard
+ * reload in a browser, and I with Shift opens the developer tools.
  */
 export const STYLES: readonly StyleDef[] = [
   {
@@ -344,6 +348,24 @@ export const STYLES: readonly StyleDef[] = [
     shift: true,
     setLabel: "Strike through",
     clearLabel: "Remove strikethrough",
+  },
+  {
+    id: "blink",
+    bit: STYLE_BLINK,
+    name: "Blink",
+    key: "b",
+    shift: true,
+    setLabel: "Blink",
+    clearLabel: "Remove blink",
+  },
+  {
+    id: "reverse",
+    bit: STYLE_REVERSE,
+    name: "Reverse",
+    key: "v",
+    shift: true,
+    setLabel: "Reverse",
+    clearLabel: "Remove reverse",
   },
 ];
 
@@ -486,6 +508,12 @@ export interface Preferences {
   pasteMode: PasteMode;
   /** How the Type tool's cursor is drawn, and whether it blinks. */
   cursorStyle: CursorStyle;
+  /**
+   * Whether blinking cells and the cursor blink on screen.
+   *
+   * Off, both hold lit. Only what is seen: an export still animates.
+   */
+  animateBlink: boolean;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
   /** The order the column stacks them in, floating ones included. */

@@ -6,6 +6,7 @@ import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
 import { hasBorder, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
+import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
 import {
   drawCropFrame,
@@ -38,7 +39,7 @@ import {
 } from "@/state/interactions";
 import { type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
-import { useEditor, useStore } from "@/ui/hooks";
+import { useBlinkAllowed, useBlinking, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
 import { useReferenceImage } from "@/ui/reference";
 
@@ -74,9 +75,6 @@ const ANT_PERIOD = 8;
  */
 const ANT_SPEED = 16;
 
-/** Half the cursor's blink period, in milliseconds. */
-const CURSOR_BLINK_MS = 530;
-
 export function CanvasView(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
@@ -86,6 +84,8 @@ export function CanvasView(): React.ReactElement {
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
   const cursorOnRef = useRef(true);
+  /** Whether blinking cells are lit, by the shared clock. */
+  const blinkLitRef = useRef(true);
   const sizeRef = useRef({ width: 0, height: 0 });
   /** Always the current draw function, so the resize observer never goes stale. */
   const drawRef = useRef<() => void>(() => {});
@@ -253,6 +253,7 @@ export function CanvasView(): React.ReactElement {
         cursor: state.tool === "type" ? cursor : null,
         cursorStyle: prefs.cursorStyle,
         cursorVisible: cursorOnRef.current,
+        blinkLit: blinkLitRef.current,
         guideRect: guide,
         thirds,
         showGrid: prefs.showGrid,
@@ -470,13 +471,37 @@ export function CanvasView(): React.ReactElement {
     };
   }, [selection]);
 
+  // Turn the blinking cells with the shared clock, so they keep step with
+  // the preview window and every other view of the plate. Only while
+  // something on the plate blinks; otherwise the clock is not running.
+  const blinking = useBlinking();
+  useEffect(() => {
+    if (!blinking) {
+      blinkLitRef.current = true;
+      drawRef.current();
+      return;
+    }
+    blinkLitRef.current = blinkLit(Date.now());
+    drawRef.current();
+    const stop = onBlink((lit) => {
+      blinkLitRef.current = lit;
+      drawRef.current();
+    });
+    return () => {
+      stop();
+      blinkLitRef.current = true;
+    };
+  }, [blinking]);
+
   // Blink the cursor, unless its style holds steady, and restart the cycle
   // lit whenever it moves so typing never leaves it dark at the moment you
   // look for it. The cursor position is a trigger for restarting the
-  // blink, not a value read in the effect.
+  // blink, not a value read in the effect. Its own timer rather than the
+  // shared clock, at the same rate: see `blink.ts`.
+  const blinkAllowed = useBlinkAllowed();
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
-    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle)) {
+    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle) || !blinkAllowed) {
       cursorOnRef.current = true;
       return;
     }
@@ -485,12 +510,12 @@ export function CanvasView(): React.ReactElement {
     const timer = setInterval(() => {
       cursorOnRef.current = !cursorOnRef.current;
       drawRef.current();
-    }, CURSOR_BLINK_MS);
+    }, BLINK_HALF_MS);
     return () => {
       clearInterval(timer);
       cursorOnRef.current = true;
     };
-  }, [state.tool, prefs.cursorStyle, cursor.x, cursor.y]);
+  }, [state.tool, prefs.cursorStyle, blinkAllowed, cursor.x, cursor.y]);
 
   const fitToWindow = useCallback(
     (maxZoom: number) => {
