@@ -9,12 +9,14 @@ pending, so nothing here needs reading before picking something up.
 - **The text cursor is an underline or a blinking block, and is never
   lost on the art.** The cursor was a two-pixel blue bar on the cell's
   leading edge, which vanished on blue and was easy to miss on anything
-  busy. The Text tool's options bar now has a _Cursor_ segment with three
-  looks: a steady underline along the bottom of the cell (the default),
-  the same underline blinking, and the whole cell blinking with its glyph
-  knocked out in the background's colour, the way a terminal's block
-  does. The underline is an eighth of the cell's height and spans both
-  columns of a wide glyph. All three are drawn in a colour taken from the
+  busy. _View > Text Cursor_ now has three looks: a blinking underline
+  along the bottom of the cell (the default), the same underline held
+  steady, and the whole cell blinking with its glyph knocked out in the
+  background's colour, the way a terminal's block does. It is a menu
+  setting rather than a segment on the options bar, since it changes
+  only how the canvas looks. The underline is a sixteenth of the cell's
+  height, one pixel at the usual size, and spans both columns of a wide
+  glyph. All three are drawn in a colour taken from the
   cell's background: each channel goes to whichever of 0 and 255 is
   further away, so the cursor is at least half the range from what it
   sits on. A plain inverse, the canvas's `difference`, was tried first

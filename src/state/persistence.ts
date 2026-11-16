@@ -49,7 +49,7 @@ export function defaultPreferences(): Preferences {
     skinTone: null,
     themes: [],
     pasteMode: "transparent",
-    cursorStyle: "underline",
+    cursorStyle: "blinking-underline",
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
   };
@@ -62,7 +62,7 @@ function asPasteMode(value: unknown): PasteMode {
 function asCursorStyle(value: unknown): CursorStyle {
   return (CURSOR_STYLES as readonly unknown[]).includes(value)
     ? (value as CursorStyle)
-    : "underline";
+    : "blinking-underline";
 }
 
 function asSkinTone(value: unknown): number | null {

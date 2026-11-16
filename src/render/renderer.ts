@@ -67,7 +67,7 @@ export interface RenderScene {
   antPhase?: number;
   /** Text cursor position, or null when the canvas is not focused on a cell. */
   cursor: { x: number; y: number } | null;
-  /** How the text cursor is drawn. Defaults to the underline. */
+  /** How the text cursor is drawn. Defaults to a steady underline. */
   cursorStyle?: CursorStyle;
   /** False during the dark half of the cursor's blink. Defaults to shown. */
   cursorVisible?: boolean;
@@ -128,8 +128,8 @@ export function cursorBlinks(style: CursorStyle): boolean {
   return style !== "underline";
 }
 
-/** The underline's weight, as a share of the cell's height: two pixels of a sixteen-pixel cell. */
-const CURSOR_UNDERLINE = 1 / 8;
+/** The underline's weight, as a share of the cell's height: one pixel of a sixteen-pixel cell. */
+const CURSOR_UNDERLINE = 1 / 16;
 
 /** Colours for the editor's own chrome, kept apart from the plate palette. */
 export const CHROME = {

@@ -622,8 +622,8 @@ describe("the text cursor", () => {
     } as unknown as Storage;
   }
 
-  it("starts as a steady underline", () => {
-    expect(setup().getState().prefs.cursorStyle).toBe("underline");
+  it("starts as a blinking underline", () => {
+    expect(setup().getState().prefs.cursorStyle).toBe("blinking-underline");
   });
 
   it("keeps the chosen style across a restart", () => {
@@ -635,8 +635,10 @@ describe("the text cursor", () => {
     expect(loadPreferences(storage).cursorStyle).toBe("block");
   });
 
-  it("falls back to the underline for a style it does not know", () => {
-    expect(loadPreferences(storageHolding({ cursorStyle: "beam" })).cursorStyle).toBe("underline");
+  it("falls back to the blinking underline for a style it does not know", () => {
+    expect(loadPreferences(storageHolding({ cursorStyle: "beam" })).cursorStyle).toBe(
+      "blinking-underline",
+    );
   });
 });
 

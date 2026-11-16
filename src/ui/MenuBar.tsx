@@ -47,6 +47,18 @@ const PASTE_MODES = [
   { id: "under", label: "Paste Under" },
 ] as const;
 
+/**
+ * The Text tool's cursors, in the order they appear under View.
+ *
+ * A Text Cursor submenu in the native menu; here, as with the paste
+ * modes, three checked items in a group of their own.
+ */
+const CURSOR_STYLES = [
+  { id: "underline", label: "Underline Cursor" },
+  { id: "blinking-underline", label: "Blinking Underline Cursor" },
+  { id: "block", label: "Blinking Block Cursor" },
+] as const;
+
 export function MenuBar({ actions }: { actions: MenuActions }): React.ReactElement {
   const state = useEditor();
   const store = useStore();
@@ -384,6 +396,14 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.toggleSplines();
           },
         },
+        { separator: true, label: "" },
+        ...CURSOR_STYLES.map((style) => ({
+          label: style.label,
+          checked: state.prefs.cursorStyle === style.id,
+          run: () => {
+            store.setCursorStyle(style.id);
+          },
+        })),
       ],
     },
     {

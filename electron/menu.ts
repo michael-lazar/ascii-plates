@@ -41,6 +41,7 @@ export interface MenuState {
   frameEnabled: boolean;
   frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
+  cursorStyle: "underline" | "blinking-underline" | "block";
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
   /** The steps Undo and Redo would take, by their labels; null for none. */
@@ -58,6 +59,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   frameEnabled: true,
   frameMasked: false,
   pasteMode: "transparent",
+  cursorStyle: "blinking-underline",
   canRevert: false,
   undoLabel: null,
   redoLabel: null,
@@ -228,6 +230,21 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       checkbox("Reference Image", state.showReference, "toggleReference"),
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
+      separator,
+      // How the Text tool's cursor looks. Under View because it changes
+      // only what is seen, never the plate.
+      {
+        label: "Text Cursor",
+        submenu: [
+          radio("Underline", state.cursorStyle === "underline", "cursorUnderline"),
+          radio(
+            "Blinking Underline",
+            state.cursorStyle === "blinking-underline",
+            "cursorBlinkingUnderline",
+          ),
+          radio("Blinking Block", state.cursorStyle === "block", "cursorBlock"),
+        ],
+      },
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

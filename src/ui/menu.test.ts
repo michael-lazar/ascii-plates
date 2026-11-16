@@ -220,6 +220,15 @@ describe("menu state", () => {
     expect(find(template, "Over")).toMatchObject({ type: "radio", checked: true });
   });
 
+  it("draws the text cursor as radios under View, the blinking underline chosen first", () => {
+    const template = menuTemplate(ctx);
+    expect(find(template, "Blinking Underline")).toMatchObject({ type: "radio", checked: true });
+    expect(find(template, "Underline")).toMatchObject({ type: "radio", checked: false });
+
+    const block = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, cursorStyle: "block" } });
+    expect(find(block, "Blinking Block")).toMatchObject({ checked: true, command: "cursorBlock" });
+  });
+
   it("enables Revert to Saved only when there is something to go back to", () => {
     expect(find(menuTemplate(ctx), "Revert to Saved")?.enabled).toBe(false);
     const dirty = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, canRevert: true } });

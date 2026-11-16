@@ -238,45 +238,6 @@ describe("ToolOptions", () => {
     });
   });
 
-  describe("cursor", () => {
-    it("rides with the Type tool alone", () => {
-      const { store } = renderUI(<ToolOptions />);
-
-      store.setTool("type");
-      expect(screen.getByRole("group", { name: "Cursor" })).toBeInTheDocument();
-
-      for (const tool of ["brush", "stamp", "select", "pan"] as const) {
-        store.setTool(tool);
-        expect(screen.queryByRole("group", { name: "Cursor" })).toBeNull();
-      }
-    });
-
-    it("sets the cursor's style, and shows which one is on", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("type");
-      const cursor = () => within(screen.getByRole("group", { name: "Cursor" }));
-
-      expect(cursor().getByRole("button", { name: "Steady underline" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-
-      await user.click(cursor().getByRole("button", { name: "Blinking underline" }));
-      expect(store.getState().prefs.cursorStyle).toBe("blinking-underline");
-
-      await user.click(cursor().getByRole("button", { name: "Blinking block" }));
-      expect(store.getState().prefs.cursorStyle).toBe("block");
-      expect(cursor().getByRole("button", { name: "Blinking block" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-      expect(cursor().getByRole("button", { name: "Steady underline" })).toHaveAttribute(
-        "aria-pressed",
-        "false",
-      );
-    });
-  });
-
   describe("paste", () => {
     it("rides with the tools whose business is a block of cells", () => {
       const { store } = renderUI(<ToolOptions />);

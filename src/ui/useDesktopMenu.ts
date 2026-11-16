@@ -50,6 +50,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     frameEnabled: plate.frame.enabled,
     frameMasked: plate.frame.masked,
     pasteMode: prefs.pasteMode,
+    cursorStyle: prefs.cursorStyle,
     canRevert: filePath !== null && dirty,
     undoLabel: store.undoLabel,
     redoLabel: store.redoLabel,
@@ -172,6 +173,9 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleSplines: () => store.toggleSplines(),
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),
+    cursorUnderline: () => store.setCursorStyle("underline"),
+    cursorBlinkingUnderline: () => store.setCursorStyle("blinking-underline"),
+    cursorBlock: () => store.setCursorStyle("block"),
 
     // help
     showAbout: actions.showAbout,

@@ -188,6 +188,21 @@ describe("MenuBar", () => {
     expect(item("Paste Transparent")).toHaveAttribute("aria-checked", "false");
   });
 
+  it("marks the text cursor's style under View and switches it", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "View" }));
+    expect(item("Blinking Underline Cursor")).toHaveAttribute("aria-checked", "true");
+    expect(item("Blinking Block Cursor")).toHaveAttribute("aria-checked", "false");
+
+    await user.click(item("Blinking Block Cursor"));
+    expect(store.getState().prefs.cursorStyle).toBe("block");
+
+    await user.click(screen.getByRole("button", { name: "View" }));
+    expect(item("Blinking Block Cursor")).toHaveAttribute("aria-checked", "true");
+    expect(item("Underline Cursor")).toHaveAttribute("aria-checked", "false");
+  });
+
   it("offers Revert to Saved only for a file on disk with changes", async () => {
     const { user, actions, store } = setup();
 
