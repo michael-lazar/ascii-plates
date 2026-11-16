@@ -202,3 +202,15 @@ export function checkerTone(paper: string): string {
   const amount = 0.06;
   return toHex(rgb.map((c) => c + (toward - c) * amount));
 }
+
+/**
+ * The colour the text cursor is drawn in over a given background.
+ *
+ * Each channel goes to whichever of 0 and 255 is further from the
+ * background's, so the cursor is at least half the range away on every
+ * channel and cannot vanish into what it sits on. A plain inverse would
+ * look much the same, but a middle grey inverts to itself.
+ */
+export function cursorColor(background: string): string {
+  return toHex(hexToRgb(background).map((c) => (c < 128 ? 255 : 0)));
+}

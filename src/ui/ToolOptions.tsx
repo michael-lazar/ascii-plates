@@ -25,6 +25,7 @@ import type { PasteMode } from "@/core/paint";
 import { MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { MIN_SPLINE_POINTS, TENSIONS } from "@/core/spline";
+import type { CursorStyle } from "@/render/renderer";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -68,6 +69,38 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
   },
   { id: "over", name: "Over", hint: "Paste every cell, blanks included, over what is there" },
   { id: "under", name: "Under", hint: "Fill only empty cells, leaving existing art alone" },
+];
+
+/**
+ * The Type tool's three cursors. Short names for the bar, with the whole
+ * of each in its label and tooltip; Block blinks too, but a block that
+ * held steady would hide the glyph it is on, so it has no steady twin to
+ * be told apart from.
+ */
+const CURSOR_STYLE_OPTIONS: ReadonlyArray<{
+  id: CursorStyle;
+  name: string;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: "underline",
+    name: "Underline",
+    label: "Steady underline",
+    hint: "A steady line along the bottom of the cell",
+  },
+  {
+    id: "blinking-underline",
+    name: "Blinking",
+    label: "Blinking underline",
+    hint: "A line along the bottom of the cell that blinks",
+  },
+  {
+    id: "block",
+    name: "Block",
+    label: "Blinking block",
+    hint: "The whole cell blinks, with its character shown in reverse",
+  },
 ];
 
 /**
@@ -421,6 +454,32 @@ export function ToolOptions(): React.ReactElement {
                 }}
               >
                 {CHANNELS[channel].name}
+              </button>
+            ))}
+          </fieldset>
+        </>
+      ) : null}
+
+      {tool === "type" ? (
+        <>
+          <Separator />
+          <span className="tool-options-label" id="cursor-label">
+            Cursor
+          </span>
+          <fieldset className="tool-options-group" aria-labelledby="cursor-label">
+            {CURSOR_STYLE_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="tool-options-button"
+                aria-pressed={prefs.cursorStyle === option.id}
+                aria-label={option.label}
+                title={option.hint}
+                onClick={() => {
+                  store.setCursorStyle(option.id);
+                }}
+              >
+                {option.name}
               </button>
             ))}
           </fieldset>

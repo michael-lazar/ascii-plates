@@ -10,7 +10,7 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - Do a pass over the UI for options for tools
-- text cursor should be an underline or blink (see moebius/javE)
+- Add support for blink
 
 ## Parked
 

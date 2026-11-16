@@ -18,6 +18,7 @@ import {
 } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
+import { CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
 import { defaultPanelLayout, defaultPanelOrder, defaultPlacement, restack } from "@/state/panels";
 import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
 import {
@@ -48,6 +49,7 @@ export function defaultPreferences(): Preferences {
     skinTone: null,
     themes: [],
     pasteMode: "transparent",
+    cursorStyle: "underline",
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
   };
@@ -55,6 +57,12 @@ export function defaultPreferences(): Preferences {
 
 function asPasteMode(value: unknown): PasteMode {
   return value === "over" || value === "under" || value === "transparent" ? value : "transparent";
+}
+
+function asCursorStyle(value: unknown): CursorStyle {
+  return (CURSOR_STYLES as readonly unknown[]).includes(value)
+    ? (value as CursorStyle)
+    : "underline";
 }
 
 function asSkinTone(value: unknown): number | null {
@@ -251,6 +259,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     skinTone: asSkinTone(obj.skinTone),
     themes: readThemes(obj.themes),
     pasteMode: asPasteMode(obj.pasteMode),
+    cursorStyle: asCursorStyle(obj.cursorStyle),
     panels: readPanels(obj.panels),
     panelOrder: readPanelOrder(obj.panelOrder),
   };

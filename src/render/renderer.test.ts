@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_DEFAULT } from "@/core/colors";
+import { COLOR_DEFAULT, cursorColor } from "@/core/colors";
 import {
   createGrid,
   type Grid,
@@ -14,10 +14,10 @@ import { getTheme } from "@/core/themes";
 import { withAmbiguousWidth } from "@/core/unicode";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
-  CARET_WIDTH,
   type Canvas2D,
   CHROME,
   checkerSquare,
+  cursorBlinks,
   type RenderScene,
   renderScene,
   visibleRange,
@@ -484,34 +484,78 @@ describe("renderScene chrome", () => {
     expect(recorder.ops("moveTo")).toHaveLength(7);
   });
 
-  it("draws the cursor as a thin caret on the leading edge of its cell", () => {
+  /** The fill the cursor is drawn in over the VGA paper. */
+  const CURSOR = cursorColor(PAPER);
+  const cursorFills = (recorder: Recorder) =>
+    recorder.ops("fillRect").filter((c) => c.style === CURSOR);
+
+  it("draws the cursor as an underline along the foot of its cell", () => {
     const recorder = render(createGrid(4, 2), { cursor: { x: 1, y: 1 } });
 
-    const caret = recorder.ops("fillRect").find((c) => c.style === CHROME.cursor);
-    // Left edge of column 1, full cell height, only a couple of pixels wide.
-    expect(caret!.args[0]).toBe(10);
-    expect(caret!.args[1]).toBe(10);
-    expect(caret!.args[2]).toBe(CARET_WIDTH);
-    expect(caret!.args[3]).toBe(10);
+    // Column 1 of row 1, full cell width, an eighth of the cell's height
+    // rounded to a whole pixel and sitting on the cell's bottom edge.
+    const [line] = cursorFills(recorder);
+    expect(line!.args).toEqual([10, 19, 10, 1]);
   });
 
-  it("keeps the caret the same width over a wide glyph", () => {
+  it("underlines both columns of a wide glyph", () => {
     const grid = createGrid(4, 1);
     setCell(grid, 0, 0, { char: "漢", fg: 1, bg: 2 });
     const recorder = render(grid, { cursor: { x: 0, y: 0 } });
 
-    // The caret marks where the next grapheme starts, not how wide the
-    // one underneath it happens to be.
-    const caret = recorder.ops("fillRect").find((c) => c.style === CHROME.cursor);
-    expect(caret!.args[2]).toBe(CARET_WIDTH);
+    const line = recorder.ops("fillRect").find((c) => c.style === cursorColor(THEME.palette[2]!));
+    expect(line!.args[2]).toBe(20);
   });
 
-  it("hides the caret on the dark half of a blink", () => {
+  it("takes the cursor's colour from the background it sits on", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 2, 0, { char: "A", fg: 15, bg: 1 });
+    const recorder = render(grid, { cursor: { x: 2, y: 0 } });
+
+    const blue = THEME.palette[1]!;
+    expect(recorder.ops("fillRect").some((c) => c.style === cursorColor(blue))).toBe(true);
+  });
+
+  it("lights the whole cell as a block, with the glyph in the background's colour", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 1, 0, { char: "A", fg: 15, bg: 1 });
+    const recorder = render(grid, { cursor: { x: 1, y: 0 }, cursorStyle: "block" });
+
+    const blue = THEME.palette[1]!;
+    const block = recorder.ops("fillRect").find((c) => c.style === cursorColor(blue));
+    expect(block!.args).toEqual([10, 0, 10, 10]);
+    // Drawn once as art and once knocked out of the block.
+    const glyphs = recorder.glyphs().filter((c) => c.text === "A");
+    expect(glyphs.map((c) => c.style)).toEqual([THEME.palette[15], blue]);
+  });
+
+  it("hides the cursor on the dark half of a blink", () => {
     const shown = render(createGrid(4, 2), { cursor: { x: 1, y: 1 } });
     const hidden = render(createGrid(4, 2), { cursor: { x: 1, y: 1 }, cursorVisible: false });
 
-    expect(shown.ops("fillRect").some((c) => c.style === CHROME.cursor)).toBe(true);
-    expect(hidden.ops("fillRect").some((c) => c.style === CHROME.cursor)).toBe(false);
+    expect(cursorFills(shown)).toHaveLength(1);
+    expect(cursorFills(hidden)).toHaveLength(0);
+  });
+});
+
+describe("cursorColor", () => {
+  it("sends each channel to the far end from the background's", () => {
+    expect(cursorColor("#000000")).toBe("#ffffff");
+    expect(cursorColor("#ffffff")).toBe("#000000");
+    expect(cursorColor("#0000aa")).toBe("#ffff00");
+  });
+
+  it("stays clear of a middle grey, which a plain inverse would not", () => {
+    expect(cursorColor("#808080")).toBe("#000000");
+    expect(cursorColor("#7f7f7f")).toBe("#ffffff");
+  });
+});
+
+describe("cursorBlinks", () => {
+  it("holds only the plain underline steady", () => {
+    expect(cursorBlinks("underline")).toBe(false);
+    expect(cursorBlinks("blinking-underline")).toBe(true);
+    expect(cursorBlinks("block")).toBe(true);
   });
 });
 

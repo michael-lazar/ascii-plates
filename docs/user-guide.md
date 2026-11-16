@@ -19,6 +19,12 @@ every key is a character. Only the first eight have a number — `9` is Fit
 to Window and `0` Actual Size, as in the View menu — so the order puts the
 drawing tools first and leaves the rest on their letters.
 
+The Text tool's cursor is chosen under _Cursor_ on the options bar: a
+steady underline along the bottom of the cell, the same underline
+blinking, or the whole cell blinking with its character shown in reverse.
+All three take their colour from the cell's background, so the cursor
+stays visible on any art.
+
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
 Erase tool it is the other way round, and right-drag paints.

@@ -128,6 +128,7 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
+import type { CursorStyle } from "@/render/renderer";
 import { reorder, restack } from "@/state/panels";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewWidth } from "@/state/previewWindow";
@@ -891,6 +892,10 @@ export class EditorStore {
 
   setPasteMode(pasteMode: PasteMode): void {
     this.updatePrefs({ pasteMode });
+  }
+
+  setCursorStyle(cursorStyle: CursorStyle): void {
+    this.updatePrefs({ cursorStyle });
   }
 
   /**

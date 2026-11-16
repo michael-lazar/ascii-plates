@@ -613,6 +613,33 @@ describe("hotkey sets", () => {
   });
 });
 
+describe("the text cursor", () => {
+  function storageHolding(stored: unknown): Storage {
+    const storage = new Map([["ascii-plates.preferences.v1", JSON.stringify(stored)]]);
+    return {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    } as unknown as Storage;
+  }
+
+  it("starts as a steady underline", () => {
+    expect(setup().getState().prefs.cursorStyle).toBe("underline");
+  });
+
+  it("keeps the chosen style across a restart", () => {
+    const store = setup();
+    store.setCursorStyle("block");
+    const storage = storageHolding({});
+    savePreferences(store.getState().prefs, storage);
+
+    expect(loadPreferences(storage).cursorStyle).toBe("block");
+  });
+
+  it("falls back to the underline for a style it does not know", () => {
+    expect(loadPreferences(storageHolding({ cursorStyle: "beam" })).cursorStyle).toBe("underline");
+  });
+});
+
 describe("brush colours", () => {
   it("swaps the two colours", () => {
     const store = setup();

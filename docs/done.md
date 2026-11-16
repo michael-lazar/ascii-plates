@@ -6,6 +6,23 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The text cursor is an underline or a blinking block, and is never
+  lost on the art.** The cursor was a two-pixel blue bar on the cell's
+  leading edge, which vanished on blue and was easy to miss on anything
+  busy. The Text tool's options bar now has a _Cursor_ segment with three
+  looks: a steady underline along the bottom of the cell (the default),
+  the same underline blinking, and the whole cell blinking with its glyph
+  knocked out in the background's colour, the way a terminal's block
+  does. The underline is an eighth of the cell's height and spans both
+  columns of a wide glyph. All three are drawn in a colour taken from the
+  cell's background: each channel goes to whichever of 0 and 255 is
+  further away, so the cursor is at least half the range from what it
+  sits on. A plain inverse, the canvas's `difference`, was tried first
+  and turns a middle grey into itself; black or white by contrast also
+  worked, but loses the colour of an inverse. Swapping the cell's own
+  colours, as a terminal does, fails wherever the ink matches the paper.
+  A steady block was left out, since it would hide the glyph the cursor
+  is on. The crop and reference frames keep the old blue.
 - **The border became the frame, which masks rather than erases.**
   _Clear margin_ erased every layer's art on the border and in the margin:
   destructive, all or nothing, and no way to keep a figure that breaks the

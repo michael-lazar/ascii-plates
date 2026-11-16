@@ -12,6 +12,7 @@ import {
   COLOR_INHERIT,
   type ColorRef,
   checkerTone,
+  cursorColor,
   type DefaultColors,
   defaultHex,
   resolveColor,
@@ -66,7 +67,9 @@ export interface RenderScene {
   antPhase?: number;
   /** Text cursor position, or null when the canvas is not focused on a cell. */
   cursor: { x: number; y: number } | null;
-  /** False during the dark half of the caret's blink. Defaults to shown. */
+  /** How the text cursor is drawn. Defaults to the underline. */
+  cursorStyle?: CursorStyle;
+  /** False during the dark half of the cursor's blink. Defaults to shown. */
   cursorVisible?: boolean;
   /** Dashed guide showing where the border sits; drawn when the border is off. */
   guideRect: Rect | null;
@@ -112,15 +115,29 @@ export interface SceneReference {
   opacity: number;
 }
 
-/** Width of the text caret, in CSS pixels. */
-export const CARET_WIDTH = 2;
+/**
+ * The text cursor's three looks: a steady underline, the same underline
+ * blinking, and the whole cell blinking, the way a terminal's block does.
+ */
+export type CursorStyle = "underline" | "blinking-underline" | "block";
+
+export const CURSOR_STYLES: readonly CursorStyle[] = ["underline", "blinking-underline", "block"];
+
+/** Whether a cursor style has a dark half to blink through. */
+export function cursorBlinks(style: CursorStyle): boolean {
+  return style !== "underline";
+}
+
+/** The underline's weight, as a share of the cell's height: two pixels of a sixteen-pixel cell. */
+const CURSOR_UNDERLINE = 1 / 8;
 
 /** Colours for the editor's own chrome, kept apart from the plate palette. */
 export const CHROME = {
   gridLine: "rgba(128, 128, 128, 0.25)",
   canvasEdge: "#000000",
   backdrop: "#808080",
-  cursor: "#0a7cff",
+  /** The crop and reference frames, and their handles. */
+  frame: "#0a7cff",
   selection: "#000000",
   /** The ants alternate with this, so the outline reads on dark art too. */
   selectionAlt: "#ffffff",
@@ -153,10 +170,10 @@ export const CHROME = {
    * the two marks mean the same sort of thing, and a second grey would be
    * a distinction without one.
    *
-   * Magenta because the blue is the caret, the preview wash and the crop
-   * frame, the black and white are the marching ants, and the grey is
-   * already spoken for. A fifth mark has to be tellable from the other
-   * four at a glance.
+   * Magenta because the blue is the preview wash and the crop frame, the
+   * black and white are the marching ants, and the grey is already
+   * spoken for. A fourth mark has to be tellable from the other three at
+   * a glance.
    */
   spline: "rgba(224, 0, 160, 0.9)",
   splineIdle: "rgba(128, 128, 128, 0.7)",
@@ -836,21 +853,47 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): v
   ctx.lineDashOffset = 0;
 }
 
-/** Box the cell under the cursor, widened when it holds a wide grapheme. */
 /**
- * The text caret: a thin bar down the leading edge of the cell.
+ * The text cursor: an underline along the foot of the cell, or the whole
+ * cell lit with its glyph knocked out of it.
  *
- * A box around the whole cell competed with the artwork and hid the glyph
- * underneath it. A caret sits beside the cell instead, the way a text
- * cursor does, and a double-width cell still reads correctly because the
- * caret marks where the next grapheme starts.
+ * Drawn in a colour taken from the cell's background, so it reads on any
+ * art: a fixed blue was lost on blue, and a plain inverse on middle grey.
+ * Both looks cover a wide grapheme's two columns, since the cell is what
+ * typing will replace.
  */
 function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
   const { x, y } = scene.cursor!;
+  const cell = getCell(scene.grid, x, y);
+  const drawn = cell.char !== EMPTY && cell.char !== WIDE_CONT;
+  const span = drawn ? cellWidth(cell.char) : 1;
+  const background = cell.bg === COLOR_INHERIT ? paperColor(scene) : colorOf(cell.bg, scene, "bg");
 
-  const left = Math.round(geom.offsetX + x * geom.width);
+  const [left, width] = snapX(geom, x, x + span);
   const [top, height] = snapY(geom, y, y + 1);
+  ctx.fillStyle = cursorColor(background);
 
-  ctx.fillStyle = CHROME.cursor;
-  ctx.fillRect(left, top, CARET_WIDTH, height);
+  if (scene.cursorStyle !== "block") {
+    const weight = Math.max(1, Math.round(height * CURSOR_UNDERLINE * geom.ratio)) / geom.ratio;
+    ctx.fillRect(left, top + height - weight, width, weight);
+    return;
+  }
+
+  ctx.fillRect(left, top, width, height);
+  if (!drawn) return;
+  // The glyph in the background's colour, which the cursor's is as far
+  // from as it can be.
+  ctx.fillStyle = background;
+  if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
+  const { metrics, viewport } = scene;
+  const style = styleOf(cell);
+  ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style & FACE_BITS);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(
+    cell.char,
+    geom.offsetX + (x + span / 2) * geom.width,
+    geom.offsetY + y * geom.height + metrics.baseline * viewport.zoom,
+  );
+  fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
 }

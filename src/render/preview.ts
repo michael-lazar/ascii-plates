@@ -715,7 +715,7 @@ function strokeFrame(ctx: Canvas2D, rect: Rect, view: GridView): void {
   ctx.strokeStyle = CHROME.selectionAlt;
   ctx.lineWidth = 3;
   ctx.strokeRect(left, top, width, height);
-  ctx.strokeStyle = CHROME.cursor;
+  ctx.strokeStyle = CHROME.frame;
   ctx.lineWidth = 1;
   ctx.strokeRect(left, top, width, height);
 
@@ -725,7 +725,7 @@ function strokeFrame(ctx: Canvas2D, rect: Rect, view: GridView): void {
     const y = Math.round(point.y - half) + 0.5;
     ctx.fillStyle = CHROME.selectionAlt;
     ctx.fillRect(x, y, CROP_HANDLE_SIZE, CROP_HANDLE_SIZE);
-    ctx.strokeStyle = CHROME.cursor;
+    ctx.strokeStyle = CHROME.frame;
     ctx.strokeRect(x, y, CROP_HANDLE_SIZE, CROP_HANDLE_SIZE);
   }
 }

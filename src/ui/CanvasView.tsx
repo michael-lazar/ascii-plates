@@ -18,7 +18,7 @@ import {
   type PreviewContext,
   type ToolCursor,
 } from "@/render/preview";
-import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
+import { type Canvas2D, CHROME, cursorBlinks, renderScene } from "@/render/renderer";
 import {
   drawRuler,
   type RulerAxis,
@@ -74,8 +74,8 @@ const ANT_PERIOD = 8;
  */
 const ANT_SPEED = 16;
 
-/** Half the caret's blink period, in milliseconds. */
-const CARET_BLINK_MS = 530;
+/** Half the cursor's blink period, in milliseconds. */
+const CURSOR_BLINK_MS = 530;
 
 export function CanvasView(): React.ReactElement {
   const state = useEditor();
@@ -85,7 +85,7 @@ export function CanvasView(): React.ReactElement {
   const entryRef = useRef<HTMLInputElement>(null);
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
-  const caretOnRef = useRef(true);
+  const cursorOnRef = useRef(true);
   const sizeRef = useRef({ width: 0, height: 0 });
   /** Always the current draw function, so the resize observer never goes stale. */
   const drawRef = useRef<() => void>(() => {});
@@ -251,7 +251,8 @@ export function CanvasView(): React.ReactElement {
         selection,
         antPhase: antPhaseRef.current,
         cursor: state.tool === "type" ? cursor : null,
-        cursorVisible: caretOnRef.current,
+        cursorStyle: prefs.cursorStyle,
+        cursorVisible: cursorOnRef.current,
         guideRect: guide,
         thirds,
         showGrid: prefs.showGrid,
@@ -469,26 +470,27 @@ export function CanvasView(): React.ReactElement {
     };
   }, [selection]);
 
-  // Blink the caret, and restart the cycle lit whenever it moves so typing
-  // never leaves it dark at the moment you look for it. The cursor position
-  // is a trigger for restarting the blink, not a value read in the effect.
+  // Blink the cursor, unless its style holds steady, and restart the cycle
+  // lit whenever it moves so typing never leaves it dark at the moment you
+  // look for it. The cursor position is a trigger for restarting the
+  // blink, not a value read in the effect.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
-    if (state.tool !== "type") {
-      caretOnRef.current = true;
+    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle)) {
+      cursorOnRef.current = true;
       return;
     }
-    caretOnRef.current = true;
+    cursorOnRef.current = true;
     drawRef.current();
     const timer = setInterval(() => {
-      caretOnRef.current = !caretOnRef.current;
+      cursorOnRef.current = !cursorOnRef.current;
       drawRef.current();
-    }, CARET_BLINK_MS);
+    }, CURSOR_BLINK_MS);
     return () => {
       clearInterval(timer);
-      caretOnRef.current = true;
+      cursorOnRef.current = true;
     };
-  }, [state.tool, cursor.x, cursor.y]);
+  }, [state.tool, prefs.cursorStyle, cursor.x, cursor.y]);
 
   const fitToWindow = useCallback(
     (maxZoom: number) => {

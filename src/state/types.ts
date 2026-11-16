@@ -26,6 +26,7 @@ import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
 import type { Spline, SplineGrip, SplineId, SplinePoint } from "@/core/spline";
 import type { FontSpec, Viewport } from "@/render/metrics";
+import type { CursorStyle } from "@/render/renderer";
 
 export type ToolId =
   | "type"
@@ -483,6 +484,8 @@ export interface Preferences {
    */
   themes: Theme[];
   pasteMode: PasteMode;
+  /** How the Type tool's cursor is drawn, and whether it blinks. */
+  cursorStyle: CursorStyle;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
   /** The order the column stacks them in, floating ones included. */
