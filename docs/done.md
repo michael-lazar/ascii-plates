@@ -31,8 +31,8 @@ pending, so nothing here needs reading before picking something up.
   setting both stop it on screen. Rapid blink is not read: a second
   rate would be a second clock. No .plate version change, since the
   style mask is applied on read. The icons are a lit cell beside a
-  dotted one for blink, and a cell of ink with an R cut out of it for
-  reverse.
+  dotted one for blink, and a block of ink the size of the letters with
+  an R cut out of it for reverse.
 
 - **The text cursor is an underline or a blinking block, and is never
   lost on the art.** The cursor was a two-pixel blue bar on the cell's

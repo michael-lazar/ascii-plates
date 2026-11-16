@@ -485,12 +485,12 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
  * to the right that no tool does.
  *
  * Blink and reverse have no letter any editor has taught, so they are
- * drawn as what they do to a cell, in the same shadow: a cell upright and
- * a little narrower than it is tall, the shape the plate is made of.
+ * drawn as what they do to a cell, in the same shadow: blink as two cells,
+ * reverse as a block of ink the size of the letters beside it.
  *
  * Among themselves, resolved on silhouette: weight (B) against slant (I),
  * a bar under the letter (U) against a bar through it (S), and two cells
- * (blink) against one with a letter cut from it (reverse).
+ * (blink) against one block with a letter cut from it (reverse).
  */
 const STYLE_PIXELS: Record<StyleId, Pixels> = {
   /** A heavy B: 3px stem and bars, the lower bowl wider than the upper. */
@@ -592,25 +592,26 @@ const STYLE_PIXELS: Record<StyleId, Pixels> = {
     "................",
   ],
   /**
-   * A cell of ink with an R cut out of it: what reverse does to a glyph.
-   * Against blink's lit cell, resolved on the letter in it and on standing
-   * alone.
+   * A block of ink with an R cut out of it: what reverse does to a glyph.
+   * The letters' own footprint, so it sits level with B, I, U and S.
+   * Against blink's lit cell, resolved on the letter in it and on its
+   * width: one square block against two narrow cells.
    */
   reverse: [
     "................",
     "................",
-    "....KKKKKKK.....",
-    "....KKKKKKKG....",
-    "....KWWWWKKG....",
-    "....KWKKKWKG....",
-    "....KWKKKWKG....",
-    "....KWWWWKKG....",
-    "....KWKWKKKG....",
-    "....KWKKWKKG....",
-    "....KWKKKWKG....",
-    "....KKKKKKKG....",
-    "....KKKKKKKG....",
-    ".....GGGGGGG....",
+    "...KKKKKKKKKK...",
+    "...KKKKKKKKKKG..",
+    "...KKWWWWWKKKG..",
+    "...KKWWKKWWKKG..",
+    "...KKWWKKWWKKG..",
+    "...KKWWWWWKKKG..",
+    "...KKWWKWWKKKG..",
+    "...KKWWKKWWKKG..",
+    "...KKWWKKWWKKG..",
+    "...KKKKKKKKKKG..",
+    "...KKKKKKKKKKG..",
+    "....GGGGGGGGGG..",
     "................",
     "................",
   ],

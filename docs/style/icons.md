@@ -280,20 +280,21 @@ kind of control from the tools above them.
 
 Blink and reverse, under the four, are not letters, because no editor has
 taught a letter for either. They are drawn as what each does to a cell,
-in the same shadow, and the cell is the plate's own shape: upright, a
-little narrower than it is tall. Blink is a solid cell beside the same
-cell in dots, the two frames a blinking plate exports as; it is the only
-switch of two masses. Reverse is one cell of ink with an R cut out of it.
-Between the two, resolved on mass: two cells against one, and the one
-with a letter in it.
+in the same shadow. Blink is a solid cell beside the same cell in dots,
+the two frames a blinking plate exports as; it is the only switch of two
+masses. Reverse is a block of ink with an R cut out of it, in the
+letters' own footprint, so it sits level with B, I, U and S. Between the
+two, resolved on mass: two narrow cells against one square block, and
+the block with a letter in it.
 
 Blink was picked from eight drawings. The ones turned down were radial --
 rays, a sparkle, an asterisk -- which put them against Pan, the only
 radially symmetrical icon; a closed eye, which is the layer panel's
 "hidden"; a light bulb, the only hued switch, which reads as "idea"; and
-a block with its letter knocked out, which is what reverse wanted. That
-block was too heavy as it stood, a square nearly the size of the grid,
-and reverse is it redrawn to the shape of a cell.
+a block with its letter knocked out, which is what reverse wanted.
+Reverse was first drawn as a narrow cell to match blink's, but beside
+the letters it read as small; it is the block again, at the letters'
+size, with a two-pixel R.
 
 ### The pairs that were always going to collide
 
