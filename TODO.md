@@ -10,6 +10,7 @@ This application is alpha level! You can break compatability without migrations.
 ## Open
 
 - Do a pass over the UI for options for tools
+- I should be able to select a 1x1 cell
 
 ## Parked
 

@@ -43,7 +43,7 @@ function accelHint(def: ToolDef, index: number): string {
 /** The tooltip for a style switch, with its accelerator. */
 function styleHint(def: StyleDef): string {
   const keys = `${ACCEL}+${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`;
-  return `${def.name} (${keys}) — Turn ${def.name.toLowerCase()} on or off.`;
+  return `${def.name} (${keys}) — Turn ${def.name.toLowerCase()} on or off`;
 }
 
 /**
