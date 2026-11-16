@@ -23,9 +23,9 @@ import { createGrid, EMPTY, type Grid, STYLE_MASK, STYLE_NONE } from "@/core/gri
 import { type Layer, newLayerId } from "@/core/layer";
 import { clampDimension } from "@/core/ops";
 import {
-  type BorderSpec,
   createPlate,
   createTextBlock,
+  type FrameSpec,
   MAX_DIMENSION,
   MAX_SWATCHES,
   type Plate,
@@ -50,7 +50,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 8;
+export const FORMAT_VERSION = 9;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -237,7 +237,7 @@ function deserializeSwatches(raw: unknown): ColorRef[] {
   return colors.slice(0, MAX_SWATCHES);
 }
 
-/** The border is centred, so the inset is one value per axis. */
+/** The border is centred, so the margin is one value per axis. */
 function deserializeInset(raw: unknown, fallback: Inset): Inset {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   const clamp = (v: unknown, d: number) => Math.max(0, Math.min(MAX_DIMENSION, asInt(v, d)));
@@ -256,10 +256,13 @@ function deserializeFont(raw: unknown): FontSpec {
   });
 }
 
-function deserializeBorder(raw: unknown, fallback: BorderSpec): BorderSpec {
+function deserializeFrame(raw: unknown, fallback: FrameSpec): FrameSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   return {
-    styleId: asString(obj.styleId, fallback.styleId),
+    enabled: asBool(obj.enabled, fallback.enabled),
+    masked: asBool(obj.masked, fallback.masked),
+    // Called styleId before version 9, when the frame was the border.
+    border: asString(obj.border ?? obj.styleId, fallback.border),
     inset: deserializeInset(obj.inset, fallback.inset),
   };
 }
@@ -349,7 +352,7 @@ export function serializePlate(plate: Plate): string {
       bg: encodeColor(plate.defaultColors.bg),
     },
     backgroundVisible: plate.backgroundVisible,
-    border: { styleId: plate.border.styleId, inset: { ...plate.border.inset } },
+    frame: { ...plate.frame, inset: { ...plate.frame.inset } },
     title: serializeTextBlock(plate.title),
     caption: serializeTextBlock(plate.caption),
     // Layer ids are reassigned on load, so the active layer travels as an index.
@@ -397,7 +400,8 @@ export function deserializePlate(text: string): Plate {
     activeLayerId: layers[activeIndex]!.id,
     defaultColors: deserializeDefaultColors(doc.defaultColors, getTheme(themeId).defaultColors),
     backgroundVisible: asBool(doc.backgroundVisible, true),
-    border: deserializeBorder(doc.border, defaults.border),
+    // Called border before version 9.
+    frame: deserializeFrame(doc.frame ?? doc.border, defaults.frame),
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),
     font: deserializeFont(doc.font),

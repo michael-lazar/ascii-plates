@@ -45,8 +45,9 @@ export interface PaintContext {
  * unmasked, on an unlocked layer.
  *
  * The border and the margin outside it used to be refused here too. They
- * are not any more: drawing that breaks the frame is wanted, and the Plate
- * panel's Clear Margin is how what strays out there is swept back up.
+ * are not any more: drawing that breaks the frame is wanted, and a frame
+ * that is not to be broken masks the art drawn on it rather than refusing
+ * it, so that turning the mask off brings it back.
  */
 export function canPaint(ctx: PaintContext, x: number, y: number): boolean {
   const layer = findLayer(ctx.plate, ctx.layerId);

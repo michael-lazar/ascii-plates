@@ -6,6 +6,28 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The border became the frame, which masks rather than erases.**
+  _Clear margin_ erased every layer's art on the border and in the margin:
+  destructive, all or nothing, and no way to keep a figure that breaks the
+  frame on purpose. The border, the margin and the title and caption are
+  now one thing, the **frame**, under _Frame_ in the Document panel, with
+  two checkboxes. _Use frame_ turns all of it on and off, keeping its
+  settings while off. _Mask the frame_ hides every layer's art on the
+  frame, glyph and background both, so the frame reads as over the art;
+  nothing is erased. The cover includes the border line, except with the
+  border set to None, when the line's cells are the art's. A wide glyph
+  that reaches the frame with either column is hidden whole, so the canvas
+  stays text a terminal could print. The Background's eye now hides only
+  the paper: the frame stays on the checker, which is what a PNG without
+  its paper shows. The Document menu's _Use Frame_ and _Mask the Frame_
+  match the panel. A Border row that moves in the layer stack, as Clip
+  Studio's frame folders do, and a clip flag on each layer, as Procreate
+  has, were both considered; the first added a second special row to the
+  Layers panel, and the second could not put the frame over everything
+  without a flag on every layer. "Clip to border" and "Keep art inside
+  border" were tried as names and read as either the mechanism or a fence.
+  Imported text now comes in with the frame off rather than with no
+  border. The file format is version 9; a file's old `border` still reads.
 - **The Document panel's size and margin boxes say what they hold.** The
   canvas size was two boxes with a × between them, and the margin two
   with a gray x, so which box was which, and in what unit, was left to the

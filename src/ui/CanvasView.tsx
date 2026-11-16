@@ -222,21 +222,19 @@ export function CanvasView(): React.ReactElement {
 
     const metrics = measureCell(plate.font, ctx);
     const theme = plateTheme(plate);
-    // The outline stands in for the rule whenever the rule is not drawn:
-    // because the border is set to none, or because the whole Background is
-    // hidden and the rule went with it.
-    const ruleShown = hasBorder(plate) && plate.backgroundVisible;
-    const guide = prefs.showGuides && !ruleShown ? store.borderRect() : null;
+    // The outline stands in for the rule wherever a frame has no rule
+    // drawn: its border is set to none.
+    const frame = plate.frame.enabled ? store.borderRect() : null;
+    const guide = prefs.showGuides && !hasBorder(plate) ? frame : null;
     // The thirds are of where the art goes: inside the border, rule or no
-    // rule, or the whole sheet when there is no room for one. The lines run
-    // on out to the border's outline, so they meet it.
-    const border = store.borderRect();
-    const inside = border ? borderInterior(border) : null;
+    // rule, or the whole sheet when there is no frame or no room for one.
+    // The lines run on out to the border's outline, so they meet it.
+    const inside = frame ? borderInterior(frame) : null;
     const sheet = { x: 0, y: 0, width: plate.width, height: plate.height };
     const thirds = !prefs.showGuides
       ? null
-      : border && inside && inside.width > 0 && inside.height > 0
-        ? { area: inside, reach: border }
+      : frame && inside && inside.width > 0 && inside.height > 0
+        ? { area: inside, reach: frame }
         : { area: sheet, reach: sheet };
     const composited = store.composited();
 

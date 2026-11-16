@@ -33,7 +33,7 @@ const INK: Cell = { char: "a", fg: 1, bg: 2 };
 
 function setup(width = 6, height = 3): { plate: Plate; ctx: PaintContext; tx: Transaction } {
   const plate = createPlate(width, height);
-  plate.border.styleId = BORDER_NONE_ID;
+  plate.frame.border = BORDER_NONE_ID;
   const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
   return { plate, ctx, tx: new Transaction(plate) };
 }
@@ -156,7 +156,7 @@ describe("the drawable region", () => {
   /** A plate with its border shown, as a new document has. */
   function bordered(width = 20, height = 12) {
     const plate = createPlate(width, height);
-    plate.border.inset = { x: 4, y: 2 };
+    plate.frame.inset = { x: 4, y: 2 };
     const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
     return { plate, ctx, tx: new Transaction(plate) };
   }

@@ -24,7 +24,7 @@ function dropFile(file: File | null): void {
 /** A .plate file on disk, as text. */
 function platePayload(): string {
   const plate = createPlate(12, 4);
-  plate.border.styleId = BORDER_NONE_ID;
+  plate.frame.border = BORDER_NONE_ID;
   plate.layers[0]!.grid.chars[0] = "Q";
   return serializePlate(plate);
 }

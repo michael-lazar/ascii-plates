@@ -17,7 +17,7 @@ function richPlate(): Plate {
   plate.themeId = "vga";
   plate.defaultColors = { fg: 7, bg: 0 };
   plate.backgroundVisible = false;
-  plate.border = { styleId: "double", inset: { x: 2, y: 1 } };
+  plate.frame = { enabled: false, masked: true, border: "double", inset: { x: 2, y: 1 } };
   plate.title = { text: "The Fall of Troy" };
   plate.caption = { text: "Plate I" };
   plate.font = {
@@ -52,7 +52,7 @@ describe("serializePlate", () => {
     expect(text.endsWith("\n")).toBe(true);
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(8);
+    expect(doc.version).toBe(9);
     expect(doc.width).toBe(4);
   });
 
@@ -156,8 +156,25 @@ describe("round trip", () => {
     expect(deserializePlate(serializePlate(plate)).defaultColors).toEqual(plate.defaultColors);
   });
 
-  it("preserves the border spec", () => {
-    expect(roundTrip(richPlate()).border).toEqual(richPlate().border);
+  it("preserves the frame", () => {
+    expect(roundTrip(richPlate()).frame).toEqual(richPlate().frame);
+  });
+
+  it("reads the frame from a file written before it had the name", () => {
+    const plate = deserializePlate(
+      JSON.stringify({
+        format: "ascii-plates",
+        version: 8,
+        border: { styleId: "double", inset: { x: 3, y: 1 } },
+      }),
+    );
+
+    expect(plate.frame).toEqual({
+      enabled: true,
+      masked: false,
+      border: "double",
+      inset: { x: 3, y: 1 },
+    });
   });
 
   it("preserves the font", () => {
@@ -375,21 +392,21 @@ describe("a saved font", () => {
   });
 });
 
-describe("border inset", () => {
+describe("margin", () => {
   it("round-trips the current two-axis inset", () => {
     const plate = createPlate(20, 10);
-    plate.border.inset = { x: 3, y: 2 };
+    plate.frame.inset = { x: 3, y: 2 };
 
-    expect(deserializePlate(serializePlate(plate)).border.inset).toEqual({ x: 3, y: 2 });
+    expect(deserializePlate(serializePlate(plate)).frame.inset).toEqual({ x: 3, y: 2 });
   });
 
   it("falls back to the default when the inset is missing", () => {
     const document = JSON.parse(serializePlate(createPlate())) as Record<string, unknown>;
-    (document.border as Record<string, unknown>).inset = undefined;
+    (document.frame as Record<string, unknown>).inset = undefined;
 
     const plate = deserializePlate(JSON.stringify(document));
 
-    expect(plate.border.inset).toEqual(createPlate().border.inset);
+    expect(plate.frame.inset).toEqual(createPlate().frame.inset);
   });
 });
 

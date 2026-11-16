@@ -206,10 +206,20 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
+        // The Frame group's two switches, worded as the panel has them.
         {
-          label: "Clear Margin",
+          label: "Use Frame",
+          checked: plate.frame.enabled,
           run: () => {
-            store.clearMargin();
+            store.setFrameEnabled(!plate.frame.enabled);
+          },
+        },
+        {
+          label: "Mask the Frame",
+          checked: plate.frame.masked,
+          disabled: !plate.frame.enabled,
+          run: () => {
+            store.setFrameMasked(!plate.frame.masked);
           },
         },
       ],

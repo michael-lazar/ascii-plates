@@ -226,8 +226,8 @@ describe("the reference image", () => {
   function bordered(): EditorStore {
     const store = new EditorStore({ storage: null });
     store.newDocument(30, 16);
-    store.setBorderInset("x", 4);
-    store.setBorderInset("y", 2);
+    store.setMargin("x", 4);
+    store.setMargin("y", 2);
     return store;
   }
 

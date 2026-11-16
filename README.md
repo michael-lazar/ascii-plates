@@ -16,15 +16,17 @@ the ones that kind of work actually has:
   presentation selectors measure correctly, occupy two columns, are written
   and erased as a unit, and never end up half-drawn. A brush stroke steps by
   the character's width instead of smearing it.
-- **The sheet is a layer.** The paper, the border and the title/caption
-  are the **Background**: a fixed layer under the art, with an eye in the
-  Layers panel, its colors in the Colors panel and its border in the
+- **The sheet is a layer, and the frame sits on it.** The paper is the
+  **Background**: a fixed layer under the art, with an eye in the Layers
+  panel and its colors in the Colors panel. The **frame** -- the border,
+  the margin around it, and the title and caption -- is set in the
   Document panel. Adjusting the margin to eyeball it never disturbs what
-  is drawn, and because the Background is underneath, a drawing may break
-  its own border and run out into the margin, and _Clear margin_ sweeps
-  it back when it strays. Hide the Background and the art stands on a
-  checker, which is how you see what a layer has and has not painted --
-  and a PNG exported that way has a transparent background.
+  is drawn. A drawing may break its own border and run out into the
+  margin; _Mask the frame_ hides what is out there instead, without
+  erasing it, so the frame reads as over the art. Hide the Background and
+  the art and the frame stand on a checker, which is how you see what a
+  layer has and has not painted -- and a PNG exported that way has a
+  transparent background.
 - **A picture is composed before it is drawn.** Splines are construction
   lines drawn over the artwork and never into it -- the arcs and thirds a
   scene is built on, which a grid of fifty columns cannot be sketched on

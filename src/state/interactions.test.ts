@@ -728,8 +728,8 @@ describe("dropper tool", () => {
   it("reads the composite, so it picks up the border", () => {
     const store = setup(8, 5);
     store.setBorderStyle("single");
-    store.setBorderInset("x", 1);
-    store.setBorderInset("y", 1);
+    store.setMargin("x", 1);
+    store.setMargin("y", 1);
     store.setTool("dropper");
     pointerDown(store, at(1, 1));
     expect(store.getState().brush.char).toBe("┌");

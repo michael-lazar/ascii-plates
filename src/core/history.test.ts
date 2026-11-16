@@ -22,7 +22,7 @@ import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 
 function plateAndHistory(): { plate: Plate; history: History } {
   const plate = createPlate(6, 2);
-  plate.border.styleId = BORDER_NONE_ID;
+  plate.frame.border = BORDER_NONE_ID;
   return { plate, history: createHistory() };
 }
 

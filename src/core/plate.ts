@@ -2,10 +2,11 @@
  * A plate: the document model.
  *
  * Layers hold the art. Under them sits the Background: the sheet itself,
- * with its paper and ink, the border, and the title and caption lettered
- * above and below it. The Background's drawn parts are computed on demand rather
- * than painted into a layer, so adjusting the margin or retyping a caption
- * never disturbs the art.
+ * with its paper and ink. On the paper sits the frame: the border, the
+ * margin around it, and the title and caption lettered above and below
+ * it. The frame's marks are computed on demand rather than painted into a
+ * layer, so adjusting the margin or retyping a caption never disturbs the
+ * art.
  */
 
 import {
@@ -25,7 +26,7 @@ import {
   type DefaultColors,
   type Theme,
 } from "@/core/colors";
-import { createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
+import { cellIndex, createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import type { ReferenceImage } from "@/core/reference";
 import { cloneSpline, type Spline } from "@/core/spline";
@@ -41,9 +42,26 @@ export const DEFAULT_HEIGHT = 16;
 export const MIN_DIMENSION = 1;
 export const MAX_DIMENSION = 1000;
 
-export interface BorderSpec {
+/**
+ * The frame: the border, the margin around it, and the title and caption
+ * lettered on the margin.
+ */
+export interface FrameSpec {
+  /**
+   * Whether the plate has a frame at all. Off, there is no border, no
+   * margin and no lettering, and the rest of the frame's settings wait,
+   * unchanged, for it to come back on.
+   */
+  enabled: boolean;
+  /**
+   * Whether the frame masks the art. On, nothing a layer draws shows on
+   * the frame -- the margin, and the border line when one is drawn -- so
+   * the frame reads as over the art; off, it is under it and art drawn
+   * there covers it. The art is hidden, never erased.
+   */
+  masked: boolean;
   /** A style from the border list, or BORDER_NONE_ID for no rule. */
-  styleId: string;
+  border: string;
   /** Distance from each canvas edge to the border line. */
   inset: Inset;
 }
@@ -65,12 +83,13 @@ export interface Plate {
    */
   defaultColors: DefaultColors;
   /**
-   * The Background's eye. Hiding it takes the whole sheet away -- paper,
-   * border and lettering -- and leaves the art standing on nothing, which
-   * is how you see what the art has and has not painted.
+   * The Background's eye. Hiding it takes the paper away and leaves the
+   * art standing on nothing, which is how you see what the art has and
+   * has not painted, and what a PNG without its paper will show. The
+   * frame's marks stay: they are the frame's, and it has its own switch.
    */
   backgroundVisible: boolean;
-  border: BorderSpec;
+  frame: FrameSpec;
   title: TextBlock;
   caption: TextBlock;
   /**
@@ -149,8 +168,10 @@ export function createPlate(
     defaultColors: { ...getTheme(DEFAULT_THEME_ID).defaultColors },
     backgroundVisible: true,
     font: { ...font },
-    border: {
-      styleId: DEFAULT_BORDER_STYLE_ID,
+    frame: {
+      enabled: true,
+      masked: false,
+      border: DEFAULT_BORDER_STYLE_ID,
       // Wider than it is tall, so the margin reads as even on a grid
       // whose cells are about half as wide as they are high.
       inset: { x: 4, y: 2 },
@@ -170,7 +191,7 @@ export function clonePlate(plate: Plate): Plate {
     ...plate,
     layers: plate.layers.map(cloneLayer),
     defaultColors: { ...plate.defaultColors },
-    border: { ...plate.border, inset: { ...plate.border.inset } },
+    frame: { ...plate.frame, inset: { ...plate.frame.inset } },
     title: { ...plate.title },
     caption: { ...plate.caption },
     font: { ...plate.font },
@@ -236,30 +257,37 @@ export function layerIndex(plate: Plate, id: LayerId): number {
   return plate.layers.findIndex((l) => l.id === id);
 }
 
-/** The rectangle the border sits on, whether or not a rule is drawn there. */
+/**
+ * The rectangle the border sits on, whether or not a rule is drawn there,
+ * and whether or not the frame is on.
+ */
 export function plateBorderRect(plate: Plate): Rect | null {
-  return borderRect(plate.width, plate.height, plate.border.inset);
+  return borderRect(plate.width, plate.height, plate.frame.inset);
 }
 
-/** True when the plate draws a rule, as opposed to a border style of none. */
+/** True when the plate draws a rule: the frame is on and its border is not none. */
 export function hasBorder(plate: Plate): boolean {
-  return hasRule(plate.border.styleId);
+  return plate.frame.enabled && hasRule(plate.frame.border);
 }
 
 /**
- * True where a cell is on the border line or outside it.
+ * True where a cell is part of the frame: the margin, and the border line
+ * when one is drawn.
  *
- * Art is no longer fenced out of the margin -- a plate whose drawing
- * breaks its own frame is a plate, and the fence also made that
- * impossible -- so this is not a rule about where a stroke may go. It is
- * what `clearMargin` erases when something has strayed out there.
+ * This is the shape the frame masks. With no rule the line's cells are
+ * the art's, like the rest of the inside, so a plate can be drawn right
+ * out to where a border would be -- and choosing a border later hides
+ * what was drawn there again.
+ *
+ * Geometry only: it says nothing about whether the frame is on or masks.
  */
-export function inMargin(plate: Plate, x: number, y: number): boolean {
-  const rect = plateBorderRect(plate);
-  if (!rect) return false;
-  const inner = borderInterior(rect);
-  if (inner.width <= 0 || inner.height <= 0) return false;
-  return x < inner.x || y < inner.y || x >= inner.x + inner.width || y >= inner.y + inner.height;
+export function inFrame(plate: Plate, x: number, y: number): boolean {
+  return frameTest(plate)(x, y);
+}
+
+/** True when the frame is on and hides the art drawn on it. */
+export function masksArt(plate: Plate): boolean {
+  return plate.frame.enabled && plate.frame.masked;
 }
 
 /**
@@ -278,14 +306,14 @@ function textField(plate: Plate): { x: number; width: number } {
 }
 
 /**
- * The colours everything on the Background is drawn in.
+ * The colours the frame's marks are drawn in.
  *
  * Default for the ink and Transparent for the background: the border and
- * the lettering are the Background's own marks, so they take the default
- * foreground and sit straight on its paper. There is no separate colour
- * for a rule or a caption to be.
+ * the lettering take the default foreground and sit straight on the
+ * paper, or on nothing when the paper is hidden. There is no separate
+ * colour for a rule or a caption to be.
  */
-const BACKGROUND_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
+const FRAME_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
 
 /**
  * Draw the frame, a row at a time.
@@ -298,7 +326,7 @@ const BACKGROUND_INK = { fg: COLOR_DEFAULT, bg: COLOR_INHERIT } as const;
  * open, as it would in the terminal.
  */
 function drawBorder(plate: Plate, overlay: Grid, rect: Rect): void {
-  const style = getBorderStyle(plate.border.styleId);
+  const style = getBorderStyle(plate.frame.border);
   const right = rect.x + rect.width - 1;
   for (let y = rect.y; y < rect.y + rect.height; y++) {
     let covered = -1;
@@ -309,7 +337,7 @@ function drawBorder(plate: Plate, overlay: Grid, rect: Rect): void {
       if (width === 2 && x === right - 1) continue; // the edge's glyph takes this column
       if (x <= covered && !(width === 2 && x === right)) continue;
       const at = width === 2 && x === right ? Math.max(rect.x, right - 1) : x;
-      if (setCell(overlay, at, y, { char: glyph, ...BACKGROUND_INK })) covered = at + width - 1;
+      if (setCell(overlay, at, y, { char: glyph, ...FRAME_INK })) covered = at + width - 1;
     }
   }
 }
@@ -357,7 +385,7 @@ function drawCenteredLine(
 
   let cursor = field.x + centerOffset(lineWidth, field.width);
   for (const g of graphemes) {
-    if (!setCell(overlay, cursor, row, { char: g, ...BACKGROUND_INK })) break;
+    if (!setCell(overlay, cursor, row, { char: g, ...FRAME_INK })) break;
     cursor += graphemeWidth(g);
   }
 }
@@ -366,10 +394,11 @@ function drawCenteredLine(
  * Paint the border and the title/caption into a fresh transparent grid.
  *
  * Cells the overlay does not draw stay transparent, so the result
- * composites cleanly on top of the layer stack.
+ * composites cleanly with the layer stack. Empty when the frame is off.
  */
 export function buildOverlay(plate: Plate): Grid {
   const overlay = createGrid(plate.width, plate.height);
+  if (!plate.frame.enabled) return overlay;
   const rect = plateBorderRect(plate);
   if (hasBorder(plate) && rect) drawBorder(plate, overlay, rect);
   drawTextBlock(plate, overlay, plate.title, "above");
@@ -381,7 +410,7 @@ export function buildOverlay(plate: Plate): Grid {
 export const BACKGROUND_LAYER_ID = "background";
 
 /**
- * The border and the lettering, dressed as a layer.
+ * The frame's marks, dressed as a layer.
  *
  * It goes in underneath the real ones. The overlay used to be painted
  * last, over the top of everything, which was unarguable while art was
@@ -389,15 +418,17 @@ export const BACKGROUND_LAYER_ID = "background";
  * stroke may cross the frame, being painted last would mean the frame
  * always won, and drawing over the border would do nothing you could
  * see. At the bottom of the stack it behaves the way the bottom layer
- * does: it shows wherever nothing has been drawn on top of it.
+ * does: it shows wherever nothing has been drawn on top of it. A frame
+ * that masks the art reads as over it all the same, because the art is
+ * taken away from its cells rather than the frame being moved up.
  *
  * Locked, because nothing edits it: it is rebuilt from the plate's own
- * border and text on every composite.
+ * frame and text on every composite.
  */
-function backgroundLayer(grid: Grid): Layer {
+function frameLayer(grid: Grid): Layer {
   return {
-    id: BACKGROUND_LAYER_ID,
-    name: "Background",
+    id: "frame",
+    name: "Frame",
     visible: true,
     locked: true,
     grid,
@@ -406,8 +437,18 @@ function backgroundLayer(grid: Grid): Layer {
   };
 }
 
+/** `inFrame` with the rectangle worked out once, for testing every cell. */
+function frameTest(plate: Plate): (x: number, y: number) => boolean {
+  const rect = plateBorderRect(plate);
+  if (!rect) return () => false;
+  const inside = hasRule(plate.frame.border) ? borderInterior(rect) : rect;
+  const right = inside.x + inside.width;
+  const bottom = inside.y + inside.height;
+  return (x, y) => x < inside.x || y < inside.y || x >= right || y >= bottom;
+}
+
 /**
- * Flatten layers and Background into a single grid.
+ * Flatten layers and frame onto the paper, as a single grid.
  *
  * Every cell comes back with a concrete grapheme. Colours come back as
  * palette slots or as Default, which the renderer and the exports resolve
@@ -418,6 +459,13 @@ function backgroundLayer(grid: Grid): Layer {
  * That is the one case a flattened plate carries transparency, and it is
  * the point: it is what the checker is drawn on, and what a PNG exported
  * without its paper leaves clear.
+ *
+ * A frame that masks the art takes every layer away from its cells,
+ * glyph and background both, so what shows there is the frame's own
+ * marks on the paper -- or on nothing, with the paper hidden. A wide
+ * glyph that reaches the frame with either column goes entirely, rather
+ * than leaving half of itself inside: the plate is always text that could
+ * be printed, and half a glyph cannot be.
  */
 export function compositePlate(plate: Plate): Grid {
   const out = createGrid(plate.width, plate.height);
@@ -425,14 +473,26 @@ export function compositePlate(plate: Plate): Grid {
     fg: COLOR_DEFAULT,
     bg: plate.backgroundVisible ? COLOR_DEFAULT : COLOR_INHERIT,
   };
-  const stack = plate.backgroundVisible
-    ? [backgroundLayer(buildOverlay(plate)), ...plate.layers]
-    : plate.layers;
+  const frame = frameLayer(buildOverlay(plate));
+  const stack = [frame, ...plate.layers];
+  const masked = masksArt(plate);
+  const onFrame = frameTest(plate);
+  const hidesGlyph = (layer: Layer, x: number, y: number): boolean => {
+    if (layer === frame) return false;
+    const { grid } = layer;
+    if (x > 0 && grid.chars[cellIndex(grid, x, y)] === WIDE_CONT && onFrame(x - 1, y)) return true;
+    return (
+      x + 1 < grid.width && grid.chars[cellIndex(grid, x + 1, y)] === WIDE_CONT && onFrame(x + 1, y)
+    );
+  };
 
   // setCell keeps double-width footprints intact.
   for (let y = 0; y < plate.height; y++) {
     for (let x = 0; x < plate.width; x++) {
-      const cell = compositeCell(stack, x, y, defaults);
+      const cell =
+        masked && onFrame(x, y)
+          ? compositeCell([frame], x, y, defaults)
+          : compositeCell(stack, x, y, defaults, masked ? hidesGlyph : undefined);
       if (cell.char === WIDE_CONT) continue; // written by its anchor
       setCell(out, x, y, cell);
     }

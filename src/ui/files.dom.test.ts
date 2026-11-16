@@ -7,7 +7,6 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
 import { getTheme } from "@/core/themes";
@@ -153,12 +152,12 @@ describe("loadPlateText", () => {
 });
 
 describe("loadTextAsPlate", () => {
-  it("imports plain text as a borderless plate", () => {
+  it("imports plain text as a plate with no frame", () => {
     loadTextAsPlate(store, "ab\ncde", "art.txt");
 
     const { plate, fileName, message } = store.getState();
     expect(fileName).toBe("art.txt");
-    expect(plate.border.styleId).toBe(BORDER_NONE_ID);
+    expect(plate.frame.enabled).toBe(false);
     expect(plate.width).toBe(3);
     expect(plate.height).toBe(2);
     expect(message).toBe("Imported art.txt");

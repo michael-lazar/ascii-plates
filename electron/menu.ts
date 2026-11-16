@@ -38,6 +38,8 @@ export interface MenuState {
   showReference: boolean;
   showPreview: boolean;
   backgroundVisible: boolean;
+  frameEnabled: boolean;
+  frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
@@ -53,6 +55,8 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showReference: true,
   showPreview: false,
   backgroundVisible: true,
+  frameEnabled: true,
+  frameMasked: false,
   pasteMode: "transparent",
   canRevert: false,
   undoLabel: null,
@@ -172,7 +176,11 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Crop to Selection", command: "cropSelection" },
       separator,
-      { label: "Clear Margin", command: "eraseMargin" },
+      checkbox("Use Frame", state.frameEnabled, "toggleFrame"),
+      {
+        ...checkbox("Mask the Frame", state.frameMasked, "toggleFrameMask"),
+        enabled: state.frameEnabled,
+      },
     ],
   };
 

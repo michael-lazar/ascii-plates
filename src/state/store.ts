@@ -1085,11 +1085,6 @@ export class EditorStore {
     this.set({ crop: fullFrame(this.state.plate.width, this.state.plate.height) });
   }
 
-  /** Sweep every layer clear of the border line and the margin around it. */
-  clearMargin(): void {
-    this.restructure(() => ops.clearMargin(this.state.history, this.state.plate));
-  }
-
   /** Swap in a plate that may be a different size. */
   /**
    * Rebuild the plate, from whatever it is once a held block is down.
@@ -1224,20 +1219,36 @@ export class EditorStore {
 
   // ------------------------------------------------------------------ plate
 
-  /** Pick the rule the border is drawn with, or BORDER_NONE_ID for none. */
-  setBorderStyle(styleId: string): void {
+  /** Give the plate a frame, or take it away, keeping its settings either way. */
+  setFrameEnabled(enabled: boolean): void {
     this.restructureShallow(() => ({
       ...this.state.plate,
-      border: { ...this.state.plate.border, styleId },
+      frame: { ...this.state.plate.frame, enabled },
     }));
   }
 
-  setBorderInset(axis: "x" | "y", value: number): void {
+  /** Hide the art on the frame, or let it show; nothing is erased either way. */
+  setFrameMasked(masked: boolean): void {
     this.restructureShallow(() => ({
       ...this.state.plate,
-      border: {
-        ...this.state.plate.border,
-        inset: { ...this.state.plate.border.inset, [axis]: Math.max(0, Math.round(value)) },
+      frame: { ...this.state.plate.frame, masked },
+    }));
+  }
+
+  /** Pick the rule the border is drawn with, or BORDER_NONE_ID for none. */
+  setBorderStyle(border: string): void {
+    this.restructureShallow(() => ({
+      ...this.state.plate,
+      frame: { ...this.state.plate.frame, border },
+    }));
+  }
+
+  setMargin(axis: "x" | "y", value: number): void {
+    this.restructureShallow(() => ({
+      ...this.state.plate,
+      frame: {
+        ...this.state.plate.frame,
+        inset: { ...this.state.plate.frame.inset, [axis]: Math.max(0, Math.round(value)) },
       },
     }));
   }

@@ -11,7 +11,6 @@ This application is alpha level! You can break compatability without migrations.
 
 - Do a pass over the UI for options for tools
 - text cursor should be an underline or blink (see moebius/javE)
-- Clear Margin (Document menu and panel): should be show/hide instead of an erase
 
 ## Parked
 

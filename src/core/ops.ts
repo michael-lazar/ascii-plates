@@ -10,7 +10,6 @@ import { COLOR_INHERIT } from "@/core/colors";
 import {
   type Cell,
   cellWidth,
-  clearCell,
   copyRegion,
   createGrid,
   EMPTY,
@@ -31,12 +30,10 @@ import {
 import {
   BACKGROUND_LAYER_ID,
   findLayer,
-  inMargin,
   layerIndex,
   MAX_DIMENSION,
   MIN_DIMENSION,
   type Plate,
-  plateBorderRect,
 } from "@/core/plate";
 import { translateReference } from "@/core/reference";
 import { translateSpline } from "@/core/spline";
@@ -48,12 +45,12 @@ export function clampDimension(value: number): number {
 }
 
 /**
- * Keep the border inset from collapsing the plate or escaping its edges.
- * A centred border needs two columns and two rows to draw, so the inset can
+ * Keep the margin from collapsing the plate or escaping its edges.
+ * A centred border needs two columns and two rows to draw, so the margin can
  * never eat more than that leaves.
  */
 function clampInset(plate: Plate): void {
-  const { inset } = plate.border;
+  const { inset } = plate.frame;
   inset.x = Math.max(0, Math.min(inset.x, Math.floor(Math.max(0, plate.width - 2) / 2)));
   inset.y = Math.max(0, Math.min(inset.y, Math.floor(Math.max(0, plate.height - 2) / 2)));
 }
@@ -103,8 +100,8 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
       // The border keeps its distance from the new edges where it can. A
       // centred border has one margin per axis, so it follows whichever side
       // the crop brought closest.
-      const { inset } = plate.border;
-      draft.border.inset = {
+      const { inset } = plate.frame;
+      draft.frame.inset = {
         x: Math.max(0, Math.min(inset.x - rect.x, inset.x - (plate.width - rect.x - rect.width))),
         y: Math.max(0, Math.min(inset.y - rect.y, inset.y - (plate.height - rect.y - rect.height))),
       };
@@ -136,29 +133,6 @@ function cropMask(layer: Layer, rect: Rect, width: number, height: number): Uint
     }
   }
   return out;
-}
-
-/**
- * Erase every cell on the border line and outside it, on every layer.
- *
- * Art may be drawn right across the frame and out into the margin, which
- * means it can also end up there by accident -- a stroke carried too far,
- * a paste that landed wide. This is the broom. Locked layers are left
- * alone, as they are by every other write.
- */
-export function clearMargin(history: History, plate: Plate): Plate {
-  if (!plateBorderRect(plate)) return plate;
-
-  return commitSnapshot(history, plate, "Clear margin", (draft) => {
-    for (const layer of draft.layers) {
-      if (layer.locked) continue;
-      for (let y = 0; y < layer.grid.height; y++) {
-        for (let x = 0; x < layer.grid.width; x++) {
-          if (inMargin(draft, x, y)) clearCell(layer.grid, x, y);
-        }
-      }
-    }
-  });
 }
 
 export function addLayer(history: History, plate: Plate, name?: string): Plate {

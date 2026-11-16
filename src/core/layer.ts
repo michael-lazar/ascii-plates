@@ -99,12 +99,16 @@ export function resizeLayer(layer: Layer, width: number, height: number): Layer 
  * Grapheme and background resolve independently and top-down, so an emoji
  * on an upper layer can sit over a background painted on a lower one. The
  * foreground always travels with the grapheme that won.
+ *
+ * `hidesGlyph` passes over a layer's grapheme here without passing over
+ * its background, for a glyph that is not to be shown whole.
  */
 export function compositeCell(
   layers: readonly Layer[],
   x: number,
   y: number,
   defaults: { fg: ColorRef; bg: ColorRef },
+  hidesGlyph?: (layer: Layer, x: number, y: number) => boolean,
 ): Cell {
   let char: string | null = null;
   let fg: ColorRef = COLOR_INHERIT;
@@ -117,7 +121,7 @@ export function compositeCell(
     if (!maskAllows(layer, x, y)) continue;
 
     const cell = getCell(layer.grid, x, y);
-    if (char === null && cell.char !== EMPTY) {
+    if (char === null && cell.char !== EMPTY && !hidesGlyph?.(layer, x, y)) {
       char = cell.char;
       fg = cell.fg;
       // The style is the grapheme's, so it comes from whichever layer's

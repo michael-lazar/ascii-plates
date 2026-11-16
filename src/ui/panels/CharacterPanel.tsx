@@ -288,14 +288,14 @@ function looseEntry(char: string, names: Map<string, string>, categoryId: string
 /**
  * Every distinct grapheme drawn on the plate, in code point order.
  *
- * Taken from the layers flattened without the Background, so the border, the
+ * Taken from the layers flattened without the frame, so the border, the
  * title and the caption do not count: they are set from the Document
  * panel rather than drawn, and their characters filling the list would
  * push out the ones the drawing is actually made of. One the art uses as
  * well is still listed, from the art.
  */
 function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[] {
-  const grid = compositePlate({ ...plate, backgroundVisible: false });
+  const grid = compositePlate({ ...plate, frame: { ...plate.frame, enabled: false } });
   const seen = new Set<string>();
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {

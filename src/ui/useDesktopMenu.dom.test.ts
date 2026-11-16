@@ -165,14 +165,12 @@ describe("commandMap", () => {
       expect(run("revert").revert).toHaveBeenCalledOnce();
     });
 
-    it("erases outside the border", () => {
-      store.setBorderStyle("single");
-      store.setCursor(0, 0);
-      store.typeText("o");
+    it("switches the frame and its mask", () => {
+      run("toggleFrameMask");
+      expect(store.getState().plate.frame.masked).toBe(true);
 
-      run("eraseMargin");
-
-      expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
+      run("toggleFrame");
+      expect(store.getState().plate.frame.enabled).toBe(false);
     });
 
     it("forwards Canvas Size", () => {

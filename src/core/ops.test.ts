@@ -8,7 +8,6 @@ import {
   addLayer,
   ambiguousWidthLosses,
   clampDimension,
-  clearMargin,
   cropPlate,
   duplicateLayer,
   invertLayerMask,
@@ -30,8 +29,8 @@ import { withAmbiguousWidth } from "@/core/unicode";
 
 function setup(width = 6, height = 4): { plate: Plate; history: History } {
   const plate = createPlate(width, height);
-  plate.border.styleId = BORDER_NONE_ID;
-  plate.border.inset = { x: 1, y: 1 };
+  plate.frame.border = BORDER_NONE_ID;
+  plate.frame.inset = { x: 1, y: 1 };
   return { plate, history: createHistory() };
 }
 
@@ -77,10 +76,10 @@ describe("resizePlate", () => {
 
   it("clamps the border inset so it cannot outgrow the canvas", () => {
     const { plate, history } = setup(20, 20);
-    plate.border.inset = { x: 8, y: 8 };
+    plate.frame.inset = { x: 8, y: 8 };
     const next = resizePlate(history, plate, 6, 6);
-    expect(next.border.inset.x * 2).toBeLessThanOrEqual(4);
-    expect(next.border.inset.y * 2).toBeLessThanOrEqual(4);
+    expect(next.frame.inset.x * 2).toBeLessThanOrEqual(4);
+    expect(next.frame.inset.y * 2).toBeLessThanOrEqual(4);
   });
 
   it("undoes back to the original size with its art", () => {
@@ -158,7 +157,7 @@ describe("cropPlate", () => {
     const next = cropPlate(history, plate, { x: -2, y: 0, width: 10, height: 4 });
 
     // Two columns added on each side of a border that was one cell in.
-    expect(next.border.inset.x).toBe(3);
+    expect(next.frame.inset.x).toBe(3);
   });
 
   it("opens the stencil over ground the crop brought in", () => {
@@ -172,77 +171,6 @@ describe("cropPlate", () => {
     const mask = next.layers[0]!.mask!;
     expect(mask[0]).toBe(1);
     expect(mask[1]).toBe(0);
-  });
-});
-
-describe("clearMargin", () => {
-  /** A plate with art on the border line, in the margin, and inside. */
-  function marked(): { plate: Plate; history: History } {
-    const { plate, history } = setup(8, 6);
-    plate.border.inset = { x: 1, y: 1 };
-    const grid = activeLayer(plate).grid;
-    setCell(grid, 0, 0, { char: "o", fg: 1, bg: 2 }); // outside the border
-    setCell(grid, 1, 1, { char: "b", fg: 1, bg: 2 }); // on the border line
-    setCell(grid, 3, 3, { char: "i", fg: 1, bg: 2 }); // inside it
-    return { plate, history };
-  }
-
-  it("erases the border line and everything outside it", () => {
-    const { plate, history } = marked();
-
-    const grid = activeLayer(clearMargin(history, plate)).grid;
-
-    expect(getCell(grid, 0, 0).char).toBe(EMPTY);
-    expect(getCell(grid, 1, 1).char).toBe(EMPTY);
-    expect(getCell(grid, 3, 3).char).toBe("i");
-  });
-
-  it("sweeps every layer, not just the active one", () => {
-    const { plate, history } = marked();
-    const second = createLayer(8, 6, "Layer 2");
-    setCell(second.grid, 7, 5, { char: "x", fg: 1, bg: 2 });
-    plate.layers.push(second);
-
-    const next = clearMargin(history, plate);
-
-    expect(getCell(next.layers[1]!.grid, 7, 5).char).toBe(EMPTY);
-  });
-
-  it("leaves a locked layer alone, as every other write does", () => {
-    const { plate, history } = marked();
-    plate.layers[0]!.locked = true;
-
-    const grid = activeLayer(clearMargin(history, plate)).grid;
-
-    expect(getCell(grid, 0, 0).char).toBe("o");
-  });
-
-  it("takes a wide glyph's other half with it", () => {
-    const { plate, history } = setup(8, 6);
-    plate.border.inset = { x: 1, y: 1 };
-    // Anchored on the border line, with its tail just inside it.
-    setCell(activeLayer(plate).grid, 1, 2, { char: "漢", fg: 1, bg: COLOR_INHERIT });
-
-    const grid = activeLayer(clearMargin(history, plate)).grid;
-
-    expect(getCell(grid, 1, 2).char).toBe(EMPTY);
-    expect(getCell(grid, 2, 2).char).toBe(EMPTY);
-  });
-
-  it("is undoable in one step", () => {
-    const { plate, history } = marked();
-
-    const next = clearMargin(history, plate);
-    const back = undo(history, next);
-
-    expect(getCell(activeLayer(back!).grid, 0, 0).char).toBe("o");
-  });
-
-  it("does nothing when there is no border rectangle", () => {
-    const { plate, history } = setup(3, 3);
-    plate.border.inset = { x: 2, y: 2 };
-
-    expect(clearMargin(history, plate)).toBe(plate);
   });
 });
 

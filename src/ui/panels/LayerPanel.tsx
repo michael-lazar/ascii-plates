@@ -69,14 +69,14 @@ export function LayerPanel(): React.ReactElement {
       {/* Reversed in CSS so the top of the list is the top of the stack. */}
       <div className="layer-list well">
         {/*
-         * The Background: the sheet under every layer, with its paper, its
-         * border and its lettering. It is first here because the list is
+         * The Background: the paper under every layer. Its eye hides the
+         * paper and nothing else; the frame drawn on it has its own switch
+         * in the Document panel. It is first here because the list is
          * reversed, so it draws at the foot, under a divider. An eye and a
          * name and nothing else -- no lock, because there is nothing on it
          * to paint over; no position, because it cannot move; and clicking
          * the row does nothing, because its settings are elsewhere: its
-         * colours are Default's, in the Colors panel, and its border and
-         * lettering are in the Document panel. The pin stands where the
+         * colours are Default's, in the Colors panel. The pin stands where the
          * padlock would, and says why.
          */}
         <div className="layer-row layer-row-background">

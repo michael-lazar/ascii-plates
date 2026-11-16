@@ -44,11 +44,11 @@ describe("DocumentPanel", () => {
     expect(rowOf("Margin columns")).toHaveTextContent(/^Margin\s*cols\s*rows$/);
   });
 
-  it("is titled Document and holds the size and the border", () => {
+  it("is titled Document and holds the size and the frame", () => {
     renderUI(<DocumentPanel />);
 
     expect(screen.getByRole("button", { name: /^Document/ })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Border" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Frame" })).toBeInTheDocument();
   });
 
   it("shows the plate's current size", () => {
@@ -69,21 +69,32 @@ describe("DocumentPanel", () => {
     expect(store.getState().plate).toMatchObject({ width: 40, height: 12 });
   });
 
-  it("erases outside the border", async () => {
+  it("masks the frame without erasing what is drawn there", async () => {
     const { store, user } = renderUI(<DocumentPanel />);
-    store.setBorderStyle("single");
-    store.setBorderInset("x", 4);
-    store.setBorderInset("y", 2);
-    // One mark out in the margin, one safely inside the frame.
     store.setCursor(0, 0);
     store.typeText("o");
-    store.setCursor(10, 6);
-    store.typeText("i");
 
-    await user.click(screen.getByRole("button", { name: "Clear margin" }));
+    await user.click(screen.getByRole("checkbox", { name: "Mask the frame" }));
 
-    expect(layerCharAt(0, 0)).toBe(EMPTY);
-    expect(layerCharAt(10, 6)).toBe("i");
+    expect(store.getState().plate.frame.masked).toBe(true);
+    expect(store.composited().chars[0]).toBe(EMPTY);
+    expect(layerCharAt(0, 0)).toBe("o");
+  });
+
+  it("turns the frame off, greying out its settings and keeping them", async () => {
+    const { store, user } = renderUI(<DocumentPanel />);
+
+    await user.click(screen.getByRole("checkbox", { name: "Use frame" }));
+
+    expect(store.getState().plate.frame.enabled).toBe(false);
+    expect(screen.getByLabelText("Border style")).toBeDisabled();
+    expect(screen.getByLabelText("Margin columns")).toBeDisabled();
+    expect(screen.getByLabelText("Title text")).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Mask the frame" })).toBeDisabled();
+    expect(screen.getByLabelText("Margin columns")).toHaveValue(4);
+
+    await user.click(screen.getByRole("checkbox", { name: "Use frame" }));
+    expect(screen.getByLabelText("Border style")).toBeEnabled();
   });
 
   it("keeps the size fields within the plate's limits", () => {
@@ -99,10 +110,10 @@ describe("DocumentPanel", () => {
     const border = screen.getByLabelText("Border style");
 
     await user.selectOptions(border, "double");
-    expect(store.getState().plate.border.styleId).toBe("double");
+    expect(store.getState().plate.frame.border).toBe("double");
 
     await user.selectOptions(border, BORDER_NONE_ID);
-    expect(store.getState().plate.border.styleId).toBe(BORDER_NONE_ID);
+    expect(store.getState().plate.frame.border).toBe(BORDER_NONE_ID);
     // There is no Show checkbox any more: none is how a rule is turned off.
     expect(screen.queryByLabelText("Show")).not.toBeInTheDocument();
   });
@@ -113,7 +124,7 @@ describe("DocumentPanel", () => {
     await setNumber(user, screen.getByLabelText("Margin columns"), "4");
     await setNumber(user, screen.getByLabelText("Margin rows"), "3");
 
-    expect(store.getState().plate.border.inset).toEqual({ x: 4, y: 3 });
+    expect(store.getState().plate.frame.inset).toEqual({ x: 4, y: 3 });
   });
 
   it("offers one margin field per axis, because the border is centred", () => {
@@ -133,12 +144,13 @@ describe("DocumentPanel", () => {
     expect(screen.getByLabelText("Margin rows")).toHaveValue(2);
   });
 
-  it("ends the group with the broom, after the lettering", () => {
+  it("opens the group with the frame's switch and ends it with the mask", () => {
     renderUI(<DocumentPanel />);
-    const group = screen.getByRole("group", { name: "Border" });
-    const controls = group.querySelectorAll("button, input, select, textarea");
+    const group = screen.getByRole("group", { name: "Frame" });
+    const controls = [...group.querySelectorAll("button, input, select, textarea")];
 
-    expect([...controls].at(-1)).toHaveAccessibleName("Clear margin");
+    expect(controls.at(0)).toHaveAccessibleName("Use frame");
+    expect(controls.at(-1)).toHaveAccessibleName("Mask the frame");
   });
 
   it("has no border colours or swap of its own", () => {
@@ -161,10 +173,10 @@ describe("DocumentPanel", () => {
 
       it("has no alignment or colour of its own", () => {
         renderUI(<DocumentPanel />);
-        const border = within(screen.getByRole("group", { name: "Border" }));
+        const frame = within(screen.getByRole("group", { name: "Frame" }));
 
-        expect(border.queryByRole("button", { name: "left" })).not.toBeInTheDocument();
-        expect(border.queryByRole("button", { name: "center" })).not.toBeInTheDocument();
+        expect(frame.queryByRole("button", { name: "left" })).not.toBeInTheDocument();
+        expect(frame.queryByRole("button", { name: "center" })).not.toBeInTheDocument();
         expect(screen.queryByLabelText(`${which} color`)).not.toBeInTheDocument();
       });
     });

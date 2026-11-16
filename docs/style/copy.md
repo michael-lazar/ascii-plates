@@ -30,6 +30,8 @@ document that is open.
 | The thirds lines and the border's outline (the Guides toggle) | guides | |
 | The image traced over | reference image | picture |
 | The rectangle the Crop tool drags | crop area | frame |
+| The border, the margin and the title and caption, as one feature | frame | border |
+| The ruled line around the art | border | frame, rule |
 | The space between the canvas edge and the border | margin | outside the border |
 | The craft | ASCII art | unicode art |
 
@@ -49,15 +51,15 @@ not _render_ (export), not _this build_ (this version).
 
 | Where | Case | Examples |
 | --- | --- | --- |
-| Menu items, menu names | Title Case | Clear Margin, Fit to Window, Revert to Saved |
+| Menu items, menu names | Title Case | Mask the Frame, Fit to Window, Revert to Saved |
 | Window and dialog titles | Title Case | Delete Theme, Ambiguous Width |
 | Native dialog buttons and file types | Title Case | Don't Save, Text and ANSI Files |
-| Everything else | Sentence case | Zoom in, Merge down, Font size, Clear margin |
+| Everything else | Sentence case | Zoom in, Merge down, Font size, Mask the frame |
 
 "Everything else" is panel buttons and labels, options-bar captions and
 buttons, tooltips, status messages and screen-reader names. The same
-command can appear in both: _Clear Margin_ in the Document menu, _Clear
-margin_ on the Document panel's button.
+command can appear in both: _Mask the Frame_ in the Document menu, _Mask
+the frame_ on the Document panel's checkbox.
 
 ## Tooltips
 

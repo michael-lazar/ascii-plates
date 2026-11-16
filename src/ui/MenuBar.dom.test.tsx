@@ -243,16 +243,21 @@ describe("MenuBar", () => {
     expect(actions.showCanvasSize).toHaveBeenCalledOnce();
   });
 
-  it("erases outside the border from the Document menu", async () => {
+  it("switches the frame and its mask from the Document menu", async () => {
     const { user, store } = setup();
-    store.setBorderStyle("single");
-    store.setCursor(0, 0);
-    store.typeText("o");
 
     await user.click(screen.getByRole("button", { name: "Document" }));
-    await user.click(item("Clear Margin"));
+    await user.click(item("Mask the Frame"));
+    expect(store.getState().plate.frame.masked).toBe(true);
 
-    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    expect(item("Mask the Frame")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Use Frame"));
+    expect(store.getState().plate.frame.enabled).toBe(false);
+
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    expect(item("Use Frame")).toHaveAttribute("aria-checked", "false");
+    expect(item("Mask the Frame")).toBeDisabled();
   });
 
   it("moves a layer up and down from the Layer menu, disabling the ends", async () => {

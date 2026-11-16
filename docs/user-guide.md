@@ -125,7 +125,7 @@ several blocks label each block. Emoji that take a skin tone are listed
 once, in the tone chosen beside the grid. The line under the grid names
 the selected character and the font that actually drew it. **Used** lists
 every character the drawing already uses, in code point order, leaving out
-the border, the title and the caption. Click a character to load the brush
+the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor. **Recent** holds the
 characters that have actually been placed — browsing the catalog does not
 fill it — and is shown in code point order, so a palette you have learned
@@ -163,15 +163,26 @@ then _From selection_ in the Layers panel. The mask can be inverted,
 turned off and on, or turned back into a selection with _To selection_.
 
 **The Background** is the last row in the Layers panel, under a divider:
-the paper, the border and the lettering, as one layer that cannot be
-painted on, moved or deleted. Its eye hides all three together. With the
-Background hidden, the cells nothing has given a background to show as a
-checker in two tones of the paper, half a cell per square, so a glyph with
-no background reads as ink on checker and a background with no glyph reads
-as a flat cell. Alt-click any eye to see that layer alone; Alt-click again
-to bring the others back. Its colors are Default's, set in the Colors
-panel; its border, margin, title and caption are under _Border_ in the
-Document panel.
+the paper, as a layer that cannot be painted on, moved or deleted. Its eye
+hides the paper and nothing else. With the Background hidden, the cells
+nothing has given a background to show as a checker in two tones of the
+paper, half a cell per square, so a glyph with no background reads as ink
+on checker and a background with no glyph reads as a flat cell. The frame
+stays, standing on the checker too. Alt-click any eye to see that layer
+alone; Alt-click again to bring the others back. Its colors are Default's,
+set in the Colors panel.
+
+**The frame** is the border, the margin around it, and the title above it
+and caption below, set under _Frame_ in the Document panel. _Use frame_
+turns the whole of it on and off; off, its settings gray out and keep
+their values for when it comes back. _Border_ picks the line, or None for
+a margin and lettering with no line. Art may be drawn over the frame, and
+covers it where it is. _Mask the frame_ hides the art on the border and in
+the margin instead, so the frame reads as over the art; nothing is erased,
+and turning it off brings the art back. With the border set to None, the
+line's cells are the art's and only the margin is hidden. A wide character
+that reaches the frame with either half is hidden whole. The Document
+menu has _Use Frame_ and _Mask the Frame_ too.
 
 **Colors** has a section for each channel. A click on one of the sixteen
 under _Fg_ sets the foreground and one under _Bg_ the background; the
@@ -215,8 +226,9 @@ deleting or changing a theme never recolors it.
 **Grid, Guides, Reference image and Preview** are the switches at the foot
 of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition
 guides: dashed lines a third and two thirds of the way across and down the
-space inside the border, for composing by the rule of thirds, and a dashed
-outline of the border itself when no border is drawn. _Reference image_
+space inside the border (or the whole canvas, with the frame off), for
+composing by the rule of thirds, and a dashed outline of the border itself
+when the frame's border is set to None. _Reference image_
 shows the image being traced. _Preview_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. The grid and the guides start off. The View

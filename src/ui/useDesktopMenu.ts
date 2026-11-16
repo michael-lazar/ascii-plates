@@ -47,6 +47,8 @@ export function menuStateOf(store: EditorStore): MenuState {
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     backgroundVisible: plate.backgroundVisible,
+    frameEnabled: plate.frame.enabled,
+    frameMasked: plate.frame.masked,
     pasteMode: prefs.pasteMode,
     canRevert: filePath !== null && dirty,
     undoLabel: store.undoLabel,
@@ -138,7 +140,8 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
       const { selection } = store.getState();
       if (selection) store.crop(selection.bounds);
     },
-    eraseMargin: () => store.clearMargin(),
+    toggleFrame: () => store.setFrameEnabled(!plate().frame.enabled),
+    toggleFrameMask: () => store.setFrameMasked(!plate().frame.masked),
 
     // layer
     newLayer: () => store.addLayer(),

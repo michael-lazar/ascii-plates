@@ -35,7 +35,7 @@ function dump(grid: Grid): string[] {
 /** A small plate with a 1-cell inset, so the border hugs the edge. */
 function smallPlate(): Plate {
   const plate = createPlate(8, 5);
-  plate.border.inset = { x: 1, y: 1 };
+  plate.frame.inset = { x: 1, y: 1 };
   return plate;
 }
 
@@ -70,13 +70,13 @@ describe("createPlate", () => {
 describe("plateBorderRect", () => {
   it("insets equally on each axis", () => {
     const plate = createPlate(10, 6);
-    plate.border.inset = { x: 2, y: 1 };
+    plate.frame.inset = { x: 2, y: 1 };
     expect(plateBorderRect(plate)).toEqual({ x: 2, y: 1, width: 6, height: 4 });
   });
 
   it("centres the rectangle, leaving an odd column inside it", () => {
     const plate = createPlate(11, 7);
-    plate.border.inset = { x: 2, y: 2 };
+    plate.frame.inset = { x: 2, y: 2 };
     const rect = plateBorderRect(plate)!;
 
     // Equal margins on both sides; the odd column falls inside the border.
@@ -88,7 +88,7 @@ describe("plateBorderRect", () => {
 
   it("returns null when the inset leaves no room", () => {
     const plate = createPlate(4, 4);
-    plate.border.inset = { x: 2, y: 2 };
+    plate.frame.inset = { x: 2, y: 2 };
     expect(plateBorderRect(plate)).toBeNull();
   });
 });
@@ -106,7 +106,7 @@ describe("buildOverlay", () => {
 
   it("honours the selected style", () => {
     const plate = smallPlate();
-    plate.border.styleId = "double";
+    plate.frame.border = "double";
     expect(dump(buildOverlay(plate))[1]).toBe(".╔════╗.");
   });
 
@@ -114,13 +114,13 @@ describe("buildOverlay", () => {
     // The dashed weights, Block, Shade and Blank were dropped; a plate
     // saved with one of them still opens, framed in the default rule.
     const plate = smallPlate();
-    plate.border.styleId = "dashed3";
+    plate.frame.border = "dashed3";
     expect(dump(buildOverlay(plate))[1]).toBe(".┌────┐.");
   });
 
   it("draws nothing when the border is set to none", () => {
     const plate = smallPlate();
-    plate.border.styleId = BORDER_NONE_ID;
+    plate.frame.border = BORDER_NONE_ID;
     expect(dump(buildOverlay(plate)).join("")).toBe(".".repeat(40));
   });
 
@@ -153,14 +153,14 @@ describe("buildOverlay", () => {
 
   it("centers text within the border span", () => {
     const plate = createPlate(10, 5);
-    plate.border.inset = { x: 1, y: 1 };
+    plate.frame.inset = { x: 1, y: 1 };
     plate.title.text = "ab";
     expect(dump(buildOverlay(plate))[0]).toBe("....ab....");
   });
 
   it("stacks wrapped title lines upward from the border", () => {
     const plate = createPlate(8, 6);
-    plate.border.inset = { x: 1, y: 2 };
+    plate.frame.inset = { x: 1, y: 2 };
     // Wrapping follows the border width; line breaks are typed by hand.
     plate.title.text = "aa\nbb";
     expect(dump(buildOverlay(plate)).slice(0, 2)).toEqual(["...aa...", "...bb..."]);
@@ -175,7 +175,7 @@ describe("buildOverlay", () => {
 
   it("sits directly against the border", () => {
     const plate = createPlate(8, 6);
-    plate.border.inset = { x: 1, y: 2 };
+    plate.frame.inset = { x: 1, y: 2 };
     plate.title.text = "T";
     // Row 1 is the last row above the border on row 2.
     expect(dump(buildOverlay(plate))[1]).toBe("...T....");
@@ -195,7 +195,7 @@ describe("a border where ambiguous characters are wide", () => {
 
   it("leaves a column of the rules open on a frame of odd width", () => {
     const plate = createPlate(9, 3);
-    plate.border.inset = { x: 1, y: 0 };
+    plate.frame.inset = { x: 1, y: 0 };
     expect(withAmbiguousWidth(2, () => dump(buildOverlay(plate)))[0]).toBe(".┌>─>.┐>.");
   });
 });
@@ -207,7 +207,7 @@ describe("textBlockWidth", () => {
 
   it("falls back to the canvas width with no border rect", () => {
     const plate = createPlate(4, 4);
-    plate.border.inset = { x: 2, y: 2 };
+    plate.frame.inset = { x: 2, y: 2 };
     expect(textBlockWidth(plate)).toBe(4);
   });
 });
@@ -254,7 +254,7 @@ describe("compositePlate", () => {
 
   it("keeps wide graphemes intact through the composite", () => {
     const plate = createPlate(8, 3);
-    plate.border.styleId = BORDER_NONE_ID;
+    plate.frame.border = BORDER_NONE_ID;
     setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 1, bg: 2 });
     expect(dump(compositePlate(plate))[1]).toBe(".漢>.....");
   });
@@ -270,7 +270,7 @@ describe("compositePlate", () => {
 
   it("leaves untouched cells as Default, for the default colours to resolve", () => {
     const plate = createPlate(3, 1);
-    plate.border.styleId = BORDER_NONE_ID;
+    plate.frame.border = BORDER_NONE_ID;
     plate.defaultColors = { fg: 9, bg: 4 };
     expect(getCell(compositePlate(plate), 0, 0)).toEqual({
       char: EMPTY,
@@ -298,8 +298,10 @@ describe("compositePlate with the Background hidden", () => {
     return plate;
   }
 
-  it("drops the rule and the lettering with the paper", () => {
-    expect(dump(compositePlate(hidden())).join("")).toBe(".".repeat(40));
+  it("keeps the rule and the lettering, standing on nothing", () => {
+    const out = compositePlate(hidden());
+    expect(dump(out)).toEqual(["...T....", ".┌────┐.", ".│....│.", ".└────┘.", "........"]);
+    expect(getCell(out, 1, 1).bg).toBe(COLOR_INHERIT);
   });
 
   it("leaves a background nothing painted transparent", () => {
@@ -324,6 +326,97 @@ describe("compositePlate with the Background hidden", () => {
     const plate = hidden();
     setCell(activeLayer(plate).grid, 2, 2, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
     expect(getCell(compositePlate(plate), 2, 2).fg).toBe(COLOR_DEFAULT);
+  });
+});
+
+describe("compositePlate with the frame off", () => {
+  it("draws no rule and no lettering", () => {
+    const plate = smallPlate();
+    plate.title.text = "T";
+    plate.frame.enabled = false;
+    expect(hasBorder(plate)).toBe(false);
+    expect(dump(compositePlate(plate)).join("")).toBe(".".repeat(40));
+  });
+
+  it("masks nothing, whatever the mask is set to", () => {
+    const plate = smallPlate();
+    plate.frame.enabled = false;
+    plate.frame.masked = true;
+    setCell(activeLayer(plate).grid, 0, 0, { char: "o", fg: 1, bg: 2 });
+    expect(getCell(compositePlate(plate), 0, 0).char).toBe("o");
+  });
+});
+
+describe("compositePlate with the frame masked", () => {
+  /** Art in the margin, on the border line, and inside, with the frame masking it. */
+  function masked(): Plate {
+    const plate = smallPlate();
+    plate.frame.masked = true;
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 0, 0, { char: "o", fg: 1, bg: 2 }); // in the margin
+    setCell(grid, 1, 1, { char: "b", fg: 1, bg: 2 }); // on the border line
+    setCell(grid, 3, 2, { char: "i", fg: 1, bg: 2 }); // inside it
+    return plate;
+  }
+
+  it("hides the art on the margin and the border line, and shows it inside", () => {
+    const out = compositePlate(masked());
+    expect(dump(out)).toEqual(["........", ".┌────┐.", ".│.i..│.", ".└────┘.", "........"]);
+  });
+
+  it("hides the art's background too, leaving the paper", () => {
+    expect(getCell(compositePlate(masked()), 0, 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_DEFAULT,
+      bg: COLOR_DEFAULT,
+    });
+  });
+
+  it("leaves nothing at all there with the paper hidden", () => {
+    const plate = masked();
+    plate.backgroundVisible = false;
+    expect(getCell(compositePlate(plate), 0, 0).bg).toBe(COLOR_INHERIT);
+  });
+
+  it("hides rather than erases", () => {
+    const plate = masked();
+    compositePlate(plate);
+    expect(getCell(activeLayer(plate).grid, 0, 0).char).toBe("o");
+  });
+
+  it("hides every layer, not just the active one", () => {
+    const plate = masked();
+    const upper = createLayer(plate.width, plate.height, "Layer 2");
+    setCell(upper.grid, 7, 4, { char: "x", fg: 1, bg: 2 });
+    plate.layers.push(upper);
+    expect(getCell(compositePlate(plate), 7, 4).char).toBe(EMPTY);
+  });
+
+  it("leaves the border line to the art when no rule is drawn", () => {
+    const plate = masked();
+    plate.frame.border = BORDER_NONE_ID;
+    const out = compositePlate(plate);
+    expect(getCell(out, 0, 0).char).toBe(EMPTY);
+    expect(getCell(out, 1, 1).char).toBe("b");
+  });
+
+  it("hides a wide glyph whole when its tail reaches the border", () => {
+    const plate = smallPlate();
+    plate.frame.masked = true;
+    const lower = createLayer(plate.width, plate.height, "Under");
+    setCell(lower.grid, 5, 2, { char: "z", fg: 1, bg: COLOR_INHERIT });
+    plate.layers.unshift(lower);
+    // Anchored inside, at x=5, with its tail on the right border column.
+    setCell(activeLayer(plate).grid, 5, 2, { char: "漢", fg: 1, bg: COLOR_INHERIT });
+    // What was under its head shows instead of half of it.
+    expect(dump(compositePlate(plate))[2]).toBe(".│...z│.");
+  });
+
+  it("hides a wide glyph whole when its head is on the border", () => {
+    const plate = smallPlate();
+    plate.frame.masked = true;
+    setCell(activeLayer(plate).grid, 1, 2, { char: "漢", fg: 1, bg: COLOR_INHERIT });
+    expect(dump(compositePlate(plate))[2]).toBe(".│....│.");
   });
 });
 

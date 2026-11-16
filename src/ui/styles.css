@@ -593,6 +593,13 @@ textarea {
   resize: vertical;
 }
 
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background: var(--chrome);
+  color: var(--text-disabled);
+}
+
 input[type="checkbox"] {
   margin: 0 4px 0 0;
   vertical-align: -1px;
@@ -632,6 +639,24 @@ legend {
 /* A group box in a panel, after the rows or the group box before it. */
 .panel-body > * + fieldset {
   margin-top: 4px;
+}
+
+/*
+ * The settings under the frame's switch: a fieldset for the one thing only
+ * a fieldset does -- disabling every control in it at once -- and none of
+ * the box. Disabled, the labels grey out with the controls.
+ */
+.frame-settings {
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  min-inline-size: 0;
+}
+
+.frame-settings:disabled {
+  color: var(--text-disabled);
+  text-shadow: 1px 1px 0 var(--chrome-light);
 }
 
 /* --- panels ------------------------------------------------------------ */
@@ -2281,6 +2306,11 @@ button:disabled .hotkey-key {
 
 .muted {
   color: var(--text-secondary);
+}
+
+/* A unit beside a disabled field greys out with it. */
+.frame-settings:disabled .muted {
+  color: inherit;
 }
 
 .mono {

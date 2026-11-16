@@ -52,7 +52,7 @@ describe("gridToText", () => {
 
   it("includes the border and caption from a composited plate", () => {
     const plate = createPlate(8, 5);
-    plate.border.inset = { x: 1, y: 1 };
+    plate.frame.inset = { x: 1, y: 1 };
     plate.caption.text = "I";
     expect(plateToText(plate)).toBe("\n ┌────┐\n │    │\n └────┘\n   I");
   });
@@ -225,14 +225,14 @@ describe("gridToAnsi", () => {
 describe("plate export", () => {
   it("exports the flattened art, not just the active layer", () => {
     const plate = createPlate(4, 1);
-    plate.border.styleId = BORDER_NONE_ID;
+    plate.frame.border = BORDER_NONE_ID;
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
     expect(plateToText(plate)).toBe("a");
   });
 
   it("bakes the plate's own palette, not the theme it started as", () => {
     const plate = createPlate(1, 1);
-    plate.border.styleId = BORDER_NONE_ID;
+    plate.frame.border = BORDER_NONE_ID;
     plate.palette = plate.palette.map((color, slot) => (slot === 1 ? "#102030" : color));
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 1 });
     expect(plateToAnsi(plate, { truecolor: true })).toBe(
