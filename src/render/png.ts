@@ -84,7 +84,6 @@ function renderGridToCanvas(
       selection: null,
       cursor: null,
       blinkLit,
-      guideRect: null,
       showGrid: false,
       showCanvasEdge: false,
       backdrop: null,

@@ -129,7 +129,6 @@ function scene(grid: Grid, overrides: Partial<RenderScene> = {}): RenderScene {
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     selection: null,
     cursor: null,
-    guideRect: null,
     showGrid: false,
     showCanvasEdge: false,
     backdrop: null,
@@ -474,15 +473,6 @@ describe("renderScene chrome", () => {
     expect(edge!.args).toEqual([0.5, 0.5, 40, 20]);
   });
 
-  it("draws a dashed guide rectangle", () => {
-    const recorder = render(createGrid(8, 6), {
-      guideRect: { x: 1, y: 1, width: 6, height: 4 },
-    });
-    const guide = recorder.ops("strokeRect").find((c) => c.style === CHROME.guide);
-    // Through the middles of the border's cells, where its rule would run.
-    expect(guide!.args).toEqual([15.5, 15.5, 50, 30]);
-  });
-
   it("divides the area into thirds across and down", () => {
     const area = { x: 1, y: 0, width: 6, height: 6 };
     const recorder = render(createGrid(8, 6), { thirds: { area, reach: area } });
@@ -503,12 +493,11 @@ describe("renderScene chrome", () => {
     expect(first.args[0]).toBe(Math.round(40 / 3) + 0.5);
   });
 
-  it("runs the thirds out to the border's outline, through its cells' middles", () => {
+  it("runs the thirds out to the border, through its cells' middles", () => {
     // A border at the sheet's edge: the thirds are of the inside, and the
-    // lines carry on into the border cells as far as the outline.
+    // lines carry on into the border cells as far as its rule.
     const border = { x: 0, y: 0, width: 8, height: 5 };
     const recorder = render(createGrid(8, 5), {
-      guideRect: border,
       thirds: { area: { x: 1, y: 1, width: 6, height: 3 }, reach: border },
     });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
@@ -525,10 +514,6 @@ describe("renderScene chrome", () => {
       [50.5, 45.5],
       [75.5, 30.5],
     ]);
-
-    // And that is exactly where the outline is.
-    const [x, y, w, h] = recorder.ops("strokeRect").find((c) => c.style === CHROME.guide)!.args;
-    expect([x, y, x! + w!, y! + h!]).toEqual([5.5, 5.5, 75.5, 45.5]);
   });
 
   it("draws no thirds unless asked", () => {

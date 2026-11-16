@@ -6,6 +6,10 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Guides are just the thirds.** The dashed outline that stood in for
+  the border when its rule was set to None is gone; _Guides_ now draws
+  only the thirds. The thirds still run out to the middle of the border's
+  cells, so they meet its rule where there is one.
 - **Blink and reverse.** Two more style switches, under the four, on
   Cmd+Shift+B and Cmd+Shift+V, written and read as SGR 5 and 7. Reverse
   fills the cell with its ink and cuts the glyph out in its background,

@@ -106,7 +106,6 @@ export function renderThumbnail(
       selection: null,
       cursor: null,
       blinkLit: input.blinkLit ?? true,
-      guideRect: null,
       showGrid: false,
       showCanvasEdge: false,
       backdrop: null,

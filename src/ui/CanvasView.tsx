@@ -4,7 +4,7 @@ import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
-import { hasBorder, plateTheme } from "@/core/plate";
+import { plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
@@ -222,13 +222,11 @@ export function CanvasView(): React.ReactElement {
 
     const metrics = measureCell(plate.font, ctx);
     const theme = plateTheme(plate);
-    // The outline stands in for the rule wherever a frame has no rule
-    // drawn: its border is set to none.
     const frame = plate.frame.enabled ? store.borderRect() : null;
-    const guide = prefs.showGuides && !hasBorder(plate) ? frame : null;
     // The thirds are of where the art goes: inside the border, rule or no
     // rule, or the whole sheet when there is no frame or no room for one.
-    // The lines run on out to the border's outline, so they meet it.
+    // The lines run on out to the middle of the border, so they meet its
+    // rule.
     const inside = frame ? borderInterior(frame) : null;
     const sheet = { x: 0, y: 0, width: plate.width, height: plate.height };
     const thirds = !prefs.showGuides
@@ -254,7 +252,6 @@ export function CanvasView(): React.ReactElement {
         cursorStyle: prefs.cursorStyle,
         cursorVisible: cursorOnRef.current,
         blinkLit: blinkLitRef.current,
-        guideRect: guide,
         thirds,
         showGrid: prefs.showGrid,
         showCanvasEdge: true,

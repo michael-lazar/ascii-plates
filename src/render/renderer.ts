@@ -80,13 +80,11 @@ export interface RenderScene {
    * still picture of the plate wants.
    */
   blinkLit?: boolean;
-  /** Dashed guide showing where the border sits; drawn when the border is off. */
-  guideRect: Rect | null;
   /**
    * Dashed guides dividing `area` into thirds, across and down, for
    * placing things by the rule of thirds. Each line runs the full width or
-   * height of `reach`, which holds the area, so it can meet an outline
-   * drawn round it. Left out, there are none.
+   * height of `reach`, which holds the area, so it can meet the border's
+   * rule. Left out, there are none.
    */
   thirds?: { area: Rect; reach: Rect } | null;
   showGrid: boolean;
@@ -175,7 +173,7 @@ export const CHROME = {
    * Loud while the Spline tool is in hand, because then the guide is the
    * thing being worked on; quiet under every other tool, because then it
    * is a line to draw along and anything more insistent than that is in
-   * the way of the drawing. The quiet one is the border guide's own grey:
+   * the way of the drawing. The quiet one is the thirds' own grey:
    * the two marks mean the same sort of thing, and a second grey would be
    * a distinction without one.
    *
@@ -305,7 +303,6 @@ export function renderScene(
   }
 
   if (scene.thirds) drawThirds(ctx, scene.thirds.area, scene.thirds.reach, geom);
-  if (scene.guideRect) drawGuide(ctx, scene.guideRect, geom);
   if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
   if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, geom);
@@ -757,24 +754,11 @@ function midline(
 }
 
 /**
- * Dashed outline showing where the border sits when it is not drawn:
- * through the middles of its cells, where the rule itself would run.
- */
-function drawGuide(ctx: Canvas2D, rect: Rect, geom: CellGeometry): void {
-  const { left, top, right, bottom } = midline(rect, geom);
-  ctx.strokeStyle = CHROME.guide;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([3, 3]);
-  ctx.strokeRect(left, top, right - left, bottom - top);
-  ctx.setLineDash([]);
-}
-
-/**
  * Lines a third and two thirds of the way across the area and down it.
  * They fall where the thirds do, not on the nearest cell edge: the point
  * is to see where the third is, and a cell either side of it can then be
  * chosen by eye. They end on the middles of `reach`'s outer cells, so they
- * meet the border's outline, or its rule, exactly.
+ * meet the border's rule exactly, where there is one.
  */
 function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry): void {
   const { left, top, right, bottom } = midline(reach, geom);

@@ -248,8 +248,7 @@ deleting or changing a theme never recolors it.
 of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition
 guides: dashed lines a third and two thirds of the way across and down the
 space inside the border (or the whole canvas, with the frame off), for
-composing by the rule of thirds, and a dashed outline of the border itself
-when the frame's border is set to None. _Reference image_
+composing by the rule of thirds. _Reference image_
 shows the image being traced. _Preview_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. The grid and the guides start off. The View
