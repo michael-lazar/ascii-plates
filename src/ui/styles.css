@@ -60,6 +60,11 @@
   /* What a panel lays out in, whether it is in the sidebar or loose. */
   --panel-width: 268px;
   /*
+   * The panel column: the panel, the gutter its scrollbar is reserved in,
+   * the column's own padding, and the rule. See .sidebar.
+   */
+  --sidebar-width: calc(var(--panel-width) + var(--scrollbar) + 4px + 1px);
+  /*
    * The drag mark, across and down: a dark core between two light edges,
    * four pixels in all. See "the drag mark" below.
    */
@@ -272,7 +277,7 @@ body {
   grid-area: sidebar;
   display: flex;
   flex-direction: column;
-  width: calc(var(--panel-width) + var(--scrollbar) + 4px + 1px);
+  width: var(--sidebar-width);
   min-height: 0;
   padding: 2px;
   gap: 2px;
@@ -363,6 +368,24 @@ body {
   font-weight: 700;
 }
 
+/*
+ * Every tool's name in the one grid cell, only the live one shown: the
+ * cell is as wide as the longest name, so the segments after it do not
+ * jump left and right as tools change.
+ */
+.tool-options-name-text {
+  display: grid;
+}
+
+.tool-options-name-text > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.tool-options-name-text > .is-current {
+  visibility: visible;
+}
+
 .tool-options-icon {
   display: flex;
 }
@@ -412,6 +435,19 @@ body {
 .tool-options-spacer {
   flex: 1 1 0;
   min-width: 8px;
+}
+
+/*
+ * Room over the panel column, after the commands, so they end above the
+ * canvas's right-hand edge rather than out over the panels. It is the one
+ * thing on the bar that gives way, and only when the window is too narrow
+ * for the bar otherwise: then the commands slide over the column rather
+ * than off the end.
+ */
+.tool-options::after {
+  content: "";
+  flex: 0 1 var(--sidebar-width);
+  min-width: 0;
 }
 
 /*
@@ -575,6 +611,11 @@ body {
   height: var(--control-height);
   min-height: 0;
   padding: 0 2px;
+}
+
+/* Wide enough for the widest level, 1200%, so it never changes width. */
+.tool-options-zoom {
+  width: 72px;
 }
 
 /* The reference image's opacity: a slider, and the number beside it. */

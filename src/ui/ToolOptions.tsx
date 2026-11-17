@@ -380,10 +380,6 @@ function nibLabel(nib: Nib): string {
   return nib.width === 1 && nib.height === 1 ? across : `${across}, ${NIB_SHAPE_NAMES[nib.shape]}`;
 }
 
-function toolName(tool: ToolId): string {
-  return TOOLS.find((def) => def.id === tool)?.name ?? "";
-}
-
 /** A rule between two zones, in the chrome's own groove. */
 function Separator(): React.ReactElement {
   return <span className="tool-options-rule" aria-hidden="true" />;
@@ -802,7 +798,7 @@ export function ToolOptions(): React.ReactElement {
       </Caption>,
       <select
         key="zoom"
-        className="tool-options-select"
+        className="tool-options-select tool-options-zoom"
         aria-labelledby="zoom-label"
         title={`Zoom level (${ACCEL}+= and ${ACCEL}+- step it)`}
         value={String(zoom)}
@@ -838,7 +834,23 @@ export function ToolOptions(): React.ReactElement {
         <span className="tool-options-icon" aria-hidden="true">
           {TOOL_ICON[tool]}
         </span>
-        {toolName(tool)}
+        {/*
+         * Every name, stacked in one cell with all but the live one hidden,
+         * so the box is as wide as the longest and what follows it stays
+         * put when the tool changes. Measured rather than set, so it holds
+         * in whatever font the system draws the chrome in.
+         */}
+        <span className="tool-options-name-text">
+          {TOOLS.map((def) => (
+            <span
+              key={def.id}
+              className={def.id === tool ? "is-current" : undefined}
+              aria-hidden={def.id === tool ? undefined : true}
+            >
+              {def.name}
+            </span>
+          ))}
+        </span>
       </span>
 
       {zones.map(([name, zone]) => (

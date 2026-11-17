@@ -73,7 +73,7 @@ async function exportPng(name: string): Promise<Buffer> {
 test.describe("splines", () => {
   test("is a tool you can pick up", async () => {
     await pickSpline();
-    await expect(instance.window.locator(".tool-options-name")).toContainText("Spline");
+    await expect(instance.window.locator(".tool-options-name .is-current")).toHaveText("Spline");
     expect(instance.errors).toEqual([]);
   });
 

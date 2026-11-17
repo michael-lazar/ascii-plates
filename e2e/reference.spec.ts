@@ -80,7 +80,7 @@ test.describe("the reference image", () => {
     const before = await middlePixel();
     await dropPicture();
 
-    await expect(instance.window.locator(".tool-options-name")).toContainText("Reference");
+    await expect(instance.window.locator(".tool-options-name .is-current")).toHaveText("Reference");
     await expect(instance.window.locator(".statusbar")).toContainText("red.png");
     await expect(instance.window.getByRole("slider", { name: "Opacity" })).toHaveValue("40");
 

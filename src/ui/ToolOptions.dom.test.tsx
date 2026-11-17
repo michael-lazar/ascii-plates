@@ -33,15 +33,27 @@ describe("ToolOptions", () => {
   it("names the live tool, whether or not it has any options", () => {
     const { store } = renderUI(<ToolOptions />);
 
+    const shown = () => document.querySelector(".tool-options-name .is-current")?.textContent;
+
     store.setTool("brush");
-    expect(screen.getByText("Brush")).toBeInTheDocument();
+    expect(shown()).toBe("Brush");
 
     // The dropper has nothing but what it picks up, and still says what
     // it is: the bar is one height always, so the canvas below it never
     // moves.
     store.setTool("dropper");
-    expect(screen.getByText("Dropper")).toBeInTheDocument();
+    expect(shown()).toBe("Dropper");
     expect(segments()).toEqual(["affects-label"]);
+  });
+
+  it("keeps the name's box one width, so nothing after it moves when the tool changes", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("pan");
+    const names = document.querySelectorAll(".tool-options-name-text > span");
+    // Every name is there to size the box; only the live one is read out.
+    expect([...names].map((n) => n.textContent)).toEqual(TOOLS.map((def) => def.name));
+    const heard = [...names].filter((n) => n.getAttribute("aria-hidden") !== "true");
+    expect(heard.map((n) => n.textContent)).toEqual(["Pan"]);
   });
 
   describe("writes", () => {
