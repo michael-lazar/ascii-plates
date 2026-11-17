@@ -192,6 +192,17 @@ export function moveCropFrame(
   return proportional && isCorner(grip) ? keepProportion(rect, origin, grip) : rect;
 }
 
+/**
+ * The frame at a typed size, its top-left corner where it was.
+ *
+ * Typing a size has to grow from somewhere, and the top-left is what the
+ * Document panel's size fields and the Canvas Size dialog anchor at too.
+ * The handles are there for anything else.
+ */
+export function resizeCropFrame(rect: Rect, width: number, height: number): Rect {
+  return clampFrame({ x: rect.x, y: rect.y, width, height });
+}
+
 /** The four two-letter grips, which are the ones that move both axes. */
 function isCorner(grip: CropGrip): grip is CropHandle {
   return grip.length === 2;

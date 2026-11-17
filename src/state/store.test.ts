@@ -834,3 +834,52 @@ describe("ambiguous width", () => {
     expect(store.getState().plate.font.ambiguousWidth).toBe(1);
   });
 });
+
+describe("cell parts", () => {
+  it("keeps each tool's parts apart", () => {
+    const store = setup();
+    store.setApply({ char: false });
+    expect(store.getState().eraseApply).toEqual({ char: true, fg: true, bg: true });
+    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true });
+
+    store.setEraseApply({ fg: false });
+    store.setPickApply({ bg: false });
+    expect(store.getState().apply).toEqual({ char: false, fg: true, bg: true });
+    expect(store.getState().eraseApply).toEqual({ char: true, fg: false, bg: true });
+    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: false });
+  });
+
+  it("refuses to turn the last part off, in every set", () => {
+    const store = setup();
+    store.setEraseApply({ char: false, fg: false });
+    store.setEraseApply({ bg: false });
+    expect(store.getState().eraseApply).toEqual({ char: false, fg: false, bg: true });
+    store.setPickApply({ char: false, fg: false, bg: false });
+    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true });
+  });
+});
+
+describe("the crop size", () => {
+  it("resizes the frame from its top-left corner", () => {
+    const store = setup(8, 4);
+    store.setTool("crop");
+    store.set({ crop: { x: 2, y: 1, width: 3, height: 2 } });
+    store.setCropSize(10, 6);
+    expect(store.getState().crop).toEqual({ x: 2, y: 1, width: 10, height: 6 });
+  });
+
+  it("keeps the size inside what a canvas can be", () => {
+    const store = setup(8, 4);
+    store.setTool("crop");
+    store.setCropSize(0, 0);
+    const crop = store.getState().crop!;
+    expect(crop.width).toBeGreaterThanOrEqual(1);
+    expect(crop.height).toBeGreaterThanOrEqual(1);
+  });
+
+  it("does nothing without a crop frame", () => {
+    const store = setup();
+    store.setCropSize(3, 3);
+    expect(store.getState().crop).toBeNull();
+  });
+});

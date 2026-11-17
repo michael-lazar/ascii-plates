@@ -22,7 +22,7 @@ import {
 import type { History } from "@/core/history";
 import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
-import type { PasteMode, RunPhase } from "@/core/paint";
+import type { FillMatch, PasteMode, RunPhase } from "@/core/paint";
 import type { Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
@@ -539,6 +539,20 @@ export interface EditorState {
   /** The block a stroke is drawn with, and which of its cells it covers. */
   nib: Nib;
   apply: ApplyFlags;
+  /**
+   * Which parts of a cell the Erase tool clears.
+   *
+   * Kept apart from `apply` on purpose: turning the character off to
+   * recolour with the brush must not quietly change what the eraser
+   * takes away.
+   */
+  eraseApply: ApplyFlags;
+  /** Which parts of a cell the Dropper picks up. Its own, for the same reason. */
+  pickApply: ApplyFlags;
+  /** Whether Fill spreads only through touching cells, or across the layer. */
+  fillContiguous: boolean;
+  /** What Fill counts as the same cell as the one clicked. */
+  fillMatch: FillMatch;
   selection: Selection | null;
   /** Cells lifted by a move and not yet set down, or null when none are. */
   floating: Floating | null;

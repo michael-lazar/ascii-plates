@@ -34,6 +34,36 @@ export const ERASED: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT 
 /** How a stamped grid combines with what is already on the layer. */
 export type PasteMode = "over" | "transparent" | "under";
 
+/**
+ * Which of a cell's three parts an operation touches.
+ *
+ * The same shape as the editor's apply flags, declared here so the paint
+ * layer does not reach up into the state for it: erasing part of a cell
+ * and matching on part of one are both questions about these three.
+ */
+export interface CellParts {
+  char: boolean;
+  fg: boolean;
+  bg: boolean;
+}
+
+/**
+ * What Fill counts as the same cell as the one clicked.
+ *
+ * The whole cell is what it has always done. The others let a fill reach
+ * across art that differs in a part nobody is asking about: every red
+ * cell whatever its character, or every `#` whatever its colour.
+ */
+export type FillMatch = "cell" | "char" | "colors" | "fg" | "bg";
+
+export interface FillOptions {
+  /** Spread only through touching cells, rather than across the layer. */
+  contiguous: boolean;
+  match: FillMatch;
+}
+
+export const DEFAULT_FILL: FillOptions = { contiguous: true, match: "cell" };
+
 export interface PaintContext {
   plate: Plate;
   layerId: LayerId;
@@ -89,6 +119,38 @@ export function eraseCell(tx: Transaction, ctx: PaintContext, x: number, y: numb
     return false;
   }
   return tx.setCell(ctx.layerId, ax, y, ERASED);
+}
+
+/**
+ * Erase some of a cell's parts and keep the rest.
+ *
+ * The character goes with its style, because a style is how a character
+ * is written and means nothing without one; a colour goes back to
+ * inherit, which is what an erased cell holds. All three at once is a
+ * whole erase, and takes the same path one always has.
+ */
+export function eraseCellParts(
+  tx: Transaction,
+  ctx: PaintContext,
+  x: number,
+  y: number,
+  parts: CellParts,
+): boolean {
+  if (parts.char && parts.fg && parts.bg) return eraseCell(tx, ctx, x, y);
+  const layer = findLayer(ctx.plate, ctx.layerId);
+  if (!layer) return false;
+  const ax = anchorX(layer.grid, x, y);
+  if (!canPaint(ctx, ax, y)) return false;
+
+  const current = getCell(layer.grid, ax, y);
+  const next: Cell = {
+    char: parts.char ? EMPTY : current.char,
+    fg: parts.fg ? COLOR_INHERIT : current.fg,
+    bg: parts.bg ? COLOR_INHERIT : current.bg,
+    style: parts.char ? STYLE_NONE : styleOf(current),
+  };
+  if (sameCell(current, next)) return false;
+  return tx.setCell(ctx.layerId, ax, y, next);
 }
 
 /**
@@ -256,8 +318,25 @@ function sameCell(a: Cell, b: Cell): boolean {
   return a.char === b.char && a.fg === b.fg && a.bg === b.bg && styleOf(a) === styleOf(b);
 }
 
+/** Whether two cells are the same in the parts a fill is matching on. */
+function matches(match: FillMatch, a: Cell, b: Cell): boolean {
+  switch (match) {
+    case "cell":
+      return sameCell(a, b);
+    case "char":
+      return a.char === b.char;
+    case "colors":
+      return a.fg === b.fg && a.bg === b.bg;
+    case "fg":
+      return a.fg === b.fg;
+    case "bg":
+      return a.bg === b.bg;
+  }
+}
+
 /**
- * The contiguous run of cells identical to the one at (x, y).
+ * The cells that match the one at (x, y): the touching run of them, or
+ * every one on the layer when the fill is not contiguous.
  * Returned as a list of positions in row-major order.
  */
 function fillRegion(
@@ -265,12 +344,24 @@ function fillRegion(
   grid: Grid,
   x: number,
   y: number,
+  options: FillOptions,
 ): Array<{ x: number; y: number }> {
   const target = getCell(grid, x, y);
+  const found: number[] = [];
+  const wanted = (px: number, py: number) =>
+    canPaint(ctx, px, py) && matches(options.match, getCell(grid, px, py), target);
+
+  if (!options.contiguous) {
+    for (let py = 0; py < grid.height; py++) {
+      for (let px = 0; px < grid.width; px++) {
+        if (wanted(px, py)) found.push(py * grid.width + px);
+      }
+    }
+    return found.map((index) => ({ x: index % grid.width, y: Math.floor(index / grid.width) }));
+  }
+
   const seen = new Uint8Array(grid.width * grid.height);
   const stack: number[] = [y * grid.width + x];
-  const found: number[] = [];
-
   while (stack.length > 0) {
     const index = stack.pop()!;
     if (seen[index] !== 0) continue;
@@ -278,8 +369,7 @@ function fillRegion(
 
     const px = index % grid.width;
     const py = (index - px) / grid.width;
-    if (!canPaint(ctx, px, py)) continue;
-    if (!sameCell(getCell(grid, px, py), target)) continue;
+    if (!wanted(px, py)) continue;
 
     found.push(index);
     if (px > 0) stack.push(index - 1);
@@ -308,7 +398,7 @@ function fillWide(
   ctx: PaintContext,
   region: ReadonlyArray<{ x: number; y: number }>,
   anchorColumn: number,
-  cell: Cell,
+  cellFor: (x: number, y: number) => Cell,
 ): number {
   const inRegion = new Set(region.map((p) => `${p.x},${p.y}`));
   let painted = 0;
@@ -316,31 +406,45 @@ function fillWide(
   for (const p of region) {
     if (Math.abs((p.x - anchorColumn) % 2) !== 0) continue;
     if (!inRegion.has(`${p.x + 1},${p.y}`)) continue;
-    if (paintCell(tx, ctx, p.x, p.y, cell)) painted++;
+    if (paintCell(tx, ctx, p.x, p.y, cellFor(p.x, p.y))) painted++;
   }
   return painted;
 }
 
 /**
- * Flood fill the contiguous run of identical cells containing (x, y).
+ * Fill the cells that match the one at (x, y) -- by default the touching
+ * run of identical ones.
  *
  * Matching is against the active layer's own cells, not the composite, so
  * fill replaces what you can actually edit.
+ *
+ * `fill` is either the cell to write or a way of composing one from what
+ * is there. A fill matching on part of a cell reaches cells that differ
+ * in the other parts, and a brush that only recolours must keep each of
+ * those as it was rather than copy the clicked one over all of them.
  */
 export function floodFill(
   tx: Transaction,
   ctx: PaintContext,
   x: number,
   y: number,
-  cell: Cell,
+  fill: Cell | ((existing: Cell) => Cell),
+  options: FillOptions = DEFAULT_FILL,
 ): number {
   const layer = findLayer(ctx.plate, ctx.layerId);
   if (!layer || !canPaint(ctx, x, y)) return 0;
-  if (sameCell(getCell(layer.grid, x, y), cell)) return 0;
+  const grid = layer.grid;
+  const compose = typeof fill === "function" ? fill : () => fill;
+  const target = getCell(grid, x, y);
+  const cell = compose(target);
+  // Only a whole-cell match can promise every cell reached is the clicked
+  // one; under any other, the rest may still have something to change.
+  if (options.match === "cell" && sameCell(target, cell)) return 0;
 
-  const region = fillRegion(ctx, layer.grid, x, y);
-  if (cellWidth(cell.char) === 2) return fillWide(tx, ctx, region, x, cell);
-  return paintRun(tx, ctx, region, () => cell);
+  const region = fillRegion(ctx, grid, x, y, options);
+  const cellFor = (px: number, py: number) => compose(getCell(grid, px, py));
+  if (cellWidth(cell.char) === 2) return fillWide(tx, ctx, region, x, cellFor);
+  return paintRun(tx, ctx, region, cellFor);
 }
 
 /** Erase every selected cell on the layer. */

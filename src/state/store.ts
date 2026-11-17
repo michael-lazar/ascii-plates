@@ -19,7 +19,7 @@ import {
   normalizeHex,
   type Theme,
 } from "@/core/colors";
-import { fullFrame } from "@/core/crop";
+import { fullFrame, resizeCropFrame } from "@/core/crop";
 import {
   type Cell,
   type CellStyle,
@@ -63,8 +63,10 @@ import { clampNib, type Nib, nibFor, SINGLE_CELL, stepNib } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
+  DEFAULT_FILL,
   eraseCell,
   eraseSelection,
+  type FillMatch,
   type PaintContext,
   type PasteMode,
   paintCell,
@@ -165,6 +167,16 @@ function armedCrop(tool: ToolId, plate: Plate): Rect | null {
   return tool === "crop" ? fullFrame(plate.width, plate.height) : null;
 }
 
+/**
+ * A set of cell parts with a change applied, or null when the change
+ * would turn the last one off. Painting, erasing or picking up nothing is
+ * never what is wanted, so every set keeps at least one part on.
+ */
+function keepOnePart(flags: ApplyFlags, patch: Partial<ApplyFlags>): ApplyFlags | null {
+  const next = { ...flags, ...patch };
+  return next.char || next.fg || next.bg ? next : null;
+}
+
 /** The plate with a generic font named as `family`; any other font is kept. */
 function namedFont(plate: Plate, family: string): Plate {
   if (!isGenericFamily(plate.font.family)) return plate;
@@ -184,6 +196,10 @@ function initialState(prefs: Preferences, defaultFont: FontSpec = DEFAULT_FONT):
     shapeStyle: "outline",
     nib: SINGLE_CELL,
     apply: { char: true, fg: true, bg: true },
+    eraseApply: { char: true, fg: true, bg: true },
+    pickApply: { char: true, fg: true, bg: true },
+    fillContiguous: DEFAULT_FILL.contiguous,
+    fillMatch: DEFAULT_FILL.match,
     selection: null,
     floating: null,
     cursor: { x: 0, y: 0 },
@@ -702,10 +718,26 @@ export class EditorStore {
   }
 
   setApply(patch: Partial<ApplyFlags>): void {
-    const apply = { ...this.state.apply, ...patch };
-    // Painting nothing is never what is wanted; keep at least one channel on.
-    if (!apply.char && !apply.fg && !apply.bg) return;
-    this.set({ apply });
+    const apply = keepOnePart(this.state.apply, patch);
+    if (apply) this.set({ apply });
+  }
+
+  setEraseApply(patch: Partial<ApplyFlags>): void {
+    const eraseApply = keepOnePart(this.state.eraseApply, patch);
+    if (eraseApply) this.set({ eraseApply });
+  }
+
+  setPickApply(patch: Partial<ApplyFlags>): void {
+    const pickApply = keepOnePart(this.state.pickApply, patch);
+    if (pickApply) this.set({ pickApply });
+  }
+
+  setFillContiguous(fillContiguous: boolean): void {
+    this.set({ fillContiguous });
+  }
+
+  setFillMatch(fillMatch: FillMatch): void {
+    this.set({ fillMatch });
   }
 
   /**
@@ -1088,6 +1120,16 @@ export class EditorStore {
   resetCrop(): void {
     if (!this.state.crop) return;
     this.set({ crop: fullFrame(this.state.plate.width, this.state.plate.height) });
+  }
+
+  /**
+   * Set the crop frame to a size, keeping its top-left corner where it is.
+   * What the options bar's size fields do.
+   */
+  setCropSize(width: number, height: number): void {
+    const { crop } = this.state;
+    if (!crop) return;
+    this.set({ crop: resizeCropFrame(crop, width, height) });
   }
 
   /** Swap in a plate that may be a different size. */

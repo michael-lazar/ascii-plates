@@ -13,6 +13,7 @@ import { strokeCells } from "@/core/nib";
 import {
   EMPTY_PHASE,
   eraseCell,
+  eraseCellParts,
   floodFill,
   type PaintContext,
   paintCell,
@@ -181,7 +182,10 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
 
     case "fill": {
       const filled = store.edit("Fill", (tx, ctx) => {
-        floodFill(tx, ctx, cell.x, cell.y, store.brushCell(store.cellAt(cell.x, cell.y)));
+        floodFill(tx, ctx, cell.x, cell.y, (existing) => store.brushCell(existing), {
+          contiguous: state.fillContiguous,
+          match: state.fillMatch,
+        });
       });
       if (filled) store.noteBrushPlaced();
       return;
@@ -190,16 +194,19 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     case "dropper": {
       const picked = sampleCell(store.composited(), cell.x, cell.y);
       if (!picked) return;
-      if (picked.char !== EMPTY) {
+      // Only the parts the bar says to pick up: matching a colour should
+      // not cost the brush the character it is loaded with.
+      const picks = state.pickApply;
+      if (picks.char && picked.char !== EMPTY) {
         store.setBrushChar(picked.char);
         store.setBrushStyle(styleOf(picked));
       }
-      store.setBrushColor("fg", picked.fg);
-      store.setBrushColor("bg", picked.bg);
+      if (picks.fg) store.setBrushColor("fg", picked.fg);
+      if (picks.bg) store.setBrushColor("bg", picked.bg);
       // Foreground first, so it is the one that comes first when both
       // are new.
-      store.addSwatch(picked.fg);
-      store.addSwatch(picked.bg);
+      if (picks.fg) store.addSwatch(picked.fg);
+      if (picks.bg) store.addSwatch(picked.bg);
       return;
     }
 
@@ -799,7 +806,15 @@ function strokeBetween(
 ): RunPhase {
   const points = strokeCells(from, to, store.penNib());
   if (erasing) {
-    for (const p of points) eraseCell(tx, ctx, p.x, p.y);
+    // The Erase tool clears the parts its bar says to. A right-drag with
+    // a drawing tool is a quick erase and has no bar of its own to ask,
+    // so it takes the whole cell, as it always has.
+    const state = store.getState();
+    if (state.tool === "erase") {
+      for (const p of points) eraseCellParts(tx, ctx, p.x, p.y, state.eraseApply);
+    } else {
+      for (const p of points) eraseCell(tx, ctx, p.x, p.y);
+    }
     return phase;
   }
   const spots = runPositions(ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)), phase);

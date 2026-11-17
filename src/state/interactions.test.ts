@@ -124,6 +124,29 @@ describe("brush tool", () => {
     expect(store.getState().dirty).toBe(false);
   });
 
+  it("erases only the parts the Erase tool's Affects asks for", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setTool("erase");
+    store.setEraseApply({ char: false, fg: false });
+    drag(store, [0, 0], [2, 0]);
+    const grid = activeLayer(store.getState().plate).grid;
+    expect(row(store, 0)).toBe("aaa.....");
+    expect(getCell(grid, 1, 0)).toEqual({ char: "a", fg: 1, bg: COLOR_INHERIT });
+  });
+
+  it("keeps a right-drag erase whole, whatever the Erase tool is set to", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setEraseApply({ char: false, fg: false });
+    pointerDown(store, at(0, 0, { button: 2 }));
+    pointerMove(store, at(2, 0, { button: 2 }));
+    pointerUp(store, at(2, 0, { button: 2 }));
+    expect(row(store, 0)).toBe("........");
+  });
+
   it("joins cells across a fast drag so the stroke has no gaps", () => {
     const store = setup();
     store.setTool("brush");
@@ -693,6 +716,29 @@ describe("fill tool", () => {
     store.undo();
     expect(row(store, 0)).toBe("....");
   });
+
+  it("fills every matching cell on the layer when Contiguous is off", () => {
+    const store = setup(5, 1);
+    setCell(activeLayer(store.getState().plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+    store.setTool("fill");
+    store.setFillContiguous(false);
+    pointerDown(store, at(0, 0));
+    expect(row(store, 0)).toBe("aa#aa");
+  });
+
+  it("recolors by Match without copying the clicked character everywhere", () => {
+    const store = setup(3, 1);
+    const grid = activeLayer(store.getState().plate).grid;
+    setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
+    setCell(grid, 1, 0, { char: "x", fg: 9, bg: 2 });
+    setCell(grid, 2, 0, { char: "y", fg: 8, bg: 2 });
+    store.setTool("fill");
+    store.setApply({ char: false });
+    store.setFillMatch("fg");
+    pointerDown(store, at(0, 0));
+    expect(row(store, 0)).toBe("#xy");
+    expect([0, 1, 2].map((x) => getCell(grid, x, 0).fg)).toEqual([1, 1, 8]);
+  });
 });
 
 describe("dropper tool", () => {
@@ -723,6 +769,22 @@ describe("dropper tool", () => {
     pointerDown(store, at(2, 1));
     expect(store.getState().brush.char).toBe("a");
     expect(store.getState().brush.fg).toBe(COLOR_DEFAULT);
+  });
+
+  it("picks up only the parts Picks asks for", () => {
+    const store = setup();
+    // Both cells before the first sample: the composite is cached by
+    // revision, and a raw grid write does not bump it.
+    setCell(activeLayer(store.getState().plate).grid, 2, 1, { char: "z", fg: 6, bg: 7 });
+    setCell(activeLayer(store.getState().plate).grid, 3, 1, { char: "q", fg: 4, bg: 5 });
+    store.setTool("dropper");
+    store.setPickApply({ char: false });
+    pointerDown(store, at(2, 1));
+    expect(store.getState().brush).toEqual({ char: "a", fg: 6, bg: 7, style: 0 });
+
+    store.setPickApply({ char: true, fg: false, bg: false });
+    pointerDown(store, at(3, 1));
+    expect(store.getState().brush).toEqual({ char: "q", fg: 6, bg: 7, style: 0 });
   });
 
   it("reads the composite, so it picks up the border", () => {

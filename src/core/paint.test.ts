@@ -17,6 +17,7 @@ import {
   canPaint,
   copySelection,
   eraseCell,
+  eraseCellParts,
   eraseSelection,
   floodFill,
   type PaintContext,
@@ -129,6 +130,54 @@ describe("eraseCell", () => {
     const { plate, ctx, tx } = setup();
     paintCell(tx, ctx, 0, 0, INK);
     eraseCell(tx, ctx, 0, 0);
+    expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_INHERIT,
+      bg: COLOR_INHERIT,
+    });
+  });
+});
+
+describe("eraseCellParts", () => {
+  const BOLD_INK: Cell = { ...INK, style: STYLE_BOLD };
+
+  it("clears only the background, and keeps the character and its color", () => {
+    const { plate, ctx, tx } = setup();
+    paintCell(tx, ctx, 0, 0, BOLD_INK);
+    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: true })).toBe(true);
+    expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({
+      char: "a",
+      fg: 1,
+      bg: COLOR_INHERIT,
+      style: STYLE_BOLD,
+    });
+  });
+
+  it("takes the style with the character, and leaves the colors", () => {
+    const { plate, ctx, tx } = setup();
+    paintCell(tx, ctx, 0, 0, BOLD_INK);
+    eraseCellParts(tx, ctx, 0, 0, { char: true, fg: false, bg: false });
+    expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({ char: EMPTY, fg: 1, bg: 2 });
+  });
+
+  it("reports nothing erased when the parts asked for are already clear", () => {
+    const { ctx, tx } = setup();
+    paintCell(tx, ctx, 0, 0, { char: "a", fg: 1, bg: COLOR_INHERIT });
+    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: true })).toBe(false);
+  });
+
+  it("recolors a wide grapheme whole, from either half", () => {
+    const { plate, ctx, tx } = setup();
+    setCell(activeLayer(plate).grid, 1, 0, { char: "漢", fg: 1, bg: 2 });
+    eraseCellParts(tx, ctx, 2, 0, { char: false, fg: true, bg: false });
+    expect(row(plate, 0)).toBe(".漢>...");
+    expect(getCell(activeLayer(plate).grid, 1, 0).fg).toBe(COLOR_INHERIT);
+  });
+
+  it("is a whole erase when every part is asked for", () => {
+    const { plate, ctx, tx } = setup();
+    paintCell(tx, ctx, 0, 0, BOLD_INK);
+    eraseCellParts(tx, ctx, 0, 0, { char: true, fg: true, bg: true });
     expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({
       char: EMPTY,
       fg: COLOR_INHERIT,
@@ -330,6 +379,68 @@ describe("floodFill", () => {
 
       // Only one glyph fits in three columns without spilling out.
       expect(row(plate, 0)).toBe("漢>....");
+    });
+  });
+
+  describe("options", () => {
+    it("reaches every matching cell on the layer when not contiguous", () => {
+      const { plate, ctx, tx } = setup(5, 1);
+      setCell(activeLayer(plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false, match: "cell" })).toBe(4);
+      expect(row(plate, 0)).toBe("aa#aa");
+    });
+
+    it("matches on the character alone, whatever its colors", () => {
+      const { plate, ctx, tx } = setup(4, 1);
+      const grid = activeLayer(plate).grid;
+      setCell(grid, 0, 0, { char: "#", fg: 1, bg: 2 });
+      setCell(grid, 1, 0, { char: "#", fg: 5, bg: 6 });
+      setCell(grid, 2, 0, { char: "x", fg: 1, bg: 2 });
+      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: true, match: "char" })).toBe(2);
+      expect(row(plate, 0)).toBe("aax.");
+    });
+
+    it("matches on a color, across characters", () => {
+      const { plate, ctx, tx } = setup(4, 1);
+      const grid = activeLayer(plate).grid;
+      setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
+      setCell(grid, 1, 0, { char: "x", fg: 9, bg: 3 });
+      setCell(grid, 3, 0, { char: "y", fg: 9, bg: 2 });
+      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false, match: "fg" })).toBe(3);
+      expect(row(plate, 0)).toBe("aa.a");
+    });
+
+    it("tells the colors match apart from the single-color ones", () => {
+      const { plate, ctx, tx } = setup(3, 1);
+      const grid = activeLayer(plate).grid;
+      setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
+      setCell(grid, 1, 0, { char: "x", fg: 9, bg: 3 });
+      setCell(grid, 2, 0, { char: "y", fg: 9, bg: 2 });
+      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false, match: "colors" })).toBe(2);
+      expect(row(plate, 0)).toBe("axa");
+    });
+
+    it("composes each cell from what it was, so a recolor keeps every character", () => {
+      const { plate, ctx, tx } = setup(3, 1);
+      const grid = activeLayer(plate).grid;
+      setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
+      setCell(grid, 1, 0, { char: "x", fg: 9, bg: 2 });
+      setCell(grid, 2, 0, { char: "y", fg: 9, bg: 2 });
+      const recolor = (existing: Cell): Cell => ({ ...existing, fg: 4 });
+      floodFill(tx, ctx, 0, 0, recolor, { contiguous: true, match: "fg" });
+      expect(row(plate, 0)).toBe("#xy");
+      expect([0, 1, 2].map((x) => getCell(grid, x, 0).fg)).toEqual([4, 4, 4]);
+    });
+
+    it("still fills past a seed that already matches, under a partial match", () => {
+      const { plate, ctx, tx } = setup(3, 1);
+      const grid = activeLayer(plate).grid;
+      setCell(grid, 0, 0, INK);
+      setCell(grid, 1, 0, { char: "x", fg: 1, bg: 2 });
+      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: true, match: "colors" })).toBeGreaterThan(
+        0,
+      );
+      expect(row(plate, 0)).toBe("aa.");
     });
   });
 });
