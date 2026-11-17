@@ -2305,7 +2305,8 @@ input.color-number {
   padding-right: 3px;
 }
 
-.hotkey-edit-button[aria-expanded="true"] {
+.hotkey-edit-button[aria-expanded="true"],
+.hotkey-edit-button:active:not(:disabled) {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
   padding: 3px 2px 1px 9px;
@@ -2331,8 +2332,15 @@ input.color-number {
   padding: 1px;
 }
 
-.hotkey[aria-pressed="true"] {
-  padding: 1px;
+/*
+ * Pressed, and while the mouse is down: sunk a pixel, the same size. The
+ * chrome's own pressed padding is far wider than this button's at rest,
+ * and on a row of flexed keys that grew the one being clicked and squeezed
+ * its neighbours, and back on release.
+ */
+.hotkey[aria-pressed="true"],
+.hotkey:active:not(:disabled) {
+  padding: 2px 0 0 2px;
 }
 
 .hotkey-glyph {

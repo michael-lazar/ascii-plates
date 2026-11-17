@@ -9,8 +9,6 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
-- File -> New clears without asking to save changes
-  - We should be able to have multiple windows open at once
 
 ## Parked
 
@@ -20,4 +18,6 @@ This application is alpha level! You can break compatability without migrations.
 - Do a sweep over the web build
 - Work on app icon / .plate icon
 - Work on title
+- autosave and crash recovery (row 7).
 - Default preferences - use frame, font, palette, etc.
+  - "defaults" versus app settings like cursor style

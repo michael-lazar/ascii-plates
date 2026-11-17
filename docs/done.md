@@ -6,6 +6,14 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **F-keys that hold their size.** The chrome's pressed padding is far
+  wider than an F-key's one pixel at rest, so a key grew by ten pixels
+  under the mouse and squeezed its neighbours; the hotkey set's edit
+  button grew by five. Held down, an F-key now sinks a pixel within its
+  own size, and the edit button takes the padding it has with its menu
+  open. An end-to-end test forces every button on screen into `:active`
+  and fails if any changes size, since this had already slipped through
+  once on the options bar.
 - **Preferences and the clipboard between windows.** Every window wrote
   its whole copy of the preferences, so a theme saved in one was wiped
   out the next time another changed so much as the grid. Preferences are
