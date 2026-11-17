@@ -6,6 +6,23 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A window per document.** The main process kept one window and one
+  set of globals for it; it now keeps a record per window -- its document,
+  whether it is still the empty one it opened with, its menu switches and
+  where its close stands -- keyed by the page's id, which is what IPC
+  arrives with. New opens a window. Open, Open Recent, Finder and a drop
+  on a window open the file in the current window only when that holds an
+  untouched Untitled document, and otherwise in a new one, so a file never
+  lands on work; a file already open brings its window forward. All of
+  them end in the main process: the keyboard shortcuts reach the page
+  before the menu, so the page asks the host rather than acting itself.
+  The one menu shows the window in front and is rebuilt when another
+  comes forward. Empty windows are Untitled, Untitled 2 and on, named
+  before the page first renders so the title never flickers. New windows
+  cascade from the current one. Quitting asks each window with unsaved
+  work in turn and carries on after each answer; Cancel stops it, which
+  also fixes ⌘Q leaving the app running with no window. Preferences are
+  still shared whole between windows, and that is the next phase.
 - **Asking before unsaved changes are replaced.** New, Open, Open
   Recent, a Finder double-click, a drop on the window and Revert to
   Saved used to replace the document without a word, and its undo

@@ -5,12 +5,18 @@
  * adds -- real file dialogs, a native menu, Finder integration, the
  * proxy icon and the unsaved-changes alert -- lives here and reaches the
  * renderer only through the narrow bridge in preload.ts.
+ *
+ * Each document has a window of its own. Every window is its own renderer
+ * with its own store, so what a document is lives there; what lives here
+ * is which window is which, and the questions that belong to a window
+ * rather than a page: closing it, quitting, and where a file opens.
  */
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   app,
+  type BaseWindow,
   BrowserWindow,
   dialog,
   ipcMain,
@@ -18,7 +24,7 @@ import {
   type MenuItemConstructorOptions,
   shell,
 } from "electron";
-import { CHANNELS } from "./channels";
+import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import { loadWindowState, trackWindowState } from "./windowState";
 
@@ -26,7 +32,7 @@ const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
 /** The same name the renderer's About shows. */
-const APP_NAME = "『\u2009🎨\u2009Ascii Plates\u2009』";
+const APP_NAME = "『 🎨 Ascii Plates 』";
 
 /**
  * Run without putting a window on screen.
@@ -44,36 +50,127 @@ const TEXT_FILTERS = [
   { name: "All Files", extensions: ["*"] },
 ];
 
-/** What the renderer last told us about the open document. */
+/** How far each new window sits down and right of the one before it. */
+const CASCADE = 22;
+
+/** What a renderer last told us about its document. */
 interface DocumentState {
   fileName: string;
   filePath: string | null;
   dirty: boolean;
 }
 
-let mainWindow: BrowserWindow | null = null;
-let documentState: DocumentState = { fileName: "Untitled", filePath: null, dirty: false };
+/** A file read from disk, on its way to a window. */
+interface OpenedFile {
+  path: string;
+  contents: string;
+}
 
-/** Set once the user has answered the unsaved-changes alert with Don't Save. */
-let forceClose = false;
-/** Set when the alert's Save button was chosen and the close is waiting on it. */
-let closeAfterSave = false;
+/** One window, and what the main process has to know about it. */
+interface DocumentWindow {
+  window: BrowserWindow;
+  /**
+   * The document as the renderer last reported it. Until it has, what it
+   * was opened with: its Untitled name, or the file handed to it.
+   */
+  document: DocumentState;
+  /**
+   * True while the window holds the empty document it opened with: never
+   * edited, saved or given a file. Open puts a file in a window like this
+   * rather than leaving it empty beside a new one.
+   */
+  blank: boolean;
+  /** A file to hand over once the page has loaded. */
+  pending: OpenedFile | null;
+  /** The menu's switches as this window has them. */
+  menuState: MenuState;
+  /** Set once the unsaved-changes alert has been answered Don't Save. */
+  forceClose: boolean;
+  /** Set when the alert's Save was chosen and the close is waiting on it. */
+  closeAfterSave: boolean;
+}
 
-/** Files handed to us before a window existed to open them in. */
+/** Every open window, by its page's id, which is what IPC arrives with. */
+const windows = new Map<number, DocumentWindow>();
+
+/**
+ * The window last in front. Commands and Open go to it.
+ *
+ * Kept rather than asked for: `BrowserWindow.getFocusedWindow()` is null
+ * whenever the app is not frontmost -- a Finder double-click, a drop on
+ * the Dock icon -- and always under the headless test run.
+ */
+let current: DocumentWindow | null = null;
+
+/**
+ * Set while a quit is under way. A window's unsaved-changes alert stops
+ * the quit Electron started, so once that window has closed, the quit is
+ * started again for the rest; Cancel anywhere ends it.
+ */
+let quitting = false;
+
+/** Files handed to us before the app was ready to open windows. */
 const queuedFiles: string[] = [];
+let ready = false;
 
 // ---------------------------------------------------------------- window
 
-function createWindow(): BrowserWindow {
-  const state = loadWindowState();
+/** The record for a page, if it is one of ours. */
+function recordFor(contents: Electron.WebContents): DocumentWindow | null {
+  return windows.get(contents.id) ?? null;
+}
+
+/** The record for whatever window a menu click came with. */
+function recordForWindow(window: BaseWindow | undefined): DocumentWindow | null {
+  if (!window) return current;
+  for (const record of windows.values()) if (record.window === window) return record;
+  return current;
+}
+
+/**
+ * The name for a new Untitled document: Untitled, then Untitled 2, 3 and
+ * on, taking the lowest one no open window is using, as macOS does. Two
+ * windows that are both just "Untitled" cannot be told apart in the
+ * Window menu.
+ */
+function untitledName(): string {
+  const taken = new Set(
+    [...windows.values()]
+      .filter((r) => r.document.filePath === null)
+      .map((r) => r.document.fileName),
+  );
+  if (!taken.has("Untitled")) return "Untitled";
+  let n = 2;
+  while (taken.has(`Untitled ${n}`)) n++;
+  return `Untitled ${n}`;
+}
+
+/** Where a new window goes: down and right of the current one, or where the last one was. */
+function newBounds(): { bounds: Electron.Rectangle; maximized: boolean } {
+  if (current && !current.window.isDestroyed()) {
+    const from = current.window.getNormalBounds();
+    return { bounds: { ...from, x: from.x + CASCADE, y: from.y + CASCADE }, maximized: false };
+  }
+  return loadWindowState();
+}
+
+/**
+ * Open a window, empty or with a file in it.
+ *
+ * The file is read before the window is made, by the caller, so that a
+ * file that cannot be read leaves no empty window behind it.
+ */
+function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
+  const { bounds, maximized } = newBounds();
+  const name = file ? path.basename(file.path) : untitledName();
 
   const window = new BrowserWindow({
-    ...state.bounds,
+    ...bounds,
     show: !headless,
     minWidth: 940,
     minHeight: 620,
     backgroundColor: "#c0c0c0",
-    title: APP_NAME,
+    title: name,
     // The canvas is sized in CSS pixels and drawn at the device ratio.
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -81,16 +178,38 @@ function createWindow(): BrowserWindow {
       nodeIntegration: false,
       sandbox: false,
       spellcheck: false,
+      // The page names its empty document with this. A file brings its
+      // own name, so it is only needed for an empty one.
+      additionalArguments: [`${UNTITLED_ARG}${file ? "Untitled" : name}`],
     },
   });
 
-  if (state.maximized && !headless) window.maximize();
+  const record: DocumentWindow = {
+    window,
+    document: {
+      fileName: name,
+      filePath: file && isPlatePath(file.path) ? file.path : null,
+      dirty: false,
+    },
+    blank: file === null,
+    pending: file,
+    menuState: DEFAULT_MENU_STATE,
+    forceClose: false,
+    closeAfterSave: false,
+  };
+  // Captured now: a destroyed window's page can no longer be asked its id.
+  const id = window.webContents.id;
+  windows.set(id, record);
+  current = record;
+
+  if (maximized && !headless) window.maximize();
   trackWindowState(window);
 
   if (devServerUrl) void window.loadURL(devServerUrl);
   else void window.loadFile(path.join(__dirname, "../dist/index.html"));
 
-  // Nothing in this app opens a second window or navigates away.
+  // A page never opens a window of its own or navigates away. Links go
+  // to the browser.
   window.webContents.setWindowOpenHandler(({ url }) => {
     void shell.openExternal(url);
     return { action: "deny" };
@@ -100,16 +219,35 @@ function createWindow(): BrowserWindow {
     event.preventDefault();
   });
 
-  window.on("close", onWindowClose);
+  window.on("focus", () => {
+    current = record;
+    buildMenu(record.menuState);
+  });
+  window.on("close", (event) => {
+    onWindowClose(record, event);
+  });
   window.on("closed", () => {
-    mainWindow = null;
+    windows.delete(id);
+    if (current === record) current = [...windows.values()].at(-1) ?? null;
+    buildMenu(current?.menuState ?? DEFAULT_MENU_STATE);
+    // This window's alert stopped the quit. With it answered and the
+    // window gone, the quit goes on to the next.
+    if (quitting) app.quit();
   });
 
   window.webContents.once("did-finish-load", () => {
-    flushQueuedFiles();
+    if (record.pending) handOver(record, record.pending);
   });
 
-  return window;
+  return record;
+}
+
+/** Bring a window to the front. */
+function show(record: DocumentWindow): void {
+  if (record.window.isMinimized()) record.window.restore();
+  if (!headless) record.window.show();
+  record.window.focus();
+  current = record;
 }
 
 /**
@@ -134,67 +272,136 @@ function saveAlert(fileName: string, hasFile: boolean): Electron.MessageBoxOptio
 const SAVE_CHOICES = ["save", "cancel", "discard"] as const;
 
 /** Ask before discarding unsaved work. */
-function onWindowClose(event: Electron.Event): void {
-  if (forceClose || !documentState.dirty || !mainWindow) return;
+function onWindowClose(record: DocumentWindow, event: Electron.Event): void {
+  if (record.forceClose || !record.document.dirty) return;
   event.preventDefault();
 
+  // In front, so it is plain which document the alert is about.
+  show(record);
   const choice = dialog.showMessageBoxSync(
-    mainWindow,
-    saveAlert(documentState.fileName, documentState.filePath !== null),
+    record.window,
+    saveAlert(record.document.fileName, record.document.filePath !== null),
   );
 
-  if (choice === 1) return; // Cancel: stay open.
+  if (choice === 1) {
+    // Cancel: stay open, and stop a quit that was waiting on this.
+    quitting = false;
+    return;
+  }
   if (choice === 2) {
-    forceClose = true;
-    mainWindow.close();
+    record.forceClose = true;
+    record.window.close();
     return;
   }
   // Save: let the renderer write the file, then close once it reports clean.
-  closeAfterSave = true;
-  send("save");
+  record.closeAfterSave = true;
+  send(record, "save");
 }
 
-function focusWindow(): BrowserWindow {
-  if (!mainWindow) mainWindow = createWindow();
-  if (mainWindow.isMinimized()) mainWindow.restore();
-  mainWindow.focus();
-  return mainWindow;
+/** The save a close was waiting on did not happen, so neither does the close. */
+function abandonClose(record: DocumentWindow | null): void {
+  if (record) record.closeAfterSave = false;
+  quitting = false;
 }
 
-/** Ask the renderer to run one of its own commands. */
-function send(command: string): void {
-  mainWindow?.webContents.send(CHANNELS.menu, command);
+/** Ask a window's renderer to run one of its own commands. */
+function send(record: DocumentWindow | null, command: string): void {
+  record?.window.webContents.send(CHANNELS.menu, command);
 }
 
 // ------------------------------------------------------------ open files
 
-/** Hand a path to the renderer, reading it here where Node is available. */
-async function openPath(filePath: string): Promise<void> {
-  const window = focusWindow();
+function isPlatePath(filePath: string): boolean {
+  return filePath.toLowerCase().endsWith(".plate");
+}
+
+/** The window that already has this file open, if one does. */
+function windowWithFile(filePath: string): DocumentWindow | null {
+  for (const record of windows.values()) {
+    if (record.document.filePath === filePath) return record;
+  }
+  return null;
+}
+
+/** Hand a file to a window's renderer and record that it holds it now. */
+function handOver(record: DocumentWindow, file: OpenedFile): void {
+  record.pending = null;
+  record.blank = false;
+  record.window.webContents.send(CHANNELS.openFile, file);
+}
+
+/**
+ * Open a file the way a document-based app does.
+ *
+ * A file that is already open brings its window to the front. Otherwise
+ * it goes into `into` -- the window Open was chosen in, or the current
+ * one -- when that holds nothing but an empty, untouched document, and
+ * into a new window when it holds anything else.
+ */
+async function openDocument(
+  filePath: string,
+  into: DocumentWindow | null = current,
+): Promise<void> {
+  const open = windowWithFile(filePath);
+  if (open) {
+    show(open);
+    return;
+  }
+
+  let file: OpenedFile;
   try {
-    const contents = await readFile(filePath, "utf8");
-    window.webContents.send(CHANNELS.openFile, { path: filePath, contents });
-    app.addRecentDocument(filePath);
+    file = { path: filePath, contents: await readFile(filePath, "utf8") };
   } catch (error) {
-    dialog.showMessageBox(window, {
+    const options: Electron.MessageBoxOptions = {
       type: "error",
       message: `Could not open “${path.basename(filePath)}”`,
       detail: error instanceof Error ? error.message : String(error),
-    });
+    };
+    if (into) void dialog.showMessageBox(into.window, options);
+    else void dialog.showMessageBox(options);
+    return;
   }
+  app.addRecentDocument(filePath);
+
+  // Read while it was blank, and checked again: a file may have gone into
+  // it while this one was being read.
+  if (into?.blank && !into.pending) {
+    into.document = {
+      fileName: path.basename(filePath),
+      filePath: isPlatePath(filePath) ? filePath : null,
+      dirty: false,
+    };
+    if (into.window.webContents.isLoading()) {
+      into.pending = file;
+      into.blank = false;
+    } else {
+      handOver(into, file);
+    }
+    show(into);
+    return;
+  }
+  createDocumentWindow(file);
 }
 
+/** Show the Open dialog over a window, and open what is chosen. */
+async function chooseAndOpen(into: DocumentWindow | null): Promise<void> {
+  const options: Electron.OpenDialogOptions = {
+    properties: ["openFile", "multiSelections"],
+    filters: [PLATE_FILTER, ...TEXT_FILTERS],
+  };
+  const result = into
+    ? await dialog.showOpenDialog(into.window, options)
+    : await dialog.showOpenDialog(options);
+  if (result.canceled) return;
+  // One at a time, so the first can take a blank window and the rest
+  // find it taken.
+  for (const filePath of result.filePaths) await openDocument(filePath, into);
+}
+
+/** Open a file now, or once the app is ready to make windows. */
 function queueOrOpen(filePath: string): void {
-  if (mainWindow?.webContents && !mainWindow.webContents.isLoading()) {
-    void openPath(filePath);
-  } else {
-    queuedFiles.push(filePath);
-  }
-}
-
-function flushQueuedFiles(): void {
-  const files = queuedFiles.splice(0, queuedFiles.length);
-  for (const file of files) void openPath(file);
+  if (ready) void openDocument(filePath);
+  else queuedFiles.push(filePath);
 }
 
 /** Pick out a plate path from a command line, for Windows and Linux. */
@@ -206,6 +413,19 @@ function fileFromArgv(argv: readonly string[]): string | null {
 }
 
 // ------------------------------------------------------------------ menu
+
+/**
+ * Run a menu command.
+ *
+ * New and Open belong to the app rather than to a page, since what they
+ * make is a window. Everything else goes to the window it was chosen in.
+ */
+function runCommand(command: string, window: BaseWindow | undefined): void {
+  const record = recordForWindow(window);
+  if (command === "new") createDocumentWindow();
+  else if (command === "open") void chooseAndOpen(record);
+  else send(record, command);
+}
 
 /** Turn the template's commands into clicks and install the menu. */
 function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[] {
@@ -228,30 +448,38 @@ function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[
     }
     if (node.command !== undefined) {
       const command = node.command;
-      item.click = () => send(command);
+      item.click = (_item, window) => {
+        runCommand(command, window);
+      };
     }
     return item;
   });
 }
 
-/** What the menu's switches show. The renderer sends a new one on change. */
-let menuState: MenuState = DEFAULT_MENU_STATE;
-
-function buildMenu(): void {
+/**
+ * Install the menu, picturing one window's switches.
+ *
+ * There is one menu for the whole app, so it shows the window in front,
+ * and is built again whenever another comes to the front.
+ */
+function buildMenu(state: MenuState): void {
   const template = menuTemplate({
     appName: app.getName(),
     isMac,
     isDev: devServerUrl !== undefined,
-    state: menuState,
+    state,
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate(toElectronMenu(template)));
 }
 
 // The menu is a picture taken when it is built, so it is built again
-// whenever the renderer says one of its switches has changed.
-ipcMain.on(CHANNELS.menuState, (_event, state: MenuState) => {
-  menuState = state;
-  buildMenu();
+// whenever the window in front says one of its switches has changed. A
+// window behind it keeps its picture for when it comes forward.
+ipcMain.on(CHANNELS.menuState, (event, state: MenuState) => {
+  const record = recordFor(event.sender);
+  if (!record) return;
+  record.menuState = state;
+  if (record === current) buildMenu(state);
 });
 
 /**
@@ -265,9 +493,9 @@ ipcMain.on(CHANNELS.menuState, (_event, state: MenuState) => {
 const protocols = new WeakMap<Electron.WebContents, Promise<Electron.Debugger>>();
 
 function protocolFor(contents: Electron.WebContents): Promise<Electron.Debugger> {
-  let ready = protocols.get(contents);
-  if (!ready) {
-    ready = (async () => {
+  let attached = protocols.get(contents);
+  if (!attached) {
+    attached = (async () => {
       const debug = contents.debugger;
       if (!debug.isAttached()) debug.attach("1.3");
       await debug.sendCommand("DOM.enable");
@@ -275,10 +503,10 @@ function protocolFor(contents: Electron.WebContents): Promise<Electron.Debugger>
       return debug;
     })();
     // A failed attachment is not remembered, so the next question tries again.
-    ready.catch(() => protocols.delete(contents));
-    protocols.set(contents, ready);
+    attached.catch(() => protocols.delete(contents));
+    protocols.set(contents, attached);
   }
-  return ready;
+  return attached;
 }
 
 interface PlatformFont {
@@ -339,8 +567,7 @@ function buildDockMenu(): void {
       {
         label: "New Document",
         click: () => {
-          focusWindow();
-          send("new");
+          createDocumentWindow();
         },
       },
     ]),
@@ -349,27 +576,44 @@ function buildDockMenu(): void {
 
 // -------------------------------------------------------------------- ipc
 
-/** Sheet-style dialogs, attached to the window when there is one. */
-function saveDialog(options: Electron.SaveDialogOptions) {
-  return mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options);
+/** Sheet-style dialogs, attached to the window that asked. */
+function saveDialog(contents: Electron.WebContents, options: Electron.SaveDialogOptions) {
+  const window = BrowserWindow.fromWebContents(contents);
+  return window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options);
 }
 
-function openDialog(options: Electron.OpenDialogOptions) {
-  return mainWindow ? dialog.showOpenDialog(mainWindow, options) : dialog.showOpenDialog(options);
+function messageBox(contents: Electron.WebContents, options: Electron.MessageBoxOptions) {
+  const window = BrowserWindow.fromWebContents(contents);
+  return window ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options);
 }
+
+/** New, from the page: the keyboard shortcut, which reaches the page before the menu. */
+ipcMain.on(CHANNELS.newWindow, () => {
+  createDocumentWindow();
+});
+
+/** Open, from the page. Wherever the file goes, it goes there from here. */
+ipcMain.handle(CHANNELS.openPlate, async (event) => {
+  await chooseAndOpen(recordFor(event.sender));
+});
+
+/** A file dropped on a page, by its path. It opens as though chosen in Open there. */
+ipcMain.handle(CHANNELS.openPath, async (event, filePath: string) => {
+  await openDocument(filePath, recordFor(event.sender));
+});
 
 ipcMain.handle(
   CHANNELS.savePlate,
-  async (_event, contents: string, suggestedName: string, currentPath: string | null) => {
+  async (event, contents: string, suggestedName: string, currentPath: string | null) => {
+    const record = recordFor(event.sender);
     let target = currentPath;
     if (!target) {
-      const result = await saveDialog({
+      const result = await saveDialog(event.sender, {
         defaultPath: suggestedName,
         filters: [PLATE_FILTER],
       });
       if (result.canceled || !result.filePath) {
-        // The save was abandoned, so a close waiting on it is abandoned too.
-        closeAfterSave = false;
+        abandonClose(record);
         return null;
       }
       target = result.filePath;
@@ -377,9 +621,9 @@ ipcMain.handle(
     try {
       await writeFile(target, contents, "utf8");
     } catch (error) {
-      // The close waiting on this save is abandoned with it. Left set, it
-      // would close the window on the next save that did work.
-      closeAfterSave = false;
+      // Left set, a close waiting on this save would close the window on
+      // the next save that did work.
+      abandonClose(record);
       throw error;
     }
     app.addRecentDocument(target);
@@ -392,44 +636,25 @@ ipcMain.handle(
  * rather than before the window closes. The renderer does the saving.
  */
 ipcMain.handle(CHANNELS.askToSave, async (event, fileName: string, hasFile: boolean) => {
-  const window = BrowserWindow.fromWebContents(event.sender);
-  const options = saveAlert(fileName, hasFile);
-  const { response } = window
-    ? await dialog.showMessageBox(window, options)
-    : await dialog.showMessageBox(options);
+  const { response } = await messageBox(event.sender, saveAlert(fileName, hasFile));
   return SAVE_CHOICES[response] ?? "cancel";
 });
 
 /** Revert to Saved, confirmed in macOS's words for it. */
 ipcMain.handle(CHANNELS.confirmRevert, async (event, fileName: string) => {
-  const window = BrowserWindow.fromWebContents(event.sender);
-  const options: Electron.MessageBoxOptions = {
+  const { response } = await messageBox(event.sender, {
     type: "warning",
     buttons: ["Revert", "Cancel"],
     defaultId: 0,
     cancelId: 1,
     message: `Do you want to revert to the most recently saved version of “${fileName}”?`,
     detail: "Your current changes will be lost.",
-  };
-  const { response } = window
-    ? await dialog.showMessageBox(window, options)
-    : await dialog.showMessageBox(options);
+  });
   return response === 0;
 });
 
-ipcMain.handle(CHANNELS.openPlate, async () => {
-  const result = await openDialog({
-    properties: ["openFile"],
-    filters: [PLATE_FILTER, ...TEXT_FILTERS],
-  });
-  const target = result.filePaths[0];
-  if (result.canceled || !target) return null;
-  app.addRecentDocument(target);
-  return { path: target, contents: await readFile(target, "utf8") };
-});
-
-ipcMain.handle(CHANNELS.saveText, async (_event, contents: string, suggestedName: string) => {
-  const result = await saveDialog({
+ipcMain.handle(CHANNELS.saveText, async (event, contents: string, suggestedName: string) => {
+  const result = await saveDialog(event.sender, {
     defaultPath: suggestedName,
     filters: TEXT_FILTERS,
   });
@@ -438,8 +663,8 @@ ipcMain.handle(CHANNELS.saveText, async (_event, contents: string, suggestedName
   return result.filePath;
 });
 
-ipcMain.handle(CHANNELS.saveBinary, async (_event, data: Uint8Array, suggestedName: string) => {
-  const result = await saveDialog({
+ipcMain.handle(CHANNELS.saveBinary, async (event, data: Uint8Array, suggestedName: string) => {
+  const result = await saveDialog(event.sender, {
     defaultPath: suggestedName,
     filters: [{ name: "PNG Image", extensions: ["png"] }],
   });
@@ -454,18 +679,24 @@ ipcMain.handle(CHANNELS.saveBinary, async (_event, data: Uint8Array, suggestedNa
  * carries an asterisk too, since the dot is easy to miss and is
  * macOS's alone.
  */
-ipcMain.on(CHANNELS.documentState, (_event, state: DocumentState) => {
-  documentState = state;
-  if (!mainWindow) return;
+ipcMain.on(CHANNELS.documentState, (event, state: DocumentState) => {
+  const record = recordFor(event.sender);
+  if (!record) return;
+  // A file on its way in is what the window holds, whatever the page
+  // says while it is still loading.
+  if (record.pending) return;
+  record.document = state;
+  if (state.dirty || state.filePath !== null) record.blank = false;
 
-  mainWindow.setTitle(`${state.fileName}${state.dirty ? "*" : ""}`);
-  mainWindow.setDocumentEdited(state.dirty);
-  mainWindow.setRepresentedFilename(state.filePath ?? "");
+  const { window } = record;
+  window.setTitle(`${state.fileName}${state.dirty ? "*" : ""}`);
+  window.setDocumentEdited(state.dirty);
+  window.setRepresentedFilename(state.filePath ?? "");
 
-  if (closeAfterSave && !state.dirty) {
-    closeAfterSave = false;
-    forceClose = true;
-    mainWindow.close();
+  if (record.closeAfterSave && !state.dirty) {
+    record.closeAfterSave = false;
+    record.forceClose = true;
+    window.close();
   }
 });
 
@@ -476,9 +707,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", (_event, argv) => {
-    focusWindow();
     const file = fileFromArgv(argv);
     if (file) queueOrOpen(file);
+    else if (current) show(current);
+    else if (ready) createDocumentWindow();
   });
 
   // Finder double-click and drops on the dock icon arrive here, sometimes
@@ -488,7 +720,11 @@ if (!app.requestSingleInstanceLock()) {
     queueOrOpen(filePath);
   });
 
-  void app.whenReady().then(() => {
+  app.on("before-quit", () => {
+    quitting = true;
+  });
+
+  void app.whenReady().then(async () => {
     // Keep the dock icon out of the way too, so a test run does not steal
     // focus from whatever the person running it was actually doing.
     if (headless) app.dock?.hide();
@@ -499,15 +735,19 @@ if (!app.requestSingleInstanceLock()) {
       copyright: "An ASCII art editor.",
     });
 
-    buildMenu();
+    buildMenu(DEFAULT_MENU_STATE);
     buildDockMenu();
-    mainWindow = createWindow();
+    ready = true;
 
-    const file = fileFromArgv(process.argv);
-    if (file) queueOrOpen(file);
+    // Launched by opening files, the app opens those and no empty window
+    // beside them -- unless none of them could be read.
+    const argvFile = fileFromArgv(process.argv);
+    const files = [...queuedFiles.splice(0), ...(argvFile ? [argvFile] : [])];
+    for (const file of files) await openDocument(file);
+    if (windows.size === 0) createDocumentWindow();
 
     app.on("activate", () => {
-      if (BrowserWindow.getAllWindows().length === 0) mainWindow = createWindow();
+      if (windows.size === 0) createDocumentWindow();
     });
   });
 

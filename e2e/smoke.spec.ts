@@ -441,14 +441,20 @@ test.describe("files", () => {
     expect(instance.errors).toEqual([]);
   });
 
-  test("starts a new document from the host menu", async () => {
+  test("starts a new document from the host menu, in a window of its own", async () => {
     const { window, app } = instance;
     await clickCanvas();
-    await window.keyboard.type("GONE");
+    await window.keyboard.type("KEPT");
 
+    const opened = app.waitForEvent("window");
     await sendMenuCommand(app, "new");
+    await (await opened).locator(".canvas-area canvas").waitFor({ state: "visible" });
 
-    await expect(window.locator(".statusbar")).toContainText("New document");
+    // The first window's work is untouched and still unsaved.
+    await expect
+      .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length))
+      .toBe(2);
+    await expect(window.locator(".statusbar")).not.toContainText("New document");
     expect(instance.errors).toEqual([]);
   });
 });

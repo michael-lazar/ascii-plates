@@ -339,10 +339,11 @@ that shows the file. _ANSI (all colors as RGB)_ writes every color as RGB
 instead, the palette's and Default included, so the file looks the way it
 does in the app wherever it is opened.
 
-New, Open, Revert to Saved and dropping a file all replace the open
-document, and its undo history goes with it. When there are unsaved
-changes, each asks first whether to save them. Revert to Saved asks
-whether to throw them away.
+In the browser, New, Open and dropping a file replace the open document,
+and its undo history goes with it, so when there are unsaved changes each
+asks first whether to save them. The desktop app gives each document a
+window of its own instead (see below). Revert to Saved, in the desktop
+app, asks before throwing away the changes it replaces.
 
 Dropping a file on the window opens it. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
@@ -362,6 +363,14 @@ It behaves as a document-based application: the window carries the
 document's name, a proxy icon you can drag, and the modified dot, with an
 asterisk after the name while there are unsaved changes. `.plate` files
 open on double-click or when dropped on the Dock icon, and appear under
-Open Recent. Closing with unsaved work asks first. Window geometry is
-remembered. Edit ▸ Emoji & Symbols opens the system character palette,
+Open Recent. Closing with unsaved work asks first, and so does quitting,
+once for each window that has some. Window geometry is remembered.
+
+Each document opens in its own window. File ▸ New opens a new window.
+File ▸ Open… opens one too, unless the current window holds an empty,
+unchanged Untitled document, which the file takes the place of; a
+double-click in Finder and a file dropped on a window do the same. Opening
+a file that is already open brings its window to the front. A second empty
+window is called Untitled 2, and so on, so the Window menu can tell them
+apart. Edit ▸ Emoji & Symbols opens the system character palette,
 which is how most emoji get picked.

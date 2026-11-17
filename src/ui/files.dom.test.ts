@@ -125,8 +125,7 @@ describe("newDocument", () => {
     expect(store.getState().message).toBe("New document");
   });
 
-  it("keeps unsaved changes when the question is cancelled", async () => {
-    installDesktopBridge({ askToSave: async () => "cancel" });
+  it("keeps unsaved changes when nothing has said to throw them away", async () => {
     store.openPlate(createPlate(), "old.plate", "/tmp/old.plate");
     makeDirty();
 
@@ -134,6 +133,20 @@ describe("newDocument", () => {
 
     expect(store.getState().fileName).toBe("old.plate");
     expect(store.getState().dirty).toBe(true);
+  });
+
+  it("opens a new window on the desktop, leaving this document alone", async () => {
+    const newWindow = vi.fn();
+    const askToSave = vi.fn(async () => "cancel" as const);
+    installDesktopBridge({ newWindow, askToSave });
+    makeDirty();
+    const before = store.getState().plate;
+
+    await newDocument(store);
+
+    expect(newWindow).toHaveBeenCalledOnce();
+    expect(askToSave).not.toHaveBeenCalled();
+    expect(store.getState().plate).toBe(before);
   });
 });
 
@@ -293,44 +306,62 @@ describe("openDroppedFile", () => {
   });
 
   it("asks before replacing unsaved changes", async () => {
-    installDesktopBridge({ askToSave: async () => "cancel" });
     makeDirty();
 
     await openDroppedFile(store, new File([plateFile()], "drop.plate"));
 
     expect(store.getState().fileName).not.toBe("drop.plate");
   });
+
+  it("hands the drop to the host on the desktop, which decides the window", async () => {
+    const openDropped = vi.fn(async () => true);
+    const askToSave = vi.fn(async () => "cancel" as const);
+    installDesktopBridge({ openDropped, askToSave });
+    makeDirty();
+
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
+
+    expect(openDropped).toHaveBeenCalledOnce();
+    expect(askToSave).not.toHaveBeenCalled();
+    expect(store.getState().fileName).not.toBe("drop.plate");
+  });
+
+  it("reads a drop with no path itself, asking first", async () => {
+    const askToSave = vi.fn(async () => "discard" as const);
+    installDesktopBridge({ openDropped: async () => false, askToSave });
+    makeDirty();
+
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
+
+    expect(askToSave).toHaveBeenCalledOnce();
+    expect(store.getState().fileName).toBe("drop.plate");
+  });
 });
 
 describe("openFile", () => {
-  it("asks the host for a file on the desktop", async () => {
-    installDesktopBridge({
-      openPlate: async () => ({ path: "/tmp/host.plate", contents: plateFile() }),
-    });
+  it("leaves the dialog, and where the file goes, to the host on the desktop", async () => {
+    const openPlate = vi.fn(async () => {});
+    const askToSave = vi.fn(async () => "cancel" as const);
+    installDesktopBridge({ openPlate, askToSave });
+    makeDirty();
+    const before = store.getState().plate;
 
     await openFile(store);
 
-    expect(store.getState().fileName).toBe("host.plate");
+    expect(openPlate).toHaveBeenCalledOnce();
+    // Unsaved work is never in the way: a file only replaces an empty window.
+    expect(askToSave).not.toHaveBeenCalled();
+    expect(store.getState().plate).toBe(before);
   });
 
-  it("asks about unsaved changes before showing the file dialog", async () => {
-    const openPlate = vi.fn(async () => ({ path: "/tmp/host.plate", contents: plateFile() }));
-    installDesktopBridge({ askToSave: async () => "cancel", openPlate });
+  it("asks about unsaved changes before showing the file input in the browser", async () => {
+    const create = vi.spyOn(document, "createElement");
     makeDirty();
 
     await openFile(store);
 
-    expect(openPlate).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalledWith("input");
     expect(store.getState().dirty).toBe(true);
-  });
-
-  it("does nothing when the host dialog is cancelled", async () => {
-    installDesktopBridge({ openPlate: async () => null });
-    const before = store.getState().fileName;
-
-    await openFile(store);
-
-    expect(store.getState().fileName).toBe(before);
   });
 
   it("uses a file input in the browser", async () => {

@@ -1,16 +1,17 @@
 /**
  * The bridge between the renderer and the desktop.
  *
- * Deliberately narrow: five file operations, two event channels, two
+ * Deliberately narrow: the file operations, two event channels, two
  * reports of state -- the document's, for the window, and the menu's --
  * two questions put to the person in the native alert, and one question
- * about fonts that only the browser engine can answer.
+ * about fonts that only the browser engine can answer. What opens a
+ * window, and which window a file goes to, is the main process's.
  * The renderer never sees Node, and the web build simply finds no bridge
  * and falls back to downloads and a file input.
  */
 
-import { contextBridge, ipcRenderer } from "electron";
-import { CHANNELS } from "./channels";
+import { contextBridge, ipcRenderer, webUtils } from "electron";
+import { CHANNELS, UNTITLED_ARG } from "./channels";
 import type { MenuState } from "./menu";
 
 function subscribe<T>(channel: string, handler: (payload: T) => void): () => void {
@@ -29,8 +30,32 @@ const bridge = {
       string | null
     >,
 
-  openPlate: () =>
-    ipcRenderer.invoke(CHANNELS.openPlate) as Promise<{ path: string; contents: string } | null>,
+  /**
+   * Show the Open dialog. What is chosen arrives through `onOpenFile` in
+   * whichever window it opens in, which may be this one or a new one.
+   */
+  openPlate: () => ipcRenderer.invoke(CHANNELS.openPlate) as Promise<void>,
+
+  /**
+   * Open a dropped file in the window it belongs in. False when the file
+   * has no path on disk to open it by.
+   */
+  openDropped: async (file: File) => {
+    const filePath = webUtils.getPathForFile(file);
+    if (!filePath) return false;
+    await ipcRenderer.invoke(CHANNELS.openPath, filePath);
+    return true;
+  },
+
+  /** Open a new, empty window. */
+  newWindow: () => {
+    ipcRenderer.send(CHANNELS.newWindow);
+  },
+
+  /** What this window's empty document is called: Untitled, Untitled 2 and on. */
+  untitledName:
+    process.argv.find((arg) => arg.startsWith(UNTITLED_ARG))?.slice(UNTITLED_ARG.length) ??
+    "Untitled",
 
   saveText: (contents: string, suggestedName: string) =>
     ipcRenderer.invoke(CHANNELS.saveText, contents, suggestedName) as Promise<string | null>,

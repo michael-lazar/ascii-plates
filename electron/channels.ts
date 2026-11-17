@@ -5,7 +5,12 @@
 
 export const CHANNELS = {
   savePlate: "plate:save",
+  /** Show the Open dialog. The main process decides which window the file goes to. */
   openPlate: "plate:open",
+  /** Open a file by its path, as a drop on the window does. */
+  openPath: "plate:openPath",
+  /** Open a new, empty window. */
+  newWindow: "window:new",
   saveText: "plate:saveText",
   saveBinary: "plate:saveBinary",
   documentState: "plate:documentState",
@@ -21,3 +26,9 @@ export const CHANNELS = {
   /** Which fonts Chromium drew an element with. */
   renderedFonts: "fonts:rendered",
 } as const;
+
+/**
+ * The command-line switch a window's page is told its Untitled name by:
+ * Untitled, Untitled 2 and on, so two empty windows can be told apart.
+ */
+export const UNTITLED_ARG = "--ascii-plates-untitled=";

@@ -170,7 +170,7 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
   const fileHandlers: Array<(file: { path: string; contents: string }) => void> = [];
 
   const bridge = {
-    openPlate: async () => null,
+    openPlate: async () => {},
     readPlate: async () => null,
     savePlate: async () => null,
     saveText: async () => null,
@@ -178,6 +178,9 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     // Unanswered, nothing is thrown away. A test about the question says
     // what the person chose.
     askToSave: async () => "cancel",
+    newWindow: () => {},
+    openDropped: async () => true,
+    untitledName: "Untitled",
     confirmRevert: async () => false,
     setDocumentState: (next: { fileName: string; filePath: string | null; dirty: boolean }) => {
       documentStates.push(next);

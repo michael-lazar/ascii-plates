@@ -88,7 +88,16 @@ export async function confirmDiscard(store: EditorStore): Promise<boolean> {
   return !store.getState().dirty;
 }
 
+/**
+ * Start a new document: in a new window on the desktop, where each
+ * document has its own, and in place of this one in the browser.
+ */
 export async function newDocument(store: EditorStore): Promise<void> {
+  const desktop = bridge();
+  if (desktop) {
+    desktop.newWindow();
+    return;
+  }
   if (!(await confirmDiscard(store))) return;
   const fresh = createPlate(undefined, undefined, store.getState().defaultFont);
   store.openPlate(fresh, "Untitled", null);
@@ -174,18 +183,22 @@ export async function revertPlate(store: EditorStore): Promise<void> {
   store.setMessage(`Reverted to the saved ${baseName(file.path)}`);
 }
 
+/**
+ * Open a file. On the desktop the host shows the dialog and decides where
+ * the file goes -- a window that already has it, this one if it is empty,
+ * or a new one -- and hands it over through `onOpenFile`.
+ */
 export async function openFile(store: EditorStore): Promise<void> {
+  const desktop = bridge();
+  if (desktop) {
+    await desktop.openPlate();
+    return;
+  }
+
   // Before the file dialog, not after: the question is about this
   // document, and asking it once a file has been picked reads as being
   // about that one.
   if (!(await confirmDiscard(store))) return;
-  const desktop = bridge();
-  if (desktop) {
-    const result = await desktop.openPlate();
-    if (!result) return;
-    loadPlateText(store, result.contents, baseName(result.path), result.path);
-    return;
-  }
 
   const input = document.createElement("input");
   input.type = "file";
@@ -197,8 +210,14 @@ export async function openFile(store: EditorStore): Promise<void> {
   input.click();
 }
 
-/** Open a file from a drop, choosing the reader by extension. */
+/**
+ * Open a file from a drop, choosing the reader by extension. On the
+ * desktop it opens as though chosen in Open, so a drop on a window with
+ * work in it opens a new window rather than asking to replace the work.
+ */
 export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
+  const desktop = bridge();
+  if (desktop && (await desktop.openDropped(file))) return;
   if (!(await confirmDiscard(store))) return;
   await readPickedFile(store, file);
 }
