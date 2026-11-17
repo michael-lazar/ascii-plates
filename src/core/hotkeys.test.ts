@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   bindingGraphemes,
   bindingLabel,
@@ -11,13 +11,8 @@ import {
   hotkeyIndex,
   isHotkeySetModified,
   normalizeBindings,
-  resetHotkeySetIds,
   setBinding,
 } from "@/core/hotkeys";
-
-beforeEach(() => {
-  resetHotkeySetIds();
-});
 
 describe("HOTKEY_KEYS", () => {
   it("covers F1 through F12", () => {
@@ -59,12 +54,12 @@ describe("normalizeBindings", () => {
 });
 
 describe("createHotkeySet", () => {
-  it("issues sequential ids and a full binding list", () => {
+  it("issues a fresh id each time and a full binding list", () => {
     const set = createHotkeySet("Scene", ["x"]);
-    expect(set.id).toBe("set-1");
+    expect(set.id).toMatch(/^set-/);
     expect(set.name).toBe("Scene");
     expect(set.bindings).toHaveLength(HOTKEY_COUNT);
-    expect(createHotkeySet("Other").id).toBe("set-2");
+    expect(createHotkeySet("Other").id).not.toBe(set.id);
   });
 });
 

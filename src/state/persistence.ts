@@ -30,7 +30,42 @@ import {
   type PreviewCorner,
 } from "@/state/types";
 
-const STORAGE_KEY = "ascii-plates.preferences.v1";
+/**
+ * Preferences are kept in two parts, because a window is its own page and
+ * the two parts behave differently between windows.
+ *
+ * The library is what you have saved: themes, hotkey sets and the keys
+ * rebound in the built-in ones, and two settings that are yours rather
+ * than a window's. Every window shares it, and a change in one reaches the
+ * rest as it is made (see `LIBRARY_KEY` and the store's `reloadLibrary`).
+ *
+ * The rest is how a window is set up: which hotkey set is in use, the
+ * recent characters, the view switches, the panels. Each window keeps its
+ * own. A change is written down only as where the next window -- or the
+ * next launch -- starts, and never reaches a window already open.
+ */
+export const LIBRARY_KEY = "ascii-plates.library.v1";
+const WINDOW_KEY = "ascii-plates.window.v1";
+/** Both parts in one, as they were kept before the split. Read when a part is missing. */
+const LEGACY_KEY = "ascii-plates.preferences.v1";
+
+/** The preferences every window shares. */
+export const LIBRARY_PREFS = [
+  "themes",
+  "hotkeySets",
+  "hotkeyEdits",
+  "cursorStyle",
+  "animateBlink",
+] as const satisfies readonly (keyof Preferences)[];
+
+type LibraryPref = (typeof LIBRARY_PREFS)[number];
+
+/** The shared part of the preferences. */
+export type Library = Pick<Preferences, LibraryPref>;
+
+function isLibraryPref(key: string): key is LibraryPref {
+  return (LIBRARY_PREFS as readonly string[]).includes(key);
+}
 
 export function defaultPreferences(): Preferences {
   return {
@@ -182,8 +217,10 @@ function readBindings(value: unknown): string[] | null {
 /**
  * The saved sets, the edits to built-in ones, and which is active.
  *
- * A saved set's id is reissued, so a stale file can never collide with a
- * new set, and the active one is followed to its new id. A saved set
+ * A saved set keeps its stored id, so a window's choice of set still
+ * names it after another window has saved the list. One with no id, an
+ * id another set already has or a built-in set's id is issued a new one,
+ * and the active set is followed to it. A saved set
  * named for a built-in one is from before the starter sets were built in,
  * when they were stored like any other: it becomes that set's edits if
  * its keys were changed, and nothing if they were not.
@@ -192,6 +229,7 @@ function readHotkeys(obj: Record<string, unknown>): StoredHotkeys {
   const hotkeySets: HotkeySet[] = [];
   const hotkeyEdits: Record<string, string[]> = {};
   const idFor = new Map<string, string>();
+  const taken = new Set<string>();
 
   if (typeof obj.hotkeyEdits === "object" && obj.hotkeyEdits !== null) {
     for (const [id, value] of Object.entries(obj.hotkeyEdits)) {
@@ -212,6 +250,11 @@ function readHotkeys(obj: Record<string, unknown>): StoredHotkeys {
       id = builtIn.id;
     } else {
       const set = createHotkeySet(name, bindings);
+      const stored = typeof entry.id === "string" ? entry.id : "";
+      if (stored.startsWith("set-") && !isBuiltInHotkeySet(stored) && !taken.has(stored)) {
+        set.id = stored;
+      }
+      taken.add(set.id);
       hotkeySets.push(set);
       id = set.id;
     }
@@ -225,20 +268,33 @@ function readHotkeys(obj: Record<string, unknown>): StoredHotkeys {
   return { hotkeySets, hotkeyEdits, activeHotkeySetId };
 }
 
+/** One stored part as an object, or null when it is missing or unreadable. */
+function readPart(storage: Storage, key: string): Record<string, unknown> | null {
+  try {
+    const raw = storage.getItem(key);
+    if (raw === null) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === "object" && parsed !== null
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function loadPreferences(storage: Storage | null): Preferences {
   const defaults = defaultPreferences();
   if (!storage) return defaults;
 
-  let parsed: unknown;
-  try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (raw === null) return defaults;
-    parsed = JSON.parse(raw);
-  } catch {
-    return defaults;
-  }
-  if (typeof parsed !== "object" || parsed === null) return defaults;
-  const obj = parsed as Record<string, unknown>;
+  const legacy = readPart(storage, LEGACY_KEY);
+  const library = readPart(storage, LIBRARY_KEY) ?? legacy;
+  const own = readPart(storage, WINDOW_KEY) ?? legacy;
+  if (!library && !own) return defaults;
+
+  // The two parts name different keys, so one object can be read as before.
+  const shared: Record<string, unknown> = {};
+  for (const key of LIBRARY_PREFS) shared[key] = library?.[key];
+  const obj: Record<string, unknown> = { ...own, ...shared };
 
   const hotkeys = readHotkeys(obj);
 
@@ -267,11 +323,41 @@ export function loadPreferences(storage: Storage | null): Preferences {
   };
 }
 
-export function savePreferences(prefs: Preferences, storage: Storage | null): void {
+/** The shared part, as it stands in storage now. Null when there is none. */
+export function loadLibrary(storage: Storage | null): Library | null {
+  if (!storage || readPart(storage, LIBRARY_KEY) === null) return null;
+  const prefs = loadPreferences(storage);
+  const library = {} as Record<LibraryPref, unknown>;
+  for (const key of LIBRARY_PREFS) library[key] = prefs[key];
+  return library as Library;
+}
+
+/**
+ * Save the part or parts a change touched.
+ *
+ * Only those: a window writing its view switches must not write its copy
+ * of the library over one another window has just saved, and a window
+ * saving a theme must not write its view switches as where the next
+ * window starts.
+ */
+export function savePreferences(
+  prefs: Preferences,
+  storage: Storage | null,
+  changed: readonly (keyof Preferences)[] = Object.keys(prefs) as (keyof Preferences)[],
+): void {
   if (!storage) return;
-  try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-  } catch {
-    // A full or disabled store is not worth interrupting the user over.
+  const write = (key: string, part: Partial<Preferences>) => {
+    try {
+      storage.setItem(key, JSON.stringify(part));
+    } catch {
+      // A full or disabled store is not worth interrupting the user over.
+    }
+  };
+  const library: Partial<Preferences> = {};
+  const own: Partial<Preferences> = {};
+  for (const [key, value] of Object.entries(prefs)) {
+    Object.assign(isLibraryPref(key) ? library : own, { [key]: value });
   }
+  if (changed.some((key) => isLibraryPref(key))) write(LIBRARY_KEY, library);
+  if (changed.some((key) => !isLibraryPref(key))) write(WINDOW_KEY, own);
 }

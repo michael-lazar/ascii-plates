@@ -23,6 +23,10 @@ export const CHANNELS = {
   askToSave: "plate:askToSave",
   /** Ask before Revert to Saved throws changes away. */
   confirmRevert: "plate:confirmRevert",
+  /** A window telling the host what it copied, for the others. */
+  shareClipboard: "clipboard:share",
+  /** The host passing on what another window copied. */
+  clipboard: "clipboard:copied",
   /** Which fonts Chromium drew an element with. */
   renderedFonts: "fonts:rendered",
 } as const;

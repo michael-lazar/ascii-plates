@@ -365,6 +365,8 @@ asterisk after the name while there are unsaved changes. `.plate` files
 open on double-click or when dropped on the Dock icon, and appear under
 Open Recent. Closing with unsaved work asks first, and so does quitting,
 once for each window that has some. Window geometry is remembered.
+Edit ▸ Emoji & Symbols opens the system character palette, which is how
+most emoji get picked.
 
 Each document opens in its own window. File ▸ New opens a new window.
 File ▸ Open… opens one too, unless the current window holds an empty,
@@ -372,5 +374,12 @@ unchanged Untitled document, which the file takes the place of; a
 double-click in Finder and a file dropped on a window do the same. Opening
 a file that is already open brings its window to the front. A second empty
 window is called Untitled 2, and so on, so the Window menu can tell them
-apart. Edit ▸ Emoji & Symbols opens the system character palette,
-which is how most emoji get picked.
+apart.
+
+Saved themes and hotkey sets are shared, so a theme saved in one window
+shows up in the others, and so are the cursor style and Animate
+Blinking. Everything else is each window's own: the hotkey set in use,
+recent characters, the emoji skin tone, the panels, the paste mode and
+the rest of the View settings. A new window starts with the ones you used
+last. Copying in one window and pasting in another keeps the colors and
+styles, as it does within one window.

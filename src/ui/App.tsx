@@ -16,7 +16,7 @@ import {
 } from "@/ui/files";
 import { resolveMonospace } from "@/ui/fonts";
 import { HotkeyBar } from "@/ui/HotkeyBar";
-import { useEditor, useStore } from "@/ui/hooks";
+import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { isImageFile, loadReferenceFile } from "@/ui/reference";
@@ -30,6 +30,7 @@ import {
   useDocumentState,
   useHostFileOpen,
   useMenuState,
+  useSharedClipboard,
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
@@ -101,6 +102,8 @@ export function App(): React.ReactElement {
   useDesktopMenu(store, actions);
   useMenuState(store);
   useHostFileOpen(store);
+  useSharedClipboard(store);
+  useSharedLibrary();
   useDocumentState(state.fileName, state.filePath, state.dirty);
 
   useKeyboard(store, {

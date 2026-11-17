@@ -162,3 +162,83 @@ test.describe("windows", () => {
     await expect.poll(titles).toEqual(["Untitled*"]);
   });
 });
+
+test.describe("between windows", () => {
+  /** Open a second window with New and wait for its editor. */
+  async function secondWindow(): Promise<Page> {
+    const opened = instance.app.waitForEvent("window");
+    await sendMenuCommand(instance.app, "new");
+    const page = await opened;
+    await page.locator(".canvas-area canvas").waitFor({ state: "visible" });
+    return page;
+  }
+
+  test("lists a hotkey set made in one window in the other, without switching to it", async () => {
+    const { window } = instance;
+    const second = await secondWindow();
+    const before = await second.getByRole("combobox", { name: "Hotkey set" }).inputValue();
+
+    await window.getByTitle("Rename, add, copy or delete hotkey sets").click();
+    await window.getByRole("menuitem", { name: "New…" }).click();
+    const dialog = window.getByRole("dialog", { name: "New Hotkey Set" });
+    await dialog.getByRole("textbox").fill("Mine");
+    await dialog.getByRole("button", { name: "Create" }).click();
+
+    // The set is in both lists. The window it was made in is using it; the
+    // other is still using what it was.
+    const theirs = second.getByRole("combobox", { name: "Hotkey set" });
+    await expect(theirs.locator("option", { hasText: "Mine" })).toHaveCount(1);
+    await expect(theirs).toHaveValue(before);
+    await expect(window.getByRole("combobox", { name: "Hotkey set" })).not.toHaveValue(before);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("keeps each window's view switches to itself", async () => {
+    const { window } = instance;
+    const second = await secondWindow();
+
+    await window.getByRole("button", { name: "Grid" }).click();
+
+    await expect(window.getByRole("button", { name: "Grid" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(second.getByRole("button", { name: "Grid" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  test("passes a copy to the other windows, cells and colours intact", async () => {
+    // The relay alone: the page's own clipboard hook is tested in the unit
+    // suite, and copying for real would overwrite the system clipboard of
+    // whoever is running the tests.
+    const { window } = instance;
+    const second = await secondWindow();
+    await second.evaluate(() => {
+      const target = window as unknown as { received?: unknown };
+      window.asciiPlates?.onClipboard((grid) => {
+        target.received = {
+          chars: grid.chars,
+          typed: grid.fg instanceof Int32Array,
+          fg: [...grid.fg],
+        };
+      });
+    });
+
+    await window.evaluate(() => {
+      window.asciiPlates?.shareClipboard({
+        width: 2,
+        height: 1,
+        chars: ["a", "b"],
+        fg: Int32Array.from([3, 5]),
+        bg: Int32Array.from([0, 0]),
+        style: Uint8Array.from([0, 0]),
+      });
+    });
+
+    await expect
+      .poll(() => second.evaluate(() => (window as unknown as { received?: unknown }).received))
+      .toEqual({ chars: ["a", "b"], typed: true, fg: [3, 5] });
+  });
+});

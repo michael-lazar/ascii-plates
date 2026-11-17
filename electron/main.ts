@@ -109,6 +109,14 @@ let current: DocumentWindow | null = null;
  */
 let quitting = false;
 
+/**
+ * The last thing copied in any window, as the window's own clipboard holds
+ * it: cells with their colours and styles. The system clipboard only has
+ * the text, so this is what lets a copy in one window paste whole in
+ * another. Given to each new window as it loads.
+ */
+let sharedClipboard: unknown = null;
+
 /** Files handed to us before the app was ready to open windows. */
 const queuedFiles: string[] = [];
 let ready = false;
@@ -236,6 +244,7 @@ function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
   });
 
   window.webContents.once("did-finish-load", () => {
+    if (sharedClipboard !== null) window.webContents.send(CHANNELS.clipboard, sharedClipboard);
     if (record.pending) handOver(record, record.pending);
   });
 
@@ -586,6 +595,16 @@ function messageBox(contents: Electron.WebContents, options: Electron.MessageBox
   const window = BrowserWindow.fromWebContents(contents);
   return window ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options);
 }
+
+/** A copy in one window, passed on to the rest. */
+ipcMain.on(CHANNELS.shareClipboard, (event, grid: unknown) => {
+  sharedClipboard = grid;
+  for (const record of windows.values()) {
+    if (record.window.webContents !== event.sender) {
+      record.window.webContents.send(CHANNELS.clipboard, grid);
+    }
+  }
+});
 
 /** New, from the page: the keyboard shortcut, which reaches the page before the menu. */
 ipcMain.on(CHANNELS.newWindow, () => {

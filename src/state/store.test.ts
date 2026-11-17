@@ -883,3 +883,94 @@ describe("the crop size", () => {
     expect(store.getState().crop).toBeNull();
   });
 });
+
+describe("windows sharing preferences", () => {
+  /** One storage, as every window of the app shares, and a store per window on it. */
+  function twoWindows() {
+    const saved = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        saved.set(key, value);
+      },
+    } as Storage;
+    return { saved, storage, a: new EditorStore({ storage }), b: new EditorStore({ storage }) };
+  }
+
+  it("keeps a theme saved in one window when another changes a view switch", () => {
+    // The bug: each window wrote its whole copy of the preferences, so the
+    // second window's stale list of themes replaced the first's new one.
+    const { storage, a, b } = twoWindows();
+    a.saveTheme("Seaside");
+
+    b.toggleGrid();
+
+    expect(new EditorStore({ storage }).getState().prefs.themes.map((t) => t.name)).toEqual([
+      "Seaside",
+    ]);
+  });
+
+  it("takes in the library another window saved, and keeps its own view switches", () => {
+    const { a, b } = twoWindows();
+    b.toggleGrid();
+    a.saveTheme("Seaside");
+    a.setCursorStyle("block");
+
+    b.reloadLibrary();
+
+    const { prefs } = b.getState();
+    expect(prefs.themes.map((t) => t.name)).toEqual(["Seaside"]);
+    expect(prefs.cursorStyle).toBe("block");
+    expect(prefs.showGrid).toBe(true);
+    expect(a.getState().prefs.showGrid).toBe(false);
+  });
+
+  it("keeps each window's own hotkey set in use", () => {
+    const { a, b } = twoWindows();
+    a.addHotkeySet("Mine");
+    b.reloadLibrary();
+    const mine = b.getState().prefs.hotkeySets[0]!;
+
+    b.setActiveHotkeySet(HOTKEY_SETS[1]!.id);
+    a.reloadLibrary();
+
+    // The set is the same set in both windows, under the same id.
+    expect(a.getState().prefs.activeHotkeySetId).toBe(mine.id);
+    expect(b.getState().prefs.activeHotkeySetId).toBe(HOTKEY_SETS[1]!.id);
+  });
+
+  it("falls back to the default set when another window deletes the one in use", () => {
+    const { a, b } = twoWindows();
+    a.addHotkeySet("Mine");
+    b.reloadLibrary();
+    b.setActiveHotkeySet(b.getState().prefs.hotkeySets[0]!.id);
+
+    a.deleteHotkeySet(a.getState().prefs.hotkeySets[0]!.id);
+    b.reloadLibrary();
+
+    expect(b.getState().prefs.hotkeySets).toEqual([]);
+    expect(b.activeHotkeySet()).toBe(HOTKEY_SETS[0]);
+  });
+
+  it("starts a new window from the view switches last used", () => {
+    const { storage, a } = twoWindows();
+    a.toggleGrid();
+
+    expect(new EditorStore({ storage }).getState().prefs.showGrid).toBe(true);
+  });
+
+  it("reads preferences saved before they were split", () => {
+    const saved = new Map([
+      ["ascii-plates.preferences.v1", JSON.stringify({ showGrid: true, cursorStyle: "block" })],
+    ]);
+    const storage = {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+    } as unknown as Storage;
+
+    const { prefs } = new EditorStore({ storage }).getState();
+
+    expect(prefs.showGrid).toBe(true);
+    expect(prefs.cursorStyle).toBe("block");
+  });
+});

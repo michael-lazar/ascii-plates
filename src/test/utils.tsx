@@ -179,6 +179,8 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     // what the person chose.
     askToSave: async () => "cancel",
     newWindow: () => {},
+    shareClipboard: () => {},
+    onClipboard: () => () => {},
     openDropped: async () => true,
     untitledName: "Untitled",
     confirmRevert: async () => false,

@@ -6,6 +6,22 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Preferences and the clipboard between windows.** Every window wrote
+  its whole copy of the preferences, so a theme saved in one was wiped
+  out the next time another changed so much as the grid. Preferences are
+  now kept in two parts under two keys. The library -- saved themes,
+  hotkey sets, rebound built-in keys, the cursor style and Animate
+  Blinking -- is shared: a window saves it only when it changes, and the
+  others take it in from the `storage` event as it is saved. The rest is
+  each window's own and is saved only as where the next window starts.
+  The old single key is still read when a part is missing. Hotkey set
+  ids were a per-process counter, reissued on every read, so two windows
+  would give different sets the same id; they are random now and kept
+  when read back, so a window's choice of set survives another window
+  saving the list. A set in use here that another window deletes falls
+  back to the default. The clipboard, which holds cells with their
+  colors where the system's holds only text, is passed through the main
+  process to every other window, and to a new one as it loads.
 - **A window per document.** The main process kept one window and one
   set of globals for it; it now keeps a record per window -- its document,
   whether it is still the empty one it opened with, its menu switches and
@@ -21,8 +37,7 @@ pending, so nothing here needs reading before picking something up.
   before the page first renders so the title never flickers. New windows
   cascade from the current one. Quitting asks each window with unsaved
   work in turn and carries on after each answer; Cancel stops it, which
-  also fixes ⌘Q leaving the app running with no window. Preferences are
-  still shared whole between windows, and that is the next phase.
+  also fixes ⌘Q leaving the app running with no window.
 - **Asking before unsaved changes are replaced.** New, Open, Open
   Recent, a Finder double-click, a drop on the window and Revert to
   Saved used to replace the document without a word, and its undo

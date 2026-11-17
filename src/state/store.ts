@@ -132,7 +132,7 @@ import {
 } from "@/render/metrics";
 import type { CursorStyle } from "@/render/renderer";
 import { reorder, restack } from "@/state/panels";
-import { loadPreferences, savePreferences } from "@/state/persistence";
+import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewWidth } from "@/state/previewWindow";
 import {
   type ApplyFlags,
@@ -271,7 +271,23 @@ export class EditorStore {
 
   private updatePrefs(patch: Partial<Preferences>): void {
     const prefs = { ...this.state.prefs, ...patch };
-    savePreferences(prefs, this.storage);
+    savePreferences(prefs, this.storage, Object.keys(patch) as (keyof Preferences)[]);
+    this.set({ prefs });
+  }
+
+  /**
+   * Take in the library as another window has just saved it: its themes,
+   * hotkey sets and shared settings. Not saved back, since it came from
+   * storage. Should the hotkey set in use here be one it no longer has,
+   * the default is used, as when a set in use is deleted here.
+   */
+  reloadLibrary(): void {
+    const library = loadLibrary(this.storage);
+    if (!library) return;
+    const prefs = { ...this.state.prefs, ...library };
+    if (!findHotkeySet(prefs.activeHotkeySetId, prefs.hotkeySets, prefs.hotkeyEdits)) {
+      prefs.activeHotkeySetId = DEFAULT_HOTKEY_SET_ID;
+    }
     this.set({ prefs });
   }
 

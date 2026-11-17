@@ -9,10 +9,11 @@ import { act, renderHook } from "@testing-library/react";
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Grid } from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import type { MenuActions } from "@/ui/MenuBar";
-import { commandMap, isDesktop, useMenuState } from "@/ui/useDesktopMenu";
+import { commandMap, isDesktop, useMenuState, useSharedClipboard } from "@/ui/useDesktopMenu";
 
 function stubCommands(): MenuActions {
   return {
@@ -312,5 +313,61 @@ describe("useMenuState", () => {
     });
 
     expect(host.menuStates.at(-1)?.canRevert).toBe(true);
+  });
+});
+
+describe("useSharedClipboard", () => {
+  /** A bridge that records what this window shares and can hand it another window's copy. */
+  function clipboardHost() {
+    const shared: Grid[] = [];
+    let deliver: (grid: Grid) => void = () => {};
+    installDesktopBridge({
+      shareClipboard: (grid: Grid) => {
+        shared.push(grid);
+      },
+      onClipboard: (handler: (grid: Grid) => void) => {
+        deliver = handler;
+        return () => {};
+      },
+    });
+    return { shared, receive: (grid: Grid) => act(() => deliver(grid)) };
+  }
+
+  it("passes on what this window copies, colours and all", () => {
+    const host = clipboardHost();
+    renderHook(() => useSharedClipboard(store));
+    store.setCursor(0, 0);
+    store.typeText("ab");
+    const { width, height } = store.getState().plate;
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, width, height));
+
+    act(() => {
+      store.copy();
+    });
+
+    expect(host.shared).toHaveLength(1);
+    expect(host.shared[0]).toBe(store.getState().clipboard);
+  });
+
+  it("puts another window's copy on this one, without sending it back", () => {
+    const host = clipboardHost();
+    renderHook(() => useSharedClipboard(store));
+    store.setCursor(0, 0);
+    store.typeText("xy");
+    const { width, height } = store.getState().plate;
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, width, height));
+    act(() => {
+      store.copy();
+    });
+    const theirs = store.getState().clipboard!;
+    act(() => {
+      store.set({ clipboard: null });
+    });
+    host.shared.length = 0;
+
+    host.receive(theirs);
+
+    expect(store.getState().clipboard).toBe(theirs);
+    expect(host.shared).toEqual([]);
   });
 });

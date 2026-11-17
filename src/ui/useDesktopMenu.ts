@@ -83,6 +83,40 @@ export function useMenuState(store: EditorStore): void {
   }, [store]);
 }
 
+/**
+ * Share the clipboard with the other windows.
+ *
+ * Each window's store holds what was last copied, with its colours and
+ * styles; the system clipboard has only the text. So whatever this window
+ * puts on its clipboard -- a copy, a cut, text pasted in -- is passed to
+ * the host for the others, and whatever another window copies is put on
+ * this one's. Paste and every other use of the clipboard then work across
+ * windows as they do within one.
+ */
+export function useSharedClipboard(store: EditorStore): void {
+  useEffect(() => {
+    const host = bridge();
+    if (!host) return;
+    // What this window last had, so what arrives from the host is not
+    // sent straight back to it.
+    let last = store.getState().clipboard;
+    const unsubscribe = host.onClipboard((grid) => {
+      last = grid;
+      store.set({ clipboard: grid });
+    });
+    const unwatch = store.subscribe(() => {
+      const { clipboard } = store.getState();
+      if (clipboard === last) return;
+      last = clipboard;
+      if (clipboard) host.shareClipboard(clipboard);
+    });
+    return () => {
+      unsubscribe();
+      unwatch();
+    };
+  }, [store]);
+}
+
 /** Open files handed over by Finder, the dock, or Open Recent. */
 export function useHostFileOpen(store: EditorStore): void {
   useEffect(() => {

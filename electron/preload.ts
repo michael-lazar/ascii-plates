@@ -11,6 +11,7 @@
  */
 
 import { contextBridge, ipcRenderer, webUtils } from "electron";
+import type { Grid } from "../src/core/grid";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import type { MenuState } from "./menu";
 
@@ -103,6 +104,17 @@ const bridge = {
    */
   renderedFonts: (selector: string) =>
     ipcRenderer.invoke(CHANNELS.renderedFonts, selector) as Promise<string[]>,
+
+  /**
+   * Tell the other windows what this one copied, so a paste there keeps
+   * its colours and styles rather than falling back to plain text.
+   */
+  shareClipboard: (grid: Grid) => {
+    ipcRenderer.send(CHANNELS.shareClipboard, grid);
+  },
+
+  /** What another window copied. Returns an unsubscribe function. */
+  onClipboard: (handler: (grid: Grid) => void) => subscribe(CHANNELS.clipboard, handler),
 
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string }) => void) =>

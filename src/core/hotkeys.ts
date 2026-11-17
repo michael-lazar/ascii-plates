@@ -24,15 +24,16 @@ export interface HotkeySet {
   bindings: string[];
 }
 
-let nextSetSeq = 1;
-
+/**
+ * A new set's id, unique across every window.
+ *
+ * Saved sets are shared between windows, and each window is its own
+ * process, so a counter would hand two windows the same id for two
+ * different sets. The id is kept when the set is read back, so a window's
+ * choice of set still names it after another window has saved the list.
+ */
 export function newHotkeySetId(): string {
-  return `set-${nextSetSeq++}`;
-}
-
-/** Reset the id counter. Test-only, so ids are deterministic per case. */
-export function resetHotkeySetIds(): void {
-  nextSetSeq = 1;
+  return `set-${crypto.randomUUID()}`;
 }
 
 export function createHotkeySet(name: string, bindings: readonly string[] = []): HotkeySet {

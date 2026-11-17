@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { gridHasStyle, STYLE_BLINK } from "@/core/grid";
 import { blinkLit, onBlink } from "@/render/blink";
+import { LIBRARY_KEY } from "@/state/persistence";
 import { store } from "@/state/store";
 import type { EditorState } from "@/state/types";
 
@@ -15,6 +16,24 @@ export function useStore(): typeof store {
 }
 
 export type { EditorState };
+
+/**
+ * Keep the shared preferences -- themes, hotkey sets, the settings that are
+ * yours rather than a window's -- in step with other windows, and other
+ * tabs, as they save them. The browser tells every page but the one that
+ * saved.
+ */
+export function useSharedLibrary(): void {
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === LIBRARY_KEY) store.reloadLibrary();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+}
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
