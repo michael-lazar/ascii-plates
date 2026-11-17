@@ -19,7 +19,7 @@
 
 import { NIBS, type Nib, sameNib } from "@/core/nib";
 import type { ShapeStyle } from "@/core/shapes";
-import type { StyleId, ToolId } from "@/state/types";
+import type { Channel, StyleId, ToolId } from "@/state/types";
 
 /* --- pixel icons ------------------------------------------------------- */
 
@@ -800,6 +800,85 @@ export const SHAPE_STYLE_ICON: Record<ShapeStyle, React.ReactElement> = {
     "................",
     "................",
   ]),
+};
+
+/**
+ * The three parts of a cell, for the options bar's Affects and Picks.
+ *
+ * One cell drawn three ways: the glyph alone for the character, the glyph
+ * in colour on a white cell for the foreground, and a cell filled with
+ * colour, the glyph knocked out of it, for the background. Three different
+ * masses -- a bare glyph, an outlined box, a solid box -- so they are told
+ * apart in greyscale and at a glance, not only by the blue.
+ *
+ * The glyph is a `#` rather than a letter: Type and the style switches
+ * have spent the letterform, and a hash is as much the stuff of ASCII art
+ * as anything. Character against Type, resolved on the letter: a `#` is
+ * not an `A`, and these sit on the options bar, never in the tool column.
+ *
+ * Picked from eight sets; the runners-up are in `icons.alternates.ts`.
+ */
+const CHANNEL_PIXELS: Record<Channel, Pixels> = {
+  char: [
+    "................",
+    "................",
+    "................",
+    ".....KK..KK.....",
+    ".....KK..KK.....",
+    "...KKKKKKKKKK...",
+    "...KKKKKKKKKK...",
+    ".....KK..KK.....",
+    ".....KK..KK.....",
+    "...KKKKKKKKKK...",
+    "...KKKKKKKKKK...",
+    ".....KK..KK.....",
+    ".....KK..KK.....",
+    "................",
+    "................",
+    "................",
+  ],
+  fg: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWBBBBBBBBWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWBBBBBBBBWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+  bg: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbWbbWbbBK..",
+    "..KbbbWbbWbbBK..",
+    "..KbWWWWWWWWBK..",
+    "..KbbbWbbWbbBK..",
+    "..KbbbWbbWbbBK..",
+    "..KbWWWWWWWWBK..",
+    "..KbbbWbbWbbBK..",
+    "..KbbbWbbWbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KBBBBBBBBBBK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+};
+
+export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
+  char: pixelIcon(CHANNEL_PIXELS.char),
+  fg: pixelIcon(CHANNEL_PIXELS.fg),
+  bg: pixelIcon(CHANNEL_PIXELS.bg),
 };
 
 /* --- panel and row glyphs ----------------------------------------------

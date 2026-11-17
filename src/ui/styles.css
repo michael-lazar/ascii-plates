@@ -378,8 +378,40 @@ body {
   height: 16px;
 }
 
+/*
+ * A caption, in the quieter text the chrome gives field labels, closed
+ * with a colon. Black and bare, a caption read as the first word of its
+ * group: "Path Open Closed" was one phrase, not a name and two values.
+ */
 .tool-options-label {
   margin-left: 2px;
+  color: var(--text-secondary);
+}
+
+.tool-options-label::after {
+  content: ":";
+}
+
+/* A unit after a field: %, cols, rows. */
+.tool-options-unit {
+  color: var(--text-secondary);
+  margin-right: 2px;
+}
+
+/*
+ * One of the three zones. Laid out as the bar is, so a zone is only a
+ * grouping in the markup and the rule that opens it.
+ */
+.tool-options-zone {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* What pushes the commands to the right-hand end of the bar. */
+.tool-options-spacer {
+  flex: 1 1 0;
+  min-width: 8px;
 }
 
 /*
@@ -398,7 +430,7 @@ body {
   min-inline-size: 0;
 }
 
-/* The chrome's groove, upright, between one segment and the next. */
+/* The chrome's groove, upright, between one zone and the next. */
 .tool-options-rule {
   width: 0;
   align-self: stretch;
@@ -407,10 +439,7 @@ body {
   border-right: 1px solid var(--chrome-light);
 }
 
-/*
- * The channel toggles, and the shape styles beside them, at the height
- * every other control in the chrome is: a button, pressed when it is on.
- */
+/* A command: a button at the height every other control in the chrome is. */
 .tool-options-button {
   height: var(--control-height);
   min-height: 0;
@@ -423,16 +452,131 @@ body {
  * at rest, and on a row of auto-width buttons that pushed everything after
  * the one being clicked along by two pixels, and back on release.
  */
-.tool-options-button[aria-pressed="true"],
 .tool-options-button:active:not(:disabled) {
   padding: 1px 6px 0 8px;
 }
 
 /*
- * The shape styles, drawn rather than named. A tool button is 34x30 and
- * this strip is 25 tall, so the bar has its own icon button rather than
- * reaching across to squash that one.
+ * The default command, the one Enter does: the era's black outline round
+ * the button, outside its bevel.
  */
+.tool-options-default:not(:disabled) {
+  outline: 1px solid var(--chrome-dark);
+  outline-offset: 0;
+  margin: 0 1px;
+}
+
+/*
+ * A part of a cell, on or off: a raised button with the part drawn on it,
+ * latched with the checker while it is on. Separate buttons, because any
+ * of them can be on at once.
+ */
+.tool-options-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: var(--control-height);
+  min-height: 0;
+  padding: 0;
+}
+
+.tool-options-toggle[aria-pressed="true"],
+.tool-options-toggle:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+.tool-options-toggle[aria-pressed="true"] {
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+}
+
+.tool-options-toggle svg {
+  display: block;
+}
+
+/*
+ * The segmented tray: one of a few. A thin sunken well, the size of a
+ * control, holding flat buttons; only the chosen one is drawn, sunk and
+ * latched with the checker. The joined shape is what says "pick one",
+ * against the separate raised toggles that say "any of these".
+ */
+.tool-options-tray {
+  display: flex;
+  height: var(--control-height);
+  margin: 0;
+  padding: 1px;
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: none;
+  min-inline-size: 0;
+}
+
+.tool-options-tray-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  min-width: 22px;
+  padding: 0 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.tool-options-tray-item[aria-pressed="true"],
+.tool-options-tray-item:active:not(:disabled) {
+  border-color: var(--bevel-sunken-border);
+  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+  padding: 1px 6px 0 8px;
+}
+
+.tool-options-tray-item[aria-pressed="true"] {
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+}
+
+/* A tray of drawings rather than words: square buttons, nothing to pad. */
+.tool-options-tray-icon {
+  width: 22px;
+  padding: 0;
+}
+
+.tool-options-tray-icon[aria-pressed="true"],
+.tool-options-tray-icon:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+.tool-options-tray-icon svg {
+  display: block;
+}
+
+/* The nib marks are drawn in the text colour, and dim with it. */
+.nib-button {
+  color: var(--text);
+}
+
+.nib-button:disabled {
+  color: var(--text-disabled);
+}
+
+/* A yes or no, labelled with its own name, so it needs no caption. */
+.tool-options-check {
+  margin-left: 2px;
+}
+
+.tool-options-check:has(input:disabled) {
+  color: var(--text-disabled);
+}
+
+/* A dropdown, at the bar's control height. */
+.tool-options-select {
+  height: var(--control-height);
+  min-height: 0;
+  padding: 0 2px;
+}
+
 /* The reference image's opacity: a slider, and the number beside it. */
 .tool-options-slider {
   width: 96px;
@@ -442,57 +586,6 @@ body {
 
 .tool-options-number {
   height: var(--control-height);
-}
-
-.tool-options-icon-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: var(--control-height);
-  min-height: 0;
-  padding: 0;
-}
-
-.tool-options-icon-button[aria-pressed="true"],
-.tool-options-icon-button:active:not(:disabled) {
-  padding: 0;
-}
-
-.tool-options-icon-button svg {
-  display: block;
-}
-
-/*
- * A nib, drawn rather than named or numbered.
- *
- * Each button is a mark of the nib it sets, drawn in `nibMark` to show its
- * shape and how big it is beside the others, so the row reads as a ladder
- * of five whole nibs rather than a size crossed with a shape. The counts
- * are in the tooltip.
- */
-.nib-button {
-  width: 24px;
-  height: var(--control-height);
-  min-height: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-}
-
-.nib-button[aria-pressed="true"],
-.nib-button:active:not(:disabled) {
-  padding: 0;
-}
-
-.nib-button:disabled {
-  color: var(--text-disabled);
-}
-
-.nib-button svg {
-  display: block;
 }
 
 /* --- controls ---------------------------------------------------------- */

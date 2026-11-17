@@ -5,29 +5,44 @@
  * home for a tool's options -- they used to be spread across the toolbar
  * column, a fieldset in the Colors panel and three radio items in the Edit
  * menu, which is not a decision anybody made, just the places each one
- * happened to be invented in.
+ * happened to be invented in. The one rule about what lives here rather
+ * than in the toolbar column: the column holds what acts on the selection
+ * or the view whatever the tool (the styles, the view switches), and the
+ * bar holds how the tool in your hand behaves.
  *
- * Two rules keep it still, both about movement rather than content:
+ * Settings sit on the left in three zones, always in this order, and a
+ * tool skips any zone it has nothing for:
  *
- * - The bar is one height, always. A tool with no options still names
- *   itself, so the strip never collapses and the canvas below it never
- *   shifts.
- * - The steady segments come first and the conditional ones trail. Affects
- *   is there for every tool that paints; Style can take Size away, so it
- *   sits before it; Size is last, because it is the only segment that can
- *   vanish while its tool is still selected, and a segment that vanishes
- *   must have nothing after it to drag along.
+ * 1. The cell: which parts of a cell the tool writes, clears or picks up.
+ * 2. Behaviour: how it lays cells down, or what it reaches -- shape, nib,
+ *    curve, paste mode, the fill's reach, the crop's size.
+ * 3. Display: what you see rather than what is in the document.
+ *
+ * Commands sit apart at the right, after a spacer. An option says what the
+ * tool is; a command is a thing you do with it, and the two should not be
+ * read as one row. Being at the right also means a segment that comes and
+ * goes on the left -- Nib, when a shape is filled -- has nothing after it
+ * to drag along, and a command is in the same place every time its tool is.
+ *
+ * Each kind of control has one widget, so its job shows before it is
+ * read: separate toggles where any can be on, a segmented tray where one
+ * of a few is, a checkbox for a yes or no, a dropdown for one of many, a
+ * field for a number, and a plain button for a command. The bar is one
+ * height, always: a tool with no options still names itself, so the strip
+ * never collapses and the canvas below it never shifts.
  */
 
 import { cropChangesCanvas } from "@/core/crop";
 import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
-import type { PasteMode } from "@/core/paint";
+import type { FillMatch, PasteMode } from "@/core/paint";
+import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
 import { MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { MIN_SPLINE_POINTS, TENSIONS } from "@/core/spline";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
+  type ApplyFlags,
   type Channel,
   type EditorState,
   shapeFor,
@@ -38,7 +53,7 @@ import {
 } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
@@ -83,16 +98,35 @@ function pasteLabel(name: string): string {
   return `Paste ${name.toLowerCase()}`;
 }
 
+/** What Fill can count as the same cell, in the order the menu lists them. */
+const FILL_MATCHES: ReadonlyArray<{ id: FillMatch; name: string }> = [
+  { id: "cell", name: "Whole cell" },
+  { id: "char", name: "Character" },
+  { id: "colors", name: "Colors" },
+  { id: "fg", name: "Foreground" },
+  { id: "bg", name: "Background" },
+];
+
+/**
+ * The zoom levels the Pan tool's dropdown offers, in percent.
+ *
+ * Inside the range the view clamps to, and spaced so each is a visible
+ * step from the last. The keyboard still steps by a quarter either way,
+ * and Fit lands wherever the window says; the dropdown shows that level
+ * too, as an entry of its own, rather than claiming a preset it is not.
+ */
+export const ZOOM_PRESETS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
+
 /**
  * The commands a tool carries, as against the options it has.
  *
  * A command earns its place here by being part of the tool's own gesture
  * -- the thing you reach for while that tool is in your hand, mid-task.
- * Applying a crop is how a crop ends; zooming, Fit and Center are the
- * whole of what panning is for; selecting everything and selecting nothing are
- * where a selection starts and stops. Undo, Copy, Export and the rest are
- * things done to a document rather than with a tool, and they stay in the
- * menus. Without that line this strip becomes a second menu bar.
+ * Applying a crop is how a crop ends; Fit and Center are what panning is
+ * for; selecting everything and selecting nothing are where a selection
+ * starts and stops. Undo, Copy, Export and the rest are things done to a
+ * document rather than with a tool, and they stay in the menus. Without
+ * that line this strip becomes a second menu bar.
  */
 interface ToolCommand {
   name: string;
@@ -100,6 +134,8 @@ interface ToolCommand {
   run: (store: EditorStore) => void;
   /** Left out for a command that is always available. */
   enabled?: (state: CommandState) => boolean;
+  /** The one Enter does, which wears the default-button outline. */
+  primary?: boolean;
 }
 
 /** What a command is allowed to ask about in deciding whether it applies. */
@@ -121,10 +157,11 @@ function cropIsLive(state: CommandState): boolean {
 }
 
 /**
- * A tool's commands, under the caption they are read with: "Selection
- * All None", "Crop area Apply Reset". Every other segment on the bar is
- * captioned, and a row of bare verbs at the end read as belonging to
- * whichever caption came last.
+ * A tool's commands, and what a screen reader hears them grouped as.
+ *
+ * They carry no caption on the bar: standing apart at the right says they
+ * are commands, and each button names what it acts on wherever the verb
+ * alone would not -- "Delete spline" rather than a bare "Delete".
  */
 interface CommandGroup {
   label: string;
@@ -135,14 +172,14 @@ const SELECTION_COMMANDS: CommandGroup = {
   label: "Selection",
   commands: [
     {
-      name: "All",
+      name: "Select all",
       hint: `Select the whole canvas (${ACCEL}+A)`,
       run: (store) => {
         store.selectAll();
       },
     },
     {
-      name: "None",
+      name: "Deselect",
       hint: `Deselect (${ACCEL}+D)`,
       enabled: (state) => state.selection !== null,
       run: (store) => {
@@ -168,7 +205,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Splines",
     commands: [
       {
-        name: "Delete",
+        name: "Delete spline",
         hint: "Delete the selected spline",
         enabled: (state) => state.draft !== null || state.activeSpline !== null,
         run: (store) => {
@@ -177,7 +214,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         },
       },
       {
-        name: "Clear all",
+        name: "Clear splines",
         hint: "Delete all splines",
         enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
         run: (store) => {
@@ -187,18 +224,18 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     ],
   },
   reference: {
-    label: "Image",
+    label: "Reference image",
     commands: [
       {
-        name: "Load…",
+        name: "Load image…",
         hint: "Choose a reference image. You can also drag one onto the window or paste it.",
         run: (store) => {
           chooseReferenceImage(store);
         },
       },
       {
-        name: "Reset",
-        hint: "Reset the reference image to fit the canvas, keeping its proportions",
+        name: "Fit",
+        hint: "Fit the reference image to the canvas, keeping its proportions",
         enabled: hasReference,
         run: (store) => {
           store.resetReference(cellAspect(store.getState().plate.font));
@@ -218,17 +255,6 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Crop area",
     commands: [
       {
-        name: "Apply",
-        hint: "Crop the canvas to this area (Enter)",
-        // Only while the frame says something. One sitting exactly on the
-        // canvas edges has nothing to cut to, and applying it would push an
-        // undo step that changed nothing.
-        enabled: cropIsLive,
-        run: (store) => {
-          commitCrop(store);
-        },
-      },
-      {
         name: "Reset",
         hint: "Reset the crop area to the whole canvas (Esc)",
         enabled: cropIsLive,
@@ -236,34 +262,23 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
           store.resetCrop();
         },
       },
+      {
+        name: "Apply",
+        hint: "Crop the canvas to this area (Enter)",
+        // Only while the frame says something. One sitting exactly on the
+        // canvas edges has nothing to cut to, and applying it would push an
+        // undo step that changed nothing.
+        enabled: cropIsLive,
+        primary: true,
+        run: (store) => {
+          commitCrop(store);
+        },
+      },
     ],
   },
   pan: {
-    label: "Zoom",
+    label: "View",
     commands: [
-      // The View menu's zoom steps, so the tool that moves the view can
-      // also scale it without a trip to the menu or the keyboard.
-      {
-        name: "Zoom in",
-        hint: `Zoom in a step (${ACCEL}+=)`,
-        run: (store) => {
-          store.zoomBy(1.25);
-        },
-      },
-      {
-        name: "Zoom out",
-        hint: `Zoom out a step (${ACCEL}+-)`,
-        run: (store) => {
-          store.zoomBy(1 / 1.25);
-        },
-      },
-      {
-        name: "Actual size",
-        hint: `Zoom back to 100% (${ACCEL}+0)`,
-        run: (store) => {
-          store.setZoom(1);
-        },
-      },
       {
         name: "Fit to window",
         hint: `Zoom to fit the canvas in the window (${ACCEL}+9)`,
@@ -282,11 +297,64 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   },
 };
 
-const CHANNELS: Record<Channel, { name: string; hint: string }> = {
-  char: { name: "Char", hint: "Change the character" },
-  fg: { name: "Fg", hint: "Change the foreground color" },
-  bg: { name: "Bg", hint: "Change the background color" },
+const CHANNEL_NAMES: Record<Channel, string> = { char: "Char", fg: "Fg", bg: "Bg" };
+
+/** What each part of a cell is called in a sentence, for the tooltips. */
+const CHANNEL_NOUNS: Record<Channel, string> = {
+  char: "the character",
+  fg: "the foreground color",
+  bg: "the background color",
 };
+
+const ALL_CHANNELS: readonly Channel[] = ["char", "fg", "bg"];
+
+/**
+ * The cell parts a tool works on, which set of flags holds them, and
+ * what the bar calls them.
+ *
+ * Painting, erasing and picking up are three different sets on purpose:
+ * turning the character off to recolour with the brush must not quietly
+ * change what the eraser clears or what the dropper takes. The paint set
+ * is the one the painting tools share, and only for the parts each will
+ * actually consult.
+ */
+interface ChannelSet {
+  caption: string;
+  verb: string;
+  channels: readonly Channel[];
+  flags: ApplyFlags;
+  set: (store: EditorStore, patch: Partial<ApplyFlags>) => void;
+}
+
+function channelSet(tool: ToolId, state: EditorState): ChannelSet | null {
+  if (tool === "erase") {
+    return {
+      caption: "Affects",
+      verb: "Erase",
+      channels: ALL_CHANNELS,
+      flags: state.eraseApply,
+      set: (store, patch) => store.setEraseApply(patch),
+    };
+  }
+  if (tool === "dropper") {
+    return {
+      caption: "Picks",
+      verb: "Pick up",
+      channels: ALL_CHANNELS,
+      flags: state.pickApply,
+      set: (store, patch) => store.setPickApply(patch),
+    };
+  }
+  const channels = writableChannels(tool);
+  if (channels.length === 0) return null;
+  return {
+    caption: "Affects",
+    verb: "Change",
+    channels,
+    flags: state.apply,
+    set: (store, patch) => store.setApply(patch),
+  };
+}
 
 const NIB_SHAPE_NAMES: Record<NibShape, string> = {
   square: "square",
@@ -316,17 +384,56 @@ function toolName(tool: ToolId): string {
   return TOOLS.find((def) => def.id === tool)?.name ?? "";
 }
 
-/** A rule between two segments, in the chrome's own groove. */
+/** A rule between two zones, in the chrome's own groove. */
 function Separator(): React.ReactElement {
   return <span className="tool-options-rule" aria-hidden="true" />;
 }
 
+/**
+ * A caption for the control after it.
+ *
+ * Quieter than the controls, and closed with a colon in the stylesheet,
+ * so "Paste" reads as the name of what follows rather than as the first
+ * of four words in a row.
+ */
+function Caption({ id, children }: { id: string; children: string }): React.ReactElement {
+  return (
+    <span className="tool-options-label" id={id}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * One of a few, as a segmented tray: a sunken well holding flat buttons,
+ * only the chosen one sunk. The joined shape says "pick one" before the
+ * buttons are read, where a row of separate buttons says "any of these".
+ */
+function Tray({
+  labelledBy,
+  children,
+}: {
+  labelledBy: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <fieldset className="tool-options-tray" aria-labelledby={labelledBy}>
+      {children}
+    </fieldset>
+  );
+}
+
+/** The zoom as a whole percentage, which is what the dropdown can show. */
+function zoomPercent(zoom: number): number {
+  return Math.round(zoom * 100);
+}
+
 export function ToolOptions(): React.ReactElement {
+  const state = useEditor();
   const {
     tool,
     shapeStyle,
     nib: liveNib,
-    apply,
     prefs,
     selection,
     drag,
@@ -335,19 +442,22 @@ export function ToolOptions(): React.ReactElement {
     draft,
     activeSpline,
     splineTension,
-  } = useEditor();
+    fillContiguous,
+    fillMatch,
+    viewport,
+  } = state;
   const store = useStore();
 
   /*
    * The guide the controls are about: the one being drawn, else the one
    * selected. Curve is live whether or not there is one, because it also
-   * says what the next guide drawn will be; Path needs a guide with
-   * enough points for closing it to mean anything.
+   * says what the next guide drawn will be; Closed path needs a guide
+   * with enough points for closing it to mean anything.
    */
   const target = tool === "spline" ? store.targetSpline() : null;
   const closable = target !== null && target.points.length > MIN_SPLINE_POINTS;
 
-  const channels = writableChannels(tool);
+  const parts = channelSet(tool, state);
   const shape = shapeFor(tool);
   const nibbed = usesNib(tool, shapeStyle);
   /*
@@ -358,29 +468,364 @@ export function ToolOptions(): React.ReactElement {
    */
   const pastes = tool === "stamp" || tool === "select" || tool === "lasso";
   const commands = COMMANDS[tool];
+  const zoom = zoomPercent(viewport.zoom);
+
+  // ---- zone 1: the cell
+
+  const cellZone: React.ReactNode[] = [];
+  if (parts) {
+    cellZone.push(
+      <Caption key="affects-caption" id="affects-label">
+        {parts.caption}
+      </Caption>,
+      /*
+       * Toggles rather than a tray: any of the three can be on at once,
+       * and keeping them separate buttons is what says so, beside the
+       * trays that say one of a few.
+       */
+      <fieldset key="affects" className="tool-options-group" aria-labelledby="affects-label">
+        {parts.channels.map((channel) => (
+          <button
+            key={channel}
+            type="button"
+            className="tool-options-toggle"
+            aria-pressed={parts.flags[channel]}
+            aria-label={CHANNEL_NAMES[channel]}
+            title={`${parts.verb} ${CHANNEL_NOUNS[channel]}`}
+            onClick={() => {
+              parts.set(store, { [channel]: !parts.flags[channel] });
+            }}
+          >
+            {CHANNEL_ICON[channel]}
+          </button>
+        ))}
+      </fieldset>,
+    );
+  }
+
+  // ---- zone 2: how the tool lays cells down
+
+  const behaviourZone: React.ReactNode[] = [];
+  if (shape !== null) {
+    behaviourZone.push(
+      <Caption key="shape-caption" id="shape-label">
+        Shape
+      </Caption>,
+      <Tray key="shape" labelledBy="shape-label">
+        {SHAPE_STYLES.map((style) => (
+          <button
+            key={style.id}
+            type="button"
+            className="tool-options-tray-item tool-options-tray-icon"
+            aria-pressed={shapeStyle === style.id}
+            aria-label={style.name}
+            title={`${style.name} — ${style.hint}`}
+            onClick={() => {
+              store.setShapeStyle(style.id);
+            }}
+          >
+            {SHAPE_STYLE_ICON[style.id]}
+          </button>
+        ))}
+      </Tray>,
+    );
+  }
+
   /*
-   * What the tool's View switch shows and hides: the thing the tool
-   * edits. The reference image's is idle until there is a picture, as
-   * its opacity is.
+   * The nib, as five whole nibs rather than a shape crossed with a size.
+   * The product of the two was fifteen buttons for ten distinct
+   * footprints, most of which nobody would reach for; this is the five
+   * worth having, and each button draws the one it is. Last in its zone,
+   * because it is the one segment that comes and goes while its tool is
+   * still selected.
    */
-  const view =
-    tool === "spline"
-      ? {
-          shown: prefs.showSplines,
-          disabled: false,
-          showHint: "Show splines",
-          hideHint: "Hide splines",
-          toggle: () => store.toggleSplines(),
-        }
-      : tool === "reference"
-        ? {
-            shown: prefs.showReference,
-            disabled: plate.reference === null,
-            showHint: "Show the reference image",
-            hideHint: "Hide the reference image",
-            toggle: () => store.toggleReference(),
-          }
-        : null;
+  if (nibbed) {
+    behaviourZone.push(
+      <Caption key="nib-caption" id="nib-label">
+        Nib
+      </Caption>,
+      <Tray key="nib" labelledBy="nib-label">
+        {NIBS.map((nib) => (
+          <button
+            key={`${nib.width}x${nib.height}-${nib.shape}`}
+            type="button"
+            className="tool-options-tray-item tool-options-tray-icon nib-button"
+            aria-pressed={sameNib(liveNib, nib)}
+            aria-label={nibLabel(nib)}
+            title={`${nibLabel(nib)}. Press [ or ] to step through nibs.`}
+            onClick={() => {
+              store.setNib(nib);
+            }}
+          >
+            {nibMark(nib)}
+          </button>
+        ))}
+      </Tray>,
+    );
+  }
+
+  if (tool === "spline") {
+    behaviourZone.push(
+      <Caption key="curve-caption" id="curve-label">
+        Curve
+      </Caption>,
+      <Tray key="curve" labelledBy="curve-label">
+        {TENSIONS.map((preset) => (
+          <button
+            key={preset.name}
+            type="button"
+            className="tool-options-tray-item"
+            aria-pressed={(target?.tension ?? splineTension) === preset.value}
+            title={preset.hint}
+            onClick={() => {
+              store.setSplineTension(preset.value);
+            }}
+          >
+            {preset.name}
+          </button>
+        ))}
+      </Tray>,
+      <label
+        key="closed"
+        className="tool-options-check"
+        title="Join the last point back to the first"
+      >
+        <input
+          type="checkbox"
+          checked={target?.closed ?? false}
+          disabled={!closable}
+          onChange={(event) => {
+            if (target) store.setSplineClosed(target.id, event.target.checked);
+          }}
+        />
+        Closed path
+      </label>,
+    );
+  }
+
+  /*
+   * How a block lands. The same preference Edit > Paste uses, and it
+   * keeps its place in that menu: Ctrl+V works under any tool, so its
+   * mode has to be reachable from wherever you are. Here it is not a copy
+   * of a command but the tool's own behaviour -- putting a block down is
+   * the whole of what the stamp does, and the thing the selection tools
+   * are a prelude to.
+   */
+  if (pastes) {
+    behaviourZone.push(
+      <Caption key="paste-caption" id="paste-label">
+        Paste
+      </Caption>,
+      <Tray key="paste" labelledBy="paste-label">
+        {PASTE_MODES.map((mode) => (
+          <button
+            key={mode.id}
+            type="button"
+            className="tool-options-tray-item"
+            aria-pressed={prefs.pasteMode === mode.id}
+            aria-label={pasteLabel(mode.name)}
+            title={mode.hint}
+            onClick={() => {
+              store.setPasteMode(mode.id);
+            }}
+          >
+            {mode.name}
+          </button>
+        ))}
+      </Tray>,
+    );
+  }
+
+  /*
+   * How far a fill reaches: through touching cells or across the layer,
+   * and what counts as the same cell on the way. Match is a dropdown
+   * rather than a second row of the cell icons, which would sit right
+   * beside Affects and look like it.
+   */
+  if (tool === "fill") {
+    behaviourZone.push(
+      <label
+        key="contiguous"
+        className="tool-options-check"
+        title="Fill only the cells touching the one clicked. Off, fill every matching cell on the layer."
+      >
+        <input
+          type="checkbox"
+          checked={fillContiguous}
+          onChange={(event) => {
+            store.setFillContiguous(event.target.checked);
+          }}
+        />
+        Contiguous
+      </label>,
+      <Caption key="match-caption" id="match-label">
+        Match
+      </Caption>,
+      <select
+        key="match"
+        className="tool-options-select"
+        aria-labelledby="match-label"
+        title="What counts as the same cell as the one clicked"
+        value={fillMatch}
+        onChange={(event) => {
+          store.setFillMatch(event.target.value as FillMatch);
+        }}
+      >
+        {FILL_MATCHES.map((match) => (
+          <option key={match.id} value={match.id}>
+            {match.name}
+          </option>
+        ))}
+      </select>,
+    );
+  }
+
+  /*
+   * The crop area's size, to set it to an exact one or to read what Apply
+   * will leave. Typing grows or shrinks it from its top-left corner, the
+   * way the Document panel's size fields do; the handles are for anything
+   * else, and the fields follow them while they are dragged.
+   */
+  if (tool === "crop" && crop) {
+    behaviourZone.push(
+      <Caption key="size-caption" id="size-label">
+        Size
+      </Caption>,
+      <NumberField
+        key="width"
+        label="Crop width, in columns"
+        className="field-narrow tool-options-number"
+        min={MIN_DIMENSION}
+        max={MAX_DIMENSION}
+        value={crop.width}
+        onCommit={(width) => {
+          store.setCropSize(width, crop.height);
+        }}
+      />,
+      <span key="cols" className="tool-options-unit" aria-hidden="true">
+        cols
+      </span>,
+      <NumberField
+        key="height"
+        label="Crop height, in rows"
+        className="field-narrow tool-options-number"
+        min={MIN_DIMENSION}
+        max={MAX_DIMENSION}
+        value={crop.height}
+        onCommit={(height) => {
+          store.setCropSize(crop.width, height);
+        }}
+      />,
+      <span key="rows" className="tool-options-unit" aria-hidden="true">
+        rows
+      </span>,
+    );
+  }
+
+  // ---- zone 3: what you see
+
+  const displayZone: React.ReactNode[] = [];
+
+  /*
+   * The one switch here that is about seeing rather than drawing, kept for
+   * the Spline tool because the toolbar column has no switch for splines.
+   * The same setting as the one in the View menu; there is only one of it.
+   * Picking the tool up shows them again, so turning it off is for a look
+   * without them before moving on.
+   */
+  if (tool === "spline") {
+    displayZone.push(
+      <label key="visible" className="tool-options-check" title="Show splines">
+        <input
+          type="checkbox"
+          checked={prefs.showSplines}
+          onChange={() => {
+            store.toggleSplines();
+          }}
+        />
+        Visible
+      </label>,
+    );
+  }
+
+  /*
+   * How much of the picture shows. A slider for judging it by eye and a
+   * field for setting it to the number; both are the one setting.
+   */
+  if (tool === "reference") {
+    displayZone.push(
+      <Caption key="opacity-caption" id="opacity-label">
+        Opacity
+      </Caption>,
+      <input
+        key="opacity-slider"
+        type="range"
+        id="reference-opacity"
+        className="tool-options-slider"
+        min={Math.round(MIN_REFERENCE_OPACITY * 100)}
+        max={100}
+        step={1}
+        value={Math.round((plate.reference?.opacity ?? 0) * 100)}
+        disabled={plate.reference === null}
+        aria-labelledby="opacity-label"
+        title="Reference image opacity"
+        onChange={(event) => {
+          store.setReferenceOpacity(Number(event.target.value) / 100);
+        }}
+      />,
+      <NumberField
+        key="opacity-field"
+        label="Reference opacity, in percent"
+        className="field-narrow tool-options-number"
+        min={Math.round(MIN_REFERENCE_OPACITY * 100)}
+        max={100}
+        value={Math.round((plate.reference?.opacity ?? 0) * 100)}
+        onCommit={(percent) => {
+          store.setReferenceOpacity(percent / 100);
+        }}
+      />,
+      <span key="percent" className="tool-options-unit" aria-hidden="true">
+        %
+      </span>,
+    );
+  }
+
+  /*
+   * The zoom, as a level you can see and choose. The status bar shows it
+   * too, but a region away from the tool that changes it.
+   */
+  if (tool === "pan") {
+    const levels = ZOOM_PRESETS.includes(zoom) ? ZOOM_PRESETS : [zoom, ...ZOOM_PRESETS];
+    displayZone.push(
+      <Caption key="zoom-caption" id="zoom-label">
+        Zoom
+      </Caption>,
+      <select
+        key="zoom"
+        className="tool-options-select"
+        aria-labelledby="zoom-label"
+        title={`Zoom level (${ACCEL}+= and ${ACCEL}+- step it)`}
+        value={String(zoom)}
+        onChange={(event) => {
+          store.setZoom(Number(event.target.value) / 100);
+        }}
+      >
+        {levels.map((level) => (
+          <option key={level} value={String(level)}>
+            {level}%
+          </option>
+        ))}
+      </select>,
+    );
+  }
+
+  const zones = (
+    [
+      ["cell", cellZone],
+      ["behaviour", behaviourZone],
+      ["display", displayZone],
+    ] as const
+  ).filter(([, zone]) => zone.length > 0);
 
   return (
     <div className="tool-options">
@@ -396,278 +841,26 @@ export function ToolOptions(): React.ReactElement {
         {toolName(tool)}
       </span>
 
-      {channels.length > 0 ? (
-        <>
+      {zones.map(([name, zone]) => (
+        <span key={name} className="tool-options-zone">
           <Separator />
-          <span className="tool-options-label" id="affects-label">
-            Affects
-          </span>
-          {/*
-           * Toggle buttons rather than checkboxes: three of each say the
-           * same thing, and the buttons say it in the voice every other
-           * control on this bar is already speaking -- and in about
-           * two-thirds of the width, which this line has none of to spare.
-           */}
-          <fieldset className="tool-options-group" aria-labelledby="affects-label">
-            {channels.map((channel) => (
-              <button
-                key={channel}
-                type="button"
-                className="tool-options-button"
-                aria-pressed={apply[channel]}
-                title={CHANNELS[channel].hint}
-                onClick={() => {
-                  store.setApply({ [channel]: !apply[channel] });
-                }}
-              >
-                {CHANNELS[channel].name}
-              </button>
-            ))}
-          </fieldset>
-        </>
-      ) : null}
+          {zone}
+        </span>
+      ))}
 
-      {shape !== null ? (
-        <>
-          <Separator />
-          <span className="tool-options-label" id="style-label">
-            Style
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="style-label">
-            {SHAPE_STYLES.map((style) => (
-              <button
-                key={style.id}
-                type="button"
-                className="tool-options-icon-button"
-                aria-pressed={shapeStyle === style.id}
-                aria-label={style.name}
-                title={`${style.name} — ${style.hint}`}
-                onClick={() => {
-                  store.setShapeStyle(style.id);
-                }}
-              >
-                {SHAPE_STYLE_ICON[style.id]}
-              </button>
-            ))}
-          </fieldset>
-        </>
-      ) : null}
-
-      {/*
-       * The nib, as five whole nibs rather than a shape crossed with a
-       * size. The product of the two was fifteen buttons for ten distinct
-       * footprints, most of which nobody would reach for; this is the
-       * five worth having, and each button draws the one it is.
-       */}
-      {nibbed ? (
-        <>
-          <Separator />
-          <span className="tool-options-label" id="nib-label">
-            Nib
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="nib-label">
-            {NIBS.map((nib) => (
-              <button
-                key={`${nib.width}x${nib.height}-${nib.shape}`}
-                type="button"
-                className="nib-button"
-                aria-pressed={sameNib(liveNib, nib)}
-                aria-label={nibLabel(nib)}
-                title={`${nibLabel(nib)}. Press [ or ] to step through nibs.`}
-                onClick={() => {
-                  store.setNib(nib);
-                }}
-              >
-                {nibMark(nib)}
-              </button>
-            ))}
-          </fieldset>
-        </>
-      ) : null}
-
-      {tool === "spline" ? (
-        <>
-          <Separator />
-          <span className="tool-options-label" id="curve-label">
-            Curve
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="curve-label">
-            {TENSIONS.map((preset) => (
-              <button
-                key={preset.name}
-                type="button"
-                className="tool-options-button"
-                aria-pressed={(target?.tension ?? splineTension) === preset.value}
-                title={preset.hint}
-                onClick={() => {
-                  store.setSplineTension(preset.value);
-                }}
-              >
-                {preset.name}
-              </button>
-            ))}
-          </fieldset>
-          <Separator />
-          <span className="tool-options-label" id="path-label">
-            Path
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="path-label">
-            {[
-              { closed: false, name: "Open", hint: "End the spline at its last point" },
-              { closed: true, name: "Closed", hint: "Join the last point back to the first" },
-            ].map((option) => (
-              <button
-                key={option.name}
-                type="button"
-                className="tool-options-button"
-                aria-pressed={target !== null && target.closed === option.closed}
-                disabled={!closable}
-                title={option.hint}
-                onClick={() => {
-                  if (target) store.setSplineClosed(target.id, option.closed);
-                }}
-              >
-                {option.name}
-              </button>
-            ))}
-          </fieldset>
-        </>
-      ) : null}
-
-      {view ? (
-        <>
-          <Separator />
-          {/*
-           * The one switch here that is about seeing rather than drawing.
-           *
-           * It belongs on this bar because this is the tool whose work it
-           * is about -- and it is Show and Hide rather than a command,
-           * because it says what the canvas is showing rather than doing
-           * anything to the plate. The same switch as the one in the View
-           * menu; there is only one of it. Picking the tool up shows the
-           * thing again, so Hide is for a look without it before moving on.
-           */}
-          <span className="tool-options-label" id="view-label">
-            Visible
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="view-label">
-            {[
-              { shown: true, name: "Show", hint: view.showHint },
-              { shown: false, name: "Hide", hint: view.hideHint },
-            ].map((option) => (
-              <button
-                key={option.name}
-                type="button"
-                className="tool-options-button"
-                aria-pressed={view.shown === option.shown}
-                disabled={view.disabled}
-                title={option.hint}
-                onClick={() => {
-                  if (view.shown !== option.shown) view.toggle();
-                }}
-              >
-                {option.name}
-              </button>
-            ))}
-          </fieldset>
-        </>
-      ) : null}
-
-      {/*
-       * How much of the picture shows. A slider for judging it by eye and
-       * a field for setting it to the number; both are the one setting.
-       */}
-      {tool === "reference" ? (
-        <>
-          <Separator />
-          <span className="tool-options-label" id="opacity-label">
-            Opacity
-          </span>
-          <input
-            type="range"
-            id="reference-opacity"
-            className="tool-options-slider"
-            min={Math.round(MIN_REFERENCE_OPACITY * 100)}
-            max={100}
-            step={1}
-            value={Math.round((plate.reference?.opacity ?? 0) * 100)}
-            disabled={plate.reference === null}
-            aria-labelledby="opacity-label"
-            title="Reference image opacity"
-            onChange={(event) => {
-              store.setReferenceOpacity(Number(event.target.value) / 100);
-            }}
-          />
-          <NumberField
-            label="Reference opacity, in percent"
-            className="field-narrow tool-options-number"
-            min={Math.round(MIN_REFERENCE_OPACITY * 100)}
-            max={100}
-            value={Math.round((plate.reference?.opacity ?? 0) * 100)}
-            onCommit={(percent) => {
-              store.setReferenceOpacity(percent / 100);
-            }}
-          />
-          <span aria-hidden="true">%</span>
-        </>
-      ) : null}
-
-      {/*
-       * How a block lands. The same preference Edit > Paste uses, and it
-       * keeps its place in that menu: Ctrl+V works under any tool, so its
-       * mode has to be reachable from wherever you are. Here it is not a
-       * copy of a command but the tool's own behaviour -- putting a block
-       * down is the whole of what the stamp does, and the thing the
-       * selection tools are a prelude to.
-       */}
-      {pastes ? (
-        <>
-          <Separator />
-          <span className="tool-options-label" id="paste-label">
-            Paste
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="paste-label">
-            {PASTE_MODES.map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                className="tool-options-button"
-                aria-pressed={prefs.pasteMode === mode.id}
-                aria-label={pasteLabel(mode.name)}
-                title={mode.hint}
-                onClick={() => {
-                  store.setPasteMode(mode.id);
-                }}
-              >
-                {mode.name}
-              </button>
-            ))}
-          </fieldset>
-        </>
-      ) : null}
-
-      {/*
-       * The commands that are part of the tool's own gesture, and only
-       * those: Apply is how a crop ends, zooming, Fit and Center are what
-       * panning is for, All and None are where a selection starts and stops.
-       * Everything else a tool can be the subject of stays in the menus.
-       *
-       * They come last, after the options. An option says what the tool
-       * is; a command is a thing you do with it, and the two should not be
-       * read as one row.
-       */}
       {commands ? (
         <>
-          <Separator />
-          <span className="tool-options-label" id="commands-label">
-            {commands.label}
-          </span>
-          <fieldset className="tool-options-group" aria-labelledby="commands-label">
+          <span className="tool-options-spacer" />
+          <fieldset className="tool-options-group" aria-label={commands.label}>
             {commands.commands.map((command) => (
               <button
                 key={command.name}
                 type="button"
-                className="tool-options-button"
+                className={
+                  command.primary
+                    ? "tool-options-button tool-options-default"
+                    : "tool-options-button"
+                }
                 title={command.hint}
                 disabled={
                   command.enabled?.({

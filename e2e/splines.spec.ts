@@ -83,15 +83,15 @@ test.describe("splines", () => {
 
     // The curve controls are live, with the default preset -- Straight,
     // the first of the three -- chosen.
-    const curve = window.locator('.tool-options-group[aria-labelledby="curve-label"] button');
+    const curve = window.locator('.tool-options-tray[aria-labelledby="curve-label"] button');
     await expect(curve).toHaveCount(3);
     await expect(curve.nth(0)).toHaveAttribute("aria-pressed", "true");
 
     // Closing the path is only offered once there is a path to close.
-    const path = window.locator('.tool-options-group[aria-labelledby="path-label"] button');
-    await expect(path.nth(1)).toBeEnabled();
-    await path.nth(1).click();
-    await expect(path.nth(1)).toHaveAttribute("aria-pressed", "true");
+    const closed = window.getByRole("checkbox", { name: "Closed path" });
+    await expect(closed).toBeEnabled();
+    await closed.click();
+    await expect(closed).toBeChecked();
 
     expect(instance.errors).toEqual([]);
   });
@@ -239,7 +239,7 @@ test.describe("splines", () => {
     await window.mouse.move(box.x + box.width * 0.5, box.y - 20);
     const shown = await window.locator(".canvas-area canvas").screenshot();
 
-    await window.locator(".tool-options-button", { hasText: /^Hide$/ }).click();
+    await window.getByRole("checkbox", { name: "Visible" }).uncheck();
     await expect
       .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(shown))
       .toBe(false);

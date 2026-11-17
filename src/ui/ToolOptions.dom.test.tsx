@@ -5,9 +5,17 @@ import { TOOLS, type ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolOptions } from "@/ui/ToolOptions";
 
-/** The segments on the bar, left to right, by the group each one labels. */
+/**
+ * The segments on the bar, left to right, by the caption each group is
+ * labelled with -- or, for the commands, which carry no caption, by the
+ * name a screen reader hears.
+ */
 function segments(): string[] {
-  return screen.getAllByRole("group").map((group) => group.getAttribute("aria-labelledby") ?? "");
+  return screen
+    .getAllByRole("group")
+    .map(
+      (group) => group.getAttribute("aria-labelledby") ?? group.getAttribute("aria-label") ?? "",
+    );
 }
 
 const writes = () => within(screen.getByRole("group", { name: "Affects" }));
@@ -28,39 +36,87 @@ describe("ToolOptions", () => {
     store.setTool("brush");
     expect(screen.getByText("Brush")).toBeInTheDocument();
 
-    // Pan has nothing to set, only its two commands, and still says what
+    // The dropper has nothing but what it picks up, and still says what
     // it is: the bar is one height always, so the canvas below it never
     // moves.
-    store.setTool("pan");
-    expect(screen.getByText("Pan")).toBeInTheDocument();
-    expect(segments()).toEqual(["commands-label"]);
+    store.setTool("dropper");
+    expect(screen.getByText("Dropper")).toBeInTheDocument();
+    expect(segments()).toEqual(["affects-label"]);
   });
 
   describe("writes", () => {
     it("offers the channels the tool will actually consult", () => {
       const { store } = renderUI(<ToolOptions />);
 
-      store.setTool("brush");
-      expect(
+      const names = () =>
         writes()
           .getAllByRole("button")
-          .map((b) => b.textContent),
-      ).toEqual(["Char", "Fg", "Bg"]);
+          .map((b) => b.getAttribute("aria-label"));
+
+      store.setTool("brush");
+      expect(names()).toEqual(["Char", "Fg", "Bg"]);
 
       // Type writes whatever the keyboard sent, so the character is not a
       // choice -- only the two colours are.
       store.setTool("type");
-      expect(
-        writes()
-          .getAllByRole("button")
-          .map((b) => b.textContent),
-      ).toEqual(["Fg", "Bg"]);
+      expect(names()).toEqual(["Fg", "Bg"]);
 
-      // Erase clears a cell outright and never looks at the flags.
-      for (const tool of ["erase", "stamp", "select", "dropper", "crop", "pan"] as const) {
+      // Erase clears whichever parts it is set to.
+      store.setTool("erase");
+      expect(names()).toEqual(["Char", "Fg", "Bg"]);
+
+      for (const tool of ["stamp", "select", "dropper", "crop", "pan"] as const) {
         store.setTool(tool);
         expect(screen.queryByRole("group", { name: "Affects" })).toBeNull();
       }
+    });
+
+    it("draws each part rather than naming it, and says what it does in the tooltip", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("brush");
+      for (const button of writes().getAllByRole("button")) {
+        expect(button.textContent).toBe("");
+        expect(button.querySelector("svg")).not.toBeNull();
+      }
+      expect(writes().getByRole("button", { name: "Bg" })).toHaveAttribute(
+        "title",
+        "Change the background color",
+      );
+
+      store.setTool("erase");
+      expect(writes().getByRole("button", { name: "Char" })).toHaveAttribute(
+        "title",
+        "Erase the character",
+      );
+    });
+
+    it("keeps the eraser's parts apart from the brush's", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("erase");
+
+      await user.click(writes().getByRole("button", { name: "Char" }));
+      expect(store.getState().eraseApply.char).toBe(false);
+      expect(store.getState().apply.char).toBe(true);
+
+      store.setTool("brush");
+      expect(writes().getByRole("button", { name: "Char" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    });
+
+    it("offers the dropper what to pick up, under its own caption", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("dropper");
+      const picks = within(screen.getByRole("group", { name: "Picks" }));
+
+      await user.click(picks.getByRole("button", { name: "Char" }));
+      expect(store.getState().pickApply).toEqual({ char: false, fg: true, bg: true });
+      expect(store.getState().apply.char).toBe(true);
+      expect(picks.getByRole("button", { name: "Fg" })).toHaveAttribute(
+        "title",
+        "Pick up the foreground color",
+      );
     });
 
     it("toggles a channel, and shows which ones are on", async () => {
@@ -292,13 +348,13 @@ describe("ToolOptions", () => {
       // Nothing selected, so there is nothing to drop -- but the button
       // holds its place, because a control that comes and goes is the
       // thing this bar exists to stop.
-      expect(screen.getByRole("button", { name: "None" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Deselect" })).toBeDisabled();
 
-      await user.click(screen.getByRole("button", { name: "All" }));
+      await user.click(screen.getByRole("button", { name: "Select all" }));
       expect(store.getState().selection).not.toBeNull();
-      expect(screen.getByRole("button", { name: "None" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Deselect" })).toBeEnabled();
 
-      await user.click(screen.getByRole("button", { name: "None" }));
+      await user.click(screen.getByRole("button", { name: "Deselect" }));
       expect(store.getState().selection).toBeNull();
     });
 
@@ -341,30 +397,100 @@ describe("ToolOptions", () => {
       expect(store.getState().viewRequest.id).toBe(id + 1);
     });
 
-    it("zooms in and out a step from the pan tool", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("pan");
-      const zoom = store.getState().viewport.zoom;
-
-      await user.click(screen.getByRole("button", { name: "Zoom in" }));
-      expect(store.getState().viewport.zoom).toBeCloseTo(zoom * 1.25);
-
-      await user.click(screen.getByRole("button", { name: "Zoom out" }));
-      expect(store.getState().viewport.zoom).toBeCloseTo(zoom);
-
-      store.zoomBy(2);
-      await user.click(screen.getByRole("button", { name: "Actual size" }));
-      expect(store.getState().viewport.zoom).toBe(1);
-    });
-
     it("leaves the drawing tools without any", () => {
       const { store } = renderUI(<ToolOptions />);
       for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper"] as const) {
         store.setTool(tool);
-        for (const name of ["All", "None", "Apply", "Fit", "Center"]) {
+        for (const name of ["Select all", "Deselect", "Apply", "Fit", "Center"]) {
           expect(screen.queryByRole("button", { name })).toBeNull();
         }
       }
+    });
+
+    it("marks Apply as the default, the one Enter does", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      expect(screen.getByRole("button", { name: "Apply" })).toHaveClass("tool-options-default");
+      expect(screen.getByRole("button", { name: "Reset" })).not.toHaveClass("tool-options-default");
+    });
+  });
+
+  describe("zoom", () => {
+    it("chooses a preset level from the pan tool", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("pan");
+      const zoom = screen.getByRole("combobox", { name: "Zoom" });
+      expect(zoom).toHaveValue("100");
+
+      await user.selectOptions(zoom, "200");
+      expect(store.getState().viewport.zoom).toBe(2);
+    });
+
+    it("shows a level between presets as it is, without claiming a preset", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("pan");
+      store.setZoom(1.8);
+      const zoom = screen.getByRole("combobox", { name: "Zoom" });
+      expect(zoom).toHaveValue("180");
+      expect(
+        within(zoom)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["180%", "25%", "50%", "100%", "150%", "200%", "300%", "400%"]);
+    });
+  });
+
+  describe("fill", () => {
+    it("sets whether the fill spreads only through touching cells", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("fill");
+      const contiguous = screen.getByRole("checkbox", { name: "Contiguous" });
+      expect(contiguous).toBeChecked();
+
+      await user.click(contiguous);
+      expect(store.getState().fillContiguous).toBe(false);
+    });
+
+    it("sets what counts as the same cell", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("fill");
+      const match = screen.getByRole("combobox", { name: "Match" });
+      expect(match).toHaveValue("cell");
+
+      await user.selectOptions(match, "Foreground");
+      expect(store.getState().fillMatch).toBe("fg");
+    });
+
+    it("keeps both away from every other tool", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("brush");
+      expect(screen.queryByRole("checkbox", { name: "Contiguous" })).toBeNull();
+      expect(screen.queryByRole("combobox", { name: "Match" })).toBeNull();
+    });
+  });
+
+  describe("crop size", () => {
+    it("shows the crop area's size, and follows it", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      const { plate } = store.getState();
+      expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(plate.width);
+      expect(screen.getByRole("spinbutton", { name: /Crop height/ })).toHaveValue(plate.height);
+
+      store.set({ crop: { x: 1, y: 1, width: 4, height: 3 } });
+      expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(4);
+      expect(screen.getByRole("spinbutton", { name: /Crop height/ })).toHaveValue(3);
+    });
+
+    it("resizes the area from its top-left corner when a size is typed", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      store.set({ crop: { x: 2, y: 1, width: 4, height: 3 } });
+
+      const width = screen.getByRole("spinbutton", { name: /Crop width/ });
+      await user.clear(width);
+      await user.type(width, "9{Enter}");
+      expect(store.getState().crop).toEqual({ x: 2, y: 1, width: 9, height: 3 });
     });
   });
 
@@ -382,17 +508,17 @@ describe("ToolOptions", () => {
       expect(segments()).toEqual(["affects-label", "nib-label"]);
 
       store.setTool("box");
-      expect(segments()).toEqual(["affects-label", "style-label", "nib-label"]);
+      expect(segments()).toEqual(["affects-label", "shape-label", "nib-label"]);
 
-      // Filling the shape takes Size away, and takes nothing with it:
-      // Writes and Style are where they were.
+      // Filling the shape takes Nib away, and takes nothing with it:
+      // Affects and Shape are where they were.
       store.setShapeStyle("fill");
-      expect(segments()).toEqual(["affects-label", "style-label"]);
+      expect(segments()).toEqual(["affects-label", "shape-label"]);
 
       // Nothing about a selection is conditional, so its segments never
       // move at all.
       store.setTool("select");
-      expect(segments()).toEqual(["paste-label", "commands-label"]);
+      expect(segments()).toEqual(["paste-label", "Selection"]);
     });
 
     it("captions every segment, so no control is left unnamed", () => {
@@ -409,24 +535,22 @@ describe("ToolOptions", () => {
       }
     });
 
-    it("captions each tool's commands with what they act on", () => {
+    it("groups each tool's commands under what they act on, for a screen reader", () => {
       const { store } = renderUI(<ToolOptions />);
-      const captions: Array<[ToolId, string]> = [
+      const labels: Array<[ToolId, string]> = [
         ["select", "Selection"],
         ["lasso", "Selection"],
         ["crop", "Crop area"],
-        ["pan", "Zoom"],
+        ["pan", "View"],
         ["spline", "Splines"],
-        ["reference", "Image"],
+        ["reference", "Reference image"],
       ];
-      for (const [tool, caption] of captions) {
+      for (const [tool, label] of labels) {
         store.setTool(tool);
-        expect(screen.getByRole("group", { name: caption })).toBeInTheDocument();
-      }
-      for (const tool of ["spline", "reference"] as const) {
-        store.setTool(tool);
-        const view = within(screen.getByRole("group", { name: "Visible" }));
-        expect(view.getAllByRole("button").map((b) => b.textContent)).toEqual(["Show", "Hide"]);
+        const group = screen.getByRole("group", { name: label });
+        // No caption on the bar: standing apart at the right says enough.
+        expect(group).not.toHaveAttribute("aria-labelledby");
+        expect(group.previousElementSibling).toHaveClass("tool-options-spacer");
       }
     });
   });
@@ -453,33 +577,27 @@ describe("the spline bar", () => {
   it("only offers to close a path with enough points to close", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
-    expect(screen.getByRole("button", { name: "Closed" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Closed path" })).toBeDisabled();
 
     store.startDraft({ x: 1, y: 1 });
     store.appendDraftPoint({ x: 5, y: 3 });
     store.appendDraftPoint({ x: 9, y: 1 });
-    expect(screen.getByRole("button", { name: "Closed" })).toBeEnabled();
+    expect(screen.getByRole("checkbox", { name: "Closed path" })).toBeEnabled();
 
-    await user.click(screen.getByRole("button", { name: "Closed" }));
+    await user.click(screen.getByRole("checkbox", { name: "Closed path" }));
     expect(store.getState().draft?.closed).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "Closed path" })).toBeChecked();
   });
 
   it("shows and hides every guide from the one switch", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
 
-    const show = screen.getByRole("button", { name: "Show" });
-    const hide = screen.getByRole("button", { name: "Hide" });
-    expect(show).toHaveAttribute("aria-pressed", "true");
-    expect(hide).toHaveAttribute("aria-pressed", "false");
+    const visible = screen.getByRole("checkbox", { name: "Visible" });
+    expect(visible).toBeChecked();
 
-    await user.click(hide);
-    expect(show).toHaveAttribute("aria-pressed", "false");
-    expect(hide).toHaveAttribute("aria-pressed", "true");
-    expect(store.getState().prefs.showSplines).toBe(false);
-
-    // Hide again is not a toggle: it stays hidden.
-    await user.click(hide);
+    await user.click(visible);
+    expect(visible).not.toBeChecked();
     expect(store.getState().prefs.showSplines).toBe(false);
 
     // And picking the tool up again turns them back on, because a tool
@@ -493,22 +611,22 @@ describe("the spline bar", () => {
   it("deletes the guide in hand, and clears the lot", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
-    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete spline" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Clear splines" })).toBeDisabled();
 
     store.startDraft({ x: 1, y: 1 });
     store.appendDraftPoint({ x: 5, y: 3 });
     store.finishDraft();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Delete spline" })).toBeEnabled();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete spline" }));
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
   it("keeps its controls away from every other tool", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("brush");
-    expect(screen.queryByRole("button", { name: "Show" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Visible" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Straight" })).toBeNull();
   });
 });
@@ -520,8 +638,8 @@ describe("the reference bar", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("reference");
 
-    expect(screen.getByRole("button", { name: "Load…" })).toBeEnabled();
-    for (const name of ["Reset", "Remove", "Show", "Hide"]) {
+    expect(screen.getByRole("button", { name: "Load image…" })).toBeEnabled();
+    for (const name of ["Fit", "Remove"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
@@ -539,20 +657,10 @@ describe("the reference bar", () => {
     expect(store.getState().plate.reference!.opacity).toBe(0.65);
   });
 
-  it("shows and hides the picture from the View switch", async () => {
-    const { store, user } = renderUI(<ToolOptions />);
+  it("leaves showing and hiding the picture to the toolbar and the View menu", () => {
+    const { store } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
-
-    const show = screen.getByRole("button", { name: "Show" });
-    const hide = screen.getByRole("button", { name: "Hide" });
-    expect(show).toHaveAttribute("aria-pressed", "true");
-
-    await user.click(hide);
-    expect(hide).toHaveAttribute("aria-pressed", "true");
-    expect(store.getState().prefs.showReference).toBe(false);
-
-    await user.click(show);
-    expect(store.getState().prefs.showReference).toBe(true);
+    expect(screen.queryByRole("checkbox", { name: "Visible" })).toBeNull();
   });
 
   it("takes the picture off the plate", async () => {
