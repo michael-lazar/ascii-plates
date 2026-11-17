@@ -214,7 +214,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         },
       },
       {
-        name: "Clear splines",
+        name: "Clear all",
         hint: "Delete all splines",
         enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
         run: (store) => {
@@ -826,74 +826,81 @@ export function ToolOptions(): React.ReactElement {
   return (
     <div className="tool-options">
       {/*
-       * The tool, named. The status bar says what to do with it, which is
-       * a longer thing and a different one; this is the label on the
-       * controls to its right, and without it they belong to nothing.
+       * The bar takes the window's own columns, and the line runs across
+       * the tools and the canvas, so the commands end over the canvas's
+       * right edge -- wherever that is -- rather than out over the panels.
        */}
-      <span className="tool-options-name">
-        <span className="tool-options-icon" aria-hidden="true">
-          {TOOL_ICON[tool]}
-        </span>
+      <div className="tool-options-line">
         {/*
-         * Every name, stacked in one cell with all but the live one hidden,
-         * so the box is as wide as the longest and what follows it stays
-         * put when the tool changes. Measured rather than set, so it holds
-         * in whatever font the system draws the chrome in.
+         * The tool, named. The status bar says what to do with it, which is
+         * a longer thing and a different one; this is the label on the
+         * controls to its right, and without it they belong to nothing.
          */}
-        <span className="tool-options-name-text">
-          {TOOLS.map((def) => (
-            <span
-              key={def.id}
-              className={def.id === tool ? "is-current" : undefined}
-              aria-hidden={def.id === tool ? undefined : true}
-            >
-              {def.name}
-            </span>
-          ))}
-        </span>
-      </span>
-
-      {zones.map(([name, zone]) => (
-        <span key={name} className="tool-options-zone">
-          <Separator />
-          {zone}
-        </span>
-      ))}
-
-      {commands ? (
-        <>
-          <span className="tool-options-spacer" />
-          <fieldset className="tool-options-group" aria-label={commands.label}>
-            {commands.commands.map((command) => (
-              <button
-                key={command.name}
-                type="button"
-                className={
-                  command.primary
-                    ? "tool-options-button tool-options-default"
-                    : "tool-options-button"
-                }
-                title={command.hint}
-                disabled={
-                  command.enabled?.({
-                    selection,
-                    drag,
-                    crop,
-                    plate,
-                    draft,
-                    activeSpline,
-                  }) === false
-                }
-                onClick={() => {
-                  command.run(store);
-                }}
+        <span className="tool-options-name">
+          <span className="tool-options-icon" aria-hidden="true">
+            {TOOL_ICON[tool]}
+          </span>
+          {/*
+           * Every name, stacked in one cell with all but the live one hidden,
+           * so the box is as wide as the longest and what follows it stays
+           * put when the tool changes. Measured rather than set, so it holds
+           * in whatever font the system draws the chrome in.
+           */}
+          <span className="tool-options-name-text">
+            {TOOLS.map((def) => (
+              <span
+                key={def.id}
+                className={def.id === tool ? "is-current" : undefined}
+                aria-hidden={def.id === tool ? undefined : true}
               >
-                {command.name}
-              </button>
+                {def.name}
+              </span>
             ))}
-          </fieldset>
-        </>
-      ) : null}
+          </span>
+        </span>
+
+        {zones.map(([name, zone]) => (
+          <span key={name} className="tool-options-zone">
+            <Separator />
+            {zone}
+          </span>
+        ))}
+
+        {commands ? (
+          <>
+            <span className="tool-options-spacer" />
+            <fieldset className="tool-options-group" aria-label={commands.label}>
+              {commands.commands.map((command) => (
+                <button
+                  key={command.name}
+                  type="button"
+                  className={
+                    command.primary
+                      ? "tool-options-button tool-options-default"
+                      : "tool-options-button"
+                  }
+                  title={command.hint}
+                  disabled={
+                    command.enabled?.({
+                      selection,
+                      drag,
+                      crop,
+                      plate,
+                      draft,
+                      activeSpline,
+                    }) === false
+                  }
+                  onClick={() => {
+                    command.run(store);
+                  }}
+                >
+                  {command.name}
+                </button>
+              ))}
+            </fieldset>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

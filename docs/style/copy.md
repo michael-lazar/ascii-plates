@@ -147,7 +147,9 @@ _Curve_, _Paste_, _Match_, _Size_, _Opacity_, _Zoom_. The colon after
 each is drawn by the stylesheet, not written in the string. A checkbox is
 its own caption: _Contiguous_, _Closed path_, _Visible_. Commands carry no
 caption, so a command whose verb alone would be unclear names its object:
-_Select all_, _Delete spline_, _Clear splines_, _Load image…_. A unit after a
+_Select all_, _Delete spline_, _Load image…_. Where the tool makes the
+object plain, the shorter verb wins the width: the spline bar's second
+command is _Clear all_. A unit after a
 field is short and lowercase: _%_, _cols_, _rows_.
 
 ## Checking a new string

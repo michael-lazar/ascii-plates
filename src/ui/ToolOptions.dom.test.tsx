@@ -624,7 +624,7 @@ describe("the spline bar", () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
     expect(screen.getByRole("button", { name: "Delete spline" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Clear splines" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeDisabled();
 
     store.startDraft({ x: 1, y: 1 });
     store.appendDraftPoint({ x: 5, y: 3 });

@@ -63,7 +63,7 @@ export const MIN_SPLINE_POINTS = 2;
 export const SPLINE_REACH = 512;
 
 /**
- * The curve's character, as three whole settings rather than a number.
+ * The curve's character, as two whole settings rather than a number.
  *
  * The same choice `NIBS` makes: the product of the parameters is mostly
  * combinations nobody wants, so what is offered is the ones worth having.
@@ -71,6 +71,11 @@ export const SPLINE_REACH = 512;
  * through the points, which is how the centre line, the thirds and the
  * diagonals that classical composition is actually built on get drawn,
  * out of the same tool.
+ *
+ * There was a third, Gentle, at a half. It sat too close to Smooth to be
+ * chosen on purpose, and it cost the options bar a button's width. A
+ * spline saved with it keeps its curve; neither button shows pressed for
+ * it, and choosing one sets it to that.
  */
 export interface TensionPreset {
   name: string;
@@ -80,7 +85,6 @@ export interface TensionPreset {
 
 export const TENSIONS: readonly TensionPreset[] = [
   { name: "Straight", value: 0, hint: "Straight lines between points" },
-  { name: "Gentle", value: 0.5, hint: "Gentle curves between points" },
   { name: "Smooth", value: 1, hint: "Smooth curves through the points" },
 ];
 
