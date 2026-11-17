@@ -296,6 +296,28 @@ Reverse was first drawn as a narrow cell to match blink's, but beside
 the letters it read as small; it is the block again, at the letters'
 size, with a two-pixel R.
 
+### The cell parts
+
+The options bar's _Affects_ and _Picks_ toggles draw the three parts of a
+cell as one cell three ways: a bare `#` for the character, a white cell
+with a blue `#` for the foreground, and a blue cell with the `#` knocked
+out in white for the background. Kept apart from one another on mass, a
+bare glyph against an outlined box against a solid one, so the three
+hold up in greyscale and not only by their blue. They are not mistaken for
+Box, which also spends blue: they live on the options bar, never in the
+tool column, and Box is a ring of cells with nothing inside it.
+
+The glyph is a hash because the letterform is spent on Type and the style
+switches, and a hash is as much the stuff of ASCII art as any letter.
+
+They were picked from eight sets. The word processor's idiom (a colored
+bar under the glyph for the foreground, a highlight block behind it for
+the background) came close, but it leans on red and yellow where these
+lean on mass. The paste modes and the spline curves went through the same
+rounds and ended up as words: stacked sheets and a corner with nodes were
+the best of the drawings, and neither said what it does as plainly as
+_Over_ or _Smooth_. The runners-up are kept; see below.
+
 ### The pairs that were always going to collide
 
 Nearest-neighbour analysis is most of the real work, and these four are
@@ -385,6 +407,12 @@ shape chooser is ever wanted again.
   state is a one-pixel offset, which is instant because the era's was.
 
 ## Where the art lives
+
+`src/ui/icons.alternates.ts` holds the options-bar sets that were drawn and
+not chosen: the word-processor cell parts, the big-front-sheet paste modes
+and the corner-with-nodes curves. Nothing imports it either; the grids are
+in the same format, and `pixelIcon` renders any of them.
+
 
 The grids are in `src/ui/icons.tsx`, one per tool, each above a comment
 saying what it is and what keeps it apart from its nearest neighbour.

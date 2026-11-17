@@ -42,13 +42,15 @@ reduce-motion setting; blinking cells then hold lit.
 
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
-Erase tool it is the other way round, and right-drag paints.
+Erase tool it is the other way round, and right-drag paints. A right-drag
+erase always clears the whole cell; the Erase tool clears whichever parts
+its _Affects_ asks for.
 
 **Box and ellipse** are dragged out the way each shape is described. A box
 runs corner to corner. An ellipse runs from its center outwards: the press
 is the middle and the drag is the radius, which is why every ellipse is an
 odd number of cells across and down, and why a circle has a cell at its
-middle. Both draw as an outline or filled, chosen under _Style_ on the
+middle. Both draw as an outline or filled, chosen under _Shape_ on the
 options bar. Holding Shift squares the shape off against the shape of a
 cell, so a square is square and a circle is round on screen — roughly
 twice as many columns as rows, because that is what a monospace cell
@@ -73,20 +75,23 @@ cells on that side, which is the only way to add room on the left or the
 top — the Document panel's size fields and the Canvas Size dialog anchor
 the art at the top-left. Holding Shift on a corner keeps the area's
 proportions. Whatever the crop would cut away is washed over, so the
-framing is judged against the art rather than in the abstract. `Enter`,
+framing is judged against the art rather than in the abstract. The
+options bar shows its size in cols and rows; type a size there and the
+area grows or shrinks from its top-left corner. `Enter`,
 the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
 **Reference** lays a reference image over the canvas to trace from. Drop
-an image file anywhere on the window, paste one, or choose _Load…_ on the
-options bar, and it comes in fitted to the whole canvas at 40% opacity,
+an image file anywhere on the window, paste one, or choose _Load image…_ on
+the options bar, and it comes in fitted to the whole canvas at 40% opacity,
 with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner to keep its
 proportions, and hold Alt to resize it about its middle. The arrow keys
-nudge it a cell, or a tenth of one with Alt. The options bar has
-_Visible_ to show or hide it, its opacity, _Load…_, _Reset_ to put it
-back as it was loaded, and _Remove_. It is drawn over the art and under
+nudge it a cell, or a tenth of one with Alt. The options bar has its
+opacity, _Load image…_, _Fit_ to put it back as it was loaded, and
+_Remove_; the reference switch at the foot of the toolbar, or
+_View > Reference Image_, shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the pasteboard.
 
 There is one reference image at a time; a second one replaces the first
@@ -118,6 +123,24 @@ thing without the arithmetic.
 
 The _Nib_ segment appears on the options bar only when the active tool
 draws a stroke; a filled shape has none, so it does not show.
+
+**The options bar** carries how the tool in hand behaves. Settings come
+first, commands sit at the right-hand end.
+
+- _Affects_ chooses which parts of a cell a tool changes: the character,
+  the foreground color and the background color. The painting tools share
+  one set. The Erase tool has its own, so it can clear just the background
+  and leave the character, and the Dropper's is called _Picks_, for which
+  parts it picks up. At least one part is always on.
+- _Contiguous_ on the Fill tool keeps the fill to the cells touching the
+  one clicked; turned off, it fills every matching cell on the layer.
+  _Match_ says what counts as matching: the whole cell (the default), the
+  character, both colors, or just the foreground or the background. A
+  fill that matches on part of a cell keeps everything it is not changing,
+  so recoloring every red cell leaves each character as it was.
+- _Paste_ on Stamp, Select and Lasso is the paste mode the Edit menu sets.
+- _Zoom_ on the Pan tool picks a level from 25% to 400%, beside _Fit to
+  window_ and _Center_.
 
 Text and Select hand off to each other on intent: dragging with the Text
 tool starts a selection, and clicking without dragging with Select or

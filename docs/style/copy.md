@@ -37,10 +37,9 @@ document that is open.
 
 Use the name the control itself shows. If a button says _Reference
 image_, its tooltip and its status messages say reference image too. A
-word should mean one thing: when two controls want the same caption, one
-of them gets a different word (the Pan tool's commands are _Zoom_ because
-the Show / Hide switch beside other tools is _Visible_; both were once
-_View_).
+word should mean one thing: when two controls want the same name, one of
+them gets a different word (the box's styles are _Shape outline_ and
+_Shape fill_, because the Fill tool is already _Fill_).
 
 Name things the way the user sees them, not how the code is built. Not
 _Writes_ (the options-bar caption for which parts of a cell a tool
@@ -140,6 +139,16 @@ An `aria-label` is a name, not a description: _Canvas_, _Preview_,
 _Refresh installed fonts_. Where a control's visible label only makes
 sense next to its caption, fold the caption into the name: the paste-mode
 button showing _Under_ is named _Paste under_.
+
+## The options bar
+
+Captions are a noun or a short verb: _Affects_, _Picks_, _Shape_, _Nib_,
+_Curve_, _Paste_, _Match_, _Size_, _Opacity_, _Zoom_. The colon after
+each is drawn by the stylesheet, not written in the string. A checkbox is
+its own caption: _Contiguous_, _Closed path_, _Visible_. Commands carry no
+caption, so a command whose verb alone would be unclear names its object:
+_Select all_, _Delete spline_, _Clear splines_, _Load image…_. A unit after a
+field is short and lowercase: _%_, _cols_, _rows_.
 
 ## Checking a new string
 

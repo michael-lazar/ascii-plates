@@ -70,6 +70,33 @@ The buttons at the end of a title bar are flat at rest and take the same
 sunken bevel while pressed, drawn as shadows so they keep their size. A
 button that opens a menu stays sunk while the menu is open.
 
+The default button, the one Enter presses, has a one-pixel black outline
+outside its bevel, the era's mark for it. The options bar's _Apply_ for a
+crop is the one there is so far.
+
+### The segmented tray
+
+One of a few, chosen. A thin sunken well (`--bevel-sunken-border`, no
+inner line) the size of a control, holding flat buttons with no bevel of
+their own. Only the chosen one is drawn: sunk, with the checker on its
+face. The joined shape says "pick one" before any button is read, which a
+row of separate raised buttons cannot, since it says "any of these". On
+the options bar it carries the shape style, the nib, the curve and the
+paste mode; separate raised toggles carry the cell parts, any of which can
+be on at once.
+
+### The options bar
+
+One line, one height always. The tool's name, then its settings in three
+zones, each opened by the etched rule: the cell (which parts it writes,
+clears or picks up), behavior (how it lays cells down or how far it
+reaches), and display (what you see). Commands stand apart at the right
+end after a spacer, with no caption. Captions are `--text-secondary` with a
+colon, so a caption reads as the name of what follows. Each job has one
+widget: toggles for any-of, the tray for one-of-a-few, a checkbox for a
+yes or no, a dropdown for one of many, a field for a number, and a plain
+button for a command.
+
 ## Windows
 
 A window is a raised frame, a grey title bar 19px tall with a flat close or
