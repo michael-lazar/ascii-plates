@@ -12,6 +12,7 @@
  * rather than a page: closing it, quitting, and where a file opens.
  */
 
+import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -26,6 +27,14 @@ import {
 } from "electron";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
+import {
+  leftoverRecoveries,
+  type Recovered,
+  RecoveryCopies,
+  type RecoveryEntry,
+  readRecovery,
+  recoveryFolder,
+} from "./recovery";
 import { keepReference, readReference, referencesFolder, typeForName } from "./references";
 import { loadWindowState, trackWindowState } from "./windowState";
 
@@ -58,6 +67,9 @@ if (!app.commandLine.hasSwitch("user-data-dir")) {
   app.setPath("userData", path.join(app.getPath("appData"), "ascii-plates"));
 }
 
+/** Every window's recovery copy: written as it changes, deleted once nothing is unsaved. */
+const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
+
 const PLATE_FILTER = { name: "Ascii Plate", extensions: ["plate"] };
 const TEXT_FILTERS = [
   { name: "Text and ANSI Files", extensions: ["txt", "ans", "asc", "nfo", "diz"] },
@@ -79,6 +91,22 @@ interface OpenedFile {
   path: string;
   contents: string;
 }
+
+/** Unsaved changes brought back from a recovery copy, on their way to a window. */
+interface RecoveredDocument {
+  fileName: string;
+  filePath: string | null;
+  /** The plate, as a save would write it. */
+  contents: string;
+  /** True when it is this window's own page that crashed, rather than the app. */
+  crashed: boolean;
+}
+
+/**
+ * How soon after one crash a second one counts as the page crashing over
+ * and over, when reloading it again would only loop.
+ */
+const CRASH_LOOP_MS = 10_000;
 
 /** One window, and what the main process has to know about it. */
 interface DocumentWindow {
@@ -102,6 +130,18 @@ interface DocumentWindow {
   forceClose: boolean;
   /** Set when the alert's Save was chosen and the close is waiting on it. */
   closeAfterSave: boolean;
+  /** The name of this window's recovery copy. A restored window keeps its copy's. */
+  recoveryId: string;
+  /** Unsaved changes to hand over once the page has loaded. */
+  recovering: RecoveredDocument | null;
+  /**
+   * Set for a window opened from a recovery copy, until its page has the
+   * changes. The copy is the only place they are until then, so an early
+   * report of a clean document from the page must not delete it.
+   */
+  keepCopyUntilDirty: boolean;
+  /** When this window's page last crashed, to tell one crash from a loop. */
+  lastCrash: number;
 }
 
 /** Every open window, by its page's id, which is what IPC arrives with. */
@@ -177,14 +217,26 @@ function newBounds(): { bounds: Electron.Rectangle; maximized: boolean } {
 }
 
 /**
- * Open a window, empty or with a file in it.
+ * Open a window, empty, with a file in it, or with the unsaved changes a
+ * crash left in a recovery copy.
  *
  * The file is read before the window is made, by the caller, so that a
  * file that cannot be read leaves no empty window behind it.
  */
-function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
+function createDocumentWindow(
+  file: OpenedFile | null = null,
+  recovered: Recovered | null = null,
+): DocumentWindow {
   const { bounds, maximized } = newBounds();
-  const name = file ? path.basename(file.path) : untitledName();
+  const recoveredPath = recovered?.filePath ?? null;
+  // A recovered Untitled document takes the next free name, as a new
+  // window does: the one it had may be in use by now.
+  const name = file
+    ? path.basename(file.path)
+    : recoveredPath
+      ? path.basename(recoveredPath)
+      : untitledName();
+  const named = file !== null || recoveredPath !== null;
 
   const window = new BrowserWindow({
     ...bounds,
@@ -202,7 +254,7 @@ function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
       spellcheck: false,
       // The page names its empty document with this. A file brings its
       // own name, so it is only needed for an empty one.
-      additionalArguments: [`${UNTITLED_ARG}${file ? "Untitled" : name}`],
+      additionalArguments: [`${UNTITLED_ARG}${named ? "Untitled" : name}`],
     },
   });
 
@@ -210,14 +262,20 @@ function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
     window,
     document: {
       fileName: name,
-      filePath: file && isPlatePath(file.path) ? file.path : null,
-      dirty: false,
+      filePath: file && isPlatePath(file.path) ? file.path : recoveredPath,
+      dirty: recovered !== null,
     },
-    blank: file === null,
+    blank: file === null && recovered === null,
     pending: file,
     menuState: DEFAULT_MENU_STATE,
     forceClose: false,
     closeAfterSave: false,
+    recoveryId: recovered?.id ?? randomUUID(),
+    recovering: recovered
+      ? { fileName: name, filePath: recoveredPath, contents: recovered.plate, crashed: false }
+      : null,
+    keepCopyUntilDirty: recovered !== null,
+    lastCrash: 0,
   };
   // Captured now: a destroyed window's page can no longer be asked its id.
   const id = window.webContents.id;
@@ -249,6 +307,10 @@ function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
     onWindowClose(record, event);
   });
   window.on("closed", () => {
+    // Reached only once any unsaved-changes alert is answered: the changes
+    // are saved, or thrown away on purpose. A crash never gets here, and
+    // that is what leaves a copy behind.
+    copies.delete(record.recoveryId);
     windows.delete(id);
     if (current === record) current = [...windows.values()].at(-1) ?? null;
     buildMenu(current?.menuState ?? DEFAULT_MENU_STATE);
@@ -257,12 +319,76 @@ function createDocumentWindow(file: OpenedFile | null = null): DocumentWindow {
     if (quitting) app.quit();
   });
 
-  window.webContents.once("did-finish-load", () => {
+  // Every load, the first and any after a crash: the page starts empty.
+  window.webContents.on("did-finish-load", () => {
     if (sharedClipboard !== null) window.webContents.send(CHANNELS.clipboard, sharedClipboard);
     if (record.pending) handOver(record, record.pending);
+    else if (record.recovering) handOverRecovered(record, record.recovering);
+  });
+
+  window.webContents.on("render-process-gone", (_event, details) => {
+    if (details.reason === "clean-exit") return;
+    void recoverCrashedPage(record);
   });
 
   return record;
+}
+
+/** Hand a window's page the unsaved changes it is to show. */
+function handOverRecovered(record: DocumentWindow, document: RecoveredDocument): void {
+  record.recovering = null;
+  record.window.webContents.send(CHANNELS.recover, document);
+}
+
+/**
+ * A window whose page crashed while the app went on.
+ *
+ * The page is loaded again and handed its recovery copy, or failing that
+ * its file, so the window comes back with what it had. A page that
+ * crashes again straight away would only crash again, so the second time
+ * the window is closed instead, and its copy is left for the next launch.
+ */
+async function recoverCrashedPage(record: DocumentWindow): Promise<void> {
+  const { window } = record;
+  if (window.isDestroyed()) return;
+  const now = Date.now();
+  const again = now - record.lastCrash < CRASH_LOOP_MS;
+  record.lastCrash = now;
+
+  if (again) {
+    const { fileName } = record.document;
+    // The copy now belongs to no window, so closing this one leaves it.
+    record.recoveryId = randomUUID();
+    record.keepCopyUntilDirty = false;
+    show(record);
+    await dialog.showMessageBox(window, {
+      type: "warning",
+      message: `“${fileName}” stopped responding again.`,
+      detail: "Its unsaved changes are kept and will reopen the next time you start the app.",
+    });
+    record.forceClose = true;
+    if (!window.isDestroyed()) window.close();
+    return;
+  }
+
+  const copy = await readRecovery(recoveryFolder(app.getPath("userData")), record.recoveryId);
+  const { filePath, fileName } = record.document;
+  if (copy) {
+    record.recovering = {
+      fileName,
+      filePath,
+      contents: copy.plate,
+      crashed: true,
+    };
+    record.keepCopyUntilDirty = true;
+  } else if (filePath) {
+    try {
+      record.pending = { path: filePath, contents: await readFile(filePath, "utf8") };
+    } catch {
+      // Gone from the disk: the window comes back empty.
+    }
+  }
+  if (!window.isDestroyed()) window.webContents.reload();
 }
 
 /** Bring a window to the front. */
@@ -630,6 +756,23 @@ function messageBox(contents: Electron.WebContents, options: Electron.MessageBox
   return window ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options);
 }
 
+/** A window's unsaved changes, kept on disk in case of a crash. */
+ipcMain.on(CHANNELS.writeRecovery, (event, entry: RecoveryEntry) => {
+  const record = recordFor(event.sender);
+  if (record) copies.write(record.recoveryId, entry);
+});
+
+/**
+ * A copy the page could not read. It is left on the disk for a later
+ * version, and the window takes a fresh copy of its own.
+ */
+ipcMain.on(CHANNELS.abandonRecovery, (event) => {
+  const record = recordFor(event.sender);
+  if (!record) return;
+  record.recoveryId = randomUUID();
+  record.keepCopyUntilDirty = false;
+});
+
 /** A copy in one window, passed on to the rest. */
 ipcMain.on(CHANNELS.shareClipboard, (event, grid: unknown) => {
   sharedClipboard = grid;
@@ -737,8 +880,11 @@ ipcMain.on(CHANNELS.documentState, (event, state: DocumentState) => {
   if (!record) return;
   // A file on its way in is what the window holds, whatever the page
   // says while it is still loading.
-  if (record.pending) return;
+  if (record.pending || record.recovering) return;
   record.document = state;
+  // Nothing unsaved: the copy has nothing to keep.
+  if (state.dirty) record.keepCopyUntilDirty = false;
+  else if (!record.keepCopyUntilDirty) copies.delete(record.recoveryId);
   if (state.dirty || state.filePath !== null) record.blank = false;
 
   const { window } = record;
@@ -777,6 +923,15 @@ if (!app.requestSingleInstanceLock()) {
     quitting = true;
   });
 
+  // A window closed on the way out deletes its copy, and the app must not
+  // be gone before the delete is: a copy left behind would reopen changes
+  // that were thrown away on purpose.
+  app.on("will-quit", (event) => {
+    if (!copies.busy) return;
+    event.preventDefault();
+    void copies.settled().then(() => app.quit());
+  });
+
   void app.whenReady().then(async () => {
     // Keep the dock icon out of the way too, so a test run does not steal
     // focus from whatever the person running it was actually doing.
@@ -791,6 +946,13 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu(DEFAULT_MENU_STATE);
     buildDockMenu();
     ready = true;
+
+    // What a crash left unsaved comes back first, so a file opened at
+    // launch that has changes waiting finds their window and comes to the
+    // front, rather than opening as it was last saved beside it.
+    for (const copy of await leftoverRecoveries(recoveryFolder(app.getPath("userData")))) {
+      createDocumentWindow(null, copy);
+    }
 
     // Launched by opening files, the app opens those and no empty window
     // beside them -- unless none of them could be read.

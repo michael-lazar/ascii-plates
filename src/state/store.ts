@@ -539,6 +539,15 @@ export class EditorStore {
     this.emit();
   }
 
+  /**
+   * A document brought back from a recovery copy: opened as any plate is,
+   * but with its changes still unsaved, since they are not in its file.
+   */
+  restorePlate(plate: Plate, fileName: string, filePath: string | null, message: string): void {
+    this.openPlate(plate, fileName, filePath);
+    this.set({ dirty: true, message });
+  }
+
   markSaved(fileName: string, filePath: string | null): void {
     this.set({ dirty: false, fileName, filePath, message: `Saved ${fileName}` });
   }

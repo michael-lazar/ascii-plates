@@ -178,7 +178,10 @@ function windowTitle(): Promise<string> {
 /** The pictures this run's app has kept. */
 function keptPictures(): string[] {
   try {
-    return readdirSync(path.join(instance.tempDir, "profile", "References"));
+    // Not a picture still being written.
+    return readdirSync(path.join(instance.tempDir, "profile", "References")).filter(
+      (name) => !name.endsWith(".tmp"),
+    );
   } catch {
     return [];
   }

@@ -344,6 +344,16 @@ that shows the file. _ANSI (all colors as RGB)_ writes every color as RGB
 instead, the palette's and Default included, so the file looks the way it
 does in the app wherever it is opened.
 
+The desktop app keeps a copy of each window's unsaved changes as you
+work, a couple of seconds after you stop and at least every half minute
+while you do not. If the app quits unexpectedly, the next launch reopens
+those documents with the changes still unsaved; save them to keep them,
+or close them and choose Don't Save. If one window crashes while the app
+keeps running, it reloads with its changes. The copy does not include
+the undo history, and it lives in the app's own folder,
+`~/Library/Application Support/ascii-plates/Recovery`, never beside your
+files. Saving, reverting or closing without saving deletes it.
+
 In the browser, New, Open and dropping a file replace the open document,
 and its undo history goes with it, so when there are unsaved changes each
 asks first whether to save them. The desktop app gives each document a

@@ -36,10 +36,11 @@ the composition is wrong, with nothing recording what it should have been.
 brush — paint to reveal, alt-paint to hide — is how masks are actually used
 in an art tool.
 
-**No revert to saved, no autosave, no crash recovery.** A crash loses
-everything since the last save. Periodically writing the serialized plate
-to the user data directory and offering it back on next launch is maybe
-forty lines and removes a whole category of pain.
+**No crash recovery in the browser.** The desktop app keeps a recovery
+copy of every window's unsaved changes and reopens them after a crash;
+the browser build has only `beforeunload`. A copy there wants IndexedDB,
+since one reference image can fill localStorage, and a heartbeat per tab
+so a tab still open is not taken for one that crashed.
 
 **Selections move but do not transform.** No flip, no rotate, no scale.
 Flip is the interesting one — see below.

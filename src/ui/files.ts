@@ -162,6 +162,36 @@ export async function openHostFile(
 }
 
 /**
+ * Show the unsaved changes a crash left behind, still unsaved.
+ *
+ * A copy this version cannot read is given back to the host, which leaves
+ * it on the disk for a later version and gives the window a fresh one.
+ */
+export function restoreRecovered(
+  store: EditorStore,
+  document: { fileName: string; filePath: string | null; contents: string; crashed: boolean },
+): void {
+  const { fileName, filePath, contents, crashed } = document;
+  let plate: Plate;
+  try {
+    plate = deserializePlate(contents);
+  } catch {
+    bridge()?.abandonRecovery();
+    store.setMessage(
+      `Could not recover ${fileName}. Its recovery copy is damaged or from a newer version.`,
+    );
+    return;
+  }
+  const recovered = `Recovered unsaved changes to ${fileName}`;
+  store.restorePlate(
+    plate,
+    fileName,
+    filePath,
+    crashed ? `The window stopped responding and was reopened. ${recovered}` : recovered,
+  );
+}
+
+/**
  * Go back to the file as it is on disk.
  *
  * Only under the desktop, where there is a path to read: the browser

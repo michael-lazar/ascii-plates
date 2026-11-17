@@ -136,6 +136,30 @@ const bridge = {
   /** What another window copied. Returns an unsubscribe function. */
   onClipboard: (handler: (grid: Grid) => void) => subscribe(CHANNELS.clipboard, handler),
 
+  /**
+   * Keep this window's unsaved changes on disk, in case of a crash. Sent
+   * a moment after each change; the host deletes the copy itself once
+   * the document reports nothing unsaved.
+   */
+  writeRecovery: (entry: { fileName: string; filePath: string | null; plate: string }) => {
+    ipcRenderer.send(CHANNELS.writeRecovery, entry);
+  },
+
+  /** Say that the recovered changes handed over could not be read. */
+  abandonRecovery: () => {
+    ipcRenderer.send(CHANNELS.abandonRecovery);
+  },
+
+  /** Unsaved changes a crash left behind, for this window to show. */
+  onRecover: (
+    handler: (document: {
+      fileName: string;
+      filePath: string | null;
+      contents: string;
+      crashed: boolean;
+    }) => void,
+  ) => subscribe(CHANNELS.recover, handler),
+
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string }) => void) =>
     subscribe(CHANNELS.openFile, handler),

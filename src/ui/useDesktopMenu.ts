@@ -8,11 +8,12 @@
  */
 
 import { useEffect } from "react";
+import { serializePlate } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
-import { openHostFile } from "@/ui/files";
+import { openHostFile, restoreRecovered } from "@/ui/files";
 import type { MenuActions } from "@/ui/MenuBar";
 import type { MenuState } from "../../electron/menu";
 
@@ -160,6 +161,72 @@ export function useHostFileOpen(store: EditorStore): void {
     return bridge()?.onOpenFile((file) => {
       void openHostFile(store, file);
     });
+  }, [store]);
+}
+
+/** Show the unsaved changes the host brings back from a recovery copy. */
+export function useRecoveredDocument(store: EditorStore): void {
+  useEffect(() => {
+    return bridge()?.onRecover((document) => {
+      restoreRecovered(store, document);
+    });
+  }, [store]);
+}
+
+/** How long after the last change the recovery copy is written. */
+export const AUTOSAVE_IDLE_MS = 2_000;
+
+/** The most the recovery copy falls behind while changes keep coming. */
+export const AUTOSAVE_MAX_MS = 30_000;
+
+/**
+ * Keep a copy of the unsaved changes on disk, in case of a crash.
+ *
+ * Written a moment after editing stops, and while it does not stop, at
+ * least every half minute. Only a document with changes, and only when
+ * it has changed since the last copy: a stroke still under way has not
+ * made the document dirty, so it is not copied until it is finished. The
+ * host deletes the copy itself once the document is saved or closed.
+ */
+export function useAutosave(store: EditorStore): void {
+  useEffect(() => {
+    const host = bridge();
+    if (!host) return;
+    let written = -1;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let behindSince: number | null = null;
+
+    const write = () => {
+      timer = undefined;
+      behindSince = null;
+      const { plate, revision, dirty, fileName, filePath } = store.getState();
+      if (!dirty || revision === written) return;
+      written = revision;
+      host.writeRecovery({ fileName, filePath, plate: serializePlate(plate) });
+    };
+
+    const unsubscribe = store.subscribe(() => {
+      const { dirty, revision } = store.getState();
+      if (!dirty) {
+        // Saved, reverted, or another document opened: nothing to copy,
+        // and the next change starts the count afresh.
+        clearTimeout(timer);
+        timer = undefined;
+        behindSince = null;
+        written = -1;
+        return;
+      }
+      if (revision === written) return;
+      const now = Date.now();
+      behindSince ??= now;
+      clearTimeout(timer);
+      const wait = Math.min(AUTOSAVE_IDLE_MS, AUTOSAVE_MAX_MS - (now - behindSince));
+      timer = setTimeout(write, Math.max(0, wait));
+    });
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
   }, [store]);
 }
 

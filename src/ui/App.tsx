@@ -26,11 +26,13 @@ import { ToolOptions } from "@/ui/ToolOptions";
 import { useUnsavedDialog } from "@/ui/UnsavedDialog";
 import {
   isDesktop,
+  useAutosave,
   useDesktopMenu,
   useDocumentState,
   useHostFileOpen,
   useKeptReference,
   useMenuState,
+  useRecoveredDocument,
   useSharedClipboard,
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
@@ -105,6 +107,8 @@ export function App(): React.ReactElement {
   useHostFileOpen(store);
   useSharedClipboard(store);
   useKeptReference(store);
+  useRecoveredDocument(store);
+  useAutosave(store);
   useSharedLibrary();
   useDocumentState(state.fileName, state.filePath, state.dirty);
 

@@ -8,16 +8,22 @@ import { act, renderHook } from "@testing-library/react";
  * checked against each other here.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { serializePlate } from "@/core/format";
 import type { Grid } from "@/core/grid";
+import { createPlate } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import type { MenuActions } from "@/ui/MenuBar";
 import {
+  AUTOSAVE_IDLE_MS,
+  AUTOSAVE_MAX_MS,
   commandMap,
   isDesktop,
+  useAutosave,
   useKeptReference,
   useMenuState,
+  useRecoveredDocument,
   useSharedClipboard,
 } from "@/ui/useDesktopMenu";
 
@@ -444,5 +450,157 @@ describe("Show Reference Images in Finder", () => {
     installDesktopBridge({ showReferences });
     run("showReferenceImages");
     expect(showReferences).toHaveBeenCalledOnce();
+  });
+});
+
+describe("useAutosave", () => {
+  type Entry = { fileName: string; filePath: string | null; plate: string };
+
+  function autosaveHost(): Entry[] {
+    const written: Entry[] = [];
+    installDesktopBridge({
+      writeRecovery: (entry: Entry) => {
+        written.push(entry);
+      },
+    });
+    return written;
+  }
+
+  function edit(text = "a") {
+    act(() => {
+      store.setCursor(0, 0);
+      store.typeText(text);
+    });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("writes a copy a moment after editing stops", () => {
+    const written = autosaveHost();
+    renderHook(() => useAutosave(store));
+    edit();
+    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS - 1);
+    expect(written).toHaveLength(0);
+    vi.advanceTimersByTime(1);
+    expect(written).toHaveLength(1);
+    expect(written[0]!.plate).toBe(serializePlate(store.getState().plate));
+    expect(written[0]!.fileName).toBe(store.getState().fileName);
+  });
+
+  it("writes at least every half minute while the changes keep coming", () => {
+    const written = autosaveHost();
+    renderHook(() => useAutosave(store));
+    for (let elapsed = 0; elapsed < AUTOSAVE_MAX_MS; elapsed += AUTOSAVE_IDLE_MS / 2) {
+      edit(String.fromCharCode(97 + ((elapsed / 1000) % 26)));
+      vi.advanceTimersByTime(AUTOSAVE_IDLE_MS / 2);
+    }
+    expect(written).toHaveLength(1);
+  });
+
+  it("writes nothing for a document without changes", () => {
+    const written = autosaveHost();
+    renderHook(() => useAutosave(store));
+    act(() => {
+      store.setTool("pan");
+    });
+    vi.advanceTimersByTime(AUTOSAVE_MAX_MS);
+    expect(written).toEqual([]);
+  });
+
+  it("does not write the same changes twice", () => {
+    const written = autosaveHost();
+    renderHook(() => useAutosave(store));
+    edit();
+    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+    act(() => {
+      store.setMessage("Something else");
+    });
+    vi.advanceTimersByTime(AUTOSAVE_MAX_MS);
+    expect(written).toHaveLength(1);
+  });
+
+  it("drops a pending copy once the document is saved", () => {
+    const written = autosaveHost();
+    renderHook(() => useAutosave(store));
+    edit();
+    act(() => {
+      store.markSaved("a.plate", "/tmp/a.plate");
+    });
+    vi.advanceTimersByTime(AUTOSAVE_MAX_MS);
+    expect(written).toEqual([]);
+  });
+
+  it("writes nothing in the browser", () => {
+    renderHook(() => useAutosave(store));
+    edit();
+    expect(() => vi.advanceTimersByTime(AUTOSAVE_MAX_MS)).not.toThrow();
+  });
+});
+
+describe("useRecoveredDocument", () => {
+  function recoverHost() {
+    let deliver: (document: {
+      fileName: string;
+      filePath: string | null;
+      contents: string;
+      crashed: boolean;
+    }) => void = () => {};
+    const abandon = vi.fn();
+    installDesktopBridge({
+      onRecover: (handler) => {
+        deliver = handler;
+        return () => {};
+      },
+      abandonRecovery: abandon,
+    });
+    renderHook(() => useRecoveredDocument(store));
+    return { deliver: (d: Parameters<typeof deliver>[0]) => act(() => deliver(d)), abandon };
+  }
+
+  it("shows the recovered changes, still unsaved, under their file's name", () => {
+    const host = recoverHost();
+    const plate = createPlate(12, 3);
+    host.deliver({
+      fileName: "harbor.plate",
+      filePath: "/Users/me/Desktop/harbor.plate",
+      contents: serializePlate(plate),
+      crashed: false,
+    });
+    const state = store.getState();
+    expect(state.plate.width).toBe(12);
+    expect(state.fileName).toBe("harbor.plate");
+    expect(state.filePath).toBe("/Users/me/Desktop/harbor.plate");
+    expect(state.dirty).toBe(true);
+    expect(state.message).toBe("Recovered unsaved changes to harbor.plate");
+    expect(host.abandon).not.toHaveBeenCalled();
+  });
+
+  it("says so when it is the window's page that crashed", () => {
+    const host = recoverHost();
+    host.deliver({
+      fileName: "Untitled",
+      filePath: null,
+      contents: serializePlate(createPlate(4, 4)),
+      crashed: true,
+    });
+    expect(store.getState().message).toBe(
+      "The window stopped responding and was reopened. Recovered unsaved changes to Untitled",
+    );
+  });
+
+  it("hands back a copy it cannot read, and says so", () => {
+    const host = recoverHost();
+    host.deliver({ fileName: "harbor.plate", filePath: null, contents: "{ half", crashed: false });
+    expect(host.abandon).toHaveBeenCalledOnce();
+    expect(store.getState().message).toBe(
+      "Could not recover harbor.plate. Its recovery copy is damaged or from a newer version.",
+    );
+    expect(store.getState().dirty).toBe(false);
   });
 });

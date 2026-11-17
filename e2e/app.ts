@@ -73,6 +73,12 @@ export interface LaunchedApp {
   /** Replace what the native dialogs answer, mid-test. */
   planDialogs: (plan: DialogPlan) => Promise<void>;
   close: () => Promise<void>;
+  /**
+   * Kill the app outright, as a crash or a force quit would: nothing in
+   * it runs on the way out. The scratch directory, profile and all, is
+   * kept, for `launchApp` to start again from.
+   */
+  crash: () => Promise<void>;
 }
 
 /** Install dialog stubs in the main process. */
@@ -93,8 +99,12 @@ async function installDialogStubs(app: ElectronApplication, plan: DialogPlan): P
   }, plan);
 }
 
-export async function launchApp(plan: DialogPlan = {}): Promise<LaunchedApp> {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "ascii-plates-e2e-"));
+export async function launchApp(
+  plan: DialogPlan = {},
+  /** A scratch directory left by `crash`, to launch again on the same profile. */
+  reuse?: string,
+): Promise<LaunchedApp> {
+  const tempDir = reuse ?? mkdtempSync(path.join(tmpdir(), "ascii-plates-e2e-"));
   const errors: string[] = [];
 
   const app = await electron.launch({
@@ -167,6 +177,13 @@ export async function launchApp(plan: DialogPlan = {}): Promise<LaunchedApp> {
     }
   };
 
+  const crash = async () => {
+    if (child.exitCode !== null) return;
+    const gone = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+    child.kill("SIGKILL");
+    await gone;
+  };
+
   return {
     app,
     window,
@@ -174,6 +191,7 @@ export async function launchApp(plan: DialogPlan = {}): Promise<LaunchedApp> {
     tempDir,
     planDialogs: (next) => installDialogStubs(app, next),
     close,
+    crash,
   };
 }
 

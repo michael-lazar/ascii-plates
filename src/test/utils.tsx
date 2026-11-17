@@ -191,6 +191,9 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     },
     readReference: async () => null,
     showReferences: () => {},
+    writeRecovery: () => {},
+    abandonRecovery: () => {},
+    onRecover: () => () => {},
     setDocumentState: (next: { fileName: string; filePath: string | null; dirty: boolean }) => {
       documentStates.push(next);
     },

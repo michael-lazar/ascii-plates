@@ -6,6 +6,25 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Autosave and crash recovery.** A crash lost everything since the
+  last save. Each window now has a recovery id, and `useAutosave` sends
+  its serialized plate to the host two seconds after the last change,
+  and at least every thirty seconds while changes keep coming, but only
+  while the document is dirty and has changed since the last copy. The
+  host writes it to `Recovery/<id>.json` -- a temporary file, flushed,
+  then renamed over the copy, retried on Windows -- one window at a time,
+  a waiting write replaced by a newer one or by a delete. The copy is
+  deleted when the window reports clean and when it closes, which is
+  only after any alert is answered; quitting waits for those deletes, so
+  a Don't Save is never reopened. Only a crash leaves one, and at launch
+  the leftovers reopen first, marked edited, so a file opened at launch
+  finds its recovered window. A restored window keeps its copy's id and
+  ignores the page's early report of a clean Untitled. A copy that cannot
+  be read is skipped and left on disk; one the page cannot deserialize is
+  handed back, and the window takes a fresh id. A window whose page
+  crashes reloads with its copy, or its file; a second crash within ten
+  seconds closes it after an alert and leaves the copy for next launch.
+  The undo history is not kept. The browser is not covered yet.
 - **Reference images kept by the app.** The picture used to go into the
   .plate file as a data URL, which made a traced plate megabytes and
   would have made every autosave rewrite it. The desktop app now copies

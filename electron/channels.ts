@@ -23,6 +23,12 @@ export const CHANNELS = {
   askToSave: "plate:askToSave",
   /** Ask before Revert to Saved throws changes away. */
   confirmRevert: "plate:confirmRevert",
+  /** A window's unsaved changes, to be kept on disk in case of a crash. */
+  writeRecovery: "recovery:write",
+  /** A window that could not read the recovery copy it was handed. */
+  abandonRecovery: "recovery:abandon",
+  /** Unsaved changes brought back from a recovery copy, for a window to show. */
+  recover: "recovery:recovered",
   /** A window telling the host what it copied, for the others. */
   shareClipboard: "clipboard:share",
   /** The host passing on what another window copied. */
