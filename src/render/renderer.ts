@@ -83,8 +83,9 @@ export interface RenderScene {
   /**
    * Dashed guides dividing `area` into thirds, across and down, for
    * placing things by the rule of thirds. Each line runs the full width or
-   * height of `reach`, which holds the area, so it can meet the border's
-   * rule. Left out, there are none.
+   * height of `reach`, which holds the area: the middle of the border's
+   * cells, so the lines meet its rule, or the canvas edge when there is no
+   * frame. Left out, there are none.
    */
   thirds?: { area: Rect; reach: Rect } | null;
   showGrid: boolean;
@@ -737,31 +738,16 @@ function drawCanvasEdge(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): 
 }
 
 /**
- * The line through the middles of a ring of cells, in pixels: where a rule
- * drawn in box-drawing glyphs round `rect` runs, since each glyph's stroke
- * goes down the middle of its cell.
- */
-function midline(
-  rect: Rect,
-  geom: CellGeometry,
-): { left: number; top: number; right: number; bottom: number } {
-  return {
-    left: Math.round(geom.offsetX + (rect.x + 0.5) * geom.width) + 0.5,
-    top: Math.round(geom.offsetY + (rect.y + 0.5) * geom.height) + 0.5,
-    right: Math.round(geom.offsetX + (rect.x + rect.width - 0.5) * geom.width) + 0.5,
-    bottom: Math.round(geom.offsetY + (rect.y + rect.height - 0.5) * geom.height) + 0.5,
-  };
-}
-
-/**
  * Lines a third and two thirds of the way across the area and down it.
  * They fall where the thirds do, not on the nearest cell edge: the point
  * is to see where the third is, and a cell either side of it can then be
- * chosen by eye. They end on the middles of `reach`'s outer cells, so they
- * meet the border's rule exactly, where there is one.
+ * chosen by eye. They end on `reach`'s edges, which may be fractional.
  */
 function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry): void {
-  const { left, top, right, bottom } = midline(reach, geom);
+  const left = Math.round(geom.offsetX + reach.x * geom.width) + 0.5;
+  const top = Math.round(geom.offsetY + reach.y * geom.height) + 0.5;
+  const right = Math.round(geom.offsetX + (reach.x + reach.width) * geom.width) + 0.5;
+  const bottom = Math.round(geom.offsetY + (reach.y + reach.height) * geom.height) + 0.5;
 
   ctx.strokeStyle = CHROME.guide;
   ctx.lineWidth = 1;

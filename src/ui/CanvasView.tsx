@@ -31,6 +31,7 @@ import {
 import {
   cancelDrag,
   commitCrop,
+  grabsSelection,
   type PointerInfo,
   pointerDown,
   pointerMove,
@@ -225,14 +226,22 @@ export function CanvasView(): React.ReactElement {
     const frame = plate.frame.enabled ? store.borderRect() : null;
     // The thirds are of where the art goes: inside the border, rule or no
     // rule, or the whole sheet when there is no frame or no room for one.
-    // The lines run on out to the middle of the border, so they meet its
-    // rule.
+    // The lines run on out to the middle of the border's cells, so they
+    // meet its rule, or to the canvas edge when there is no frame.
     const inside = frame ? borderInterior(frame) : null;
     const sheet = { x: 0, y: 0, width: plate.width, height: plate.height };
     const thirds = !prefs.showGuides
       ? null
       : frame && inside && inside.width > 0 && inside.height > 0
-        ? { area: inside, reach: frame }
+        ? {
+            area: inside,
+            reach: {
+              x: frame.x + 0.5,
+              y: frame.y + 0.5,
+              width: frame.width - 1,
+              height: frame.height - 1,
+            },
+          }
         : { area: sheet, reach: sheet };
     const composited = store.composited();
 
@@ -604,20 +613,26 @@ export function CanvasView(): React.ReactElement {
     pointerRef.current = { px: info.px, py: info.py };
     drawRulersRef.current();
     pointerMove(store, info);
-    showCropCursor(event.currentTarget, info);
+    showPointerCursor(event.currentTarget, info);
   };
 
   /**
-   * Say what the pointer would take hold of, over the crop frame or the
-   * reference image.
+   * Say what the pointer would take hold of: the crop frame, the reference
+   * image, or the selection.
    *
    * Set on the element rather than carried on the state: a hovered handle
    * put through the store would re-render the editor on every pixel of
    * mouse movement, and all that is wanted is a CSS property.
    */
-  const showCropCursor = (canvas: HTMLCanvasElement, info: PointerInfo) => {
+  const showPointerCursor = (canvas: HTMLCanvasElement, info: PointerInfo) => {
     const live = store.getState();
     if (live.tool === "spline") return;
+    if (live.tool === "select" || live.tool === "lasso") {
+      // A block in hand is still in hand when the pointer outruns it.
+      const moving = live.drag?.kind === "move" || (!live.drag && grabsSelection(live, info));
+      canvas.style.cursor = moving ? "move" : "";
+      return;
+    }
     if (live.tool === "reference") {
       // The same handles as the crop frame, so the same cursors. Off the
       // picture there is nothing to take hold of, and the pointer says so
@@ -649,7 +664,10 @@ export function CanvasView(): React.ReactElement {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    pointerUp(store, describe(event));
+    const info = describe(event);
+    pointerUp(store, info);
+    // A marquee just let go of ends with the pointer inside it.
+    showPointerCursor(event.currentTarget, info);
   };
 
   /**

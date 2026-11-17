@@ -9,7 +9,8 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
-- Do a pass over the UI for options for tools
+- File -> New clears without asking to save changes
+  - We should be able to have multiple windows open at once
 
 ## Parked
 
@@ -17,3 +18,6 @@ This application is alpha level! You can break compatability without migrations.
 - Search for a unicode character by drawing it.
 - Do a sweep over hotkeys
 - Do a sweep over the web build
+- Work on app icon / .plate icon
+- Work on title
+- Default preferences - use frame, font, palette, etc.

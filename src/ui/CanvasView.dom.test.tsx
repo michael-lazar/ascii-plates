@@ -229,6 +229,26 @@ describe("CanvasView", () => {
     expect(selection!.bounds).toMatchObject({ x: 1, y: 1, width: 4, height: 3 });
   });
 
+  it("shows the move pointer over a selection it could drag", () => {
+    const { store } = setup();
+    store.setTool("select");
+
+    fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+    fireEvent.pointerMove(canvas(), { ...at(4, 3), button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { ...at(4, 3), button: 0, pointerId: 1 });
+    expect(canvas().style.cursor).toBe("move");
+
+    fireEvent.pointerMove(canvas(), at(6, 6));
+    expect(canvas().style.cursor).toBe("");
+
+    // Shift adds to the selection rather than taking hold of it.
+    fireEvent.pointerMove(canvas(), { ...at(2, 2), shiftKey: true });
+    expect(canvas().style.cursor).toBe("");
+
+    fireEvent.pointerMove(canvas(), at(2, 2));
+    expect(canvas().style.cursor).toBe("move");
+  });
+
   it("abandons a drag when the pointer is cancelled", () => {
     const { store } = setup();
     store.setTool("select");

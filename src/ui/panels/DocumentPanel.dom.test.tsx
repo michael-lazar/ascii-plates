@@ -39,9 +39,9 @@ describe("DocumentPanel", () => {
 
     expect(rowOf("Canvas width")).toHaveTextContent(/^Width\s*columns$/);
     expect(rowOf("Canvas height")).toHaveTextContent(/^Height\s*rows$/);
-    // One row for the margin, each box with its unit and no × between them.
-    expect(rowOf("Margin columns")).toBe(rowOf("Margin rows"));
-    expect(rowOf("Margin columns")).toHaveTextContent(/^Margin\s*cols\s*rows$/);
+    // A row per box, like the size, under the one Margin label.
+    expect(rowOf("Margin columns")).toHaveTextContent(/^Margin\s*columns$/);
+    expect(rowOf("Margin rows")).toHaveTextContent(/^rows$/);
   });
 
   it("is titled Document and holds the size and the frame", () => {

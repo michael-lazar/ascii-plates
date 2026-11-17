@@ -11,6 +11,17 @@ pending, so nothing here needs reading before picking something up.
   now remembers whether it has left the cell it began on: one that has,
   released back on that cell, selects it alone. Only a press that never
   went anywhere is a click. This works from the Type tool's drag too.
+- **The pointer says a selection can be dragged.** With Select or Lasso,
+  hovering inside the selection shows the move pointer, since a press
+  there picks the contents up. Holding Shift or Alt, which add to or
+  take from the selection instead, keeps the crosshair.
+- **Margin on two rows.** The margin's columns and rows each have a row
+  of their own under the one _Margin_ label, with the unit spelled out,
+  like the canvas size above them. On one line, "cols" sat between the
+  two boxes and read as the label for the second.
+- **Thirds reach the canvas edge with the frame off.** With no frame
+  there is no rule to meet, so the thirds run the full width and height
+  of the canvas instead of stopping in the middle of its outer cells.
 - **Guides are just the thirds.** The dashed outline that stood in for
   the border when its rule was set to None is gone; _Guides_ now draws
   only the thirds. The thirds still run out to the middle of the border's

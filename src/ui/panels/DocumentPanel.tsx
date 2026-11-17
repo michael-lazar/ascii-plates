@@ -265,9 +265,10 @@ export function DocumentPanel(): React.ReactElement {
 
           {/*
            * The border is centered, so one margin per axis says everything.
-           * Each box has its unit after it, abbreviated to fit the group box,
-           * and no × between them: the two are not a width by a height but
-           * the space at each side and at each end.
+           * A row each, with the unit spelled out, as the size has them at
+           * the top of the panel; one label over the two holds them together.
+           * On one line, the unit after the first box read as the second
+           * box's label.
            */}
           <div className="row">
             <span className="row-label">Margin</span>
@@ -281,7 +282,10 @@ export function DocumentPanel(): React.ReactElement {
                 store.setMargin("x", x);
               }}
             />
-            <span className="muted">cols</span>
+            <span className="muted">columns</span>
+          </div>
+          <div className="row">
+            <span className="row-label" />
             <NumberField
               min={0}
               max={MAX_DIMENSION}

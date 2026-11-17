@@ -477,12 +477,13 @@ describe("renderScene chrome", () => {
     const area = { x: 1, y: 0, width: 6, height: 6 };
     const recorder = render(createGrid(8, 6), { thirds: { area, reach: area } });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
-    // Two verticals at columns 3 and 5, two horizontals at rows 2 and 4.
+    // Two verticals at columns 3 and 5, two horizontals at rows 2 and 4,
+    // running edge to edge of the area.
     expect(lines.map((c) => c.args)).toEqual([
-      [30.5, 5.5],
-      [15.5, 20.5],
-      [50.5, 5.5],
-      [15.5, 40.5],
+      [30.5, 0.5],
+      [10.5, 20.5],
+      [50.5, 0.5],
+      [10.5, 40.5],
     ]);
   });
 
@@ -495,10 +496,11 @@ describe("renderScene chrome", () => {
 
   it("runs the thirds out to the border, through its cells' middles", () => {
     // A border at the sheet's edge: the thirds are of the inside, and the
-    // lines carry on into the border cells as far as its rule.
-    const border = { x: 0, y: 0, width: 8, height: 5 };
+    // lines carry on into the border cells as far as its rule, which runs
+    // through their middles.
+    const rule = { x: 0.5, y: 0.5, width: 7, height: 4 };
     const recorder = render(createGrid(8, 5), {
-      thirds: { area: { x: 1, y: 1, width: 6, height: 3 }, reach: border },
+      thirds: { area: { x: 1, y: 1, width: 6, height: 3 }, reach: rule },
     });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
     const ends = recorder.ops("lineTo").filter((c) => c.style === CHROME.guide);

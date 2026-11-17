@@ -44,7 +44,7 @@ import {
 } from "@/core/spline";
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
-import { marqueeIsClick, type Point } from "@/state/types";
+import { type EditorState, marqueeIsClick, type Point } from "@/state/types";
 
 export interface PointerInfo {
   /** Cell under the pointer; may be outside the canvas. */
@@ -91,6 +91,19 @@ function selectionMode(info: PointerInfo): SelectionMode {
 }
 
 /**
+ * Whether a press here would take hold of the selection and move it: a
+ * plain press, with a selecting tool, inside what is selected. The canvas
+ * asks the same question of a hover, to show the pointer that says so.
+ */
+export function grabsSelection(state: EditorState, info: PointerInfo): boolean {
+  if (info.spaceKey || info.button === 1) return false;
+  if (state.tool !== "select" && state.tool !== "lasso") return false;
+  if (state.selection === null || selectionMode(info) !== "replace") return false;
+  const cell = clampToPlate(info.cell, state.plate.width, state.plate.height);
+  return selectionContains(state.selection, cell.x, cell.y);
+}
+
+/**
  * A press that is not about the held block sets it down first.
  *
  * Whatever this press is about to do -- open a new marquee, lay a stroke,
@@ -104,13 +117,7 @@ function settleFloating(store: EditorStore, info: PointerInfo): void {
   if (!state.floating) return;
   if (info.spaceKey || info.button === 1 || state.tool === "pan") return;
 
-  const cell = clampToPlate(info.cell, state.plate.width, state.plate.height);
-  const grabsIt =
-    (state.tool === "select" || state.tool === "lasso") &&
-    selectionMode(info) === "replace" &&
-    state.selection !== null &&
-    selectionContains(state.selection, cell.x, cell.y);
-  if (!grabsIt) store.commitFloating();
+  if (!grabsSelection(state, info)) store.commitFloating();
 }
 
 export function pointerDown(store: EditorStore, info: PointerInfo): void {
@@ -214,11 +221,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     case "lasso": {
       // Dragging from inside the selection moves its contents -- or moves
       // them again, where a block is already in hand.
-      if (
-        state.selection &&
-        selectionMode(info) === "replace" &&
-        selectionContains(state.selection, cell.x, cell.y)
-      ) {
+      if (grabsSelection(state, info)) {
         beginMove(store, cell);
         return;
       }
