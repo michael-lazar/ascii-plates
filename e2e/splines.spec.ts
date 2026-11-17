@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { TENSIONS } from "../src/core/spline";
 import { TOOLS } from "../src/state/types";
 import { type LaunchedApp, launchApp, sendMenuCommand } from "./app";
 
@@ -81,10 +82,10 @@ test.describe("splines", () => {
     const { window } = instance;
     await drawGuide();
 
-    // The curve controls are live, with the default preset -- Straight,
-    // the first of the three -- chosen.
+    // The curve controls are live, one per preset, with the default --
+    // Straight, the first -- chosen.
     const curve = window.locator('.tool-options-tray[aria-labelledby="curve-label"] button');
-    await expect(curve).toHaveCount(3);
+    await expect(curve).toHaveCount(TENSIONS.length);
     await expect(curve.nth(0)).toHaveAttribute("aria-pressed", "true");
 
     // Closing the path is only offered once there is a path to close.
