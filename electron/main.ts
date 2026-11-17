@@ -113,23 +113,35 @@ function createWindow(): BrowserWindow {
 }
 
 /**
- * Ask before discarding unsaved work.
+ * The unsaved-changes alert, in macOS's own words.
  *
  * Buttons are in the order macOS expects for this alert: Save is the
- * default, Cancel is what Escape picks.
+ * default, Cancel is what Escape picks. Save carries an ellipsis only when
+ * it will open the save dialog, which is when there is no file yet.
  */
+function saveAlert(fileName: string, hasFile: boolean): Electron.MessageBoxOptions {
+  return {
+    type: "warning",
+    buttons: [hasFile ? "Save" : "Save…", "Cancel", "Don't Save"],
+    defaultId: 0,
+    cancelId: 1,
+    message: `Do you want to save the changes you made to “${fileName}”?`,
+    detail: "Your changes will be lost if you don't save them.",
+  };
+}
+
+/** The alert's answer, by the index of the button chosen. */
+const SAVE_CHOICES = ["save", "cancel", "discard"] as const;
+
+/** Ask before discarding unsaved work. */
 function onWindowClose(event: Electron.Event): void {
   if (forceClose || !documentState.dirty || !mainWindow) return;
   event.preventDefault();
 
-  const choice = dialog.showMessageBoxSync(mainWindow, {
-    type: "warning",
-    buttons: ["Save…", "Cancel", "Don't Save"],
-    defaultId: 0,
-    cancelId: 1,
-    message: `Do you want to save the changes you made to “${documentState.fileName}”?`,
-    detail: "Your changes will be lost if you don't save them.",
-  });
+  const choice = dialog.showMessageBoxSync(
+    mainWindow,
+    saveAlert(documentState.fileName, documentState.filePath !== null),
+  );
 
   if (choice === 1) return; // Cancel: stay open.
   if (choice === 2) {
@@ -362,11 +374,48 @@ ipcMain.handle(
       }
       target = result.filePath;
     }
-    await writeFile(target, contents, "utf8");
+    try {
+      await writeFile(target, contents, "utf8");
+    } catch (error) {
+      // The close waiting on this save is abandoned with it. Left set, it
+      // would close the window on the next save that did work.
+      closeAfterSave = false;
+      throw error;
+    }
     app.addRecentDocument(target);
     return target;
   },
 );
+
+/**
+ * The unsaved-changes alert, asked before something replaces the document
+ * rather than before the window closes. The renderer does the saving.
+ */
+ipcMain.handle(CHANNELS.askToSave, async (event, fileName: string, hasFile: boolean) => {
+  const window = BrowserWindow.fromWebContents(event.sender);
+  const options = saveAlert(fileName, hasFile);
+  const { response } = window
+    ? await dialog.showMessageBox(window, options)
+    : await dialog.showMessageBox(options);
+  return SAVE_CHOICES[response] ?? "cancel";
+});
+
+/** Revert to Saved, confirmed in macOS's words for it. */
+ipcMain.handle(CHANNELS.confirmRevert, async (event, fileName: string) => {
+  const window = BrowserWindow.fromWebContents(event.sender);
+  const options: Electron.MessageBoxOptions = {
+    type: "warning",
+    buttons: ["Revert", "Cancel"],
+    defaultId: 0,
+    cancelId: 1,
+    message: `Do you want to revert to the most recently saved version of “${fileName}”?`,
+    detail: "Your current changes will be lost.",
+  };
+  const { response } = window
+    ? await dialog.showMessageBox(window, options)
+    : await dialog.showMessageBox(options);
+  return response === 0;
+});
 
 ipcMain.handle(CHANNELS.openPlate, async () => {
   const result = await openDialog({

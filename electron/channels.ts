@@ -14,6 +14,10 @@ export const CHANNELS = {
   menuState: "menu:state",
   openFile: "open-file",
   readPlate: "plate:read",
+  /** Ask whether to save unsaved changes before they would be replaced. */
+  askToSave: "plate:askToSave",
+  /** Ask before Revert to Saved throws changes away. */
+  confirmRevert: "plate:confirmRevert",
   /** Which fonts Chromium drew an element with. */
   renderedFonts: "fonts:rendered",
 } as const;

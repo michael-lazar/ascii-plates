@@ -175,6 +175,10 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     savePlate: async () => null,
     saveText: async () => null,
     saveBinary: async () => null,
+    // Unanswered, nothing is thrown away. A test about the question says
+    // what the person chose.
+    askToSave: async () => "cancel",
+    confirmRevert: async () => false,
     setDocumentState: (next: { fileName: string; filePath: string | null; dirty: boolean }) => {
       documentStates.push(next);
     },

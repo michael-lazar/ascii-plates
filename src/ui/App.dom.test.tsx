@@ -356,6 +356,64 @@ describe("App", () => {
     });
   });
 
+  describe("unsaved changes, in the browser", () => {
+    /** Drop a document on a window whose document has an unsaved change. */
+    async function dropOnEdited() {
+      const rendered = renderUI(<App />);
+      rendered.store.setCursor(0, 0);
+      rendered.store.typeText("X");
+      dropFile(new File([platePayload()], "dropped.plate", { type: "application/json" }));
+      const dialog = await screen.findByRole("dialog", { name: "Unsaved Changes" });
+      return { ...rendered, dialog: within(dialog) };
+    }
+
+    it("asks in its own dialog, naming the document", async () => {
+      const { dialog } = await dropOnEdited();
+
+      expect(
+        dialog.getByText(/Do you want to save the changes you made to “Untitled”\?/),
+      ).toBeInTheDocument();
+    });
+
+    it("opens the dropped file on Don't save", async () => {
+      const { store, user, dialog } = await dropOnEdited();
+
+      await user.click(dialog.getByRole("button", { name: "Don't save" }));
+
+      await waitFor(() => {
+        expect(store.getState().fileName).toBe("dropped.plate");
+      });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("keeps the changes on Cancel, and on Escape", async () => {
+      const { store, user, dialog } = await dropOnEdited();
+
+      await user.click(dialog.getByRole("button", { name: "Cancel" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+      dropFile(new File([platePayload()], "dropped.plate", { type: "application/json" }));
+      await screen.findByRole("dialog", { name: "Unsaved Changes" });
+      await user.keyboard("{Escape}");
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(store.getState().fileName).toBe("Untitled");
+      expect(store.getState().dirty).toBe(true);
+    });
+
+    it("downloads the document on Save, then opens the dropped file", async () => {
+      const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+      const { store, user, dialog } = await dropOnEdited();
+
+      await user.click(dialog.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => {
+        expect(store.getState().fileName).toBe("dropped.plate");
+      });
+      expect(click).toHaveBeenCalledOnce();
+    });
+  });
+
   describe("About", () => {
     it("opens from the Help menu with the name and version, and closes on OK", async () => {
       const { user } = renderUI(<App />);

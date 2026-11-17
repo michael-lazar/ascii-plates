@@ -3,7 +3,8 @@
  *
  * Deliberately narrow: five file operations, two event channels, two
  * reports of state -- the document's, for the window, and the menu's --
- * and one question about fonts that only the browser engine can answer.
+ * two questions put to the person in the native alert, and one question
+ * about fonts that only the browser engine can answer.
  * The renderer never sees Node, and the web build simply finds no bridge
  * and falls back to downloads and a file input.
  */
@@ -56,6 +57,19 @@ const bridge = {
       path: string;
       contents: string;
     } | null>,
+
+  /**
+   * Ask whether to save the changes to the open document before something
+   * replaces it, in the same alert closing the window shows.
+   */
+  askToSave: (fileName: string, hasFile: boolean) =>
+    ipcRenderer.invoke(CHANNELS.askToSave, fileName, hasFile) as Promise<
+      "save" | "discard" | "cancel"
+    >,
+
+  /** Ask before Revert to Saved throws the changes away. True to go ahead. */
+  confirmRevert: (fileName: string) =>
+    ipcRenderer.invoke(CHANNELS.confirmRevert, fileName) as Promise<boolean>,
 
   /**
    * The fonts Chromium drew the first element matching `selector` with,

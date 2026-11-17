@@ -13,6 +13,7 @@ import { getTheme } from "@/core/themes";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import {
   baseName,
+  confirmDiscard,
   copyToSystem,
   exportPng,
   exportText,
@@ -23,6 +24,7 @@ import {
   openFile,
   openHostFile,
   pasteFromSystem,
+  revertPlate,
   savePlate,
 } from "@/ui/files";
 
@@ -71,6 +73,12 @@ function captureDownloads(): Array<{ name: string; type: string }> {
   return downloads;
 }
 
+/** Leave the document with an unsaved change. */
+function makeDirty(): void {
+  store.setCursor(0, 0);
+  store.typeText("X");
+}
+
 /** A stub system clipboard, which jsdom does not provide. */
 function stubClipboard(initial = ""): { text: string; readable: boolean; writable: boolean } {
   const state = { text: initial, readable: true, writable: true };
@@ -107,15 +115,78 @@ describe("baseName", () => {
 });
 
 describe("newDocument", () => {
-  it("replaces the document and says so", () => {
-    store.setCursor(0, 0);
-    store.typeText("X");
+  it("replaces the document and says so", async () => {
+    store.openPlate(createPlate(), "old.plate", "/tmp/old.plate");
 
-    newDocument(store);
+    await newDocument(store);
 
     expect(store.getState().fileName).toBe("Untitled");
     expect(store.getState().dirty).toBe(false);
     expect(store.getState().message).toBe("New document");
+  });
+
+  it("keeps unsaved changes when the question is cancelled", async () => {
+    installDesktopBridge({ askToSave: async () => "cancel" });
+    store.openPlate(createPlate(), "old.plate", "/tmp/old.plate");
+    makeDirty();
+
+    await newDocument(store);
+
+    expect(store.getState().fileName).toBe("old.plate");
+    expect(store.getState().dirty).toBe(true);
+  });
+});
+
+describe("confirmDiscard", () => {
+  it("goes ahead without asking when there is nothing unsaved", async () => {
+    const askToSave = vi.fn(async () => "cancel" as const);
+    installDesktopBridge({ askToSave });
+
+    expect(await confirmDiscard(store)).toBe(true);
+    expect(askToSave).not.toHaveBeenCalled();
+  });
+
+  it("asks the host about the open document, and whether it has a file", async () => {
+    const askToSave = vi.fn(async () => "cancel" as const);
+    installDesktopBridge({ askToSave });
+    store.openPlate(createPlate(), "harbor.plate", "/tmp/harbor.plate");
+    makeDirty();
+
+    expect(await confirmDiscard(store)).toBe(false);
+    expect(askToSave).toHaveBeenCalledWith("harbor.plate", true);
+  });
+
+  it("goes ahead on Don't Save, without saving", async () => {
+    const savePlate = vi.fn(async () => "/tmp/out.plate");
+    installDesktopBridge({ askToSave: async () => "discard", savePlate });
+    makeDirty();
+
+    expect(await confirmDiscard(store)).toBe(true);
+    expect(savePlate).not.toHaveBeenCalled();
+  });
+
+  it("saves first on Save, then goes ahead", async () => {
+    installDesktopBridge({
+      askToSave: async () => "save",
+      savePlate: async () => "/tmp/out.plate",
+    });
+    makeDirty();
+
+    expect(await confirmDiscard(store)).toBe(true);
+    expect(store.getState().filePath).toBe("/tmp/out.plate");
+  });
+
+  it("stops when the save it asked for is cancelled", async () => {
+    installDesktopBridge({ askToSave: async () => "save", savePlate: async () => null });
+    makeDirty();
+
+    expect(await confirmDiscard(store)).toBe(false);
+  });
+
+  it("stops in the browser when there is no dialog to ask in", async () => {
+    makeDirty();
+
+    expect(await confirmDiscard(store)).toBe(false);
   });
 });
 
@@ -176,25 +247,35 @@ describe("loadTextAsPlate", () => {
 });
 
 describe("openHostFile", () => {
-  it("reads a .plate file as a document", () => {
-    openHostFile(store, { path: "/tmp/a.plate", contents: plateFile() });
+  it("reads a .plate file as a document", async () => {
+    await openHostFile(store, { path: "/tmp/a.plate", contents: plateFile() });
 
     expect(store.getState().fileName).toBe("a.plate");
     expect(store.getState().filePath).toBe("/tmp/a.plate");
   });
 
-  it("reads anything else as imported text", () => {
-    openHostFile(store, { path: "/tmp/a.ans", contents: "\u001b[32mhi" });
+  it("reads anything else as imported text", async () => {
+    await openHostFile(store, { path: "/tmp/a.ans", contents: "\u001b[32mhi" });
 
     expect(store.getState().fileName).toBe("a.ans");
     // An import has no path to save back over.
     expect(store.getState().filePath).toBeNull();
   });
 
-  it("matches the extension regardless of case", () => {
-    openHostFile(store, { path: "/tmp/A.PLATE", contents: plateFile() });
+  it("matches the extension regardless of case", async () => {
+    await openHostFile(store, { path: "/tmp/A.PLATE", contents: plateFile() });
 
     expect(store.getState().filePath).toBe("/tmp/A.PLATE");
+  });
+
+  it("asks before replacing unsaved changes", async () => {
+    installDesktopBridge({ askToSave: async () => "cancel" });
+    makeDirty();
+    const before = store.getState().plate;
+
+    await openHostFile(store, { path: "/tmp/a.plate", contents: plateFile() });
+
+    expect(store.getState().plate).toBe(before);
   });
 });
 
@@ -210,6 +291,15 @@ describe("openDroppedFile", () => {
 
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("x");
   });
+
+  it("asks before replacing unsaved changes", async () => {
+    installDesktopBridge({ askToSave: async () => "cancel" });
+    makeDirty();
+
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
+
+    expect(store.getState().fileName).not.toBe("drop.plate");
+  });
 });
 
 describe("openFile", () => {
@@ -221,6 +311,17 @@ describe("openFile", () => {
     await openFile(store);
 
     expect(store.getState().fileName).toBe("host.plate");
+  });
+
+  it("asks about unsaved changes before showing the file dialog", async () => {
+    const openPlate = vi.fn(async () => ({ path: "/tmp/host.plate", contents: plateFile() }));
+    installDesktopBridge({ askToSave: async () => "cancel", openPlate });
+    makeDirty();
+
+    await openFile(store);
+
+    expect(openPlate).not.toHaveBeenCalled();
+    expect(store.getState().dirty).toBe(true);
   });
 
   it("does nothing when the host dialog is cancelled", async () => {
@@ -306,6 +407,54 @@ describe("savePlate", () => {
 
     expect(downloads.map((d) => d.name)).toEqual(["Untitled.plate"]);
     expect(store.getState().dirty).toBe(false);
+  });
+
+  it("says so when the write fails, and stays dirty", async () => {
+    installDesktopBridge({
+      savePlate: async () => {
+        throw new Error("EACCES");
+      },
+    });
+    store.openPlate(createPlate(), "harbor.plate", "/tmp/harbor.plate");
+    makeDirty();
+
+    await savePlate(store, false);
+
+    expect(store.getState().dirty).toBe(true);
+    expect(store.getState().message).toBe(
+      "Could not save harbor.plate. Use Save As to save it somewhere else.",
+    );
+  });
+});
+
+describe("revertPlate", () => {
+  /** A saved document with an unsaved change on top, and a host to read it back from. */
+  function editedSavedDocument(confirm: boolean) {
+    const confirmRevert = vi.fn(async () => confirm);
+    const readPlate = vi.fn(async (path: string) => ({ path, contents: plateFile() }));
+    installDesktopBridge({ confirmRevert, readPlate });
+    store.openPlate(createPlate(), "harbor.plate", "/tmp/harbor.plate");
+    makeDirty();
+    return { confirmRevert, readPlate };
+  }
+
+  it("asks first, and reads the file back when told to go ahead", async () => {
+    const { confirmRevert } = editedSavedDocument(true);
+
+    await revertPlate(store);
+
+    expect(confirmRevert).toHaveBeenCalledWith("harbor.plate");
+    expect(store.getState().dirty).toBe(false);
+    expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("Q");
+  });
+
+  it("keeps the changes when the question is cancelled", async () => {
+    const { readPlate } = editedSavedDocument(false);
+
+    await revertPlate(store);
+
+    expect(readPlate).not.toHaveBeenCalled();
+    expect(store.getState().dirty).toBe(true);
   });
 });
 

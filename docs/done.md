@@ -6,6 +6,19 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Asking before unsaved changes are replaced.** New, Open, Open
+  Recent, a Finder double-click, a drop on the window and Revert to
+  Saved used to replace the document without a word, and its undo
+  history with it. All of them now go through `confirmDiscard`, which
+  asks the unsaved-changes question closing the window asks: the native
+  alert on the desktop, an _Unsaved Changes_ dialog in the browser. Open
+  asks before its file dialog, so the question is plainly about this
+  document. Revert asks in macOS's own words for it. The alert's Save
+  button carries an ellipsis only when there is no file yet, since only
+  then does it open a dialog. A failed write now says so, and no longer
+  leaves the window set to close on the next save that works. This is
+  the first phase of multiple windows; once New and Open have windows of
+  their own, the question is mostly the browser's and Revert's.
 - **Selecting one cell.** A click with Select puts the cursor back and
   goes to typing, so a one-cell marquee could never be finished. A drag
   now remembers whether it has left the cell it began on: one that has,

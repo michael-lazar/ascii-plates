@@ -339,6 +339,11 @@ that shows the file. _ANSI (all colors as RGB)_ writes every color as RGB
 instead, the palette's and Default included, so the file looks the way it
 does in the app wherever it is opened.
 
+New, Open, Revert to Saved and dropping a file all replace the open
+document, and its undo history goes with it. When there are unsaved
+changes, each asks first whether to save them. Revert to Saved asks
+whether to throw them away.
+
 Dropping a file on the window opens it. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
 kinds, bold, italic, underline, strikethrough, blink and reverse, cursor

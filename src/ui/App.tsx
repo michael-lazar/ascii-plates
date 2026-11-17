@@ -23,6 +23,7 @@ import { isImageFile, loadReferenceFile } from "@/ui/reference";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
+import { useUnsavedDialog } from "@/ui/UnsavedDialog";
 import {
   isDesktop,
   useDesktopMenu,
@@ -38,12 +39,13 @@ export function App(): React.ReactElement {
   const [dropping, setDropping] = useState(false);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const unsavedDialog = useUnsavedDialog();
   const font = state.plate.font;
 
   const actions: MenuActions = useMemo(
     () => ({
       newDocument: () => {
-        newDocument(store);
+        void newDocument(store);
       },
       open: () => {
         void openFile(store);
@@ -196,6 +198,7 @@ export function App(): React.ReactElement {
           }}
         />
       ) : null}
+      {unsavedDialog}
     </div>
   );
 }

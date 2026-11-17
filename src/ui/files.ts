@@ -22,6 +22,7 @@ import type { FontSpec } from "@/render/metrics";
 import { plateBlinks, plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
 import { pasteReferenceImage } from "@/ui/reference";
+import { askInBrowser } from "@/ui/UnsavedDialog";
 
 /**
  * The surface the Electron preload script exposes, when there is one.
@@ -65,7 +66,30 @@ function downloadBlob(blob: Blob, fileName: string): void {
   }, 0);
 }
 
-export function newDocument(store: EditorStore): void {
+/**
+ * Whether the open document may be replaced: true when there is nothing
+ * unsaved, or once the person has saved it or said to throw it away.
+ *
+ * Everything that puts another document in this window asks here first,
+ * because a replaced document takes its undo history with it. Asked in the
+ * native alert on the desktop and in the app's own dialog in the browser.
+ */
+export async function confirmDiscard(store: EditorStore): Promise<boolean> {
+  const { dirty, fileName, filePath } = store.getState();
+  if (!dirty) return true;
+  const desktop = bridge();
+  const choice = desktop
+    ? await desktop.askToSave(fileName, filePath !== null)
+    : await askInBrowser(fileName);
+  if (choice === "cancel") return false;
+  if (choice === "discard") return true;
+  await savePlate(store, false);
+  // A save dialog cancelled, or a write that failed, leaves it dirty.
+  return !store.getState().dirty;
+}
+
+export async function newDocument(store: EditorStore): Promise<void> {
+  if (!(await confirmDiscard(store))) return;
   const fresh = createPlate(undefined, undefined, store.getState().defaultFont);
   store.openPlate(fresh, "Untitled", null);
   store.setMessage("New document");
@@ -115,7 +139,11 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
 }
 
 /** Open a file the host handed us, choosing the reader by extension. */
-export function openHostFile(store: EditorStore, file: { path: string; contents: string }): void {
+export async function openHostFile(
+  store: EditorStore,
+  file: { path: string; contents: string },
+): Promise<void> {
+  if (!(await confirmDiscard(store))) return;
   const name = baseName(file.path);
   if (name.toLowerCase().endsWith(FILE_EXTENSION)) {
     loadPlateText(store, file.contents, name, file.path);
@@ -129,12 +157,14 @@ export function openHostFile(store: EditorStore, file: { path: string; contents:
  *
  * Only under the desktop, where there is a path to read: the browser
  * build never has one, and the menu item stays disabled there. Reading
- * is the host's, as every file operation is.
+ * is the host's, as every file operation is. It asks first, since the
+ * history goes with the changes and there is no undoing it.
  */
 export async function revertPlate(store: EditorStore): Promise<void> {
-  const { filePath } = store.getState();
+  const { filePath, fileName, dirty } = store.getState();
   const desktop = bridge();
   if (!filePath || !desktop) return;
+  if (dirty && !(await desktop.confirmRevert(fileName))) return;
   const file = await desktop.readPlate(filePath);
   if (!file) {
     store.setMessage(`Could not revert. ${baseName(filePath)} is missing or cannot be read.`);
@@ -145,6 +175,10 @@ export async function revertPlate(store: EditorStore): Promise<void> {
 }
 
 export async function openFile(store: EditorStore): Promise<void> {
+  // Before the file dialog, not after: the question is about this
+  // document, and asking it once a file has been picked reads as being
+  // about that one.
+  if (!(await confirmDiscard(store))) return;
   const desktop = bridge();
   if (desktop) {
     const result = await desktop.openPlate();
@@ -158,13 +192,19 @@ export async function openFile(store: EditorStore): Promise<void> {
   input.accept = `${FILE_EXTENSION},.txt,.ans,.asc,application/json,text/plain`;
   input.addEventListener("change", () => {
     const file = input.files?.[0];
-    if (file) void openDroppedFile(store, file);
+    if (file) void readPickedFile(store, file);
   });
   input.click();
 }
 
-/** Open a file from a drop or a picker, choosing the reader by extension. */
+/** Open a file from a drop, choosing the reader by extension. */
 export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
+  if (!(await confirmDiscard(store))) return;
+  await readPickedFile(store, file);
+}
+
+/** Read a file the browser handed over, once replacing the document is settled. */
+async function readPickedFile(store: EditorStore, file: File): Promise<void> {
   const contents = await file.text();
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
     loadPlateText(store, contents, file.name, null);
@@ -183,7 +223,13 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
 
   const desktop = bridge();
   if (desktop) {
-    const path = await desktop.savePlate(contents, suggested, forceDialog ? null : state.filePath);
+    let path: string | null;
+    try {
+      path = await desktop.savePlate(contents, suggested, forceDialog ? null : state.filePath);
+    } catch {
+      store.setMessage(`Could not save ${suggested}. Use Save As to save it somewhere else.`);
+      return;
+    }
     if (path) store.markSaved(baseName(path), path);
     return;
   }

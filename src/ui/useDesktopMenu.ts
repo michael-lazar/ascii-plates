@@ -87,7 +87,7 @@ export function useMenuState(store: EditorStore): void {
 export function useHostFileOpen(store: EditorStore): void {
   useEffect(() => {
     return bridge()?.onOpenFile((file) => {
-      openHostFile(store, file);
+      void openHostFile(store, file);
     });
   }, [store]);
 }
