@@ -111,7 +111,7 @@ export function CanvasView(): React.ReactElement {
 
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
   /** The picture being traced from, once it has decoded. */
-  const referenceImage = useReferenceImage(plate.reference?.src ?? null);
+  const referenceImage = useReferenceImage(store, plate.reference?.src ?? null);
 
   /** Translate a pointer event into the information gestures need. */
   const describe = useCallback(

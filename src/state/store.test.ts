@@ -221,6 +221,7 @@ describe("styles", () => {
 
 describe("the reference image", () => {
   const SRC = "data:image/png;base64,AAAA";
+  const KEPT = `sha256-${"a".repeat(64)}.png`;
 
   /** A plate whose border's inside is 20 by 10 cells. */
   function bordered(): EditorStore {
@@ -323,6 +324,43 @@ describe("the reference image", () => {
     store.setReferenceImage(SRC, 100, 100, 0.5);
     store.removeReference();
     expect(store.getState().plate.reference).toBeNull();
+  });
+
+  it("takes the name it is kept by without marking the document as changed", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.markSaved("a.plate", "/tmp/a.plate");
+    const before = store.getState().plate.reference!;
+    store.keptReference(SRC, KEPT);
+    const after = store.getState().plate.reference!;
+    expect(after).toEqual({ ...before, src: KEPT });
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("ignores a name for a picture that has since been replaced", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.setReferenceImage("data:image/png;base64,BBBB", 100, 100, 0.5);
+    store.keptReference(SRC, KEPT);
+    expect(store.getState().plate.reference!.src).toBe("data:image/png;base64,BBBB");
+  });
+
+  it("drops a picture that cannot be had, quietly", () => {
+    const store = bordered();
+    store.setReferenceImage(KEPT, 100, 100, 0.5);
+    store.markSaved("a.plate", "/tmp/a.plate");
+    store.setMessage("Opened a.plate");
+    store.forgetReference(KEPT);
+    expect(store.getState().plate.reference).toBeNull();
+    expect(store.getState().dirty).toBe(false);
+    expect(store.getState().message).toBe("Opened a.plate");
+  });
+
+  it("keeps a picture when a different one is reported missing", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.forgetReference(KEPT);
+    expect(store.getState().plate.reference!.src).toBe(SRC);
   });
 
   it("is shown again when its tool is picked up", () => {

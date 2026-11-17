@@ -238,11 +238,18 @@ describe("menu state", () => {
   it("keeps About in the application menu on a Mac, and in Help elsewhere", () => {
     const mac = menuTemplate(ctx);
     expect(mac[0]!.submenu!.some((item) => item.role === "about")).toBe(true);
-    expect(mac.some((m) => m.label === "Help")).toBe(false);
+    const macHelp = mac.find((m) => m.label === "Help")!.submenu!;
+    expect(macHelp.map((item) => item.command)).toEqual(["showReferenceImages"]);
+    expect(macHelp[0]!.label).toBe("Show Reference Images in Finder");
 
     const other = menuTemplate({ ...ctx, isMac: false });
     const help = other.find((m) => m.label === "Help")!.submenu!;
-    expect(help).toEqual([{ label: "About x", command: "showAbout" }]);
+    expect(help.map((item) => item.command ?? item.type)).toEqual([
+      "showReferenceImages",
+      "separator",
+      "showAbout",
+    ]);
+    expect(help[0]!.label).toBe("Show Reference Images Folder");
   });
 });
 

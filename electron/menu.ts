@@ -273,18 +273,21 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     layer,
     view,
     { label: "Window", role: "windowMenu" },
-    // On a Mac, About lives in the application menu, as the system's own
-    // panel, which leaves Help nothing to hold. Everywhere else About is
-    // all there is in it.
-    ...(isMac
-      ? []
-      : [
-          {
-            label: "Help",
-            role: "help",
-            submenu: [{ label: `About ${ctx.appName}`, command: "showAbout" }],
-          } satisfies MenuNode,
-        ]),
+    {
+      label: "Help",
+      role: "help",
+      submenu: [
+        // Where the reference images are kept, so the folder can be looked
+        // at and tidied by hand: the app never deletes one itself.
+        {
+          label: isMac ? "Show Reference Images in Finder" : "Show Reference Images Folder",
+          command: "showReferenceImages",
+        },
+        // On a Mac, About lives in the application menu, as the system's
+        // own panel. Everywhere else it is here.
+        ...(isMac ? [] : [separator, { label: `About ${ctx.appName}`, command: "showAbout" }]),
+      ],
+    },
   ];
 
   if (isMac) {

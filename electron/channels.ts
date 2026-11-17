@@ -27,6 +27,12 @@ export const CHANNELS = {
   shareClipboard: "clipboard:share",
   /** The host passing on what another window copied. */
   clipboard: "clipboard:copied",
+  /** Keep a reference image in the app's folder, and learn its name. */
+  keepReference: "reference:keep",
+  /** A kept reference image's bytes, by its name. */
+  readReference: "reference:read",
+  /** Open the folder the reference images are kept in. */
+  showReferences: "reference:show",
   /** Which fonts Chromium drew an element with. */
   renderedFonts: "fonts:rendered",
 } as const;

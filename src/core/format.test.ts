@@ -491,6 +491,14 @@ describe("the reference image", () => {
     expect(roundTrip(plate).reference).toEqual(ref);
   });
 
+  it("is saved by name when the desktop app keeps it", () => {
+    const plate = createPlate(8, 4);
+    const kept = { ...ref, src: `sha256-${"ab".repeat(32)}.png` };
+    plate.reference = kept;
+    expect(JSON.parse(serializePlate(plate)).reference.src).toBe(kept.src);
+    expect(roundTrip(plate).reference).toEqual(kept);
+  });
+
   it("is absent from a plate that has none, and from an older file", () => {
     expect(roundTrip(createPlate(8, 4)).reference).toBeNull();
     expect(deserializePlate('{"format":"ascii-plates","version":4}').reference).toBeNull();

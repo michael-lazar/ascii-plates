@@ -95,8 +95,13 @@ _View > Reference Image_, shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the pasteboard.
 
 There is one reference image at a time; a second one replaces the first
-and keeps its opacity. It is saved inside the .plate file at full size, so
-a document reopens with what it was being traced from, and it never
+and keeps its opacity. The desktop app keeps a copy of the picture in its
+own folder, `~/Library/Application Support/ascii-plates/References`, and
+the .plate file names it, so the file stays small and the picture is
+there even if the original is moved or deleted. Help ▸ Show Reference
+Images in Finder opens the folder; the app never deletes anything from
+it. A plate opened on another computer opens without its reference image.
+In the browser, the picture is saved inside the .plate file. It never
 reaches an export. Moving it, resizing it and replacing it are not undo
 steps -- setting up the desk is not drawing -- but its place is kept in
 cells, so zooming leaves it where it was on the canvas, and a crop carries

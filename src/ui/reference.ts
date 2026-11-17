@@ -2,13 +2,16 @@
  * Bringing in a picture to trace from: a file chosen, a file dropped on
  * the window, or an image on the clipboard.
  *
- * Every route ends in the same place. The file is read into a data URL --
- * which is what the plate saves, so a plate carries its picture with it
- * -- decoded once to learn its size, and handed to the store to be fitted
- * to the canvas.
+ * Every route ends in the same place. The file is read into a data URL,
+ * decoded once to learn its size, and handed to the store to be fitted
+ * to the canvas. On the desktop the picture is then kept in the app's
+ * own folder and the plate carries its name instead (see
+ * `useKeptReference`); in the browser the data URL is what the plate
+ * saves.
  */
 
 import { useEffect, useState } from "react";
+import { isEmbeddedReference, isKeptReferenceName } from "@/core/reference";
 import { type FontSpec, measureCell } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
 
@@ -107,25 +110,66 @@ export async function pasteReferenceImage(store: EditorStore): Promise<boolean> 
 }
 
 /**
+ * Where a picture can be loaded from: a data URL as it is, a kept
+ * picture through the desktop host as a blob URL. Null when it cannot be
+ * had here -- a kept name with no host to ask, or no picture by that name
+ * on this computer.
+ */
+async function resolveSource(src: string): Promise<{ url: string; blob: boolean } | null> {
+  if (isEmbeddedReference(src)) return { url: src, blob: false };
+  const host = typeof window === "undefined" ? undefined : window.asciiPlates;
+  if (!isKeptReferenceName(src) || !host) return null;
+  const kept = await host.readReference(src).catch(() => null);
+  if (!kept) return null;
+  return { url: URL.createObjectURL(new Blob([kept.bytes], { type: kept.type })), blob: true };
+}
+
+/**
  * The picture, decoded for the canvas to draw, or null until it has.
  *
  * Decoded once per picture rather than on every draw: a data URL handed
  * to a fresh image each frame would decode the whole photograph again
  * every time the pointer moved.
+ *
+ * A picture that cannot be had is dropped from the plate, quietly, as
+ * though it had never been set. While a new source loads, the last
+ * picture stays up: the usual new source is the same picture by the name
+ * it has just been kept under, and blanking it for a moment would flicker.
  */
-export function useReferenceImage(src: string | null): HTMLImageElement | null {
+export function useReferenceImage(store: EditorStore, src: string | null): HTMLImageElement | null {
   const [loaded, setLoaded] = useState<{ src: string; image: HTMLImageElement } | null>(null);
   useEffect(() => {
     if (!src) return;
     let live = true;
-    const image = new Image();
-    image.onload = () => {
-      if (live) setLoaded({ src, image });
-    };
-    image.src = src;
+    void resolveSource(src).then((source) => {
+      if (!source) {
+        if (live) store.forgetReference(src);
+        return;
+      }
+      // A decoded image keeps its pixels, so the blob URL is let go as
+      // soon as it has been read, whichever way that went.
+      const done = () => {
+        if (source.blob) URL.revokeObjectURL(source.url);
+      };
+      if (!live) {
+        done();
+        return;
+      }
+      const image = new Image();
+      image.onload = () => {
+        done();
+        if (live) setLoaded({ src, image });
+      };
+      image.onerror = () => {
+        done();
+        if (live) store.forgetReference(src);
+      };
+      image.src = source.url;
+    });
     return () => {
       live = false;
     };
-  }, [src]);
-  return loaded && loaded.src === src ? loaded.image : null;
+  }, [store, src]);
+  if (!src || !loaded) return null;
+  return loaded.image;
 }

@@ -13,7 +13,13 @@ import type { Grid } from "@/core/grid";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import type { MenuActions } from "@/ui/MenuBar";
-import { commandMap, isDesktop, useMenuState, useSharedClipboard } from "@/ui/useDesktopMenu";
+import {
+  commandMap,
+  isDesktop,
+  useKeptReference,
+  useMenuState,
+  useSharedClipboard,
+} from "@/ui/useDesktopMenu";
 
 function stubCommands(): MenuActions {
   return {
@@ -369,5 +375,74 @@ describe("useSharedClipboard", () => {
 
     expect(store.getState().clipboard).toBe(theirs);
     expect(host.shared).toEqual([]);
+  });
+});
+
+describe("useKeptReference", () => {
+  const SRC = "data:image/png;base64,iVBORw0KGgo=";
+  const KEPT = `sha256-${"c".repeat(64)}.png`;
+
+  it("keeps a picture set from a file, and carries it by name from then on", async () => {
+    const kept: Array<{ bytes: Uint8Array; type: string }> = [];
+    installDesktopBridge({
+      keepReference: async (bytes: Uint8Array, type: string) => {
+        kept.push({ bytes, type });
+        return KEPT;
+      },
+    });
+    renderHook(() => useKeptReference(store));
+
+    await act(async () => {
+      store.setReferenceImage(SRC, 10, 10, 0.5);
+    });
+    await vi.waitFor(() => expect(store.getState().plate.reference?.src).toBe(KEPT));
+
+    expect(kept).toHaveLength(1);
+    expect(kept[0]!.type).toBe("image/png");
+    expect([...kept[0]!.bytes]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+
+  it("leaves a plate just opened clean when it takes the name", async () => {
+    installDesktopBridge({ keepReference: async () => KEPT });
+    store.setReferenceImage(SRC, 10, 10, 0.5);
+    store.markSaved("old.plate", "/tmp/old.plate");
+    renderHook(() => useKeptReference(store));
+
+    await vi.waitFor(() => expect(store.getState().plate.reference?.src).toBe(KEPT));
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("leaves the picture carried whole when it cannot be kept, and does not try again", async () => {
+    const keep = vi.fn(async () => {
+      throw new Error("disk full");
+    });
+    installDesktopBridge({ keepReference: keep });
+    renderHook(() => useKeptReference(store));
+
+    await act(async () => {
+      store.setReferenceImage(SRC, 10, 10, 0.5);
+    });
+    await vi.waitFor(() => expect(keep).toHaveBeenCalledOnce());
+    act(() => {
+      store.setReferenceOpacity(0.7);
+    });
+
+    expect(store.getState().plate.reference?.src).toBe(SRC);
+    expect(keep).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing in the browser, which has no folder", () => {
+    renderHook(() => useKeptReference(store));
+    store.setReferenceImage(SRC, 10, 10, 0.5);
+    expect(store.getState().plate.reference?.src).toBe(SRC);
+  });
+});
+
+describe("Show Reference Images in Finder", () => {
+  it("asks the host to show the folder", () => {
+    const showReferences = vi.fn();
+    installDesktopBridge({ showReferences });
+    run("showReferenceImages");
+    expect(showReferences).toHaveBeenCalledOnce();
   });
 });

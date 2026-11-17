@@ -6,6 +6,23 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Reference images kept by the app.** The picture used to go into the
+  .plate file as a data URL, which made a traced plate megabytes and
+  would have made every autosave rewrite it. The desktop app now copies
+  it into `References/` in its data folder, named by the SHA-256 of its
+  bytes, and the plate carries only that name: the same picture on two
+  plates is kept once, and a name cannot point at the wrong picture or
+  outside the folder. A picture is set as a data URL as before and then
+  kept, by `useKeptReference`, which also moves the picture of an older
+  plate into the folder as it opens, without marking it as changed. A
+  plate whose picture is not on this computer opens as though it had
+  none, silently. Nothing is ever deleted from the folder, since any
+  plate on the disk may still name a picture; Help ▸ Show Reference
+  Images in Finder opens it for tidying by hand. The data folder is
+  pinned to `ascii-plates`, so it does not follow the product name,
+  except when `--user-data-dir` is given, which is how the end-to-end
+  runs stay out of the real one. The browser has no folder and still
+  saves the picture in the plate.
 - **F-keys that hold their size.** The chrome's pressed padding is far
   wider than an F-key's one pixel at rest, so a key grew by ten pixels
   under the mouse and squeezed its neighbours; the hotkey set's edit

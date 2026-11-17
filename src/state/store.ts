@@ -1941,6 +1941,29 @@ export class EditorStore {
     this.setMessage("Reference image removed");
   }
 
+  /**
+   * The same picture under the name the desktop app now keeps it by.
+   *
+   * Not an edit: the picture is the one already there, so the document is
+   * left as clean or as changed as it was. Nothing happens if the picture
+   * was replaced or removed while it was being kept.
+   */
+  keptReference(src: string, name: string): void {
+    const ref = this.state.plate.reference;
+    if (ref?.src !== src) return;
+    this.quietReference({ ...ref, src: name });
+  }
+
+  /**
+   * Drop a picture that cannot be had: kept on another computer, or a
+   * file that is no longer an image. The plate is treated as though it
+   * never had one, without a word and without marking it as changed.
+   */
+  forgetReference(src: string): void {
+    if (this.state.plate.reference?.src !== src) return;
+    this.quietReference(null);
+  }
+
   /** The picture's frame, for the canvas to draw and hit, or null for none. */
   referenceFrame(): Rect | null {
     const ref = this.state.plate.reference;
@@ -1958,6 +1981,16 @@ export class EditorStore {
 
   private writeReference(reference: ReferenceImage | null): void {
     this.touch({ plate: { ...this.state.plate, reference } });
+  }
+
+  /** Change the picture without it counting as a change to the document. */
+  private quietReference(reference: ReferenceImage | null): void {
+    this.state = {
+      ...this.state,
+      plate: { ...this.state.plate, reference },
+      revision: this.state.revision + 1,
+    };
+    this.emit();
   }
 
   // ----------------------------------------------------------------- panels

@@ -1,12 +1,16 @@
 /**
  * The reference image: a picture laid over the plate to trace from.
  *
- * Part of the document, like the guides, and for the same reason: it is a
- * fact about one composition, and a plate reopened without the picture it
- * was being traced from has lost half of what was on the desk. It is
- * never composited and never exported -- the renderer only draws it when
- * the canvas asks -- and it is not on the undo history: moving the
- * picture about is setting up the desk, not drawing.
+ * Part of the document, like the guides: it is a fact about one
+ * composition. The desktop app keeps the picture itself in a folder of
+ * its own and the plate only names it, so a plate stays small; a plate
+ * opened where that picture is not -- another computer -- opens as though
+ * it had none, which is accepted. The browser has no folder, so there the
+ * plate carries the picture as a data URL.
+ *
+ * It is never composited and never exported -- the renderer only draws
+ * it when the canvas asks -- and it is not on the undo history: moving
+ * the picture about is setting up the desk, not drawing.
  *
  * Its place is kept in cells rather than in pixels, so zooming, panning
  * and resizing the window leave it where it was on the plate. Cells are
@@ -20,7 +24,11 @@ import type { Rect } from "@/core/border";
 import type { CropGrip } from "@/core/crop";
 
 export interface ReferenceImage {
-  /** The picture itself, as a data URL, so the plate file carries it. */
+  /**
+   * The picture: on the desktop, the name the app keeps it under (see
+   * `isKeptReferenceName`); in the browser, or just loaded and not yet
+   * kept, a data URL.
+   */
   src: string;
   /** Its own size in pixels, which is what Reset puts its shape back from. */
   naturalWidth: number;
@@ -33,6 +41,22 @@ export interface ReferenceImage {
   height: number;
   /** How much of it shows over the art, from 0 to 1. */
   opacity: number;
+}
+
+/**
+ * A name the desktop app keeps a picture under: the SHA-256 of its bytes
+ * and an extension. Nothing else is ever read from the folder, so a plate
+ * cannot name a file outside it.
+ */
+const KEPT_NAME = /^sha256-[0-9a-f]{64}\.[a-z0-9]{1,8}$/;
+
+export function isKeptReferenceName(src: string): boolean {
+  return KEPT_NAME.test(src);
+}
+
+/** True for a picture carried whole, as a data URL. */
+export function isEmbeddedReference(src: string): boolean {
+  return src.startsWith("data:image/");
 }
 
 /** What a picture starts at: enough to trace from, faint enough to see the art through. */
@@ -242,15 +266,17 @@ export function dragReference(
 /**
  * Read a picture out of a file, or report that there is none.
  *
- * Null for anything that would not draw: a source that is not an image
- * data URL, a size that is not a number. A bad picture is dropped rather
+ * Null for anything that would not draw: a source that is neither an
+ * image data URL nor a kept picture's name, a size that is not a number. A bad picture is dropped rather
  * than failing the document -- the plate without it is still the plate.
  */
 export function readReference(raw: unknown): ReferenceImage | null {
   if (typeof raw !== "object" || raw === null) return null;
   const obj = raw as Record<string, unknown>;
   const { src } = obj;
-  if (typeof src !== "string" || !src.startsWith("data:image/")) return null;
+  if (typeof src !== "string" || !(isEmbeddedReference(src) || isKeptReferenceName(src))) {
+    return null;
+  }
   const num = (value: unknown) =>
     typeof value === "number" && Number.isFinite(value) ? value : null;
   const naturalWidth = num(obj.naturalWidth);

@@ -29,6 +29,7 @@ import {
   useDesktopMenu,
   useDocumentState,
   useHostFileOpen,
+  useKeptReference,
   useMenuState,
   useSharedClipboard,
 } from "@/ui/useDesktopMenu";
@@ -103,6 +104,7 @@ export function App(): React.ReactElement {
   useMenuState(store);
   useHostFileOpen(store);
   useSharedClipboard(store);
+  useKeptReference(store);
   useSharedLibrary();
   useDocumentState(state.fileName, state.filePath, state.dirty);
 

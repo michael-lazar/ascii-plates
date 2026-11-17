@@ -9,6 +9,7 @@
 
 import { useEffect } from "react";
 import { layerIndex } from "@/core/plate";
+import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile } from "@/ui/files";
@@ -117,6 +118,42 @@ export function useSharedClipboard(store: EditorStore): void {
   }, [store]);
 }
 
+/**
+ * Keep each picture the plate carries whole in the app's own folder, and
+ * carry it by name from then on.
+ *
+ * Covers every way a picture arrives: set from a file, a drop or a paste,
+ * and a plate saved before pictures were kept, which comes in carrying
+ * one. Taking the name is not an edit, so a plate just opened stays
+ * clean. A picture that cannot be kept stays in the plate as it was,
+ * which is how the browser keeps one anyway; it is not tried again.
+ */
+export function useKeptReference(store: EditorStore): void {
+  useEffect(() => {
+    const host = bridge();
+    if (!host) return;
+    // Only the last one, rather than every one: each is a whole picture.
+    let tried: string | null = null;
+    const keep = async (src: string) => {
+      try {
+        const blob = await (await fetch(src)).blob();
+        const name = await host.keepReference(new Uint8Array(await blob.arrayBuffer()), blob.type);
+        store.keptReference(src, name);
+      } catch {
+        // Left carried whole.
+      }
+    };
+    const check = () => {
+      const src = store.getState().plate.reference?.src;
+      if (!src || !isEmbeddedReference(src) || src === tried) return;
+      tried = src;
+      void keep(src);
+    };
+    check();
+    return store.subscribe(check);
+  }, [store]);
+}
+
 /** Open files handed over by Finder, the dock, or Open Recent. */
 export function useHostFileOpen(store: EditorStore): void {
   useEffect(() => {
@@ -215,6 +252,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
 
     // help
     showAbout: actions.showAbout,
+    showReferenceImages: () => bridge()?.showReferences(),
   };
 }
 

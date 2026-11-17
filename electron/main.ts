@@ -12,7 +12,7 @@
  * rather than a page: closing it, quitting, and where a file opens.
  */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   app,
@@ -26,6 +26,7 @@ import {
 } from "electron";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
+import { keepReference, readReference, referencesFolder, typeForName } from "./references";
 import { loadWindowState, trackWindowState } from "./windowState";
 
 const isMac = process.platform === "darwin";
@@ -43,6 +44,19 @@ const APP_NAME = "『 🎨 Ascii Plates 』";
  * still renders; it is simply never shown.
  */
 const headless = process.env.ASCII_PLATES_HEADLESS === "1";
+
+/**
+ * The data folder, by a name that does not change with the product name.
+ *
+ * Electron would otherwise name it after the app, and the packaged app's
+ * name carries brackets and an emoji. Set before anything reads it. Not
+ * when a folder is given on the command line, which is how each
+ * end-to-end run gets a throwaway one: pinned over that, a test run would
+ * write into the real one.
+ */
+if (!app.commandLine.hasSwitch("user-data-dir")) {
+  app.setPath("userData", path.join(app.getPath("appData"), "ascii-plates"));
+}
 
 const PLATE_FILTER = { name: "Ascii Plate", extensions: ["plate"] };
 const TEXT_FILTERS = [
@@ -584,6 +598,26 @@ function buildDockMenu(): void {
 }
 
 // -------------------------------------------------------------------- ipc
+
+/** Where the reference images are kept. */
+function references(): string {
+  return referencesFolder(app.getPath("userData"));
+}
+
+ipcMain.handle(CHANNELS.keepReference, (_event, bytes: Uint8Array, type: string) =>
+  keepReference(references(), bytes, type),
+);
+
+ipcMain.handle(CHANNELS.readReference, async (_event, name: string) => {
+  const bytes = await readReference(references(), name);
+  return bytes ? { bytes, type: typeForName(name) } : null;
+});
+
+/** Show the folder in Finder, made first if no picture has been kept yet. */
+ipcMain.on(CHANNELS.showReferences, () => {
+  const folder = references();
+  void mkdir(folder, { recursive: true }).then(() => shell.openPath(folder));
+});
 
 /** Sheet-style dialogs, attached to the window that asked. */
 function saveDialog(contents: Electron.WebContents, options: Electron.SaveDialogOptions) {

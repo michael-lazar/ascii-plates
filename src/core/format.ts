@@ -319,9 +319,9 @@ function deserializeSpline(raw: unknown): Spline | null {
 /**
  * The picture being traced from, whole.
  *
- * The image goes in as the data URL it was loaded as, at full size: a
- * plate reopened should have exactly the picture it was put away with.
- * Its place is in fractional cells, rounded like a guide's points.
+ * On the desktop the picture goes in by the name the app keeps it under;
+ * in the browser, as the data URL it was loaded as. Its place is in
+ * fractional cells, rounded like a guide's points.
  */
 function serializeReference(ref: ReferenceImage): Record<string, unknown> {
   return {

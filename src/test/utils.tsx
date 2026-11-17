@@ -184,6 +184,13 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     openDropped: async () => true,
     untitledName: "Untitled",
     confirmRevert: async () => false,
+    // No picture is kept, and none can be read back: a test about the
+    // folder says what is in it.
+    keepReference: async () => {
+      throw new Error("No folder in this test");
+    },
+    readReference: async () => null,
+    showReferences: () => {},
     setDocumentState: (next: { fileName: string; filePath: string | null; dirty: boolean }) => {
       documentStates.push(next);
     },

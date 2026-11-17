@@ -1,10 +1,11 @@
 /**
  * The bridge between the renderer and the desktop.
  *
- * Deliberately narrow: the file operations, two event channels, two
- * reports of state -- the document's, for the window, and the menu's --
- * two questions put to the person in the native alert, and one question
- * about fonts that only the browser engine can answer. What opens a
+ * Deliberately narrow: the file operations, the folder reference images
+ * are kept in, two event channels, two reports of state -- the
+ * document's, for the window, and the menu's -- two questions put to the
+ * person in the native alert, and one question about fonts that only the
+ * browser engine can answer. What opens a
  * window, and which window a file goes to, is the main process's.
  * The renderer never sees Node, and the web build simply finds no bridge
  * and falls back to downloads and a file input.
@@ -96,6 +97,25 @@ const bridge = {
   /** Ask before Revert to Saved throws the changes away. True to go ahead. */
   confirmRevert: (fileName: string) =>
     ipcRenderer.invoke(CHANNELS.confirmRevert, fileName) as Promise<boolean>,
+
+  /**
+   * Keep a reference image in the app's folder. Resolves to the name the
+   * plate carries it by from then on.
+   */
+  keepReference: (bytes: Uint8Array, type: string) =>
+    ipcRenderer.invoke(CHANNELS.keepReference, bytes, type) as Promise<string>,
+
+  /** A kept reference image, by its name. Null when it is not on this computer. */
+  readReference: (name: string) =>
+    ipcRenderer.invoke(CHANNELS.readReference, name) as Promise<{
+      bytes: Uint8Array<ArrayBuffer>;
+      type: string;
+    } | null>,
+
+  /** Show the folder the reference images are kept in. */
+  showReferences: () => {
+    ipcRenderer.send(CHANNELS.showReferences);
+  },
 
   /**
    * The fonts Chromium drew the first element matching `selector` with,

@@ -7,10 +7,10 @@
  * compare the bytes.
  */
 
-import { readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { type LaunchedApp, launchApp, sendMenuCommand } from "./app";
+import { type LaunchedApp, launchApp, sendMenuCommand, sendOpenFile } from "./app";
 
 let instance: LaunchedApp;
 
@@ -109,29 +109,119 @@ test.describe("the reference image", () => {
     expect(withIt.equals(without)).toBe(true);
   });
 
-  test("is saved with the plate", async () => {
+  test("is kept in the app's folder, and saved by name", async () => {
     await dropPicture();
     await expect(instance.window.locator(".statusbar")).toContainText("red.png");
+    // Inside this run's own profile: never the real References folder.
+    await expect.poll(keptPictures).toHaveLength(1);
+    const [name] = keptPictures();
+    expect(name).toMatch(/^sha256-[0-9a-f]{64}\.png$/);
 
     const target = path.join(instance.tempDir, "traced.plate");
     await instance.planDialogs({ savePath: target });
     await sendMenuCommand(instance.app, "save");
-    await expect
-      .poll(
-        () => {
-          try {
-            return readFileSync(target, "utf8").length;
-          } catch {
-            return 0;
-          }
-        },
-        { timeout: 15_000 },
-      )
-      .toBeGreaterThan(0);
+    await expect.poll(() => fileLength(target), { timeout: 15_000 }).toBeGreaterThan(0);
 
     const saved = JSON.parse(readFileSync(target, "utf8"));
-    expect(saved.reference.src).toMatch(/^data:image\/png;base64,/);
+    expect(saved.reference.src).toBe(name);
     expect(saved.reference.naturalWidth).toBe(64);
     expect(saved.reference.opacity).toBe(0.4);
   });
+
+  test("is drawn from the folder when a plate naming it is opened", async () => {
+    const png = await redPng();
+    const name = `sha256-${"1".repeat(64)}.png`;
+    const folder = path.join(instance.tempDir, "profile", "References");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(path.join(folder, name), png);
+    const before = await middlePixel();
+
+    await sendOpenFile(instance.app, { path: "/tmp/named.plate", contents: plateWith(name) });
+
+    await expect(instance.window.locator(".statusbar")).toContainText("Opened named.plate");
+    await expect.poll(middlePixel).not.toEqual(before);
+    const [r, g] = await middlePixel();
+    expect(r!).toBeGreaterThan(g!);
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("is left out, without a word, when it is not on this computer", async () => {
+    const before = await middlePixel();
+    const name = `sha256-${"2".repeat(64)}.png`;
+
+    await sendOpenFile(instance.app, { path: "/tmp/elsewhere.plate", contents: plateWith(name) });
+
+    await expect(instance.window.locator(".statusbar")).toContainText("Opened elsewhere.plate");
+    await expect.poll(windowTitle).toBe("elsewhere.plate");
+    expect(await middlePixel()).toEqual(before);
+  });
+
+  test("carried whole by an older plate, is moved into the folder without changing the plate", async () => {
+    const png = await redPng();
+    const before = await middlePixel();
+    const dataUrl = `data:image/png;base64,${png.toString("base64")}`;
+
+    await sendOpenFile(instance.app, { path: "/tmp/older.plate", contents: plateWith(dataUrl) });
+
+    await expect.poll(middlePixel).not.toEqual(before);
+    await expect.poll(keptPictures).toHaveLength(1);
+    // Not "older.plate*": taking the name is not a change to the document.
+    await expect.poll(windowTitle).toBe("older.plate");
+  });
 });
+
+/** The window's title, which carries an asterisk while the document has unsaved changes. */
+function windowTitle(): Promise<string> {
+  return instance.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.getTitle());
+}
+
+/** The pictures this run's app has kept. */
+function keptPictures(): string[] {
+  try {
+    return readdirSync(path.join(instance.tempDir, "profile", "References"));
+  } catch {
+    return [];
+  }
+}
+
+function fileLength(file: string): number {
+  try {
+    return readFileSync(file, "utf8").length;
+  } catch {
+    return 0;
+  }
+}
+
+/** A solid red PNG, made by the page. */
+async function redPng(): Promise<Buffer> {
+  const base64 = await instance.window.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 32;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#ff0000";
+    ctx.fillRect(0, 0, 64, 32);
+    return canvas.toDataURL("image/png").split(",")[1]!;
+  });
+  return Buffer.from(base64, "base64");
+}
+
+/** A small plate whose reference image covers all of it. */
+function plateWith(src: string): string {
+  return JSON.stringify({
+    format: "ascii-plates",
+    version: 9,
+    width: 40,
+    height: 20,
+    reference: {
+      src,
+      naturalWidth: 64,
+      naturalHeight: 32,
+      x: 0,
+      y: 0,
+      width: 40,
+      height: 20,
+      opacity: 0.4,
+    },
+  });
+}

@@ -143,9 +143,26 @@ describe("reading a reference image from a file", () => {
     expect(readReference(undefined)).toBeNull();
   });
 
-  it("drops a picture that is not an image data URL", () => {
+  it("drops a picture that is neither an image data URL nor a kept name", () => {
     expect(readReference(picture({ src: "https://example.com/a.png" }))).toBeNull();
     expect(readReference({ ...picture(), src: 4 })).toBeNull();
+  });
+
+  it("reads a picture kept by the desktop app, by its name", () => {
+    const name = `sha256-${"0f".repeat(32)}.jpg`;
+    expect(readReference(picture({ src: name }))?.src).toBe(name);
+  });
+
+  it("drops a name that is not the shape of a kept picture's", () => {
+    for (const src of [
+      "../secrets.png",
+      `sha256-${"0f".repeat(32)}.png/../../x`,
+      `sha256-${"0F".repeat(32)}.png`,
+      `sha256-${"0f".repeat(31)}.png`,
+      "/Users/someone/picture.png",
+    ]) {
+      expect(readReference(picture({ src }))).toBeNull();
+    }
   });
 
   it("drops a picture with no usable size or place", () => {
