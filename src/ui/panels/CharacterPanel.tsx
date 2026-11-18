@@ -30,6 +30,8 @@ import { drawingFamily } from "@/render/metrics";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { canAskRenderedFonts, fontCoverage, installedFonts, renderedFonts } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
+import { LOOKUP_ICON } from "@/ui/icons";
+import { lookupIndex } from "@/ui/lookupIndex";
 import { Panel } from "@/ui/panels/Panel";
 import { textStyleVars } from "@/ui/textStyle";
 
@@ -446,12 +448,16 @@ export function CharacterPanel(): React.ReactElement {
 
   // What the rest of the machine can draw: measured once, in the background.
   const drawable = useSyncExternalStore(drawableGlyphs.subscribe, () => drawableGlyphs.version);
+  const [fontsKey, setFontsKey] = useState<string | null>(null);
   useEffect(() => {
     if (!catalog) return;
     let cancelled = false;
     const chars = catalog.entries.map((entry) => entry.char);
     const measure = (fonts: string) => {
-      if (!cancelled) drawableGlyphs.measure(`${catalog.unicodeVersion}:${fonts}`, chars);
+      if (cancelled) return;
+      const key = `${catalog.unicodeVersion}:${fonts}`;
+      drawableGlyphs.measure(key, chars);
+      setFontsKey(key);
     };
     installedFonts().then(
       (faces) => {
@@ -465,6 +471,22 @@ export function CharacterPanel(): React.ReactElement {
       cancelled = true;
     };
   }, [catalog]);
+
+  // Character Lookup's index, built once the measuring above has said which
+  // characters there are to draw, and kept for later launches. Started here
+  // rather than when the window first opens, so it is ready by then.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `drawable` is the trigger
+  useEffect(() => {
+    if (!catalog || fontsKey === null || !drawableGlyphs.ready) return;
+    const seen = new Set<string>();
+    const chars: Array<[string, 1 | 2]> = [];
+    for (const entry of catalog.entries) {
+      if (seen.has(entry.char) || !drawableGlyphs.draws(entry.char)) continue;
+      seen.add(entry.char);
+      chars.push([entry.char, entry.width]);
+    }
+    lookupIndex.prepare(fontsKey, chars);
+  }, [catalog, fontsKey, drawable]);
 
   // The entries the current view is made of, before the font sorts them.
   // The plate's grids are written in place, so `revision` is the only
@@ -605,6 +627,19 @@ export function CharacterPanel(): React.ReactElement {
           onClick={clear}
         >
           Clear
+        </button>
+        {/* The other way to find one: by drawing it, by shade or by color. */}
+        <button
+          type="button"
+          className="row-icon"
+          aria-label="Character lookup"
+          aria-pressed={prefs.showLookup}
+          title="Find characters by shape or color"
+          onClick={() => {
+            store.toggleLookup();
+          }}
+        >
+          {LOOKUP_ICON}
         </button>
       </div>
       <div className="row">

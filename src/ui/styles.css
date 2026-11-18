@@ -2790,3 +2790,195 @@ button:disabled .hotkey-key {
   z-index: 45;
   pointer-events: auto;
 }
+
+/* --- character lookup -------------------------------------------------- */
+
+/*
+ * Two columns: the box the modes draw into on the left, the results on the
+ * right, each under a row of buttons. Every size here is fixed, so changing
+ * mode changes what is in the box and never the window's shape.
+ */
+.panel-floating.lookup {
+  width: auto;
+}
+
+.lookup-body {
+  display: grid;
+  grid-template-columns: 272px 270px;
+  gap: 8px;
+  padding: 6px;
+}
+
+.lookup-column {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.lookup-buttons {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.lookup-modes {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.lookup-widths {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.lookup-field {
+  display: grid;
+  grid-template-rows: auto 25px;
+  padding: 1px;
+  background: var(--field);
+}
+
+.lookup-surface {
+  position: relative;
+  width: 268px;
+  height: 200px;
+}
+
+.lookup-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.lookup-pad {
+  cursor: crosshair;
+}
+
+/* Focused only so Esc reaches the window; the ink says where the pointer is. */
+.lookup-pad:focus {
+  outline: none;
+}
+
+.lookup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 3px;
+  border-top: 1px solid var(--chrome-face);
+}
+
+.lookup-small {
+  min-height: 19px;
+  padding: 0 6px;
+}
+
+.lookup-ramp {
+  font-family: var(--mono-font);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.lookup-swatch {
+  width: 28px;
+  height: 14px;
+  border: 1px solid var(--chrome-shadow);
+}
+
+.lookup-hex {
+  margin-left: auto;
+  font-family: var(--mono-font);
+  font-size: var(--ui-size-small);
+}
+
+/*
+ * The swatch at the left, the hex at the right: in the color footer only,
+ * so the first of its two is pushed to the start.
+ */
+.lookup-footer .lookup-swatch:first-child {
+  margin-right: auto;
+}
+
+.lookup-results {
+  margin: 0;
+  min-inline-size: 0;
+  height: 199px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-auto-rows: 40px;
+  align-content: start;
+  gap: 1px;
+  padding: 1px;
+  background: var(--chrome-face);
+}
+
+.lookup-results:empty {
+  background: var(--field);
+}
+
+.lookup-hit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--mono-font);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--field);
+  border: none;
+  box-shadow: none;
+}
+
+.lookup-hit-wide {
+  grid-column: span 2;
+}
+
+.lookup-hit:hover,
+.lookup-hit:focus-visible {
+  background: var(--highlight);
+  color: var(--highlight-text);
+  outline: none;
+}
+
+.lookup-hit:active:not(:disabled) {
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.lookup-status {
+  height: 21px;
+  padding: 2px 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+}
+
+/* The lookup button at the end of the picker's search row: just the lens. */
+.row > button.row-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  padding: 0;
+}
+
+.row > button.row-icon[aria-pressed="true"],
+.row > button.row-icon:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+.row-icon svg {
+  display: block;
+}

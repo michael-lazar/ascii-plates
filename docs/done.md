@@ -6,6 +6,29 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Character Lookup.** A window for finding a character by how it looks:
+  by shape, drawn on a pad; by shade, on a field of light to dark and high
+  to low in the cell; or by color, for the characters with colors of
+  their own. Each catalog character the machine can draw is drawn once
+  into a template (`render/glyphTemplates`) and scored by `core/lookup`:
+  a shape by symmetric chamfer distance, averaged over the cell as drawn
+  and the ink cropped to a square, so position counts and size does not;
+  a shade by where it lands on two smooth curves fitted to the narrow
+  glyphs; a color by the share of an OKLab histogram near the one picked.
+  The index is built at launch in a worker, after the picker has measured
+  which characters there are, and kept in IndexedDB under the installed
+  fonts, behind a lock so two windows do not build it twice. A glyph is
+  told to take the brush's color by drawing it in red and then in blue:
+  red alone let red emoji through. Prior art was Shapecatcher (shape
+  contexts against printed glyphs) and Detexify (strokes against
+  handwritten samples); printed glyphs won, since the catalog is drawn in
+  the user's own fonts and no handwriting set covers it. Shape matching is
+  untuned: a drawn up arrow finds the daggers before `↑`.
+- **A generated wide-character table.** The hand-kept table stopped short
+  of Unicode 16, so the emoji added since were laid out one cell wide and
+  drawn two. `npm run generate:wide` now writes it from
+  `EastAsianWidth.txt`, as the ambiguous table is written. Unicode 16 also
+  made the trigrams, digrams and Tai Xuan Jing symbols wide.
 - **A sweep over the hotkeys.** The keys had been added a feature at a
   time, so the letters other editors use were often taken before the
   tool that wanted them arrived. Reassigned from the platform outwards,

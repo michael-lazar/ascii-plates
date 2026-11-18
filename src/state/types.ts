@@ -495,6 +495,13 @@ export interface Preferences {
    * but shimmers at scales that are not whole fractions.
    */
   previewSmooth: boolean;
+  /** Whether the Character Lookup window is open. */
+  showLookup: boolean;
+  /**
+   * Where the Character Lookup window was last left: its top-left corner,
+   * in viewport pixels, or null until it has been anywhere.
+   */
+  lookupPosition: { x: number; y: number } | null;
   /** The sets of your own; the built-in ones are in HOTKEY_SETS. */
   hotkeySets: HotkeySet[];
   /** A built-in set's id or a saved one's. */

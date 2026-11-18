@@ -192,6 +192,23 @@ the shape of does not reshuffle every time you use something from it. The
 catalog is generated from the Unicode Character Database; regenerate it
 with `npm run generate:characters`.
 
+**Character Lookup** finds a character by how it looks rather than by its
+name. Open it with the lens at the end of the Characters panel's search
+row, or from View ▸ Character Lookup; drag it by its title to move it.
+_Shape_ takes a character drawn on the pad, and finds it whether it is
+drawn small or large, while still telling `▀` from `▄` by where it sits in
+the cell. _Shade_ finds characters for shading: across the field is light
+to dark, and down is where the mark sits in the cell, so `▀` is near the
+top and `▄` near the bottom. _Color_ finds characters that have colors of
+their own, such as emoji, by the color picked. Narrow and Wide, above the
+results, set whether to find characters one cell wide or two; every
+character with colors of its own is two cells wide, so Color finds wide
+ones only. The closest matches come first. Click one to load the brush,
+double-click to place it, as in the picker; hover one for its name. The
+first time the app starts it draws every character in the background to
+learn their shapes, which takes a few seconds, and keeps the result until
+the installed fonts change.
+
 **Undo and Redo** name the step they would take, in the Edit menu --
 _Undo Paint_, _Redo Change theme_ -- and say in the status bar what they
 did (_Undo: Paint_), which matters most for a step nowhere on screen: a

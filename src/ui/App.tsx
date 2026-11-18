@@ -3,6 +3,7 @@ import { DEFAULT_PNG_SCALE } from "@/render/png";
 import { AboutDialog, APP_NAME } from "@/ui/AboutDialog";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
+import { CharacterLookup } from "@/ui/CharacterLookup";
 import {
   copyToSystem,
   exportPng,
@@ -189,6 +190,7 @@ export function App(): React.ReactElement {
         <CanvasView />
         <Sidebar />
       </div>
+      <CharacterLookup />
 
       <HotkeyBar />
       <StatusBar onCanvasSize={actions.showCanvasSize} />

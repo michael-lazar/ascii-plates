@@ -757,6 +757,36 @@ export const RULERS_ICON: React.ReactElement = pixelIcon([
 ]);
 
 /**
+ * A reading glass, for the button that opens Character Lookup at the end
+ * of the picker's search row: finding a character by looking at it.
+ *
+ * Picked from fourteen drawings over two rounds. A lens over a letter was
+ * the first choice, but the letter crowded the glass at this size; the
+ * glass is empty now, and larger for it. The grey rim inside the keyline
+ * is what keeps it legible on the bevel, where the plain lenses went pale.
+ * Pencils were tried too and turned down: a diagonal implement pointing
+ * down and left is the Brush's silhouette.
+ */
+export const LOOKUP_ICON: React.ReactElement = pixelIcon([
+  "....KKKK........",
+  "..KKGGGGKK......",
+  ".KGGWWLLGGK.....",
+  ".KGWWLLLLGK.....",
+  "KGWWLLLLLLGK....",
+  "KGWLLLLLLLGK....",
+  "KGLLLLLLLLGK....",
+  "KGLLLLLLLLGK....",
+  ".KGLLLLLLGK.....",
+  ".KGGLLLLGGK.....",
+  "..KKGGGGKKDDK...",
+  "....KKKK.KDKKK..",
+  "..........KDKKK.",
+  "...........KKKK.",
+  "............KK..",
+  "................",
+]);
+
+/**
  * The two shape styles, as the shape itself.
  *
  * The only difference the tool makes is whether the inside is written, so

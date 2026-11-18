@@ -391,6 +391,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         {
+          label: "Character Lookup",
+          checked: state.prefs.showLookup,
+          run: () => {
+            store.toggleLookup();
+          },
+        },
+        {
           label: "Splines",
           checked: state.prefs.showSplines,
           run: () => {

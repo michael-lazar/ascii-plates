@@ -318,6 +318,17 @@ rounds and ended up as words: stacked sheets and a corner with nodes were
 the best of the drawings, and neither said what it does as plainly as
 _Over_ or _Smooth_. The runners-up are kept; see below.
 
+### The lookup lens
+
+The button at the end of the character picker's search row opens
+Character Lookup, and is a reading glass: a ring with a short handle,
+grey rimmed inside its keyline. It is the only ring with a handle, and it
+lives in the picker rather than the tool column. It was picked from
+fourteen drawings over two rounds. A letter in the glass crowded it at
+this size; the plain glass went pale on the bevel until the rim was added;
+and the pencils, which said "draw" better, were turned down because a
+diagonal implement pointing down and left is the Brush's silhouette.
+
 ### The pairs that were always going to collide
 
 Nearest-neighbour analysis is most of the real work, and these four are

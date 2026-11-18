@@ -43,6 +43,7 @@ export interface MenuState {
   showSplines: boolean;
   showReference: boolean;
   showPreview: boolean;
+  showLookup: boolean;
   backgroundVisible: boolean;
   frameEnabled: boolean;
   frameMasked: boolean;
@@ -62,6 +63,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showSplines: true,
   showReference: true,
   showPreview: false,
+  showLookup: false,
   backgroundVisible: true,
   frameEnabled: true,
   frameMasked: false,
@@ -244,6 +246,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Reference Image", state.showReference, "toggleReference"),
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
+      checkbox("Character Lookup", state.showLookup, "toggleLookup"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
       separator,
       // How the Text tool's cursor looks. Under View because it changes

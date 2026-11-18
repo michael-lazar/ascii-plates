@@ -35,7 +35,7 @@ const SLICE_MS = 12;
  * of that is half a second of waiting for nothing. A message to oneself
  * has no clamp and still lets paint and input through.
  */
-function yieldThen(fn: () => void): () => void {
+export function yieldThen(fn: () => void): () => void {
   if (typeof MessageChannel === "undefined") {
     const timer = setTimeout(fn, 0);
     return () => {

@@ -10,8 +10,9 @@ src/core/     the document model and every operation on it, framework-free
 src/render/   canvas renderer, cell metrics, PNG export
 src/state/    editor store and pointer gestures
 src/ui/       React components
+src/workers/  background work: Character Lookup's index
 electron/     desktop main and preload processes
-scripts/      the Unicode catalogue generator
+scripts/      the generators for the Unicode catalogue and width tables
 ```
 
 `src/core` has no dependency on React or on the DOM, and neither does the

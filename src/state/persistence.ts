@@ -77,6 +77,8 @@ export function defaultPreferences(): Preferences {
     previewCorner: "bottom-right",
     previewWidth: DEFAULT_PREVIEW_WIDTH,
     previewSmooth: true,
+    showLookup: false,
+    lookupPosition: null,
     hotkeySets: [],
     activeHotkeySetId: DEFAULT_HOTKEY_SET_ID,
     hotkeyEdits: {},
@@ -89,6 +91,14 @@ export function defaultPreferences(): Preferences {
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
   };
+}
+
+function asPosition(value: unknown): { x: number; y: number } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { x, y } = value as Record<string, unknown>;
+  return typeof x === "number" && Number.isFinite(x) && typeof y === "number" && Number.isFinite(y)
+    ? { x: Math.round(x), y: Math.round(y) }
+    : null;
 }
 
 function asPasteMode(value: unknown): PasteMode {
@@ -309,6 +319,8 @@ export function loadPreferences(storage: Storage | null): Preferences {
     previewWidth: asPreviewWidth(obj.previewWidth),
     previewSmooth:
       typeof obj.previewSmooth === "boolean" ? obj.previewSmooth : defaults.previewSmooth,
+    showLookup: typeof obj.showLookup === "boolean" ? obj.showLookup : defaults.showLookup,
+    lookupPosition: asPosition(obj.lookupPosition),
     ...hotkeys,
     recentChars: Array.isArray(obj.recentChars)
       ? (obj.recentChars as unknown[]).filter((c): c is string => typeof c === "string")

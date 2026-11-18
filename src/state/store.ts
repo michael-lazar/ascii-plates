@@ -1631,6 +1631,15 @@ export class EditorStore {
     this.updatePrefs({ showPreview: !this.state.prefs.showPreview });
   }
 
+  toggleLookup(): void {
+    this.updatePrefs({ showLookup: !this.state.prefs.showLookup });
+  }
+
+  /** Move the Character Lookup window, which is kept for next time. */
+  moveLookup(x: number, y: number): void {
+    this.updatePrefs({ lookupPosition: { x: Math.round(x), y: Math.round(y) } });
+  }
+
   toggleBlinkAnimation(): void {
     this.updatePrefs({ animateBlink: !this.state.prefs.animateBlink });
   }
