@@ -7,11 +7,13 @@
  * One at a time: each mode is one question, and the results are the
  * closest answers to it, in a grid that picks the way the picker's does.
  *
- * The left of the window is one box that every mode draws into, and the
- * right is the results, so changing mode changes what is in the box and
- * nothing about the window's size. Narrow and Wide sit over the results
- * because they choose which results there are; in Color they are fixed on
- * Wide, since every character with colors of its own is two cells wide.
+ * Each mode is a tab, as True Color and 256 Color are in the color window.
+ * A tab holds what the mode takes in: one box it draws into, the same size
+ * in every tab, and a row of what goes with it. The results and the name
+ * of the one under the pointer are the same in every mode, so they sit
+ * under the tabs rather than in them. Wide characters is in the tab's row
+ * because it sets the cell drawn in as well as the results. Color leaves it
+ * out, since every character with colors of its own is two cells wide.
  *
  * It floats over the canvas like a loose panel and is moved by its title.
  * The index it searches is built in the background (see lookupIndex);
@@ -172,6 +174,28 @@ function LookupWindow(): React.ReactElement {
   const color = colorFieldAt(colorAt[0], colorAt[1]);
   const hex = `#${color.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 
+  /*
+   * What the shade or color field is set to, as a swatch with its value on
+   * it. The shade is mixed the way the field is painted at that point, and
+   * given as a share of the darkest glyph's.
+   */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `hex` stands for `color`, and `version` is the trigger
+  const swatch = useMemo(() => {
+    if (mode === "color") {
+      const light = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2] > 140;
+      return { label: hex, style: { background: hex, color: light ? "#000" : "#fff" } };
+    }
+    const dark = lookupIndex.glyphs.length > 0 ? lookupIndex.shadeScale.shadeAt(shadeAt[0]) : 0;
+    const ink = 0.85 * dark;
+    return {
+      label: `${Math.round(dark * 100)}%`,
+      style: {
+        background: `color-mix(in srgb, var(--text) ${(ink * 100).toFixed(1)}%, var(--field))`,
+        color: ink > 0.45 ? "var(--field)" : "var(--text)",
+      },
+    };
+  }, [mode, hex, shadeAt, version]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` is the trigger
   const results = useMemo((): readonly LookupGlyph[] => {
     const glyphs = lookupIndex.glyphs;
@@ -192,7 +216,7 @@ function LookupWindow(): React.ReactElement {
 
   const boxRef = useRef<HTMLElement>(null);
   const position = prefs.lookupPosition ?? {
-    x: Math.max(0, window.innerWidth - 268 - 560 - FIRST_GAP),
+    x: Math.max(0, window.innerWidth - 268 - 304 - FIRST_GAP),
     y: FIRST_TOP,
   };
   const onScreen = (x: number, y: number) => {
@@ -340,14 +364,14 @@ function LookupWindow(): React.ReactElement {
       </div>
 
       <div className="lookup-body">
-        <div className="lookup-column">
-          <fieldset className="lookup-buttons lookup-modes" aria-label="Find by">
+        <div>
+          <div className="tabs" role="tablist" aria-label="Find by">
             {MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
-                aria-pressed={mode === m.id}
-                aria-label={`Find by ${m.label.toLowerCase()}`}
+                role="tab"
+                aria-selected={mode === m.id}
                 title={m.hint}
                 onClick={() => {
                   setMode(m.id);
@@ -356,56 +380,71 @@ function LookupWindow(): React.ReactElement {
                 {m.label}
               </button>
             ))}
-          </fieldset>
+          </div>
 
-          <div className="well lookup-field">
-            <div className="lookup-surface">
-              <canvas
-                ref={padRef}
-                hidden={mode !== "shape"}
-                aria-label="Drawing pad"
-                tabIndex={-1}
-                className="lookup-canvas lookup-pad"
-                onPointerDown={(event) => {
-                  event.currentTarget.focus();
-                  let stroke: Array<[number, number]> = [];
-                  const [x0, x1] = cellRegion(width);
-                  trackPointer(
-                    event,
-                    ([x, y]) => {
-                      const point: [number, number] = [clamp(x, x0, x1), y];
-                      stroke = [...stroke, point];
-                      const drawn = stroke;
-                      setStrokes((before) =>
-                        drawn.length === 1 ? [...before, drawn] : [...before.slice(0, -1), drawn],
-                      );
-                    },
-                    () => {
-                      setSketch(strokesRef.current);
-                    },
-                  );
-                }}
-              />
-              <canvas
-                ref={shadeRef}
-                hidden={mode !== "shade"}
-                aria-label="Shade"
-                className="lookup-canvas"
-                onPointerDown={(event) => {
-                  trackPointer(event, setShadeAt);
-                }}
-              />
-              <canvas
-                ref={colorRef}
-                hidden={mode !== "color"}
-                aria-label="Color"
-                className="lookup-canvas"
-                onPointerDown={(event) => {
-                  trackPointer(event, setColorAt);
-                }}
-              />
+          <div className="tab-body lookup-page" role="tabpanel">
+            <div className="well lookup-field">
+              <div className="lookup-surface">
+                <canvas
+                  ref={padRef}
+                  hidden={mode !== "shape"}
+                  aria-label="Drawing pad"
+                  tabIndex={-1}
+                  className="lookup-canvas lookup-pad"
+                  onPointerDown={(event) => {
+                    event.currentTarget.focus();
+                    let stroke: Array<[number, number]> = [];
+                    const [x0, x1] = cellRegion(width);
+                    trackPointer(
+                      event,
+                      ([x, y]) => {
+                        const point: [number, number] = [clamp(x, x0, x1), y];
+                        stroke = [...stroke, point];
+                        const drawn = stroke;
+                        setStrokes((before) =>
+                          drawn.length === 1 ? [...before, drawn] : [...before.slice(0, -1), drawn],
+                        );
+                      },
+                      () => {
+                        setSketch(strokesRef.current);
+                      },
+                    );
+                  }}
+                />
+                <canvas
+                  ref={shadeRef}
+                  hidden={mode !== "shade"}
+                  aria-label="Shade"
+                  className="lookup-canvas"
+                  onPointerDown={(event) => {
+                    trackPointer(event, setShadeAt);
+                  }}
+                />
+                <canvas
+                  ref={colorRef}
+                  hidden={mode !== "color"}
+                  aria-label="Color"
+                  className="lookup-canvas"
+                  onPointerDown={(event) => {
+                    trackPointer(event, setColorAt);
+                  }}
+                />
+              </div>
             </div>
-            <div className="lookup-footer">
+
+            <div className="lookup-row">
+              {mode !== "color" && (
+                <label className="lookup-wide" title="Find characters two cells wide">
+                  <input
+                    type="checkbox"
+                    checked={width === 2}
+                    onChange={(event) => {
+                      setWidth(event.target.checked ? 2 : 1);
+                    }}
+                  />
+                  Wide characters
+                </label>
+              )}
               {mode === "shape" ? (
                 <>
                   <button
@@ -433,87 +472,49 @@ function LookupWindow(): React.ReactElement {
                     Clear
                   </button>
                 </>
-              ) : mode === "shade" ? (
-                <span className="lookup-ramp" aria-hidden="true">
-                  ░▒▓█
-                </span>
               ) : (
-                <>
-                  <span className="lookup-swatch" style={{ background: hex }} />
-                  <span className="lookup-hex">{hex}</span>
-                </>
+                <span className="lookup-swatch" style={swatch.style}>
+                  {swatch.label}
+                </span>
               )}
             </div>
           </div>
         </div>
 
-        <div className="lookup-column">
-          <fieldset className="lookup-buttons lookup-widths" aria-label="Width">
+        <fieldset
+          className="well lookup-results"
+          aria-label="Matching characters"
+          onPointerLeave={() => {
+            setHovered(null);
+          }}
+        >
+          {results.map((glyph) => (
             <button
+              key={glyph.char}
               type="button"
-              aria-pressed={width === 1}
-              aria-label="Narrow characters"
-              title={
-                mode === "color"
-                  ? "Characters with their own colors are all two cells wide"
-                  : "Find characters one cell wide"
+              className={
+                glyph.width === 2 || mode === "color" ? "lookup-hit lookup-hit-wide" : "lookup-hit"
               }
-              disabled={mode === "color"}
+              title={describe(glyph)}
+              onPointerEnter={() => {
+                setHovered(glyph);
+              }}
+              onFocus={() => {
+                setHovered(glyph);
+              }}
               onClick={() => {
-                setWidth(1);
+                store.chooseBrushChar(glyph.char);
+              }}
+              onDoubleClick={() => {
+                store.typeText(glyph.char);
               }}
             >
-              Narrow
+              {glyph.char}
             </button>
-            <button
-              type="button"
-              aria-pressed={width === 2}
-              aria-label="Wide characters"
-              title="Find characters two cells wide"
-              onClick={() => {
-                setWidth(2);
-              }}
-            >
-              Wide
-            </button>
-          </fieldset>
-          <fieldset
-            className="well lookup-results"
-            aria-label="Matching characters"
-            onPointerLeave={() => {
-              setHovered(null);
-            }}
-          >
-            {results.map((glyph) => (
-              <button
-                key={glyph.char}
-                type="button"
-                className={
-                  glyph.width === 2 || mode === "color"
-                    ? "lookup-hit lookup-hit-wide"
-                    : "lookup-hit"
-                }
-                title={describe(glyph)}
-                onPointerEnter={() => {
-                  setHovered(glyph);
-                }}
-                onFocus={() => {
-                  setHovered(glyph);
-                }}
-                onClick={() => {
-                  store.chooseBrushChar(glyph.char);
-                }}
-                onDoubleClick={() => {
-                  store.typeText(glyph.char);
-                }}
-              >
-                {glyph.char}
-              </button>
-            ))}
-          </fieldset>
-          <div className="lookup-status">
-            {hovered ? (names?.get(hovered.char) ?? codePointLabel(hovered.char)) : null}
-          </div>
+          ))}
+        </fieldset>
+        <div className="lookup-status">
+          {hovered ? (names?.get(hovered.char) ?? codePointLabel(hovered.char)) : null}
         </div>
       </div>
     </section>

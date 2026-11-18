@@ -734,9 +734,45 @@ select:disabled {
   color: var(--text-disabled);
 }
 
+/*
+ * The checkbox: a small white well with the field's sunken bevel, and the
+ * tick drawn in the text colour when it is on.
+ */
 input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 13px;
   margin: 0 4px 0 0;
-  vertical-align: -1px;
+  vertical-align: -2px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--text);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h3v1h-3zM0 3h2v1h-2zM3 3h3v1h-3zM0 4h5v1h-5zM1 5h3v1h-3zM2 6h1v1h-1z'/%3E%3C/svg%3E")
+    center / 7px 7px no-repeat;
+}
+
+input[type="checkbox"]:disabled {
+  background: var(--chrome);
+}
+
+input[type="checkbox"]:disabled::after {
+  background: var(--text-disabled);
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 1px dotted var(--chrome-dark);
+  outline-offset: 1px;
 }
 
 label {
@@ -1693,14 +1729,10 @@ legend {
   padding: 3px 3px 1px 5px;
 }
 
-/* --- colour window ----------------------------------------------------- */
-
-.color-window {
-  width: min(300px, calc(100vw - 48px));
-}
+/* --- tabs -------------------------------------------------------------- */
 
 /* Tabs on the frame of the page they open, the selected one joined to it. */
-.color-tabs {
+.tabs {
   display: flex;
   padding-left: 2px;
   position: relative;
@@ -1708,8 +1740,8 @@ legend {
   margin-bottom: -1px;
 }
 
-.color-tabs button,
-.color-tabs button:active:not(:disabled) {
+.tabs button,
+.tabs button:active:not(:disabled) {
   min-height: 19px;
   margin-top: 3px;
   padding: 1px 10px;
@@ -1718,7 +1750,7 @@ legend {
   box-shadow: inset 1px 1px 0 var(--chrome-face);
 }
 
-.color-tabs button[aria-selected="true"] {
+.tabs button[aria-selected="true"] {
   min-height: 22px;
   margin: 0 -2px -1px;
   padding-bottom: 4px;
@@ -1726,16 +1758,25 @@ legend {
   z-index: 1;
 }
 
-.color-tab-body {
+.tab-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  /* Tall enough for either tab, so the buttons under it do not move. */
-  min-height: 262px;
   padding: 12px 8px 8px;
   border: 1px solid;
   border-color: var(--bevel-raised-border);
   box-shadow: var(--bevel-raised-inner);
+}
+
+/* --- colour window ----------------------------------------------------- */
+
+.color-window {
+  width: min(300px, calc(100vw - 48px));
+}
+
+/* Tall enough for either tab, so the buttons under it do not move. */
+.color-window .tab-body {
+  min-height: 262px;
 }
 
 .color-well {
@@ -2794,48 +2835,28 @@ button:disabled .hotkey-key {
 /* --- character lookup -------------------------------------------------- */
 
 /*
- * Two columns: the box the modes draw into on the left, the results on the
- * right, each under a row of buttons. Every size here is fixed, so changing
- * mode changes what is in the box and never the window's shape.
+ * One column. The tab for each mode holds what it takes in: the box it
+ * draws into and a row of what goes with it. The results and the name
+ * under them are the same for every mode, so they sit below the tab on the
+ * window. Every size here is fixed, so changing mode changes what is in the
+ * box and never the window's shape.
  */
 .panel-floating.lookup {
   width: auto;
 }
 
 .lookup-body {
-  display: grid;
-  grid-template-columns: 272px 270px;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 6px;
 }
 
-.lookup-column {
-  display: grid;
+.lookup-page {
   gap: 6px;
-  align-content: start;
-  min-width: 0;
-}
-
-.lookup-buttons {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-}
-
-.lookup-modes {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.lookup-widths {
-  grid-template-columns: repeat(2, 1fr);
 }
 
 .lookup-field {
-  display: grid;
-  grid-template-rows: auto 25px;
   padding: 1px;
   background: var(--field);
 }
@@ -2863,13 +2884,16 @@ button:disabled .hotkey-key {
   outline: none;
 }
 
-.lookup-footer {
+/* Wide at the left, the mode's own controls at the right. */
+.lookup-row {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 4px;
-  padding: 0 3px;
-  border-top: 1px solid var(--chrome-face);
+  height: var(--control-height);
+}
+
+.lookup-wide {
+  margin-right: auto;
 }
 
 .lookup-small {
@@ -2877,36 +2901,33 @@ button:disabled .hotkey-key {
   padding: 0 6px;
 }
 
-.lookup-ramp {
-  font-family: var(--mono-font);
-  font-size: 14px;
-  letter-spacing: 2px;
-}
-
+/*
+ * The shade or color picked, with its value on it: as wide as Undo and
+ * Clear together, so the row keeps its shape from tab to tab.
+ */
 .lookup-swatch {
-  width: 28px;
-  height: 14px;
-  border: 1px solid var(--chrome-shadow);
-}
-
-.lookup-hex {
-  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: var(--control-height);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
   font-family: var(--mono-font);
   font-size: var(--ui-size-small);
 }
 
-/*
- * The swatch at the left, the hex at the right: in the color footer only,
- * so the first of its two is pushed to the start.
- */
-.lookup-footer .lookup-swatch:first-child {
-  margin-right: auto;
+/* With no Wide characters before it, the color's swatch keeps to the right. */
+.lookup-row > .lookup-swatch:first-child {
+  margin-left: auto;
 }
 
+/* Four rows of eight, the rest a scroll away. */
 .lookup-results {
   margin: 0;
   min-inline-size: 0;
-  height: 199px;
+  height: 167px;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(8, 1fr);

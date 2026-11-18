@@ -309,7 +309,7 @@ export function ColorDialog({
         onChoose(color);
       }}
     >
-      <div className="color-tabs" role="tablist">
+      <div className="tabs" role="tablist">
         <button
           type="button"
           role="tab"
@@ -332,7 +332,7 @@ export function ColorDialog({
         </button>
       </div>
 
-      <div className="color-tab-body" role="tabpanel">
+      <div className="tab-body" role="tabpanel">
         {tab === "true" ? (
           <>
             <div className="color-pick-row">

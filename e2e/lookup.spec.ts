@@ -32,7 +32,7 @@ test("opens from the picker and finds characters by shade and by shape", async (
   const lookup = page.getByRole("region", { name: "Character Lookup" });
   await expect(lookup).toBeVisible();
 
-  await lookup.getByRole("button", { name: "Find by shade" }).click();
+  await lookup.getByRole("tab", { name: "Shade" }).click();
   const shade = (await lookup.getByLabel("Shade", { exact: true }).boundingBox())!;
   // The darkest end, halfway down: the index arrives from the worker in batches.
   await expect(async () => {
@@ -40,7 +40,7 @@ test("opens from the picker and finds characters by shade and by shape", async (
     expect((await results()).slice(0, 8)).toContain("█");
   }).toPass({ timeout: 60_000 });
 
-  await lookup.getByRole("button", { name: "Find by shape" }).click();
+  await lookup.getByRole("tab", { name: "Shape" }).click();
   const pad = (await lookup.getByLabel("Drawing pad").boundingBox())!;
   await page.mouse.move(pad.x + pad.width / 2, pad.y + 10);
   await page.mouse.down();
@@ -126,12 +126,10 @@ test("is a View menu switch, and Color is wide only", async () => {
   const lookup = page.getByRole("region", { name: "Character Lookup" });
   await expect(lookup).toBeVisible();
 
-  await lookup.getByRole("button", { name: "Find by color" }).click();
-  await expect(lookup.getByRole("button", { name: "Narrow characters" })).toBeDisabled();
-  await expect(lookup.getByRole("button", { name: "Wide characters" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(lookup.getByRole("checkbox", { name: "Wide characters" })).not.toBeChecked();
+  await lookup.getByRole("tab", { name: "Color" }).click();
+  await expect(lookup.getByRole("tab", { name: "Color" })).toHaveAttribute("aria-selected", "true");
+  await expect(lookup.getByRole("checkbox", { name: "Wide characters" })).toHaveCount(0);
 
   await lookup.getByRole("button", { name: "Close" }).click();
   await expect(lookup).toHaveCount(0);
