@@ -34,6 +34,27 @@ describe("graphemeWidth", () => {
     }
   });
 
+  it("treats recent emoji as double width", () => {
+    // Unicode 16 and 17 additions the hand-kept table had missed.
+    for (const g of [
+      "\u{1fa8a}",
+      "\u{1fa8e}",
+      "\u{1fac8}",
+      "\u{1facd}",
+      "\u{1faea}",
+      "\u{1faef}",
+      "\u{1f6d8}",
+    ]) {
+      expect(graphemeWidth(g), g).toBe(2);
+    }
+  });
+
+  it("treats the trigrams and digrams as double width, as Unicode 16 made them", () => {
+    for (const g of ["☰", "☷", "⚊", "⚏", "\u{1d300}"]) {
+      expect(graphemeWidth(g), g).toBe(2);
+    }
+  });
+
   it("honours presentation selectors over the base character width", () => {
     expect(graphemeWidth("❤")).toBe(1); // bare heart is text presentation
     expect(graphemeWidth("❤️")).toBe(2); // VS16 forces emoji

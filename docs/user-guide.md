@@ -320,7 +320,8 @@ wide. Changing it lays the art out again, asks first if that would
 overwrite anything, and is one step to undo. Text export is unchanged: a
 document set to Wide only lines up in a terminal set the same way. The
 table comes from the Unicode Character Database; regenerate it with
-`npm run generate:ambiguous`.
+`npm run generate:ambiguous`. Which characters are always wide comes from the same
+database; regenerate that with `npm run generate:wide`.
 
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a
