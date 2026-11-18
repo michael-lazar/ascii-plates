@@ -2971,7 +2971,13 @@ button:disabled .hotkey-key {
   padding: 0;
 }
 
+/*
+ * The window is as wide as what is in it, and a long name must not count:
+ * contained, the line takes the width the rest gives it and cuts the name
+ * short there.
+ */
 .lookup-status {
+  contain: inline-size;
   height: 21px;
   padding: 2px 5px;
   overflow: hidden;
