@@ -14,10 +14,8 @@ This application is alpha level! You can break compatability without migrations.
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Search for a unicode character by drawing it.
-- Do a sweep over hotkeys
 - Do a sweep over the web build
 - Work on app icon / .plate icon
 - Work on title
-- autosave and crash recovery (row 7).
 - Default preferences - use frame, font, palette, etc.
   - "defaults" versus app settings like cursor style
