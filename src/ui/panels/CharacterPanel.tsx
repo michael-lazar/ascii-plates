@@ -628,7 +628,7 @@ export function CharacterPanel(): React.ReactElement {
         >
           Clear
         </button>
-        {/* The other way to find one: by drawing it, by shade or by color. */}
+        {/* The other way to find one: by drawing it or by its color. */}
         <button
           type="button"
           className="row-icon"

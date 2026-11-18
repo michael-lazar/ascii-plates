@@ -2902,11 +2902,12 @@ button:disabled .hotkey-key {
 }
 
 /*
- * The shade or color picked, with its value on it: as wide as Undo and
- * Clear together, so the row keeps its shape from tab to tab.
+ * The color picked, with its hex on it: at the right, and as wide as Undo
+ * and Clear together, so the row keeps its shape from tab to tab.
  */
 .lookup-swatch {
   flex: none;
+  margin-left: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2916,11 +2917,6 @@ button:disabled .hotkey-key {
   border-color: var(--bevel-sunken-border);
   font-family: var(--mono-font);
   font-size: var(--ui-size-small);
-}
-
-/* With no Wide characters before it, the color's swatch keeps to the right. */
-.lookup-row > .lookup-swatch:first-child {
-  margin-left: auto;
 }
 
 /* Four rows of eight, the rest a scroll away. */

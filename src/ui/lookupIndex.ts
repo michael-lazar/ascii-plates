@@ -17,13 +17,7 @@
  * and gets better as the rest does.
  */
 
-import {
-  type GlyphTemplate,
-  type LookupGlyph,
-  prepare,
-  type ShadeScale,
-  shadeScale,
-} from "@/core/lookup";
+import { type GlyphTemplate, type LookupGlyph, prepare } from "@/core/lookup";
 import { createTemplater, documentSurface } from "@/render/glyphTemplates";
 import { yieldThen } from "@/ui/drawableGlyphs";
 import { loadTemplates, saveTemplates } from "@/ui/lookupCache";
@@ -50,7 +44,6 @@ type Listener = () => void;
 class LookupIndex {
   private key = "";
   private glyphList: LookupGlyph[] = [];
-  private scaleCache: ShadeScale | null = null;
   private working = false;
   private readonly listeners = new Set<Listener>();
   /** Bumped whenever the index changes, for `useSyncExternalStore`. */
@@ -64,7 +57,6 @@ class LookupIndex {
   };
 
   private emit(): void {
-    this.scaleCache = null;
     this.version++;
     for (const listener of this.listeners) listener();
   }
@@ -77,12 +69,6 @@ class LookupIndex {
   /** Whether the index is still arriving. */
   get pending(): boolean {
     return this.working;
-  }
-
-  /** The shade field's axes, fitted to what is indexed so far. */
-  get shadeScale(): ShadeScale {
-    this.scaleCache ??= shadeScale(this.glyphList);
-    return this.scaleCache;
   }
 
   /**

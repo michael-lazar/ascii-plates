@@ -2,10 +2,11 @@
  * Character Lookup: a window for finding a character by how it looks.
  *
  * The picker finds a character by its name. This finds one by its shape,
- * drawn on a pad; by its shade, for characters to shade with; or by its
- * color, for the emoji and the few others that have colors of their own.
- * One at a time: each mode is one question, and the results are the
- * closest answers to it, in a grid that picks the way the picker's does.
+ * drawn on a pad, or by its color, for the emoji and the few others that
+ * have colors of their own. One at a time: each mode is one question, and
+ * the results are the closest answers to it, in a grid that picks the way
+ * the picker's does. Finding one by how dark it is was tried as a third
+ * mode and dropped; it was rarely the question anybody had.
  *
  * Each mode is a tab, as True Color and 256 Color are in the color window.
  * A tab holds what the mode takes in: one box it draws into, the same size
@@ -30,7 +31,6 @@ import {
   oklab,
   RENDER_HEIGHT,
   rankByColor,
-  rankByShade,
   rankByShape,
 } from "@/core/lookup";
 import {
@@ -45,11 +45,10 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON } from "@/ui/icons";
 import { lookupIndex } from "@/ui/lookupIndex";
 
-type Mode = "shape" | "shade" | "color";
+type Mode = "shape" | "color";
 
 const MODES: ReadonlyArray<{ id: Mode; label: string; hint: string }> = [
   { id: "shape", label: "Shape", hint: "Find characters by drawing them" },
-  { id: "shade", label: "Shade", hint: "Find characters by how dark they are" },
   { id: "color", label: "Color", hint: "Find characters by color" },
 ];
 
@@ -155,7 +154,6 @@ function LookupWindow(): React.ReactElement {
   const [sketch, setSketch] = useState<Stroke[]>([]);
   const strokesRef = useRef(strokes);
   strokesRef.current = strokes;
-  const [shadeAt, setShadeAt] = useState<[number, number]>([0.5, 0.5]);
   const [colorAt, setColorAt] = useState<[number, number]>([0.4, 0.42]);
   const [hovered, setHovered] = useState<LookupGlyph | null>(null);
 
@@ -174,27 +172,8 @@ function LookupWindow(): React.ReactElement {
   const color = colorFieldAt(colorAt[0], colorAt[1]);
   const hex = `#${color.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 
-  /*
-   * What the shade or color field is set to, as a swatch with its value on
-   * it. The shade is mixed the way the field is painted at that point, and
-   * given as a share of the darkest glyph's.
-   */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `hex` stands for `color`, and `version` is the trigger
-  const swatch = useMemo(() => {
-    if (mode === "color") {
-      const light = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2] > 140;
-      return { label: hex, style: { background: hex, color: light ? "#000" : "#fff" } };
-    }
-    const dark = lookupIndex.glyphs.length > 0 ? lookupIndex.shadeScale.shadeAt(shadeAt[0]) : 0;
-    const ink = 0.85 * dark;
-    return {
-      label: `${Math.round(dark * 100)}%`,
-      style: {
-        background: `color-mix(in srgb, var(--text) ${(ink * 100).toFixed(1)}%, var(--field))`,
-        color: ink > 0.45 ? "var(--field)" : "var(--text)",
-      },
-    };
-  }, [mode, hex, shadeAt, version]);
+  /** The color picked is light enough to write its hex on in black. */
+  const light = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2] > 140;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` is the trigger
   const results = useMemo((): readonly LookupGlyph[] => {
@@ -207,10 +186,8 @@ function LookupWindow(): React.ReactElement {
       );
       return rankByShape(glyphs, sketcher(inCell, width), RESULT_LIMIT);
     }
-    if (mode === "shade")
-      return rankByShade(glyphs, lookupIndex.shadeScale, width, shadeAt, RESULT_LIMIT);
     return rankByColor(glyphs, oklab(color[0], color[1], color[2]), RESULT_LIMIT);
-  }, [version, mode, width, sketch, shadeAt, hex, sketcher]);
+  }, [version, mode, width, sketch, hex, sketcher]);
 
   // --- the window
 
@@ -257,7 +234,7 @@ function LookupWindow(): React.ReactElement {
     };
   });
 
-  // --- the three fields
+  // --- the two fields
 
   const padRef = useFieldCanvas((ctx, w, h, dpr) => {
     const [x0, x1] = cellRegion(width);
@@ -294,25 +271,6 @@ function LookupWindow(): React.ReactElement {
     if (!ink) return;
     paintStrokes(ink, strokes, w, h, PEN_WIDTH * (h / RENDER_HEIGHT), token("--text"));
     ctx.drawImage(layer, 0, 0);
-  });
-
-  const shadeRef = useFieldCanvas((ctx, w, h, dpr) => {
-    ctx.fillStyle = token("--field");
-    ctx.fillRect(0, 0, w, h);
-    if (lookupIndex.glyphs.length > 0) {
-      // One smooth ramp: at each point, what the glyphs there cover.
-      const scale = lookupIndex.shadeScale;
-      ctx.fillStyle = token("--text");
-      const steps = 96;
-      for (let i = 0; i < steps; i++) {
-        const x0 = Math.floor((i * w) / steps);
-        const x1 = Math.floor(((i + 1) * w) / steps);
-        ctx.globalAlpha = 0.85 * scale.shadeAt((i + 0.5) / steps);
-        ctx.fillRect(x0, 0, x1 - x0, h);
-      }
-      ctx.globalAlpha = 1;
-    }
-    drawMarker(ctx, shadeAt[0] * w, shadeAt[1] * h, dpr);
   });
 
   const colorRef = useFieldCanvas((ctx, w, h, dpr) => {
@@ -412,15 +370,6 @@ function LookupWindow(): React.ReactElement {
                   }}
                 />
                 <canvas
-                  ref={shadeRef}
-                  hidden={mode !== "shade"}
-                  aria-label="Shade"
-                  className="lookup-canvas"
-                  onPointerDown={(event) => {
-                    trackPointer(event, setShadeAt);
-                  }}
-                />
-                <canvas
                   ref={colorRef}
                   hidden={mode !== "color"}
                   aria-label="Color"
@@ -473,8 +422,11 @@ function LookupWindow(): React.ReactElement {
                   </button>
                 </>
               ) : (
-                <span className="lookup-swatch" style={swatch.style}>
-                  {swatch.label}
+                <span
+                  className="lookup-swatch"
+                  style={{ background: hex, color: light ? "#000" : "#fff" }}
+                >
+                  {hex}
                 </span>
               )}
             </div>
@@ -521,7 +473,7 @@ function LookupWindow(): React.ReactElement {
   );
 }
 
-/** The ring that marks the point picked on the shade and color fields. */
+/** The ring that marks the point picked on the color field. */
 function drawMarker(ctx: CanvasRenderingContext2D, x: number, y: number, dpr: number): void {
   ctx.lineWidth = 2 * dpr;
   ctx.strokeStyle = token("--highlight");

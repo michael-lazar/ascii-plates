@@ -7,22 +7,23 @@ This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
 - **Character Lookup.** A window for finding a character by how it looks:
-  by shape, drawn on a pad; by shade, on a field of light to dark and high
-  to low in the cell; or by color, for the characters with colors of
+  by shape, drawn on a pad, or by color, for the characters with colors of
   their own. Each catalog character the machine can draw is drawn once
-  into a template (`render/glyphTemplates`) and scored by `core/lookup`:
-  a shape by symmetric chamfer distance, averaged over the cell as drawn
-  and the ink cropped to a square, so position counts and size does not;
-  a shade by where it lands on two smooth curves fitted to the narrow
-  glyphs; a color by the share of an OKLab histogram near the one picked.
-  The index is built at launch in a worker, after the picker has measured
-  which characters there are, and kept in IndexedDB under the installed
-  fonts, behind a lock so two windows do not build it twice. A glyph is
-  told to take the brush's color by drawing it in red and then in blue:
-  red alone let red emoji through. Prior art was Shapecatcher (shape
-  contexts against printed glyphs) and Detexify (strokes against
-  handwritten samples); printed glyphs won, since the catalog is drawn in
-  the user's own fonts and no handwriting set covers it.
+  into a template (`render/glyphTemplates`) and scored by `core/lookup`: a
+  shape by symmetric chamfer distance, averaged over the cell as drawn and
+  the ink cropped to a square, so position counts and size does not; a
+  color by the share of an OKLab histogram near the one picked. The index
+  is built at launch in a worker, after the picker has measured which
+  characters there are, and kept in IndexedDB under the installed fonts,
+  behind a lock so two windows do not build it twice. A glyph is told to
+  take the brush's color by drawing it in red and then in blue: red alone
+  let red emoji through. Prior art was Shapecatcher (shape contexts
+  against printed glyphs) and Detexify (strokes against handwritten
+  samples); printed glyphs won, since the catalog is drawn in the user's
+  own fonts and no handwriting set covers it. A third mode found
+  characters by how dark they were, on a field of light to dark and high
+  to low in the cell; it was rarely the question anybody had, and was
+  dropped along with the coverage it kept for every glyph.
 - **Tuning Character Lookup's shape search.** Plain chamfer distance found
   the daggers for a drawn up arrow: a crossbar sits about where an
   arrowhead's diagonals do. Tuned against a benchmark of forty hand-drawn

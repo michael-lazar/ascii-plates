@@ -15,10 +15,8 @@ import {
   packLevels,
   prepare,
   rankByColor,
-  rankByShade,
   rankByShape,
   SHAPE_SIDE,
-  shadeScale,
   unpackLevels,
 } from "@/core/lookup";
 
@@ -48,8 +46,6 @@ function template(char: string, partial: Partial<GlyphTemplate> = {}): GlyphTemp
     char,
     width: 1,
     own: false,
-    dark: 0.3,
-    cy: 0.5,
     cell: cellBits(1, () => false),
     shape: squareBits(() => false),
     hist: null,
@@ -159,35 +155,6 @@ describe("rankByShape", () => {
       shape: frameOf(bar, SHAPE_SIDE, SHAPE_SIDE),
     };
     expect(rankByShape([...glyphs, wide], query, 5).map((glyph) => glyph.char)).toEqual(["Ｉ"]);
-  });
-});
-
-describe("shadeScale and rankByShade", () => {
-  const glyphs = [
-    template("·", { dark: 0.02, cy: 0.5 }),
-    template("░", { dark: 0.25, cy: 0.5 }),
-    template("▒", { dark: 0.5, cy: 0.5 }),
-    template("▀", { dark: 0.5, cy: 0.25 }),
-    template("▄", { dark: 0.5, cy: 0.75 }),
-    template("█", { dark: 1, cy: 0.5 }),
-    template("😀", { dark: 0.9, cy: 0.5, own: true, width: 2 }),
-  ].map(prepare);
-  const scale = shadeScale(glyphs);
-
-  it("runs from 0 to 1 across, and grows with coverage", () => {
-    expect(scale.x(0)).toBe(0);
-    expect(scale.x(1)).toBe(1);
-    expect(scale.x(0.25)).toBeLessThan(scale.x(0.5));
-  });
-
-  it("separates marks at the same shade by where they sit", () => {
-    expect(rankByShade(glyphs, scale, 1, [scale.x(0.5), 0], 1)[0]?.char).toBe("▀");
-    expect(rankByShade(glyphs, scale, 1, [scale.x(0.5), 1], 1)[0]?.char).toBe("▄");
-  });
-
-  it("leaves out glyphs with colors of their own", () => {
-    const found = rankByShade(glyphs, scale, 2, [1, 0.5], 10);
-    expect(found).toEqual([]);
   });
 });
 

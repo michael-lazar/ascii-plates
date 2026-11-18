@@ -128,13 +128,8 @@ export function createTemplater(make: MakeSurface): Templater | null {
     const alpha = alphaOf(red);
     let inked = 0;
     let notRed = 0;
-    let sum = 0;
-    let sumY = 0;
     for (let i = 0; i < alpha.length; i++) {
-      const a = alpha[i]!;
-      sum += a;
-      sumY += a * Math.floor(i / columns);
-      if (a < INK) continue;
+      if (alpha[i]! < INK) continue;
       inked++;
       if (red[i * 4]! < 180 || red[i * 4 + 1]! > 60 || red[i * 4 + 2]! > 60) notRed++;
     }
@@ -160,8 +155,6 @@ export function createTemplater(make: MakeSurface): Templater | null {
       char,
       width,
       own,
-      dark: sum / 255 / alpha.length,
-      cy: sum > 0 ? sumY / sum / CELL_ROWS / GRID_SCALE : 0.5,
       cell: downsample(alpha, columns, RENDER_HEIGHT),
       shape,
       hist: own ? histogram(red) : null,

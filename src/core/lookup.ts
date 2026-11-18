@@ -3,7 +3,7 @@
  *
  * Every catalog character is drawn once into a small template (see
  * render/glyphTemplates), and a lookup scores the templates against what
- * was asked for: a sketch, a shade or a color. Nothing here draws; it is
+ * was asked for: a sketch or a color. Nothing here draws; it is
  * the arithmetic on bitmaps both sides share, so it runs in a worker, on
  * the main thread and in node alike.
  *
@@ -74,9 +74,6 @@ const IN_CELL_WEIGHT = 0.3;
 /** How close in OKLab a glyph's color has to be to the one asked for to count. */
 export const COLOR_TOLERANCE = 0.1;
 
-/** Where the median narrow glyph sits across the shade field. */
-const MEDIAN_SHADE_AT = 0.4;
-
 /**
  * One character, measured: what is kept between launches.
  *
@@ -92,10 +89,6 @@ export interface GlyphTemplate {
   width: 1 | 2;
   /** True when it has colors of its own rather than taking the brush's. */
   own: boolean;
-  /** The share of its cells covered, 0 to 1. */
-  dark: number;
-  /** Where that coverage sits, 0 at the top of the cell to 1 at the bottom. */
-  cy: number;
   /** In its cell or cells: `CELL_COLUMNS * width` by `CELL_ROWS`. */
   cell: Uint8Array;
   /** Cropped to its ink and fitted: `SHAPE_SIDE` square. */
@@ -510,49 +503,6 @@ export function colorFieldAt(x: number, y: number): [number, number, number] {
   return [encode(r), encode(g), encode(b)];
 }
 
-// ----------------------------------------------------------------- shade
-
-/** Where a glyph lands on the shade field, both axes 0 to 1. */
-export interface ShadeScale {
-  x(dark: number): number;
-  y(cy: number): number;
-  /** How dark the field is drawn at a point across it, relative to the darkest glyph. */
-  shadeAt(x: number): number;
-}
-
-function quantile(sorted: readonly number[], q: number): number {
-  return sorted[Math.min(sorted.length - 1, Math.round(q * (sorted.length - 1)))] ?? 0;
-}
-
-/**
- * The shade field's two axes, fitted to the narrow glyphs that take the
- * brush color and used for the wide ones too, so the field means the same
- * at either width.
- *
- * Across is a power curve through the median. Most glyphs cover less than
- * half their cell: a straight scale left the right of the field all full
- * blocks, and ranking by percentile crammed the dark glyphs -- the ones
- * most often wanted, for shading -- into its last few pixels. Down is
- * straight, between the 2nd and 98th percentile, so the few glyphs at the
- * very top or bottom of their cell do not stretch it.
- */
-export function shadeScale(glyphs: readonly GlyphTemplate[]): ShadeScale {
-  const narrow = glyphs.filter((glyph) => !glyph.own && glyph.width === 1);
-  const dark = narrow.map((glyph) => glyph.dark).sort((a, b) => a - b);
-  const cy = narrow.map((glyph) => glyph.cy).sort((a, b) => a - b);
-  const max = Math.max(0.01, quantile(dark, 1));
-  const median = Math.min(max * 0.99, Math.max(0.001, quantile(dark, 0.5)));
-  const gamma = Math.min(1.5, Math.max(0.3, Math.log(MEDIAN_SHADE_AT) / Math.log(median / max)));
-  const top = quantile(cy, 0.02);
-  const bottom = quantile(cy, 0.98);
-  const span = bottom - top || 1;
-  return {
-    x: (d) => Math.min(1, Math.max(0, d / max) ** gamma),
-    y: (c) => Math.min(1, Math.max(0, (c - top) / span)),
-    shadeAt: (x) => Math.max(0, Math.min(1, x)) ** (1 / gamma),
-  };
-}
-
 // ----------------------------------------------------------------- ranking
 
 /** The closest first, at most `limit` of them. */
@@ -579,24 +529,6 @@ export function rankByShape(
     const inCell = chamfer(query.cell, glyph.cellFrame);
     const cropped = chamfer(query.shape, glyph.shapeFrame);
     scored.push({ glyph, score: IN_CELL_WEIGHT * inCell + (1 - IN_CELL_WEIGHT) * cropped });
-  }
-  return best(scored, limit);
-}
-
-/** Glyphs that take the brush color, of one width, nearest a point on the shade field. */
-export function rankByShade(
-  glyphs: readonly LookupGlyph[],
-  scale: ShadeScale,
-  width: 1 | 2,
-  at: readonly [number, number],
-  limit: number,
-): LookupGlyph[] {
-  const scored = [];
-  for (const glyph of glyphs) {
-    if (glyph.own || glyph.width !== width) continue;
-    const dx = scale.x(glyph.dark) - at[0];
-    const dy = scale.y(glyph.cy) - at[1];
-    scored.push({ glyph, score: dx * dx + dy * dy });
   }
   return best(scored, limit);
 }
