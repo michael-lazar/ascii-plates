@@ -115,6 +115,15 @@ describe("menuTemplate", () => {
     const file = menuTemplate({ appName: "x", isMac: false, isDev: false })[0]!;
     expect(file.submenu!.at(-1)!.role).toBe("quit");
   });
+
+  it("closes a window alone on every platform, since a window is a document", () => {
+    for (const isMac of [true, false]) {
+      const file = menuTemplate({ appName: "x", isMac, isDev: false }).find(
+        (menu) => menu.label === "File",
+      )!;
+      expect(file.submenu!.map((item) => item.role)).toContain("close");
+    }
+  });
 });
 
 function menuCommandsAndRoles(nodes: readonly MenuNode[]): string[] {
@@ -168,12 +177,23 @@ describe("accelerators that would clash with text fields", () => {
       expect(accelerator).toMatch(/CmdOrCtrl|Ctrl|Cmd|Alt|Shift/);
     }
   });
+
+  it("shows Delete's key without binding it, and only where a menu can", () => {
+    const deleteItem = (isMac: boolean) =>
+      menuTemplate({ appName: "x", isMac, isDev: false })
+        .find((menu) => menu.label === "Edit")!
+        .submenu!.find((item) => item.command === "delete")!;
+    expect(deleteItem(false)).toMatchObject({ accelerator: "Delete", registerAccelerator: false });
+    // A Mac menu cannot show a key without taking it.
+    expect(deleteItem(true).accelerator).toBeUndefined();
+  });
 });
 
 function allAccelerators(nodes: readonly MenuNode[]): string[] {
   const out: string[] = [];
   for (const node of nodes) {
-    if (node.accelerator) out.push(node.accelerator);
+    // One that is only shown is not taken from anything.
+    if (node.accelerator && node.registerAccelerator !== false) out.push(node.accelerator);
     if (node.submenu) out.push(...allAccelerators(node.submenu));
   }
   return out;

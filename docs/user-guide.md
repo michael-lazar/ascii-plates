@@ -8,9 +8,14 @@ to run it, see the [README](../README.md).
 
 Click a cell and type. Arrow keys move the cursor; the character you last
 placed becomes the current one, so the brush is always loaded with it.
+Home and End go to the ends of the row, as `Cmd+Left` and `Cmd+Right` do
+on a Mac; `Cmd+Up` and `Cmd+Down` (`Ctrl+Home` and `Ctrl+End` elsewhere)
+go to the start of the first row and the end of the last. Tab and
+Shift+Tab step four columns. Backspace erases and steps back, or clears
+the selection when there is one.
 
 **Tools** — `T` text, `B` brush, `L` line, `R` box, `O` ellipse, `G` fill,
-`E` erase, `P` stamp, `S` select, `Q` lasso, `I` dropper, `N` spline,
+`E` erase, `S` stamp, `M` select, `Q` lasso, `I` dropper, `P` spline,
 `K` reference, `C` crop, `H` pan.
 The painting tools outline the cell under the pointer and show the character
 they would leave there. Single letters work whenever the Text tool is not
@@ -28,7 +33,7 @@ cursor stays visible on any art.
 **Styles** — the six switches under the tools set what the brush writes
 in, and with a selection they set it on every selected cell too: bold
 (`Cmd+B`), italic (`Cmd+I`), underline (`Cmd+U`), strikethrough
-(`Cmd+Shift+X`), blink (`Cmd+Shift+B`) and reverse (`Cmd+Shift+V`). Reverse
+(`Cmd+Shift+X`), blink (`Cmd+Shift+B`) and reverse (`Cmd+Shift+R`). Reverse
 fills the cell with the character's colour and cuts the character out in
 the background's, the way a terminal draws reverse video; with no
 background of its own, the character is cut out in the paper's colour.
@@ -161,7 +166,11 @@ _modified_ at the top of the list, and picking its plain name below puts
 its keys back. The menu beside the list has _New…_, which starts a set of
 your own with every key unbound, and _Duplicate…_, which copies the
 current one; sets of your own are listed under Saved, and can be renamed
-and deleted from the same menu.
+and deleted from the same menu. On a Mac the function keys need Fn held
+down, unless _Use F1, F2, etc. keys as standard function keys_ is on in
+the system's Keyboard settings. F11 is often the system's own (Show
+Desktop on a Mac, Full Screen elsewhere), so the built-in sets keep the
+character they can best spare there; any key can be clicked on the bar.
 
 **Characters** are browsed by category — Unicode blocks, grouped under
 Drawing, Symbols and Text — or searched by Unicode name, by alias, or by
@@ -196,17 +205,20 @@ out as, and the character for its Unicode name and code point.
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so
 the artwork reads true inside one. Drag inside one to move its contents --
-the cells travel as a preview and are only written down on release, so a
-drag never plows through what it crosses. Shift adds, Alt subtracts. The
-status bar counts the selection as it is dragged out, not only once it is
-released. A selection lasts until you pick a tool that has nothing to do
+the cells travel as a preview and stay held when you let go, so a drag
+never plows through what it crosses. While they are held, the arrow keys
+carry them a cell at a time; Enter sets them down, as does anything else
+you do, and Esc puts them back. Delete or Backspace clears what is
+selected. Shift adds, Alt subtracts. The status bar counts the selection
+as it is dragged out, not only once it is released. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it. To
 mask a layer for longer than that, make a mask.
 
 **Layers** are added, duplicated, deleted and reordered from the buttons
-under the list, or the Layer menu. Click a layer's row and press Delete
-(or Backspace) to delete it; with the canvas in focus, Delete clears cells
-as usual.
+under the list, or the Layer menu: `Cmd+Shift+N` adds one, `Cmd+J`
+duplicates it, `Cmd+[` and `Cmd+]` move it down and up, and `Cmd+E`
+merges it down. Click a layer's row and press Delete (or Backspace) to
+delete it; with the canvas in focus, Delete clears cells as usual.
 
 **Masks** hide part of a layer without erasing anything: make a selection,
 then _From selection_ in the Layers panel. The mask can be inverted,
@@ -242,9 +254,10 @@ ink. A cell painted in it follows Default wherever it goes, and exports
 to ANSI as the terminal's own color. Double-click Default (or press
 Alt+Down on it) to choose which of the sixteen it is. **Transparent**,
 under _Bg_ only, lets the layer below show through. The two chips at the
-top show the brush, with its colors named beside them; _Swap_ exchanges
-them (not while the background is transparent, since a foreground cannot
-be) and _Reset_ goes back to Default on Transparent.
+top show the brush, with its colors named beside them; _Swap_ (`X`)
+exchanges them (not while the background is transparent, since a
+foreground cannot be) and _Reset_ (`D`) goes back to Default on
+Transparent. The two letters work whenever the Text tool is not active.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
@@ -332,9 +345,10 @@ with the wheel — or a trackpad pinch — zooms about the pointer.
 A `.plate` file is versioned JSON with the three cell channels run-length
 encoded, so an empty canvas is a single run and a diff stays readable.
 Documents also export to plain text, to ANSI, and to PNG at up to 4× for
-print. A plate with anything blinking on it exports as an animated PNG of
-two frames, lit and dark, that loops at the canvas's rate; the lit frame
-is also what a viewer without animated PNG support shows.
+print; `Cmd+Shift+E` exports a PNG at 2×. A plate with anything blinking
+on it exports as an animated PNG of two frames, lit and dark, that loops
+at the canvas's rate; the lit frame is also what a viewer without
+animated PNG support shows.
 
 A cell's color is one of the three kinds a terminal has: a palette slot,
 a fixed color from the 256-color table, or a 24-bit color of its own.
@@ -383,7 +397,8 @@ once for each window that has some. Window geometry is remembered.
 Edit ▸ Emoji & Symbols opens the system character palette, which is how
 most emoji get picked.
 
-Each document opens in its own window. File ▸ New opens a new window.
+Each document opens in its own window. File ▸ New opens a new window,
+and File ▸ Close Window (`Cmd+W`) closes one.
 File ▸ Open… opens one too, unless the current window holds an empty,
 unchanged Untitled document, which the file takes the place of; a
 double-click in Finder and a file dropped on a window do the same. Opening

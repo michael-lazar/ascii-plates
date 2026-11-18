@@ -60,15 +60,22 @@ export interface ToolDef {
  *
  * Only the first eight get a Ctrl+digit accelerator (see NUMBERED_TOOLS),
  * so the order decides which ones have a number: the tools a drawing
- * session lives in. The rest keep their letter, which is the shortcut that
- * was always there.
+ * session lives in. The rest keep their letter.
+ *
+ * The letters are the ones other editors have taught: M for the marquee,
+ * S for Photoshop's Clone Stamp, P for the pen every vector program has,
+ * which is what the Spline tool is; R, O and L as Figma has them. X and D
+ * are not tools but are taken all the same, for swapping and resetting
+ * the brush colours (see useKeyboard).
  *
  * The hints are the only place most gestures are written down, since the
  * keyboard shortcuts sheet went. These still work but no hint names them:
  *
- * - Text: Tab / Shift+Tab jump four columns, Home / End go to the row's
- *   ends, Enter goes to the next row, Backspace erases and steps back,
- *   and F1–F12 type the active hotkey set's bindings.
+ * - Text: Tab / Shift+Tab jump four columns, Home / End (or Cmd+Left /
+ *   Cmd+Right on a Mac) go to the row's ends, Cmd+Up / Cmd+Down (Ctrl+Home
+ *   / Ctrl+End elsewhere) to the top and bottom rows, Enter goes to the
+ *   next row, Backspace erases and steps back -- or clears the selection
+ *   when there is one -- and F1–F12 type the active hotkey set's bindings.
  * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a
  *   point to the middle of a cell, Shift-drag holds to a row or column,
  *   double-click finishes the path (on a point, kinks the curve there),
@@ -78,7 +85,8 @@ export interface ToolDef {
  *   nudge a cell and Alt+arrows a tenth of one, and a picture dropped or
  *   pasted anywhere sets it.
  * - Anywhere: Space-drag or middle-drag pans, Ctrl/Cmd+wheel or a pinch zooms about the
- *   pointer, and Esc cancels a drag, resets a crop, or else deselects.
+ *   pointer, the arrows carry a lifted block a cell at a time, and Esc
+ *   cancels a drag, resets a crop, or else deselects.
  */
 export const TOOLS: readonly ToolDef[] = [
   { id: "type", name: "Text", key: "t", hint: "Click a cell to place the cursor, then type" },
@@ -98,11 +106,11 @@ export const TOOLS: readonly ToolDef[] = [
   },
   { id: "fill", name: "Fill", key: "g", hint: "Click to fill an area of matching cells" },
   { id: "erase", name: "Erase", key: "e", hint: "Drag to erase cells" },
-  { id: "stamp", name: "Stamp", key: "p", hint: "Click to stamp what you last copied" },
+  { id: "stamp", name: "Stamp", key: "s", hint: "Click to stamp what you last copied" },
   {
     id: "select",
     name: "Select",
-    key: "s",
+    key: "m",
     hint: "Drag to select an area. Drag inside the selection to move it.",
   },
   { id: "lasso", name: "Lasso", key: "q", hint: "Drag around an area to select it" },
@@ -115,7 +123,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     id: "spline",
     name: "Spline",
-    key: "n",
+    key: "p",
     hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
   {
@@ -308,9 +316,11 @@ export interface StyleDef {
  *
  * Each is on a modifier, never a bare letter: B is the Brush and I the
  * Dropper. Strikethrough has no letter of its own in any editor, so it
- * takes the one Word and Pages give it on the Mac. Blink is Bold's letter
- * with Shift. Reverse is on V, for reverse video: R with Shift is a hard
- * reload in a browser, and I with Shift opens the developer tools.
+ * takes the one Pages and Google Docs give it. Blink is Bold's letter
+ * with Shift. Reverse is on R. It was on V, for reverse video, but Shift
+ * and V is a paste of some kind everywhere else -- paste and match style,
+ * paste in place, paste as plain text -- and a style switched on by a
+ * reach for Paste is a change nobody sees being made.
  */
 export const STYLES: readonly StyleDef[] = [
   {
@@ -362,7 +372,7 @@ export const STYLES: readonly StyleDef[] = [
     id: "reverse",
     bit: STYLE_REVERSE,
     name: "Reverse",
-    key: "v",
+    key: "r",
     shift: true,
     setLabel: "Reverse",
     clearLabel: "Remove reverse",

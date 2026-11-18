@@ -100,6 +100,7 @@ import {
   type Selection,
   selectAll as selectAllCells,
   selectionFromMask,
+  translateSelection,
 } from "@/core/selection";
 import type { ShapeStyle } from "@/core/shapes";
 import {
@@ -444,6 +445,26 @@ export class EditorStore {
     // now are again.
     this.cancelStroke();
     this.set({ selection: floating.pasted ? null : floating.base });
+  }
+
+  /**
+   * Carry a held block a few cells, as a drag of it would.
+   *
+   * Nothing is written: the block lands when it is committed, so however
+   * many presses it takes to line it up, the move is one undo step.
+   */
+  nudgeFloating(dx: number, dy: number): void {
+    const floating = this.state.floating;
+    if (!floating) return;
+    const at = { x: floating.at.x + dx, y: floating.at.y + dy };
+    this.set({
+      floating: { ...floating, at },
+      selection: translateSelection(
+        floating.base,
+        at.x - floating.base.bounds.x,
+        at.y - floating.base.bounds.y,
+      ),
+    });
   }
 
   /** The open stroke transaction, or null between strokes. */

@@ -7,6 +7,8 @@ like any other tool that does not use one; three presets; magenta while
 the tool is in hand and grey while it is not, a hairline in both; and
 rasterising stays a follow-up. Kept as the record of why the code looks
 the way it does -- see [done.md](../done.md) for what was actually built.
+The letter has since moved to `P`, the pen's letter in every vector
+program, in the sweep over the hotkeys.
 
 The ask, from TODO.md:
 

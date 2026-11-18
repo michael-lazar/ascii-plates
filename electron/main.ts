@@ -585,6 +585,7 @@ function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[
     if (node.checked !== undefined) item.checked = node.checked;
     if (node.enabled !== undefined) item.enabled = node.enabled;
     if (node.accelerator !== undefined) item.accelerator = node.accelerator;
+    if (node.registerAccelerator !== undefined) item.registerAccelerator = node.registerAccelerator;
     if (node.submenu) item.submenu = toElectronMenu(node.submenu);
 
     if (node.role === "emoji") {

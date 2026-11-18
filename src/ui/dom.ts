@@ -21,9 +21,16 @@ interface MaybeElement {
  */
 export const CANVAS_ENTRY_ATTR = "data-canvas-entry";
 
+const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
+
 /** The accelerator key as a Mac or PC keyboard prints it, for shortcuts shown in the chrome. */
-export const ACCEL =
-  typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd" : "Ctrl";
+export const ACCEL = IS_MAC ? "Cmd" : "Ctrl";
+
+/**
+ * The key that clears a selection, as the keyboard prints it: on a Mac
+ * the one labelled Delete, which sends Backspace.
+ */
+export const DELETE_KEY = IS_MAC ? "Delete" : "Del";
 
 function asElement(value: unknown): MaybeElement | null {
   if (typeof value !== "object" || value === null) return null;

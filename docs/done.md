@@ -6,6 +6,22 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A sweep over the hotkeys.** The keys had been added a feature at a
+  time, so the letters other editors use were often taken before the
+  tool that wanted them arrived. Reassigned from the platform outwards,
+  then from Photoshop, checked against Aseprite, Krita and Figma: Select
+  is on M, Stamp on S and Spline on P; X swaps the brush colours and D
+  resets them; Merge Down is Cmd+E, export Cmd+Shift+E, Duplicate Layer
+  Cmd+J, and Cmd+Shift+N, which the menu showed for New Layer but the
+  page took for New, now adds one. Reverse moved from Cmd+Shift+V, a
+  paste everywhere else, to Cmd+Shift+R. Three places the app fought the
+  system: Backspace, the key a Mac labels Delete, now clears a selection;
+  Cmd+arrows go to the row's and the plate's ends, since a Mac laptop has
+  no Home or End (Ctrl+Home and Ctrl+End elsewhere); and Windows and
+  Linux get Close Window, where there was only Quit. The arrows nudge a
+  lifted block. F11 belongs to the system on every platform, so the
+  built-in sets put a spare character there. Delete shows its key in the
+  Windows and Linux menu without binding it, which a Mac menu cannot do.
 - **Autosave and crash recovery.** A crash lost everything since the
   last save. Each window now has a recovery id, and `useAutosave` sends
   its serialized plate to the host two seconds after the last change,

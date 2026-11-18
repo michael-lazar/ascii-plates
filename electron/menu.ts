@@ -17,6 +17,12 @@ export interface MenuNode {
   /** False for an item that cannot be chosen right now. */
   enabled?: boolean;
   accelerator?: string;
+  /**
+   * False to show the accelerator without binding it, for a bare key the
+   * page handles itself. Bound, it would be taken from every text field.
+   * Honoured on Windows and Linux only; a Mac menu shows none of these.
+   */
+  registerAccelerator?: false;
   /** A command sent to the renderer when the item is chosen. */
   command?: string;
   submenu?: MenuNode[];
@@ -115,13 +121,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           { label: "ANSI (all colors as RGB)…", command: "exportAns24" },
           separator,
           { label: "PNG 1×…", command: "exportPng1" },
-          { label: "PNG 2×…", accelerator: "CmdOrCtrl+E", command: "exportPng2" },
+          { label: "PNG 2×…", accelerator: "CmdOrCtrl+Shift+E", command: "exportPng2" },
           { label: "PNG 3×…", command: "exportPng3" },
           { label: "PNG 4×…", command: "exportPng4" },
         ],
       },
       separator,
-      isMac ? { role: "close" } : { role: "quit" },
+      // A window is a document, so every platform can close one alone.
+      { role: "close" },
+      ...(isMac ? [] : [{ role: "quit" }]),
     ],
   };
 
@@ -156,7 +164,12 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           radio("Under", state.pasteMode === "under", "pasteUnder"),
         ],
       },
-      { label: "Delete", command: "delete" },
+      // The key is the page's own: Backspace on a Mac, where it is the
+      // one labelled Delete, and Delete elsewhere. Shown where a menu can
+      // show a key it does not bind.
+      isMac
+        ? { label: "Delete", command: "delete" }
+        : { label: "Delete", accelerator: "Delete", registerAccelerator: false, command: "delete" },
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       { label: "Deselect", accelerator: "CmdOrCtrl+D", command: "deselect" },
@@ -192,12 +205,12 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     label: "Layer",
     submenu: [
       { label: "New Layer", accelerator: "CmdOrCtrl+Shift+N", command: "newLayer" },
-      { label: "Duplicate Layer", command: "duplicateLayer" },
+      { label: "Duplicate Layer", accelerator: "CmdOrCtrl+J", command: "duplicateLayer" },
       { label: "Delete Layer", command: "deleteLayer" },
       separator,
       { label: "Move Layer Up", accelerator: "CmdOrCtrl+]", command: "moveLayerUp" },
       { label: "Move Layer Down", accelerator: "CmdOrCtrl+[", command: "moveLayerDown" },
-      { label: "Merge Down", accelerator: "CmdOrCtrl+Shift+M", command: "mergeDown" },
+      { label: "Merge Down", accelerator: "CmdOrCtrl+E", command: "mergeDown" },
       separator,
       {
         label: "Mask",

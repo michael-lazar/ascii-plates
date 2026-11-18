@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
 import { APP_NAME } from "@/ui/AboutDialog";
-import { ACCEL } from "@/ui/dom";
+import { ACCEL, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 
 export interface MenuActions {
@@ -139,7 +139,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         ...PNG_SCALES.map((scale) => ({
           label: `Export PNG ${scale}×…`,
-          shortcut: scale === 2 ? `${ACCEL}+E` : undefined,
+          shortcut: scale === 2 ? `${ACCEL}+Shift+E` : undefined,
           run: () => {
             actions.exportPng(scale);
           },
@@ -180,7 +180,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         })),
         {
           label: "Delete",
-          shortcut: "Del",
+          shortcut: DELETE_KEY,
           run: () => {
             store.deleteSelection();
           },
@@ -248,6 +248,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Duplicate Layer",
+          shortcut: `${ACCEL}+J`,
           run: () => {
             store.duplicateLayer(plate.activeLayerId);
           },
@@ -278,7 +279,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Merge Down",
-          shortcut: `${ACCEL}+Shift+M`,
+          shortcut: `${ACCEL}+E`,
           disabled: activeIndex <= 0,
           run: () => {
             store.mergeLayerDown(plate.activeLayerId);

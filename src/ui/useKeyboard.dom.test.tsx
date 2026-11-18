@@ -1,6 +1,13 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { STYLE_BOLD, STYLE_ITALIC, STYLE_STRIKE, STYLE_UNDERLINE } from "@/core/grid";
+import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
+import {
+  STYLE_BOLD,
+  STYLE_ITALIC,
+  STYLE_REVERSE,
+  STYLE_STRIKE,
+  STYLE_UNDERLINE,
+} from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
 import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
@@ -125,6 +132,61 @@ describe("useKeyboard", () => {
       expect(store.getState().cursor).toMatchObject({ x: store.getState().plate.width - 1, y: 2 });
     });
 
+    it("jumps to the row's ends and the plate's on Cmd and an arrow, as a Mac does", () => {
+      const { store } = setup();
+      const { width, height } = store.getState().plate;
+      store.setCursor(5, 3);
+
+      press("ArrowLeft", { metaKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 3 });
+      press("ArrowRight", { metaKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: width - 1, y: 3 });
+      press("ArrowUp", { metaKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 0 });
+      press("ArrowDown", { metaKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: width - 1, y: height - 1 });
+    });
+
+    it("jumps to the plate's ends on Ctrl+Home and Ctrl+End", () => {
+      const { store } = setup();
+      const { width, height } = store.getState().plate;
+      store.setCursor(5, 3);
+
+      press("End", { ctrlKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: width - 1, y: height - 1 });
+      press("Home", { ctrlKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 0 });
+    });
+
+    it("leaves Ctrl and an arrow to the system", () => {
+      const { store } = setup();
+      store.setCursor(5, 3);
+
+      expect(press("ArrowLeft", { ctrlKey: true })).toBe(true);
+      expect(store.getState().cursor).toMatchObject({ x: 5, y: 3 });
+    });
+
+    it("carries a lifted block with the arrows, and lands it on Enter", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("A");
+      store.selectAll();
+      store.liftSelection(store.getState().selection!);
+      store.setCursor(5, 5);
+
+      press("ArrowRight");
+      press("ArrowDown");
+      expect(store.getState().floating?.at).toEqual({ x: 1, y: 1 });
+      expect(store.getState().cursor).toMatchObject({ x: 5, y: 5 });
+
+      press("Enter");
+      expect(layerCharAt(2, 2)).toBe("A");
+      expect(layerCharAt(1, 1)).toBe("");
+      // However many presses it took, the move is one step.
+      store.undo();
+      expect(layerCharAt(1, 1)).toBe("A");
+    });
+
     it("steps four columns on Tab, and back on Shift+Tab", () => {
       const { store } = setup();
       store.setCursor(8, 0);
@@ -167,6 +229,19 @@ describe("useKeyboard", () => {
       press("Delete");
 
       expect(layerCharAt(2, 1)).toBe("");
+    });
+
+    it("clears the selection on Backspace, the Mac's Delete key", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("ABCD");
+      store.selectAll();
+
+      press("Backspace");
+
+      expect(layerCharAt(1, 1)).toBe("");
+      expect(layerCharAt(4, 1)).toBe("");
+      expect(store.getState().cursor).toMatchObject({ x: 5, y: 1 });
     });
 
     it("clears the whole selection on Delete", () => {
@@ -265,7 +340,7 @@ describe("useKeyboard", () => {
       ["s", { shiftKey: true }, "saveAs"],
       ["o", {}, "open"],
       ["n", {}, "newDocument"],
-      ["e", {}, "exportPng"],
+      ["e", { shiftKey: true }, "exportPng"],
       ["c", {}, "copyToSystem"],
       ["x", {}, "cutToSystem"],
       ["v", {}, "pasteFromSystem"],
@@ -301,6 +376,17 @@ describe("useKeyboard", () => {
       expect(actions.cutToSystem).toHaveBeenCalledOnce();
     });
 
+    it("puts Reverse on Shift+R, leaving Shift+V to paste", () => {
+      const { store, actions } = setup();
+
+      press("V", { metaKey: true, shiftKey: true });
+      expect(store.getState().brush.style & STYLE_REVERSE).toBe(0);
+      expect(actions.pasteFromSystem).toHaveBeenCalledOnce();
+
+      press("R", { metaKey: true, shiftKey: true });
+      expect(store.getState().brush.style & STYLE_REVERSE).toBe(STYLE_REVERSE);
+    });
+
     it("flips the grid and the guides on the quote and the semicolon", () => {
       const { store } = setup();
 
@@ -324,6 +410,23 @@ describe("useKeyboard", () => {
 
       expect(press("p", { ctrlKey: true })).toBe(true);
       expect(store.getState().prefs.showPreview).toBe(false);
+    });
+
+    it("adds, duplicates and merges layers where Photoshop has them", () => {
+      const { store, actions } = setup();
+      const count = () => store.getState().plate.layers.length;
+      const start = count();
+
+      press("N", { ctrlKey: true, shiftKey: true });
+      expect(count()).toBe(start + 1);
+      expect(actions.newDocument).not.toHaveBeenCalled();
+
+      press("j", { metaKey: true });
+      expect(count()).toBe(start + 2);
+
+      press("e", { ctrlKey: true });
+      expect(count()).toBe(start + 1);
+      expect(actions.exportPng).not.toHaveBeenCalled();
     });
 
     it("moves the active layer with the brackets", () => {
@@ -420,6 +523,52 @@ describe("useKeyboard", () => {
       press("e");
 
       expect(store.getState().tool).toBe("erase");
+    });
+
+    it("picks the marquee, the stamp and the pen by their usual letters", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("m");
+      expect(store.getState().tool).toBe("select");
+      press("s");
+      expect(store.getState().tool).toBe("stamp");
+      press("p");
+      expect(store.getState().tool).toBe("spline");
+    });
+
+    it("swaps the colours on X and resets them on D", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.set({ brush: { ...store.getState().brush, fg: 3, bg: 5 } });
+
+      press("x");
+      expect(store.getState().brush).toMatchObject({ fg: 5, bg: 3 });
+
+      press("d");
+      expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    });
+
+    it("says why X cannot swap onto a transparent foreground", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.resetBrushColors();
+
+      press("x");
+
+      expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+      expect(store.getState().message).toMatch(/Cannot swap/);
+    });
+
+    it("types X and D in the Type tool", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      press("x");
+      press("d");
+
+      expect(layerCharAt(0, 0)).toBe("x");
+      expect(layerCharAt(1, 0)).toBe("d");
     });
 
     it("types the letter instead while the Type tool is active", () => {

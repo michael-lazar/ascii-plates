@@ -86,6 +86,10 @@ export function bindingLabel(binding: string, maxGraphemes = 3): string {
  * The built-in sets, as the themes are built in: always there, never
  * stored, with fixed ids so a choice of one survives a restart.
  *
+ * F11 holds the character each set can best spare, since the system
+ * often has that key first: Show Desktop on a Mac, Full Screen on
+ * Windows and Linux. It can still be clicked on the bar.
+ *
  * They can be rebound all the same. What is stored then is only the
  * edited bindings, by the set's id (see `HotkeyEdits`), and the set reads
  * as modified until it is put back.
@@ -94,7 +98,7 @@ export const HOTKEY_SETS: readonly HotkeySet[] = [
   {
     id: "box-drawing",
     name: "Box Drawing",
-    bindings: ["─", "│", "┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "┼", "╌"],
+    bindings: ["─", "│", "┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "╌", "┼"],
   },
   {
     id: "blocks",

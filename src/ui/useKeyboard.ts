@@ -8,6 +8,7 @@
  */
 
 import { useEffect } from "react";
+import { COLOR_INHERIT } from "@/core/colors";
 import { hotkeyIndex } from "@/core/hotkeys";
 import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
@@ -78,6 +79,18 @@ function removeFromSpline(store: EditorStore): void {
   else store.deleteSplinePoint(target.id, point);
 }
 
+/**
+ * Where Cmd and an arrow take the cursor: the row's ends across, and down
+ * the plate to the start of the first row or the end of the last.
+ */
+function jumpCursor(store: EditorStore, key: string): void {
+  const { cursor, plate } = store.getState();
+  if (key === "ArrowLeft") store.setCursor(0, cursor.y);
+  else if (key === "ArrowRight") store.setCursor(plate.width - 1, cursor.y);
+  else if (key === "ArrowUp") store.setCursor(0, 0);
+  else store.setCursor(plate.width - 1, plate.height - 1);
+}
+
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -99,7 +112,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         }
 
         // Before the clipboard: Cmd+X cuts, and only with Shift is it
-        // strikethrough.
+        // strikethrough. Cmd+V pastes, and nothing is on V with Shift,
+        // which every other program spends on a paste of some kind.
         const style = STYLES.find((def) => def.key === key && def.shift === event.shiftKey);
         if (style) {
           event.preventDefault();
@@ -148,11 +162,19 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             return;
           case "n":
             event.preventDefault();
-            actions.newDocument();
+            if (event.shiftKey) store.addLayer();
+            else actions.newDocument();
             return;
+          // Merge Down where Photoshop, Krita and Aseprite all have it, and
+          // export beside it on Shift, where Figma has it.
           case "e":
             event.preventDefault();
-            actions.exportPng();
+            if (event.shiftKey) actions.exportPng();
+            else store.mergeLayerDown(state.plate.activeLayerId);
+            return;
+          case "j":
+            event.preventDefault();
+            store.duplicateLayer(state.plate.activeLayerId);
             return;
           case "=":
           case "+":
@@ -195,6 +217,26 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             store.moveLayer(id, key === "]" ? index + 1 : index - 1);
             return;
           }
+          // The ends of the plate, as the ends of a document are in a Mac
+          // text field. Home and End have no key of their own on a Mac
+          // laptop, so the row's ends are here too.
+          case "arrowleft":
+          case "arrowright":
+          case "arrowup":
+          case "arrowdown":
+            if (!event.metaKey) return;
+            event.preventDefault();
+            jumpCursor(store, event.key);
+            return;
+          // And as they are everywhere else, with Ctrl.
+          case "home":
+            event.preventDefault();
+            store.setCursor(0, 0);
+            return;
+          case "end":
+            event.preventDefault();
+            store.setCursor(state.plate.width - 1, state.plate.height - 1);
+            return;
           default:
             return;
         }
@@ -249,10 +291,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
         case "Backspace":
           event.preventDefault();
-          // Under the Spline tool this is the delete key, because on a
-          // Mac it is the one so labelled. Everywhere else it is still
-          // the key that erases a cell and steps back.
+          // This is the delete key, because on a Mac it is the one so
+          // labelled: under the Spline tool it removes what is selected
+          // there, and with cells selected it clears them, as Delete does.
+          // Otherwise it is still the key that erases a cell and steps back.
           if (state.tool === "spline") removeFromSpline(store);
+          else if (state.selection) store.deleteSelection();
           else store.backspace();
           return;
 
@@ -274,6 +318,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         case "ArrowDown": {
           event.preventDefault();
           const [dx, dy] = ARROWS[event.key]!;
+          // A lifted block goes with them, a cell at a time, the way the
+          // move tool nudges in every other editor.
+          if (state.floating) {
+            store.nudgeFloating(dx, dy);
+            return;
+          }
           // Under the Reference tool the arrows carry the picture: a cell
           // at a time, or a tenth of one with Alt for the last nudge into
           // line. Everywhere else they move the cursor, as they always have.
@@ -303,13 +353,29 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
       if (!isTypedCharacter(event)) return;
 
-      // A bare letter also picks a tool, and the brackets step the nib --
-      // but only while a non-typing tool is active: once the Type tool is in
-      // use every key is a character, brackets included.
+      // A bare letter also picks a tool, the brackets step the nib, and X
+      // and D swap and reset the colours as they do in every paint program
+      // -- but only while a non-typing tool is active: once the Type tool
+      // is in use every key is a character, brackets included.
       if (state.tool !== "type") {
         if (event.key === "[" || event.key === "]") {
           event.preventDefault();
           store.stepNib(event.key === "[" ? -1 : 1);
+          return;
+        }
+        const letter = event.key.toLowerCase();
+        if (letter === "x") {
+          event.preventDefault();
+          // Said, because the key cannot be greyed out the way the
+          // Colors panel's Swap is.
+          if (state.brush.bg === COLOR_INHERIT) {
+            store.setMessage("Cannot swap, because the foreground cannot be transparent");
+          } else store.swapBrushColors();
+          return;
+        }
+        if (letter === "d") {
+          event.preventDefault();
+          store.resetBrushColors();
           return;
         }
         const tool = TOOLS.find((t) => t.key === event.key.toLowerCase());
