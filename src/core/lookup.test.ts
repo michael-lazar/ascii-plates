@@ -10,13 +10,16 @@ import {
   type GlyphTemplate,
   GRID_SCALE,
   histogram,
+  LEVELS,
   oklab,
+  packLevels,
   prepare,
   rankByColor,
   rankByShade,
   rankByShape,
   SHAPE_SIDE,
   shadeScale,
+  unpackLevels,
 } from "@/core/lookup";
 
 /** A cell bitmap with the given columns and rows inked. */
@@ -27,7 +30,7 @@ function cellBits(
 ): Uint8Array {
   const bits = new Uint8Array(columns * CELL_ROWS);
   for (let y = 0; y < CELL_ROWS; y++) {
-    for (let x = 0; x < columns; x++) bits[y * columns + x] = ink(x, y) ? 1 : 0;
+    for (let x = 0; x < columns; x++) bits[y * columns + x] = ink(x, y) ? LEVELS : 0;
   }
   return bits;
 }
@@ -35,7 +38,7 @@ function cellBits(
 function squareBits(ink: (x: number, y: number) => boolean): Uint8Array {
   const bits = new Uint8Array(SHAPE_SIDE * SHAPE_SIDE);
   for (let y = 0; y < SHAPE_SIDE; y++) {
-    for (let x = 0; x < SHAPE_SIDE; x++) bits[y * SHAPE_SIDE + x] = ink(x, y) ? 1 : 0;
+    for (let x = 0; x < SHAPE_SIDE; x++) bits[y * SHAPE_SIDE + x] = ink(x, y) ? LEVELS : 0;
   }
   return bits;
 }
@@ -59,13 +62,13 @@ const rightBar = (x: number) => x >= CELL_COLUMNS - 3;
 const fullSquare = () => true;
 
 describe("downsample", () => {
-  it("keeps the blocks more than a fifth covered", () => {
+  it("keeps how much of each block is covered, as a level", () => {
     const width = GRID_SCALE * 2;
     const height = GRID_SCALE;
     const alpha = new Uint8Array(width * height);
     for (let y = 0; y < height; y++)
       for (let x = 0; x < GRID_SCALE; x++) alpha[y * width + x] = 255;
-    expect([...downsample(alpha, width, height)]).toEqual([1, 0]);
+    expect([...downsample(alpha, width, height)]).toEqual([LEVELS, 0]);
   });
 });
 
@@ -77,16 +80,53 @@ describe("distanceMap", () => {
 });
 
 describe("chamfer", () => {
-  it("is zero for the same mark and grows with the distance between marks", () => {
+  it("grows with the distance between marks", () => {
     const a = frameOf(cellBits(1, leftBar), CELL_COLUMNS, CELL_ROWS);
     const b = frameOf(cellBits(1, rightBar), CELL_COLUMNS, CELL_ROWS);
-    expect(chamfer(a, a, CELL_ROWS)).toBe(0);
-    expect(chamfer(a, b, CELL_ROWS)).toBeGreaterThan(0.3);
+    expect(chamfer(a, b)).toBeGreaterThan(chamfer(a, a) + 0.3);
   });
 
   it("is infinite when either side has no ink", () => {
     const a = frameOf(cellBits(1, leftBar), CELL_COLUMNS, CELL_ROWS);
-    expect(chamfer(a, null, CELL_ROWS)).toBe(Number.POSITIVE_INFINITY);
+    expect(chamfer(a, null)).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe("direction", () => {
+  // A crossbar sits where an upright crosses it, so the plain distance
+  // between them is small; running the other way is what makes them apart.
+  const upright = squareBits((x) => Math.abs(x - 16) <= 1);
+  const crossbar = squareBits((_x, y) => Math.abs(y - 16) <= 1);
+
+  /** The chamfer distance without direction, for comparison. */
+  function plain(a: ReturnType<typeof frameOf>, b: ReturnType<typeof frameOf>): number {
+    if (!a || !b) return Number.POSITIVE_INFINITY;
+    const mean = (x: NonNullable<typeof a>, y: NonNullable<typeof a>) =>
+      [...x.ink].reduce((sum, i) => sum + y.dist[i]!, 0) / x.ink.length / 3;
+    return (mean(a, b) + mean(b, a)) / 2 / a.height;
+  }
+
+  it("charges for a stroke running another way", () => {
+    const a = frameOf(upright, SHAPE_SIDE, SHAPE_SIDE);
+    const b = frameOf(crossbar, SHAPE_SIDE, SHAPE_SIDE);
+    expect(chamfer(a, b)).toBeGreaterThan(plain(a, b) + 0.05);
+    expect(chamfer(a, a)).toBeLessThan(chamfer(a, b));
+  });
+
+  it("reads the inside of a fill as running no way", () => {
+    const fill = frameOf(
+      squareBits(() => true),
+      SHAPE_SIDE,
+      SHAPE_SIDE,
+    );
+    expect(fill?.heading.some((h) => h === 255)).toBe(true);
+  });
+});
+
+describe("packLevels", () => {
+  it("keeps every level through a round trip", () => {
+    const levels = Uint8Array.from({ length: 31 }, (_, i) => i % 16);
+    expect([...unpackLevels(packLevels(levels), levels.length)]).toEqual([...levels]);
   });
 });
 

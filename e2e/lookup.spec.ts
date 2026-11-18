@@ -52,6 +52,74 @@ test("opens from the picker and finds characters by shade and by shape", async (
   await expect(page.locator(".lookup-hit")).toHaveCount(0);
 });
 
+/**
+ * Sketches from the benchmark the shape search was tuned against, drawn on
+ * the pad as fractions of its one cell, and a character each should find
+ * in the first row of results. The up arrow is the one plain chamfer
+ * distance got wrong, finding the daggers first.
+ */
+const SKETCHES: Array<{ name: string; find: string; strokes: Array<Array<[number, number]>> }> = [
+  {
+    name: "an up arrow",
+    find: "↑",
+    strokes: [
+      [
+        [0.5, 0.82],
+        [0.5, 0.2],
+      ],
+      [
+        [0.22, 0.42],
+        [0.5, 0.18],
+        [0.78, 0.42],
+      ],
+    ],
+  },
+  {
+    name: "a corner",
+    find: "┌",
+    strokes: [
+      [
+        [1, 0.5],
+        [0.5, 0.5],
+        [0.5, 1],
+      ],
+    ],
+  },
+  {
+    name: "a scribbled lower half",
+    find: "▄",
+    strokes: [
+      Array.from(
+        { length: 11 },
+        (_, i) => [i % 2 ? 0.95 : 0.05, 0.55 + (0.42 * i) / 10] as [number, number],
+      ),
+    ],
+  },
+];
+
+for (const sketch of SKETCHES) {
+  test(`finds ${sketch.find} for ${sketch.name}`, async () => {
+    const page = instance.window;
+    await page.getByRole("button", { name: "Character lookup" }).click();
+    const lookup = page.getByRole("region", { name: "Character Lookup" });
+    const pad = (await lookup.getByLabel("Drawing pad").boundingBox())!;
+    // The pad's cell: as tall as the pad, half as wide, in its middle.
+    const cell = { x: pad.x + (pad.width - pad.height / 2) / 2, width: pad.height / 2 };
+    const at = ([x, y]: [number, number]) =>
+      [cell.x + x * cell.width, pad.y + y * pad.height] as const;
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      for (const stroke of sketch.strokes) {
+        await page.mouse.move(...at(stroke[0]!));
+        await page.mouse.down();
+        for (const point of stroke.slice(1)) await page.mouse.move(...at(point), { steps: 4 });
+        await page.mouse.up();
+      }
+      expect((await results()).slice(0, 8)).toContain(sketch.find);
+    }).toPass({ timeout: 60_000 });
+  });
+}
+
 test("is a View menu switch, and Color is wide only", async () => {
   const page = instance.window;
   await sendMenuCommand(instance.app, "toggleLookup");

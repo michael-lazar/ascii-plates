@@ -22,8 +22,24 @@ pending, so nothing here needs reading before picking something up.
   red alone let red emoji through. Prior art was Shapecatcher (shape
   contexts against printed glyphs) and Detexify (strokes against
   handwritten samples); printed glyphs won, since the catalog is drawn in
-  the user's own fonts and no handwriting set covers it. Shape matching is
-  untuned: a drawn up arrow finds the daggers before `↑`.
+  the user's own fonts and no handwriting set covers it.
+- **Tuning Character Lookup's shape search.** Plain chamfer distance found
+  the daggers for a drawn up arrow: a crossbar sits about where an
+  arrowhead's diagonals do. Tuned against a benchmark of forty hand-drawn
+  sketches, each redrawn four ways, and a hundred and fifty catalog glyphs
+  traced and redrawn, scored on the real templates. What helped: counting
+  a mark near only if it runs the same way, in four directions read from
+  the edges of gray (not black and white) templates, with the inside of a
+  fill running no way so scribbled blocks still find blocks; and weighting
+  the cropped shape over the position in the cell, 7 to 3. What did not:
+  pen width, grid size, a smaller cropped frame, truncating far distances,
+  and weighting one direction of the distance over the other. Redrawing
+  glyphs along their skeletons with the sketch's pen scored best on the
+  traced set and worst on the hand-drawn one, which is the honest test of
+  the two. The right character first went from 63% of sketches to 78%,
+  into the first row of eight from 93% to 98%. A search takes about 80 ms,
+  and the frames it compares are worked out in the worker at every launch,
+  being too big to keep.
 - **A generated wide-character table.** The hand-kept table stopped short
   of Unicode 16, so the emoji added since were laid out one cell wide and
   drawn two. `npm run generate:wide` now writes it from

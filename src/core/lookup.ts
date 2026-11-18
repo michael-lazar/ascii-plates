@@ -12,14 +12,25 @@
  * drawing and block characters this editor is mostly used for differ
  * from one another by little else. Cropped to its ink and fitted to a
  * square, it does not, so a small letter drawn anywhere still finds its
- * letter. The score is the mean of the two.
+ * letter. The cropped comparison counts for more of the score, since
+ * nobody draws a character exactly where its font puts it.
  *
  * Both comparisons are a symmetric chamfer distance: how far, on average,
  * each inked cell of one bitmap is from the nearest inked cell of the
- * other, both ways round. It does not care about stroke order or
- * direction, forgives a wobbly line, and needs no training data, which a
- * catalog of nine thousand characters drawn in the user's own fonts could
- * never have.
+ * other, both ways round. It does not care about stroke order, forgives a
+ * wobbly line, and needs no training data, which a catalog of nine
+ * thousand characters drawn in the user's own fonts could never have.
+ *
+ * It does care which way a stroke runs. Plain chamfer distance found the
+ * daggers for a drawn up arrow, because a crossbar sits about where an
+ * arrowhead's two diagonals do; a mark only counts as near one running
+ * the same way, or pays for the turn. The inside of a fill runs no way at
+ * all, and is compared plainly, so a scribbled block still finds blocks.
+ *
+ * The settings were tuned against a benchmark of forty hand-drawn
+ * sketches, each redrawn four ways, and a hundred and fifty glyphs traced
+ * and redrawn: the right character first went from 63% to 78% of the
+ * sketches, and into the first eight from 93% to 98%.
  */
 
 /** How many render pixels make one cell of a comparison grid, each way. */
@@ -42,6 +53,24 @@ export const RENDER_HEIGHT = CELL_ROWS * GRID_SCALE;
 /** Alpha above which a pixel counts as ink. */
 export const INK = 128;
 
+/** A grid cell's coverage is kept as one of sixteen levels, 0 to this. */
+export const LEVELS = 15;
+
+/** The level from which a grid cell counts as ink: about a fifth covered. */
+const INK_LEVEL = 3;
+
+/** How many directions a stroke is sorted into. */
+const DIRECTIONS = 4;
+
+/** What turning a stroke a right angle costs, as a share of the frame's height. */
+const TURN_COST = 0.1;
+
+/** Below this much edge, a cell is the inside of a fill and runs no way. */
+const EDGE = 0.5;
+
+/** How much of a shape's score is where it sits in the cell; the rest is its shape cropped. */
+const IN_CELL_WEIGHT = 0.3;
+
 /** How close in OKLab a glyph's color has to be to the one asked for to count. */
 export const COLOR_TOLERANCE = 0.1;
 
@@ -51,9 +80,11 @@ const MEDIAN_SHADE_AT = 0.4;
 /**
  * One character, measured: what is kept between launches.
  *
- * The bitmaps are one byte per grid cell, 0 or 1. The distance maps the
- * scoring needs are derived from them when the index is loaded, which is
- * quicker than reading them back would be.
+ * The bitmaps are one byte per grid cell, its coverage from 0 to
+ * `LEVELS`: gray rather than black and white, because which way a stroke
+ * runs is read from its edges. The distance maps the scoring needs are
+ * derived from them when the index is loaded, which is quicker than
+ * reading them back would be.
  */
 export interface GlyphTemplate {
   char: string;
@@ -73,11 +104,22 @@ export interface GlyphTemplate {
   hist: Float32Array | null;
 }
 
-/** A bitmap ready to be compared: where its ink is, and how far everything is from it. */
+/** A bitmap ready to be compared: where its ink is, which way it runs, and how far everything is from it. */
 export interface Frame {
   ink: Uint16Array;
+  /**
+   * Which way the stroke runs at each inked cell, as one of `HEADINGS`
+   * steps round half a turn, or `NO_HEADING` inside a fill. A byte rather
+   * than an angle, so what turning costs is looked up rather than worked
+   * out for every cell of every glyph on every search.
+   */
+  heading: Uint8Array;
   /** Distance to the nearest ink, in thirds of a grid cell, clamped to a byte. */
   dist: Uint8Array;
+  /** The same, to the nearest ink running each of `DIRECTIONS` ways, fill counting as every way. */
+  ways: Uint8Array[];
+  /** The frame's height, in grid cells. */
+  height: number;
 }
 
 /** A template with its frames worked out, as the scoring takes it. */
@@ -103,15 +145,15 @@ export function alphaOf(rgba: Uint8ClampedArray): Uint8Array {
 }
 
 /**
- * Average alpha over `GRID_SCALE`-square blocks, and keep the blocks that
- * are more than a fifth covered. Coarse on purpose: the comparison is of
- * where marks are, not of how they are antialiased.
+ * Average alpha over `GRID_SCALE`-square blocks, as one of sixteen levels.
+ * Coarse on purpose: the comparison is of where marks are and which way
+ * they run, not of how they are antialiased.
  */
 export function downsample(alpha: Uint8Array, width: number, height: number): Uint8Array {
   const columns = width / GRID_SCALE;
   const rows = height / GRID_SCALE;
   const out = new Uint8Array(columns * rows);
-  const threshold = 48 * GRID_SCALE * GRID_SCALE;
+  const full = 255 * GRID_SCALE * GRID_SCALE;
   for (let gy = 0; gy < rows; gy++) {
     for (let gx = 0; gx < columns; gx++) {
       let sum = 0;
@@ -119,7 +161,7 @@ export function downsample(alpha: Uint8Array, width: number, height: number): Ui
         const row = (gy * GRID_SCALE + y) * width + gx * GRID_SCALE;
         for (let x = 0; x < GRID_SCALE; x++) sum += alpha[row + x]!;
       }
-      out[gy * columns + gx] = sum > threshold ? 1 : 0;
+      out[gy * columns + gx] = Math.round((sum / full) * LEVELS);
     }
   }
   return out;
@@ -185,37 +227,160 @@ export function distanceMap(bits: Uint8Array, width: number, height: number): Ui
   return Uint8Array.from(d, (v) => Math.min(255, v));
 }
 
-/** A bitmap as a frame, or null when it has no ink to compare. */
-export function frameOf(bits: Uint8Array | null, width: number, height: number): Frame | null {
-  if (!bits) return null;
-  const ink: number[] = [];
-  for (let i = 0; i < bits.length; i++) if (bits[i]) ink.push(i);
-  return ink.length === 0
-    ? null
-    : { ink: Uint16Array.from(ink), dist: distanceMap(bits, width, height) };
-}
-
-/** Symmetric mean chamfer distance between two frames, as a share of the frame's height. */
-export function chamfer(a: Frame | null, b: Frame | null, height: number): number {
-  if (!a || !b) return Number.POSITIVE_INFINITY;
-  let ab = 0;
-  let ba = 0;
-  for (const i of a.ink) ab += b.dist[i]!;
-  for (const i of b.ink) ba += a.dist[i]!;
-  return (ab / a.ink.length + ba / b.ink.length) / 6 / height;
-}
-
-/** A bitmap of 0s and 1s, eight to a byte, for keeping. */
-export function packBits(bits: Uint8Array): Uint8Array {
-  const out = new Uint8Array(Math.ceil(bits.length / 8));
-  for (let i = 0; i < bits.length; i++) if (bits[i]) out[i >> 3]! |= 1 << (i & 7);
+/**
+ * Which way the stroke runs at every cell, 0 to pi, read from the
+ * structure tensor of its edges over the cell and its neighbours; NaN
+ * where there is too little edge to say, which is the inside of a fill.
+ */
+function directions(levels: Uint8Array, width: number, height: number): Float32Array {
+  const at = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= width || y >= height ? 0 : levels[y * width + x]! / LEVELS;
+  const gx = new Float32Array(width * height);
+  const gy = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      gx[i] =
+        at(x + 1, y - 1) +
+        2 * at(x + 1, y) +
+        at(x + 1, y + 1) -
+        at(x - 1, y - 1) -
+        2 * at(x - 1, y) -
+        at(x - 1, y + 1);
+      gy[i] =
+        at(x - 1, y + 1) +
+        2 * at(x, y + 1) +
+        at(x + 1, y + 1) -
+        at(x - 1, y - 1) -
+        2 * at(x, y - 1) -
+        at(x + 1, y - 1);
+    }
+  }
+  const out = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let xx = 0;
+      let yy = 0;
+      let xy = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const X = x + dx;
+          const Y = y + dy;
+          if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+          const a = gx[Y * width + X]!;
+          const b = gy[Y * width + X]!;
+          xx += a * a;
+          yy += b * b;
+          xy += a * b;
+        }
+      }
+      if (xx + yy < EDGE) {
+        out[y * width + x] = Number.NaN;
+        continue;
+      }
+      // The edges face across the stroke; the stroke runs at right angles to them.
+      const across = 0.5 * Math.atan2(2 * xy, xx - yy);
+      out[y * width + x] = (((across + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
+    }
+  }
   return out;
 }
 
-/** `packBits` undone, for a bitmap of `length` cells. */
-export function unpackBits(packed: Uint8Array, length: number): Uint8Array {
+/** How far apart two directions are, 0 to 1 for none to a right angle. */
+function turnBetween(a: number, b: number): number {
+  const d = Math.abs(a - b) % Math.PI;
+  return Math.min(d, Math.PI - d) / (Math.PI / 2);
+}
+
+/** The steps a stroke's direction is kept in, round half a turn. */
+const HEADINGS = 64;
+const NO_HEADING = 255;
+
+function headingOf(angle: number): number {
+  return Number.isNaN(angle) ? NO_HEADING : Math.round((angle / Math.PI) * HEADINGS) % HEADINGS;
+}
+
+/** What turning from each heading to each of the `DIRECTIONS` costs, 0 to 1. */
+const TURNS = Float32Array.from({ length: HEADINGS * DIRECTIONS }, (_, i) =>
+  turnBetween(
+    (Math.floor(i / DIRECTIONS) * Math.PI) / HEADINGS,
+    ((i % DIRECTIONS) * Math.PI) / DIRECTIONS,
+  ),
+);
+
+/** A bitmap of levels as a frame, or null when it has no ink to compare. */
+export function frameOf(levels: Uint8Array | null, width: number, height: number): Frame | null {
+  if (!levels) return null;
+  const mask = new Uint8Array(levels.length);
+  const ink: number[] = [];
+  for (let i = 0; i < levels.length; i++) {
+    if (levels[i]! < INK_LEVEL) continue;
+    mask[i] = 1;
+    ink.push(i);
+  }
+  if (ink.length === 0) return null;
+  const all = directions(levels, width, height);
+  const heading = Uint8Array.from(ink, (i) => headingOf(all[i]!));
+  const ways: Uint8Array[] = [];
+  for (let k = 0; k < DIRECTIONS; k++) {
+    const way = (k * Math.PI) / DIRECTIONS;
+    const runs = new Uint8Array(levels.length);
+    ink.forEach((i) => {
+      const t = all[i]!;
+      if (Number.isNaN(t) || turnBetween(t, way) <= 1 / DIRECTIONS + 1e-6) runs[i] = 1;
+    });
+    ways.push(distanceMap(runs, width, height));
+  }
+  return {
+    ink: Uint16Array.from(ink),
+    heading,
+    dist: distanceMap(mask, width, height),
+    ways,
+    height,
+  };
+}
+
+/** How far, on average, `a`'s ink is from `b`'s running the same way, in grid cells. */
+function directed(a: Frame, b: Frame): number {
+  // In the distance maps' own thirds of a cell.
+  const cost = TURN_COST * a.height * 3;
+  const ways = b.ways;
+  let sum = 0;
+  for (let j = 0; j < a.ink.length; j++) {
+    const i = a.ink[j]!;
+    const h = a.heading[j]!;
+    if (h === NO_HEADING) {
+      sum += b.dist[i]!;
+      continue;
+    }
+    let best = b.dist[i]! + cost;
+    const row = h * DIRECTIONS;
+    for (let k = 0; k < DIRECTIONS; k++) {
+      const v = ways[k]![i]! + cost * TURNS[row + k]!;
+      if (v < best) best = v;
+    }
+    sum += best;
+  }
+  return sum / a.ink.length / 3;
+}
+
+/** Symmetric mean chamfer distance between two frames, by direction, as a share of the frame's height. */
+export function chamfer(a: Frame | null, b: Frame | null): number {
+  if (!a || !b) return Number.POSITIVE_INFINITY;
+  return (directed(a, b) + directed(b, a)) / 2 / a.height;
+}
+
+/** A bitmap of levels, two to a byte, for keeping. */
+export function packLevels(levels: Uint8Array): Uint8Array {
+  const out = new Uint8Array(Math.ceil(levels.length / 2));
+  for (let i = 0; i < levels.length; i++) out[i >> 1]! |= (levels[i]! & 15) << ((i & 1) * 4);
+  return out;
+}
+
+/** `packLevels` undone, for a bitmap of `length` cells. */
+export function unpackLevels(packed: Uint8Array, length: number): Uint8Array {
   const out = new Uint8Array(length);
-  for (let i = 0; i < length; i++) out[i] = (packed[i >> 3]! >> (i & 7)) & 1;
+  for (let i = 0; i < length; i++) out[i] = (packed[i >> 1]! >> ((i & 1) * 4)) & 15;
   return out;
 }
 
@@ -411,9 +576,9 @@ export function rankByShape(
   const scored = [];
   for (const glyph of glyphs) {
     if (glyph.width !== query.width) continue;
-    const inCell = chamfer(query.cell, glyph.cellFrame, CELL_ROWS);
-    const cropped = chamfer(query.shape, glyph.shapeFrame, SHAPE_SIDE);
-    scored.push({ glyph, score: (inCell + cropped) / 2 });
+    const inCell = chamfer(query.cell, glyph.cellFrame);
+    const cropped = chamfer(query.shape, glyph.shapeFrame);
+    scored.push({ glyph, score: IN_CELL_WEIGHT * inCell + (1 - IN_CELL_WEIGHT) * cropped });
   }
   return best(scored, limit);
 }

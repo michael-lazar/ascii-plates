@@ -60,8 +60,10 @@ export const documentSurface: MakeSurface = (width, height) => {
  * where `measureCell` puts it.
  */
 const FONT_SIZE = RENDER_HEIGHT / 1.2;
-const BASELINE = RENDER_HEIGHT / 2 + FONT_SIZE * 0.35;
-const FONT = `${FONT_SIZE}px ${cssFamily(DEFAULT_FAMILY)}`;
+export const GLYPH_BASELINE = RENDER_HEIGHT / 2 + FONT_SIZE * 0.35;
+export const GLYPH_FONT = `${FONT_SIZE}px ${cssFamily(DEFAULT_FAMILY)}`;
+const BASELINE = GLYPH_BASELINE;
+const FONT = GLYPH_FONT;
 
 /**
  * Wider than this many cells and a character is a sequence the fonts do
