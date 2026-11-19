@@ -499,13 +499,13 @@ export function ToolOptions(): React.ReactElement {
             type="button"
             className="tool-options-toggle"
             aria-pressed={parts.flags[channel]}
-            aria-label={CHANNEL_NAMES[channel]}
             title={`${parts.verb} ${CHANNEL_NOUNS[channel]}`}
             onClick={() => {
               parts.set(store, { [channel]: !parts.flags[channel] });
             }}
           >
             {CHANNEL_ICON[channel]}
+            {CHANNEL_NAMES[channel]}
           </button>
         ))}
       </fieldset>,

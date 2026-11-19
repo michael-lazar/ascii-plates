@@ -503,23 +503,23 @@ body {
 }
 
 /*
- * A part of a cell, on or off: a raised button with the part drawn on it,
- * latched with the checker while it is on. Separate buttons, because any
- * of them can be on at once.
+ * A part of a cell, on or off: a raised button with the part drawn on it
+ * and named beside it, latched with the checker while it is on. Separate
+ * buttons, because any of them can be on at once.
  */
 .tool-options-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
+  gap: 4px;
   height: var(--control-height);
   min-height: 0;
-  padding: 0;
+  padding: 0 7px 0 4px;
 }
 
 .tool-options-toggle[aria-pressed="true"],
 .tool-options-toggle:active:not(:disabled) {
-  padding: 1px 0 0 1px;
+  padding: 1px 6px 0 5px;
 }
 
 .tool-options-toggle[aria-pressed="true"] {

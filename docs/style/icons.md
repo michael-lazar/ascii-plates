@@ -310,6 +310,9 @@ tool column, and Box is a ring of cells with nothing inside it.
 The glyph is a hash because the letterform is spent on Type and the style
 switches, and a hash is as much the stuff of ASCII art as any letter.
 
+Each toggle is named beside its drawing, _Char_, _Fg_ and _Bg_, as every
+choice on the options bar is: the drawings alone had to be learned.
+
 They were picked from eight sets. The word processor's idiom (a colored
 bar under the glyph for the foreground, a highlight block behind it for
 the background) came close, but it leans on red and yellow where these

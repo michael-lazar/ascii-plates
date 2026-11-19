@@ -63,7 +63,7 @@ describe("ToolOptions", () => {
       const names = () =>
         writes()
           .getAllByRole("button")
-          .map((b) => b.getAttribute("aria-label"));
+          .map((b) => b.textContent);
 
       store.setTool("brush");
       expect(names()).toEqual(["Char", "Fg", "Bg"]);
@@ -83,11 +83,11 @@ describe("ToolOptions", () => {
       }
     });
 
-    it("draws each part rather than naming it, and says what it does in the tooltip", () => {
+    it("draws each part and names it, and says what it does in the tooltip", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("brush");
       for (const button of writes().getAllByRole("button")) {
-        expect(button.textContent).toBe("");
+        expect(button.textContent).not.toBe("");
         expect(button.querySelector("svg")).not.toBeNull();
       }
       expect(writes().getByRole("button", { name: "Bg" })).toHaveAttribute(
