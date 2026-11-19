@@ -196,7 +196,7 @@ test("reads a kept index back, and builds it again once cleared", async () => {
   const phases = await page.evaluate(() => (window as unknown as { phases: string[] }).phases);
   expect(phases).not.toContain("building");
 
-  await sendMenuCommand(instance.app, "clearLookupIndex");
+  await sendMenuCommand(instance.app, "clearCachedData");
   await expect(page.locator(".lookup-status")).toContainText("Indexing characters", {
     timeout: 30_000,
   });

@@ -4,6 +4,7 @@ import { AboutDialog, APP_NAME } from "@/ui/AboutDialog";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
+import { followCacheClears } from "@/ui/caches";
 import {
   copyToSystem,
   exportPng,
@@ -102,6 +103,9 @@ export function App(): React.ReactElement {
       cancelled = true;
     };
   }, [store]);
+
+  // Cached data another window clears is cleared here too.
+  useEffect(() => followCacheClears(), []);
 
   useDesktopMenu(store, actions);
   useMenuState(store);

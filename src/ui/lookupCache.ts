@@ -11,7 +11,7 @@
 
 import type { IndexChunk } from "@/core/lookup";
 
-const DB_NAME = "ascii-plates.lookup";
+const DB_NAME = "ascii-plates.cache.lookup";
 const DB_STORE = "index";
 const DB_RECORD = "current";
 

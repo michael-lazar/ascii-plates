@@ -8,7 +8,7 @@
  * otherwise, which takes seconds: every character drawn and measured, in
  * a worker, the window showing how far along it is and searching what has
  * arrived so far. Built, it is kept, and is not built again until one of
- * those changes or it is cleared from the Help menu.
+ * those changes or the cached data is cleared from the Help menu.
  *
  * Each document window has its own copy in memory. A lock keeps two
  * windows opened together from building it twice: the second waits, then

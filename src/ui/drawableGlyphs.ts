@@ -19,7 +19,7 @@
 import { createGlyphProbe, type GlyphProbe } from "@/render/glyphs";
 import { DEFAULT_FAMILY } from "@/render/metrics";
 
-const STORAGE_KEY = "ascii-plates.undrawable.v1";
+const STORAGE_KEY = "ascii-plates.cache.undrawable.v1";
 
 /**
  * How long one slice of measuring may hold the main thread, in
@@ -179,6 +179,14 @@ class DrawableGlyphs {
   draws(char: string): boolean {
     if (this.chars.has(char)) return this.undrawable === null || !this.undrawable.has(char);
     return this.getProbe()?.draws(char) ?? true;
+  }
+
+  /** Forget what was measured, kept and in memory, and measure the same characters again. */
+  clear(): void {
+    const { key, chars } = this;
+    this.reset();
+    if (key) this.measure(key, [...chars]);
+    else this.emit();
   }
 
   /** Forget everything, for a test that installs a different machine. */

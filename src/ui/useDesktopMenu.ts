@@ -12,9 +12,9 @@ import { serializePlate } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
+import { clearCachedData } from "@/ui/caches";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
-import { lookupIndex } from "@/ui/lookupIndex";
 import type { MenuActions } from "@/ui/MenuBar";
 import type { MenuState } from "../../electron/menu";
 
@@ -323,8 +323,10 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     // help
     showAbout: actions.showAbout,
     showReferenceImages: () => bridge()?.showReferences(),
-    clearLookupIndex: () => {
-      void lookupIndex.clear();
+    clearCachedData: () => {
+      void clearCachedData().then(() => {
+        store.setMessage("Cleared cached data");
+      });
     },
   };
 }

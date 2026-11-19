@@ -20,6 +20,19 @@ renderer — it draws through a narrow `Canvas2D` interface, which is what lets
 the same code serve the screen and the PNG export, and lets the tests record
 draw calls without a browser.
 
+## Cached data
+
+What the app works out from the machine by itself and keeps between
+launches -- which characters the fonts draw, Character Lookup's index -- is
+cached data, and is kept apart from anything the user made or chose:
+
+- It is stored under an `ascii-plates.cache.` name, in local storage or
+  IndexedDB, so it can be told from documents and preferences at a glance.
+- It is listed in `src/ui/caches.ts`, with how to clear it, so Help ▸ Clear
+  Cached Data clears it in every open window. A new cache goes on that list.
+- Clearing it loses nothing but the time to work it out again, which the
+  app does when it next needs it, without a restart.
+
 ## Checks
 
 ```sh

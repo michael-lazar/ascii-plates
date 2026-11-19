@@ -26,9 +26,11 @@ pending, so nothing here needs reading before picking something up.
   takes 7.0 s, later opens 0.17 s, the index is 15.5 MB in memory and 10.5
   MB on disk, and a shape search takes a median of 17 ms, from 30–81 ms.
   The build tells undrawable characters itself, so it no longer waits on
-  the picker. Help ▸ Clear Character Lookup Index throws it away, for
-  troubleshooting; the e2e suite builds it once, for the lookup spec, and
-  copies the profile for each test.
+  the picker. Help ▸ Clear Cached Data throws it away, with every other
+  cache, for troubleshooting: caches are named `ascii-plates.cache.*` and
+  listed in `ui/caches`, and clearing one in a window clears it in all of
+  them; the e2e suite builds it once, for the lookup spec, and copies the
+  profile for each test.
 - **Character Lookup.** A window for finding a character by how it looks:
   by shape, drawn on a pad, or by color, for the characters with colors of
   their own. Each catalog character the machine can draw is drawn once

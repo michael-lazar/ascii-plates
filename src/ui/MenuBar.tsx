@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
 import { APP_NAME } from "@/ui/AboutDialog";
+import { clearCachedData } from "@/ui/caches";
 import { ACCEL, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { lookupIndex } from "@/ui/lookupIndex";
 
 export interface MenuActions {
   newDocument: () => void;
@@ -426,9 +426,11 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       name: "Help",
       items: [
         {
-          label: "Clear Character Lookup Index",
+          label: "Clear Cached Data",
           run: () => {
-            void lookupIndex.clear();
+            void clearCachedData().then(() => {
+              store.setMessage("Cleared cached data");
+            });
           },
         },
         { separator: true, label: "" },

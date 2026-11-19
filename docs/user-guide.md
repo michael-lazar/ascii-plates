@@ -206,9 +206,13 @@ first. Click one to load the brush, double-click to place it, as in the
 picker; hover one for its name. The first time it opens, it draws every
 character to learn their shapes, which takes a few seconds; the line at the
 foot of the window counts them, and the search covers those done so far.
-It keeps what it learned until the installed fonts change. Help ▸ Clear
-Character Lookup Index forgets it, to be learned again the next time the
-window is open.
+It keeps what it learned until the installed fonts change.
+
+**Help ▸ Clear Cached Data** forgets what the app has worked out about this
+machine and kept: which characters its fonts can draw, and Character
+Lookup's shapes. It is for when either has gone stale. Nothing you made or
+chose is touched, every open window lets go of its copy, and each is worked
+out again when next wanted.
 
 **Undo and Redo** name the step they would take, in the Edit menu --
 _Undo Paint_, _Redo Change theme_ -- and say in the status bar what they
