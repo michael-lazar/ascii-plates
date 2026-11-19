@@ -9,13 +9,10 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
-
 ## Parked
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
-- Search for a unicode character by drawing it.
 - Do a sweep over the web build
-- Work on app icon / .plate icon
-- Work on title
-- Default preferences - use frame, font, palette, etc.
+- Work on app icon / .plate icon / title / tagline / link to github / license
+- Add settings - use frame, font, palette, etc.
   - "defaults" versus app settings like cursor style
