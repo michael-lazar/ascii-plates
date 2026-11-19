@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
-import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASE_NOTES_URL } from "@/ui/brand";
+import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { ACCEL, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -429,7 +429,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       name: "Help",
       items: [
         { label: "Report an Issue", run: () => openLink(newIssueUrl()) },
-        { label: "Release Notes", run: () => openLink(RELEASE_NOTES_URL) },
+        { label: "Release Notes", run: () => openLink(RELEASES_URL) },
         { separator: true, label: "" },
         {
           label: "Clear Cached Data",

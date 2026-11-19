@@ -5,7 +5,7 @@ A Unicode art editor for plain text and ANSI.
 It is built around one kind of picture, the one it is named for: a **plate** in the sense of a 16th or 17th century engraving — a scene
 inside a ruled border, with a title above it and a caption below.
 
-It is not a general-purpose ASCII art editor. The constraints it holds to are
+It is not a general-purpose Unicode art editor. The constraints it holds to are
 the ones that kind of work actually has:
 
 - **A cell holds one grapheme, one foreground, one background.** True

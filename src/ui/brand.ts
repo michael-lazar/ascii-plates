@@ -19,8 +19,7 @@ export const APP_VERSION = version;
 export const REPO_URL = "https://github.com/michael-lazar/ascii-plates";
 /** The repository's address as shown, without the scheme. */
 export const REPO_LABEL = "github.com/michael-lazar/ascii-plates";
-/** What changed in each release, kept as a changelog in the repository. */
-export const RELEASE_NOTES_URL = `${REPO_URL}/blob/main/CHANGELOG.md`;
+export const RELEASES_URL = `${REPO_URL}/releases`;
 export const COPYRIGHT = "© 2026 Michael Lazar";
 export const LICENSE_NAME = "Human Software License 1.0.0";
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE.md`;

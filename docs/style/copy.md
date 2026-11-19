@@ -33,11 +33,11 @@ document that is open.
 | The border, the margin and the title and caption, as one feature | frame | border |
 | The ruled line around the art | border | frame, rule |
 | The space between the canvas edge and the border | margin | outside the border |
-| The craft | ASCII art | unicode art |
+| The craft | Unicode art | ASCII art, unicode art |
 
-The tagline is the one exception to the craft's name: _A Unicode art editor
-for plain text and ANSI_ is about what the program handles. The program's
-own name, and where each form of it goes, is in [brand.md](brand.md).
+Unicode, capitalized, since the app draws emoji and CJK as well as ASCII.
+The program's own name keeps _Ascii_, and where each form of it goes is in
+[brand.md](brand.md).
 
 Use the name the control itself shows. If a button says _Reference
 image_, its tooltip and its status messages say reference image too. A

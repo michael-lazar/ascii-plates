@@ -31,9 +31,8 @@ without leaving settings behind.
 > A Unicode art editor for plain text and ANSI.
 
 Under the name in About, the README and the GitHub description, and as the
-package description. It says Unicode where the rest of the copy says ASCII
-art for the craft: the tagline is about what the program handles, emoji and
-CJK included, and the craft's name is what people search for.
+package description. Unicode art is the craft's name throughout the copy,
+since the program draws emoji and CJK as well as ASCII.
 
 ## The icons
 
@@ -58,5 +57,6 @@ canvas in Chrome rather than scaling one master; the drawing is
 
 Help carries _Report an Issue_, which opens a new GitHub issue with the
 version and the platform already filled in, and _Release Notes_, which
-opens [CHANGELOG.md](../../CHANGELOG.md). About links the repository and
+opens the releases page on GitHub. What changed is also kept in
+[CHANGELOG.md](../../CHANGELOG.md). About links the repository and
 the license (Human Software License 1.0.0).

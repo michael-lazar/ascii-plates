@@ -18,8 +18,9 @@ pending, so nothing here needs reading before picking something up.
   .plate file has an icon of its own, a page carrying the mark, and the web
   build takes the AA mark of ascii.mozz.us, where it is hosted, in navy.
   Help gained _Report an Issue_, which opens a GitHub issue with the
-  version filled in, and _Release Notes_, which opens the new
-  CHANGELOG.md; About gained the repository and the license. A _View
+  version filled in, and _Release Notes_, which opens the GitHub releases page; a
+  CHANGELOG.md was started beside it. About gained the repository and the
+  license. The copy guide now calls the craft Unicode art. A _View
   Source_ item was left out as one link too many beside About's. The
   choices came from a round of mock-ups compared side by side, and are
   written up in [style/brand.md](style/brand.md).

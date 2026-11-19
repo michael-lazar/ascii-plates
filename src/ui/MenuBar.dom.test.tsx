@@ -409,7 +409,7 @@ describe("MenuBar", () => {
     open.mockRestore();
   });
 
-  it("opens the changelog as the release notes, from Help", async () => {
+  it("opens the releases page, from Help", async () => {
     const { user } = setup();
     const open = vi.spyOn(window, "open").mockReturnValue(null);
 
@@ -417,7 +417,7 @@ describe("MenuBar", () => {
     await user.click(item("Release Notes"));
 
     expect(open).toHaveBeenCalledWith(
-      "https://github.com/michael-lazar/ascii-plates/blob/main/CHANGELOG.md",
+      "https://github.com/michael-lazar/ascii-plates/releases",
       "_blank",
       "noopener",
     );

@@ -211,7 +211,7 @@ It keeps what it learned until the installed fonts change.
 
 **Help ▸ Report an Issue** opens a new issue on GitHub in the browser,
 with the version and the platform already filled in; **Help ▸ Release
-Notes** opens the changelog.
+Notes** opens the releases page.
 
 **Help ▸ Clear Cached Data** forgets what the app has worked out about this
 machine and kept: which characters its fonts can draw, and Character
