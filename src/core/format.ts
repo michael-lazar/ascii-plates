@@ -34,12 +34,10 @@ import {
 import { type ReferenceImage, readReference } from "@/core/reference";
 import {
   clampReach,
-  clampTension,
   createSpline,
-  DEFAULT_TENSION,
   MIN_SPLINE_POINTS,
+  type Point,
   type Spline,
-  type SplinePoint,
 } from "@/core/spline";
 import { getTheme, readPalette } from "@/core/themes";
 import { clampFont, DEFAULT_FONT, type FontSpec } from "@/render/metrics";
@@ -105,7 +103,7 @@ function asInt(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.round(value) : fallback;
 }
 
-/** A number read as one, where rounding it would be wrong -- a tension. */
+/** A number read as one, where rounding it would be wrong -- a font size. */
 function asNumber(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
@@ -272,15 +270,13 @@ export function deserializeFrame(raw: unknown, fallback: FrameSpec): FrameSpec {
 /**
  * A guide, as the numbers it is.
  *
- * Points go out as `[x, y, corner]` triples rather than objects: a spline
- * is a dozen numbers, and it should read as a dozen numbers in a diff.
- * The flag is written as 0 or 1 for the same reason.
+ * Points go out as `[x, y]` pairs rather than objects: a spline is a
+ * dozen numbers, and it should read as a dozen numbers in a diff.
  */
 function serializeSpline(spline: Spline): Record<string, unknown> {
   return {
-    points: spline.points.map((p) => [round(p.x), round(p.y), p.corner ? 1 : 0]),
+    points: spline.points.map((p) => [round(p.x), round(p.y)]),
     closed: spline.closed,
-    tension: spline.tension,
   };
 }
 
@@ -293,29 +289,28 @@ function round(value: number): number {
  * Read a guide, or report that there is no guide there.
  *
  * Null for anything that would not be a line: a point short of a pair, a
- * triple that is not numbers. A malformed guide is dropped rather than
+ * pair that is not numbers. A malformed guide is dropped rather than
  * failing the whole document -- it is a construction line, and a plate
  * without it is still the plate.
+ *
+ * Files from when guides could curve also carry a `tension`, and a third
+ * corner flag on each point. Both are ignored: every guide is straight.
  */
 function deserializeSpline(raw: unknown): Spline | null {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   const rawPoints = Array.isArray(obj.points) ? obj.points : [];
 
-  const points: SplinePoint[] = [];
+  const points: Point[] = [];
   for (const entry of rawPoints) {
     if (!Array.isArray(entry) || entry.length < 2) continue;
-    const [x, y, corner] = entry as unknown[];
+    const [x, y] = entry as unknown[];
     if (typeof x !== "number" || typeof y !== "number") continue;
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-    points.push({ x: clampReach(x), y: clampReach(y), corner: corner === 1 || corner === true });
+    points.push({ x: clampReach(x), y: clampReach(y) });
   }
   if (points.length < MIN_SPLINE_POINTS) return null;
 
-  return createSpline(
-    points,
-    asBool(obj.closed, false),
-    clampTension(asNumber(obj.tension, DEFAULT_TENSION)),
-  );
+  return createSpline(points, asBool(obj.closed, false));
 }
 
 /**

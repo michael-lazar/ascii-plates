@@ -26,7 +26,7 @@ import type { FillMatch, PasteMode, RunPhase } from "@/core/paint";
 import type { NewDocumentDefaults, Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
-import type { Spline, SplineGrip, SplineId, SplinePoint } from "@/core/spline";
+import type { Spline, SplineGrip, SplineId } from "@/core/spline";
 import type { FontSpec, Viewport } from "@/render/metrics";
 import type { CursorStyle } from "@/render/renderer";
 
@@ -626,15 +626,6 @@ export interface EditorState {
    */
   splinePointer: Point | null;
 
-  /**
-   * The curve the next guide drawn will have.
-   *
-   * A setting the tool carries rather than one the document does, the way
-   * the brush carries a character: choosing Straight and then drawing
-   * three guides should give three straight ones.
-   */
-  splineTension: number;
-
   clipboard: Grid | null;
   viewport: Viewport;
   /**
@@ -763,7 +754,7 @@ export type DragState =
       /** Where the pointer was when the press landed, in fractional cells. */
       from: Point;
       /** The points as they stood then, so a drag reads as a delta. */
-      origin: SplinePoint[];
+      origin: Point[];
       /** What the finished gesture is called in the undo stack. */
       label: string;
     }

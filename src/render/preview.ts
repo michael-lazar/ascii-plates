@@ -843,7 +843,7 @@ export function drawSplines(ctx: Canvas2D, chrome: SplineChrome, context: Previe
   // The stretch the next press would add, trailing the pointer. Dashed,
   // because everything in this editor that is still being dragged is.
   if (chrome.draft && chrome.pointer) {
-    strokeTail(ctx, splineTail(chrome.draft, chrome.pointer, view), view);
+    strokeTail(ctx, splineTail(chrome.draft, chrome.pointer), view);
   }
 
   if (chrome.editing) {
@@ -900,7 +900,7 @@ function strokeTail(ctx: Canvas2D, samples: Point[], view: GridView): void {
  * weight, which is exactly what is not wanted the rest of the time.
  */
 function strokeSpline(ctx: Canvas2D, spline: Spline, view: GridView, editing: boolean): void {
-  const samples = splinePolyline(spline, view);
+  const samples = splinePolyline(spline);
   if (samples.length < 2) return;
 
   const trace = () => {
@@ -928,9 +928,6 @@ function strokeSpline(ctx: Canvas2D, spline: Spline, view: GridView, editing: bo
  * The control points, at a fixed pixel size: they are chrome, and chrome
  * does not zoom with the artwork -- the same argument the crop handles
  * are drawn by, and the same one that has them hit-tested in pixels.
- *
- * A corner is a diamond rather than a square, so which points kink the
- * curve can be read off without selecting any of them.
  */
 function drawSplinePoints(
   ctx: Canvas2D,
@@ -954,14 +951,8 @@ function drawSplinePoints(
 
     ctx.fillStyle = active || lit ? CHROME.spline : CHROME.splineAlt;
     ctx.strokeStyle = CHROME.spline;
-    if (point.corner) {
-      diamondPath(ctx, centreX, centreY, half + 1);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.fillRect(centreX - half, centreY - half, size, size);
-      ctx.strokeRect(centreX - half, centreY - half, size, size);
-    }
+    ctx.fillRect(centreX - half, centreY - half, size, size);
+    ctx.strokeRect(centreX - half, centreY - half, size, size);
 
     // The one in hand gets a ring, which is the only mark here that says
     // "this is the thing the keyboard and the options bar are about".
@@ -970,13 +961,4 @@ function drawSplinePoints(
       ctx.strokeRect(centreX - half - 2, centreY - half - 2, size + 4, size + 4);
     }
   });
-}
-
-function diamondPath(ctx: Canvas2D, x: number, y: number, reach: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x, y - reach);
-  ctx.lineTo(x + reach, y);
-  ctx.lineTo(x, y + reach);
-  ctx.lineTo(x - reach, y);
-  ctx.closePath();
 }

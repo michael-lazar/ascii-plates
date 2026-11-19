@@ -729,10 +729,9 @@ export function CanvasView(): React.ReactElement {
           }}
           onDoubleClick={(event) => {
             const live = store.getState();
-            // Mid-path this ends the path; otherwise it kinks the point
-            // under it. Both are the gesture a pen tool already has.
+            // Mid-path this ends the path, the gesture a pen tool has.
             if (live.tool === "spline") {
-              splineDoubleClick(store, describe(event));
+              splineDoubleClick(store);
               return;
             }
             // Double-clicking inside the frame applies it, which is how a

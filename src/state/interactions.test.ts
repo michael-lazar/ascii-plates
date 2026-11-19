@@ -1817,11 +1817,7 @@ describe("the spline tool", () => {
 
   /** Put a straight guide on the plate, which is the easiest kind to aim at. */
   function given(store: EditorStore, ...points: Array<[number, number]>): Spline {
-    const spline = createSpline(
-      points.map(([x, y]) => splinePoint(x, y)),
-      false,
-      0,
-    );
+    const spline = createSpline(points.map(([x, y]) => splinePoint(x, y)));
     store.set({ plate: { ...store.getState().plate, splines: [spline] } });
     return spline;
   }
@@ -1864,13 +1860,13 @@ describe("the spline tool", () => {
   it("places a point where the pointer is, between cells", () => {
     const store = splined(setup());
     pointerDown(store, atCell(2.5, 1.25));
-    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.25, corner: false });
+    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.25 });
   });
 
   it("snaps to the middle of a cell with the accel key held", () => {
     const store = splined(setup());
     pointerDown(store, atCell(2.8, 1.1, { accelKey: true }));
-    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.5, corner: false });
+    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.5 });
   });
 
   it("carries the point just placed until the press is let go", () => {
@@ -1878,7 +1874,7 @@ describe("the spline tool", () => {
     pointerDown(store, atCell(1, 1));
     pointerMove(store, atCell(3, 2));
     pointerUp(store, atCell(3, 2));
-    expect(store.getState().draft?.points[0]).toEqual({ x: 3, y: 2, corner: false });
+    expect(store.getState().draft?.points[0]).toEqual({ x: 3, y: 2 });
   });
 
   it("closes the path on a press back at its first point", () => {
@@ -1930,9 +1926,9 @@ describe("the spline tool", () => {
     pointerMove(store, atCell(6, 3));
     pointerUp(store, atCell(6, 3));
 
-    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 6, y: 3, corner: false });
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 6, y: 3 });
     store.undo();
-    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1 });
   });
 
   it("measures a drag from where the press landed, so doubling back lands home", () => {
@@ -1944,7 +1940,7 @@ describe("the spline tool", () => {
     pointerMove(store, atCell(5, 1));
     pointerUp(store, atCell(5, 1));
 
-    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1 });
     // Nothing moved, so nothing was recorded.
     expect(store.canUndo).toBe(false);
   });
@@ -1957,7 +1953,7 @@ describe("the spline tool", () => {
     pointerMove(store, atCell(7, 1.5, { shiftKey: true }));
     pointerUp(store, atCell(7, 1.5, { shiftKey: true }));
 
-    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 7, y: 1, corner: false });
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 7, y: 1 });
   });
 
   it("carries the whole guide when the curve itself is grabbed", () => {
@@ -1970,8 +1966,8 @@ describe("the spline tool", () => {
     pointerUp(store, atCell(3, 2));
 
     expect(store.getState().plate.splines[0]!.points).toEqual([
-      { x: 1, y: 2, corner: false },
-      { x: 5, y: 2, corner: false },
+      { x: 1, y: 2 },
+      { x: 5, y: 2 },
     ]);
   });
 
@@ -1995,9 +1991,9 @@ describe("the spline tool", () => {
     pointerUp(store, atCell(3, 3));
 
     expect(store.getState().plate.splines[0]!.points).toEqual([
-      { x: 1, y: 1, corner: false },
-      { x: 3, y: 3, corner: false },
-      { x: 5, y: 1, corner: false },
+      { x: 1, y: 1 },
+      { x: 3, y: 3 },
+      { x: 5, y: 1 },
     ]);
   });
 
@@ -2028,7 +2024,7 @@ describe("the spline tool", () => {
     pointerMove(store, atCell(7, 3));
     cancelDrag(store);
 
-    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1, corner: false });
+    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 1 });
     expect(store.getState().drag).toBeNull();
   });
 
@@ -2046,7 +2042,7 @@ describe("the spline tool", () => {
     pointerUp(store, atCell(7, 1));
     pointerDown(store, atCell(7, 1));
     pointerUp(store, atCell(7, 1));
-    splineDoubleClick(store, atCell(7, 1));
+    splineDoubleClick(store);
 
     expect(store.getState().draft).toBeNull();
     const points = store.getState().plate.splines[0]!.points;
@@ -2076,25 +2072,19 @@ describe("the spline tool", () => {
     pointerUp(store, atCell(3, 2));
     pointerDown(store, atCell(3, 2));
     pointerUp(store, atCell(3, 2));
-    splineDoubleClick(store, atCell(3, 2));
+    splineDoubleClick(store);
 
     expect(store.getState().draft).toBeNull();
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
-  it("kinks a point on a double-click when no path is being drawn", () => {
+  it("leaves a placed guide alone on a double-click when no path is being drawn", () => {
     const store = splined(setup());
-    given(store, [1, 1], [3, 2], [5, 1]);
+    const spline = given(store, [1, 1], [3, 2], [5, 1]);
 
-    splineDoubleClick(store, atCell(3, 2));
-    expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(true);
-
-    splineDoubleClick(store, atCell(3, 2));
-    expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(false);
-
-    // And it is a step of its own, like every other change to a guide.
-    store.undo();
-    expect(store.getState().plate.splines[0]!.points[1]!.corner).toBe(true);
+    splineDoubleClick(store);
+    expect(store.getState().plate.splines).toEqual([spline]);
+    expect(store.getState().history.entries).toHaveLength(0);
   });
 
   it("follows the pointer to the pixel, and only under its own tool", () => {

@@ -35,13 +35,7 @@ import {
   translateSelection,
 } from "@/core/selection";
 import { shapeRect, shapeStrokePoints } from "@/core/shapes";
-import {
-  type Spline,
-  type SplineGrip,
-  type SplinePoint,
-  splineAt,
-  viewToCell,
-} from "@/core/spline";
+import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/spline";
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
 import { type EditorState, marqueeIsClick, type Point } from "@/state/types";
@@ -657,34 +651,18 @@ function splinePress(store: EditorStore, info: PointerInfo): void {
 }
 
 /**
- * A double-click with the Spline tool in hand.
+ * A double-click with the Spline tool in hand: mid-path, it ends the path.
  *
- * Two meanings, told apart by whether a path is being drawn. Mid-path it
- * ends the path, which is the gesture every pen tool ends one with and
- * the only way to stop drawing without reaching for a key. Otherwise it
- * kinks the point under it, so a corner can be made without a modifier
- * and without a trip to the options bar.
+ * The gesture every pen tool ends one with, and the only way to stop
+ * drawing without reaching for a key.
  */
-export function splineDoubleClick(store: EditorStore, info: PointerInfo): void {
+export function splineDoubleClick(store: EditorStore): void {
   const state = store.getState();
-  if (state.tool !== "spline") return;
-
-  if (state.draft) {
-    // The two presses of the pair each placed a point, one on top of the
-    // other, so the second comes back off before the path lands.
-    store.popDraftPoint();
-    store.finishDraft();
-    return;
-  }
-
-  const grab = splineAt(
-    state.plate.splines,
-    info.px,
-    info.py,
-    gridView(info.metrics, state.viewport),
-  );
-  if (grab?.grip.kind !== "point") return;
-  store.toggleSplineCorner(grab.id, grab.grip.index);
+  if (state.tool !== "spline" || !state.draft) return;
+  // The two presses of the pair each placed a point, one on top of the
+  // other, so the second comes back off before the path lands.
+  store.popDraftPoint();
+  store.finishDraft();
 }
 
 /** Which control point of a guide a press landed on, or null. */
@@ -712,7 +690,7 @@ function beginSplineDrag(
       ? store.getState().draft
       : store.getState().plate.splines.find((s) => s.id === id);
   if (!spline) return;
-  const origin: SplinePoint[] = spline.points.map((p) => ({ ...p }));
+  const origin: Point[] = spline.points.map((p) => ({ ...p }));
   store.set({ drag: { kind: "spline", id, grip, from, origin, label } });
 }
 

@@ -197,15 +197,6 @@ describe("drawSplines", () => {
     expect(ctx.inColour(CHROME.splineAlt)).toContain("strokeRect");
   });
 
-  it("draws a corner as a diamond rather than a square", () => {
-    const spline = createSpline([splinePoint(2, 2), splinePoint(9, 5, true), splinePoint(16, 2)]);
-    const ctx = new Recorder();
-    drawSplines(ctx, { ...chrome({ editing: true }), splines: [spline] }, context());
-    // Two squares and one path that is filled and stroked.
-    expect(ctx.calls.filter((c) => c.op === "fillRect")).toHaveLength(2);
-    expect(ctx.calls.filter((c) => c.op === "fill")).toHaveLength(1);
-  });
-
   it("draws the path being drawn alongside the ones already placed", () => {
     const draft = createSpline([splinePoint(1, 8), splinePoint(6, 9)]);
     const ctx = new Recorder();

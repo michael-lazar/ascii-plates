@@ -6,6 +6,19 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Splines are straight only.** The Spline tool drew a centripetal
+  Catmull-Rom curve with a choice of Straight or Smooth, and corner
+  points, made by double-clicking, to kink it. Now a guide is always the
+  polyline through its points: the Curve choice, the tension, the corner
+  flag and its diamond mark are gone, and double-click only ends a path
+  being drawn. A press on a guide is measured to each straight span in
+  pixels rather than to sampled points along a curve. Points are saved as
+  `[x, y]` pairs with no `tension`; an older file's tension and corner
+  flags are ignored, so a curved guide opens straight. The format version
+  stays at 9: a build from after the tool started straight reads the
+  new file as straight too. The Curve drawings went to
+  `icons.alternates.ts`, and the tool's own icon traded its arch for two
+  straight legs between the same three hollow points.
 - **Settings, and what a launch starts over.** A new document always
   started at 50 by 16, in Ink, with the built-in frame and font; only
   the font could be changed, and only by Reset in the Document panel. The

@@ -107,7 +107,6 @@ import type { ShapeStyle } from "@/core/shapes";
 import {
   cloneSplines,
   createSpline,
-  DEFAULT_TENSION,
   findSpline,
   insertPoint,
   MIN_SPLINE_POINTS,
@@ -116,8 +115,6 @@ import {
   replaceSpline,
   type Spline,
   type SplineId,
-  type SplinePoint,
-  setCorner,
   splinePoint,
 } from "@/core/spline";
 import {
@@ -240,7 +237,6 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     draft: null,
     activeSpline: null,
     splinePointer: null,
-    splineTension: DEFAULT_TENSION,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
@@ -1812,10 +1808,10 @@ export class EditorStore {
   }
 
   /** Carry a whole guide, measured from the points it had when grabbed. */
-  dragSpline(id: SplineId, origin: readonly SplinePoint[], dx: number, dy: number): void {
+  dragSpline(id: SplineId, origin: readonly Point[], dx: number, dy: number): void {
     const spline = this.splineById(id);
     if (!spline) return;
-    const points = origin.map((p) => splinePoint(p.x + dx, p.y + dy, p.corner));
+    const points = origin.map((p) => splinePoint(p.x + dx, p.y + dy));
     this.putSpline({ ...spline, points });
   }
 
@@ -1858,36 +1854,6 @@ export class EditorStore {
     this.editSplines("Clear splines", (splines) => (splines.length > 0 ? [] : null));
   }
 
-  toggleSplineCorner(id: SplineId, index: number): void {
-    const spline = this.splineById(id);
-    if (!spline) return;
-    const next = setCorner(spline, index, !spline.points[index]?.corner);
-    if (this.state.draft?.id === id) {
-      this.set({ draft: next });
-      return;
-    }
-    this.editSplines("Kink spline", (splines) => replaceSpline(splines, next));
-  }
-
-  /**
-   * Set the curve, and remember it for the next guide drawn.
-   *
-   * Remembered because choosing Straight and then drawing three guides
-   * should give three straight ones: a preset picked while working is a
-   * statement about what is being drawn, not only about what is selected.
-   */
-  setSplineTension(value: number): void {
-    this.set({ splineTension: value });
-    const target = this.targetSpline();
-    if (!target || target.tension === value) return;
-    const next = { ...target, tension: value };
-    if (this.state.draft?.id === target.id) {
-      this.set({ draft: next });
-      return;
-    }
-    this.editSplines("Curve spline", (splines) => replaceSpline(splines, next));
-  }
-
   setSplineClosed(id: SplineId, closed: boolean): void {
     const spline = this.splineById(id);
     if (!spline || spline.closed === closed) return;
@@ -1905,7 +1871,7 @@ export class EditorStore {
 
   /** Begin a path at a point. Nothing is in the document yet. */
   startDraft(at: Point): SplineId {
-    const draft = createSpline([splinePoint(at.x, at.y)], false, this.state.splineTension);
+    const draft = createSpline([splinePoint(at.x, at.y)]);
     this.set({ draft, activeSpline: { id: draft.id, point: 0 } });
     return draft.id;
   }

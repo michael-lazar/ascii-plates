@@ -100,8 +100,8 @@ describe("splines and the canvas", () => {
     plate.splines = [createSpline([splinePoint(2, 1), splinePoint(5, 3)])];
     const next = cropPlate(history, plate, { x: 2, y: 1, width: 2, height: 2 });
     expect(next.splines[0]!.points).toEqual([
-      { x: 0, y: 0, corner: false },
-      { x: 3, y: 2, corner: false },
+      { x: 0, y: 0 },
+      { x: 3, y: 2 },
     ]);
   });
 
@@ -109,7 +109,7 @@ describe("splines and the canvas", () => {
     const { plate, history } = setup();
     plate.splines = [createSpline([splinePoint(0, 0), splinePoint(5, 3)])];
     const next = cropPlate(history, plate, { x: 2, y: 1, width: 2, height: 2 });
-    expect(next.splines[0]!.points[0]).toEqual({ x: -2, y: -1, corner: false });
+    expect(next.splines[0]!.points[0]).toEqual({ x: -2, y: -1 });
   });
 
   it("leaves the guides where they are on a resize", () => {

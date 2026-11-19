@@ -10,6 +10,11 @@ the way it does -- see [done.md](../done.md) for what was actually built.
 The letter has since moved to `P`, the pen's letter in every vector
 program, in the sweep over the hotkeys.
 
+Since then splines have become **straight only**. The curve, its tension
+presets and corner points described below are gone: a guide is the
+polyline through its points, and a file that still carries a `tension`
+or a corner flag opens with both ignored.
+
 The ask, from TODO.md:
 
 > Add a spline tool that allows adding drawing guides above the canvas

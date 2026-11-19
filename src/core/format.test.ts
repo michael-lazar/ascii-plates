@@ -411,24 +411,54 @@ describe("margin", () => {
 });
 
 describe("splines", () => {
-  it("round-trips a guide, corner flags and all", () => {
+  it("round-trips a guide", () => {
     const plate = createPlate(20, 10);
     plate.splines = [
-      createSpline([splinePoint(2, 3), splinePoint(9.25, 6.5, true), splinePoint(17, 2)], false, 1),
-      createSpline([splinePoint(1, 1), splinePoint(5, 5)], true, 0),
+      createSpline([splinePoint(2, 3), splinePoint(9.25, 6.5), splinePoint(17, 2)]),
+      createSpline([splinePoint(1, 1), splinePoint(5, 5)], true),
     ];
     const back = deserializePlate(serializePlate(plate));
 
     expect(back.splines).toHaveLength(2);
     expect(back.splines[0]!.points).toEqual(plate.splines[0]!.points);
+    expect(back.splines[0]!.closed).toBe(false);
     expect(back.splines[1]!.closed).toBe(true);
-    expect(back.splines[1]!.tension).toBe(0);
   });
 
-  it("keeps a tension that is not a whole number", () => {
+  it("writes points as pairs", () => {
     const plate = createPlate(8, 4);
-    plate.splines = [createSpline([splinePoint(1, 1), splinePoint(6, 3)], false, 0.5)];
-    expect(deserializePlate(serializePlate(plate)).splines[0]!.tension).toBe(0.5);
+    plate.splines = [createSpline([splinePoint(1, 1), splinePoint(6, 3)])];
+    const doc = JSON.parse(serializePlate(plate));
+    expect(doc.splines[0]).toEqual({
+      points: [
+        [1, 1],
+        [6, 3],
+      ],
+      closed: false,
+    });
+  });
+
+  it("opens a guide saved when guides could curve, straight", () => {
+    const plate = createPlate(8, 4);
+    const doc = JSON.parse(serializePlate(plate));
+    doc.splines = [
+      {
+        points: [
+          [1, 1, 0],
+          [4, 3, 1],
+          [6, 1, 0],
+        ],
+        closed: false,
+        tension: 1,
+      },
+    ];
+    const back = deserializePlate(JSON.stringify(doc));
+    expect(back.splines[0]!.points).toEqual([
+      { x: 1, y: 1 },
+      { x: 4, y: 3 },
+      { x: 6, y: 1 },
+    ]);
+    expect(back.splines[0]).not.toHaveProperty("tension");
   });
 
   it("opens a file written before there were any", () => {
@@ -463,13 +493,13 @@ describe("splines", () => {
     doc.splines = [
       {
         points: [
-          [0, 0, 0],
-          [1e9, -1e9, 0],
+          [0, 0],
+          [1e9, -1e9],
         ],
       },
     ];
     const point = deserializePlate(JSON.stringify(doc)).splines[0]!.points[1]!;
-    expect(point).toEqual({ x: SPLINE_REACH, y: -SPLINE_REACH, corner: false });
+    expect(point).toEqual({ x: SPLINE_REACH, y: -SPLINE_REACH });
   });
 });
 

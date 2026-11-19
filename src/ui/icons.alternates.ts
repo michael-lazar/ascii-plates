@@ -86,7 +86,7 @@ export const WORD_PROCESSOR_CHANNEL_PIXELS: Record<Channel, Pixels> = {
  *
  * A pointed caret for Straight and a round arch for Smooth, one pixel
  * wide, since at two the point and the round top blur into the same hump.
- * Exact where the corner that shipped is not -- a spline does pass
+ * Exact where the corner that was picked is not -- a spline does pass
  * through its points -- but nodes on a pink line are the Spline tool's
  * own icon, and beside it in the bar these read as the tool again.
  */
@@ -130,8 +130,56 @@ export const THROUGH_POINTS_TENSION_PIXELS: Record<"straight" | "smooth", Pixels
 };
 
 /**
+ * The spline curves as a corner with nodes, the drawings that shipped
+ * beside Straight and Smooth until splines became straight only and the
+ * Curve choice went with them.
+ *
+ * One corner, drawn square for Straight and rounded for Smooth, with a
+ * node at each end; on the curved one the corner is drawn off the curve,
+ * as a pen tool's control point is.
+ */
+export const CORNER_TENSION_PIXELS: Record<"straight" | "smooth", Pixels> = {
+  straight: [
+    "................",
+    "................",
+    "..KKKBBBBBBBBKKK",
+    "..KWKBBBBBBBBKWK",
+    "..KKK........KKK",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..KKK...........",
+    "..KWK...........",
+    "..KKK...........",
+  ],
+  smooth: [
+    "................",
+    "...K............",
+    "..KWK.......BKKK",
+    ".KWWWK...BBBBKWK",
+    "..KWK..BBBB..KKK",
+    "...K..BBB.......",
+    ".....BB.........",
+    "....BB..........",
+    "....BB..........",
+    "...BB...........",
+    "...BB...........",
+    "...B............",
+    "..BB............",
+    "..KKK...........",
+    "..KWK...........",
+    "..KKK...........",
+  ],
+};
+
+/**
  * The corner at a middle radius, for Gentle, the curve preset that was
- * dropped. The shipped corners are the other two of the same set.
+ * dropped first. The other two of the same set are above.
  */
 export const GENTLE_CORNER_PIXELS: Pixels = [
   "................",
@@ -150,4 +198,27 @@ export const GENTLE_CORNER_PIXELS: Pixels = [
   "..KKK...........",
   "..KWK...........",
   "..KKK...........",
+];
+
+/**
+ * The Spline tool's icon from when guides could curve: an arch through
+ * three hollow points. Replaced by the same points joined straight.
+ */
+export const CURVED_SPLINE_PIXELS: Pixels = [
+  "................",
+  "................",
+  "................",
+  ".......KKKK.....",
+  "......PKWWKP....",
+  ".....PPKWWKP....",
+  "....PPPKKKKPP...",
+  "....PP.....PPP..",
+  "...PPP......PP..",
+  "...PP.......PP..",
+  "...PP.......KKKK",
+  ".KKKK.......KWWK",
+  ".KWWK.......KWWK",
+  ".KWWK.......KKKK",
+  ".KKKK...........",
+  "................",
 ];

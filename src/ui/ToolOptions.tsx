@@ -38,7 +38,7 @@ import type { FillMatch, PasteMode } from "@/core/paint";
 import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
 import { MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
-import { MIN_SPLINE_POINTS, TENSIONS } from "@/core/spline";
+import { MIN_SPLINE_POINTS } from "@/core/spline";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -53,14 +53,7 @@ import {
 } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import {
-  CHANNEL_ICON,
-  nibMark,
-  PASTE_MODE_ICON,
-  SHAPE_STYLE_ICON,
-  TENSION_ICON,
-  TOOL_ICON,
-} from "@/ui/icons";
+import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
@@ -450,7 +443,6 @@ export function ToolOptions(): React.ReactElement {
     plate,
     draft,
     activeSpline,
-    splineTension,
     fillContiguous,
     fillMatch,
     viewport,
@@ -459,9 +451,8 @@ export function ToolOptions(): React.ReactElement {
 
   /*
    * The guide the controls are about: the one being drawn, else the one
-   * selected. Curve is live whether or not there is one, because it also
-   * says what the next guide drawn will be; Closed path needs a guide
-   * with enough points for closing it to mean anything.
+   * selected. Closed path needs a guide with enough points for closing it
+   * to mean anything.
    */
   const target = tool === "spline" ? store.targetSpline() : null;
   const closable = target !== null && target.points.length > MIN_SPLINE_POINTS;
@@ -576,26 +567,6 @@ export function ToolOptions(): React.ReactElement {
 
   if (tool === "spline") {
     behaviourZone.push(
-      <Caption key="curve-caption" id="curve-label">
-        Curve
-      </Caption>,
-      <Segments key="curve" labelledBy="curve-label">
-        {TENSIONS.map((preset) => (
-          <button
-            key={preset.name}
-            type="button"
-            className="tool-options-segment"
-            aria-pressed={(target?.tension ?? splineTension) === preset.value}
-            title={preset.hint}
-            onClick={() => {
-              store.setSplineTension(preset.value);
-            }}
-          >
-            {TENSION_ICON[preset.name]}
-            {preset.name}
-          </button>
-        ))}
-      </Segments>,
       <label
         key="closed"
         className="tool-options-check"

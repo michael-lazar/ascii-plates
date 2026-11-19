@@ -370,23 +370,24 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     ".......KK.......",
   ],
   /**
-   * A curve with its control points on it.
+   * A straight path with its control points on it.
    *
    * The points are the whole of what distinguishes a spline from a
-   * squiggle: they say the line can be taken hold of. Drawn hollow, the
-   * way they are drawn on the canvas.
+   * zigzag: they say the line can be taken hold of. Drawn hollow, the
+   * way they are drawn on the canvas, and the legs straight because a
+   * guide is straight between its points.
    */
   spline: [
     "................",
     "................",
     "................",
     ".......KKKK.....",
-    "......PKWWKP....",
-    ".....PPKWWKP....",
-    "....PPPKKKKPP...",
-    "....PP.....PPP..",
-    "...PPP......PP..",
-    "...PP.......PP..",
+    ".......KWWK.....",
+    ".......KWWK.....",
+    ".......KKKK.....",
+    "......PP..PP....",
+    ".....PP....PP...",
+    "....PP......PP..",
     "...PP.......KKKK",
     ".KKKK.......KWWK",
     ".KWWK.......KWWK",
@@ -976,56 +977,6 @@ export const PASTE_MODE_ICON: Record<PasteMode, React.ReactElement> = {
     "....KLLLLLLLLLK.",
     "....KKKKKKKKKKK.",
     "................",
-  ]),
-};
-
-/**
- * The spline curves, keyed by preset name, as a corner with nodes.
- *
- * One corner, drawn square for Straight and rounded for Smooth, with a
- * node at each end; on the curved one the corner is drawn off the curve,
- * as a pen tool's control point is. A spline passes through its points
- * rather than rounding them off, so the picture is not quite what the
- * setting does -- which is why the word sits beside it. A drawing that
- * was exact, the same three nodes joined in a caret or an arch, lost to
- * this one for looking too much like the Spline tool itself.
- */
-export const TENSION_ICON: Readonly<Record<string, React.ReactElement>> = {
-  Straight: pixelIcon([
-    "................",
-    "................",
-    "..KKKBBBBBBBBKKK",
-    "..KWKBBBBBBBBKWK",
-    "..KKK........KKK",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..KKK...........",
-    "..KWK...........",
-    "..KKK...........",
-  ]),
-  Smooth: pixelIcon([
-    "................",
-    "...K............",
-    "..KWK.......BKKK",
-    ".KWWWK...BBBBKWK",
-    "..KWK..BBBB..KKK",
-    "...K..BBB.......",
-    ".....BB.........",
-    "....BB..........",
-    "....BB..........",
-    "...BB...........",
-    "...BB...........",
-    "...B............",
-    "..BB............",
-    "..KKK...........",
-    "..KWK...........",
-    "..KKK...........",
   ]),
 };
 
