@@ -153,7 +153,7 @@ export function DocumentPanel(): React.ReactElement {
             min={MIN_LETTER_SPACING}
             max={MAX_LETTER_SPACING}
             value={font.letterSpacing}
-            title="Extra width added to every cell"
+            title="Add width to every cell"
             onCommit={(letterSpacing) => {
               store.setFont({ letterSpacing });
             }}
@@ -168,7 +168,7 @@ export function DocumentPanel(): React.ReactElement {
             min={MIN_LINE_HEIGHT}
             max={MAX_LINE_HEIGHT}
             value={font.lineHeight}
-            title="Cell height as a multiple of the font size"
+            title="Set the cell height as a multiple of the font size"
             onCommit={(lineHeight) => {
               store.setFont({ lineHeight });
             }}
@@ -277,7 +277,7 @@ export function DocumentPanel(): React.ReactElement {
               max={MAX_DIMENSION}
               value={frame.inset.x}
               label="Margin columns"
-              title="Left and right margin, in columns"
+              title="Set the left and right margin, in columns"
               onCommit={(x) => {
                 store.setMargin("x", x);
               }}
@@ -291,7 +291,7 @@ export function DocumentPanel(): React.ReactElement {
               max={MAX_DIMENSION}
               value={frame.inset.y}
               label="Margin rows"
-              title="Top and bottom margin, in rows"
+              title="Set the top and bottom margin, in rows"
               onCommit={(y) => {
                 store.setMargin("y", y);
               }}
