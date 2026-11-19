@@ -231,6 +231,21 @@ body {
   box-shadow: var(--bevel-sunken-inner);
 }
 
+/*
+ * Firefox has none of the pseudo-elements above, and drew the platform's
+ * thin overlay bar in the gutter kept for this one. It cannot have the
+ * bevel or the buttons, but it can have the colours and the full width:
+ * the raised grey thumb's shadow on the dither's light track. Scoped to
+ * browsers without the pseudo-elements, because in Chromium setting
+ * scrollbar-color switches them off.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--chrome-shadow) var(--chrome-face);
+    scrollbar-width: auto;
+  }
+}
+
 /* --- layout ------------------------------------------------------------ */
 
 /*
