@@ -795,9 +795,14 @@ export function CanvasView(): React.ReactElement {
    * A two-finger swipe gives both axes at once and pans in both. A mouse
    * wheel gives only deltaY, so shift redirects it sideways -- the usual
    * way to scroll horizontally with one wheel.
+   *
+   * Every wheel event is the canvas's, so the browser is told to do
+   * nothing with it: left alone, a pinch also zoomed the whole page and a
+   * sideways swipe went Back. Electron turns both off for the desktop.
    */
-  const handleWheel = (event: React.WheelEvent<HTMLCanvasElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
+  const handleWheel = (event: WheelEvent) => {
+    event.preventDefault();
+    const rect = (event.currentTarget as HTMLCanvasElement).getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
 
@@ -812,6 +817,23 @@ export function CanvasView(): React.ReactElement {
     }
     store.panBy(-event.deltaX, -event.deltaY);
   };
+
+  // The wheel is bound here rather than as a prop because React binds it
+  // passive, and a passive listener cannot keep the browser from zooming
+  // or navigating on the same gesture.
+  const wheelRef = useRef(handleWheel);
+  wheelRef.current = handleWheel;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (event: WheelEvent) => {
+      wheelRef.current(event);
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener("wheel", onWheel);
+    };
+  }, []);
 
   return (
     /*
@@ -879,7 +901,6 @@ export function CanvasView(): React.ReactElement {
             // The path stops trailing something that is no longer there.
             store.setSplinePointer(null);
           }}
-          onWheel={handleWheel}
           onContextMenu={(event) => {
             event.preventDefault();
           }}

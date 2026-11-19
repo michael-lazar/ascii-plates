@@ -91,6 +91,15 @@ body,
   margin: 0;
 }
 
+/*
+ * A swipe that reaches the edge of something scrolled goes no further:
+ * the browser would take a sideways one past the edge as Back.
+ */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 body {
   background: var(--chrome);
   color: var(--text);

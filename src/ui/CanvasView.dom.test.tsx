@@ -361,6 +361,14 @@ describe("CanvasView", () => {
     expect(store.getState().viewport.zoom).toBeGreaterThan(1);
   });
 
+  it("keeps the wheel from the browser, which would zoom the page or go Back", () => {
+    setup();
+
+    // fireEvent returns false when the event was cancelled.
+    expect(fireEvent.wheel(canvas(), { deltaY: -100, ctrlKey: true })).toBe(false);
+    expect(fireEvent.wheel(canvas(), { deltaX: 40 })).toBe(false);
+  });
+
   describe("the tool cursor", () => {
     /**
      * Inverted fills, the last of which is the tool cursor's own.
