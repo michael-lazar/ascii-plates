@@ -299,6 +299,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           label: isMac ? "Show Reference Images in Finder" : "Show Reference Images Folder",
           command: "showReferenceImages",
         },
+        // For when Character Lookup finds the wrong things: its index is
+        // built again the next time the window is open.
+        { label: "Clear Character Lookup Index", command: "clearLookupIndex" },
         // On a Mac, About lives in the application menu, as the system's
         // own panel. Everywhere else it is here.
         ...(isMac ? [] : [separator, { label: `About ${ctx.appName}`, command: "showAbout" }]),

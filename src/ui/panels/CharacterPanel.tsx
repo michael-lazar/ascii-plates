@@ -28,10 +28,9 @@ import { blockRects } from "@/render/blocks";
 import type { Coverage } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
-import { canAskRenderedFonts, fontCoverage, installedFonts, renderedFonts } from "@/ui/fonts";
+import { canAskRenderedFonts, fontCoverage, installedFontsKey, renderedFonts } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { LOOKUP_ICON } from "@/ui/icons";
-import { lookupIndex } from "@/ui/lookupIndex";
 import { Panel } from "@/ui/panels/Panel";
 import { textStyleVars } from "@/ui/textStyle";
 
@@ -351,19 +350,6 @@ function describe(entry: CharEntry): string {
   return entry.name === label ? label : `${entry.name}\n${label}`;
 }
 
-/** Something to tell installed font lists apart by, cheaply. */
-function fontsSignature(families: string[]): string {
-  let hash = 0x811c9dc5;
-  for (const family of families) {
-    for (let i = 0; i < family.length; i++) {
-      hash ^= family.charCodeAt(i);
-      hash = Math.imul(hash, 0x01000193);
-    }
-    hash ^= 0x2c;
-  }
-  return `${families.length}:${(hash >>> 0).toString(16)}`;
-}
-
 /**
  * Which font drew the selected character.
  *
@@ -448,45 +434,17 @@ export function CharacterPanel(): React.ReactElement {
 
   // What the rest of the machine can draw: measured once, in the background.
   const drawable = useSyncExternalStore(drawableGlyphs.subscribe, () => drawableGlyphs.version);
-  const [fontsKey, setFontsKey] = useState<string | null>(null);
   useEffect(() => {
     if (!catalog) return;
     let cancelled = false;
     const chars = catalog.entries.map((entry) => entry.char);
-    const measure = (fonts: string) => {
-      if (cancelled) return;
-      const key = `${catalog.unicodeVersion}:${fonts}`;
-      drawableGlyphs.measure(key, chars);
-      setFontsKey(key);
-    };
-    installedFonts().then(
-      (faces) => {
-        measure(fontsSignature([...new Set(faces.map((face) => face.family))].sort()));
-      },
-      () => {
-        measure("unlisted");
-      },
-    );
+    void installedFontsKey().then((fonts) => {
+      if (!cancelled) drawableGlyphs.measure(`${catalog.unicodeVersion}:${fonts}`, chars);
+    });
     return () => {
       cancelled = true;
     };
   }, [catalog]);
-
-  // Character Lookup's index, built once the measuring above has said which
-  // characters there are to draw, and kept for later launches. Started here
-  // rather than when the window first opens, so it is ready by then.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `drawable` is the trigger
-  useEffect(() => {
-    if (!catalog || fontsKey === null || !drawableGlyphs.ready) return;
-    const seen = new Set<string>();
-    const chars: Array<[string, 1 | 2]> = [];
-    for (const entry of catalog.entries) {
-      if (seen.has(entry.char) || !drawableGlyphs.draws(entry.char)) continue;
-      seen.add(entry.char);
-      chars.push([entry.char, entry.width]);
-    }
-    lookupIndex.prepare(fontsKey, chars);
-  }, [catalog, fontsKey, drawable]);
 
   // The entries the current view is made of, before the font sorts them.
   // The plate's grids are written in place, so `revision` is the only

@@ -6,7 +6,7 @@
  * that sits low in the cell on the canvas sits low in its template. What
  * is measured from the drawing is in core/lookup; this is only the
  * drawing, on whatever canvas the caller has: an `OffscreenCanvas` in the
- * worker that builds the index, an ordinary one where there is no worker.
+ * worker that builds the index, an ordinary one on the page for a sketch.
  */
 
 import {
@@ -24,6 +24,7 @@ import {
   SHAPE_SIDE,
   type ShapeQuery,
 } from "@/core/lookup";
+import { createGlyphProbe } from "@/render/glyphs";
 import { cssFamily, DEFAULT_FAMILY } from "@/render/metrics";
 
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -72,7 +73,17 @@ const FONT = GLYPH_FONT;
  */
 const UNJOINED = 3.2;
 
-/** Turns a character into its template, or null when there is nothing to keep. */
+/**
+ * Characters that can have colors of their own: emoji, and the pieces flags
+ * and keycaps are made of. Anything else takes the brush's color.
+ */
+const PICTOGRAPHIC = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u;
+
+/**
+ * Turns a character into its template, or null when there is nothing to
+ * keep: no font here draws it, it draws nothing, or it is a sequence the
+ * fonts do not join.
+ */
 export type Templater = (char: string, width: 1 | 2) => GlyphTemplate | null;
 
 /**
@@ -80,13 +91,21 @@ export type Templater = (char: string, width: 1 | 2) => GlyphTemplate | null;
  * cannot be drawn on and read back -- the test suite's, for one.
  */
 export function createTemplater(make: MakeSurface): Templater | null {
-  const cells = [make(RENDER_WIDTH, RENDER_HEIGHT), make(RENDER_WIDTH * 2, RENDER_HEIGHT)];
+  const narrow = make(RENDER_WIDTH, RENDER_HEIGHT);
+  const wide = make(RENDER_WIDTH * 2, RENDER_HEIGHT);
+  // The blue drawing goes on canvases of its own, leaving the red one in
+  // place for the crop to be taken from.
+  const narrowCheck = make(RENDER_WIDTH, RENDER_HEIGHT);
+  const wideCheck = make(RENDER_WIDTH * 2, RENDER_HEIGHT);
   const fit = make(SHAPE_SIDE * GRID_SCALE, SHAPE_SIDE * GRID_SCALE);
-  const [narrow, wide] = cells;
-  if (!narrow || !wide || !fit) return null;
+  if (!narrow || !wide || !narrowCheck || !wideCheck || !fit) return null;
 
   narrow.ctx.font = FONT;
   const em = narrow.ctx.measureText("M").width;
+
+  // Which characters come out as the empty box, told the way the picker
+  // tells them; where that cannot be told, every character is drawn.
+  const probe = createGlyphProbe(DEFAULT_FAMILY, (side) => make(side, side)?.ctx ?? null);
 
   /** Draw in one color, scaled about the centre when it is wider than its cells. */
   const draw = (
@@ -115,6 +134,7 @@ export function createTemplater(make: MakeSurface): Templater | null {
   if (!(em > 0) || !alphaOf(draw("M", narrow, 1, "#000")).some((a) => a >= INK)) return null;
 
   return (char, width) => {
+    if (probe && !probe.draws(char)) return null;
     const surface = width === 2 ? wide : narrow;
     const columns = RENDER_WIDTH * width;
     surface.ctx.font = FONT;
@@ -136,17 +156,15 @@ export function createTemplater(make: MakeSurface): Templater | null {
     if (inked === 0) return null;
 
     // Drawn in red, a character that takes the brush color comes out all
-    // red -- and so does a red emoji. Anything that passes is drawn again
+    // red -- and so does a red emoji. An emoji that passes is drawn again
     // in blue, and only the brush's characters change.
     let own = notRed / inked > 0.03;
-    if (!own) {
-      const blue = draw(char, surface, scale, "rgb(0,0,255)");
+    if (!own && PICTOGRAPHIC.test(char)) {
+      const blue = draw(char, width === 2 ? wideCheck : narrowCheck, scale, "rgb(0,0,255)");
       let stayedRed = 0;
       for (let i = 0; i < alpha.length; i++)
         if (alpha[i]! >= INK && blue[i * 4]! > 128) stayedRed++;
       own = stayedRed / inked > 0.5;
-      // The red drawing is the one measured below, so redraw it.
-      if (!own) draw(char, surface, scale, "rgb(255,0,0)");
     }
 
     const shape = cropToFit(surface, fit, alpha, columns);

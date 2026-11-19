@@ -1,35 +1,36 @@
 /**
- * Character Lookup's index: every drawable catalog character, drawn once
- * and measured, kept between launches.
+ * Character Lookup's index: every catalog character this machine can draw,
+ * measured for the search, built once and kept.
  *
- * Building it means drawing nine thousand characters and working out the
- * frames the shape search compares, which takes seconds, so the drawing is
- * done once per machine rather than once per launch: at the first launch,
- * after the picker has found out which characters the machine can draw at
- * all. The templates are kept (see lookupCache) under the same key that
- * answer is kept under -- the installed fonts -- and only a change to
- * those, or to how templates are drawn, draws them again. Every launch
- * still works out the frames, which are too big to keep; both happen in a
- * worker. Every document window shares the one copy, and a lock keeps two
- * windows opened together from drawing it twice.
+ * Nothing happens until Character Lookup is first opened. Then the index
+ * is read back whole if it was kept under the same key -- the installed
+ * fonts, the Unicode version and the index's own format -- and built
+ * otherwise, which takes seconds: every character drawn and measured, in
+ * a worker, the window showing how far along it is and searching what has
+ * arrived so far. Built, it is kept, and is not built again until one of
+ * those changes or it is cleared from the Help menu.
  *
- * A lookup opened while that is going searches what has arrived so far,
- * and gets better as the rest does.
+ * Each document window has its own copy in memory. A lock keeps two
+ * windows opened together from building it twice: the second waits, then
+ * reads what the first kept.
  */
 
-import { type GlyphTemplate, type LookupGlyph, prepare } from "@/core/lookup";
-import { createTemplater, documentSurface } from "@/render/glyphTemplates";
-import { yieldThen } from "@/ui/drawableGlyphs";
-import { loadTemplates, saveTemplates } from "@/ui/lookupCache";
+import { type LookupGlyph, unpackChunk } from "@/core/lookup";
+import { clearIndex } from "@/ui/lookupCache";
 import type { IndexReply, IndexRequest } from "@/workers/lookupIndex.worker";
 
-/** Bump when templates are drawn or measured differently, so old ones are drawn again. */
-const TEMPLATE_VERSION = 2;
+/** Bump when what the index holds or how it is measured changes, so a kept one is built again. */
+const INDEX_FORMAT = 3;
 
 const LOCK_NAME = "ascii-plates.lookup";
 
-/** How long one slice of work on the main thread may hold it, in milliseconds. */
-const SLICE_MS = 12;
+/** Where the index is: not asked for yet, being read back or built, ready, or not to be had here. */
+export type IndexPhase =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "building"; done: number; total: number }
+  | { kind: "ready" }
+  | { kind: "unavailable" };
 
 type Chars = ReadonlyArray<readonly [string, 1 | 2]>;
 
@@ -44,8 +45,10 @@ type Listener = () => void;
 class LookupIndex {
   private key = "";
   private glyphList: LookupGlyph[] = [];
-  private working = false;
+  /** Ends the worker at work, if one is, and lets go of the lock. */
+  private cancel: (() => void) | null = null;
   private readonly listeners = new Set<Listener>();
+  phase: IndexPhase = { kind: "idle" };
   /** Bumped whenever the index changes, for `useSyncExternalStore`. */
   version = 0;
 
@@ -56,7 +59,8 @@ class LookupIndex {
     };
   };
 
-  private emit(): void {
+  private set(phase: IndexPhase): void {
+    this.phase = phase;
     this.version++;
     for (const listener of this.listeners) listener();
   }
@@ -66,111 +70,78 @@ class LookupIndex {
     return this.glyphList;
   }
 
-  /** Whether the index is still arriving. */
-  get pending(): boolean {
-    return this.working;
-  }
-
   /**
-   * Index `chars`, the catalog characters the machine can draw, measured
-   * against the fonts `key` describes. The same key as last time is
-   * nothing to do.
+   * Have the index for `chars`, the catalog's characters, measured against
+   * the fonts and catalog `key` describes. The same key again is nothing
+   * to do.
    */
-  prepare(key: string, chars: Chars): void {
-    if (key === this.key) return;
-    this.key = key;
+  open(key: string, chars: Chars): void {
+    const kept = `${INDEX_FORMAT}:${key}`;
+    if (kept === this.key) return;
+    this.stop();
+    this.key = kept;
     this.glyphList = [];
-    this.working = true;
-    this.emit();
-    const kept = `${TEMPLATE_VERSION}:${key}`;
-    void withLock(async () => {
-      if (this.key !== key) return;
-      const done = await this.inWorker(key, kept, chars);
-      if (done === "unavailable" && this.key === key) await this.here(key, kept, chars);
-      if (this.key === key) {
-        this.working = false;
-        this.emit();
-      }
-    });
+    this.set({ kind: "loading" });
+    void withLock(() => this.fetch(kept, chars));
   }
 
-  private add(glyphs: readonly LookupGlyph[]): void {
-    for (const glyph of glyphs) this.glyphList.push(glyph);
-    this.emit();
+  /** Forget the index, kept and in memory; the window builds it again when it next wants it. */
+  async clear(): Promise<void> {
+    this.stop();
+    this.key = "";
+    this.glyphList = [];
+    await clearIndex();
+    this.set({ kind: "idle" });
   }
 
-  private inWorker(key: string, kept: string, chars: Chars): Promise<"done" | "unavailable"> {
+  private stop(): void {
+    this.cancel?.();
+  }
+
+  /** Read or build the index under `key` in the worker, until it is done or no longer wanted. */
+  private fetch(key: string, chars: Chars): Promise<void> {
+    if (this.key !== key) return Promise.resolve();
     let worker: Worker;
     try {
-      if (typeof Worker === "undefined") return Promise.resolve("unavailable");
       worker = new Worker(new URL("../workers/lookupIndex.worker.ts", import.meta.url), {
         type: "module",
       });
     } catch {
-      return Promise.resolve("unavailable");
+      this.set({ kind: "unavailable" });
+      return Promise.resolve();
     }
     return new Promise((resolve) => {
-      const stop = (result: "done" | "unavailable") => {
+      const end = (phase: IndexPhase | null) => {
         worker.terminate();
-        resolve(result);
+        if (this.cancel === cancel) this.cancel = null;
+        if (phase && this.key === key) this.set(phase);
+        resolve();
       };
+      const cancel = () => {
+        end(null);
+      };
+      this.cancel = cancel;
       worker.onmessage = (event: MessageEvent<IndexReply>) => {
         const reply = event.data;
-        if (this.key !== key) stop("done");
-        else if (reply.kind === "batch") this.add(reply.glyphs);
-        else if (reply.kind === "finished") stop("done");
-        else stop("unavailable");
+        if (this.key !== key) {
+          end(null);
+        } else if (reply.kind === "chunk") {
+          for (const glyph of unpackChunk(reply.chunk)) this.glyphList.push(glyph);
+          this.set(
+            reply.built
+              ? { kind: "building", done: reply.done, total: reply.total }
+              : { kind: "loading" },
+          );
+        } else {
+          end(reply.kind === "finished" ? { kind: "ready" } : { kind: "unavailable" });
+        }
       };
       worker.onerror = () => {
-        // Whatever arrived before it failed is thrown away and done again here.
-        this.glyphList = [];
-        stop("unavailable");
+        end({ kind: "unavailable" });
       };
-      const request: IndexRequest = {
-        key: kept,
-        chars: chars.map(([char, width]) => [char, width]),
-      };
+      const request: IndexRequest = { key, chars: chars.map(([char, width]) => [char, width]) };
       worker.postMessage(request);
     });
-  }
-
-  /**
-   * The same work on the main thread, a slice at a time, for a browser
-   * whose workers cannot draw text. Slow, and only ever the fallback.
-   */
-  private async here(key: string, kept: string, chars: Chars): Promise<void> {
-    const loaded = await loadTemplates(kept);
-    const templater = loaded ? null : createTemplater(documentSurface);
-    if (!loaded && !templater) return;
-    const built: GlyphTemplate[] = [];
-    let index = 0;
-    await new Promise<void>((resolve) => {
-      const step = () => {
-        if (this.key !== key) {
-          resolve();
-          return;
-        }
-        const start = performance.now();
-        const batch: LookupGlyph[] = [];
-        const total = loaded ? loaded.length : chars.length;
-        while (index < total && performance.now() - start < SLICE_MS) {
-          let template: GlyphTemplate | null;
-          if (loaded) {
-            template = loaded[index++]!;
-          } else {
-            const [char, width] = chars[index++]!;
-            template = templater?.(char, width) ?? null;
-            if (template) built.push(template);
-          }
-          if (template) batch.push(prepare(template));
-        }
-        this.add(batch);
-        if (index < total) yieldThen(step);
-        else resolve();
-      };
-      yieldThen(step);
-    });
-    if (!loaded && this.key === key) await saveTemplates(kept, built);
   }
 }
 

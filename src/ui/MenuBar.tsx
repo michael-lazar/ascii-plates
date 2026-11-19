@@ -3,6 +3,7 @@ import { PNG_SCALES } from "@/render/png";
 import { APP_NAME } from "@/ui/AboutDialog";
 import { ACCEL, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
+import { lookupIndex } from "@/ui/lookupIndex";
 
 export interface MenuActions {
   newDocument: () => void;
@@ -424,6 +425,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     {
       name: "Help",
       items: [
+        {
+          label: "Clear Character Lookup Index",
+          run: () => {
+            void lookupIndex.clear();
+          },
+        },
+        { separator: true, label: "" },
         // Last in Help, where Windows and Linux programs keep it.
         { label: `About ${APP_NAME}`, run: actions.showAbout },
       ],

@@ -6,18 +6,19 @@ import {
   colorScore,
   distanceMap,
   downsample,
+  type Frame,
   frameOf,
   type GlyphTemplate,
   GRID_SCALE,
   histogram,
   LEVELS,
+  measure,
   oklab,
-  packLevels,
-  prepare,
+  packChunk,
   rankByColor,
   rankByShape,
   SHAPE_SIDE,
-  unpackLevels,
+  unpackChunk,
 } from "@/core/lookup";
 
 /** A cell bitmap with the given columns and rows inked. */
@@ -94,11 +95,13 @@ describe("direction", () => {
   const upright = squareBits((x) => Math.abs(x - 16) <= 1);
   const crossbar = squareBits((_x, y) => Math.abs(y - 16) <= 1);
 
-  /** The chamfer distance without direction, for comparison. */
-  function plain(a: ReturnType<typeof frameOf>, b: ReturnType<typeof frameOf>): number {
+  /** The chamfer distance without direction, for comparison: the nearest ink running any way. */
+  function plain(a: Frame | null, b: Frame | null): number {
     if (!a || !b) return Number.POSITIVE_INFINITY;
-    const mean = (x: NonNullable<typeof a>, y: NonNullable<typeof a>) =>
-      [...x.ink].reduce((sum, i) => sum + y.dist[i]!, 0) / x.ink.length / 3;
+    const nearest = (near: number) =>
+      Math.min(near & 15, (near >> 4) & 15, (near >> 8) & 15, near >> 12);
+    const mean = (x: Frame, y: Frame) =>
+      [...x.ink].reduce((sum, entry) => sum + nearest(y.map[entry >> 6]!), 0) / x.ink.length;
     return (mean(a, b) + mean(b, a)) / 2 / a.height;
   }
 
@@ -115,14 +118,32 @@ describe("direction", () => {
       SHAPE_SIDE,
       SHAPE_SIDE,
     );
-    expect(fill?.heading.some((h) => h === 255)).toBe(true);
+    expect(fill?.ink.some((entry) => (entry & 63) === 63)).toBe(true);
+  });
+
+  it("keeps its distances at half the grid's resolution", () => {
+    const frame = frameOf(cellBits(1, leftBar), CELL_COLUMNS, CELL_ROWS);
+    expect(frame?.map.length).toBe(Math.ceil(CELL_COLUMNS / 2) * (CELL_ROWS / 2));
   });
 });
 
-describe("packLevels", () => {
-  it("keeps every level through a round trip", () => {
-    const levels = Uint8Array.from({ length: 31 }, (_, i) => i % 16);
-    expect([...unpackLevels(packLevels(levels), levels.length)]).toEqual([...levels]);
+describe("packChunk", () => {
+  it("gives back the glyphs it was given", () => {
+    const glyphs = [
+      measure(template("▏", { cell: cellBits(1, leftBar), shape: squareBits(fullSquare) })),
+      measure(template(" ")),
+      measure(template("🍎", { own: true, width: 2, hist: Float32Array.of(0.6, 0.2, 0.1, 1) })),
+    ];
+    const back = unpackChunk(structuredClone(packChunk(glyphs)));
+    expect(back.map((glyph) => [glyph.char, glyph.width, glyph.own])).toEqual([
+      ["▏", 1, false],
+      [" ", 1, false],
+      ["🍎", 2, true],
+    ]);
+    expect([...back[0]!.cell!.ink]).toEqual([...glyphs[0]!.cell!.ink]);
+    expect([...back[0]!.shape!.map]).toEqual([...glyphs[0]!.shape!.map]);
+    expect(back[1]!.cell).toBeNull();
+    expect([...back[2]!.hist!]).toEqual([...glyphs[2]!.hist!]);
   });
 });
 
@@ -131,9 +152,9 @@ describe("rankByShape", () => {
   // only the in-cell frame can tell them apart.
   const bar = squareBits((x) => x >= 14 && x < 18);
   const glyphs = [
-    prepare(template("▏", { cell: cellBits(1, leftBar), shape: bar })),
-    prepare(template("▕", { cell: cellBits(1, rightBar), shape: bar })),
-    prepare(template("█", { cell: cellBits(1, fullSquare), shape: squareBits(fullSquare) })),
+    measure(template("▏", { cell: cellBits(1, leftBar), shape: bar })),
+    measure(template("▕", { cell: cellBits(1, rightBar), shape: bar })),
+    measure(template("█", { cell: cellBits(1, fullSquare), shape: squareBits(fullSquare) })),
   ];
 
   it("tells apart marks that differ only by where they sit in the cell", () => {
@@ -147,8 +168,40 @@ describe("rankByShape", () => {
     expect(order.indexOf("▏")).toBeLessThan(order.indexOf("▕"));
   });
 
+  it("puts them in the order scoring every one of them would", () => {
+    const bars = Array.from({ length: 12 }, (_, i) =>
+      measure(
+        template(String.fromCharCode(0x41 + i), {
+          cell: cellBits(1, (x) => x === i),
+          shape: squareBits((x) => x >= i * 2 && x < i * 2 + 3),
+        }),
+      ),
+    );
+    const query = {
+      width: 1 as const,
+      cell: frameOf(
+        cellBits(1, (x) => x === 5),
+        CELL_COLUMNS,
+        CELL_ROWS,
+      ),
+      shape: frameOf(
+        squareBits((x) => x >= 10 && x < 13),
+        SHAPE_SIDE,
+        SHAPE_SIDE,
+      ),
+    };
+    const everyOne = bars
+      .map((glyph) => ({
+        char: glyph.char,
+        score: 0.3 * chamfer(query.cell, glyph.cell) + 0.7 * chamfer(query.shape, glyph.shape),
+      }))
+      .sort((a, b) => a.score - b.score)
+      .map((entry) => entry.char);
+    expect(rankByShape(bars, query, 4).map((glyph) => glyph.char)).toEqual(everyOne.slice(0, 4));
+  });
+
   it("finds only glyphs of the sketch's width", () => {
-    const wide = prepare(template("Ｉ", { width: 2, cell: cellBits(2, leftBar), shape: bar }));
+    const wide = measure(template("Ｉ", { width: 2, cell: cellBits(2, leftBar), shape: bar }));
     const query = {
       width: 2 as const,
       cell: frameOf(cellBits(2, leftBar), CELL_COLUMNS * 2, CELL_ROWS),
@@ -185,7 +238,7 @@ describe("color", () => {
       template("🥒", { own: true, width: 2, hist: histogram(solid(0, 160, 0)) }),
       template("⛹", { own: true, width: 1, hist: histogram(solid(0, 150, 0)) }),
       template("A", { hist: null }),
-    ].map(prepare);
+    ].map(measure);
     expect(rankByColor(glyphs, green, 10).map((glyph) => glyph.char)).toEqual(["🥒", "⛹", "🍎"]);
   });
 });

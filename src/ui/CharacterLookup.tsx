@@ -17,12 +17,20 @@
  * out, since every character with colors of its own is two cells wide.
  *
  * It floats over the canvas like a loose panel and is moved by its title.
- * The index it searches is built in the background (see lookupIndex);
- * opened before that is done, it searches what there is so far.
+ * Opening it is what asks for the index it searches (see lookupIndex):
+ * read back in a moment when it was kept, built otherwise, which takes
+ * seconds the first time. The line at the foot says how far along that is,
+ * ahead of anything else it would say, and the search covers whatever has
+ * arrived so far.
  */
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { characterNames, codePointLabel, loadCatalog } from "@/core/characters";
+import {
+  type CharacterCatalog,
+  characterNames,
+  codePointLabel,
+  loadCatalog,
+} from "@/core/characters";
 import {
   CELL_COLUMNS,
   CELL_ROWS,
@@ -41,9 +49,10 @@ import {
   type Stroke,
 } from "@/render/glyphTemplates";
 import { PANEL_IDS } from "@/state/types";
+import { installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON } from "@/ui/icons";
-import { lookupIndex } from "@/ui/lookupIndex";
+import { type IndexPhase, lookupIndex } from "@/ui/lookupIndex";
 
 type Mode = "shape" | "color";
 
@@ -157,16 +166,32 @@ function LookupWindow(): React.ReactElement {
   const [colorAt, setColorAt] = useState<[number, number]>([0.4, 0.42]);
   const [hovered, setHovered] = useState<LookupGlyph | null>(null);
 
-  const [names, setNames] = useState<Map<string, string> | null>(null);
+  const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void loadCatalog().then((catalog) => {
-      if (!cancelled) setNames(characterNames(catalog));
+    void loadCatalog().then((loaded) => {
+      if (!cancelled) setCatalog(loaded);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+  const names = useMemo(() => (catalog ? characterNames(catalog) : null), [catalog]);
+
+  // The index, asked for whenever there is none: when the window opens,
+  // and again if it is cleared while open.
+  const phase = lookupIndex.phase;
+  const idle = phase.kind === "idle";
+  useEffect(() => {
+    if (!catalog || !idle) return;
+    let cancelled = false;
+    void installedFontsKey().then((fonts) => {
+      if (!cancelled) lookupIndex.open(`${catalog.unicodeVersion}:${fonts}`, catalogChars(catalog));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [catalog, idle]);
 
   const sketcher = useMemo(() => createSketcher(documentSurface), []);
   const color = colorFieldAt(colorAt[0], colorAt[1]);
@@ -465,12 +490,39 @@ function LookupWindow(): React.ReactElement {
             </button>
           ))}
         </fieldset>
-        <div className="lookup-status">
-          {hovered ? (names?.get(hovered.char) ?? codePointLabel(hovered.char)) : null}
+        <div className="lookup-status" data-index={phase.kind}>
+          {progress(phase) ??
+            (hovered ? (names?.get(hovered.char) ?? codePointLabel(hovered.char)) : null)}
         </div>
       </div>
     </section>
   );
+}
+
+/** Each catalog character once, at its width: what the index is made of. */
+function catalogChars(catalog: CharacterCatalog): Array<[string, 1 | 2]> {
+  const seen = new Set<string>();
+  const chars: Array<[string, 1 | 2]> = [];
+  for (const entry of catalog.entries) {
+    if (seen.has(entry.char)) continue;
+    seen.add(entry.char);
+    chars.push([entry.char, entry.width]);
+  }
+  return chars;
+}
+
+/** What the foot of the window says about the index, while there is anything to say. */
+function progress(phase: IndexPhase): string | null {
+  switch (phase.kind) {
+    case "loading":
+      return "Loading the character index…";
+    case "building":
+      return `Indexing characters… ${phase.done.toLocaleString()} of ${phase.total.toLocaleString()}`;
+    case "unavailable":
+      return "Character Lookup cannot draw characters here";
+    default:
+      return null;
+  }
 }
 
 /** The ring that marks the point picked on the color field. */

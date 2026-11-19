@@ -6,6 +6,29 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **One index for Character Lookup, built when it is first opened.** The
+  index was in two layers: templates kept between launches, and the
+  search's distance maps worked out from them again at every launch, 4.7 s
+  of work and 89 MB whether or not the window was ever opened, behind the
+  picker's own check of which characters draw. Now it is one thing, built
+  in the worker the first time the window opens and kept whole: only what
+  the search reads, packed into flat chunks that are sent as they are
+  built and read back without copying. The maps are at half the grid's
+  resolution, in whole cells to no further than fifteen, with all four
+  directions in one 16-bit number, and the separate plain distance map is
+  gone, since it was always the nearest of the four; the sketch is
+  measured the same way. Against the shape benchmark (forty sketches, each
+  redrawn four ways) the right character came first as often as before,
+  78% against 76%, at a sixth of the memory. Building measures the maps
+  three times faster than before, and draws a character in blue only when
+  it could be an emoji. The search stops scoring a character once it
+  cannot make the results. Measured in the packaged app: the first open
+  takes 7.0 s, later opens 0.17 s, the index is 15.5 MB in memory and 10.5
+  MB on disk, and a shape search takes a median of 17 ms, from 30–81 ms.
+  The build tells undrawable characters itself, so it no longer waits on
+  the picker. Help ▸ Clear Character Lookup Index throws it away, for
+  troubleshooting; the e2e suite builds it once, for the lookup spec, and
+  copies the profile for each test.
 - **Character Lookup.** A window for finding a character by how it looks:
   by shape, drawn on a pad, or by color, for the characters with colors of
   their own. Each catalog character the machine can draw is drawn once

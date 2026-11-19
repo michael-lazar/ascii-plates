@@ -259,13 +259,17 @@ describe("menu state", () => {
     const mac = menuTemplate(ctx);
     expect(mac[0]!.submenu!.some((item) => item.role === "about")).toBe(true);
     const macHelp = mac.find((m) => m.label === "Help")!.submenu!;
-    expect(macHelp.map((item) => item.command)).toEqual(["showReferenceImages"]);
+    expect(macHelp.map((item) => item.command)).toEqual([
+      "showReferenceImages",
+      "clearLookupIndex",
+    ]);
     expect(macHelp[0]!.label).toBe("Show Reference Images in Finder");
 
     const other = menuTemplate({ ...ctx, isMac: false });
     const help = other.find((m) => m.label === "Help")!.submenu!;
     expect(help.map((item) => item.command ?? item.type)).toEqual([
       "showReferenceImages",
+      "clearLookupIndex",
       "separator",
       "showAbout",
     ]);

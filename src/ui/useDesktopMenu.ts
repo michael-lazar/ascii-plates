@@ -14,6 +14,7 @@ import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
+import { lookupIndex } from "@/ui/lookupIndex";
 import type { MenuActions } from "@/ui/MenuBar";
 import type { MenuState } from "../../electron/menu";
 
@@ -322,6 +323,9 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     // help
     showAbout: actions.showAbout,
     showReferenceImages: () => bridge()?.showReferences(),
+    clearLookupIndex: () => {
+      void lookupIndex.clear();
+    },
   };
 }
 

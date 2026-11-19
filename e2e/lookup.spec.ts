@@ -5,15 +5,58 @@
  * module worker, which has to load from the app's own files, and kept in
  * IndexedDB. A lookup that finds a vertical bar for a vertical stroke is
  * one that both of those worked for.
+ *
+ * Building the index takes seconds of drawing, so it is built once, for
+ * this file: the first launch opens the window and waits for it, then
+ * every test starts from a copy of that profile and reads it back. No
+ * other spec opens the window, and nothing builds it at launch, so no
+ * other spec builds it at all.
  */
 
-import { expect, test } from "@playwright/test";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { expect, type Page, test } from "@playwright/test";
 import { type LaunchedApp, launchApp, sendMenuCommand } from "./app";
 
+let built: string;
 let instance: LaunchedApp;
 
+/** Wait until the window's index is all there. */
+async function indexReady(page: Page): Promise<void> {
+  await expect(page.locator('.lookup-status[data-index="ready"]')).toBeAttached({
+    timeout: 120_000,
+  });
+}
+
+test.beforeAll(async () => {
+  test.setTimeout(180_000);
+  const first = await launchApp();
+  const page = first.window;
+  await page.getByRole("button", { name: "Character lookup" }).click();
+  // Built, not read back: the footer counts it, ahead of anything else.
+  await expect(page.locator(".lookup-status")).toContainText("Indexing characters", {
+    timeout: 30_000,
+  });
+  await indexReady(page);
+  // Kept as it is, profile and all, for the copies below.
+  await first.crash();
+  built = first.tempDir;
+});
+
+test.afterAll(() => {
+  if (built) rmSync(built, { recursive: true, force: true });
+});
+
 test.beforeEach(async () => {
-  instance = await launchApp();
+  const copy = mkdtempSync(path.join(tmpdir(), "ascii-plates-e2e-"));
+  cpSync(built, copy, { recursive: true });
+  instance = await launchApp({}, copy);
+  // The window may come back open or not: the build left it open, and
+  // whether that was written down before the app was killed is up to
+  // Chromium. Every test starts with it closed.
+  const lookup = instance.window.getByRole("region", { name: "Character Lookup" });
+  if ((await lookup.count()) > 0) await lookup.getByRole("button", { name: "Close" }).click();
 });
 
 test.afterEach(async () => {
@@ -36,8 +79,8 @@ test("opens from the picker and finds characters by shape", async () => {
   await page.mouse.down();
   await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height - 10, { steps: 10 });
   await page.mouse.up();
-  // The index arrives from the worker in batches, and the search runs again on each.
-  await expect.poll(async () => (await results()).slice(0, 4), { timeout: 60_000 }).toContain("│");
+  await indexReady(page);
+  await expect.poll(async () => (await results()).slice(0, 4)).toContain("│");
 
   await page.keyboard.press("Escape");
   await expect(page.locator(".lookup-hit")).toHaveCount(0);
@@ -98,16 +141,14 @@ for (const sketch of SKETCHES) {
     const cell = { x: pad.x + (pad.width - pad.height / 2) / 2, width: pad.height / 2 };
     const at = ([x, y]: [number, number]) =>
       [cell.x + x * cell.width, pad.y + y * pad.height] as const;
-    await expect(async () => {
-      await page.keyboard.press("Escape");
-      for (const stroke of sketch.strokes) {
-        await page.mouse.move(...at(stroke[0]!));
-        await page.mouse.down();
-        for (const point of stroke.slice(1)) await page.mouse.move(...at(point), { steps: 4 });
-        await page.mouse.up();
-      }
-      expect((await results()).slice(0, 8)).toContain(sketch.find);
-    }).toPass({ timeout: 60_000 });
+    await indexReady(page);
+    for (const stroke of sketch.strokes) {
+      await page.mouse.move(...at(stroke[0]!));
+      await page.mouse.down();
+      for (const point of stroke.slice(1)) await page.mouse.move(...at(point), { steps: 4 });
+      await page.mouse.up();
+    }
+    await expect.poll(async () => (await results()).slice(0, 8)).toContain(sketch.find);
   });
 }
 
@@ -124,4 +165,39 @@ test("is a View menu switch, and Color is wide only", async () => {
 
   await lookup.getByRole("button", { name: "Close" }).click();
   await expect(lookup).toHaveCount(0);
+});
+
+test("builds nothing until the window is opened", async () => {
+  const fresh = await launchApp();
+  try {
+    await fresh.window.waitForTimeout(3_000);
+    const databases = await fresh.window.evaluate(async () =>
+      (await indexedDB.databases()).map((db) => db.name),
+    );
+    expect(databases).not.toContain("ascii-plates.lookup");
+  } finally {
+    await fresh.close();
+  }
+});
+
+test("reads a kept index back, and builds it again once cleared", async () => {
+  const page = instance.window;
+  // Every phase the footer shows, from the window opening on.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { phases: string[] }).phases = seen;
+    new MutationObserver(() => {
+      const phase = document.querySelector(".lookup-status")?.getAttribute("data-index");
+      if (phase && seen.at(-1) !== phase) seen.push(phase);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  });
+  await sendMenuCommand(instance.app, "toggleLookup");
+  await indexReady(page);
+  const phases = await page.evaluate(() => (window as unknown as { phases: string[] }).phases);
+  expect(phases).not.toContain("building");
+
+  await sendMenuCommand(instance.app, "clearLookupIndex");
+  await expect(page.locator(".lookup-status")).toContainText("Indexing characters", {
+    timeout: 30_000,
+  });
 });

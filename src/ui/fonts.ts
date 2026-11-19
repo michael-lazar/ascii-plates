@@ -67,6 +67,30 @@ export function installedFonts(fresh = false): Promise<LocalFont[]> {
   return installed;
 }
 
+/**
+ * Something to tell this machine's installed fonts apart by, cheaply: the
+ * families, hashed, or "unlisted" where they cannot be listed. What is
+ * measured against the fonts -- which characters draw, Character Lookup's
+ * index -- is kept under it, and measured again when it changes.
+ */
+export async function installedFontsKey(): Promise<string> {
+  let families: string[];
+  try {
+    families = [...new Set((await installedFonts()).map((face) => face.family))].sort();
+  } catch {
+    return "unlisted";
+  }
+  let hash = 0x811c9dc5;
+  for (const family of families) {
+    for (let i = 0; i < family.length; i++) {
+      hash ^= family.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    hash ^= 0x2c;
+  }
+  return `${families.length}:${(hash >>> 0).toString(16)}`;
+}
+
 /** The face a family's coverage is read from: its regular one, else whichever comes first. */
 function regularFace(faces: LocalFont[], family: string): LocalFont | undefined {
   const own = faces.filter((face) => face.family === family);

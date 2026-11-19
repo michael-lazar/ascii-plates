@@ -31,6 +31,14 @@
  * sketches, each redrawn four ways, and a hundred and fifty glyphs traced
  * and redrawn: the right character first went from 63% to 78% of the
  * sketches, and into the first eight from 93% to 98%.
+ *
+ * What a glyph keeps is only what the search reads, small enough to keep
+ * whole between launches: the cells its ink is in, with the way each one
+ * runs, and how far every cell is from ink running each way -- at half
+ * the grid's resolution, in whole cells, to no further than fifteen. All
+ * of that is as rough as the same benchmark allows: against the exact
+ * maps it found the right character first as often, at a fifth the size.
+ * A sketch is measured the same way, so the two sides always agree.
  */
 
 /** How many render pixels make one cell of a comparison grid, each way. */
@@ -62,6 +70,18 @@ const INK_LEVEL = 3;
 /** How many directions a stroke is sorted into. */
 const DIRECTIONS = 4;
 
+/** The steps a stroke's direction is kept in, round half a turn. */
+const HEADINGS = 32;
+
+/** The heading of a cell inside a fill, which runs no way. */
+const NO_HEADING = 63;
+
+/** An ink entry is the map cell it falls in, shifted past its heading. */
+const HEADING_BITS = 6;
+
+/** Distances are kept in whole grid cells, to this far: anything further is as far. */
+const FAR = 15;
+
 /** What turning a stroke a right angle costs, as a share of the frame's height. */
 const TURN_COST = 0.1;
 
@@ -75,13 +95,12 @@ const IN_CELL_WEIGHT = 0.3;
 export const COLOR_TOLERANCE = 0.1;
 
 /**
- * One character, measured: what is kept between launches.
+ * One character as drawn: what the index is measured from, while it is
+ * being built. Not kept.
  *
  * The bitmaps are one byte per grid cell, its coverage from 0 to
  * `LEVELS`: gray rather than black and white, because which way a stroke
- * runs is read from its edges. The distance maps the scoring needs are
- * derived from them when the index is loaded, which is quicker than
- * reading them back would be.
+ * runs is read from its edges.
  */
 export interface GlyphTemplate {
   char: string;
@@ -97,28 +116,35 @@ export interface GlyphTemplate {
   hist: Float32Array | null;
 }
 
-/** A bitmap ready to be compared: where its ink is, which way it runs, and how far everything is from it. */
+/**
+ * A bitmap ready to be compared, as the index keeps it.
+ *
+ * The map is at half the grid's resolution: each of its cells holds four
+ * distances, a nibble each, from that block of the grid to the nearest
+ * ink running each of `DIRECTIONS` ways, fill counting as every way. The
+ * ink is one entry per inked grid cell: the map cell it falls in, and the
+ * way it runs, which is all comparing against another frame needs.
+ */
 export interface Frame {
   ink: Uint16Array;
-  /**
-   * Which way the stroke runs at each inked cell, as one of `HEADINGS`
-   * steps round half a turn, or `NO_HEADING` inside a fill. A byte rather
-   * than an angle, so what turning costs is looked up rather than worked
-   * out for every cell of every glyph on every search.
-   */
-  heading: Uint8Array;
-  /** Distance to the nearest ink, in thirds of a grid cell, clamped to a byte. */
-  dist: Uint8Array;
-  /** The same, to the nearest ink running each of `DIRECTIONS` ways, fill counting as every way. */
-  ways: Uint8Array[];
+  map: Uint16Array;
   /** The frame's height, in grid cells. */
   height: number;
 }
 
-/** A template with its frames worked out, as the scoring takes it. */
-export interface LookupGlyph extends GlyphTemplate {
-  cellFrame: Frame | null;
-  shapeFrame: Frame | null;
+/** One character, as the search reads it. */
+export interface LookupGlyph {
+  char: string;
+  /** Columns it takes in the grid. */
+  width: 1 | 2;
+  /** True when it has colors of its own rather than taking the brush's. */
+  own: boolean;
+  /** In its cell or cells; null with no ink there to compare. */
+  cell: Frame | null;
+  /** Cropped to its ink and fitted. */
+  shape: Frame | null;
+  /** Colors of its own, as a histogram (see `histogram`); null when it takes the brush's. */
+  hist: Float32Array | null;
 }
 
 /** The sketch, in the same two frames. */
@@ -195,88 +221,97 @@ export function distanceMap(bits: Uint8Array, width: number, height: number): Ui
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       let v = d[i]!;
-      if (x > 0) v = Math.min(v, d[i - 1]! + 3);
+      if (x > 0 && d[i - 1]! + 3 < v) v = d[i - 1]! + 3;
       if (y > 0) {
-        v = Math.min(v, d[i - width]! + 3);
-        if (x > 0) v = Math.min(v, d[i - width - 1]! + 4);
-        if (x < width - 1) v = Math.min(v, d[i - width + 1]! + 4);
+        if (d[i - width]! + 3 < v) v = d[i - width]! + 3;
+        if (x > 0 && d[i - width - 1]! + 4 < v) v = d[i - width - 1]! + 4;
+        if (x < width - 1 && d[i - width + 1]! + 4 < v) v = d[i - width + 1]! + 4;
       }
       d[i] = v;
     }
   }
+  const out = new Uint8Array(d.length);
   for (let y = height - 1; y >= 0; y--) {
     for (let x = width - 1; x >= 0; x--) {
       const i = y * width + x;
       let v = d[i]!;
-      if (x < width - 1) v = Math.min(v, d[i + 1]! + 3);
+      if (x < width - 1 && d[i + 1]! + 3 < v) v = d[i + 1]! + 3;
       if (y < height - 1) {
-        v = Math.min(v, d[i + width]! + 3);
-        if (x < width - 1) v = Math.min(v, d[i + width + 1]! + 4);
-        if (x > 0) v = Math.min(v, d[i + width - 1]! + 4);
+        if (d[i + width]! + 3 < v) v = d[i + width]! + 3;
+        if (x < width - 1 && d[i + width + 1]! + 4 < v) v = d[i + width + 1]! + 4;
+        if (x > 0 && d[i + width - 1]! + 4 < v) v = d[i + width - 1]! + 4;
       }
       d[i] = v;
+      out[i] = Math.min(v, 255);
     }
   }
-  return Uint8Array.from(d, (v) => Math.min(255, v));
+  return out;
 }
 
 /**
- * Which way the stroke runs at every cell, 0 to pi, read from the
+ * Which way the stroke runs at each of `cells`, 0 to pi, read from the
  * structure tensor of its edges over the cell and its neighbours; NaN
  * where there is too little edge to say, which is the inside of a fill.
  */
-function directions(levels: Uint8Array, width: number, height: number): Float32Array {
-  const at = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= width || y >= height ? 0 : levels[y * width + x]! / LEVELS;
+function directions(
+  levels: Uint8Array,
+  width: number,
+  height: number,
+  cells: readonly number[],
+): Float32Array {
+  // The levels with a blank border, so the neighbours of an edge cell need no checks.
+  const stride = width + 2;
+  const padded = new Float32Array(stride * (height + 2));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++)
+      padded[(y + 1) * stride + x + 1] = levels[y * width + x]! / LEVELS;
+  }
   const gx = new Float32Array(width * height);
   const gy = new Float32Array(width * height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const i = y * width + x;
-      gx[i] =
-        at(x + 1, y - 1) +
-        2 * at(x + 1, y) +
-        at(x + 1, y + 1) -
-        at(x - 1, y - 1) -
-        2 * at(x - 1, y) -
-        at(x - 1, y + 1);
-      gy[i] =
-        at(x - 1, y + 1) +
-        2 * at(x, y + 1) +
-        at(x + 1, y + 1) -
-        at(x - 1, y - 1) -
-        2 * at(x, y - 1) -
-        at(x + 1, y - 1);
+      const p = (y + 1) * stride + x + 1;
+      const above = p - stride;
+      const below = p + stride;
+      gx[y * width + x] =
+        padded[above + 1]! +
+        2 * padded[p + 1]! +
+        padded[below + 1]! -
+        padded[above - 1]! -
+        2 * padded[p - 1]! -
+        padded[below - 1]!;
+      gy[y * width + x] =
+        padded[below - 1]! +
+        2 * padded[below]! +
+        padded[below + 1]! -
+        padded[above - 1]! -
+        2 * padded[above]! -
+        padded[above + 1]!;
     }
   }
-  const out = new Float32Array(width * height);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let xx = 0;
-      let yy = 0;
-      let xy = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const X = x + dx;
-          const Y = y + dy;
-          if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
-          const a = gx[Y * width + X]!;
-          const b = gy[Y * width + X]!;
-          xx += a * a;
-          yy += b * b;
-          xy += a * b;
-        }
+  return Float32Array.from(cells, (i) => {
+    const x = i % width;
+    const y = (i - x) / width;
+    let xx = 0;
+    let yy = 0;
+    let xy = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const X = x + dx;
+        const Y = y + dy;
+        if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+        const a = gx[Y * width + X]!;
+        const b = gy[Y * width + X]!;
+        xx += a * a;
+        yy += b * b;
+        xy += a * b;
       }
-      if (xx + yy < EDGE) {
-        out[y * width + x] = Number.NaN;
-        continue;
-      }
-      // The edges face across the stroke; the stroke runs at right angles to them.
-      const across = 0.5 * Math.atan2(2 * xy, xx - yy);
-      out[y * width + x] = (((across + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
     }
-  }
-  return out;
+    if (xx + yy < EDGE) return Number.NaN;
+    // The edges face across the stroke; the stroke runs at right angles to them.
+    const across = 0.5 * Math.atan2(2 * xy, xx - yy);
+    return (((across + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
+  });
 }
 
 /** How far apart two directions are, 0 to 1 for none to a right angle. */
@@ -284,10 +319,6 @@ function turnBetween(a: number, b: number): number {
   const d = Math.abs(a - b) % Math.PI;
   return Math.min(d, Math.PI - d) / (Math.PI / 2);
 }
-
-/** The steps a stroke's direction is kept in, round half a turn. */
-const HEADINGS = 64;
-const NO_HEADING = 255;
 
 function headingOf(angle: number): number {
   return Number.isNaN(angle) ? NO_HEADING : Math.round((angle / Math.PI) * HEADINGS) % HEADINGS;
@@ -304,57 +335,70 @@ const TURNS = Float32Array.from({ length: HEADINGS * DIRECTIONS }, (_, i) =>
 /** A bitmap of levels as a frame, or null when it has no ink to compare. */
 export function frameOf(levels: Uint8Array | null, width: number, height: number): Frame | null {
   if (!levels) return null;
-  const mask = new Uint8Array(levels.length);
-  const ink: number[] = [];
-  for (let i = 0; i < levels.length; i++) {
-    if (levels[i]! < INK_LEVEL) continue;
-    mask[i] = 1;
-    ink.push(i);
+  const cells: number[] = [];
+  for (let i = 0; i < levels.length; i++) if (levels[i]! >= INK_LEVEL) cells.push(i);
+  if (cells.length === 0) return null;
+  const angles = directions(levels, width, height, cells);
+
+  // Each way's distances at the grid's resolution, then the nearest of each
+  // two-by-two block, in whole cells: the most a block of ink can be off by
+  // is half a cell, and the benchmark could not tell.
+  const mapWidth = Math.ceil(width / 2);
+  const map = new Uint16Array(mapWidth * Math.ceil(height / 2));
+  const block = new Uint16Array(levels.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) block[y * width + x] = (y >> 1) * mapWidth + (x >> 1);
   }
-  if (ink.length === 0) return null;
-  const all = directions(levels, width, height);
-  const heading = Uint8Array.from(ink, (i) => headingOf(all[i]!));
-  const ways: Uint8Array[] = [];
+  const runs = new Uint8Array(levels.length);
+  const nearest = new Uint8Array(map.length);
   for (let k = 0; k < DIRECTIONS; k++) {
     const way = (k * Math.PI) / DIRECTIONS;
-    const runs = new Uint8Array(levels.length);
-    ink.forEach((i) => {
-      const t = all[i]!;
-      if (Number.isNaN(t) || turnBetween(t, way) <= 1 / DIRECTIONS + 1e-6) runs[i] = 1;
-    });
-    ways.push(distanceMap(runs, width, height));
+    runs.fill(0);
+    for (let j = 0; j < cells.length; j++) {
+      const t = angles[j]!;
+      if (Number.isNaN(t) || turnBetween(t, way) <= 1 / DIRECTIONS + 1e-6) runs[cells[j]!] = 1;
+    }
+    const thirds = distanceMap(runs, width, height);
+    nearest.fill(255);
+    for (let i = 0; i < thirds.length; i++) {
+      if (thirds[i]! < nearest[block[i]!]!) nearest[block[i]!] = thirds[i]!;
+    }
+    for (let j = 0; j < map.length; j++) {
+      map[j]! |= Math.min(FAR, Math.round(nearest[j]! / 3)) << (4 * k);
+    }
   }
-  return {
-    ink: Uint16Array.from(ink),
-    heading,
-    dist: distanceMap(mask, width, height),
-    ways,
-    height,
-  };
+  const ink = Uint16Array.from(
+    cells,
+    (i, j) => (block[i]! << HEADING_BITS) | headingOf(angles[j]!),
+  );
+  return { ink, map, height };
 }
 
 /** How far, on average, `a`'s ink is from `b`'s running the same way, in grid cells. */
 function directed(a: Frame, b: Frame): number {
-  // In the distance maps' own thirds of a cell.
-  const cost = TURN_COST * a.height * 3;
-  const ways = b.ways;
+  const cost = TURN_COST * a.height;
+  const map = b.map;
   let sum = 0;
-  for (let j = 0; j < a.ink.length; j++) {
-    const i = a.ink[j]!;
-    const h = a.heading[j]!;
-    if (h === NO_HEADING) {
-      sum += b.dist[i]!;
+  for (const entry of a.ink) {
+    const near = map[entry >> HEADING_BITS]!;
+    const d0 = near & 15;
+    const d1 = (near >> 4) & 15;
+    const d2 = (near >> 8) & 15;
+    const d3 = near >> 12;
+    const heading = entry & NO_HEADING;
+    if (heading === NO_HEADING) {
+      sum += Math.min(d0, d1, d2, d3);
       continue;
     }
-    let best = b.dist[i]! + cost;
-    const row = h * DIRECTIONS;
-    for (let k = 0; k < DIRECTIONS; k++) {
-      const v = ways[k]![i]! + cost * TURNS[row + k]!;
-      if (v < best) best = v;
-    }
-    sum += best;
+    const turn = heading * DIRECTIONS;
+    sum += Math.min(
+      d0 + cost * TURNS[turn]!,
+      d1 + cost * TURNS[turn + 1]!,
+      d2 + cost * TURNS[turn + 2]!,
+      d3 + cost * TURNS[turn + 3]!,
+    );
   }
-  return sum / a.ink.length / 3;
+  return sum / a.ink.length;
 }
 
 /** Symmetric mean chamfer distance between two frames, by direction, as a share of the frame's height. */
@@ -363,27 +407,110 @@ export function chamfer(a: Frame | null, b: Frame | null): number {
   return (directed(a, b) + directed(b, a)) / 2 / a.height;
 }
 
-/** A bitmap of levels, two to a byte, for keeping. */
-export function packLevels(levels: Uint8Array): Uint8Array {
-  const out = new Uint8Array(Math.ceil(levels.length / 2));
-  for (let i = 0; i < levels.length; i++) out[i >> 1]! |= (levels[i]! & 15) << ((i & 1) * 4);
-  return out;
-}
-
-/** `packLevels` undone, for a bitmap of `length` cells. */
-export function unpackLevels(packed: Uint8Array, length: number): Uint8Array {
-  const out = new Uint8Array(length);
-  for (let i = 0; i < length; i++) out[i] = (packed[i >> 1]! >> ((i & 1) * 4)) & 15;
-  return out;
-}
-
-/** A template with the frames the scoring needs. */
-export function prepare(template: GlyphTemplate): LookupGlyph {
+/** A drawn character, measured: its frames, and nothing it was measured from. */
+export function measure(template: GlyphTemplate): LookupGlyph {
   return {
-    ...template,
-    cellFrame: frameOf(template.cell, CELL_COLUMNS * template.width, CELL_ROWS),
-    shapeFrame: frameOf(template.shape, SHAPE_SIDE, SHAPE_SIDE),
+    char: template.char,
+    width: template.width,
+    own: template.own,
+    cell: frameOf(template.cell, CELL_COLUMNS * template.width, CELL_ROWS),
+    shape: frameOf(template.shape, SHAPE_SIDE, SHAPE_SIDE),
+    hist: template.hist,
   };
+}
+
+// ----------------------------------------------------------------- index
+
+/**
+ * A run of glyphs, packed for sending and keeping: every glyph's arrays
+ * end to end in a few flat ones, with where each starts. The index is a
+ * list of these, built and sent a chunk at a time, and kept as it was
+ * sent; reading one back makes no copies.
+ */
+export interface IndexChunk {
+  chars: string[];
+  widths: Uint8Array;
+  own: Uint8Array;
+  /** Where each glyph's in-cell then cropped ink starts in `ink`, with the end after the last. */
+  inkAt: Uint32Array;
+  ink: Uint16Array;
+  /** The same, for the maps. */
+  mapAt: Uint32Array;
+  maps: Uint16Array;
+  /** Where each glyph's histogram starts in `hists`; empty for one with none. */
+  histAt: Uint32Array;
+  hists: Float32Array;
+}
+
+/** Glyphs packed into one chunk. */
+export function packChunk(glyphs: readonly LookupGlyph[]): IndexChunk {
+  const frames = glyphs.flatMap((glyph) => [glyph.cell, glyph.shape]);
+  const inkAt = new Uint32Array(frames.length + 1);
+  const mapAt = new Uint32Array(frames.length + 1);
+  frames.forEach((frame, i) => {
+    inkAt[i + 1] = inkAt[i]! + (frame?.ink.length ?? 0);
+    mapAt[i + 1] = mapAt[i]! + (frame?.map.length ?? 0);
+  });
+  const ink = new Uint16Array(inkAt[frames.length]!);
+  const maps = new Uint16Array(mapAt[frames.length]!);
+  frames.forEach((frame, i) => {
+    if (!frame) return;
+    ink.set(frame.ink, inkAt[i]);
+    maps.set(frame.map, mapAt[i]);
+  });
+  const histAt = new Uint32Array(glyphs.length + 1);
+  glyphs.forEach((glyph, i) => {
+    histAt[i + 1] = histAt[i]! + (glyph.hist?.length ?? 0);
+  });
+  const hists = new Float32Array(histAt[glyphs.length]!);
+  glyphs.forEach((glyph, i) => {
+    if (glyph.hist) hists.set(glyph.hist, histAt[i]);
+  });
+  return {
+    chars: glyphs.map((glyph) => glyph.char),
+    widths: Uint8Array.from(glyphs, (glyph) => glyph.width),
+    own: Uint8Array.from(glyphs, (glyph) => (glyph.own ? 1 : 0)),
+    inkAt,
+    ink,
+    mapAt,
+    maps,
+    histAt,
+    hists,
+  };
+}
+
+/** A chunk's glyphs, as views into its arrays. */
+export function unpackChunk(chunk: IndexChunk): LookupGlyph[] {
+  const frame = (i: number, height: number): Frame | null => {
+    const ink = chunk.ink.subarray(chunk.inkAt[i], chunk.inkAt[i + 1]);
+    if (ink.length === 0) return null;
+    return { ink, map: chunk.maps.subarray(chunk.mapAt[i], chunk.mapAt[i + 1]), height };
+  };
+  return chunk.chars.map((char, i) => {
+    const hist = chunk.hists.subarray(chunk.histAt[i], chunk.histAt[i + 1]);
+    return {
+      char,
+      width: chunk.widths[i] === 2 ? 2 : 1,
+      own: chunk.own[i] === 1,
+      cell: frame(i * 2, CELL_ROWS),
+      shape: frame(i * 2 + 1, SHAPE_SIDE),
+      hist: hist.length > 0 ? hist : null,
+    };
+  });
+}
+
+/** The buffers a chunk is made of, to hand over rather than copy. */
+export function chunkBuffers(chunk: IndexChunk): ArrayBuffer[] {
+  return [
+    chunk.widths,
+    chunk.own,
+    chunk.inkAt,
+    chunk.ink,
+    chunk.mapAt,
+    chunk.maps,
+    chunk.histAt,
+    chunk.hists,
+  ].map((array) => array.buffer as ArrayBuffer);
 }
 
 // ----------------------------------------------------------------- color
@@ -517,20 +644,35 @@ function best<T extends { glyph: LookupGlyph; score: number }>(
     .map((entry) => entry.glyph);
 }
 
-/** Glyphs of the sketch's width, of either kind, by how close they are in shape. */
+/**
+ * Glyphs of the sketch's width, of either kind, by how close they are in
+ * shape.
+ *
+ * Once `limit` are found, a glyph whose cropped comparison alone already
+ * scores worse than the last of them is passed over without the in-cell
+ * one: the same answer, with most of the catalog compared once.
+ */
 export function rankByShape(
   glyphs: readonly LookupGlyph[],
   query: ShapeQuery,
   limit: number,
 ): LookupGlyph[] {
-  const scored = [];
+  const kept: Array<{ glyph: LookupGlyph; score: number }> = [];
+  let worst = Number.POSITIVE_INFINITY;
   for (const glyph of glyphs) {
     if (glyph.width !== query.width) continue;
-    const inCell = chamfer(query.cell, glyph.cellFrame);
-    const cropped = chamfer(query.shape, glyph.shapeFrame);
-    scored.push({ glyph, score: IN_CELL_WEIGHT * inCell + (1 - IN_CELL_WEIGHT) * cropped });
+    const cropped = (1 - IN_CELL_WEIGHT) * chamfer(query.shape, glyph.shape);
+    if (!(cropped < worst)) continue;
+    const score = cropped + IN_CELL_WEIGHT * chamfer(query.cell, glyph.cell);
+    if (!(score < worst)) continue;
+    // After any it ties with, so the earlier of two equal glyphs comes first.
+    let at = kept.length;
+    while (at > 0 && kept[at - 1]!.score > score) at--;
+    kept.splice(at, 0, { glyph, score });
+    if (kept.length > limit) kept.pop();
+    if (kept.length === limit) worst = kept[limit - 1]!.score;
   }
-  return best(scored, limit);
+  return kept.map((entry) => entry.glyph);
 }
 
 /**

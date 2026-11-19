@@ -1,95 +1,80 @@
 /**
- * Loads or builds Character Lookup's index off the main thread.
+ * Loads or builds Character Lookup's index, off the main thread.
  *
- * Both are slow enough to matter. Drawing nine thousand characters takes
- * seconds, and so does working out the frames the shape search compares,
- * which happens whether the templates were just drawn or read back from
- * the cache. Here it costs the window nothing. The finished glyphs go back
- * in batches, so a lookup opened before the work is done can already
- * search what there is.
+ * One way through, whichever it is: the index is a list of packed chunks,
+ * and each goes to the page as soon as it exists, with how far along the
+ * whole is. Kept, they are read back and sent as they are. Not kept, every
+ * catalog character is drawn, measured and packed a chunk at a time, and
+ * once the last is sent the lot is kept, so the next time is a read.
  */
 
-import { type GlyphTemplate, type LookupGlyph, prepare } from "@/core/lookup";
+import { chunkBuffers, type IndexChunk, type LookupGlyph, measure, packChunk } from "@/core/lookup";
 import { createTemplater, offscreenSurface } from "@/render/glyphTemplates";
-import { loadTemplates, saveTemplates } from "@/ui/lookupCache";
+import { loadIndex, saveIndex } from "@/ui/lookupCache";
 
-/** What the page asks for: the index for `key`, made of these characters at these widths. */
+/** What the page asks for: the index for `key`, of these characters at these widths. */
 export interface IndexRequest {
   key: string;
   chars: Array<[string, 1 | 2]>;
 }
 
 export type IndexReply =
-  | { kind: "batch"; glyphs: LookupGlyph[] }
-  | { kind: "finished"; built: boolean }
-  /** No canvas to draw on here; the page builds it instead. */
+  /** The next chunk, whether it was just built or read back, and how far along the whole is. */
+  | { kind: "chunk"; chunk: IndexChunk; built: boolean; done: number; total: number }
+  | { kind: "finished" }
+  /** Characters cannot be drawn here, so there is no index to build. */
   | { kind: "unavailable" };
 
-const BATCH = 200;
+/** Glyphs to a chunk: enough to send progress often, few enough to keep the list short. */
+const CHUNK = 200;
 
 const scope = self as unknown as {
   onmessage: ((event: MessageEvent<IndexRequest>) => void) | null;
   postMessage(message: IndexReply, transfer?: Transferable[]): void;
 };
 
-function buffersOf(glyph: LookupGlyph): Transferable[] {
-  const out: Transferable[] = [glyph.cell.buffer, glyph.shape.buffer];
-  if (glyph.hist) out.push(glyph.hist.buffer);
-  for (const frame of [glyph.cellFrame, glyph.shapeFrame]) {
-    if (!frame) continue;
-    out.push(frame.ink.buffer, frame.heading.buffer, frame.dist.buffer);
-    for (const way of frame.ways) out.push(way.buffer);
-  }
-  return out;
-}
-
-/** Prepare templates and send them on, a batch at a time. */
-function sendAll(templates: Iterable<GlyphTemplate>): void {
-  let batch: LookupGlyph[] = [];
-  const flush = () => {
-    if (batch.length === 0) return;
-    scope.postMessage({ kind: "batch", glyphs: batch }, batch.flatMap(buffersOf));
-    batch = [];
-  };
-  for (const template of templates) {
-    // Sending a glyph hands its buffers over, and a template being kept to
-    // save afterwards must keep its own; so the glyph gets copies.
-    batch.push(
-      prepare({
-        ...template,
-        cell: template.cell.slice(),
-        shape: template.shape.slice(),
-        hist: template.hist?.slice() ?? null,
-      }),
-    );
-    if (batch.length === BATCH) flush();
-  }
-  flush();
+/**
+ * Send a chunk. One just built is also being kept, and sending hands its
+ * buffers over, so it goes as a copy.
+ */
+function send(chunk: IndexChunk, built: boolean, done: number, total: number): void {
+  const sent = built ? structuredClone(chunk) : chunk;
+  scope.postMessage({ kind: "chunk", chunk: sent, built, done, total }, chunkBuffers(sent));
 }
 
 scope.onmessage = async (event) => {
   const { key, chars } = event.data;
-  const kept = await loadTemplates(key);
+  const kept = await loadIndex(key);
   if (kept) {
-    sendAll(kept);
-    scope.postMessage({ kind: "finished", built: false });
+    const total = kept.reduce((sum, chunk) => sum + chunk.chars.length, 0);
+    let done = 0;
+    for (const chunk of kept) {
+      done += chunk.chars.length;
+      send(chunk, false, done, total);
+    }
+    scope.postMessage({ kind: "finished" });
     return;
   }
+
   const templater = createTemplater(offscreenSurface);
   if (!templater) {
     scope.postMessage({ kind: "unavailable" });
     return;
   }
-  const built: GlyphTemplate[] = [];
-  function* drawn(): Generator<GlyphTemplate> {
-    for (const [char, width] of chars) {
-      const template = templater?.(char, width);
-      if (!template) continue;
-      built.push(template);
-      yield template;
+  const chunks: IndexChunk[] = [];
+  let glyphs: LookupGlyph[] = [];
+  let index = 0;
+  for (const [char, width] of chars) {
+    index++;
+    const template = templater(char, width);
+    if (template) glyphs.push(measure(template));
+    if (glyphs.length === CHUNK || index === chars.length) {
+      const chunk = packChunk(glyphs);
+      chunks.push(chunk);
+      send(chunk, true, index, chars.length);
+      glyphs = [];
     }
   }
-  sendAll(drawn());
-  await saveTemplates(key, built);
-  scope.postMessage({ kind: "finished", built: true });
+  await saveIndex(key, chunks);
+  scope.postMessage({ kind: "finished" });
 };

@@ -203,9 +203,12 @@ characters_, under the pad, finds characters two cells wide instead of
 one; every character with colors of its own is two cells wide, so Color
 finds wide ones only and leaves the checkbox out. The closest matches come
 first. Click one to load the brush, double-click to place it, as in the
-picker; hover one for its name. The first time the app starts it draws
-every character in the background to learn their shapes, which takes a few
-seconds, and keeps the result until the installed fonts change.
+picker; hover one for its name. The first time it opens, it draws every
+character to learn their shapes, which takes a few seconds; the line at the
+foot of the window counts them, and the search covers those done so far.
+It keeps what it learned until the installed fonts change. Help ▸ Clear
+Character Lookup Index forgets it, to be learned again the next time the
+window is open.
 
 **Undo and Redo** name the step they would take, in the Edit menu --
 _Undo Paint_, _Redo Change theme_ -- and say in the status bar what they

@@ -57,6 +57,20 @@ export interface GlyphProbe {
   known(char: string): boolean;
 }
 
+/** A square canvas to probe on, `side` pixels each way, read back often. */
+export type ProbeContext = (
+  side: number,
+) => CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+
+/** A canvas on the page. */
+function pageContext(side: number): CanvasRenderingContext2D | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = side;
+  canvas.height = side;
+  return canvas.getContext("2d", { willReadFrequently: true });
+}
+
 /**
  * A probe for one font family, or null where coverage cannot be told.
  *
@@ -65,11 +79,11 @@ export interface GlyphProbe {
  * indistinguishable from a letter -- and callers show everything rather
  * than hiding characters on a guess.
  */
-export function createGlyphProbe(family: string): GlyphProbe | null {
-  const canvas = document.createElement("canvas");
-  canvas.width = PROBE_BOX;
-  canvas.height = PROBE_BOX;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+export function createGlyphProbe(
+  family: string,
+  context: ProbeContext = pageContext,
+): GlyphProbe | null {
+  const ctx = context(PROBE_BOX);
   if (!ctx) return null;
 
   ctx.font = `${PROBE_SIZE}px ${cssFamily(family)}`;
