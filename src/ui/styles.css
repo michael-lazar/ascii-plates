@@ -977,6 +977,16 @@ select {
 }
 
 /*
+ * No spin buttons in Firefox. Chromium and WebKit show theirs only under
+ * the pointer, but Firefox drew the system's steppers in every number
+ * field all the time. The prefixed property is the only form Chromium
+ * ignores, so their hover arrows stay.
+ */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/*
  * The dropdown draws its own arrow: the native one, once the field is
  * styled, sits hard against the right border. A small pixel triangle,
  * inset from the edge, with room kept for it so the text never runs under.
