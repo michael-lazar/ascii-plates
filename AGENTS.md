@@ -5,6 +5,8 @@ likely next", and what is finished moves to [docs/done.md](docs/done.md).
 
 Always commit changes as you go.
 
+Work directly on main unless directed otherwise.
+
 This application is alpha level! You can break compatability without migrations.
 
 ## Open
