@@ -1,7 +1,7 @@
 # Done
 
 What has been finished, newest first, and why it was done that way.
-Current work is in [AGENTS.md](../AGENTS.md).
+Current work is in [CLAUDE.md](../CLAUDE.md).
 
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.

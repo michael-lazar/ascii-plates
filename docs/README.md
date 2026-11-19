@@ -2,7 +2,7 @@
 
 What each document is for, and when to read it. The project's front page
 is the [README](../README.md); the open work, and how to work on the code,
-is in [AGENTS.md](../AGENTS.md).
+is in [CLAUDE.md](../CLAUDE.md).
 
 ## Using the app
 
