@@ -315,11 +315,13 @@ bar under the glyph for the foreground, a highlight block behind it for
 the background) came close, but it leans on red and yellow where these
 lean on mass. The runners-up are kept; see below.
 
-### The paste modes and the curves
+### The paste modes, the curves and the shape styles
 
-Both carry a drawing and the word, because neither drawing says what it
+All three carry a drawing and the word, because no drawing says what it
 does as plainly as _Over_ or _Smooth_, and the word alone, on a flat
-button, did not look like something to press.
+button, did not look like something to press. The shape styles, a box
+empty or filled, were drawings alone until they proved hard to tell
+apart at a glance.
 
 The paste modes are stacked sheets, the block in front large: the white
 sheet is what is already there and the teal one is the block, teal being

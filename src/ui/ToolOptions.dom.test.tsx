@@ -196,14 +196,17 @@ describe("ToolOptions", () => {
       expect(outline).toHaveAttribute("aria-pressed", "false");
     });
 
-    it("draws the styles rather than naming them", () => {
+    it("draws each style and names it, the caption left off the word", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("box");
 
-      for (const name of ["Shape outline", "Shape fill"]) {
+      for (const [name, word] of [
+        ["Shape outline", "Outline"],
+        ["Shape fill", "Fill"],
+      ] as const) {
         const button = screen.getByRole("button", { name });
         expect(button.querySelector("svg")).not.toBeNull();
-        expect(button.textContent).toBe("");
+        expect(button.textContent).toBe(word);
       }
     });
   });

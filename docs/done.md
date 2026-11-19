@@ -12,7 +12,8 @@ pending, so nothing here needs reading before picking something up.
   nothing said they could be pressed. Now every choice is a raised button,
   set edge to edge with its neighbours, the chosen one sunk with the
   checker; Shape, Nib, Curve and Paste all use them, and the tray is gone.
-  Paste shows the stacked-sheet drawings beside the words, and Curve the
+  Shape gains its words beside its drawings, which were hard to tell
+  apart alone. Paste shows the stacked-sheet drawings beside the words, and Curve the
   corner-with-nodes drawings beside its words, both sets runners-up from
   before. A new caret-and-arch pair for Curve was drawn and turned down
   for looking like the Spline tool. Picked in a playground that set the

@@ -68,11 +68,17 @@ import { cellAspect, chooseReferenceImage } from "@/ui/reference";
  * The two shape styles.
  *
  * Named "Shape ..." rather than plainly: the Fill tool is a tool, and two
- * controls called Fill is one too many to tell apart by ear.
+ * controls called Fill is one too many to tell apart by ear. The button
+ * shows only the word, since the caption before it already says Shape.
  */
-const SHAPE_STYLES: ReadonlyArray<{ id: ShapeStyle; name: string; hint: string }> = [
-  { id: "outline", name: "Shape outline", hint: "Draw the shape's edge only" },
-  { id: "fill", name: "Shape fill", hint: "Draw every cell the shape covers" },
+const SHAPE_STYLES: ReadonlyArray<{
+  id: ShapeStyle;
+  name: string;
+  word: string;
+  hint: string;
+}> = [
+  { id: "outline", name: "Shape outline", word: "Outline", hint: "Draw the shape's edge only" },
+  { id: "fill", name: "Shape fill", word: "Fill", hint: "Draw every cell the shape covers" },
 ];
 
 /**
@@ -519,7 +525,7 @@ export function ToolOptions(): React.ReactElement {
           <button
             key={style.id}
             type="button"
-            className="tool-options-segment tool-options-segment-icon"
+            className="tool-options-segment"
             aria-pressed={shapeStyle === style.id}
             aria-label={style.name}
             title={`${style.name} — ${style.hint}`}
@@ -528,6 +534,7 @@ export function ToolOptions(): React.ReactElement {
             }}
           >
             {SHAPE_STYLE_ICON[style.id]}
+            {style.word}
           </button>
         ))}
       </Segments>,
