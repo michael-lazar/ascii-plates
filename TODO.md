@@ -15,6 +15,3 @@ This application is alpha level! You can break compatability without migrations.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Do a sweep over the web build
 - Work on app icon / .plate icon / title / tagline / link to github / license
-- Add settings - use frame, font, palette, etc.
-  - "defaults" versus app settings like cursor style
-  - what gets restored when you close and open

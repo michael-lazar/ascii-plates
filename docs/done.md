@@ -6,6 +6,41 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Settings, and what a launch starts over.** A new document always
+  started at 50 by 16, in Ink, with the built-in frame and font; only
+  the font could be changed, and only by Reset in the Document panel. The
+  line drawn was the one a .plate file draws: what the file saves for the
+  sheet itself -- size, font, theme and frame -- is a default for new
+  documents, and what it does not save is the app's own. So Settings has
+  two tabs. _New Documents_ is the Document panel's groups for a plate
+  not made yet, with its names and tooltips, kept in the shared library
+  as `newDocument` and read back the way a file is; a plate already open
+  is never touched, and the panel's font Reset now goes back to this
+  font. A generic family stays the keyword, so the default follows the
+  system's monospaced face from one computer to the next; the face that
+  keyword draws in is kept apart as `monospaceFamily`, which is also what
+  names an old file's generic font now, not the default. A saved theme
+  deleted since falls back to Ink. _General_ has the text cursor,
+  Animate blinking and, on the desktop, Reopen documents from last
+  session. That one is the main process's, in `session.json`, since it
+  is wanted before any page loads: each window a quit closes adds its
+  file to the list, as does the last window on Windows and Linux, where
+  closing it quits; Cancel empties it; it is written at `will-quit` and
+  emptied as soon as it is read, so a crash later never brings back an
+  older quit's documents beside its recovery copies. It is on by default,
+  as on a Mac. A tabbed property sheet with OK and Cancel and a Restore
+  defaults on each tab won over a list of categories, which had too few
+  settings to give each page more than one or two, and over live changes
+  with only Close, which the app's other dialogs do not do. Help buttons
+  were tried and dropped for the tooltips the controls already carry;
+  four of the Document panel's tooltips were reworded to start with a
+  verb on the way. A reference images group and a way to clear cached
+  data were considered and left in the Help menu. Separately, the
+  preferences that described a moment rather than a choice stopped being
+  kept (`SESSION_PREFS`): the panels' docking and order, the preview and
+  the lookup being open, the lookup's position, splines and the reference
+  image hidden, and the paste mode. Each turned up later looking like a
+  fault. Where the preview was put is still kept.
 - **Segmented buttons, and drawings for Paste and Curve.** The options
   bar's one-of-a-few choices were a sunken tray of flat buttons, only the
   chosen one with an edge. Paste's words ran together as one phrase, and

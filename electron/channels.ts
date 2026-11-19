@@ -41,6 +41,9 @@ export const CHANNELS = {
   showReferences: "reference:show",
   /** Which fonts Chromium drew an element with. */
   renderedFonts: "fonts:rendered",
+  /** Whether the next launch reopens the documents open at quit. */
+  getReopenDocuments: "settings:getReopenDocuments",
+  setReopenDocuments: "settings:setReopenDocuments",
 } as const;
 
 /**

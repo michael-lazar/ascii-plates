@@ -4,9 +4,10 @@
  * Deliberately narrow: the file operations, the folder reference images
  * are kept in, two event channels, two reports of state -- the
  * document's, for the window, and the menu's -- two questions put to the
- * person in the native alert, and one question about fonts that only the
- * browser engine can answer. What opens a
- * window, and which window a file goes to, is the main process's.
+ * person in the native alert, one question about fonts that only the
+ * browser engine can answer, and the one setting the host keeps itself.
+ * What opens a window, and which window a file goes to, is the main
+ * process's.
  * The renderer never sees Node, and the web build simply finds no bridge
  * and falls back to downloads and a file input.
  */
@@ -160,6 +161,11 @@ const bridge = {
     }) => void,
   ) => subscribe(CHANNELS.recover, handler),
 
+  /** Whether the next launch reopens the documents open at quit. */
+  reopenDocuments: () => ipcRenderer.invoke(CHANNELS.getReopenDocuments) as Promise<boolean>,
+  setReopenDocuments: (on: boolean) => {
+    ipcRenderer.send(CHANNELS.setReopenDocuments, on);
+  },
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string }) => void) =>
     subscribe(CHANNELS.openFile, handler),

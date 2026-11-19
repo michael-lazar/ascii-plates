@@ -244,7 +244,8 @@ function deserializeInset(raw: unknown, fallback: Inset): Inset {
   return { x: clamp(obj.x, fallback.x), y: clamp(obj.y, fallback.y) };
 }
 
-function deserializeFont(raw: unknown): FontSpec {
+/** A font as stored, clamped to what the editor allows. Also how Settings reads one back. */
+export function deserializeFont(raw: unknown): FontSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   return clampFont({
     family: asString(obj.family, DEFAULT_FONT.family),
@@ -256,7 +257,8 @@ function deserializeFont(raw: unknown): FontSpec {
   });
 }
 
-function deserializeFrame(raw: unknown, fallback: FrameSpec): FrameSpec {
+/** A frame as stored, with anything missing taken from `fallback`. Also how Settings reads one back. */
+export function deserializeFrame(raw: unknown, fallback: FrameSpec): FrameSpec {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   return {
     enabled: asBool(obj.enabled, fallback.enabled),

@@ -22,6 +22,7 @@ import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { isImageFile, loadReferenceFile } from "@/ui/reference";
+import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
@@ -45,6 +46,7 @@ export function App(): React.ReactElement {
   const [dropping, setDropping] = useState(false);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const unsavedDialog = useUnsavedDialog();
   const font = state.plate.font;
 
@@ -82,6 +84,9 @@ export function App(): React.ReactElement {
       },
       showCanvasSize: () => {
         setCanvasSizeOpen(true);
+      },
+      showSettings: () => {
+        setSettingsOpen(true);
       },
       showAbout: () => {
         setAboutOpen(true);
@@ -203,6 +208,13 @@ export function App(): React.ReactElement {
         <CanvasSizeDialog
           onClose={() => {
             setCanvasSizeOpen(false);
+          }}
+        />
+      ) : null}
+      {settingsOpen ? (
+        <SettingsDialog
+          onClose={() => {
+            setSettingsOpen(false);
           }}
         />
       ) : null}

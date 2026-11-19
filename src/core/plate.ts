@@ -150,6 +150,64 @@ export interface Plate {
   reference: ReferenceImage | null;
 }
 
+/**
+ * What a new plate starts with: the sheet, before anything is drawn on it.
+ *
+ * The fields of a plate that describe the sheet rather than what is on
+ * it, and so the ones worth a default. Settings keeps these; a plate
+ * already open keeps its own, and changing them never touches it.
+ */
+export interface NewDocumentDefaults {
+  width: number;
+  height: number;
+  /** A generic family here means whatever face the machine draws it in. */
+  font: FontSpec;
+  /** A theme by id, built in or saved. One that has gone falls back to the default. */
+  themeId: string;
+  frame: FrameSpec;
+}
+
+/** The defaults the app comes with, and what Restore defaults puts back. */
+export const BUILT_IN_DEFAULTS: NewDocumentDefaults = {
+  width: DEFAULT_WIDTH,
+  height: DEFAULT_HEIGHT,
+  font: DEFAULT_FONT,
+  themeId: DEFAULT_THEME_ID,
+  frame: {
+    enabled: true,
+    masked: false,
+    border: DEFAULT_BORDER_STYLE_ID,
+    // Wider than it is tall, so the margin reads as even on a grid
+    // whose cells are about half as wide as they are high.
+    inset: { x: 4, y: 2 },
+  },
+};
+
+export function cloneDefaults(defaults: NewDocumentDefaults): NewDocumentDefaults {
+  return {
+    ...defaults,
+    font: { ...defaults.font },
+    frame: { ...defaults.frame, inset: { ...defaults.frame.inset } },
+  };
+}
+
+/**
+ * A new plate from the defaults, in the theme they name.
+ *
+ * The theme is passed in, already looked up, because a saved theme lives
+ * in the preferences rather than here. A size, when given, wins over the
+ * default one: text imported as a plate is as big as the text.
+ */
+export function plateFromDefaults(
+  defaults: NewDocumentDefaults,
+  theme: Theme,
+  size: { width: number; height: number } = defaults,
+): Plate {
+  const plate = createPlate(size.width, size.height, defaults.font);
+  plate.frame = { ...defaults.frame, inset: { ...defaults.frame.inset } };
+  return withTheme(plate, theme);
+}
+
 export function createTextBlock(): TextBlock {
   return { text: "" };
 }
@@ -168,14 +226,7 @@ export function createPlate(
     defaultColors: { ...getTheme(DEFAULT_THEME_ID).defaultColors },
     backgroundVisible: true,
     font: { ...font },
-    frame: {
-      enabled: true,
-      masked: false,
-      border: DEFAULT_BORDER_STYLE_ID,
-      // Wider than it is tall, so the margin reads as even on a grid
-      // whose cells are about half as wide as they are high.
-      inset: { x: 4, y: 2 },
-    },
+    frame: { ...BUILT_IN_DEFAULTS.frame, inset: { ...BUILT_IN_DEFAULTS.frame.inset } },
     title: createTextBlock(),
     caption: createTextBlock(),
     themeId: DEFAULT_THEME_ID,

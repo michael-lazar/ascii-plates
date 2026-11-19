@@ -1,0 +1,588 @@
+/**
+ * Settings, from the application menu on a Mac and the foot of Edit
+ * elsewhere, on Cmd+, or Ctrl+,.
+ *
+ * Two tabs, as a property sheet of the period has them. New Documents
+ * holds what a new plate starts with: the fields a .plate file saves for
+ * the sheet itself, laid out as the Document panel lays them out, under
+ * the same names and tooltips. Changing them never touches a document
+ * already open. General holds the few settings that are the app's own
+ * and reach every window at once.
+ *
+ * Nothing is kept until OK. Each tab's Restore defaults puts that tab back
+ * the way the app came, and is greyed out while it already is.
+ */
+
+import { useEffect, useId, useRef, useState } from "react";
+import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
+import {
+  BUILT_IN_DEFAULTS,
+  cloneDefaults,
+  MAX_DIMENSION,
+  MIN_DIMENSION,
+  type NewDocumentDefaults,
+} from "@/core/plate";
+import { DEFAULT_THEME_ID, findTheme, THEMES } from "@/core/themes";
+import {
+  DEFAULT_FONT,
+  type FontSpec,
+  isGenericFamily,
+  MAX_FONT_SIZE,
+  MAX_LETTER_SPACING,
+  MAX_LINE_HEIGHT,
+  MIN_FONT_SIZE,
+  MIN_LETTER_SPACING,
+  MIN_LINE_HEIGHT,
+} from "@/render/metrics";
+import type { CursorStyle } from "@/render/renderer";
+import { defaultPreferences } from "@/state/persistence";
+import { useEditor, useStore } from "@/ui/hooks";
+import { Modal } from "@/ui/Modal";
+import { NumberField } from "@/ui/NumberField";
+import { hostReopenDocuments, setHostReopenDocuments } from "@/ui/useDesktopMenu";
+import { useSystemFonts } from "@/ui/useSystemFonts";
+
+type Tab = "new" | "general";
+
+const TABS: readonly { id: Tab; label: string }[] = [
+  { id: "new", label: "New Documents" },
+  { id: "general", label: "General" },
+];
+
+/** The Text tool's cursors, worded as the View menu has them. */
+const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
+  {
+    id: "underline",
+    label: "Underline",
+    title: "Mark the text cursor with a line under its cell",
+  },
+  {
+    id: "blinking-underline",
+    label: "Blinking underline",
+    title: "Mark the text cursor with a blinking line under its cell",
+  },
+  {
+    id: "block",
+    label: "Blinking block",
+    title: "Mark the text cursor by blinking its whole cell",
+  },
+];
+
+/** What the dialog holds until OK. */
+interface Draft {
+  newDocument: NewDocumentDefaults;
+  cursorStyle: CursorStyle;
+  animateBlink: boolean;
+  /** Null in the browser, which has no session to reopen, and until the host has said. */
+  reopen: boolean | null;
+}
+
+/** How the General tab came, from the defaults the preferences start with. */
+const BUILT_IN_GENERAL = (() => {
+  const prefs = defaultPreferences();
+  return { cursorStyle: prefs.cursorStyle, animateBlink: prefs.animateBlink, reopen: true };
+})();
+
+function sameFont(a: FontSpec, b: FontSpec): boolean {
+  return (
+    a.family === b.family &&
+    a.size === b.size &&
+    a.letterSpacing === b.letterSpacing &&
+    a.lineHeight === b.lineHeight &&
+    a.ambiguousWidth === b.ambiguousWidth
+  );
+}
+
+function sameDefaults(a: NewDocumentDefaults, b: NewDocumentDefaults): boolean {
+  return (
+    a.width === b.width &&
+    a.height === b.height &&
+    sameFont(a.font, b.font) &&
+    a.themeId === b.themeId &&
+    a.frame.enabled === b.frame.enabled &&
+    a.frame.masked === b.frame.masked &&
+    a.frame.border === b.frame.border &&
+    a.frame.inset.x === b.frame.inset.x &&
+    a.frame.inset.y === b.frame.inset.y
+  );
+}
+
+export function SettingsDialog({ onClose }: { onClose: () => void }): React.ReactElement {
+  const { prefs, monospaceFamily } = useEditor();
+  const store = useStore();
+  const [tab, setTab] = useState<Tab>("new");
+  const [draft, setDraft] = useState<Draft>(() => {
+    const newDocument = cloneDefaults(prefs.newDocument);
+    // A saved theme deleted since shows as the one a new plate falls back to.
+    if (!findTheme(newDocument.themeId, prefs.themes)) newDocument.themeId = DEFAULT_THEME_ID;
+    return {
+      newDocument,
+      cursorStyle: prefs.cursorStyle,
+      animateBlink: prefs.animateBlink,
+      reopen: null,
+    };
+  });
+  // The draft as of the last change, for OK. A number field commits on
+  // Enter, and the same Enter submits the form before React has drawn
+  // the dialog again, so state read then would miss what was just typed.
+  const latest = useRef(draft);
+  const tabIds = useId();
+
+  const update = (patch: Partial<Draft>) => {
+    latest.current = { ...latest.current, ...patch };
+    setDraft(latest.current);
+  };
+  const updateDefaults = (patch: Partial<NewDocumentDefaults>) => {
+    update({ newDocument: { ...latest.current.newDocument, ...patch } });
+  };
+  const updateFont = (patch: Partial<FontSpec>) => {
+    updateDefaults({ font: { ...latest.current.newDocument.font, ...patch } });
+  };
+  const updateFrame = (patch: Partial<NewDocumentDefaults["frame"]>) => {
+    updateDefaults({ frame: { ...latest.current.newDocument.frame, ...patch } });
+  };
+
+  // The one setting the host keeps rather than the page: it has to be
+  // known before any page has loaded.
+  useEffect(() => {
+    let cancelled = false;
+    void hostReopenDocuments()?.then((reopen) => {
+      if (cancelled) return;
+      latest.current = { ...latest.current, reopen };
+      setDraft(latest.current);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const submit = () => {
+    const { newDocument, cursorStyle, animateBlink, reopen } = latest.current;
+    store.applySettings({ newDocument, cursorStyle, animateBlink });
+    if (reopen !== null) setHostReopenDocuments(reopen);
+    onClose();
+  };
+
+  const isBuiltIn =
+    tab === "new"
+      ? sameDefaults(draft.newDocument, BUILT_IN_DEFAULTS)
+      : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
+        draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
+        (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen);
+
+  const restore = () => {
+    if (tab === "new") {
+      update({ newDocument: cloneDefaults(BUILT_IN_DEFAULTS) });
+    } else {
+      update({
+        cursorStyle: BUILT_IN_GENERAL.cursorStyle,
+        animateBlink: BUILT_IN_GENERAL.animateBlink,
+        reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
+      });
+    }
+  };
+
+  /** Left and Right move between the tabs, as a tab strip's keys do. */
+  const onTabKey = (event: React.KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const index = TABS.findIndex((entry) => entry.id === tab);
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = TABS[(index + step + TABS.length) % TABS.length]!;
+    setTab(next.id);
+    document.getElementById(`${tabIds}-${next.id}`)?.focus();
+  };
+
+  return (
+    <Modal
+      title="Settings"
+      className="modal-settings"
+      bodyClassName="settings"
+      onClose={onClose}
+      onSubmit={submit}
+    >
+      <div className="tab-strip" role="tablist" aria-label="Settings">
+        {TABS.map((entry) => (
+          <button
+            key={entry.id}
+            id={`${tabIds}-${entry.id}`}
+            type="button"
+            className="tab"
+            role="tab"
+            aria-selected={tab === entry.id}
+            aria-controls={`${tabIds}-sheet`}
+            tabIndex={tab === entry.id ? 0 : -1}
+            onClick={() => {
+              setTab(entry.id);
+            }}
+            onKeyDown={onTabKey}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      <div
+        id={`${tabIds}-sheet`}
+        className="tab-sheet"
+        role="tabpanel"
+        aria-labelledby={`${tabIds}-${tab}`}
+      >
+        {tab === "new" ? (
+          <NewDocumentsTab
+            defaults={draft.newDocument}
+            monospaceFamily={monospaceFamily}
+            updateDefaults={updateDefaults}
+            updateFont={updateFont}
+            updateFrame={updateFrame}
+          />
+        ) : (
+          <GeneralTab draft={draft} update={update} />
+        )}
+        <div className="tab-sheet-foot">
+          <button
+            type="button"
+            title="Put everything on this tab back the way the app came"
+            disabled={isBuiltIn}
+            onClick={restore}
+          >
+            Restore defaults
+          </button>
+        </div>
+      </div>
+      <div className="row modal-actions modal-actions-end settings-actions">
+        <button type="submit">OK</button>
+        <button type="button" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+interface NewDocumentsTabProps {
+  defaults: NewDocumentDefaults;
+  monospaceFamily: string | null;
+  updateDefaults: (patch: Partial<NewDocumentDefaults>) => void;
+  updateFont: (patch: Partial<FontSpec>) => void;
+  updateFrame: (patch: Partial<NewDocumentDefaults["frame"]>) => void;
+}
+
+/** The Document panel's groups, for a document not made yet. */
+function NewDocumentsTab({
+  defaults,
+  monospaceFamily,
+  updateDefaults,
+  updateFont,
+  updateFrame,
+}: NewDocumentsTabProps): React.ReactElement {
+  const { prefs } = useEditor();
+  const { families, status } = useSystemFonts();
+  const { font, frame } = defaults;
+  // The machine's own monospaced face is kept as the keyword rather than
+  // its name, so the default follows whichever face that is on the next
+  // computer. It heads the list, then any family the default names that
+  // this machine does not have, then the installed ones.
+  const generic = isGenericFamily(font.family);
+  const installed = families.filter((family) => family !== monospaceFamily);
+  const missing = !generic && status === "ready" && !families.includes(font.family);
+  const showOwn = !generic && (status !== "ready" || missing);
+  const customThemes = prefs.themes;
+
+  return (
+    <div className="settings-columns">
+      <div className="settings-column">
+        <fieldset>
+          <legend>Canvas</legend>
+          <div className="row">
+            <span className="row-label">Width</span>
+            <NumberField
+              label="Width"
+              min={MIN_DIMENSION}
+              max={MAX_DIMENSION}
+              value={defaults.width}
+              onCommit={(width) => {
+                updateDefaults({ width });
+              }}
+            />
+            <span className="muted">columns</span>
+          </div>
+          <div className="row">
+            <span className="row-label">Height</span>
+            <NumberField
+              label="Height"
+              min={MIN_DIMENSION}
+              max={MAX_DIMENSION}
+              value={defaults.height}
+              onCommit={(height) => {
+                updateDefaults({ height });
+              }}
+            />
+            <span className="muted">rows</span>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Font</legend>
+          <div className="row">
+            <select
+              className="grow"
+              aria-label="Font family"
+              value={generic ? DEFAULT_FONT.family : font.family}
+              onChange={(event) => {
+                updateFont({ family: event.target.value });
+              }}
+            >
+              <option value={DEFAULT_FONT.family}>{monospaceFamily ?? "Monospace"} (system)</option>
+              {showOwn ? (
+                <option value={font.family}>
+                  {missing ? `${font.family} (not installed)` : font.family}
+                </option>
+              ) : null}
+              {installed.map((family) => (
+                <option key={family} value={family}>
+                  {family}
+                </option>
+              ))}
+              {status === "loading" ? <option disabled>Loading…</option> : null}
+            </select>
+          </div>
+          <div className="row">
+            <span className="row-label row-label-wide">Font size</span>
+            <NumberField
+              label="Font size"
+              min={MIN_FONT_SIZE}
+              max={MAX_FONT_SIZE}
+              value={font.size}
+              onCommit={(size) => {
+                updateFont({ size });
+              }}
+            />
+          </div>
+          <div className="row">
+            <span className="row-label row-label-wide">Letter spacing</span>
+            <NumberField
+              label="Letter spacing"
+              step={0.5}
+              min={MIN_LETTER_SPACING}
+              max={MAX_LETTER_SPACING}
+              value={font.letterSpacing}
+              title="Add width to every cell"
+              onCommit={(letterSpacing) => {
+                updateFont({ letterSpacing });
+              }}
+            />
+          </div>
+          <div className="row">
+            <span className="row-label row-label-wide">Line height</span>
+            <NumberField
+              label="Line height"
+              step={0.05}
+              min={MIN_LINE_HEIGHT}
+              max={MAX_LINE_HEIGHT}
+              value={font.lineHeight}
+              title="Set the cell height as a multiple of the font size"
+              onCommit={(lineHeight) => {
+                updateFont({ lineHeight });
+              }}
+            />
+          </div>
+          <div className="row">
+            <span className="row-label row-label-wide">Ambiguous width</span>
+            <select
+              className="grow"
+              aria-label="Ambiguous width"
+              title="How many cells to give characters of ambiguous width, such as ─ ░ ○ → °"
+              value={font.ambiguousWidth}
+              onChange={(event) => {
+                updateFont({ ambiguousWidth: event.target.value === "2" ? 2 : 1 });
+              }}
+            >
+              <option value={1}>Narrow (1 cell)</option>
+              <option value={2}>Wide (2 cells)</option>
+            </select>
+          </div>
+        </fieldset>
+      </div>
+
+      <div className="settings-column">
+        <fieldset>
+          <legend>Colors</legend>
+          <div className="row">
+            <span className="row-label">Theme</span>
+            <select
+              className="grow"
+              aria-label="Theme"
+              value={defaults.themeId}
+              onChange={(event) => {
+                updateDefaults({ themeId: event.target.value });
+              }}
+            >
+              <optgroup label="Built-in">
+                {THEMES.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.name}
+                  </option>
+                ))}
+              </optgroup>
+              {customThemes.length > 0 ? (
+                <optgroup label="Saved">
+                  {customThemes.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Frame</legend>
+          <div className="row">
+            <label title="Give the canvas a border and a margin">
+              <input
+                type="checkbox"
+                checked={frame.enabled}
+                onChange={(event) => {
+                  updateFrame({ enabled: event.target.checked });
+                }}
+              />
+              Use frame
+            </label>
+          </div>
+          <fieldset className="frame-settings" disabled={!frame.enabled}>
+            <div className="row">
+              <span className="row-label">Border</span>
+              <select
+                className="grow"
+                aria-label="Border style"
+                value={frame.border}
+                onChange={(event) => {
+                  updateFrame({ border: event.target.value });
+                }}
+              >
+                <option value={BORDER_NONE_ID}>None</option>
+                {BORDER_STYLES.map((style) => (
+                  <option key={style.id} value={style.id}>
+                    {style.name} {style.topLeft}
+                    {style.top}
+                    {style.topRight}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="row">
+              <span className="row-label">Margin</span>
+              <NumberField
+                min={0}
+                max={MAX_DIMENSION}
+                value={frame.inset.x}
+                label="Margin columns"
+                title="Set the left and right margin, in columns"
+                onCommit={(x) => {
+                  updateFrame({ inset: { ...frame.inset, x } });
+                }}
+              />
+              <span className="muted">columns</span>
+            </div>
+            <div className="row">
+              <span className="row-label" />
+              <NumberField
+                min={0}
+                max={MAX_DIMENSION}
+                value={frame.inset.y}
+                label="Margin rows"
+                title="Set the top and bottom margin, in rows"
+                onCommit={(y) => {
+                  updateFrame({ inset: { ...frame.inset, y } });
+                }}
+              />
+              <span className="muted">rows</span>
+            </div>
+            <div className="row">
+              <label title="Hide art on the border and in the margin">
+                <input
+                  type="checkbox"
+                  checked={frame.masked}
+                  onChange={(event) => {
+                    updateFrame({ masked: event.target.checked });
+                  }}
+                />
+                Mask the frame
+              </label>
+            </div>
+          </fieldset>
+        </fieldset>
+      </div>
+    </div>
+  );
+}
+
+/** The app's own settings, which reach every window at once. */
+function GeneralTab({
+  draft,
+  update,
+}: {
+  draft: Draft;
+  update: (patch: Partial<Draft>) => void;
+}): React.ReactElement {
+  return (
+    <>
+      <fieldset>
+        <legend>Text cursor</legend>
+        {CURSORS.map((cursor) => (
+          <div key={cursor.id} className="row">
+            <label title={cursor.title}>
+              <input
+                type="radio"
+                name="settings-cursor"
+                value={cursor.id}
+                checked={draft.cursorStyle === cursor.id}
+                onChange={() => {
+                  update({ cursorStyle: cursor.id });
+                }}
+              />
+              {cursor.label}
+            </label>
+          </div>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>Blinking</legend>
+        <div className="row">
+          <label title="Make blinking text blink on the canvas and in the preview">
+            <input
+              type="checkbox"
+              checked={draft.animateBlink}
+              onChange={(event) => {
+                update({ animateBlink: event.target.checked });
+              }}
+            />
+            Animate blinking
+          </label>
+        </div>
+      </fieldset>
+
+      {/* Desktop only: the browser has no session to reopen. */}
+      {draft.reopen !== null ? (
+        <fieldset>
+          <legend>Startup</legend>
+          <div className="row">
+            <label title="Open the documents that were open when you last quit">
+              <input
+                type="checkbox"
+                checked={draft.reopen}
+                onChange={(event) => {
+                  update({ reopen: event.target.checked });
+                }}
+              />
+              Reopen documents from last session
+            </label>
+          </div>
+        </fieldset>
+      ) : null}
+    </>
+  );
+}

@@ -128,7 +128,7 @@ describe("the preview preferences", () => {
     expect(prefs.previewSmooth).toBe(true);
   });
 
-  it("survive a save and a load", () => {
+  it("keep where the window was put, but start it shut", () => {
     const storage = fakeStorage();
     const store = new EditorStore({ storage });
     store.togglePreview();
@@ -137,7 +137,7 @@ describe("the preview preferences", () => {
     store.togglePreviewSmooth();
 
     const loaded = loadPreferences(storage);
-    expect(loaded.showPreview).toBe(true);
+    expect(loaded.showPreview).toBe(false);
     expect(loaded.previewCorner).toBe("top-left");
     expect(loaded.previewWidth).toBe(321);
     expect(loaded.previewSmooth).toBe(false);

@@ -24,6 +24,7 @@ function stubActions(): KeyboardActions {
     copyToSystem: vi.fn(),
     cutToSystem: vi.fn(),
     pasteFromSystem: vi.fn(),
+    showSettings: vi.fn(),
   };
 }
 

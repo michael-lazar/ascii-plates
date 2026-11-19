@@ -242,3 +242,47 @@ test.describe("between windows", () => {
       .toEqual({ chars: ["a", "b"], typed: true, fg: [3, 5] });
   });
 });
+
+test.describe("reopening the last session", () => {
+  /** Save the window's document to `name`, and wait for its title to say so. */
+  async function saveAs(name: string): Promise<void> {
+    await edit(instance.window);
+    await instance.planDialogs({ savePath: path.join(instance.tempDir, name) });
+    await sendMenuCommand(instance.app, "save");
+    await expect.poll(titles).toEqual([name]);
+  }
+
+  /** Quit the way Cmd+Q does, wait for the app to go, and start it on the same profile. */
+  async function quitAndRelaunch(): Promise<void> {
+    const closed = instance.app.waitForEvent("close");
+    await instance.app
+      .evaluate(({ app }) => {
+        app.quit();
+      })
+      .catch(() => {
+        // The app quit under the call, which is the point.
+      });
+    await closed;
+    instance = await launchApp({}, instance.tempDir);
+  }
+
+  test("opens the documents that were open at quit", async () => {
+    await saveAs("kept.plate");
+
+    await quitAndRelaunch();
+
+    await expect.poll(titles).toEqual(["kept.plate"]);
+    await expect(instance.window.locator(".statusbar")).toContainText("kept.plate");
+  });
+
+  test("opens an empty window instead when Settings says not to", async () => {
+    await saveAs("kept.plate");
+    await instance.window.evaluate(() => {
+      window.asciiPlates?.setReopenDocuments(false);
+    });
+
+    await quitAndRelaunch();
+
+    await expect.poll(titles).toEqual(["Untitled"]);
+  });
+});

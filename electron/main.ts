@@ -13,6 +13,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -36,6 +37,7 @@ import {
   recoveryFolder,
 } from "./recovery";
 import { keepReference, readReference, referencesFolder, typeForName } from "./references";
+import { readSession, writeSession } from "./session";
 import { loadWindowState, trackWindowState } from "./windowState";
 
 const isMac = process.platform === "darwin";
@@ -162,6 +164,22 @@ let current: DocumentWindow | null = null;
  * started again for the rest; Cancel anywhere ends it.
  */
 let quitting = false;
+
+/**
+ * The files of the windows this quit has closed so far, for the next
+ * launch to reopen. Emptied when a quit is cancelled, since the windows
+ * it closed before then are closed for good.
+ */
+let closingDocuments: string[] = [];
+
+/** Reopen documents from last session, as Settings has it. Read at launch. */
+let reopenDocuments = true;
+
+/** A quit stopped by Cancel, in an alert or a save dialog. */
+function stopQuitting(): void {
+  quitting = false;
+  closingDocuments = [];
+}
 
 /**
  * The last thing copied in any window, as the window's own clipboard holds
@@ -311,6 +329,10 @@ function createDocumentWindow(
     // are saved, or thrown away on purpose. A crash never gets here, and
     // that is what leaves a copy behind.
     copies.delete(record.recoveryId);
+    // What the next launch reopens: every document a quit closes, and on
+    // Windows and Linux the last window's, since closing it quits.
+    const { filePath } = record.document;
+    if (filePath && (quitting || (!isMac && windows.size === 1))) closingDocuments.push(filePath);
     windows.delete(id);
     if (current === record) current = [...windows.values()].at(-1) ?? null;
     buildMenu(current?.menuState ?? DEFAULT_MENU_STATE);
@@ -434,7 +456,7 @@ function onWindowClose(record: DocumentWindow, event: Electron.Event): void {
 
   if (choice === 1) {
     // Cancel: stay open, and stop a quit that was waiting on this.
-    quitting = false;
+    stopQuitting();
     return;
   }
   if (choice === 2) {
@@ -450,7 +472,7 @@ function onWindowClose(record: DocumentWindow, event: Electron.Event): void {
 /** The save a close was waiting on did not happen, so neither does the close. */
 function abandonClose(record: DocumentWindow | null): void {
   if (record) record.closeAfterSave = false;
-  quitting = false;
+  stopQuitting();
 }
 
 /** Ask a window's renderer to run one of its own commands. */
@@ -701,6 +723,14 @@ async function renderedFonts(contents: Electron.WebContents, selector: string): 
   }
 }
 
+/** Reopen documents from last session, for the General tab of Settings. */
+ipcMain.handle(CHANNELS.getReopenDocuments, () => reopenDocuments);
+
+ipcMain.on(CHANNELS.setReopenDocuments, (_event, on: unknown) => {
+  reopenDocuments = on === true;
+  writeSession(app.getPath("userData"), { reopen: reopenDocuments, documents: [] });
+});
+
 /** Read a plate back from disk, for Revert to Saved. Null when it cannot. */
 ipcMain.handle(CHANNELS.readPlate, async (_event, filePath: string) => {
   try {
@@ -928,6 +958,10 @@ if (!app.requestSingleInstanceLock()) {
   // be gone before the delete is: a copy left behind would reopen changes
   // that were thrown away on purpose.
   app.on("will-quit", (event) => {
+    writeSession(app.getPath("userData"), {
+      reopen: reopenDocuments,
+      documents: closingDocuments,
+    });
     if (!copies.busy) return;
     event.preventDefault();
     void copies.settled().then(() => app.quit());
@@ -953,6 +987,19 @@ if (!app.requestSingleInstanceLock()) {
     // front, rather than opening as it was last saved beside it.
     for (const copy of await leftoverRecoveries(recoveryFolder(app.getPath("userData")))) {
       createDocumentWindow(null, copy);
+    }
+
+    // The documents open when the app last quit, unless Settings says
+    // not to. The list is emptied as soon as it is read, so a crash later
+    // in this run does not bring back the last clean quit's documents
+    // beside its own recovery copies. A file that has gone since is
+    // skipped rather than reported: nothing asked for it this time.
+    const userData = app.getPath("userData");
+    const session = readSession(userData);
+    reopenDocuments = session.reopen;
+    writeSession(userData, { reopen: session.reopen, documents: [] });
+    if (session.reopen) {
+      for (const file of session.documents) if (existsSync(file)) await openDocument(file);
     }
 
     // Launched by opening files, the app opens those and no empty window

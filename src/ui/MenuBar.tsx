@@ -17,6 +17,7 @@ export interface MenuActions {
   cut: () => void;
   paste: () => void;
   showCanvasSize: () => void;
+  showSettings: () => void;
   showAbout: () => void;
 }
 
@@ -202,6 +203,8 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.clearSelection();
           },
         },
+        { separator: true, label: "" },
+        { label: "Settings…", shortcut: `${ACCEL}+,`, run: actions.showSettings },
       ],
     },
     {

@@ -23,7 +23,7 @@ import type { History } from "@/core/history";
 import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
 import type { FillMatch, PasteMode, RunPhase } from "@/core/paint";
-import type { Plate } from "@/core/plate";
+import type { NewDocumentDefaults, Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
 import type { Spline, SplineGrip, SplineId, SplinePoint } from "@/core/spline";
@@ -457,7 +457,13 @@ export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-
 /** A corner of the canvas the preview window can be pinned to. */
 export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
 
-/** Preferences that outlive a document and are persisted. */
+/**
+ * Preferences that outlive a document.
+ *
+ * Not all of them outlive the app: those in SESSION_PREFS (see
+ * persistence.ts) last only while it runs, and every launch and every new
+ * window starts them over.
+ */
 export interface Preferences {
   showGrid: boolean;
   showGuides: boolean;
@@ -535,6 +541,8 @@ export interface Preferences {
   panels: PanelLayout;
   /** The order the column stacks them in, floating ones included. */
   panelOrder: PanelId[];
+  /** What a new document starts with, from the New Documents tab of Settings. */
+  newDocument: NewDocumentDefaults;
 }
 
 export interface EditorState {
@@ -639,11 +647,16 @@ export interface EditorState {
    */
   viewRequest: ViewRequest;
   /**
-   * The font a new plate starts in: the built-in one, under the real name
-   * of the face `monospace` draws in once the machine has said. Found out
-   * on every launch rather than saved, so it is never stale.
+   * The font a new plate starts in: the one in Settings, with a generic
+   * family put under the real name of the face it draws in once the
+   * machine has said.
    */
   defaultFont: FontSpec;
+  /**
+   * The face `monospace` draws in, or null until the machine has said.
+   * Found out on every launch rather than saved, so it is never stale.
+   */
+  monospaceFamily: string | null;
   prefs: Preferences;
 
   /**

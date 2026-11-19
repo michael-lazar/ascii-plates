@@ -8,7 +8,7 @@
 
 import { deserializePlate, FILE_EXTENSION, PlateVersionError, serializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
-import { createPlate, withTheme } from "@/core/plate";
+import { withTheme } from "@/core/plate";
 import { getTheme } from "@/core/themes";
 import {
   ansiToGrid,
@@ -99,7 +99,7 @@ export async function newDocument(store: EditorStore): Promise<void> {
     return;
   }
   if (!(await confirmDiscard(store))) return;
-  const fresh = createPlate(undefined, undefined, store.getState().defaultFont);
+  const fresh = store.newPlate();
   store.openPlate(fresh, "Untitled", null);
   store.setMessage("New document");
 }
@@ -136,7 +136,7 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
   const ansi = looksLikeAnsi(contents);
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
 
-  const fresh = createPlate(grid.width, grid.height, store.getState().defaultFont);
+  const fresh = store.newPlate({ width: grid.width, height: grid.height });
   // Imported ANSI assumes a dark terminal, which is what it was drawn for:
   // VGA's colours, and its light ink on dark paper with them.
   const plate = ansi ? withTheme(fresh, getTheme("vga")) : fresh;

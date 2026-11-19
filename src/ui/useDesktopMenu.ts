@@ -27,6 +27,19 @@ function bridge() {
   return typeof window === "undefined" ? undefined : window.asciiPlates;
 }
 
+/**
+ * Whether the next launch reopens the documents open at quit. The host
+ * keeps it, since it is wanted before any page has loaded. Null in the
+ * browser, which has no session to reopen.
+ */
+export function hostReopenDocuments(): Promise<boolean> | null {
+  return bridge()?.reopenDocuments() ?? null;
+}
+
+export function setHostReopenDocuments(on: boolean): void {
+  bridge()?.setReopenDocuments(on);
+}
+
 /** Keep the host window in step with the open document. */
 export function useDocumentState(fileName: string, filePath: string | null, dirty: boolean): void {
   useEffect(() => {
@@ -319,6 +332,8 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     cursorBlinkingUnderline: () => store.setCursorStyle("blinking-underline"),
     cursorBlock: () => store.setCursorStyle("block"),
     toggleBlinkAnimation: () => store.toggleBlinkAnimation(),
+
+    settings: actions.showSettings,
 
     // help
     showAbout: actions.showAbout,

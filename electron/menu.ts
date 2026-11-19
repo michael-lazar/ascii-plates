@@ -85,6 +85,9 @@ export interface MenuContext {
 
 const separator: MenuNode = { type: "separator" };
 
+/** Settings, under the shortcut every platform gives it. */
+const SETTINGS: MenuNode = { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" };
+
 export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const { isMac, isDev } = ctx;
   const state = ctx.state ?? DEFAULT_MENU_STATE;
@@ -175,6 +178,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       { label: "Deselect", accelerator: "CmdOrCtrl+D", command: "deselect" },
+      // Settings, at the foot of Edit where Windows and Linux apps keep it.
+      // A Mac has it in the application menu instead.
+      ...(isMac ? [] : [separator, SETTINGS]),
       // The system character palette, which is how most emoji get picked.
       ...(isMac
         ? [separator, { label: "Emoji & Symbols", accelerator: "Ctrl+Cmd+Space", role: "emoji" }]
@@ -314,6 +320,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       label: ctx.appName,
       submenu: [
         { role: "about" },
+        separator,
+        SETTINGS,
         separator,
         { role: "services" },
         separator,

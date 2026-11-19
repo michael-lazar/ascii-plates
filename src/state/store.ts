@@ -76,12 +76,13 @@ import {
 import {
   activeLayer,
   BACKGROUND_LAYER_ID,
+  cloneDefaults,
   compositePlate,
-  createPlate,
   findLayer,
   MAX_SWATCHES,
   type Plate,
   plateBorderRect,
+  plateFromDefaults,
   withTheme,
 } from "@/core/plate";
 import {
@@ -119,13 +120,19 @@ import {
   setCorner,
   splinePoint,
 } from "@/core/spline";
-import { DEFAULT_THEME_ID, findTheme, isBuiltInTheme, THEMES, userThemeId } from "@/core/themes";
+import {
+  DEFAULT_THEME_ID,
+  findTheme,
+  getTheme,
+  isBuiltInTheme,
+  THEMES,
+  userThemeId,
+} from "@/core/themes";
 import { ansiToGrid, looksLikeAnsi, textToGrid } from "@/core/transfer";
 import { firstGrapheme, graphemeWidth, setAmbiguousWidth, toGraphemes } from "@/core/unicode";
 import {
   clampFont,
   clampZoom,
-  DEFAULT_FONT,
   type FontSpec,
   isGenericFamily,
   type Viewport,
@@ -184,9 +191,32 @@ function namedFont(plate: Plate, family: string): Plate {
   return { ...plate, font: { ...plate.font, family } };
 }
 
-function initialState(prefs: Preferences, defaultFont: FontSpec = DEFAULT_FONT): EditorState {
+/**
+ * The font a new plate starts in: the one in Settings, with a generic
+ * family put under the face it draws in, once the machine has said.
+ */
+function defaultFontOf(prefs: Preferences, monospace: string | null): FontSpec {
+  const { font } = prefs.newDocument;
+  return monospace && isGenericFamily(font.family) ? { ...font, family: monospace } : { ...font };
+}
+
+/**
+ * A new plate from the defaults in Settings, in `font`. A saved theme that
+ * has since been deleted gives way to the default one.
+ */
+function freshPlate(
+  prefs: Preferences,
+  font: FontSpec,
+  size?: { width: number; height: number },
+): Plate {
+  const theme = findTheme(prefs.newDocument.themeId, prefs.themes) ?? getTheme(DEFAULT_THEME_ID);
+  return plateFromDefaults({ ...prefs.newDocument, font }, theme, size);
+}
+
+function initialState(prefs: Preferences, monospace: string | null = null): EditorState {
+  const defaultFont = defaultFontOf(prefs, monospace);
   return {
-    plate: createPlate(undefined, undefined, defaultFont),
+    plate: freshPlate(prefs, defaultFont),
     history: createHistory(),
     revision: 0,
     fileName: "Untitled",
@@ -215,6 +245,7 @@ function initialState(prefs: Preferences, defaultFont: FontSpec = DEFAULT_FONT):
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
     defaultFont,
+    monospaceFamily: monospace,
     prefs,
     docking: null,
     message: "",
@@ -273,7 +304,18 @@ export class EditorStore {
   private updatePrefs(patch: Partial<Preferences>): void {
     const prefs = { ...this.state.prefs, ...patch };
     savePreferences(prefs, this.storage, Object.keys(patch) as (keyof Preferences)[]);
-    this.set({ prefs });
+    this.set({ prefs, defaultFont: defaultFontOf(prefs, this.state.monospaceFamily) });
+  }
+
+  /**
+   * Keep what Settings was left with when OK was pressed.
+   *
+   * Every window is told, as with the rest of the library. The defaults
+   * reach no document already open: only the next new one starts with
+   * them.
+   */
+  applySettings(settings: Pick<Preferences, "newDocument" | "cursorStyle" | "animateBlink">): void {
+    this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });
   }
 
   /**
@@ -289,7 +331,7 @@ export class EditorStore {
     if (!findHotkeySet(prefs.activeHotkeySetId, prefs.hotkeySets, prefs.hotkeyEdits)) {
       prefs.activeHotkeySetId = DEFAULT_HOTKEY_SET_ID;
     }
-    this.set({ prefs });
+    this.set({ prefs, defaultFont: defaultFontOf(prefs, this.state.monospaceFamily) });
   }
 
   // ---------------------------------------------------------------- context
@@ -523,11 +565,21 @@ export class EditorStore {
     this.pending = null;
     this.pendingSplines = null;
     this.state = {
-      ...initialState(this.state.prefs, this.state.defaultFont),
+      ...initialState(this.state.prefs, this.state.monospaceFamily),
       viewport: this.state.viewport,
-      plate: createPlate(width, height, this.state.defaultFont),
+      plate: this.newPlate(
+        width !== undefined && height !== undefined ? { width, height } : undefined,
+      ),
     };
     this.emit();
+  }
+
+  /**
+   * A plate as New would start one, from the defaults in Settings. A size
+   * given wins over the default one.
+   */
+  newPlate(size?: { width: number; height: number }): Plate {
+    return freshPlate(this.state.prefs, this.state.defaultFont, size);
   }
 
   openPlate(plate: Plate, fileName: string, filePath: string | null = null): void {
@@ -536,9 +588,8 @@ export class EditorStore {
     this.pendingSplines = null;
     // A file saved before the default had a name, or on a machine that
     // could not say, comes in under the name this one knows.
-    const named = isGenericFamily(this.state.defaultFont.family)
-      ? plate
-      : namedFont(plate, this.state.defaultFont.family);
+    const { monospaceFamily } = this.state;
+    const named = monospaceFamily ? namedFont(plate, monospaceFamily) : plate;
     this.state = {
       ...this.state,
       plate: named,
@@ -1597,10 +1648,11 @@ export class EditorStore {
    * the undo stack.
    */
   resolveDefaultFont(family: string): void {
-    const { defaultFont, plate, revision } = this.state;
+    const { prefs, plate, revision } = this.state;
     const named = namedFont(plate, family);
     this.set({
-      defaultFont: { ...defaultFont, family },
+      monospaceFamily: family,
+      defaultFont: defaultFontOf(prefs, family),
       plate: named,
       revision: named === plate ? revision : revision + 1,
     });

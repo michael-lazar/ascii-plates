@@ -3,7 +3,14 @@ import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
-import { activeLayer, createPlate, MAX_SWATCHES, plateTheme } from "@/core/plate";
+import {
+  activeLayer,
+  BUILT_IN_DEFAULTS,
+  cloneDefaults,
+  createPlate,
+  MAX_SWATCHES,
+  plateTheme,
+} from "@/core/plate";
 import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { loadPreferences, savePreferences } from "@/state/persistence";
@@ -64,6 +71,93 @@ describe("the default font", () => {
     const next = new EditorStore({ storage });
 
     expect(next.getState().defaultFont.family).toBe("monospace");
+  });
+});
+
+describe("the defaults in Settings", () => {
+  function withDefaults(edit: (defaults: ReturnType<typeof cloneDefaults>) => void): EditorStore {
+    const store = new EditorStore({ storage: null });
+    const newDocument = cloneDefaults(BUILT_IN_DEFAULTS);
+    edit(newDocument);
+    store.applySettings({ newDocument, cursorStyle: "block", animateBlink: false });
+    return store;
+  }
+
+  it("are what New starts a plate with", () => {
+    const store = withDefaults((d) => {
+      d.width = 64;
+      d.height = 24;
+      d.font = { ...d.font, family: "Iosevka", size: 18 };
+      d.themeId = "vga";
+      d.frame = { ...d.frame, border: "double", masked: true, inset: { x: 3, y: 1 } };
+    });
+
+    store.newDocument();
+
+    const { plate } = store.getState();
+    expect(plate).toMatchObject({ width: 64, height: 24, themeId: "vga" });
+    expect(plate.font).toMatchObject({ family: "Iosevka", size: 18 });
+    expect(plate.palette).toEqual(getTheme("vga").palette);
+    expect(plate.defaultColors).toEqual(getTheme("vga").defaultColors);
+    expect(plate.frame).toEqual({
+      enabled: true,
+      masked: true,
+      border: "double",
+      inset: { x: 3, y: 1 },
+    });
+  });
+
+  it("never change a plate that is already open", () => {
+    const store = new EditorStore({ storage: null });
+    const before = store.getState().plate;
+    const newDocument = { ...cloneDefaults(BUILT_IN_DEFAULTS), width: 64 };
+
+    store.applySettings({ newDocument, cursorStyle: "block", animateBlink: false });
+
+    expect(store.getState().plate).toBe(before);
+    expect(store.getState().prefs).toMatchObject({ cursorStyle: "block", animateBlink: false });
+  });
+
+  it("give way to a size asked for, as text imported as a plate is", () => {
+    const store = withDefaults((d) => {
+      d.width = 64;
+    });
+
+    expect(store.newPlate({ width: 12, height: 5 })).toMatchObject({ width: 12, height: 5 });
+  });
+
+  it("fall back to the default theme when theirs has been deleted", () => {
+    const store = withDefaults((d) => {
+      d.themeId = userThemeId("Gone");
+    });
+
+    store.newDocument();
+
+    expect(store.getState().plate.themeId).toBe(DEFAULT_THEME_ID);
+  });
+
+  it("are what Reset in the Document panel goes back to", () => {
+    const store = withDefaults((d) => {
+      d.font = { ...d.font, family: "Iosevka", size: 20 };
+    });
+    store.setFont({ family: "Menlo", size: 12 });
+
+    store.resetFont();
+
+    expect(store.getState().plate.font).toMatchObject({ family: "Iosevka", size: 20 });
+  });
+
+  it("keep a family of their own when the machine names monospace", () => {
+    const store = withDefaults((d) => {
+      d.font = { ...d.font, family: "Iosevka" };
+    });
+
+    store.resolveDefaultFont("Menlo");
+
+    expect(store.getState().defaultFont.family).toBe("Iosevka");
+    // A file in the generic family is named for the machine's face, not the default's.
+    store.openPlate(createPlate(), "old.plate");
+    expect(store.getState().plate.font.family).toBe("Menlo");
   });
 });
 

@@ -24,7 +24,8 @@ every key is a character. Only the first eight have a number — `9` is Fit
 to Window and `0` Actual Size, as in the View menu — so the order puts the
 drawing tools first and leaves the rest on their letters.
 
-The Text tool's cursor is chosen under _View > Text Cursor_: a blinking
+The Text tool's cursor is chosen under _View > Text Cursor_, or on the
+General tab of Settings: a blinking
 underline along the bottom of the cell (the default), the same underline
 held steady, or the whole cell blinking with its character shown in
 reverse. All three take their colour from the cell's background, so the
@@ -357,11 +358,42 @@ Dropping a panel on the column puts it back, at whatever height you let it
 go — which is also how the column is reordered, since a panel can be taken
 out and dropped in somewhere else. A line shows where it would land. The
 button returns a panel to its own place instead, without disturbing the
-order. Where every panel is, and the order they are stacked in, is
-remembered between sessions.
+order. Where every panel is, and the order they are stacked in, lasts
+until the app quits: each launch, and each new window, starts with every
+panel docked in its usual order.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer.
+
+## Settings
+
+_Settings…_ (`Cmd+,`) is in the application menu on a Mac and at the
+foot of the Edit menu elsewhere. It has two tabs.
+
+**New Documents** holds what a new document starts with: its canvas
+size, its font, its theme and its frame, laid out as the Document panel
+lays them out. These never change a document that is already open; a
+document keeps its own, and the Document panel's font Reset brings its
+font in line with the one here. The font list starts with the system's
+own monospaced font, which a new document then follows to whatever face
+that is on another computer.
+
+**General** holds the app's own settings, which every window takes at
+once: the text cursor, whether blinking text blinks on screen, and, in
+the desktop app, whether to reopen the documents that were open when
+you last quit.
+
+Nothing is kept until OK; Cancel or `Esc` leaves everything as it was.
+Each tab's _Restore defaults_ puts that tab back the way the app came,
+and is greyed out while it already is.
+
+Some things are kept between launches without a setting: the window's
+size and position, the preview's corner, size and smoothing, the grid
+and guides switches, the hotkey set in use, recent characters and the
+skin tone. Others start over every launch, and in every new window: the
+panels are docked in their usual order, the preview and the character
+lookup are closed, splines and the reference image are shown, and paste
+is Transparent.
 
 ## Files
 
@@ -416,7 +448,9 @@ document's name, a proxy icon you can drag, and the modified dot, with an
 asterisk after the name while there are unsaved changes. `.plate` files
 open on double-click or when dropped on the Dock icon, and appear under
 Open Recent. Closing with unsaved work asks first, and so does quitting,
-once for each window that has some. Window geometry is remembered.
+once for each window that has some. Window geometry is remembered, and
+the documents open when you quit are opened again at the next launch,
+unless _Reopen documents from last session_ is turned off in Settings.
 Edit ▸ Emoji & Symbols opens the system character palette, which is how
 most emoji get picked.
 

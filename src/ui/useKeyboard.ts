@@ -25,6 +25,7 @@ export interface KeyboardActions {
   copyToSystem: () => void;
   cutToSystem: () => void;
   pasteFromSystem: () => void;
+  showSettings: () => void;
 }
 
 /**
@@ -159,6 +160,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case "o":
             event.preventDefault();
             actions.open();
+            return;
+          case ",":
+            event.preventDefault();
+            actions.showSettings();
             return;
           case "n":
             event.preventDefault();

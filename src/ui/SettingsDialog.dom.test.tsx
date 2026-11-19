@@ -1,0 +1,126 @@
+import { screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { BUILT_IN_DEFAULTS } from "@/core/plate";
+import { installDesktopBridge, renderUI } from "@/test/utils";
+import { SettingsDialog } from "@/ui/SettingsDialog";
+
+describe("SettingsDialog", () => {
+  it("opens on New Documents, with the defaults as they stand", () => {
+    renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    expect(screen.getByRole("tab", { name: "New Documents" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByLabelText("Width")).toHaveValue(BUILT_IN_DEFAULTS.width);
+    expect(screen.getByLabelText("Height")).toHaveValue(BUILT_IN_DEFAULTS.height);
+  });
+
+  it("keeps the defaults on OK, and closes", async () => {
+    const onClose = vi.fn();
+    const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
+
+    await user.clear(screen.getByLabelText("Width"));
+    await user.type(screen.getByLabelText("Width"), "64");
+    await user.selectOptions(screen.getByLabelText("Theme"), "vga");
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    expect(store.getState().prefs.newDocument).toMatchObject({ width: 64, themeId: "vga" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a number typed with Enter, which also presses OK", async () => {
+    const onClose = vi.fn();
+    const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
+
+    await user.clear(screen.getByLabelText("Height"));
+    await user.type(screen.getByLabelText("Height"), "30{Enter}");
+
+    expect(store.getState().prefs.newDocument.height).toBe(30);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("changes nothing on Cancel", async () => {
+    const onClose = vi.fn();
+    const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
+    const before = store.getState().prefs;
+
+    await user.selectOptions(screen.getByLabelText("Theme"), "vga");
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.click(screen.getByLabelText("Blinking block"));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(store.getState().prefs).toBe(before);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the General tab's settings on OK", async () => {
+    const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.click(screen.getByLabelText("Blinking block"));
+    await user.click(screen.getByLabelText("Animate blinking"));
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    expect(store.getState().prefs).toMatchObject({ cursorStyle: "block", animateBlink: false });
+  });
+
+  it("puts a tab back with Restore defaults, greyed out while it already is", async () => {
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    const restore = screen.getByRole("button", { name: "Restore defaults" });
+    expect(restore).toBeDisabled();
+
+    await user.click(screen.getByLabelText("Use frame"));
+    expect(restore).toBeEnabled();
+    await user.click(restore);
+
+    expect(screen.getByLabelText("Use frame")).toBeChecked();
+    expect(restore).toBeDisabled();
+  });
+
+  it("restores only the tab it is on", async () => {
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    await user.selectOptions(screen.getByLabelText("Theme"), "vga");
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.click(screen.getByLabelText("Blinking block"));
+
+    await user.click(screen.getByRole("button", { name: "Restore defaults" }));
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
+
+    expect(screen.getByLabelText("Theme")).toHaveValue("vga");
+  });
+
+  it("moves between the tabs with the arrow keys", async () => {
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    screen.getByRole("tab", { name: "New Documents" }).focus();
+    await user.keyboard("{ArrowRight}");
+
+    expect(screen.getByRole("tab", { name: "General" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "General" })).toHaveFocus();
+  });
+
+  it("has no startup setting in the browser", async () => {
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+
+    expect(screen.queryByLabelText("Reopen documents from last session")).toBeNull();
+  });
+
+  it("asks the desktop host for the startup setting, and tells it on OK", async () => {
+    const setReopenDocuments = vi.fn();
+    installDesktopBridge({ reopenDocuments: async () => false, setReopenDocuments });
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    const reopen = await screen.findByLabelText("Reopen documents from last session");
+    expect(reopen).not.toBeChecked();
+    await user.click(reopen);
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    await waitFor(() => {
+      expect(setReopenDocuments).toHaveBeenCalledWith(true);
+    });
+  });
+});

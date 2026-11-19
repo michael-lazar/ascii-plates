@@ -17,6 +17,7 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
+    showSettings: vi.fn(),
     showAbout: vi.fn(),
   };
 }
@@ -42,6 +43,25 @@ describe("menuTemplate", () => {
     const app = menuTemplate({ appName: "x", isMac: true, isDev: false })[0]!;
     const roles = app.submenu!.map((item) => item.role).filter(Boolean);
     expect(roles).toEqual(["about", "services", "hide", "hideOthers", "unhide", "quit"]);
+  });
+
+  it("puts Settings in the application menu on a Mac and at the foot of Edit elsewhere", () => {
+    const settingsIn = (isMac: boolean, menu: string) =>
+      menuTemplate({ appName: "x", isMac, isDev: false })
+        .find((m) => m.label === menu)
+        ?.submenu?.find((item) => item.command === "settings");
+
+    expect(settingsIn(true, "x")).toMatchObject({ label: "Settings…", accelerator: "CmdOrCtrl+," });
+    expect(settingsIn(true, "Edit")).toBeUndefined();
+    expect(settingsIn(false, "Edit")).toMatchObject({
+      label: "Settings…",
+      accelerator: "CmdOrCtrl+,",
+    });
+    expect(
+      menuTemplate({ appName: "x", isMac: false, isDev: false })
+        .find((m) => m.label === "Edit")
+        ?.submenu?.at(-1)?.command,
+    ).toBe("settings");
   });
 
   it("names the steps Undo and Redo would take", () => {

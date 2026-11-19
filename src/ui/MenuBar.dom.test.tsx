@@ -17,6 +17,7 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
+    showSettings: vi.fn(),
     showAbout: vi.fn(),
   };
 }

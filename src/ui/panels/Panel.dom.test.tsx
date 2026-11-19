@@ -278,15 +278,20 @@ describe("Panel", () => {
     expect(Number.parseInt(panel("document").style.top, 10)).toBeLessThan(window.innerHeight);
   });
 
-  it("remembers where a panel was left", () => {
-    renderUI(<Sidebar />);
+  it("keeps where a panel was left for this session only", () => {
+    const { store: acting } = renderUI(<Sidebar />);
 
     dragFrom(grip("document"), [10, 10], [210, 160]);
 
-    expect(reloaded().panels.document).toMatchObject({ floating: true, x: 200, y: 150 });
+    expect(acting.getState().prefs.panels.document).toMatchObject({
+      floating: true,
+      x: 200,
+      y: 150,
+    });
+    expect(reloaded().panels.document.floating).toBe(false);
   });
 
-  it("remembers that a panel was put back, and where in the column", () => {
+  it("keeps the column's order for this session only", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
@@ -294,7 +299,13 @@ describe("Panel", () => {
 
     dragFrom(grip("document"), [110, 110], [760, 120]);
 
-    expect(reloaded().panels.document.floating).toBe(false);
-    expect(reloaded().panelOrder).toEqual(["colors", "document", "characters", "layers"]);
+    expect(acting.getState().prefs.panels.document.floating).toBe(false);
+    expect(acting.getState().prefs.panelOrder).toEqual([
+      "colors",
+      "document",
+      "characters",
+      "layers",
+    ]);
+    expect(reloaded().panelOrder).toEqual(["colors", "characters", "layers", "document"]);
   });
 });

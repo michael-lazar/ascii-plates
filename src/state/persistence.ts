@@ -7,6 +7,7 @@
 
 import { SKIN_TONES } from "@/core/characters";
 import { isConcreteColor, type Theme } from "@/core/colors";
+import { deserializeFont, deserializeFrame } from "@/core/format";
 import {
   builtInHotkeySetNamed,
   createHotkeySet,
@@ -16,19 +17,18 @@ import {
   normalizeBindings,
   sameBindings,
 } from "@/core/hotkeys";
-import type { PasteMode } from "@/core/paint";
+import {
+  BUILT_IN_DEFAULTS,
+  cloneDefaults,
+  MAX_DIMENSION,
+  MIN_DIMENSION,
+  type NewDocumentDefaults,
+} from "@/core/plate";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
 import { CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
-import { defaultPanelLayout, defaultPanelOrder, defaultPlacement, restack } from "@/state/panels";
+import { defaultPanelLayout, defaultPanelOrder } from "@/state/panels";
 import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
-import {
-  PANEL_IDS,
-  type PanelId,
-  type PanelLayout,
-  PREVIEW_CORNERS,
-  type Preferences,
-  type PreviewCorner,
-} from "@/state/types";
+import { PREVIEW_CORNERS, type Preferences, type PreviewCorner } from "@/state/types";
 
 /**
  * Preferences are kept in two parts, because a window is its own page and
@@ -56,6 +56,7 @@ export const LIBRARY_PREFS = [
   "hotkeyEdits",
   "cursorStyle",
   "animateBlink",
+  "newDocument",
 ] as const satisfies readonly (keyof Preferences)[];
 
 type LibraryPref = (typeof LIBRARY_PREFS)[number];
@@ -65,6 +66,33 @@ export type Library = Pick<Preferences, LibraryPref>;
 
 function isLibraryPref(key: string): key is LibraryPref {
   return (LIBRARY_PREFS as readonly string[]).includes(key);
+}
+
+/**
+ * The preferences that last only while the app runs.
+ *
+ * Never saved and never read back, so every launch and every new window
+ * starts them from the defaults: the panels docked in their usual order,
+ * the preview and the lookup closed, the splines and the reference image
+ * shown and pasting transparent. Each is a moment in a session rather
+ * than a choice, and kept, it turned up later looking like a fault -- a
+ * panel left floating over the canvas, a paste landing under the art, a
+ * document whose reference image seemed to have gone. Where the preview
+ * and the lookup were put is still kept, so each opens there again.
+ */
+export const SESSION_PREFS = [
+  "showSplines",
+  "showReference",
+  "showPreview",
+  "showLookup",
+  "lookupPosition",
+  "pasteMode",
+  "panels",
+  "panelOrder",
+] as const satisfies readonly (keyof Preferences)[];
+
+function isSessionPref(key: string): boolean {
+  return (SESSION_PREFS as readonly string[]).includes(key);
 }
 
 export function defaultPreferences(): Preferences {
@@ -90,19 +118,8 @@ export function defaultPreferences(): Preferences {
     animateBlink: true,
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
+    newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
   };
-}
-
-function asPosition(value: unknown): { x: number; y: number } | null {
-  if (typeof value !== "object" || value === null) return null;
-  const { x, y } = value as Record<string, unknown>;
-  return typeof x === "number" && Number.isFinite(x) && typeof y === "number" && Number.isFinite(y)
-    ? { x: Math.round(x), y: Math.round(y) }
-    : null;
-}
-
-function asPasteMode(value: unknown): PasteMode {
-  return value === "over" || value === "under" || value === "transparent" ? value : "transparent";
 }
 
 function asCursorStyle(value: unknown): CursorStyle {
@@ -132,59 +149,6 @@ function asPreviewWidth(value: unknown): number {
     : DEFAULT_PREVIEW_WIDTH;
 }
 
-function isPanelId(value: unknown): value is PanelId {
-  return typeof value === "string" && (PANEL_IDS as readonly string[]).includes(value);
-}
-
-/**
- * A stored column order, taken as a preference rather than as a fact.
- *
- * Whatever the file names is honoured in the order it names it; anything
- * unrecognised or repeated is dropped, and any panel the file never
- * mentioned -- a new one, most likely -- goes on the end, which is the
- * only place that cannot disturb an order someone chose.
- */
-function readPanelOrder(value: unknown): PanelId[] {
-  const seen = new Set<PanelId>();
-  const order: PanelId[] = [];
-  for (const raw of Array.isArray(value) ? value : []) {
-    if (!isPanelId(raw) || seen.has(raw)) continue;
-    seen.add(raw);
-    order.push(raw);
-  }
-  for (const id of PANEL_IDS) if (!seen.has(id)) order.push(id);
-  return order;
-}
-
-/**
- * A stored panel layout, read one panel at a time.
- *
- * Anything missing or the wrong shape falls back to docked, so a layout
- * written by an older build -- or by a build that knew a panel this one
- * does not -- still opens with every panel somewhere.
- */
-function readPanels(value: unknown): PanelLayout {
-  const stored =
-    typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
-  const panels = defaultPanelLayout();
-  for (const id of PANEL_IDS) {
-    const raw = stored[id];
-    if (typeof raw !== "object" || raw === null) continue;
-    const obj = raw as Record<string, unknown>;
-    const at = (key: "x" | "y" | "z") =>
-      typeof obj[key] === "number" && Number.isFinite(obj[key]) ? obj[key] : 0;
-    panels[id] = {
-      ...defaultPlacement(),
-      floating: obj.floating === true,
-      x: Math.max(0, at("x")),
-      y: Math.max(0, at("y")),
-      z: Math.max(0, at("z")),
-    };
-  }
-  // Stored z values are only a ranking; renumber them into a tight ladder.
-  return restack(panels, null);
-}
-
 /**
  * The saved themes, each read on its own.
  *
@@ -210,6 +174,32 @@ function readThemes(value: unknown): Theme[] {
     themes.set(id, { id, name, palette, defaultColors: { fg, bg } });
   }
   return [...themes.values()];
+}
+
+/** A whole number of cells, kept in range, or the fallback for anything else. */
+function asDimension(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.max(MIN_DIMENSION, Math.min(MAX_DIMENSION, Math.round(value)))
+    : fallback;
+}
+
+/**
+ * The defaults for a new document, read the way a .plate file is.
+ *
+ * The theme is kept by id even when it names nothing: a saved theme may
+ * be in the library a moment later, and one that has gone falls back
+ * where a plate is made, not here.
+ */
+function readNewDocument(value: unknown): NewDocumentDefaults {
+  if (typeof value !== "object" || value === null) return cloneDefaults(BUILT_IN_DEFAULTS);
+  const obj = value as Record<string, unknown>;
+  return {
+    width: asDimension(obj.width, BUILT_IN_DEFAULTS.width),
+    height: asDimension(obj.height, BUILT_IN_DEFAULTS.height),
+    font: deserializeFont(obj.font),
+    themeId: typeof obj.themeId === "string" ? obj.themeId : BUILT_IN_DEFAULTS.themeId,
+    frame: deserializeFrame(obj.frame, BUILT_IN_DEFAULTS.frame),
+  };
 }
 
 interface StoredHotkeys {
@@ -309,29 +299,22 @@ export function loadPreferences(storage: Storage | null): Preferences {
   const hotkeys = readHotkeys(obj);
 
   return {
+    ...defaults,
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
-    showSplines: typeof obj.showSplines === "boolean" ? obj.showSplines : defaults.showSplines,
-    showReference:
-      typeof obj.showReference === "boolean" ? obj.showReference : defaults.showReference,
-    showPreview: typeof obj.showPreview === "boolean" ? obj.showPreview : defaults.showPreview,
     previewCorner: asPreviewCorner(obj.previewCorner),
     previewWidth: asPreviewWidth(obj.previewWidth),
     previewSmooth:
       typeof obj.previewSmooth === "boolean" ? obj.previewSmooth : defaults.previewSmooth,
-    showLookup: typeof obj.showLookup === "boolean" ? obj.showLookup : defaults.showLookup,
-    lookupPosition: asPosition(obj.lookupPosition),
     ...hotkeys,
     recentChars: Array.isArray(obj.recentChars)
       ? (obj.recentChars as unknown[]).filter((c): c is string => typeof c === "string")
       : [],
     skinTone: asSkinTone(obj.skinTone),
     themes: readThemes(obj.themes),
-    pasteMode: asPasteMode(obj.pasteMode),
     cursorStyle: asCursorStyle(obj.cursorStyle),
     animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
-    panels: readPanels(obj.panels),
-    panelOrder: readPanelOrder(obj.panelOrder),
+    newDocument: readNewDocument(obj.newDocument),
   };
 }
 
@@ -368,8 +351,9 @@ export function savePreferences(
   const library: Partial<Preferences> = {};
   const own: Partial<Preferences> = {};
   for (const [key, value] of Object.entries(prefs)) {
+    if (isSessionPref(key)) continue;
     Object.assign(isLibraryPref(key) ? library : own, { [key]: value });
   }
   if (changed.some((key) => isLibraryPref(key))) write(LIBRARY_KEY, library);
-  if (changed.some((key) => !isLibraryPref(key))) write(WINDOW_KEY, own);
+  if (changed.some((key) => !isLibraryPref(key) && !isSessionPref(key))) write(WINDOW_KEY, own);
 }

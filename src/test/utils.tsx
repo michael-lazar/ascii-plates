@@ -191,6 +191,9 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     },
     readReference: async () => null,
     showReferences: () => {},
+    // Reopen documents from last session, on, as the host starts it.
+    reopenDocuments: async () => true,
+    setReopenDocuments: () => {},
     writeRecovery: () => {},
     abandonRecovery: () => {},
     onRecover: () => () => {},
