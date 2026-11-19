@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
-import { AboutDialog, APP_NAME } from "@/ui/AboutDialog";
+import { AboutDialog } from "@/ui/AboutDialog";
+import { APP_NAME } from "@/ui/brand";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";

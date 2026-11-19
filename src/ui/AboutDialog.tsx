@@ -2,20 +2,25 @@
  * About, from the Help menu.
  *
  * The name, the version and one line on what the program is, under the
- * icon. The browser build and the desktop build on Windows and Linux show
- * this; on macOS the application menu has the system's own About panel,
- * which is where a Mac user looks for it, and says the same things.
+ * icon, then where it lives and its license. The browser build and the
+ * desktop build on Windows and Linux show this; on macOS the application
+ * menu has the system's own About panel, which is where a Mac user looks
+ * for it, and says the same things.
  */
 
 import icon2x from "@/ui/assets/app-icon-large@2x.png";
 import icon from "@/ui/assets/app-icon-large.png";
+import {
+  APP_NAME,
+  APP_TAGLINE,
+  APP_VERSION,
+  COPYRIGHT,
+  LICENSE_NAME,
+  LICENSE_URL,
+  REPO_LABEL,
+  REPO_URL,
+} from "@/ui/brand";
 import { Modal } from "@/ui/Modal";
-import { version } from "../../package.json";
-
-export const APP_NAME = "『\u2009🎨\u2009Ascii Plates\u2009』";
-export const APP_VERSION = version;
-/** The same line the macOS About panel carries. */
-export const APP_TAGLINE = "An ASCII art editor.";
 
 export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   return (
@@ -24,6 +29,15 @@ export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactEl
       <div className="about-name">{APP_NAME}</div>
       <div className="about-version">Version {APP_VERSION}</div>
       <p className="muted about-tagline">{APP_TAGLINE}</p>
+      <a className="about-link" href={REPO_URL} target="_blank" rel="noreferrer">
+        {REPO_LABEL}
+      </a>
+      <div className="muted about-license">
+        {COPYRIGHT} ·{" "}
+        <a href={LICENSE_URL} target="_blank" rel="noreferrer">
+          {LICENSE_NAME}
+        </a>
+      </div>
       <div className="row modal-actions">
         <button
           type="button"

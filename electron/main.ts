@@ -43,8 +43,13 @@ import { loadWindowState, trackWindowState } from "./windowState";
 const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
-/** The same name the renderer's About shows. */
-const APP_NAME = "『 🎨 Ascii Plates 』";
+/**
+ * The plain name, which macOS shows in the menu bar and the Dock, and
+ * the name with its fish, which About shows. The same as src/ui/brand.ts.
+ */
+const APP_NAME_PLAIN = "Ascii Plates";
+const APP_NAME = "[><((('>] Ascii Plates";
+const APP_TAGLINE = "A Unicode art editor for plain text and ANSI.";
 
 /**
  * Run without putting a window on screen.
@@ -59,8 +64,8 @@ const headless = process.env.ASCII_PLATES_HEADLESS === "1";
 /**
  * The data folder, by a name that does not change with the product name.
  *
- * Electron would otherwise name it after the app, and the packaged app's
- * name carries brackets and an emoji. Set before anything reads it. Not
+ * Electron would otherwise name it after the app, so renaming the app
+ * would leave every setting behind. Set before anything reads it. Not
  * when a folder is given on the command line, which is how each
  * end-to-end run gets a throwaway one: pinned over that, a test run would
  * write into the real one.
@@ -72,7 +77,7 @@ if (!app.commandLine.hasSwitch("user-data-dir")) {
 /** Every window's recovery copy: written as it changes, deleted once nothing is unsaved. */
 const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
 
-const PLATE_FILTER = { name: "Ascii Plate", extensions: ["plate"] };
+const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: ["plate"] };
 const TEXT_FILTERS = [
   { name: "Text and ANSI Files", extensions: ["txt", "ans", "asc", "nfo", "diz"] },
   { name: "All Files", extensions: ["*"] },
@@ -971,11 +976,14 @@ if (!app.requestSingleInstanceLock()) {
     // Keep the dock icon out of the way too, so a test run does not steal
     // focus from whatever the person running it was actually doing.
     if (headless) app.dock?.hide();
-    app.setName(APP_NAME);
+    app.setName(APP_NAME_PLAIN);
     app.setAboutPanelOptions({
       applicationName: APP_NAME,
       applicationVersion: app.getVersion(),
-      copyright: "An ASCII art editor.",
+      copyright: APP_TAGLINE,
+      credits:
+        "github.com/michael-lazar/ascii-plates\n© 2026 Michael Lazar · Human Software License 1.0.0",
+      website: "https://github.com/michael-lazar/ascii-plates",
     });
 
     buildMenu(DEFAULT_MENU_STATE);

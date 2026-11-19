@@ -35,6 +35,10 @@ document that is open.
 | The space between the canvas edge and the border | margin | outside the border |
 | The craft | ASCII art | unicode art |
 
+The tagline is the one exception to the craft's name: _A Unicode art editor
+for plain text and ANSI_ is about what the program handles. The program's
+own name, and where each form of it goes, is in [brand.md](brand.md).
+
 Use the name the control itself shows. If a button says _Reference
 image_, its tooltip and its status messages say reference image too. A
 word should mean one thing: when two controls want the same name, one of

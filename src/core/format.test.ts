@@ -250,7 +250,7 @@ describe("deserializePlate error handling", () => {
 
   it("rejects a foreign format", () => {
     expect(() => deserializePlate('{"format":"something-else"}')).toThrow(
-      /Not a 『\u2009🎨\u2009Ascii Plates\u2009』 file/,
+      /Not an Ascii Plates file/,
     );
   });
 

@@ -28,6 +28,8 @@ Rules to follow when changing what the app looks like or says.
   palette and budgets, and how to add one.
 - [style/copy.md](style/copy.md) -- how labels, tooltips and messages are
   written: names, casing, voice, keys, and a checklist for a new string.
+- [style/brand.md](style/brand.md) -- the program's name and tagline, its
+  icons and favicon, and which form of the name goes where.
 
 ## Design proposals
 

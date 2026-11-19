@@ -6,12 +6,15 @@
 # PASSWORD/APPLE_TEAM_ID, to produce a signed and notarized build.
 
 appId: art.asciiplates.editor
-productName: "『\u2009🎨\u2009Ascii Plates\u2009』"
-# Executables and release files keep a plain ASCII name, so they can be
-# typed in a shell and survive any download link or filesystem.
+productName: Ascii Plates
+# The plain name: it is the .app's, the Start menu's and the macOS menu
+# bar's, so it has to sort and type like any other. The name with its fish
+# is the app's own to show (src/ui/brand.ts). Executables and release
+# files keep a lowercase ASCII name, so they can be typed in a shell and
+# survive any download link or filesystem.
 executableName: ascii-plates
 artifactName: ${name}-${version}-${arch}.${ext}
-copyright: A unicode art editor.
+copyright: © 2026 Michael Lazar
 
 directories:
   output: release
@@ -27,12 +30,13 @@ files:
 
 # Double-clicking a plate in Finder opens it here.
 fileAssociations:
+  # Its own icon, a page carrying the app's mark: build/plate.icns on a
+  # Mac and build/plate.ico on Windows, found by the extension's name.
   - ext: plate
-    name: Ascii Plate
-    description: "『\u2009🎨\u2009Ascii Plates\u2009』 document"
+    name: Ascii Plates document
+    description: Ascii Plates document
     role: Editor
     rank: Owner
-    icon: build/icon.icns
   - ext: ans
     name: ANSI Art
     description: ANSI art
@@ -55,7 +59,7 @@ mac:
   entitlementsInherit: build/entitlements.mac.inherit.plist
   minimumSystemVersion: "11.0"
   extendInfo:
-    NSHumanReadableCopyright: A unicode art editor.
+    NSHumanReadableCopyright: © 2026 Michael Lazar
     # The app reads and writes only what the user picks in a dialog, and
     # never touches the camera, microphone, or any personal data store.
     NSSupportsAutomaticGraphicsSwitching: true
@@ -88,14 +92,14 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: "『\u2009🎨\u2009Ascii Plates\u2009』"
+  shortcutName: Ascii Plates
 
 linux:
   icon: build/icon.png
   # Required for .deb. Change this with the author field in package.json.
   maintainer: Michael Lazar <michael.lazar@endearhealth.com>
   category: Graphics
-  synopsis: A unicode art editor
+  synopsis: A Unicode art editor for plain text and ANSI
   desktop:
     entry:
       MimeType: application/x-ascii-plate;text/plain;

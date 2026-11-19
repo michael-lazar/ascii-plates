@@ -372,7 +372,7 @@ export function deserializePlate(text: string): Plate {
 
   const doc = asRecord(parsed, "the document");
   if (doc.format !== FORMAT_NAME) {
-    throw new PlateFormatError("Not a 『\u2009🎨\u2009Ascii Plates\u2009』 file");
+    throw new PlateFormatError("Not an Ascii Plates file");
   }
   const version = asInt(doc.version, 0);
   if (version > FORMAT_VERSION) {

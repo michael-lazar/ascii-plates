@@ -299,6 +299,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       label: "Help",
       role: "help",
       submenu: [
+        // Out to the project on GitHub, in the browser.
+        { label: "Report an Issue", command: "reportIssue" },
+        { label: "Release Notes", command: "releaseNotes" },
+        separator,
         // Where the reference images are kept, so the folder can be looked
         // at and tidied by hand: the app never deletes one itself.
         {

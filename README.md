@@ -1,7 +1,8 @@
-# 『 🎨 Ascii Plates 』
+# [><((('>] Ascii Plates
 
-An ASCII art editor built around one kind of picture, the one it is named
-for: a **plate** in the sense of a 16th or 17th century engraving — a scene
+A Unicode art editor for plain text and ANSI.
+
+It is built around one kind of picture, the one it is named for: a **plate** in the sense of a 16th or 17th century engraving — a scene
 inside a ruled border, with a title above it and a caption below.
 
 It is not a general-purpose ASCII art editor. The constraints it holds to are
@@ -57,5 +58,13 @@ For desktop development, run `npm run dev` in one terminal and
 - [Development](docs/development.md): tests, packaging and the code's layout.
 - [Roadmap](docs/roadmap.md): what is missing, what is deliberately out of
   scope, and the rough edges in what exists.
+- [Changelog](CHANGELOG.md): what changed in each release.
 - [Everything else](docs/README.md): style guides, design proposals and the
   record of what was built and why.
+
+Found a bug? [Report an issue](https://github.com/michael-lazar/ascii-plates/issues/new),
+or use Help ▸ Report an Issue in the app, which fills in the version.
+
+## License
+
+[Human Software License 1.0.0](LICENSE.md).

@@ -12,6 +12,7 @@ import { serializePlate } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
+import { newIssueUrl, openLink, RELEASE_NOTES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
@@ -336,6 +337,8 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     settings: actions.showSettings,
 
     // help
+    reportIssue: () => openLink(newIssueUrl()),
+    releaseNotes: () => openLink(RELEASE_NOTES_URL),
     showAbout: actions.showAbout,
     showReferenceImages: () => bridge()?.showReferences(),
     clearCachedData: () => {

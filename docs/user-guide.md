@@ -209,6 +209,10 @@ character to learn their shapes, which takes a few seconds; the line at the
 foot of the window counts them, and the search covers those done so far.
 It keeps what it learned until the installed fonts change.
 
+**Help ▸ Report an Issue** opens a new issue on GitHub in the browser,
+with the version and the platform already filled in; **Help ▸ Release
+Notes** opens the changelog.
+
 **Help ▸ Clear Cached Data** forgets what the app has worked out about this
 machine and kept: which characters its fonts can draw, and Character
 Lookup's shapes. It is for when either has gone stale. Nothing you made or

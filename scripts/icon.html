@@ -1,35 +1,41 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>『&thinsp;🎨&thinsp;Ascii Plates&thinsp;』 icon</title>
-<!-- Only the two brackets are needed, so only they are fetched. -->
+<title>[&gt;&lt;(((&#39;&gt;] Ascii Plates icons</title>
+<!-- Only the fish is needed, so only its part of the font is fetched. -->
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400&text=%E3%80%8E%E3%80%8F&display=block"
+  href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=block"
 />
 <body style="margin:0;background:#888">
 <canvas id="c"></canvas>
 <script>
 /*
- * The application icon.
+ * The application icon, the .plate document icon, and the web build's
+ * favicon.
  *
- * The name without its words: an artist's palette between Japanese double
- * corner brackets, 『🎨』. Black brackets on white paper, and the palette
- * the only colour. The brackets are Noto Sans JP Regular and the palette
- * is Apple Color Emoji, so this has to be rendered on a Mac.
+ * The app icon is a picture in a frame: the fish emoji between two heavy
+ * corner marks, black on a white tile. The corners stay at every size,
+ * down to 16, since they are what make it a picture rather than an
+ * emoji. The fish is Noto Color Emoji, which may be shipped (SIL Open
+ * Font License); Apple's emoji may not.
  *
- * Set tight, the way the font's proportional widths (palt) set it in
- * text: each bracket's ink sits close against the palette, not half an
- * em away.
+ * The document icon is a page with a folded corner carrying the same
+ * mark, and the extension under it at the sizes that can read it.
+ *
+ * The favicon is not drawn here. The web build lives on ascii.mozz.us
+ * and takes that site's AA mark, recoloured from the site's red to navy.
+ *
+ * Every position below is in hundredths of the box it sits in, the way
+ * the mark was designed.
  */
 const PAPER = "#ffffff";
-const INK = "#0e0e0e";
-const BRACKET_FONT = '400 1000px "Noto Sans JP"';
-const EMOJI_FONT = '1000px "Apple Color Emoji"';
-/** Space between each bracket's ink and the palette's, in ems. */
-const GAP = 0.04;
-/** How much of the paper the mark may cover, across and down. */
-const COVER_X = 0.78;
-const COVER_Y = 0.7;
+const INK = "#111111";
+const EMOJI_FONT = '"Noto Color Emoji"';
+const FISH = "🐟";
+
+/** The mark in a 100-unit box: two corners, and the fish between them. */
+const CORNER = { left: 15, top: 17, width: 20, height: 30, weight: 7 };
+const FISH_SIZE = 42;
 
 /** Apple's icon grid: the art occupies the middle ~82% of the canvas. */
 function squirclePath(ctx, x, y, size) {
@@ -43,59 +49,68 @@ function squirclePath(ctx, x, y, size) {
   ctx.closePath();
 }
 
-/** Ink bounds of one glyph drawn at x = 0 on the baseline, at 1000px. */
-function ink(ctx, font, text) {
-  ctx.font = font;
-  const m = ctx.measureText(text);
-  return {
-    left: -m.actualBoundingBoxLeft,
-    right: m.actualBoundingBoxRight,
-    top: -m.actualBoundingBoxAscent,
-    bottom: m.actualBoundingBoxDescent,
-    // Where to draw it so its ink starts at 0.
-    lead: m.actualBoundingBoxLeft,
-  };
+/**
+ * A length in pixels. Small icons snap to whole pixels, so a corner is
+ * one crisp line rather than two grey ones; large ones keep the exact
+ * size.
+ */
+function snapper(px) {
+  return px <= 64 ? (v) => Math.round(v) : (v) => v;
 }
 
-/** Where each glyph goes, in 1000px units, with the group's ink box. */
-function layout(ctx) {
-  const open = ink(ctx, BRACKET_FONT, "『");
-  const palette = ink(ctx, EMOJI_FONT, "🎨");
-  const close = ink(ctx, BRACKET_FONT, "』");
-  const gap = GAP * 1000;
+/** Draw the mark into the square (x, y, size). */
+function drawMark(ctx, x, y, size, canvasPx) {
+  const u = size / 100;
+  const snap = snapper(canvasPx);
+  const w = Math.max(1, snap(CORNER.weight * u));
+  const left = snap(x + CORNER.left * u);
+  const top = snap(y + CORNER.top * u);
+  const right = snap(x + size - CORNER.left * u);
+  const bottom = snap(y + size - CORNER.top * u);
+  const cw = snap(CORNER.width * u);
+  const ch = snap(CORNER.height * u);
 
-  // Lay the inks end to end along one baseline.
-  const openX = open.lead;
-  const paletteX = open.right - open.left + gap + palette.lead;
-  const paletteRight = paletteX + palette.right;
-  const closeX = paletteRight + gap + close.lead;
+  ctx.fillStyle = INK;
+  // Top left: down the left side, then along the top.
+  ctx.fillRect(left, top, w, ch);
+  ctx.fillRect(left, top, cw, w);
+  // Bottom right: up the right side, then along the bottom.
+  ctx.fillRect(right - w, bottom - ch, w, ch);
+  ctx.fillRect(right - cw, bottom - w, cw, w);
 
-  return {
-    openX,
-    paletteX,
-    closeX,
-    width: closeX + close.right,
-    top: Math.min(open.top, palette.top, close.top),
-    bottom: Math.max(open.bottom, palette.bottom, close.bottom),
-  };
+  // The fish, centred by its ink rather than its advance box. Drawn at the
+  // real size rather than scaled, so the font picks its nearest drawing.
+  ctx.font = `${FISH_SIZE * u}px ${EMOJI_FONT}`;
+  ctx.textBaseline = "alphabetic";
+  const m = ctx.measureText(FISH);
+  const inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  const inkH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const fx = x + size / 2 - inkW / 2 + m.actualBoundingBoxLeft;
+  const fy = y + size / 2 - inkH / 2 + m.actualBoundingBoxAscent;
+  ctx.fillText(FISH, fx, fy);
 }
 
 let ready = null;
 function fontsReady() {
-  ready ??= document.fonts.load('400 100px "Noto Sans JP"', "『』").then(() => {
-    if (!document.fonts.check('400 100px "Noto Sans JP"', "『』")) {
-      throw new Error("Noto Sans JP did not load; the brackets would fall back to another face");
+  ready ??= document.fonts.load(`100px ${EMOJI_FONT}`, FISH).then(() => {
+    if (!document.fonts.check(`100px ${EMOJI_FONT}`, FISH)) {
+      throw new Error("Noto Color Emoji did not load; the fish would fall back to the system's emoji");
     }
   });
   return ready;
 }
 
-function draw(canvas, px) {
-  const ctx = canvas.getContext("2d");
+function canvasOf(px) {
+  const canvas = document.getElementById("c");
   canvas.width = px;
   canvas.height = px;
+  const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, px, px);
+  return { canvas, ctx };
+}
 
+function drawApp(px) {
+  const { canvas, ctx } = canvasOf(px);
   const inset = Math.round(px * 0.09);
   const body = px - inset * 2;
 
@@ -107,29 +122,109 @@ function draw(canvas, px) {
   ctx.strokeStyle = "rgba(0,0,0,0.28)";
   ctx.stroke();
 
-  const at = layout(ctx);
-  const height = at.bottom - at.top;
-  const scale = Math.min((body * COVER_X) / at.width, (body * COVER_Y) / height);
+  drawMark(ctx, inset, inset, body, px);
+  return canvas.toDataURL("image/png");
+}
 
-  // Centre the ink, not the advance boxes. Drawn at the real size rather
-  // than scaled from 1000px, so the emoji font picks its nearest bitmap.
-  const x = px / 2 - (at.width * scale) / 2;
-  const y = px / 2 - ((at.top + at.bottom) * scale) / 2;
-  const size = 1000 * scale;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = INK;
-  ctx.font = BRACKET_FONT.replace("1000px", `${size}px`);
-  ctx.fillText("『", x + at.openX * scale, y);
-  ctx.fillText("』", x + at.closeX * scale, y);
-  ctx.font = EMOJI_FONT.replace("1000px", `${size}px`);
-  ctx.fillText("🎨", x + at.paletteX * scale, y);
+function drawDocument(px) {
+  const { canvas, ctx } = canvasOf(px);
+  const snap = snapper(px);
+  const left = snap(px * 0.17);
+  const top = snap(px * 0.06);
+  const right = snap(px * 0.83);
+  const bottom = snap(px * 0.94);
+  const fold = snap(px * 0.17);
+
+  // The page, its top right corner folded down.
+  const page = () => {
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(right - fold, top);
+    ctx.lineTo(right, top + fold);
+    ctx.lineTo(right, bottom);
+    ctx.lineTo(left, bottom);
+    ctx.closePath();
+  };
+  if (px >= 64) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.22)";
+    ctx.shadowBlur = px * 0.025;
+    ctx.shadowOffsetY = px * 0.01;
+    page();
+    ctx.fillStyle = PAPER;
+    ctx.fill();
+    ctx.restore();
+  }
+  page();
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, px * 0.006);
+  ctx.strokeStyle = "rgba(0,0,0,0.45)";
+  ctx.stroke();
+
+  // The fold itself.
+  ctx.beginPath();
+  ctx.moveTo(right - fold, top);
+  ctx.lineTo(right - fold, top + fold);
+  ctx.lineTo(right, top + fold);
+  ctx.closePath();
+  ctx.fillStyle = "#d6d6d6";
+  ctx.fill();
+  ctx.stroke();
+
+  // The mark, two thirds of the icon wide, above the page's middle.
+  const size = px * 0.66;
+  drawMark(ctx, px / 2 - size / 2, px * 0.42 - size / 2, size, px);
+
+  // The extension, where there is room to read it.
+  if (px >= 48) {
+    ctx.font = `${px * 0.09}px Menlo, "DejaVu Sans Mono", monospace`;
+    ctx.fillStyle = "#666666";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("PLATE", px / 2, px * 0.85);
+    ctx.textAlign = "start";
+  }
+  return canvas.toDataURL("image/png");
+}
+
+/**
+ * Recolour the AA mark. The source is the site's own favicon, white
+ * letters on red: a pixel's green and blue rise from 0 to 255 as it goes
+ * from background to letter, which says how far between the two new
+ * colours it goes. Alpha is kept, so the rounded corners stay clear and
+ * the letters keep their anti-aliasing.
+ */
+async function recolourMark(dataUrl, background, letters) {
+  const img = new Image();
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = () => reject(new Error("The AA source did not load"));
+    img.src = dataUrl;
+  });
+  const { canvas, ctx } = canvasOf(img.width);
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, img.width, img.height);
+  const p = data.data;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const bg = rgb(background);
+  const fg = rgb(letters);
+  for (let i = 0; i < p.length; i += 4) {
+    const t = (p[i + 1] + p[i + 2]) / 510;
+    for (let c = 0; c < 3; c++) p[i + c] = bg[c] + (fg[c] - bg[c]) * t;
+  }
+  ctx.putImageData(data, 0, 0);
+  return canvas.toDataURL("image/png");
 }
 
 window.renderIcon = async (px) => {
   await fontsReady();
-  const canvas = document.getElementById("c");
-  draw(canvas, px);
-  return canvas.toDataURL("image/png");
+  return drawApp(px);
 };
+window.renderDocumentIcon = async (px) => {
+  await fontsReady();
+  return drawDocument(px);
+};
+window.recolourMark = recolourMark;
 </script>
 </body>

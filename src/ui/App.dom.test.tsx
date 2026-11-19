@@ -91,13 +91,13 @@ describe("App", () => {
       const { store } = renderUI(<App />);
 
       await waitFor(() => {
-        expect(document.title).toBe("Untitled — 『\u2009🎨\u2009Ascii Plates\u2009』");
+        expect(document.title).toBe("Untitled — [><((('>] Ascii Plates");
       });
 
       store.setCursor(0, 0);
       store.typeText("A");
       await waitFor(() => {
-        expect(document.title).toBe("Untitled* — 『\u2009🎨\u2009Ascii Plates\u2009』");
+        expect(document.title).toBe("Untitled* — [><((('>] Ascii Plates");
       });
     });
 
@@ -419,11 +419,9 @@ describe("App", () => {
       const { user } = renderUI(<App />);
 
       await user.click(screen.getByRole("button", { name: "Help" }));
-      await user.click(
-        screen.getByRole("menuitem", { name: "About 『\u2009🎨\u2009Ascii Plates\u2009』" }),
-      );
+      await user.click(screen.getByRole("menuitem", { name: "About Ascii Plates" }));
       const dialog = screen.getByRole("dialog", {
-        name: "About 『\u2009🎨\u2009Ascii Plates\u2009』",
+        name: "About [><((('>] Ascii Plates",
       });
       expect(dialog).toHaveTextContent(`Version ${version}`);
 

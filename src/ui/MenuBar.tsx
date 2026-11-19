@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
-import { APP_NAME } from "@/ui/AboutDialog";
+import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASE_NOTES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { ACCEL, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -428,6 +428,9 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     {
       name: "Help",
       items: [
+        { label: "Report an Issue", run: () => openLink(newIssueUrl()) },
+        { label: "Release Notes", run: () => openLink(RELEASE_NOTES_URL) },
+        { separator: true, label: "" },
         {
           label: "Clear Cached Data",
           run: () => {
@@ -438,7 +441,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         { separator: true, label: "" },
         // Last in Help, where Windows and Linux programs keep it.
-        { label: `About ${APP_NAME}`, run: actions.showAbout },
+        { label: `About ${APP_NAME_PLAIN}`, run: actions.showAbout },
       ],
     },
   ];

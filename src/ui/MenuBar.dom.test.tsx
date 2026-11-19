@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, renderUI } from "@/test/utils";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
+import { version } from "../../package.json";
 
 function stubActions(): MenuActions {
   return {
@@ -388,9 +389,39 @@ describe("MenuBar", () => {
     const { user, actions } = setup();
 
     await user.click(screen.getByRole("button", { name: "Help" }));
-    await user.click(item("About 『\u2009🎨\u2009Ascii Plates\u2009』"));
+    await user.click(item("About Ascii Plates"));
 
     expect(actions.showAbout).toHaveBeenCalled();
+  });
+
+  it("opens a new issue with the version filled in, from Help", async () => {
+    const { user } = setup();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+
+    await user.click(screen.getByRole("button", { name: "Help" }));
+    await user.click(item("Report an Issue"));
+
+    const url = new URL(open.mock.calls[0]![0] as string);
+    expect(url.origin + url.pathname).toBe(
+      "https://github.com/michael-lazar/ascii-plates/issues/new",
+    );
+    expect(url.searchParams.get("body")).toContain(`Ascii Plates ${version} (browser)`);
+    open.mockRestore();
+  });
+
+  it("opens the changelog as the release notes, from Help", async () => {
+    const { user } = setup();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+
+    await user.click(screen.getByRole("button", { name: "Help" }));
+    await user.click(item("Release Notes"));
+
+    expect(open).toHaveBeenCalledWith(
+      "https://github.com/michael-lazar/ascii-plates/blob/main/CHANGELOG.md",
+      "_blank",
+      "noopener",
+    );
+    open.mockRestore();
   });
 
   it("switches menus when one is clicked while another is open", async () => {

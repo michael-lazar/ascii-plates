@@ -1,18 +1,21 @@
 /**
- * Renders the application icon at every size macOS, Windows and Linux ask
- * for, then assembles build/icon.icns. Also renders the small copy the
- * window shows itself, into src/ui/assets.
+ * Renders the application icon and the .plate document icon at every size
+ * macOS, Windows and Linux ask for, then assembles build/icon.icns,
+ * icon.ico and icon.png, and build/plate.icns and plate.ico. Also renders
+ * the small copy of the app icon the window shows itself, into
+ * src/ui/assets, and the web build's favicons into public/: the AA mark
+ * from ascii.mozz.us (scripts/aa-mark), recoloured to navy.
  *
  * Run with: npm run generate:icon
  *
- * Needs a Mac with a local Chrome, because the icon is drawn on a canvas
- * per size rather than scaled from one master, and its palette is Apple
- * Color Emoji. It also needs the network, for the bracket font. The
- * outputs are committed, so packaging never needs this.
+ * Needs a Mac with a local Chrome, because the icons are drawn on a canvas
+ * per size rather than scaled from one master, and the .icns files come
+ * from iconutil. It also needs the network, for the fish, which is Noto
+ * Color Emoji. The outputs are committed, so packaging never needs this.
  */
 
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const CHROME_CANDIDATES = [
@@ -28,6 +31,12 @@ const IN_APP = [
   ["app-icon-large.png", 48],
   ["app-icon-large@2x.png", 96],
 ];
+
+/** The web build's favicons, as [file], recoloured from scripts/aa-mark. */
+const FAVICONS = ["favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png"];
+/** The AA mark's colours on Ascii Plates' pages: the app's selection navy, white letters. */
+const FAVICON_BACKGROUND = "#000080";
+const FAVICON_LETTERS = "#ffffff";
 
 /** The sizes a Windows .ico carries. */
 const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256];
@@ -83,7 +92,8 @@ function buildIco(frames) {
 const root = fileURLToPath(new URL("..", import.meta.url));
 const buildDir = `${root}build`;
 const assetsDir = `${root}src/ui/assets`;
-const iconset = `${buildDir}/icon.iconset`;
+const publicDir = `${root}public`;
+const markDir = `${root}scripts/aa-mark`;
 const page = `file://${root}scripts/icon.html`;
 const port = 9444;
 
@@ -144,7 +154,8 @@ async function main() {
       }
     });
 
-    const render = async (px) => {
+    /** Run one of the page's drawing functions; it returns a PNG data URL. */
+    const call = async (expression) => {
       const n = ++id;
       const reply = new Promise((resolve) => pending.set(n, resolve));
       ws.send(
@@ -156,7 +167,7 @@ async function main() {
             // up the script that defines renderIcon.
             expression: `(async () => {
               while (!window.renderIcon) await new Promise((r) => setTimeout(r, 50));
-              return window.renderIcon(${px});
+              return ${expression};
             })()`,
             awaitPromise: true,
             returnByValue: true,
@@ -168,25 +179,48 @@ async function main() {
         throw new Error(msg.result.exceptionDetails.exception?.description ?? "Render failed");
       }
       const url = msg.result?.result?.value;
-      if (typeof url !== "string") throw new Error(`Render failed at ${px}px`);
+      if (typeof url !== "string") throw new Error(`Render failed: ${expression}`);
       return Buffer.from(url.split(",")[1], "base64");
     };
+    const app = (px) => call(`window.renderIcon(${px})`);
+    const doc = (px) => call(`window.renderDocumentIcon(${px})`);
 
-    rmSync(iconset, { recursive: true, force: true });
-    mkdirSync(iconset, { recursive: true });
+    /** An .iconset folder and an .ico for one icon, named `name`. */
+    const iconFiles = async (name, render) => {
+      const iconset = `${buildDir}/${name}.iconset`;
+      rmSync(iconset, { recursive: true, force: true });
+      mkdirSync(iconset, { recursive: true });
+      for (const [suffix, px] of ICONSET) {
+        writeFileSync(`${iconset}/icon_${suffix}.png`, await render(px));
+      }
+      const frames = [];
+      for (const size of ICO_SIZES) frames.push({ size, data: await render(size) });
+      writeFileSync(`${buildDir}/${name}.ico`, buildIco(frames));
+      iconsets.push(name);
+    };
+    const iconsets = [];
 
-    for (const [suffix, px] of ICONSET) {
-      writeFileSync(`${iconset}/icon_${suffix}.png`, await render(px));
-    }
+    await iconFiles("icon", app);
+    await iconFiles("plate", doc);
     // The square master, which electron-builder derives Linux icons from.
-    writeFileSync(`${buildDir}/icon.png`, await render(1024));
+    writeFileSync(`${buildDir}/icon.png`, await app(1024));
+    for (const [file, px] of IN_APP) writeFileSync(`${assetsDir}/${file}`, await app(px));
 
-    const frames = [];
-    for (const size of ICO_SIZES) frames.push({ size, data: await render(size) });
-    writeFileSync(`${buildDir}/icon.ico`, buildIco(frames));
-
-    for (const [file, px] of IN_APP) writeFileSync(`${assetsDir}/${file}`, await render(px));
+    mkdirSync(publicDir, { recursive: true });
+    for (const file of FAVICONS) {
+      const source = `data:image/png;base64,${readFileSync(`${markDir}/${file}`).toString("base64")}`;
+      const png = await call(
+        `window.recolourMark(${JSON.stringify(source)}, "${FAVICON_BACKGROUND}", "${FAVICON_LETTERS}")`,
+      );
+      writeFileSync(`${publicDir}/${file}`, png);
+    }
     ws.close();
+
+    for (const name of iconsets) {
+      const iconset = `${buildDir}/${name}.iconset`;
+      execFileSync("iconutil", ["-c", "icns", iconset, "-o", `${buildDir}/${name}.icns`]);
+      rmSync(iconset, { recursive: true, force: true });
+    }
   } finally {
     // Wait for Chrome to let go of the profile before removing it.
     const exited = new Promise((resolve) => browser.once("exit", resolve));
@@ -195,9 +229,9 @@ async function main() {
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 
-  execFileSync("iconutil", ["-c", "icns", iconset, "-o", `${buildDir}/icon.icns`]);
-  rmSync(iconset, { recursive: true, force: true });
-  console.log(`Wrote ${buildDir}/icon.icns, icon.ico and icon.png, and the in-app copy`);
+  console.log(
+    `Wrote ${buildDir}/icon.icns, icon.ico, icon.png, plate.icns and plate.ico, the in-app copy, and the favicons`,
+  );
 }
 
 main().catch((error) => {

@@ -6,6 +6,24 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A name, a tagline and icons.** The program was
+  _『 🎨 Ascii Plates 』_, with the brackets and an artist's palette in
+  every name it had, the .app's and the Start menu's included, and an icon
+  drawn from Apple's emoji, which may not be shipped. Now it is
+  `[><((('>] Ascii Plates` wherever a name is shown and plain _Ascii
+  Plates_ where the system shows it, with the tagline _A Unicode art
+  editor for plain text and ANSI._ The fish is typed so it prints the same
+  in a terminal or a commit message; the emoji fish is the icon's, between
+  two corner marks that stay at every size, drawn in Noto Color Emoji. A
+  .plate file has an icon of its own, a page carrying the mark, and the web
+  build takes the AA mark of ascii.mozz.us, where it is hosted, in navy.
+  Help gained _Report an Issue_, which opens a GitHub issue with the
+  version filled in, and _Release Notes_, which opens the new
+  CHANGELOG.md; About gained the repository and the license. A _View
+  Source_ item was left out as one link too many beside About's. The
+  choices came from a round of mock-ups compared side by side, and are
+  written up in [style/brand.md](style/brand.md).
+
 - **Splines are straight only.** The Spline tool drew a centripetal
   Catmull-Rom curve with a choice of Straight or Smooth, and corner
   points, made by double-clicking, to kink it. Now a guide is always the

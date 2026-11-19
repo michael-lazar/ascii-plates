@@ -2,13 +2,20 @@
   "name": "ascii-plates",
   "version": "0.1.0",
   "private": true,
-  "description": "A unicode art editor.",
+  "description": "A Unicode art editor for plain text and ANSI.",
   "author": {
     "name": "Michael Lazar",
     "email": "michael.lazar@endearhealth.com"
   },
   "homepage": "https://github.com/michael-lazar/ascii-plates",
-  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michael-lazar/ascii-plates.git"
+  },
+  "bugs": {
+    "url": "https://github.com/michael-lazar/ascii-plates/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "main": "dist-electron/main.cjs",
   "scripts": {
