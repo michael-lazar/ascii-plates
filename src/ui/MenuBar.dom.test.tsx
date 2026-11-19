@@ -222,17 +222,12 @@ describe("MenuBar", () => {
     expect(item("Underline Cursor")).toHaveAttribute("aria-checked", "false");
   });
 
-  it("offers Revert to Saved only for a file on disk with changes", async () => {
-    const { user, actions, store } = setup();
-
-    await user.click(screen.getByRole("button", { name: "File" }));
-    expect(item("Revert to Saved")).toBeDisabled();
-    await user.keyboard("{Escape}");
+  it("does not offer Revert to Saved, which needs a file on disk", async () => {
+    const { user, store } = setup();
 
     store.set({ filePath: "/tmp/a.plate", dirty: true });
     await user.click(screen.getByRole("button", { name: "File" }));
-    await user.click(item("Revert to Saved"));
-    expect(actions.revert).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menuitem", { name: /Revert to Saved/ })).toBeNull();
   });
 
   it("enables Deselect only while there is a selection", async () => {

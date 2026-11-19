@@ -232,14 +232,10 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         { separator: true, label: "" },
         { label: "Save", shortcut: `${ACCEL}+S`, run: actions.save },
+        // No Revert to Saved: this bar is the browser's, and a document
+        // there is never a file on disk to go back to. The native menu
+        // has it.
         { label: "Save As…", shortcut: `${ACCEL}+Shift+S`, run: actions.saveAs },
-        {
-          label: "Revert to Saved",
-          // A file on disk, with changes since it was saved. The browser
-          // build never has a path, so it is never offered there.
-          disabled: state.filePath === null || !state.dirty,
-          run: actions.revert,
-        },
         { separator: true, label: "" },
         {
           label: "Export Text…",
