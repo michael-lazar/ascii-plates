@@ -610,7 +610,7 @@ body {
 .tool-options-select {
   height: var(--control-height);
   min-height: 0;
-  padding: 0 2px;
+  padding: 0 18px 0 2px;
 }
 
 /* Wide enough for the widest level, 1200%, so it never changes width. */
@@ -722,6 +722,20 @@ select {
   box-shadow: var(--bevel-sunken-inner);
 }
 
+/*
+ * The dropdown draws its own arrow: the native one, once the field is
+ * styled, sits hard against the right border. A small pixel triangle,
+ * inset from the edge, with room kept for it so the text never runs under.
+ */
+select {
+  appearance: none;
+  padding-right: 18px;
+  background:
+    var(--field)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23000000' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E")
+    right 6px center / 7px 4px no-repeat;
+}
+
 textarea {
   font-family: var(--ui-font);
   resize: vertical;
@@ -732,6 +746,11 @@ textarea:disabled,
 select:disabled {
   background: var(--chrome);
   color: var(--text-disabled);
+}
+
+select:disabled {
+  background-color: var(--chrome);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23808080' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
 }
 
 /*

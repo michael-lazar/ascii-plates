@@ -6,6 +6,11 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The dropdown arrow, inset from the edge.** Once a list's field is
+  styled, Chromium draws its native arrow hard against the right border.
+  Lists now draw their own: a small pixel triangle six pixels in from the
+  edge, grey when the list is disabled, with room kept to its left so the
+  text never runs under it.
 - **One index for Character Lookup, built when it is first opened.** The
   index was in two layers: templates kept between launches, and the
   search's distance maps worked out from them again at every launch, 4.7 s
