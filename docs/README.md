@@ -39,6 +39,9 @@ works the way it does.
 - [design/splines.md](design/splines.md) -- the Spline tool. Built.
 - [design/brushes.md](design/brushes.md) -- brush presets and engines. Not
   built yet.
+- [design/character-lookup.md](design/character-lookup.md) -- how
+  Character Lookup finds a character, its benchmark, and what was measured.
+  Built.
 
 ## Where a new document goes
 
