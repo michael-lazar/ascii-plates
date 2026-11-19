@@ -22,13 +22,11 @@ describe("clearCachedData", () => {
     localStorage.clear();
   });
 
-  it("clears every cache, and what was kept under the old names", async () => {
-    localStorage.setItem("ascii-plates.undrawable.v1", "{}");
+  it("clears every cache, and nothing else", async () => {
     localStorage.setItem("ascii-plates.preferences.v1", "{}");
     await clearCachedData();
     expect(clearIndex).toHaveBeenCalledOnce();
     expect(clearDrawable).toHaveBeenCalledOnce();
-    expect(localStorage.getItem("ascii-plates.undrawable.v1")).toBeNull();
     expect(localStorage.getItem("ascii-plates.preferences.v1")).toBe("{}");
   });
 

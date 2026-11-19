@@ -24,10 +24,6 @@ const CACHES: ReadonlyArray<() => void | Promise<void>> = [
   },
 ];
 
-/** Where caches were kept before they had `ascii-plates.cache.` names. */
-const OLD_STORAGE_KEYS = ["ascii-plates.undrawable.v1"];
-const OLD_DATABASES = ["ascii-plates.lookup"];
-
 /** How a window that clears the caches tells the others to drop theirs. */
 const CHANNEL = "ascii-plates.cache";
 
@@ -37,20 +33,6 @@ async function clearHere(): Promise<void> {
 
 /** Clear every cache, kept and in memory, in this window and every other one open. */
 export async function clearCachedData(): Promise<void> {
-  for (const key of OLD_STORAGE_KEYS) {
-    try {
-      localStorage.removeItem(key);
-    } catch {
-      // Nothing stored.
-    }
-  }
-  for (const name of OLD_DATABASES) {
-    try {
-      indexedDB.deleteDatabase(name);
-    } catch {
-      // No database to delete.
-    }
-  }
   if (typeof BroadcastChannel !== "undefined") {
     const channel = new BroadcastChannel(CHANNEL);
     channel.postMessage("clear");
