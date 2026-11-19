@@ -313,10 +313,25 @@ switches, and a hash is as much the stuff of ASCII art as any letter.
 They were picked from eight sets. The word processor's idiom (a colored
 bar under the glyph for the foreground, a highlight block behind it for
 the background) came close, but it leans on red and yellow where these
-lean on mass. The paste modes and the spline curves went through the same
-rounds and ended up as words: stacked sheets and a corner with nodes were
-the best of the drawings, and neither said what it does as plainly as
-_Over_ or _Smooth_. The runners-up are kept; see below.
+lean on mass. The runners-up are kept; see below.
+
+### The paste modes and the curves
+
+Both carry a drawing and the word, because neither drawing says what it
+does as plainly as _Over_ or _Smooth_, and the word alone, on a flat
+button, did not look like something to press.
+
+The paste modes are stacked sheets, the block in front large: the white
+sheet is what is already there and the teal one is the block, teal being
+the Stamp's hue. Over is mostly teal, Under mostly white, and Transparent
+hatches the block so the canvas shows through. The best of eight.
+
+The curves are a corner with a node at each end, square for Straight and
+rounded for Smooth, the rounded one with its corner drawn off the curve as
+a pen tool's control point is. A spline passes through its points rather
+than rounding them off, so the picture is not exact; the word beside it
+is. The exact drawing, the same three nodes joined in a caret or an arch
+in pink, was turned down for looking like the Spline tool's own icon.
 
 ### The lookup lens
 
@@ -420,8 +435,8 @@ shape chooser is ever wanted again.
 ## Where the art lives
 
 `src/ui/icons.alternates.ts` holds the options-bar sets that were drawn and
-not chosen: the word-processor cell parts, the big-front-sheet paste modes
-and the corner-with-nodes curves. Nothing imports it either; the grids are
+not chosen: the word-processor cell parts, the caret-and-arch curves, and
+the corner for the dropped Gentle curve. Nothing imports it either; the grids are
 in the same format, and `pixelIcon` renders any of them.
 
 

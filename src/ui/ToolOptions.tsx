@@ -25,7 +25,7 @@
  * to drag along, and a command is in the same place every time its tool is.
  *
  * Each kind of control has one widget, so its job shows before it is
- * read: separate toggles where any can be on, a segmented tray where one
+ * read: separate toggles where any can be on, segmented buttons where one
  * of a few is, a checkbox for a yes or no, a dropdown for one of many, a
  * field for a number, and a plain button for a command. The bar is one
  * height, always: a tool with no options still names itself, so the strip
@@ -53,7 +53,14 @@ import {
 } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, nibMark, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
+import {
+  CHANNEL_ICON,
+  nibMark,
+  PASTE_MODE_ICON,
+  SHAPE_STYLE_ICON,
+  TENSION_ICON,
+  TOOL_ICON,
+} from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
@@ -401,11 +408,11 @@ function Caption({ id, children }: { id: string; children: string }): React.Reac
 }
 
 /**
- * One of a few, as a segmented tray: a sunken well holding flat buttons,
- * only the chosen one sunk. The joined shape says "pick one" before the
- * buttons are read, where a row of separate buttons says "any of these".
+ * One of a few, as segmented buttons: raised buttons edge to edge, the
+ * chosen one sunk. The joined shape says "pick one" before the buttons
+ * are read, where a row of separate buttons says "any of these".
  */
-function Tray({
+function Segments({
   labelledBy,
   children,
 }: {
@@ -413,7 +420,7 @@ function Tray({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <fieldset className="tool-options-tray" aria-labelledby={labelledBy}>
+    <fieldset className="tool-options-segments" aria-labelledby={labelledBy}>
       {children}
     </fieldset>
   );
@@ -475,9 +482,9 @@ export function ToolOptions(): React.ReactElement {
         {parts.caption}
       </Caption>,
       /*
-       * Toggles rather than a tray: any of the three can be on at once,
-       * and keeping them separate buttons is what says so, beside the
-       * trays that say one of a few.
+       * Toggles rather than segments: any of the three can be on at
+       * once, and keeping them separate buttons is what says so, beside
+       * the joined ones that say one of a few.
        */
       <fieldset key="affects" className="tool-options-group" aria-labelledby="affects-label">
         {parts.channels.map((channel) => (
@@ -507,12 +514,12 @@ export function ToolOptions(): React.ReactElement {
       <Caption key="shape-caption" id="shape-label">
         Shape
       </Caption>,
-      <Tray key="shape" labelledBy="shape-label">
+      <Segments key="shape" labelledBy="shape-label">
         {SHAPE_STYLES.map((style) => (
           <button
             key={style.id}
             type="button"
-            className="tool-options-tray-item tool-options-tray-icon"
+            className="tool-options-segment tool-options-segment-icon"
             aria-pressed={shapeStyle === style.id}
             aria-label={style.name}
             title={`${style.name} — ${style.hint}`}
@@ -523,7 +530,7 @@ export function ToolOptions(): React.ReactElement {
             {SHAPE_STYLE_ICON[style.id]}
           </button>
         ))}
-      </Tray>,
+      </Segments>,
     );
   }
 
@@ -540,12 +547,12 @@ export function ToolOptions(): React.ReactElement {
       <Caption key="nib-caption" id="nib-label">
         Nib
       </Caption>,
-      <Tray key="nib" labelledBy="nib-label">
+      <Segments key="nib" labelledBy="nib-label">
         {NIBS.map((nib) => (
           <button
             key={`${nib.width}x${nib.height}-${nib.shape}`}
             type="button"
-            className="tool-options-tray-item tool-options-tray-icon nib-button"
+            className="tool-options-segment tool-options-segment-icon nib-button"
             aria-pressed={sameNib(liveNib, nib)}
             aria-label={nibLabel(nib)}
             title={`${nibLabel(nib)}. Press [ or ] to step through nibs.`}
@@ -556,7 +563,7 @@ export function ToolOptions(): React.ReactElement {
             {nibMark(nib)}
           </button>
         ))}
-      </Tray>,
+      </Segments>,
     );
   }
 
@@ -565,22 +572,23 @@ export function ToolOptions(): React.ReactElement {
       <Caption key="curve-caption" id="curve-label">
         Curve
       </Caption>,
-      <Tray key="curve" labelledBy="curve-label">
+      <Segments key="curve" labelledBy="curve-label">
         {TENSIONS.map((preset) => (
           <button
             key={preset.name}
             type="button"
-            className="tool-options-tray-item"
+            className="tool-options-segment"
             aria-pressed={(target?.tension ?? splineTension) === preset.value}
             title={preset.hint}
             onClick={() => {
               store.setSplineTension(preset.value);
             }}
           >
+            {TENSION_ICON[preset.name]}
             {preset.name}
           </button>
         ))}
-      </Tray>,
+      </Segments>,
       <label
         key="closed"
         className="tool-options-check"
@@ -612,12 +620,12 @@ export function ToolOptions(): React.ReactElement {
       <Caption key="paste-caption" id="paste-label">
         Paste
       </Caption>,
-      <Tray key="paste" labelledBy="paste-label">
+      <Segments key="paste" labelledBy="paste-label">
         {PASTE_MODES.map((mode) => (
           <button
             key={mode.id}
             type="button"
-            className="tool-options-tray-item"
+            className="tool-options-segment"
             aria-pressed={prefs.pasteMode === mode.id}
             aria-label={pasteLabel(mode.name)}
             title={mode.hint}
@@ -625,10 +633,11 @@ export function ToolOptions(): React.ReactElement {
               store.setPasteMode(mode.id);
             }}
           >
+            {PASTE_MODE_ICON[mode.id]}
             {mode.name}
           </button>
         ))}
-      </Tray>,
+      </Segments>,
     );
   }
 

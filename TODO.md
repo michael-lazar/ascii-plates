@@ -9,7 +9,6 @@ This application is alpha level! You can break compatability without migrations.
 
 ## Open
 
-- revisit icons for paste and curve
 
 ## Parked
 

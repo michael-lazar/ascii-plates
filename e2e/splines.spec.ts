@@ -84,7 +84,7 @@ test.describe("splines", () => {
 
     // The curve controls are live, one per preset, with the default --
     // Straight, the first -- chosen.
-    const curve = window.locator('.tool-options-tray[aria-labelledby="curve-label"] button');
+    const curve = window.locator('.tool-options-segments[aria-labelledby="curve-label"] button');
     await expect(curve).toHaveCount(TENSIONS.length);
     await expect(curve.nth(0)).toHaveAttribute("aria-pressed", "true");
 

@@ -18,6 +18,7 @@
  */
 
 import { NIBS, type Nib, sameNib } from "@/core/nib";
+import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
 import type { Channel, StyleId, ToolId } from "@/state/types";
 
@@ -909,6 +910,123 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
   char: pixelIcon(CHANNEL_PIXELS.char),
   fg: pixelIcon(CHANNEL_PIXELS.fg),
   bg: pixelIcon(CHANNEL_PIXELS.bg),
+};
+
+/**
+ * The three paste modes as stacked sheets, the block in front large.
+ *
+ * The white sheet is what is already on the canvas and the teal one is
+ * the block (teal being the stamp's hue). Over is mostly teal, Under
+ * mostly white, and Transparent hatches the block so the canvas shows
+ * through. The best of eight stacked-sheet drawings. A blending mode is
+ * hard to draw, so these sit beside the mode's name rather than in place
+ * of it: the drawing gives the button a face, the word says what it does.
+ */
+export const PASTE_MODE_ICON: Record<PasteMode, React.ReactElement> = {
+  transparent: pixelIcon([
+    "................",
+    ".KKKKKKKK.......",
+    ".KWWWWWLK.......",
+    ".KWWWWWLK.......",
+    ".KWWKKKKKKKKKKK.",
+    ".KWWKWWCK.C..CK.",
+    ".KWWKWCLKC..C.K.",
+    ".KLLKCLLC..C..K.",
+    ".KKKKKKCK.C..CK.",
+    "....K.C..C..C.K.",
+    "....KC..C..C..K.",
+    "....K..C..C..CK.",
+    "....K.C..C..C.K.",
+    "....KC..C..C..K.",
+    "....KKKKKKKKKKK.",
+    "................",
+  ]),
+  over: pixelIcon([
+    "................",
+    ".KKKKKKKK.......",
+    ".KWWWWWLK.......",
+    ".KWWWWWLK.......",
+    ".KWWKKKKKKKKKKK.",
+    ".KWWKccccccccCK.",
+    ".KWWKccccccccCK.",
+    ".KLLKccccccccCK.",
+    ".KKKKccccccccCK.",
+    "....KccccccccCK.",
+    "....KccccccccCK.",
+    "....KccccccccCK.",
+    "....KccccccccCK.",
+    "....KCCCCCCCCCK.",
+    "....KKKKKKKKKKK.",
+    "................",
+  ]),
+  under: pixelIcon([
+    "................",
+    ".KKKKKKKK.......",
+    ".KcccccCK.......",
+    ".KcccccCK.......",
+    ".KccKKKKKKKKKKK.",
+    ".KccKWWWWWWWWLK.",
+    ".KccKWWWWWWWWLK.",
+    ".KCCKWWWWWWWWLK.",
+    ".KKKKWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KLLLLLLLLLK.",
+    "....KKKKKKKKKKK.",
+    "................",
+  ]),
+};
+
+/**
+ * The spline curves, keyed by preset name, as a corner with nodes.
+ *
+ * One corner, drawn square for Straight and rounded for Smooth, with a
+ * node at each end; on the curved one the corner is drawn off the curve,
+ * as a pen tool's control point is. A spline passes through its points
+ * rather than rounding them off, so the picture is not quite what the
+ * setting does -- which is why the word sits beside it. A drawing that
+ * was exact, the same three nodes joined in a caret or an arch, lost to
+ * this one for looking too much like the Spline tool itself.
+ */
+export const TENSION_ICON: Readonly<Record<string, React.ReactElement>> = {
+  Straight: pixelIcon([
+    "................",
+    "................",
+    "..KKKBBBBBBBBKKK",
+    "..KWKBBBBBBBBKWK",
+    "..KKK........KKK",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..BB............",
+    "..KKK...........",
+    "..KWK...........",
+    "..KKK...........",
+  ]),
+  Smooth: pixelIcon([
+    "................",
+    "...K............",
+    "..KWK.......BKKK",
+    ".KWWWK...BBBBKWK",
+    "..KWK..BBBB..KKK",
+    "...K..BBB.......",
+    ".....BB.........",
+    "....BB..........",
+    "....BB..........",
+    "...BB...........",
+    "...BB...........",
+    "...B............",
+    "..BB............",
+    "..KKK...........",
+    "..KWK...........",
+    "..KKK...........",
+  ]),
 };
 
 /* --- panel and row glyphs ----------------------------------------------

@@ -532,60 +532,63 @@ body {
 }
 
 /*
- * The segmented tray: one of a few. A thin sunken well, the size of a
- * control, holding flat buttons; only the chosen one is drawn, sunk and
- * latched with the checker. The joined shape is what says "pick one",
- * against the separate raised toggles that say "any of these".
+ * Segmented buttons: one of a few. Raised buttons set edge to edge, the
+ * chosen one sunk and latched with the checker, as a toggle latches.
+ * Every choice has a bevel, so each reads as something to press; the
+ * shared edges are what say "pick one", against the separate toggles'
+ * "any of these". They replaced a sunken well of flat buttons, where only
+ * the chosen one had an edge and a row of words ran together as a phrase.
  */
-.tool-options-tray {
+.tool-options-segments {
   display: flex;
-  height: var(--control-height);
   margin: 0;
-  padding: 1px;
-  border: 1px solid;
-  border-color: var(--bevel-sunken-border);
+  padding: 0;
+  border: 0;
   box-shadow: none;
   min-inline-size: 0;
 }
 
-.tool-options-tray-item {
+.tool-options-segment {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  gap: 4px;
+  height: var(--control-height);
   min-height: 0;
-  min-width: 22px;
   padding: 0 7px;
-  background: transparent;
-  border: 1px solid transparent;
-  box-shadow: none;
 }
 
-.tool-options-tray-item[aria-pressed="true"],
-.tool-options-tray-item:active:not(:disabled) {
-  border-color: var(--bevel-sunken-border);
-  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+/* Edge to edge: each shares its neighbour's border rather than doubling it. */
+.tool-options-segment + .tool-options-segment {
+  margin-left: -1px;
+}
+
+/* Sunk, and drawn over its neighbours, so its whole bevel shows. */
+.tool-options-segment[aria-pressed="true"],
+.tool-options-segment:active:not(:disabled) {
+  position: relative;
   padding: 1px 6px 0 8px;
 }
 
-.tool-options-tray-item[aria-pressed="true"] {
+.tool-options-segment[aria-pressed="true"] {
   background:
     repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
-/* A tray of drawings rather than words: square buttons, nothing to pad. */
-.tool-options-tray-icon {
-  width: 22px;
+.tool-options-segment svg {
+  display: block;
+  flex: none;
+}
+
+/* A drawing and nothing else: square, as wide as a toggle, nothing to pad. */
+.tool-options-segment-icon {
+  width: 24px;
   padding: 0;
 }
 
-.tool-options-tray-icon[aria-pressed="true"],
-.tool-options-tray-icon:active:not(:disabled) {
+.tool-options-segment-icon[aria-pressed="true"],
+.tool-options-segment-icon:active:not(:disabled) {
   padding: 1px 0 0 1px;
-}
-
-.tool-options-tray-icon svg {
-  display: block;
 }
 
 /* The nib marks are drawn in the text colour, and dim with it. */

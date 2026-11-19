@@ -6,6 +6,18 @@ Current work is in [TODO.md](../TODO.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Segmented buttons, and drawings for Paste and Curve.** The options
+  bar's one-of-a-few choices were a sunken tray of flat buttons, only the
+  chosen one with an edge. Paste's words ran together as one phrase, and
+  nothing said they could be pressed. Now every choice is a raised button,
+  set edge to edge with its neighbours, the chosen one sunk with the
+  checker; Shape, Nib, Curve and Paste all use them, and the tray is gone.
+  Paste shows the stacked-sheet drawings beside the words, and Curve the
+  corner-with-nodes drawings beside its words, both sets runners-up from
+  before. A new caret-and-arch pair for Curve was drawn and turned down
+  for looking like the Spline tool. Picked in a playground that set the
+  bar's widgets side by side.
+
 - **The dropdown arrow, inset from the edge.** Once a list's field is
   styled, Chromium draws its native arrow hard against the right border.
   Lists now draw their own: a small pixel triangle six pixels in from the

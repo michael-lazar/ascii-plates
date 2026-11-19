@@ -74,16 +74,20 @@ The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it. The options bar's _Apply_ for a
 crop is the one there is so far.
 
-### The segmented tray
+### Segmented buttons
 
-One of a few, chosen. A thin sunken well (`--bevel-sunken-border`, no
-inner line) the size of a control, holding flat buttons with no bevel of
-their own. Only the chosen one is drawn: sunk, with the checker on its
-face. The joined shape says "pick one" before any button is read, which a
-row of separate raised buttons cannot, since it says "any of these". On
-the options bar it carries the shape style, the nib, the curve and the
-paste mode; separate raised toggles carry the cell parts, any of which can
-be on at once.
+One of a few, chosen. Raised buttons set edge to edge, sharing a border,
+the chosen one sunk with the checker on its face. The joined shape says
+"pick one" before any button is read, which a row of separate raised
+buttons cannot, since it says "any of these". On the options bar they
+carry the shape style, the nib, the curve and the paste mode; separate
+raised toggles carry the cell parts, any of which can be on at once.
+
+They replaced a segmented tray: a thin sunken well holding flat buttons,
+where only the chosen one was drawn. With drawings on them that worked,
+since a small picture in a square reads as a button anyway; with words it
+did not, and _Transparent Over Under_ read as one line of text with the
+first word boxed. Every choice needs its own edge to look pressable.
 
 ### The options bar
 
@@ -93,7 +97,7 @@ clears or picks up), behavior (how it lays cells down or how far it
 reaches), and display (what you see). Commands stand apart at the right
 end after a spacer, with no caption. Captions are `--text-secondary` with a
 colon, so a caption reads as the name of what follows. Each job has one
-widget: toggles for any-of, the tray for one-of-a-few, a checkbox for a
+widget: toggles for any-of, segmented buttons for one-of-a-few, a checkbox for a
 yes or no, a dropdown for one of many, a field for a number, and a plain
 button for a command.
 

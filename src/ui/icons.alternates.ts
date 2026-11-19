@@ -11,7 +11,6 @@
  * the ones in `icons.tsx`, and `pixelIcon` there renders any of them.
  */
 
-import type { PasteMode } from "@/core/paint";
 import type { Channel } from "@/state/types";
 
 type Pixels = readonly string[];
@@ -82,133 +81,73 @@ export const WORD_PROCESSOR_CHANNEL_PIXELS: Record<Channel, Pixels> = {
 };
 
 /**
- * The three paste modes as stacked sheets, the block in front large.
+ * The spline curves as three nodes, joined straight or by one curve
+ * through them, in the Spline tool's pink.
  *
- * The white sheet is what is already on the canvas and the teal one is
- * the block (teal being the stamp's hue). Over is mostly teal, Under
- * mostly white, and Transparent hatches the block so the canvas shows
- * through. The best of eight stacked-sheet drawings; the bar went with
- * the words, which need no learning, and had the room for them.
+ * A pointed caret for Straight and a round arch for Smooth, one pixel
+ * wide, since at two the point and the round top blur into the same hump.
+ * Exact where the corner that shipped is not -- a spline does pass
+ * through its points -- but nodes on a pink line are the Spline tool's
+ * own icon, and beside it in the bar these read as the tool again.
  */
-export const BIG_FRONT_SHEET_PASTE_PIXELS: Record<PasteMode, Pixels> = {
-  transparent: [
+export const THROUGH_POINTS_TENSION_PIXELS: Record<"straight" | "smooth", Pixels> = {
+  straight: [
     "................",
-    ".KKKKKKKK.......",
-    ".KWWWWWLK.......",
-    ".KWWWWWLK.......",
-    ".KWWKKKKKKKKKKK.",
-    ".KWWKWWCK.C..CK.",
-    ".KWWKWCLKC..C.K.",
-    ".KLLKCLLC..C..K.",
-    ".KKKKKKCK.C..CK.",
-    "....K.C..C..C.K.",
-    "....KC..C..C..K.",
-    "....K..C..C..CK.",
-    "....K.C..C..C.K.",
-    "....KC..C..C..K.",
-    "....KKKKKKKKKKK.",
-    "................",
-  ],
-  over: [
-    "................",
-    ".KKKKKKKK.......",
-    ".KWWWWWLK.......",
-    ".KWWWWWLK.......",
-    ".KWWKKKKKKKKKKK.",
-    ".KWWKccccccccCK.",
-    ".KWWKccccccccCK.",
-    ".KLLKccccccccCK.",
-    ".KKKKccccccccCK.",
-    "....KccccccccCK.",
-    "....KccccccccCK.",
-    "....KccccccccCK.",
-    "....KccccccccCK.",
-    "....KCCCCCCCCCK.",
-    "....KKKKKKKKKKK.",
+    ".......KKK......",
+    ".......KWK......",
+    ".......KKK......",
+    ".......P.P......",
+    "......PP.PP.....",
+    "......P...P.....",
+    ".....PP...PP....",
+    "....PP.....PP...",
+    "....P.......P...",
+    "...PP.......PP..",
+    "...P.........P..",
+    ".KKK.........KKK",
+    ".KWK.........KWK",
+    ".KKK.........KKK",
     "................",
   ],
-  under: [
+  smooth: [
     "................",
-    ".KKKKKKKK.......",
-    ".KcccccCK.......",
-    ".KcccccCK.......",
-    ".KccKKKKKKKKKKK.",
-    ".KccKWWWWWWWWLK.",
-    ".KccKWWWWWWWWLK.",
-    ".KCCKWWWWWWWWLK.",
-    ".KKKKWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KLLLLLLLLLK.",
-    "....KKKKKKKKKKK.",
+    ".......KKK......",
+    "......PKWKP.....",
+    ".....PPKKKPP....",
+    "....PP.....PP...",
+    "....P.......P...",
+    "...PP.......PP..",
+    "...P.........P..",
+    "...P.........P..",
+    "..PP.........PP.",
+    "..P...........P.",
+    "..P...........P.",
+    ".KKK.........KKK",
+    ".KWK.........KWK",
+    ".KKK.........KKK",
     "................",
   ],
 };
 
 /**
- * The spline curve presets as a corner with nodes.
- *
- * One corner at three radii, with a node at each end; on the curved two
- * the corner is drawn off the curve, as a pen tool's control point is.
- * The most readable of the icon tries, but a spline passes through its
- * points rather than rounding them off, so the picture is not quite what
- * the setting does. The bar went with the words.
+ * The corner at a middle radius, for Gentle, the curve preset that was
+ * dropped. The shipped corners are the other two of the same set.
  */
-export const CORNER_TENSION_PIXELS: Record<"straight" | "gentle" | "smooth", Pixels> = {
-  straight: [
-    "................",
-    "................",
-    "..KKKBBBBBBBBKKK",
-    "..KWKBBBBBBBBKWK",
-    "..KKK........KKK",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..KKK...........",
-    "..KWK...........",
-    "..KKK...........",
-  ],
-  gentle: [
-    "................",
-    "...K............",
-    "..KWK...BBBBBKKK",
-    ".KWWWKBBBBBBBKWK",
-    "..KWKBBB.....KKK",
-    "...KBB..........",
-    "...BB...........",
-    "...BB...........",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..BB............",
-    "..KKK...........",
-    "..KWK...........",
-    "..KKK...........",
-  ],
-  smooth: [
-    "................",
-    "...K............",
-    "..KWK.......BKKK",
-    ".KWWWK...BBBBKWK",
-    "..KWK..BBBB..KKK",
-    "...K..BBB.......",
-    ".....BB.........",
-    "....BB..........",
-    "....BB..........",
-    "...BB...........",
-    "...BB...........",
-    "...B............",
-    "..BB............",
-    "..KKK...........",
-    "..KWK...........",
-    "..KKK...........",
-  ],
-};
+export const GENTLE_CORNER_PIXELS: Pixels = [
+  "................",
+  "...K............",
+  "..KWK...BBBBBKKK",
+  ".KWWWKBBBBBBBKWK",
+  "..KWKBBB.....KKK",
+  "...KBB..........",
+  "...BB...........",
+  "...BB...........",
+  "..BB............",
+  "..BB............",
+  "..BB............",
+  "..BB............",
+  "..BB............",
+  "..KKK...........",
+  "..KWK...........",
+  "..KKK...........",
+];
