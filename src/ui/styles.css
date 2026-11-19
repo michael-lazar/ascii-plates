@@ -236,7 +236,19 @@ body {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 940px;
+  min-height: 620px;
   background: var(--chrome);
+}
+
+/*
+ * No smaller than the desktop window can be made, 940 by 620 (see
+ * electron/main.ts): below that the hotkey bar runs into the Hotkey Set
+ * box and the tool column loses its bottom row. A browser tab can be
+ * smaller, so there the window scrolls instead of the layout giving way.
+ */
+#root {
+  overflow: auto;
 }
 
 .app > * {
