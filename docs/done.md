@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Title bar buttons are raised.** Float, dock, close and the preview's
+  menu were flat until pressed, and read as more of the grip's ridges than
+  as buttons. Six treatments were compared side by side: flat, raised, an
+  etched groove before them, the groove with a lift on hover, a sunken
+  tray, and a lit cell. Raised won. Each is now the small raised 16 by 14
+  button the dialog's close already was, so the app has one title bar
+  button rather than two.
+
 - **Frame has a panel of its own.** The Document panel held the size,
   the font and the frame, which made it the longest panel in the column
   and put the frame's switch at the bottom of it. The frame is now its

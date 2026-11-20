@@ -910,8 +910,8 @@ legend {
  * The grip takes the whole line bar the dock button at its end: it is what
  * is clicked to fold the panel and what is dragged to pull it out, so the
  * target for both is the whole width of the title rather than the word.
- * Neither draws a bevel -- a strip nineteen pixels tall with two raised
- * buttons in it reads as a toolbar, not as a title.
+ * The grip draws no bevel, since the whole bar is it; the dock button is
+ * a small raised one, set inside the bar, so it reads as a button.
  */
 .panel-title {
   display: flex;
@@ -927,8 +927,7 @@ legend {
   cursor: default;
 }
 
-.panel-grip,
-.panel-dock {
+.panel-grip {
   min-height: 0;
   background: none;
   border: 0;
@@ -958,27 +957,43 @@ legend {
   padding: 0 2px 0 4px;
 }
 
-.panel-dock {
-  padding: 0;
-}
-
 /*
  * The buttons at the end of a title bar -- dock, float, close, the
- * preview's menu -- are flat at rest, as a toolbar's are, and sink while
- * pressed: the full sunken bevel, drawn as shadows so the button keeps
- * its size, and the icon a pixel down and right. The menu button stays
- * sunk while its menu is open. Each is its own fixed width, so nothing
- * beside it moves.
+ * preview's menu -- are small raised buttons, 16 by 14, set inside the
+ * bar as a caption's buttons were. Flat, they read as more of the grip's
+ * ridges rather than as things to press. They sink while pressed, and
+ * the menu button stays sunk while its menu is open. A dialog's close is
+ * the same button.
  */
+.panel-dock {
+  flex: none;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  background: var(--chrome);
+  color: var(--text);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
+}
+
 .panel-dock:active:not(:disabled),
 .panel-dock[aria-expanded="true"] {
-  border: 0;
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-shadow),
-    inset -1px -1px 0 var(--chrome-light),
-    inset 2px 2px 0 var(--chrome-dark),
-    inset -2px -2px 0 var(--chrome-face);
-  padding: 2px 0 0 2px;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+  padding: 1px 0 0 1px;
+}
+
+/* Off the bar's end, and apart from each other where there are two. */
+.panel-title {
+  gap: 2px;
+  padding-right: 2px;
 }
 
 .panel-grip {
@@ -1002,13 +1017,6 @@ legend {
   cursor: move;
 }
 
-.panel-dock {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 19px;
-}
 
 .panel-body {
   padding: 4px;
@@ -2619,24 +2627,6 @@ button:disabled .hotkey-key {
   font-size: var(--ui-size);
   text-transform: none;
   letter-spacing: normal;
-}
-
-/* Close, as a small raised button on the bar rather than a flat glyph. */
-.modal .panel-dock {
-  align-self: center;
-  width: 16px;
-  height: 14px;
-  background: var(--chrome);
-  color: var(--text);
-  border: 1px solid;
-  border-color: var(--bevel-raised-border);
-  box-shadow: var(--bevel-raised-inner);
-}
-
-.modal .panel-dock:active:not(:disabled) {
-  border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
-  padding: 1px 0 0 1px;
 }
 
 /* A title that is only words, beside its close button. */

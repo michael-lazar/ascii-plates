@@ -13,7 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build
-- add visual separation to the buttons on the right of the window title bars
+- visualize different arrangements of top bar / side bars.
 
 ## Parked Issues
 
