@@ -240,6 +240,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
+    pickerRequest: { char: "", id: 0 },
     defaultFont,
     monospaceFamily: monospace,
     prefs,
@@ -714,6 +715,11 @@ export class EditorStore {
   chooseBrushChar(char: string): void {
     this.setBrushChar(char);
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
+  }
+
+  /** Ask the character picker to show a character where it lives. */
+  revealInPicker(char: string): void {
+    this.set({ pickerRequest: { char, id: this.state.pickerRequest.id + 1 } });
   }
 
   setBrushStyle(style: CellStyle): void {

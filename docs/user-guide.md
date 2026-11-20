@@ -204,7 +204,9 @@ characters_, under the pad, finds characters two cells wide instead of
 one; every character with colors of its own is two cells wide, so Color
 finds wide ones only and leaves the checkbox out. The closest matches come
 first. Click one to load the brush, double-click to place it, as in the
-picker; hover one for its name. The first time it opens, it draws every
+picker; hover one for its name. A click also turns the picker to the
+character's category and scrolls to it there, so its neighbours are in
+reach. The first time it opens, it draws every
 character to learn their shapes, which takes a few seconds; the line at the
 foot of the window counts them, and the search covers those done so far.
 It keeps what it learned until the installed fonts change.

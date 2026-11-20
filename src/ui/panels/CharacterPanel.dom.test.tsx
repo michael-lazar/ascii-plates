@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
+import { loadCatalog } from "@/core/characters";
 import { COLOR_INHERIT } from "@/core/colors";
 import { STYLE_ITALIC, STYLE_STRIKE } from "@/core/grid";
 import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
@@ -764,6 +765,65 @@ describe("CharacterPanel", () => {
     // Double-clicking places it at the cursor, which is what Recent means.
     await user.dblClick(await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/));
     expect(store.getState().prefs.recentChars).toEqual(["─"]);
+  });
+
+  describe("showing a character the Character Lookup picked", () => {
+    /** The cell for a character, by its catalogue name. */
+    const cellNamed = (name: string) =>
+      [...document.querySelectorAll<HTMLElement>(".char-cell")].find((c) =>
+        c.title.startsWith(`${name}\n`),
+      );
+
+    it("opens its category and scrolls it into view, chosen", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      const catalog = await loadCatalog();
+      const emoji = catalog.entries.filter((e) => e.categoryId === "emoji");
+      const far = emoji[emoji.length - 1]!;
+
+      act(() => {
+        store.chooseBrushChar(far.char);
+        store.revealInPicker(far.char);
+      });
+
+      await waitFor(() => {
+        expect(cellNamed(far.name)).toHaveAttribute("aria-pressed", "true");
+      });
+      expect(screen.getByLabelText("Category")).toHaveValue("emoji");
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      expect(frame.scrollTop).toBeGreaterThan(0);
+    });
+
+    it("clears a search to do it", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.type(screen.getByLabelText("Search characters"), "heart");
+
+      act(() => {
+        store.chooseBrushChar("─");
+        store.revealInPicker("─");
+      });
+
+      await waitFor(() => {
+        expect(cellNamed("Box Drawings Light Horizontal")).toHaveAttribute("aria-pressed", "true");
+      });
+      expect(screen.getByLabelText("Search characters")).toHaveValue("");
+      expect(screen.getByLabelText("Category")).toHaveValue("box");
+    });
+
+    it("gives the brush the skin tone the picker shows it in", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      act(() => {
+        store.setSkinTone(2);
+        store.chooseBrushChar("\u{1F44B}");
+        store.revealInPicker("\u{1F44B}");
+      });
+
+      await waitFor(() => {
+        expect(store.getState().brush.char).toBe("\u{1F44B}\u{1F3FD}");
+      });
+    });
   });
 
   describe("Used", () => {

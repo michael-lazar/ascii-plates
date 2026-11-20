@@ -181,6 +181,17 @@ export interface ViewRequest {
   id: number;
 }
 
+/**
+ * What the character picker is being asked to show.
+ *
+ * Bumped like a ViewRequest, so asking for the same character twice is
+ * two requests: the picker may have been scrolled away from it between.
+ */
+export interface PickerRequest {
+  char: string;
+  id: number;
+}
+
 /** The three parts of a cell, named the way the controls for them are. */
 export type Channel = "char" | "fg" | "bg";
 
@@ -637,6 +648,12 @@ export interface EditorState {
    * requests, and the canvas acts on each.
    */
   viewRequest: ViewRequest;
+  /**
+   * A standing ask for the character picker to open a character's
+   * category and scroll it into view. Only the picker knows its layout, so
+   * the request travels rather than the computation, as with viewRequest.
+   */
+  pickerRequest: PickerRequest;
   /**
    * The font a new plate starts in: the one in Settings, with a generic
    * family put under the real name of the face it draws in once the

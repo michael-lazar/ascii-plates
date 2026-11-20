@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Character Lookup shows its pick in the picker.** A click on a
+  result loaded the brush and nothing else, leaving the character with no
+  context. Now the picker also opens its category, clearing any search,
+  and scrolls its row to the middle, where it is marked as chosen. The
+  lookup asks through the store, as the menus ask the canvas to fit, since
+  only the picker knows its own layout. With a skin tone set, the brush
+  takes the toned character, the one the picker shows.
+
 - **The character picker keeps its place while you draw.** It went back to
   the top every time the canvas was clicked. Recent and Used change as you
   draw, so the list is rebuilt after every stroke, and the scroll was reset

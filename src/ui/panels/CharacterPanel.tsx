@@ -548,6 +548,48 @@ export function CharacterPanel(): React.ReactElement {
     if (frame.ref.current && frame.ref.current.scrollTop !== 0) scrollTo(0);
   }, [view, scrollTo]);
 
+  /*
+   * Show a character the Character Lookup picked, where it lives.
+   *
+   * The request opens the category it belongs to, and once that list is
+   * laid out its row is scrolled to the middle of the grid. Running after
+   * the reset above, which a change of category also sets off. A search is
+   * cleared first, and the scroll waits for the deferred query to catch up,
+   * or it would land in the search's list and then be reset.
+   */
+  const { pickerRequest } = useEditor();
+  const [reveal, setReveal] = useState<{ char: string; categoryId: string } | null>(null);
+  const lastRequest = useRef(pickerRequest.id);
+  useEffect(() => {
+    if (!catalog || pickerRequest.id === lastRequest.current) return;
+    lastRequest.current = pickerRequest.id;
+    const entry = catalog.entries.find((e) => e.char === pickerRequest.char);
+    if (!entry) return;
+    // The brush takes the tone the picker shows the character in, so the
+    // one shown is the one marked as chosen.
+    const char = retone(catalog, entry.char, tone);
+    if (char !== pickerRequest.char) store.setBrushChar(char);
+    setQuery("");
+    setCategoryId(entry.categoryId);
+    setReveal({ char, categoryId: entry.categoryId });
+  }, [catalog, pickerRequest, tone, store]);
+
+  useEffect(() => {
+    if (!reveal || searching) return;
+    // Another category chosen since: the ask is out of date.
+    if (categoryId !== reveal.categoryId) {
+      setReveal(null);
+      return;
+    }
+    const at = lines.find(
+      (l) => l.line.kind === "cells" && l.line.entries.some((e) => e.char === reveal.char),
+    );
+    // Not there until the font's coverage is in: wait for it.
+    if (!at) return;
+    setReveal(null);
+    scrollTo(Math.max(0, at.top - (GRID_HEIGHT - at.height) / 2));
+  }, [reveal, searching, categoryId, lines, scrollTo]);
+
   const clear = () => {
     setQuery("");
   };
