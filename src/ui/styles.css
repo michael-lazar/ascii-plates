@@ -439,10 +439,6 @@ body {
 /*
  * The line of controls, across the tool column and the canvas. When the
  * window is too narrow for it, the bar clips it at the panel column.
- *
- * Wider on the right: the left inset lines the tool's name up over the
- * tool buttons, but the commands at the other end stop against the panel
- * column's bevel, and at the same 4px they looked jammed into it.
  */
 .tool-options-line {
   grid-column: 1 / -1;
@@ -450,7 +446,7 @@ body {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 1px 8px 1px 4px;
+  padding: 1px 4px;
 }
 
 /*
