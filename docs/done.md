@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The panels run the window's full height.** The options bar spanned
+  the whole window, panels included, with nothing on it over the panel
+  column. Now it spans the tools and the canvas, and the panel column
+  starts at the top of the window, as Photoshop has it. In the browser the
+  menu bar still runs across the top, over everything. A tool's options
+  that overflow a narrow window clip at the panels rather than running on
+  over them.
+
 - **The Character Lookup shows its pick in the picker.** A click on a
   result loaded the brush and nothing else, leaving the character with no
   context. Now the picker also opens its category, clearing any search,

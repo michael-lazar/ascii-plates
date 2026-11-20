@@ -189,10 +189,10 @@ export function App(): React.ReactElement {
       {isDesktop() ? null : <MenuBar actions={actions} />}
 
       {/*
-       * The options bar runs the full width of the window, over the tools,
-       * the canvas and the panels alike, the way Photoshop, Affinity and
-       * Krita lay it out. Everything under it starts on one line, and the
-       * tool it names sits at its far left, just above the tools.
+       * The options bar runs across the tools and the canvas, and the
+       * panel column runs the window's full height beside it, the way
+       * Photoshop lays it out. The tool the bar names sits at its far
+       * left, just above the tools.
        */}
       <div className="workspace">
         <ToolOptions />

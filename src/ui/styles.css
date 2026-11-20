@@ -246,7 +246,7 @@ body {
   flex: 1 1 auto;
   display: grid;
   grid-template:
-    "options options options" auto
+    "options options sidebar" auto
     "tools canvas sidebar" minmax(0, 1fr)
     / auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -340,11 +340,11 @@ body {
  */
 
 /*
- * The bar spans the window and borrows its columns as a subgrid, so the
- * line of controls inside can be placed against the canvas column -- the
- * commands end over the canvas's right edge, whatever width the tool
- * column and the panels come to, with no width copied here to keep in
- * step with them.
+ * The bar spans the tools and the canvas, and borrows their columns as a
+ * subgrid, so its line of controls ends over the canvas's right edge
+ * whatever width the tool column comes to. The panel column runs up past
+ * it to the top of the window, as in Photoshop, rather than sitting under
+ * a bar that has nothing over it.
  */
 .tool-options {
   grid-area: options;
@@ -438,11 +438,10 @@ body {
 
 /*
  * The line of controls, across the tool column and the canvas. When the
- * window is too narrow for it, it runs on over the panel column rather
- * than off the end -- the bar clips only at the window's edge.
+ * window is too narrow for it, the bar clips it at the panel column.
  */
 .tool-options-line {
-  grid-column: 1 / 3;
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 4px;

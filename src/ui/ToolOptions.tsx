@@ -813,9 +813,9 @@ export function ToolOptions(): React.ReactElement {
   return (
     <div className="tool-options">
       {/*
-       * The bar takes the window's own columns, and the line runs across
-       * the tools and the canvas, so the commands end over the canvas's
-       * right edge -- wherever that is -- rather than out over the panels.
+       * The bar takes the tool and canvas columns, and the line runs
+       * across both, so the commands end over the canvas's right edge --
+       * wherever that is.
        */}
       <div className="tool-options-line">
         {/*
