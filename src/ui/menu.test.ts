@@ -267,6 +267,15 @@ describe("menu state", () => {
 
     const block = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, cursorStyle: "block" } });
     expect(find(block, "Blinking Block")).toMatchObject({ checked: true, command: "cursorBlock" });
+
+    const outline = menuTemplate({
+      ...ctx,
+      state: { ...DEFAULT_MENU_STATE, cursorStyle: "outline" },
+    });
+    expect(find(outline, "Dotted Outline")).toMatchObject({
+      checked: true,
+      command: "cursorOutline",
+    });
   });
 
   it("enables Revert to Saved only when there is something to go back to", () => {

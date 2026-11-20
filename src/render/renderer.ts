@@ -124,16 +124,56 @@ export interface SceneReference {
 }
 
 /**
- * The text cursor's three looks: a steady underline, the same underline
- * blinking, and the whole cell blinking, the way a terminal's block does.
+ * The text cursor's four looks: a steady underline, the same underline
+ * blinking, the whole cell blinking, the way a terminal's block does, and
+ * a steady dotted outline round the cell, like the tool cursor's.
  */
-export type CursorStyle = "underline" | "blinking-underline" | "block";
+export type CursorStyle = "underline" | "blinking-underline" | "block" | "outline";
 
-export const CURSOR_STYLES: readonly CursorStyle[] = ["underline", "blinking-underline", "block"];
+export const CURSOR_STYLES: readonly CursorStyle[] = [
+  "underline",
+  "blinking-underline",
+  "block",
+  "outline",
+];
 
 /** Whether a cursor style has a dark half to blink through. */
 export function cursorBlinks(style: CursorStyle): boolean {
-  return style !== "underline";
+  return style === "blinking-underline" || style === "block";
+}
+
+/*
+ * A dotted line, a pixel on and a pixel off, as the character picker
+ * marks the cell under the pointer. Each dot is placed by its own position
+ * on a fixed checkerboard rather than by how far along a line it is, so a
+ * pattern made of several lines runs on unbroken where they meet and turns
+ * every corner the same way. The dots are collected first and filled as
+ * one path, so a corner two lines share is filled once: drawn as an
+ * inverse, a dot filled twice is no dot at all.
+ */
+
+/** Add the dots of a dotted line along pixel row `y`, from `from` up to `to`. */
+export function dotsAcross(dots: Set<string>, y: number, from: number, to: number): void {
+  for (let x = from; x < to; x++) if (((x + y) & 1) === 0) dots.add(`${x},${y}`);
+}
+
+/** Add the dots of a dotted line down pixel column `x`, from `from` up to `to`. */
+export function dotsDown(dots: Set<string>, x: number, from: number, to: number): void {
+  for (let y = from; y < to; y++) if (((x + y) & 1) === 0) dots.add(`${x},${y}`);
+}
+
+/** Fill a set of dots, each a pixel square, as one path in the current fill. */
+export function fillDots(ctx: Canvas2D, dots: Set<string>): void {
+  ctx.beginPath();
+  for (const key of dots) {
+    const [x, y] = key.split(",").map(Number) as [number, number];
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 1, y);
+    ctx.lineTo(x + 1, y + 1);
+    ctx.lineTo(x, y + 1);
+    ctx.closePath();
+  }
+  ctx.fill();
 }
 
 /** The underline's weight, as a share of the cell's height: one pixel of a sixteen-pixel cell. */
@@ -859,8 +899,8 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): v
 }
 
 /**
- * The text cursor: an underline along the foot of the cell, or the whole
- * cell lit with its glyph knocked out of it.
+ * The text cursor: an underline along the foot of the cell, a dotted
+ * outline round it, or the whole cell lit with its glyph knocked out of it.
  *
  * Drawn in a colour taken from the cell's background, so it reads on any
  * art: a fixed blue was lost on blue, and a plain inverse on middle grey.
@@ -882,6 +922,21 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
   const [left, width] = snapX(geom, x, x + span);
   const [top, height] = snapY(geom, y, y + 1);
   ctx.fillStyle = cursorColor(background);
+
+  // Along the pixels just inside the cell's edges, as the tool cursor is.
+  if (scene.cursorStyle === "outline") {
+    const x0 = Math.round(left);
+    const y0 = Math.round(top);
+    const x1 = Math.round(left + width);
+    const y1 = Math.round(top + height);
+    const dots = new Set<string>();
+    dotsAcross(dots, y0, x0, x1);
+    dotsAcross(dots, y1 - 1, x0, x1);
+    dotsDown(dots, x0, y0, y1);
+    dotsDown(dots, x1 - 1, y0, y1);
+    fillDots(ctx, dots);
+    return;
+  }
 
   if (scene.cursorStyle !== "block") {
     const weight = Math.max(1, Math.round(height * CURSOR_UNDERLINE * geom.ratio)) / geom.ratio;

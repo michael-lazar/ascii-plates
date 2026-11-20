@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A dotted outline for the text cursor.** A fourth Text Cursor style,
+  under View and in Settings: a steady dotted outline round the cell,
+  drawn the way the tool cursor's is, in the colour the other cursor
+  styles take from the cell's background. The dots are drawn by the
+  renderer for both cursors now, so the two cannot drift apart.
+
 - **The tool cursor is dotted.** The box showing where a tool would land
   was a solid line; it is now dotted, a pixel on and a pixel off, as the
   character picker marks the cell under the pointer. The dots are placed

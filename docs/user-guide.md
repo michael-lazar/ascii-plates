@@ -27,9 +27,10 @@ drawing tools first and leaves the rest on their letters.
 The Text tool's cursor is chosen under _View > Text Cursor_, or on the
 General tab of Settings: a blinking
 underline along the bottom of the cell (the default), the same underline
-held steady, or the whole cell blinking with its character shown in
-reverse. All three take their colour from the cell's background, so the
-cursor stays visible on any art.
+held steady, the whole cell blinking with its character shown in
+reverse, or a steady dotted outline round the cell, like the one the
+drawing tools show under the pointer. All four take their colour from
+the cell's background, so the cursor stays visible on any art.
 
 **Styles** — the six switches under the tools set what the brush writes
 in, and with a selection they set it on every selected cell too: bold

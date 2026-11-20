@@ -578,6 +578,23 @@ describe("renderScene chrome", () => {
     expect(glyphs.map((c) => c.style)).toEqual([THEME.palette[15], blue]);
   });
 
+  it("dots an outline round the cell, a pixel inside its edges", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 1, 0, { char: "A", fg: 15, bg: 1 });
+    const recorder = render(grid, { cursor: { x: 1, y: 0 }, cursorStyle: "outline" });
+
+    // The cell is x 10 to 20, y 0 to 10: the dots run along x 10 and 19
+    // and y 0 and 9, every other pixel, and nothing inside.
+    const dots = recorder.ops("moveTo").map((c) => c.args as [number, number]);
+    expect(dots.length).toBeGreaterThan(0);
+    for (const [x, y] of dots) {
+      expect(x === 10 || x === 19 || y === 0 || y === 9).toBe(true);
+      expect((x + y) % 2).toBe(0);
+    }
+    // The cell is left as it is: no block lit, and the glyph drawn once.
+    expect(recorder.glyphs().filter((c) => c.text === "A")).toHaveLength(1);
+  });
+
   it("hides the cursor on the dark half of a blink", () => {
     const shown = render(createGrid(4, 2), { cursor: { x: 1, y: 1 } });
     const hidden = render(createGrid(4, 2), { cursor: { x: 1, y: 1 }, cursorVisible: false });
@@ -601,10 +618,11 @@ describe("cursorColor", () => {
 });
 
 describe("cursorBlinks", () => {
-  it("holds only the plain underline steady", () => {
+  it("holds the plain underline and the outline steady", () => {
     expect(cursorBlinks("underline")).toBe(false);
     expect(cursorBlinks("blinking-underline")).toBe(true);
     expect(cursorBlinks("block")).toBe(true);
+    expect(cursorBlinks("outline")).toBe(false);
   });
 });
 

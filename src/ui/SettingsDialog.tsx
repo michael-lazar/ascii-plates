@@ -66,6 +66,11 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
     label: "Blinking block",
     title: "Mark the text cursor by blinking its whole cell",
   },
+  {
+    id: "outline",
+    label: "Dotted outline",
+    title: "Mark the text cursor with a dotted outline round its cell",
+  },
 ];
 
 /** What the dialog holds until OK. */

@@ -332,6 +332,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     cursorUnderline: () => store.setCursorStyle("underline"),
     cursorBlinkingUnderline: () => store.setCursorStyle("blinking-underline"),
     cursorBlock: () => store.setCursorStyle("block"),
+    cursorOutline: () => store.setCursorStyle("outline"),
     toggleBlinkAnimation: () => store.toggleBlinkAnimation(),
 
     settings: actions.showSettings,

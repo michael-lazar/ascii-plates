@@ -53,12 +53,13 @@ const PASTE_MODES = [
  * The Text tool's cursors, in the order they appear under View.
  *
  * A Text Cursor submenu in the native menu; here, as with the paste
- * modes, three checked items in a group of their own.
+ * modes, checked items in a group of their own.
  */
 const CURSOR_STYLES = [
   { id: "underline", label: "Underline Cursor" },
   { id: "blinking-underline", label: "Blinking Underline Cursor" },
   { id: "block", label: "Blinking Block Cursor" },
+  { id: "outline", label: "Dotted Outline Cursor" },
 ] as const;
 
 export function MenuBar({ actions }: { actions: MenuActions }): React.ReactElement {

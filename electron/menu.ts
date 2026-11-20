@@ -48,7 +48,7 @@ export interface MenuState {
   frameEnabled: boolean;
   frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
-  cursorStyle: "underline" | "blinking-underline" | "block";
+  cursorStyle: "underline" | "blinking-underline" | "block" | "outline";
   animateBlink: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
@@ -267,6 +267,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
             "cursorBlinkingUnderline",
           ),
           radio("Blinking Block", state.cursorStyle === "block", "cursorBlock"),
+          radio("Dotted Outline", state.cursorStyle === "outline", "cursorOutline"),
         ],
       },
       checkbox("Animate Blinking", state.animateBlink, "toggleBlinkAnimation"),
