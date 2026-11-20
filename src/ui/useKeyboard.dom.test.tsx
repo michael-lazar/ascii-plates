@@ -1,6 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import {
   STYLE_BOLD,
   STYLE_ITALIC,
@@ -256,6 +255,60 @@ describe("useKeyboard", () => {
       expect(layerCharAt(1, 1)).toBe("");
       expect(layerCharAt(4, 1)).toBe("");
     });
+
+    it("clears the selection when Space is let go", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("ABCD");
+      store.selectAll();
+
+      // Not on the press: Space held is the start of a pan.
+      press(" ");
+      expect(layerCharAt(1, 1)).toBe("A");
+
+      fireEvent.keyUp(window, { key: " " });
+      expect(layerCharAt(1, 1)).toBe("");
+      expect(layerCharAt(4, 1)).toBe("");
+    });
+
+    it("leaves the selection alone when Space was held to pan", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("ABCD");
+      store.selectAll();
+
+      press(" ");
+      fireEvent.pointerDown(window, { button: 0 });
+      fireEvent.keyUp(window, { key: " " });
+
+      expect(layerCharAt(1, 1)).toBe("A");
+    });
+
+    it("clears once however long Space is held", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("AB");
+      store.selectAll();
+
+      press(" ");
+      press(" ", { repeat: true });
+      press(" ", { repeat: true });
+      fireEvent.keyUp(window, { key: " " });
+
+      expect(layerCharAt(1, 1)).toBe("");
+      // One edit, so one undo brings it all back.
+      store.undo();
+      expect(layerCharAt(1, 1)).toBe("A");
+    });
+
+    it("still types a space when nothing is selected", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+
+      press(" ");
+
+      expect(store.getState().cursor).toMatchObject({ x: 2, y: 1 });
+    });
   });
 
   describe("selection", () => {
@@ -442,46 +495,24 @@ describe("useKeyboard", () => {
     });
   });
 
-  describe("tool size", () => {
-    it("walks the ladder with the bracket keys", () => {
-      const { store } = setup();
-      store.setTool("brush");
-
-      // Along the rungs the bar offers -- 1, 2, 3, the disc, the wash --
-      // rather than by one: a key that stepped through 4 would be pressing
-      // a size the window has no button for.
-      press("]");
-      press("]");
-      expect(store.getState().nib.width).toBe(3);
-
-      press("]");
-      expect(store.getState().nib).toEqual({ width: 7, height: 4, shape: "round" });
-
-      press("[");
-      expect(store.getState().nib.width).toBe(3);
-    });
-
-    it("stops at each end of the ladder", () => {
-      const { store } = setup();
-      store.setTool("brush");
-
-      press("[");
-      expect(store.getState().nib.width).toBe(1);
-
-      store.setNib({ width: 8, height: 8, shape: "square" });
-      press("]");
-      expect(store.getState().nib.width).toBe(6);
-    });
-
-    it("types a bracket in the Type tool rather than resizing the nib", () => {
+  describe("keys that are only characters", () => {
+    it("types the brackets, X and D under a drawing tool, rather than acting on them", () => {
       const { store } = setup();
       drawAnywhere();
+      store.setTool("brush");
+      store.set({ brush: { ...store.getState().brush, fg: 3, bg: 5 } });
       store.setCursor(0, 0);
 
       press("]");
+      press("x");
+      press("d");
 
+      // The nib is not stepped and the colours are neither swapped nor reset.
       expect(store.getState().nib.width).toBe(1);
+      expect(store.getState().brush).toMatchObject({ fg: 3, bg: 5 });
       expect(layerCharAt(0, 0)).toBe("]");
+      expect(layerCharAt(1, 0)).toBe("x");
+      expect(layerCharAt(2, 0)).toBe("d");
     });
   });
 
@@ -515,40 +546,6 @@ describe("useKeyboard", () => {
 
       expect(store.getState().tool).toBe("brush");
       expect(store.getState().viewRequest).toMatchObject({ kind: "fit", id: before + 1 });
-    });
-
-    it("swaps the colours on X and resets them on D", () => {
-      const { store } = setup();
-      store.setTool("brush");
-      store.set({ brush: { ...store.getState().brush, fg: 3, bg: 5 } });
-
-      press("x");
-      expect(store.getState().brush).toMatchObject({ fg: 5, bg: 3 });
-
-      press("d");
-      expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
-    });
-
-    it("says why X cannot swap onto a transparent foreground", () => {
-      const { store } = setup();
-      store.setTool("brush");
-      store.resetBrushColors();
-
-      press("x");
-
-      expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
-      expect(store.getState().message).toMatch(/Cannot swap/);
-    });
-
-    it("types X and D in the Type tool", () => {
-      const { store } = setup();
-      store.setCursor(0, 0);
-
-      press("x");
-      press("d");
-
-      expect(layerCharAt(0, 0)).toBe("x");
-      expect(layerCharAt(1, 0)).toBe("d");
     });
 
     it("types the letter instead while the Type tool is active", () => {

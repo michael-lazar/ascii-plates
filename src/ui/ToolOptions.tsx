@@ -553,7 +553,7 @@ export function ToolOptions(): React.ReactElement {
             className="tool-options-segment tool-options-segment-icon nib-button"
             aria-pressed={sameNib(liveNib, nib)}
             aria-label={nibLabel(nib)}
-            title={`${nibLabel(nib)}. Press [ or ] to step through nibs.`}
+            title={nibLabel(nib)}
             onClick={() => {
               store.setNib(nib);
             }}

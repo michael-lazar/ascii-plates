@@ -8,7 +8,6 @@
  */
 
 import { useEffect } from "react";
-import { COLOR_INHERIT } from "@/core/colors";
 import { hotkeyIndex } from "@/core/hotkeys";
 import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
@@ -94,6 +93,10 @@ function jumpCursor(store: EditorStore, key: string): void {
 
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
+    // Set while a Space pressed over a selection is still down and has not
+    // been used to pan; see the Space case below.
+    let spaceClears = false;
+
     const handler = (event: KeyboardEvent) => {
       if (isTextEntry(event.target)) return;
 
@@ -352,46 +355,43 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           event.preventDefault();
           store.moveCursor(event.shiftKey ? -4 : 4, 0);
           return;
+        case " ":
+          // With cells selected, Space clears them, as Delete and Backspace
+          // do. On release rather than on press, because holding Space and
+          // dragging pans the canvas, and a pan must not take the selection
+          // with it: a press of the mouse while it is held calls it off.
+          if (state.selection && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            if (!event.repeat) spaceClears = true;
+            return;
+          }
+          break;
         default:
           break;
       }
 
       if (!isTypedCharacter(event)) return;
 
-      // The brackets step the nib, and X and D swap and reset the colours
-      // as they do in every paint program -- but only while a non-typing
-      // tool is active: once the Type tool is in use every key is a
-      // character, brackets included. Any other letter is typed.
-      if (state.tool !== "type") {
-        if (event.key === "[" || event.key === "]") {
-          event.preventDefault();
-          store.stepNib(event.key === "[" ? -1 : 1);
-          return;
-        }
-        const letter = event.key.toLowerCase();
-        if (letter === "x") {
-          event.preventDefault();
-          // Said, because the key cannot be greyed out the way the
-          // Colors panel's Swap is.
-          if (state.brush.bg === COLOR_INHERIT) {
-            store.setMessage("Cannot swap, because the foreground cannot be transparent");
-          } else store.swapBrushColors();
-          return;
-        }
-        if (letter === "d") {
-          event.preventDefault();
-          store.resetBrushColors();
-          return;
-        }
-      }
-
       event.preventDefault();
       store.typeGrapheme(event.key);
     };
 
+    const release = (event: KeyboardEvent) => {
+      if (event.key !== " " || !spaceClears) return;
+      spaceClears = false;
+      if (store.getState().selection) store.deleteSelection();
+    };
+    const pan = () => {
+      spaceClears = false;
+    };
+
     window.addEventListener("keydown", handler);
+    window.addEventListener("keyup", release);
+    window.addEventListener("pointerdown", pan, true);
     return () => {
       window.removeEventListener("keydown", handler);
+      window.removeEventListener("keyup", release);
+      window.removeEventListener("pointerdown", pan, true);
     };
   }, [store, actions]);
 }

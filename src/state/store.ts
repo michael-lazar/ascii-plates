@@ -59,7 +59,7 @@ import {
   setBinding,
 } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampNib, type Nib, nibFor, SINGLE_CELL, stepNib } from "@/core/nib";
+import { clampNib, type Nib, nibFor, SINGLE_CELL } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -684,17 +684,6 @@ export class EditorStore {
    */
   setNib(nib: Nib): void {
     this.set({ nib: clampNib(nib) });
-  }
-
-  /**
-   * Step along the ladder, which is what the bracket keys do.
-   *
-   * Rung by rung rather than cell by cell: the nibs between the rungs have
-   * no button, and a key that walked through them would be pressing one
-   * the window cannot show.
-   */
-  stepNib(direction: number): void {
-    this.setNib(stepNib(this.state.nib, direction));
   }
 
   setBrushChar(char: string): void {

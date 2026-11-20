@@ -182,32 +182,6 @@ export function nibFor(nib: Nib, span: number): Nib {
   return WIDE_NIBS.find(([narrow]) => sameNib(narrow, base))?.[1] ?? base;
 }
 
-/**
- * The next nib up or down the ladder, which is what the bracket keys walk.
- *
- * Only the sign of `direction` is read: the rungs are not evenly spaced,
- * so a step is one rung rather than a distance. A nib that is not on the
- * ladder at all steps to the nearest rung the asked-for way, by width,
- * which means the keys always move and never land behind where they
- * started.
- */
-export function stepNib(nib: Nib, direction: number): Nib {
-  const current = clampNib(nib);
-  const here = NIBS.findIndex((rung) => sameNib(rung, current));
-  const first = NIBS[0]!;
-  const last = NIBS.at(-1)!;
-
-  if (direction === 0) return here < 0 ? current : NIBS[here]!;
-
-  if (here < 0) {
-    // Off the ladder: the nearest rung the asked-for way, so the step is
-    // never a move backwards.
-    if (direction < 0) return NIBS.filter((rung) => rung.width < current.width).at(-1) ?? first;
-    return NIBS.find((rung) => rung.width > current.width) ?? last;
-  }
-  return NIBS[Math.max(0, Math.min(NIBS.length - 1, here + Math.sign(direction)))]!;
-}
-
 interface Point {
   x: number;
   y: number;

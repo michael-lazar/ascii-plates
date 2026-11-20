@@ -12,7 +12,6 @@ import {
   nibOffsets,
   nibReach,
   nibRect,
-  stepNib,
   strokeCells,
 } from "@/core/nib";
 import { shapePoints } from "@/core/shapes";
@@ -236,43 +235,6 @@ describe("the ladder", () => {
     }
     // One rung per width, so a step is unambiguous.
     expect(new Set(NIBS.map((rung) => rung.width)).size).toBe(NIBS.length);
-  });
-
-  it("steps one rung at a time, whichever way is asked for", () => {
-    expect(stepNib(NIBS[0]!, 1)).toEqual(NIBS[1]);
-    expect(stepNib(NIBS[2]!, 1)).toEqual(NIBS[3]);
-    expect(stepNib(NIBS[3]!, -1)).toEqual(NIBS[2]);
-  });
-
-  it("carries the shape and the height with it, a rung being a whole nib", () => {
-    // Up from the two-cell block lands on the cross, not a block at three.
-    expect(stepNib(sq(2), 1)).toEqual({ width: 3, height: 3, shape: "cross" });
-    // And up from the disc lands on the wide block, not a six-tall one.
-    expect(stepNib(NIBS[3]!, 1)).toEqual({ width: 6, height: 4, shape: "square" });
-  });
-
-  it("stays put at either end rather than falling off", () => {
-    expect(stepNib(NIBS[0]!, -1)).toEqual(NIBS[0]);
-    expect(stepNib(NIBS.at(-1)!, 1)).toEqual(NIBS.at(-1));
-  });
-
-  it("brings a nib from off the ladder onto it", () => {
-    // Nothing offers four, nor a square at five, nor an eight-tall block,
-    // but any of them can arrive from elsewhere -- and a step has to
-    // move, the way it was asked to.
-    expect(stepNib(sq(4), 1)).toEqual({ width: 7, height: 4, shape: "round" });
-    expect(stepNib(sq(4), -1)).toEqual({ width: 3, height: 3, shape: "cross" });
-    // The disc as it was, five by five, which an older session may hold.
-    expect(stepNib(nibOf(5, "round"), 1)).toEqual({ width: 7, height: 4, shape: "round" });
-    expect(stepNib(nibOf(5, "round"), -1)).toEqual({ width: 3, height: 3, shape: "cross" });
-    expect(stepNib(sq(8), -1)).toEqual({ width: 6, height: 4, shape: "square" });
-    expect(stepNib(sq(MAX_TOOL_SIZE), -1)).toEqual({ width: 6, height: 4, shape: "square" });
-    expect(stepNib(sq(MAX_TOOL_SIZE), 1)).toEqual({ width: 6, height: 4, shape: "square" });
-  });
-
-  it("does not move for a step of nothing, on the ladder or off it", () => {
-    expect(stepNib(NIBS[2]!, 0)).toEqual(NIBS[2]);
-    expect(stepNib(sq(4), 0)).toEqual(sq(4));
   });
 });
 

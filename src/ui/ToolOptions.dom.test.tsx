@@ -268,22 +268,19 @@ describe("ToolOptions", () => {
       }
     });
 
-    it("says what each rung is in the tooltip, with the keys that walk them", () => {
+    it("says what each rung is in the tooltip", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("brush");
 
-      expect(nib().getByRole("button", { name: "1 cell" })).toHaveAttribute(
-        "title",
-        "1 cell. Press [ or ] to step through nibs.",
-      );
+      expect(nib().getByRole("button", { name: "1 cell" })).toHaveAttribute("title", "1 cell");
       // A rung that is not as deep as it is wide says both counts.
       expect(nib().getByRole("button", { name: "7 by 4 cells, round" })).toHaveAttribute(
         "title",
-        "7 by 4 cells, round. Press [ or ] to step through nibs.",
+        "7 by 4 cells, round",
       );
       expect(nib().getByRole("button", { name: "6 by 4 cells, square" })).toHaveAttribute(
         "title",
-        "6 by 4 cells, square. Press [ or ] to step through nibs.",
+        "6 by 4 cells, square",
       );
     });
 

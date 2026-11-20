@@ -18,7 +18,8 @@ the selection when there is one.
 tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
 rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
-no single-letter shortcuts for tools: a bare letter is always a character.
+no single-key shortcuts for tools or for the brush: a bare key is always
+a character, except Space over a selection, which clears it.
 The painting tools outline the cell under the pointer and show the character
 they would leave there.
 
@@ -113,7 +114,7 @@ cells, so zooming leaves it where it was on the canvas, and a crop carries
 it with the art, both ways.
 
 **Nib** is what the brush, eraser, line and shape outlines draw with: five
-of them, shape and size together, with `[` and `]` to step through them.
+of them, shape and size together.
 One cell, then a two-cell block, a three-cell cross, a seven-by-four disc,
 and a six-by-four block for laying down a wash. Each button draws a mark
 of the nib it sets, so the row reads as a ladder of shapes and sizes, and
@@ -236,8 +237,9 @@ the artwork reads true inside one. Drag inside one to move its contents --
 the cells travel as a preview and stay held when you let go, so a drag
 never plows through what it crosses. While they are held, the arrow keys
 carry them a cell at a time; Enter sets them down, as does anything else
-you do, and Esc puts them back. Delete or Backspace clears what is
-selected. Shift adds, Alt subtracts. The status bar counts the selection
+you do, and Esc puts them back. Delete, Backspace or Space clears what
+is selected. Space clears when it is let go, and not if the mouse was
+pressed while it was held, since holding Space and dragging pans. Shift adds, Alt subtracts. The status bar counts the selection
 as it is dragged out, not only once it is released. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it. To
 mask a layer for longer than that, make a mask.
@@ -282,10 +284,9 @@ ink. A cell painted in it follows Default wherever it goes, and exports
 to ANSI as the terminal's own color. Double-click Default (or press
 Alt+Down on it) to choose which of the sixteen it is. **Transparent**,
 under _Bg_ only, lets the layer below show through. The two chips at the
-top show the brush, with its colors named beside them; _Swap_ (`X`)
+top show the brush, with its colors named beside them; _Swap_
 exchanges them (not while the background is transparent, since a
-foreground cannot be) and _Reset_ (`D`) goes back to Default on
-Transparent. The two letters work whenever the Text tool is not active.
+foreground cannot be) and _Reset_ goes back to Default on Transparent.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
