@@ -19,7 +19,7 @@ tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
 rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for tools or for the brush: a bare key is always
-a character, except Space over a selection, which clears it.
+a character.
 The painting tools outline the cell under the pointer and show the character
 they would leave there.
 
@@ -237,9 +237,8 @@ the artwork reads true inside one. Drag inside one to move its contents --
 the cells travel as a preview and stay held when you let go, so a drag
 never plows through what it crosses. While they are held, the arrow keys
 carry them a cell at a time; Enter sets them down, as does anything else
-you do, and Esc puts them back. Delete, Backspace or Space clears what
-is selected. Space clears when it is let go, and not if the mouse was
-pressed while it was held, since holding Space and dragging pans. Shift adds, Alt subtracts. The status bar counts the selection
+you do, and Esc puts them back. Delete or Backspace clears what is
+selected. Shift adds, Alt subtracts. The status bar counts the selection
 as it is dragged out, not only once it is released. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it. To
 mask a layer for longer than that, make a mask.

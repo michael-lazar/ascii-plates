@@ -6,14 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **No single keys for the brush, and Space clears a selection.** X and
-  D, which swapped and reset the brush colours, and [ and ], which
-  stepped the nib, are gone with the tool letters: a bare key is typed.
-  The Colors panel's Swap and Reset and the nib buttons are how those are
-  done now. Space now clears a selection, as Delete and Backspace already
-  did. It clears when it is let go, not when it is pressed, and not at
-  all if the mouse went down while it was held, since Space held is how
-  the canvas is panned.
+- **No single keys for the brush.** X and D, which swapped and reset the
+  brush colours, and [ and ], which stepped the nib, are gone with the
+  tool letters: a bare key is typed. The Colors panel's Swap and Reset
+  and the nib buttons are how those are done now. Space was tried as a
+  third key for clearing a selection, beside Delete and Backspace, and
+  dropped: it is also the key held to pan, and clearing on its release
+  but not after a pan was more to remember than it saved.
 
 - **No single-letter tool shortcuts.** Every tool had a bare letter, T
   for Text, B for Brush and so on, as other editors have them. They are

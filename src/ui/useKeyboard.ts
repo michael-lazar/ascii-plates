@@ -93,10 +93,6 @@ function jumpCursor(store: EditorStore, key: string): void {
 
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
-    // Set while a Space pressed over a selection is still down and has not
-    // been used to pan; see the Space case below.
-    let spaceClears = false;
-
     const handler = (event: KeyboardEvent) => {
       if (isTextEntry(event.target)) return;
 
@@ -355,17 +351,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           event.preventDefault();
           store.moveCursor(event.shiftKey ? -4 : 4, 0);
           return;
-        case " ":
-          // With cells selected, Space clears them, as Delete and Backspace
-          // do. On release rather than on press, because holding Space and
-          // dragging pans the canvas, and a pan must not take the selection
-          // with it: a press of the mouse while it is held calls it off.
-          if (state.selection && !event.ctrlKey && !event.metaKey && !event.altKey) {
-            event.preventDefault();
-            if (!event.repeat) spaceClears = true;
-            return;
-          }
-          break;
         default:
           break;
       }
@@ -376,22 +361,9 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       store.typeGrapheme(event.key);
     };
 
-    const release = (event: KeyboardEvent) => {
-      if (event.key !== " " || !spaceClears) return;
-      spaceClears = false;
-      if (store.getState().selection) store.deleteSelection();
-    };
-    const pan = () => {
-      spaceClears = false;
-    };
-
     window.addEventListener("keydown", handler);
-    window.addEventListener("keyup", release);
-    window.addEventListener("pointerdown", pan, true);
     return () => {
       window.removeEventListener("keydown", handler);
-      window.removeEventListener("keyup", release);
-      window.removeEventListener("pointerdown", pan, true);
     };
   }, [store, actions]);
 }

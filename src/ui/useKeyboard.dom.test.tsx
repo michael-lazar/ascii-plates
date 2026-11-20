@@ -256,52 +256,7 @@ describe("useKeyboard", () => {
       expect(layerCharAt(4, 1)).toBe("");
     });
 
-    it("clears the selection when Space is let go", () => {
-      const { store } = setup();
-      store.setCursor(1, 1);
-      store.typeText("ABCD");
-      store.selectAll();
-
-      // Not on the press: Space held is the start of a pan.
-      press(" ");
-      expect(layerCharAt(1, 1)).toBe("A");
-
-      fireEvent.keyUp(window, { key: " " });
-      expect(layerCharAt(1, 1)).toBe("");
-      expect(layerCharAt(4, 1)).toBe("");
-    });
-
-    it("leaves the selection alone when Space was held to pan", () => {
-      const { store } = setup();
-      store.setCursor(1, 1);
-      store.typeText("ABCD");
-      store.selectAll();
-
-      press(" ");
-      fireEvent.pointerDown(window, { button: 0 });
-      fireEvent.keyUp(window, { key: " " });
-
-      expect(layerCharAt(1, 1)).toBe("A");
-    });
-
-    it("clears once however long Space is held", () => {
-      const { store } = setup();
-      store.setCursor(1, 1);
-      store.typeText("AB");
-      store.selectAll();
-
-      press(" ");
-      press(" ", { repeat: true });
-      press(" ", { repeat: true });
-      fireEvent.keyUp(window, { key: " " });
-
-      expect(layerCharAt(1, 1)).toBe("");
-      // One edit, so one undo brings it all back.
-      store.undo();
-      expect(layerCharAt(1, 1)).toBe("A");
-    });
-
-    it("still types a space when nothing is selected", () => {
+    it("types a space at the cursor", () => {
       const { store } = setup();
       store.setCursor(1, 1);
 
