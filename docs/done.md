@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The tool cursor is dotted.** The box showing where a tool would land
+  was a solid line; it is now dotted, a pixel on and a pixel off, as the
+  character picker marks the cell under the pointer. The dots are placed
+  by pixel on a fixed checkerboard rather than along each edge, so the
+  pattern runs on unbroken where cells join and turns every corner the
+  same way, and they are filled as one path so a corner shared by two
+  edges is not inverted twice.
+
 - **A thinner ring on the chosen character.** The picker marked the
   chosen cell with a 2px ring and a hovered one with 1px. The chosen ring
   is now 1px too, and hover is told from it by being dotted. Both are

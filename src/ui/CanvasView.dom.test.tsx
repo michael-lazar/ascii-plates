@@ -336,46 +336,37 @@ describe("CanvasView", () => {
 
   describe("the tool cursor", () => {
     /**
-     * Inverted strokes, the last of which is the tool cursor's own.
+     * Inverted fills, the last of which is the tool cursor's own.
      *
-     * The cursor traces the nib's silhouette edge by edge rather than
-     * stroking a rectangle -- a round or cross nib has no rectangle to
-     * stroke -- so one outline is one `stroke` of a whole path.
+     * The cursor is dotted: each dot a pixel square, all of them filled as
+     * one path, so one outline is one `fill`.
      */
     function outlines() {
       return canvasContexts
         .at(-1)!
-        .recordedCalls.filter((call) => call.name === "stroke" && call.mode === "difference");
+        .recordedCalls.filter((call) => call.name === "fill" && call.mode === "difference");
     }
 
-    /** The segments of the cursor's own outline, as [x0, y0, x1, y1]. */
-    function outlineSegments(): number[][] {
+    /** The dots of the cursor's own outline, as the pixel each one fills. */
+    function outlineDots(): Array<[number, number]> {
       const calls = canvasContexts.at(-1)!.recordedCalls;
-      const end = calls.findLastIndex(
-        (call) => call.name === "stroke" && call.mode === "difference",
-      );
+      const end = calls.findLastIndex((call) => call.name === "fill" && call.mode === "difference");
       if (end < 0) return [];
       const start = calls
         .slice(0, end)
         .map((call) => call.name)
         .lastIndexOf("beginPath");
-      const segments: number[][] = [];
-      for (let i = start + 1; i < end; i++) {
-        if (calls[i]!.name !== "lineTo") continue;
-        segments.push([...(calls[i - 1]!.args as number[]), ...(calls[i]!.args as number[])]);
-      }
-      return segments;
+      return calls
+        .slice(start + 1, end)
+        .filter((call) => call.name === "moveTo")
+        .map((call) => call.args as [number, number]);
     }
 
-    /**
-     * The box the cursor's outline encloses, measured between its lines:
-     * the uprights give the sides and the rules the top and bottom. Not
-     * from the runs' ends, which reach past the line to the cell's edge.
-     */
+    /** The pixels the outline runs along: its outermost dots on each side. */
     function outlineBox() {
-      const segments = outlineSegments();
-      const xs = segments.filter((s) => s[0] === s[2]).map((s) => s[0]!);
-      const ys = segments.filter((s) => s[1] === s[3]).map((s) => s[1]!);
+      const dots = outlineDots();
+      const xs = dots.map(([x]) => x);
+      const ys = dots.map(([, y]) => y);
       const left = Math.min(...xs);
       const top = Math.min(...ys);
       return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
@@ -389,13 +380,17 @@ describe("CanvasView", () => {
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
       const box = outlineBox();
-      expect(box.left).toBeCloseTo(4 * CELL_WIDTH + 0.5, 0);
-      expect(box.top).toBeCloseTo(2 * CELL_HEIGHT + 0.5, 0);
-      // One cell is four edges, and no more: a square nib has no notches.
-      expect(outlineSegments()).toHaveLength(4);
+      expect(box.left).toBe(Math.round(4 * CELL_WIDTH));
+      expect(box.top).toBe(Math.round(2 * CELL_HEIGHT));
+      // One cell is four edges, and no more: every dot is on one of them.
+      for (const [x, y] of outlineDots()) {
+        const onSide = x === box.left || x === box.left + box.width;
+        const onRule = y === box.top || y === box.top + box.height;
+        expect(onSide || onRule).toBe(true);
+      }
     });
 
-    it("runs each edge to the cells' pixel edges, so joins leave no dent", () => {
+    it("dots every other pixel, unbroken across the joins between cells", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
@@ -403,18 +398,17 @@ describe("CanvasView", () => {
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      // The top edge is three runs, one per cell, and each starts on the
-      // whole pixel the last one ended on. A run stopped half a pixel short
-      // left the pixels at the join half covered, a dent in the line.
-      const rules = outlineSegments().filter((s) => s[1] === s[3]);
-      const topY = Math.min(...rules.map((s) => s[1]!));
-      const top = rules.filter((s) => s[1] === topY).sort((a, b) => a[0]! - b[0]!);
-      expect(top).toHaveLength(3);
-      for (let i = 1; i < top.length; i++) expect(top[i]![0]).toBe(top[i - 1]![2]);
-      for (const run of top) {
-        expect(Number.isInteger(run[0])).toBe(true);
-        expect(Number.isInteger(run[2])).toBe(true);
-      }
+      // The top edge runs across three cells. The dots are placed by
+      // pixel rather than by cell, so where one cell ends and the next
+      // begins the pattern carries on rather than doubling up or gapping.
+      const box = outlineBox();
+      const top = outlineDots()
+        .filter(([, y]) => y === box.top)
+        .map(([x]) => x)
+        .sort((a, b) => a - b);
+      for (let i = 1; i < top.length; i++) expect(top[i]! - top[i - 1]!).toBe(2);
+      expect(top[0]!).toBeLessThanOrEqual(box.left + 1);
+      expect(top.at(-1)!).toBeGreaterThanOrEqual(box.left + box.width - 1);
     });
 
     it("draws the box as the inverse of whatever is under it", () => {
@@ -443,9 +437,9 @@ describe("CanvasView", () => {
 
       const box = outlineBox();
       // Three cells across and three down, starting one cell up and left.
-      // The box is drawn a pixel inside so the stroke lands on the edge.
-      expect(box.left).toBeCloseTo(3 * CELL_WIDTH + 0.5, 0);
-      expect(box.top).toBeCloseTo(1 * CELL_HEIGHT + 0.5, 0);
+      // The dots run along the pixel just inside the cells' edges.
+      expect(box.left).toBe(Math.round(3 * CELL_WIDTH));
+      expect(box.top).toBe(Math.round(1 * CELL_HEIGHT));
       expect(box.width).toBe(Math.round(3 * CELL_WIDTH) - 1);
       expect(box.height).toBe(Math.round(3 * CELL_HEIGHT) - 1);
     });
@@ -458,10 +452,14 @@ describe("CanvasView", () => {
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      // A plus has twelve sides where the block it is cut from has four,
-      // and it still reaches the full three cells each way.
-      expect(outlineSegments()).toHaveLength(12);
+      // A plus reaches the full three cells each way, but its top edge is
+      // only the middle cell's: the block's corners are cut away.
       const box = outlineBox();
+      const top = outlineDots().filter(([, y]) => y === box.top);
+      for (const [x] of top) {
+        expect(x).toBeGreaterThanOrEqual(Math.round(4 * CELL_WIDTH));
+        expect(x).toBeLessThan(Math.round(5 * CELL_WIDTH));
+      }
       expect(box.width).toBe(Math.round(3 * CELL_WIDTH) - 1);
       expect(box.height).toBe(Math.round(3 * CELL_HEIGHT) - 1);
     });

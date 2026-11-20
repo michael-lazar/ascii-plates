@@ -438,44 +438,46 @@ export function drawToolCursor(
     }
   }
 
+  // Dotted, a pixel on and a pixel off, as the character picker marks the
+  // cell under the pointer. Each dot is placed by its own position on a
+  // fixed checkerboard rather than by how far along an edge it is, so the
+  // pattern runs on unbroken where one cell's edge meets the next and
+  // turns every corner the same way. The dots are filled as one path: two
+  // edges sharing a corner dot would otherwise invert it twice, and an
+  // inverse drawn twice is no mark at all.
+  const dots = new Set<string>();
+  const across = (y: number, from: number, to: number) => {
+    for (let px = from; px < to; px++) if (((px + y) & 1) === 0) dots.add(`${px},${y}`);
+  };
+  const down = (x: number, from: number, to: number) => {
+    for (let py = from; py < to; py++) if (((x + py) & 1) === 0) dots.add(`${x},${py}`);
+  };
+  for (const key of marked) {
+    const [x, y] = key.split(",").map(Number) as [number, number];
+    const box = cellBox({ x: cursor.x + x, y: cursor.y + y }, metrics, viewport);
+    // The cell's edges on whole pixels, and the line the pixel just
+    // inside each, so it sits within the cell.
+    const x0 = Math.round(box.x);
+    const y0 = Math.round(box.y);
+    const x1 = Math.round(box.x + box.w);
+    const y1 = Math.round(box.y + box.h);
+    if (!marked.has(`${x},${y - 1}`)) across(y0, x0, x1);
+    if (!marked.has(`${x},${y + 1}`)) across(y1 - 1, x0, x1);
+    if (!marked.has(`${x - 1},${y}`)) down(x0, y0, y1);
+    if (!marked.has(`${x + 1},${y}`)) down(x1 - 1, y0, y1);
+  }
+
   inverted(ctx, () => {
     ctx.beginPath();
-    for (const key of marked) {
-      const [x, y] = key.split(",").map(Number) as [number, number];
-      const box = cellBox({ x: cursor.x + x, y: cursor.y + y }, metrics, viewport);
-      // The cell's edges on whole pixels, and the line a half pixel in
-      // from each, so it is one crisp pixel inside the cell.
-      const x0 = Math.round(box.x);
-      const y0 = Math.round(box.y);
-      const x1 = Math.round(box.x + box.w);
-      const y1 = Math.round(box.y + box.h);
-      const left = x0 + 0.5;
-      const top = y0 + 0.5;
-      const right = x1 - 0.5;
-      const bottom = y1 - 0.5;
-
-      // Each run reaches the cell's pixel edges, not the line's centres
-      // a half pixel short of them. Stopped short, two cells side by side
-      // left the pixels where they meet half covered, and a dent showed in
-      // the outline at every join.
-      if (!marked.has(`${x},${y - 1}`)) {
-        ctx.moveTo(x0, top);
-        ctx.lineTo(x1, top);
-      }
-      if (!marked.has(`${x},${y + 1}`)) {
-        ctx.moveTo(x0, bottom);
-        ctx.lineTo(x1, bottom);
-      }
-      if (!marked.has(`${x - 1},${y}`)) {
-        ctx.moveTo(left, y0);
-        ctx.lineTo(left, y1);
-      }
-      if (!marked.has(`${x + 1},${y}`)) {
-        ctx.moveTo(right, y0);
-        ctx.lineTo(right, y1);
-      }
+    for (const key of dots) {
+      const [px, py] = key.split(",").map(Number) as [number, number];
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + 1, py);
+      ctx.lineTo(px + 1, py + 1);
+      ctx.lineTo(px, py + 1);
+      ctx.closePath();
     }
-    ctx.stroke();
+    ctx.fill();
   });
 
   ctx.restore();
