@@ -20,6 +20,21 @@ renderer — it draws through a narrow `Canvas2D` interface, which is what lets
 the same code serve the screen and the PNG export, and lets the tests record
 draw calls without a browser.
 
+## Running it
+
+```sh
+npm run electron:dev     # the desktop app, reloading as you edit
+npm run electron:start   # the desktop app, built once, as it ships
+npm run dev              # the web build, in the browser
+```
+
+`electron:dev` serves the renderer from Vite, so an edit under `src/`
+reaches the open window as soon as it is saved: hot-swapped where React
+can keep the component's state, reloaded where it cannot. An edit under
+`electron/` rebuilds the main and preload processes and restarts the app,
+since those cannot be swapped under it. Quitting the app stops the server.
+Only one copy of the app runs at a time, so quit any other first.
+
 ## Cached data
 
 What the app works out from the machine by itself and keeps between

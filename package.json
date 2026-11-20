@@ -42,7 +42,7 @@
     "generate:icon": "node scripts/generate-icon.mjs",
     "bench:lookup": "node scripts/lookup-bench/run.ts",
     "bench:lookup-frames": "node scripts/lookup-bench/frames.ts",
-    "electron:dev": "npm run build:electron && VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "electron:dev": "node scripts/dev.ts",
     "electron:start": "npm run build && npm run build:electron && electron .",
     "package": "npm run build:all && electron-builder --publish never",
     "package:mac": "npm run build:all && electron-builder --mac --publish never",
