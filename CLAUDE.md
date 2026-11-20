@@ -13,7 +13,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build
-- visualize different arrangements of top bar / side bars.
 
 ## Parked Issues
 
