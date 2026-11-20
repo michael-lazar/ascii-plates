@@ -613,7 +613,7 @@ body {
 .tool-options-select {
   height: var(--control-height);
   min-height: 0;
-  padding: 0 18px 0 2px;
+  padding: 0 18px 0 4px;
 }
 
 /* Wide enough for the widest level, 1200%, so it never changes width. */
