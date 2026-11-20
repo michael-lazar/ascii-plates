@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **No single-letter tool shortcuts.** Every tool had a bare letter, T
+  for Text, B for Brush and so on, as other editors have them. They are
+  gone: outside the Text tool a bare letter is now typed at the cursor
+  like any other. Ctrl/Cmd+1 to 8 still pick the first eight tools; the
+  rest, select through pan, are picked from the tool column. X and D,
+  which swap and reset the colours, and [ and ], which step the nib,
+  stay, since they are not tools.
+
 - **A dotted outline for the text cursor.** A fourth Text Cursor style,
   under View and in Settings: a steady dotted outline round the cell,
   drawn the way the tool cursor's is, in the colour the other cursor

@@ -50,8 +50,6 @@ export type ToolId =
 export interface ToolDef {
   id: ToolId;
   name: string;
-  /** Single-key shortcut, shown in the tool's tooltip. */
-  key: string;
   hint: string;
 }
 
@@ -60,13 +58,12 @@ export interface ToolDef {
  *
  * Only the first eight get a Ctrl+digit accelerator (see NUMBERED_TOOLS),
  * so the order decides which ones have a number: the tools a drawing
- * session lives in. The rest keep their letter.
+ * session lives in. The rest are picked from the tool column.
  *
- * The letters are the ones other editors have taught: M for the marquee,
- * S for Photoshop's Clone Stamp, P for the pen every vector program has,
- * which is what the Spline tool is; R, O and L as Figma has them. X and D
- * are not tools but are taken all the same, for swapping and resetting
- * the brush colours (see useKeyboard).
+ * There are no single-letter shortcuts for tools. They used to be the
+ * letters other editors teach, but a bare letter pressed while a drawing
+ * tool was in hand changed tools when the hand meant to type it, and the
+ * Text tool had to switch every one of them off anyway.
  *
  * The hints are the only place most gestures are written down, since the
  * keyboard shortcuts sheet went. These still work but no hint names them:
@@ -89,56 +86,56 @@ export interface ToolDef {
  *   cancels a drag, resets a crop, or else deselects.
  */
 export const TOOLS: readonly ToolDef[] = [
-  { id: "type", name: "Text", key: "t", hint: "Click a cell to place the cursor, then type" },
-  { id: "brush", name: "Brush", key: "b", hint: "Drag to paint. Right-drag to erase." },
+  { id: "type", name: "Text", hint: "Click a cell to place the cursor, then type" },
+  { id: "brush", name: "Brush", hint: "Drag to paint. Right-drag to erase." },
   {
     id: "line",
     name: "Line",
-    key: "l",
+
     hint: "Drag to draw a straight line. Right-drag to erase along it.",
   },
-  { id: "box", name: "Box", key: "r", hint: "Drag to draw a box. Hold Shift for a square." },
+  { id: "box", name: "Box", hint: "Drag to draw a box. Hold Shift for a square." },
   {
     id: "ellipse",
     name: "Ellipse",
-    key: "o",
+
     hint: "Drag from the center to draw an ellipse. Hold Shift for a circle.",
   },
-  { id: "fill", name: "Fill", key: "g", hint: "Click to fill an area of matching cells" },
-  { id: "erase", name: "Erase", key: "e", hint: "Drag to erase cells" },
-  { id: "stamp", name: "Stamp", key: "s", hint: "Click to stamp what you last copied" },
+  { id: "fill", name: "Fill", hint: "Click to fill an area of matching cells" },
+  { id: "erase", name: "Erase", hint: "Drag to erase cells" },
+  { id: "stamp", name: "Stamp", hint: "Click to stamp what you last copied" },
   {
     id: "select",
     name: "Select",
-    key: "m",
+
     hint: "Drag to select an area. Drag inside the selection to move it.",
   },
-  { id: "lasso", name: "Lasso", key: "q", hint: "Drag around an area to select it" },
+  { id: "lasso", name: "Lasso", hint: "Drag around an area to select it" },
   {
     id: "dropper",
     name: "Dropper",
-    key: "i",
+
     hint: "Click a cell to pick up its character and colors",
   },
   {
     id: "spline",
     name: "Spline",
-    key: "p",
+
     hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
   {
     id: "reference",
     name: "Reference",
-    key: "k",
+
     hint: "Drag to move the image. Drag a handle to resize it, or Shift-drag a corner to keep its proportions.",
   },
   {
     id: "crop",
     name: "Crop",
-    key: "c",
+
     hint: "Drag the edges of the crop area, then press Enter to crop",
   },
-  { id: "pan", name: "Pan", key: "h", hint: "Drag to move the view" },
+  { id: "pan", name: "Pan", hint: "Drag to move the view" },
 ];
 
 /**
@@ -325,8 +322,8 @@ export interface StyleDef {
 /**
  * The six switches between the tools and the view toggles.
  *
- * Each is on a modifier, never a bare letter: B is the Brush and I the
- * Dropper. Strikethrough has no letter of its own in any editor, so it
+ * Each is on a modifier, never a bare letter, so that a bare letter is
+ * always a character. Strikethrough has no letter of its own in any editor, so it
  * takes the one Pages and Google Docs give it. Blink is Bold's letter
  * with Shift. Reverse is on R. It was on V, for reverse video, but Shift
  * and V is a paste of some kind everywhere else -- paste and match style,

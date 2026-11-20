@@ -517,27 +517,6 @@ describe("useKeyboard", () => {
       expect(store.getState().viewRequest).toMatchObject({ kind: "fit", id: before + 1 });
     });
 
-    it("picks a tool with a bare letter outside the Type tool", () => {
-      const { store } = setup();
-      store.setTool("brush");
-
-      press("e");
-
-      expect(store.getState().tool).toBe("erase");
-    });
-
-    it("picks the marquee, the stamp and the pen by their usual letters", () => {
-      const { store } = setup();
-      store.setTool("brush");
-
-      press("m");
-      expect(store.getState().tool).toBe("select");
-      press("s");
-      expect(store.getState().tool).toBe("stamp");
-      press("p");
-      expect(store.getState().tool).toBe("spline");
-    });
-
     it("swaps the colours on X and resets them on D", () => {
       const { store } = setup();
       store.setTool("brush");
@@ -582,15 +561,18 @@ describe("useKeyboard", () => {
       expect(layerCharAt(0, 0)).toBe("e");
     });
 
-    it("types a letter that is not a tool key even outside the Type tool", () => {
+    it("types a bare letter outside the Type tool rather than picking a tool", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setCursor(0, 0);
 
-      press("z");
+      // E was the Erase tool's letter, and H the Pan's.
+      press("e");
+      press("h");
 
       expect(store.getState().tool).toBe("brush");
-      expect(layerCharAt(0, 0)).toBe("z");
+      expect(layerCharAt(0, 0)).toBe("e");
+      expect(layerCharAt(1, 0)).toBe("h");
     });
   });
 

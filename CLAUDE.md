@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Do a sweep over the web build
+- Do a sweep over the web build.
 
 ## Parked Issues
 

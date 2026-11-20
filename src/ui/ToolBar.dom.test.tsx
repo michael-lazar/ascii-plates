@@ -203,7 +203,7 @@ describe("ToolBar", () => {
     const { store, user } = renderUI(<ToolBar />);
 
     for (const tool of TOOLS) {
-      const button = screen.getByTitle(new RegExp(`^${tool.name} \\(`));
+      const button = screen.getByTitle(new RegExp(`^${tool.name}( \\(| —)`));
       await user.click(button);
       expect(store.getState().tool).toBe(tool.id);
       expect(button).toHaveAttribute("aria-pressed", "true");
@@ -213,20 +213,21 @@ describe("ToolBar", () => {
   it("names the shortcut and the hint in each tooltip", () => {
     renderUI(<ToolBar />);
     TOOLS.forEach((tool, index) => {
-      const title = screen.getByTitle(new RegExp(`^${tool.name} \\(`)).getAttribute("title") ?? "";
-      expect(title).toContain(tool.key.toUpperCase());
+      const title =
+        screen.getByTitle(new RegExp(`^${tool.name}( \\(| —)`)).getAttribute("title") ?? "";
       expect(title).toContain(tool.hint);
       // Only the first few have a number; Ctrl+9 is Fit to Window.
-      if (index < NUMBERED_TOOLS) expect(title).toContain(`Ctrl+${index + 1}`);
-      else expect(title).not.toContain("Ctrl+");
+      if (index < NUMBERED_TOOLS) expect(title).toContain(`(Ctrl+${index + 1})`);
+      else expect(title).toBe(`${tool.name} — ${tool.hint}`);
     });
   });
 
-  it("offers a pan tool that does not claim an unreachable number", () => {
+  it("offers a pan tool that claims no shortcut at all", () => {
     renderUI(<ToolBar />);
 
-    const pan = screen.getByTitle(/^Pan \(/);
-    expect(pan.getAttribute("title")).toContain("H");
-    expect(pan.getAttribute("title")).not.toContain("Ctrl+10");
+    // No number, since Ctrl+10 cannot be typed, and no letter, since the
+    // tools have none.
+    const pan = screen.getByTitle(/^Pan —/);
+    expect(pan.getAttribute("title")).not.toContain("(");
   });
 });

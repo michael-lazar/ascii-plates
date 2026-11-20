@@ -33,11 +33,8 @@ const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }
  * without one must not advertise one.
  */
 function accelHint(def: ToolDef, index: number): string {
-  const keys =
-    index < NUMBERED_TOOLS
-      ? `${def.key.toUpperCase()} or ${ACCEL}+${index + 1}`
-      : def.key.toUpperCase();
-  return `${def.name} (${keys}) — ${def.hint}`;
+  if (index >= NUMBERED_TOOLS) return `${def.name} — ${def.hint}`;
+  return `${def.name} (${ACCEL}+${index + 1}) — ${def.hint}`;
 }
 
 /** The tooltip for a style switch, with its accelerator. */

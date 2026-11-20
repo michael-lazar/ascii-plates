@@ -358,10 +358,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
       if (!isTypedCharacter(event)) return;
 
-      // A bare letter also picks a tool, the brackets step the nib, and X
-      // and D swap and reset the colours as they do in every paint program
-      // -- but only while a non-typing tool is active: once the Type tool
-      // is in use every key is a character, brackets included.
+      // The brackets step the nib, and X and D swap and reset the colours
+      // as they do in every paint program -- but only while a non-typing
+      // tool is active: once the Type tool is in use every key is a
+      // character, brackets included. Any other letter is typed.
       if (state.tool !== "type") {
         if (event.key === "[" || event.key === "]") {
           event.preventDefault();
@@ -381,12 +381,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         if (letter === "d") {
           event.preventDefault();
           store.resetBrushColors();
-          return;
-        }
-        const tool = TOOLS.find((t) => t.key === event.key.toLowerCase());
-        if (tool) {
-          event.preventDefault();
-          store.setTool(tool.id);
           return;
         }
       }

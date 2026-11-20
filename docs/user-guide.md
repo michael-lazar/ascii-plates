@@ -14,15 +14,13 @@ go to the start of the first row and the end of the last. Tab and
 Shift+Tab step four columns. Backspace erases and steps back, or clears
 the selection when there is one.
 
-**Tools** — `T` text, `B` brush, `L` line, `R` box, `O` ellipse, `G` fill,
-`E` erase, `S` stamp, `M` select, `Q` lasso, `I` dropper, `P` spline,
-`K` reference, `C` crop, `H` pan.
+**Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
+tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
+rest are picked from the column. Only the first eight have a number —
+`9` is Fit to Window and `0` Actual Size, as in the View menu. There are
+no single-letter shortcuts for tools: a bare letter is always a character.
 The painting tools outline the cell under the pointer and show the character
-they would leave there. Single letters work whenever the Text tool is not
-active; `Ctrl`/`Cmd` + `1`–`8` always works, because with the Text tool
-every key is a character. Only the first eight have a number — `9` is Fit
-to Window and `0` Actual Size, as in the View menu — so the order puts the
-drawing tools first and leaves the rest on their letters.
+they would leave there.
 
 The Text tool's cursor is chosen under _View > Text Cursor_, or on the
 General tab of Settings: a blinking
