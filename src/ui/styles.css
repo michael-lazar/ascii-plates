@@ -343,8 +343,8 @@ body {
  * The bar spans the tools and the canvas, and borrows their columns as a
  * subgrid, so its line of controls ends over the canvas's right edge
  * whatever width the tool column comes to. The panel column runs up past
- * it to the top of the window, as in Photoshop, rather than sitting under
- * a bar that has nothing over it.
+ * it to the top of the window rather than sitting under a stretch of bar
+ * with nothing on it.
  */
 .tool-options {
   grid-area: options;
@@ -439,6 +439,10 @@ body {
 /*
  * The line of controls, across the tool column and the canvas. When the
  * window is too narrow for it, the bar clips it at the panel column.
+ *
+ * Wider on the right: the left inset lines the tool's name up over the
+ * tool buttons, but the commands at the other end stop against the panel
+ * column's bevel, and at the same 4px they looked jammed into it.
  */
 .tool-options-line {
   grid-column: 1 / -1;
@@ -446,7 +450,7 @@ body {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 1px 4px;
+  padding: 1px 8px 1px 4px;
 }
 
 /*

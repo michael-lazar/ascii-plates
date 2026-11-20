@@ -18,7 +18,10 @@ pending, so nothing here needs reading before picking something up.
 - **The panels run the window's full height.** The options bar spanned
   the whole window, panels included, with nothing on it over the panel
   column. Now it spans the tools and the canvas, and the panel column
-  starts at the top of the window, as Photoshop has it. In the browser the
+  starts at the top of the window. This goes against Photoshop, Affinity
+  and Krita, which run the bar over the panels and which the earlier
+  layout followed; it is closer to Figma's, and trades the one top edge
+  everything shared for the panels' extra height. In the browser the
   menu bar still runs across the top, over everything. A tool's options
   that overflow a narrow window clip at the panels rather than running on
   over them.

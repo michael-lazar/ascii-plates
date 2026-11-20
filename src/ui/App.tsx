@@ -190,9 +190,10 @@ export function App(): React.ReactElement {
 
       {/*
        * The options bar runs across the tools and the canvas, and the
-       * panel column runs the window's full height beside it, the way
-       * Photoshop lays it out. The tool the bar names sits at its far
-       * left, just above the tools.
+       * panel column runs the window's full height beside it. Photoshop,
+       * Affinity and Krita run the bar over the panels instead; this gives
+       * the panels the height, as Figma does. The tool the bar names sits
+       * at its far left, just above the tools.
        */}
       <div className="workspace">
         <ToolOptions />
