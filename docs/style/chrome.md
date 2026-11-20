@@ -66,10 +66,10 @@ stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face, so it reads
 apart from one being clicked.
 
-The buttons at the end of a title bar are small raised buttons, 16 by 14,
-set inside the bar 2px from its end and from each other, and sink while
-pressed. Flat, they read as part of the grip. A button that opens a menu
-stays sunk while the menu is open.
+The buttons at the end of a title bar are flat at rest, ruled off from the
+grip by an upright etched groove, and take a thin sunken bevel while
+pressed, drawn as shadows so they keep their size. A button that opens a
+menu stays sunk while the menu is open.
 
 The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it. The options bar's _Apply_ for a
@@ -104,14 +104,14 @@ button for a command.
 
 ## Windows
 
-A window is a raised frame, a grey title bar 19px tall with a small raised
-close or dock button at its end, and `--drop-shadow`, the hard offset shadow that
+A window is a raised frame, a grey title bar 19px tall with a flat close or
+dock button at its end, and `--drop-shadow`, the hard offset shadow that
 says it is above the rest. The title bar is itself raised, a strip lit
 along the top and shaded along the bottom.
 
 A dialog's title bar is different: `--highlight` navy, 18px tall, its
 title in white at body size and in the case it is written, and its close
-the same small raised button every title bar has.
+a small raised button, 16 by 14, at the end of the bar.
 
 A title bar that can be dragged carries a grip after its name: raised
 ridges, a light line over a shadow one, three of them, the same docked or
