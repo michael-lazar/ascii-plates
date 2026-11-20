@@ -2319,7 +2319,9 @@ input.color-number {
 
 /*
  * Hover and the chosen cell are marked with a ring rather than a fill,
- * which would paint over the colours the grid is there to show.
+ * which would paint over the colours the grid is there to show. Both are
+ * a pixel wide: hover dotted, the chosen cell solid. A 2px ring for the
+ * chosen one was heavier than a 19px cell needs.
  *
  * The ring is the inverse of whatever it is drawn over: white differenced
  * against the backdrop, which is 255 minus it. One ring that cannot be
@@ -2333,13 +2335,14 @@ input.color-number {
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 1px #ffffff;
+  outline: 1px dotted #ffffff;
+  outline-offset: -1px;
   mix-blend-mode: difference;
   pointer-events: none;
 }
 
 /*
- * The chosen one is the same ring, drawn heavier -- and nothing else.
+ * The chosen one is the same ring, drawn solid -- and nothing else.
  *
  * A pressed button takes the chrome's sunken bevel, a dark inset along
  * two sides and a light one along the other two. On a 19px cell in a grid
@@ -2354,7 +2357,7 @@ input.color-number {
 }
 
 .char-cell[aria-pressed="true"]::after {
-  box-shadow: inset 0 0 0 2px #ffffff;
+  outline-style: solid;
 }
 
 /* --- hotkey bar -------------------------------------------------------- */

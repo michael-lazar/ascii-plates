@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A thinner ring on the chosen character.** The picker marked the
+  chosen cell with a 2px ring and a hovered one with 1px. The chosen ring
+  is now 1px too, and hover is told from it by being dotted. Both are
+  still the inverse of what is under them.
+
 - **Title bar buttons are ruled off from the grip.** Float, dock, close
   and the preview's menu were flat until pressed, straight after the
   grip's ridges, and read as more of the grip than as buttons. Six
