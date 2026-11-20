@@ -4,8 +4,8 @@
  *
  * Two tabs, as a property sheet of the period has them. New Documents
  * holds what a new plate starts with: the fields a .plate file saves for
- * the sheet itself, laid out as the Document panel lays them out, under
- * the same names and tooltips. Changing them never touches a document
+ * the sheet itself, laid out as the Document and Frame panels lay them
+ * out, under the same names and tooltips. Changing them never touches a document
  * already open. General holds the few settings that are the app's own
  * and reach every window at once.
  *
@@ -267,7 +267,7 @@ interface NewDocumentsTabProps {
   updateFrame: (patch: Partial<NewDocumentDefaults["frame"]>) => void;
 }
 
-/** The Document panel's groups, for a document not made yet. */
+/** The Document and Frame panels' groups, for a document not made yet. */
 function NewDocumentsTab({
   defaults,
   monospaceFamily,

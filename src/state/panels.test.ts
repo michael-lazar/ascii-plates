@@ -44,11 +44,18 @@ describe("reorder", () => {
       "document",
       "characters",
       "layers",
+      "frame",
     ]);
   });
 
   it("drops a panel to the foot of the column", () => {
-    expect(reorder(order, "colors", null)).toEqual(["characters", "layers", "document", "colors"]);
+    expect(reorder(order, "colors", null)).toEqual([
+      "characters",
+      "layers",
+      "document",
+      "frame",
+      "colors",
+    ]);
   });
 
   it("leaves the order alone when a panel is put back above its successor", () => {
@@ -61,7 +68,12 @@ describe("reorder", () => {
 
   it("falls back to the foot when the panel to go above is not there", () => {
     const without = order.filter((id) => id !== "document");
-    expect(reorder(without, "colors", "document")).toEqual(["characters", "layers", "colors"]);
+    expect(reorder(without, "colors", "document")).toEqual([
+      "characters",
+      "layers",
+      "frame",
+      "colors",
+    ]);
   });
 
   it("does not disturb the order it was given", () => {

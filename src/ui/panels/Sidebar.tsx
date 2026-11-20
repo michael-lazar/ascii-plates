@@ -18,6 +18,7 @@ import { useEditor } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
+import { FramePanel } from "@/ui/panels/FramePanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 import { DOCK_TARGET_ATTR } from "@/ui/panels/Panel";
 
@@ -26,6 +27,7 @@ const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   characters: CharacterPanel,
   layers: LayerPanel,
   document: DocumentPanel,
+  frame: FramePanel,
 };
 
 export function Sidebar(): React.ReactElement {

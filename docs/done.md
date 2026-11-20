@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Frame has a panel of its own.** The Document panel held the size,
+  the font and the frame, which made it the longest panel in the column
+  and put the frame's switch at the bottom of it. The frame is now its
+  own panel, under Document, so it can be folded, floated or moved
+  separately. With the panel's title saying Frame, the group box round
+  it went, and its settings sit straight in the panel. The Document menu
+  still holds Use Frame and Mask the Frame: the frame is still the
+  document's.
+
 - **The panels run the window's full height.** The options bar spanned
   the whole window, panels included, with nothing on it over the panel
   column. Now it spans the tools and the canvas, and the panel column

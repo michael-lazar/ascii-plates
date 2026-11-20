@@ -411,7 +411,7 @@ export interface Point {
  * part of the plate, its three switches went to the foot of the tool
  * column, and its zoom field went altogether.
  */
-export const PANEL_IDS = ["colors", "characters", "layers", "document"] as const;
+export const PANEL_IDS = ["colors", "characters", "layers", "document", "frame"] as const;
 
 export type PanelId = (typeof PANEL_IDS)[number];
 

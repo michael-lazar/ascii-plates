@@ -209,7 +209,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     },
     {
       // Named for the panel it pairs with: what is in here is what is in
-      // there, the whole sheet.
+      // there and in the Frame panel, the whole sheet.
       name: "Document",
       items: [
         { label: "Canvas Size…", run: actions.showCanvasSize },
@@ -222,7 +222,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
-        // The Frame group's two switches, worded as the panel has them.
+        // The Frame panel's two switches, worded as the panel has them.
         {
           label: "Use Frame",
           checked: plate.frame.enabled,

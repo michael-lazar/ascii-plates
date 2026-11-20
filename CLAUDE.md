@@ -13,7 +13,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build
-- split "frame" from "document" on the right options bar
 - add visual separation to the buttons on the right of the window title bars
 
 ## Parked Issues

@@ -92,7 +92,7 @@ describe("Panel", () => {
     await user.click(screen.getByRole("button", { name: "Float Characters" }));
 
     expect(panel("characters")).toHaveClass("panel-floating");
-    expect(column()).toEqual(["colors", "layers", "document"]);
+    expect(column()).toEqual(["colors", "layers", "document", "frame"]);
   });
 
   it("puts a panel back in its own place in the column", async () => {
@@ -102,7 +102,7 @@ describe("Panel", () => {
     await user.click(screen.getByRole("button", { name: "Dock Characters" }));
 
     expect(panel("characters")).not.toHaveClass("panel-floating");
-    expect(column()).toEqual(["colors", "characters", "layers", "document"]);
+    expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 
   it("keeps what is inside a panel working once it is loose", async () => {
@@ -180,13 +180,13 @@ describe("Panel", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
-    // Three left in the column, a hundred tall each: colors, characters,
-    // layers. Twenty into the second is above its middle.
+    // Four left in the column, a hundred tall each: colors, characters,
+    // layers, frame. Twenty into the second is above its middle.
     layOutColumn();
 
     dragFrom(grip("document"), [110, 110], [760, 120]);
 
-    expect(column()).toEqual(["colors", "document", "characters", "layers"]);
+    expect(column()).toEqual(["colors", "document", "characters", "layers", "frame"]);
   });
 
   it("drops a panel in below the one it was let go over", () => {
@@ -198,7 +198,7 @@ describe("Panel", () => {
     // Eighty into the second panel is past its middle, so it goes under it.
     dragFrom(grip("document"), [110, 110], [760, 180]);
 
-    expect(column()).toEqual(["colors", "characters", "document", "layers"]);
+    expect(column()).toEqual(["colors", "characters", "document", "layers", "frame"]);
   });
 
   it("drops a panel at the foot when it is let go below them all", () => {
@@ -209,7 +209,7 @@ describe("Panel", () => {
 
     dragFrom(grip("colors"), [110, 110], [760, 560]);
 
-    expect(column()).toEqual(["characters", "layers", "document", "colors"]);
+    expect(column()).toEqual(["characters", "layers", "document", "frame", "colors"]);
   });
 
   it("draws the line where the drop would land, and takes it away on release", () => {
@@ -226,7 +226,7 @@ describe("Panel", () => {
 
     // Past the last panel: the line goes to the foot of the column.
     fireEvent.pointerMove(document, { clientX: 760, clientY: 560 });
-    expect(mark()?.style.top).toBe("298px");
+    expect(mark()?.style.top).toBe("398px");
 
     // Off the column altogether: no line at all.
     fireEvent.pointerMove(document, { clientX: 300, clientY: 300 });
@@ -305,7 +305,8 @@ describe("Panel", () => {
       "document",
       "characters",
       "layers",
+      "frame",
     ]);
-    expect(reloaded().panelOrder).toEqual(["colors", "characters", "layers", "document"]);
+    expect(reloaded().panelOrder).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 });
