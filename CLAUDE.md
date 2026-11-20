@@ -13,6 +13,10 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build
+- The percent input for zoom in the pan toolbar
+- Extend the right options bar up to the top of the window
+- split "frame" from "document" on the right options bar
+- add visual separation to the buttons on the right of the window title bars
 
 ## Parked Issues
 

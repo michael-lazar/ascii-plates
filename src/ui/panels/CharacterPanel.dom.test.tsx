@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
@@ -612,6 +612,28 @@ describe("CharacterPanel", () => {
         expect(frame.scrollTop).toBe(0);
       });
       expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toBeInTheDocument();
+    });
+
+    it("stays where it is scrolled to when the plate is drawn on", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      await user.selectOptions(screen.getByLabelText("Category"), "emoji");
+      await waitFor(() => {
+        expect(cells().length).toBeGreaterThan(0);
+      });
+
+      const frame = document.querySelector(".char-grid") as HTMLElement;
+      frame.scrollTop = 4000;
+      fireEvent.scroll(frame);
+      const before = store.getState().revision;
+      await act(async () => {
+        store.setCursor(0, 0);
+        store.typeText("x");
+      });
+
+      // Drawing refreshes the list, but it is still the same list.
+      expect(store.getState().revision).toBeGreaterThan(before);
+      expect(frame.scrollTop).toBe(4000);
     });
   });
 

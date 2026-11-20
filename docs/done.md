@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The character picker keeps its place while you draw.** It went back to
+  the top every time the canvas was clicked. Recent and Used change as you
+  draw, so the list is rebuilt after every stroke, and the scroll was reset
+  whenever the list changed. Now it resets only when the list is a
+  different one: another category or another search.
+
 - **A name, a tagline and icons.** The program was
   _『 🎨 Ascii Plates 』_, with the brackets and an artist's palette in
   every name it had, the .app's and the Start menu's included, and an icon

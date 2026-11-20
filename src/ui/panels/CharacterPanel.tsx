@@ -540,10 +540,13 @@ export function CharacterPanel(): React.ReactElement {
 
   // A new list starts at the top. Without this, switching from a long
   // category to a short one leaves the grid scrolled past the end of it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the list is the trigger
+  // Keyed on which list is shown rather than on its contents: drawing on
+  // the canvas refreshes Recent and Used, and that is not a new list.
+  const view = searching ? `search:${deferredQuery}` : categoryId;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the view is the trigger
   useEffect(() => {
     if (frame.ref.current && frame.ref.current.scrollTop !== 0) scrollTo(0);
-  }, [listed, scrollTo]);
+  }, [view, scrollTo]);
 
   const clear = () => {
     setQuery("");
