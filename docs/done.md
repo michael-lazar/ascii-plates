@@ -12,9 +12,8 @@ pending, so nothing here needs reading before picking something up.
   _Layer Mask_ in the View menu, on Cmd+\, washes the cells the active
   layer's mask hides in rubylith red, the colour every editor with masks
   borrows from print. Over the art and the grid, under the selection, and
-  never in an export or the preview. A changed mask shows for a second
-  with the switch off too, so From selection, Invert and turning a mask
-  back on always show what they did. Photoshop's key is a bare
+  never in an export or the preview. A second's flash of the wash
+  whenever the mask changed was tried and dropped. Photoshop's key is a bare
   backslash; here a bare key is typed, so it takes Cmd. Left for later:
   flashing the wash when a stroke runs into a hidden cell. The options
   weighed are in a proposal page shared outside the repo.

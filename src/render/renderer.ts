@@ -117,8 +117,7 @@ export interface RenderScene {
   /**
    * The stencil of the layer being worked on, row-major and the plate's
    * size: the cells holding 0 are the ones it hides, and they take a red
-   * wash. On screen only, and left out unless Show Mask is on or a mask
-   * has just changed.
+   * wash. On screen only, and left out unless Show Mask is on.
    */
   maskWash?: Uint8Array | null;
 }

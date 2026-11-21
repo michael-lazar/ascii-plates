@@ -76,9 +76,6 @@ const ANT_PERIOD = 8;
  */
 const ANT_SPEED = 16;
 
-/** How long a changed mask shows with Show Mask off. */
-const MASK_FLASH_MS = 1000;
-
 export function CanvasView(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
@@ -87,8 +84,6 @@ export function CanvasView(): React.ReactElement {
   const entryRef = useRef<HTMLInputElement>(null);
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
-  /** True for a moment after the active layer's mask changes. */
-  const maskFlashRef = useRef(false);
   const cursorOnRef = useRef(true);
   /** Whether blinking cells are lit, by the shared clock. */
   const blinkLitRef = useRef(true);
@@ -274,7 +269,7 @@ export function CanvasView(): React.ReactElement {
         showCanvasEdge: true,
         backdrop: CHROME.backdrop,
         pixelRatio: ratio,
-        maskWash: prefs.showMask || maskFlashRef.current ? activeMask : null,
+        maskWash: prefs.showMask ? activeMask : null,
         // Hidden means hidden under every tool, its own included -- the
         // tool turns the switch back on when it is picked up.
         reference:
@@ -462,26 +457,6 @@ export function CanvasView(): React.ReactElement {
     drawRulersRef.current = drawRulers;
     draw();
   });
-
-  // Show the mask for a moment whenever it changes, Show Mask or not, so
-  // From selection, Invert and turning a mask back on always show what
-  // they did. A change of layer is not a change of mask.
-  const lastMaskRef = useRef<{ id: string; mask: Uint8Array | null } | null>(null);
-  useEffect(() => {
-    const last = lastMaskRef.current;
-    lastMaskRef.current = { id: layer.id, mask: activeMask };
-    if (!last || last.id !== layer.id || last.mask === activeMask || !activeMask) return;
-    maskFlashRef.current = true;
-    drawRef.current();
-    const timer = setTimeout(() => {
-      maskFlashRef.current = false;
-      drawRef.current();
-    }, MASK_FLASH_MS);
-    return () => {
-      clearTimeout(timer);
-      maskFlashRef.current = false;
-    };
-  }, [layer.id, activeMask]);
 
   // Crawl the selection's marching ants. Only while there is a selection to
   // crawl, and only when they have moved a pixel -- the whole scene redraws
