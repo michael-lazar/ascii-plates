@@ -1339,12 +1339,18 @@ export class EditorStore {
   }
 
   /** Stencil a layer to the current selection. */
+  /**
+   * Mask a layer to the selection, which the mask then takes the place of.
+   * Left behind, the selection was an outline that agreed with the mask
+   * only until the mask was inverted. To Selection brings it back.
+   */
   maskFromSelection(id: LayerId): void {
     const selection = this.state.selection;
     if (!selection) return;
     this.restructure(() =>
       ops.setLayerMask(this.state.history, this.state.plate, id, selection.mask),
     );
+    this.set({ selection: null });
   }
 
   clearLayerMask(id: LayerId): void {

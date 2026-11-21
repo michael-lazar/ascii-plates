@@ -252,7 +252,8 @@ merges it down. Click a layer's row and press Delete (or Backspace) to
 delete it; with the canvas in focus, Delete clears cells as usual.
 
 **Masks** hide part of a layer without erasing anything: make a selection,
-then _From selection_ in the Layers panel. The mask can be inverted,
+then _From selection_ in the Layers panel. The mask takes the
+selection's place, so the selection goes. The mask can be inverted,
 turned off and on, or turned back into a selection with _To selection_.
 
 **The Background** is the last row in the Layers panel, under a divider:

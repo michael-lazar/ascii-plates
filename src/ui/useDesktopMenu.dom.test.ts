@@ -224,9 +224,9 @@ describe("commandMap", () => {
 
       run("maskFromSelection");
       expect(layer().mask).not.toBeNull();
+      expect(store.getState().selection).toBeNull();
       run("invertMask");
       expect(layer().mask![0]).toBe(0);
-      store.clearSelection();
       run("maskToSelection");
       expect(store.getState().selection).not.toBeNull();
       run("clearMask");

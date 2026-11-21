@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **From selection uses the selection up.** Making a mask from the
+  selection now deselects, as Photoshop's does. Left behind, the
+  selection's outline agreed with the mask only until the mask was
+  inverted, and then marked the very cells the mask had hidden. Invert
+  Mask leaves the selection alone, since the two are separate things;
+  To selection brings the mask back as one.
+
 - **Invert Selection.** In the Edit menu, on the Select and Lasso options
   bar beside Deselect, and on Cmd+Shift+I, where Photoshop has it (Cmd+I
   alone is italic). Nothing selected inverts to everything. In a desktop

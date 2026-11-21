@@ -272,7 +272,7 @@ describe("LayerPanel", () => {
 
     const mask = within(screen.getByRole("group", { name: "Mask" }));
     await user.click(mask.getByRole("button", { name: "From selection" }));
-    store.clearSelection();
+    // The mask takes the selection's place.
     expect(store.getState().selection).toBeNull();
 
     await user.click(mask.getByRole("button", { name: "To selection" }));
