@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Status bar messages go at the next press.** _Saved_, _Copied_ and the
+  rest used to stay until something else was said, standing over the
+  tool's hint for as long as that took. Now any click or key press, other
+  than a modifier on its own, lets the message go, caught before the press
+  acts so a press that says something new keeps it. Only undo's messages
+  went on their own before. A paste's instructions, which were a message
+  and would now go at the first drag, are the footer's hint while the
+  paste waits instead. The title bar buttons stay on the right, where the
+  chrome's desktop had them; that is written into the chrome guide.
+
 - **No single keys for the brush.** X and D, which swapped and reset the
   brush colours, and [ and ], which stepped the nib, are gone with the
   tool letters: a bare key is typed. The Colors panel's Swap and Reset

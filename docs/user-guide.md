@@ -224,8 +224,8 @@ out again when next wanted.
 **Undo and Redo** name the step they would take, in the Edit menu --
 _Undo Paint_, _Redo Change theme_ -- and say in the status bar what they
 did (_Undo: Paint_), which matters most for a step nowhere on screen: a
-palette edit, a mask, cells scrolled out of view. The message lasts until
-the next step.
+palette edit, a mask, cells scrolled out of view. Like every status bar
+message, it goes at the next click or key press.
 
 **The status bar** shows the brush: its two colors as chips and its
 character on white. Hover a chip for the color's name and the hex it comes

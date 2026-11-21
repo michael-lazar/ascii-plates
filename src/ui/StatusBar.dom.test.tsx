@@ -5,7 +5,7 @@ import { STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
 import { plateTheme } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
-import { TOOLS } from "@/state/types";
+import { PASTE_HINT, TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { StatusBar } from "@/ui/StatusBar";
 
@@ -31,6 +31,18 @@ function at(x: number, y: number): PointerInfo {
 }
 
 describe("StatusBar", () => {
+  it("says how to place a paste until it is placed", () => {
+    const { store } = renderUI(<StatusBar />);
+    store.selectAll();
+    store.copy();
+
+    store.paste({ x: 0, y: 0 });
+    expect(document.querySelector(".status-message")).toHaveTextContent(PASTE_HINT);
+
+    store.dismissMessage();
+    expect(document.querySelector(".status-message")).toHaveTextContent(PASTE_HINT);
+  });
+
   it("shows the cursor position", () => {
     const { store } = renderUI(<StatusBar />);
     store.setCursor(7, 3);

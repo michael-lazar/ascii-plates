@@ -113,6 +113,10 @@ hint: `Zoom in a step (${ACCEL}+=)`,
 
 ## Status bar messages
 
+A message lasts until the next click or key press, then the tool's hint
+shows again. So a message is never instructions for something still under
+way: those go in a hint, as a paste's do (`PASTE_HINT`).
+
 - **A finished action gets a word or two,** in the past tense where that
   reads naturally: _Copied_, _Saved theme Seaside_, _Exported harbor.png_.
 - **A problem says what failed, then what to do.** _Swatches are full.

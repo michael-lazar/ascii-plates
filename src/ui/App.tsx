@@ -41,6 +41,9 @@ import {
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
+/** Keys that only change what the next key means. */
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
+
 export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
@@ -107,6 +110,23 @@ export function App(): React.ReactElement {
     });
     return () => {
       cancelled = true;
+    };
+  }, [store]);
+
+  // The footer's message answers the last thing done, so the next click or
+  // key press lets it go. Caught on the way down, before whatever the
+  // press does, so a press that says something new is not wiped by it. A
+  // modifier alone is not a press: it is the start of a shortcut.
+  useEffect(() => {
+    const dismiss = () => store.dismissMessage();
+    const onKey = (event: KeyboardEvent) => {
+      if (!MODIFIER_KEYS.has(event.key)) dismiss();
+    };
+    window.addEventListener("pointerdown", dismiss, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", dismiss, true);
+      window.removeEventListener("keydown", onKey, true);
     };
   }, [store]);
 

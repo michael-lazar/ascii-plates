@@ -625,6 +625,17 @@ export class EditorStore {
     this.set({ message });
   }
 
+  /**
+   * Let the footer's message go. A message answers the last thing done, so
+   * it lasts only until the next click or key press, rather than standing
+   * over the tool's hint long after it stopped meaning anything.
+   */
+  dismissMessage(): void {
+    if (!this.state.message) return;
+    this.historyMessage = null;
+    this.set({ message: "" });
+  }
+
   // ------------------------------------------------------------------- tool
 
   /**
@@ -1048,7 +1059,9 @@ export class EditorStore {
     this.set({
       floating: { grid, at: { x: target.x, y: target.y }, base, pasted: true },
       selection: base,
-      message: "Pasted. Drag to position it, then press Enter to place it or Esc to cancel.",
+      // The footer's hint says how to place it, from under whatever was
+      // said last.
+      message: "",
     });
   }
 

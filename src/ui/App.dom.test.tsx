@@ -430,6 +430,22 @@ describe("App", () => {
     });
   });
 
+  it("lets the footer's message go at the next click or key press", async () => {
+    const { store, user } = renderUI(<App />);
+    const footer = () => document.querySelector(".status-message");
+
+    store.setMessage("Copied");
+    await user.keyboard("{Shift>}{/Shift}");
+    expect(footer()).toHaveTextContent("Copied");
+
+    await user.click(screen.getByRole("application", { name: "Canvas" }));
+    expect(store.getState().message).toBe("");
+
+    store.setMessage("Copied");
+    await user.keyboard("a");
+    expect(store.getState().message).toBe("");
+  });
+
   it("types into the plate from the keyboard, end to end", async () => {
     const { store, user } = renderUI(<App />);
     store.setCursor(4, 1);

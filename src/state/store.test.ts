@@ -219,6 +219,15 @@ describe("undo and redo", () => {
 
     expect(store.getState().message).toBe("Copied");
   });
+
+  it("goes with any other message when the message is dismissed", () => {
+    const store = painted();
+    store.undo();
+
+    store.dismissMessage();
+
+    expect(store.getState().message).toBe("");
+  });
 });
 
 describe("the composited plate", () => {

@@ -19,7 +19,7 @@ import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
-import { marqueeIsClick, TOOLS } from "@/state/types";
+import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useEditor } from "@/ui/hooks";
 import { describeStyle, textStyleVars } from "@/ui/textStyle";
@@ -195,6 +195,7 @@ export function StatusBar({
   const layer = activeLayer(plate);
   const point = hover ?? cursor;
   const tool = TOOLS.find((t) => t.id === state.tool);
+  const hint = state.floating?.pasted ? PASTE_HINT : tool?.hint;
   const glyph = useGlyphSeat(brush.char, brush.style);
   const styled = describeStyle(brush.style);
   const charName = useCharacterName(brush.char);
@@ -306,8 +307,8 @@ export function StatusBar({
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%
       </div>
-      <div className="status-cell grow" title={tool?.hint}>
-        <span className="status-message">{message || tool?.hint || ""}</span>
+      <div className="status-cell grow" title={hint}>
+        <span className="status-message">{message || hint || ""}</span>
       </div>
     </div>
   );
