@@ -178,6 +178,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       { label: "Deselect", accelerator: "CmdOrCtrl+D", command: "deselect" },
+      { label: "Invert Selection", accelerator: "CmdOrCtrl+Shift+I", command: "invertSelection" },
       // Settings, at the foot of Edit where Windows and Linux apps keep it.
       // A Mac has it in the application menu instead.
       ...(isMac ? [] : [separator, SETTINGS]),

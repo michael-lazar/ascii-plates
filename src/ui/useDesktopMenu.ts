@@ -287,6 +287,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
       if (!runFieldCommand("selectAll")) store.selectAll();
     },
     deselect: () => store.clearSelection(),
+    invertSelection: () => store.invertSelection(),
     pasteTransparent: () => store.setPasteMode("transparent"),
     pasteOver: () => store.setPasteMode("over"),
     pasteUnder: () => store.setPasteMode("under"),

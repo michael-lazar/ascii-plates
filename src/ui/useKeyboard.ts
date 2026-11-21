@@ -139,6 +139,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.clearSelection();
             return;
+          // Shift+Cmd+I, where Photoshop has it. Cmd+I alone is italic.
+          case "i":
+            if (!event.shiftKey) return;
+            event.preventDefault();
+            store.invertSelection();
+            return;
           case "c":
             event.preventDefault();
             actions.copyToSystem();

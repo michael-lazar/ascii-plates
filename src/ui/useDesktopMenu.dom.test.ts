@@ -130,6 +130,14 @@ describe("commandMap", () => {
       expect(store.getState().selection).toBeNull();
     });
 
+    it("inverts the selection", () => {
+      run("invertSelection");
+      expect(store.getState().selection).not.toBeNull();
+
+      run("invertSelection");
+      expect(store.getState().selection).toBeNull();
+    });
+
     it("deletes the selection, else the cell at the cursor", () => {
       store.setCursor(0, 0);
       store.typeText("AB");

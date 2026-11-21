@@ -336,6 +336,8 @@ describe("commandMap", () => {
     expect(store.getState().selection).not.toBeNull();
     commands.deselect!();
     expect(store.getState().selection).toBeNull();
+    commands.invertSelection!();
+    expect(store.getState().selection?.bounds).toEqual({ x: 0, y: 0, width: 8, height: 4 });
 
     commands.zoomReset!();
     expect(store.getState().viewport.zoom).toBe(1);

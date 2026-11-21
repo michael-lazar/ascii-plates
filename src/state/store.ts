@@ -96,6 +96,7 @@ import {
   translateReference,
 } from "@/core/reference";
 import {
+  invertSelection as invertCells,
   rectSelection,
   resizeSelection,
   type Selection,
@@ -985,6 +986,12 @@ export class EditorStore {
   clearSelection(): void {
     this.commitFloating();
     this.set({ selection: null });
+  }
+
+  invertSelection(): void {
+    this.commitFloating();
+    const { plate, selection } = this.state;
+    this.set({ selection: invertCells(selection, plate.width, plate.height) });
   }
 
   deleteSelection(): void {

@@ -196,6 +196,14 @@ const SELECTION_COMMANDS: CommandGroup = {
         store.clearSelection();
       },
     },
+    {
+      name: "Invert",
+      hint: `Select every cell outside the selection (${ACCEL}+Shift+I)`,
+      shortcut: "Accel+Shift+I",
+      run: (store) => {
+        store.invertSelection();
+      },
+    },
   ],
 };
 

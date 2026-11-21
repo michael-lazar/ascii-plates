@@ -277,6 +277,17 @@ describe("useKeyboard", () => {
       expect(store.getState().selection).toBeNull();
     });
 
+    it("inverts the selection on Shift and the accelerator with I", () => {
+      const { store } = setup();
+      store.selectAll();
+
+      press("I", { ctrlKey: true, shiftKey: true });
+      expect(store.getState().selection).toBeNull();
+
+      press("I", { ctrlKey: true, shiftKey: true });
+      expect(store.getState().selection).not.toBeNull();
+    });
+
     it("deselects on Escape", () => {
       const { store } = setup();
       store.selectAll();

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   combineSelection,
   computeBounds,
+  invertSelection,
   linePoints,
   polygonSelection,
   rectFromPoints,
@@ -164,6 +165,25 @@ describe("linePoints", () => {
 
   it("walks backwards", () => {
     expect(linePoints(3, 0, 0, 0).map((p) => p.x)).toEqual([3, 2, 1, 0]);
+  });
+});
+
+describe("invertSelection", () => {
+  it("takes the cells left out, and leaves the ones taken in", () => {
+    const inverted = invertSelection(
+      rectSelection({ x: 1, y: 1, width: 2, height: 1 }, 4, 3),
+      4,
+      3,
+    );
+
+    expect(inverted?.bounds).toEqual({ x: 0, y: 0, width: 4, height: 3 });
+    expect(selectionContains(inverted, 1, 1)).toBe(false);
+    expect(selectionContains(inverted, 3, 1)).toBe(true);
+  });
+
+  it("selects everything from nothing, and nothing from everything", () => {
+    expect(invertSelection(null, 4, 3)?.bounds).toEqual({ x: 0, y: 0, width: 4, height: 3 });
+    expect(invertSelection(selectAll(4, 3), 4, 3)).toBeNull();
   });
 });
 

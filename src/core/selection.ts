@@ -83,6 +83,21 @@ export function selectAll(width: number, height: number): Selection {
 }
 
 /** Build a rectangle from two corner points, inclusive of both. */
+/**
+ * Every cell the selection leaves out, and none it takes in. Nothing
+ * selected inverts to everything, and everything to nothing.
+ */
+export function invertSelection(
+  selection: Selection | null,
+  width: number,
+  height: number,
+): Selection | null {
+  if (!selection) return selectAll(width, height);
+  const mask = new Uint8Array(width * height);
+  for (let i = 0; i < mask.length; i++) mask[i] = selection.mask[i] === 0 ? 1 : 0;
+  return selectionFromMask(mask, width, height);
+}
+
 export function rectFromPoints(ax: number, ay: number, bx: number, by: number): Rect {
   const x = Math.min(ax, bx);
   const y = Math.min(ay, by);
