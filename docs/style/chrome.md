@@ -113,6 +113,11 @@ A dialog's title bar is different: `--highlight` navy, 18px tall, its
 title in white at body size and in the case it is written, and its close
 a small raised button, 16 by 14, at the end of the bar.
 
+The buttons sit at the right end of every bar, panel and dialog alike, as
+they did on the desktop the chrome is drawn from. Panel apps on the Mac
+keep them there too, and the Mac's own window buttons on the left belong to
+the whole window, not to a panel.
+
 A title bar that can be dragged carries a grip after its name: raised
 ridges, a light line over a shadow one, three of them, the same docked or
 floating. A dialog cannot be moved, so its bar has no grip.

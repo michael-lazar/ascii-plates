@@ -13,6 +13,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build.
+- the footer message shouldn't linger after clicking something else
+- pressing the hotkey for a button should visually show in the button state.
 
 ## Parked Issues
 
