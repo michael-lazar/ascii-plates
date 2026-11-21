@@ -174,11 +174,37 @@ export interface SearchOptions {
 
 export const DEFAULT_SEARCH_LIMIT = 500;
 
+const shelfIndexes = new WeakMap<CharacterCatalog, Map<string, string>>();
+
+/**
+ * Where an entry is shelved, lowercased for searching: its category's name
+ * and its section's, "emoji people & body" for a waving hand. Worked out
+ * once per category and section rather than kept per entry.
+ */
+function shelfOf(catalog: CharacterCatalog, entry: CharEntry): string {
+  let index = shelfIndexes.get(catalog);
+  if (!index) {
+    index = new Map();
+    for (const category of catalog.categories) {
+      category.sections.forEach((section, i) => {
+        index!.set(`${category.id}:${i}`, `${category.name} ${section}`.toLowerCase());
+      });
+    }
+    shelfIndexes.set(catalog, index);
+  }
+  return index.get(`${entry.categoryId}:${entry.section}`) ?? "";
+}
+
 /**
  * Find characters whose name or aliases contain every search term.
  *
  * Matches that start with a term rank above ones that merely contain it, so
  * searching "wave" surfaces "Wavy Dash" before "Microwave Oven".
+ *
+ * A term can also be met by where the character is shelved: its category
+ * or its section, so "emoji" finds every emoji and "people" the People &
+ * Body ones. Those come after every match on the name alone, since a
+ * shelf holds hundreds and a name match is the more particular answer.
  */
 export function searchCatalog(
   catalog: CharacterCatalog,
@@ -202,6 +228,7 @@ export function searchCatalog(
   const exact: CharEntry[] = [];
   const prefix: CharEntry[] = [];
   const contains: CharEntry[] = [];
+  const shelved: CharEntry[] = [];
 
   // A code point query is an exact answer; surface it first.
   const direct = parseCodePointQuery(query);
@@ -213,17 +240,24 @@ export function searchCatalog(
     const text = haystack[i]!;
     let matchesAll = true;
     let startsWithAny = false;
+    let byShelf = false;
     for (const term of terms) {
       const at = text.indexOf(term);
-      if (at < 0) {
-        matchesAll = false;
-        break;
+      if (at >= 0) {
+        if (at === 0 || text[at - 1] === " ") startsWithAny = true;
+        continue;
       }
-      if (at === 0 || text[at - 1] === " ") startsWithAny = true;
+      if (shelfOf(catalog, entry).includes(term)) {
+        byShelf = true;
+        continue;
+      }
+      matchesAll = false;
+      break;
     }
     if (!matchesAll) continue;
 
     if (direct !== null && entry.char === direct) exact.push(entry);
+    else if (byShelf) shelved.push(entry);
     else if (startsWithAny) prefix.push(entry);
     else contains.push(entry);
   }
@@ -237,7 +271,7 @@ export function searchCatalog(
       width: graphemeWidth(direct),
     });
   }
-  return [...exact, ...prefix, ...contains].slice(0, limit);
+  return [...exact, ...prefix, ...contains, ...shelved].slice(0, limit);
 }
 
 export function codePointLabel(char: string): string {

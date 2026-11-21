@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Search finds categories and sections.** A search term can now be met
+  by a character's category or section name as well as its own name, so
+  _emoji_ lists every emoji and _people_ the People & Body ones, and
+  terms combine: _people hand_. Matches by name rank first, then those by
+  category or section, since a category holds hundreds and a name is the
+  more particular answer. The section names are looked up once per
+  category rather than stored on every entry.
+
 - **Show the layer mask.** A mask hides cells and stops painting into
   them, and neither showed: over empty cells hidden and shown looked the
   same, and a brush over a hidden cell did nothing with no sign why.

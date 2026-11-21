@@ -128,6 +128,34 @@ describe("searchCatalog", () => {
     expect(searchCatalog(synthetic, "wave").map((e) => e.char)).toEqual(["2", "3", "1"]);
   });
 
+  it("finds characters by their category and section", () => {
+    const emoji = searchCatalog(catalog, "emoji", { limit: 5000 }).map((e) => e.char);
+    for (const entry of catalog.entries) {
+      if (entry.categoryId === "emoji") expect(emoji).toContain(entry.char);
+    }
+
+    const people = searchCatalog(catalog, "people", { limit: 5000 });
+    expect(people.map((e) => e.char)).toContain("\u{1F44B}");
+  });
+
+  it("puts name matches before matches on where a character is shelved", () => {
+    const synthetic: CharacterCatalog = {
+      unicodeVersion: "test",
+      categories: [{ id: "x", name: "Arrows", group: "Symbols", sections: ["Arrows"] }],
+      entries: [
+        { char: "1", name: "Black Square", categoryId: "x", section: 0, width: 1 },
+        { char: "2", name: "Leftwards Arrow", categoryId: "x", section: 0, width: 1 },
+      ],
+      haystack: ["black square", "leftwards arrow"],
+    };
+    expect(searchCatalog(synthetic, "arrow").map((e) => e.char)).toEqual(["2", "1"]);
+  });
+
+  it("narrows a shelf by name", () => {
+    expect(chars("people hand")).toContain("\u{1F44B}");
+    expect(chars("food hand")).not.toContain("\u{1F44B}");
+  });
+
   it("searches aliases as well as names", () => {
     // U+2500 carries the alias "Videotex Mosaic DG 15".
     expect(chars("videotex")).toContain("─");

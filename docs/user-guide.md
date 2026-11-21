@@ -174,8 +174,11 @@ Desktop on a Mac, Full Screen elsewhere), so the built-in sets keep the
 character they can best spare there; any key can be clicked on the bar.
 
 **Characters** are browsed by category — Unicode blocks, grouped under
-Drawing, Symbols and Text — or searched by Unicode name, by alias, or by
-code point (`U+2500`, `2500`). A search always looks through everything;
+Drawing, Symbols and Text — or searched by Unicode name, by alias, by
+code point (`U+2500`, `2500`), or by category and section: `emoji` finds
+every emoji, `people` the People & Body ones, and `people hand` narrows
+those to hands. Characters found by name come before ones found only by
+where they are filed. A search always looks through everything;
 the category select reads "All categories" while it is on, and comes back
 when the search is cleared. The grid lists the glyphs the document's own
 font has under the font's name, and the ones another installed font draws
