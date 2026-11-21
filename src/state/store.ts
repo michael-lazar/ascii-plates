@@ -25,7 +25,6 @@ import {
   type CellStyle,
   cellWidth,
   cloneGrid,
-  EMPTY,
   type Grid,
   getCell,
   isWideCont,
@@ -65,7 +64,6 @@ import * as ops from "@/core/ops";
 import {
   copySelection,
   DEFAULT_FILL,
-  ERASED,
   eraseCell,
   eraseSelection,
   type FillMatch,
@@ -994,30 +992,6 @@ export class EditorStore {
     this.commitFloating();
     const { plate, selection } = this.state;
     this.set({ selection: invertCells(selection, plate.width, plate.height) });
-  }
-
-  /**
-   * Empty every layer's cells in one step, as Paint's Clear Image did.
-   * The layers stay, and so do the frame, the theme and the size. Masks
-   * are no protection here, since what they hide is still there to clear,
-   * but a locked layer is left alone.
-   */
-  clearCanvas(): void {
-    const { plate } = this.state;
-    this.edit("Clear canvas", (tx) => {
-      for (const layer of plate.layers) {
-        const { width, height } = layer.grid;
-        for (let y = 0; y < height; y++) {
-          for (let x = 0; x < width; x++) {
-            const cell = getCell(layer.grid, x, y);
-            if (cell.char === EMPTY && cell.fg === COLOR_INHERIT && cell.bg === COLOR_INHERIT) {
-              continue;
-            }
-            tx.setCell(layer.id, x, y, ERASED);
-          }
-        }
-      }
-    });
   }
 
   deleteSelection(): void {

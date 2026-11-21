@@ -251,10 +251,6 @@ duplicates it, `Cmd+[` and `Cmd+]` move it down and up, and `Cmd+E`
 merges it down. Click a layer's row and press Delete (or Backspace) to
 delete it; with the canvas in focus, Delete clears cells as usual.
 
-**Clear Canvas**, in the Document menu, empties every layer's cells at
-once, hidden ones included, and undoes as one step. The layers, the
-frame, the theme and the size stay. A locked layer is left as it is.
-
 **Masks** hide part of a layer without erasing anything: make a selection,
 then _From selection_ in the Layers panel. The mask takes the
 selection's place, so the selection goes. The mask can be inverted,

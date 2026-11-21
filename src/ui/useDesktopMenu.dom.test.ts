@@ -183,24 +183,6 @@ describe("commandMap", () => {
       expect(store.getState().plate).toMatchObject({ width: 5, height: 3 });
     });
 
-    it("clears every layer, and undoes as one step", () => {
-      store.setCursor(0, 0);
-      store.typeText("AB");
-      store.addLayer();
-      store.setCursor(0, 1);
-      store.typeText("C");
-
-      run("clearCanvas");
-      const { layers } = store.getState().plate;
-      expect(layers).toHaveLength(2);
-      expect(layers.every((layer) => layer.grid.chars.every((char) => char === ""))).toBe(true);
-
-      store.undo();
-      expect(store.getState().plate.layers[1]!.grid.chars[0 + store.getState().plate.width]).toBe(
-        "C",
-      );
-    });
-
     it("forwards Revert to Saved", () => {
       expect(run("revert").revert).toHaveBeenCalledOnce();
     });
