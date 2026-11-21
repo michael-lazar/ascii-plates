@@ -66,6 +66,12 @@ stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face, so it reads
 apart from one being clicked.
 
+A button with a key of its own sinks while the key is held, as it does
+while the mouse is down, for a tenth of a second at the least so a tap
+is seen. It says which key with `data-shortcut` (see `src/ui/keyPress.ts`),
+and only takes a key that always means it: the press is shown before
+the key is handled, whatever the handler then does.
+
 The buttons at the end of a title bar are flat at rest, ruled off from the
 grip by an upright etched groove, and take a thin sunken bevel while
 pressed, drawn as shadows so they keep their size. A button that opens a

@@ -203,6 +203,7 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     setMenuState: (next: MenuState) => {
       menuStates.push(next);
     },
+    onMenuAccelerator: () => () => {},
     onMenu: (handler: (command: string) => void) => {
       menuHandlers.push(handler);
       return () => {

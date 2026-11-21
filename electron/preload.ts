@@ -74,6 +74,10 @@ const bridge = {
   /** Native menu commands. Returns an unsubscribe function. */
   onMenu: (handler: (command: string) => void) => subscribe(CHANNELS.menu, handler),
 
+  /** The keys behind a menu command chosen by them. Returns an unsubscribe function. */
+  onMenuAccelerator: (handler: (accelerator: string) => void) =>
+    subscribe(CHANNELS.menuAccelerator, handler),
+
   /** Tell the menu which of its switches are on, so it can say so. */
   setMenuState: (state: MenuState) => {
     ipcRenderer.send(CHANNELS.menuState, state);

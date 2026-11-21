@@ -625,7 +625,13 @@ function toElectronMenu(nodes: readonly MenuNode[]): MenuItemConstructorOptions[
     }
     if (node.command !== undefined) {
       const command = node.command;
-      item.click = (_item, window) => {
+      const accelerator = node.accelerator;
+      item.click = (_item, window, event) => {
+        // Chosen by its keys, which the page never saw: say which, so a
+        // button on the same keys can be shown pressed.
+        if (event.triggeredByAccelerator && accelerator) {
+          recordForWindow(window)?.window.webContents.send(CHANNELS.menuAccelerator, accelerator);
+        }
         runCommand(command, window);
       };
     }

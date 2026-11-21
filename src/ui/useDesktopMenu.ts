@@ -16,6 +16,7 @@ import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
+import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
 import type { MenuState } from "../../electron/menu";
 
@@ -357,4 +358,14 @@ export function useDesktopMenu(store: EditorStore, actions: MenuActions): void {
       commands[command]?.();
     });
   }, [store, actions]);
+
+  // A menu command chosen by its keys, which the menu took before the page
+  // could see them: shown on the button with the same keys.
+  useEffect(
+    () =>
+      bridge()?.onMenuAccelerator((accelerator) => {
+        flashShortcut(chordOfAccelerator(accelerator));
+      }),
+    [],
+  );
 }

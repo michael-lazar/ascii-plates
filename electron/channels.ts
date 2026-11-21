@@ -15,6 +15,8 @@ export const CHANNELS = {
   saveBinary: "plate:saveBinary",
   documentState: "plate:documentState",
   menu: "menu",
+  /** The keys that just chose a menu command, so the page can show them on a button. */
+  menuAccelerator: "menu:accelerator",
   /** The renderer telling the menu which switches are on. */
   menuState: "menu:state",
   openFile: "open-file",

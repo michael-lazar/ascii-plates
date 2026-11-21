@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Buttons sink under their keys.** A tool's Cmd+number, a style's
+  shortcut, the Grid, Guides and Preview switches, F1 to F12 on the
+  hotkey bar, and the options bar's Select all, Deselect, Fit to window,
+  and the crop's Reset (Esc) and Apply (Enter) show pressed while their
+  key is down, as they do under the mouse. The desktop menu takes some of
+  those keys before the page sees them, so it says which keys chose a
+  command, and the button flashes for those. The Grid, Guides and
+  Preview tooltips name their keys now too.
+
 - **Status bar messages go at the next press.** _Saved_, _Copied_ and the
   rest used to stay until something else was said, standing over the
   tool's hint for as long as that took. Now any click or key press, other

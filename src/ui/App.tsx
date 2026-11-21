@@ -20,6 +20,7 @@ import {
 import { resolveMonospace } from "@/ui/fonts";
 import { HotkeyBar } from "@/ui/HotkeyBar";
 import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
+import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { isImageFile, loadReferenceFile } from "@/ui/reference";
@@ -129,6 +130,8 @@ export function App(): React.ReactElement {
       window.removeEventListener("keydown", onKey, true);
     };
   }, [store]);
+
+  useKeyPressedButtons();
 
   // Cached data another window clears is cleared here too.
   useEffect(() => followCacheClears(), []);

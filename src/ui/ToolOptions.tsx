@@ -142,6 +142,8 @@ interface ToolCommand {
   enabled?: (state: CommandState) => boolean;
   /** The one Enter does, which wears the default-button outline. */
   primary?: boolean;
+  /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
+  shortcut?: string;
 }
 
 /** What a command is allowed to ask about in deciding whether it applies. */
@@ -180,6 +182,7 @@ const SELECTION_COMMANDS: CommandGroup = {
     {
       name: "Select all",
       hint: `Select the whole canvas (${ACCEL}+A)`,
+      shortcut: "Accel+A",
       run: (store) => {
         store.selectAll();
       },
@@ -187,6 +190,7 @@ const SELECTION_COMMANDS: CommandGroup = {
     {
       name: "Deselect",
       hint: `Deselect (${ACCEL}+D)`,
+      shortcut: "Accel+D",
       enabled: (state) => state.selection !== null,
       run: (store) => {
         store.clearSelection();
@@ -263,6 +267,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       {
         name: "Reset",
         hint: "Reset the crop area to the whole canvas (Esc)",
+        shortcut: "Escape",
         enabled: cropIsLive,
         run: (store) => {
           store.resetCrop();
@@ -271,6 +276,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       {
         name: "Apply",
         hint: "Crop the canvas to this area (Enter)",
+        shortcut: "Enter",
         // Only while the frame says something. One sitting exactly on the
         // canvas edges has nothing to cut to, and applying it would push an
         // undo step that changed nothing.
@@ -288,6 +294,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       {
         name: "Fit to window",
         hint: `Zoom to fit the canvas in the window (${ACCEL}+9)`,
+        shortcut: "Accel+9",
         run: (store) => {
           store.requestFit();
         },
@@ -867,6 +874,7 @@ export function ToolOptions(): React.ReactElement {
                       : "tool-options-button"
                   }
                   title={command.hint}
+                  data-shortcut={command.shortcut}
                   disabled={
                     command.enabled?.({
                       selection,

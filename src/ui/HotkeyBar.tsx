@@ -98,6 +98,7 @@ export function HotkeyBar(): React.ReactElement {
                   key={key}
                   type="button"
                   className="hotkey"
+                  data-shortcut={key}
                   title={
                     binding === ""
                       ? `${key}: unbound — shift-click to bind the current character`

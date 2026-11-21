@@ -487,7 +487,8 @@ body {
  * at rest, and on a row of auto-width buttons that pushed everything after
  * the one being clicked along by two pixels, and back on release.
  */
-.tool-options-button:active:not(:disabled) {
+.tool-options-button:active:not(:disabled),
+.tool-options-button[data-key-pressed]:not(:disabled) {
   padding: 1px 6px 0 8px;
 }
 
@@ -653,6 +654,7 @@ button {
 }
 
 button:active:not(:disabled),
+button[data-key-pressed]:not(:disabled),
 button[aria-pressed="true"] {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
@@ -693,7 +695,8 @@ input:focus-visible {
  * two pixels at the top and left move it one.
  */
 .tool-button[aria-pressed="true"],
-.tool-button:active:not(:disabled) {
+.tool-button:active:not(:disabled),
+.tool-button[data-key-pressed]:not(:disabled) {
   padding: 2px 0 0 2px;
 }
 
@@ -2458,7 +2461,8 @@ input.color-number {
  * its neighbours, and back on release.
  */
 .hotkey[aria-pressed="true"],
-.hotkey:active:not(:disabled) {
+.hotkey:active:not(:disabled),
+.hotkey[data-key-pressed]:not(:disabled) {
   padding: 2px 0 0 2px;
 }
 

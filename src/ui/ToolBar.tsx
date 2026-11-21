@@ -19,11 +19,17 @@ import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
  * preview is here for the same reason: opened to check how the plate
  * reads at a glance, and shut again when it is in the way.
  */
-const VIEW_TOGGLES: ReadonlyArray<{ id: ViewToggle; name: string; hint: string }> = [
-  { id: "grid", name: "Grid", hint: "Show the cell grid" },
-  { id: "guides", name: "Guides", hint: "Show composition guides" },
+const VIEW_TOGGLES: ReadonlyArray<{
+  id: ViewToggle;
+  name: string;
+  hint: string;
+  /** After Accel, as the View menu binds it. */
+  keys?: string;
+}> = [
+  { id: "grid", name: "Grid", hint: "Show the cell grid", keys: "'" },
+  { id: "guides", name: "Guides", hint: "Show composition guides", keys: ";" },
   { id: "reference", name: "Reference image", hint: "Show the reference image" },
-  { id: "preview", name: "Preview", hint: "Show a small preview of the canvas" },
+  { id: "preview", name: "Preview", hint: "Show a small preview of the canvas", keys: "Shift+P" },
 ];
 
 /**
@@ -39,8 +45,12 @@ function accelHint(def: ToolDef, index: number): string {
 
 /** The tooltip for a style switch, with its accelerator. */
 function styleHint(def: StyleDef): string {
-  const keys = `${ACCEL}+${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`;
-  return `${def.name} (${keys}) — Turn ${def.name.toLowerCase()} on or off`;
+  return `${def.name} (${ACCEL}+${styleKeys(def)}) — Turn ${def.name.toLowerCase()} on or off`;
+}
+
+/** A style switch's keys after Accel. */
+function styleKeys(def: StyleDef): string {
+  return `${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`;
 }
 
 /**
@@ -80,6 +90,7 @@ export function ToolBar(): React.ReactElement {
             aria-pressed={tool === def.id}
             aria-label={def.name}
             title={accelHint(def, index)}
+            data-shortcut={index < NUMBERED_TOOLS ? `Accel+${index + 1}` : undefined}
             onClick={() => {
               store.setTool(def.id);
             }}
@@ -103,6 +114,7 @@ export function ToolBar(): React.ReactElement {
             aria-pressed={(brush.style & def.bit) !== 0}
             aria-label={def.name}
             title={styleHint(def)}
+            data-shortcut={`Accel+${styleKeys(def)}`}
             onClick={() => {
               store.toggleStyle(def);
             }}
@@ -121,7 +133,12 @@ export function ToolBar(): React.ReactElement {
             className="tool-button view-toggle"
             aria-pressed={shown[def.id]}
             aria-label={def.name}
-            title={`${def.name} — ${def.hint}`}
+            title={
+              def.keys
+                ? `${def.name} (${ACCEL}+${def.keys}) — ${def.hint}`
+                : `${def.name} — ${def.hint}`
+            }
+            data-shortcut={def.keys ? `Accel+${def.keys}` : undefined}
             onClick={toggle[def.id]}
           >
             {VIEW_ICON[def.id]}
