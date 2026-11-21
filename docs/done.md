@@ -9,8 +9,8 @@ pending, so nothing here needs reading before picking something up.
 - **Invert Selection.** In the Edit menu, on the Select and Lasso options
   bar beside Deselect, and on Cmd+Shift+I, where Photoshop has it (Cmd+I
   alone is italic). Nothing selected inverts to everything. In a desktop
-  build run in development on Windows or Linux, the developer tools want
-  Ctrl+Shift+I too; the menu's binding wins.
+  build run in development on Windows or Linux, the developer tools'
+  menu item is on Ctrl+Shift+I too.
 
 - **Buttons sink under their keys.** A tool's Cmd+number, a style's
   shortcut, the Grid, Guides and Preview switches, F1 to F12 on the
