@@ -299,6 +299,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
       const { selection } = store.getState();
       if (selection) store.crop(selection.bounds);
     },
+    clearCanvas: () => store.clearCanvas(),
     toggleFrame: () => store.setFrameEnabled(!plate().frame.enabled),
     toggleFrameMask: () => store.setFrameMasked(!plate().frame.masked),
 

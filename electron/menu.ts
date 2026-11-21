@@ -203,6 +203,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Canvas Size…", command: "canvasSize" },
       separator,
       { label: "Crop to Selection", command: "cropSelection" },
+      { label: "Clear Canvas", command: "clearCanvas" },
       separator,
       checkbox("Use Frame", state.frameEnabled, "toggleFrame"),
       {

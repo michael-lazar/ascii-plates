@@ -229,6 +229,12 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             if (state.selection) store.crop(state.selection.bounds);
           },
         },
+        {
+          label: "Clear Canvas",
+          run: () => {
+            store.clearCanvas();
+          },
+        },
         { separator: true, label: "" },
         // The Frame panel's two switches, worded as the panel has them.
         {

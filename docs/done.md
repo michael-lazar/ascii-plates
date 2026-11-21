@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Clear Canvas.** In the Document menu, after Crop to Selection:
+  every layer's cells emptied in one undo step, as classic Paint's Clear
+  Image did. Photoshop has no single command for it, only Select All and
+  Delete, which here clears the active layer alone. Cells a mask hides
+  are cleared too; a locked layer is not. No shortcut, since Paint's
+  Ctrl+Shift+N is New Layer here, and no confirmation, since it undoes.
+
 - **Show the layer mask.** A mask hides cells and stops painting into
   them, and neither showed: over empty cells hidden and shown looked the
   same, and a brush over a hidden cell did nothing with no sign why.
