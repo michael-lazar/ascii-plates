@@ -99,6 +99,7 @@ export function defaultPreferences(): Preferences {
   return {
     showGrid: false,
     showGuides: false,
+    showMask: false,
     showSplines: true,
     showReference: true,
     showPreview: false,
@@ -302,6 +303,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     ...defaults,
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
+    showMask: typeof obj.showMask === "boolean" ? obj.showMask : defaults.showMask,
     previewCorner: asPreviewCorner(obj.previewCorner),
     previewWidth: asPreviewWidth(obj.previewWidth),
     previewSmooth:

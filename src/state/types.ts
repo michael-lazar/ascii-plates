@@ -483,6 +483,8 @@ export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
 export interface Preferences {
   showGrid: boolean;
   showGuides: boolean;
+  /** Whether the cells the active layer's mask hides are washed red. */
+  showMask: boolean;
   /**
    * Whether the guides are drawn under the other tools.
    *

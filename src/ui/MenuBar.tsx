@@ -416,6 +416,14 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.toggleSplines();
           },
         },
+        {
+          label: "Layer Mask",
+          shortcut: `${ACCEL}+\\`,
+          checked: state.prefs.showMask,
+          run: () => {
+            store.toggleMask();
+          },
+        },
         { separator: true, label: "" },
         ...CURSOR_STYLES.map((style) => ({
           label: style.label,

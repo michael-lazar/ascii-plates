@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Show the layer mask.** A mask hides cells and stops painting into
+  them, and neither showed: over empty cells hidden and shown looked the
+  same, and a brush over a hidden cell did nothing with no sign why.
+  _Layer Mask_ in the View menu, on Cmd+\, washes the cells the active
+  layer's mask hides in rubylith red, the colour every editor with masks
+  borrows from print. Over the art and the grid, under the selection, and
+  never in an export or the preview. A changed mask shows for a second
+  with the switch off too, so From selection, Invert and turning a mask
+  back on always show what they did. Photoshop's key is a bare
+  backslash; here a bare key is typed, so it takes Cmd. Left for later:
+  flashing the wash when a stroke runs into a hidden cell. The options
+  weighed are in a proposal page shared outside the repo.
+
 - **From selection uses the selection up.** Making a mask from the
   selection now deselects, as Photoshop's does. Left behind, the
   selection's outline agreed with the mask only until the mask was

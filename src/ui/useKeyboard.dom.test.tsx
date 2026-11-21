@@ -416,6 +416,14 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showGuides).toBe(true);
     });
 
+    it("shows the layer mask on the backslash", () => {
+      const { store } = setup();
+
+      press("\\", { ctrlKey: true });
+
+      expect(store.getState().prefs.showMask).toBe(true);
+    });
+
     it("opens and shuts the preview on Shift+P", () => {
       const { store } = setup();
 

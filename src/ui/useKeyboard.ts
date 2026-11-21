@@ -213,6 +213,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.toggleGuides();
             return;
+          // Photoshop's key for its mask overlay is a bare backslash, but a
+          // bare key here is typed.
+          case "\\":
+            event.preventDefault();
+            store.toggleMask();
+            return;
           case "p":
             if (!event.shiftKey) return;
             event.preventDefault();

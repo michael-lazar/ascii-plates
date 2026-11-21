@@ -383,6 +383,10 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "View" }));
     expect(item("Grid")).toHaveAttribute("aria-checked", "true");
+    expect(item("Layer Mask")).toHaveAttribute("aria-checked", "false");
+
+    await user.click(item("Layer Mask"));
+    expect(store.getState().prefs.showMask).toBe(true);
   });
 
   it("ends Help with About", async () => {

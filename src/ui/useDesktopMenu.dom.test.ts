@@ -282,6 +282,9 @@ describe("commandMap", () => {
 
       run("toggleGuides");
       expect(store.getState().prefs.showGuides).toBe(true);
+
+      run("toggleMask");
+      expect(store.getState().prefs.showMask).toBe(true);
     });
   });
 

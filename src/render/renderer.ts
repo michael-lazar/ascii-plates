@@ -114,6 +114,13 @@ export interface RenderScene {
    * makes it a reference rather than part of the plate.
    */
   reference?: SceneReference | null;
+  /**
+   * The stencil of the layer being worked on, row-major and the plate's
+   * size: the cells holding 0 are the ones it hides, and they take a red
+   * wash. On screen only, and left out unless Show Mask is on or a mask
+   * has just changed.
+   */
+  maskWash?: Uint8Array | null;
 }
 
 /** The reference image as the scene draws it: decoded, placed in cells, and faded. */
@@ -199,6 +206,12 @@ export const CHROME = {
    * judging it against the art, and that includes the art about to go.
    */
   cropShade: "rgba(0, 0, 0, 0.45)",
+  /**
+   * Wash over the cells a layer's mask hides: rubylith, the red masking
+   * film print shops cut, which is what every editor with masks borrows.
+   * Light enough that the cells under it still read.
+   */
+  maskWash: "rgba(255, 0, 0, 0.4)",
   /**
    * Marks that must read over artwork of any colour -- the box showing
    * where a tool would land, and the dashed outline of a drag in
@@ -343,6 +356,11 @@ export function renderScene(
     drawGridLines(ctx, scene, range, geom);
   }
 
+  // Over the art and the grid, so a hidden cell is marked whatever is in
+  // it; under the ants, so a selection still reads on top.
+  if (range.x1 >= range.x0 && range.y1 >= range.y0 && scene.maskWash) {
+    drawMaskWash(ctx, scene.maskWash, scene.grid.width, range, geom);
+  }
   if (scene.thirds) drawThirds(ctx, scene.thirds.area, scene.thirds.reach, geom);
   if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
@@ -732,6 +750,31 @@ export function fillDecorations(
 export function scaledFont(font: string, zoom: number): string {
   if (zoom === 1) return font;
   return font.replace(/^(\d+(?:\.\d+)?)px/, (_, size: string) => `${Number(size) * zoom}px`);
+}
+
+/** Wash the cells a mask hides, a run of them at a time. */
+function drawMaskWash(
+  ctx: Canvas2D,
+  mask: Uint8Array,
+  width: number,
+  range: { x0: number; y0: number; x1: number; y1: number },
+  geom: CellGeometry,
+): void {
+  ctx.fillStyle = CHROME.maskWash;
+  for (let y = range.y0; y <= range.y1; y++) {
+    const [top, height] = snapY(geom, y, y + 1);
+    let x = range.x0;
+    while (x <= range.x1) {
+      if (mask[y * width + x] !== 0) {
+        x++;
+        continue;
+      }
+      const start = x;
+      while (x <= range.x1 && mask[y * width + x] === 0) x++;
+      const [left, runWidth] = snapX(geom, start, x);
+      ctx.fillRect(left, top, runWidth, height);
+    }
+  }
 }
 
 function drawGridLines(

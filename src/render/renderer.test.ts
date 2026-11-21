@@ -177,6 +177,26 @@ describe("visibleRange", () => {
   });
 });
 
+describe("renderScene mask wash", () => {
+  const washes = (recorder: Recorder) =>
+    recorder.ops("fillRect").filter((c) => c.style === CHROME.maskWash);
+
+  it("washes the cells the mask hides, a run at a time", () => {
+    // Four across, two down: the middle two of the top row show.
+    const mask = Uint8Array.from([0, 1, 1, 0, 0, 0, 0, 0]);
+
+    const fills = washes(render(createGrid(4, 2), { maskWash: mask }));
+
+    // One each side of the top row's gap, and the whole bottom row as one.
+    expect(fills).toHaveLength(3);
+    expect(fills[2]!.args[2]).toBeCloseTo(4 * METRICS.cellWidth, 0);
+  });
+
+  it("draws nothing without a mask", () => {
+    expect(washes(render(createGrid(4, 2)))).toHaveLength(0);
+  });
+});
+
 describe("renderScene backgrounds", () => {
   it("clears to the paper first", () => {
     const first = render(createGrid(2, 1)).ops("fillRect")[0]!;

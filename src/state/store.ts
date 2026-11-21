@@ -1688,6 +1688,10 @@ export class EditorStore {
     this.updatePrefs({ showGuides: !this.state.prefs.showGuides });
   }
 
+  toggleMask(): void {
+    this.updatePrefs({ showMask: !this.state.prefs.showMask });
+  }
+
   toggleSplines(): void {
     this.updatePrefs({ showSplines: !this.state.prefs.showSplines });
   }
