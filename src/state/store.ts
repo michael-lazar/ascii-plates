@@ -1487,7 +1487,7 @@ export class EditorStore {
     const theme = findTheme(this.state.plate.themeId, this.state.prefs.themes);
     if (!theme) return;
     if (this.editColors("Reset theme", (plate) => withTheme(plate, theme)))
-      this.setMessage(`${theme.name} reset`);
+      this.setMessage("Theme reset");
   }
 
   /**

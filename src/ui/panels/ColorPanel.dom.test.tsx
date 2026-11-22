@@ -573,10 +573,10 @@ describe("ColorPanel theme", () => {
     expect(theme()).toHaveDisplayValue(name);
 
     await openMenu(user);
-    expect(item(`Save Changes to ${name}`)).toBeDisabled();
+    expect(item("Save Theme Changes")).toBeDisabled();
     expect(item("Save as New Theme…")).toBeEnabled();
     expect(item("Rename Theme…")).toBeDisabled();
-    expect(item(`Reset ${name}`)).toBeDisabled();
+    expect(item("Reset Theme")).toBeDisabled();
     expect(item("Delete Theme…")).toBeDisabled();
   });
 
@@ -592,8 +592,8 @@ describe("ColorPanel theme", () => {
 
     await openMenu(user);
     // A built-in theme never changes, so there is nothing to save it over.
-    expect(item(`Save Changes to ${name}`)).toBeDisabled();
-    await user.click(item(`Reset ${name}`));
+    expect(item("Save Theme Changes")).toBeDisabled();
+    await user.click(item("Reset Theme"));
 
     expect(store.getState().plate.palette).toEqual(THEMES[0]!.palette);
     expect(theme()).toHaveDisplayValue(name);
@@ -613,7 +613,7 @@ describe("ColorPanel theme", () => {
     store.setPaletteColor(RED, "#c2452d");
     expect(theme()).toHaveDisplayValue("Dusk*");
 
-    await choose(user, "Save Changes to Dusk");
+    await choose(user, "Save Theme Changes");
 
     expect(store.getState().prefs.themes[0]!.palette[RED]).toBe("#c2452d");
     expect(theme()).toHaveDisplayValue("Dusk");

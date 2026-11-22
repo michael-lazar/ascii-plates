@@ -433,7 +433,7 @@ export function ColorPanel(): React.ReactElement {
           opens="down"
           items={[
             {
-              label: `Save Changes to ${currentName}`,
+              label: "Save Theme Changes",
               disabled: !(saved && status === "modified"),
               onSelect: () => {
                 store.saveThemeChanges();
@@ -454,7 +454,7 @@ export function ColorPanel(): React.ReactElement {
             },
             "separator",
             {
-              label: `Reset ${currentName}`,
+              label: "Reset Theme",
               disabled: status !== "modified",
               onSelect: () => {
                 store.resetTheme();

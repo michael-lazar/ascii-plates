@@ -14,9 +14,10 @@ pending, so nothing here needs reading before picking something up.
   having no entry to mark. Themes do not map onto the hotkey menu item
   for item, since colors are edited on the document and then saved: New
   and Duplicate are one _Save as New Theme…_, which now refuses a name
-  already saved, and _Save Changes to ‹name›_ is the way to save over
-  one, where Save… used to replace a theme of the same name without
-  saying. _Reset ‹name›_ asks nothing, being an undo step. The button
+  already saved, and _Save Theme Changes_ is the way to save over one,
+  where Save… used to replace a theme of the same name without saying.
+  _Reset Theme_ asks nothing, being an undo step. Both first carried the
+  theme's name, which read as jargon for Ink. The button
   and its menu are one component, `ManageMenu`, for both places.
 
 - **The hotkey set takes half the room.** The set controls took about
