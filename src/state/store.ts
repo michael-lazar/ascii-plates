@@ -994,12 +994,17 @@ export class EditorStore {
     this.set({ selection: invertCells(selection, plate.width, plate.height) });
   }
 
+  /**
+   * Clear the selected cells, and the selection with them, as a text
+   * editor does. Cut comes through here, so it deselects too.
+   */
   deleteSelection(): void {
     const { selection } = this.state;
     if (!selection) return;
     this.edit("Delete selection", (tx, ctx) => {
       eraseSelection(tx, ctx, selection.bounds);
     });
+    this.set({ selection: null });
   }
 
   // -------------------------------------------------------------- clipboard

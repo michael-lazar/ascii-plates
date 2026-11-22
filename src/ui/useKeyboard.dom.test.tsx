@@ -242,6 +242,7 @@ describe("useKeyboard", () => {
       expect(layerCharAt(1, 1)).toBe("");
       expect(layerCharAt(4, 1)).toBe("");
       expect(store.getState().cursor).toMatchObject({ x: 5, y: 1 });
+      expect(store.getState().selection).toBeNull();
     });
 
     it("clears the whole selection on Delete", () => {

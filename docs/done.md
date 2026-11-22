@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Deleting a selection deselects.** Delete, Backspace and Cut clear
+  the selection along with its cells, as a text editor does, rather than
+  leaving an outline around nothing as Photoshop and GIMP do. An ASCII
+  plate is closer to text than to pixels, and making a mask from the
+  selection already deselects.
+
 - **Search finds categories and sections.** A search term can now be met
   by a character's category or section name as well as its own name, so
   _emoji_ lists every emoji and _people_ the People & Body ones, and
