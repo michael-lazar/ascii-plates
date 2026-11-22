@@ -912,10 +912,10 @@ describe("CharacterPanel", () => {
     store.setBrushColor("fg", red);
     store.setBrushColor("bg", blue);
 
-    expect(document.querySelector(".char-grid")).toHaveStyle({
-      color: theme.palette[red],
-      background: theme.palette[blue],
-    });
+    const grid = document.querySelector<HTMLElement>(".char-grid")!;
+    expect(grid).toHaveStyle({ color: theme.palette[red] });
+    // The background is handed to the cells, not painted on the frame.
+    expect(grid.style.getPropertyValue("--char-bg")).toBe(theme.palette[blue]);
   });
 
   it("shows a transparent brush over the Background, as the plate would", async () => {
@@ -927,9 +927,8 @@ describe("CharacterPanel", () => {
     store.setDefaultColor("bg", yellow);
     store.setBrushColor("bg", COLOR_INHERIT);
 
-    expect(document.querySelector(".char-grid")).toHaveStyle({
-      background: theme.palette[yellow],
-    });
+    const grid = document.querySelector<HTMLElement>(".char-grid")!;
+    expect(grid.style.getPropertyValue("--char-bg")).toBe(theme.palette[yellow]);
   });
 
   it("names the code point in each tooltip", async () => {

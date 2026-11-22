@@ -2489,7 +2489,11 @@ input.color-number {
   font-size: var(--char-size, 15px);
   min-height: 0;
   padding: 0;
-  background: transparent;
+  /*
+   * The brush's background, which the grid sets. On the cells rather than
+   * the grid, so a short last row does not paint the empty columns after it.
+   */
+  background: var(--char-bg, transparent);
   color: inherit;
   border: none;
   box-shadow: none;

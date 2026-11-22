@@ -697,7 +697,8 @@ export function CharacterPanel(): React.ReactElement {
        * Set in the plate's own font and the brush's own colours and style,
        * so a character is seen the way it would land. Transparent has
        * nothing of its own to show, so it stands for what is under it: the
-       * canvas default.
+       * canvas default. The background goes on the cells, not the frame,
+       * so the space past a row's last character stays plain.
        */}
       <div className="well char-grid-well">
         <div
@@ -708,9 +709,11 @@ export function CharacterPanel(): React.ReactElement {
             height: GRID_HEIGHT,
             fontFamily: drawingFamily(family),
             color: brushColor(brush.fg, theme, "fg", plate.defaultColors),
-            background: brushColor(brush.bg, theme, "bg", plate.defaultColors),
             ...textStyleVars(brush.style),
             ...cellStyle,
+            ...({
+              "--char-bg": brushColor(brush.bg, theme, "bg", plate.defaultColors),
+            } as React.CSSProperties),
           }}
         >
           {failed || !catalog ? (
