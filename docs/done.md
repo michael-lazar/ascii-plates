@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Stepper arrows.** The minus and plus on a number field's buttons
+  were a pixel thick and hard to read on the grey. Six redrawn marks were
+  drawn in an artifact (_Stepper Marks_); solid triangles won, four by
+  seven, embossed when greyed. With arrows, the buttons moved to either
+  end of the well, so each points away from the number the way it moves
+  it, and the number centres between them. Both at the right made the
+  pair read as back and forward; buttons outside the well were three
+  bevels in a row.
+
 - **Reference got _Open…_ back.** The hint the bar showed with no image
   went, and an _Open…_ command took its place, first in the commands and
   live whether or not there is an image, so it also replaces one. Greyed

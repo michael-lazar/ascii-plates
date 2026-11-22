@@ -19,11 +19,12 @@ interface NumberFieldProps {
    */
   live?: boolean;
   /**
-   * Draw minus and plus buttons of the chrome's own inside the field's
-   * well, at its right, in place of the browser's spin arrows -- which on
-   * a 21-pixel field are two targets of about eight pixels each. The
+   * Draw step buttons of the chrome's own inside the field's well, one at
+   * each end, in place of the browser's spin arrows -- which on a
+   * 21-pixel field are two targets of about eight pixels each. The
    * Windows 95 combo box is the model: a sunken field holding a raised
-   * button. A step from either commits at once, as `live` does.
+   * button. Each arrow points the way the number goes. A step from
+   * either commits at once, as `live` does.
    */
   stepper?: boolean;
 }
@@ -229,8 +230,8 @@ export function NumberField({
 
   return (
     <span className={`stepper ${className}`} title={title}>
-      {field}
       {stepButton(-1)}
+      {field}
       {stepButton(1)}
     </span>
   );

@@ -690,8 +690,8 @@ body {
 }
 
 /*
- * A number with its own step buttons, inside the field's well at its
- * right, as the era's combo box held its arrow button. The browser's spin
+ * A number with its own step buttons, inside the field's well, one at
+ * each end, as the era's combo box held its arrow button. The browser's spin
  * arrows were two targets of about eight pixels on a 21-pixel field; these
  * are sixteen by seventeen. The well takes a pixel of padding so the
  * buttons do not paint over its inner line.
@@ -719,7 +719,7 @@ body {
   border: 0;
   box-shadow: none;
   background: transparent;
-  text-align: right;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
@@ -742,17 +742,20 @@ body {
   padding: 0;
 }
 
-/* Side by side, sharing a border. */
-.stepper-button + .stepper-button {
-  margin-left: -1px;
-}
-
 .stepper-button:active:not(:disabled) {
   padding: 1px 0 0 1px;
 }
 
 .stepper-button svg {
   display: block;
+}
+
+/*
+ * A greyed arrow is embossed, a white pixel down and right of it, as the
+ * era greyed a button's label; flat grey on grey read as a smudge.
+ */
+.stepper-button:disabled svg {
+  filter: drop-shadow(1px 1px 0 var(--chrome-light));
 }
 
 /* --- controls ---------------------------------------------------------- */
