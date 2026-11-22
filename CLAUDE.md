@@ -16,6 +16,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - revisit nib / brush sizes
 - revisit tool bar again
 - ability to open in current window/replace.
+- reference image buttons
 
 ## Parked Issues
 

@@ -8,7 +8,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 export interface MenuActions {
   newDocument: () => void;
   open: () => void;
-  loadReference: () => void;
+  openReference: () => void;
   save: () => void;
   saveAs: () => void;
   revert: () => void;
@@ -110,7 +110,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       items: [
         { label: "New", shortcut: `${ACCEL}+N`, run: actions.newDocument },
         { label: "Open…", shortcut: `${ACCEL}+O`, run: actions.open },
-        { label: "Load Reference Image…", run: actions.loadReference },
+        { label: "Open Reference Image…", run: actions.openReference },
         { separator: true, label: "" },
         { label: "Save", shortcut: `${ACCEL}+S`, run: actions.save },
         { label: "Save As…", shortcut: `${ACCEL}+Shift+S`, run: actions.saveAs },

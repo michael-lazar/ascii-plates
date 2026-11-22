@@ -245,7 +245,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Reference image",
     commands: [
       {
-        name: "Load image…",
+        name: "Open image…",
         hint: "Choose a reference image. You can also drag one onto the window or paste it.",
         run: (store) => {
           chooseReferenceImage(store);

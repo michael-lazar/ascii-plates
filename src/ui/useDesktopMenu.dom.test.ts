@@ -31,7 +31,7 @@ function stubCommands(): MenuActions {
   return {
     newDocument: vi.fn(),
     open: vi.fn(),
-    loadReference: vi.fn(),
+    openReference: vi.fn(),
     save: vi.fn(),
     saveAs: vi.fn(),
     exportText: vi.fn(),
@@ -73,7 +73,7 @@ describe("commandMap", () => {
     for (const [command, action] of [
       ["new", "newDocument"],
       ["open", "open"],
-      ["loadReference", "loadReference"],
+      ["openReference", "openReference"],
       ["save", "save"],
       ["saveAs", "saveAs"],
     ] as const) {

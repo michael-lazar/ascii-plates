@@ -640,7 +640,7 @@ describe("the reference bar", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("reference");
 
-    expect(screen.getByRole("button", { name: "Load image…" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Open image…" })).toBeEnabled();
     for (const name of ["Fit", "Remove"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }

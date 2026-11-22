@@ -87,7 +87,7 @@ export function App(): React.ReactElement {
       open: () => {
         void openFile(store);
       },
-      loadReference: () => {
+      openReference: () => {
         chooseReferenceImage(store);
       },
       save: () => {

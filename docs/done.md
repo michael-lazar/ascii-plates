@@ -14,8 +14,9 @@ pending, so nothing here needs reading before picking something up.
   the main process imports too; `openDocument`, which every desktop way
   in goes through, turns anything else away before reading it, and the
   browser's Open and drop do the same. Open lost All Files and no longer
-  takes images, which have _Load Reference Image…_ in the File menu
-  instead. No byte limit: the size that matters is the canvas's. That is
+  takes images, which have _Open Reference Image…_ in the File menu
+  instead, and the options bar's _Load image…_ became _Open image…_ to
+  match. No byte limit: the size that matters is the canvas's. That is
   now 1000 columns by 5000 rows, the rows raised since only those in view
   are drawn; text bigger than that is offered cut down to fit, in a
   native alert or the app's own dialog, before anything about unsaved
