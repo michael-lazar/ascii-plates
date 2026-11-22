@@ -151,7 +151,24 @@ const ELLIPSE_STEPS = 72;
  * lit: a preview is of what is being put down, not of when it shows.
  */
 function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: PreviewContext): void {
-  if (cell.char === EMPTY || cell.char === WIDE_CONT) return;
+  if (cell.char === WIDE_CONT) return;
+  if (cell.char === EMPTY) {
+    // A bare cell still holds a background, and a stroke that only paints
+    // the background over bare cells writes nothing else. Compositing lets
+    // the glyph from below show through it, so that is drawn on top; with
+    // no background of its own the scene already shows what it will be.
+    if (cell.bg === COLOR_INHERIT) return;
+    const under = context.under(x, y);
+    const showing = under.char !== EMPTY && under.char !== WIDE_CONT;
+    drawCell(
+      ctx,
+      showing ? { ...under, bg: cell.bg } : { char: " ", fg: under.fg, bg: cell.bg },
+      x,
+      y,
+      context,
+    );
+    return;
+  }
   const { theme, metrics, viewport } = context;
   const box = cellBox({ x, y }, metrics, viewport);
   const geom = cellGeometry(metrics, viewport, context.pixelRatio);
