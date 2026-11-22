@@ -2551,9 +2551,10 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: a caption, the list and its
- * Manage menu, as an options-bar pair. The rule after it is the options
- * bar's.
+ * The set the keys come from, before them: a label, the list and its
+ * Manage button. The label is a panel row's, plain text in the text
+ * colour, which on this bar was found to read better than the options
+ * bar's grey caption. The rule after it is the options bar's.
  */
 .hotkey-set {
   display: flex;
@@ -2563,8 +2564,14 @@ input.color-number {
   margin: 0 2px;
 }
 
+.hotkey-set-label {
+  margin-left: 2px;
+}
+
+/* As wide as the longest name, and no wider than a long one needs. */
 .hotkey-set-select {
-  width: 172px;
+  width: auto;
+  max-width: 180px;
 }
 
 /* The menus hang up from where they open, the bar being at the window's foot. */
@@ -2573,18 +2580,20 @@ input.color-number {
   flex: none;
 }
 
+/* Square, at control height, so it reads as the list's companion rather than a command. */
 .hotkey-manage-button {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding-right: 3px;
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
 }
 
 .hotkey-manage-button[aria-expanded="true"],
 .hotkey-manage-button:active:not(:disabled) {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
-  padding: 3px 2px 1px 9px;
+  padding: 1px 0 0 1px;
 }
 
 .hotkey-menu {

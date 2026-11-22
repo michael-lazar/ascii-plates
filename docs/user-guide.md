@@ -166,9 +166,9 @@ single character or a whole run. Right-click a key to bind it to the
 current character or clear it; Shift-click and Alt-click do the same
 directly. The _Hotkeys_ list at the left of the bar switches sets, so a
 different cast of characters can sit under the keys for each scene. The
-built-in sets are always there, as the themes are; rebinding one marks it
-_modified_ in the list, and _Reset_ in the _Manage_ menu beside it puts
-its keys back. _Manage_ also has _New Set…_, which starts a set of your
+built-in sets are always there, as the themes are; rebinding one puts an
+asterisk after its name in the list, and _Reset_ in the menu under the
+three-dot button beside it puts its keys back. That menu also has _New Set…_, which starts a set of your
 own with every key unbound, and _Duplicate Set…_, which copies the
 current one; sets of your own are listed under Saved, and can be renamed
 and deleted from the same menu. On a Mac the function keys need Fn held

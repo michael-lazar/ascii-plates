@@ -69,7 +69,7 @@ describe("HotkeyBar", () => {
 
     // Marked modified in its own place, not listed a second time.
     const select = screen.getByLabelText("Hotkey set");
-    expect(select).toHaveDisplayValue(`${HOTKEY_SETS[0]!.name} (modified)`);
+    expect(select).toHaveDisplayValue(`${HOTKEY_SETS[0]!.name}*`);
     expect(within(select).getAllByRole("option")).toHaveLength(HOTKEY_SETS.length);
   });
 

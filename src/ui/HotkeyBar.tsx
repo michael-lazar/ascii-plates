@@ -14,7 +14,7 @@ import {
   ResetHotkeySetDialog,
 } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
-import { MENU_ICON } from "@/ui/icons";
+import { MORE_ICON } from "@/ui/icons";
 
 /** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
 const BANK_SIZE = 4;
@@ -72,10 +72,11 @@ function useCloseOnOutside(
 /**
  * The function-key row.
  *
- * The set comes first, named by a caption the way the options bar names
- * its controls, so the bar reads as the set and then its keys. The list
- * picks a set; Manage holds what can be done to one, each item asking
- * first in a dialog, as Theme does.
+ * The set comes first, named as a panel row names its control, so the
+ * bar reads as the set and then its keys. The list picks a set and is as
+ * wide as its longest name; the button after it, three dots, opens
+ * Manage, what can be done to a set, each item asking first in a dialog,
+ * as Theme does.
  *
  * Clicking a key types its binding. Right-clicking one gives its menu:
  * bind the current character, or clear it. Shift-click and Alt-click do
@@ -85,7 +86,8 @@ function useCloseOnOutside(
  * eye.
  *
  * A built-in set that has been rebound stays one entry in the list,
- * marked modified, and Manage has Reset to put its keys back.
+ * marked with an asterisk as an edited file is, and Manage has Reset to
+ * put its keys back.
  */
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush } = useEditor();
@@ -145,14 +147,15 @@ export function HotkeyBar(): React.ReactElement {
         ref={manageRef}
         type="button"
         className="hotkey-manage-button"
-        title="Add, copy, rename, reset or delete hotkey sets"
+        aria-label="Manage hotkey sets"
+        title="Manage hotkey sets: add, copy, rename, reset or delete"
         aria-haspopup="menu"
         aria-expanded={manageOpen}
         onClick={() => {
           setManageOpen((open) => !open);
         }}
       >
-        Manage {MENU_ICON}
+        {MORE_ICON}
       </button>
       {manageOpen ? (
         <div
@@ -203,11 +206,12 @@ export function HotkeyBar(): React.ReactElement {
   return (
     <div className="hotkeybar">
       <div className="hotkey-set">
-        <span className="tool-options-label" aria-hidden="true">
+        <span className="hotkey-set-label" aria-hidden="true">
           Hotkeys
         </span>
         <select
           className="hotkey-set-select"
+          title={modified ? `${active.name}, modified` : undefined}
           aria-label="Hotkey set"
           value={active.id}
           onChange={(event) => {
@@ -217,7 +221,7 @@ export function HotkeyBar(): React.ReactElement {
           <optgroup label="Built-in">
             {HOTKEY_SETS.map((set) => (
               <option key={set.id} value={set.id}>
-                {set.id === active.id && modified ? `${set.name} (modified)` : set.name}
+                {set.id === active.id && modified ? `${set.name}*` : set.name}
               </option>
             ))}
           </optgroup>

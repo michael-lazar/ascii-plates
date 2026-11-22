@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey set takes half the room.** The set controls took about
+  330px before F1: a list 172px wide so "Box Drawing (modified)" would
+  fit, a caption and a _Manage_ button. The list is now as wide as its
+  longest name, a modified set is marked with an asterisk as an edited
+  file is, and Manage is a 21px button with three dots, about 180px in
+  all. A triangle on it read as a second dropdown beside the list's own
+  arrow. The label is a panel row's, plain _Hotkeys_ in the text colour,
+  chosen from six drawn in an artifact (_Hotkeys Caption_) over the
+  options bar's grey caption. Stacking the label over a compact list in
+  the keys' height was tried in another (_Hotkeys Label_) and set aside.
+
 - **A groove between title bar buttons.** The preview's menu and Hide
   were flat and touching, and read as one mark. Drawn in an artifact
   (_Title Bar Buttons_) over three rounds: a gap, a groove, raised
