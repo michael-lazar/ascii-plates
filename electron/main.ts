@@ -79,7 +79,7 @@ const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
 
 const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: ["plate"] };
 const TEXT_FILTERS = [
-  { name: "Text and ANSI Files", extensions: ["txt", "ans", "asc", "nfo", "diz"] },
+  { name: "Text and ANSI Files", extensions: ["txt", "md", "ans", "asc", "nfo", "diz"] },
   { name: "All Files", extensions: ["*"] },
 ];
 

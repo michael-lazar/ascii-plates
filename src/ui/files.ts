@@ -232,7 +232,7 @@ export async function openFile(store: EditorStore): Promise<void> {
 
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = `${FILE_EXTENSION},.txt,.ans,.asc,application/json,text/plain`;
+  input.accept = `${FILE_EXTENSION},.txt,.md,.ans,.asc,.nfo,.diz,application/json,text/plain`;
   input.addEventListener("change", () => {
     const file = input.files?.[0];
     if (file) void readPickedFile(store, file, false);
@@ -260,7 +260,7 @@ export async function openDroppedFile(store: EditorStore, file: File): Promise<v
  * ANSI kinds the Open dialog lists. A folder -- an .app is one -- or
  * anything else is turned away by name before it is read.
  */
-const OPENABLE = [FILE_EXTENSION, ".txt", ".ans", ".asc", ".nfo", ".diz"];
+const OPENABLE = [FILE_EXTENSION, ".txt", ".md", ".ans", ".asc", ".nfo", ".diz"];
 
 export function canOpen(name: string): boolean {
   const lower = name.toLowerCase();
