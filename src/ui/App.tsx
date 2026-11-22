@@ -44,6 +44,13 @@ import {
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
+/** What the label in the middle says while a file is held over the window. */
+const DROP_LABEL: Record<DropKind, string> = {
+  image: "Drop to set the reference image",
+  document: "Drop to open",
+  refuse: "Can't open this kind of file",
+};
+
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
 
@@ -219,6 +226,11 @@ export function App(): React.ReactElement {
       }}
       data-dropping={dropping ?? undefined}
     >
+      {dropping ? (
+        <div className="drop-overlay">
+          <div className="drop-label">{DROP_LABEL[dropping]}</div>
+        </div>
+      ) : null}
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
       {isDesktop() ? null : <MenuBar actions={actions} />}
 
@@ -238,7 +250,7 @@ export function App(): React.ReactElement {
       <CharacterLookup />
 
       <HotkeyBar />
-      <StatusBar onCanvasSize={actions.showCanvasSize} drop={dropping} />
+      <StatusBar onCanvasSize={actions.showCanvasSize} />
 
       {canvasSizeOpen ? (
         <CanvasSizeDialog

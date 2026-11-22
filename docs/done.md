@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Back to the wash and label.** Tried live, the marching ants and the
+  footer lost to the label in the middle over a light wash, which is
+  back, now with a third wording for a refused kind. The refusal note
+  for a file turned away by name is just _Could not open X_: the list of
+  extensions after it was noise. The ways the label itself could look
+  are being drawn up in an artifact, _Drop Label Studies_.
+
 - **A drop marks the canvas, and is judged by extension.** The label in
   the middle of the window, over a navy wash, read as a dialog that could
   not be clicked. Four treatments were drawn up side by side (an artifact,

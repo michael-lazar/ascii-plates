@@ -446,10 +446,9 @@ window of its own instead (see below). Revert to Saved, in the desktop
 app, asks before throwing away the changes it replaces.
 
 Dropping a file on the window opens it. While one is held over the
-window, marching ants walk round the canvas and the status bar says what
-letting go will do: open it, or, for a picture, set it as the reference
-image. A kind of file it plainly cannot open, such as a video, shows the
-no-entry cursor instead. A drop opens `.plate`, `.txt`, `.ans`, `.asc`,
+window, a label in the middle says what letting go will do: open it, or,
+for a picture, set it as the reference image. A kind of file it plainly
+cannot open, such as a video, says so and shows the no-entry cursor. A drop opens `.plate`, `.txt`, `.ans`, `.asc`,
 `.nfo` and `.diz` files and images; anything else, a folder or an app
 included, is turned away with a note saying so, before anything is asked
 about unsaved work. A picture dropped over an existing reference replaces

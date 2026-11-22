@@ -319,9 +319,7 @@ describe("App", () => {
       dropFile(new File([], "Calculator.app"));
 
       await waitFor(() => {
-        expect(store.getState().message).toMatch(
-          /^Could not open Calculator\.app\. Drop a \.plate/,
-        );
+        expect(store.getState().message).toBe("Could not open Calculator.app");
       });
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(store.getState().fileName).toBe("Untitled");
@@ -364,7 +362,7 @@ describe("App", () => {
       expect(store.getState().fileName).toBe("Untitled");
     });
 
-    it("marks the window while a file is over it, and says in the footer what a drop does", () => {
+    it("marks the window while a file is over it, and says what a drop does", () => {
       renderUI(<App />);
       const app = document.querySelector(".app") as HTMLElement;
 

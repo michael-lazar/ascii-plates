@@ -247,7 +247,7 @@ export async function openFile(store: EditorStore): Promise<void> {
  */
 export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
   if (!canOpen(file.name)) {
-    store.setMessage(`Could not open ${file.name}. ${OPENS}`);
+    store.setMessage(`Could not open ${file.name}`);
     return;
   }
   const desktop = bridge();
@@ -261,8 +261,6 @@ export async function openDroppedFile(store: EditorStore, file: File): Promise<v
  * anything else is turned away by name before it is read.
  */
 const OPENABLE = [FILE_EXTENSION, ".txt", ".ans", ".asc", ".nfo", ".diz"];
-
-const OPENS = "Drop a .plate, .txt, .ans, .asc, .nfo or .diz file, or an image.";
 
 export function canOpen(name: string): boolean {
   const lower = name.toLowerCase();
