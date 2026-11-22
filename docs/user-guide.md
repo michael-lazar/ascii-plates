@@ -114,24 +114,23 @@ steps -- setting up the desk is not drawing -- but its place is kept in
 cells, so zooming leaves it where it was on the canvas, and a crop carries
 it with the art, both ways.
 
-**Nib** is what the brush, eraser, line and shape outlines draw with: five
-of them, shape and size together.
-One cell, then a two-cell block, a three-cell cross, a seven-by-four disc,
-and a six-by-four block for laying down a wash. Each button draws a mark
-of the nib it sets, so the row reads as a ladder of shapes and sizes, and
-the tooltip gives the counts.
+**Nib** is what the brush, eraser, line and shape outlines draw with: a
+shape -- square, cross or circle -- and a size from 1 to 16. Type a size,
+or step it with the arrow keys or the wheel over the field; the tooltip
+says what it comes to.
 
-Counted in cells rather than pixels — a nib is a footprint, and "three
-cells across" is the thing being chosen, even though three cells square is
-an upright rectangle to look at. That is also why the disc and the wash
-are about twice as wide as they are tall: a cell is about half as wide as
-it is high, so that is the proportion that looks round, or square, on
-screen. An emoji takes two columns, so with one loaded the cross and the
-disc switch to wider blocks that keep their shape.
+Sizes are counted so that a nib looks as wide on screen as it is tall. A
+cell is about half as wide as it is high, so with a narrow character size
+N is 2N-1 columns across and about half as many rows: 1x1, 3x1, 5x3, 7x3,
+9x5. Every one is odd both ways, so it sits centred on the pointer, and
+the cross is always one character thick.
 
-Shape and size were two controls for a while, which multiplied out to
-fifteen buttons and only ten different nibs. Five whole nibs say the same
-thing without the arithmetic.
+An emoji is about square and takes two columns, so with one loaded the
+nib is counted in whole emoji instead. The square and the circle are N
+emoji by N -- 1x1, 2x2, 3x3 -- leaning down and to the right at even sizes,
+since an even block has no middle. The cross needs a middle to be one
+emoji thick along, so it grows across and then down: 1x1, 3x1, 3x3, 5x3.
+Erasing is counted in columns whatever the brush holds.
 
 The _Nib_ segment appears on the options bar only when the active tool
 draws a stroke; a filled shape has none, so it does not show.

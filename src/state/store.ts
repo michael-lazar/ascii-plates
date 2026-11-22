@@ -60,7 +60,7 @@ import {
   setBinding,
 } from "@/core/hotkeys";
 import type { Layer, LayerId } from "@/core/layer";
-import { clampNib, type Nib, nibFor, SINGLE_CELL } from "@/core/nib";
+import { clampNib, clampNibSize, type Nib, type NibShape, SINGLE_CELL } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
   copySelection,
@@ -389,14 +389,6 @@ export class EditorStore {
     return this.state.apply.char ? cellWidth(this.state.brush.char) : 1;
   }
 
-  /**
-   * The nib as it is actually put down, which is the rung on the state
-   * cut to the width of the glyph the brush is loaded with.
-   */
-  penNib(): Nib {
-    return nibFor(this.state.nib, this.brushSpan());
-  }
-
   /** Open a transaction against the current plate. */
   transaction(): Transaction {
     return new Transaction(this.state.plate);
@@ -702,16 +694,17 @@ export class EditorStore {
     this.set({ shapeStyle });
   }
 
-  /**
-   * The nib, set whole.
-   *
-   * Size and shape go together because they are chosen together: the bar
-   * offers five nibs rather than a size control crossed with a shape one.
-   * Any combination is still legal -- the clamps are the only guard -- so
-   * a nib that has no button is a nib, not an error.
-   */
+  /** The nib, set whole. The clamps are the only guard. */
   setNib(nib: Nib): void {
     this.set({ nib: clampNib(nib) });
+  }
+
+  setNibShape(shape: NibShape): void {
+    this.setNib({ ...this.state.nib, shape });
+  }
+
+  setNibSize(size: number): void {
+    this.set({ nib: { ...this.state.nib, size: clampNibSize(size) } });
   }
 
   setBrushChar(char: string): void {

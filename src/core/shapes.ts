@@ -252,6 +252,9 @@ export function shapePoints(kind: ShapeKind, style: ShapeStyle, rect: Rect, clip
  * the box that was dragged -- so the nib is left out of it rather than
  * quietly growing the shape past where the drag ended.
  *
+ * `span` is the width of the glyph the nib is measured for, since an
+ * emoji nib is counted in whole emoji.
+ *
  * The clip grows by the nib's reach before the stencil is taken, so a cell
  * just off the plate still widens into the cells on it. By the reach of
  * the block rather than of the shape: a round nib reaches less far at the
@@ -264,14 +267,15 @@ export function shapeStrokePoints(
   rect: Rect,
   nib: Nib,
   clip: Rect,
+  span: 1 | 2 = 1,
 ): Point[] {
   const pen = style === "outline" ? nib : SINGLE_CELL;
-  const reach = nibReach(pen);
+  const reach = nibReach(pen, span);
   const grown: Rect = {
     x: clip.x - reach,
     y: clip.y - reach,
     width: clip.width + reach * 2,
     height: clip.height + reach * 2,
   };
-  return expandToNib(shapePoints(kind, style, rect, grown), pen);
+  return expandToNib(shapePoints(kind, style, rect, grown), pen, span);
 }

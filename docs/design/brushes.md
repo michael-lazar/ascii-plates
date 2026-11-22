@@ -268,7 +268,7 @@ the cursor.
 This is the bar as it is today, for the Brush:
 
 ```
- 🖌 Brush │ Writes [Char][Fg][Bg] │ Nib [·][▪][✚][●][▬]
+ 🖌 Brush │ Writes [Char][Fg][Bg] │ Nib [■][✚][●] Size [ 3 ]
 ```
 
 With presets, the **preset picker** goes first, right after the tool
@@ -277,10 +277,10 @@ whatever that engine puts on the bar:
 
 ```
  Glyph engine — no change past the picker
- 🖌 Brush │ [ ✱✱✱ Glyph          ▾] │ Writes [Char][Fg][Bg] │ Nib [·][▪][✚][●][▬] │ [Settings…]
+ 🖌 Brush │ [ ✱✱✱ Glyph          ▾] │ Writes [Char][Fg][Bg] │ Nib [■][✚][●] Size [ 3 ] │ [Settings…]
 
  Braille engine
- 🖌 Brush │ [ ⣠⣴⣾ Braille Marker ▾] │ Writes [Fg][Bg] │ Size [·][•][●][⬤][◯] │ [Draw|Erase] │ Density [▮▮▮▯▯] │ [Settings…]
+ 🖌 Brush │ [ ⣠⣴⣾ Braille Marker ▾] │ Writes [Fg][Bg] │ Nib [■][✚][●] Size [ 4 ] dots │ [Draw|Erase] │ Density [▮▮▮▯▯] │ [Settings…]
 
  A built-in preset after its size was changed
  🖌 Brush │ [ ⣠⣴⣾ Braille Marker* ▾] │ …
@@ -292,14 +292,14 @@ Details:
   **Built-in** and **Saved**, with a modified preset at the top as
   `Braille Marker (modified)`. On the bar, an asterisk marks a modified
   preset.
-- **Size keeps the nib ladder's idea.** The app chose five whole nibs
-  over a size number, and the reasons hold here too. So **each engine
-  supplies its own five rungs**, in its own units: cells for Glyph and
-  Shade, dots for Braille, halves for Half-block. Each button draws its
-  rung at dot resolution, the way the nib buttons draw their cells
-  today. `[` and `]` still move along the ladder. Any other size can
-  still be set in Settings, in the same way a nib that has no button is
-  still a legal nib.
+- **Size is a number, as the nib's is.** The nib was a ladder of five
+  whole nibs for a while and became a shape and a size field, because a
+  size between two rungs could not be had and every new rung wanted
+  judging by eye. Each engine says what its size counts -- cells for
+  Glyph and Shade, dots for Braille, halves for Half-block -- and the
+  field's tooltip says what the number comes to. The shape stays three
+  segmented buttons until there are custom tips, when it becomes a
+  dropdown grouped Built-in and Saved.
 - **The engine picks up to two more controls for the bar.** Braille
   picks Density; Shade picks Step; Contour picks Smoothing. This is the
   Clip Studio Tool Property idea, except the engine chooses rather
@@ -418,7 +418,7 @@ it is always shown with:
 
 | Kind | Control | Example |
 | --- | --- | --- |
-| **Range** | Number field with unit; ladder of buttons if it is the size | Size 1–16 dots, Density 0–100 % |
+| **Range** | Number field with unit | Size 1–16 dots, Density 0–100 % |
 | **Choice** | Radio group, or segmented buttons on the bar | Shape: round / square / cross |
 | **Toggle** | Checkbox, or a toggle button on the bar | Pixel-perfect |
 | **Characters** | A well of characters, edited with the character picker | Shade's ramp, Contour's alphabet |
@@ -454,8 +454,6 @@ interface BrushEngine {
   sections: Record<string, "stroke" | "tip" | "engine" | "color" | "pressure">;
   /** The ids, at most two, that go on the options bar after Size. */
   bar: string[];
-  /** The five sizes the ladder offers, in the engine's own units. */
-  rungs: number[];
   /** A cell read back into sub-cells; null when the cell is not one of this engine's. */
   decode(cell: Cell): SubCells | null;
   // …and the part this document stays out of: turning a stroke into cells.
@@ -517,7 +515,7 @@ Marker*). Masks clip it. It paints on the active layer.
 
 | Key | Action | Note |
 | --- | --- | --- |
-| `[` / `]` | Step down / up the size ladder | Unchanged, now in the engine's units |
+| Arrow keys, wheel | Step the size, over the Size field | As the nib's field does now |
 | `,` / `.` | Previous / next preset in the list | Photoshop uses the same keys for this |
 | `Alt` held | Draw ↔ Erase while held | Only for engines that can decode cells |
 | `Shift`-click | Line from the last point | Unchanged |
@@ -593,7 +591,7 @@ Each step is useful on its own and could ship by itself.
    exists.
 2. **Half-block, Quadrant, Braille.** These have exact bitmaps and are
    easy to decode, and the renderer already draws two of them. This
-   step adds the picker, the engine-supplied ladder, Draw/Erase, the
+   step adds the picker, the engine's own size units, Draw/Erase, the
    modified/Saved handling, and the Settings dialog with generated
    controls and the drawing pad. Most of the UI work is in this step.
 3. **Shade.** Adds the *characters* parameter and its well, and

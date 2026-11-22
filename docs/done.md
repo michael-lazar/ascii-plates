@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The nib is a shape and a size.** The five-rung ladder went: the bar
+  has Square, Cross and Circle as segmented buttons, then a Size field
+  from 1 to 16, which steps at once with the arrow keys and the wheel.
+  Planned in an artifact (_Nib Shape and Size_). A narrow nib is 2N-1
+  columns by the nearest odd count to half that -- 1x1, 3x1, 5x3, 7x3,
+  9x5 -- taking a cell as half as wide as it is tall, fixed so a size is
+  the same cells in every font. Odd both ways, so every nib is centred
+  and the cross one character thick. An emoji nib is counted in whole
+  emoji, cut from a grid of glyph slots two columns each: the square and
+  the circle are N by N, leaning at even sizes so a 2x2 block exists,
+  and the cross alternates 1x1, 3x1, 3x3, 5x3 to stay odd. That replaces
+  the hand-judged wide blocks in `WIDE_NIBS`, which could not cover a
+  free size. Erasing is measured in columns whatever the brush holds,
+  as its cursor already was. One nib is still shared by the brush,
+  eraser, line and shape outlines.
+
 - **Open takes any file again.** Picked by hand under All Files, any file
   but an image or a folder is read as text, on the desktop and in the
   browser; a drop, Finder, the Dock and the command line still keep to

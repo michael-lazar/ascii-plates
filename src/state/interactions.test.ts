@@ -245,48 +245,41 @@ describe("tool size", () => {
   }
 
   it("paints a block rather than a cell when the nib is widened", () => {
-    const store = setup(6, 5);
+    const store = setup(7, 5);
     store.setTool("brush");
-    store.setNib({ width: 3, height: 3, shape: "square" });
+    store.setNib({ shape: "square", size: 3 });
 
-    pointerDown(store, at(2, 2));
-    pointerUp(store, at(2, 2));
-    expect(rows(store)).toEqual(["......", ".aaa..", ".aaa..", ".aaa..", "......"]);
+    pointerDown(store, at(3, 2));
+    pointerUp(store, at(3, 2));
+    // Five across and three down, centred on the pointer: about as wide on
+    // screen as it is tall.
+    expect(rows(store)).toEqual([".......", ".aaaaa.", ".aaaaa.", ".aaaaa.", "......."]);
   });
 
   it("thickens a line", () => {
-    const store = setup(8, 5);
+    const store = setup(8, 3);
     store.setTool("line");
-    store.setNib({ width: 3, height: 3, shape: "square" });
+    store.setNib({ shape: "square", size: 2 });
 
-    drag(store, [2, 2], [5, 2]);
-    expect(rows(store)).toEqual(["........", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "........"]);
-  });
-
-  it("leans an even nib down and to the right, having nowhere to centre it", () => {
-    const store = setup(6, 4);
-    store.setTool("line");
-    store.setNib({ width: 2, height: 2, shape: "square" });
-
-    drag(store, [1, 1], [4, 1]);
-    expect(rows(store)).toEqual(["......", ".aaaaa", ".aaaaa", "......"]);
+    drag(store, [2, 1], [5, 1]);
+    expect(rows(store)).toEqual(["........", ".aaaaaa.", "........"]);
   });
 
   it("thickens a shape's outline, centred on the edge it traced", () => {
     const store = setup(11, 9);
     store.setTool("box");
-    store.setNib({ width: 3, height: 3, shape: "square" });
+    store.setNib({ shape: "square", size: 2 });
 
     drag(store, [2, 2], [8, 6]);
     expect(rows(store)).toEqual([
       "...........",
-      ".aaaaaaaaa.",
-      ".aaaaaaaaa.",
+      "...........",
       ".aaaaaaaaa.",
       ".aaa...aaa.",
+      ".aaa...aaa.",
+      ".aaa...aaa.",
       ".aaaaaaaaa.",
-      ".aaaaaaaaa.",
-      ".aaaaaaaaa.",
+      "...........",
       "...........",
     ]);
   });
@@ -295,7 +288,7 @@ describe("tool size", () => {
     const store = setup(6, 4);
     store.setTool("box");
     store.setShapeStyle("fill");
-    store.setNib({ width: 3, height: 3, shape: "square" });
+    store.setNib({ shape: "square", size: 3 });
 
     drag(store, [2, 1], [3, 2]);
     expect(rows(store)).toEqual(["......", "..aa..", "..aa..", "......"]);
@@ -307,21 +300,21 @@ describe("tool size", () => {
     drag(store, [0, 0], [5, 0]);
     drag(store, [0, 1], [5, 1]);
     store.setTool("erase");
-    store.setNib({ width: 2, height: 2, shape: "square" });
+    store.setNib({ shape: "square", size: 2 });
 
     pointerDown(store, at(2, 0));
     pointerUp(store, at(2, 0));
-    expect(rows(store)).toEqual(["aa..aa", "aa..aa", "......", "......"]);
+    expect(rows(store)).toEqual(["a...aa", "aaaaaa", "......", "......"]);
   });
 
   it("writes only what the plate will take", () => {
     const store = setup(4, 3);
     store.setTool("brush");
-    store.setNib({ width: 3, height: 3, shape: "square" });
+    store.setNib({ shape: "square", size: 3 });
 
     pointerDown(store, at(0, 0));
     pointerUp(store, at(0, 0));
-    expect(rows(store)).toEqual(["aa..", "aa..", "...."]);
+    expect(rows(store)).toEqual(["aaa.", "aaa.", "...."]);
   });
 });
 
@@ -367,7 +360,7 @@ describe("a wide brush", () => {
 
   it("lays an unbroken run of glyphs as the hand crosses the plate", () => {
     const store = wideSetup(12, 1);
-    store.setNib({ width: 1, height: 1, shape: "square" });
+    store.setNib({ shape: "square", size: 1 });
 
     stroke(store, [0, 0], [11, 0]);
 
@@ -376,9 +369,7 @@ describe("a wide brush", () => {
 
   it("keeps a widened nib on one lattice rather than re-anchoring it each move", () => {
     const store = wideSetup(12, 3);
-    // The small block, which a wide glyph gets four columns rather than
-    // two: two glyphs across, as it is two cells across for a narrow one.
-    store.setNib({ width: 2, height: 2, shape: "square" });
+    store.setNib({ shape: "square", size: 2 });
 
     stroke(store, [0, 0], [7, 0]);
 
@@ -393,7 +384,7 @@ describe("a wide brush", () => {
 
   it("holds the lattice across rows, so a diagonal stroke does not shear", () => {
     const store = wideSetup(10, 5);
-    store.setNib({ width: 2, height: 2, shape: "square" });
+    store.setNib({ shape: "square", size: 2 });
 
     stroke(store, [0, 0], [4, 4]);
 
@@ -408,7 +399,7 @@ describe("a wide brush", () => {
 
   it("leaves no orphaned half of a glyph anywhere it has been", () => {
     const store = wideSetup(12, 4);
-    store.setNib({ width: 6, height: 4, shape: "square" });
+    store.setNib({ shape: "square", size: 4 });
 
     // Out and back again, which is what used to unpick the trail.
     stroke(store, [2, 1], [9, 1]);
@@ -431,30 +422,24 @@ describe("a wide brush", () => {
     expect(glyphs).toBeGreaterThan(20);
   });
 
-  it("cuts the wash from the wider block, so it covers eight columns and not six", () => {
-    const store = wideSetup(14, 7);
-    store.setNib({ width: 6, height: 4, shape: "square" });
+  it("dabs a square of whole glyphs, leaning an even one down and to the right", () => {
+    const store = wideSetup(10, 4);
+    store.setNib({ shape: "square", size: 2 });
 
-    pointerDown(store, at(6, 3));
-    pointerUp(store, at(6, 3));
+    pointerDown(store, at(4, 1));
+    pointerUp(store, at(4, 1));
 
-    // Eight across and five down: the block a wide glyph is cut from,
-    // which is not the six by four the button sets. Four glyphs land in
-    // those eight columns, and they cover every one of them.
     expect(rows(store)).toEqual([
-      "..............",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "..............",
+      "..........",
+      "....\u6f22>\u6f22>..",
+      "....\u6f22>\u6f22>..",
+      "..........",
     ]);
   });
 
-  it("dabs the cross as a plus of five, not a bar three tall", () => {
+  it("dabs the cross as a plus of five, one glyph thick", () => {
     const store = wideSetup(12, 5);
-    store.setNib({ width: 3, height: 3, shape: "cross" });
+    store.setNib({ shape: "cross", size: 3 });
 
     pointerDown(store, at(5, 2));
     pointerUp(store, at(5, 2));
@@ -468,22 +453,45 @@ describe("a wide brush", () => {
     ]);
   });
 
-  it("dabs the disc with rounded rows, not a block", () => {
+  it("keeps the cross odd at an even size, growing across first", () => {
+    const store = wideSetup(12, 3);
+    store.setNib({ shape: "cross", size: 2 });
+
+    pointerDown(store, at(5, 1));
+    pointerUp(store, at(5, 1));
+
+    expect(rows(store)).toEqual(["............", "...\u6f22>\u6f22>\u6f22>...", "............"]);
+  });
+
+  it("dabs the circle with rounded rows, not a block", () => {
     const store = wideSetup(14, 7);
-    store.setNib({ width: 7, height: 4, shape: "round" });
+    store.setNib({ shape: "circle", size: 5 });
 
     pointerDown(store, at(6, 3));
     pointerUp(store, at(6, 3));
 
     expect(rows(store)).toEqual([
       "..............",
-      ".....\u6f22>\u6f22>.....",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      "...\u6f22>\u6f22>\u6f22>\u6f22>...",
-      ".....\u6f22>\u6f22>.....",
+      "....\u6f22>\u6f22>\u6f22>....",
+      "..\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>..",
+      "..\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>..",
+      "..\u6f22>\u6f22>\u6f22>\u6f22>\u6f22>..",
+      "....\u6f22>\u6f22>\u6f22>....",
       "..............",
     ]);
+  });
+
+  it("erases in columns, whatever glyph the brush holds", () => {
+    const store = setup(8, 1);
+    store.setTool("brush");
+    drag(store, [0, 0], [7, 0]);
+    store.setBrushChar("\u6f22");
+    store.setTool("erase");
+    store.setNib({ shape: "square", size: 2 });
+
+    pointerDown(store, at(3, 0));
+    pointerUp(store, at(3, 0));
+    expect(rows(store)).toEqual(["aa...aaa"]);
   });
 });
 

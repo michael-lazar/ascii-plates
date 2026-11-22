@@ -17,7 +17,7 @@
  * and interior detail never carrying the weight on its own.
  */
 
-import { NIBS, type Nib, sameNib } from "@/core/nib";
+import type { NibShape } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
 import type { Channel, StyleId, ToolId } from "@/state/types";
@@ -1262,39 +1262,24 @@ function markDisc(size: number): string[] {
 }
 
 /**
- * The marks, rung for rung: a dot, a small block, a cross, a disc and a
- * large block, at 2, 4, 9, 11 and 13 pixels.
- *
- * The wide nib is drawn square, not six by four. That is how it looks on
- * the canvas, where a cell is half as wide as it is tall, and it is the
- * shape it is there for.
+ * The marks, one per shape, in whole pixels. The block is drawn smaller
+ * than the cross and the disc, which have less ink for their size, so the
+ * three read as one weight.
  */
-const NIB_MARKS: ReadonlyArray<readonly string[]> = [
-  markBlock(2),
-  markBlock(4),
-  markCross(9, 3),
-  markDisc(11),
-  markBlock(13),
-];
+const NIB_MARKS: Record<NibShape, readonly string[]> = {
+  square: markBlock(9),
+  cross: markCross(11, 3),
+  circle: markDisc(11),
+};
 
 /**
- * The mark for one rung of the ladder.
+ * The mark for a nib shape.
  *
  * Runs of pixels along a row become one rectangle each, in the button's
- * text colour, so a disabled button greys its mark with its label. A nib
- * that is on no rung has no button to draw, but gets the mark of the
- * nearest rung by width rather than nothing.
+ * text colour, so a disabled button greys its mark with its label.
  */
-export function nibMark(nib: Nib): React.ReactElement {
-  const rung = NIBS.findIndex((candidate) => sameNib(candidate, nib));
-  const nearest = NIBS.reduce(
-    (best, candidate, index) =>
-      Math.abs(candidate.width - nib.width) < Math.abs(NIBS[best]!.width - nib.width)
-        ? index
-        : best,
-    0,
-  );
-  const rows = NIB_MARKS[rung < 0 ? nearest : rung]!;
+export function nibMark(shape: NibShape): React.ReactElement {
+  const rows = NIB_MARKS[shape];
   const size = rows.length;
 
   let d = "";

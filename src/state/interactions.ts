@@ -493,8 +493,9 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
         drag.shape,
         state.shapeStyle,
         rect,
-        store.penNib(),
+        state.nib,
         plateRect(plate),
+        drag.erasing ? 1 : store.brushSpan(),
       );
       const name = drag.shape === "box" ? "Box" : "Ellipse";
       const drawn = store.edit(drag.erasing ? `Erase ${name.toLowerCase()}` : name, (tx, ctx) => {
@@ -785,7 +786,9 @@ function strokeBetween(
   erasing: boolean,
   phase: RunPhase,
 ): RunPhase {
-  const points = strokeCells(from, to, store.penNib());
+  // Erasing clears cells rather than laying glyphs, so it is measured in
+  // columns whatever the brush is loaded with.
+  const points = strokeCells(from, to, store.getState().nib, erasing ? 1 : store.brushSpan());
   if (erasing) {
     // The Erase tool clears the parts its bar says to. A right-drag with
     // a drawing tool is a quick erase and has no bar of its own to ask,

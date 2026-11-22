@@ -405,32 +405,18 @@ complicated for this grid.** Cut one, or pick a different object that
 needs fewer. Every icon in the set is one object, or one object and a
 surface.
 
-### The one mark that is not drawn by hand
+### The nib marks
 
-The nib buttons on the options bar are the exception to all of this, and
-the exception is the point of them. A nib button shows the nib it sets —
-the real cells, taken from `nibOffsets` — so it is generated rather than
-authored, and it is not on the 16 grid: each rung has its own box, from
-two pixels by four at the bottom of the ladder to eight by eight at the
-top.
+The three nib shape buttons on the options bar draw their marks from a
+few lines of code rather than authored pixels: a block, a plus and a
+disc, in whole pixels and in the button's text colour, so a disabled
+button greys its mark with its label. The block is nine pixels and the
+other two eleven, since they have less ink for their size and the three
+should read as one weight. They show the shape only; the size is the
+field beside them.
 
-Only the width of each box is written down; the height follows from the
-nib, because a cell drawn `u` pixels across is drawn `2u` down. So a nib
-square in cells draws an upright rectangle, and the eight-by-four nib —
-the one rung that is not square in cells — is the one that draws a
-square. A mark cannot claim a proportion the nib does not have.
-
-Which means the one thing the rest of this file insists on — authored
-pixels, landing on whole pixels — is given up on purpose: a five-cell nib
-in a six-pixel box has no whole pixel per cell to land on, and snapping
-it would drop whole columns rather than soften them. Only the largest
-rung comes out exact.
-
-A set of three authored shape icons sat beside these for a while, back
-when shape and size were separate controls. They went when the two were
-folded into one ladder of five whole nibs: nothing names a shape any more,
-because every button already draws one. They are in the history if a
-shape chooser is ever wanted again.
+They replaced a ladder of five buttons, each drawing a whole nib, shape
+and size together. That went when size became a number.
 
 ## Deliberately not done
 

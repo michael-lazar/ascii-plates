@@ -1,58 +1,47 @@
 /**
- * The nib a tool draws with: a block of cells, and which of them it covers.
+ * The nib a tool draws with: a shape and a size, and the cells they cover.
  *
- * A nib is so many cells across and so many down, centred on the cell under
- * the pointer. Counted in cells rather than in pixels, because a nib is a
- * footprint rather than a drawn shape, and "three cells across" is the thing
- * being chosen. The single cell every tool used to write is a nib one by
- * one, and it stays exactly that -- the run is handed back untouched, in
- * the order it came.
+ * What is chosen is the pair the bar shows -- square, cross or circle, and
+ * a size from 1 to 16 -- and the cells are worked out from it whenever a
+ * nib meets the plate. The cells depend on the glyph as well as the nib,
+ * because a double-width glyph needs two columns for every one a narrow
+ * glyph does, so nothing stores them.
  *
- * Width and height are separate because a cell is about half as wide as it
- * is tall, so a block that is square in cells is an upright rectangle on
- * screen. Most of the time that is what is wanted and the two counts are
- * equal; for the largest nib, which is there to lay down a wash, what is
- * wanted is an area that looks square, and that takes twice as many columns
- * as rows.
+ * The cells are counted in glyph slots rather than columns: one column per
+ * slot for a narrow glyph, two for a wide one. The shape is cut from a grid
+ * of slots and each covered slot is one glyph, so an emoji nib is a pattern
+ * of whole emoji rather than a block of columns with half of them skipped.
  *
- * A shape then says which cells of that block the nib actually covers. The
- * square was the only answer while a nib meant a thicker line, and a
- * thicker line has no corners to lose. It stopped being the only answer
- * when the nib started laying down background colour: a wash is an area,
- * and an area made of squares has a staircase along every edge that no
- * amount of care with the stroke will smooth.
- *
- * All three are orthogonal here and none of them is offered that way:
- * `NIBS` is a short list of whole nibs, because the product of the three is
- * mostly combinations nobody wants.
+ * It used to be a ladder of five whole nibs, each a width, a height and a
+ * shape picked by eye, with a second table of wider blocks for emoji. That
+ * kept the bar short, but a nib between two rungs could not be had, and
+ * every new size wanted its own pair of blocks judging. A rule for each
+ * width of glyph does the judging instead.
  */
 
 import type { Rect } from "@/core/border";
 import { linePoints } from "@/core/selection";
 
-export const MIN_TOOL_SIZE = 1;
-export const MAX_TOOL_SIZE = 16;
+export const MIN_NIB_SIZE = 1;
+export const MAX_NIB_SIZE = 16;
 
 /**
  * The shapes a nib can be cut to.
  *
  * Three, because three is as many silhouettes as a block of cells can hold
  * and still be told apart at the sizes this app is worked at. The square is
- * the block itself, and the nib every stroke was drawn with until now. The
- * round one is the stencil the ellipse tool fills, so a dab is a disc of
- * exactly the size that tool would have drawn. The cross is the thinnest
- * nib that still reaches all four ways: the pointer's own row and column,
- * and nothing else.
+ * the block itself. The circle is the stencil the ellipse tool fills, so a
+ * dab is a disc of exactly the size that tool would have drawn. The cross
+ * is the thinnest nib that still reaches all four ways: one glyph thick,
+ * through the middle row and column, at every size.
  *
  * At small sizes they collapse into each other, which is a fact about the
- * grid rather than a gap in the set: at one and two cells all three are
- * the block, and the round nib is still the block at three, because a
- * circle through the centres of a three-cell grid misses no cell. Only
- * the cross has corners to drop that early.
+ * grid rather than a gap in the set: size 2 is a single row for all three,
+ * and an emoji circle three across is still the square.
  */
-export type NibShape = "square" | "round" | "cross";
+export type NibShape = "square" | "cross" | "circle";
 
-export const NIB_SHAPES: readonly NibShape[] = ["square", "round", "cross"];
+export const NIB_SHAPES: readonly NibShape[] = ["square", "cross", "circle"];
 
 /** A shape from anywhere else -- an old session, a test -- made legal. */
 export function clampNibShape(shape: string): NibShape {
@@ -60,126 +49,22 @@ export function clampNibShape(shape: string): NibShape {
 }
 
 export interface Nib {
-  /** Cells across. */
-  width: number;
-  /** Cells down. */
-  height: number;
   shape: NibShape;
+  /** From 1 to 16. What it comes to in cells is `nibSlots`' business. */
+  size: number;
 }
 
 /** The nib every tool wrote with before there were any others. */
-export const SINGLE_CELL: Nib = { width: 1, height: 1, shape: "square" };
+export const SINGLE_CELL: Nib = { shape: "square", size: 1 };
 
 /** A nib from anywhere else -- an old session, a test -- made legal. */
 export function clampNib(nib: Nib): Nib {
-  return {
-    width: clampToolSize(nib.width),
-    height: clampToolSize(nib.height),
-    shape: clampNibShape(nib.shape),
-  };
+  return { shape: clampNibShape(nib.shape), size: clampNibSize(nib.size) };
 }
 
-/** Whether two nibs are the same nib. */
-export function sameNib(a: Nib, b: Nib): boolean {
-  return a.width === b.width && a.height === b.height && a.shape === b.shape;
-}
-
-/**
- * The nibs the bar offers: five, chosen rather than crossed.
- *
- * Shape and size were two controls for a while, which multiplied out to
- * fifteen buttons -- and only ten different nibs, since the three shapes
- * come to the same cells at one and two, and the round one is still the
- * block at three. Fifteen buttons for ten nibs, eight of which nobody
- * would reach for, is a grid pretending to be a choice.
- *
- * So the ladder is a short list of whole nibs instead. One rung per width,
- * each in the shape that width is actually good for: the block at 1 and 2,
- * where there is nothing else it could be; the cross at 3, which is the
- * one thing three cells can be that a block is not; the disc, big enough
- * for the rounding to show; and the block again, for a wash.
- *
- * The last two are wider than they are deep, because they are the two
- * that cover enough ground to look like a shape, and on a grid of
- * half-width cells a shape that looks square or round on screen has about
- * twice as many columns as rows. The disc is seven by four: five by five,
- * which it was, drew a tall ellipse. The wash is six by four, about as
- * much ground as the disc but every cell of its block, so it is still the
- * one for covering an area. The first three are square in cells, which at
- * these sizes is near enough -- a three-cell nib is a mark, not an area,
- * and nobody reads its proportion.
- *
- * So the rungs are not in order of width: the disc is a column wider than
- * the wash. The ladder is in order of what each is for, from a mark to a
- * wash, and that is the order the buttons and the bracket keys walk.
- *
- * It stops being a grid, and the model behind it does not care: any shape
- * at any width and height from 1 to 16 is still a legal nib, which is what
- * lets an old session or a test hold one that has no button. The bar
- * simply does not offer it.
- */
-export const NIBS: readonly Nib[] = [
-  { width: 1, height: 1, shape: "square" },
-  { width: 2, height: 2, shape: "square" },
-  { width: 3, height: 3, shape: "cross" },
-  { width: 7, height: 4, shape: "round" },
-  { width: 6, height: 4, shape: "square" },
-];
-
-/**
- * The nibs that are a different block when the glyph is double-width.
- *
- * A nib is a count of cells, and a cell is not what an emoji occupies: it
- * takes two columns, and only every second column of the block can start
- * one. So a nib measured for narrow glyphs lays down half as many wide
- * ones. The blocks come out thin, and the shapes lose themselves: the
- * cross's arms are one column each side of the middle, which is never on
- * the lattice, so it was a bar three emoji tall; and the disc's rounded
- * rows trimmed to the same two emoji as its full ones, so it was a block.
- *
- * So every rung but the single cell is given a wider block to be cut
- * from. The two blocks are sized so the area they cover reads the same as
- * it does with narrow glyphs. The cross is six across, which makes its
- * upright two columns -- one emoji -- with an emoji to each side of it, a
- * plus of five. The disc is eight by five, rows of two, four, four, four
- * and two emoji: round, and still smaller than the wash. One cell is one
- * glyph wherever it starts, and keeps its block.
- *
- * Listed as pairs rather than derived, because the sizes are judged by eye
- * and no arithmetic on the narrow block produces both of them.
- */
-const WIDE_NIBS: ReadonlyArray<readonly [Nib, Nib]> = [
-  [
-    { width: 2, height: 2, shape: "square" },
-    { width: 4, height: 2, shape: "square" },
-  ],
-  [
-    { width: 3, height: 3, shape: "cross" },
-    { width: 6, height: 3, shape: "cross" },
-  ],
-  [
-    { width: 7, height: 4, shape: "round" },
-    { width: 8, height: 5, shape: "round" },
-  ],
-  [
-    { width: 6, height: 4, shape: "square" },
-    { width: 8, height: 5, shape: "square" },
-  ],
-];
-
-/**
- * The block a nib is actually cut from, given how wide the glyph is.
- *
- * The nib on the state is always the narrow form, because that is the
- * button: the rung does not change for the brush being loaded with an
- * emoji, only the block it reaches across does. Everything that measures a
- * nib against the plate -- the stroke, the shape, the cursor's outline --
- * asks this first, so none of them can disagree about how far it reaches.
- */
-export function nibFor(nib: Nib, span: number): Nib {
-  const base = clampNib(nib);
-  if (span < 2) return base;
-  return WIDE_NIBS.find(([narrow]) => sameNib(narrow, base))?.[1] ?? base;
+export function clampNibSize(size: number): number {
+  if (!Number.isFinite(size)) return MIN_NIB_SIZE;
+  return Math.max(MIN_NIB_SIZE, Math.min(MAX_NIB_SIZE, Math.round(size)));
 }
 
 interface Point {
@@ -187,86 +72,96 @@ interface Point {
   y: number;
 }
 
-export function clampToolSize(size: number): number {
-  if (!Number.isFinite(size)) return MIN_TOOL_SIZE;
-  return Math.max(MIN_TOOL_SIZE, Math.min(MAX_TOOL_SIZE, Math.round(size)));
+/**
+ * How many glyphs across and down a nib's block is.
+ *
+ * Narrow glyphs: 2N-1 across, and the rows the nearest odd count to half
+ * that, so 1x1, 3x1, 5x3, 7x3, 9x5. A cell is taken to be half as wide as
+ * it is tall -- near enough for every monospace font, and fixed so that a
+ * size is the same cells in all of them -- which makes each of these about
+ * as wide on screen as it is tall. The width leads because columns are
+ * the finer step: led by the rows, every size would add four columns.
+ *
+ * Wide glyphs are about square, so the square and the circle are simply N
+ * glyphs by N: 1x1, 2x2, 3x3. The cross cannot be, because an even block
+ * has no middle row or column to be one glyph thick along, so it takes
+ * the narrow rows and alternates which way it grows -- 1x1, 3x1, 3x3,
+ * 5x3, 5x5 -- odd both ways at every size.
+ *
+ * Every narrow block is odd both ways, and so centred on the pointer.
+ */
+export function nibSlots(nib: Nib, span: 1 | 2 = 1): { across: number; down: number } {
+  const { shape, size } = clampNib(nib);
+  const down = 2 * Math.ceil(size / 2) - 1;
+  if (span === 1) return { across: 2 * size - 1, down };
+  if (shape === "cross") return { across: 2 * Math.floor(size / 2) + 1, down };
+  return { across: size, down: size };
 }
 
 /**
- * The block the nib is cut from, relative to the cell under the pointer.
+ * The block the nib is cut from, in slots, relative to the slot under the
+ * pointer.
  *
- * Every shape is cut from this same block, so this is what a nib reaches
- * across whichever one is chosen, and the round and cross nibs are the
- * cells of it they keep rather than boxes of their own.
- *
- * An even count cannot sit centred on one cell, so it leans down and to
- * the right -- the direction a glyph grows from its own anchor.
+ * An even count cannot sit centred on one slot, so it leans down and to
+ * the right -- the direction a glyph grows from its own anchor. Only the
+ * wide square and circle are ever even.
  */
-export function nibRect(nib: Nib): Rect {
-  const { width, height } = clampNib(nib);
+export function nibRect(nib: Nib, span: 1 | 2 = 1): Rect {
+  const { across, down } = nibSlots(nib, span);
   // Subtracted rather than negated: negating zero gives -0, which is a
   // strange thing for a rectangle to carry around.
   return {
-    x: 0 - Math.floor((width - 1) / 2),
-    y: 0 - Math.floor((height - 1) / 2),
-    width,
-    height,
+    x: 0 - Math.floor((across - 1) / 2),
+    y: 0 - Math.floor((down - 1) / 2),
+    width: across,
+    height: down,
   };
 }
 
 /**
- * How far the nib reaches from the cell it is centred on.
+ * How far the nib reaches from the cell it is centred on, in columns.
  *
  * The longer of its two sides, which is all its callers want: the one use
  * is growing a clip so a cell just off the plate still widens into the
  * cells on it, and a clip that is generous in the short direction costs
  * nothing.
  */
-export function nibReach(nib: Nib): number {
-  const { width, height } = clampNib(nib);
-  return Math.max(width, height) - 1;
+export function nibReach(nib: Nib, span: 1 | 2 = 1): number {
+  const { across, down } = nibSlots(nib, span);
+  return Math.max(across * span, down) - 1;
 }
 
 /**
- * Which cells of the block a shape covers, as offsets from the pointer.
+ * Which cells a nib covers, as offsets from the pointer.
+ *
+ * One offset per covered slot, at the slot's first column: a glyph is
+ * written at its anchor, and a wide one fills the column after it itself.
+ * So the offsets of a wide nib are two columns apart, all on the lattice
+ * the pointer is on, and a stroke that keeps to that lattice lays every
+ * one of them.
  *
  * Row-major, so walking the offsets in order walks the footprint in order
- * too. Every shape keeps the pointer's own cell: a nib that does not mark
+ * too. Every shape keeps the pointer's own slot: a nib that does not mark
  * where it was put down is not a nib.
  *
- * The round nib samples cell centres against the ellipse inscribed in the
+ * The circle samples slot centres against the ellipse inscribed in the
  * block -- the rule `fillRow` in `shapes.ts` fills an ellipse by, which is
  * what makes a dab and a dragged-out circle of the same size the same
  * cells. It is written out again here rather than imported because the
  * dependency runs the other way: a shape widens its outline to the nib. A
  * test holds the two together, which is the part that could drift.
- *
- * The cross is the pointer's row and column. An even count has no single
- * middle, so both middle lines count and that arm comes out two cells
- * thick -- the lean `nibRect` already makes, made on both axes.
  */
-export function nibOffsets(nib: Nib): Point[] {
-  const { width, height, shape } = clampNib(nib);
-  const rect = nibRect(nib);
+export function nibOffsets(nib: Nib, span: 1 | 2 = 1): Point[] {
+  const { shape } = clampNib(nib);
+  const rect = nibRect(nib, span);
   const out: Point[] = [];
-
-  // The two middle indices on each axis, which are the same index when
-  // there is only one of them.
-  const columns = { lo: Math.floor((width - 1) / 2), hi: Math.ceil((width - 1) / 2) };
-  const rows = { lo: Math.floor((height - 1) / 2), hi: Math.ceil((height - 1) / 2) };
-
-  for (let row = 0; row < height; row++) {
-    for (let column = 0; column < width; column++) {
-      if (!covers(shape, column, row, width, height, columns, rows)) continue;
-      out.push({ x: rect.x + column, y: rect.y + row });
+  for (let row = 0; row < rect.height; row++) {
+    for (let column = 0; column < rect.width; column++) {
+      if (!covers(shape, column, row, rect.width, rect.height)) continue;
+      out.push({ x: (rect.x + column) * span, y: rect.y + row });
     }
   }
   return out;
-}
-
-interface Middle {
-  lo: number;
-  hi: number;
 }
 
 function covers(
@@ -275,15 +170,14 @@ function covers(
   row: number,
   width: number,
   height: number,
-  columns: Middle,
-  rows: Middle,
 ): boolean {
   switch (shape) {
     case "square":
       return true;
     case "cross":
-      return (column >= columns.lo && column <= columns.hi) || (row >= rows.lo && row <= rows.hi);
-    case "round": {
+      // Only ever asked of an odd block, which has the one middle.
+      return column === Math.floor(width / 2) || row === Math.floor(height / 2);
+    case "circle": {
       const rx = width / 2;
       const ry = height / 2;
       const dx = (column + 0.5 - rx) / rx;
@@ -300,11 +194,10 @@ function covers(
  * `paintRun` wants: it walks a row to skip the column a double-width glyph
  * already covers, and a run that wanders up and down defeats that.
  */
-export function expandToNib(points: ReadonlyArray<Point>, nib: Nib): Point[] {
-  const { width, height } = clampNib(nib);
-  if (width === 1 && height === 1) return [...points];
+export function expandToNib(points: ReadonlyArray<Point>, nib: Nib, span: 1 | 2 = 1): Point[] {
+  if (clampNib(nib).size === 1) return [...points];
 
-  const offsets = nibOffsets(nib);
+  const offsets = nibOffsets(nib, span);
   const seen = new Set<string>();
   const out: Point[] = [];
 
@@ -329,6 +222,6 @@ export function expandToNib(points: ReadonlyArray<Point>, nib: Nib): Point[] {
  * Shared by the gesture that paints a stroke and the preview that shows
  * one, so the two cannot drift apart.
  */
-export function strokeCells(from: Point, to: Point, nib: Nib): Point[] {
-  return expandToNib(linePoints(from.x, from.y, to.x, to.y), nib);
+export function strokeCells(from: Point, to: Point, nib: Nib, span: 1 | 2 = 1): Point[] {
+  return expandToNib(linePoints(from.x, from.y, to.x, to.y), nib, span);
 }

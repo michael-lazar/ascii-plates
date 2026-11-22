@@ -33,7 +33,14 @@
  */
 
 import { cropChangesCanvas } from "@/core/crop";
-import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
+import {
+  MAX_NIB_SIZE,
+  MIN_NIB_SIZE,
+  NIB_SHAPES,
+  type Nib,
+  type NibShape,
+  nibSlots,
+} from "@/core/nib";
 import type { FillMatch, PasteMode } from "@/core/paint";
 import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
 import { MIN_REFERENCE_OPACITY } from "@/core/reference";
@@ -378,27 +385,22 @@ function channelSet(tool: ToolId, state: EditorState): ChannelSet | null {
 }
 
 const NIB_SHAPE_NAMES: Record<NibShape, string> = {
-  square: "square",
-  round: "round",
-  cross: "cross",
+  square: "Square",
+  cross: "Cross",
+  circle: "Circle",
 };
 
 /**
- * What a nib button is called.
+ * What a nib comes to on the plate, for the size field's tooltip.
  *
- * The count across first, because that is what distinguishes one rung from
- * the next, and the shape after it, which the mark has already drawn. A
- * nib that is not as deep as it is wide says both counts, since "8 cells"
- * would otherwise claim a block twice the height it paints. One cell is
- * one cell and has no shape worth naming: all three come to the same
- * single square.
+ * The size is a number on a scale of the app's own, so the tooltip says
+ * what it counts: columns and rows for a narrow glyph, whole glyphs for a
+ * wide one, since an emoji nib is counted in emoji.
  */
-function nibLabel(nib: Nib): string {
-  const across =
-    nib.width === nib.height
-      ? `${nib.width} ${nib.width === 1 ? "cell" : "cells"}`
-      : `${nib.width} by ${nib.height} cells`;
-  return nib.width === 1 && nib.height === 1 ? across : `${across}, ${NIB_SHAPE_NAMES[nib.shape]}`;
+function nibFootprint(nib: Nib, span: 1 | 2): string {
+  const { across, down } = nibSlots(nib, span);
+  const noun = span === 2 ? "glyph" : "cell";
+  return `${across} by ${down} ${across * down === 1 ? noun : `${noun}s`}`;
 }
 
 /** A rule between two zones, in the chrome's own groove. */
@@ -548,12 +550,9 @@ export function ToolOptions(): React.ReactElement {
   }
 
   /*
-   * The nib, as five whole nibs rather than a shape crossed with a size.
-   * The product of the two was fifteen buttons for ten distinct
-   * footprints, most of which nobody would reach for; this is the five
-   * worth having, and each button draws the one it is. Last in its zone,
-   * because it is the one segment that comes and goes while its tool is
-   * still selected.
+   * The nib: a shape, one of three, and a size to cut it to. Last in its
+   * zone, because it is the one segment that comes and goes while its
+   * tool is still selected.
    */
   if (nibbed) {
     behaviourZone.push(
@@ -561,22 +560,38 @@ export function ToolOptions(): React.ReactElement {
         Nib
       </Caption>,
       <Segments key="nib" labelledBy="nib-label">
-        {NIBS.map((nib) => (
+        {NIB_SHAPES.map((shape) => (
           <button
-            key={`${nib.width}x${nib.height}-${nib.shape}`}
+            key={shape}
             type="button"
             className="tool-options-segment tool-options-segment-icon nib-button"
-            aria-pressed={sameNib(liveNib, nib)}
-            aria-label={nibLabel(nib)}
-            title={nibLabel(nib)}
+            aria-pressed={liveNib.shape === shape}
+            aria-label={NIB_SHAPE_NAMES[shape]}
+            title={`${NIB_SHAPE_NAMES[shape]} nib`}
             onClick={() => {
-              store.setNib(nib);
+              store.setNibShape(shape);
             }}
           >
-            {nibMark(nib)}
+            {nibMark(shape)}
           </button>
         ))}
       </Segments>,
+      <Caption key="nib-size-caption" id="nib-size-label">
+        Size
+      </Caption>,
+      <NumberField
+        key="nib-size"
+        label="Nib size"
+        title={nibFootprint(liveNib, store.brushSpan())}
+        className="field-narrow tool-options-number"
+        min={MIN_NIB_SIZE}
+        max={MAX_NIB_SIZE}
+        value={liveNib.size}
+        live
+        onCommit={(size) => {
+          store.setNibSize(size);
+        }}
+      />,
     );
   }
 

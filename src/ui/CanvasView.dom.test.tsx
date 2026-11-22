@@ -394,11 +394,11 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setNib({ width: 3, height: 3, shape: "square" });
+      store.setNib({ shape: "square", size: 3 });
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      // The top edge runs across three cells. The dots are placed by
+      // The top edge runs across five cells. The dots are placed by
       // pixel rather than by cell, so where one cell ends and the next
       // begins the pattern carries on rather than doubling up or gapping.
       const box = outlineBox();
@@ -431,16 +431,16 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setNib({ width: 3, height: 3, shape: "square" });
+      store.setNib({ shape: "square", size: 3 });
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
       const box = outlineBox();
-      // Three cells across and three down, starting one cell up and left.
-      // The dots run along the pixel just inside the cells' edges.
-      expect(box.left).toBe(Math.round(3 * CELL_WIDTH));
+      // Five cells across and three down, centred on the pointer. The dots
+      // run along the pixel just inside the cells' edges.
+      expect(box.left).toBe(Math.round(2 * CELL_WIDTH));
       expect(box.top).toBe(Math.round(1 * CELL_HEIGHT));
-      expect(box.width).toBe(Math.round(3 * CELL_WIDTH) - 1);
+      expect(box.width).toBe(Math.round(7 * CELL_WIDTH) - Math.round(2 * CELL_WIDTH) - 1);
       expect(box.height).toBe(Math.round(3 * CELL_HEIGHT) - 1);
     });
 
@@ -448,19 +448,19 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setNib({ width: 3, height: 3, shape: "cross" });
+      store.setNib({ shape: "cross", size: 3 });
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
-      // A plus reaches the full three cells each way, but its top edge is
-      // only the middle cell's: the block's corners are cut away.
+      // A plus reaches the whole block each way, but its top edge is only
+      // the middle cell's: the block's corners are cut away.
       const box = outlineBox();
       const top = outlineDots().filter(([, y]) => y === box.top);
       for (const [x] of top) {
         expect(x).toBeGreaterThanOrEqual(Math.round(4 * CELL_WIDTH));
         expect(x).toBeLessThan(Math.round(5 * CELL_WIDTH));
       }
-      expect(box.width).toBe(Math.round(3 * CELL_WIDTH) - 1);
+      expect(box.width).toBe(Math.round(7 * CELL_WIDTH) - Math.round(2 * CELL_WIDTH) - 1);
       expect(box.height).toBe(Math.round(3 * CELL_HEIGHT) - 1);
     });
 
@@ -468,24 +468,24 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setNib({ width: 3, height: 3, shape: "cross" });
+      store.setNib({ shape: "cross", size: 3 });
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
       const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(drawn.filter((t) => t === "#")).toHaveLength(5);
+      expect(drawn.filter((t) => t === "#")).toHaveLength(7);
     });
 
     it("ghosts every cell the nib would write", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      store.setNib({ width: 3, height: 3, shape: "square" });
+      store.setNib({ shape: "square", size: 3 });
 
       fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
 
       const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(drawn.filter((t) => t === "#")).toHaveLength(9);
+      expect(drawn.filter((t) => t === "#")).toHaveLength(15);
     });
 
     it("widens the outline for a double-width brush", () => {
@@ -511,6 +511,22 @@ describe("CanvasView", () => {
       const box = outlineBox();
       expect(box.left).toBe(Math.round(4 * CELL_WIDTH));
       expect(box.width).toBe(Math.round(6 * CELL_WIDTH) - Math.round(4 * CELL_WIDTH) - 1);
+    });
+
+    it("keeps a wider emoji nib's outline mid-stroke over a second column", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("漢");
+      store.setNib({ shape: "square", size: 2 });
+
+      fireEvent.pointerDown(canvas(), { ...at(4, 2), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(5, 2), buttons: 1, pointerId: 1 });
+
+      // Two by two glyphs, on the stroke's lattice from column 4.
+      const box = outlineBox();
+      expect(box.left).toBe(Math.round(4 * CELL_WIDTH));
+      expect(box.width).toBe(Math.round(8 * CELL_WIDTH) - Math.round(4 * CELL_WIDTH) - 1);
+      expect(box.height).toBe(Math.round(4 * CELL_HEIGHT) - Math.round(2 * CELL_HEIGHT) - 1);
     });
 
     it("shows the character the brush would leave", () => {

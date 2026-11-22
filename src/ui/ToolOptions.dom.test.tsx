@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { NIBS, type Nib } from "@/core/nib";
+import { MAX_NIB_SIZE, NIB_SHAPES } from "@/core/nib";
 import { TOOLS, type ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolOptions } from "@/ui/ToolOptions";
@@ -20,14 +20,8 @@ function segments(): string[] {
 
 const writes = () => within(screen.getByRole("group", { name: "Affects" }));
 const nib = () => within(screen.getByRole("group", { name: "Nib" }));
-
-/** What a rung is called on the bar: the counts, then the shape. */
-const rungName = (rung: Nib) => {
-  if (rung.width === 1 && rung.height === 1) return "1 cell";
-  const across =
-    rung.width === rung.height ? `${rung.width} cells` : `${rung.width} by ${rung.height} cells`;
-  return `${across}, ${rung.shape}`;
-};
+const sizeField = () => screen.getByRole("spinbutton", { name: "Nib size" });
+const SHAPE_NAMES = { square: "Square", cross: "Cross", circle: "Circle" } as const;
 
 describe("ToolOptions", () => {
   it("names the live tool, whether or not it has any options", () => {
@@ -235,74 +229,91 @@ describe("ToolOptions", () => {
       expect(screen.queryByRole("group", { name: "Nib" })).toBeNull();
     });
 
-    it("offers the ladder, and nothing to type into", () => {
+    it("offers the three shapes, drawn, and a field for the size", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("brush");
 
       const buttons = nib().getAllByRole("button");
-      expect(buttons).toHaveLength(NIBS.length);
-      buttons.forEach((button, index) => {
-        expect(button).toHaveAccessibleName(rungName(NIBS[index]!));
-        // Drawn, not numbered: the mark is the whole of the button.
+      expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual(
+        NIB_SHAPES.map((shape) => SHAPE_NAMES[shape]),
+      );
+      for (const button of buttons) {
+        // Drawn, not written: the mark is the whole of the button.
         expect(button.textContent).toBe("");
         expect(button.querySelector("svg")).not.toBeNull();
-      });
-      expect(screen.queryByRole("spinbutton")).toBeNull();
-      expect(screen.queryByRole("textbox")).toBeNull();
+      }
+      expect(sizeField()).toHaveValue(1);
     });
 
-    it("sets the whole nib that was pressed, shape and all", async () => {
+    it("sets the shape that was pressed and keeps the size", async () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("brush");
-      expect(store.getState().nib).toEqual({ width: 1, height: 1, shape: "square" });
+      store.setNibSize(5);
 
-      for (const rung of NIBS) {
-        await user.click(nib().getByRole("button", { name: rungName(rung) }));
-        expect(store.getState().nib).toEqual(rung);
+      for (const shape of NIB_SHAPES) {
+        await user.click(nib().getByRole("button", { name: SHAPE_NAMES[shape] }));
+        expect(store.getState().nib).toEqual({ shape, size: 5 });
 
         const pressed = nib()
           .getAllByRole("button")
           .filter((button) => button.getAttribute("aria-pressed") === "true");
         expect(pressed).toHaveLength(1);
-        expect(pressed[0]).toHaveAccessibleName(rungName(rung));
+        expect(pressed[0]).toHaveAccessibleName(SHAPE_NAMES[shape]);
       }
     });
 
-    it("says what each rung is in the tooltip", () => {
-      const { store } = renderUI(<ToolOptions />);
+    it("takes a typed size, held to the range", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
       store.setTool("brush");
 
-      expect(nib().getByRole("button", { name: "1 cell" })).toHaveAttribute("title", "1 cell");
-      // A rung that is not as deep as it is wide says both counts.
-      expect(nib().getByRole("button", { name: "7 by 4 cells, round" })).toHaveAttribute(
-        "title",
-        "7 by 4 cells, round",
-      );
-      expect(nib().getByRole("button", { name: "6 by 4 cells, square" })).toHaveAttribute(
-        "title",
-        "6 by 4 cells, square",
-      );
+      await user.clear(sizeField());
+      await user.type(sizeField(), "7{Enter}");
+      expect(store.getState().nib.size).toBe(7);
+
+      await user.clear(sizeField());
+      await user.type(sizeField(), "40{Enter}");
+      expect(store.getState().nib.size).toBe(MAX_NIB_SIZE);
     });
 
-    /**
-     * The point of the whole arrangement: a button is the nib it sets. No
-     * two rungs cover the same cells, so no two may draw the same mark --
-     * which is also what stops a rung being added that earns nothing.
-     * That the cross at 3 differs from the block at 3 is `nibOffsets`'
-     * business, and is tested there.
-     */
-    it("draws each rung as the nib it is, and no two alike", () => {
+    it("steps the size at once with the arrow keys and the wheel", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setTool("brush");
+
+      sizeField().focus();
+      await user.keyboard("{ArrowUp}{ArrowUp}");
+      // No Enter: a step is shown as it is taken.
+      expect(store.getState().nib.size).toBe(3);
+      await user.keyboard("{ArrowDown}");
+      expect(store.getState().nib.size).toBe(2);
+
+      fireEvent.wheel(sizeField(), { deltaY: -100 });
+      expect(store.getState().nib.size).toBe(3);
+      fireEvent.wheel(sizeField(), { deltaY: 100 });
+      fireEvent.wheel(sizeField(), { deltaY: 100 });
+      fireEvent.wheel(sizeField(), { deltaY: 100 });
+      expect(store.getState().nib.size).toBe(1);
+    });
+
+    it("says what the size comes to, in cells or in glyphs", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setNibSize(3);
+      expect(sizeField()).toHaveAttribute("title", "5 by 3 cells");
+
+      store.setBrushChar("漢");
+      expect(sizeField()).toHaveAttribute("title", "3 by 3 glyphs");
+    });
+
+    it("draws each shape as itself, and no two alike", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("brush");
 
-      const marks = NIBS.map((rung) =>
-        nib()
-          .getByRole("button", { name: rungName(rung) })
-          .querySelector("path")
-          ?.getAttribute("d"),
-      );
+      const marks = nib()
+        .getAllByRole("button")
+        .map((button) => button.querySelector("path")?.getAttribute("d"));
       for (const d of marks) expect(d).toBeTruthy();
-      expect(new Set(marks).size).toBe(NIBS.length);
+      expect(new Set(marks).size).toBe(NIB_SHAPES.length);
     });
   });
 

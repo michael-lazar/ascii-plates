@@ -483,7 +483,7 @@ describe("useKeyboard", () => {
       press("d");
 
       // The nib is not stepped and the colours are neither swapped nor reset.
-      expect(store.getState().nib.width).toBe(1);
+      expect(store.getState().nib.size).toBe(1);
       expect(store.getState().brush).toMatchObject({ fg: 3, bg: 5 });
       expect(layerCharAt(0, 0)).toBe("]");
       expect(layerCharAt(1, 0)).toBe("x");

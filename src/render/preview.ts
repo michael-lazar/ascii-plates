@@ -90,6 +90,11 @@ export interface PreviewContext {
   /** The nib a stroke is drawn with. */
   nib: Nib;
   /**
+   * The width of the glyph the nib is measured for: two for an emoji,
+   * which a nib covers in whole glyphs rather than in columns.
+   */
+  nibSpan: 1 | 2;
+  /**
    * How a block of cells lands on what is already there.
    *
    * Carried here because two previews show one being put down -- the
@@ -378,6 +383,8 @@ export interface ToolCursor {
   cell: Cell | null;
   /** The nib that would be put down here. */
   nib: Nib;
+  /** The width of the glyph the nib is measured for. */
+  nibSpan: 1 | 2;
   /**
    * The lattice the mark would land on.
    *
@@ -426,7 +433,7 @@ export function drawToolCursor(
   // is a preview of something the plate will never show.
   if (cursor.cell) {
     applyGlyphFont(ctx, metrics, viewport);
-    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.nib);
+    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.nib, cursor.nibSpan);
     for (const spot of runPositions(context.paint, covered, context.cellFor, cursor.phase)) {
       drawCell(ctx, spot.cell, spot.x, spot.y, context);
       for (let column = 0; column < cellWidth(spot.cell.char); column++) {
@@ -508,16 +515,22 @@ export function drawStampPreview(
  * sheet, and the dashed outline is what shows where it runs.
  */
 function dragCells(drag: DragState, context: PreviewContext): Point[] | null {
-  if (drag.kind === "line") return strokeCells(drag.from, drag.to, context.nib);
+  // An erasing drag clears cells rather than laying glyphs, so it is
+  // measured in columns whatever the brush is loaded with.
+  if (drag.kind === "line") {
+    return strokeCells(drag.from, drag.to, context.nib, drag.erasing ? 1 : context.nibSpan);
+  }
   if (drag.kind !== "shape") return null;
   const { plate } = context.paint;
   const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
-  return shapeStrokePoints(drag.shape, context.shapeStyle, rect, context.nib, {
-    x: 0,
-    y: 0,
-    width: plate.width,
-    height: plate.height,
-  });
+  return shapeStrokePoints(
+    drag.shape,
+    context.shapeStyle,
+    rect,
+    context.nib,
+    { x: 0, y: 0, width: plate.width, height: plate.height },
+    drag.erasing ? 1 : context.nibSpan,
+  );
 }
 
 /** The glyphs a run of cells would be written with, where they will land. */

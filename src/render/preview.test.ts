@@ -116,6 +116,7 @@ function context(): PreviewContext {
     under: () => blank,
     shapeStyle: "outline",
     nib: SINGLE_CELL,
+    nibSpan: 1,
     pasteMode: "transparent",
   };
 }
@@ -284,6 +285,7 @@ describe("drawToolCursor backgrounds", () => {
       span: 1,
       cell,
       nib: SINGLE_CELL,
+      nibSpan: 1,
       phase: EMPTY_PHASE,
     };
     drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
@@ -300,6 +302,7 @@ describe("drawToolCursor backgrounds", () => {
       span: 1,
       cell,
       nib: SINGLE_CELL,
+      nibSpan: 1,
       phase: EMPTY_PHASE,
     };
     drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
@@ -350,6 +353,7 @@ describe("drawToolCursor", () => {
       span: char === "a" ? 1 : 2,
       cell,
       nib,
+      nibSpan: char === "a" ? 1 : 2,
       phase: EMPTY_PHASE,
     };
     drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell });
@@ -357,10 +361,10 @@ describe("drawToolCursor", () => {
   }
 
   it("traces the nib itself for a narrow brush", () => {
-    const ctx = outline({ width: 6, height: 4, shape: "square" }, "a");
-    expect(ctx.columns()).toBe(6);
-    expect(ctx.rows()).toBe(4);
-    expect(ctx.glyphs).toBe(24);
+    const ctx = outline({ shape: "square", size: 4 }, "a");
+    expect(ctx.columns()).toBe(7);
+    expect(ctx.rows()).toBe(3);
+    expect(ctx.glyphs).toBe(21);
   });
 
   /**
@@ -369,11 +373,11 @@ describe("drawToolCursor", () => {
    * an eight-column block -- a column the stroke would never reach.
    */
   it("traces the glyphs rather than the block for a wide brush", () => {
-    const ctx = outline({ width: 8, height: 5, shape: "square" }, "漢");
+    const ctx = outline({ shape: "square", size: 4 }, "漢");
     // Four glyphs across, covering eight columns exactly.
     expect(ctx.columns()).toBe(8);
-    expect(ctx.rows()).toBe(5);
-    expect(ctx.glyphs).toBe(20);
+    expect(ctx.rows()).toBe(4);
+    expect(ctx.glyphs).toBe(16);
   });
 
   it("still reaches both columns of a single wide glyph", () => {

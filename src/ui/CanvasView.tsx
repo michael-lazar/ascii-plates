@@ -296,10 +296,10 @@ export function CanvasView(): React.ReactElement {
       // transparent slot would end up showing through to.
       under: (x, y) => getCell(composited, x, y),
       shapeStyle: state.shapeStyle,
-      // The nib as it is put down rather than the rung on the state: a
-      // wide glyph is cut from a wider block, and the preview has to be
-      // measuring the same one the write will.
-      nib: store.penNib(),
+      // Measured for the glyph the write will lay, as the write is: an
+      // emoji nib is counted in whole emoji.
+      nib: state.nib,
+      nibSpan: store.brushSpan(),
       pasteMode: prefs.pasteMode,
     };
     /*
@@ -439,23 +439,21 @@ export function CanvasView(): React.ReactElement {
     const span = reads
       ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
       : cellWidth(cell!.char);
-    // Erase and the dropper do not write the brush, so they do not get the
-    // wider block a wide brush is cut from either.
-    const rung = reads ? state.nib : store.penNib();
-    const nib = usesNib(state.tool, state.shapeStyle) ? rung : SINGLE_CELL;
+    const nib = usesNib(state.tool, state.shapeStyle) ? state.nib : SINGLE_CELL;
+    // Erase and the dropper do not write the brush, so they are not
+    // counted in its glyphs either.
+    const nibSpan = reads ? 1 : store.brushSpan();
     // Mid-stroke the mark lands on the stroke's lattice, not on a fresh
     // one taken from the block under the pointer.
     const phase = drag?.kind === "paint" ? bareLattice(drag.phase) : EMPTY_PHASE;
-    // A wide glyph only starts on every second column of that lattice, so
-    // a nib one column wide over the tail of one lays nothing and would
-    // outline nothing. Outline the glyph the pointer is resting in instead.
+    // A wide glyph only starts on every second column of that lattice, and
+    // an emoji nib's glyphs are all on the pointer's own, so over the tail
+    // of one it lays nothing and would outline nothing. Outline the glyphs
+    // the pointer is resting in instead.
     const offLattice =
-      span === 2 &&
-      nib.width === 1 &&
-      phase.anchor !== null &&
-      Math.abs(hover.x - phase.anchor) % 2 !== 0;
+      nibSpan === 2 && phase.anchor !== null && Math.abs(hover.x - phase.anchor) % 2 !== 0;
     const x = offLattice ? hover.x - 1 : hover.x;
-    return { x, y: hover.y, span: Math.max(1, span), cell, nib, phase };
+    return { x, y: hover.y, span: Math.max(1, span), cell, nib, nibSpan, phase };
   };
 
   // Redraw after every render. Renders only happen when state changes, and

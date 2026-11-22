@@ -144,7 +144,8 @@ export function PreviewWindow(): React.ReactElement {
             cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
             under: (x, y) => getCell(grid, x, y),
             shapeStyle: live.shapeStyle,
-            nib: store.penNib(),
+            nib: live.nib,
+            nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
           };
           if (live.floating) drawFloating(sourceCtx, live.floating, context);
@@ -169,6 +170,7 @@ export function PreviewWindow(): React.ReactElement {
     state.shapeStyle,
     state.nib,
     state.brush,
+    state.apply,
     lit,
   ]);
 
