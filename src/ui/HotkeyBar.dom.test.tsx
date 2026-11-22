@@ -139,7 +139,7 @@ describe("HotkeyBar", () => {
     expect(within(group("Built-in")!).getAllByRole("option")).toHaveLength(HOTKEY_SETS.length);
     expect(group("Saved")).toBeNull();
 
-    await choose(user, "New Set…");
+    await choose(user, "New Hotkey Set…");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(
@@ -159,7 +159,7 @@ describe("HotkeyBar", () => {
   it("adds a new empty set under the name given, and makes it active", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
 
-    await choose(user, "New Set…");
+    await choose(user, "New Hotkey Set…");
     const dialog = screen.getByRole("dialog", { name: "New Hotkey Set" });
     const field = within(dialog).getByLabelText("Name");
     expect(field).toHaveValue("Set 1");
@@ -177,7 +177,7 @@ describe("HotkeyBar", () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.bindHotkey(0, "§");
 
-    await choose(user, "Duplicate Set…");
+    await choose(user, "Duplicate Hotkey Set…");
     const field = within(
       screen.getByRole("dialog", { name: "Duplicate Hotkey Set" }),
     ).getByLabelText("Name");
@@ -192,14 +192,14 @@ describe("HotkeyBar", () => {
   it("renames and deletes only sets of your own", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     await openMenu(user);
-    expect(screen.getByRole("menuitem", { name: "Rename Set…" })).toBeDisabled();
-    expect(screen.getByRole("menuitem", { name: "Delete Set…" })).toBeDisabled();
+    expect(screen.getByRole("menuitem", { name: "Rename Hotkey Set…" })).toBeDisabled();
+    expect(screen.getByRole("menuitem", { name: "Delete Hotkey Set…" })).toBeDisabled();
     await user.keyboard("{Escape}");
 
     store.addHotkeySet();
     await openMenu(user);
-    expect(screen.getByRole("menuitem", { name: "Rename Set…" })).toBeEnabled();
-    expect(screen.getByRole("menuitem", { name: "Delete Set…" })).toBeEnabled();
+    expect(screen.getByRole("menuitem", { name: "Rename Hotkey Set…" })).toBeEnabled();
+    expect(screen.getByRole("menuitem", { name: "Delete Hotkey Set…" })).toBeEnabled();
   });
 
   it("closes the menu on Escape or a press elsewhere", async () => {
@@ -220,7 +220,7 @@ describe("HotkeyBar", () => {
     store.addHotkeySet();
     const active = store.getState().prefs.activeHotkeySetId;
 
-    await choose(user, "Rename Set…");
+    await choose(user, "Rename Hotkey Set…");
     const field = within(screen.getByRole("dialog", { name: "Rename Hotkey Set" })).getByLabelText(
       "Name",
     );
@@ -237,7 +237,7 @@ describe("HotkeyBar", () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.addHotkeySet();
 
-    await choose(user, "Rename Set…");
+    await choose(user, "Rename Hotkey Set…");
     const field = screen.getByLabelText("Name");
     await user.clear(field);
     await user.type(field, `${HOTKEY_SETS[1]!.name}{Enter}`);
@@ -253,7 +253,7 @@ describe("HotkeyBar", () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.addHotkeySet();
 
-    await choose(user, "Rename Set…");
+    await choose(user, "Rename Hotkey Set…");
     await user.type(screen.getByLabelText("Name"), "Scratch");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
@@ -265,7 +265,7 @@ describe("HotkeyBar", () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.addHotkeySet();
 
-    await choose(user, "Delete Set…");
+    await choose(user, "Delete Hotkey Set…");
     const dialog = screen.getByRole("dialog", { name: "Delete Hotkey Set" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));

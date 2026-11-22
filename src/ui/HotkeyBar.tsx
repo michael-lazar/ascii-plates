@@ -71,12 +71,12 @@ export function HotkeyBar(): React.ReactElement {
       title="Manage hotkey sets: add, copy, rename, reset or delete"
       opens="up"
       items={[
-        { label: "New Set…", onSelect: ask("new") },
-        { label: "Duplicate Set…", onSelect: ask("duplicate") },
-        { label: "Rename Set…", disabled: builtIn, onSelect: ask("rename") },
+        { label: "New Hotkey Set…", onSelect: ask("new") },
+        { label: "Duplicate Hotkey Set…", onSelect: ask("duplicate") },
+        { label: "Rename Hotkey Set…", disabled: builtIn, onSelect: ask("rename") },
         "separator",
         { label: "Reset Hotkey Set…", disabled: !modified, onSelect: ask("reset") },
-        { label: "Delete Set…", disabled: builtIn, onSelect: ask("delete") },
+        { label: "Delete Hotkey Set…", disabled: builtIn, onSelect: ask("delete") },
       ]}
     />
   );

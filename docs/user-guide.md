@@ -167,14 +167,15 @@ current character, Alt-click to clear it. The list to the right of the
 keys switches sets, so a different cast of characters can sit under the
 keys for each scene. The built-in sets are always there, as the themes
 are; rebinding one puts an asterisk after its name in the list. The menu
-under the three-dot button beside the list has _New Set…_, which starts
-an empty set, _Duplicate Set…_, which copies the current one, and
-_Reset_, which puts a built-in set's keys back. Sets of your own are
-listed under Saved, and can be renamed and deleted from the same menu.
-On a Mac the function keys need Fn held down, unless _Use F1, F2, etc.
-keys as standard function keys_ is on in the system's Keyboard settings. F11 is often the system's own (Show
-Desktop on a Mac, Full Screen elsewhere), so the built-in sets keep the
-character they can best spare there; any key can be clicked on the bar.
+under the three-dot button beside the list has _New Hotkey Set…_, which
+starts an empty set, _Duplicate Hotkey Set…_, which copies the current
+one, and _Reset Hotkey Set…_, which puts a built-in set's keys back.
+Sets of your own are listed under Saved, and can be renamed and deleted
+from the same menu. On a Mac the function keys need Fn held down, unless
+_Use F1, F2, etc. keys as standard function keys_ is on in the system's
+Keyboard settings. F11 is often the system's own (Show Desktop on a Mac,
+Full Screen elsewhere), so the built-in sets keep the character they can
+best spare there; any key can be clicked on the bar.
 
 **Characters** are browsed by category — Unicode blocks, grouped under
 Drawing, Symbols and Text — or searched by Unicode name, by alias, by
