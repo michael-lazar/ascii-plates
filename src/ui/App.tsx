@@ -16,6 +16,7 @@ import {
   newDocument,
   openDroppedFile,
   openFile,
+  openInThisWindow,
   pasteFromSystem,
   revertPlate,
   savePlate,
@@ -58,8 +59,12 @@ const DROP_LABEL: Record<DropKind, string> = {
  * reference image is not an undo step, so it is said before the drop --
  * when there is one to replace. Said always, it was tried and dropped.
  */
-function dropDetail(kind: DropKind, hasReference: boolean): string {
-  if (kind === "document") return "Opens as a new document";
+function dropDetail(kind: DropKind, hasReference: boolean, replacing: boolean): string {
+  if (kind === "document") {
+    return replacing
+      ? "Opens in this window, in place of this document"
+      : "Opens as a new document";
+  }
   if (kind === "image" && hasReference) return "Replaces the current reference image";
   return "";
 }
@@ -71,7 +76,11 @@ export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const [dropping, setDropping] = useState<DropKind | null>(null);
-  const detail = dropping ? dropDetail(dropping, state.plate.reference !== null) : "";
+  // Option held over the window, on the desktop: the file takes this
+  // window's place rather than opening one of its own. In the browser a
+  // drop always does.
+  const [replacing, setReplacing] = useState(false);
+  const detail = dropping ? dropDetail(dropping, state.plate.reference !== null, replacing) : "";
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -86,6 +95,9 @@ export function App(): React.ReactElement {
       },
       open: () => {
         void openFile(store);
+      },
+      openHere: () => {
+        void openInThisWindow(store);
       },
       openReference: () => {
         chooseReferenceImage(store);
@@ -224,6 +236,7 @@ export function App(): React.ReactElement {
         // Refused: the system's no-entry cursor, and no drop event.
         if (kind === "refuse") event.dataTransfer.dropEffect = "none";
         setDropping(kind);
+        setReplacing(isDesktop() && event.altKey);
       }}
       onDragLeave={(event) => {
         // Left for somewhere outside the window, or the drag was given up.
@@ -240,7 +253,7 @@ export function App(): React.ReactElement {
         const file = event.dataTransfer.files[0];
         if (!file) return;
         if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
-        else void openDroppedFile(store, file);
+        else void openDroppedFile(store, file, isDesktop() && event.altKey);
       }}
       data-dropping={dropping ?? undefined}
     >

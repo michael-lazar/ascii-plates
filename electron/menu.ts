@@ -110,6 +110,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     submenu: [
       { label: "New", accelerator: "CmdOrCtrl+N", command: "new" },
       { label: "Open…", accelerator: "CmdOrCtrl+O", command: "open" },
+      // In place of this window's document, for going through a folder of
+      // art one file at a time. The page asks about unsaved changes first.
+      { label: "Open in This Window…", accelerator: "CmdOrCtrl+Alt+O", command: "openHere" },
       // A picture to trace from, which Open does not take: it is not a
       // document. Named as the Reference tool's options bar names it.
       { label: "Open Reference Image…", command: "openReference" },

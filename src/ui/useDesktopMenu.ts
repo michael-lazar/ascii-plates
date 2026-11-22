@@ -261,6 +261,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     // file
     new: actions.newDocument,
     open: actions.open,
+    openHere: actions.openHere,
     openReference: actions.openReference,
     save: actions.save,
     saveAs: actions.saveAs,

@@ -106,6 +106,11 @@ interface DocumentState {
 interface OpenedFile {
   path: string;
   contents: string;
+  /**
+   * Set when the page has already asked about its unsaved changes, as
+   * Open in This Window does before its dialog, so it does not ask again.
+   */
+  asked?: boolean;
 }
 
 /** Unsaved changes brought back from a recovery copy, on their way to a window. */
@@ -525,20 +530,47 @@ async function isFolder(filePath: string): Promise<boolean> {
 }
 
 /**
+ * Put a file in a window in place of what it holds, and record that it
+ * holds it now. Its page may still be loading, and takes it once it has.
+ */
+function putInto(record: DocumentWindow, file: OpenedFile): void {
+  record.document = {
+    fileName: path.basename(file.path),
+    filePath: isPlatePath(file.path) ? file.path : null,
+    dirty: false,
+  };
+  // What it held was let go of before this was read; nothing of it is kept.
+  record.keepCopyUntilDirty = false;
+  if (record.window.webContents.isLoading()) {
+    record.pending = file;
+    record.blank = false;
+  } else {
+    handOver(record, file);
+  }
+  show(record);
+}
+
+/**
  * Open a file the way a document-based app does.
  *
  * A file that is already open brings its window to the front. Otherwise
  * it goes into `into` -- the window Open was chosen in, or the current
  * one -- when that holds nothing but an empty, untouched document, and
  * into a new window when it holds anything else.
+ *
+ * With `replace` it goes into `into` whatever that holds: Open in This
+ * Window, and a drop with Option held. The page has asked about its
+ * unsaved changes by then. A file open in another window still brings
+ * that one forward rather than being open twice; opened over itself, it
+ * is read again.
  */
 async function openDocument(
   filePath: string,
   into: DocumentWindow | null = current,
-  { anyKind = false }: { anyKind?: boolean } = {},
+  { anyKind = false, replace = false }: { anyKind?: boolean; replace?: boolean } = {},
 ): Promise<void> {
   const open = windowWithFile(filePath);
-  if (open) {
+  if (open && !(replace && open === into)) {
     show(open);
     return;
   }
@@ -584,30 +616,29 @@ async function openDocument(
   }
   app.addRecentDocument(filePath);
 
+  if (replace && into && !into.window.isDestroyed()) {
+    putInto(into, { ...file, asked: true });
+    return;
+  }
   // Read while it was blank, and checked again: a file may have gone into
   // it while this one was being read.
   if (into?.blank && !into.pending) {
-    into.document = {
-      fileName: path.basename(filePath),
-      filePath: isPlatePath(filePath) ? filePath : null,
-      dirty: false,
-    };
-    if (into.window.webContents.isLoading()) {
-      into.pending = file;
-      into.blank = false;
-    } else {
-      handOver(into, file);
-    }
-    show(into);
+    putInto(into, file);
     return;
   }
   createDocumentWindow(file);
 }
 
-/** Show the Open dialog over a window, and open what is chosen. */
-async function chooseAndOpen(into: DocumentWindow | null): Promise<void> {
+/**
+ * Show the Open dialog over a window, and open what is chosen. With
+ * `replace`, one file, in that window in place of its document.
+ */
+async function chooseAndOpen(
+  into: DocumentWindow | null,
+  { replace = false }: { replace?: boolean } = {},
+): Promise<void> {
   const options: Electron.OpenDialogOptions = {
-    properties: ["openFile", "multiSelections"],
+    properties: replace ? ["openFile"] : ["openFile", "multiSelections"],
     filters: [PLATE_FILTER, ...TEXT_FILTERS, ALL_FILES_FILTER],
   };
   const result = into
@@ -617,7 +648,7 @@ async function chooseAndOpen(into: DocumentWindow | null): Promise<void> {
   // One at a time, so the first can take a blank window and the rest
   // find it taken.
   for (const filePath of result.filePaths) {
-    await openDocument(filePath, into, { anyKind: true });
+    await openDocument(filePath, into, { anyKind: true, replace });
   }
 }
 
@@ -890,14 +921,20 @@ ipcMain.on(CHANNELS.newWindow, () => {
   createDocumentWindow();
 });
 
-/** Open, from the page. Wherever the file goes, it goes there from here. */
-ipcMain.handle(CHANNELS.openPlate, async (event) => {
-  await chooseAndOpen(recordFor(event.sender));
+/**
+ * Open, from the page. Wherever the file goes, it goes there from here.
+ * With `replace`, Open in This Window, which the page has asked about.
+ */
+ipcMain.handle(CHANNELS.openPlate, async (event, replace: unknown) => {
+  await chooseAndOpen(recordFor(event.sender), { replace: replace === true });
 });
 
-/** A file dropped on a page, by its path. It opens as though chosen in Open there. */
-ipcMain.handle(CHANNELS.openPath, async (event, filePath: string) => {
-  await openDocument(filePath, recordFor(event.sender));
+/**
+ * A file dropped on a page, by its path. It opens as though chosen in
+ * Open there, or, with Option held, in Open in This Window.
+ */
+ipcMain.handle(CHANNELS.openPath, async (event, filePath: string, replace: unknown) => {
+  await openDocument(filePath, recordFor(event.sender), { replace: replace === true });
 });
 
 ipcMain.handle(

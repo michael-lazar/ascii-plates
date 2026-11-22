@@ -31,6 +31,7 @@ function stubCommands(): MenuActions {
   return {
     newDocument: vi.fn(),
     open: vi.fn(),
+    openHere: vi.fn(),
     openReference: vi.fn(),
     save: vi.fn(),
     saveAs: vi.fn(),

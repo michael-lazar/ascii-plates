@@ -493,6 +493,13 @@ a file that is already open brings its window to the front. A second empty
 window is called Untitled 2, and so on, so the Window menu can tell them
 apart.
 
+To go through a folder of art one file at a time, use File ▸ Open in
+This Window… (`Cmd+Option+O`) instead: the file takes the place of the
+document in front, in the same window, after asking whether to save any
+unsaved changes. Hold Option while dropping a file on the window to do
+the same; the drop label says so. A file already open in another window
+brings that window to the front instead.
+
 Saved themes and hotkey sets are shared, so a theme saved in one window
 shows up in the others, and so are the cursor style and Animate
 Blinking. Everything else is each window's own: the hotkey set in use,

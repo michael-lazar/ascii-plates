@@ -212,14 +212,18 @@ function openText(store: EditorStore, { grid, ansi, cutFrom }: ReadText, fileNam
   store.setMessage(`Imported ${fileName}${ansi ? " as ANSI" : ""}${cut}`);
 }
 
-/** Open a file the host handed us, choosing the reader by extension. */
+/**
+ * Open a file the host handed us, choosing the reader by extension.
+ * `asked` says this window has already asked about its unsaved changes.
+ */
 export async function openHostFile(
   store: EditorStore,
-  file: { path: string; contents: string },
+  file: { path: string; contents: string; asked?: boolean },
 ): Promise<void> {
   const name = baseName(file.path);
+  const confirm = async () => file.asked === true || (await confirmDiscard(store));
   if (name.toLowerCase().endsWith(FILE_EXTENSION)) {
-    if (!(await confirmDiscard(store))) return;
+    if (!(await confirm())) return;
     loadPlateText(store, file.contents, name, file.path);
     return;
   }
@@ -228,7 +232,7 @@ export async function openHostFile(
     declineText(store, name);
     return;
   }
-  if (!(await confirmDiscard(store))) return;
+  if (!(await confirm())) return;
   openText(store, read, name);
 }
 
@@ -313,17 +317,44 @@ export async function openFile(store: EditorStore): Promise<void> {
 }
 
 /**
+ * Open a file in this window in place of its document, on the desktop,
+ * where Open would give it a window of its own. Asked before the dialog,
+ * as Open asks in the browser. In the browser this is Open.
+ */
+export async function openInThisWindow(store: EditorStore): Promise<void> {
+  const desktop = bridge();
+  if (!desktop) {
+    await openFile(store);
+    return;
+  }
+  if (!(await confirmDiscard(store))) return;
+  await desktop.openPlate(true);
+}
+
+/**
  * Open a file from a drop, choosing the reader by extension. On the
  * desktop it opens as though chosen in Open, so a drop on a window with
  * work in it opens a new window rather than asking to replace the work.
+ * With `replace` (Option held) it opens as Open in This Window does.
  */
-export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
+export async function openDroppedFile(
+  store: EditorStore,
+  file: File,
+  replace = false,
+): Promise<void> {
   if (!opensAsDocument(file.name)) {
     store.setMessage(`Could not open ${file.name}`);
     return;
   }
   const desktop = bridge();
-  if (desktop && (await desktop.openDropped(file))) return;
+  if (desktop) {
+    if (replace && !(await confirmDiscard(store))) return;
+    if (await desktop.openDropped(file, replace)) return;
+    // No path to open it by: read here, and since it has been asked
+    // about already, not asked again.
+    await readPickedFile(store, file, !replace);
+    return;
+  }
   await readPickedFile(store, file, true);
 }
 

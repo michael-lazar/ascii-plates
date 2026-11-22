@@ -127,6 +127,30 @@ test.describe("windows", () => {
     await expect.poll(titles).toEqual(["kept.plate", "Untitled", "art.txt"]);
   });
 
+  test("opens a file in this window in place of its work once Don't Save is chosen", async () => {
+    const { app, window } = instance;
+    await edit(window);
+    await instance.planDialogs({ openPaths: [writeText("art.txt")] });
+
+    await sendMenuCommand(app, "openHere");
+
+    await expect.poll(titles).toEqual(["art.txt"]);
+    await expect(window.locator(".statusbar")).toContainText("art.txt");
+    expect(instance.errors).toEqual([]);
+  });
+
+  test("leaves the work where it is when the alert says Cancel", async () => {
+    const { app, window } = instance;
+    await edit(window);
+    await instance.planDialogs({ messageBoxResponse: 1, openPaths: [writeText("art.txt")] });
+
+    await sendMenuCommand(app, "openHere");
+
+    // Give a wrongly shown dialog time to land the file.
+    await window.waitForTimeout(500);
+    expect(await titles()).toEqual(["Untitled*"]);
+  });
+
   test("quits past every window once each alert says Don't Save", async () => {
     const { app, window } = instance;
     await edit(window);

@@ -23,6 +23,7 @@ import {
   openDroppedFile,
   openFile,
   openHostFile,
+  openInThisWindow,
   pasteFromSystem,
   revertPlate,
   savePlate,
@@ -326,6 +327,17 @@ describe("openHostFile", () => {
 
     expect(store.getState().plate).toBe(before);
   });
+
+  it("does not ask again when the window has already asked", async () => {
+    const askToSave = vi.fn(async () => "cancel" as const);
+    installDesktopBridge({ askToSave });
+    makeDirty();
+
+    await openHostFile(store, { path: "/tmp/a.plate", contents: plateFile(), asked: true });
+
+    expect(askToSave).not.toHaveBeenCalled();
+    expect(store.getState().fileName).toBe("a.plate");
+  });
 });
 
 describe("openDroppedFile", () => {
@@ -371,6 +383,74 @@ describe("openDroppedFile", () => {
 
     expect(askToSave).toHaveBeenCalledOnce();
     expect(store.getState().fileName).toBe("drop.plate");
+  });
+
+  it("asks first with Option held, then has the host open it in this window", async () => {
+    const openDropped = vi.fn(async () => true);
+    const askToSave = vi.fn(async () => "discard" as const);
+    installDesktopBridge({ openDropped, askToSave });
+    makeDirty();
+    const file = new File([plateFile()], "drop.plate");
+
+    await openDroppedFile(store, file, true);
+
+    expect(askToSave).toHaveBeenCalledOnce();
+    expect(openDropped).toHaveBeenCalledWith(file, true);
+  });
+
+  it("drops nothing with Option held when the question is cancelled", async () => {
+    const openDropped = vi.fn(async () => true);
+    installDesktopBridge({ openDropped, askToSave: async () => "cancel" });
+    makeDirty();
+
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"), true);
+
+    expect(openDropped).not.toHaveBeenCalled();
+  });
+
+  it("reads a drop with no path itself with Option held, asking only once", async () => {
+    const askToSave = vi.fn(async () => "discard" as const);
+    installDesktopBridge({ openDropped: async () => false, askToSave });
+    makeDirty();
+
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"), true);
+
+    expect(askToSave).toHaveBeenCalledOnce();
+    expect(store.getState().fileName).toBe("drop.plate");
+  });
+});
+
+describe("openInThisWindow", () => {
+  it("asks about unsaved changes, then has the host show Open for this window", async () => {
+    const openPlate = vi.fn(async () => {});
+    const askToSave = vi.fn(async () => "discard" as const);
+    installDesktopBridge({ openPlate, askToSave });
+    makeDirty();
+
+    await openInThisWindow(store);
+
+    expect(askToSave).toHaveBeenCalledOnce();
+    expect(openPlate).toHaveBeenCalledWith(true);
+  });
+
+  it("shows no dialog when the question is cancelled", async () => {
+    const openPlate = vi.fn(async () => {});
+    installDesktopBridge({ openPlate, askToSave: async () => "cancel" });
+    makeDirty();
+
+    await openInThisWindow(store);
+
+    expect(openPlate).not.toHaveBeenCalled();
+  });
+
+  it("is Open in the browser, which already opens in place", async () => {
+    const create = vi.spyOn(document, "createElement");
+    makeDirty();
+
+    await openInThisWindow(store);
+
+    // Asked, and cancelled by default, so no file input.
+    expect(create).not.toHaveBeenCalledWith("input");
   });
 });
 

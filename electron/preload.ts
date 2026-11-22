@@ -37,17 +37,18 @@ const bridge = {
   /**
    * Show the Open dialog. What is chosen arrives through `onOpenFile` in
    * whichever window it opens in, which may be this one or a new one.
+   * With `replace` it is always this one: Open in This Window.
    */
-  openPlate: () => ipcRenderer.invoke(CHANNELS.openPlate) as Promise<void>,
+  openPlate: (replace = false) => ipcRenderer.invoke(CHANNELS.openPlate, replace) as Promise<void>,
 
   /**
-   * Open a dropped file in the window it belongs in. False when the file
-   * has no path on disk to open it by.
+   * Open a dropped file in the window it belongs in, or with `replace`
+   * in this one. False when the file has no path on disk to open it by.
    */
-  openDropped: async (file: File) => {
+  openDropped: async (file: File, replace = false) => {
     const filePath = webUtils.getPathForFile(file);
     if (!filePath) return false;
-    await ipcRenderer.invoke(CHANNELS.openPath, filePath);
+    await ipcRenderer.invoke(CHANNELS.openPath, filePath, replace);
     return true;
   },
 
@@ -188,7 +189,7 @@ const bridge = {
     ipcRenderer.send(CHANNELS.setReopenDocuments, on);
   },
   /** Files opened from Finder, the dock, or Open Recent. */
-  onOpenFile: (handler: (file: { path: string; contents: string }) => void) =>
+  onOpenFile: (handler: (file: { path: string; contents: string; asked?: boolean }) => void) =>
     subscribe(CHANNELS.openFile, handler),
 };
 

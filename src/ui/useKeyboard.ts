@@ -19,6 +19,7 @@ export interface KeyboardActions {
   save: () => void;
   saveAs: () => void;
   open: () => void;
+  openHere: () => void;
   newDocument: () => void;
   exportPng: () => void;
   copyToSystem: () => void;
@@ -162,9 +163,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             if (event.shiftKey) actions.saveAs();
             else actions.save();
             return;
+          // With Option, Open in This Window. On a Mac, Option turns the
+          // key into another letter, and the menu's shortcut takes it.
           case "o":
             event.preventDefault();
-            actions.open();
+            if (event.altKey) actions.openHere();
+            else actions.open();
             return;
           case ",":
             event.preventDefault();

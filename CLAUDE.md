@@ -14,8 +14,15 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Do a sweep over the web build.
 - revisit tool bar again
-- ability to open in current window/replace.
+  - the opacity slider is unstyled and doesn't match the UI.
+  - we should probably have buttons for + and - for size.
+  - contiguous and match labels are next to each other
+  - I like the toggle buttons like Affects, Nibs, and Paste. Those look great
+  - The action buttons on the right are awkwardly aligned. And feel kind of awkward here, but it's hard to explain exactly why.
+  - The buttons for reference image: Maybe we shouldn't have a clear button (could be a menu item), an open image button (already is a menu item), and fit could be "Reset" and do a full reset of size/opacity.
+- paint bucket - do we need match if we have affects, what does continuous do?
 - reference image buttons
+
 
 ## Parked Issues
 
