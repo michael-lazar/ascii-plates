@@ -1479,14 +1479,25 @@ export class EditorStore {
     }));
   }
 
-  /** Put the palette and the default colours back to the theme the plate names. */
   /**
-   * Save the plate's palette and default colours as a theme of that name.
+   * Put the palette and the default colours back to the theme the plate
+   * names, as an undo step like any change of theme.
+   */
+  resetTheme(): void {
+    const theme = findTheme(this.state.plate.themeId, this.state.prefs.themes);
+    if (!theme) return;
+    if (this.editColors("Reset theme", (plate) => withTheme(plate, theme)))
+      this.setMessage(`${theme.name} reset`);
+  }
+
+  /**
+   * Save the plate's palette and default colours as a new theme of that
+   * name, and point the plate at it.
    *
-   * A name already saved is replaced, which is how a theme is edited. A
-   * built-in theme's name is refused, so the list never shows two of one
-   * name with different colours behind them. The plate then names the
-   * saved theme; other plates that named it keep the colours they have.
+   * A built-in theme's name is refused, so the list never shows two of
+   * one name with different colours behind them, and so is a saved one's:
+   * replacing a saved theme is Save Changes, which says what it does.
+   * Other plates keep the colours they have.
    */
   saveTheme(name: string): boolean {
     const trimmed = name.trim();
@@ -1496,18 +1507,43 @@ export class EditorStore {
       return false;
     }
     const { plate, prefs } = this.state;
+    const id = userThemeId(trimmed);
+    const taken = trimmed.toLowerCase();
+    if (prefs.themes.some((entry) => entry.id === id || entry.name.toLowerCase() === taken)) {
+      this.setMessage(`A theme named ${trimmed} is already saved`);
+      return false;
+    }
     const theme: Theme = {
-      id: userThemeId(trimmed),
+      id,
       name: trimmed,
       palette: [...plate.palette],
       defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
     };
-    const themes = prefs.themes.some((entry) => entry.id === theme.id)
-      ? prefs.themes.map((entry) => (entry.id === theme.id ? theme : entry))
-      : [...prefs.themes, theme];
-    this.updatePrefs({ themes });
+    this.updatePrefs({ themes: [...prefs.themes, theme] });
     this.editColors("Save theme", (current) => ({ ...current, themeId: theme.id }));
     this.setMessage(`Saved theme ${trimmed}`);
+    return true;
+  }
+
+  /**
+   * Save the plate's palette and default colours over the saved theme it
+   * names, which is how a theme is edited. Not for a built-in theme, which
+   * never changes, nor one this machine does not have. Other plates that
+   * name it keep the colours they have.
+   */
+  saveThemeChanges(): boolean {
+    const { plate, prefs } = this.state;
+    const saved = prefs.themes.find((entry) => entry.id === plate.themeId);
+    if (!saved) return false;
+    const theme: Theme = {
+      ...saved,
+      palette: [...plate.palette],
+      defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
+    };
+    this.updatePrefs({
+      themes: prefs.themes.map((entry) => (entry.id === theme.id ? theme : entry)),
+    });
+    this.setMessage(`Saved theme ${theme.name}`);
     return true;
   }
 

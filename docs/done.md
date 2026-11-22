@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The theme list got the hotkey set's design.** Planned in an artifact
+  (_Theme Selector Plan_). The Theme row is the list and a three-dot
+  button, and the row of Save…, Rename and Delete under it went. A
+  modified theme is marked with an asterisk in its own entry rather than
+  listed again at the top; a theme this machine does not have still is,
+  having no entry to mark. Themes do not map onto the hotkey menu item
+  for item, since colors are edited on the document and then saved: New
+  and Duplicate are one _Save as New Theme…_, which now refuses a name
+  already saved, and _Save Changes to ‹name›_ is the way to save over
+  one, where Save… used to replace a theme of the same name without
+  saying. _Reset ‹name›_ asks nothing, being an undo step. The button
+  and its menu are one component, `ManageMenu`, for both places.
+
 - **The hotkey set takes half the room.** The set controls took about
   330px before F1: a list 172px wide so "Box Drawing (modified)" would
   fit, a caption and a _Manage_ button. The list is now as wide as its

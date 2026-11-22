@@ -319,14 +319,16 @@ show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a
 pair of default colors loaded into it, and choosing one sets both.
-Double-click a swatch to change that slot; the theme then reads as
-_modified_ at the top of the list, and picking its own name below puts
-its colors back. Changing Default marks it modified too. _Save…_ keeps
-the palette as a theme of your own, listed under Saved after the
-built-in ones for any document to use; _Rename_ renames one and _Delete_
-removes one, putting the open document back on the default theme if it
-was using it. Every other document carries its own copy of the colors, so
-deleting or changing a theme never recolors it.
+Double-click a swatch to change that slot; the theme then gets an
+asterisk after its name in the list. Changing Default marks it too. The
+menu under the three-dot button beside the list has _Reset_, which puts
+the theme's colors back, and _Save as New Theme…_, which keeps the
+palette as a theme of your own, listed under Saved after the built-in
+ones for any document to use. On a theme of your own, _Save Changes_
+saves the palette over it, and _Rename Theme…_ and _Delete Theme…_ do
+what they say; deleting the theme the open document uses switches it to
+the default theme. Every other document carries its own copy of the
+colors, so deleting or changing a theme never recolors it.
 
 **Grid, Guides, Reference image and Preview** are the switches at the foot
 of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition

@@ -153,7 +153,7 @@ describe("themes", () => {
 
   it("labels the theme with its state", () => {
     expect(themeLabel("vga", VGA.palette, VGA.defaultColors, [])).toBe("VGA");
-    expect(themeLabel("vga", dusk.palette, VGA.defaultColors, [])).toBe("VGA (modified)");
+    expect(themeLabel("vga", dusk.palette, VGA.defaultColors, [])).toBe("VGA*");
     expect(themeLabel(dusk.id, dusk.palette, VGA.defaultColors, [])).toBe("Dusk (not saved)");
   });
 

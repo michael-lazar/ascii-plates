@@ -202,7 +202,11 @@ export function themeStatus(
   return sameDefaultColors && samePalette(theme.palette, palette) ? "clean" : "modified";
 }
 
-/** The theme's name as the panel shows it, with how the plate stands to it. */
+/**
+ * The theme's name as the panel's list shows it, with how the plate
+ * stands to it: an asterisk when modified, as an edited file is, and
+ * "(not saved)" when the theme is not on this machine.
+ */
 export function themeLabel(
   themeId: string,
   palette: readonly string[],
@@ -211,7 +215,7 @@ export function themeLabel(
 ): string {
   const status = themeStatus(themeId, palette, defaultColors, saved);
   const name = themeName(themeId);
-  if (status === "modified") return `${name} (modified)`;
+  if (status === "modified") return `${name}*`;
   return status === "unsaved" ? `${name} (not saved)` : name;
 }
 

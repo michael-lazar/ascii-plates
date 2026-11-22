@@ -625,15 +625,39 @@ describe("saved themes", () => {
     );
   });
 
-  it("replaces a theme saved again under the same name", () => {
+  it("refuses a new theme under a saved one's name, and saves changes over it", () => {
     const store = setup();
     store.saveTheme("Dusk");
     store.setPaletteColor(2, "#010203");
-    store.saveTheme("Dusk");
 
+    expect(store.saveTheme("dusk")).toBe(false);
+    expect(store.getState().prefs.themes[0]!.palette[2]).not.toBe("#010203");
+
+    expect(store.saveThemeChanges()).toBe(true);
     const { themes } = store.getState().prefs;
     expect(themes).toHaveLength(1);
     expect(themes[0]!.palette[2]).toBe("#010203");
+  });
+
+  it("saves no changes over a built-in theme", () => {
+    const store = setup();
+    store.setPaletteColor(2, "#010203");
+
+    expect(store.saveThemeChanges()).toBe(false);
+    expect(store.getState().prefs.themes).toEqual([]);
+  });
+
+  it("resets a modified theme as an undo step", () => {
+    const store = setup();
+    const original = [...store.getState().plate.palette];
+    store.setPaletteColor(2, "#010203");
+
+    store.resetTheme();
+
+    expect(store.getState().plate.palette).toEqual(original);
+    expect(store.undoLabel).toBe("Reset theme");
+    store.undo();
+    expect(store.getState().plate.palette[2]).toBe("#010203");
   });
 
   it("refuses an empty name and the name of a built-in theme", () => {

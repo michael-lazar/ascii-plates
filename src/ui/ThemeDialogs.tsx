@@ -1,6 +1,7 @@
 /**
- * The questions the Theme rows ask: what to call a theme being saved,
- * what to rename a saved one to, and whether a saved one is really to go.
+ * The questions the Theme menu asks: what to call a new theme, what to
+ * rename a saved one to, and whether a saved one is really to go. As the
+ * hotkey set's dialogs, so the two lists are looked after alike.
  */
 
 import { useId, useState } from "react";
@@ -8,7 +9,7 @@ import { useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 
 interface SaveThemeDialogProps {
-  /** What the field starts as: the theme's own name, when it is a saved one. */
+  /** What the field starts as. */
   initialName: string;
   onClose: () => void;
 }
@@ -23,7 +24,7 @@ export function SaveThemeDialog({
 
   return (
     <Modal
-      title="Save Theme"
+      title="Save as New Theme"
       onClose={onClose}
       onSubmit={() => {
         // A refused name leaves the dialog up, with the reason in the
@@ -50,10 +51,7 @@ export function SaveThemeDialog({
           }}
         />
       </div>
-      <p className="muted modal-note">
-        Saves the sixteen colors and the two default colors. A theme already saved under this name
-        is replaced.
-      </p>
+      <p className="muted modal-note">The current colors will be saved as a new theme.</p>
       <div className="row modal-actions">
         <button type="submit" className="grow" disabled={name.trim() === ""}>
           Save
@@ -148,7 +146,7 @@ export function DeleteThemeDialog({
       <p className="modal-note">
         Delete the theme {"\u201c"}
         {name}
-        {"\u201d"}? This document will be reverted to the default theme.
+        {"\u201d"}? This can’t be undone. This document will switch to the default theme.
       </p>
       <div className="row modal-actions">
         <button type="submit" className="grow">

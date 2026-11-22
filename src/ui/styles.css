@@ -1440,6 +1440,44 @@ legend {
   margin: 3px 1px;
 }
 
+/*
+ * The three-dot button beside a list of saved things, and its menu of
+ * commands: the hotkey sets and the themes. Square at control height, so
+ * it reads as the list's companion rather than a command of its own.
+ */
+.manage {
+  position: relative;
+  flex: none;
+}
+
+.manage-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
+}
+
+.manage-button[aria-expanded="true"],
+.manage-button:active:not(:disabled) {
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+  padding: 1px 0 0 1px;
+}
+
+/* Right-aligned to its button, which sits at the end of its row. */
+.manage-menu {
+  left: auto;
+  right: 0;
+  min-width: 160px;
+}
+
+/* Up from a bar at the window's foot; down, the default, from a panel. */
+.manage-menu-up {
+  top: auto;
+  bottom: 100%;
+}
+
 /* --- canvas ------------------------------------------------------------ */
 
 /*
@@ -1944,21 +1982,6 @@ legend {
 
 .color-current-actions button:active:not(:disabled) {
   padding: 2px 5px 0 7px;
-}
-
-/*
- * Save…, Rename and Delete share the width beside the label column, and
- * with the usual eight pixels a side "Rename" was cut off by half a
- * pixel. Four a side leaves it room; pressed, the label still moves a
- * pixel down and right.
- */
-.theme-actions > button {
-  padding-right: 4px;
-  padding-left: 4px;
-}
-
-.theme-actions > button:active:not(:disabled) {
-  padding: 3px 3px 1px 5px;
 }
 
 /* --- tabs -------------------------------------------------------------- */
@@ -2566,37 +2589,6 @@ input.color-number {
 .hotkey-set-select {
   width: auto;
   max-width: 180px;
-}
-
-/* The menus hang up from where they open, the bar being at the window's foot. */
-.hotkey-manage {
-  position: relative;
-  flex: none;
-}
-
-/* Square, at control height, so it reads as the list's companion rather than a command. */
-.hotkey-manage-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height);
-  padding: 0;
-}
-
-.hotkey-manage-button[aria-expanded="true"],
-.hotkey-manage-button:active:not(:disabled) {
-  border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
-  padding: 1px 0 0 1px;
-}
-
-/* Right-aligned to its button, which can sit near the window's edge. */
-.hotkey-menu {
-  top: auto;
-  bottom: 100%;
-  left: auto;
-  right: 0;
-  min-width: 160px;
 }
 
 .hotkey {

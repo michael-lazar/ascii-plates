@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   bindingLabel,
   getBinding,
@@ -14,7 +14,7 @@ import {
   ResetHotkeySetDialog,
 } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
-import { MORE_ICON } from "@/ui/icons";
+import { ManageMenu } from "@/ui/ManageMenu";
 
 /** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
 const BANK_SIZE = 4;
@@ -51,111 +51,34 @@ type Asking = "rename" | "new" | "duplicate" | "reset" | "delete";
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush } = useEditor();
   const store = useStore();
-  const [manageOpen, setManageOpen] = useState(false);
   const [asking, setAsking] = useState<Asking | null>(null);
-  const manageMenuRef = useRef<HTMLDivElement>(null);
-  const manageRef = useRef<HTMLButtonElement>(null);
 
   const saved = prefs.hotkeySets;
   const active = store.activeHotkeySet();
   const builtIn = isBuiltInHotkeySet(active.id);
   const modified = isHotkeySetModified(active.id, prefs.hotkeyEdits);
 
-  // Opened, the menu takes the focus so the keyboard can reach it. A press
-  // anywhere else, or Escape, closes it; Escape is caught on the way down
-  // so it does not also reach the editor and clear the selection.
-  useEffect(() => {
-    if (!manageOpen) return;
-    manageMenuRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      // The button toggles it, on its click.
-      if (manageMenuRef.current?.contains(target) || manageRef.current?.contains(target)) return;
-      setManageOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      setManageOpen(false);
-      manageRef.current?.focus();
-    };
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKey, true);
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKey, true);
-    };
-  }, [manageOpen]);
-
   const ask = (what: Asking) => () => {
-    setManageOpen(false);
     setAsking(what);
   };
   const closeDialog = () => {
     setAsking(null);
   };
 
-  const manageButton = (
-    <div className="hotkey-manage">
-      <button
-        ref={manageRef}
-        type="button"
-        className="hotkey-manage-button"
-        aria-label="Manage hotkey sets"
-        title="Manage hotkey sets: add, copy, rename, reset or delete"
-        aria-haspopup="menu"
-        aria-expanded={manageOpen}
-        onClick={() => {
-          setManageOpen((open) => !open);
-        }}
-      >
-        {MORE_ICON}
-      </button>
-      {manageOpen ? (
-        <div
-          ref={manageMenuRef}
-          className="menu hotkey-menu"
-          role="menu"
-          aria-label="Manage hotkey sets"
-        >
-          <button type="button" className="menu-item" role="menuitem" onClick={ask("new")}>
-            <span>New Set…</span>
-          </button>
-          <button type="button" className="menu-item" role="menuitem" onClick={ask("duplicate")}>
-            <span>Duplicate Set…</span>
-          </button>
-          <button
-            type="button"
-            className="menu-item"
-            role="menuitem"
-            disabled={builtIn}
-            onClick={ask("rename")}
-          >
-            <span>Rename Set…</span>
-          </button>
-          <div className="menu-separator" />
-          <button
-            type="button"
-            className="menu-item"
-            role="menuitem"
-            disabled={!modified}
-            onClick={ask("reset")}
-          >
-            <span>Reset {active.name}…</span>
-          </button>
-          <button
-            type="button"
-            className="menu-item"
-            role="menuitem"
-            disabled={builtIn}
-            onClick={ask("delete")}
-          >
-            <span>Delete Set…</span>
-          </button>
-        </div>
-      ) : null}
-    </div>
+  const manageMenu = (
+    <ManageMenu
+      label="Manage hotkey sets"
+      title="Manage hotkey sets: add, copy, rename, reset or delete"
+      opens="up"
+      items={[
+        { label: "New Set…", onSelect: ask("new") },
+        { label: "Duplicate Set…", onSelect: ask("duplicate") },
+        { label: "Rename Set…", disabled: builtIn, onSelect: ask("rename") },
+        "separator",
+        { label: `Reset ${active.name}…`, disabled: !modified, onSelect: ask("reset") },
+        { label: "Delete Set…", disabled: builtIn, onSelect: ask("delete") },
+      ]}
+    />
   );
 
   return (
@@ -221,7 +144,7 @@ export function HotkeyBar(): React.ReactElement {
             </optgroup>
           ) : null}
         </select>
-        {manageButton}
+        {manageMenu}
       </div>
 
       {asking === "rename" ? (

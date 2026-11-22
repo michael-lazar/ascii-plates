@@ -11,7 +11,6 @@ import {
 import { MAX_SWATCHES, plateTheme } from "@/core/plate";
 import {
   colorName,
-  isBuiltInTheme,
   PALETTE_SLOT_NAMES,
   THEMES,
   themeLabel,
@@ -22,6 +21,7 @@ import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
+import { ManageMenu } from "@/ui/ManageMenu";
 import { PaletteMenu } from "@/ui/PaletteMenu";
 import { Panel } from "@/ui/panels/Panel";
 import { DeleteThemeDialog, RenameThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
@@ -51,6 +51,11 @@ type Picking =
  */
 function roleOf(event: React.MouseEvent): Role {
   return event.type === "contextmenu" || event.shiftKey ? "bg" : "fg";
+}
+
+/** The list's tooltip for a theme that is not as saved. */
+function themeStatusLabel(name: string, status: "modified" | "unsaved"): string {
+  return status === "modified" ? `${name} (modified)` : `${name} (not saved)`;
 }
 
 export function ColorPanel(): React.ReactElement {
@@ -223,14 +228,14 @@ export function ColorPanel(): React.ReactElement {
   };
 
   const customThemes = [...prefs.themes];
+  const currentName = themeName(plate.themeId);
   /*
-   * The plate's colours when they are not one of the listed themes: a
-   * theme edited since it was chosen, or one this machine does not have
-   * (deleted since, or saved on another machine). Either is shown on its
-   * own at the top of the list rather than among the themes that can be
-   * picked.
+   * A theme this machine does not have (deleted since, or saved on
+   * another machine) has no entry in the list to mark, so it is shown on
+   * its own at the top. A modified theme is marked in its own entry.
    */
-  const ownColors = status !== "clean";
+  const unsaved = status === "unsaved";
+  const currentLabel = themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes);
 
   return (
     <Panel id="colors" title="Colors">
@@ -393,20 +398,14 @@ export function ColorPanel(): React.ReactElement {
         <select
           className="grow"
           aria-label="Theme"
+          title={status === "clean" ? undefined : themeStatusLabel(currentName, status)}
           value={plate.themeId}
           onChange={(event) => {
             store.setTheme(event.target.value);
           }}
         >
-          {/*
-           * First, so the select shows it. A modified theme keeps its plain
-           * name in its group too, and picking that puts its colours back.
-           */}
-          {ownColors ? (
-            <option value={plate.themeId}>
-              {themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes)}
-            </option>
-          ) : null}
+          {/* First, so the select shows it. */}
+          {unsaved ? <option value={plate.themeId}>{currentLabel}</option> : null}
           {/*
            * The built-in themes, then your own, each under its own heading.
            * The Saved heading only appears once there is something under it.
@@ -414,7 +413,7 @@ export function ColorPanel(): React.ReactElement {
           <optgroup label="Built-in">
             {THEMES.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                {entry.name}
+                {entry.id === plate.themeId ? currentLabel : entry.name}
               </option>
             ))}
           </optgroup>
@@ -422,52 +421,54 @@ export function ColorPanel(): React.ReactElement {
             <optgroup label="Saved">
               {customThemes.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.name}
+                  {entry.id === plate.themeId ? currentLabel : entry.name}
                 </option>
               ))}
             </optgroup>
           ) : null}
         </select>
-      </div>
-      <div className="row theme-actions">
-        <span className="row-label" />
-        <button
-          type="button"
-          className="grow"
-          disabled={status === "clean"}
-          title="Save these colors as a theme"
-          onClick={() => {
-            setSaving(true);
-          }}
-        >
-          Save…
-        </button>
-        {/*
-         * No Revert: picking the theme's own name in the list, under the
-         * modified entry at the top, puts its colours back.
-         */}
-        <button
-          type="button"
-          className="grow"
-          disabled={!saved}
-          title="Rename this saved theme"
-          onClick={() => {
-            setRenaming(true);
-          }}
-        >
-          Rename
-        </button>
-        <button
-          type="button"
-          className="grow"
-          disabled={!saved}
-          title="Delete this saved theme"
-          onClick={() => {
-            setDeleting(true);
-          }}
-        >
-          Delete
-        </button>
+        <ManageMenu
+          label="Manage themes"
+          title="Manage themes: save, rename, reset or delete"
+          opens="down"
+          items={[
+            {
+              label: `Save Changes to ${currentName}`,
+              disabled: !(saved && status === "modified"),
+              onSelect: () => {
+                store.saveThemeChanges();
+              },
+            },
+            {
+              label: "Save as New Theme…",
+              onSelect: () => {
+                setSaving(true);
+              },
+            },
+            {
+              label: "Rename Theme…",
+              disabled: !saved,
+              onSelect: () => {
+                setRenaming(true);
+              },
+            },
+            "separator",
+            {
+              label: `Reset ${currentName}`,
+              disabled: status !== "modified",
+              onSelect: () => {
+                store.resetTheme();
+              },
+            },
+            {
+              label: "Delete Theme…",
+              disabled: !saved,
+              onSelect: () => {
+                setDeleting(true);
+              },
+            },
+          ]}
+        />
       </div>
 
       {picking ? (
@@ -490,7 +491,7 @@ export function ColorPanel(): React.ReactElement {
       ) : null}
       {saving ? (
         <SaveThemeDialog
-          initialName={isBuiltInTheme(plate.themeId) ? "" : themeName(plate.themeId)}
+          initialName={unsaved ? currentName : `${currentName} copy`}
           onClose={() => {
             setSaving(false);
           }}
