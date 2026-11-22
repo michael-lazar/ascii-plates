@@ -27,7 +27,7 @@ import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
-import { isImageFile, loadReferenceFile } from "@/ui/reference";
+import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { ToolBar } from "@/ui/ToolBar";
@@ -86,6 +86,9 @@ export function App(): React.ReactElement {
       },
       open: () => {
         void openFile(store);
+      },
+      loadReference: () => {
+        chooseReferenceImage(store);
       },
       save: () => {
         void savePlate(store, false);

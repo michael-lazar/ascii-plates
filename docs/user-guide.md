@@ -89,8 +89,9 @@ or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
 **Reference** lays a reference image over the canvas to trace from. Drop
-an image file anywhere on the window, paste one, or choose _Load image…_ on
-the options bar, and it comes in fitted to the whole canvas at 40% opacity,
+an image file anywhere on the window, paste one, or choose _Load
+Reference Image…_ in the File menu or _Load image…_ on the options bar,
+and it comes in fitted to the whole canvas at 40% opacity,
 with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner to keep its
 proportions, and hold Alt to resize it about its middle. The arrow keys
@@ -448,12 +449,17 @@ app, asks before throwing away the changes it replaces.
 Dropping a file on the window opens it. While one is held over the
 window, a label in the middle says what letting go will do: open it, or,
 for a picture, set it as the reference image. A kind of file it plainly
-cannot open, such as a video, says so and shows the no-entry cursor. A drop opens `.plate`, `.txt`, `.md`, `.ans`,
-`.asc`, `.nfo` and `.diz` files and images; anything else, a folder or an app
-included, is turned away with a note saying so, before anything is asked
-about unsaved work. A picture dropped over an existing reference replaces
-it, and the status bar says so, since that is not an undo step. Plain
-text comes in as characters;
+cannot open, such as a video, says so and shows the no-entry cursor. A
+picture dropped over an existing reference replaces it, and the label
+says so, since that is not an undo step.
+
+However a file arrives -- Open, a drop, Finder, the Dock -- Ascii Plates
+opens `.plate`, `.txt`, `.md`, `.ans`, `.asc`, `.nfo` and `.diz` files, and
+turns anything else away by its name before reading it, a folder or an
+app included. Open does not take images; _Load Reference Image…_ does. A
+canvas is at most 1000 columns wide and 5000 rows tall, and text bigger
+than that is offered cut down to fit before it opens; a paste that big
+is cut without asking. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
 kinds, bold, italic, underline, strikethrough, blink and reverse, cursor
 movement, and

@@ -8,6 +8,7 @@ function stubActions(): MenuActions {
   return {
     newDocument: vi.fn(),
     open: vi.fn(),
+    loadReference: vi.fn(),
     save: vi.fn(),
     saveAs: vi.fn(),
     exportText: vi.fn(),

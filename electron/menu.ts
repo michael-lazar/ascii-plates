@@ -110,6 +110,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     submenu: [
       { label: "New", accelerator: "CmdOrCtrl+N", command: "new" },
       { label: "Open…", accelerator: "CmdOrCtrl+O", command: "open" },
+      // A picture to trace from, which Open no longer takes: it is not a
+      // document. Load, as the Reference tool's options bar says it.
+      { label: "Load Reference Image…", command: "loadReference" },
       {
         label: "Open Recent",
         role: "recentDocuments",

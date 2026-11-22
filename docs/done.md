@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **One gate for opening files.** File ▸ Open offered All Files and read
+  whatever it was given as text, so a .png or a .torrent opened as noise,
+  and an .htm came in 22,240 columns wide because import never asked the
+  canvas size limit. Planned in an artifact (_One Gate for Opening
+  Files_). The kinds that open are one list, `src/core/formats.ts`, which
+  the main process imports too; `openDocument`, which every desktop way
+  in goes through, turns anything else away before reading it, and the
+  browser's Open and drop do the same. Open lost All Files and no longer
+  takes images, which have _Load Reference Image…_ in the File menu
+  instead. No byte limit: the size that matters is the canvas's. That is
+  now 1000 columns by 5000 rows, the rows raised since only those in view
+  are drawn; text bigger than that is offered cut down to fit, in a
+  native alert or the app's own dialog, before anything about unsaved
+  work, and a paste is cut without asking. A test holds the system's file
+  associations to the list.
+
 - **The drop label has an icon and a second line.** Picked from studies
   of six label treatments and then of icons and wording: today's raised
   panel, with a 32px page icon and a quieter line under the words. A
