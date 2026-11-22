@@ -33,10 +33,9 @@ pending, so nothing here needs reading before picking something up.
   (_Hotkeys Label_) and set aside. A rebound built-in set keeps its
   asterisk in the list while another set is in use; it used to show
   only on the active one. The set went to the left of the keys for a
-  while and came back to the right, where it reads as part of the bar
-  rather than its heading. The plain _Hotkeys_ label came back too, as
-  the Colors panel labels its Theme list, and sits at the bar's far left,
-  before the keys, with the list and Manage still on the right.
+  while, came back to the right, and is on the left again, labelled
+  _Hotkeys_ in plain text as the Colors panel labels its Theme list, with
+  the keys after it past a rule.
 
 - **A groove between title bar buttons.** The preview's menu and Hide
   were flat and touching, and read as one mark. Drawn in an artifact
