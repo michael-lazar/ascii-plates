@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The drop label has an icon and a second line.** Picked from studies
+  of six label treatments and then of icons and wording: today's raised
+  panel, with a 32px page icon and a quieter line under the words. A
+  document says _Drop to open_, then _Opens as a new document_. An image
+  says _Drop to set the reference image_, and only when one is already
+  set, _Replaces the current reference image_, since that is not an undo
+  step. A refused kind says _Unsupported file type_. The icons are drawn
+  on a 32 grid of their own; see icons.md, _The drop label_.
+
 - **Back to the wash and label.** Tried live, the marching ants and the
   footer lost to the label in the middle over a light wash, which is
   back, now with a third wording for a refused kind. The refusal note

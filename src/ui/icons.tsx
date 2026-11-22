@@ -21,6 +21,7 @@ import { NIBS, type Nib, sameNib } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import type { ShapeStyle } from "@/core/shapes";
 import type { Channel, StyleId, ToolId } from "@/state/types";
+import type { DropKind } from "@/ui/files";
 
 /* --- pixel icons ------------------------------------------------------- */
 
@@ -54,12 +55,13 @@ const PALETTE: Record<string, string> = {
   v: "#9a6fd4", // violet, light
 };
 
-/** The grid every tool icon is drawn on, and the size it renders at. */
-const GRID = 16;
+/** The size a tool icon renders at, which is the grid it is drawn on. */
 const TOOL_SIZE = 16;
 
 /**
- * One pixel icon, as sixteen rows of sixteen palette keys.
+ * One pixel icon, as rows of palette keys: sixteen of sixteen for most,
+ * thirty-two of thirty-two for the drop label's, which is drawn at that
+ * size rather than scaled up to it.
  *
  * A "." is transparent. Keeping the source as characters rather than path
  * data means the artwork is readable and diffable in the file it ships in,
@@ -78,13 +80,14 @@ type Pixels = readonly string[];
  * grid drawn to land on whole pixels.
  */
 function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement {
+  const grid = pixels.length;
   const runs = new Map<string, string>();
   pixels.forEach((row, y) => {
     let x = 0;
-    while (x < GRID) {
+    while (x < grid) {
       const key = row.charAt(x);
       let width = 1;
-      while (x + width < GRID && row.charAt(x + width) === key) width++;
+      while (x + width < grid && row.charAt(x + width) === key) width++;
       const fill = PALETTE[key];
       if (fill) runs.set(fill, `${runs.get(fill) ?? ""}M${x} ${y}h${width}v1h-${width}z`);
       x += width;
@@ -94,7 +97,7 @@ function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement
     <svg
       width={size}
       height={size}
-      viewBox={`0 0 ${GRID} ${GRID}`}
+      viewBox={`0 0 ${grid} ${grid}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
@@ -1313,3 +1316,129 @@ export function nibMark(nib: Nib): React.ReactElement {
     </svg>
   );
 }
+
+/**
+ * The label over a file held above the window, on a 32 grid of their own:
+ * the label is twice a tool button's size, and the icon guide draws each
+ * size by hand rather than scaling one up. The same palette, keyline and
+ * light from the upper left as the tools.
+ *
+ * All three are the same dog-eared page, so they read as one family: what
+ * the file is, said by what is on it. Lines of text for a document; a
+ * picture for an image, the Reference tool's sky, sun and hill; a question
+ * mark for a kind the app does not open. Kept apart from one another on
+ * what fills the page -- grey rules, a block of colour, one dark glyph.
+ */
+export const DROP_ICON: Record<DropKind, React.ReactElement> = {
+  document: pixelIcon(
+    [
+      "................................",
+      "................................",
+      ".....KKKKKKKKKKKKKKK............",
+      ".....KWWWWWWWWWWWWWKK...........",
+      ".....KWWWWWWWWWWWWWKLK..........",
+      ".....KWWWWWWWWWWWWWKLLK.........",
+      ".....KWWWWWWWWWWWWWKLLLK........",
+      ".....KWWWWWWWWWWWWWKLLLLK.......",
+      ".....KWWWWWWWWWWWWWKLLLLLK......",
+      ".....KWWWWWWWWWWWWWKKKKKKKK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWGGGGGGGGGGGGGGGWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWGGGGGGGGGGGGWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWGGGGGGGGGGGGGGGGWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWGGGGGGGGGGWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWGGGGGGGGGGGGGGWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KLLLLLLLLLLLLLLLLLLLLK.....",
+      ".....KKKKKKKKKKKKKKKKKKKKKK.....",
+      "................................",
+      "................................",
+    ],
+    32,
+  ),
+  image: pixelIcon(
+    [
+      "................................",
+      "................................",
+      ".....KKKKKKKKKKKKKKK............",
+      ".....KWWWWWWWWWWWWWKK...........",
+      ".....KWWWWWWWWWWWWWKLK..........",
+      ".....KWWWWWWWWWWWWWKLLK.........",
+      ".....KWWWWWWWWWWWWWKLLLK........",
+      ".....KWWWWWWWWWWWWWKLLLLK.......",
+      ".....KWWWWWWWWWWWWWKLLLLLK......",
+      ".....KWWWWWWWWWWWWWKKKKKKKK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWKKKKKKKKKKKKKKKKWLK.....",
+      ".....KWWKbbbbbbbbbbbbbbKWLK.....",
+      ".....KWWKbbbbbbbbbYbbbbKWLK.....",
+      ".....KWWKbbbbbbbbYYYYbbKWLK.....",
+      ".....KWWKbbbbbbbYYYYYbbKWLK.....",
+      ".....KWWKbbbbbbbbYYYYbbKWLK.....",
+      ".....KWWKbbbbbbbbYYYbbbKWLK.....",
+      ".....KWWKbbbeebbbbbbbbbKWLK.....",
+      ".....KWWKbbeeeebbbebbbbKWLK.....",
+      ".....KWWKbeeeeebbeeebbbKWLK.....",
+      ".....KWWKeeeeeeebeeeeebKWLK.....",
+      ".....KWWKEEEEEEEEEEEEEEKWLK.....",
+      ".....KWWKEEEEEEEEEEEEEEKWLK.....",
+      ".....KWWKEEEEEEEEEEEEEEKWLK.....",
+      ".....KWWKEEEEEEEEEEEEEEKWLK.....",
+      ".....KWWKKKKKKKKKKKKKKKKWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KLLLLLLLLLLLLLLLLLLLLK.....",
+      ".....KKKKKKKKKKKKKKKKKKKKKK.....",
+      "................................",
+      "................................",
+    ],
+    32,
+  ),
+  refuse: pixelIcon(
+    [
+      "................................",
+      "................................",
+      ".....KKKKKKKKKKKKKKK............",
+      ".....KWWWWWWWWWWWWWKK...........",
+      ".....KWWWWWWWWWWWWWKLK..........",
+      ".....KWWWWWWWWWWWWWKLLK.........",
+      ".....KWWWWWWWWWWWWWKLLLK........",
+      ".....KWWWWWWWWWWWWWKLLLLK.......",
+      ".....KWWWWWWWWWWWWWKLLLLLK......",
+      ".....KWWWWWWWWDDDWWKKKKKKKK.....",
+      ".....KWWWWWWDDDDDDDWWWWWWLK.....",
+      ".....KWWWWWDDDDDDDDDWWWWWLK.....",
+      ".....KWWWWDDDDDDDDDDDWWWWLK.....",
+      ".....KWWWWDDDWWWWWDDDWWWWLK.....",
+      ".....KWWWDDDDWWWWWDDDDWWWLK.....",
+      ".....KWWWDDDDWWWWWDDDDWWWLK.....",
+      ".....KWWWWWWWWWWWWDDDDWWWLK.....",
+      ".....KWWWWWWWWWWWWDDDWWWWLK.....",
+      ".....KWWWWWWWWWWDDDDDWWWWLK.....",
+      ".....KWWWWWWWWWWDDDDWWWWWLK.....",
+      ".....KWWWWWWWWDDDDDWWWWWWLK.....",
+      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
+      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
+      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
+      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
+      ".....KLLLLLLLLLLLLLLLLLLLLK.....",
+      ".....KKKKKKKKKKKKKKKKKKKKKK.....",
+      "................................",
+      "................................",
+    ],
+    32,
+  ),
+};

@@ -2627,11 +2627,31 @@ button:disabled .hotkey-key {
   background: color-mix(in srgb, var(--highlight) 12%, transparent);
 }
 
+/* The page icon, then what letting go will do and, under it, what follows. */
 .drop-label {
-  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 10px;
   background: var(--chrome);
   color: var(--text);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
   box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
+}
+
+.drop-label svg {
+  flex: none;
+}
+
+.drop-label-title {
+  font-size: var(--ui-size);
+  font-weight: bold;
+}
+
+.drop-label-detail {
+  font-size: var(--ui-size-small);
+  color: var(--text-secondary);
 }
 
 /* --- modal ------------------------------------------------------------- */

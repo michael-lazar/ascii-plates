@@ -346,6 +346,18 @@ this size; the plain glass went pale on the bevel until the rim was added;
 and the pencils, which said "draw" better, were turned down because a
 diagonal implement pointing down and left is the Brush's silhouette.
 
+### The drop label
+
+The label over a file held above the window carries an icon at 32px,
+twice a tool's, so it is drawn on a 32 grid of its own rather than a 16
+scaled up, as rule 6 asks. Same palette, keyline and light. All three are
+one dog-eared page with something on it: grey rules for a document, the
+Reference tool's sky, sun and hill for an image, and one dark question
+mark for a kind the app does not open. Kept apart on what fills the page.
+They were picked from studies in an artifact (_Drop Label Icons and
+Copy_); the first refusal set, red discs with a cross, a bar or a slash,
+was turned down as matching neither the app nor the two pages beside it.
+
 ### The pairs that were always going to collide
 
 Nearest-neighbour analysis is most of the real work, and these four are

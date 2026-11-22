@@ -22,6 +22,7 @@ import {
 import { resolveMonospace } from "@/ui/fonts";
 import { HotkeyBar } from "@/ui/HotkeyBar";
 import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
+import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { Sidebar } from "@/ui/panels/Sidebar";
@@ -48,8 +49,18 @@ import { useKeyboard } from "@/ui/useKeyboard";
 const DROP_LABEL: Record<DropKind, string> = {
   image: "Drop to set the reference image",
   document: "Drop to open",
-  refuse: "Cannot open this kind of file",
+  refuse: "Unsupported file type",
 };
+
+/**
+ * The label's second line, where there is more to say. Replacing a
+ * reference image is not an undo step, so it is said before the drop.
+ */
+function dropDetail(kind: DropKind, hasReference: boolean): string {
+  if (kind === "document") return "Opens as a new document";
+  if (kind === "image" && hasReference) return "Replaces the current reference image";
+  return "";
+}
 
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
@@ -228,7 +239,17 @@ export function App(): React.ReactElement {
     >
       {dropping ? (
         <div className="drop-overlay">
-          <div className="drop-label">{DROP_LABEL[dropping]}</div>
+          <div className="drop-label">
+            {DROP_ICON[dropping]}
+            <div>
+              <div className="drop-label-title">{DROP_LABEL[dropping]}</div>
+              {dropDetail(dropping, state.plate.reference !== null) ? (
+                <div className="drop-label-detail">
+                  {dropDetail(dropping, state.plate.reference !== null)}
+                </div>
+              ) : null}
+            </div>
+          </div>
         </div>
       ) : null}
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
