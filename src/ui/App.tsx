@@ -54,15 +54,14 @@ const DROP_LABEL: Record<DropKind, string> = {
 
 /**
  * The label's second line, where there is more to say. Replacing a
- * reference image is not an undo step, so it is said before the drop,
- * whether or not one is set: one sentence that is always there is read
- * once and known.
+ * reference image is not an undo step, so it is said before the drop --
+ * when there is one to replace. Said always, it was tried and dropped.
  */
-const DROP_DETAIL: Record<DropKind, string> = {
-  document: "Opens as a new document",
-  image: "Replaces the current reference image",
-  refuse: "",
-};
+function dropDetail(kind: DropKind, hasReference: boolean): string {
+  if (kind === "document") return "Opens as a new document";
+  if (kind === "image" && hasReference) return "Replaces the current reference image";
+  return "";
+}
 
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
@@ -71,6 +70,7 @@ export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const [dropping, setDropping] = useState<DropKind | null>(null);
+  const detail = dropping ? dropDetail(dropping, state.plate.reference !== null) : "";
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -245,9 +245,7 @@ export function App(): React.ReactElement {
             {DROP_ICON[dropping]}
             <div>
               <div className="drop-label-title">{DROP_LABEL[dropping]}</div>
-              {DROP_DETAIL[dropping] ? (
-                <div className="drop-label-detail">{DROP_DETAIL[dropping]}</div>
-              ) : null}
+              {detail ? <div className="drop-label-detail">{detail}</div> : null}
             </div>
           </div>
         </div>

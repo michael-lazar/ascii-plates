@@ -10,9 +10,9 @@ pending, so nothing here needs reading before picking something up.
   of six label treatments and then of icons and wording: today's raised
   panel, with a 32px page icon and a quieter line under the words. A
   document says _Drop to open_, then _Opens as a new document_. An image
-  says _Drop to set the reference image_, then always _Replaces the
-  current reference image_, since that is not an undo step; shown only
-  when one was set, it was tried and dropped. A refused kind says
+  says _Drop to set the reference image_, and only when one is
+  already set, _Replaces the current reference image_, since that is not
+  an undo step. Said always, it was tried and dropped. A refused kind says
   _Unsupported file type_, under a page with a red stop on its corner. The icons are drawn
   on a 32 grid of their own; see icons.md, _The drop label_.
 
