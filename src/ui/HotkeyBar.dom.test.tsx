@@ -85,11 +85,11 @@ describe("HotkeyBar", () => {
     const name = HOTKEY_SETS[0]!.name;
 
     await openMenu(user);
-    expect(screen.getByRole("menuitem", { name: `Reset ${name}…` })).toBeDisabled();
+    expect(screen.getByRole("menuitem", { name: "Reset Hotkey Set…" })).toBeDisabled();
     await user.keyboard("{Escape}");
 
     store.bindHotkey(0, "§");
-    await choose(user, `Reset ${name}…`);
+    await choose(user, "Reset Hotkey Set…");
     const dialog = screen.getByRole("dialog", { name: "Reset Hotkey Set" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Reset" }));

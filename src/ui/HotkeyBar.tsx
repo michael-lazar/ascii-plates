@@ -75,7 +75,7 @@ export function HotkeyBar(): React.ReactElement {
         { label: "Duplicate Set…", onSelect: ask("duplicate") },
         { label: "Rename Set…", disabled: builtIn, onSelect: ask("rename") },
         "separator",
-        { label: `Reset ${active.name}…`, disabled: !modified, onSelect: ask("reset") },
+        { label: "Reset Hotkey Set…", disabled: !modified, onSelect: ask("reset") },
         { label: "Delete Set…", disabled: builtIn, onSelect: ask("delete") },
       ]}
     />

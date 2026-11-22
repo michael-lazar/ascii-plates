@@ -2262,7 +2262,7 @@ export class EditorStore {
     if (!builtIn) return;
     const { [id]: _, ...rest } = this.state.prefs.hotkeyEdits;
     this.updatePrefs({ hotkeyEdits: rest });
-    this.setMessage(`${builtIn.name} reset`);
+    this.setMessage("Hotkey set reset");
   }
 
   /** The first "Set N" no set of your own is called yet. */
