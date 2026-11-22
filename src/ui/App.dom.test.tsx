@@ -311,20 +311,32 @@ describe("App", () => {
       expect(layerCharAt(0, 0)).toBe("Q");
     });
 
-    it("turns away a binary file without asking about unsaved work", async () => {
+    it("turns away what it cannot open by its extension, without asking about unsaved work", async () => {
       const { store } = renderUI(<App />);
       store.typeText("x");
-      const file = new File([new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0, 0, 0])], "tool.bin");
 
-      dropFile(file);
+      // A folder, as an app is, arrives as a File named for it.
+      dropFile(new File([], "Calculator.app"));
 
       await waitFor(() => {
         expect(store.getState().message).toMatch(
-          /^Could not open tool\.bin\. It is not a text file/,
+          /^Could not open Calculator\.app\. Drop a \.plate/,
         );
       });
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(store.getState().fileName).toBe("Untitled");
+    });
+
+    it("refuses a kind it plainly cannot open while it is still held", () => {
+      renderUI(<App />);
+      const app = document.querySelector(".app") as HTMLElement;
+
+      fireEvent.dragOver(app, {
+        dataTransfer: { types: ["Files"], items: [{ kind: "file", type: "video/mp4" }] },
+      });
+
+      expect(app).toHaveAttribute("data-dropping", "refuse");
+      expect(screen.getByText("Can't open this kind of file")).toBeInTheDocument();
     });
 
     it("imports dropped plain text", async () => {
@@ -352,7 +364,7 @@ describe("App", () => {
       expect(store.getState().fileName).toBe("Untitled");
     });
 
-    it("highlights the window while a file is over it, and says what a drop does", () => {
+    it("marks the window while a file is over it, and says in the footer what a drop does", () => {
       renderUI(<App />);
       const app = document.querySelector(".app") as HTMLElement;
 

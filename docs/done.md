@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A drop marks the canvas, and is judged by extension.** The label in
+  the middle of the window, over a navy wash, read as a dialog that could
+  not be clicked. Four treatments were drawn up side by side (an artifact,
+  _Drop Target Studies_), and the one kept says it where the app already
+  talks and marks where it already marks: the footer's message cell turns
+  navy with _Drop to open_ or _Drop to set the reference image_, and
+  marching ants walk round the canvas well. A MIME type that is plainly
+  neither, a video or a zip, gets the no-entry cursor and _Can't open this
+  kind of file_. The content sniffing below went with it: a drop is now
+  judged by its extension against the list the Open dialog offers, which
+  says no to a folder, an .app included, by its name, before anything is
+  read. A file with no type during the drag, as a .plate or an .ans
+  usually is, is let through and judged by name at the drop. Previewing
+  a picture at 40% while it is held was drawn in the studies but cannot
+  be built: a drag hands over its type, not its contents.
+
 - **Folders and binary files are turned away.** Detection is by content,
   so anything would open: a binary file as a canvas of noise, and a
   folder -- an .app dropped from Finder is one -- not at all, with

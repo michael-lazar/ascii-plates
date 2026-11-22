@@ -2601,32 +2601,50 @@ button:disabled .hotkey-key {
 }
 
 /* A file held over the window, before it is let go. */
-.app[data-dropping] {
-  outline: 2px solid var(--highlight);
-  outline-offset: -2px;
-}
-
 /*
- * What letting go would do, said in the middle of the window over a light
- * wash. It takes no pointer events, so the drag still lands on the window
- * underneath it and the drop goes where it always went.
+ * A file held over the window that it would take: marching ants walk
+ * round the canvas well, the app's own mark for the area about to be
+ * acted on, drawn as the canvas draws a selection's -- black dashes on
+ * white. The footer says what letting go will do (.status-drop). Nothing
+ * covers the art. A refused file gets neither, only the system's no-entry
+ * cursor and the footer's reason.
  */
-.drop-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.app:is([data-dropping="document"], [data-dropping="image"]) .canvas-area::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: 1;
   pointer-events: none;
-  background: color-mix(in srgb, var(--highlight) 12%, transparent);
+  --ants-across: repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px);
+  --ants-down: repeating-linear-gradient(0deg, #000 0 4px, #fff 4px 8px);
+  background:
+    var(--ants-across) 0 0 / 200% 1px repeat-x,
+    var(--ants-across) 0 100% / 200% 1px repeat-x,
+    var(--ants-down) 0 0 / 1px 200% repeat-y,
+    var(--ants-down) 100% 0 / 1px 200% repeat-y;
+  animation: drop-ants 0.6s linear infinite;
 }
 
-.drop-label {
-  padding: 10px 16px;
-  background: var(--chrome);
-  color: var(--text);
-  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
+/* Round the well clockwise, as a selection's walk. */
+@keyframes drop-ants {
+  to {
+    background-position:
+      8px 0,
+      -8px 100%,
+      0 -8px,
+      100% 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-dropping] .canvas-area::before {
+    animation: none;
+  }
+}
+
+.status-cell.status-drop {
+  background: var(--highlight);
+  color: var(--highlight-text);
 }
 
 /* --- modal ------------------------------------------------------------- */

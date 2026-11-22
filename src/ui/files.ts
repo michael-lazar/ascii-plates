@@ -14,7 +14,6 @@ import {
   ansiToGrid,
   gridToText,
   looksLikeAnsi,
-  looksLikeText,
   plateToAnsi,
   plateToText,
   textToGrid,
@@ -247,33 +246,58 @@ export async function openFile(store: EditorStore): Promise<void> {
  * work in it opens a new window rather than asking to replace the work.
  */
 export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
+  if (!canOpen(file.name)) {
+    store.setMessage(`Could not open ${file.name}. ${OPENS}`);
+    return;
+  }
   const desktop = bridge();
   if (desktop && (await desktop.openDropped(file))) return;
   await readPickedFile(store, file, true);
 }
 
-/** What can be opened, for a file that cannot. */
-export const OPENS = "Ascii Plates opens .plate documents, plain text and ANSI art.";
+/**
+ * The files a drop opens, by extension: the documents, and the text and
+ * ANSI kinds the Open dialog lists. A folder -- an .app is one -- or
+ * anything else is turned away by name before it is read.
+ */
+const OPENABLE = [FILE_EXTENSION, ".txt", ".ans", ".asc", ".nfo", ".diz"];
+
+const OPENS = "Drop a .plate, .txt, .ans, .asc, .nfo or .diz file, or an image.";
+
+export function canOpen(name: string): boolean {
+  const lower = name.toLowerCase();
+  return OPENABLE.some((extension) => lower.endsWith(extension));
+}
+
+/**
+ * What letting go of a file held over the window would do: a picture
+ * becomes the reference image, a document opens, and a kind that is
+ * plainly neither is refused. Told from the MIME type, the one thing a
+ * drag carries before the drop. The name only comes with the drop, so
+ * one with no type, as a .plate or an .ans usually has, is let through
+ * and judged by its extension then.
+ */
+export type DropKind = "image" | "document" | "refuse";
+
+export function dropKind(type: string): DropKind {
+  if (type.startsWith("image/")) return "image";
+  if (
+    type === "" ||
+    type.startsWith("text/") ||
+    type === "application/json" ||
+    type === "application/octet-stream"
+  ) {
+    return "document";
+  }
+  return "refuse";
+}
 
 /**
  * Read a file the browser handed over and open it. A drop asks about
- * unsaved changes here, after the read, so a file that cannot be opened
- * is turned away without first asking to throw the work away; Open has
- * already asked, before its file chooser.
+ * unsaved changes here; Open has already asked, before its file chooser.
  */
 async function readPickedFile(store: EditorStore, file: File, confirm: boolean): Promise<void> {
-  let contents: string;
-  try {
-    contents = await file.text();
-  } catch {
-    // What a folder dropped in a browser comes to.
-    store.setMessage(`Could not open ${file.name}. It is a folder or could not be read.`);
-    return;
-  }
-  if (!looksLikeText(contents)) {
-    store.setMessage(`Could not open ${file.name}. It is not a text file. ${OPENS}`);
-    return;
-  }
+  const contents = await file.text();
   if (confirm && !(await confirmDiscard(store))) return;
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
     loadPlateText(store, contents, file.name, null);

@@ -8,6 +8,8 @@ import { CharacterLookup } from "@/ui/CharacterLookup";
 import { followCacheClears } from "@/ui/caches";
 import {
   copyToSystem,
+  type DropKind,
+  dropKind,
   exportPng,
   exportText,
   newDocument,
@@ -41,19 +43,6 @@ import {
   useSharedClipboard,
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
-
-/**
- * What a file held over the window would do if let go: a picture becomes
- * the reference image, anything else is opened. Read from the MIME type,
- * which a drag carries before it is dropped; the name only comes with the
- * drop.
- */
-type DropKind = "image" | "document";
-
-const DROP_LABEL: Record<DropKind, string> = {
-  image: "Drop to set the reference image",
-  document: "Drop to open",
-};
 
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
@@ -206,8 +195,10 @@ export function App(): React.ReactElement {
         // Only a file drag opens a document.
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
-        const type = event.dataTransfer.items?.[0]?.type ?? "";
-        setDropping(type.startsWith("image/") ? "image" : "document");
+        const kind = dropKind(event.dataTransfer.items?.[0]?.type ?? "");
+        // Refused: the system's no-entry cursor, and no drop event.
+        if (kind === "refuse") event.dataTransfer.dropEffect = "none";
+        setDropping(kind);
       }}
       onDragLeave={(event) => {
         // Left for somewhere outside the window, or the drag was given up.
@@ -226,13 +217,8 @@ export function App(): React.ReactElement {
         if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
         else void openDroppedFile(store, file);
       }}
-      data-dropping={dropping ? "" : undefined}
+      data-dropping={dropping ?? undefined}
     >
-      {dropping ? (
-        <div className="drop-overlay">
-          <div className="drop-label">{DROP_LABEL[dropping]}</div>
-        </div>
-      ) : null}
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
       {isDesktop() ? null : <MenuBar actions={actions} />}
 
@@ -252,7 +238,7 @@ export function App(): React.ReactElement {
       <CharacterLookup />
 
       <HotkeyBar />
-      <StatusBar onCanvasSize={actions.showCanvasSize} />
+      <StatusBar onCanvasSize={actions.showCanvasSize} drop={dropping} />
 
       {canvasSizeOpen ? (
         <CanvasSizeDialog

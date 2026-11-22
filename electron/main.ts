@@ -14,7 +14,7 @@
 
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   app,
@@ -506,28 +506,6 @@ function handOver(record: DocumentWindow, file: OpenedFile): void {
   record.window.webContents.send(CHANNELS.openFile, file);
 }
 
-/** What can be opened, for a file that cannot. */
-const OPENS = "Ascii Plates opens .plate documents, plain text and ANSI art.";
-
-/**
- * Read a file to open as a document, or say in words why it cannot be.
- *
- * A folder -- an .app is one -- and a binary file are turned away here,
- * before a window is made for them: read as UTF-8 a folder fails with
- * EISDIR, and a binary file comes in as a canvas of noise. Binary is told
- * the way git tells it, by a NUL near the start, stopping at the DOS
- * end-of-file marker that ANSI art's SAUCE record follows.
- */
-async function readDocument(filePath: string): Promise<OpenedFile> {
-  if ((await stat(filePath)).isDirectory()) throw new Error(`It is a folder. ${OPENS}`);
-  const contents = await readFile(filePath, "utf8");
-  const end = contents.indexOf("\u001a");
-  if (contents.slice(0, Math.min(end === -1 ? contents.length : end, 8000)).includes("\0")) {
-    throw new Error(`It is not a text file. ${OPENS}`);
-  }
-  return { path: filePath, contents };
-}
-
 /**
  * Open a file the way a document-based app does.
  *
@@ -548,7 +526,7 @@ async function openDocument(
 
   let file: OpenedFile;
   try {
-    file = await readDocument(filePath);
+    file = { path: filePath, contents: await readFile(filePath, "utf8") };
   } catch (error) {
     const options: Electron.MessageBoxOptions = {
       type: "error",

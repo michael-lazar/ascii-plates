@@ -234,16 +234,6 @@ export function plateToAnsi(plate: Plate, options: { truecolor?: boolean } = {})
   );
 }
 
-/**
- * True unless the contents are binary: a NUL among the first few thousand
- * characters, as git tells. Only up to the DOS end-of-file marker, since
- * the SAUCE record after it may be padded with NULs and is still ANSI art.
- */
-export function looksLikeText(contents: string): boolean {
-  const end = contents.indexOf("\u001a");
-  return !contents.slice(0, Math.min(end === -1 ? contents.length : end, 8000)).includes("\0");
-}
-
 /** True when the text carries escape sequences, whatever the file is called. */
 export function looksLikeAnsi(contents: string): boolean {
   return contents.includes(`${ESC}[`);

@@ -21,6 +21,7 @@ import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/ren
 import type { DragState, Point } from "@/state/types";
 import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
+import type { DropKind } from "@/ui/files";
 import { useEditor } from "@/ui/hooks";
 import { describeStyle, textStyleVars } from "@/ui/textStyle";
 
@@ -183,11 +184,21 @@ function seatStyle(seat: GlyphSeat): React.CSSProperties | undefined {
   return { transform: `translateY(${seat.shift}px) scale(${seat.scale})` };
 }
 
+/** What the footer says while a file is held over the window. */
+const DROP_LABEL: Record<DropKind, string> = {
+  image: "Drop to set the reference image",
+  document: "Drop to open",
+  refuse: "Can't open this kind of file",
+};
+
 export function StatusBar({
   onCanvasSize,
+  drop = null,
 }: {
   /** Open Canvas Size, which a press on the size readout does. */
   onCanvasSize?: () => void;
+  /** What a file held over the window would do, while one is. */
+  drop?: DropKind | null;
 } = {}): React.ReactElement {
   const state = useEditor();
   const { plate, cursor, hover, selection, brush, viewport, message } = state;
@@ -310,8 +321,17 @@ export function StatusBar({
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%
       </div>
-      <div className="status-cell grow" title={hint}>
-        <span className="status-message">{message || hint || ""}</span>
+      {/*
+       * A file held over the window takes the message's place, in navy
+       * when letting go would do something: the footer is where the app
+       * already says what is happening, and the canvas's marching ants
+       * say where.
+       */}
+      <div
+        className={drop && drop !== "refuse" ? "status-cell grow status-drop" : "status-cell grow"}
+        title={drop ? undefined : hint}
+      >
+        <span className="status-message">{drop ? DROP_LABEL[drop] : message || hint || ""}</span>
       </div>
     </div>
   );
