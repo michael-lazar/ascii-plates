@@ -98,39 +98,6 @@ describe("HotkeyBar", () => {
     expect(screen.getByLabelText("Hotkey set")).toHaveDisplayValue(name);
   });
 
-  it("binds and clears a key from its right-click menu", async () => {
-    const { store, user } = renderUI(<HotkeyBar />);
-    store.setBrushChar("§");
-
-    await user.pointer({ keys: "[MouseRight]", target: hotkey("F2") });
-    const menu = screen.getByRole("menu", { name: "F2" });
-    expect(within(menu).getByRole("menuitem", { name: /Clear F2/ })).toBeEnabled();
-    await user.click(within(menu).getByRole("menuitem", { name: /Bind “§”/ }));
-
-    expect(store.activeHotkeySet().bindings[1]).toBe("§");
-    expect(screen.queryByRole("menu")).toBeNull();
-
-    // Bound to it already, Bind has nothing to do.
-    await user.pointer({ keys: "[MouseRight]", target: hotkey("F2") });
-    expect(screen.getByRole("menuitem", { name: /Bind “§”/ })).toBeDisabled();
-    await user.click(screen.getByRole("menuitem", { name: /Clear F2/ }));
-
-    expect(store.activeHotkeySet().bindings[1]).toBe("");
-    await user.pointer({ keys: "[MouseRight]", target: hotkey("F2") });
-    expect(screen.getByRole("menuitem", { name: /Clear F2/ })).toBeDisabled();
-  });
-
-  it("closes a key's menu on Escape, giving the key back the focus", async () => {
-    const { user } = renderUI(<HotkeyBar />);
-
-    await user.pointer({ keys: "[MouseRight]", target: hotkey("F3") });
-    expect(screen.getByRole("menu", { name: "F3" })).toBeInTheDocument();
-    await user.keyboard("{Escape}");
-
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(hotkey("F3")).toHaveFocus();
-  });
-
   it("clears a binding on alt-click", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
 

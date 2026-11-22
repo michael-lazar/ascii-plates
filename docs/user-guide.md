@@ -138,8 +138,8 @@ draws a stroke; a filled shape has none, so it does not show.
 
 **The options bar** carries how the tool in hand behaves. Settings come
 first, then the tool's commands after a rule. A number on the bar has
-its own minus and plus buttons, one either side; hold one to keep stepping, or type the
-number. The Pan tool's _Reset_ fits the canvas to the window
+its own minus and plus buttons, one either side; hold one to keep
+stepping, or type the number. The Pan tool's _Reset_ fits the canvas to the window
 (`Cmd+9`).
 
 - _Affects_ chooses which parts of a cell a tool changes: the character,
@@ -162,18 +162,17 @@ Lasso puts the cursor back where you clicked. To select a single cell,
 drag off it and back onto it before letting go.
 
 **Function keys** type whatever the active hotkey set binds them to — a
-single character or a whole run. Right-click a key to bind it to the
-current character or clear it; Shift-click and Alt-click do the same
-directly. The list at the right of the keys switches sets, so a
-different cast of characters can sit under the keys for each scene. The
-built-in sets are always there, as the themes are; rebinding one puts an
-asterisk after its name in the list, and _Reset_ in the menu under the
-three-dot button beside it puts its keys back. That menu also has _New Set…_, which starts a set of your
-own with every key unbound, and _Duplicate Set…_, which copies the
-current one; sets of your own are listed under Saved, and can be renamed
-and deleted from the same menu. On a Mac the function keys need Fn held
-down, unless _Use F1, F2, etc. keys as standard function keys_ is on in
-the system's Keyboard settings. F11 is often the system's own (Show
+single character or a whole run. Shift-click a key to bind it to the
+current character, Alt-click to clear it. The list to the right of the
+keys switches sets, so a different cast of characters can sit under the
+keys for each scene. The built-in sets are always there, as the themes
+are; rebinding one puts an asterisk after its name in the list. The menu
+under the three-dot button beside the list has _New Set…_, which starts
+an empty set, _Duplicate Set…_, which copies the current one, and
+_Reset_, which puts a built-in set's keys back. Sets of your own are
+listed under Saved, and can be renamed and deleted from the same menu.
+On a Mac the function keys need Fn held down, unless _Use F1, F2, etc.
+keys as standard function keys_ is on in the system's Keyboard settings. F11 is often the system's own (Show
 Desktop on a Mac, Full Screen elsewhere), so the built-in sets keep the
 character they can best spare there; any key can be clicked on the bar.
 

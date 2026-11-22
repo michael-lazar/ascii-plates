@@ -2599,16 +2599,6 @@ input.color-number {
   min-width: 160px;
 }
 
-.hotkey-key-menu {
-  min-width: 170px;
-}
-
-/* A key whose menu is open says so with the focus line, as a pressed button would. */
-.hotkey[data-menu-open] {
-  outline: 1px dotted var(--chrome-dark);
-  outline-offset: -4px;
-}
-
 .hotkey {
   display: flex;
   flex-direction: column;

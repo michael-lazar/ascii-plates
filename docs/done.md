@@ -42,9 +42,9 @@ pending, so nothing here needs reading before picking something up.
   entry in the list, marked modified in its own place; it used to appear
   a second time at the top, and was put back by picking the other
   entry, which looked like it did nothing. Reset asks first, since the
-  keys bound are lost. Keys have a right-click menu, _Bind “x”_ and
-  _Clear F3_, each naming the Shift-click or Alt-click that does it
-  directly, which before only a tooltip said. A single set button with
+  keys bound are lost. A right-click menu on the keys, _Bind “x”_ and
+  _Clear F3_, went in and came out again: Shift-click and Alt-click do
+  the same, and the tooltips say so. A single set button with
   the list in its menu was drawn and set aside for keeping the native
   list.
 
