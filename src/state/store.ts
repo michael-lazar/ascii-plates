@@ -55,7 +55,6 @@ import {
   HOTKEY_SETS,
   type HotkeySet,
   isBuiltInHotkeySet,
-  isHotkeySetModified,
   sameBindings,
   setBinding,
 } from "@/core/hotkeys";
@@ -2170,7 +2169,7 @@ export class EditorStore {
    * The built-in sets are always there and are never stored; the saved
    * sets are yours. A built-in set can be rebound all the same, which is
    * kept as edits by its id and reads as modified, the way a theme does,
-   * until it is picked again from the list.
+   * until it is reset.
    */
 
   /** Replace the saved sets, and choose one if asked; an id that is not a set falls back to the default. */
@@ -2184,18 +2183,10 @@ export class EditorStore {
     });
   }
 
-  /**
-   * Choose a set. Choosing the built-in set that is already active, while
-   * it is modified, puts its keys back as they ship: that is the list's
-   * plain entry under the modified one at the top.
-   */
+  /** Choose a set. A built-in one keeps its edits; resetting is a command of its own. */
   setActiveHotkeySet(id: string): void {
-    const { hotkeySets, hotkeyEdits, activeHotkeySetId } = this.state.prefs;
+    const { hotkeySets, hotkeyEdits } = this.state.prefs;
     if (!findHotkeySet(id, hotkeySets, hotkeyEdits)) return;
-    if (id === activeHotkeySetId && isHotkeySetModified(id, hotkeyEdits)) {
-      this.resetHotkeySet(id);
-      return;
-    }
     this.updatePrefs({ activeHotkeySetId: id });
   }
 
@@ -2231,8 +2222,11 @@ export class EditorStore {
 
   /** Put a built-in set's keys back as they ship. */
   resetHotkeySet(id: string): void {
+    const builtIn = HOTKEY_SETS.find((set) => set.id === id);
+    if (!builtIn) return;
     const { [id]: _, ...rest } = this.state.prefs.hotkeyEdits;
     this.updatePrefs({ hotkeyEdits: rest });
+    this.setMessage(`${builtIn.name} reset`);
   }
 
   /** The first "Set N" no set of your own is called yet. */

@@ -2511,8 +2511,7 @@ input.color-number {
 /*
  * The keys in banks of four, as on a keyboard. A bank widens with the
  * window, up to a point; past that the room is left over at the bar's
- * end, so the set controls stay beside the keys rather than across the
- * window from them.
+ * end, rather than spreading the keys too wide to find one by eye.
  */
 .hotkey-banks {
   --bank-max: calc(4 * 72px + 3 * 2px);
@@ -2532,37 +2531,37 @@ input.color-number {
 }
 
 /*
- * What follows the hotkeys in their bar: the set they come from and its
- * Edit menu, in a group box so they read as one control. Its padding is
- * trimmed from a panel's so the box, legend and all, stands no taller
- * than a key.
+ * The set the keys come from, before them: a caption, the list and its
+ * Manage menu, as an options-bar pair. The rule after it is the options
+ * bar's.
  */
 .hotkey-set {
+  display: flex;
   flex: none;
-  width: 248px;
-  margin-left: 6px;
-  padding: 0 3px 3px;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px;
 }
 
-.hotkey-set legend {
-  line-height: 12px;
+.hotkey-set-select {
+  width: 172px;
 }
 
-/* The menu hangs up from its button, the bar being at the window's foot. */
-.hotkey-edit {
+/* The menus hang up from where they open, the bar being at the window's foot. */
+.hotkey-manage {
   position: relative;
   flex: none;
 }
 
-.hotkey-edit-button {
+.hotkey-manage-button {
   display: flex;
   align-items: center;
   gap: 2px;
   padding-right: 3px;
 }
 
-.hotkey-edit-button[aria-expanded="true"],
-.hotkey-edit-button:active:not(:disabled) {
+.hotkey-manage-button[aria-expanded="true"],
+.hotkey-manage-button:active:not(:disabled) {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
   padding: 3px 2px 1px 9px;
@@ -2571,9 +2570,17 @@ input.color-number {
 .hotkey-menu {
   top: auto;
   bottom: 100%;
-  left: auto;
-  right: 0;
-  min-width: 140px;
+  min-width: 160px;
+}
+
+.hotkey-key-menu {
+  min-width: 170px;
+}
+
+/* A key whose menu is open says so with the focus line, as a pressed button would. */
+.hotkey[data-menu-open] {
+  outline: 1px dotted var(--chrome-dark);
+  outline-offset: -4px;
 }
 
 .hotkey {

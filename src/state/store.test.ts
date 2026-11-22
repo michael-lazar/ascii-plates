@@ -705,8 +705,11 @@ describe("hotkey sets", () => {
     store.bindHotkey(0, "§");
     expect(store.getState().prefs.hotkeyEdits[id]?.[0]).toBe("§");
 
-    // Choosing the active, modified set again resets it.
+    // Choosing it again changes nothing; resetting is its own command.
     store.setActiveHotkeySet(id);
+    expect(store.getState().prefs.hotkeyEdits[id]?.[0]).toBe("§");
+
+    store.resetHotkeySet(id);
     expect(store.getState().prefs.hotkeyEdits).toEqual({});
     expect(store.activeHotkeySet()).toBe(HOTKEY_SETS[0]);
   });

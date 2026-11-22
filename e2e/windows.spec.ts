@@ -202,8 +202,8 @@ test.describe("between windows", () => {
     const second = await secondWindow();
     const before = await second.getByRole("combobox", { name: "Hotkey set" }).inputValue();
 
-    await window.getByTitle("Rename, add, copy or delete hotkey sets").click();
-    await window.getByRole("menuitem", { name: "New…" }).click();
+    await window.getByTitle("Add, copy, rename, reset or delete hotkey sets").click();
+    await window.getByRole("menuitem", { name: "New Set…" }).click();
     const dialog = window.getByRole("dialog", { name: "New Hotkey Set" });
     await dialog.getByRole("textbox").fill("Mine");
     await dialog.getByRole("button", { name: "Create" }).click();

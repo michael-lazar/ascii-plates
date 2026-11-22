@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey set moved to the front of its bar.** Reviewed in two
+  artifacts (_Hotkey Bar Revisited_, _Hotkey Set Button_). The set now
+  comes before the keys, named by a _Hotkeys:_ caption as the options bar
+  names its controls, with the rule after it; the group box went, being
+  the only one on any bar. _Edit_ became _Manage_: on a bar of keys it
+  read as editing the keys, where it held the set's housekeeping. Its
+  items say Set, and Reset joined them. A rebound built-in set is one
+  entry in the list, marked modified in its own place; it used to appear
+  a second time at the top, and was put back by picking the other
+  entry, which looked like it did nothing. Reset asks first, since the
+  keys bound are lost. Keys have a right-click menu, _Bind “x”_ and
+  _Clear F3_, each naming the Shift-click or Alt-click that does it
+  directly, which before only a tooltip said. A single set button with
+  the list in its menu was drawn and set aside for keeping the native
+  list.
+
 - **Stepper marks.** The minus and plus on a number field's buttons
   were a pixel thick and hard to read on the grey. Six redrawn marks were
   drawn in an artifact (_Stepper Marks_). Solid triangles went in first,

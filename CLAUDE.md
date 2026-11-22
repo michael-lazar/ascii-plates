@@ -13,9 +13,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build.
-- Hotkey bar: the set picker and Edit button feel awkward.
-  - Report in https://claude.ai/artifact/5mPs9XRwC19zTb6wWpsVzj: recommends one set button whose menu lists the sets and the set commands (with Reset in place of the duplicate "(modified)" entry), plus binding on the key itself (right-click menu with Bind Text… for runs, drag from Characters, a dot on edited keys).
-  - Going with B and right-click binding, without Bind Text… or a per-key reset. Fleshed out, with a working prototype, in https://claude.ai/artifact/CJ7wji3FBFwV2WiLX8RFoe. Open: placement, one or two lines on the button, mark modified or copy on edit, a dot on edited keys.
 - paint bucket - do we need match if we have affects, what does continuous do?
   - Explored in https://claude.ai/artifact/2goN8v2qDZqoNSmEH7kpSx: Match is needed (it decides where the fill stops, Affects decides what it writes); proposal is Match as toggles and Contiguous as a Touching/Layer segment, plus a hover preview of the region.
   - The Touching/Layer segment is built, as Reach, with the options bar rework. Match is still a dropdown.

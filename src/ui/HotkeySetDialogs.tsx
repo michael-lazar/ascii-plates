@@ -1,7 +1,8 @@
 /**
- * The questions the hotkey set's Edit menu asks: what to call a set being
- * made, copied or renamed, and whether a saved one is really to go. As
- * the Theme row's dialogs, so the two lists are looked after alike.
+ * The questions the hotkey set's Manage menu asks: what to call a set
+ * being made, copied or renamed, whether a built-in one's edits are to be
+ * dropped, and whether a saved one is really to go. As the Theme row's
+ * dialogs, so the two lists are looked after alike.
  */
 
 import { useId, useState } from "react";
@@ -102,6 +103,48 @@ export function DeleteHotkeySetDialog({
       <div className="row modal-actions">
         <button type="submit" className="grow">
           Delete
+        </button>
+        {/* biome-ignore lint/a11y/noAutofocus: the safe answer is the one under the hand */}
+        <button type="button" className="grow" autoFocus onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+interface ResetHotkeySetDialogProps {
+  setId: string;
+  name: string;
+  onClose: () => void;
+}
+
+/** Put a built-in set's keys back as they ship, once confirmed: the keys bound since are lost. */
+export function ResetHotkeySetDialog({
+  setId,
+  name,
+  onClose,
+}: ResetHotkeySetDialogProps): React.ReactElement {
+  const store = useStore();
+
+  return (
+    <Modal
+      title="Reset Hotkey Set"
+      onClose={onClose}
+      onSubmit={() => {
+        store.resetHotkeySet(setId);
+        onClose();
+      }}
+    >
+      <p className="modal-note">
+        Put the keys of {"“"}
+        {name}
+        {"”"} back as they ship? The keys you bound in it are lost. To keep them, duplicate the set
+        first.
+      </p>
+      <div className="row modal-actions">
+        <button type="submit" className="grow">
+          Reset
         </button>
         {/* biome-ignore lint/a11y/noAutofocus: the safe answer is the one under the hand */}
         <button type="button" className="grow" autoFocus onClick={onClose}>

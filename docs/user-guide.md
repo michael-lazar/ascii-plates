@@ -162,13 +162,14 @@ Lasso puts the cursor back where you clicked. To select a single cell,
 drag off it and back onto it before letting go.
 
 **Function keys** type whatever the active hotkey set binds them to — a
-single character or a whole run. Shift-click a key to bind it to the
-current character, Alt-click to clear it. Sets are switchable, so a
+single character or a whole run. Right-click a key to bind it to the
+current character or clear it; Shift-click and Alt-click do the same
+directly. The _Hotkeys_ list at the left of the bar switches sets, so a
 different cast of characters can sit under the keys for each scene. The
 built-in sets are always there, as the themes are; rebinding one marks it
-_modified_ at the top of the list, and picking its plain name below puts
-its keys back. The menu beside the list has _New…_, which starts a set of
-your own with every key unbound, and _Duplicate…_, which copies the
+_modified_ in the list, and _Reset_ in the _Manage_ menu beside it puts
+its keys back. _Manage_ also has _New Set…_, which starts a set of your
+own with every key unbound, and _Duplicate Set…_, which copies the
 current one; sets of your own are listed under Saved, and can be renamed
 and deleted from the same menu. On a Mac the function keys need Fn held
 down, unless _Use F1, F2, etc. keys as standard function keys_ is on in
