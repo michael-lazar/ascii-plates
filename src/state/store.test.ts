@@ -1124,3 +1124,12 @@ describe("windows sharing preferences", () => {
     expect(prefs.cursorStyle).toBe("block");
   });
 });
+
+describe("pasteText", () => {
+  it("cuts text bigger than any canvas, and says so", () => {
+    const store = new EditorStore({ storage: null });
+    store.pasteText("z".repeat(1500));
+    expect(store.getState().clipboard!.width).toBe(1000);
+    expect(store.getState().message).toBe("Pasted, cut to 1000 × 1 from 1500 × 1");
+  });
+});

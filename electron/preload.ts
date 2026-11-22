@@ -13,6 +13,7 @@
  */
 
 import { contextBridge, ipcRenderer, webUtils } from "electron";
+import type { CutSize } from "../src/core/formats";
 import type { Grid } from "../src/core/grid";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import type { MenuState } from "./menu";
@@ -98,6 +99,10 @@ const bridge = {
     ipcRenderer.invoke(CHANNELS.askToSave, fileName, hasFile) as Promise<
       "save" | "discard" | "cancel"
     >,
+
+  /** Ask before opening text cut down to fit a canvas. True to go ahead. */
+  confirmCut: (fileName: string, size: CutSize) =>
+    ipcRenderer.invoke(CHANNELS.confirmCut, fileName, size) as Promise<boolean>,
 
   /** Ask before Revert to Saved throws the changes away. True to go ahead. */
   confirmRevert: (fileName: string) =>

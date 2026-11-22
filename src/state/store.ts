@@ -28,6 +28,7 @@ import {
   type Grid,
   getCell,
   isWideCont,
+  resizeGrid,
   STYLE_NONE,
   styleOf,
 } from "@/core/grid";
@@ -79,7 +80,9 @@ import {
   cloneDefaults,
   compositePlate,
   findLayer,
+  MAX_HEIGHT,
   MAX_SWATCHES,
+  MAX_WIDTH,
   type Plate,
   plateBorderRect,
   plateFromDefaults,
@@ -1117,11 +1120,19 @@ export class EditorStore {
     if (text === "") return;
     // Text with escapes in it brings its own colours and styles; plain
     // text takes the brush's.
-    const grid = looksLikeAnsi(text)
+    const read = looksLikeAnsi(text)
       ? ansiToGrid(text)
       : textToGrid(text, this.state.brush.fg, this.state.brush.bg);
+    // Cut to the largest canvas without asking, as it could never land
+    // any bigger: a paste is held over the canvas and set down inside it.
+    const width = Math.min(read.width, MAX_WIDTH);
+    const height = Math.min(read.height, MAX_HEIGHT);
+    const cut = width < read.width || height < read.height;
+    const grid = cut ? resizeGrid(read, width, height) : read;
     this.set({ clipboard: grid });
     this.paste();
+    if (cut)
+      this.setMessage(`Pasted, cut to ${width} × ${height} from ${read.width} × ${read.height}`);
   }
 
   // ---------------------------------------------------------------- history

@@ -7,7 +7,8 @@
  */
 
 import { deserializePlate, FILE_EXTENSION, PlateVersionError, serializePlate } from "@/core/format";
-import { OPENABLE_EXTENSIONS, opensAsDocument } from "@/core/formats";
+import { MAX_HEIGHT, MAX_WIDTH, OPENABLE_EXTENSIONS, opensAsDocument } from "@/core/formats";
+import { type Grid, resizeGrid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { withTheme } from "@/core/plate";
 import { getTheme } from "@/core/themes";
@@ -22,6 +23,7 @@ import {
 import type { FontSpec } from "@/render/metrics";
 import { plateBlinks, plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
+import { askToCutInBrowser } from "@/ui/CutDialog";
 import { pasteReferenceImage } from "@/ui/reference";
 import { askInBrowser } from "@/ui/UnsavedDialog";
 
@@ -129,14 +131,73 @@ export function loadPlateText(
   return true;
 }
 
+/** Text read into a grid, ready to open, and how big it was if it was cut. */
+interface ReadText {
+  grid: Grid;
+  ansi: boolean;
+  cutFrom: { width: number; height: number } | null;
+}
+
 /**
- * Import text as a new plate, reading it as ANSI when it carries escapes.
+ * Read text into a grid, reading it as ANSI when it carries escapes.
  * Detection is by content, so a .txt full of escapes still comes in colored.
+ *
+ * Text wider or taller than a canvas can be -- a minified page is one
+ * line tens of thousands of columns long -- is offered cut down to fit,
+ * and null comes back when that is turned down. Asked before anything
+ * about unsaved work, so declining leaves everything as it was.
  */
-export function loadTextAsPlate(store: EditorStore, contents: string, fileName: string): void {
+async function readText(contents: string, fileName: string): Promise<ReadText | null> {
   const ansi = looksLikeAnsi(contents);
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
+  if (grid.width <= MAX_WIDTH && grid.height <= MAX_HEIGHT) return { grid, ansi, cutFrom: null };
 
+  const size = {
+    width: grid.width,
+    height: grid.height,
+    cutWidth: Math.min(grid.width, MAX_WIDTH),
+    cutHeight: Math.min(grid.height, MAX_HEIGHT),
+  };
+  const desktop = bridge();
+  const cut = desktop
+    ? await desktop.confirmCut(fileName, size)
+    : await askToCutInBrowser(fileName, size);
+  if (!cut) return null;
+  return {
+    grid: resizeGrid(grid, size.cutWidth, size.cutHeight),
+    ansi,
+    cutFrom: { width: grid.width, height: grid.height },
+  };
+}
+
+/**
+ * Turned down, the text is not opened. A window the desktop made for it,
+ * which holds nothing else, goes again rather than staying empty.
+ */
+function declineText(store: EditorStore, fileName: string): void {
+  const { dirty, filePath } = store.getState();
+  if (bridge() && !dirty && filePath === null && !store.canUndo) {
+    window.close();
+    return;
+  }
+  store.setMessage(`Did not open ${fileName}`);
+}
+
+/** Import text as a new plate: read, asked about if too big, then opened. */
+export async function loadTextAsPlate(
+  store: EditorStore,
+  contents: string,
+  fileName: string,
+): Promise<void> {
+  const read = await readText(contents, fileName);
+  if (!read) {
+    declineText(store, fileName);
+    return;
+  }
+  openText(store, read, fileName);
+}
+
+function openText(store: EditorStore, { grid, ansi, cutFrom }: ReadText, fileName: string): void {
   const fresh = store.newPlate({ width: grid.width, height: grid.height });
   // Imported ANSI assumes a dark terminal, which is what it was drawn for:
   // VGA's colours, and its light ink on dark paper with them.
@@ -145,7 +206,10 @@ export function loadTextAsPlate(store: EditorStore, contents: string, fileName: 
   plate.layers[0]!.grid = grid;
 
   store.openPlate(plate, fileName, null);
-  store.setMessage(`Imported ${fileName}${ansi ? " as ANSI" : ""}`);
+  const cut = cutFrom
+    ? `, cut to ${grid.width} × ${grid.height} from ${cutFrom.width} × ${cutFrom.height}`
+    : "";
+  store.setMessage(`Imported ${fileName}${ansi ? " as ANSI" : ""}${cut}`);
 }
 
 /** Open a file the host handed us, choosing the reader by extension. */
@@ -153,13 +217,19 @@ export async function openHostFile(
   store: EditorStore,
   file: { path: string; contents: string },
 ): Promise<void> {
-  if (!(await confirmDiscard(store))) return;
   const name = baseName(file.path);
   if (name.toLowerCase().endsWith(FILE_EXTENSION)) {
+    if (!(await confirmDiscard(store))) return;
     loadPlateText(store, file.contents, name, file.path);
     return;
   }
-  loadTextAsPlate(store, file.contents, name);
+  const read = await readText(file.contents, name);
+  if (!read) {
+    declineText(store, name);
+    return;
+  }
+  if (!(await confirmDiscard(store))) return;
+  openText(store, read, name);
 }
 
 /**
@@ -291,12 +361,18 @@ async function readPickedFile(store: EditorStore, file: File, confirm: boolean):
     return;
   }
   const contents = await file.text();
-  if (confirm && !(await confirmDiscard(store))) return;
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
+    if (confirm && !(await confirmDiscard(store))) return;
     loadPlateText(store, contents, file.name, null);
     return;
   }
-  loadTextAsPlate(store, contents, file.name);
+  const read = await readText(contents, file.name);
+  if (!read) {
+    declineText(store, file.name);
+    return;
+  }
+  if (confirm && !(await confirmDiscard(store))) return;
+  openText(store, read, file.name);
 }
 
 export async function savePlate(store: EditorStore, forceDialog: boolean): Promise<void> {

@@ -37,3 +37,25 @@ export function opensAsDocument(path: string): boolean {
 export function isImagePath(path: string): boolean {
   return IMAGE_EXTENSIONS.includes(extensionOf(path));
 }
+
+/**
+ * The largest canvas, in columns and rows. Here rather than beside the
+ * plate so the main process can say them; plate.ts takes them from here.
+ */
+export const MAX_WIDTH = 1000;
+export const MAX_HEIGHT = 5000;
+
+/** Text too big for a canvas: how big it is, and what it would be cut to. */
+export interface CutSize {
+  width: number;
+  height: number;
+  cutWidth: number;
+  cutHeight: number;
+}
+
+/** The question asked before text too big for a canvas is cut to fit. */
+export function cutQuestion(fileName: string, size: CutSize): string {
+  return `Open “${fileName}” cut to ${size.cutWidth} × ${size.cutHeight}? It is ${size.width} × ${size.height}.`;
+}
+
+export const CUT_DETAIL = `A canvas holds at most ${MAX_WIDTH} columns and ${MAX_HEIGHT} rows. The rest is left out.`;

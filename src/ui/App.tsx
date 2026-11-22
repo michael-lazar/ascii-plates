@@ -5,6 +5,7 @@ import { APP_NAME } from "@/ui/brand";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
+import { useCutDialog } from "@/ui/CutDialog";
 import { followCacheClears } from "@/ui/caches";
 import {
   copyToSystem,
@@ -75,6 +76,7 @@ export function App(): React.ReactElement {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const unsavedDialog = useUnsavedDialog();
+  const cutDialog = useCutDialog();
   const font = state.plate.font;
 
   const actions: MenuActions = useMemo(
@@ -293,6 +295,7 @@ export function App(): React.ReactElement {
         />
       ) : null}
       {unsavedDialog}
+      {cutDialog}
     </div>
   );
 }

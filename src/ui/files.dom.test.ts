@@ -236,8 +236,8 @@ describe("loadPlateText", () => {
 });
 
 describe("loadTextAsPlate", () => {
-  it("imports plain text as a plate with no frame", () => {
-    loadTextAsPlate(store, "ab\ncde", "art.txt");
+  it("imports plain text as a plate with no frame", async () => {
+    await loadTextAsPlate(store, "ab\ncde", "art.txt");
 
     const { plate, fileName, message } = store.getState();
     expect(fileName).toBe("art.txt");
@@ -247,8 +247,8 @@ describe("loadTextAsPlate", () => {
     expect(message).toBe("Imported art.txt");
   });
 
-  it("detects ANSI by its escapes, whatever the file is called", () => {
-    loadTextAsPlate(store, "\u001b[31mred\u001b[0m", "notes.txt");
+  it("detects ANSI by its escapes, whatever the file is called", async () => {
+    await loadTextAsPlate(store, "\u001b[31mred\u001b[0m", "notes.txt");
 
     // Imported ANSI assumes the dark terminal it was drawn for.
     const { plate } = store.getState();
@@ -256,6 +256,42 @@ describe("loadTextAsPlate", () => {
     expect(plate.palette).toEqual(getTheme("vga").palette);
     expect(plate.defaultColors).toMatchObject(getTheme("vga").defaultColors);
     expect(store.getState().message).toBe("Imported notes.txt as ANSI");
+  });
+
+  it("asks before cutting text wider than a canvas, and opens it cut", async () => {
+    const confirmCut = vi.fn(async () => true);
+    installDesktopBridge({ confirmCut });
+
+    await loadTextAsPlate(store, `${"x".repeat(1200)}\nshort`, "page.md");
+
+    expect(confirmCut).toHaveBeenCalledWith("page.md", {
+      width: 1200,
+      height: 2,
+      cutWidth: 1000,
+      cutHeight: 2,
+    });
+    const { plate, message } = store.getState();
+    expect(plate.width).toBe(1000);
+    expect(message).toBe("Imported page.md, cut to 1000 × 2 from 1200 × 2");
+  });
+
+  it("asks about rows past the limit too", async () => {
+    const confirmCut = vi.fn(async () => true);
+    installDesktopBridge({ confirmCut });
+
+    await loadTextAsPlate(store, "y\n".repeat(5200), "scroll.txt");
+
+    expect(store.getState().plate.height).toBe(5000);
+  });
+
+  it("opens nothing when the cut is turned down", async () => {
+    store.typeText("q");
+    const before = store.getState().plate;
+
+    await loadTextAsPlate(store, "x".repeat(1001), "wide.txt");
+
+    expect(store.getState().plate).toBe(before);
+    expect(store.getState().message).toBe("Did not open wide.txt");
   });
 });
 

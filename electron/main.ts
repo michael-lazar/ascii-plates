@@ -26,7 +26,14 @@ import {
   type MenuItemConstructorOptions,
   shell,
 } from "electron";
-import { DOCUMENT_EXTENSION, opensAsDocument, TEXT_EXTENSIONS } from "../src/core/formats";
+import {
+  CUT_DETAIL,
+  type CutSize,
+  cutQuestion,
+  DOCUMENT_EXTENSION,
+  opensAsDocument,
+  TEXT_EXTENSIONS,
+} from "../src/core/formats";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import {
@@ -890,6 +897,19 @@ ipcMain.handle(
 ipcMain.handle(CHANNELS.askToSave, async (event, fileName: string, hasFile: boolean) => {
   const { response } = await messageBox(event.sender, saveAlert(fileName, hasFile));
   return SAVE_CHOICES[response] ?? "cancel";
+});
+
+/** Text bigger than a canvas, offered cut down to fit. */
+ipcMain.handle(CHANNELS.confirmCut, async (event, fileName: string, size: CutSize) => {
+  const { response } = await messageBox(event.sender, {
+    type: "warning",
+    buttons: ["Cut and Open", "Cancel"],
+    defaultId: 0,
+    cancelId: 1,
+    message: cutQuestion(fileName, size),
+    detail: CUT_DETAIL,
+  });
+  return response === 0;
 });
 
 /** Revert to Saved, confirmed in macOS's words for it. */

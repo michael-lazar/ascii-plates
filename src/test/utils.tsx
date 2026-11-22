@@ -184,6 +184,8 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     openDropped: async () => true,
     untitledName: "Untitled",
     confirmRevert: async () => false,
+    // Unanswered, nothing too big is opened.
+    confirmCut: async () => false,
     // No picture is kept, and none can be read back: a test about the
     // folder says what is in it.
     keepReference: async () => {
