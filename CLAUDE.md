@@ -13,6 +13,12 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build.
+- paint bucket - do we need match if we have affects, what does continuous do?
+  - Explored in https://claude.ai/artifact/2goN8v2qDZqoNSmEH7kpSx: Match is needed (it decides where the fill stops, Affects decides what it writes); proposal is Match as toggles and Contiguous as a Touching/Layer segment, plus a hover preview of the region.
+
+
+## Parked Issues
+
 - revisit tool bar again
   - the opacity slider is unstyled and doesn't match the UI.
   - the buttons inside of the size inputs to +/- are small and hard to see/click.
@@ -21,12 +27,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
   - The action buttons on the right are awkwardly aligned. And feel kind of awkward here, but it's hard to explain exactly why.
   - The buttons for reference image: Maybe we shouldn't have a clear button (could be a menu item), an open image button (already is a menu item), and fit could be "Reset" and do a full reset of size/opacity.
   - The "center" button could be removed from the pan tool, and "Fit to window" could be renamed to "reset".
-- paint bucket - do we need match if we have affects, what does continuous do?
-  - Explored in https://claude.ai/artifact/2goN8v2qDZqoNSmEH7kpSx: Match is needed (it decides where the fill stops, Affects decides what it writes); proposal is Match as toggles and Contiguous as a Touching/Layer segment, plus a hover preview of the region.
-
-
-## Parked Issues
-
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Layer features from the Photoshop comparison (see https://claude.ai/artifact/74TxirMiSq4gxA35fntVtk): fill that sees every layer, select a layer's contents, copy merged and flatten, lock empty cells, clip to the layer below, a colour layer
 - Performance on large canvases (see https://claude.ai/artifact/Gbga69N3zcwgKm2PC7CWF4, suite on branch `perf-testing`): every brush step recomposites the whole plate, the blink check scans every cell on each render, the preview redraws every cell, undo snapshots whole plates, and a dense 1000 × 5000 plate fails to save. Quick wins first, or cap the canvas at about 1M cells
