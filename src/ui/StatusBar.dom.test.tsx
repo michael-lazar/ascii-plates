@@ -167,15 +167,22 @@ describe("StatusBar", () => {
     expect(screen.getByTitle(/^Current character: [^,]*$/)).toBeInTheDocument();
   });
 
-  it("shows the current character on white, and says so when there is none", () => {
+  it("shows the current character in the brush's colours, and says so when there is none", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle(/^Current character/);
+    const field = () => cell().querySelector<HTMLElement>(".status-char-field");
+    const palette = plateTheme(store.getState().plate).palette;
 
     store.setBrushChar("@");
+    store.setBrushColor("fg", 1);
+    store.setBrushColor("bg", 4);
     expect(cell()).toHaveTextContent("@");
-    // Emoji are drawn for a light page, so the glyph gets a field of its own
-    // rather than being read off the frame's grey.
-    expect(cell().querySelector(".status-char-field")).toBeInTheDocument();
+    expect(field()).toHaveStyle({ color: palette[1], background: palette[4] });
+
+    // Transparent shows what is under it: the canvas default.
+    store.setDefaultColor("bg", 3);
+    store.setBrushColor("bg", COLOR_INHERIT);
+    expect(field()).toHaveStyle({ background: palette[3] });
 
     store.setBrushChar("");
     expect(cell()).toHaveTextContent("none");

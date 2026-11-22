@@ -260,13 +260,9 @@ export function StatusBar({
         />
       </div>
       {/*
-       * The character on white, rather than on the frame's grey.
-       *
-       * A great many of the things that get picked here are emoji, and an
-       * emoji is a colour picture with its own idea of what it is standing
-       * on -- most of them are drawn for a light page, and several are all
-       * but invisible on mid grey. A white field is the one backdrop they
-       * are all drawn to be legible against.
+       * The character in the brush's own colours, so it is seen the way it
+       * would land. Transparent has nothing of its own to show, so it
+       * stands for what is under it: the canvas default.
        */}
       <div
         className="status-cell center mono"
@@ -280,7 +276,13 @@ export function StatusBar({
         {brush.char === "" ? (
           <span className="muted">none</span>
         ) : (
-          <span className="status-char-field">
+          <span
+            className="status-char-field"
+            style={{
+              color: resolveColor(brush.fg, theme, "fg", plate.defaultColors),
+              background: resolveColor(brush.bg, theme, "bg", plate.defaultColors),
+            }}
+          >
             <span ref={glyph.ref} className="status-char" style={seatStyle(glyph.seat)}>
               {brush.char}
             </span>

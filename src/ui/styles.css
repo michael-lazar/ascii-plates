@@ -1692,13 +1692,13 @@ legend {
 }
 
 /*
- * The white field the character sits on.
+ * The field the character sits on, painted in the brush's colours, which
+ * StatusBar sets.
  *
- * Most of what gets picked here is emoji, and an emoji is a small colour
- * picture drawn to be read on a light page; several of them all but
- * disappear against the frame's mid grey. It fills the cell and stretches
- * to its full height, which is also the height the glyph is seated by --
- * `useGlyphSeat` measures the box its span is in, and this is now that box.
+ * A field of its own rather than the frame's mid grey, which several emoji
+ * all but disappear against. It fills the cell and stretches to its full
+ * height, which is also the height the glyph is seated by -- `useGlyphSeat`
+ * measures the box its span is in, and this is now that box.
  */
 .status-char-field {
   display: flex;
@@ -1707,8 +1707,6 @@ legend {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  background: var(--field);
-  color: var(--text);
 }
 
 /* Each icon in the bar is its own flex item, so it centres like one. */
@@ -2313,12 +2311,13 @@ input.color-number {
    */
   overflow-y: scroll;
   /*
-   * Set here rather than on the cells: the grid carries the font and the
-   * colours the plate would draw these characters in, and a declaration on
-   * the cell itself would beat what it inherits.
+   * Set here rather than on the cells: the grid carries the font the plate
+   * would draw these characters in, and a declaration on the cell itself
+   * would beat what it inherits.
    */
   font-family: var(--mono-font);
   background: var(--field);
+  color: var(--text);
   /*
    * The cells' rings difference against what is below them, and this is
    * what "below" means: the grid's own background and glyphs, rather than
@@ -2373,10 +2372,8 @@ input.color-number {
 }
 
 /*
- * The headings are chrome, not part of the picture: the grid is painted in
- * the brush's colours, which can be anything, so the words sit on bars of
- * their own. A category's heading is a raised bar; a block's label is a
- * plainer one under it.
+ * A category's heading is a raised bar; a block's label is a plainer one
+ * under it.
  */
 .char-line-head,
 .char-line-section,
@@ -2469,11 +2466,6 @@ input.color-number {
   text-overflow: ellipsis;
 }
 
-/*
- * The cells take the grid's colours rather than the chrome's: the grid is
- * painted in the brush's own foreground over its own background, so a
- * character is seen the way it will land on the plate.
- */
 .char-cell {
   position: relative;
   display: flex;
@@ -2489,11 +2481,7 @@ input.color-number {
   font-size: var(--char-size, 15px);
   min-height: 0;
   padding: 0;
-  /*
-   * The brush's background, which the grid sets. On the cells rather than
-   * the grid, so a short last row does not paint the empty columns after it.
-   */
-  background: var(--char-bg, transparent);
+  background: transparent;
   color: inherit;
   border: none;
   box-shadow: none;

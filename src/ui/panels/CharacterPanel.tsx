@@ -21,9 +21,8 @@ import {
   searchCatalog,
   withSkinTone,
 } from "@/core/characters";
-import { type ColorRef, type DefaultColors, resolveColor, type Theme } from "@/core/colors";
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
-import { compositePlate, type Plate, plateTheme } from "@/core/plate";
+import { compositePlate, type Plate } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
 import type { Coverage } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
@@ -316,21 +315,6 @@ function inFont(char: string, coverage: Coverage | null): boolean {
 }
 
 /**
- * The colour a brush slot is actually drawn in.
- *
- * Transparent is not a colour of its own: on the canvas it lets the layer
- * below show through, and under the bottom layer is the Background.
- */
-function brushColor(
-  color: ColorRef,
-  theme: Theme,
-  channel: "fg" | "bg",
-  defaultColors: DefaultColors,
-): string {
-  return resolveColor(color, theme, channel, defaultColors);
-}
-
-/**
  * A list of characters as parts, one per category, labelled by block.
  *
  * In the order the categories and blocks are first met, so a search's
@@ -406,7 +390,6 @@ function useDrawingFont(char: string, family: string, coverage: Coverage | null)
 export function CharacterPanel(): React.ReactElement {
   const { plate, brush, prefs, revision } = useEditor();
   const store = useStore();
-  const theme = plateTheme(plate);
   const family = plate.font.family;
 
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
@@ -694,11 +677,10 @@ export function CharacterPanel(): React.ReactElement {
       </div>
 
       {/*
-       * Set in the plate's own font and the brush's own colours and style,
-       * so a character is seen the way it would land. Transparent has
-       * nothing of its own to show, so it stands for what is under it: the
-       * canvas default. The background goes on the cells, not the frame,
-       * so the space past a row's last character stays plain.
+       * Set in the plate's own font and the brush's own style, but in the
+       * chrome's colours: the brush's could be anything, and a grid of
+       * characters in red on blue is hard to read. The footer shows the
+       * chosen one in the brush's colours.
        */}
       <div className="well char-grid-well">
         <div
@@ -708,12 +690,8 @@ export function CharacterPanel(): React.ReactElement {
           style={{
             height: GRID_HEIGHT,
             fontFamily: drawingFamily(family),
-            color: brushColor(brush.fg, theme, "fg", plate.defaultColors),
             ...textStyleVars(brush.style),
             ...cellStyle,
-            ...({
-              "--char-bg": brushColor(brush.bg, theme, "bg", plate.defaultColors),
-            } as React.CSSProperties),
           }}
         >
           {failed || !catalog ? (

@@ -2,9 +2,8 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { loadCatalog } from "@/core/characters";
-import { COLOR_INHERIT } from "@/core/colors";
 import { STYLE_ITALIC, STYLE_STRIKE } from "@/core/grid";
-import { PALETTE_SLOT_NAMES, THEMES } from "@/core/themes";
+import { PALETTE_SLOT_NAMES } from "@/core/themes";
 import { installFontFile } from "@/test/fontFile";
 import { resizeObserved } from "@/test/setup";
 import {
@@ -902,33 +901,16 @@ describe("CharacterPanel", () => {
     });
   });
 
-  it("shows the characters in the brush's own colours", async () => {
+  it("leaves the brush's colours out of the grid, where they could be hard to read", async () => {
     const { store } = renderUI(<CharacterPanel />);
     await whenLoaded();
-    const theme = THEMES[0]!;
-    const red = PALETTE_SLOT_NAMES.indexOf("Red");
-    const blue = PALETTE_SLOT_NAMES.indexOf("Blue");
 
-    store.setBrushColor("fg", red);
-    store.setBrushColor("bg", blue);
+    store.setBrushColor("fg", PALETTE_SLOT_NAMES.indexOf("Red"));
+    store.setBrushColor("bg", PALETTE_SLOT_NAMES.indexOf("Blue"));
 
     const grid = document.querySelector<HTMLElement>(".char-grid")!;
-    expect(grid).toHaveStyle({ color: theme.palette[red] });
-    // The background is handed to the cells, not painted on the frame.
-    expect(grid.style.getPropertyValue("--char-bg")).toBe(theme.palette[blue]);
-  });
-
-  it("shows a transparent brush over the Background, as the plate would", async () => {
-    const { store } = renderUI(<CharacterPanel />);
-    await whenLoaded();
-    const theme = THEMES[0]!;
-    const yellow = PALETTE_SLOT_NAMES.indexOf("Yellow");
-
-    store.setDefaultColor("bg", yellow);
-    store.setBrushColor("bg", COLOR_INHERIT);
-
-    const grid = document.querySelector<HTMLElement>(".char-grid")!;
-    expect(grid.style.getPropertyValue("--char-bg")).toBe(theme.palette[yellow]);
+    expect(grid.style.color).toBe("");
+    expect(grid.style.background).toBe("");
   });
 
   it("names the code point in each tooltip", async () => {

@@ -237,7 +237,7 @@ waiting to be placed and the crop frame keep their instructions up until
 they are done, since both wait on Enter or Esc.
 
 **The status bar** shows the brush: its two colors as chips and its
-character on white. Hover a chip for the color's name and the hex it comes
+character in those colors. Hover a chip for the color's name and the hex it comes
 out as, and the character for its Unicode name and code point.
 
 **Selections** come from the marquee or the lasso and behave the same way
