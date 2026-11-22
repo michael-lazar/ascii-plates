@@ -12,10 +12,13 @@ pending, so nothing here needs reading before picking something up.
   longest name, a modified set is marked with an asterisk as an edited
   file is, and Manage is a 21px button with three dots, about 180px in
   all. A triangle on it read as a second dropdown beside the list's own
-  arrow. The label is a panel row's, plain _Hotkeys_ in the text colour,
-  chosen from six drawn in an artifact (_Hotkeys Caption_) over the
-  options bar's grey caption. Stacking the label over a compact list in
-  the keys' height was tried in another (_Hotkeys Label_) and set aside.
+  arrow. The list has no label: six were drawn in an artifact (_Hotkeys
+  Caption_), and a plain _Hotkeys_ went in and came out again, since a
+  list of set names in front of twelve keys says what it is. Stacking a
+  label over a compact list in the keys' height was tried in another
+  (_Hotkeys Label_) and set aside. A rebound built-in set keeps its
+  asterisk in the list while another set is in use; it used to show
+  only on the active one.
 
 - **A groove between title bar buttons.** The preview's menu and Hide
   were flat and touching, and read as one mark. Drawn in an artifact

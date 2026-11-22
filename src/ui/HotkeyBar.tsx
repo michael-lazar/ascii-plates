@@ -72,8 +72,9 @@ function useCloseOnOutside(
 /**
  * The function-key row.
  *
- * The set comes first, named as a panel row names its control, so the
- * bar reads as the set and then its keys. The list picks a set and is as
+ * The set comes first, so the bar reads as the set and then its keys.
+ * It goes unlabelled: a list of set names in front of twelve keys says
+ * what it is, and its tooltip names it. The list picks a set and is as
  * wide as its longest name; the button after it, three dots, opens
  * Manage, what can be done to a set, each item asking first in a dialog,
  * as Theme does.
@@ -86,8 +87,8 @@ function useCloseOnOutside(
  * eye.
  *
  * A built-in set that has been rebound stays one entry in the list,
- * marked with an asterisk as an edited file is, and Manage has Reset to
- * put its keys back.
+ * marked with an asterisk as an edited file is, whether or not it is the
+ * one in use, and Manage has Reset to put its keys back.
  */
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush } = useEditor();
@@ -206,9 +207,6 @@ export function HotkeyBar(): React.ReactElement {
   return (
     <div className="hotkeybar">
       <div className="hotkey-set">
-        <span className="hotkey-set-label" aria-hidden="true">
-          Hotkeys
-        </span>
         <select
           className="hotkey-set-select"
           title={modified ? `${active.name}, modified` : undefined}
@@ -221,7 +219,7 @@ export function HotkeyBar(): React.ReactElement {
           <optgroup label="Built-in">
             {HOTKEY_SETS.map((set) => (
               <option key={set.id} value={set.id}>
-                {set.id === active.id && modified ? `${set.name}*` : set.name}
+                {isHotkeySetModified(set.id, prefs.hotkeyEdits) ? `${set.name}*` : set.name}
               </option>
             ))}
           </optgroup>

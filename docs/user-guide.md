@@ -164,7 +164,7 @@ drag off it and back onto it before letting go.
 **Function keys** type whatever the active hotkey set binds them to — a
 single character or a whole run. Right-click a key to bind it to the
 current character or clear it; Shift-click and Alt-click do the same
-directly. The _Hotkeys_ list at the left of the bar switches sets, so a
+directly. The list at the left of the bar switches sets, so a
 different cast of characters can sit under the keys for each scene. The
 built-in sets are always there, as the themes are; rebinding one puts an
 asterisk after its name in the list, and _Reset_ in the menu under the
