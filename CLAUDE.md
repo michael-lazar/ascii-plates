@@ -14,7 +14,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Do a sweep over the web build.
 - I like the plus/minus inline buttons, but the actual text is very thin and hard to read.
-  - Options in https://claude.ai/artifact/WdXuHEsN5iPhcXYJ8vpWwg: six redrawn marks; recommendation is 8px with a 2px stroke in the same button, embossed when disabled.
+  - Options in https://claude.ai/artifact/WdXuHEsN5iPhcXYJ8vpWwg: picked the embossed 4 × 7 arrows. Now weighing the layout: both on the right, split inside the well (recommended), or split outside it.
 - paint bucket - do we need match if we have affects, what does continuous do?
   - Explored in https://claude.ai/artifact/2goN8v2qDZqoNSmEH7kpSx: Match is needed (it decides where the fill stops, Affects decides what it writes); proposal is Match as toggles and Contiguous as a Touching/Layer segment, plus a hover preview of the region.
   - The Touching/Layer segment is built, as Reach, with the options bar rework. Match is still a dropdown.
