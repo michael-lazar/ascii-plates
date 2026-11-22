@@ -150,8 +150,6 @@ first, commands sit at the right-hand end.
   fill that matches on part of a cell keeps everything it is not changing,
   so recoloring every red cell leaves each character as it was.
 - _Paste_ on Stamp, Select and Lasso is the paste mode the Edit menu sets.
-- _Zoom_ on the Pan tool picks a level from 25% to 400%, beside _Fit to
-  window_ and _Center_.
 
 Text and Select hand off to each other on intent: dragging with the Text
 tool starts a selection, and clicking without dragging with Select or
@@ -379,7 +377,8 @@ until the app quits: each launch, and each new window, starts with every
 panel docked in its usual order.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
-with the wheel — or a trackpad pinch — zooms about the pointer.
+with the wheel — or a trackpad pinch — zooms about the pointer. View >
+_Zoom Level_ jumps to a level from 25% to 400%.
 
 ## Settings
 

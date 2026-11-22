@@ -18,7 +18,7 @@ import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
 import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
-import type { MenuState } from "../../electron/menu";
+import { type MenuState, ZOOM_LEVELS } from "../../electron/menu";
 
 /** True when the desktop bridge is present. */
 export function isDesktop(): boolean {
@@ -328,6 +328,9 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     zoomOut: () => store.zoomBy(1 / 1.25),
     zoomReset: () => store.setViewport({ ...store.getState().viewport, zoom: 1 }),
     zoomFit: () => store.requestFit(),
+    ...Object.fromEntries(
+      ZOOM_LEVELS.map((level) => [`zoom${level}`, () => store.setZoom(level / 100)]),
+    ),
     toggleGrid: () => store.toggleGrid(),
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),

@@ -438,31 +438,6 @@ describe("ToolOptions", () => {
     });
   });
 
-  describe("zoom", () => {
-    it("chooses a preset level from the pan tool", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("pan");
-      const zoom = screen.getByRole("combobox", { name: "Zoom" });
-      expect(zoom).toHaveValue("100");
-
-      await user.selectOptions(zoom, "200");
-      expect(store.getState().viewport.zoom).toBe(2);
-    });
-
-    it("shows a level between presets as it is, without claiming a preset", () => {
-      const { store } = renderUI(<ToolOptions />);
-      store.setTool("pan");
-      store.setZoom(1.8);
-      const zoom = screen.getByRole("combobox", { name: "Zoom" });
-      expect(zoom).toHaveValue("180");
-      expect(
-        within(zoom)
-          .getAllByRole("option")
-          .map((o) => o.textContent),
-      ).toEqual(["180%", "25%", "50%", "100%", "150%", "200%", "300%", "400%"]);
-    });
-  });
-
   describe("fill", () => {
     it("sets whether the fill spreads only through touching cells", async () => {
       const { store, user } = renderUI(<ToolOptions />);

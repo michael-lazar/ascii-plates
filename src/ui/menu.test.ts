@@ -345,5 +345,7 @@ describe("commandMap", () => {
     expect(store.getState().viewport.zoom).toBe(1);
     commands.zoomIn!();
     expect(store.getState().viewport.zoom).toBeCloseTo(1.25);
+    commands.zoom200!();
+    expect(store.getState().viewport.zoom).toBe(2);
   });
 });

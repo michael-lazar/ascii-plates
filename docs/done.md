@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Zoom levels moved to the View menu.** The Pan tool's Zoom dropdown
+  went, and View has a _Zoom Level_ submenu with the same levels, 25% to
+  400%. A level is a thing done to the view whatever the tool, so it sits
+  beside Zoom In and Fit to Window rather than on one tool's bar. The
+  native items are not radios, since ticking the current level would
+  rebuild the menu on every wheel step; the browser's menu bar draws from
+  the state anyway, so there the level in use is ticked.
+
 - **Open in Current Window.** A file can now take the place of the
   document in front rather than opening a window of its own, for going
   through a folder of art one file at a time. Planned in an artifact

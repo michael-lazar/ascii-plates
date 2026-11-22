@@ -616,11 +616,6 @@ body {
   padding: 0 18px 0 4px;
 }
 
-/* Wide enough for the widest level, 1200%, so it never changes width. */
-.tool-options-zoom {
-  width: 72px;
-}
-
 /* The reference image's opacity: a slider, and the number beside it. */
 .tool-options-slider {
   width: 96px;

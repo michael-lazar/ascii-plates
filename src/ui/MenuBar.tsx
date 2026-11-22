@@ -4,6 +4,7 @@ import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand"
 import { clearCachedData } from "@/ui/caches";
 import { ACCEL, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
+import { ZOOM_LEVELS } from "../../electron/menu";
 
 export interface MenuActions {
   newDocument: () => void;
@@ -372,6 +373,16 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.requestFit();
           },
         },
+        { separator: true, label: "" },
+        // The native menu's Zoom Level submenu, as a group of its own. Here
+        // the level can be ticked, since the bar draws from the state.
+        ...ZOOM_LEVELS.map((level) => ({
+          label: `${level}%`,
+          checked: Math.round(state.viewport.zoom * 100) === level,
+          run: () => {
+            store.setZoom(level / 100);
+          },
+        })),
         { separator: true, label: "" },
         // The tool column's four switches, then Splines, which the Spline
         // tool shows in any case.

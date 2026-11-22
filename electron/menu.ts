@@ -87,6 +87,16 @@ export interface MenuContext {
 
 const separator: MenuNode = { type: "separator" };
 
+/**
+ * The zoom levels View > Zoom Level offers, in percent.
+ *
+ * Inside the range the view clamps to, and spaced so each is a visible
+ * step from the last. Each sends `zoom` and its level, as `zoom200`.
+ * They are plain items rather than radios: a tick would need the menu
+ * rebuilt on every wheel step, and the status bar already says the level.
+ */
+export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
+
 /** Settings, under the shortcut every platform gives it. */
 const SETTINGS: MenuNode = { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" };
 
@@ -253,6 +263,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Zoom Out", accelerator: "CmdOrCtrl+-", command: "zoomOut" },
       { label: "Actual Size", accelerator: "CmdOrCtrl+0", command: "zoomReset" },
       { label: "Fit to Window", accelerator: "CmdOrCtrl+9", command: "zoomFit" },
+      {
+        label: "Zoom Level",
+        submenu: ZOOM_LEVELS.map((level) => ({ label: `${level}%`, command: `zoom${level}` })),
+      },
       separator,
       // The tool column's four switches, then Splines, which the Spline
       // tool shows in any case. The preview cannot have F7, as other

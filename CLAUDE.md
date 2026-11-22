@@ -20,6 +20,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
   - I like the toggle buttons like Affects, Nibs, and Paste. Those look great
   - The action buttons on the right are awkwardly aligned. And feel kind of awkward here, but it's hard to explain exactly why.
   - The buttons for reference image: Maybe we shouldn't have a clear button (could be a menu item), an open image button (already is a menu item), and fit could be "Reset" and do a full reset of size/opacity.
+  - The "center" button could be removed from the pan tool, and "Fit to window" could be renamed to "reset".
 - paint bucket - do we need match if we have affects, what does continuous do?
 
 

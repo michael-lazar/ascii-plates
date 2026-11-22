@@ -121,16 +121,6 @@ const FILL_MATCHES: ReadonlyArray<{ id: FillMatch; name: string }> = [
 ];
 
 /**
- * The zoom levels the Pan tool's dropdown offers, in percent.
- *
- * Inside the range the view clamps to, and spaced so each is a visible
- * step from the last. The keyboard still steps by a quarter either way,
- * and Fit lands wherever the window says; the dropdown shows that level
- * too, as an entry of its own, rather than claiming a preset it is not.
- */
-export const ZOOM_PRESETS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
-
-/**
  * The commands a tool carries, as against the options it has.
  *
  * A command earns its place here by being part of the tool's own gesture
@@ -442,11 +432,6 @@ function Segments({
   );
 }
 
-/** The zoom as a whole percentage, which is what the dropdown can show. */
-function zoomPercent(zoom: number): number {
-  return Math.round(zoom * 100);
-}
-
 export function ToolOptions(): React.ReactElement {
   const state = useEditor();
   const {
@@ -462,7 +447,6 @@ export function ToolOptions(): React.ReactElement {
     activeSpline,
     fillContiguous,
     fillMatch,
-    viewport,
   } = state;
   const store = useStore();
 
@@ -485,7 +469,6 @@ export function ToolOptions(): React.ReactElement {
    */
   const pastes = tool === "stamp" || tool === "select" || tool === "lasso";
   const commands = COMMANDS[tool];
-  const zoom = zoomPercent(viewport.zoom);
 
   // ---- zone 1: the cell
 
@@ -800,35 +783,6 @@ export function ToolOptions(): React.ReactElement {
       <span key="percent" className="tool-options-unit" aria-hidden="true">
         %
       </span>,
-    );
-  }
-
-  /*
-   * The zoom, as a level you can see and choose. The status bar shows it
-   * too, but a region away from the tool that changes it.
-   */
-  if (tool === "pan") {
-    const levels = ZOOM_PRESETS.includes(zoom) ? ZOOM_PRESETS : [zoom, ...ZOOM_PRESETS];
-    displayZone.push(
-      <Caption key="zoom-caption" id="zoom-label">
-        Zoom
-      </Caption>,
-      <select
-        key="zoom"
-        className="tool-options-select tool-options-zoom"
-        aria-labelledby="zoom-label"
-        title={`Zoom level (${ACCEL}+= and ${ACCEL}+- step it)`}
-        value={String(zoom)}
-        onChange={(event) => {
-          store.setZoom(Number(event.target.value) / 100);
-        }}
-      >
-        {levels.map((level) => (
-          <option key={level} value={String(level)}>
-            {level}%
-          </option>
-        ))}
-      </select>,
     );
   }
 
