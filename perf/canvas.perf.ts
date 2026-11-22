@@ -161,15 +161,15 @@ it("scales with the canvas", () => {
     // Memory: one empty plate, then a dense layer.
     const h0 = heap();
     let plate = createPlate(w, h);
-    row["emptyLayerMB"] = MB(heap() - h0);
+    row.emptyLayerMB = MB(heap() - h0);
     fillDense(plate);
-    row["denseLayerMB"] = MB(heap() - h0);
+    row.denseLayerMB = MB(heap() - h0);
 
     // Compositing: what every stroke step pays (the canvas asks each revision).
-    row["composite1L_ms"] = time(() => compositePlate(plate), reps).ms;
+    row.composite1L_ms = time(() => compositePlate(plate), reps).ms;
     for (let i = 1; i < 4; i++) plate = ops.addLayer(createHistory(), plate);
     fillDense(plate, 2, 7);
-    row["composite4L_ms"] = time(() => compositePlate(plate), reps).ms;
+    row.composite4L_ms = time(() => compositePlate(plate), reps).ms;
 
     // Snapshot history: add layer costs before + after + clone of after.
     const history = createHistory();
@@ -177,50 +177,50 @@ it("scales with the canvas", () => {
     const t = time(() => {
       plate = ops.addLayer(history, plate);
     });
-    row["addLayer_ms"] = t.ms;
-    row["addLayerRetainedMB"] = MB(heap() - h1);
-    row["clonePlate_ms"] = time(() => clonePlate(plate), reps).ms;
+    row.addLayer_ms = t.ms;
+    row.addLayerRetainedMB = MB(heap() - h1);
+    row.clonePlate_ms = time(() => clonePlate(plate), reps).ms;
 
     // Files: the dense five-layer plate (worst case), and one layer of
     // typical art, pretty-printed as saved and compact for comparison.
     try {
       const ser = time(() => serializePlate(plate));
-      row["save5Dense_ms"] = ser.ms;
-      row["file5DenseMB"] = MB(ser.value.length);
-      row["open5Dense_ms"] = time(() => deserializePlate(ser.value)).ms;
+      row.save5Dense_ms = ser.ms;
+      row.file5DenseMB = MB(ser.value.length);
+      row.open5Dense_ms = time(() => deserializePlate(ser.value)).ms;
     } catch (e) {
-      row["save5Dense_ms"] = `FAILS: ${(e as Error).message}`;
+      row.save5Dense_ms = `FAILS: ${(e as Error).message}`;
     }
     {
       const typical = createPlate(w, h);
       fillTypical(typical);
       const ser = time(() => serializePlate(typical));
-      row["saveTypical_ms"] = ser.ms;
-      row["fileTypicalMB"] = MB(ser.value.length);
-      row["fileTypicalCompactMB"] = MB(JSON.stringify(JSON.parse(ser.value)).length);
-      row["openTypical_ms"] = time(() => deserializePlate(ser.value)).ms;
+      row.saveTypical_ms = ser.ms;
+      row.fileTypicalMB = MB(ser.value.length);
+      row.fileTypicalCompactMB = MB(JSON.stringify(JSON.parse(ser.value)).length);
+      row.openTypical_ms = time(() => deserializePlate(ser.value)).ms;
     }
-    row["exportText_ms"] = time(() => plateToText(plate)).ms;
-    row["exportAnsi_ms"] = time(() => plateToAnsi(plate)).ms;
+    row.exportText_ms = time(() => plateToText(plate)).ms;
+    row.exportAnsi_ms = time(() => plateToAnsi(plate)).ms;
     const composited = compositePlate(plate);
-    row["blinkScan_ms"] = time(() => gridHasStyle(composited, STYLE_BLINK), reps).ms;
+    row.blinkScan_ms = time(() => gridHasStyle(composited, STYLE_BLINK), reps).ms;
 
     // Drawing: a viewport at 100% (only visible cells) vs zoomed right out.
     const ctx = new NullCtx();
-    row["frame100_ms"] = time(
+    row.frame100_ms = time(
       () => renderScene(ctx, scene(plate, composited, 1), 1600, 1000),
       reps,
     ).ms;
     ctx.calls = 0;
-    row["frame25_ms"] = time(() => renderScene(ctx, scene(plate, composited, 0.25), 1600, 1000)).ms;
-    row["frame25_calls"] = ctx.calls;
+    row.frame25_ms = time(() => renderScene(ctx, scene(plate, composited, 0.25), 1600, 1000)).ms;
+    row.frame25_calls = ctx.calls;
     // Select all: marching ants walk the whole selection every frame.
     const sel = { ...scene(plate, composited, 1), selection: selectAll(w, h), antPhase: 1 };
-    row["frameSelAll_ms"] = time(() => renderScene(ctx, sel, 1600, 1000), reps).ms;
+    row.frameSelAll_ms = time(() => renderScene(ctx, sel, 1600, 1000), reps).ms;
     // The preview window draws the whole plate (capped at 4096px).
     const whole = Math.min(1, 4096 / Math.max(w * 9.6, h * 19));
     ctx.calls = 0;
-    row["previewFull_ms"] = time(() =>
+    row.previewFull_ms = time(() =>
       renderScene(
         ctx,
         { ...scene(plate, composited, whole), backdrop: null },
@@ -228,7 +228,7 @@ it("scales with the canvas", () => {
         h * 19 * whole,
       ),
     ).ms;
-    row["previewFull_calls"] = ctx.calls;
+    row.previewFull_calls = ctx.calls;
 
     rows.push(row);
     console.log(row);
@@ -252,8 +252,8 @@ it("scales with the canvas", () => {
         store.composited();
       }
     });
-    row["strokeMove_ms"] = moves.ms / 30;
-    row["strokeCommit_ms"] = time(() => pointerUp(store, pointer(35, 5))).ms;
+    row.strokeMove_ms = moves.ms / 30;
+    row.strokeCommit_ms = time(() => pointerUp(store, pointer(35, 5))).ms;
 
     // Flood fill of the whole canvas on a blank layer, then undo it.
     store.addLayer();
@@ -263,10 +263,10 @@ it("scales with the canvas", () => {
         floodFill(tx, ctx, 0, 0, { char: "#", fg: 1, bg: COLOR_DEFAULT });
       }),
     );
-    row["fillAll_ms"] = fill.ms;
-    row["fillAllHistoryMB"] = MB(heap() - before);
-    row["undoFill_ms"] = time(() => store.undo()).ms;
-    row["selectAllDelete_ms"] = time(() => {
+    row.fillAll_ms = fill.ms;
+    row.fillAllHistoryMB = MB(heap() - before);
+    row.undoFill_ms = time(() => store.undo()).ms;
+    row.selectAllDelete_ms = time(() => {
       store.selectAll();
       store.deleteSelection();
     }).ms;

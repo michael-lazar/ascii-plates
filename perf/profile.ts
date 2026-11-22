@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: drives the page through untyped globals
 /**
  * CPU profile of one store call on the largest canvas, as the top
  * functions by self time. Run with: node perf/profile.ts "<expr>" [setup]

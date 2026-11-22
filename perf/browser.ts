@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: drives the page through untyped globals
 /**
  * The same sizes in Chromium, through the real app: how long a redraw,
  * a brush stroke and a select-all take on screen, and what the heap holds.
@@ -82,7 +83,7 @@ const rows: Array<Record<string, number | string>> = [];
 for (const [w, h] of SIZES) {
   const row: Record<string, number | string> = { size: `${w}×${h}` };
   const base = await heapMB();
-  row["newDoc_ms"] = await timed(`store.newDocument(${w}, ${h})`, 1);
+  row.newDoc_ms = await timed(`store.newDocument(${w}, ${h})`, 1);
   // Dense art, written straight into the layer, then one render.
   await page.evaluate(() => {
     const win = window as unknown as Record<string, any>;
@@ -99,13 +100,13 @@ for (const [w, h] of SIZES) {
         });
       }
   });
-  row["firstDraw_ms"] = await timed("store.touch({})", 1);
-  row["heapDocMB"] = (await heapMB()) - base;
+  row.firstDraw_ms = await timed("store.touch({})", 1);
+  row.heapDocMB = (await heapMB()) - base;
 
   await timed("store.setZoom(1); store.setViewport({ zoom: 1, offsetX: 0, offsetY: 0 })", 1);
-  row["redraw100_ms"] = await timed("store.panBy(-1, 0)");
+  row.redraw100_ms = await timed("store.panBy(-1, 0)");
   await timed("store.setZoom(0.25)", 1);
-  row["redraw25_ms"] = await timed("store.panBy(-1, 0)");
+  row.redraw25_ms = await timed("store.panBy(-1, 0)");
   await timed("store.setViewport({ zoom: 1, offsetX: 0, offsetY: 0 })", 1);
 
   // A brush stroke with the real mouse: event timing gives each move's
@@ -122,25 +123,25 @@ for (const [w, h] of SIZES) {
   await page.mouse.down();
   for (let i = 1; i <= 20; i++) await page.mouse.move(x0 + i * 10, y0 + (i % 3) * 19);
   await page.mouse.up();
-  row["stroke20moves_ms"] = Date.now() - t0;
+  row.stroke20moves_ms = Date.now() - t0;
   await page.waitForTimeout(300);
   const events = await page.evaluate(
     () => (window as unknown as { __events: Array<{ name: string; duration: number }> }).__events,
   );
   const moves = events.filter((e) => e.name === "pointermove").map((e) => e.duration);
   moves.sort((a, b) => a - b);
-  row["moveLatencyMedian_ms"] = moves.length ? moves[Math.floor(moves.length / 2)]! : "<16";
-  row["moveLatencyMax_ms"] = moves.length ? moves[moves.length - 1]! : "<16";
+  row.moveLatencyMedian_ms = moves.length ? moves[Math.floor(moves.length / 2)]! : "<16";
+  row.moveLatencyMax_ms = moves.length ? moves[moves.length - 1]! : "<16";
 
   // Select all: the ants' redraw.
   await timed("store.selectAll()", 1);
-  row["redrawSelAll_ms"] = await timed("store.set({})");
+  row.redrawSelAll_ms = await timed("store.set({})");
   await timed("store.clearSelection()", 1);
 
   // The preview window redraws the whole plate after a change.
   await timed("if (!store.getState().prefs.showPreview) store.togglePreview()", 1);
   await page.waitForTimeout(500);
-  row["redrawWithPreview_ms"] = await page.evaluate(async () => {
+  row.redrawWithPreview_ms = await page.evaluate(async () => {
     const store = (window as unknown as { __store: any }).__store;
     const t0 = performance.now();
     store.touch({});
@@ -149,9 +150,9 @@ for (const [w, h] of SIZES) {
   });
   await timed("store.togglePreview()", 1);
 
-  row["addLayer_ms"] = await timed("store.addLayer()", 3);
-  row["heapAfter3LayersMB"] = (await heapMB()) - base;
-  row["undo_ms"] = await timed("store.undo()", 3);
+  row.addLayer_ms = await timed("store.addLayer()", 3);
+  row.heapAfter3LayersMB = (await heapMB()) - base;
+  row.undo_ms = await timed("store.undo()", 3);
 
   rows.push(row);
   console.log(row);
