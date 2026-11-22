@@ -26,8 +26,9 @@ import {
   createPlate,
   createTextBlock,
   type FrameSpec,
-  MAX_DIMENSION,
+  MAX_HEIGHT,
   MAX_SWATCHES,
+  MAX_WIDTH,
   type Plate,
   type TextBlock,
 } from "@/core/plate";
@@ -238,8 +239,8 @@ function deserializeSwatches(raw: unknown): ColorRef[] {
 /** The border is centred, so the margin is one value per axis. */
 function deserializeInset(raw: unknown, fallback: Inset): Inset {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const clamp = (v: unknown, d: number) => Math.max(0, Math.min(MAX_DIMENSION, asInt(v, d)));
-  return { x: clamp(obj.x, fallback.x), y: clamp(obj.y, fallback.y) };
+  const clamp = (v: unknown, d: number, max: number) => Math.max(0, Math.min(max, asInt(v, d)));
+  return { x: clamp(obj.x, fallback.x, MAX_WIDTH), y: clamp(obj.y, fallback.y, MAX_HEIGHT) };
 }
 
 /** A font as stored, clamped to what the editor allows. Also how Settings reads one back. */
@@ -381,8 +382,8 @@ export function deserializePlate(text: string): Plate {
 
   const defaults = createPlate();
   const themeId = asString(doc.themeId, defaults.themeId);
-  const width = clampDimension(asInt(doc.width, defaults.width));
-  const height = clampDimension(asInt(doc.height, defaults.height));
+  const width = clampDimension(asInt(doc.width, defaults.width), MAX_WIDTH);
+  const height = clampDimension(asInt(doc.height, defaults.height), MAX_HEIGHT);
 
   const rawLayers = Array.isArray(doc.layers) ? doc.layers : [];
   const layers = rawLayers.map((raw, i) => deserializeLayer(raw, width, height, i));

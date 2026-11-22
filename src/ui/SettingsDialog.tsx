@@ -18,7 +18,8 @@ import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
 import {
   BUILT_IN_DEFAULTS,
   cloneDefaults,
-  MAX_DIMENSION,
+  MAX_HEIGHT,
+  MAX_WIDTH,
   MIN_DIMENSION,
   type NewDocumentDefaults,
 } from "@/core/plate";
@@ -303,7 +304,7 @@ function NewDocumentsTab({
             <NumberField
               label="Width"
               min={MIN_DIMENSION}
-              max={MAX_DIMENSION}
+              max={MAX_WIDTH}
               value={defaults.width}
               onCommit={(width) => {
                 updateDefaults({ width });
@@ -316,7 +317,7 @@ function NewDocumentsTab({
             <NumberField
               label="Height"
               min={MIN_DIMENSION}
-              max={MAX_DIMENSION}
+              max={MAX_HEIGHT}
               value={defaults.height}
               onCommit={(height) => {
                 updateDefaults({ height });
@@ -481,7 +482,7 @@ function NewDocumentsTab({
               <span className="row-label">Margin</span>
               <NumberField
                 min={0}
-                max={MAX_DIMENSION}
+                max={MAX_WIDTH}
                 value={frame.inset.x}
                 label="Margin columns"
                 title="Set the left and right margin, in columns"
@@ -495,7 +496,7 @@ function NewDocumentsTab({
               <span className="row-label" />
               <NumberField
                 min={0}
-                max={MAX_DIMENSION}
+                max={MAX_HEIGHT}
                 value={frame.inset.y}
                 label="Margin rows"
                 title="Set the top and bottom margin, in rows"

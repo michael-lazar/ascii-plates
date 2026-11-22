@@ -31,7 +31,8 @@ import {
   BACKGROUND_LAYER_ID,
   findLayer,
   layerIndex,
-  MAX_DIMENSION,
+  MAX_HEIGHT,
+  MAX_WIDTH,
   MIN_DIMENSION,
   type Plate,
 } from "@/core/plate";
@@ -39,9 +40,10 @@ import { translateReference } from "@/core/reference";
 import { translateSpline } from "@/core/spline";
 import { withAmbiguousWidth } from "@/core/unicode";
 
-export function clampDimension(value: number): number {
+/** A whole number of columns or rows, kept between one and `max`. */
+export function clampDimension(value: number, max: number): number {
   if (!Number.isFinite(value)) return MIN_DIMENSION;
-  return Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, Math.round(value)));
+  return Math.min(max, Math.max(MIN_DIMENSION, Math.round(value)));
 }
 
 /**
@@ -57,8 +59,8 @@ function clampInset(plate: Plate): void {
 
 /** Resize the canvas, anchoring existing art at the top-left. */
 export function resizePlate(history: History, plate: Plate, width: number, height: number): Plate {
-  const w = clampDimension(width);
-  const h = clampDimension(height);
+  const w = clampDimension(width, MAX_WIDTH);
+  const h = clampDimension(height, MAX_HEIGHT);
   if (w === plate.width && h === plate.height) return plate;
 
   return commitSnapshot(history, plate, "Resize canvas", (draft) => {
@@ -71,8 +73,8 @@ export function resizePlate(history: History, plate: Plate, width: number, heigh
 
 /** Crop every layer to a rectangle, which becomes the new canvas. */
 export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
-  const w = clampDimension(rect.width);
-  const h = clampDimension(rect.height);
+  const w = clampDimension(rect.width, MAX_WIDTH);
+  const h = clampDimension(rect.height, MAX_HEIGHT);
 
   return commitSnapshot(
     history,

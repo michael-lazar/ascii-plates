@@ -9,7 +9,7 @@
  */
 
 import { useState } from "react";
-import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
+import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
 import {
   type FontSpec,
   MAX_FONT_SIZE,
@@ -64,7 +64,7 @@ export function DocumentPanel(): React.ReactElement {
         <NumberField
           label="Canvas width"
           min={MIN_DIMENSION}
-          max={MAX_DIMENSION}
+          max={MAX_WIDTH}
           value={plate.width}
           onCommit={(width) => {
             store.resize(width, plate.height);
@@ -77,7 +77,7 @@ export function DocumentPanel(): React.ReactElement {
         <NumberField
           label="Canvas height"
           min={MIN_DIMENSION}
-          max={MAX_DIMENSION}
+          max={MAX_HEIGHT}
           value={plate.height}
           onCommit={(height) => {
             store.resize(plate.width, height);

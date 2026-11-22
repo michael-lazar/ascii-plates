@@ -35,7 +35,7 @@
 import { cropChangesCanvas } from "@/core/crop";
 import { NIBS, type Nib, type NibShape, sameNib } from "@/core/nib";
 import type { FillMatch, PasteMode } from "@/core/paint";
-import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
+import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
 import { MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { MIN_SPLINE_POINTS } from "@/core/spline";
@@ -694,7 +694,7 @@ export function ToolOptions(): React.ReactElement {
         label="Crop width, in columns"
         className="field-narrow tool-options-number"
         min={MIN_DIMENSION}
-        max={MAX_DIMENSION}
+        max={MAX_WIDTH}
         value={crop.width}
         onCommit={(width) => {
           store.setCropSize(width, crop.height);
@@ -708,7 +708,7 @@ export function ToolOptions(): React.ReactElement {
         label="Crop height, in rows"
         className="field-narrow tool-options-number"
         min={MIN_DIMENSION}
-        max={MAX_DIMENSION}
+        max={MAX_HEIGHT}
         value={crop.height}
         onCommit={(height) => {
           store.setCropSize(crop.width, height);

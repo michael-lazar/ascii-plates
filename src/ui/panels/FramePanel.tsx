@@ -10,7 +10,7 @@
  */
 
 import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
-import { MAX_DIMENSION } from "@/core/plate";
+import { MAX_HEIGHT, MAX_WIDTH } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
@@ -77,7 +77,7 @@ export function FramePanel(): React.ReactElement {
           <span className="row-label">Margin</span>
           <NumberField
             min={0}
-            max={MAX_DIMENSION}
+            max={MAX_WIDTH}
             value={frame.inset.x}
             label="Margin columns"
             title="Set the left and right margin, in columns"
@@ -91,7 +91,7 @@ export function FramePanel(): React.ReactElement {
           <span className="row-label" />
           <NumberField
             min={0}
-            max={MAX_DIMENSION}
+            max={MAX_HEIGHT}
             value={frame.inset.y}
             label="Margin rows"
             title="Set the top and bottom margin, in rows"

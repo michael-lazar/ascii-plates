@@ -18,7 +18,7 @@
  */
 
 import type { Rect } from "@/core/border";
-import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
+import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
 import { type GridView, gridView } from "@/render/metrics";
 
 interface Point {
@@ -212,13 +212,13 @@ function clampFrame(rect: Rect): Rect {
   return {
     x: rect.x,
     y: rect.y,
-    width: clampSide(rect.width),
-    height: clampSide(rect.height),
+    width: clampSide(rect.width, MAX_WIDTH),
+    height: clampSide(rect.height, MAX_HEIGHT),
   };
 }
 
-function clampSide(value: number): number {
-  return Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, Math.round(value)));
+function clampSide(value: number, max: number): number {
+  return Math.min(max, Math.max(MIN_DIMENSION, Math.round(value)));
 }
 
 /**
@@ -233,8 +233,8 @@ function clampSide(value: number): number {
 function keepProportion(rect: Rect, origin: Rect, grip: CropHandle): Rect {
   const ratio = origin.width / origin.height;
   const wide = rect.width / rect.height > ratio;
-  const width = clampSide(wide ? rect.width : rect.height * ratio);
-  const height = clampSide(wide ? rect.width / ratio : rect.height);
+  const width = clampSide(wide ? rect.width : rect.height * ratio, MAX_WIDTH);
+  const height = clampSide(wide ? rect.width / ratio : rect.height, MAX_HEIGHT);
 
   // The fixed corner is the one diagonally across from the handle, which
   // is the corner of the frame as it was before this drag touched it.

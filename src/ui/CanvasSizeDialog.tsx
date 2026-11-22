@@ -8,14 +8,14 @@
  */
 
 import { useId, useState } from "react";
-import { MAX_DIMENSION, MIN_DIMENSION } from "@/core/plate";
+import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 
-function clampDraft(value: string, fallback: number): number {
+function clampDraft(value: string, fallback: number, max: number): number {
   const n = Number.parseInt(value, 10);
   if (!Number.isFinite(n)) return fallback;
-  return Math.max(MIN_DIMENSION, Math.min(MAX_DIMENSION, n));
+  return Math.max(MIN_DIMENSION, Math.min(max, n));
 }
 
 export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.ReactElement {
@@ -27,7 +27,10 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
   const heightId = useId();
 
   const submit = () => {
-    store.resize(clampDraft(width, plate.width), clampDraft(height, plate.height));
+    store.resize(
+      clampDraft(width, plate.width, MAX_WIDTH),
+      clampDraft(height, plate.height, MAX_HEIGHT),
+    );
     onClose();
   };
 
@@ -50,7 +53,7 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
           type="number"
           className="canvas-size-field"
           min={MIN_DIMENSION}
-          max={MAX_DIMENSION}
+          max={MAX_WIDTH}
           value={width}
           // biome-ignore lint/a11y/noAutofocus: the dialog exists to take this number
           autoFocus
@@ -72,7 +75,7 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
           type="number"
           className="canvas-size-field"
           min={MIN_DIMENSION}
-          max={MAX_DIMENSION}
+          max={MAX_HEIGHT}
           value={height}
           onFocus={(event) => {
             event.currentTarget.select();

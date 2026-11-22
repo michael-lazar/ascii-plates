@@ -40,7 +40,13 @@ export const DEFAULT_WIDTH = 50;
 export const DEFAULT_HEIGHT = 16;
 
 export const MIN_DIMENSION = 1;
-export const MAX_DIMENSION = 1000;
+/**
+ * The largest canvas, in columns and in rows. Wide enough for any line art
+ * is meant to be read at; tall enough for a long scroll of it, which only
+ * costs memory, since only the rows in view are drawn.
+ */
+export const MAX_WIDTH = 1000;
+export const MAX_HEIGHT = 5000;
 
 /**
  * The frame: the border, the margin around it, and the title and caption

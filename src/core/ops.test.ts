@@ -44,11 +44,12 @@ beforeEach(() => {
 
 describe("clampDimension", () => {
   it("rounds and clamps into range", () => {
-    expect(clampDimension(10.4)).toBe(10);
-    expect(clampDimension(0)).toBe(1);
-    expect(clampDimension(-5)).toBe(1);
-    expect(clampDimension(99999)).toBe(1000);
-    expect(clampDimension(Number.NaN)).toBe(1);
+    expect(clampDimension(10.4, 1000)).toBe(10);
+    expect(clampDimension(0, 1000)).toBe(1);
+    expect(clampDimension(-5, 1000)).toBe(1);
+    expect(clampDimension(99999, 1000)).toBe(1000);
+    expect(clampDimension(99999, 5000)).toBe(5000);
+    expect(clampDimension(Number.NaN, 1000)).toBe(1);
   });
 });
 

@@ -20,7 +20,8 @@ import {
 import {
   BUILT_IN_DEFAULTS,
   cloneDefaults,
-  MAX_DIMENSION,
+  MAX_HEIGHT,
+  MAX_WIDTH,
   MIN_DIMENSION,
   type NewDocumentDefaults,
 } from "@/core/plate";
@@ -178,9 +179,9 @@ function readThemes(value: unknown): Theme[] {
 }
 
 /** A whole number of cells, kept in range, or the fallback for anything else. */
-function asDimension(value: unknown, fallback: number): number {
+function asDimension(value: unknown, fallback: number, max: number): number {
   return typeof value === "number" && Number.isFinite(value)
-    ? Math.max(MIN_DIMENSION, Math.min(MAX_DIMENSION, Math.round(value)))
+    ? Math.max(MIN_DIMENSION, Math.min(max, Math.round(value)))
     : fallback;
 }
 
@@ -195,8 +196,8 @@ function readNewDocument(value: unknown): NewDocumentDefaults {
   if (typeof value !== "object" || value === null) return cloneDefaults(BUILT_IN_DEFAULTS);
   const obj = value as Record<string, unknown>;
   return {
-    width: asDimension(obj.width, BUILT_IN_DEFAULTS.width),
-    height: asDimension(obj.height, BUILT_IN_DEFAULTS.height),
+    width: asDimension(obj.width, BUILT_IN_DEFAULTS.width, MAX_WIDTH),
+    height: asDimension(obj.height, BUILT_IN_DEFAULTS.height, MAX_HEIGHT),
     font: deserializeFont(obj.font),
     themeId: typeof obj.themeId === "string" ? obj.themeId : BUILT_IN_DEFAULTS.themeId,
     frame: deserializeFrame(obj.frame, BUILT_IN_DEFAULTS.frame),
