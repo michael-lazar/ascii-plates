@@ -751,7 +751,7 @@ body {
 }
 
 /*
- * A greyed arrow is embossed, a white pixel down and right of it, as the
+ * A greyed mark is embossed, a white pixel down and right of it, as the
  * era greyed a button's label; flat grey on grey read as a smudge.
  */
 .stepper-button:disabled svg {

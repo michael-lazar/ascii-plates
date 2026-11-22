@@ -23,7 +23,7 @@ interface NumberFieldProps {
    * each end, in place of the browser's spin arrows -- which on a
    * 21-pixel field are two targets of about eight pixels each. The
    * Windows 95 combo box is the model: a sunken field holding a raised
-   * button. Each arrow points the way the number goes. A step from
+   * button. Minus at the left, plus at the right. A step from
    * either commits at once, as `live` does.
    */
   stepper?: boolean;

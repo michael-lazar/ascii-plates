@@ -117,8 +117,8 @@ the line moves.
 ### Steppers
 
 A number with step buttons of its own, inside the field's well, one at
-each end, as the era's combo box held its arrow. Each holds a solid
-triangle pointing the way the number goes, and a greyed one is embossed. The browser's
+each end, as the era's combo box held its arrow: minus at the left, plus
+at the right, drawn with a two-pixel stroke, and embossed when greyed. The browser's
 spin arrows were two targets of about eight pixels on a 21px field;
 these are 16 by 17. The button that would pass a limit is disabled, and
 a held button repeats. They take no tab stop, since the field steps

@@ -138,7 +138,7 @@ draws a stroke; a filled shape has none, so it does not show.
 
 **The options bar** carries how the tool in hand behaves. Settings come
 first, then the tool's commands after a rule. A number on the bar has
-its own arrow buttons, one either side; hold one to keep stepping, or type the
+its own minus and plus buttons, one either side; hold one to keep stepping, or type the
 number. The Pan tool's _Reset_ fits the canvas to the window
 (`Cmd+9`).
 

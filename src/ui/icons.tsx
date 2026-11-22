@@ -1303,19 +1303,20 @@ export function nibMark(shape: NibShape): React.ReactElement {
 }
 
 /**
- * Arrows for a number field's step buttons: solid triangles four pixels
- * by seven, pointing away from the number, left for less and right for
- * more -- the era's spin arrows on their side. In the button's text
- * colour so they grey with it. A minus and plus a pixel thick came first
- * and were too thin to read on the chrome; a solid shape carries at this
- * size where a stroke does not.
+ * Minus and plus for a number field's step buttons: eight pixels, a
+ * two-pixel stroke, in the button's text colour so they grey with it.
+ * The weight of the bevel's black edge; a one-pixel stroke was the weight
+ * of its inner lines, and went into the button. Solid arrows were tried
+ * too, and read as move rather than less and more. The box is a pixel
+ * taller than the mark, blank at the foot, so the mark centres on a whole
+ * pixel in the button's odd-height face.
  */
 function stepMark(d: string): React.ReactElement {
   return (
     <svg
-      width={4}
-      height={7}
-      viewBox="0 0 4 7"
+      width={8}
+      height={9}
+      viewBox="0 0 8 9"
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
@@ -1325,12 +1326,8 @@ function stepMark(d: string): React.ReactElement {
   );
 }
 
-export const STEP_DOWN_ICON = stepMark(
-  "M3 0h1v1h-1zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v1h-4zM1 4h3v1h-3zM2 5h2v1h-2zM3 6h1v1h-1z",
-);
-export const STEP_UP_ICON = stepMark(
-  "M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z",
-);
+export const STEP_DOWN_ICON = stepMark("M0 3h8v2h-8z");
+export const STEP_UP_ICON = stepMark("M0 3h8v2h-8zM3 0h2v3h-2zM3 5h2v3h-2z");
 
 /**
  * The label over a file held above the window, on a 32 grid of their own:
