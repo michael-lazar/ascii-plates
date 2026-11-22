@@ -21,6 +21,7 @@ import {
   ansiToGrid,
   gridToAnsi,
   gridToText,
+  looksLikeText,
   plateToAnsi,
   plateToText,
   textToGrid,
@@ -415,5 +416,17 @@ describe("ansiToGrid", () => {
     cells.forEach((cell, x) => {
       expect(getCell(back, x, 0)).toEqual(cell);
     });
+  });
+});
+
+describe("looksLikeText", () => {
+  it("takes text and ANSI, and turns away what has a NUL in it", () => {
+    expect(looksLikeText("hello\n")).toBe(true);
+    expect(looksLikeText(`${ESC}[31mred`)).toBe(true);
+    expect(looksLikeText("PK\u0003\u0004\0\0")).toBe(false);
+  });
+
+  it("reads no further than the end-of-file marker, past which SAUCE pads with NULs", () => {
+    expect(looksLikeText("art\u001aSAUCE00\0\0")).toBe(true);
   });
 });

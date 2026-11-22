@@ -311,6 +311,22 @@ describe("App", () => {
       expect(layerCharAt(0, 0)).toBe("Q");
     });
 
+    it("turns away a binary file without asking about unsaved work", async () => {
+      const { store } = renderUI(<App />);
+      store.typeText("x");
+      const file = new File([new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0, 0, 0])], "tool.bin");
+
+      dropFile(file);
+
+      await waitFor(() => {
+        expect(store.getState().message).toMatch(
+          /^Could not open tool\.bin\. It is not a text file/,
+        );
+      });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(store.getState().fileName).toBe("Untitled");
+    });
+
     it("imports dropped plain text", async () => {
       const { store } = renderUI(<App />);
       const file = new File(["xy"], "note.txt", { type: "text/plain" });

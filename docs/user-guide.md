@@ -449,7 +449,8 @@ Dropping a file on the window opens it. While one is held over the
 window, a label in the middle says what letting go will do: open it, or,
 for a picture, set it as the reference image. A picture dropped over an
 existing reference replaces it, and the status bar says so, since that is
-not an undo step. Plain text comes in as characters;
+not an undo step. A folder (an app is one) or a binary file is turned
+away with a note saying so, before anything is asked about unsaved work. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
 kinds, bold, italic, underline, strikethrough, blink and reverse, cursor
 movement, and

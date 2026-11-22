@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Folders and binary files are turned away.** Detection is by content,
+  so anything would open: a binary file as a canvas of noise, and a
+  folder -- an .app dropped from Finder is one -- not at all, with
+  Node's EISDIR in the error dialog. Both are now refused in words that
+  say what can be opened. Binary is told as git tells it, by a NUL in the
+  first 8000 characters, stopping at the DOS end-of-file marker so ANSI
+  art's NUL-padded SAUCE record still passes. In the browser a dropped
+  file is now read before the unsaved-changes prompt, so a file that
+  cannot be opened does not first ask to throw the work away. The drop
+  label still says _Drop to open_ over one: a drag carries the MIME type
+  but not whether it is a folder, and a folder's is empty, as a .plate's
+  and an .ans's often are.
+
 - **Dropping a file says what it will do.** The window's outline while a
   file was held over it stayed on when the drag left the window from over
   a control, which was nearly always: the leave fired on the control, and

@@ -14,6 +14,7 @@ import {
   ansiToGrid,
   gridToText,
   looksLikeAnsi,
+  looksLikeText,
   plateToAnsi,
   plateToText,
   textToGrid,
@@ -235,7 +236,7 @@ export async function openFile(store: EditorStore): Promise<void> {
   input.accept = `${FILE_EXTENSION},.txt,.ans,.asc,application/json,text/plain`;
   input.addEventListener("change", () => {
     const file = input.files?.[0];
-    if (file) void readPickedFile(store, file);
+    if (file) void readPickedFile(store, file, false);
   });
   input.click();
 }
@@ -248,13 +249,32 @@ export async function openFile(store: EditorStore): Promise<void> {
 export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
   const desktop = bridge();
   if (desktop && (await desktop.openDropped(file))) return;
-  if (!(await confirmDiscard(store))) return;
-  await readPickedFile(store, file);
+  await readPickedFile(store, file, true);
 }
 
-/** Read a file the browser handed over, once replacing the document is settled. */
-async function readPickedFile(store: EditorStore, file: File): Promise<void> {
-  const contents = await file.text();
+/** What can be opened, for a file that cannot. */
+export const OPENS = "Ascii Plates opens .plate documents, plain text and ANSI art.";
+
+/**
+ * Read a file the browser handed over and open it. A drop asks about
+ * unsaved changes here, after the read, so a file that cannot be opened
+ * is turned away without first asking to throw the work away; Open has
+ * already asked, before its file chooser.
+ */
+async function readPickedFile(store: EditorStore, file: File, confirm: boolean): Promise<void> {
+  let contents: string;
+  try {
+    contents = await file.text();
+  } catch {
+    // What a folder dropped in a browser comes to.
+    store.setMessage(`Could not open ${file.name}. It is a folder or could not be read.`);
+    return;
+  }
+  if (!looksLikeText(contents)) {
+    store.setMessage(`Could not open ${file.name}. It is not a text file. ${OPENS}`);
+    return;
+  }
+  if (confirm && !(await confirmDiscard(store))) return;
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
     loadPlateText(store, contents, file.name, null);
     return;
