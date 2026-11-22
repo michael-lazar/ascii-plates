@@ -34,8 +34,9 @@ pending, so nothing here needs reading before picking something up.
   asterisk in the list while another set is in use; it used to show
   only on the active one. The set went to the left of the keys for a
   while and came back to the right, where it reads as part of the bar
-  rather than its heading, and the plain _Hotkeys_ label came back with
-  it, so the list reads like the Theme list in the Colors panel.
+  rather than its heading. The plain _Hotkeys_ label came back too, as
+  the Colors panel labels its Theme list, and sits at the bar's far left,
+  before the keys, with the list and Manage still on the right.
 
 - **A groove between title bar buttons.** The preview's menu and Hide
   were flat and touching, and read as one mark. Drawn in an artifact
