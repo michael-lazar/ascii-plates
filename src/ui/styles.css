@@ -616,11 +616,64 @@ body {
   padding: 0 18px 0 4px;
 }
 
-/* The reference image's opacity: a slider, and the number beside it. */
+/*
+ * The reference image's opacity: a trackbar, and the number beside it.
+ *
+ * Drawn rather than left to the browser, whose slider was the one control
+ * on the bar with a rounded thumb and a coloured fill. The era's trackbar
+ * instead: a groove in the sunken bevel, four pixels deep, and a thumb
+ * that is a raised button like every other. The rules come in pairs, one
+ * for Chromium (Electron) and one for Firefox (the web build).
+ */
 .tool-options-slider {
-  width: 96px;
+  appearance: none;
+  width: 100px;
+  height: var(--control-height);
   margin: 0 2px;
-  accent-color: var(--highlight);
+  background: transparent;
+}
+
+.tool-options-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  box-sizing: content-box;
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+  background: var(--chrome);
+}
+
+.tool-options-slider::-moz-range-track {
+  height: 4px;
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+  background: var(--chrome);
+}
+
+.tool-options-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 19px;
+  margin-top: -8px;
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
+}
+
+.tool-options-slider::-moz-range-thumb {
+  width: 11px;
+  height: 19px;
+  border-radius: 0;
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
+}
+
+.tool-options-slider:focus-visible {
+  outline: 1px dotted var(--chrome-dark);
+  outline-offset: 0;
 }
 
 .tool-options-number {
