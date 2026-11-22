@@ -87,7 +87,8 @@ A tooltip says what the control does.
 ### Tool hints
 
 The `hint` on each entry of `TOOLS` in `src/state/types.ts` is shown in
-the tool's tooltip and in the status bar while nothing else is showing.
+the tool's tooltip, and in the status bar as a message when the tool is
+picked. The crop's stays up while a crop area waits for Enter.
 It names the main gesture first, then a modifier or second gesture as its
 own sentence:
 
@@ -113,8 +114,7 @@ hint: `Zoom in a step (${ACCEL}+=)`,
 
 ## Status bar messages
 
-A message lasts until the next click or key press, then the tool's hint
-shows again. So a message is never instructions for something still under
+A message lasts until the next click or key press. So a message is never instructions for something still under
 way: those go in a hint, as a paste's do (`PASTE_HINT`).
 
 - **A finished action gets a word or two,** in the past tense where that

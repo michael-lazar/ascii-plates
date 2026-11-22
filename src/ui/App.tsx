@@ -48,7 +48,7 @@ import { useKeyboard } from "@/ui/useKeyboard";
 const DROP_LABEL: Record<DropKind, string> = {
   image: "Drop to set the reference image",
   document: "Drop to open",
-  refuse: "Can't open this kind of file",
+  refuse: "Cannot open this kind of file",
 };
 
 /** Keys that only change what the next key means. */

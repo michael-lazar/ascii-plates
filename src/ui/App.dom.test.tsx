@@ -334,7 +334,7 @@ describe("App", () => {
       });
 
       expect(app).toHaveAttribute("data-dropping", "refuse");
-      expect(screen.getByText("Can't open this kind of file")).toBeInTheDocument();
+      expect(screen.getByText("Cannot open this kind of file")).toBeInTheDocument();
     });
 
     it("imports dropped plain text", async () => {
