@@ -48,7 +48,9 @@
     "package:mac": "npm run build:all && electron-builder --mac --publish never",
     "package:win": "npm run build:all && electron-builder --win --publish never",
     "package:linux": "npm run build:all && electron-builder --linux --publish never",
-    "package:all": "npm run build:all && electron-builder -mwl --publish never"
+    "package:all": "npm run build:all && electron-builder -mwl --publish never",
+    "perf": "vitest run --config perf/vitest.config.ts",
+    "perf:browser": "node perf/browser.ts"
   },
   "dependencies": {
     "react": "19.3.1",
