@@ -6,6 +6,25 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The options bar, revisited.** Planned in an artifact (_Options Bar
+  Revisited_) that drew each change in the app's own chrome before and
+  after. Number fields have minus and plus buttons inside the field's well,
+  the combo box's idiom, chosen over four other layouts the artifact drew
+  (stacked up-down arrows, a joined pair after the field, buttons framed
+  either side, buttons flanking the field); the browser's spin arrows were
+  eight pixels tall. The opacity slider is a drawn trackbar. A caption and
+  its control are a pair, with pairs three times further apart, since
+  _Contiguous_ ran into _Match:_; Contiguous became the _Reach_ segment
+  (Touching, Layer) at the same time. Commands moved from the far right
+  into the line, after a rule: at the right they were far from the tool's
+  name, moved with the window and read as a second toolbar. Reference lost
+  _Open image…_ (it is in the File menu) and Fit became _Reset_, which
+  also puts the opacity back to 40%; _Remove_ stayed, and joined the File
+  menu. Its controls grey with no image rather than going, and a hint
+  after them says where to get one. Pan lost _Center_, since fitting
+  centres, and _Fit to window_ became _Reset_. Deselect kept its name:
+  _Cancel_ means stopping something under way.
+
 - **Zoom levels moved to the View menu.** The Pan tool's Zoom dropdown
   went, and View has a _Zoom Level_ submenu with the same levels, 25% to
   400%. A level is a thing done to the view whatever the tool, so it sits

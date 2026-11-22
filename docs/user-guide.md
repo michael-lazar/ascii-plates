@@ -90,14 +90,15 @@ tools drops it.
 
 **Reference** lays a reference image over the canvas to trace from. Drop
 an image file anywhere on the window, paste one, or choose _Open
-Reference Image…_ in the File menu or _Open image…_ on the options bar,
-and it comes in fitted to the whole canvas at 40% opacity,
+Reference Image…_ in the File menu, and it comes in fitted to the whole canvas at 40% opacity,
 with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner to keep its
 proportions, and hold Alt to resize it about its middle. The arrow keys
 nudge it a cell, or a tenth of one with Alt. The options bar has its
-opacity, _Open image…_, _Fit_ to put it back as it was loaded, and
-_Remove_; the reference switch at the foot of the toolbar, or
+opacity, _Reset_ to put it back as it was loaded (fitted to the canvas
+at 40%), and _Remove_, which is also _Remove Reference Image_ in the File
+menu. With no image the bar's controls are greyed and it says where to
+get one. The reference switch at the foot of the toolbar, or
 _View > Reference Image_, shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the pasteboard.
 
@@ -136,15 +137,19 @@ The _Nib_ segment appears on the options bar only when the active tool
 draws a stroke; a filled shape has none, so it does not show.
 
 **The options bar** carries how the tool in hand behaves. Settings come
-first, commands sit at the right-hand end.
+first, then the tool's commands after a rule. A number on the bar has
+its own minus and plus buttons; hold one to keep stepping, or type the
+number. The Pan tool's _Reset_ fits the canvas to the window
+(`Cmd+9`).
 
 - _Affects_ chooses which parts of a cell a tool changes: the character,
   the foreground color and the background color. The painting tools share
   one set. The Erase tool has its own, so it can clear just the background
   and leave the character, and the Dropper's is called _Picks_, for which
   parts it picks up. At least one part is always on.
-- _Contiguous_ on the Fill tool keeps the fill to the cells touching the
-  one clicked; turned off, it fills every matching cell on the layer.
+- _Reach_ on the Fill tool is _Touching_, which keeps the fill to the
+  matching cells touching the one clicked, or _Layer_, which fills every
+  matching cell on the layer.
   _Match_ says what counts as matching: the whole cell (the default), the
   character, both colors, or just the foreground or the background. A
   fill that matches on part of a cell keeps everything it is not changing,

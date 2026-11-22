@@ -101,12 +101,33 @@ first word boxed. Every choice needs its own edge to look pressable.
 One line, one height always. The tool's name, then its settings in three
 zones, each opened by the etched rule: the cell (which parts it writes,
 clears or picks up), behavior (how it lays cells down or how far it
-reaches), and display (what you see). Commands stand apart at the right
-end after a spacer, with no caption. Captions are `--text-secondary` with a
-colon, so a caption reads as the name of what follows. Each job has one
-widget: toggles for any-of, segmented buttons for one-of-a-few, a checkbox for a
-yes or no, a dropdown for one of many, a field for a number, and a plain
-button for a command.
+reaches), and display (what you see). Commands come last, in a zone of
+their own after the rule, with no caption. They once sat at the far right
+after a spacer, where they read as a second toolbar and moved with the
+window. Captions are `--text-secondary` with a colon, so a caption reads
+as the name of what follows. A caption and its control are a pair, 4px
+apart; pairs sit 12px apart, so a caption is never read with the control
+before it. Each job has one widget: toggles for any-of, segmented
+buttons for one-of-a-few, a checkbox for a yes or no, a dropdown for one
+of many, a stepper for a number, a trackbar for a number judged by eye,
+and a plain button for a command. A control that cannot act yet is
+greyed in place, its caption with it, rather than hidden, so nothing on
+the line moves.
+
+### Steppers
+
+A number with minus and plus buttons of its own, inside the field's
+well at the right, as the era's combo box held its arrow. The browser's
+spin arrows were two targets of about eight pixels on a 21px field;
+these are 16 by 17. The button that would pass a limit is disabled, and
+a held button repeats. They take no tab stop, since the field steps
+with the arrow keys. `NumberField` draws them with `stepper`.
+
+### Trackbars
+
+A groove in the sunken bevel, 4px deep, and a thumb 11 by 19 that is a
+raised button like any other. Never the browser's own slider, whose
+rounded thumb and coloured fill belong to another system.
 
 ## Windows
 
