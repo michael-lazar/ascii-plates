@@ -550,17 +550,17 @@ async function openDocument(
   // whatever it is called. Never an image, which becomes the reference
   // image rather than a document, and never a folder -- an .app is one,
   // and the Mac's Open dialog will offer it.
-  const refuse = (detail: string) => {
+  const refuse = (detail?: string) => {
     const options: Electron.MessageBoxOptions = {
       type: "error",
       message: `Could not open “${path.basename(filePath)}”`,
-      detail,
+      ...(detail ? { detail } : {}),
     };
     if (into) void dialog.showMessageBox(into.window, options);
     else void dialog.showMessageBox(options);
   };
   if (isImagePath(filePath)) {
-    refuse("To trace over an image, use File ▸ Open Reference Image.");
+    refuse();
     return;
   }
   if (!anyKind && !opensAsDocument(filePath)) {

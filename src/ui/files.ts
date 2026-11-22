@@ -359,9 +359,7 @@ async function readPickedFile(store: EditorStore, file: File, dropped: boolean):
   // text whatever it is called, as the desktop's All Files does. Never an
   // image, which is the reference image's, not a document.
   if (isImagePath(file.name)) {
-    store.setMessage(
-      `Could not open ${file.name}. To trace over an image, use File ▸ Open Reference Image.`,
-    );
+    store.setMessage(`Could not open ${file.name}`);
     return;
   }
   if (dropped && !opensAsDocument(file.name)) {

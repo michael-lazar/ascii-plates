@@ -444,9 +444,7 @@ describe("openFile", () => {
 
     await pick(new File(["png"], "sketch.png", { type: "image/png" }));
     await vi.waitFor(() => {
-      expect(store.getState().message).toMatch(
-        /^Could not open sketch\.png\. To trace over an image/,
-      );
+      expect(store.getState().message).toBe("Could not open sketch.png");
     });
     expect(store.getState().fileName).toBe("page.htm");
   });
