@@ -188,6 +188,8 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     confirmCut: async () => false,
     // No picture is kept, and none can be read back: a test about the
     // folder says what is in it.
+    // Cancelled: no picture is picked unless a test says which.
+    chooseReference: async () => null,
     keepReference: async () => {
       throw new Error("No folder in this test");
     },

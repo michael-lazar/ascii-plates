@@ -6,7 +6,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { installDesktopBridge, store } from "@/test/utils";
-import { useReferenceImage } from "@/ui/reference";
+import { chooseReferenceImage, useReferenceImage } from "@/ui/reference";
 
 const KEPT = `sha256-${"d".repeat(64)}.png`;
 
@@ -43,5 +43,19 @@ describe("useReferenceImage", () => {
 
     await vi.waitFor(() => expect(createObjectURL).toHaveBeenCalledOnce());
     expect(store.getState().plate.reference?.src).toBe(KEPT);
+  });
+});
+
+describe("chooseReferenceImage", () => {
+  it("asks the host for the picker on the desktop, where a menu command is no click", async () => {
+    const chooseReference = vi.fn(async () => null);
+    installDesktopBridge({ chooseReference });
+    const createElement = vi.spyOn(document, "createElement");
+
+    chooseReferenceImage(store);
+
+    expect(chooseReference).toHaveBeenCalledOnce();
+    expect(createElement).not.toHaveBeenCalledWith("input");
+    createElement.mockRestore();
   });
 });

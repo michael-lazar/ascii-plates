@@ -115,6 +115,18 @@ const bridge = {
   keepReference: (bytes: Uint8Array, type: string) =>
     ipcRenderer.invoke(CHANNELS.keepReference, bytes, type) as Promise<string>,
 
+  /**
+   * Pick a reference image in the system's Open dialog, shown by the host:
+   * a file input clicked from a menu command is not a user gesture, and
+   * the page is not allowed to open its own picker from one.
+   */
+  chooseReference: () =>
+    ipcRenderer.invoke(CHANNELS.chooseReference) as Promise<{
+      bytes: Uint8Array<ArrayBuffer>;
+      type: string;
+      name: string;
+    } | null>,
+
   /** A kept reference image, by its name. Null when it is not on this computer. */
   readReference: (name: string) =>
     ipcRenderer.invoke(CHANNELS.readReference, name) as Promise<{

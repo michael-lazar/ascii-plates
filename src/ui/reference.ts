@@ -75,8 +75,20 @@ export async function loadReferenceFile(
   }
 }
 
-/** Ask for a picture with the system's file picker. */
+/**
+ * Ask for a picture with the system's file picker. On the desktop the
+ * host shows it, since a menu command is not a click and a page may only
+ * open its own picker from one.
+ */
 export function chooseReferenceImage(store: EditorStore): void {
+  const desktop = typeof window !== "undefined" ? window.asciiPlates : undefined;
+  if (desktop) {
+    void desktop.chooseReference().then((picked) => {
+      if (!picked) return;
+      void loadReferenceFile(store, new Blob([picked.bytes], { type: picked.type }), picked.name);
+    });
+    return;
+  }
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/*";

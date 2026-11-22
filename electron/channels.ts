@@ -25,6 +25,8 @@ export const CHANNELS = {
   askToSave: "plate:askToSave",
   /** Ask before Revert to Saved throws changes away. */
   confirmRevert: "plate:confirmRevert",
+  /** Pick a reference image in the system's Open dialog. */
+  chooseReference: "reference:choose",
   /** Ask before opening text cut down to the largest canvas. */
   confirmCut: "plate:confirmCut",
   /** A window's unsaved changes, to be kept on disk in case of a crash. */

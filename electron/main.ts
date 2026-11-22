@@ -31,6 +31,7 @@ import {
   type CutSize,
   cutQuestion,
   DOCUMENT_EXTENSION,
+  IMAGE_EXTENSIONS,
   isImagePath,
   opensAsDocument,
   TEXT_EXTENSIONS,
@@ -819,6 +820,21 @@ function references(): string {
 ipcMain.handle(CHANNELS.keepReference, (_event, bytes: Uint8Array, type: string) =>
   keepReference(references(), bytes, type),
 );
+
+ipcMain.handle(CHANNELS.chooseReference, async (event) => {
+  const window = BrowserWindow.fromWebContents(event.sender);
+  const options: Electron.OpenDialogOptions = {
+    properties: ["openFile"],
+    filters: [{ name: "Images", extensions: [...IMAGE_EXTENSIONS] }],
+  };
+  const result = window
+    ? await dialog.showOpenDialog(window, options)
+    : await dialog.showOpenDialog(options);
+  const filePath = result.filePaths[0];
+  if (result.canceled || !filePath) return null;
+  const bytes = await readFile(filePath);
+  return { bytes, type: typeForName(filePath.toLowerCase()), name: path.basename(filePath) };
+});
 
 ipcMain.handle(CHANNELS.readReference, async (_event, name: string) => {
   const bytes = await readReference(references(), name);
