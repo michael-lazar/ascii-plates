@@ -445,11 +445,6 @@ body {
   gap: 4px;
 }
 
-/* Where to get a reference image, while there is none: a hint, not a setting. */
-.tool-options-help {
-  color: var(--text-secondary);
-}
-
 /*
  * The line of controls, across the tool column and the canvas. When the
  * window is too narrow for it, the bar clips it at the panel column.

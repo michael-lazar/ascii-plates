@@ -70,7 +70,7 @@ import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
-import { cellAspect } from "@/ui/reference";
+import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
 /**
  * The two shape styles.
@@ -263,11 +263,14 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   },
   reference: {
     label: "Reference image",
-    /*
-     * Opening an image is File > Open Reference Image..., or a drop or a
-     * paste under any tool, so it is not a button here too.
-     */
     commands: [
+      {
+        name: "Open…",
+        hint: "Open a reference image, replacing the one shown (or drop or paste one onto the window)",
+        run: (store) => {
+          chooseReferenceImage(store);
+        },
+      },
       {
         name: "Reset",
         hint: "Fit the reference image to the canvas and put its opacity back to the default",
@@ -874,26 +877,12 @@ export function ToolOptions(): React.ReactElement {
     );
   }
 
-  /*
-   * Where to get a picture, while there is none. Last on the line, so it
-   * is the one thing that comes and goes and nothing shifts when it does.
-   */
-  const helpZone: React.ReactNode[] = [];
-  if (tool === "reference" && plate.reference === null) {
-    helpZone.push(
-      <span key="help" className="tool-options-help">
-        No reference image. Open one from the File menu, or drop or paste one onto the window.
-      </span>,
-    );
-  }
-
   const zones = (
     [
       ["cell", cellZone],
       ["behaviour", behaviourZone],
       ["display", displayZone],
       ["commands", commandZone],
-      ["help", helpZone],
     ] as const
   ).filter(([, zone]) => zone.length > 0);
 

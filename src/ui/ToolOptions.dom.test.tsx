@@ -558,10 +558,7 @@ describe("ToolOptions", () => {
         const zone = group.parentElement!;
         expect(zone).toHaveClass("tool-options-zone");
         expect(zone.previousElementSibling).toHaveClass("tool-options-rule");
-        // Last but for the reference bar's hint, while it has no picture.
-        const after = zone.nextElementSibling;
-        if (after)
-          expect(after.nextElementSibling?.firstElementChild).toHaveClass("tool-options-help");
+        expect(zone.nextElementSibling).toBeNull();
       }
     });
   });
@@ -635,21 +632,19 @@ describe("the spline bar", () => {
 describe("the reference bar", () => {
   const SRC = "data:image/png;base64,AAAA";
 
-  it("greys every control before there is a picture, and says where to get one", () => {
+  it("greys every control but Open before there is a picture", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("reference");
 
-    // Opening one is the File menu's, or a drop or paste.
-    expect(screen.queryByRole("button", { name: "Open image…" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Open…" })).toBeEnabled();
     for (const name of ["Reset", "Remove"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
     expect(screen.getByRole("spinbutton", { name: /Reference opacity/ })).toBeDisabled();
-    expect(screen.getByText(/No reference image/)).toBeInTheDocument();
   });
 
-  it("keeps the controls and drops the hint once there is a picture", () => {
+  it("enables the controls once there is a picture", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
 
@@ -657,7 +652,6 @@ describe("the reference bar", () => {
       expect(screen.getByRole("button", { name })).toBeEnabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeEnabled();
-    expect(screen.queryByText(/No reference image/)).toBeNull();
   });
 
   it("puts the picture and its opacity back on Reset", async () => {

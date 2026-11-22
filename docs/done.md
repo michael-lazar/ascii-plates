@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Reference got _Open…_ back.** The hint the bar showed with no image
+  went, and an _Open…_ command took its place, first in the commands and
+  live whether or not there is an image, so it also replaces one. Greyed
+  controls and a sentence of help read worse than a button that does it.
+
 - **The options bar, revisited.** Planned in an artifact (_Options Bar
   Revisited_) that drew each change in the app's own chrome before and
   after. Number fields have minus and plus buttons inside the field's well,
