@@ -22,6 +22,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
   - The buttons for reference image: Maybe we shouldn't have a clear button (could be a menu item), an open image button (already is a menu item), and fit could be "Reset" and do a full reset of size/opacity.
   - The "center" button could be removed from the pan tool, and "Fit to window" could be renamed to "reset".
 - paint bucket - do we need match if we have affects, what does continuous do?
+  - Explored in https://claude.ai/artifact/2goN8v2qDZqoNSmEH7kpSx: Match is needed (it decides where the fill stops, Affects decides what it writes); proposal is Match as toggles and Contiguous as a Touching/Layer segment, plus a hover preview of the region.
 
 
 ## Parked Issues
