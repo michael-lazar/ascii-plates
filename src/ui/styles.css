@@ -2574,8 +2574,9 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, after them: the list and its Manage
- * button. The rule before it is the options bar's.
+ * The set the keys come from, after them: a label, the list and its
+ * Manage button. The label is plain text, as the Colors panel's Theme
+ * label is. The rule before it is the options bar's.
  */
 .hotkey-set {
   display: flex;
@@ -2586,6 +2587,10 @@ input.color-number {
 }
 
 /* As wide as the longest name, and no wider than a long one needs. */
+.hotkey-set-label {
+  margin-left: 2px;
+}
+
 .hotkey-set-select {
   width: auto;
   max-width: 180px;

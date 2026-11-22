@@ -31,8 +31,8 @@ type Asking = "rename" | "new" | "duplicate" | "reset" | "delete";
  * The function-key row.
  *
  * The set follows the keys, after a rule, and sits beside them rather
- * than across the window. It goes unlabelled: a list of set names beside
- * twelve keys says what it is, and its tooltip names it. The list picks a set and is as
+ * than across the window. It is labelled as the Colors panel labels its
+ * Theme list, in plain text before it, so the two lists read alike. The list picks a set and is as
  * wide as its longest name; the button after it, three dots, opens
  * Manage, what can be done to a set, each item asking first in a dialog,
  * as Theme does.
@@ -118,6 +118,9 @@ export function HotkeyBar(): React.ReactElement {
       <span className="tool-options-rule" aria-hidden="true" />
 
       <div className="hotkey-set">
+        <span className="hotkey-set-label" aria-hidden="true">
+          Hotkeys
+        </span>
         <select
           className="hotkey-set-select"
           title={modified ? `${active.name} (modified)` : undefined}
