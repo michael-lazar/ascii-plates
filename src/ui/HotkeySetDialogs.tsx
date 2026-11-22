@@ -96,7 +96,7 @@ export function DeleteHotkeySetDialog({
       }}
     >
       <p className="modal-note">
-        Delete {"“"}
+        Delete the hotkey set {"“"}
         {name}
         {"”"}? This can’t be undone.
       </p>
@@ -137,9 +137,9 @@ export function ResetHotkeySetDialog({
       }}
     >
       <p className="modal-note">
-        Put {"“"}
+        Reset the hotkey set {"“"}
         {name}
-        {"”"} back to its original keys? Your changes to it will be lost.
+        {"”"} back to its original state? Your changes will be lost.
       </p>
       <div className="row modal-actions">
         <button type="submit" className="grow">

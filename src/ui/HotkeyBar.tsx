@@ -238,7 +238,7 @@ export function HotkeyBar(): React.ReactElement {
           title="New Hotkey Set"
           action="Create"
           initialName={store.nextHotkeySetName()}
-          note="All keys start empty. Shift-click a key to put the current character on it."
+          note="A new hotkey set will be created."
           onSubmit={(name) => store.addHotkeySet(name)}
           onClose={closeDialog}
         />
@@ -248,7 +248,7 @@ export function HotkeyBar(): React.ReactElement {
           title="Duplicate Hotkey Set"
           action="Duplicate"
           initialName={`${active.name} copy`}
-          note="The new set starts with the same keys as this one."
+          note="The current key bindings will be copied to a new hotkey set."
           onSubmit={(name) => store.addHotkeySet(name, active.bindings)}
           onClose={closeDialog}
         />
