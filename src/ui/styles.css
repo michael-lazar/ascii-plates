@@ -2606,6 +2606,29 @@ button:disabled .hotkey-key {
   outline-offset: -2px;
 }
 
+/*
+ * What letting go would do, said in the middle of the window over a light
+ * wash. It takes no pointer events, so the drag still lands on the window
+ * underneath it and the drop goes where it always went.
+ */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--highlight) 12%, transparent);
+}
+
+.drop-label {
+  padding: 10px 16px;
+  background: var(--chrome);
+  color: var(--text);
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
+}
+
 /* --- modal ------------------------------------------------------------- */
 
 .modal-backdrop {

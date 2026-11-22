@@ -353,6 +353,15 @@ describe("the reference image", () => {
     expect(store.getState().dirty).toBe(true);
   });
 
+  it("says when it replaces one, since that cannot be undone", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5, "first.png");
+    expect(store.getState().message).toBe("Reference image set from first.png");
+
+    store.setReferenceImage(SRC, 100, 100, 0.5, "second.png");
+    expect(store.getState().message).toBe("Replaced the reference image with second.png");
+  });
+
   it("is not on the undo history", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);

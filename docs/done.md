@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Dropping a file says what it will do.** The window's outline while a
+  file was held over it stayed on when the drag left the window from over
+  a control, which was nearly always: the leave fired on the control, and
+  only a leave from the window itself let the outline go. It now asks
+  where the pointer went instead. A label in the middle of the window
+  says what letting go will do -- _Drop to open_, or _Drop to set the
+  reference image_ for a picture, told by its MIME type, the one thing a
+  drag carries before the drop. No confirmation: a drop is deliberate,
+  and a document is already guarded by the unsaved-changes prompt. The
+  one loss a drop can cause, replacing a placed reference image, is said
+  in the status bar instead (_Replaced the reference image with ..._).
+
 - **Tool hints are said once.** The footer fell back to the current
   tool's hint whenever it had no message, so the hint stood there for
   good, and text that never changed sat where news goes. Picking a tool

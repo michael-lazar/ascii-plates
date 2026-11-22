@@ -42,13 +42,26 @@ import {
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
+/**
+ * What a file held over the window would do if let go: a picture becomes
+ * the reference image, anything else is opened. Read from the MIME type,
+ * which a drag carries before it is dropped; the name only comes with the
+ * drop.
+ */
+type DropKind = "image" | "document";
+
+const DROP_LABEL: Record<DropKind, string> = {
+  image: "Drop to set the reference image",
+  document: "Drop to open",
+};
+
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
 
 export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
-  const [dropping, setDropping] = useState(false);
+  const [dropping, setDropping] = useState<DropKind | null>(null);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -193,14 +206,21 @@ export function App(): React.ReactElement {
         // Only a file drag opens a document.
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
-        setDropping(true);
+        const type = event.dataTransfer.items?.[0]?.type ?? "";
+        setDropping(type.startsWith("image/") ? "image" : "document");
       }}
       onDragLeave={(event) => {
-        if (event.currentTarget === event.target) setDropping(false);
+        // Left for somewhere outside the window, or the drag was given up.
+        // A leave fires on whichever element the pointer was over, which
+        // is almost never the window itself, so the target cannot be
+        // asked; where the pointer went can. Going from one control to
+        // another inside the window is not leaving it.
+        const to = event.relatedTarget;
+        if (!(to instanceof Node && event.currentTarget.contains(to))) setDropping(null);
       }}
       onDrop={(event) => {
         event.preventDefault();
-        setDropping(false);
+        setDropping(null);
         const file = event.dataTransfer.files[0];
         if (!file) return;
         if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
@@ -208,6 +228,11 @@ export function App(): React.ReactElement {
       }}
       data-dropping={dropping ? "" : undefined}
     >
+      {dropping ? (
+        <div className="drop-overlay">
+          <div className="drop-label">{DROP_LABEL[dropping]}</div>
+        </div>
+      ) : null}
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
       {isDesktop() ? null : <MenuBar actions={actions} />}
 

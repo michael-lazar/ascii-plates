@@ -445,7 +445,11 @@ asks first whether to save them. The desktop app gives each document a
 window of its own instead (see below). Revert to Saved, in the desktop
 app, asks before throwing away the changes it replaces.
 
-Dropping a file on the window opens it. Plain text comes in as characters;
+Dropping a file on the window opens it. While one is held over the
+window, a label in the middle says what letting go will do: open it, or,
+for a picture, set it as the reference image. A picture dropped over an
+existing reference replaces it, and the status bar says so, since that is
+not an undo step. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
 kinds, bold, italic, underline, strikethrough, blink and reverse, cursor
 movement, and

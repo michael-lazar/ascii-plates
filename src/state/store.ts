@@ -2002,12 +2002,22 @@ export class EditorStore {
     aspect: number,
     name?: string,
   ): void {
+    const replaced = this.state.plate.reference !== null;
     const opacity = this.state.plate.reference?.opacity ?? DEFAULT_REFERENCE_OPACITY;
     this.writeReference(
       createReference(src, naturalWidth, naturalHeight, this.referenceBox(), aspect, opacity),
     );
     this.setTool("reference");
-    this.setMessage(name ? `Reference image set from ${name}` : "Reference image set");
+    // Replacing is not an undo step, so it says so: the old picture and
+    // where it was put are gone.
+    const from = name ? ` with ${name}` : "";
+    this.setMessage(
+      replaced
+        ? `Replaced the reference image${from}`
+        : name
+          ? `Reference image set from ${name}`
+          : "Reference image set",
+    );
   }
 
   /** Put the picture somewhere else, which is what every drag of it comes to. */

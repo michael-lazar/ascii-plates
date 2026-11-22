@@ -336,14 +336,50 @@ describe("App", () => {
       expect(store.getState().fileName).toBe("Untitled");
     });
 
-    it("highlights the window while a file is over it", () => {
+    it("highlights the window while a file is over it, and says what a drop does", () => {
       renderUI(<App />);
       const app = document.querySelector(".app") as HTMLElement;
 
       fireEvent.dragOver(app, { dataTransfer: { types: ["Files"] } });
       expect(app).toHaveAttribute("data-dropping");
+      expect(screen.getByText("Drop to open")).toBeInTheDocument();
 
       fireEvent.dragLeave(app, { dataTransfer: { types: ["Files"] } });
+      expect(app).not.toHaveAttribute("data-dropping");
+      expect(screen.queryByText("Drop to open")).not.toBeInTheDocument();
+    });
+
+    it("says a picture will become the reference image", () => {
+      renderUI(<App />);
+      const app = document.querySelector(".app") as HTMLElement;
+
+      fireEvent.dragOver(app, {
+        dataTransfer: { types: ["Files"], items: [{ kind: "file", type: "image/png" }] },
+      });
+
+      expect(screen.getByText("Drop to set the reference image")).toBeInTheDocument();
+    });
+
+    it("lets the highlight go when the drag leaves the window from over a control", () => {
+      renderUI(<App />);
+      const app = document.querySelector(".app") as HTMLElement;
+      const canvas = document.querySelector(".canvas-wrap, canvas") as HTMLElement;
+      const status = document.querySelector(".status-bar, .status-cell") as HTMLElement;
+
+      // jsdom has no DragEvent to carry a relatedTarget, so it is put on by hand.
+      const leave = (to: Element | null) => {
+        const event = createEvent.dragLeave(canvas);
+        Object.defineProperty(event, "relatedTarget", { value: to });
+        fireEvent(canvas, event);
+      };
+
+      fireEvent.dragOver(canvas, { dataTransfer: { types: ["Files"] } });
+      // From one control to another inside the window: still over it.
+      leave(status);
+      expect(app).toHaveAttribute("data-dropping");
+
+      // Out of the window, from over the canvas rather than the window itself.
+      leave(null);
       expect(app).not.toHaveAttribute("data-dropping");
     });
 
