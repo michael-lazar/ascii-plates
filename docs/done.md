@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A groove between title bar buttons.** The preview's menu and Hide
+  were flat and touching, and read as one mark. Drawn in an artifact
+  (_Title Bar Buttons_) over three rounds: a gap, a groove, raised
+  buttons, a lift on hover, and quieter versions of the groove and the
+  raised buttons, then the favourites on every title bar. The gap did
+  too little, the hover was a state nothing else in the chrome has, and
+  raised buttons, even with a one-pixel bevel, drew the eye. The same
+  etched groove that ends the grip now stands between any two buttons,
+  which stay flat.
+
 - **The hotkey set moved to the front of its bar.** Reviewed in two
   artifacts (_Hotkey Bar Revisited_, _Hotkey Set Button_). The set now
   comes before the keys, named by a _Hotkeys:_ caption as the options bar

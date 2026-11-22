@@ -1161,6 +1161,26 @@ legend {
   width: 19px;
 }
 
+/*
+ * Two buttons side by side -- the preview's menu and Hide -- are ruled
+ * apart by the same groove that closes the grip. Flat, with nothing
+ * between them, the two glyphs read as one mark.
+ */
+.panel-dock + .panel-dock {
+  position: relative;
+  margin-left: 3px;
+}
+
+.panel-dock + .panel-dock::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: -3px;
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-light);
+}
+
 .panel-body {
   padding: 4px;
 }

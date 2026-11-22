@@ -73,7 +73,7 @@ and only takes a key that always means it: the press is shown before
 the key is handled, whatever the handler then does.
 
 The buttons at the end of a title bar are flat at rest, ruled off from the
-grip by an upright etched groove, and take a thin sunken bevel while
+grip by an upright etched groove, and from each other by another, and take a thin sunken bevel while
 pressed, drawn as shadows so they keep their size. A button that opens a
 menu stays sunk while the menu is open.
 
