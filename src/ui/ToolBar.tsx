@@ -92,7 +92,7 @@ export function ToolBar(): React.ReactElement {
             title={accelHint(def, index)}
             data-shortcut={index < NUMBERED_TOOLS ? `Accel+${index + 1}` : undefined}
             onClick={() => {
-              store.setTool(def.id);
+              store.chooseTool(def.id);
             }}
           >
             {TOOL_ICON[def.id]}

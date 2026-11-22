@@ -195,7 +195,10 @@ export function StatusBar({
   const layer = activeLayer(plate);
   const point = hover ?? cursor;
   const tool = TOOLS.find((t) => t.id === state.tool);
-  const hint = state.floating?.pasted ? PASTE_HINT : tool?.hint;
+  // Standing only while a mode waits on a key nobody would guess: Enter
+  // to place a paste or make a crop, Esc to leave it. Otherwise a tool's
+  // hint is said once, when the tool is taken up.
+  const hint = state.floating?.pasted ? PASTE_HINT : state.crop ? tool?.hint : undefined;
   const glyph = useGlyphSeat(brush.char, brush.style);
   const styled = describeStyle(brush.style);
   const charName = useCharacterName(brush.char);

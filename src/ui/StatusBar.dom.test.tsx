@@ -242,20 +242,28 @@ describe("StatusBar", () => {
     expect(screen.getByTitle("Zoom")).toHaveTextContent("250%");
   });
 
-  it("falls back to the tool hint when there is no message", () => {
+  it("says a tool's hint once, when the tool is chosen", () => {
     const { store } = renderUI(<StatusBar />);
-    const typeHint = TOOLS.find((t) => t.id === "type")!.hint;
-    expect(screen.getByText(typeHint)).toBeInTheDocument();
+    const hint = (id: string) => TOOLS.find((t) => t.id === id)!.hint;
+    expect(screen.queryByText(hint("type"))).not.toBeInTheDocument();
 
-    store.setTool("fill");
-    expect(screen.getByText(TOOLS.find((t) => t.id === "fill")!.hint)).toBeInTheDocument();
+    store.chooseTool("fill");
+    expect(screen.getByText(hint("fill"))).toBeInTheDocument();
+
+    store.dismissMessage();
+    expect(screen.queryByText(hint("fill"))).not.toBeInTheDocument();
   });
 
-  it("shows a message in place of the hint", () => {
+  it("keeps the crop's hint up while the crop waits", () => {
     const { store } = renderUI(<StatusBar />);
-    store.setMessage("Saved plate.plate");
+    const hint = TOOLS.find((t) => t.id === "crop")!.hint;
 
+    store.chooseTool("crop");
+    store.dismissMessage();
+    expect(screen.getByText(hint)).toBeInTheDocument();
+
+    store.setMessage("Saved plate.plate");
     expect(screen.getByText("Saved plate.plate")).toBeInTheDocument();
-    expect(screen.queryByText(TOOLS[0]!.hint)).not.toBeInTheDocument();
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
   });
 });

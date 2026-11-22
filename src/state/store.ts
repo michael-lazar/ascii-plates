@@ -150,6 +150,7 @@ import {
   type Preferences,
   type PreviewCorner,
   type StyleDef,
+  TOOLS,
   type ToolId,
   type ViewRequest,
   writesBrushChar,
@@ -680,6 +681,18 @@ export class EditorStore {
       ...(tool === "spline" ? {} : { activeSpline: null, splinePointer: null }),
       ...(keepsSelection(tool) ? {} : { selection: null }),
     });
+  }
+
+  /**
+   * Take up a tool by hand, from the tool bar or its shortcut, and say how
+   * it is used. Said as a message, so it goes at the next click or key
+   * press: the hint is for the first few times, and standing in the footer
+   * it read as news when it was not.
+   */
+  chooseTool(tool: ToolId): void {
+    this.setTool(tool);
+    const def = TOOLS.find((t) => t.id === tool);
+    if (def) this.setMessage(def.hint);
   }
 
   setShapeStyle(shapeStyle: ShapeStyle): void {

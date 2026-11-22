@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Tool hints are said once.** The footer fell back to the current
+  tool's hint whenever it had no message, so the hint stood there for
+  good, and text that never changed sat where news goes. Picking a tool
+  now says its hint as a message, gone at the next click or key press;
+  the tool bar's tooltips still carry it. A waiting paste and the crop
+  frame keep theirs up, as they wait on a key nobody would guess. The
+  idea of pinning the hint was dropped with it.
+
 - **The picker heads its list by category.** The grid used to split a
   category into what the plate's font had, under the font's name, and what
   another font drew, under _Fallback_. The split got in the way more than

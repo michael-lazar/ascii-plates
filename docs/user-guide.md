@@ -227,7 +227,10 @@ out again when next wanted.
 _Undo Paint_, _Redo Change theme_ -- and say in the status bar what they
 did (_Undo: Paint_), which matters most for a step nowhere on screen: a
 palette edit, a mask, cells scrolled out of view. Like every status bar
-message, it goes at the next click or key press.
+message, it goes at the next click or key press. Picking a tool says how
+it is used the same way, once; hover its button to read it again. A paste
+waiting to be placed and the crop frame keep their instructions up until
+they are done, since both wait on Enter or Esc.
 
 **The status bar** shows the brush: its two colors as chips and its
 character on white. Hover a chip for the color's name and the hex it comes

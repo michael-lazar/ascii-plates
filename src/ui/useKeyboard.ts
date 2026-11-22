@@ -107,7 +107,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         const toolNumber = /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
         if (toolNumber >= 0 && toolNumber < NUMBERED_TOOLS) {
           event.preventDefault();
-          store.setTool(TOOLS[toolNumber]!.id);
+          store.chooseTool(TOOLS[toolNumber]!.id);
           return;
         }
 

@@ -13,9 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build.
-- Should I pin the tool action text to the status bar? It seems like this could be a one click thing, if it's even necessary at all.
 - revisit nib / brush sizes
-- character box
 - revisit tool bar again
 
 ## Parked Issues
