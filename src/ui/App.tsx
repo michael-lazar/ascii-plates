@@ -61,9 +61,7 @@ const DROP_LABEL: Record<DropKind, string> = {
  */
 function dropDetail(kind: DropKind, hasReference: boolean, replacing: boolean): string {
   if (kind === "document") {
-    return replacing
-      ? "Opens in this window, in place of this document"
-      : "Opens as a new document";
+    return replacing ? "Replaces the current document" : "Opens as a new document";
   }
   if (kind === "image" && hasReference) return "Replaces the current reference image";
   return "";
@@ -262,7 +260,11 @@ export function App(): React.ReactElement {
           <div className="drop-label">
             {DROP_ICON[dropping]}
             <div>
-              <div className="drop-label-title">{DROP_LABEL[dropping]}</div>
+              <div className="drop-label-title">
+                {dropping === "document" && replacing
+                  ? "Drop to open in current window"
+                  : DROP_LABEL[dropping]}
+              </div>
               {detail ? <div className="drop-label-detail">{detail}</div> : null}
             </div>
           </div>
