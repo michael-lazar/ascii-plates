@@ -8,7 +8,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 export interface MenuActions {
   newDocument: () => void;
   open: () => void;
-  /** Open in This Window. Desktop only: in the browser, Open already does it. */
+  /** Open in Current Window. Desktop only: in the browser, Open already does it. */
   openHere: () => void;
   openReference: () => void;
   save: () => void;

@@ -23,7 +23,7 @@ import {
   openDroppedFile,
   openFile,
   openHostFile,
-  openInThisWindow,
+  openInCurrentWindow,
   pasteFromSystem,
   revertPlate,
   savePlate,
@@ -420,14 +420,14 @@ describe("openDroppedFile", () => {
   });
 });
 
-describe("openInThisWindow", () => {
+describe("openInCurrentWindow", () => {
   it("asks about unsaved changes, then has the host show Open for this window", async () => {
     const openPlate = vi.fn(async () => {});
     const askToSave = vi.fn(async () => "discard" as const);
     installDesktopBridge({ openPlate, askToSave });
     makeDirty();
 
-    await openInThisWindow(store);
+    await openInCurrentWindow(store);
 
     expect(askToSave).toHaveBeenCalledOnce();
     expect(openPlate).toHaveBeenCalledWith(true);
@@ -438,7 +438,7 @@ describe("openInThisWindow", () => {
     installDesktopBridge({ openPlate, askToSave: async () => "cancel" });
     makeDirty();
 
-    await openInThisWindow(store);
+    await openInCurrentWindow(store);
 
     expect(openPlate).not.toHaveBeenCalled();
   });
@@ -447,7 +447,7 @@ describe("openInThisWindow", () => {
     const create = vi.spyOn(document, "createElement");
     makeDirty();
 
-    await openInThisWindow(store);
+    await openInCurrentWindow(store);
 
     // Asked, and cancelled by default, so no file input.
     expect(create).not.toHaveBeenCalledWith("input");

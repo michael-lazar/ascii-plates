@@ -37,7 +37,7 @@ const bridge = {
   /**
    * Show the Open dialog. What is chosen arrives through `onOpenFile` in
    * whichever window it opens in, which may be this one or a new one.
-   * With `replace` it is always this one: Open in This Window.
+   * With `replace` it is always this one: Open in Current Window.
    */
   openPlate: (replace = false) => ipcRenderer.invoke(CHANNELS.openPlate, replace) as Promise<void>,
 

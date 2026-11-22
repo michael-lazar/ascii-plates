@@ -15,7 +15,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Do a sweep over the web build.
 - revisit tool bar again
   - the opacity slider is unstyled and doesn't match the UI.
-  - we should probably have buttons for + and - for size.
+  - the buttons inside of the size inputs to +/- are small and hard to see/click.
   - contiguous and match labels are next to each other
   - I like the toggle buttons like Affects, Nibs, and Paste. Those look great
   - The action buttons on the right are awkwardly aligned. And feel kind of awkward here, but it's hard to explain exactly why.

@@ -16,7 +16,7 @@ import {
   newDocument,
   openDroppedFile,
   openFile,
-  openInThisWindow,
+  openInCurrentWindow,
   pasteFromSystem,
   revertPlate,
   savePlate,
@@ -97,7 +97,7 @@ export function App(): React.ReactElement {
         void openFile(store);
       },
       openHere: () => {
-        void openInThisWindow(store);
+        void openInCurrentWindow(store);
       },
       openReference: () => {
         chooseReferenceImage(store);

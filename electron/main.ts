@@ -108,7 +108,7 @@ interface OpenedFile {
   contents: string;
   /**
    * Set when the page has already asked about its unsaved changes, as
-   * Open in This Window does before its dialog, so it does not ask again.
+   * Open in Current Window does before its dialog, so it does not ask again.
    */
   asked?: boolean;
 }
@@ -923,7 +923,7 @@ ipcMain.on(CHANNELS.newWindow, () => {
 
 /**
  * Open, from the page. Wherever the file goes, it goes there from here.
- * With `replace`, Open in This Window, which the page has asked about.
+ * With `replace`, Open in Current Window, which the page has asked about.
  */
 ipcMain.handle(CHANNELS.openPlate, async (event, replace: unknown) => {
   await chooseAndOpen(recordFor(event.sender), { replace: replace === true });
@@ -931,7 +931,7 @@ ipcMain.handle(CHANNELS.openPlate, async (event, replace: unknown) => {
 
 /**
  * A file dropped on a page, by its path. It opens as though chosen in
- * Open there, or, with Option held, in Open in This Window.
+ * Open there, or, with Option held, in Open in Current Window.
  */
 ipcMain.handle(CHANNELS.openPath, async (event, filePath: string, replace: unknown) => {
   await openDocument(filePath, recordFor(event.sender), { replace: replace === true });

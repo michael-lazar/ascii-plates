@@ -321,7 +321,7 @@ export async function openFile(store: EditorStore): Promise<void> {
  * where Open would give it a window of its own. Asked before the dialog,
  * as Open asks in the browser. In the browser this is Open.
  */
-export async function openInThisWindow(store: EditorStore): Promise<void> {
+export async function openInCurrentWindow(store: EditorStore): Promise<void> {
   const desktop = bridge();
   if (!desktop) {
     await openFile(store);
@@ -335,7 +335,7 @@ export async function openInThisWindow(store: EditorStore): Promise<void> {
  * Open a file from a drop, choosing the reader by extension. On the
  * desktop it opens as though chosen in Open, so a drop on a window with
  * work in it opens a new window rather than asking to replace the work.
- * With `replace` (Option held) it opens as Open in This Window does.
+ * With `replace` (Option held) it opens as Open in Current Window does.
  */
 export async function openDroppedFile(
   store: EditorStore,

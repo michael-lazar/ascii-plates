@@ -6,11 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Open in This Window.** A file can now take the place of the
+- **Open in Current Window.** A file can now take the place of the
   document in front rather than opening a window of its own, for going
   through a folder of art one file at a time. Planned in an artifact
-  (_Open in This Window_), which looked at how other programs do it:
-  one-window-per-document apps on the Mac never replace, and where
+  (_Open in This Window_, its working name), which looked at how other
+  programs do it: one-window-per-document apps on the Mac never replace, and where
   replace exists it is a menu item, a setting or a modifier, so it is a
   File menu item (`Cmd+Option+O`) and Option held on a drop, with Open
   itself unchanged. The page asks about unsaved changes before the

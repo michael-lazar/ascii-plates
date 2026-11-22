@@ -494,7 +494,7 @@ window is called Untitled 2, and so on, so the Window menu can tell them
 apart.
 
 To go through a folder of art one file at a time, use File ▸ Open in
-This Window… (`Cmd+Option+O`) instead: the file takes the place of the
+Current Window… (`Cmd+Option+O`) instead: the file takes the place of the
 document in front, in the same window, after asking whether to save any
 unsaved changes. Hold Option while dropping a file on the window to do
 the same; the drop label says so. A file already open in another window
