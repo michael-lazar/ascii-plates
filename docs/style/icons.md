@@ -352,8 +352,9 @@ The label over a file held above the window carries an icon at 32px,
 twice a tool's, so it is drawn on a 32 grid of its own rather than a 16
 scaled up, as rule 6 asks. Same palette, keyline and light. All three are
 one dog-eared page with something on it: grey rules for a document, the
-Reference tool's sky, sun and hill for an image, and one dark question
-mark for a kind the app does not open. Kept apart on what fills the page.
+Reference tool's sky, sun and hill for an image, and for a kind the app
+does not open, the page of text with a small red stop on its corner.
+Kept apart on what fills the page, and the refusal on the only red.
 They were picked from studies in an artifact (_Drop Label Icons and
 Copy_); the first refusal set, red discs with a cross, a bar or a slash,
 was turned down as matching neither the app nor the two pages beside it.

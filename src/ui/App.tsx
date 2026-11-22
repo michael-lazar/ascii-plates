@@ -54,13 +54,15 @@ const DROP_LABEL: Record<DropKind, string> = {
 
 /**
  * The label's second line, where there is more to say. Replacing a
- * reference image is not an undo step, so it is said before the drop.
+ * reference image is not an undo step, so it is said before the drop,
+ * whether or not one is set: one sentence that is always there is read
+ * once and known.
  */
-function dropDetail(kind: DropKind, hasReference: boolean): string {
-  if (kind === "document") return "Opens as a new document";
-  if (kind === "image" && hasReference) return "Replaces the current reference image";
-  return "";
-}
+const DROP_DETAIL: Record<DropKind, string> = {
+  document: "Opens as a new document",
+  image: "Replaces the current reference image",
+  refuse: "",
+};
 
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
@@ -243,10 +245,8 @@ export function App(): React.ReactElement {
             {DROP_ICON[dropping]}
             <div>
               <div className="drop-label-title">{DROP_LABEL[dropping]}</div>
-              {dropDetail(dropping, state.plate.reference !== null) ? (
-                <div className="drop-label-detail">
-                  {dropDetail(dropping, state.plate.reference !== null)}
-                </div>
+              {DROP_DETAIL[dropping] ? (
+                <div className="drop-label-detail">{DROP_DETAIL[dropping]}</div>
               ) : null}
             </div>
           </div>

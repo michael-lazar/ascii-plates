@@ -1,4 +1,4 @@
-import { act, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
@@ -385,21 +385,6 @@ describe("App", () => {
       });
 
       expect(screen.getByText("Drop to set the reference image")).toBeInTheDocument();
-      // Nothing to replace yet, so nothing more to say.
-      expect(screen.queryByText("Replaces the current reference image")).not.toBeInTheDocument();
-    });
-
-    it("warns that a picture will replace the reference image already set", () => {
-      const { store } = renderUI(<App />);
-      act(() => {
-        store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
-      });
-      const app = document.querySelector(".app") as HTMLElement;
-
-      fireEvent.dragOver(app, {
-        dataTransfer: { types: ["Files"], items: [{ kind: "file", type: "image/png" }] },
-      });
-
       expect(screen.getByText("Replaces the current reference image")).toBeInTheDocument();
     });
 

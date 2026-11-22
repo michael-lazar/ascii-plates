@@ -1325,9 +1325,10 @@ export function nibMark(nib: Nib): React.ReactElement {
  *
  * All three are the same dog-eared page, so they read as one family: what
  * the file is, said by what is on it. Lines of text for a document; a
- * picture for an image, the Reference tool's sky, sun and hill; a question
- * mark for a kind the app does not open. Kept apart from one another on
- * what fills the page -- grey rules, a block of colour, one dark glyph.
+ * picture for an image, the Reference tool's sky, sun and hill; and for a
+ * kind the app does not open, the page of text with a red stop on its
+ * corner, the way the era marked a file it could not use. Kept apart on
+ * what fills the page, and the refusal on the only red.
  */
 export const DROP_ICON: Record<DropKind, React.ReactElement> = {
   document: pixelIcon(
@@ -1415,26 +1416,26 @@ export const DROP_ICON: Record<DropKind, React.ReactElement> = {
       ".....KWWWWWWWWWWWWWKLLLK........",
       ".....KWWWWWWWWWWWWWKLLLLK.......",
       ".....KWWWWWWWWWWWWWKLLLLLK......",
-      ".....KWWWWWWWWDDDWWKKKKKKKK.....",
-      ".....KWWWWWWDDDDDDDWWWWWWLK.....",
-      ".....KWWWWWDDDDDDDDDWWWWWLK.....",
-      ".....KWWWWDDDDDDDDDDDWWWWLK.....",
-      ".....KWWWWDDDWWWWWDDDWWWWLK.....",
-      ".....KWWWDDDDWWWWWDDDDWWWLK.....",
-      ".....KWWWDDDDWWWWWDDDDWWWLK.....",
-      ".....KWWWWWWWWWWWWDDDDWWWLK.....",
-      ".....KWWWWWWWWWWWWDDDWWWWLK.....",
-      ".....KWWWWWWWWWWDDDDDWWWWLK.....",
-      ".....KWWWWWWWWWWDDDDWWWWWLK.....",
-      ".....KWWWWWWWWDDDDDWWWWWWLK.....",
-      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
-      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWKKKKKKKK.....",
       ".....KWWWWWWWWWWWWWWWWWWWLK.....",
       ".....KWWWWWWWWWWWWWWWWWWWLK.....",
-      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
-      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
-      ".....KWWWWWWWWDDDWWWWWWWWLK.....",
-      ".....KLLLLLLLLLLLLLLLLLLLLK.....",
+      ".....KWWGGGGGGGGGGGGGGGWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWWWWWWWLK.....",
+      ".....KWWGGGGGGGGGGGGWWWWWLK.....",
+      ".....KWWWWWWWWWWWWWKKKKKKKK.....",
+      ".....KWWWWWWWWWWWWKKrrrrrRKK....",
+      ".....KWWGGGGGGGGGKKrrrrrrrRKK...",
+      ".....KWWWWWWWWWWKKrWWrrrrWWRKK..",
+      ".....KWWWWWWWWWWKrrWWWrrWWWRRK..",
+      ".....KWWGGGGGGGGKrrrWWWWWWrrRK..",
+      ".....KWWWWWWWWWWKrrrrWWWWrrrRK..",
+      ".....KWWWWWWWWWWKrrrrWWWWrrrRK..",
+      ".....KWWGGGGGGGGKrrrWWWWWWrRRK..",
+      ".....KWWWWWWWWWWKRrWWWrrWWWRRK..",
+      ".....KWWWWWWWWWWKKRWWrrrrWWRKK..",
+      ".....KWWWWWWWWWWWKKRRrrrRRRKK...",
+      ".....KLLLLLLLLLLLLKKRRRRRRKK....",
       ".....KKKKKKKKKKKKKKKKKKKKKK.....",
       "................................",
       "................................",
