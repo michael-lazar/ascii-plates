@@ -7,6 +7,7 @@
  */
 
 import { deserializePlate, FILE_EXTENSION, PlateVersionError, serializePlate } from "@/core/format";
+import { OPENABLE_EXTENSIONS, opensAsDocument } from "@/core/formats";
 import type { Plate } from "@/core/plate";
 import { withTheme } from "@/core/plate";
 import { getTheme } from "@/core/themes";
@@ -232,7 +233,9 @@ export async function openFile(store: EditorStore): Promise<void> {
 
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = `${FILE_EXTENSION},.txt,.md,.ans,.asc,.nfo,.diz,application/json,text/plain`;
+  // A hint to the picker, which can be told to show everything; what is
+  // picked is checked again when it is read.
+  input.accept = OPENABLE_EXTENSIONS.map((extension) => `.${extension}`).join(",");
   input.addEventListener("change", () => {
     const file = input.files?.[0];
     if (file) void readPickedFile(store, file, false);
@@ -246,25 +249,13 @@ export async function openFile(store: EditorStore): Promise<void> {
  * work in it opens a new window rather than asking to replace the work.
  */
 export async function openDroppedFile(store: EditorStore, file: File): Promise<void> {
-  if (!canOpen(file.name)) {
+  if (!opensAsDocument(file.name)) {
     store.setMessage(`Could not open ${file.name}`);
     return;
   }
   const desktop = bridge();
   if (desktop && (await desktop.openDropped(file))) return;
   await readPickedFile(store, file, true);
-}
-
-/**
- * The files a drop opens, by extension: the documents, and the text and
- * ANSI kinds the Open dialog lists. A folder -- an .app is one -- or
- * anything else is turned away by name before it is read.
- */
-const OPENABLE = [FILE_EXTENSION, ".txt", ".md", ".ans", ".asc", ".nfo", ".diz"];
-
-export function canOpen(name: string): boolean {
-  const lower = name.toLowerCase();
-  return OPENABLE.some((extension) => lower.endsWith(extension));
 }
 
 /**
@@ -295,6 +286,10 @@ export function dropKind(type: string): DropKind {
  * unsaved changes here; Open has already asked, before its file chooser.
  */
 async function readPickedFile(store: EditorStore, file: File, confirm: boolean): Promise<void> {
+  if (!opensAsDocument(file.name)) {
+    store.setMessage(`Could not open ${file.name}`);
+    return;
+  }
   const contents = await file.text();
   if (confirm && !(await confirmDiscard(store))) return;
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {

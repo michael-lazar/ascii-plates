@@ -26,6 +26,7 @@ import {
   type MenuItemConstructorOptions,
   shell,
 } from "electron";
+import { DOCUMENT_EXTENSION, opensAsDocument, TEXT_EXTENSIONS } from "../src/core/formats";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import {
@@ -77,11 +78,10 @@ if (!app.commandLine.hasSwitch("user-data-dir")) {
 /** Every window's recovery copy: written as it changes, deleted once nothing is unsaved. */
 const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
 
-const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: ["plate"] };
-const TEXT_FILTERS = [
-  { name: "Text and ANSI Files", extensions: ["txt", "md", "ans", "asc", "nfo", "diz"] },
-  { name: "All Files", extensions: ["*"] },
-];
+const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: [DOCUMENT_EXTENSION] };
+// No All Files: the dialog offers only what opens, so nothing it lets
+// you pick is turned away after.
+const TEXT_FILTERS = [{ name: "Text and ANSI Files", extensions: [...TEXT_EXTENSIONS] }];
 
 /** How far each new window sits down and right of the one before it. */
 const CASCADE = 22;
@@ -524,6 +524,22 @@ async function openDocument(
     return;
   }
 
+  // Every way in comes through here -- Open, Finder, the Dock, Open
+  // With, a drop, the command line -- so this is the one place that
+  // turns away a kind of file Ascii Plates does not open, before it is
+  // read. An image included: those become the reference image, by Open
+  // Reference Image or a drop, never a document.
+  if (!opensAsDocument(filePath)) {
+    const options: Electron.MessageBoxOptions = {
+      type: "error",
+      message: `Could not open “${path.basename(filePath)}”`,
+      detail: "Ascii Plates does not open this kind of file.",
+    };
+    if (into) void dialog.showMessageBox(into.window, options);
+    else void dialog.showMessageBox(options);
+    return;
+  }
+
   let file: OpenedFile;
   try {
     file = { path: filePath, contents: await readFile(filePath, "utf8") };
@@ -582,9 +598,7 @@ function queueOrOpen(filePath: string): void {
 
 /** Pick out a plate path from a command line, for Windows and Linux. */
 function fileFromArgv(argv: readonly string[]): string | null {
-  const candidate = argv
-    .slice(1)
-    .find((arg) => !arg.startsWith("-") && /\.(plate|txt|ans|asc|nfo|diz)$/i.test(arg));
+  const candidate = argv.slice(1).find((arg) => !arg.startsWith("-") && opensAsDocument(arg));
   return candidate ?? null;
 }
 
