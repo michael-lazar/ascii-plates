@@ -446,7 +446,16 @@ export function CanvasView(): React.ReactElement {
     // Mid-stroke the mark lands on the stroke's lattice, not on a fresh
     // one taken from the block under the pointer.
     const phase = drag?.kind === "paint" ? bareLattice(drag.phase) : EMPTY_PHASE;
-    return { x: hover.x, y: hover.y, span: Math.max(1, span), cell, nib, phase };
+    // A wide glyph only starts on every second column of that lattice, so
+    // a nib one column wide over the tail of one lays nothing and would
+    // outline nothing. Outline the glyph the pointer is resting in instead.
+    const offLattice =
+      span === 2 &&
+      nib.width === 1 &&
+      phase.anchor !== null &&
+      Math.abs(hover.x - phase.anchor) % 2 !== 0;
+    const x = offLattice ? hover.x - 1 : hover.x;
+    return { x, y: hover.y, span: Math.max(1, span), cell, nib, phase };
   };
 
   // Redraw after every render. Renders only happen when state changes, and

@@ -498,6 +498,21 @@ describe("CanvasView", () => {
       expect(outlineBox().width).toBeGreaterThan(CELL_WIDTH * 1.5);
     });
 
+    it("keeps the outline mid-stroke over the second column of a wide glyph", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("漢");
+
+      fireEvent.pointerDown(canvas(), { ...at(4, 2), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(5, 2), buttons: 1, pointerId: 1 });
+
+      // The stroke lays wide glyphs every second column from 4, so the
+      // pointer at 5 rests in the one at 4, and that is what is outlined.
+      const box = outlineBox();
+      expect(box.left).toBe(Math.round(4 * CELL_WIDTH));
+      expect(box.width).toBe(Math.round(6 * CELL_WIDTH) - Math.round(4 * CELL_WIDTH) - 1);
+    });
+
     it("shows the character the brush would leave", () => {
       const { store } = setup();
       store.setTool("brush");

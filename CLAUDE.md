@@ -15,7 +15,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Do a sweep over the web build.
 - revisit nib / brush sizes
 - revisit tool bar again
-- When clicking and holding down a brush with an emoji character, the highlight
 
 ## Parked Issues
 
