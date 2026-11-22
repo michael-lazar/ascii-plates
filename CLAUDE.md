@@ -19,7 +19,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - paint bucket - do we need match if we have affects, what does continuous do?
   - Explored in https://claude.ai/artifact/2goN8v2qDZqoNSmEH7kpSx: Match is needed (it decides where the fill stops, Affects decides what it writes); proposal is Match as toggles and Contiguous as a Touching/Layer segment, plus a hover preview of the region.
   - The Touching/Layer segment is built, as Reach, with the options bar rework. Match is still a dropdown.
-- Title bar buttons: two flat buttons side by side (the preview's menu and Hide, a panel's dock and close) have no edge between them.
+- Title bar buttons: the preview's two flat buttons (menu and Hide) have no edge between them.
   - Mockups in https://claude.ai/artifact/T1j9Z6YhmXR8JzzGefemHm. Leaning to thin raised buttons (the bar's one-pixel bevel on each, full height, touching) with the groove after the grip taken out; the page now shows that on every title bar beside how it is now. Dialogs keep their raised close.
 
 
