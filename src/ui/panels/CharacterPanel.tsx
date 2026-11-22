@@ -56,12 +56,10 @@ const RESULT_LIMIT = 100_000;
 const GRID_HEIGHT = 196;
 const ROW_HEIGHT = 19;
 
-/** The heights of the lines between rows: a font heading, a block label, an empty notice. */
+/** The heights of the lines between rows: a category heading, a block label, an empty notice. */
 const HEAD_HEIGHT = 17;
 const SECTION_HEIGHT = 15;
 const EMPTY_HEIGHT = 56;
-/** An empty notice with another section right under it only needs the one line. */
-const EMPTY_COMPACT_HEIGHT = 21;
 
 /**
  * The space around a block's label, on its own white line.
@@ -70,7 +68,7 @@ const EMPTY_COMPACT_HEIGHT = 21;
  * blocks -- Emoji has nine -- the names were easy to scroll past. The
  * label stays gray and regular, which is what keeps it from reading as
  * one more row of characters; the space is what sets it apart. Less above
- * when the font's heading is directly over it, so the two read as a pair.
+ * when the category's heading is directly over it, so the two read as a pair.
  */
 const SECTION_SPACE_ABOVE = 8;
 const SECTION_SPACE_UNDER_HEADING = 4;
@@ -121,7 +119,7 @@ const SEQUENCE_CONTROLS = /\u200d|\ufe0e/gu;
 type Line =
   | { kind: "head"; text: string }
   | { kind: "section"; text: string; above: number; below: number }
-  | { kind: "empty"; compact: boolean }
+  | { kind: "empty" }
   | { kind: "cells"; entries: CharEntry[] };
 
 interface PlacedLine {
@@ -131,21 +129,19 @@ interface PlacedLine {
   key: string;
 }
 
-/** A run of characters under one heading, labelled by block where a category has several. */
+/** A category's characters under its heading, labelled by block where it has several. */
 interface Part {
   heading: string;
-  /** Always shown, even empty: the plate's own font is. */
-  always: boolean;
   sections: Array<{ label: string; entries: CharEntry[] }>;
 }
 
 /**
  * The grid's lines, top to bottom, with where each one sits.
  *
- * The plate's font always has its heading. The fallback part has one only
- * when there is something in it. The empty notice under the font's
- * heading is one line high when the fallback part follows, so the glyphs
- * that are there are in view, and taller when it is all there is.
+ * A category is one part and a search one per category it found
+ * something in. A part with nothing in it shows its heading over the
+ * empty notice; a search that found nothing has no part, and shows the
+ * notice alone.
  */
 function layoutLines(
   parts: Part[],
@@ -160,17 +156,12 @@ function layoutLines(
     top += height;
   };
 
-  const shown = parts.filter((part) => part.always || part.sections.some((s) => s.entries.length));
-  shown.forEach((part, p) => {
+  if (parts.length === 0) add({ kind: "empty" }, EMPTY_HEIGHT * labelScale, "e");
+  parts.forEach((part, p) => {
     add({ kind: "head", text: part.heading }, HEAD_HEIGHT * labelScale, `h${p}`);
     const sections = part.sections.filter((s) => s.entries.length > 0);
     if (sections.length === 0) {
-      const compact = p < shown.length - 1;
-      add(
-        { kind: "empty", compact },
-        (compact ? EMPTY_COMPACT_HEIGHT : EMPTY_HEIGHT) * labelScale,
-        `e${p}`,
-      );
+      add({ kind: "empty" }, EMPTY_HEIGHT * labelScale, `e${p}`);
       return;
     }
     sections.forEach((section, s) => {
@@ -314,7 +305,7 @@ function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[
  * The joiners in a sequence are instructions, not characters a font is
  * expected to carry, so they are not asked about.
  * No coverage to ask means no way to tell, and everything counts as the
- * font's own rather than being split on a guess.
+ * font's own rather than being left out on a guess.
  */
 function inFont(char: string, coverage: Coverage | null): boolean {
   if (!coverage) return true;
@@ -337,6 +328,35 @@ function brushColor(
   defaultColors: DefaultColors,
 ): string {
   return resolveColor(color, theme, channel, defaultColors);
+}
+
+/**
+ * A list of characters as parts, one per category, labelled by block.
+ *
+ * In the order the categories and blocks are first met, so a search's
+ * best match stays at the top. A category of one block needs no label.
+ */
+function partsByCategory(catalog: CharacterCatalog, entries: CharEntry[]): Part[] {
+  const categories = new Map(catalog.categories.map((c) => [c.id, c]));
+  const parts = new Map<string, Part & { byIndex: Map<number, CharEntry[]> }>();
+  for (const entry of entries) {
+    const category = categories.get(entry.categoryId);
+    if (!category) continue;
+    let part = parts.get(category.id);
+    if (!part) {
+      part = { heading: category.name, sections: [], byIndex: new Map() };
+      parts.set(category.id, part);
+    }
+    const index = category.sections.length > 1 ? entry.section : -1;
+    let list = part.byIndex.get(index);
+    if (!list) {
+      list = [];
+      part.byIndex.set(index, list);
+      part.sections.push({ label: category.sections[index] ?? "", entries: list });
+    }
+    list.push(entry);
+  }
+  return [...parts.values()].map(({ heading, sections }) => ({ heading, sections }));
 }
 
 /**
@@ -446,17 +466,23 @@ export function CharacterPanel(): React.ReactElement {
     };
   }, [catalog]);
 
-  // The entries the current view is made of, before the font sorts them.
-  // The plate's grids are written in place, so `revision` is the only
-  // thing that says they changed underneath us.
+  // The parts the current view is made of, with what no font draws left
+  // out. The plate's grids are written in place, so `revision` is the only
+  // thing that says they changed underneath us; `drawable` is not read,
+  // but it changing is what says its answers did.
+  const tone: SkinTone = prefs.skinTone;
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  const listed = useMemo((): { entries: CharEntry[]; sections: string[] } => {
-    if (!catalog) return { entries: [], sections: [] };
+  const parts = useMemo((): Part[] => {
+    if (!catalog) return [];
+    const shown = (entries: CharEntry[]) =>
+      entries
+        .filter((entry) => inFont(entry.char, fontCover) || drawableGlyphs.draws(entry.char))
+        .map((entry) => withSkinTone(entry, tone));
     if (searching) {
-      return {
-        entries: searchCatalog(catalog, deferredQuery, { limit: RESULT_LIMIT }),
-        sections: [],
-      };
+      return partsByCategory(
+        catalog,
+        shown(searchCatalog(catalog, deferredQuery, { limit: RESULT_LIMIT })),
+      );
     }
     if (categoryId === RECENT_ID) {
       // Sorted rather than most-recent-first: the list is a palette to reach
@@ -464,42 +490,32 @@ export function CharacterPanel(): React.ReactElement {
       // you have to read again each time you look at it. The stored order is
       // still recency, which is what decides who falls off the end.
       const recent = [...prefs.recentChars].sort(compareByCodePoint);
-      return { entries: recent.map((char) => looseEntry(char, names, RECENT_ID)), sections: [] };
+      const entries = shown(recent.map((char) => looseEntry(char, names, RECENT_ID)));
+      return [{ heading: "Recent", sections: [{ label: "", entries }] }];
     }
     if (categoryId === USED_ID) {
-      return { entries: charactersInPlate(plate, names), sections: [] };
+      const entries = shown(charactersInPlate(plate, names));
+      return [{ heading: "Used", sections: [{ label: "", entries }] }];
     }
     const category = catalog.categories.find((c) => c.id === categoryId);
-    return {
-      entries: catalog.entries.filter((entry) => entry.categoryId === categoryId),
-      // A category of one block needs no label for it.
-      sections: category && category.sections.length > 1 ? category.sections : [],
-    };
-  }, [catalog, names, searching, deferredQuery, categoryId, prefs.recentChars, plate, revision]);
-
-  const tone: SkinTone = prefs.skinTone;
-  // `drawable` is not read, but it changing is what says the answers did.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  const parts = useMemo((): Part[] => {
-    const own: CharEntry[] = [];
-    const borrowed: CharEntry[] = [];
-    for (const entry of listed.entries) {
-      if (inFont(entry.char, fontCover)) own.push(entry);
-      else if (drawableGlyphs.draws(entry.char)) borrowed.push(entry);
-    }
-    const split = (entries: CharEntry[]) => {
-      const toned = entries.map((entry) => withSkinTone(entry, tone));
-      if (listed.sections.length === 0) return [{ label: "", entries: toned }];
-      return listed.sections.map((label, index) => ({
-        label,
-        entries: toned.filter((entry) => entry.section === index),
-      }));
-    };
-    return [
-      { heading: family, always: true, sections: split(own) },
-      { heading: "Fallback", always: false, sections: split(borrowed) },
-    ];
-  }, [listed, fontCover, tone, family, drawable]);
+    const found = partsByCategory(
+      catalog,
+      shown(catalog.entries.filter((entry) => entry.categoryId === categoryId)),
+    );
+    return found.length ? found : [{ heading: category?.name ?? "", sections: [] }];
+  }, [
+    catalog,
+    names,
+    searching,
+    deferredQuery,
+    categoryId,
+    prefs.recentChars,
+    plate,
+    revision,
+    fontCover,
+    tone,
+    drawable,
+  ]);
 
   const scale = large ? LARGE_SCALE : 1;
   const labelScale = large ? LARGE_LABEL_SCALE : 1;
@@ -717,7 +733,7 @@ export function CharacterPanel(): React.ReactElement {
                   }}
                 >
                   {line.kind === "head" || line.kind === "section" ? line.text : null}
-                  {line.kind === "empty" ? "No glyphs found" : null}
+                  {line.kind === "empty" ? (searching ? "No matches" : "No glyphs found") : null}
                   {line.kind === "cells"
                     ? line.entries.map((entry) => (
                         <button

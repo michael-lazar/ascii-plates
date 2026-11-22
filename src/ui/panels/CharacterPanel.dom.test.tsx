@@ -40,16 +40,16 @@ function lines(): string[] {
   ].map((line) => `${line.className.replace("char-line char-line-", "")}:${line.textContent}`);
 }
 
-/** Make the plate's font one whose character map holds `runs`, and nothing else. */
-async function plateFont(
+/**
+ * Make the plate's font one whose character map holds `runs`, and nothing
+ * else. Its file is read in the background, so wait for what it changes.
+ */
+function plateFont(
   store: ReturnType<typeof renderUI>["store"],
   runs: Array<[number, number]>,
-): Promise<void> {
+): void {
   installFontFile("Test Mono", runs);
   store.setFont({ family: "Test Mono" });
-  await waitFor(() => {
-    expect(lines()[0]).toBe("head:Test Mono");
-  });
 }
 
 const BASIC_LATIN: [number, number] = [0x20, 0x7e];
@@ -67,7 +67,7 @@ describe("CharacterPanel", () => {
     await whenLoaded();
 
     expect(screen.getByLabelText("Category")).toHaveValue("recent");
-    expect(lines()).toEqual(["head:monospace", "empty:No glyphs found"]);
+    expect(lines()).toEqual(["head:Recent", "empty:No glyphs found"]);
   });
 
   it("lists a category's characters", async () => {
@@ -115,51 +115,41 @@ describe("CharacterPanel", () => {
     expect(block).toHaveClass("char-block");
   });
 
-  describe("the font and fallback headings", () => {
-    it("puts the font's own glyphs under its name, and the rest under Fallback", async () => {
+  describe("headings", () => {
+    it("heads a category with its name", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "legacy");
+
+      await waitFor(() => {
+        expect(lines()[0]).toBe("head:Legacy Computing");
+      });
+    });
+
+    it("lists the font's own glyphs and another font's together", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await plateFont(store, [BASIC_LATIN, LIGHT_LINES]);
+      plateFont(store, [BASIC_LATIN, LIGHT_LINES]);
 
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
       await waitFor(() => {
-        expect(lines()).toEqual(["head:Test Mono", "head:Fallback"]);
+        expect(lines()).toEqual(["head:Box Drawing"]);
       });
+      // In code point order, the borrowed ┄ straight after the font's own.
       expect(cells().slice(0, 5)).toEqual(["─", "━", "│", "┃", "┄"]);
-      // Heading, row, heading, row: the second row is the fallback one.
-      const fallback = document.querySelectorAll(".char-line-cells")[1]!;
-      expect(fallback.textContent).toContain("┄");
     });
 
-    it("keeps the font's heading over a category it has nothing in", async () => {
+    it("keeps the heading over a list with nothing in it", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await plateFont(store, [BASIC_LATIN]);
-
-      await user.selectOptions(screen.getByLabelText("Category"), "braille");
-
-      await waitFor(() => {
-        expect(lines()).toEqual(["head:Test Mono", "empty:No glyphs found", "head:Fallback"]);
-      });
-    });
-
-    it("keeps the empty notice short only when fallback glyphs follow it", async () => {
-      const { store, user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await plateFont(store, [BASIC_LATIN]);
-      await user.selectOptions(screen.getByLabelText("Category"), "braille");
-
-      const notice = () => document.querySelector(".char-line-empty") as HTMLElement;
-      await waitFor(() => {
-        expect(notice().style.height).toBe("21px");
-      });
-
-      // Nothing drawn and no border: nothing in either part.
       store.setBorderStyle(BORDER_NONE_ID);
+      await whenLoaded();
+
       await user.selectOptions(screen.getByLabelText("Category"), "used");
+
       await waitFor(() => {
-        expect(notice().style.height).toBe("56px");
+        expect(lines()).toEqual(["head:Used", "empty:No glyphs found"]);
       });
     });
 
@@ -167,7 +157,7 @@ describe("CharacterPanel", () => {
       installGlyphCanvas({ missing: ["\u2501"] });
       const { store, user } = renderUI(<CharacterPanel />);
       await whenLoaded();
-      await plateFont(store, [BASIC_LATIN]);
+      plateFont(store, [BASIC_LATIN]);
 
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
@@ -175,33 +165,6 @@ describe("CharacterPanel", () => {
         expect(cells()).toContain("─");
         expect(cells()).not.toContain("━");
       });
-    });
-
-    it("counts everything as the font's own where its file cannot be read", async () => {
-      const { user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      await waitFor(() => {
-        expect(lines()).toEqual(["head:monospace"]);
-      });
-      expect(cells()).toContain("─");
-    });
-
-    it("does not count an emoji-style sequence as the font's own", async () => {
-      const { store, user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await plateFont(store, [BASIC_LATIN, [0x2194, 0x2195]]);
-
-      await user.type(screen.getByLabelText("Search characters"), "left right arrow");
-
-      await waitFor(() => {
-        expect(lines()).toEqual(["head:Test Mono", "head:Fallback"]);
-      });
-      const parts = [...document.querySelectorAll(".char-line")];
-      expect(parts[1]!.textContent).toContain("↔");
-      expect(parts[1]!.textContent).not.toContain("↔️");
     });
   });
 
@@ -213,7 +176,7 @@ describe("CharacterPanel", () => {
       await user.selectOptions(screen.getByLabelText("Category"), "shapes");
 
       await waitFor(() => {
-        expect(lines().slice(0, 2)).toEqual(["head:monospace", "section:Geometric Shapes"]);
+        expect(lines().slice(0, 2)).toEqual(["head:Geometric Shapes", "section:Geometric Shapes"]);
       });
     });
 
@@ -224,24 +187,7 @@ describe("CharacterPanel", () => {
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
       await waitFor(() => {
-        expect(lines()).toEqual(["head:monospace"]);
-      });
-    });
-
-    it("repeats the labels under Fallback", async () => {
-      const { store, user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await plateFont(store, [BASIC_LATIN, [0x25a0, 0x25a1]]);
-
-      await user.selectOptions(screen.getByLabelText("Category"), "shapes");
-
-      await waitFor(() => {
-        expect(lines().slice(0, 4)).toEqual([
-          "head:Test Mono",
-          "section:Geometric Shapes",
-          "head:Fallback",
-          "section:Geometric Shapes",
-        ]);
+        expect(lines()).toEqual(["head:Box Drawing"]);
       });
     });
   });
@@ -302,7 +248,22 @@ describe("CharacterPanel", () => {
       await user.type(screen.getByLabelText("Search characters"), "zzzznotacharacter");
 
       await waitFor(() => {
-        expect(lines()).toEqual(["head:monospace", "empty:No glyphs found"]);
+        expect(lines()).toEqual(["empty:No matches"]);
+      });
+    });
+
+    it("groups what it finds by category, and by block within one", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.type(screen.getByLabelText("Search characters"), "heavy horizontal");
+
+      await waitFor(() => {
+        expect(lines()).toEqual([
+          "head:Box Drawing",
+          "head:Legacy Computing",
+          "section:Symbols for Legacy Computing",
+        ]);
       });
     });
   });

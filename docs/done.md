@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The picker heads its list by category.** The grid used to split a
+  category into what the plate's font had, under the font's name, and what
+  another font drew, under _Fallback_. The split got in the way more than
+  it helped, and the line under the grid already names the font that drew
+  the selected character. One list now, headed by the category's name; a
+  search groups its results under the categories and blocks they come
+  from, in the order first met, so the best match stays on top. What no
+  font can draw is still left out.
+
 - **Deleting a selection deselects.** Delete, Backspace and Cut clear
   the selection along with its cells, as a text editor does, rather than
   leaving an outline around nothing as Photoshop and GIMP do. An ASCII

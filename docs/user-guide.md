@@ -180,12 +180,11 @@ every emoji, `people` the People & Body ones, and `people hand` narrows
 those to hands. Characters found by name come before ones found only by
 where they are filed. A search always looks through everything;
 the category select reads "All categories" while it is on, and comes back
-when the search is cleared. The grid lists the glyphs the document's own
-font has under the font's name, and the ones another installed font draws
-under **Fallback**. What the font has is read from its file, so the split
-is exact; characters no font can draw are left out. Categories made of
-several blocks label each block. Emoji that take a skin tone are listed
-once, in the tone chosen beside the grid. The line under the grid names
+when the search is cleared. The grid heads the list with the category's
+name, and a search's results are grouped the same way, under each
+category they were found in. Categories made of several blocks label each
+block. Characters no installed font can draw are left out. Emoji that
+take a skin tone are listed once, in the tone chosen beside the grid. The line under the grid names
 the selected character and the font that actually drew it. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush

@@ -2206,7 +2206,7 @@ input.color-number {
 /*
  * The headings are chrome, not part of the picture: the grid is painted in
  * the brush's colours, which can be anything, so the words sit on bars of
- * their own. The font's heading is a raised bar; a block's label is a
+ * their own. A category's heading is a raised bar; a block's label is a
  * plainer one under it.
  */
 .char-line-head,
