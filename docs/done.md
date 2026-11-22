@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Open takes any file again.** Picked by hand under All Files, any file
+  but an image or a folder is read as text, on the desktop and in the
+  browser; a drop, Finder, the Dock and the command line still keep to
+  the list. The size question still guards against a file too wide.
+
 - **One gate for opening files.** File ▸ Open offered All Files and read
   whatever it was given as text, so a .png or a .torrent opened as noise,
   and an .htm came in 22,240 columns wide because import never asked the

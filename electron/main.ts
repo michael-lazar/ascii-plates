@@ -14,7 +14,7 @@
 
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   app,
@@ -31,6 +31,7 @@ import {
   type CutSize,
   cutQuestion,
   DOCUMENT_EXTENSION,
+  isImagePath,
   opensAsDocument,
   TEXT_EXTENSIONS,
 } from "../src/core/formats";
@@ -86,9 +87,9 @@ if (!app.commandLine.hasSwitch("user-data-dir")) {
 const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
 
 const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: [DOCUMENT_EXTENSION] };
-// No All Files: the dialog offers only what opens, so nothing it lets
-// you pick is turned away after.
 const TEXT_FILTERS = [{ name: "Text and ANSI Files", extensions: [...TEXT_EXTENSIONS] }];
+/** The Open dialog's last filter: anything, read as text. See `openDocument`. */
+const ALL_FILES_FILTER = { name: "All Files", extensions: ["*"] };
 
 /** How far each new window sits down and right of the one before it. */
 const CASCADE = 22;
@@ -513,6 +514,15 @@ function handOver(record: DocumentWindow, file: OpenedFile): void {
   record.window.webContents.send(CHANNELS.openFile, file);
 }
 
+async function isFolder(filePath: string): Promise<boolean> {
+  try {
+    return (await stat(filePath)).isDirectory();
+  } catch {
+    // Gone, or unreadable: the read that follows says so.
+    return false;
+  }
+}
+
 /**
  * Open a file the way a document-based app does.
  *
@@ -524,6 +534,7 @@ function handOver(record: DocumentWindow, file: OpenedFile): void {
 async function openDocument(
   filePath: string,
   into: DocumentWindow | null = current,
+  { anyKind = false }: { anyKind?: boolean } = {},
 ): Promise<void> {
   const open = windowWithFile(filePath);
   if (open) {
@@ -534,16 +545,30 @@ async function openDocument(
   // Every way in comes through here -- Open, Finder, the Dock, Open
   // With, a drop, the command line -- so this is the one place that
   // turns away a kind of file Ascii Plates does not open, before it is
-  // read. An image included: those become the reference image, by Open
-  // Reference Image or a drop, never a document.
-  if (!opensAsDocument(filePath)) {
+  // read. A file picked in Open, or reopened from last session, is the
+  // exception: picked by hand, with All Files, it is read as text,
+  // whatever it is called. Never an image, which becomes the reference
+  // image rather than a document, and never a folder -- an .app is one,
+  // and the Mac's Open dialog will offer it.
+  const refuse = (detail: string) => {
     const options: Electron.MessageBoxOptions = {
       type: "error",
       message: `Could not open “${path.basename(filePath)}”`,
-      detail: "Ascii Plates does not open this kind of file.",
+      detail,
     };
     if (into) void dialog.showMessageBox(into.window, options);
     else void dialog.showMessageBox(options);
+  };
+  if (isImagePath(filePath)) {
+    refuse("To trace over an image, use File ▸ Open Reference Image.");
+    return;
+  }
+  if (!anyKind && !opensAsDocument(filePath)) {
+    refuse("Ascii Plates does not open this kind of file.");
+    return;
+  }
+  if (anyKind && (await isFolder(filePath))) {
+    refuse("It is a folder.");
     return;
   }
 
@@ -586,7 +611,7 @@ async function openDocument(
 async function chooseAndOpen(into: DocumentWindow | null): Promise<void> {
   const options: Electron.OpenDialogOptions = {
     properties: ["openFile", "multiSelections"],
-    filters: [PLATE_FILTER, ...TEXT_FILTERS],
+    filters: [PLATE_FILTER, ...TEXT_FILTERS, ALL_FILES_FILTER],
   };
   const result = into
     ? await dialog.showOpenDialog(into.window, options)
@@ -594,7 +619,9 @@ async function chooseAndOpen(into: DocumentWindow | null): Promise<void> {
   if (result.canceled) return;
   // One at a time, so the first can take a blank window and the rest
   // find it taken.
-  for (const filePath of result.filePaths) await openDocument(filePath, into);
+  for (const filePath of result.filePaths) {
+    await openDocument(filePath, into, { anyKind: true });
+  }
 }
 
 /** Open a file now, or once the app is ready to make windows. */
@@ -1047,7 +1074,9 @@ if (!app.requestSingleInstanceLock()) {
     reopenDocuments = session.reopen;
     writeSession(userData, { reopen: session.reopen, documents: [] });
     if (session.reopen) {
-      for (const file of session.documents) if (existsSync(file)) await openDocument(file);
+      for (const file of session.documents) {
+        if (existsSync(file)) await openDocument(file, current, { anyKind: true });
+      }
     }
 
     // Launched by opening files, the app opens those and no empty window

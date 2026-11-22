@@ -453,10 +453,11 @@ cannot open, such as a video, says so and shows the no-entry cursor. A
 picture dropped over an existing reference replaces it, and the label
 says so, since that is not an undo step.
 
-However a file arrives -- Open, a drop, Finder, the Dock -- Ascii Plates
-opens `.plate`, `.txt`, `.md`, `.ans`, `.asc`, `.nfo` and `.diz` files, and
-turns anything else away by its name before reading it, a folder or an
-app included. Open does not take images; _Open Reference Image…_ does. A
+A drop, Finder and the Dock open `.plate`, `.txt`, `.md`, `.ans`, `.asc`,
+`.nfo` and `.diz` files, and turn anything else away by its name before
+reading it, a folder or an app included. File ▸ Open takes any file,
+under _All Files_, and reads it as text, whatever it is called. Nothing
+opens an image as a document; _Open Reference Image…_ does that. A
 canvas is at most 1000 columns wide and 5000 rows tall, and text bigger
 than that is offered cut down to fit before it opens; a paste that big
 is cut without asking. Plain text comes in as characters;

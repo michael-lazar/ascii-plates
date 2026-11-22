@@ -7,7 +7,7 @@
  */
 
 import { deserializePlate, FILE_EXTENSION, PlateVersionError, serializePlate } from "@/core/format";
-import { MAX_HEIGHT, MAX_WIDTH, OPENABLE_EXTENSIONS, opensAsDocument } from "@/core/formats";
+import { isImagePath, MAX_HEIGHT, MAX_WIDTH, opensAsDocument } from "@/core/formats";
 import { type Grid, resizeGrid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { withTheme } from "@/core/plate";
@@ -303,9 +303,8 @@ export async function openFile(store: EditorStore): Promise<void> {
 
   const input = document.createElement("input");
   input.type = "file";
-  // A hint to the picker, which can be told to show everything; what is
-  // picked is checked again when it is read.
-  input.accept = OPENABLE_EXTENSIONS.map((extension) => `.${extension}`).join(",");
+  // No accept list: Open takes any file but an image, read as text, as
+  // the desktop's All Files does.
   input.addEventListener("change", () => {
     const file = input.files?.[0];
     if (file) void readPickedFile(store, file, false);
@@ -355,14 +354,23 @@ export function dropKind(type: string): DropKind {
  * Read a file the browser handed over and open it. A drop asks about
  * unsaved changes here; Open has already asked, before its file chooser.
  */
-async function readPickedFile(store: EditorStore, file: File, confirm: boolean): Promise<void> {
-  if (!opensAsDocument(file.name)) {
+async function readPickedFile(store: EditorStore, file: File, dropped: boolean): Promise<void> {
+  // Open is the drop's opposite: what is picked there by hand is read as
+  // text whatever it is called, as the desktop's All Files does. Never an
+  // image, which is the reference image's, not a document.
+  if (isImagePath(file.name)) {
+    store.setMessage(
+      `Could not open ${file.name}. To trace over an image, use File ▸ Open Reference Image.`,
+    );
+    return;
+  }
+  if (dropped && !opensAsDocument(file.name)) {
     store.setMessage(`Could not open ${file.name}`);
     return;
   }
   const contents = await file.text();
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
-    if (confirm && !(await confirmDiscard(store))) return;
+    if (dropped && !(await confirmDiscard(store))) return;
     loadPlateText(store, contents, file.name, null);
     return;
   }
@@ -371,7 +379,7 @@ async function readPickedFile(store: EditorStore, file: File, confirm: boolean):
     declineText(store, file.name);
     return;
   }
-  if (confirm && !(await confirmDiscard(store))) return;
+  if (dropped && !(await confirmDiscard(store))) return;
   openText(store, read, file.name);
 }
 

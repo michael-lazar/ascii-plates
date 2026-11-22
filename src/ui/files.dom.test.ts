@@ -416,7 +416,39 @@ describe("openFile", () => {
 
     expect(input).not.toBeNull();
     expect(input!.type).toBe("file");
-    expect(input!.accept).toContain(".plate");
+    // Any file: what is picked is read as text, whatever it is called.
+    expect(input!.accept).toBe("");
+  });
+
+  it("reads any file picked as text, but turns an image away", async () => {
+    const create = document.createElement.bind(document);
+    let input: HTMLInputElement | null = null;
+    spyOnCreateElement((tag) => {
+      const element = create(tag);
+      if (tag === "input") {
+        input = element as HTMLInputElement;
+        vi.spyOn(element as HTMLInputElement, "click").mockImplementation(() => {});
+      }
+      return element;
+    });
+    const pick = async (file: File) => {
+      await openFile(store);
+      Object.defineProperty(input!, "files", { value: [file] });
+      input!.dispatchEvent(new Event("change"));
+    };
+
+    await pick(new File(["<p>hi</p>"], "page.htm"));
+    await vi.waitFor(() => {
+      expect(store.getState().fileName).toBe("page.htm");
+    });
+
+    await pick(new File(["png"], "sketch.png", { type: "image/png" }));
+    await vi.waitFor(() => {
+      expect(store.getState().message).toMatch(
+        /^Could not open sketch\.png\. To trace over an image/,
+      );
+    });
+    expect(store.getState().fileName).toBe("page.htm");
   });
 });
 
