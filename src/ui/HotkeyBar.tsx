@@ -72,8 +72,8 @@ function useCloseOnOutside(
 /**
  * The function-key row.
  *
- * The set comes first, so the bar reads as the set and then its keys.
- * It goes unlabelled: a list of set names in front of twelve keys says
+ * The set follows the keys, after a rule, and sits beside them rather
+ * than across the window. It goes unlabelled: a list of set names in front of twelve keys says
  * what it is, and its tooltip names it. The list picks a set and is as
  * wide as its longest name; the button after it, three dots, opens
  * Manage, what can be done to a set, each item asking first in a dialog,
@@ -206,38 +206,6 @@ export function HotkeyBar(): React.ReactElement {
 
   return (
     <div className="hotkeybar">
-      <div className="hotkey-set">
-        <select
-          className="hotkey-set-select"
-          title={modified ? `${active.name}, modified` : undefined}
-          aria-label="Hotkey set"
-          value={active.id}
-          onChange={(event) => {
-            store.setActiveHotkeySet(event.target.value);
-          }}
-        >
-          <optgroup label="Built-in">
-            {HOTKEY_SETS.map((set) => (
-              <option key={set.id} value={set.id}>
-                {isHotkeySetModified(set.id, prefs.hotkeyEdits) ? `${set.name}*` : set.name}
-              </option>
-            ))}
-          </optgroup>
-          {saved.length > 0 ? (
-            <optgroup label="Saved">
-              {saved.map((set) => (
-                <option key={set.id} value={set.id}>
-                  {set.name}
-                </option>
-              ))}
-            </optgroup>
-          ) : null}
-        </select>
-        {manageButton}
-      </div>
-
-      <span className="tool-options-rule" aria-hidden="true" />
-
       <div ref={keysRef} className="hotkey-banks">
         {BANKS.map((bank) => (
           <div key={bank[0]} className="hotkey-bank">
@@ -282,6 +250,38 @@ export function HotkeyBar(): React.ReactElement {
             })}
           </div>
         ))}
+      </div>
+
+      <span className="tool-options-rule" aria-hidden="true" />
+
+      <div className="hotkey-set">
+        <select
+          className="hotkey-set-select"
+          title={modified ? `${active.name}, modified` : undefined}
+          aria-label="Hotkey set"
+          value={active.id}
+          onChange={(event) => {
+            store.setActiveHotkeySet(event.target.value);
+          }}
+        >
+          <optgroup label="Built-in">
+            {HOTKEY_SETS.map((set) => (
+              <option key={set.id} value={set.id}>
+                {isHotkeySetModified(set.id, prefs.hotkeyEdits) ? `${set.name}*` : set.name}
+              </option>
+            ))}
+          </optgroup>
+          {saved.length > 0 ? (
+            <optgroup label="Saved">
+              {saved.map((set) => (
+                <option key={set.id} value={set.id}>
+                  {set.name}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+        </select>
+        {manageButton}
       </div>
 
       {keyMenu ? (

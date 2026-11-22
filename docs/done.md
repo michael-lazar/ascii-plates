@@ -18,7 +18,9 @@ pending, so nothing here needs reading before picking something up.
   label over a compact list in the keys' height was tried in another
   (_Hotkeys Label_) and set aside. A rebound built-in set keeps its
   asterisk in the list while another set is in use; it used to show
-  only on the active one.
+  only on the active one. The set went to the left of the keys for a
+  while and came back to the right, where it reads as part of the bar
+  rather than its heading.
 
 - **A groove between title bar buttons.** The preview's menu and Hide
   were flat and touching, and read as one mark. Drawn in an artifact
