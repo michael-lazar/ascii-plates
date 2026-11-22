@@ -175,14 +175,11 @@ export function usesNib(tool: ToolId, shapeStyle: ShapeStyle): boolean {
 }
 
 /**
- * What the canvas is being asked to do with the view.
- *
- * "fit" scales the plate to the window and centres it; "center" leaves the
- * zoom alone and only puts the plate back in the middle, which is the way
- * out of having panned somewhere and lost it.
+ * What the canvas is being asked to do with the view: fit the plate to
+ * the window, centred. Bumped by id, so asking twice fits twice.
  */
 export interface ViewRequest {
-  kind: "fit" | "center";
+  kind: "fit";
   id: number;
 }
 

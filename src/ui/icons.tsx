@@ -1303,6 +1303,30 @@ export function nibMark(shape: NibShape): React.ReactElement {
 }
 
 /**
+ * Minus and plus for a number field's step buttons: seven pixels, a
+ * one-pixel stroke, in the button's text colour so they grey with it.
+ * Smaller and harder than the panels' plus, which is drawn on a stroke
+ * grid for a button three times the size.
+ */
+function stepMark(d: string): React.ReactElement {
+  return (
+    <svg
+      width={7}
+      height={7}
+      viewBox="0 0 7 7"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={d} fill="currentColor" />
+    </svg>
+  );
+}
+
+export const STEP_DOWN_ICON = stepMark("M0 3h7v1h-7z");
+export const STEP_UP_ICON = stepMark("M0 3h7v1h-7zM3 0h1v3h-1zM3 4h1v3h-1z");
+
+/**
  * The label over a file held above the window, on a 32 grid of their own:
  * the label is twice a tool button's size, and the icon guide draws each
  * size by hand rather than scaling one up. The same palette, keyline and

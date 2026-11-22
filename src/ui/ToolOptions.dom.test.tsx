@@ -408,23 +408,23 @@ describe("ToolOptions", () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("pan");
 
-      await user.click(screen.getByRole("button", { name: "Fit to window" }));
+      await user.click(screen.getByRole("button", { name: "Reset" }));
       expect(store.getState().viewRequest).toMatchObject({ kind: "fit" });
-
-      await user.click(screen.getByRole("button", { name: "Center" }));
-      expect(store.getState().viewRequest).toMatchObject({ kind: "center" });
 
       // Each press is its own request, even when it repeats the last one.
       const id = store.getState().viewRequest.id;
-      await user.click(screen.getByRole("button", { name: "Center" }));
+      await user.click(screen.getByRole("button", { name: "Reset" }));
       expect(store.getState().viewRequest.id).toBe(id + 1);
+
+      // Fitting centres, so there is nothing for a Center to do.
+      expect(screen.queryByRole("button", { name: "Center" })).toBeNull();
     });
 
     it("leaves the drawing tools without any", () => {
       const { store } = renderUI(<ToolOptions />);
       for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper"] as const) {
         store.setTool(tool);
-        for (const name of ["Select all", "Deselect", "Apply", "Fit", "Center"]) {
+        for (const name of ["Select all", "Deselect", "Apply", "Reset", "Remove"]) {
           expect(screen.queryByRole("button", { name })).toBeNull();
         }
       }
@@ -442,11 +442,16 @@ describe("ToolOptions", () => {
     it("sets whether the fill spreads only through touching cells", async () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("fill");
-      const contiguous = screen.getByRole("checkbox", { name: "Contiguous" });
-      expect(contiguous).toBeChecked();
+      const reach = screen.getByRole("group", { name: "Reach" });
+      expect(within(reach).getByRole("button", { name: "Touching" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
 
-      await user.click(contiguous);
+      await user.click(within(reach).getByRole("button", { name: "Layer" }));
       expect(store.getState().fillContiguous).toBe(false);
+      await user.click(within(reach).getByRole("button", { name: "Touching" }));
+      expect(store.getState().fillContiguous).toBe(true);
     });
 
     it("sets what counts as the same cell", async () => {
@@ -462,7 +467,7 @@ describe("ToolOptions", () => {
     it("keeps both away from every other tool", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("brush");
-      expect(screen.queryByRole("checkbox", { name: "Contiguous" })).toBeNull();
+      expect(screen.queryByRole("group", { name: "Reach" })).toBeNull();
       expect(screen.queryByRole("combobox", { name: "Match" })).toBeNull();
     });
   });
@@ -526,8 +531,10 @@ describe("ToolOptions", () => {
         for (const group of screen.queryAllByRole("group")) {
           expect(group).toHaveAccessibleName();
         }
-        // And every button on the bar sits in one of them.
+        // And every button on the bar sits in one of them, bar a number
+        // field's own step buttons, which the field names.
         for (const button of screen.queryAllByRole("button")) {
+          if (button.closest(".stepper")) continue;
           expect(button.closest("fieldset")).not.toBeNull();
         }
       }
@@ -546,9 +553,15 @@ describe("ToolOptions", () => {
       for (const [tool, label] of labels) {
         store.setTool(tool);
         const group = screen.getByRole("group", { name: label });
-        // No caption on the bar: standing apart at the right says enough.
+        // No caption on the bar: a zone of their own, last, says enough.
         expect(group).not.toHaveAttribute("aria-labelledby");
-        expect(group.previousElementSibling).toHaveClass("tool-options-spacer");
+        const zone = group.parentElement!;
+        expect(zone).toHaveClass("tool-options-zone");
+        expect(zone.previousElementSibling).toHaveClass("tool-options-rule");
+        // Last but for the reference bar's hint, while it has no picture.
+        const after = zone.nextElementSibling;
+        if (after)
+          expect(after.nextElementSibling?.firstElementChild).toHaveClass("tool-options-help");
       }
     });
   });
@@ -622,15 +635,47 @@ describe("the spline bar", () => {
 describe("the reference bar", () => {
   const SRC = "data:image/png;base64,AAAA";
 
-  it("offers to load a picture before there is one, and nothing that needs one", () => {
+  it("greys every control before there is a picture, and says where to get one", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("reference");
 
-    expect(screen.getByRole("button", { name: "Open image…" })).toBeEnabled();
-    for (const name of ["Fit", "Remove"]) {
+    // Opening one is the File menu's, or a drop or paste.
+    expect(screen.queryByRole("button", { name: "Open image…" })).toBeNull();
+    for (const name of ["Reset", "Remove"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
+    expect(screen.getByRole("spinbutton", { name: /Reference opacity/ })).toBeDisabled();
+    expect(screen.getByText(/No reference image/)).toBeInTheDocument();
+  });
+
+  it("keeps the controls and drops the hint once there is a picture", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+
+    for (const name of ["Reset", "Remove"]) {
+      expect(screen.getByRole("button", { name })).toBeEnabled();
+    }
+    expect(screen.getByRole("slider", { name: "Opacity" })).toBeEnabled();
+    expect(screen.queryByText(/No reference image/)).toBeNull();
+  });
+
+  it("puts the picture and its opacity back on Reset", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    const loaded = store.getState().plate.reference!;
+    store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
+    store.setReferenceOpacity(0.7);
+
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    const reset = store.getState().plate.reference!;
+    expect([reset.x, reset.y, reset.width, reset.height]).toEqual([
+      loaded.x,
+      loaded.y,
+      loaded.width,
+      loaded.height,
+    ]);
+    expect(reset.opacity).toBe(0.4);
   });
 
   it("shows the picture's opacity, and sets it from the slider", () => {

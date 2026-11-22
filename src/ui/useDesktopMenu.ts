@@ -73,6 +73,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
     canRevert: filePath !== null && dirty,
+    hasReference: plate.reference !== null,
     undoLabel: store.undoLabel,
     redoLabel: store.redoLabel,
   };
@@ -263,6 +264,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     open: actions.open,
     openHere: actions.openHere,
     openReference: actions.openReference,
+    removeReference: () => store.removeReference(),
     save: actions.save,
     saveAs: actions.saveAs,
     revert: actions.revert,

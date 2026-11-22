@@ -18,11 +18,18 @@
  *    curve, paste mode, the fill's reach, the crop's size.
  * 3. Display: what you see rather than what is in the document.
  *
- * Commands sit apart at the right, after a spacer. An option says what the
- * tool is; a command is a thing you do with it, and the two should not be
- * read as one row. Being at the right also means a segment that comes and
- * goes on the left -- Nib, when a shape is filled -- has nothing after it
- * to drag along, and a command is in the same place every time its tool is.
+ * Commands come last, in a zone of their own after the etched rule. An
+ * option says what the tool is; a command is a thing you do with it, and
+ * the rule keeps the two from reading as one row. They used to sit apart
+ * at the far right, after a spacer, where they read as a second toolbar,
+ * moved with the window's width, and were six hundred pixels from the
+ * name they belonged to. No tool with commands has a segment that comes
+ * and goes (Nib, when a shape is filled), so in the line they are still in
+ * the same place every time their tool is picked.
+ *
+ * Within a zone, a caption and its control are one pair, close together,
+ * and pairs sit further apart, so a caption reads as the name of what
+ * follows it rather than of what came before.
  *
  * Each kind of control has one widget, so its job shows before it is
  * read: separate toggles where any can be on, segmented buttons where one
@@ -32,6 +39,7 @@
  * never collapses and the canvas below it never shifts.
  */
 
+import { Fragment } from "react";
 import { cropChangesCanvas } from "@/core/crop";
 import {
   MAX_NIB_SIZE,
@@ -43,7 +51,7 @@ import {
 } from "@/core/nib";
 import type { FillMatch, PasteMode } from "@/core/paint";
 import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
-import { MIN_REFERENCE_OPACITY } from "@/core/reference";
+import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { MIN_SPLINE_POINTS } from "@/core/spline";
 import { commitCrop } from "@/state/interactions";
@@ -62,7 +70,7 @@ import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
-import { cellAspect, chooseReferenceImage } from "@/ui/reference";
+import { cellAspect } from "@/ui/reference";
 
 /**
  * The two shape styles.
@@ -111,6 +119,21 @@ function pasteLabel(name: string): string {
   return `Paste ${name.toLowerCase()}`;
 }
 
+/**
+ * How far a fill reaches: through the cells touching the one clicked, or
+ * to every matching cell on the layer. Segments rather than a checkbox:
+ * a checkbox's label is black where a caption is grey, and beside the
+ * Match caption the two ran together as one phrase.
+ */
+const FILL_REACHES: ReadonlyArray<{ contiguous: boolean; name: string; hint: string }> = [
+  {
+    contiguous: true,
+    name: "Touching",
+    hint: "Fill only the matching cells touching the one clicked",
+  },
+  { contiguous: false, name: "Layer", hint: "Fill every matching cell on the layer" },
+];
+
 /** What Fill can count as the same cell, in the order the menu lists them. */
 const FILL_MATCHES: ReadonlyArray<{ id: FillMatch; name: string }> = [
   { id: "cell", name: "Whole cell" },
@@ -125,8 +148,8 @@ const FILL_MATCHES: ReadonlyArray<{ id: FillMatch; name: string }> = [
  *
  * A command earns its place here by being part of the tool's own gesture
  * -- the thing you reach for while that tool is in your hand, mid-task.
- * Applying a crop is how a crop ends; Fit and Center are what panning is
- * for; selecting everything and selecting nothing are where a selection
+ * Applying a crop is how a crop ends; resetting the view is what panning
+ * comes back to; selecting everything and selecting nothing are where a selection
  * starts and stops. Undo, Copy, Export and the rest are things done to a
  * document rather than with a tool, and they stay in the menus. Without
  * that line this strip becomes a second menu bar.
@@ -240,17 +263,14 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   },
   reference: {
     label: "Reference image",
+    /*
+     * Opening an image is File > Open Reference Image..., or a drop or a
+     * paste under any tool, so it is not a button here too.
+     */
     commands: [
       {
-        name: "Open image…",
-        hint: "Choose a reference image. You can also drag one onto the window or paste it.",
-        run: (store) => {
-          chooseReferenceImage(store);
-        },
-      },
-      {
-        name: "Fit",
-        hint: "Fit the reference image to the canvas, keeping its proportions",
+        name: "Reset",
+        hint: "Fit the reference image to the canvas and put its opacity back to the default",
         enabled: hasReference,
         run: (store) => {
           store.resetReference(cellAspect(store.getState().plate.font));
@@ -296,19 +316,17 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   pan: {
     label: "View",
     commands: [
+      /*
+       * The view menu's Fit to Window, under the word the Crop and
+       * Reference tools use for putting their thing back. Fitting centres
+       * too, so there is no separate Center.
+       */
       {
-        name: "Fit to window",
-        hint: `Zoom to fit the canvas in the window (${ACCEL}+9)`,
+        name: "Reset",
+        hint: `Reset the view: fit the canvas in the window (${ACCEL}+9)`,
         shortcut: "Accel+9",
         run: (store) => {
           store.requestFit();
-        },
-      },
-      {
-        name: "Center",
-        hint: "Center the canvas in the window",
-        run: (store) => {
-          store.requestCenter();
         },
       },
     ],
@@ -405,12 +423,46 @@ function Separator(): React.ReactElement {
  * so "Paste" reads as the name of what follows rather than as the first
  * of four words in a row.
  */
-function Caption({ id, children }: { id: string; children: string }): React.ReactElement {
+function Caption({
+  id,
+  disabled = false,
+  children,
+}: {
+  id: string;
+  disabled?: boolean;
+  children: string;
+}): React.ReactElement {
   return (
-    <span className="tool-options-label" id={id}>
+    <span className={disabled ? "tool-options-label is-disabled" : "tool-options-label"} id={id}>
       {children}
     </span>
   );
+}
+
+/** A unit after a field: %, cols, rows. */
+function Unit({
+  disabled = false,
+  children,
+}: {
+  disabled?: boolean;
+  children: string;
+}): React.ReactElement {
+  return (
+    <span
+      className={disabled ? "tool-options-unit is-disabled" : "tool-options-unit"}
+      aria-hidden="true"
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
+ * A caption and what it names, held together: four pixels apart inside,
+ * twelve from the next pair, so the caption is read with its control.
+ */
+function Pair({ children }: { children: React.ReactNode }): React.ReactElement {
+  return <span className="tool-options-pair">{children}</span>;
 }
 
 /**
@@ -475,31 +527,31 @@ export function ToolOptions(): React.ReactElement {
   const cellZone: React.ReactNode[] = [];
   if (parts) {
     cellZone.push(
-      <Caption key="affects-caption" id="affects-label">
-        {parts.caption}
-      </Caption>,
-      /*
-       * Toggles rather than segments: any of the three can be on at
-       * once, and keeping them separate buttons is what says so, beside
-       * the joined ones that say one of a few.
-       */
-      <fieldset key="affects" className="tool-options-group" aria-labelledby="affects-label">
-        {parts.channels.map((channel) => (
-          <button
-            key={channel}
-            type="button"
-            className="tool-options-toggle"
-            aria-pressed={parts.flags[channel]}
-            title={`${parts.verb} ${CHANNEL_NOUNS[channel]}`}
-            onClick={() => {
-              parts.set(store, { [channel]: !parts.flags[channel] });
-            }}
-          >
-            {CHANNEL_ICON[channel]}
-            {CHANNEL_NAMES[channel]}
-          </button>
-        ))}
-      </fieldset>,
+      <Pair key="affects">
+        <Caption id="affects-label">{parts.caption}</Caption>
+        {/*
+         * Toggles rather than segments: any of the three can be on at
+         * once, and keeping them separate buttons is what says so, beside
+         * the joined ones that say one of a few.
+         */}
+        <fieldset className="tool-options-group" aria-labelledby="affects-label">
+          {parts.channels.map((channel) => (
+            <button
+              key={channel}
+              type="button"
+              className="tool-options-toggle"
+              aria-pressed={parts.flags[channel]}
+              title={`${parts.verb} ${CHANNEL_NOUNS[channel]}`}
+              onClick={() => {
+                parts.set(store, { [channel]: !parts.flags[channel] });
+              }}
+            >
+              {CHANNEL_ICON[channel]}
+              {CHANNEL_NAMES[channel]}
+            </button>
+          ))}
+        </fieldset>
+      </Pair>,
     );
   }
 
@@ -508,27 +560,27 @@ export function ToolOptions(): React.ReactElement {
   const behaviourZone: React.ReactNode[] = [];
   if (shape !== null) {
     behaviourZone.push(
-      <Caption key="shape-caption" id="shape-label">
-        Shape
-      </Caption>,
-      <Segments key="shape" labelledBy="shape-label">
-        {SHAPE_STYLES.map((style) => (
-          <button
-            key={style.id}
-            type="button"
-            className="tool-options-segment"
-            aria-pressed={shapeStyle === style.id}
-            aria-label={style.name}
-            title={`${style.name} — ${style.hint}`}
-            onClick={() => {
-              store.setShapeStyle(style.id);
-            }}
-          >
-            {SHAPE_STYLE_ICON[style.id]}
-            {style.word}
-          </button>
-        ))}
-      </Segments>,
+      <Pair key="shape">
+        <Caption id="shape-label">Shape</Caption>
+        <Segments labelledBy="shape-label">
+          {SHAPE_STYLES.map((style) => (
+            <button
+              key={style.id}
+              type="button"
+              className="tool-options-segment"
+              aria-pressed={shapeStyle === style.id}
+              aria-label={style.name}
+              title={`${style.name} — ${style.hint}`}
+              onClick={() => {
+                store.setShapeStyle(style.id);
+              }}
+            >
+              {SHAPE_STYLE_ICON[style.id]}
+              {style.word}
+            </button>
+          ))}
+        </Segments>
+      </Pair>,
     );
   }
 
@@ -539,42 +591,41 @@ export function ToolOptions(): React.ReactElement {
    */
   if (nibbed) {
     behaviourZone.push(
-      <Caption key="nib-caption" id="nib-label">
-        Nib
-      </Caption>,
-      <Segments key="nib" labelledBy="nib-label">
-        {NIB_SHAPES.map((shape) => (
-          <button
-            key={shape}
-            type="button"
-            className="tool-options-segment tool-options-segment-icon nib-button"
-            aria-pressed={liveNib.shape === shape}
-            aria-label={NIB_SHAPE_NAMES[shape]}
-            title={`${NIB_SHAPE_NAMES[shape]} nib`}
-            onClick={() => {
-              store.setNibShape(shape);
-            }}
-          >
-            {nibMark(shape)}
-          </button>
-        ))}
-      </Segments>,
-      <Caption key="nib-size-caption" id="nib-size-label">
-        Size
-      </Caption>,
-      <NumberField
-        key="nib-size"
-        label="Nib size"
-        title={nibFootprint(liveNib, store.brushSpan())}
-        className="field-narrow tool-options-number"
-        min={MIN_NIB_SIZE}
-        max={MAX_NIB_SIZE}
-        value={liveNib.size}
-        live
-        onCommit={(size) => {
-          store.setNibSize(size);
-        }}
-      />,
+      <Pair key="nib">
+        <Caption id="nib-label">Nib</Caption>
+        <Segments labelledBy="nib-label">
+          {NIB_SHAPES.map((shape) => (
+            <button
+              key={shape}
+              type="button"
+              className="tool-options-segment tool-options-segment-icon nib-button"
+              aria-pressed={liveNib.shape === shape}
+              aria-label={NIB_SHAPE_NAMES[shape]}
+              title={`${NIB_SHAPE_NAMES[shape]} nib`}
+              onClick={() => {
+                store.setNibShape(shape);
+              }}
+            >
+              {nibMark(shape)}
+            </button>
+          ))}
+        </Segments>
+      </Pair>,
+      <Pair key="nib-size">
+        <Caption id="nib-size-label">Size</Caption>
+        <NumberField
+          label="Nib size"
+          title={nibFootprint(liveNib, store.brushSpan())}
+          className="tool-options-number"
+          min={MIN_NIB_SIZE}
+          max={MAX_NIB_SIZE}
+          value={liveNib.size}
+          stepper
+          onCommit={(size) => {
+            store.setNibSize(size);
+          }}
+        />
+      </Pair>,
     );
   }
 
@@ -608,71 +659,74 @@ export function ToolOptions(): React.ReactElement {
    */
   if (pastes) {
     behaviourZone.push(
-      <Caption key="paste-caption" id="paste-label">
-        Paste
-      </Caption>,
-      <Segments key="paste" labelledBy="paste-label">
-        {PASTE_MODES.map((mode) => (
-          <button
-            key={mode.id}
-            type="button"
-            className="tool-options-segment"
-            aria-pressed={prefs.pasteMode === mode.id}
-            aria-label={pasteLabel(mode.name)}
-            title={mode.hint}
-            onClick={() => {
-              store.setPasteMode(mode.id);
-            }}
-          >
-            {PASTE_MODE_ICON[mode.id]}
-            {mode.name}
-          </button>
-        ))}
-      </Segments>,
+      <Pair key="paste">
+        <Caption id="paste-label">Paste</Caption>
+        <Segments labelledBy="paste-label">
+          {PASTE_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              className="tool-options-segment"
+              aria-pressed={prefs.pasteMode === mode.id}
+              aria-label={pasteLabel(mode.name)}
+              title={mode.hint}
+              onClick={() => {
+                store.setPasteMode(mode.id);
+              }}
+            >
+              {PASTE_MODE_ICON[mode.id]}
+              {mode.name}
+            </button>
+          ))}
+        </Segments>
+      </Pair>,
     );
   }
 
   /*
-   * How far a fill reaches: through touching cells or across the layer,
-   * and what counts as the same cell on the way. Match is a dropdown
-   * rather than a second row of the cell icons, which would sit right
-   * beside Affects and look like it.
+   * How far a fill reaches, and what counts as the same cell on the way.
+   * Match is a dropdown rather than a second row of the cell icons, which
+   * would sit right beside Affects and look like it.
    */
   if (tool === "fill") {
     behaviourZone.push(
-      <label
-        key="contiguous"
-        className="tool-options-check"
-        title="Fill only the cells touching the one clicked. Off, fill every matching cell on the layer."
-      >
-        <input
-          type="checkbox"
-          checked={fillContiguous}
+      <Pair key="reach">
+        <Caption id="reach-label">Reach</Caption>
+        <Segments labelledBy="reach-label">
+          {FILL_REACHES.map((reach) => (
+            <button
+              key={reach.name}
+              type="button"
+              className="tool-options-segment"
+              aria-pressed={fillContiguous === reach.contiguous}
+              title={reach.hint}
+              onClick={() => {
+                store.setFillContiguous(reach.contiguous);
+              }}
+            >
+              {reach.name}
+            </button>
+          ))}
+        </Segments>
+      </Pair>,
+      <Pair key="match">
+        <Caption id="match-label">Match</Caption>
+        <select
+          className="tool-options-select"
+          aria-labelledby="match-label"
+          title="What counts as the same cell as the one clicked"
+          value={fillMatch}
           onChange={(event) => {
-            store.setFillContiguous(event.target.checked);
+            store.setFillMatch(event.target.value as FillMatch);
           }}
-        />
-        Contiguous
-      </label>,
-      <Caption key="match-caption" id="match-label">
-        Match
-      </Caption>,
-      <select
-        key="match"
-        className="tool-options-select"
-        aria-labelledby="match-label"
-        title="What counts as the same cell as the one clicked"
-        value={fillMatch}
-        onChange={(event) => {
-          store.setFillMatch(event.target.value as FillMatch);
-        }}
-      >
-        {FILL_MATCHES.map((match) => (
-          <option key={match.id} value={match.id}>
-            {match.name}
-          </option>
-        ))}
-      </select>,
+        >
+          {FILL_MATCHES.map((match) => (
+            <option key={match.id} value={match.id}>
+              {match.name}
+            </option>
+          ))}
+        </select>
+      </Pair>,
     );
   }
 
@@ -684,37 +738,33 @@ export function ToolOptions(): React.ReactElement {
    */
   if (tool === "crop" && crop) {
     behaviourZone.push(
-      <Caption key="size-caption" id="size-label">
-        Size
-      </Caption>,
-      <NumberField
-        key="width"
-        label="Crop width, in columns"
-        className="field-narrow tool-options-number"
-        min={MIN_DIMENSION}
-        max={MAX_WIDTH}
-        value={crop.width}
-        onCommit={(width) => {
-          store.setCropSize(width, crop.height);
-        }}
-      />,
-      <span key="cols" className="tool-options-unit" aria-hidden="true">
-        cols
-      </span>,
-      <NumberField
-        key="height"
-        label="Crop height, in rows"
-        className="field-narrow tool-options-number"
-        min={MIN_DIMENSION}
-        max={MAX_HEIGHT}
-        value={crop.height}
-        onCommit={(height) => {
-          store.setCropSize(crop.width, height);
-        }}
-      />,
-      <span key="rows" className="tool-options-unit" aria-hidden="true">
-        rows
-      </span>,
+      <Pair key="size">
+        <Caption id="size-label">Size</Caption>
+        <NumberField
+          label="Crop width, in columns"
+          className="tool-options-number"
+          min={MIN_DIMENSION}
+          max={MAX_WIDTH}
+          value={crop.width}
+          stepper
+          onCommit={(width) => {
+            store.setCropSize(width, crop.height);
+          }}
+        />
+        <Unit>cols</Unit>
+        <NumberField
+          label="Crop height, in rows"
+          className="tool-options-number"
+          min={MIN_DIMENSION}
+          max={MAX_HEIGHT}
+          value={crop.height}
+          stepper
+          onCommit={(height) => {
+            store.setCropSize(crop.width, height);
+          }}
+        />
+        <Unit>rows</Unit>
+      </Pair>,
     );
   }
 
@@ -746,42 +796,93 @@ export function ToolOptions(): React.ReactElement {
 
   /*
    * How much of the picture shows. A slider for judging it by eye and a
-   * field for setting it to the number; both are the one setting.
+   * field for setting it to the number; both are the one setting. With no
+   * picture they stay, greyed, so nothing on the bar moves when one
+   * arrives or goes.
    */
   if (tool === "reference") {
+    const none = plate.reference === null;
+    const percent = Math.round((plate.reference?.opacity ?? DEFAULT_REFERENCE_OPACITY) * 100);
     displayZone.push(
-      <Caption key="opacity-caption" id="opacity-label">
-        Opacity
-      </Caption>,
-      <input
-        key="opacity-slider"
-        type="range"
-        id="reference-opacity"
-        className="tool-options-slider"
-        min={Math.round(MIN_REFERENCE_OPACITY * 100)}
-        max={100}
-        step={1}
-        value={Math.round((plate.reference?.opacity ?? 0) * 100)}
-        disabled={plate.reference === null}
-        aria-labelledby="opacity-label"
-        title="Reference image opacity"
-        onChange={(event) => {
-          store.setReferenceOpacity(Number(event.target.value) / 100);
-        }}
-      />,
-      <NumberField
-        key="opacity-field"
-        label="Reference opacity, in percent"
-        className="field-narrow tool-options-number"
-        min={Math.round(MIN_REFERENCE_OPACITY * 100)}
-        max={100}
-        value={Math.round((plate.reference?.opacity ?? 0) * 100)}
-        onCommit={(percent) => {
-          store.setReferenceOpacity(percent / 100);
-        }}
-      />,
-      <span key="percent" className="tool-options-unit" aria-hidden="true">
-        %
+      <Pair key="opacity">
+        <Caption id="opacity-label" disabled={none}>
+          Opacity
+        </Caption>
+        <input
+          type="range"
+          id="reference-opacity"
+          className="tool-options-slider"
+          min={Math.round(MIN_REFERENCE_OPACITY * 100)}
+          max={100}
+          step={1}
+          value={percent}
+          disabled={none}
+          aria-labelledby="opacity-label"
+          title="Reference image opacity"
+          onChange={(event) => {
+            store.setReferenceOpacity(Number(event.target.value) / 100);
+          }}
+        />
+        <NumberField
+          label="Reference opacity, in percent"
+          className="tool-options-number"
+          min={Math.round(MIN_REFERENCE_OPACITY * 100)}
+          max={100}
+          value={percent}
+          disabled={none}
+          stepper
+          onCommit={(value) => {
+            store.setReferenceOpacity(value / 100);
+          }}
+        />
+        <Unit disabled={none}>%</Unit>
+      </Pair>,
+    );
+  }
+
+  const commandZone: React.ReactNode[] = [];
+  if (commands) {
+    commandZone.push(
+      <fieldset key="commands" className="tool-options-group" aria-label={commands.label}>
+        {commands.commands.map((command) => (
+          <button
+            key={command.name}
+            type="button"
+            className={
+              command.primary ? "tool-options-button tool-options-default" : "tool-options-button"
+            }
+            title={command.hint}
+            data-shortcut={command.shortcut}
+            disabled={
+              command.enabled?.({
+                selection,
+                drag,
+                crop,
+                plate,
+                draft,
+                activeSpline,
+              }) === false
+            }
+            onClick={() => {
+              command.run(store);
+            }}
+          >
+            {command.name}
+          </button>
+        ))}
+      </fieldset>,
+    );
+  }
+
+  /*
+   * Where to get a picture, while there is none. Last on the line, so it
+   * is the one thing that comes and goes and nothing shifts when it does.
+   */
+  const helpZone: React.ReactNode[] = [];
+  if (tool === "reference" && plate.reference === null) {
+    helpZone.push(
+      <span key="help" className="tool-options-help">
+        No reference image. Open one from the File menu, or drop or paste one onto the window.
       </span>,
     );
   }
@@ -791,6 +892,8 @@ export function ToolOptions(): React.ReactElement {
       ["cell", cellZone],
       ["behaviour", behaviourZone],
       ["display", displayZone],
+      ["commands", commandZone],
+      ["help", helpZone],
     ] as const
   ).filter(([, zone]) => zone.length > 0);
 
@@ -831,47 +934,11 @@ export function ToolOptions(): React.ReactElement {
         </span>
 
         {zones.map(([name, zone]) => (
-          <span key={name} className="tool-options-zone">
+          <Fragment key={name}>
             <Separator />
-            {zone}
-          </span>
+            <span className="tool-options-zone">{zone}</span>
+          </Fragment>
         ))}
-
-        {commands ? (
-          <>
-            <span className="tool-options-spacer" />
-            <fieldset className="tool-options-group" aria-label={commands.label}>
-              {commands.commands.map((command) => (
-                <button
-                  key={command.name}
-                  type="button"
-                  className={
-                    command.primary
-                      ? "tool-options-button tool-options-default"
-                      : "tool-options-button"
-                  }
-                  title={command.hint}
-                  data-shortcut={command.shortcut}
-                  disabled={
-                    command.enabled?.({
-                      selection,
-                      drag,
-                      crop,
-                      plate,
-                      draft,
-                      activeSpline,
-                    }) === false
-                  }
-                  onClick={() => {
-                    command.run(store);
-                  }}
-                >
-                  {command.name}
-                </button>
-              ))}
-            </fieldset>
-          </>
-        ) : null}
       </div>
     </div>
   );

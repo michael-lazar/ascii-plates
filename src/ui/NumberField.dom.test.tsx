@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { NumberField } from "@/ui/NumberField";
 
@@ -10,6 +11,24 @@ function setup(props: Partial<React.ComponentProps<typeof NumberField>> = {}) {
     <NumberField label="Width" value={50} min={1} max={1000} onCommit={onCommit} {...props} />,
   );
   return { onCommit, user, field: screen.getByLabelText("Width"), ...utils };
+}
+
+/** A field whose value follows what it commits, as the store makes it. */
+function Held({ onCommit }: { onCommit: (value: number) => void }) {
+  const [value, setValue] = useState(5);
+  return (
+    <NumberField
+      label="Width"
+      value={value}
+      min={1}
+      max={9}
+      stepper
+      onCommit={(next) => {
+        onCommit(next);
+        setValue(next);
+      }}
+    />
+  );
 }
 
 describe("NumberField", () => {
@@ -132,5 +151,77 @@ describe("NumberField", () => {
     await user.type(field, "1.45{Enter}");
 
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(1.45);
+  });
+
+  describe("with step buttons", () => {
+    function stepper(props: Partial<React.ComponentProps<typeof NumberField>> = {}) {
+      return setup({ stepper: true, min: 1, max: 9, value: 5, ...props });
+    }
+
+    it("steps and commits at once from minus and plus", async () => {
+      const onCommit = vi.fn();
+      const user = userEvent.setup({ pointerEventsCheck: 0 });
+      render(<Held onCommit={onCommit} />);
+
+      await user.click(screen.getByRole("button", { name: "Increase width" }));
+      expect(onCommit).toHaveBeenLastCalledWith(6);
+      await user.click(screen.getByRole("button", { name: "Decrease width" }));
+      await user.click(screen.getByRole("button", { name: "Decrease width" }));
+      expect(onCommit).toHaveBeenLastCalledWith(4);
+      expect(screen.getByLabelText("Width")).toHaveValue(4);
+    });
+
+    it("disables the button that would pass a limit", () => {
+      stepper({ value: 1 });
+      expect(screen.getByRole("button", { name: "Decrease width" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Increase width" })).toBeEnabled();
+    });
+
+    it("steps from a number typed and not yet committed", async () => {
+      const { field, user, onCommit } = stepper();
+
+      await user.clear(field);
+      await user.type(field, "7");
+      await user.click(screen.getByRole("button", { name: "Increase width" }));
+
+      expect(onCommit).toHaveBeenLastCalledWith(8);
+      expect(field).toHaveValue(8);
+    });
+
+    it("repeats while held, and stops on release", () => {
+      vi.useFakeTimers();
+      try {
+        const onCommit = vi.fn();
+        render(
+          <NumberField label="Width" value={1} min={1} max={100} stepper onCommit={onCommit} />,
+        );
+        const plus = screen.getByRole("button", { name: "Increase width" });
+
+        fireEvent.pointerDown(plus, { button: 0 });
+        expect(onCommit).toHaveBeenCalledTimes(1);
+        // The press, then the first repeat at 400ms and two more 60ms apart.
+        vi.advanceTimersByTime(400 + 60 * 2);
+        expect(onCommit).toHaveBeenCalledTimes(4);
+
+        fireEvent.pointerUp(window);
+        vi.advanceTimersByTime(1000);
+        expect(onCommit).toHaveBeenCalledTimes(4);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("leaves the buttons out of the tab order", () => {
+      stepper();
+      for (const button of screen.getAllByRole("button")) {
+        expect(button).toHaveAttribute("tabindex", "-1");
+      }
+    });
+
+    it("greys the field and both buttons when disabled", () => {
+      const { field } = stepper({ disabled: true });
+      expect(field).toBeDisabled();
+      for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
+    });
   });
 });

@@ -53,6 +53,8 @@ export interface MenuState {
   animateBlink: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
+  /** A reference image laid over the plate, for Remove Reference Image. */
+  hasReference: boolean;
   /** The steps Undo and Redo would take, by their labels; null for none. */
   undoLabel: string | null;
   redoLabel: string | null;
@@ -73,6 +75,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   cursorStyle: "blinking-underline",
   animateBlink: true,
   canRevert: false,
+  hasReference: false,
   undoLabel: null,
   redoLabel: null,
 };
@@ -126,6 +129,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // A picture to trace from, which Open does not take: it is not a
       // document. Named as the Reference tool's options bar names it.
       { label: "Open Reference Image…", command: "openReference" },
+      // Also on the Reference tool's bar; here so it can be had under any tool.
+      { label: "Remove Reference Image", command: "removeReference", enabled: state.hasReference },
       {
         label: "Open Recent",
         role: "recentDocuments",

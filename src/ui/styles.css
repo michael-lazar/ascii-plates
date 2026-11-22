@@ -420,20 +420,34 @@ body {
   margin-right: 2px;
 }
 
+/* A caption and a unit for a control that is disabled grey with it. */
+.tool-options-label.is-disabled,
+.tool-options-unit.is-disabled {
+  color: var(--text-disabled);
+}
+
 /*
- * One of the three zones. Laid out as the bar is, so a zone is only a
- * grouping in the markup and the rule that opens it.
+ * A zone: the settings between one etched rule and the next. Its pairs
+ * sit twelve pixels apart, three times the gap inside one, so a caption
+ * is read with the control after it. When everything was four apart,
+ * "Contiguous" ran straight into "Match:" as one phrase.
  */
 .tool-options-zone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* A caption and the control it names. */
+.tool-options-pair {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-/* What pushes the commands to the right-hand end of the bar. */
-.tool-options-spacer {
-  flex: 1 1 0;
-  min-width: 8px;
+/* Where to get a reference image, while there is none: a hint, not a setting. */
+.tool-options-help {
+  color: var(--text-secondary);
 }
 
 /*
@@ -677,7 +691,73 @@ body {
 }
 
 .tool-options-number {
+  flex: none;
+}
+
+/*
+ * A number with its own step buttons, inside the field's well at its
+ * right, as the era's combo box held its arrow button. The browser's spin
+ * arrows were two targets of about eight pixels on a 21-pixel field; these
+ * are sixteen by seventeen. The well takes a pixel of padding so the
+ * buttons do not paint over its inner line.
+ */
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
   height: var(--control-height);
+  padding: 1px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+}
+
+.stepper:has(.stepper-field:disabled) {
+  background: var(--chrome);
+}
+
+.stepper .stepper-field {
+  appearance: textfield;
+  width: 36px;
+  min-height: 0;
+  padding: 0 3px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper .stepper-field::-webkit-inner-spin-button,
+.stepper .stepper-field::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.stepper .stepper-field:focus-visible {
+  outline-offset: -1px;
+}
+
+.stepper-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Side by side, sharing a border. */
+.stepper-button + .stepper-button {
+  margin-left: -1px;
+}
+
+.stepper-button:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+.stepper-button svg {
+  display: block;
 }
 
 /* --- controls ---------------------------------------------------------- */

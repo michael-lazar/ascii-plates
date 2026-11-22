@@ -114,6 +114,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { label: "New", shortcut: `${ACCEL}+N`, run: actions.newDocument },
         { label: "Open…", shortcut: `${ACCEL}+O`, run: actions.open },
         { label: "Open Reference Image…", run: actions.openReference },
+        {
+          label: "Remove Reference Image",
+          disabled: plate.reference === null,
+          run: () => {
+            store.removeReference();
+          },
+        },
         { separator: true, label: "" },
         { label: "Save", shortcut: `${ACCEL}+S`, run: actions.save },
         { label: "Save As…", shortcut: `${ACCEL}+Shift+S`, run: actions.saveAs },

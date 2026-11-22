@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { STEP_DOWN_ICON, STEP_UP_ICON } from "@/ui/icons";
 
 interface NumberFieldProps {
   value: number;
@@ -9,6 +10,7 @@ interface NumberFieldProps {
   label: string;
   title?: string | undefined;
   className?: string | undefined;
+  disabled?: boolean;
   /**
    * Commit a step at once -- the arrow keys, the spin buttons, the wheel
    * over the field -- rather than waiting for Enter. For a number whose
@@ -16,7 +18,19 @@ interface NumberFieldProps {
    * point. Typing still waits, for the reason the field exists.
    */
   live?: boolean;
+  /**
+   * Draw minus and plus buttons of the chrome's own inside the field's
+   * well, at its right, in place of the browser's spin arrows -- which on
+   * a 21-pixel field are two targets of about eight pixels each. The
+   * Windows 95 combo box is the model: a sunken field holding a raised
+   * button. A step from either commits at once, as `live` does.
+   */
+  stepper?: boolean;
 }
+
+/** How long a step button is held before it repeats, and how often it then does. */
+const REPEAT_DELAY = 400;
+const REPEAT_INTERVAL = 60;
 
 /**
  * A number field that commits a whole value rather than every keystroke.
@@ -37,8 +51,11 @@ export function NumberField({
   label,
   title,
   className = "field-narrow",
-  live = false,
+  disabled = false,
+  live: liveProp = false,
+  stepper = false,
 }: NumberFieldProps): React.ReactElement {
+  const live = liveProp || stepper;
   const [draft, setDraft] = useState(String(value));
   const editing = useRef(false);
   /** Set by Escape, so the blur it causes does not commit the abandoned draft. */
@@ -61,8 +78,8 @@ export function NumberField({
 
   // A wheel turned over a live field steps it. Added by hand because
   // React's wheel listener is passive, and the page must not scroll too.
-  const latest = useRef({ value, onCommit, clamp, step: stepBy });
-  latest.current = { value, onCommit, clamp, step: stepBy };
+  const latest = useRef({ value, onCommit, clamp, step: stepBy, draft });
+  latest.current = { value, onCommit, clamp, step: stepBy, draft };
   useEffect(() => {
     const element = input.current;
     if (!live || !element) return;
@@ -90,17 +107,60 @@ export function NumberField({
     if (next !== value) onCommit(next);
   };
 
-  return (
+  /*
+   * A step button: one step on the press, then, held, a step every
+   * REPEAT_INTERVAL after REPEAT_DELAY, the way the spin buttons went. It
+   * steps from what the field shows, so a number typed and not yet
+   * committed is the one stepped from. The release is listened for on the
+   * window: the button can disable under the pointer at the limit, and a
+   * disabled button gets no events.
+   */
+  const repeat = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopRepeat = useRef(() => {});
+  useEffect(() => () => stopRepeat.current(), []);
+
+  const stepOnce = (direction: 1 | -1): boolean => {
+    const { value, onCommit, clamp, step, draft } = latest.current;
+    const shown = Number(draft);
+    const from = draft.trim() !== "" && Number.isFinite(shown) ? shown : value;
+    const next = clamp(from + direction * step);
+    setDraft(String(next));
+    if (next !== value) onCommit(next);
+    return next !== from;
+  };
+
+  const startStepping = (direction: 1 | -1) => {
+    stopRepeat.current();
+    if (!stepOnce(direction)) return;
+    const tick = () => {
+      repeat.current = stepOnce(direction) ? setTimeout(tick, REPEAT_INTERVAL) : null;
+    };
+    repeat.current = setTimeout(tick, REPEAT_DELAY);
+    const stop = () => {
+      if (repeat.current !== null) clearTimeout(repeat.current);
+      repeat.current = null;
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+    };
+    stopRepeat.current = stop;
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", stop);
+  };
+
+  const field = (
     <input
       ref={input}
       type="number"
-      className={className}
+      className={stepper ? "stepper-field" : className}
       min={min}
       max={max}
       step={step}
       value={draft}
       aria-label={label}
       title={title}
+      disabled={disabled}
       onFocus={() => {
         editing.current = true;
       }}
@@ -137,5 +197,41 @@ export function NumberField({
         }
       }}
     />
+  );
+
+  if (!stepper) return field;
+
+  /*
+   * The buttons take no tab stop: the field already steps with the arrow
+   * keys, and two more stops per number would double the walk across the
+   * options bar. At a limit, the button that would pass it is disabled.
+   */
+  const stepButton = (direction: 1 | -1) => (
+    <button
+      type="button"
+      className="stepper-button"
+      tabIndex={-1}
+      aria-label={`${direction < 0 ? "Decrease" : "Increase"} ${label.toLowerCase()}`}
+      disabled={
+        disabled ||
+        (direction < 0 ? min !== undefined && value <= min : max !== undefined && value >= max)
+      }
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        // Keep the focus where it was, so a draft being typed is not blurred and committed first.
+        event.preventDefault();
+        startStepping(direction);
+      }}
+    >
+      {direction < 0 ? STEP_DOWN_ICON : STEP_UP_ICON}
+    </button>
+  );
+
+  return (
+    <span className={`stepper ${className}`} title={title}>
+      {field}
+      {stepButton(-1)}
+      {stepButton(1)}
+    </span>
   );
 }

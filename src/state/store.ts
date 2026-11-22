@@ -155,7 +155,6 @@ import {
   type StyleDef,
   TOOLS,
   type ToolId,
-  type ViewRequest,
   writesBrushChar,
 } from "@/state/types";
 
@@ -1611,21 +1610,7 @@ export class EditorStore {
 
   /** Ask the canvas to fit the whole plate in view. */
   requestFit(): void {
-    this.requestView("fit");
-  }
-
-  /**
-   * Ask the canvas to put the plate back in the middle, at this zoom.
-   *
-   * The way out of having panned somewhere and lost the artwork, without
-   * also throwing away the magnification you were working at.
-   */
-  requestCenter(): void {
-    this.requestView("center");
-  }
-
-  private requestView(kind: ViewRequest["kind"]): void {
-    this.set({ viewRequest: { kind, id: this.state.viewRequest.id + 1 } });
+    this.set({ viewRequest: { kind: "fit", id: this.state.viewRequest.id + 1 } });
   }
 
   /** Step the zoom by a factor, about the centre of whatever is in view. */
@@ -2043,10 +2028,16 @@ export class EditorStore {
     if (next !== ref.opacity) this.writeReference({ ...ref, opacity: next });
   }
 
-  /** Put the picture back where loading it put it: fitted to the canvas, in its own shape. */
+  /**
+   * Put the picture back the way loading it left it: fitted to the
+   * canvas, in its own shape, at the default opacity. Everything the
+   * Reference tool's bar can change, so its Reset means all of it.
+   */
   resetReference(aspect: number): void {
     const ref = this.state.plate.reference;
-    if (ref) this.writeReference(placeReference(ref, fitRect(ref, this.referenceBox(), aspect)));
+    if (!ref) return;
+    const placed = placeReference(ref, fitRect(ref, this.referenceBox(), aspect));
+    this.writeReference({ ...placed, opacity: DEFAULT_REFERENCE_OPACITY });
   }
 
   removeReference(): void {

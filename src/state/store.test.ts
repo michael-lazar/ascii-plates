@@ -11,6 +11,7 @@ import {
   MAX_SWATCHES,
   plateTheme,
 } from "@/core/plate";
+import { DEFAULT_REFERENCE_OPACITY } from "@/core/reference";
 import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { loadPreferences, savePreferences } from "@/state/persistence";
@@ -413,7 +414,7 @@ describe("the reference image", () => {
     expect(ref.opacity).toBe(0.75);
   });
 
-  it("resets to where it was loaded, and keeps its opacity", () => {
+  it("resets to where it was loaded, at the default opacity", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const loaded = store.getState().plate.reference!;
@@ -428,7 +429,7 @@ describe("the reference image", () => {
       loaded.width,
       loaded.height,
     ]);
-    expect(reset.opacity).toBe(0.7);
+    expect(reset.opacity).toBe(DEFAULT_REFERENCE_OPACITY);
   });
 
   it("goes when it is removed", () => {
