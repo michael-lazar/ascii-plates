@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fill's Reach drops its icons.** Touching and Layer are words again.
+  The box-and-pointer drawings never sat with the rest of the options
+  bar: edge to edge, flat, heavy in black, and told apart only by which
+  area was violet. A fifth round of studies (_Fill Reach Icons, Round
+  Five_) found no drawing that other editors have taught, and none that
+  said more than the words. The grids are kept in `icons.alternates.ts`.
+
 - **The recovery copy is written a slice at a time.** Autosave wrote the
   whole plate on the main thread, two seconds after editing stopped: up
   to 1.5 s at 1000 × 1000 with five dense layers, felt as a stall on the

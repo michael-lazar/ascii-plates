@@ -310,3 +310,50 @@ export const SPLIT_SHEET_REACH_PIXELS: Record<"touching" | "layer", Pixels> = {
     "................",
   ],
 };
+
+/**
+ * Fill's reaches as a box on the sheet with a pointer clicked inside:
+ * Touching paints the inside, Layer the sheet around it too. Shipped
+ * beside the words for a while, then dropped: edge to edge, flat and
+ * heavy in black, it never sat with the rest of the bar, and the words
+ * said it plainer. The studies after it are in an artifact
+ * (_Fill Reach Icons, Round Five_).
+ */
+export const BOX_REACH_PIXELS: Record<"touching" | "layer", Pixels> = {
+  touching: [
+    "KKKKKKKKKKKKKKKK",
+    "KWWWWWWWWWWWWWWK",
+    "KWWWWWWWWWWWWWWK",
+    "KWWKKKKKKKKKKWWK",
+    "KWWKvKvvvvvvKWWK",
+    "KWWKvKKvvvvvKWWK",
+    "KWWKvKWKvvvvKWWK",
+    "KWWKvKWWKvvvKWWK",
+    "KWWKvKWWWKvvKWWK",
+    "KWWKvKWWWWKvKWWK",
+    "KWWKvKWWWWWKKWWK",
+    "KWWKvKWWKKKKKWWK",
+    "KWWKKKWKKKKKKWWK",
+    "KWWWWKKWWWWWWWWK",
+    "KWWWWWWWWWWWWWWK",
+    "KKKKKKKKKKKKKKKK",
+  ],
+  layer: [
+    "KKKKKKKKKKKKKKKK",
+    "KvvvvvvvvvvvvvvK",
+    "KvvvvvvvvvvvvvvK",
+    "KvvKKKKKKKKKKvvK",
+    "KvvKvKvvvvvvKvvK",
+    "KvvKvKKvvvvvKvvK",
+    "KvvKvKWKvvvvKvvK",
+    "KvvKvKWWKvvvKvvK",
+    "KvvKvKWWWKvvKvvK",
+    "KvvKvKWWWWKvKvvK",
+    "KvvKvKWWWWWKKvvK",
+    "KvvKvKWWKKKKKvvK",
+    "KvvKKKWKKKKKKvvK",
+    "KvvvvKKvvvvvvvvK",
+    "KvvvvvvvvvvvvvvK",
+    "KKKKKKKKKKKKKKKK",
+  ],
+};

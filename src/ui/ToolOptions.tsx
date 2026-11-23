@@ -68,14 +68,7 @@ import {
 } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import {
-  CHANNEL_ICON,
-  nibMark,
-  PASTE_MODE_ICON,
-  REACH_ICON,
-  SHAPE_STYLE_ICON,
-  TOOL_ICON,
-} from "@/ui/icons";
+import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
@@ -133,19 +126,16 @@ function pasteLabel(name: string): string {
  * fill would go instead.
  */
 const FILL_REACHES: ReadonlyArray<{
-  id: keyof typeof REACH_ICON;
   contiguous: boolean;
   name: string;
   hint: string;
 }> = [
   {
-    id: "touching",
     contiguous: true,
     name: "Touching",
     hint: "Fill the cells touching the one clicked that are identical to it",
   },
   {
-    id: "layer",
     contiguous: false,
     name: "Layer",
     hint: "Fill every cell on the layer identical to the one clicked",
@@ -715,7 +705,6 @@ export function ToolOptions(): React.ReactElement {
                 store.setFillContiguous(reach.contiguous);
               }}
             >
-              {REACH_ICON[reach.id]}
               {reach.name}
             </button>
           ))}

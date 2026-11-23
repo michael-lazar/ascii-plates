@@ -337,20 +337,21 @@ straight only; the drawings are kept with the runners-up.
 
 ### The Fill reaches
 
-_Touching_ and _Layer_ carry a drawing and the word too. Both are a box
-on the sheet with a cursor arrow clicked inside it: Touching paints the
-inside of the box violet, Layer paints the sheet around it as well, and
-only the box's line is left. Violet is the bucket's hue. The box is the
-fill people make most, and Layer filling outside it shows that Layer
-takes every identical cell rather than everything.
+_Touching_ and _Layer_ are words alone, the one segment on the bar
+without a drawing. They had one for a while: a box on the sheet with a
+cursor clicked inside it, Touching painting the box violet and Layer the
+sheet around it too. It was picked over four rounds (_Reach Icons_) and
+dropped after a fifth (_Fill Reach Icons, Round Five_). It ran edge to
+edge where its neighbours sit on the button with a margin, its violet
+was flat where theirs is lit, the two were told apart only by which
+area was painted, and its frame, box and arrow carried more black than
+anything beside it.
 
-Picked over four rounds (_Reach Icons_). Abstract drawings of regions,
-patches and passages were hard to read as anything; what read was a
-pointer in a plain, walled area. The arrow is the tall one with a stem
-rather than a 5 × 7 wedge, which looked like a triangle. The paint is
-flat: shading each painted area along its own lower edges put a dark
-line against the box's line and read as a doubled wall, and the other
-shadings did not earn their pixels.
+No editor has taught a drawing for this. Photoshop, GIMP and Krita name
+the choice in words; Paint.NET alone draws it, a region against a globe.
+The redrawn pairs in the fifth round (matching patches on a sheet, a
+grid of cells, the globe) were sounder, but each was still a picture to
+learn of something the words already say.
 
 ### The lookup lens
 
@@ -456,7 +457,8 @@ and size together. That went when size became a number.
 not chosen: the word-processor cell parts, the caret-and-arch curves, and
 the corner drawings for the Curve choice, Gentle among them, from before
 splines were straight only, the curved Spline tool icon, and the Fill
-reaches with cast shadows and as a split sheet. Nothing
+reaches: the box that shipped and was dropped, with cast shadows, and
+as a split sheet. Nothing
 imports it either; the grids are in the same format, and `pixelIcon`
 renders any of them.
 
