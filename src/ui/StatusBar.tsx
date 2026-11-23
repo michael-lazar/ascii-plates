@@ -269,13 +269,13 @@ export function StatusBar({
        * and the white margin either side of them.
        */}
       <div
-        className="status-cell center mono"
+        className="status-cell status-char-cell center mono"
         title={
           brush.char === ""
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 8px)", ...textStyleVars(brush.style) }}
+        style={{ minWidth: "calc(2ch + 6px)", ...textStyleVars(brush.style) }}
       >
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>
