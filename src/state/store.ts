@@ -158,6 +158,7 @@ import {
   type StyleDef,
   TOOLS,
   type ToolId,
+  typesText,
   writesBrushChar,
 } from "@/state/types";
 
@@ -2337,12 +2338,30 @@ export class EditorStore {
     this.setHotkeySets(hotkeySets.filter((set) => set.id !== id));
   }
 
-  /** Type whatever a function key is bound to. Returns false when unbound. */
+  /**
+   * Use whatever a function key is bound to: typed in the Text tool, and
+   * loaded into the brush everywhere else. Returns false when unbound.
+   */
   pressHotkey(index: number): boolean {
     const binding = getBinding(this.activeHotkeySet(), index);
     if (binding === "") return false;
-    this.typeText(binding);
+    this.insertText(binding);
     return true;
+  }
+
+  /**
+   * Text from outside the keyboard's own keys -- a function key, the
+   * system character palette. The Text tool types it; any other tool
+   * takes its first character as the brush's, as a pick from the
+   * character panel would, since only the Text tool writes at the cursor.
+   */
+  insertText(text: string): void {
+    if (typesText(this.state.tool)) {
+      this.typeText(text);
+      return;
+    }
+    const g = firstGrapheme(text);
+    if (g !== "") this.chooseBrushChar(g);
   }
 
   // --------------------------------------------------------------- derived

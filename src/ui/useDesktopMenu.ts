@@ -12,6 +12,7 @@ import { serializePlateInSteps } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
+import { typesText } from "@/state/types";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
@@ -331,8 +332,9 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     },
     delete: () => {
       if (focusInTextEntry()) return;
-      if (store.getState().selection) store.deleteSelection();
-      else store.deleteAtCursor();
+      const { selection, tool } = store.getState();
+      if (selection) store.deleteSelection();
+      else if (typesText(tool)) store.deleteAtCursor();
     },
     selectAll: () => {
       if (!runFieldCommand("selectAll")) store.selectAll();

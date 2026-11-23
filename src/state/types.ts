@@ -229,6 +229,18 @@ export function writesBrushChar(tool: ToolId): boolean {
 }
 
 /**
+ * Whether what the keyboard sends is written at the cursor.
+ *
+ * Only in the Text tool. Everywhere else a character typed by accident
+ * would land wherever the cursor was last left, out of sight of the
+ * stroke being drawn, and the bare keys are free for the tool's own
+ * commands: X and D for the colours, the brackets for the nib.
+ */
+export function typesText(tool: ToolId): boolean {
+  return tool === "type";
+}
+
+/**
  * Whether a selection means anything to a tool, and so survives choosing
  * it.
  *

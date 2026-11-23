@@ -824,9 +824,10 @@ export function CanvasView(): React.ReactElement {
          * something anything can be inserted into, so picking an emoji did
          * nothing at all. This field is insertable-into: it takes the focus
          * the canvas would otherwise hold, and hands straight on to the
-         * plate whatever turns up in it. Every key the editor cares about is
-         * handled and prevented before it can reach here, so what is left is
-         * exactly the insertions.
+         * plate whatever turns up in it -- or, outside the Text tool, to the
+         * brush. Every key the editor cares about is handled and prevented
+         * before it can reach here, so what is left is exactly the
+         * insertions.
          */}
         <input
           ref={entryRef}
@@ -841,7 +842,7 @@ export function CanvasView(): React.ReactElement {
           onInput={(event) => {
             const text = event.currentTarget.value;
             event.currentTarget.value = "";
-            if (text !== "") store.typeText(text);
+            if (text !== "") store.insertText(text);
           }}
         />
       </div>

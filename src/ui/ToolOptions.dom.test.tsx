@@ -299,10 +299,10 @@ describe("ToolOptions", () => {
       store.setTool("brush");
       store.setBrushChar("#");
       store.setNibSize(3);
-      expect(sizeField()).toHaveAttribute("title", "5 by 3 cells");
+      expect(sizeField()).toHaveAttribute("title", "5 by 3 cells. Press [ or ] to step the size.");
 
       store.setBrushChar("漢");
-      expect(sizeField()).toHaveAttribute("title", "3 by 3 glyphs");
+      expect(sizeField()).toHaveAttribute("title", "3 by 3 glyphs. Press [ or ] to step the size.");
     });
 
     it("draws each shape as itself, and no two alike", () => {

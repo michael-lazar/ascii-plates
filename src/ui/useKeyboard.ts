@@ -1,18 +1,21 @@
 /**
  * Global key handling.
  *
- * Typing goes to the canvas whenever focus is not in a text field, so the
- * editor behaves like a terminal: click a cell and start typing. Shortcuts
- * are matched before that, and anything a text field should see is left
- * alone.
+ * In the Text tool, typing goes to the canvas whenever focus is not in a
+ * text field, so the editor behaves like a terminal: click a cell and
+ * start typing. Under every other tool nothing is written at the cursor,
+ * and a few bare keys are the tool's own: X and D swap and reset the
+ * colours, and the brackets step the nib. Shortcuts are matched before
+ * any of that, and anything a text field should see is left alone.
  */
 
 import { useEffect } from "react";
+import { COLOR_INHERIT } from "@/core/colors";
 import { hotkeyIndex } from "@/core/hotkeys";
 import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
-import { NUMBERED_TOOLS, STYLES, TOOLS } from "@/state/types";
+import { NUMBERED_TOOLS, STYLES, TOOLS, typesText, usesNib } from "@/state/types";
 import { isTextEntry } from "@/ui/dom";
 
 export interface KeyboardActions {
@@ -37,6 +40,28 @@ function isTypedCharacter(event: KeyboardEvent): boolean {
   // Named keys ("Enter", "ArrowLeft") are longer than one code unit; a typed
   // character is one code point, which may be a surrogate pair.
   return [...event.key].length === 1;
+}
+
+/**
+ * The bare keys a tool other than Text answers to, as they are in every
+ * paint program. Any other key means nothing outside the Text tool.
+ */
+function toolKey(store: EditorStore, key: string): void {
+  const state = store.getState();
+  if ((key === "[" || key === "]") && usesNib(state.tool, state.shapeStyle)) {
+    store.setNibSize(state.nib.size + (key === "[" ? -1 : 1));
+    return;
+  }
+  const letter = key.toLowerCase();
+  if (letter === "x") {
+    // Said, because the key cannot be greyed out the way the Colors
+    // panel's Swap is.
+    if (state.brush.bg === COLOR_INHERIT) {
+      store.setMessage("Cannot swap, because the foreground cannot be transparent");
+    } else store.swapBrushColors();
+    return;
+  }
+  if (letter === "d") store.resetBrushColors();
 }
 
 /** Which way each arrow key goes, in cells across and down. */
@@ -262,7 +287,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         }
       }
 
-      // Function keys type whatever the active set binds them to.
+      // Function keys type whatever the active set binds them to, or load
+      // it into the brush outside the Text tool.
       const hotkey = hotkeyIndex(event.key);
       if (hotkey >= 0) {
         event.preventDefault();
@@ -314,22 +340,24 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // This is the delete key, because on a Mac it is the one so
           // labelled: under the Spline tool it removes what is selected
           // there, and with cells selected it clears them, as Delete does.
-          // Otherwise it is still the key that erases a cell and steps back.
+          // Otherwise, in the Text tool, it is still the key that erases a
+          // cell and steps back.
           if (state.tool === "spline") removeFromSpline(store);
           else if (state.selection) store.deleteSelection();
-          else store.backspace();
+          else if (typesText(state.tool)) store.backspace();
           return;
 
         case "Delete":
           event.preventDefault();
           // Under the Spline tool this is about the spline in hand. Under
-          // every other tool it still clears cells.
+          // every other tool it clears the selection, and in the Text tool
+          // the cell at the cursor when nothing is selected.
           if (state.tool === "spline") {
             removeFromSpline(store);
             return;
           }
           if (state.selection) store.deleteSelection();
-          else store.deleteAtCursor();
+          else if (typesText(state.tool)) store.deleteAtCursor();
           return;
 
         case "ArrowLeft":
@@ -373,8 +401,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
       if (!isTypedCharacter(event)) return;
 
+      // Prevented either way, so the key does not go on to the canvas's
+      // entry field and arrive as an insertion.
       event.preventDefault();
-      store.typeGrapheme(event.key);
+      if (typesText(state.tool)) store.typeGrapheme(event.key);
+      else toolKey(store, event.key);
     };
 
     window.addEventListener("keydown", handler);

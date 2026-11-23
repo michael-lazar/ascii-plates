@@ -6,20 +6,26 @@ to run it, see the [README](../README.md).
 
 ## Drawing
 
-Click a cell and type. Arrow keys move the cursor; the character you last
-placed becomes the current one, so the brush is always loaded with it.
+With the Text tool, click a cell and type. Only the Text tool writes what
+you type; under every other tool a bare key writes nothing, and a few are
+that tool's own (see below). Arrow keys move the cursor; the character
+you last placed becomes the current one, so the brush is always loaded
+with it.
 Home and End go to the ends of the row, as `Cmd+Left` and `Cmd+Right` do
 on a Mac; `Cmd+Up` and `Cmd+Down` (`Ctrl+Home` and `Ctrl+End` elsewhere)
 go to the start of the first row and the end of the last. Tab and
 Shift+Tab step four columns. Backspace erases and steps back, or clears
-the selection when there is one.
+the selection when there is one; outside the Text tool it only clears a
+selection.
 
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
 tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
 rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
-no single-key shortcuts for tools or for the brush: a bare key is always
-a character.
+no single-key shortcuts for picking tools. Outside the Text tool, `X`
+swaps the brush colors and `D` resets them, and wherever the _Nib_ shows,
+`[` and `]` step its size; in the Text tool those keys are typed like any
+other.
 The painting tools outline the cell under the pointer and show the character
 they would leave there.
 
@@ -121,8 +127,8 @@ it with the art, both ways.
 
 **Nib** is what the brush, eraser, line and shape outlines draw with: a
 shape -- square, cross or circle -- and a size from 1 to 16. Type a size,
-or step it with the arrow keys or the wheel over the field; the tooltip
-says what it comes to.
+or step it with the arrow keys or the wheel over the field, or with `[`
+and `]` anywhere; the tooltip says what it comes to.
 
 Sizes are counted so that a nib looks as wide on screen as it is tall. A
 cell is about half as wide as it is high, so with a narrow character size
@@ -166,7 +172,8 @@ Lasso puts the cursor back where you clicked. To select a single cell,
 drag off it and back onto it before letting go.
 
 **Function keys** type whatever the active hotkey set binds them to — a
-single character or a whole run. Shift-click a key to bind it to the
+single character or a whole run. Outside the Text tool they load the
+brush with it instead, as a click in the character panel does. Shift-click a key to bind it to the
 current character, Alt-click to clear it. The list to the right of the
 keys switches sets, so a different cast of characters can sit under the
 keys for each scene. The built-in sets are always there, as the themes
@@ -302,9 +309,10 @@ ink. A cell painted in it follows Default wherever it goes, and exports
 to ANSI as the terminal's own color. Double-click Default (or press
 Alt+Down on it) to choose which of the sixteen it is. **Transparent**,
 under _Bg_ only, lets the layer below show through. The two chips at the
-top show the brush, with its colors named beside them; _Swap_
+top show the brush, with its colors named beside them; _Swap_ (`X`)
 exchanges them (not while the background is transparent, since a
-foreground cannot be) and _Reset_ goes back to Default on Transparent.
+foreground cannot be) and _Reset_ (`D`) goes back to Default on
+Transparent. The two letters work whenever the Text tool is not active.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
@@ -496,7 +504,8 @@ once for each window that has some. Window geometry is remembered, and
 the documents open when you quit are opened again at the next launch,
 unless _Reopen documents from last session_ is turned off in Settings.
 Edit ▸ Emoji & Symbols opens the system character palette, which is how
-most emoji get picked.
+most emoji get picked. In the Text tool what you pick is typed; under any
+other tool it loads the brush.
 
 Each document opens in its own window. File ▸ New opens a new window,
 and File ▸ Close Window (`Cmd+W`) closes one.

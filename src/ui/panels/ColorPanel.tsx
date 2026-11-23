@@ -262,7 +262,7 @@ export function ColorPanel(): React.ReactElement {
             title={
               brush.bg === COLOR_INHERIT
                 ? "Cannot swap, because the foreground cannot be transparent"
-                : "Swap foreground and background"
+                : "Swap foreground and background (X)"
             }
             onClick={() => {
               store.swapBrushColors();
@@ -273,7 +273,7 @@ export function ColorPanel(): React.ReactElement {
           <button
             type="button"
             disabled={brush.fg === COLOR_DEFAULT && brush.bg === COLOR_INHERIT}
-            title="Default on Transparent"
+            title="Default on Transparent (D)"
             onClick={() => {
               store.resetBrushColors();
             }}

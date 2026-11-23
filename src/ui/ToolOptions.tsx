@@ -616,7 +616,7 @@ export function ToolOptions(): React.ReactElement {
         <Caption id="nib-size-label">Size</Caption>
         <NumberField
           label="Nib size"
-          title={nibFootprint(liveNib, store.brushSpan())}
+          title={`${nibFootprint(liveNib, store.brushSpan())}. Press [ or ] to step the size.`}
           className="tool-options-number"
           min={MIN_NIB_SIZE}
           max={MAX_NIB_SIZE}

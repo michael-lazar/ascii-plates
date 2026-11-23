@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import {
   STYLE_BOLD,
   STYLE_ITALIC,
@@ -472,11 +473,117 @@ describe("useKeyboard", () => {
     });
   });
 
-  describe("keys that are only characters", () => {
-    it("types the brackets, X and D under a drawing tool, rather than acting on them", () => {
+  describe("outside the Text tool", () => {
+    it("writes nothing at the cursor", () => {
       const { store } = setup();
       drawAnywhere();
       store.setTool("brush");
+      store.setCursor(0, 0);
+
+      press("a");
+      press("#");
+      press(" ");
+
+      expect(layerCharAt(0, 0)).toBe("");
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 0 });
+    });
+
+    it("keeps a bare key from reaching the canvas's entry field", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      // fireEvent returns false when preventDefault was called.
+      expect(press("a")).toBe(false);
+    });
+
+    it("leaves Backspace and Delete alone when nothing is selected", () => {
+      const { store } = setup();
+      store.setCursor(1, 0);
+      store.typeText("AB");
+      store.setTool("brush");
+      store.setCursor(2, 0);
+
+      press("Backspace");
+      press("Delete");
+
+      expect(layerCharAt(1, 0)).toBe("A");
+      expect(layerCharAt(2, 0)).toBe("B");
+      expect(store.getState().cursor).toMatchObject({ x: 2, y: 0 });
+    });
+
+    it("loads a function key's binding into the brush instead of typing it", () => {
+      const { store } = setup();
+      store.setTool("line");
+      store.setCursor(0, 0);
+      const binding = HOTKEY_SETS[0]!.bindings[0]!;
+
+      press("F1");
+
+      expect(layerCharAt(0, 0)).toBe("");
+      expect(store.getState().brush.char).toBe(binding);
+      expect(store.getState().tool).toBe("line");
+    });
+
+    it("steps the nib size with the brackets", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("]");
+      press("]");
+      expect(store.getState().nib.size).toBe(3);
+
+      press("[");
+      expect(store.getState().nib.size).toBe(2);
+    });
+
+    it("stops the nib size at each end", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("[");
+      expect(store.getState().nib.size).toBe(1);
+
+      store.setNibSize(16);
+      press("]");
+      expect(store.getState().nib.size).toBe(16);
+    });
+
+    it("leaves the nib alone under a tool that has none", () => {
+      const { store } = setup();
+      store.setTool("fill");
+
+      press("]");
+
+      expect(store.getState().nib.size).toBe(1);
+    });
+
+    it("swaps the colours on X and resets them on D", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.set({ brush: { ...store.getState().brush, fg: 3, bg: 5 } });
+
+      press("x");
+      expect(store.getState().brush).toMatchObject({ fg: 5, bg: 3 });
+
+      press("d");
+      expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    });
+
+    it("says why X cannot swap onto a transparent foreground", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.resetBrushColors();
+
+      press("x");
+
+      expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+      expect(store.getState().message).toMatch(/Cannot swap/);
+    });
+  });
+
+  describe("in the Text tool", () => {
+    it("types the brackets, X and D rather than acting on them", () => {
+      const { store } = setup();
       store.set({ brush: { ...store.getState().brush, fg: 3, bg: 5 } });
       store.setCursor(0, 0);
 
@@ -484,7 +591,6 @@ describe("useKeyboard", () => {
       press("x");
       press("d");
 
-      // The nib is not stepped and the colours are neither swapped nor reset.
       expect(store.getState().nib.size).toBe(1);
       expect(store.getState().brush).toMatchObject({ fg: 3, bg: 5 });
       expect(layerCharAt(0, 0)).toBe("]");
@@ -535,18 +641,15 @@ describe("useKeyboard", () => {
       expect(layerCharAt(0, 0)).toBe("e");
     });
 
-    it("types a bare letter outside the Type tool rather than picking a tool", () => {
+    it("picks no tool with a bare letter", () => {
       const { store } = setup();
       store.setTool("brush");
-      store.setCursor(0, 0);
 
       // E was the Erase tool's letter, and H the Pan's.
       press("e");
       press("h");
 
       expect(store.getState().tool).toBe("brush");
-      expect(layerCharAt(0, 0)).toBe("e");
-      expect(layerCharAt(1, 0)).toBe("h");
     });
   });
 

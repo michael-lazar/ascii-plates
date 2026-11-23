@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Only the Text tool types.** Under every other tool a bare key wrote
+  at the text cursor, wherever it had last been left, out of sight of
+  the stroke in hand. Now nothing is written there outside the Text tool:
+  a bare key is dropped, Backspace and Delete only clear a selection, and
+  a function key, a hotkey bar click or a pick from the system character
+  palette loads the brush instead (`insertText`), as the character panel
+  does. That frees the bare keys for the tool in hand, so X and D swap and
+  reset the colours again, and `[` and `]` step the nib's size by one
+  wherever the Nib shows. Picking tools by letter stays gone. Double-click
+  in the character panel and the lookup still places a character at the
+  cursor under any tool, being a deliberate act rather than a keystroke.
+
 - **Fill's Reach drops its icons.** Touching and Layer are words again.
   The box-and-pointer drawings never sat with the rest of the options
   bar: edge to edge, flat, heavy in black, and told apart only by which
