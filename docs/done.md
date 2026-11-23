@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fill matches the whole cell, and shows its reach on hover.**
+  Explored in an artifact (_Fill Tool Options_). Fill had a _Match_
+  dropdown (whole cell, character, colors, foreground, background) beside
+  Affects, which looked like a second way of saying the same thing. It is
+  needed for some fills -- colouring inside a box must stop at the box's
+  characters while writing only the background -- but whole-cell matching
+  covers that, and the rest (recolour every `#`, a shaded blob as one
+  region) were judged fringe for ASCII art. They belong to a Select
+  Similar or magic wand, parked, since Fill already stays inside a
+  selection. Match went; _Reach_ (Touching or Layer) stayed. Hovering
+  with Fill now draws the cells a click would write and traces the
+  region's edge, as the painting tools trace their nib. The fill and the
+  preview both come from `planFill`, so they cannot disagree, and the
+  preview is cached on the revision so the marching ants do not redo a
+  layer-wide fill every step.
+
 - **The theme list got the hotkey set's design.** Planned in an artifact
   (_Theme Selector Plan_). The Theme row is the list and a three-dot
   button, and the row of Save…, Rename and Delete under it went. A

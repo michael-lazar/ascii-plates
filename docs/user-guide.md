@@ -148,12 +148,12 @@ stepping, or type the number. The Pan tool's _Reset_ fits the canvas to the wind
   and leave the character, and the Dropper's is called _Picks_, for which
   parts it picks up. At least one part is always on.
 - _Reach_ on the Fill tool is _Touching_, which keeps the fill to the
-  matching cells touching the one clicked, or _Layer_, which fills every
-  matching cell on the layer.
-  _Match_ says what counts as matching: the whole cell (the default), the
-  character, both colors, or just the foreground or the background. A
-  fill that matches on part of a cell keeps everything it is not changing,
-  so recoloring every red cell leaves each character as it was.
+  cells touching the one clicked that are identical to it, or _Layer_,
+  which fills every identical cell on the layer. Identical means the
+  character and both colors: a fill that only writes the background still
+  stops at a box's lines. With the Fill tool in hand, the cells a click
+  would fill are drawn as they would turn out and traced round, so a fill
+  that would leak through a gap shows it before you click.
 - _Paste_ on Stamp, Select and Lasso is the paste mode the Edit menu sets.
 
 Text and Select hand off to each other on intent: dragging with the Text
