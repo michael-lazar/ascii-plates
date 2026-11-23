@@ -169,7 +169,6 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
           shape: state.tool,
           from: corner,
           to: corner,
-          anchor: viewToCell(info.px, info.py, gridView(info.metrics, state.viewport)),
           square: info.shiftKey,
           aspect: cellAspect(info),
           erasing,

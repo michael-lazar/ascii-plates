@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { CROP_HANDLE_SIZE } from "@/core/crop";
 import { rectSelection } from "@/core/selection";
+import { shapeRect } from "@/core/shapes";
 import { textToGrid } from "@/core/transfer";
 import { canvasContexts } from "@/test/setup";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
@@ -712,7 +713,7 @@ describe("CanvasView", () => {
       expect(layerCharAt(1, 1)).toBe("");
     });
 
-    it("draws no outline round the shape, only its glyphs", () => {
+    it("outlines the box it is describing with the line tool's dashes", () => {
       const { store } = setup();
       store.setTool("box");
 
@@ -722,33 +723,82 @@ describe("CanvasView", () => {
       const dashed = calls().filter(
         (c) => c.name === "setLineDash" && Array.isArray(c.args[0]) && c.args[0].length > 0,
       );
-      expect(dashed).toEqual([]);
+      expect(dashed.length).toBeGreaterThan(0);
     });
 
-    // The anchor is the last rectangle stroked; the shape tools put no
-    // cursor outline under the pointer for it to be confused with. It is
-    // centred on the press itself, snapped to the pixel grid.
-    function anchorCentre(): { x: number; y: number } {
+    // The guide is the last rectangle stroked; the shape tools put no
+    // cursor outline under the pointer for it to be confused with. Its
+    // edges are snapped to the pixel grid, since a hairline drawn between
+    // two pixels covers neither.
+    function guide(): { left: number; top: number; right: number; bottom: number } {
       const [x, y, width, height] = calls()
         .filter((c) => c.name === "strokeRect")
         .at(-1)!.args as number[];
-      return { x: x! + width! / 2, y: y! + height! / 2 };
+      return { left: x!, top: y!, right: x! + width!, bottom: y! + height! };
     }
-    const pixel = (value: number) => Math.round(value) + 0.5;
+    const hairline = (value: number) => Math.round(value) + 0.5;
 
-    for (const tool of ["box", "ellipse"] as const) {
-      it(`anchors ${tool === "box" ? "a box" : "an ellipse"} exactly where it was pressed`, () => {
-        const { store } = setup();
-        store.setTool(tool);
+    it("dashes a box round the outside of its cells", () => {
+      const { store } = setup();
+      store.setTool("box");
 
-        // Off the middle of cell (5, 4), towards its top-left corner.
-        const press = { clientX: 5.2 * CELL_WIDTH, clientY: 4.3 * CELL_HEIGHT };
-        fireEvent.pointerDown(canvas(), { ...press, button: 0, pointerId: 1 });
-        fireEvent.pointerMove(canvas(), { ...at(9, 6), button: 0, pointerId: 1 });
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
 
-        expect(anchorCentre()).toEqual({ x: pixel(press.clientX), y: pixel(press.clientY) });
-      });
-    }
+      // Six cells by four, from the outer edge of (1, 1).
+      const { left, top, right, bottom } = guide();
+      expect(left).toBe(hairline(1 * CELL_WIDTH));
+      expect(top).toBe(hairline(1 * CELL_HEIGHT));
+      expect(right - left).toBe(Math.round(6 * CELL_WIDTH));
+      expect(bottom - top).toBe(Math.round(4 * CELL_HEIGHT));
+    });
+
+    it("dashes the box round an ellipse rather than tracing its curve", () => {
+      const { store } = setup();
+      store.setTool("ellipse");
+
+      // Centred on (8, 6), its curve passing through (12, 8).
+      fireEvent.pointerDown(canvas(), { ...at(8, 6), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(12, 8), button: 0, pointerId: 1 });
+
+      const box = shapeRect(
+        "ellipse",
+        { x: 8, y: 6 },
+        { x: 12, y: 8 },
+        false,
+        CELL_WIDTH / CELL_HEIGHT,
+      );
+      const { left, top, right, bottom } = guide();
+      expect(left).toBe(hairline(box.x * CELL_WIDTH));
+      expect(top).toBe(hairline(box.y * CELL_HEIGHT));
+      expect(right - left).toBe(Math.round(box.width * CELL_WIDTH));
+      expect(bottom - top).toBe(Math.round(box.height * CELL_HEIGHT));
+      // An outline is one rectangle; the curve is left to the glyphs.
+      expect(calls().filter((c) => c.name === "lineTo")).toEqual([]);
+    });
+
+    it("tags the shape with its size as it is dragged", () => {
+      const { store } = setup();
+      store.setTool("box");
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+      const texts = () => canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(texts()).toContain("6×4");
+
+      store.setTool("ellipse");
+      fireEvent.pointerUp(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+      fireEvent.pointerDown(canvas(), { ...at(8, 6), button: 0, pointerId: 2 });
+      fireEvent.pointerMove(canvas(), { ...at(12, 8), button: 0, pointerId: 2 });
+      const box = shapeRect(
+        "ellipse",
+        { x: 8, y: 6 },
+        { x: 12, y: 8 },
+        false,
+        CELL_WIDTH / CELL_HEIGHT,
+      );
+      expect(texts()).toContain(`${box.width}×${box.height}`);
+    });
 
     it("squares a shift-drag against the real shape of a cell", () => {
       const { store } = setup();

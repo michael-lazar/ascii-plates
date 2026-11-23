@@ -195,8 +195,6 @@ export const CHROME = {
   selection: "#000000",
   /** The ants alternate with this, so the outline reads on dark art too. */
   selectionAlt: "#ffffff",
-  /** The hollow square marking where a box or ellipse drag was pressed. */
-  anchor: "#000000",
   /** Wash marking the cells a gesture is about to write. */
   previewFill: "rgba(10, 124, 255, 0.16)",
   /**
@@ -241,6 +239,9 @@ export const CHROME = {
   splineIdle: "rgba(128, 128, 128, 0.7)",
   /** What a guide is drawn over, so a hairline reads on dark art too. */
   splineAlt: "#ffffff",
+  /** The tag giving a shape's size as it is dragged: light text on dark. */
+  sizeTag: "rgba(0, 0, 0, 0.75)",
+  sizeTagText: "#ffffff",
 } as const;
 
 export interface Canvas2D {
@@ -251,6 +252,7 @@ export interface Canvas2D {
   fillRect(x: number, y: number, w: number, h: number): void;
   strokeRect(x: number, y: number, w: number, h: number): void;
   fillText(text: string, x: number, y: number): void;
+  measureText(text: string): { width: number };
   beginPath(): void;
   closePath(): void;
   moveTo(x: number, y: number): void;

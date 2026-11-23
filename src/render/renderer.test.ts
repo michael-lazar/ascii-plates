@@ -91,6 +91,9 @@ class Recorder implements Canvas2D {
       mode: this.globalCompositeOperation,
     });
   }
+  measureText(text: string): { width: number } {
+    return { width: text.length * 6 };
+  }
   fillText(text: string, x: number, y: number): void {
     this.calls.push({ op: "fillText", args: [x, y], text, style: this.fillStyle, font: this.font });
   }

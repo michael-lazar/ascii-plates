@@ -62,6 +62,9 @@ class Recorder implements Canvas2D {
   }
   /** The font each glyph was set in, in order. */
   fonts: string[] = [];
+  measureText(text: string): { width: number } {
+    return { width: text.length * 6 };
+  }
   fillText(): void {
     this.glyphs++;
     this.fonts.push(this.font);
@@ -460,31 +463,6 @@ describe("drawDragGlyphs", () => {
     expect(adding.calls.some((c) => c.op === "strokeRect" || c.op === "stroke")).toBe(true);
   });
 
-  it("marks where a shape is anchored with a handle, not an outline", () => {
-    for (const shape of ["box", "ellipse"] as const) {
-      const ctx = new Recorder();
-      drawDragPreview(
-        ctx,
-        {
-          kind: "shape",
-          shape,
-          from: { x: 3, y: 2 },
-          to: { x: 8, y: 6 },
-          anchor: { x: 3.25, y: 2.75 },
-          square: false,
-          aspect: 0.5,
-          erasing: false,
-        },
-        inked(),
-      );
-      expect(ctx.calls.filter((c) => c.op === "stroke")).toEqual([]);
-      // The anchor is the last thing drawn, over the ghosted glyphs, and
-      // is an outline alone: nothing filled under it.
-      expect(ctx.calls.at(-1)).toEqual({ op: "strokeRect", style: CHROME.anchor, lineWidth: 1 });
-      expect(ctx.calls.at(-2)?.style).not.toBe(CHROME.anchor);
-    }
-  });
-
   it("draws the cells of a shape in flight", () => {
     const ctx = new Recorder();
     drawDragGlyphs(
@@ -494,7 +472,6 @@ describe("drawDragGlyphs", () => {
         shape: "box",
         from: { x: 1, y: 1 },
         to: { x: 4, y: 3 },
-        anchor: { x: 1.5, y: 1.5 },
         square: false,
         aspect: 1,
         erasing: false,

@@ -64,9 +64,10 @@ measures. The drag is not pinned to the canvas: carry it past the edge, or
 press outside it, and the shape keeps growing, which is how you get a
 gentle arc across the canvas — the inside of a circle much larger than
 it. Only the part that falls on the canvas is drawn. As you drag, the
-glyphs are ghosted where they will land, and a small hollow square marks
-exactly where you pressed: in the box's corner cell or the ellipse's middle
-one, which the shape stays pinned to.
+glyphs are ghosted where they will land, a dashed box runs round the
+outside of the cells the shape covers (round an ellipse too), and a tag on
+its top-left corner gives the size in cells, such as 5×7, so the
+proportions can be judged while dragging.
 
 **Stamp** puts whatever was last copied down at the cell you click, as many
 times as you like, following the paste mode. The block is ghosted under the

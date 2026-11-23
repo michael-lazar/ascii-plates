@@ -6,13 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Box and ellipse drags show an anchor instead of a dashed outline.**
-  The outline drew the shape a second time over its own ghosted glyphs.
-  What the glyphs do not say is which cell the shape is pinned to, so a
-  hollow black square the size of a spline's control point now marks the
-  exact spot pressed, in a box's corner cell or an ellipse's middle one.
-  It is kept in fractional cells so it stays on the art through a zoom. The line tool keeps its dashed run,
-  which shows the true path of a shallow line where the glyphs are sparse.
+- **Box and ellipse drags are framed and tagged with their size.** The
+  dashed guide ran through the middles of the cells, tracing an ellipse's
+  curve, which the ghosted glyphs already show. It now runs round the
+  outside of the cells for both shapes, the box the shape fills, and a
+  dark tag on its top-left corner reads the size in cells ("5×7"), so the
+  proportions can be judged mid-drag. The tag sits above the box, or just
+  inside its top edge when there is no room above. An anchor handle on
+  the pressed cell was tried in place of the guide and dropped.
 
 - **The footer's character box is as wide as the character.** The brush's
   background behind the current character covers one column for a narrow

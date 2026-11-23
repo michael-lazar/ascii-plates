@@ -250,6 +250,42 @@ function strokeCellRect(
   );
 }
 
+/** The size tag's face: small, and in the chrome's sans rather than the plate's font. */
+const SIZE_TAG_FONT = "11px system-ui, 'Segoe UI', Tahoma, sans-serif";
+/** Room round the size tag's text, and its height, in pixels. */
+const SIZE_TAG_PAD = 3;
+const SIZE_TAG_HEIGHT = 15;
+
+/**
+ * A shape's size, "5×7", tagged on its top-left corner as it is dragged.
+ *
+ * Sat just above the box, where it covers nothing the shape is made of,
+ * and tucked inside the top edge instead when the box runs too close to
+ * the top of the view for it to fit. Drawn at a fixed pixel size: it is
+ * chrome, and chrome does not zoom with the artwork.
+ */
+function drawSizeTag(
+  ctx: Canvas2D,
+  rect: { x: number; y: number; width: number; height: number },
+  metrics: CellMetrics,
+  viewport: Viewport,
+): void {
+  const text = `${rect.width}×${rect.height}`;
+  const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
+  ctx.font = SIZE_TAG_FONT;
+  const width = Math.ceil(ctx.measureText(text).width) + SIZE_TAG_PAD * 2;
+  const left = Math.round(origin.x);
+  const above = Math.round(origin.y) - SIZE_TAG_HEIGHT - 1;
+  const top = above >= 0 ? above : Math.round(origin.y) + 2;
+
+  ctx.fillStyle = CHROME.sizeTag;
+  ctx.fillRect(left, top, width, SIZE_TAG_HEIGHT);
+  ctx.fillStyle = CHROME.sizeTagText;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, left + SIZE_TAG_PAD, top + SIZE_TAG_HEIGHT / 2);
+}
+
 /**
  * The cell the active layer holds at a place, which is what the paste
  * modes are asked about.
@@ -608,6 +644,7 @@ export function drawDragPreview(
     }
 
     case "shape": {
+      const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
       const points = dragCells(drag, context)!;
 
       if (drag.erasing) {
@@ -621,11 +658,22 @@ export function drawDragPreview(
         drawRunGlyphs(ctx, points, context);
       }
 
-      // A hollow square where the press landed -- in a box's corner cell,
-      // an ellipse's middle one -- so it is plain what the shape is pinned
-      // to. The glyphs already say where it runs; an outline over them was
-      // a second drawing of the same shape.
-      drawAnchor(ctx, cellToView(drag.anchor, gridView(metrics, viewport)));
+      // The box the shape fills, dashed round the outside of its cells --
+      // for an ellipse too, whose own curve the glyphs already trace. It
+      // says how far the shape reaches, which the glyphs of an outline or
+      // an ellipse's rounded corners leave to be guessed.
+      ctx.setLineDash([3, 3]);
+      inverted(ctx, () => {
+        strokeCellRect(
+          ctx,
+          { x: rect.x, y: rect.y },
+          { x: rect.x + rect.width - 1, y: rect.y + rect.height - 1 },
+          metrics,
+          viewport,
+        );
+      });
+      ctx.setLineDash([]);
+      drawSizeTag(ctx, rect, metrics, viewport);
       break;
     }
 
@@ -930,54 +978,25 @@ function drawSplinePoints(
   ctx.lineWidth = 1;
   spline.points.forEach((point, index) => {
     const at = cellToView(point, view);
+    const centreX = Math.round(at.x) + 0.5;
+    const centreY = Math.round(at.y) + 0.5;
     // The handle under the pointer grows and fills, which is the whole of
     // what says it can be taken hold of. A handle is a small target, and
     // one that answers before it is pressed is a much larger one.
     const lit = index === hovered;
     const size = lit ? SPLINE_POINT_SIZE + 3 : SPLINE_POINT_SIZE;
     const half = size / 2;
-    drawHandle(ctx, at, { size, filled: active || lit });
+
+    ctx.fillStyle = active || lit ? CHROME.spline : CHROME.splineAlt;
+    ctx.strokeStyle = CHROME.spline;
+    ctx.fillRect(centreX - half, centreY - half, size, size);
+    ctx.strokeRect(centreX - half, centreY - half, size, size);
 
     // The one in hand gets a ring, which is the only mark here that says
     // "this is the thing the keyboard and the options bar are about".
     if (index === held) {
-      const centreX = Math.round(at.x) + 0.5;
-      const centreY = Math.round(at.y) + 0.5;
       ctx.strokeStyle = CHROME.splineAlt;
       ctx.strokeRect(centreX - half - 2, centreY - half - 2, size + 4, size + 4);
     }
   });
-}
-
-/**
- * A spline's control point, centred on a pixel. Snapped to the pixel grid
- * so its one pixel outline is crisp, and filled solid when it is the one
- * in play.
- */
-function drawHandle(
-  ctx: Canvas2D,
-  at: Point,
-  { size, filled }: { size: number; filled: boolean },
-): void {
-  const centreX = Math.round(at.x) + 0.5;
-  const centreY = Math.round(at.y) + 0.5;
-  const half = size / 2;
-  ctx.lineWidth = 1;
-  ctx.fillStyle = filled ? CHROME.spline : CHROME.splineAlt;
-  ctx.strokeStyle = CHROME.spline;
-  ctx.fillRect(centreX - half, centreY - half, size, size);
-  ctx.strokeRect(centreX - half, centreY - half, size, size);
-}
-
-/**
- * Where a shape drag was pressed: a black outline, hollow so the glyph
- * under it still shows, the size of a spline's control point.
- */
-function drawAnchor(ctx: Canvas2D, at: Point): void {
-  const centreX = Math.round(at.x) + 0.5;
-  const centreY = Math.round(at.y) + 0.5;
-  const half = SPLINE_POINT_SIZE / 2;
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = CHROME.anchor;
-  ctx.strokeRect(centreX - half, centreY - half, SPLINE_POINT_SIZE, SPLINE_POINT_SIZE);
 }
