@@ -238,6 +238,9 @@ function patchCells(size: number): PatchCells {
 export class Transaction {
   private readonly plate: Plate;
   private readonly layers = new Map<LayerId, Remembered>();
+  /** Every row written to, and those written to since `takeRows` last asked. */
+  private readonly rows = new Set<number>();
+  private fresh = new Set<number>();
 
   constructor(plate: Plate) {
     this.plate = plate;
@@ -285,7 +288,27 @@ export class Transaction {
       this.layers.set(layerId, remembered);
     }
     for (let dx = -1; dx <= 2; dx++) this.remember(remembered, x + dx, y);
+    if (y >= 0 && y < grid.height) {
+      this.rows.add(y);
+      this.fresh.add(y);
+    }
     return setCell(grid, x, y, cell);
+  }
+
+  /**
+   * The rows written to since this was last asked, so whoever shows the
+   * plate can flatten only those again. A write never reaches past its
+   * own row.
+   */
+  takeRows(): Set<number> {
+    const rows = this.fresh;
+    this.fresh = new Set();
+    return rows;
+  }
+
+  /** Every row the transaction has written to. */
+  get writtenRows(): ReadonlySet<number> {
+    return this.rows;
   }
 
   /** True when nothing has been written yet. */

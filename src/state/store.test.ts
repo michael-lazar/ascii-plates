@@ -7,6 +7,7 @@ import {
   activeLayer,
   BUILT_IN_DEFAULTS,
   cloneDefaults,
+  compositePlate,
   createPlate,
   MAX_SWATCHES,
   plateTheme,
@@ -242,7 +243,7 @@ describe("the composited plate", () => {
     expect(store.composited()).toBe(first);
 
     store.typeGrapheme("x");
-    expect(store.composited()).not.toBe(first);
+    expect(getCell(store.composited(), 0, 0).char).toBe("x");
   });
 
   it("is not carried from one document into the next", () => {
@@ -255,6 +256,40 @@ describe("the composited plate", () => {
     store.newDocument(8, 4);
     expect(store.composited()).not.toBe(before);
     expect(getCell(store.composited(), 0, 0).char).toBe(EMPTY);
+  });
+
+  it("comes out as a whole composite would, however strokes patch it", () => {
+    // Wide glyphs, a second layer, and a frame that masks the art are the
+    // cases where one cell's composite depends on its neighbours.
+    const store = setup(14, 8);
+    store.setBorderStyle("single");
+    store.setFrameEnabled(true);
+    store.setFrameMasked(true);
+    store.addLayer();
+    let seed = 7;
+    const rnd = (n: number) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed % n;
+    };
+    const glyphs = ["a", "#", "漢", "🙂", "", "b"];
+    const layers = () => store.getState().plate.layers;
+
+    for (let stroke = 0; stroke < 40; stroke++) {
+      const tx = store.beginStroke();
+      const layerId = layers()[rnd(layers().length)]!.id;
+      for (let step = 0; step < 4; step++) {
+        tx.setCell(layerId, rnd(14), rnd(8), {
+          char: glyphs[rnd(glyphs.length)]!,
+          fg: rnd(16),
+          bg: rnd(3) === 0 ? COLOR_INHERIT : rnd(16),
+        });
+        store.strokeWrote();
+        expect(store.composited()).toEqual(compositePlate(store.getState().plate));
+      }
+      if (rnd(4) === 0) store.cancelStroke();
+      else store.endStroke("Pencil");
+      expect(store.composited()).toEqual(compositePlate(store.getState().plate));
+    }
   });
 
   it("knows whether it blinks, and learns again when it changes", () => {

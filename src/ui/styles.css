@@ -1701,11 +1701,11 @@ legend {
   align-items: center;
   justify-content: center;
   /*
-   * A margin of white either side, outside the columns, so a glyph that
-   * fills its cell does not run into the bar's grey.
+   * A margin of the brush's background either side, outside the columns,
+   * so a glyph that fills its cell does not run into the bar's grey.
    */
   box-sizing: content-box;
-  border-inline: 3px solid var(--field);
+  padding-inline: 3px;
 }
 
 /* The field and its margin are all the cell holds, so it needs little padding. */

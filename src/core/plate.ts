@@ -26,7 +26,15 @@ import {
   type DefaultColors,
   type Theme,
 } from "@/core/colors";
-import { cellIndex, createGrid, type Grid, setCell, WIDE_CONT } from "@/core/grid";
+import {
+  cellIndex,
+  createGrid,
+  EMPTY,
+  type Grid,
+  STYLE_NONE,
+  setCell,
+  WIDE_CONT,
+} from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import type { ReferenceImage } from "@/core/reference";
 import { cloneSpline, type Spline } from "@/core/spline";
@@ -525,6 +533,30 @@ function frameTest(plate: Plate): (x: number, y: number) => boolean {
  */
 export function compositePlate(plate: Plate): Grid {
   const out = createGrid(plate.width, plate.height);
+  const compositor = plateCompositor(plate);
+  for (let y = 0; y < plate.height; y++) compositor.row(out, y);
+  return out;
+}
+
+/**
+ * Flattens a plate a row at a time, with everything that is the same for
+ * every row -- the frame's marks above all, which take a whole grid to
+ * draw -- worked out once.
+ *
+ * A row of the flattened plate depends on that row of each layer and on
+ * nothing else: a wide glyph and the frame's half-glyph rule reach a
+ * column either side, never another row. So a row can be done again on
+ * its own after a stroke writes to it, and comes out exactly as a whole
+ * new composite would have it. That holds only while the plate is the
+ * same one -- the same layers, frame, text and switches -- which is for
+ * the caller to know.
+ */
+export interface PlateCompositor {
+  /** Flatten row `y` into `out`, a grid the size of the plate, over whatever it held. */
+  row(out: Grid, y: number): void;
+}
+
+export function plateCompositor(plate: Plate): PlateCompositor {
   const defaults = {
     fg: COLOR_DEFAULT,
     bg: plate.backgroundVisible ? COLOR_DEFAULT : COLOR_INHERIT,
@@ -542,23 +574,32 @@ export function compositePlate(plate: Plate): Grid {
     );
   };
 
-  // setCell keeps double-width footprints intact.
-  for (let y = 0; y < plate.height; y++) {
-    for (let x = 0; x < plate.width; x++) {
-      const cell =
-        masked && onFrame(x, y)
-          ? compositeCell([frame], x, y, defaults)
-          : compositeCell(stack, x, y, defaults, masked ? hidesGlyph : undefined);
-      if (cell.char === WIDE_CONT) continue; // written by its anchor
-      setCell(out, x, y, cell);
-    }
-  }
+  return {
+    row(out, y) {
+      const start = y * out.width;
+      const end = start + out.width;
+      // As a fresh grid has it, so the row comes out as it would in one.
+      out.chars.fill(EMPTY, start, end);
+      out.fg.fill(COLOR_INHERIT, start, end);
+      out.bg.fill(COLOR_INHERIT, start, end);
+      out.style.fill(STYLE_NONE, start, end);
 
-  // Everything composited above is concrete already; this catches the
-  // cells a wide glyph clipped by the right edge left untouched.
-  for (let i = 0; i < out.chars.length; i++) {
-    if (out.fg[i] === COLOR_INHERIT) out.fg[i] = defaults.fg;
-    if (out.bg[i] === COLOR_INHERIT) out.bg[i] = defaults.bg;
-  }
-  return out;
+      // setCell keeps double-width footprints intact.
+      for (let x = 0; x < plate.width; x++) {
+        const cell =
+          masked && onFrame(x, y)
+            ? compositeCell([frame], x, y, defaults)
+            : compositeCell(stack, x, y, defaults, masked ? hidesGlyph : undefined);
+        if (cell.char === WIDE_CONT) continue; // written by its anchor
+        setCell(out, x, y, cell);
+      }
+
+      // Everything composited above is concrete already; this catches the
+      // cells a wide glyph clipped by the right edge left untouched.
+      for (let i = start; i < end; i++) {
+        if (out.fg[i] === COLOR_INHERIT) out.fg[i] = defaults.fg;
+        if (out.bg[i] === COLOR_INHERIT) out.bg[i] = defaults.bg;
+      }
+    },
+  };
 }

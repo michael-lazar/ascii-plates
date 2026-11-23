@@ -25,6 +25,7 @@ import {
   type CellStyle,
   cellWidth,
   cloneGrid,
+  createGrid,
   type Grid,
   getCell,
   gridHasStyle,
@@ -78,13 +79,14 @@ import {
   activeLayer,
   BACKGROUND_LAYER_ID,
   cloneDefaults,
-  compositePlate,
   findLayer,
   MAX_SWATCHES,
   MAX_WIDTH,
   maxHeightFor,
   type Plate,
+  type PlateCompositor,
   plateBorderRect,
+  plateCompositor,
   plateFromDefaults,
   withTheme,
 } from "@/core/plate";
@@ -395,7 +397,9 @@ export class EditorStore {
   /** Commit a transaction, bumping the revision when it changed anything. */
   commit(tx: Transaction, label: string): boolean {
     if (!commit(this.state.history, tx, label)) return false;
-    this.touch();
+    this.state = { ...this.state, revision: this.state.revision + 1, dirty: true };
+    this.damaged(tx.takeRows());
+    this.emit();
     return true;
   }
 
@@ -516,6 +520,7 @@ export class EditorStore {
    */
   strokeWrote(patch: Partial<EditorState> = {}): void {
     this.state = { ...this.state, ...patch, revision: this.state.revision + 1 };
+    if (this.pending) this.damaged(this.pending.takeRows());
     this.emit();
   }
 
@@ -533,7 +538,9 @@ export class EditorStore {
     if (this.state.floating) this.set({ floating: null });
     if (!tx || tx.isEmpty) return;
     tx.revert();
-    this.touch();
+    this.state = { ...this.state, revision: this.state.revision + 1, dirty: true };
+    this.damaged(tx.writtenRows);
+    this.emit();
   }
 
   /**
@@ -2343,20 +2350,67 @@ export class EditorStore {
    * Keyed on the plate and the revision together. The revision alone would
    * not do: a fresh document starts back at nought, and would be handed
    * the last one's cells.
+   *
+   * A stroke changes a few rows of one layer, so between its steps only
+   * those rows are flattened again, in place. That is safe only when every
+   * revision since the last composite was such a write -- see `damaged` --
+   * and the plate is the same object, so its layers, frame and switches
+   * are as they were. Anything else builds the whole plate again.
    */
   private composite: {
     plate: Plate;
     revision: number;
     grid: Grid;
+    compositor: PlateCompositor;
     blink: boolean | null;
   } | null = null;
+
+  /**
+   * The rows written to in place since the composite was last brought up
+   * to date, and the run of revisions they account for: every revision
+   * after `since` up to `through` was nothing but those writes.
+   */
+  private damage: { since: number; through: number; rows: Set<number> } | null = null;
+
+  /**
+   * Note that the revision just bumped was cell writes to these rows and
+   * nothing else. A bump that does not say so breaks the run, and the
+   * next composite is a whole one.
+   */
+  private damaged(rows: Iterable<number>): void {
+    const { revision } = this.state;
+    const run = this.damage;
+    if (run && run.through === revision - 1) {
+      for (const y of rows) run.rows.add(y);
+      run.through = revision;
+    } else {
+      this.damage = { since: revision - 1, through: revision, rows: new Set(rows) };
+    }
+  }
 
   composited(): Grid {
     const { plate, revision } = this.state;
     const cached = this.composite;
-    if (cached && cached.plate === plate && cached.revision === revision) return cached.grid;
-    const grid = compositePlate(plate);
-    this.composite = { plate, revision, grid, blink: null };
+    if (cached && cached.plate === plate) {
+      if (cached.revision === revision) return cached.grid;
+      const run = this.damage;
+      if (run && run.since <= cached.revision && run.through === revision) {
+        for (const y of run.rows) {
+          if (y >= 0 && y < cached.grid.height) cached.compositor.row(cached.grid, y);
+        }
+        cached.revision = revision;
+        // A blink found anywhere may be the one just painted out; one
+        // not found anywhere can only have come in on these rows.
+        cached.blink = cached.blink === false ? rowsBlink(cached.grid, run.rows) : null;
+        this.damage = null;
+        return cached.grid;
+      }
+    }
+    const compositor = plateCompositor(plate);
+    const grid = createGrid(plate.width, plate.height);
+    for (let y = 0; y < plate.height; y++) compositor.row(grid, y);
+    this.composite = { plate, revision, grid, compositor, blink: null };
+    this.damage = null;
     return grid;
   }
 
@@ -2374,6 +2428,17 @@ export class EditorStore {
   borderRect(): Rect | null {
     return plateBorderRect(this.state.plate);
   }
+}
+
+/** Whether any cell on these rows blinks. */
+function rowsBlink(grid: Grid, rows: Iterable<number>): boolean {
+  for (const y of rows) {
+    if (y < 0 || y >= grid.height) continue;
+    for (let i = y * grid.width; i < (y + 1) * grid.width; i++) {
+      if ((grid.style[i]! & STYLE_BLINK) !== 0) return true;
+    }
+  }
+  return false;
 }
 
 /** localStorage where it exists and is reachable, else nothing. */
