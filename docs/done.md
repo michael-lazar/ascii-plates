@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Undo shares layers instead of copying the plate.** A layer step --
+  add, duplicate, delete, reorder, merge, resize, crop, a stencil -- kept
+  two full copies of the plate, so adding a layer to a five-layer
+  1000 × 1000 plate kept 194 MB. It now keeps the plate before and after
+  with the layers it left alone shared, so adding a layer keeps only the
+  new one, and a resize keeps the old layers, which undo needs anyway. It
+  holds because a layer object is never changed once made, except for its
+  cells, and those only through a transaction whose patches are undone
+  first. Merge Down was the one step that wrote into a layer, and now
+  merges into a copy. Cell edits are kept per layer in parallel typed
+  arrays rather than an object and a string key a cell: a full fill at
+  1000 × 1000 takes 1.0 s and 106 MB, down from 2.3 s and 295 MB. The
+  history is still capped by step count, not by bytes.
+
 - **Large canvases: the quick fixes, and a cap of a million cells.** A
   performance study (branch `perf-testing`) found that at 1000 × 5000 a
   brush step took over a second, and a dense plate could not be saved.

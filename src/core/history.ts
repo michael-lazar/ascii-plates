@@ -3,27 +3,49 @@
  *
  * Ordinary edits record per-cell before/after patches, which stay small no
  * matter how large the canvas is. Structural changes -- resize, crop, layer
- * add/remove -- snapshot the whole plate instead, because they rewrite every
- * grid anyway and they are rare enough that the cost does not matter.
+ * add/remove -- keep the plate as it was and as it became, sharing every
+ * layer the step left alone. Adding a layer keeps nothing but the new one;
+ * a resize keeps the old layers, which is what it takes to put them back.
+ *
+ * The sharing holds because a layer object is never changed once made,
+ * except for the cells of its grid, and those only through a transaction:
+ * by the time undo reaches a structural step, the patches after it have
+ * put every shared grid back as it was then.
  */
 
 import type { ColorRef } from "@/core/colors";
 import type { Cell, Grid } from "@/core/grid";
-import { cellIndex, getCell, STYLE_NONE, setCell, styleOf } from "@/core/grid";
+import { setCell } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
 import { translateReference } from "@/core/reference";
 import { cloneSplines, type Spline } from "@/core/spline";
 
-export interface CellPatch {
+/** Cells in parallel arrays, laid out as a grid keeps them. */
+export interface PatchCells {
+  chars: string[];
+  fg: Int32Array;
+  bg: Int32Array;
+  style: Uint8Array;
+}
+
+/**
+ * The cells one step changed on one layer, before and after.
+ *
+ * Arrays rather than an object a cell: a fill across a large plate
+ * changes a million cells, and an object for each, twice, was most of the
+ * memory and most of the time the fill took.
+ */
+export interface LayerPatch {
   layerId: LayerId;
-  index: number;
-  before: Cell;
-  after: Cell;
+  /** Where each changed cell is in the grid, ascending. */
+  indices: Uint32Array;
+  before: PatchCells;
+  after: PatchCells;
 }
 
 export type HistoryEntry =
-  | { kind: "cells"; label: string; patches: CellPatch[] }
+  | { kind: "cells"; label: string; patches: LayerPatch[] }
   | {
       kind: "snapshot";
       label: string;
@@ -186,8 +208,25 @@ export function pushEntry(history: History, entry: HistoryEntry): void {
   history.position = history.entries.length;
 }
 
-function cellsEqual(a: Cell, b: Cell): boolean {
-  return a.char === b.char && a.fg === b.fg && a.bg === b.bg && styleOf(a) === styleOf(b);
+/** The cells a transaction has touched on one layer, as they were. */
+interface Remembered {
+  layerId: LayerId;
+  grid: Grid;
+  seen: Set<number>;
+  indices: number[];
+  chars: string[];
+  fg: number[];
+  bg: number[];
+  style: number[];
+}
+
+function patchCells(size: number): PatchCells {
+  return {
+    chars: new Array<string>(size),
+    fg: new Int32Array(size),
+    bg: new Int32Array(size),
+    style: new Uint8Array(size),
+  };
 }
 
 /**
@@ -198,8 +237,7 @@ function cellsEqual(a: Cell, b: Cell): boolean {
  */
 export class Transaction {
   private readonly plate: Plate;
-  private readonly before = new Map<string, Cell>();
-  private readonly layers = new Map<string, { layerId: LayerId; grid: Grid; index: number }>();
+  private readonly layers = new Map<LayerId, Remembered>();
 
   constructor(plate: Plate) {
     this.plate = plate;
@@ -209,13 +247,17 @@ export class Transaction {
    * Record the current state of a cell before it changes.
    * Repeated calls keep the earliest value, which is what undo needs.
    */
-  private remember(layerId: LayerId, grid: Grid, x: number, y: number): void {
+  private remember(layer: Remembered, x: number, y: number): void {
+    const { grid } = layer;
     if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return;
-    const index = cellIndex(grid, x, y);
-    const key = `${layerId}:${index}`;
-    if (this.before.has(key)) return;
-    this.before.set(key, getCell(grid, x, y));
-    this.layers.set(key, { layerId, grid, index });
+    const index = y * grid.width + x;
+    if (layer.seen.has(index)) return;
+    layer.seen.add(index);
+    layer.indices.push(index);
+    layer.chars.push(grid.chars[index]!);
+    layer.fg.push(grid.fg[index]!);
+    layer.bg.push(grid.bg[index]!);
+    layer.style.push(grid.style[index]!);
   }
 
   /**
@@ -228,13 +270,28 @@ export class Transaction {
     const layer = findLayer(this.plate, layerId);
     if (!layer || layer.locked) return false;
     const grid = layer.grid;
-    for (let dx = -1; dx <= 2; dx++) this.remember(layerId, grid, x + dx, y);
+    let remembered = this.layers.get(layerId);
+    if (!remembered) {
+      remembered = {
+        layerId,
+        grid,
+        seen: new Set(),
+        indices: [],
+        chars: [],
+        fg: [],
+        bg: [],
+        style: [],
+      };
+      this.layers.set(layerId, remembered);
+    }
+    for (let dx = -1; dx <= 2; dx++) this.remember(remembered, x + dx, y);
     return setCell(grid, x, y, cell);
   }
 
   /** True when nothing has been written yet. */
   get isEmpty(): boolean {
-    return this.before.size === 0;
+    for (const layer of this.layers.values()) if (layer.indices.length > 0) return false;
+    return true;
   }
 
   /**
@@ -244,32 +301,57 @@ export class Transaction {
    * means undoing it by hand -- there is no commit to decline.
    */
   revert(): void {
-    for (const [key, before] of this.before) {
-      const ref = this.layers.get(key)!;
-      ref.grid.chars[ref.index] = before.char;
-      ref.grid.fg[ref.index] = before.fg;
-      ref.grid.bg[ref.index] = before.bg;
-      ref.grid.style[ref.index] = styleOf(before);
+    for (const layer of this.layers.values()) {
+      const { grid } = layer;
+      for (let i = 0; i < layer.indices.length; i++) {
+        const index = layer.indices[i]!;
+        grid.chars[index] = layer.chars[i]!;
+        grid.fg[index] = layer.fg[i]!;
+        grid.bg[index] = layer.bg[i]!;
+        grid.style[index] = layer.style[i]!;
+      }
     }
-    this.before.clear();
     this.layers.clear();
   }
 
   /** Collect the net changes; cells that ended up identical are dropped. */
-  patches(): CellPatch[] {
-    const out: CellPatch[] = [];
-    for (const [key, before] of this.before) {
-      const ref = this.layers.get(key)!;
-      const style = ref.grid.style[ref.index]!;
-      const after: Cell = {
-        char: ref.grid.chars[ref.index]!,
-        fg: ref.grid.fg[ref.index]!,
-        bg: ref.grid.bg[ref.index]!,
-        ...(style === STYLE_NONE ? {} : { style }),
-      };
-      if (!cellsEqual(before, after)) {
-        out.push({ layerId: ref.layerId, index: ref.index, before, after });
+  patches(): LayerPatch[] {
+    const out: LayerPatch[] = [];
+    for (const layer of this.layers.values()) {
+      const { grid } = layer;
+      const changed: number[] = [];
+      for (let i = 0; i < layer.indices.length; i++) {
+        const index = layer.indices[i]!;
+        if (
+          grid.chars[index] !== layer.chars[i] ||
+          grid.fg[index] !== layer.fg[i] ||
+          grid.bg[index] !== layer.bg[i] ||
+          grid.style[index] !== layer.style[i]
+        ) {
+          changed.push(i);
+        }
       }
+      if (changed.length === 0) continue;
+      // In grid order, so a patch reads the way the grid is laid out.
+      changed.sort((a, b) => layer.indices[a]! - layer.indices[b]!);
+
+      const indices = new Uint32Array(changed.length);
+      const before = patchCells(changed.length);
+      const after = patchCells(changed.length);
+      for (let k = 0; k < changed.length; k++) {
+        const i = changed[k]!;
+        const index = layer.indices[i]!;
+        indices[k] = index;
+        before.chars[k] = layer.chars[i]!;
+        before.fg[k] = layer.fg[i]!;
+        before.bg[k] = layer.bg[i]!;
+        before.style[k] = layer.style[i]!;
+        after.chars[k] = grid.chars[index]!;
+        after.fg[k] = grid.fg[index]!;
+        after.bg[k] = grid.bg[index]!;
+        after.style[k] = grid.style[index]!;
+      }
+      out.push({ layerId: layer.layerId, indices, before, after });
     }
     return out;
   }
@@ -287,8 +369,20 @@ export function commit(history: History, tx: Transaction, label: string): boolea
 }
 
 /**
- * Record a structural change by snapshotting the plate around it.
- * `mutate` edits a clone in place; that clone becomes the new plate.
+ * A copy of the plate that shares its layers: the list is its own, and so
+ * is everything else on the plate, but each layer is the same object.
+ */
+function shareLayers(plate: Plate): Plate {
+  return { ...clonePlate({ ...plate, layers: [] }), layers: plate.layers.slice() };
+}
+
+/**
+ * Record a structural change, keeping the plate before and after it.
+ *
+ * `mutate` edits a draft whose layers are shared with the plate, so it may
+ * add, drop, reorder or replace layers, but must never write into one: a
+ * layer it changes is replaced with a new one, and the old one is what
+ * undo puts back.
  */
 export function commitSnapshot(
   history: History,
@@ -297,14 +391,14 @@ export function commitSnapshot(
   mutate: (draft: Plate) => void,
   shift?: { x: number; y: number },
 ): Plate {
-  const before = clonePlate(plate);
-  const after = clonePlate(plate);
+  const before = shareLayers(plate);
+  const after = shareLayers(plate);
   mutate(after);
   pushEntry(history, {
     kind: "snapshot",
     label,
     before,
-    after: clonePlate(after),
+    after: shareLayers(after),
     ...(shift ? { shift } : {}),
   });
   return after;
@@ -321,7 +415,7 @@ export function commitSnapshot(
  * undoing the crop has to move it back.
  */
 function restoreSnapshot(saved: Plate, current: Plate, dx: number, dy: number): Plate {
-  const plate = clonePlate(saved);
+  const plate = shareLayers(saved);
   // The swatches are kept as they are too, for the same reason.
   plate.swatches = current.swatches;
   const ref = current.reference;
@@ -367,20 +461,23 @@ function sameSplines(a: readonly Spline[], b: readonly Spline[]): boolean {
 
 function applyPatches(
   plate: Plate,
-  patches: readonly CellPatch[],
+  patches: readonly LayerPatch[],
   direction: "before" | "after",
 ): void {
   for (const patch of patches) {
     const layer = findLayer(plate, patch.layerId);
     if (!layer) continue;
-    const cell = patch[direction];
+    const cells = patch[direction];
     const grid = layer.grid;
-    // Write the raw cell back rather than going through setCell: the patch
-    // list already describes every cell the original write disturbed.
-    grid.chars[patch.index] = cell.char;
-    grid.fg[patch.index] = cell.fg;
-    grid.bg[patch.index] = cell.bg;
-    grid.style[patch.index] = styleOf(cell);
+    // Write the raw cells back rather than going through setCell: the patch
+    // already holds every cell the original write disturbed.
+    for (let i = 0; i < patch.indices.length; i++) {
+      const index = patch.indices[i]!;
+      grid.chars[index] = cells.chars[i]!;
+      grid.fg[index] = cells.fg[i]!;
+      grid.bg[index] = cells.bg[i]!;
+      grid.style[index] = cells.style[i]!;
+    }
   }
 }
 

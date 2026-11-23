@@ -10,6 +10,7 @@ import {
   commitSplines,
   createHistory,
   type History,
+  type LayerPatch,
   redo,
   redoLabel,
   Transaction,
@@ -24,6 +25,11 @@ function plateAndHistory(): { plate: Plate; history: History } {
   const plate = createPlate(6, 2);
   plate.frame.border = BORDER_NONE_ID;
   return { plate, history: createHistory() };
+}
+
+function cellOf(patch: LayerPatch, side: "before" | "after", i: number) {
+  const cells = patch[side];
+  return { char: cells.chars[i], fg: cells.fg[i], bg: cells.bg[i], style: cells.style[i] };
 }
 
 function charAt(plate: Plate, x: number, y: number): string {
@@ -44,10 +50,16 @@ describe("Transaction", () => {
     const { plate } = plateAndHistory();
     const tx = new Transaction(plate);
     tx.setCell(plate.activeLayerId, 1, 0, { char: "a", fg: 1, bg: 2 });
-    const patches = tx.patches();
-    expect(patches).toHaveLength(1);
-    expect(patches[0]!.before).toEqual({ char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT });
-    expect(patches[0]!.after).toEqual({ char: "a", fg: 1, bg: 2 });
+    const [patch, ...others] = tx.patches();
+    expect(others).toHaveLength(0);
+    expect(Array.from(patch!.indices)).toEqual([1]);
+    expect(cellOf(patch!, "before", 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_INHERIT,
+      bg: COLOR_INHERIT,
+      style: 0,
+    });
+    expect(cellOf(patch!, "after", 0)).toEqual({ char: "a", fg: 1, bg: 2, style: 0 });
   });
 
   it("drops cells that end up unchanged", () => {
@@ -63,10 +75,10 @@ describe("Transaction", () => {
     const tx = new Transaction(plate);
     tx.setCell(plate.activeLayerId, 0, 0, { char: "a", fg: 1, bg: 2 });
     tx.setCell(plate.activeLayerId, 0, 0, { char: "b", fg: 3, bg: 4 });
-    const patches = tx.patches();
-    expect(patches).toHaveLength(1);
-    expect(patches[0]!.before.char).toBe(EMPTY);
-    expect(patches[0]!.after.char).toBe("b");
+    const [patch] = tx.patches();
+    expect(patch!.indices).toHaveLength(1);
+    expect(patch!.before.chars[0]).toBe(EMPTY);
+    expect(patch!.after.chars[0]).toBe("b");
   });
 
   it("captures the cells a detached wide grapheme vacates", () => {
@@ -75,12 +87,7 @@ describe("Transaction", () => {
     const tx = new Transaction(plate);
     tx.setCell(plate.activeLayerId, 0, 0, { char: "x", fg: 3, bg: 4 });
     // Both the anchor and the vacated continuation cell are recorded.
-    expect(
-      tx
-        .patches()
-        .map((p) => p.index)
-        .sort(),
-    ).toEqual([0, 1]);
+    expect(Array.from(tx.patches()[0]!.indices)).toEqual([0, 1]);
   });
 
   it("refuses to write to a locked layer", () => {

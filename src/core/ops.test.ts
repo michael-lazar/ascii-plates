@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import { createGrid, EMPTY, type Grid, getCell, STYLE_BOLD, setCell, WIDE_CONT } from "@/core/grid";
-import { createHistory, type History, redo, undo } from "@/core/history";
+import { commit, createHistory, type History, redo, Transaction, undo } from "@/core/history";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   addLayer,
@@ -455,5 +455,96 @@ describe("ambiguous width", () => {
     const { plate, history } = setup();
     expect(setAmbiguousWidth(history, plate, 1)).toBe(plate);
     expect(ambiguousWidthLosses(plate, 1)).toBe(0);
+  });
+});
+
+describe("the layer steps on the history", () => {
+  /** Every cell of every layer, to see that a step wrote into none of them. */
+  const cellsOf = (plate: Plate) =>
+    plate.layers.map((layer) => [
+      [...layer.grid.chars],
+      [...layer.grid.fg],
+      [...layer.grid.bg],
+      [...layer.grid.style],
+    ]);
+
+  /** A plate of three layers with art on each, and a stencil on the top one. */
+  const busy = () => {
+    const { plate, history } = setup();
+    let next = addLayer(history, plate);
+    next = addLayer(history, next);
+    next.layers.forEach((layer, i) => {
+      setCell(layer.grid, i, i, { char: "abc"[i]!, fg: i + 1, bg: COLOR_INHERIT });
+    });
+    next = setLayerMask(history, next, next.layers[2]!.id, new Uint8Array(24).fill(1));
+    return { plate: next, history };
+  };
+
+  const steps: Array<[string, (history: History, plate: Plate) => Plate]> = [
+    ["resize", (h, p) => resizePlate(h, p, 9, 2)],
+    ["crop", (h, p) => cropPlate(h, p, { x: 1, y: 1, width: 3, height: 2 })],
+    ["add", (h, p) => addLayer(h, p)],
+    ["duplicate", (h, p) => duplicateLayer(h, p, p.layers[1]!.id)],
+    ["remove", (h, p) => removeLayer(h, p, p.layers[1]!.id)],
+    ["move", (h, p) => moveLayer(h, p, p.layers[0]!.id, 2)],
+    ["merge", (h, p) => mergeLayerDown(h, p, p.layers[2]!.id)],
+    ["mask", (h, p) => invertLayerMask(h, p, p.layers[2]!.id)],
+    ["ambiguous width", (h, p) => setAmbiguousWidth(h, p, 2)],
+  ];
+
+  it.each(steps)("%s writes into no layer it was given", (_, step) => {
+    const { plate, history } = busy();
+    const before = cellsOf(plate);
+    const masks = plate.layers.map((layer) => layer.mask?.slice() ?? null);
+    step(history, plate);
+    expect(cellsOf(plate)).toEqual(before);
+    expect(plate.layers.map((layer) => layer.mask)).toEqual(masks);
+  });
+
+  it.each(steps)("%s comes back exactly on undo and goes again on redo", (_, step) => {
+    const { plate, history } = busy();
+    const before = cellsOf(plate);
+    const next = step(history, plate);
+    const after = cellsOf(next);
+    const undone = undo(history, next)!;
+    expect(cellsOf(undone)).toEqual(before);
+    expect(cellsOf(redo(history, undone)!)).toEqual(after);
+  });
+
+  it("keeps no copy of the layers an added one sits among", () => {
+    const { plate, history } = busy();
+    const next = addLayer(history, plate);
+    const entry = history.entries.at(-1)!;
+    if (entry.kind !== "snapshot") throw new Error("expected a snapshot");
+    for (const layer of plate.layers) {
+      expect(entry.before.layers).toContain(layer);
+      expect(entry.after.layers).toContain(layer);
+      expect(next.layers).toContain(layer);
+    }
+  });
+
+  it("unwinds strokes made either side of a layer step in order", () => {
+    const { plate, history } = setup();
+    const id = plate.activeLayerId;
+    const stroke = (on: Plate, char: string, x: number) => {
+      const tx = new Transaction(on);
+      tx.setCell(id, x, 0, { char, fg: 1, bg: COLOR_INHERIT });
+      commit(history, tx, "Pencil");
+    };
+
+    stroke(plate, "a", 0);
+    const added = addLayer(history, plate);
+    // The first layer is shared by both plates; this lands in it.
+    stroke(added, "b", 1);
+
+    let at = undo(history, added)!;
+    at = undo(history, at)!;
+    expect(at.layers).toHaveLength(1);
+    expect(at.layers[0]!.grid.chars.slice(0, 2)).toEqual(["a", EMPTY]);
+
+    at = redo(history, at)!;
+    at = redo(history, at)!;
+    expect(at.layers).toHaveLength(2);
+    expect(at.layers[0]!.grid.chars.slice(0, 2)).toEqual(["a", "b"]);
   });
 });

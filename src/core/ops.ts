@@ -206,9 +206,10 @@ export function mergeLayerDown(history: History, plate: Plate, id: LayerId): Pla
 
   return commitSnapshot(history, plate, "Merge down", (draft) => {
     const upper = draft.layers[index]!;
-    const lower = draft.layers[index - 1]!;
+    // Into a copy: the layer as it was is what undo puts back.
+    const lower = cloneLayer(draft.layers[index - 1]!);
     mergeInto(lower, upper);
-    draft.layers.splice(index, 1);
+    draft.layers.splice(index - 1, 2, lower);
     draft.activeLayerId = lower.id;
   });
 }
