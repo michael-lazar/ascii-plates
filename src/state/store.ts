@@ -43,6 +43,7 @@ import {
   commitSplines,
   commitSwatch,
   createHistory,
+  type HistoryEntry,
   redo as redoHistory,
   redoLabel,
   Transaction,
@@ -1144,16 +1145,20 @@ export class EditorStore {
   undo(): void {
     this.commitFloating();
     const label = undoLabel(this.state.history);
-    const next = undoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Undo: ${label}`);
+    const { history } = this.state;
+    const entry = history.entries[history.position - 1];
+    const next = undoHistory(history, this.state.plate);
+    if (next) this.applyHistoryResult(next, `Undo: ${label}`, entry);
     else this.sayOfHistory("Nothing to undo");
   }
 
   redo(): void {
     this.commitFloating();
     const label = redoLabel(this.state.history);
-    const next = redoHistory(this.state.history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Redo: ${label}`);
+    const { history } = this.state;
+    const entry = history.entries[history.position];
+    const next = redoHistory(history, this.state.plate);
+    if (next) this.applyHistoryResult(next, `Redo: ${label}`, entry);
     else this.sayOfHistory("Nothing to redo");
   }
 
@@ -1200,7 +1205,7 @@ export class EditorStore {
     this.state = { ...this.state, message: "" };
   }
 
-  private applyHistoryResult(plate: Plate, message: string): void {
+  private applyHistoryResult(plate: Plate, message: string, entry?: HistoryEntry): void {
     // A structural step returns a different plate, which may be a new size.
     const structural = plate !== this.state.plate;
     this.state = {
@@ -1219,6 +1224,14 @@ export class EditorStore {
       dirty: true,
       message,
     };
+    // Cells put back in place touch only their own rows, as a stroke does.
+    if (entry?.kind === "cells" && !structural) {
+      const rows = new Set<number>();
+      for (const patch of entry.patches) {
+        for (const index of patch.indices) rows.add(Math.floor(index / plate.width));
+      }
+      this.damaged(rows);
+    }
     this.markHistoryMessage(message);
     this.emit();
   }

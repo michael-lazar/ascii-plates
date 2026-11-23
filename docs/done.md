@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A brush step flattens only the rows it wrote.** Each step of a
+  stroke bumped the revision, and the flattened plate is keyed on it, so
+  every step flattened every cell of every layer again: 376 ms a step on
+  a five-layer 1000 × 1000 plate. A row of the flattened plate depends on
+  that row of each layer and nothing else -- a wide glyph and the frame's
+  half-glyph rule reach a column either side, never another row -- so a
+  transaction now reports the rows it wrote, and the store flattens those
+  again in place, with the frame and the stack worked out once per plate.
+  Undo and redo of cell edits do the same. It is used only when every
+  revision since the last composite was such a write and the plate is the
+  same object; any other change builds the whole plate, so a path that
+  forgets to report its rows is slow rather than wrong. A step now takes
+  1.4 ms, and undoing a stroke 1.7 ms instead of 383 ms. A test strokes,
+  cancels, undoes and redoes at random over wide glyphs, two layers and a
+  masking frame, comparing the patched plate with a whole composite.
+
 - **Undo shares layers instead of copying the plate.** A layer step --
   add, duplicate, delete, reorder, merge, resize, crop, a stencil -- kept
   two full copies of the plate, so adding a layer to a five-layer

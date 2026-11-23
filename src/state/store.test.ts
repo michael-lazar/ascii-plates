@@ -289,6 +289,12 @@ describe("the composited plate", () => {
       if (rnd(4) === 0) store.cancelStroke();
       else store.endStroke("Pencil");
       expect(store.composited()).toEqual(compositePlate(store.getState().plate));
+      if (rnd(3) === 0) {
+        store.undo();
+        expect(store.composited()).toEqual(compositePlate(store.getState().plate));
+        if (rnd(2) === 0) store.redo();
+        expect(store.composited()).toEqual(compositePlate(store.getState().plate));
+      }
     }
   });
 
