@@ -551,6 +551,57 @@ describe("useAutosave", () => {
     expect(written).toEqual([]);
   });
 
+  describe("on a large plate", () => {
+    // Each look at the clock a few milliseconds on, so a slice holds only
+    // a step or two and the copy takes many of them.
+    beforeEach(() => {
+      let now = 0;
+      vi.spyOn(performance, "now").mockImplementation(() => (now += 3));
+      act(() => {
+        store.newDocument(1000, 100);
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("writes the copy a slice at a time, with the editor free between", () => {
+      const written = autosaveHost();
+      renderHook(() => useAutosave(store));
+      edit();
+      vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+      expect(written).toHaveLength(0);
+      vi.runOnlyPendingTimers();
+      expect(written).toHaveLength(0);
+      vi.runAllTimers();
+      expect(written).toHaveLength(1);
+      expect(written[0]!.plate).toBe(serializePlate(store.getState().plate));
+    });
+
+    it("drops a copy the plate changed under, and writes the plate as it is now", () => {
+      const written = autosaveHost();
+      renderHook(() => useAutosave(store));
+      edit("a");
+      vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+      vi.runOnlyPendingTimers();
+      edit("b");
+      vi.runAllTimers();
+      expect(written).toHaveLength(1);
+      expect(written[0]!.plate).toBe(serializePlate(store.getState().plate));
+    });
+
+    it("writes the half-minute copy in one go, when editing never pauses", () => {
+      const written = autosaveHost();
+      renderHook(() => useAutosave(store));
+      for (let elapsed = 0; elapsed < AUTOSAVE_MAX_MS; elapsed += AUTOSAVE_IDLE_MS / 2) {
+        edit(String.fromCharCode(97 + ((elapsed / 1000) % 26)));
+        vi.advanceTimersByTime(AUTOSAVE_IDLE_MS / 2);
+      }
+      expect(written).toHaveLength(1);
+    });
+  });
+
   it("writes nothing in the browser", () => {
     renderHook(() => useAutosave(store));
     edit();

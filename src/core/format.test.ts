@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
-import { deserializePlate, PlateFormatError, serializePlate } from "@/core/format";
+import {
+  deserializePlate,
+  PlateFormatError,
+  serializePlate,
+  serializePlateInSteps,
+} from "@/core/format";
 import { EMPTY, getCell, STYLE_ITALIC, STYLE_STRIKE, setCell } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
@@ -57,6 +62,20 @@ describe("serializePlate", () => {
     expect(doc.format).toBe("ascii-plates");
     expect(doc.version).toBe(9);
     expect(doc.width).toBe(4);
+  });
+
+  it("writes a large plate in steps, to the same text as in one go", () => {
+    const plate = createPlate(300, 200);
+    for (let i = 0; i < 300 * 200; i += 7) activeLayer(plate).grid.chars[i] = "#";
+    const steps = serializePlateInSteps(plate);
+    let paused = 0;
+    let step = steps.next();
+    while (!step.done) {
+      paused++;
+      step = steps.next();
+    }
+    expect(paused).toBeGreaterThan(4);
+    expect(step.value).toBe(serializePlate(plate));
   });
 
   it("run-length encodes an empty canvas compactly", () => {

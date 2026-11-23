@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The recovery copy is written a slice at a time.** Autosave wrote the
+  whole plate on the main thread, two seconds after editing stopped: up
+  to 1.5 s at 1000 × 1000 with five dense layers, felt as a stall on the
+  first stroke after a pause. A plate can now be written in steps of a
+  few thousand cells (`serializePlateInSteps`), and autosave runs them in
+  slices of 8 ms, so no slice took more than 11 ms on that plate. A change
+  part-way drops the copy, since it would be of no one moment, and the
+  next pause starts again. The half-minute copy, for editing that never
+  pauses, is still written in one go, or it would never finish. Save uses
+  the same writer in one go; the text is byte for byte what it was, and
+  about twice as quick to make, since the runs are no longer built as
+  arrays of arrays for one big stringify. A worker was passed over: it
+  needs a copy of the plate, and copying the characters, which are
+  strings, costs the main thread much of what it saves.
+
 - **A brush step flattens only the rows it wrote.** Each step of a
   stroke bumped the revision, and the flattened plate is keyed on it, so
   every step flattened every cell of every layer again: 376 ms a step on

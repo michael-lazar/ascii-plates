@@ -8,7 +8,7 @@
  */
 
 import { useEffect } from "react";
-import { serializePlate } from "@/core/format";
+import { serializePlateInSteps } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import type { EditorStore } from "@/state/store";
@@ -198,6 +198,9 @@ export const AUTOSAVE_IDLE_MS = 2_000;
 /** The most the recovery copy falls behind while changes keep coming. */
 export const AUTOSAVE_MAX_MS = 30_000;
 
+/** The longest one slice of writing the recovery copy holds the editor up. */
+export const AUTOSAVE_SLICE_MS = 8;
+
 /**
  * Keep a copy of the unsaved changes on disk, in case of a crash.
  *
@@ -206,6 +209,13 @@ export const AUTOSAVE_MAX_MS = 30_000;
  * it has changed since the last copy: a stroke still under way has not
  * made the document dirty, so it is not copied until it is finished. The
  * host deletes the copy itself once the document is saved or closed.
+ *
+ * A large plate takes the best part of a second to write, so the copy is
+ * written a slice at a time, with the editor free in between. A change
+ * part-way through drops it, since the text would be of no one moment,
+ * and the next pause starts again. The half-minute copy is the exception:
+ * editing that never pauses would never let a sliced one finish, so that
+ * one is written in one go.
  */
 export function useAutosave(store: EditorStore): void {
   useEffect(() => {
@@ -214,14 +224,42 @@ export function useAutosave(store: EditorStore): void {
     let written = -1;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let behindSince: number | null = null;
+    let job: {
+      revision: number;
+      fileName: string;
+      filePath: string | null;
+      steps: Generator<void, string>;
+    } | null = null;
 
-    const write = () => {
+    const run = (budget: number) => {
       timer = undefined;
+      const current = job;
+      if (!current) return;
+      const until = performance.now() + budget;
+      let step = current.steps.next();
+      while (!step.done && performance.now() < until) step = current.steps.next();
+      if (!step.done) {
+        timer = setTimeout(() => {
+          run(AUTOSAVE_SLICE_MS);
+        }, 0);
+        return;
+      }
+      job = null;
+      written = current.revision;
       behindSince = null;
+      host.writeRecovery({
+        fileName: current.fileName,
+        filePath: current.filePath,
+        plate: step.value,
+      });
+    };
+
+    const write = (overdue: boolean) => {
       const { plate, revision, dirty, fileName, filePath } = store.getState();
+      timer = undefined;
       if (!dirty || revision === written) return;
-      written = revision;
-      host.writeRecovery({ fileName, filePath, plate: serializePlate(plate) });
+      job = { revision, fileName, filePath, steps: serializePlateInSteps(plate) };
+      run(overdue ? Number.POSITIVE_INFINITY : AUTOSAVE_SLICE_MS);
     };
 
     const unsubscribe = store.subscribe(() => {
@@ -231,16 +269,24 @@ export function useAutosave(store: EditorStore): void {
         // and the next change starts the count afresh.
         clearTimeout(timer);
         timer = undefined;
+        job = null;
         behindSince = null;
         written = -1;
         return;
       }
-      if (revision === written) return;
+      if (revision === written || revision === job?.revision) return;
+      // Changed under a copy being written: that copy is of nothing now.
+      job = null;
       const now = Date.now();
       behindSince ??= now;
       clearTimeout(timer);
-      const wait = Math.min(AUTOSAVE_IDLE_MS, AUTOSAVE_MAX_MS - (now - behindSince));
-      timer = setTimeout(write, Math.max(0, wait));
+      const due = AUTOSAVE_MAX_MS - (now - behindSince);
+      timer = setTimeout(
+        () => {
+          write(due <= AUTOSAVE_IDLE_MS);
+        },
+        Math.max(0, Math.min(AUTOSAVE_IDLE_MS, due)),
+      );
     });
     return () => {
       unsubscribe();

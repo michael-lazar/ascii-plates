@@ -55,17 +55,6 @@ export const FILE_EXTENSION = ".plate";
 /** One run of identical values: [value, count]. */
 type Run<T> = [T, number];
 
-function encodeRuns<T>(values: ArrayLike<T>): Array<Run<T>> {
-  const runs: Array<Run<T>> = [];
-  for (let i = 0; i < values.length; i++) {
-    const value = values[i]!;
-    const last = runs[runs.length - 1];
-    if (last && last[0] === value) last[1]++;
-    else runs.push([value, 1]);
-  }
-  return runs;
-}
-
 function decodeRuns<T>(runs: ReadonlyArray<Run<T>>, expected: number, fallback: T): T[] {
   const out: T[] = [];
   for (const run of runs) {
@@ -140,15 +129,6 @@ function decodeColor(value: unknown): ColorRef {
   return value;
 }
 
-function serializeGrid(grid: Grid): Record<string, unknown> {
-  return {
-    chars: encodeRuns(grid.chars),
-    fg: encodeRuns(Array.from(grid.fg, encodeColor)),
-    bg: encodeRuns(Array.from(grid.bg, encodeColor)),
-    style: encodeRuns(Array.from(grid.style)),
-  };
-}
-
 function deserializeGrid(raw: unknown, width: number, height: number): Grid {
   const grid = createGrid(width, height);
   const size = width * height;
@@ -170,17 +150,6 @@ function deserializeGrid(raw: unknown, width: number, height: number): Grid {
       grid.chars[i] !== EMPTY && Number.isInteger(bits) ? bits & STYLE_MASK : STYLE_NONE;
   }
   return grid;
-}
-
-function serializeLayer(layer: Layer): Record<string, unknown> {
-  return {
-    name: layer.name,
-    visible: layer.visible,
-    locked: layer.locked,
-    maskEnabled: layer.maskEnabled,
-    mask: layer.mask ? encodeRuns(Array.from(layer.mask)) : null,
-    cells: serializeGrid(layer.grid),
-  };
 }
 
 function deserializeLayer(raw: unknown, width: number, height: number, index: number): Layer {
@@ -334,9 +303,77 @@ function serializeReference(ref: ReferenceImage): Record<string, unknown> {
   };
 }
 
-export function serializePlate(plate: Plate): string {
+/** How many cells go by between the pauses of a plate written in steps. */
+const CELLS_PER_STEP = 16_384;
+
+/**
+ * A run of values written as the JSON for its runs, `[[value,count],...]`,
+ * pausing every so many values. The same text as `JSON.stringify` makes
+ * of the runs, a slice at a time.
+ */
+function* runsInSteps<T, U>(
+  values: ArrayLike<T>,
+  encode: (value: T) => U,
+): Generator<void, string> {
+  const parts: string[] = [];
+  let runs: Array<Run<U>> = [];
+  let value: U | undefined;
+  let count = 0;
+  const flush = () => {
+    if (runs.length > 0) parts.push(JSON.stringify(runs).slice(1, -1));
+    runs = [];
+  };
+  for (let i = 0; i < values.length; i++) {
+    const next = encode(values[i]!);
+    if (count > 0 && next === value) count++;
+    else {
+      if (count > 0) runs.push([value!, count]);
+      value = next;
+      count = 1;
+    }
+    if (i % CELLS_PER_STEP === CELLS_PER_STEP - 1) {
+      flush();
+      yield;
+    }
+  }
+  if (count > 0) runs.push([value!, count]);
+  flush();
+  return `[${parts.join(",")}]`;
+}
+
+const same = <T>(value: T): T => value;
+
+function* layerInSteps(layer: Layer): Generator<void, string> {
+  const { grid } = layer;
+  const head = JSON.stringify({
+    name: layer.name,
+    visible: layer.visible,
+    locked: layer.locked,
+    maskEnabled: layer.maskEnabled,
+  });
+  const mask = layer.mask ? yield* runsInSteps(layer.mask, same) : "null";
+  const chars = yield* runsInSteps(grid.chars, same);
+  const fg = yield* runsInSteps(grid.fg, encodeColor);
+  const bg = yield* runsInSteps(grid.bg, encodeColor);
+  const style = yield* runsInSteps(grid.style, same);
+  const cells = `{"chars":${chars},"fg":${fg},"bg":${bg},"style":${style}}`;
+  return `${head.slice(0, -1)},"mask":${mask},"cells":${cells}}`;
+}
+
+/**
+ * Write a plate, a slice at a time: each `next()` does a few thousand
+ * cells' worth and returns, and the last hands back the file's text.
+ *
+ * So a large plate can be written without holding everything else up --
+ * the recovery copy is written this way, between strokes. The plate must
+ * not change until it is done, or the text is of no one moment.
+ *
+ * The text is what `JSON.stringify` makes of the document, with the
+ * layers' cells, which are nearly all of it, put in piece by piece.
+ */
+export function* serializePlateInSteps(plate: Plate): Generator<void, string> {
   const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
-  const document = {
+  const head = {
     format: FORMAT_NAME,
     version: FORMAT_VERSION,
     width: plate.width,
@@ -355,11 +392,22 @@ export function serializePlate(plate: Plate): string {
     caption: serializeTextBlock(plate.caption),
     // Layer ids are reassigned on load, so the active layer travels as an index.
     activeLayer: Math.max(0, activeIndex),
-    layers: plate.layers.map(serializeLayer),
+  };
+  const layers: string[] = [];
+  for (const layer of plate.layers) layers.push(yield* layerInSteps(layer));
+  const tail = JSON.stringify({
     splines: plate.splines.map(serializeSpline),
     reference: plate.reference ? serializeReference(plate.reference) : null,
-  };
-  return `${JSON.stringify(document)}\n`;
+  });
+  return `${JSON.stringify(head).slice(0, -1)},"layers":[${layers.join(",")}],${tail.slice(1)}\n`;
+}
+
+/** Write a plate in one go. */
+export function serializePlate(plate: Plate): string {
+  const steps = serializePlateInSteps(plate);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
 /** Parse a .plate file. Throws PlateFormatError on anything unusable. */
