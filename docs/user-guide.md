@@ -469,8 +469,10 @@ A drop, Finder and the Dock open `.plate`, `.txt`, `.md`, `.ans`, `.asc`,
 reading it, a folder or an app included. File ▸ Open takes any file,
 under _All Files_, and reads it as text, whatever it is called. Nothing
 opens an image as a document; _Open Reference Image…_ does that. A
-canvas is at most 1000 columns wide and 5000 rows tall, and text bigger
-than that is offered cut down to fit before it opens; a paste that big
+canvas is at most 1000 columns wide, 5000 rows tall and a million cells
+in all, so 1000 columns run to 1000 rows and 200 columns to 5000. Text
+bigger than that is offered cut down to fit before it opens, losing rows
+before columns; a paste that big
 is cut without asking. Plain text comes in as characters;
 anything carrying escape sequences is read as ANSI — color in all three
 kinds, bold, italic, underline, strikethrough, blink and reverse, cursor

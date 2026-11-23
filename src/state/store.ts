@@ -80,9 +80,9 @@ import {
   cloneDefaults,
   compositePlate,
   findLayer,
-  MAX_HEIGHT,
   MAX_SWATCHES,
   MAX_WIDTH,
+  maxHeightFor,
   type Plate,
   plateBorderRect,
   plateFromDefaults,
@@ -1113,7 +1113,7 @@ export class EditorStore {
     // Cut to the largest canvas without asking, as it could never land
     // any bigger: a paste is held over the canvas and set down inside it.
     const width = Math.min(read.width, MAX_WIDTH);
-    const height = Math.min(read.height, MAX_HEIGHT);
+    const height = Math.min(read.height, maxHeightFor(width));
     const cut = width < read.width || height < read.height;
     const grid = cut ? resizeGrid(read, width, height) : read;
     this.set({ clipboard: grid });

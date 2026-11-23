@@ -6,6 +6,31 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Large canvases: the quick fixes, and a cap of a million cells.** A
+  performance study (branch `perf-testing`) found that at 1000 × 5000 a
+  brush step took over a second, and a dense plate could not be saved.
+  Drawing was not the cost, since only the rows in view are drawn; work
+  that walks every cell was. The quick fixes:
+  - Whether the plate blinks is kept with the flattened plate, not found
+    by scanning every cell on each render.
+  - The Fill preview keeps its region while the pointer stays inside it,
+    since a flood from any cell of a region finds the same region, and it
+    draws only the cells on screen. It used to flood the whole layer for
+    every cell the pointer crossed.
+  - The preview window holds still through a drag on a plate of more than
+    100,000 cells, and catches up on release.
+  - A selection's outline is traced once, not on each tick of the ants.
+  - Plates are saved without indentation, a seventh of the size. The
+    indented file of a dense plate ran past the longest string JavaScript
+    can hold.
+  - A canvas is at most a million cells. Either side keeps its own limit,
+    so 200 columns still run to 5000 rows, but 1000 columns stop at 1000.
+    Where a size asked for is too big, the rows give way; a single size
+    field holds the other side as it is.
+
+  Still slow, and left for later: a brush step re-flattens the whole
+  plate, and undo keeps whole copies of it for layer changes.
+
 - **Box and ellipse drags lay emoji out whole.** A shape was stencilled a
   column at a time and an emoji can only start on every other column, so
   about half an ellipse's edge was dropped. The cell beside each dropped one
