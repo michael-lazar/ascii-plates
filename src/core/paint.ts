@@ -431,6 +431,36 @@ export function planFill(
 }
 
 /**
+ * Whether a fill planned from `from` is also the fill from (x, y), so a
+ * preview can keep it as the pointer moves rather than flood again.
+ *
+ * It is when (x, y) is in the region: every cell of a region is the same,
+ * so a flood from any of them finds the same region and writes the same
+ * cell. Wide glyphs are phased on the clicked column, so for them the
+ * column has to be in step with the one the plan was made from as well.
+ */
+export function fillPlanHolds(
+  plan: FillPlan,
+  from: { x: number; y: number },
+  x: number,
+  y: number,
+): boolean {
+  const wide = plan.spots.length > 0 && cellWidth(plan.spots[0]!.cell.char) === 2;
+  if (wide && Math.abs(x - from.x) % 2 !== 0) return false;
+  const { region } = plan;
+  let lo = 0;
+  let hi = region.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    const p = region[mid]!;
+    if (p.y < y || (p.y === y && p.x < x)) lo = mid + 1;
+    else hi = mid;
+  }
+  const found = region[lo];
+  return found !== undefined && found.x === x && found.y === y;
+}
+
+/**
  * Fill the cells the same as the one at (x, y) -- by default the touching
  * run of them. Returns how many cells were written.
  */

@@ -108,6 +108,12 @@ export interface PreviewContext {
    * same grid the scene under it was drawn on.
    */
   pixelRatio?: number;
+  /**
+   * The cells on screen, inclusive. A preview that can reach the whole
+   * plate -- a fill over a blank layer -- draws only these, so its cost
+   * follows the window rather than the plate. Everything when absent.
+   */
+  visible?: { x0: number; y0: number; x1: number; y1: number };
 }
 
 /** What a place holds when there is nothing there at all. */
@@ -476,6 +482,28 @@ function outlineCells(
 }
 
 /**
+ * The run of a row-major list that lies within a row of the visible
+ * rows, found by halving rather than by walking the rows above them.
+ */
+function rowsNear<T extends Point>(
+  points: readonly T[],
+  view: PreviewContext["visible"],
+): Iterable<T> {
+  if (!view) return points;
+  const firstAtOrBelow = (row: number) => {
+    let lo = 0;
+    let hi = points.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (points[mid]!.y < row) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  return points.slice(firstAtOrBelow(view.y0 - 1), firstAtOrBelow(view.y1 + 2));
+}
+
+/**
  * Show what a fill from the cell under the pointer would do: the cells it
  * would write, drawn as they would land, and the edge of the region it
  * reaches traced round them as the painting tools trace their nib.
@@ -493,10 +521,18 @@ export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewC
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
   applyGlyphFont(ctx, metrics, viewport);
-  for (const spot of plan.spots) drawCell(ctx, spot.cell, spot.x, spot.y, context);
+  // A cell past the edge of the screen on every side, so the region's
+  // outline is not traced along the screen's edge where it runs on.
+  const view = context.visible;
+  const near = (p: Point) =>
+    !view || (p.x >= view.x0 - 2 && p.x <= view.x1 + 1 && p.y >= view.y0 - 1 && p.y <= view.y1 + 1);
+  for (const spot of rowsNear(plan.spots, view)) {
+    if (near(spot)) drawCell(ctx, spot.cell, spot.x, spot.y, context);
+  }
   // A wide glyph is one cell of the region but covers two columns.
   const marked = new Set<string>();
-  for (const p of plan.region) {
+  for (const p of rowsNear(plan.region, view)) {
+    if (!near(p)) continue;
     for (let column = 0; column < cellWidth(layerCellAt(context, p.x, p.y).char); column++) {
       marked.add(`${p.x + column},${p.y}`);
     }

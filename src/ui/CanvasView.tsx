@@ -9,6 +9,7 @@ import {
   canPlace,
   EMPTY_PHASE,
   type FillPlan,
+  fillPlanHolds,
   planFill,
 } from "@/core/paint";
 import { activeLayer, plateTheme } from "@/core/plate";
@@ -27,7 +28,14 @@ import {
   type PreviewContext,
   type ToolCursor,
 } from "@/render/preview";
-import { type Canvas2D, CHROME, cursorBlinks, renderScene } from "@/render/renderer";
+import {
+  type Canvas2D,
+  CHROME,
+  cursorBlinks,
+  type RenderScene,
+  renderScene,
+  visibleRange,
+} from "@/render/renderer";
 import {
   drawRuler,
   type RulerAxis,
@@ -46,7 +54,7 @@ import {
   pointerUp,
   splineDoubleClick,
 } from "@/state/interactions";
-import { type ToolId, usesNib } from "@/state/types";
+import { type Point, type ToolId, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
@@ -124,7 +132,11 @@ export function CanvasView(): React.ReactElement {
    * The scene redraws on every step of the marching ants and every blink,
    * and a fill across the whole layer is not something to redo for those.
    */
-  const fillPlanRef = useRef<{ key: readonly unknown[]; plan: FillPlan | null } | null>(null);
+  const fillPlanRef = useRef<{
+    key: readonly unknown[];
+    at: Point;
+    plan: FillPlan | null;
+  } | null>(null);
 
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
   /** The active layer's stencil, while it is doing anything. */
@@ -265,42 +277,38 @@ export function CanvasView(): React.ReactElement {
         : { area: sheet, reach: sheet };
     const composited = store.composited();
 
-    renderScene(
-      ctx as unknown as Canvas2D,
-      {
-        grid: composited,
-        theme,
-        defaultColors: plate.defaultColors,
-        paper: plate.backgroundVisible,
-        checker: true,
-        metrics,
-        viewport,
-        selection,
-        antPhase: antPhaseRef.current,
-        cursor: state.tool === "type" ? cursor : null,
-        cursorStyle: prefs.cursorStyle,
-        cursorVisible: cursorOnRef.current,
-        blinkLit: blinkLitRef.current,
-        thirds,
-        showGrid: prefs.showGrid,
-        showCanvasEdge: true,
-        backdrop: CHROME.backdrop,
-        pixelRatio: ratio,
-        maskWash: prefs.showMask ? activeMask : null,
-        // Hidden means hidden under every tool, its own included -- the
-        // tool turns the switch back on when it is picked up.
-        reference:
-          prefs.showReference && plate.reference && referenceImage
-            ? {
-                image: referenceImage,
-                rect: referenceRect(plate.reference),
-                opacity: plate.reference.opacity,
-              }
-            : null,
-      },
-      width,
-      height,
-    );
+    const scene: RenderScene = {
+      grid: composited,
+      theme,
+      defaultColors: plate.defaultColors,
+      paper: plate.backgroundVisible,
+      checker: true,
+      metrics,
+      viewport,
+      selection,
+      antPhase: antPhaseRef.current,
+      cursor: state.tool === "type" ? cursor : null,
+      cursorStyle: prefs.cursorStyle,
+      cursorVisible: cursorOnRef.current,
+      blinkLit: blinkLitRef.current,
+      thirds,
+      showGrid: prefs.showGrid,
+      showCanvasEdge: true,
+      backdrop: CHROME.backdrop,
+      pixelRatio: ratio,
+      maskWash: prefs.showMask ? activeMask : null,
+      // Hidden means hidden under every tool, its own included -- the
+      // tool turns the switch back on when it is picked up.
+      reference:
+        prefs.showReference && plate.reference && referenceImage
+          ? {
+              image: referenceImage,
+              rect: referenceRect(plate.reference),
+              opacity: plate.reference.opacity,
+            }
+          : null,
+    };
+    renderScene(ctx as unknown as Canvas2D, scene, width, height);
     const preview: PreviewContext = {
       theme,
       defaultColors: plate.defaultColors,
@@ -318,6 +326,7 @@ export function CanvasView(): React.ReactElement {
       nib: state.nib,
       nibSpan: store.brushSpan(),
       pasteMode: prefs.pasteMode,
+      visible: visibleRange(scene, width, height),
     };
     /*
      * The guides, over the art and under everything a gesture is doing.
@@ -486,15 +495,21 @@ export function CanvasView(): React.ReactElement {
     const key = [
       plate,
       state.revision,
-      hover.x,
-      hover.y,
       state.brush,
       state.apply,
       state.fillContiguous,
       selection,
     ] as const;
+    // Kept while the pointer stays in the region it found: flooding again
+    // from every cell crossed costs a whole layer's worth on a large plate.
     const cached = fillPlanRef.current;
-    if (cached && cached.key.length === key.length && cached.key.every((v, i) => v === key[i])) {
+    if (
+      cached &&
+      cached.key.length === key.length &&
+      cached.key.every((v, i) => v === key[i]) &&
+      ((cached.at.x === hover.x && cached.at.y === hover.y) ||
+        (cached.plan !== null && fillPlanHolds(cached.plan, cached.at, hover.x, hover.y)))
+    ) {
       return cached.plan;
     }
     const plan = planFill(
@@ -504,7 +519,7 @@ export function CanvasView(): React.ReactElement {
       (existing) => store.brushCell(existing),
       { contiguous: state.fillContiguous },
     );
-    fillPlanRef.current = { key, plan };
+    fillPlanRef.current = { key, at: { x: hover.x, y: hover.y }, plan };
     return plan;
   };
 

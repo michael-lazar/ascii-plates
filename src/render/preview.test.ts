@@ -420,6 +420,19 @@ describe("drawFillPreview", () => {
     expect(ctx.glyphs).toBe(0);
     expect(ctx.columns()).toBe(1);
   });
+
+  it("draws only what is on screen", () => {
+    const ctx = new Recorder();
+    const cells: Array<{ x: number; y: number }> = [];
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 20; x++) cells.push({ x, y });
+    drawFillPreview(
+      ctx,
+      { region: cells, spots: cells.map((p) => ({ ...p, cell: ink })) },
+      { ...context(), visible: { x0: 4, y0: 4, x1: 5, y1: 5 } },
+    );
+    // The two by two on screen, and a cell beyond it on each side.
+    expect(ctx.glyphs).toBe(5 * 4);
+  });
 });
 
 describe("drawDragGlyphs", () => {

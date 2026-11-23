@@ -24,6 +24,7 @@ import {
   paintCell,
   paintLine,
   paintRun,
+  fillPlanHolds,
   planFill,
   sampleCell,
   stampGrid,
@@ -438,6 +439,24 @@ describe("planFill", () => {
     const { ctx } = setup(3, 1);
     ctx.selection = rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 3, 1);
     expect(planFill(ctx, 0, 0, INK)).toBeNull();
+  });
+});
+
+describe("fillPlanHolds", () => {
+  it("holds over any cell of the region, and nowhere else", () => {
+    const { plate, ctx } = setup(4, 2);
+    setCell(activeLayer(plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+    const plan = planFill(ctx, 0, 0, INK)!;
+    expect(fillPlanHolds(plan, { x: 0, y: 0 }, 3, 1)).toBe(true);
+    expect(fillPlanHolds(plan, { x: 0, y: 0 }, 3, 0)).toBe(true);
+    expect(fillPlanHolds(plan, { x: 0, y: 0 }, 2, 0)).toBe(false);
+  });
+
+  it("holds for a wide glyph only in step with the column it was made from", () => {
+    const { ctx } = setup(6, 1);
+    const plan = planFill(ctx, 0, 0, { char: "漢", fg: 1, bg: 2 })!;
+    expect(fillPlanHolds(plan, { x: 0, y: 0 }, 2, 0)).toBe(true);
+    expect(fillPlanHolds(plan, { x: 0, y: 0 }, 1, 0)).toBe(false);
   });
 });
 
