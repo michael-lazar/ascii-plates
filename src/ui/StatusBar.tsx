@@ -17,6 +17,7 @@ import type { CellStyle } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
+import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
 import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
@@ -262,7 +263,9 @@ export function StatusBar({
       {/*
        * The character in the brush's own colours, so it is seen the way it
        * would land. Transparent has nothing of its own to show, so it
-       * stands for what is under it: the canvas default.
+       * stands for what is under it: the canvas default. The field is as
+       * wide as the cells it would cover, one column or two, and sits in
+       * the middle of the pinned cell rather than resizing it.
        */}
       <div
         className="status-cell center mono"
@@ -279,6 +282,7 @@ export function StatusBar({
           <span
             className="status-char-field"
             style={{
+              width: `${graphemeWidth(brush.char)}ch`,
               color: resolveColor(brush.fg, theme, "fg", plate.defaultColors),
               background: resolveColor(brush.bg, theme, "bg", plate.defaultColors),
             }}

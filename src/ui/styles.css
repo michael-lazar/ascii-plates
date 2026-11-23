@@ -1689,17 +1689,17 @@ legend {
  * StatusBar sets.
  *
  * A field of its own rather than the frame's mid grey, which several emoji
- * all but disappear against. It fills the cell and stretches to its full
+ * all but disappear against. It is as wide as the character's columns on
+ * the canvas, which StatusBar sets in `ch`, and stretches to the cell's full
  * height, which is also the height the glyph is seated by -- `useGlyphSeat`
  * measures the box its span is in, and this is now that box.
  */
 .status-char-field {
   display: flex;
-  flex: 1 1 auto;
+  flex: none;
   align-self: stretch;
   align-items: center;
   justify-content: center;
-  min-width: 0;
 }
 
 /* Each icon in the bar is its own flex item, so it centres like one. */

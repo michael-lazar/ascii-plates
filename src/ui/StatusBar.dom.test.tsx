@@ -189,6 +189,20 @@ describe("StatusBar", () => {
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
+  it("paints the character's field one column wide, or two for a wide character", () => {
+    const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle(/^Current character/);
+    const field = () => cell().querySelector<HTMLElement>(".status-char-field");
+
+    store.setBrushChar("@");
+    expect(field()?.style.width).toBe("1ch");
+
+    store.setBrushChar("漢");
+    expect(field()?.style.width).toBe("2ch");
+    // The cell keeps its pin either way, so the bar does not shift.
+    expect(cell().style.minWidth).toBe("4ch");
+  });
+
   it("counts the marquee as it is dragged, before it is released", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle("Selection");

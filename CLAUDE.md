@@ -13,7 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Do a sweep over the web build.
-
+- I've decided that for the square/elipse tools, I want to drop the dotted line. But I do want to show an anchor, like the ones that the spline tool uses, where I click to start the drag, so there is a visual indication where the shape is anchored.
 
 ## Parked Issues
 
