@@ -1,5 +1,4 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { gridHasStyle, STYLE_BLINK } from "@/core/grid";
 import { blinkLit, onBlink } from "@/render/blink";
 import { LIBRARY_KEY } from "@/state/persistence";
 import { store } from "@/state/store";
@@ -62,7 +61,7 @@ export function useBlinkAllowed(): boolean {
 export function useBlinking(): boolean {
   useEditor();
   const allowed = useBlinkAllowed();
-  return allowed && gridHasStyle(store.composited(), STYLE_BLINK);
+  return allowed && store.compositedBlinks();
 }
 
 /**

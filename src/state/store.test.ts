@@ -256,6 +256,19 @@ describe("the composited plate", () => {
     expect(store.composited()).not.toBe(before);
     expect(getCell(store.composited(), 0, 0).char).toBe(EMPTY);
   });
+
+  it("knows whether it blinks, and learns again when it changes", () => {
+    const store = setup();
+    store.typeGrapheme("x");
+    expect(store.compositedBlinks()).toBe(false);
+
+    store.toggleStyle(styleDef("blink"));
+    store.typeGrapheme("y");
+    expect(store.compositedBlinks()).toBe(true);
+
+    store.undo();
+    expect(store.compositedBlinks()).toBe(false);
+  });
 });
 
 describe("styles", () => {

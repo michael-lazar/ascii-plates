@@ -27,8 +27,10 @@ import {
   cloneGrid,
   type Grid,
   getCell,
+  gridHasStyle,
   isWideCont,
   resizeGrid,
+  STYLE_BLINK,
   STYLE_NONE,
   styleOf,
 } from "@/core/grid";
@@ -2342,15 +2344,31 @@ export class EditorStore {
    * not do: a fresh document starts back at nought, and would be handed
    * the last one's cells.
    */
-  private composite: { plate: Plate; revision: number; grid: Grid } | null = null;
+  private composite: {
+    plate: Plate;
+    revision: number;
+    grid: Grid;
+    blink: boolean | null;
+  } | null = null;
 
   composited(): Grid {
     const { plate, revision } = this.state;
     const cached = this.composite;
     if (cached && cached.plate === plate && cached.revision === revision) return cached.grid;
     const grid = compositePlate(plate);
-    this.composite = { plate, revision, grid };
+    this.composite = { plate, revision, grid, blink: null };
     return grid;
+  }
+
+  /**
+   * Whether any cell of the flattened plate blinks, kept with it. Asked on
+   * every render, and a scan of a large plate costs more than the draw.
+   */
+  compositedBlinks(): boolean {
+    this.composited();
+    const cached = this.composite!;
+    cached.blink ??= gridHasStyle(cached.grid, STYLE_BLINK);
+    return cached.blink;
   }
 
   borderRect(): Rect | null {
