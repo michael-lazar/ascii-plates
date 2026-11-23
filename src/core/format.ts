@@ -359,7 +359,7 @@ export function serializePlate(plate: Plate): string {
     splines: plate.splines.map(serializeSpline),
     reference: plate.reference ? serializeReference(plate.reference) : null,
   };
-  return `${JSON.stringify(document, null, 2)}\n`;
+  return `${JSON.stringify(document)}\n`;
 }
 
 /** Parse a .plate file. Throws PlateFormatError on anything unusable. */

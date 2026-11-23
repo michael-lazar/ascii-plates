@@ -47,9 +47,12 @@ beforeEach(() => {
 });
 
 describe("serializePlate", () => {
-  it("writes versioned, formatted JSON ending in a newline", () => {
+  it("writes versioned JSON on one line, ending in a newline", () => {
     const text = serializePlate(createPlate(4, 2));
     expect(text.endsWith("\n")).toBe(true);
+    // Indented, a large plate's file was seven times the size, and past
+    // the longest string the engine can build.
+    expect(text.trimEnd()).not.toContain("\n");
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
     expect(doc.version).toBe(9);

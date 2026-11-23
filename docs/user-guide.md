@@ -425,8 +425,8 @@ is Transparent.
 
 ## Files
 
-A `.plate` file is versioned JSON with the three cell channels run-length
-encoded, so an empty canvas is a single run and a diff stays readable.
+A `.plate` file is versioned JSON on a single line, with the three cell
+channels run-length encoded, so an empty canvas is a single run.
 Documents also export to plain text, to ANSI, and to PNG at up to 4× for
 print; `Cmd+Shift+E` exports a PNG at 2×. A plate with anything blinking
 on it exports as an animated PNG of two frames, lit and dark, that loops
