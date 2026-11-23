@@ -555,15 +555,20 @@ function dragCells(drag: DragState, context: PreviewContext): Point[] | null {
   }
   if (drag.kind !== "shape") return null;
   const { plate } = context.paint;
-  const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
   return shapeStrokePoints(
     drag.shape,
     context.shapeStyle,
-    rect,
+    shapeDragRect(drag, context),
     context.nib,
     { x: 0, y: 0, width: plate.width, height: plate.height },
     drag.erasing ? 1 : context.nibSpan,
   );
+}
+
+/** The box a shape drag fills, in whole glyphs of the brush it lays. */
+function shapeDragRect(drag: Extract<DragState, { kind: "shape" }>, context: PreviewContext): Rect {
+  const span = drag.erasing ? 1 : context.nibSpan;
+  return shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect, span);
 }
 
 /** The glyphs a run of cells would be written with, where they will land. */
@@ -644,7 +649,7 @@ export function drawDragPreview(
     }
 
     case "shape": {
-      const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
+      const rect = shapeDragRect(drag, context);
       const points = dragCells(drag, context)!;
 
       if (drag.erasing) {

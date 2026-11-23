@@ -67,7 +67,10 @@ it. Only the part that falls on the canvas is drawn. As you drag, the
 glyphs are ghosted where they will land, a dashed box runs round the
 outside of the cells the shape covers (round an ellipse too), and a tag on
 its top-left corner gives the size in cells, such as 5×7, so the
-proportions can be judged while dragging.
+proportions can be judged while dragging. With an emoji loaded, a shape is
+laid out a whole emoji at a time, so it is always an even number of
+columns across and an ellipse grows by one emoji as the drag moves out a
+column.
 
 **Stamp** puts whatever was last copied down at the cell you click, as many
 times as you like, following the paste mode. The block is ghosted under the

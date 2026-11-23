@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Box and ellipse drags lay emoji out whole.** A shape was stencilled a
+  column at a time and an emoji can only start on every other column, so
+  about half an ellipse's edge was dropped. The cell beside each dropped one
+  was inside the shape, so the outline had holes in it, and the ring jumped
+  about as it grew. With a wide brush the box is now rounded up to whole
+  glyphs and stencilled in two-column slots. An ellipse's middle is the
+  edge of the pressed cell nearer the pointer, since an even count of emoji
+  has no glyph in the middle, and it grows one emoji per column dragged.
+
 - **Box and ellipse drags are framed and tagged with their size.** The
   dashed guide ran through the middles of the cells, tracing an ellipse's
   curve, which the ghosted glyphs already show. It now runs round the

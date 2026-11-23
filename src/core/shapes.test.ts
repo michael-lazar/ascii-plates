@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Rect } from "@/core/border";
-import { type ShapeKind, type ShapeStyle, shapePoints, shapeRect } from "@/core/shapes";
+import { SINGLE_CELL } from "@/core/nib";
+import {
+  type ShapeKind,
+  type ShapeStyle,
+  shapePoints,
+  shapeRect,
+  shapeStrokePoints,
+} from "@/core/shapes";
 
 /** Draw a shape into a block of text, so the assertions read as pictures. */
 function picture(kind: ShapeKind, style: ShapeStyle, rect: Rect): string[] {
@@ -303,5 +310,68 @@ describe("clipping a shape", () => {
 
   it("has nothing to say when the shape misses the clip entirely", () => {
     expect(shapePoints("box", "fill", box(20, 20, 4, 4), box(0, 0, 6, 4))).toEqual([]);
+  });
+});
+
+describe("shapes drawn in a wide glyph", () => {
+  const HALF = 0.5;
+  const plate = box(0, 0, 40, 20);
+
+  /** Each glyph as "[]" from the column it starts in, around the box. */
+  function emoji(kind: ShapeKind, from: { x: number; y: number }, to: { x: number; y: number }) {
+    const rect = shapeRect(kind, from, to, false, HALF, 2);
+    const rows = Array.from({ length: rect.height }, () => new Array<string>(rect.width).fill("."));
+    for (const p of shapeStrokePoints(kind, "outline", rect, SINGLE_CELL, plate, 2)) {
+      rows[p.y - rect.y]![p.x - rect.x] = "[";
+      rows[p.y - rect.y]![p.x - rect.x + 1] = "]";
+    }
+    return rows.map((row) => row.join(""));
+  }
+
+  it("closes an ellipse's outline with no column a glyph cannot start in", () => {
+    // Taken a column at a time, half this ring fell on the second column
+    // of a glyph and was dropped, leaving it full of holes.
+    expect(emoji("ellipse", { x: 20, y: 10 }, { x: 24, y: 12 })).toEqual([
+      "..[][][][]..",
+      "..[]....[]..",
+      "[]........[]",
+      "[]........[]",
+      "[]........[]",
+      "..[]....[]..",
+      "..[][][][]..",
+    ]);
+  });
+
+  it("grows an ellipse a glyph at a time as the pointer moves out", () => {
+    const widths = [1, 2, 3, 4, 5, 6].map(
+      (dx) => shapeRect("ellipse", { x: 20, y: 10 }, { x: 20 + dx, y: 10 }, false, HALF, 2).width,
+    );
+    expect(widths).toEqual([2, 4, 6, 8, 10, 12]);
+  });
+
+  it("centres an ellipse on the edge of the pressed cell nearer the pointer", () => {
+    const right = shapeRect("ellipse", { x: 20, y: 10 }, { x: 23, y: 10 }, false, HALF, 2);
+    const left = shapeRect("ellipse", { x: 20, y: 10 }, { x: 17, y: 10 }, false, HALF, 2);
+    expect(right.x + right.width / 2).toBe(21);
+    expect(left.x + left.width / 2).toBe(20);
+  });
+
+  it("is one glyph for a click", () => {
+    expect(shapeRect("ellipse", { x: 5, y: 5 }, { x: 5, y: 5 }, false, HALF, 2)).toEqual(
+      box(5, 5, 2, 1),
+    );
+  });
+
+  it("rounds a box up to whole glyphs on the side the pointer is", () => {
+    expect(shapeRect("box", { x: 4, y: 0 }, { x: 8, y: 2 }, false, HALF, 2)).toEqual(
+      box(4, 0, 6, 3),
+    );
+    expect(shapeRect("box", { x: 8, y: 0 }, { x: 4, y: 2 }, false, HALF, 2)).toEqual(
+      box(3, 0, 6, 3),
+    );
+  });
+
+  it("closes a box whose dragged width was odd", () => {
+    expect(emoji("box", { x: 4, y: 0 }, { x: 8, y: 2 })).toEqual(["[][][]", "[]..[]", "[][][]"]);
   });
 });

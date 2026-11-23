@@ -487,14 +487,15 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "shape": {
       store.set({ drag: null });
       const corner = clampToReach(info.cell, plate.width, plate.height);
-      const rect = shapeRect(drag.shape, drag.from, corner, info.shiftKey, drag.aspect);
+      const span = drag.erasing ? 1 : store.brushSpan();
+      const rect = shapeRect(drag.shape, drag.from, corner, info.shiftKey, drag.aspect, span);
       const points = shapeStrokePoints(
         drag.shape,
         state.shapeStyle,
         rect,
         state.nib,
         plateRect(plate),
-        drag.erasing ? 1 : store.brushSpan(),
+        span,
       );
       const name = drag.shape === "box" ? "Box" : "Ellipse";
       const drawn = store.edit(drag.erasing ? `Erase ${name.toLowerCase()}` : name, (tx, ctx) => {

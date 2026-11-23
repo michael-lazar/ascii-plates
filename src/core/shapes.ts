@@ -54,6 +54,11 @@ interface Point {
  * pointer rather than lagging behind whichever axis moved less. A squared
  * ellipse is a circle through the pointer, which is the same idea written
  * for a shape that has no sides.
+ *
+ * `span` is the width of the glyph the shape is drawn in. An emoji is two
+ * columns wide, so a shape drawn in them is a whole number of emoji
+ * across: the box comes back an even number of columns wide, and
+ * `shapeStrokePoints` lays its stencil out a glyph at a time.
  */
 export function shapeRect(
   kind: ShapeKind,
@@ -61,8 +66,21 @@ export function shapeRect(
   to: Point,
   square: boolean,
   aspect: number,
+  span: 1 | 2 = 1,
 ): Rect {
-  if (kind === "ellipse") return radiusRect(from, to, square, aspect);
+  if (kind === "ellipse") return radiusRect(from, to, square, aspect, span);
+  const rect = cornerRect(from, to, square, aspect);
+  if (span === 1) return rect;
+
+  // Rounded up to whole glyphs on the side the pointer is, so the corner
+  // the drag began at stays where it was put.
+  const width = Math.ceil(rect.width / 2) * 2;
+  const x = rect.x === from.x ? rect.x : rect.x + rect.width - width;
+  return { ...rect, x, width };
+}
+
+/** The box between two corners, in cells. */
+function cornerRect(from: Point, to: Point, square: boolean, aspect: number): Rect {
   if (!square) return rectFromPoints(from.x, from.y, to.x, to.y);
 
   const ratio = aspect > 0 ? aspect : 1;
@@ -115,21 +133,38 @@ export function shapeRect(
  *
  * Shift asks for a circle, so there is nothing left to solve: both radii
  * are the distance to the pointer.
+ *
+ * An ellipse drawn in emoji is a whole number of them across, and that
+ * cannot be centred on one column: an odd count puts a glyph in the middle
+ * and an even one puts a seam there. So its middle is the edge of the
+ * pressed cell nearer the pointer, and it grows a glyph at a time either
+ * side of that -- one emoji wider each column the pointer moves, which is
+ * the same rate a narrow ellipse grows at.
  */
-function radiusRect(from: Point, to: Point, square: boolean, aspect: number): Rect {
+function radiusRect(from: Point, to: Point, square: boolean, aspect: number, span: 1 | 2): Rect {
   const ratio = aspect > 0 ? aspect : 1;
   // Both reaches in cell heights, so they can be compared and combined.
   const u = Math.abs(to.x - from.x) * ratio;
   const v = Math.abs(to.y - from.y);
-  const span = u + v;
+  const sum = u + v;
 
-  const a = square ? Math.hypot(u, v) : Math.sqrt(u * span);
-  const b = square ? Math.hypot(u, v) : Math.sqrt(v * span);
+  const a = square ? Math.hypot(u, v) : Math.sqrt(u * sum);
+  const b = square ? Math.hypot(u, v) : Math.sqrt(v * sum);
+
+  const ry = radiusCells(b);
+  const y = from.y - ry;
+  const height = ry * 2 + 1;
+
+  if (span === 2) {
+    // Measured from that edge, which is half a cell nearer the pointer
+    // than the middle of the pressed cell.
+    const glyphs = Math.max(1, radiusCells(a / ratio));
+    const middle = to.x < from.x ? from.x : from.x + 1;
+    return { x: middle - glyphs, y, width: glyphs * 2, height };
+  }
 
   const rx = radiusCells(a / ratio);
-  const ry = radiusCells(b);
-
-  return { x: from.x - rx, y: from.y - ry, width: rx * 2 + 1, height: ry * 2 + 1 };
+  return { x: from.x - rx, y, width: rx * 2 + 1, height };
 }
 
 /**
@@ -260,6 +295,14 @@ export function shapePoints(kind: ShapeKind, style: ShapeStyle, rect: Rect, clip
  * the block rather than of the shape: a round nib reaches less far at the
  * diagonals, and working that out per cell to save a handful of them from
  * a clip that is only an optimisation is not worth the arithmetic.
+ *
+ * A wide glyph is stencilled a glyph at a time rather than a column at a
+ * time. Taken by the column, half the edge of a curve lands on the second
+ * column of a glyph, where no emoji can start; the run drops those, and
+ * the cell beside each one was inside the shape and so never on the edge,
+ * which left holes all round it. So the box is read as a row of two-column
+ * slots, the stencil is taken over those, and each slot comes back as the
+ * column its glyph starts in.
  */
 export function shapeStrokePoints(
   kind: ShapeKind,
@@ -277,5 +320,18 @@ export function shapeStrokePoints(
     width: clip.width + reach * 2,
     height: clip.height + reach * 2,
   };
-  return expandToNib(shapePoints(kind, style, rect, grown), pen, span);
+  if (span === 1) return expandToNib(shapePoints(kind, style, rect, grown), pen, span);
+
+  const slots: Rect = { ...rect, x: 0, width: Math.ceil(rect.width / 2) };
+  const first = Math.floor((grown.x - rect.x) / 2);
+  const slotClip: Rect = {
+    ...grown,
+    x: first,
+    width: Math.ceil((grown.x + grown.width - rect.x) / 2) - first,
+  };
+  const points = shapePoints(kind, style, slots, slotClip).map((p) => ({
+    x: rect.x + p.x * 2,
+    y: p.y,
+  }));
+  return expandToNib(points, pen, span);
 }
