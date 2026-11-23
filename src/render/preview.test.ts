@@ -460,6 +460,31 @@ describe("drawDragGlyphs", () => {
     expect(adding.calls.some((c) => c.op === "strokeRect" || c.op === "stroke")).toBe(true);
   });
 
+  it("marks where a shape is anchored with a handle, not an outline", () => {
+    for (const shape of ["box", "ellipse"] as const) {
+      const ctx = new Recorder();
+      drawDragPreview(
+        ctx,
+        {
+          kind: "shape",
+          shape,
+          from: { x: 3, y: 2 },
+          to: { x: 8, y: 6 },
+          square: false,
+          aspect: 0.5,
+          erasing: false,
+        },
+        inked(),
+      );
+      expect(ctx.calls.filter((c) => c.op === "stroke")).toEqual([]);
+      // The handle is the last thing drawn, over the ghosted glyphs.
+      expect(ctx.calls.slice(-2)).toEqual([
+        { op: "fillRect", style: CHROME.splineAlt, lineWidth: 1 },
+        { op: "strokeRect", style: CHROME.spline, lineWidth: 1 },
+      ]);
+    }
+  });
+
   it("draws the cells of a shape in flight", () => {
     const ctx = new Recorder();
     drawDragGlyphs(

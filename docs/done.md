@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Box and ellipse drags show an anchor instead of a dashed outline.**
+  The outline drew the shape a second time over its own ghosted glyphs.
+  What the glyphs do not say is which cell the shape is pinned to, so a
+  handle like a spline's control point now marks the pressed cell: a
+  box's corner, an ellipse's middle. The line tool keeps its dashed run,
+  which shows the true path of a shallow line where the glyphs are sparse.
+
+- **The footer's character box is as wide as the character.** The brush's
+  background behind the current character covers one column for a narrow
+  character and two for a wide one, centred in a cell pinned to two
+  columns, so the bar does not shift. The empty brush shows a dash, as the
+  empty selection does, since the word "none" would not fit.
+
 - **Fill matches the whole cell, and shows its reach on hover.**
   Explored in an artifact (_Fill Tool Options_). Fill had a _Match_
   dropdown (whole cell, character, colors, foreground, background) beside

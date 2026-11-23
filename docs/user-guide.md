@@ -63,10 +63,10 @@ twice as many columns as rows, because that is what a monospace cell
 measures. The drag is not pinned to the canvas: carry it past the edge, or
 press outside it, and the shape keeps growing, which is how you get a
 gentle arc across the canvas — the inside of a circle much larger than
-it. Only the part that falls on the canvas is drawn. Both show the shape
-dashed as you drag, the way the line tool shows its run, with the dashes
-running through the middles of the cells rather than around the outside
-of them, and the glyphs ghosted where they will land.
+it. Only the part that falls on the canvas is drawn. As you drag, the
+glyphs are ghosted where they will land, and a small square handle, like a
+spline's control point, marks the cell you pressed: the box's corner or the
+ellipse's middle, which the shape stays pinned to.
 
 **Stamp** puts whatever was last copied down at the cell you click, as many
 times as you like, following the paste mode. The block is ghosted under the

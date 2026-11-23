@@ -135,9 +135,6 @@ function inverted(ctx: Canvas2D, draw: () => void): void {
   ctx.restore();
 }
 
-/** Segments in the traced ellipse outline. Smooth enough at any zoom. */
-const ELLIPSE_STEPS = 72;
-
 /**
  * Draw one cell as the plate would hold it once the edit lands.
  *
@@ -251,69 +248,6 @@ function strokeCellRect(
     Math.round(cols * a.w),
     Math.round(rows * a.h),
   );
-}
-
-/**
- * The guideline for a shape, which runs through the middle of its cells.
- *
- * Not round the outside of them. The cells a shape writes are a coarse
- * sample of a smooth curve, and a cell stands at its own centre -- so a
- * guide drawn round the outside of the box sits half a cell clear of every
- * glyph it is meant to be describing, and reads as a second, larger shape
- * hung around the first. Through the centres it passes along the marks
- * themselves, which is what the line tool's dashed run already does.
- *
- * `inset` is that half cell on each side, in the box's own coordinates.
- */
-const GUIDE_INSET = 0.5;
-
-/** The box through the centres of the outermost cells a shape covers. */
-function strokeCellGuideRect(
-  ctx: Canvas2D,
-  rect: { x: number; y: number; width: number; height: number },
-  metrics: CellMetrics,
-  viewport: Viewport,
-): void {
-  const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
-  const left = Math.round(origin.x + GUIDE_INSET * origin.w) + 0.5;
-  const top = Math.round(origin.y + GUIDE_INSET * origin.h) + 0.5;
-  const right = Math.round(origin.x + (rect.width - GUIDE_INSET) * origin.w) + 0.5;
-  const bottom = Math.round(origin.y + (rect.height - GUIDE_INSET) * origin.h) + 0.5;
-  ctx.strokeRect(left, top, right - left, bottom - top);
-}
-
-/**
- * Trace the ellipse through the centres of a run of cells.
- *
- * Half a cell in from the bounding box on every side, for the reason above:
- * the radius wanted is the one from the middle cell to the middle of the
- * outermost one, not to the far edge of it.
- *
- * Stepped round as a polyline rather than drawn as an arc: the renderer's
- * context is a small hand-written interface, and a path of line segments
- * is indistinguishable from an arc at this size.
- */
-function strokeCellEllipse(
-  ctx: Canvas2D,
-  rect: { x: number; y: number; width: number; height: number },
-  metrics: CellMetrics,
-  viewport: Viewport,
-): void {
-  const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
-  const rx = ((rect.width - GUIDE_INSET * 2) * origin.w) / 2;
-  const ry = ((rect.height - GUIDE_INSET * 2) * origin.h) / 2;
-  const cx = origin.x + (rect.width * origin.w) / 2;
-  const cy = origin.y + (rect.height * origin.h) / 2;
-
-  ctx.beginPath();
-  for (let i = 0; i <= ELLIPSE_STEPS; i++) {
-    const angle = (i / ELLIPSE_STEPS) * Math.PI * 2;
-    const x = cx + rx * Math.cos(angle);
-    const y = cy + ry * Math.sin(angle);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
 }
 
 /**
@@ -674,7 +608,6 @@ export function drawDragPreview(
     }
 
     case "shape": {
-      const rect = shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect);
       const points = dragCells(drag, context)!;
 
       if (drag.erasing) {
@@ -688,13 +621,14 @@ export function drawDragPreview(
         drawRunGlyphs(ctx, points, context);
       }
 
-      // The shape the drag is describing, dashed, the way the line tool
-      // shows its run: the glyphs are a coarse sample of it, and the
-      // outline is what is actually being aimed at.
-      ctx.setLineDash([3, 3]);
-      inverted(ctx, () => {
-        if (drag.shape === "box") strokeCellGuideRect(ctx, rect, metrics, viewport);
-        else strokeCellEllipse(ctx, rect, metrics, viewport);
+      // A handle on the cell the drag began in -- a box's corner, an
+      // ellipse's centre -- so it is plain what the shape is pinned to.
+      // The glyphs already say where it runs; an outline over them was
+      // a second drawing of the same shape.
+      const view = gridView(metrics, viewport);
+      drawHandle(ctx, cellToView({ x: drag.from.x + 0.5, y: drag.from.y + 0.5 }, view), {
+        size: SPLINE_POINT_SIZE,
+        filled: false,
       });
       break;
     }
@@ -1000,25 +934,41 @@ function drawSplinePoints(
   ctx.lineWidth = 1;
   spline.points.forEach((point, index) => {
     const at = cellToView(point, view);
-    const centreX = Math.round(at.x) + 0.5;
-    const centreY = Math.round(at.y) + 0.5;
     // The handle under the pointer grows and fills, which is the whole of
     // what says it can be taken hold of. A handle is a small target, and
     // one that answers before it is pressed is a much larger one.
     const lit = index === hovered;
     const size = lit ? SPLINE_POINT_SIZE + 3 : SPLINE_POINT_SIZE;
     const half = size / 2;
-
-    ctx.fillStyle = active || lit ? CHROME.spline : CHROME.splineAlt;
-    ctx.strokeStyle = CHROME.spline;
-    ctx.fillRect(centreX - half, centreY - half, size, size);
-    ctx.strokeRect(centreX - half, centreY - half, size, size);
+    drawHandle(ctx, at, { size, filled: active || lit });
 
     // The one in hand gets a ring, which is the only mark here that says
     // "this is the thing the keyboard and the options bar are about".
     if (index === held) {
+      const centreX = Math.round(at.x) + 0.5;
+      const centreY = Math.round(at.y) + 0.5;
       ctx.strokeStyle = CHROME.splineAlt;
       ctx.strokeRect(centreX - half - 2, centreY - half - 2, size + 4, size + 4);
     }
   });
+}
+
+/**
+ * A square handle centred on a pixel: a spline's control point, and the
+ * anchor a shape drag is pinned to. Snapped to the pixel grid so its one
+ * pixel outline is crisp, and filled solid when it is the one in play.
+ */
+function drawHandle(
+  ctx: Canvas2D,
+  at: Point,
+  { size, filled }: { size: number; filled: boolean },
+): void {
+  const centreX = Math.round(at.x) + 0.5;
+  const centreY = Math.round(at.y) + 0.5;
+  const half = size / 2;
+  ctx.lineWidth = 1;
+  ctx.fillStyle = filled ? CHROME.spline : CHROME.splineAlt;
+  ctx.strokeStyle = CHROME.spline;
+  ctx.fillRect(centreX - half, centreY - half, size, size);
+  ctx.strokeRect(centreX - half, centreY - half, size, size);
 }

@@ -712,7 +712,7 @@ describe("CanvasView", () => {
       expect(layerCharAt(1, 1)).toBe("");
     });
 
-    it("outlines the box it is describing with the line tool's dashes", () => {
+    it("draws no outline round the shape, only its glyphs", () => {
       const { store } = setup();
       store.setTool("box");
 
@@ -722,39 +722,44 @@ describe("CanvasView", () => {
       const dashed = calls().filter(
         (c) => c.name === "setLineDash" && Array.isArray(c.args[0]) && c.args[0].length > 0,
       );
-      expect(dashed.length).toBeGreaterThan(0);
+      expect(dashed).toEqual([]);
     });
 
-    it("runs the box guide through the cell centres, not round the outside", () => {
+    // The handle is the last rectangle stroked; the shape tools put no
+    // cursor outline under the pointer for it to be confused with. It sits
+    // on the middle of the pressed cell, snapped to the pixel grid.
+    function handleCentre(): { x: number; y: number } {
+      const [x, y, width, height] = calls()
+        .filter((c) => c.name === "strokeRect")
+        .at(-1)!.args as number[];
+      return { x: x! + width! / 2, y: y! + height! / 2 };
+    }
+    const pixel = (value: number) => Math.round(value) + 0.5;
+
+    it("anchors a box with a handle on the corner it was pressed at", () => {
       const { store } = setup();
       store.setTool("box");
 
       fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
       fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
 
-      // The shape's guide is the last rectangle stroked; the box tool puts
-      // no cursor outline under the pointer for it to be confused with.
-      const rects = calls().filter((c) => c.name === "strokeRect");
-      const [x, y, width, height] = rects.at(-1)!.args as number[];
-      // The corners sit on the middles of the first and last cells, a half
-      // cell in from the bounding box on every side -- snapped to the pixel
-      // grid, since a hairline drawn between two pixels covers neither.
-      const hairline = (value: number) => Math.round(value) + 0.5;
-      expect(x).toBe(hairline(1.5 * CELL_WIDTH));
-      expect(y).toBe(hairline(1.5 * CELL_HEIGHT));
-      expect(x! + width!).toBe(hairline(6.5 * CELL_WIDTH));
-      expect(y! + height!).toBe(hairline(4.5 * CELL_HEIGHT));
+      expect(handleCentre()).toEqual({
+        x: pixel(1.5 * CELL_WIDTH),
+        y: pixel(1.5 * CELL_HEIGHT),
+      });
     });
 
-    it("traces an ellipse as a curve rather than as a rectangle", () => {
+    it("anchors an ellipse with a handle on its middle", () => {
       const { store } = setup();
       store.setTool("ellipse");
 
-      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerDown(canvas(), { ...at(5, 4), button: 0, pointerId: 1 });
       fireEvent.pointerMove(canvas(), { ...at(9, 6), button: 0, pointerId: 1 });
 
-      // A box strokes a rect; an ellipse walks a path round it.
-      expect(calls().filter((c) => c.name === "lineTo").length).toBeGreaterThan(8);
+      expect(handleCentre()).toEqual({
+        x: pixel(5.5 * CELL_WIDTH),
+        y: pixel(4.5 * CELL_HEIGHT),
+      });
     });
 
     it("squares a shift-drag against the real shape of a cell", () => {
