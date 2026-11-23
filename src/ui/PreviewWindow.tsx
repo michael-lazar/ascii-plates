@@ -111,11 +111,11 @@ export function PreviewWindow(): React.ReactElement {
     };
   }, []);
 
+  const waiting = state.drag !== null && plate.width * plate.height > LIVE_PREVIEW_CELLS;
   // Redraw on anything that changes the picture, once per frame at most.
   // The draw reads the store as it is when the frame comes, so most of
   // what it depends on is listed only to say when to draw, not used.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  const waiting = state.drag !== null && plate.width * plate.height > LIVE_PREVIEW_CELLS;
   useEffect(() => {
     if (!prefs.showPreview || waiting) return;
     const frame = requestAnimationFrame(() => {
