@@ -265,7 +265,8 @@ export function StatusBar({
        * would land. Transparent has nothing of its own to show, so it
        * stands for what is under it: the canvas default. The field is as
        * wide as the cells it would cover, one column or two, and sits in
-       * the middle of the cell, pinned to the two columns of a wide one.
+       * the middle of the cell, pinned to the two columns of a wide one
+       * and the white margin either side of them.
        */}
       <div
         className="status-cell center mono"
@@ -274,7 +275,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ ...pinned(2), ...textStyleVars(brush.style) }}
+        style={{ minWidth: "calc(2ch + 8px)", ...textStyleVars(brush.style) }}
       >
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>
