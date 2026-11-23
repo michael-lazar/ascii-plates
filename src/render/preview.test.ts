@@ -470,6 +470,7 @@ describe("drawDragGlyphs", () => {
           shape,
           from: { x: 3, y: 2 },
           to: { x: 8, y: 6 },
+          anchor: { x: 3.25, y: 2.75 },
           square: false,
           aspect: 0.5,
           erasing: false,
@@ -477,11 +478,10 @@ describe("drawDragGlyphs", () => {
         inked(),
       );
       expect(ctx.calls.filter((c) => c.op === "stroke")).toEqual([]);
-      // The handle is the last thing drawn, over the ghosted glyphs.
-      expect(ctx.calls.slice(-2)).toEqual([
-        { op: "fillRect", style: CHROME.splineAlt, lineWidth: 1 },
-        { op: "strokeRect", style: CHROME.spline, lineWidth: 1 },
-      ]);
+      // The anchor is the last thing drawn, over the ghosted glyphs, and
+      // is an outline alone: nothing filled under it.
+      expect(ctx.calls.at(-1)).toEqual({ op: "strokeRect", style: CHROME.anchor, lineWidth: 1 });
+      expect(ctx.calls.at(-2)?.style).not.toBe(CHROME.anchor);
     }
   });
 
@@ -494,6 +494,7 @@ describe("drawDragGlyphs", () => {
         shape: "box",
         from: { x: 1, y: 1 },
         to: { x: 4, y: 3 },
+        anchor: { x: 1.5, y: 1.5 },
         square: false,
         aspect: 1,
         erasing: false,

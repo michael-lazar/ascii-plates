@@ -706,6 +706,12 @@ export type DragState =
       shape: ShapeKind;
       from: Point;
       to: Point;
+      /**
+       * Exactly where the press landed, in fractional cells, which is where
+       * the anchor is drawn. In cells rather than pixels so it stays put on
+       * the art through a zoom or a pan.
+       */
+      anchor: Point;
       /** Shift held: the bounding box is squared off on screen. */
       square: boolean;
       /**

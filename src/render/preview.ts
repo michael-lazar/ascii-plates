@@ -621,15 +621,11 @@ export function drawDragPreview(
         drawRunGlyphs(ctx, points, context);
       }
 
-      // A handle on the cell the drag began in -- a box's corner, an
-      // ellipse's centre -- so it is plain what the shape is pinned to.
-      // The glyphs already say where it runs; an outline over them was
+      // A hollow square where the press landed -- in a box's corner cell,
+      // an ellipse's middle one -- so it is plain what the shape is pinned
+      // to. The glyphs already say where it runs; an outline over them was
       // a second drawing of the same shape.
-      const view = gridView(metrics, viewport);
-      drawHandle(ctx, cellToView({ x: drag.from.x + 0.5, y: drag.from.y + 0.5 }, view), {
-        size: SPLINE_POINT_SIZE,
-        filled: false,
-      });
+      drawAnchor(ctx, cellToView(drag.anchor, gridView(metrics, viewport)));
       break;
     }
 
@@ -954,9 +950,9 @@ function drawSplinePoints(
 }
 
 /**
- * A square handle centred on a pixel: a spline's control point, and the
- * anchor a shape drag is pinned to. Snapped to the pixel grid so its one
- * pixel outline is crisp, and filled solid when it is the one in play.
+ * A spline's control point, centred on a pixel. Snapped to the pixel grid
+ * so its one pixel outline is crisp, and filled solid when it is the one
+ * in play.
  */
 function drawHandle(
   ctx: Canvas2D,
@@ -971,4 +967,17 @@ function drawHandle(
   ctx.strokeStyle = CHROME.spline;
   ctx.fillRect(centreX - half, centreY - half, size, size);
   ctx.strokeRect(centreX - half, centreY - half, size, size);
+}
+
+/**
+ * Where a shape drag was pressed: a black outline, hollow so the glyph
+ * under it still shows, the size of a spline's control point.
+ */
+function drawAnchor(ctx: Canvas2D, at: Point): void {
+  const centreX = Math.round(at.x) + 0.5;
+  const centreY = Math.round(at.y) + 0.5;
+  const half = SPLINE_POINT_SIZE / 2;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = CHROME.anchor;
+  ctx.strokeRect(centreX - half, centreY - half, SPLINE_POINT_SIZE, SPLINE_POINT_SIZE);
 }

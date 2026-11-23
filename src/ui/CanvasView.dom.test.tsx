@@ -725,10 +725,10 @@ describe("CanvasView", () => {
       expect(dashed).toEqual([]);
     });
 
-    // The handle is the last rectangle stroked; the shape tools put no
-    // cursor outline under the pointer for it to be confused with. It sits
-    // on the middle of the pressed cell, snapped to the pixel grid.
-    function handleCentre(): { x: number; y: number } {
+    // The anchor is the last rectangle stroked; the shape tools put no
+    // cursor outline under the pointer for it to be confused with. It is
+    // centred on the press itself, snapped to the pixel grid.
+    function anchorCentre(): { x: number; y: number } {
       const [x, y, width, height] = calls()
         .filter((c) => c.name === "strokeRect")
         .at(-1)!.args as number[];
@@ -736,31 +736,19 @@ describe("CanvasView", () => {
     }
     const pixel = (value: number) => Math.round(value) + 0.5;
 
-    it("anchors a box with a handle on the corner it was pressed at", () => {
-      const { store } = setup();
-      store.setTool("box");
+    for (const tool of ["box", "ellipse"] as const) {
+      it(`anchors ${tool === "box" ? "a box" : "an ellipse"} exactly where it was pressed`, () => {
+        const { store } = setup();
+        store.setTool(tool);
 
-      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
-      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+        // Off the middle of cell (5, 4), towards its top-left corner.
+        const press = { clientX: 5.2 * CELL_WIDTH, clientY: 4.3 * CELL_HEIGHT };
+        fireEvent.pointerDown(canvas(), { ...press, button: 0, pointerId: 1 });
+        fireEvent.pointerMove(canvas(), { ...at(9, 6), button: 0, pointerId: 1 });
 
-      expect(handleCentre()).toEqual({
-        x: pixel(1.5 * CELL_WIDTH),
-        y: pixel(1.5 * CELL_HEIGHT),
+        expect(anchorCentre()).toEqual({ x: pixel(press.clientX), y: pixel(press.clientY) });
       });
-    });
-
-    it("anchors an ellipse with a handle on its middle", () => {
-      const { store } = setup();
-      store.setTool("ellipse");
-
-      fireEvent.pointerDown(canvas(), { ...at(5, 4), button: 0, pointerId: 1 });
-      fireEvent.pointerMove(canvas(), { ...at(9, 6), button: 0, pointerId: 1 });
-
-      expect(handleCentre()).toEqual({
-        x: pixel(5.5 * CELL_WIDTH),
-        y: pixel(4.5 * CELL_HEIGHT),
-      });
-    });
+    }
 
     it("squares a shift-drag against the real shape of a cell", () => {
       const { store } = setup();

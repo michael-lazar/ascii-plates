@@ -195,6 +195,8 @@ export const CHROME = {
   selection: "#000000",
   /** The ants alternate with this, so the outline reads on dark art too. */
   selectionAlt: "#ffffff",
+  /** The hollow square marking where a box or ellipse drag was pressed. */
+  anchor: "#000000",
   /** Wash marking the cells a gesture is about to write. */
   previewFill: "rgba(10, 124, 255, 0.16)",
   /**

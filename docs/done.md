@@ -9,8 +9,9 @@ pending, so nothing here needs reading before picking something up.
 - **Box and ellipse drags show an anchor instead of a dashed outline.**
   The outline drew the shape a second time over its own ghosted glyphs.
   What the glyphs do not say is which cell the shape is pinned to, so a
-  handle like a spline's control point now marks the pressed cell: a
-  box's corner, an ellipse's middle. The line tool keeps its dashed run,
+  hollow black square the size of a spline's control point now marks the
+  exact spot pressed, in a box's corner cell or an ellipse's middle one.
+  It is kept in fractional cells so it stays on the art through a zoom. The line tool keeps its dashed run,
   which shows the true path of a shallow line where the glyphs are sparse.
 
 - **The footer's character box is as wide as the character.** The brush's
