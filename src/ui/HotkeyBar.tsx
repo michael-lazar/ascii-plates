@@ -30,10 +30,9 @@ type Asking = "rename" | "new" | "duplicate" | "reset" | "delete";
 /**
  * The function-key row.
  *
- * The set leads the bar, labelled Hotkeys in plain text as the Colors
- * panel labels its Theme list, and the keys follow it after a rule. The
- * list picks a set and is as wide as its longest name; the button after
- * it, three dots, opens Manage, what can be done to a set, each item
+ * The set leads the bar, unlabelled, and the keys follow it after a
+ * rule. The list picks a set and is as wide as its longest name; the
+ * button after it, three dots, opens Manage, what can be done to a set, each item
  * asking first in a dialog, as Theme does.
  *
  * Clicking a key types its binding. Shift-clicking binds it to the
@@ -83,9 +82,6 @@ export function HotkeyBar(): React.ReactElement {
   return (
     <div className="hotkeybar">
       <div className="hotkey-set">
-        <span className="hotkey-set-label" aria-hidden="true">
-          Hotkeys
-        </span>
         <select
           className="hotkey-set-select"
           title={modified ? `${active.name} (modified)` : undefined}
