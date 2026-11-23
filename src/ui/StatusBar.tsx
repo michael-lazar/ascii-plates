@@ -39,8 +39,8 @@ function pinned(characters: number): React.CSSProperties {
 
 const digits = (value: number): number => String(Math.max(0, Math.trunc(value))).length;
 
-/** What the selection readout says when nothing is selected: a dash, as a blank table cell does. */
-const EMPTY_SELECTION = "–";
+/** What a readout says when it has nothing to show: a dash, as a blank table cell does. */
+const EMPTY_READOUT = "–";
 
 /** Widest the zoom readout gets: 1200% at the top of the range. */
 const ZOOM_WIDTH = 5;
@@ -265,7 +265,7 @@ export function StatusBar({
        * would land. Transparent has nothing of its own to show, so it
        * stands for what is under it: the canvas default. The field is as
        * wide as the cells it would cover, one column or two, and sits in
-       * the middle of the pinned cell rather than resizing it.
+       * the middle of the cell, pinned to the two columns of a wide one.
        */}
       <div
         className="status-cell center mono"
@@ -274,10 +274,10 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ ...pinned(4), ...textStyleVars(brush.style) }}
+        style={{ ...pinned(2), ...textStyleVars(brush.style) }}
       >
         {brush.char === "" ? (
-          <span className="muted">none</span>
+          <span className="muted">{EMPTY_READOUT}</span>
         ) : (
           <span
             className="status-char-field"
@@ -311,7 +311,7 @@ export function StatusBar({
         // picked up, and not after.
         style={pinned(digits(plate.width) + digits(plate.height) + (frame ? 5 : 3))}
       >
-        {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_SELECTION}</span>}
+        {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_READOUT}</span>}
       </div>
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%

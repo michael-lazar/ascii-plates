@@ -184,8 +184,10 @@ describe("StatusBar", () => {
     store.setBrushColor("bg", COLOR_INHERIT);
     expect(field()).toHaveStyle({ background: palette[3] });
 
+    // A dash rather than a word, which would not fit the two columns.
     store.setBrushChar("");
-    expect(cell()).toHaveTextContent("none");
+    expect(cell()).toHaveTextContent("–");
+    expect(cell()).toHaveAttribute("title", "Current character: none");
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
@@ -200,7 +202,7 @@ describe("StatusBar", () => {
     store.setBrushChar("漢");
     expect(field()?.style.width).toBe("2ch");
     // The cell keeps its pin either way, so the bar does not shift.
-    expect(cell().style.minWidth).toBe("4ch");
+    expect(cell().style.minWidth).toBe("2ch");
   });
 
   it("counts the marquee as it is dragged, before it is released", () => {
