@@ -866,8 +866,21 @@ function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry):
  */
 const ANT_DASH = 4;
 
-function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
-  const selection = scene.selection!;
+/**
+ * The outline of each selection, worked out once. The ants redraw the
+ * scene fifteen times a second, and tracing a whole-plate selection walks
+ * every cell; a selection is never changed in place, so the trace holds.
+ */
+const outlines = new WeakMap<Selection, number[][]>();
+
+/**
+ * The selection's outline as closed loops of lattice points, numbered
+ * row-major across a lattice one wider than the selection. Only the points
+ * where a loop turns are kept, besides the one it starts from.
+ */
+function selectionOutline(selection: Selection): number[][] {
+  const cached = outlines.get(selection);
+  if (cached) return cached;
   const { bounds } = selection;
 
   const isSet = (x: number, y: number): boolean => {
@@ -898,6 +911,30 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): v
     }
   }
 
+  // Every point has as many edges in as out, so a walk from any edge can
+  // only stop where it started.
+  const loops: number[][] = [];
+  for (const [start, ends] of outgoing) {
+    while (ends.length > 0) {
+      const loop = [start];
+      let from = start;
+      let to = ends.pop()!;
+      while (to !== start) {
+        const after = outgoing.get(to)!.pop()!;
+        if (to - from !== after - to) loop.push(to);
+        from = to;
+        to = after;
+      }
+      loops.push(loop);
+    }
+  }
+  outlines.set(selection, loops);
+  return loops;
+}
+
+function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
+  const selection = scene.selection!;
+  const stride = selection.width + 1;
   const px = (point: number): number =>
     Math.round(geom.offsetX + (point % stride) * geom.width) + 0.5;
   const py = (point: number): number =>
@@ -905,25 +942,13 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): v
 
   // Each loop is one subpath, so the dashes run on unbroken round it. Drawn
   // edge by edge, the pattern started over at every cell, and the seams
-  // flickered as the ants crawled. Points only go down where the outline
-  // turns.
+  // flickered as the ants crawled.
   ctx.strokeStyle = CHROME.selection;
   ctx.beginPath();
-  // Every point has as many edges in as out, so a walk from any edge can
-  // only stop where it started.
-  for (const [start, ends] of outgoing) {
-    while (ends.length > 0) {
-      ctx.moveTo(px(start), py(start));
-      let from = start;
-      let to = ends.pop()!;
-      while (to !== start) {
-        const after = outgoing.get(to)!.pop()!;
-        if (to - from !== after - to) ctx.lineTo(px(to), py(to));
-        from = to;
-        to = after;
-      }
-      ctx.closePath();
-    }
+  for (const loop of selectionOutline(selection)) {
+    ctx.moveTo(px(loop[0]!), py(loop[0]!));
+    for (let i = 1; i < loop.length; i++) ctx.lineTo(px(loop[i]!), py(loop[i]!));
+    ctx.closePath();
   }
 
   ctx.lineWidth = 1;
