@@ -31,9 +31,9 @@ import {
   BACKGROUND_LAYER_ID,
   findLayer,
   layerIndex,
-  MAX_HEIGHT,
   MAX_WIDTH,
   MIN_DIMENSION,
+  maxHeightFor,
   type Plate,
 } from "@/core/plate";
 import { translateReference } from "@/core/reference";
@@ -44,6 +44,16 @@ import { withAmbiguousWidth } from "@/core/unicode";
 export function clampDimension(value: number, max: number): number {
   if (!Number.isFinite(value)) return MIN_DIMENSION;
   return Math.min(max, Math.max(MIN_DIMENSION, Math.round(value)));
+}
+
+/**
+ * A canvas size kept within the limits: each side between one and its
+ * most, and the rows cut back until the whole is no more than
+ * MAX_CELLS. The columns are kept, as the side a picture is read across.
+ */
+export function clampSize(width: number, height: number): { width: number; height: number } {
+  const w = clampDimension(width, MAX_WIDTH);
+  return { width: w, height: clampDimension(height, maxHeightFor(w)) };
 }
 
 /**
@@ -59,8 +69,7 @@ function clampInset(plate: Plate): void {
 
 /** Resize the canvas, anchoring existing art at the top-left. */
 export function resizePlate(history: History, plate: Plate, width: number, height: number): Plate {
-  const w = clampDimension(width, MAX_WIDTH);
-  const h = clampDimension(height, MAX_HEIGHT);
+  const { width: w, height: h } = clampSize(width, height);
   if (w === plate.width && h === plate.height) return plate;
 
   return commitSnapshot(history, plate, "Resize canvas", (draft) => {
@@ -73,8 +82,7 @@ export function resizePlate(history: History, plate: Plate, width: number, heigh
 
 /** Crop every layer to a rectangle, which becomes the new canvas. */
 export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
-  const w = clampDimension(rect.width, MAX_WIDTH);
-  const h = clampDimension(rect.height, MAX_HEIGHT);
+  const { width: w, height: h } = clampSize(rect.width, rect.height);
 
   return commitSnapshot(
     history,

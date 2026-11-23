@@ -21,6 +21,8 @@ import {
   MAX_HEIGHT,
   MAX_WIDTH,
   MIN_DIMENSION,
+  maxHeightFor,
+  maxWidthFor,
   type NewDocumentDefaults,
 } from "@/core/plate";
 import { DEFAULT_THEME_ID, findTheme, THEMES } from "@/core/themes";
@@ -304,7 +306,7 @@ function NewDocumentsTab({
             <NumberField
               label="Width"
               min={MIN_DIMENSION}
-              max={MAX_WIDTH}
+              max={maxWidthFor(defaults.height)}
               value={defaults.width}
               onCommit={(width) => {
                 updateDefaults({ width });
@@ -317,7 +319,7 @@ function NewDocumentsTab({
             <NumberField
               label="Height"
               min={MIN_DIMENSION}
-              max={MAX_HEIGHT}
+              max={maxHeightFor(defaults.width)}
               value={defaults.height}
               onCommit={(height) => {
                 updateDefaults({ height });

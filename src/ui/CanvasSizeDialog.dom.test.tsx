@@ -59,6 +59,18 @@ describe("CanvasSizeDialog", () => {
     expect(store.getState().plate).toMatchObject({ width: 1000, height: 1 });
   });
 
+  it("cuts the rows back when the size is more cells than a canvas holds", async () => {
+    const { store, user } = renderUI(<CanvasSizeDialog onClose={vi.fn()} />);
+
+    await user.clear(screen.getByLabelText("Width"));
+    await user.type(screen.getByLabelText("Width"), "1000");
+    await user.clear(screen.getByLabelText("Height"));
+    await user.type(screen.getByLabelText("Height"), "5000");
+    await user.click(screen.getByRole("button", { name: "Resize" }));
+
+    expect(store.getState().plate).toMatchObject({ width: 1000, height: 1000 });
+  });
+
   it("keeps the old dimension when a field is left empty", async () => {
     const { store, user } = renderUI(<CanvasSizeDialog onClose={vi.fn()} />);
     const { height } = store.getState().plate;

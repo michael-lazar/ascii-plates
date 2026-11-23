@@ -50,7 +50,7 @@ import {
   nibSlots,
 } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
-import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
+import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { MIN_SPLINE_POINTS } from "@/core/spline";
@@ -738,7 +738,7 @@ export function ToolOptions(): React.ReactElement {
           label="Crop width, in columns"
           className="tool-options-number"
           min={MIN_DIMENSION}
-          max={MAX_WIDTH}
+          max={maxWidthFor(crop.height)}
           value={crop.width}
           stepper
           onCommit={(width) => {
@@ -750,7 +750,7 @@ export function ToolOptions(): React.ReactElement {
           label="Crop height, in rows"
           className="tool-options-number"
           min={MIN_DIMENSION}
-          max={MAX_HEIGHT}
+          max={maxHeightFor(crop.width)}
           value={crop.height}
           stepper
           onCommit={(height) => {

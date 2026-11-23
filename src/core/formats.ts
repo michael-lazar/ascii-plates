@@ -39,11 +39,29 @@ export function isImagePath(path: string): boolean {
 }
 
 /**
- * The largest canvas, in columns and rows. Here rather than beside the
- * plate so the main process can say them; plate.ts takes them from here.
+ * The largest canvas, in columns and rows, and in cells all told. Here
+ * rather than beside the plate so the main process can say them; plate.ts
+ * takes them from here.
+ *
+ * Either side can reach its limit, but not both at once: a canvas is at
+ * most a million cells, so 1000 columns run to 1000 rows and a long scroll
+ * of 200 columns to 5000. Drawing costs only the rows in view, but much
+ * else walks every cell -- compositing, saving, filling, undo -- and past
+ * a million cells a brush stroke no longer keeps up.
  */
 export const MAX_WIDTH = 1000;
 export const MAX_HEIGHT = 5000;
+export const MAX_CELLS = 1_000_000;
+
+/** The most rows a canvas this many columns wide can have. */
+export function maxHeightFor(width: number): number {
+  return Math.min(MAX_HEIGHT, Math.floor(MAX_CELLS / Math.max(1, width)));
+}
+
+/** The most columns a canvas this many rows tall can have. */
+export function maxWidthFor(height: number): number {
+  return Math.min(MAX_WIDTH, Math.floor(MAX_CELLS / Math.max(1, height)));
+}
 
 /** Text too big for a canvas: how big it is, and what it would be cut to. */
 export interface CutSize {
@@ -58,4 +76,4 @@ export function cutQuestion(fileName: string, size: CutSize): string {
   return `Open “${fileName}” cut to ${size.cutWidth} × ${size.cutHeight}? It is ${size.width} × ${size.height}.`;
 }
 
-export const CUT_DETAIL = `A canvas holds at most ${MAX_WIDTH} columns and ${MAX_HEIGHT} rows. The rest is left out.`;
+export const CUT_DETAIL = `A canvas holds at most ${MAX_WIDTH} columns, ${MAX_HEIGHT} rows and ${MAX_CELLS.toLocaleString("en-US")} cells. The rest is left out.`;

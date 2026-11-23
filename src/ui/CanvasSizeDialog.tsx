@@ -8,7 +8,7 @@
  */
 
 import { useId, useState } from "react";
-import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
+import { MAX_WIDTH, MIN_DIMENSION, maxHeightFor } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 
@@ -26,11 +26,11 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
   const widthId = useId();
   const heightId = useId();
 
+  // The rows give way to the columns when the two together are more
+  // cells than a canvas can hold.
+  const columns = clampDraft(width, plate.width, MAX_WIDTH);
   const submit = () => {
-    store.resize(
-      clampDraft(width, plate.width, MAX_WIDTH),
-      clampDraft(height, plate.height, MAX_HEIGHT),
-    );
+    store.resize(columns, clampDraft(height, plate.height, maxHeightFor(columns)));
     onClose();
   };
 
@@ -75,7 +75,7 @@ export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.Re
           type="number"
           className="canvas-size-field"
           min={MIN_DIMENSION}
-          max={MAX_HEIGHT}
+          max={maxHeightFor(columns)}
           value={height}
           onFocus={(event) => {
             event.currentTarget.select();

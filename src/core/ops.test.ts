@@ -8,6 +8,7 @@ import {
   addLayer,
   ambiguousWidthLosses,
   clampDimension,
+  clampSize,
   cropPlate,
   duplicateLayer,
   invertLayerMask,
@@ -50,6 +51,16 @@ describe("clampDimension", () => {
     expect(clampDimension(99999, 1000)).toBe(1000);
     expect(clampDimension(99999, 5000)).toBe(5000);
     expect(clampDimension(Number.NaN, 1000)).toBe(1);
+  });
+});
+
+describe("clampSize", () => {
+  it("lets either side reach its limit, but not both", () => {
+    expect(clampSize(200, 5000)).toEqual({ width: 200, height: 5000 });
+    expect(clampSize(1000, 1000)).toEqual({ width: 1000, height: 1000 });
+    // Past a million cells the rows give way, and the columns stay.
+    expect(clampSize(1000, 5000)).toEqual({ width: 1000, height: 1000 });
+    expect(clampSize(400, 5000)).toEqual({ width: 400, height: 2500 });
   });
 });
 

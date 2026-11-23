@@ -7,7 +7,7 @@
  */
 
 import { deserializePlate, FILE_EXTENSION, PlateVersionError, serializePlate } from "@/core/format";
-import { isImagePath, MAX_HEIGHT, MAX_WIDTH, opensAsDocument } from "@/core/formats";
+import { isImagePath, MAX_WIDTH, maxHeightFor, opensAsDocument } from "@/core/formats";
 import { type Grid, resizeGrid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { withTheme } from "@/core/plate";
@@ -150,14 +150,11 @@ interface ReadText {
 async function readText(contents: string, fileName: string): Promise<ReadText | null> {
   const ansi = looksLikeAnsi(contents);
   const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
-  if (grid.width <= MAX_WIDTH && grid.height <= MAX_HEIGHT) return { grid, ansi, cutFrom: null };
+  const cutWidth = Math.min(grid.width, MAX_WIDTH);
+  const cutHeight = Math.min(grid.height, maxHeightFor(cutWidth));
+  if (cutWidth === grid.width && cutHeight === grid.height) return { grid, ansi, cutFrom: null };
 
-  const size = {
-    width: grid.width,
-    height: grid.height,
-    cutWidth: Math.min(grid.width, MAX_WIDTH),
-    cutHeight: Math.min(grid.height, MAX_HEIGHT),
-  };
+  const size = { width: grid.width, height: grid.height, cutWidth, cutHeight };
   const desktop = bridge();
   const cut = desktop
     ? await desktop.confirmCut(fileName, size)

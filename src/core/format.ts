@@ -21,7 +21,7 @@ import {
 } from "@/core/colors";
 import { createGrid, EMPTY, type Grid, STYLE_MASK, STYLE_NONE } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
-import { clampDimension } from "@/core/ops";
+import { clampSize } from "@/core/ops";
 import {
   createPlate,
   createTextBlock,
@@ -382,8 +382,10 @@ export function deserializePlate(text: string): Plate {
 
   const defaults = createPlate();
   const themeId = asString(doc.themeId, defaults.themeId);
-  const width = clampDimension(asInt(doc.width, defaults.width), MAX_WIDTH);
-  const height = clampDimension(asInt(doc.height, defaults.height), MAX_HEIGHT);
+  const { width, height } = clampSize(
+    asInt(doc.width, defaults.width),
+    asInt(doc.height, defaults.height),
+  );
 
   const rawLayers = Array.isArray(doc.layers) ? doc.layers : [];
   const layers = rawLayers.map((raw, i) => deserializeLayer(raw, width, height, i));

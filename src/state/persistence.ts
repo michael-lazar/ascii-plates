@@ -20,9 +20,9 @@ import {
 import {
   BUILT_IN_DEFAULTS,
   cloneDefaults,
-  MAX_HEIGHT,
   MAX_WIDTH,
   MIN_DIMENSION,
+  maxHeightFor,
   type NewDocumentDefaults,
 } from "@/core/plate";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
@@ -195,9 +195,10 @@ function asDimension(value: unknown, fallback: number, max: number): number {
 function readNewDocument(value: unknown): NewDocumentDefaults {
   if (typeof value !== "object" || value === null) return cloneDefaults(BUILT_IN_DEFAULTS);
   const obj = value as Record<string, unknown>;
+  const width = asDimension(obj.width, BUILT_IN_DEFAULTS.width, MAX_WIDTH);
   return {
-    width: asDimension(obj.width, BUILT_IN_DEFAULTS.width, MAX_WIDTH),
-    height: asDimension(obj.height, BUILT_IN_DEFAULTS.height, MAX_HEIGHT),
+    width,
+    height: asDimension(obj.height, BUILT_IN_DEFAULTS.height, maxHeightFor(width)),
     font: deserializeFont(obj.font),
     themeId: typeof obj.themeId === "string" ? obj.themeId : BUILT_IN_DEFAULTS.themeId,
     frame: deserializeFrame(obj.frame, BUILT_IN_DEFAULTS.frame),

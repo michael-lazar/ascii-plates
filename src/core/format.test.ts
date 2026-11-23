@@ -278,6 +278,14 @@ describe("deserializePlate tolerance", () => {
     expect(out.height).toBe(1);
   });
 
+  it("cuts a canvas of more than a million cells down to its rows", () => {
+    const out = deserializePlate(
+      '{"format":"ascii-plates","version":1,"width":1000,"height":5000}',
+    );
+    expect(out).toMatchObject({ width: 1000, height: 1000 });
+    expect(out.layers[0]!.grid.height).toBe(1000);
+  });
+
   it("replaces a default colour that is not a colour with the theme's", () => {
     const out = deserializePlate(
       '{"format":"ascii-plates","version":2,"defaultColors":{"fg":-1,"bg":-9}}',

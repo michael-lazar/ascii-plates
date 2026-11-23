@@ -18,7 +18,7 @@
  */
 
 import type { Rect } from "@/core/border";
-import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
+import { MAX_CELLS, MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION, maxHeightFor } from "@/core/plate";
 import { type GridView, gridView } from "@/render/metrics";
 
 interface Point {
@@ -209,12 +209,8 @@ function isCorner(grip: CropGrip): grip is CropHandle {
 }
 
 function clampFrame(rect: Rect): Rect {
-  return {
-    x: rect.x,
-    y: rect.y,
-    width: clampSide(rect.width, MAX_WIDTH),
-    height: clampSide(rect.height, MAX_HEIGHT),
-  };
+  const width = clampSide(rect.width, MAX_WIDTH);
+  return { x: rect.x, y: rect.y, width, height: clampSide(rect.height, maxHeightFor(width)) };
 }
 
 function clampSide(value: number, max: number): number {
@@ -233,8 +229,14 @@ function clampSide(value: number, max: number): number {
 function keepProportion(rect: Rect, origin: Rect, grip: CropHandle): Rect {
   const ratio = origin.width / origin.height;
   const wide = rect.width / rect.height > ratio;
-  const width = clampSide(wide ? rect.width : rect.height * ratio, MAX_WIDTH);
-  const height = clampSide(wide ? rect.width / ratio : rect.height, MAX_HEIGHT);
+  let width = clampSide(wide ? rect.width : rect.height * ratio, MAX_WIDTH);
+  let height = clampSide(wide ? rect.width / ratio : rect.height, MAX_HEIGHT);
+  // Too many cells: shrink both sides together, so the shape still holds.
+  if (width * height > MAX_CELLS) {
+    const scale = Math.sqrt(MAX_CELLS / (width * height));
+    width = clampSide(Math.floor(width * scale), MAX_WIDTH);
+    height = clampSide(Math.floor(height * scale), maxHeightFor(width));
+  }
 
   // The fixed corner is the one diagonally across from the handle, which
   // is the corner of the frame as it was before this drag touched it.

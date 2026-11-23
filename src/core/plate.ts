@@ -41,12 +41,11 @@ export const DEFAULT_HEIGHT = 16;
 
 export const MIN_DIMENSION = 1;
 /**
- * The largest canvas, in columns and in rows. Wide enough for any line art
- * is meant to be read at; tall enough for a long scroll of it, which only
- * costs memory, since only the rows in view are drawn. Kept in formats.ts,
- * where the main process can read them too.
+ * The largest canvas: in columns, in rows, and in cells, which keeps the
+ * two sides from both being at their limits. Kept in formats.ts, where the
+ * main process can read them too.
  */
-export { MAX_HEIGHT, MAX_WIDTH } from "@/core/formats";
+export { MAX_CELLS, MAX_HEIGHT, MAX_WIDTH, maxHeightFor, maxWidthFor } from "@/core/formats";
 
 /**
  * The frame: the border, the margin around it, and the title and caption

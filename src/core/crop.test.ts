@@ -90,6 +90,18 @@ describe("moveCropFrame", () => {
     expect(moveCropFrame(FRAME, "e", 2000, 0).width).toBe(1000);
   });
 
+  it("gives up rows rather than hold more cells than a canvas may", () => {
+    const wide = moveCropFrame(FRAME, "e", 2000, 0);
+    expect(moveCropFrame(wide, "s", 0, 3000)).toMatchObject({ width: 1000, height: 1000 });
+  });
+
+  it("shrinks both sides together when the proportion is held", () => {
+    const square = { x: 0, y: 0, width: 10, height: 10 };
+    const held = moveCropFrame(square, "se", 2000, 2000, true);
+    expect(held.width).toBe(held.height);
+    expect(held.width * held.height).toBeLessThanOrEqual(1_000_000);
+  });
+
   it("carries the whole frame when it is the frame that is held", () => {
     expect(moveCropFrame(FRAME, "move", 2, -1)).toEqual({ x: 2, y: -1, width: 8, height: 4 });
   });
