@@ -10,6 +10,7 @@ import { measureCell } from "@/render/metrics";
 import {
   drawDragGlyphs,
   drawDragPreview,
+  drawFillPreview,
   drawSplines,
   drawToolCursor,
   type PreviewContext,
@@ -385,6 +386,36 @@ describe("drawToolCursor", () => {
     expect(ctx.columns()).toBe(2);
     expect(ctx.rows()).toBe(1);
     expect(ctx.glyphs).toBe(1);
+  });
+});
+
+describe("drawFillPreview", () => {
+  const ink: Cell = { char: "#", fg: 1, bg: 2 };
+  const region = (cells: Array<[number, number]>) => cells.map(([x, y]) => ({ x, y }));
+
+  it("draws the cells it would write and traces round the region", () => {
+    const ctx = new Recorder();
+    const cells = region([
+      [2, 1],
+      [3, 1],
+      [4, 1],
+      [2, 2],
+    ]);
+    drawFillPreview(
+      ctx,
+      { region: cells, spots: cells.map((p) => ({ ...p, cell: ink })) },
+      context(),
+    );
+    expect(ctx.glyphs).toBe(4);
+    expect(ctx.columns()).toBe(3);
+    expect(ctx.rows()).toBe(2);
+  });
+
+  it("still traces the region when the fill would change nothing", () => {
+    const ctx = new Recorder();
+    drawFillPreview(ctx, { region: region([[5, 5]]), spots: [] }, context());
+    expect(ctx.glyphs).toBe(0);
+    expect(ctx.columns()).toBe(1);
   });
 });
 

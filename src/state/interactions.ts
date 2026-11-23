@@ -185,7 +185,6 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       const filled = store.edit("Fill", (tx, ctx) => {
         floodFill(tx, ctx, cell.x, cell.y, (existing) => store.brushCell(existing), {
           contiguous: state.fillContiguous,
-          match: state.fillMatch,
         });
       });
       if (filled) store.noteBrushPlaced();

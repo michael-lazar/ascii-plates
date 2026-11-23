@@ -25,6 +25,7 @@ import { type Cell, cellWidth, EMPTY, type Grid, getCell, styleOf, WIDE_CONT } f
 import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
 import {
   canPlace,
+  type FillPlan,
   type PaintContext,
   type PasteMode,
   type RunPhase,
@@ -465,12 +466,29 @@ export function drawToolCursor(
     }
   }
 
-  // Dotted, as the character picker marks the cell under the pointer: see
-  // dotsAcross for why the dots are placed by pixel and filled together.
+  outlineCells(ctx, marked, cursor, context);
+  ctx.restore();
+}
+
+/**
+ * Trace the outside edge of a set of cells: every edge of a marked cell
+ * that faces one that is not. `marked` holds "x,y" keys measured from
+ * `origin`.
+ *
+ * Dotted, as the character picker marks the cell under the pointer: see
+ * dotsAcross for why the dots are placed by pixel and filled together.
+ */
+function outlineCells(
+  ctx: Canvas2D,
+  marked: ReadonlySet<string>,
+  origin: Point,
+  context: PreviewContext,
+): void {
+  const { metrics, viewport } = context;
   const dots = new Set<string>();
   for (const key of marked) {
     const [x, y] = key.split(",").map(Number) as [number, number];
-    const box = cellBox({ x: cursor.x + x, y: cursor.y + y }, metrics, viewport);
+    const box = cellBox({ x: origin.x + x, y: origin.y + y }, metrics, viewport);
     // The cell's edges on whole pixels, and the line the pixel just
     // inside each, so it sits within the cell.
     const x0 = Math.round(box.x);
@@ -485,7 +503,35 @@ export function drawToolCursor(
   inverted(ctx, () => {
     fillDots(ctx, dots);
   });
+}
 
+/**
+ * Show what a fill from the cell under the pointer would do: the cells it
+ * would write, drawn as they would land, and the edge of the region it
+ * reaches traced round them as the painting tools trace their nib.
+ *
+ * Whether a fill leaks through a gap, or stops short at a cell that only
+ * looks the same, is otherwise found out by filling and undoing.
+ *
+ * The outline is of the region rather than of the glyphs, so a fill that
+ * would change nothing -- the clicked cell already holds the brush --
+ * still shows how far it reaches.
+ */
+export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewContext): void {
+  const { metrics, viewport } = context;
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1;
+  applyGlyphFont(ctx, metrics, viewport);
+  for (const spot of plan.spots) drawCell(ctx, spot.cell, spot.x, spot.y, context);
+  // A wide glyph is one cell of the region but covers two columns.
+  const marked = new Set<string>();
+  for (const p of plan.region) {
+    for (let column = 0; column < cellWidth(layerCellAt(context, p.x, p.y).char); column++) {
+      marked.add(`${p.x + column},${p.y}`);
+    }
+  }
+  outlineCells(ctx, marked, { x: 0, y: 0 }, context);
   ctx.restore();
 }
 

@@ -49,7 +49,7 @@ import {
   type NibShape,
   nibSlots,
 } from "@/core/nib";
-import type { FillMatch, PasteMode } from "@/core/paint";
+import type { PasteMode } from "@/core/paint";
 import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
@@ -121,26 +121,21 @@ function pasteLabel(name: string): string {
 
 /**
  * How far a fill reaches: through the cells touching the one clicked, or
- * to every matching cell on the layer. Segments rather than a checkbox:
- * a checkbox's label is black where a caption is grey, and beside the
- * Match caption the two ran together as one phrase.
+ * to every identical cell on the layer. Segments rather than a checkbox,
+ * so both states are named: "Contiguous" off said nothing about where the
+ * fill would go instead.
  */
 const FILL_REACHES: ReadonlyArray<{ contiguous: boolean; name: string; hint: string }> = [
   {
     contiguous: true,
     name: "Touching",
-    hint: "Fill only the matching cells touching the one clicked",
+    hint: "Fill the cells touching the one clicked that are identical to it",
   },
-  { contiguous: false, name: "Layer", hint: "Fill every matching cell on the layer" },
-];
-
-/** What Fill can count as the same cell, in the order the menu lists them. */
-const FILL_MATCHES: ReadonlyArray<{ id: FillMatch; name: string }> = [
-  { id: "cell", name: "Whole cell" },
-  { id: "char", name: "Character" },
-  { id: "colors", name: "Colors" },
-  { id: "fg", name: "Foreground" },
-  { id: "bg", name: "Background" },
+  {
+    contiguous: false,
+    name: "Layer",
+    hint: "Fill every cell on the layer identical to the one clicked",
+  },
 ];
 
 /**
@@ -501,7 +496,6 @@ export function ToolOptions(): React.ReactElement {
     draft,
     activeSpline,
     fillContiguous,
-    fillMatch,
   } = state;
   const store = useStore();
 
@@ -687,9 +681,9 @@ export function ToolOptions(): React.ReactElement {
   }
 
   /*
-   * How far a fill reaches, and what counts as the same cell on the way.
-   * Match is a dropdown rather than a second row of the cell icons, which
-   * would sit right beside Affects and look like it.
+   * How far a fill reaches. What it reaches is always cells the same as
+   * the one clicked, in all three parts: picking cells out by one part
+   * alone is a job for selecting, not for the fill.
    */
   if (tool === "fill") {
     behaviourZone.push(
@@ -711,24 +705,6 @@ export function ToolOptions(): React.ReactElement {
             </button>
           ))}
         </Segments>
-      </Pair>,
-      <Pair key="match">
-        <Caption id="match-label">Match</Caption>
-        <select
-          className="tool-options-select"
-          aria-labelledby="match-label"
-          title="What counts as the same cell as the one clicked"
-          value={fillMatch}
-          onChange={(event) => {
-            store.setFillMatch(event.target.value as FillMatch);
-          }}
-        >
-          {FILL_MATCHES.map((match) => (
-            <option key={match.id} value={match.id}>
-              {match.name}
-            </option>
-          ))}
-        </select>
       </Pair>,
     );
   }

@@ -3,7 +3,14 @@ import { borderInterior } from "@/core/border";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
-import { bareLattice, canPaint, canPlace, EMPTY_PHASE } from "@/core/paint";
+import {
+  bareLattice,
+  canPaint,
+  canPlace,
+  EMPTY_PHASE,
+  type FillPlan,
+  planFill,
+} from "@/core/paint";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
@@ -11,6 +18,7 @@ import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metr
 import {
   drawCropFrame,
   drawDragPreview,
+  drawFillPreview,
   drawFloating,
   drawReferenceFrame,
   drawSplines,
@@ -64,8 +72,11 @@ const ZOOM_SENSITIVITY = 0.0025;
  * is going to be written to -- and once the drag is under way, both
  * shapes preview every cell they will set down, which is a better answer
  * than one cell outlined under the hand.
+ *
+ * Fill is left out because it acts on more than the cell under the
+ * pointer: it outlines the whole region it would reach instead.
  */
-const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "fill", "dropper"]);
+const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "dropper"]);
 
 /** One full dash period of the selection's marching ants, in pixels. */
 const ANT_PERIOD = 8;
@@ -108,6 +119,12 @@ export function CanvasView(): React.ReactElement {
   const pointerRef = useRef<{ px: number; py: number } | null>(null);
   /** Always the current rulers draw, for the pointer handlers. */
   const drawRulersRef = useRef<() => void>(() => {});
+  /**
+   * The last fill preview worked out, and what it was worked out from.
+   * The scene redraws on every step of the marching ants and every blink,
+   * and a fill across the whole layer is not something to redo for those.
+   */
+  const fillPlanRef = useRef<{ key: readonly unknown[]; plan: FillPlan | null } | null>(null);
 
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
   /** The active layer's stencil, while it is doing anything. */
@@ -337,7 +354,9 @@ export function CanvasView(): React.ReactElement {
     if (state.tool === "reference" && prefs.showReference && plate.reference) {
       drawReferenceFrame(ctx as unknown as Canvas2D, referenceRect(plate.reference), preview);
     }
-    drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
+    const plan = fillPlan();
+    if (plan) drawFillPreview(ctx as unknown as Canvas2D, plan, preview);
+    else drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
     // The stamp has no single cell to outline, so it shows the whole block.
     // Through the selection, because that is how the stamp itself writes.
     if (state.tool === "stamp" && hover && state.clipboard) {
@@ -454,6 +473,39 @@ export function CanvasView(): React.ReactElement {
       nibSpan === 2 && phase.anchor !== null && Math.abs(hover.x - phase.anchor) % 2 !== 0;
     const x = offLattice ? hover.x - 1 : hover.x;
     return { x, y: hover.y, span: Math.max(1, span), cell, nib, nibSpan, phase };
+  };
+
+  /**
+   * What a fill from the cell under the pointer would do, or null when the
+   * Fill tool is not in hand or the cell would refuse it -- in which case
+   * nothing is outlined, as for the other tools over a cell they cannot
+   * write.
+   */
+  const fillPlan = (): FillPlan | null => {
+    if (state.tool !== "fill" || !hover) return null;
+    const key = [
+      plate,
+      state.revision,
+      hover.x,
+      hover.y,
+      state.brush,
+      state.apply,
+      state.fillContiguous,
+      selection,
+    ] as const;
+    const cached = fillPlanRef.current;
+    if (cached && cached.key.length === key.length && cached.key.every((v, i) => v === key[i])) {
+      return cached.plan;
+    }
+    const plan = planFill(
+      store.context(),
+      hover.x,
+      hover.y,
+      (existing) => store.brushCell(existing),
+      { contiguous: state.fillContiguous },
+    );
+    fillPlanRef.current = { key, plan };
+    return plan;
   };
 
   // Redraw after every render. Renders only happen when state changes, and

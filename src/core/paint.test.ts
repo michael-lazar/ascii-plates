@@ -24,6 +24,7 @@ import {
   paintCell,
   paintLine,
   paintRun,
+  planFill,
   sampleCell,
   stampGrid,
 } from "@/core/paint";
@@ -383,65 +384,60 @@ describe("floodFill", () => {
   });
 
   describe("options", () => {
-    it("reaches every matching cell on the layer when not contiguous", () => {
+    it("reaches every identical cell on the layer when not contiguous", () => {
       const { plate, ctx, tx } = setup(5, 1);
       setCell(activeLayer(plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
-      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false, match: "cell" })).toBe(4);
+      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false })).toBe(4);
       expect(row(plate, 0)).toBe("aa#aa");
     });
 
-    it("matches on the character alone, whatever its colors", () => {
-      const { plate, ctx, tx } = setup(4, 1);
-      const grid = activeLayer(plate).grid;
-      setCell(grid, 0, 0, { char: "#", fg: 1, bg: 2 });
-      setCell(grid, 1, 0, { char: "#", fg: 5, bg: 6 });
-      setCell(grid, 2, 0, { char: "x", fg: 1, bg: 2 });
-      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: true, match: "char" })).toBe(2);
-      expect(row(plate, 0)).toBe("aax.");
-    });
-
-    it("matches on a color, across characters", () => {
-      const { plate, ctx, tx } = setup(4, 1);
-      const grid = activeLayer(plate).grid;
-      setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
-      setCell(grid, 1, 0, { char: "x", fg: 9, bg: 3 });
-      setCell(grid, 3, 0, { char: "y", fg: 9, bg: 2 });
-      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false, match: "fg" })).toBe(3);
-      expect(row(plate, 0)).toBe("aa.a");
-    });
-
-    it("tells the colors match apart from the single-color ones", () => {
+    it("stops at a cell that differs only in its color", () => {
       const { plate, ctx, tx } = setup(3, 1);
       const grid = activeLayer(plate).grid;
       setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
-      setCell(grid, 1, 0, { char: "x", fg: 9, bg: 3 });
-      setCell(grid, 2, 0, { char: "y", fg: 9, bg: 2 });
-      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: false, match: "colors" })).toBe(2);
-      expect(row(plate, 0)).toBe("axa");
+      setCell(grid, 1, 0, { char: "#", fg: 8, bg: 2 });
+      setCell(grid, 2, 0, { char: "#", fg: 9, bg: 2 });
+      expect(floodFill(tx, ctx, 0, 0, INK)).toBe(1);
+      expect(row(plate, 0)).toBe("a##");
     });
 
-    it("composes each cell from what it was, so a recolor keeps every character", () => {
+    it("composes the written cell from the clicked one", () => {
       const { plate, ctx, tx } = setup(3, 1);
       const grid = activeLayer(plate).grid;
-      setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
-      setCell(grid, 1, 0, { char: "x", fg: 9, bg: 2 });
-      setCell(grid, 2, 0, { char: "y", fg: 9, bg: 2 });
+      for (const x of [0, 1, 2]) setCell(grid, x, 0, { char: "#", fg: 9, bg: 2 });
       const recolor = (existing: Cell): Cell => ({ ...existing, fg: 4 });
-      floodFill(tx, ctx, 0, 0, recolor, { contiguous: true, match: "fg" });
-      expect(row(plate, 0)).toBe("#xy");
+      floodFill(tx, ctx, 0, 0, recolor);
+      expect(row(plate, 0)).toBe("###");
       expect([0, 1, 2].map((x) => getCell(grid, x, 0).fg)).toEqual([4, 4, 4]);
     });
+  });
+});
 
-    it("still fills past a seed that already matches, under a partial match", () => {
-      const { plate, ctx, tx } = setup(3, 1);
-      const grid = activeLayer(plate).grid;
-      setCell(grid, 0, 0, INK);
-      setCell(grid, 1, 0, { char: "x", fg: 1, bg: 2 });
-      expect(floodFill(tx, ctx, 0, 0, INK, { contiguous: true, match: "colors" })).toBeGreaterThan(
-        0,
-      );
-      expect(row(plate, 0)).toBe("aa.");
-    });
+describe("planFill", () => {
+  it("names the region and the cells it would write, and writes nothing", () => {
+    const { plate, ctx } = setup(4, 1);
+    setCell(activeLayer(plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+    const plan = planFill(ctx, 0, 0, INK);
+    expect(plan?.region).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ]);
+    expect(plan?.spots.map((spot) => spot.x)).toEqual([0, 1]);
+    expect(row(plate, 0)).toBe("..#.");
+  });
+
+  it("keeps the region but writes nothing when the cell already holds the brush", () => {
+    const { plate, ctx } = setup(3, 1);
+    for (const x of [0, 1, 2]) setCell(activeLayer(plate).grid, x, 0, INK);
+    const plan = planFill(ctx, 0, 0, INK);
+    expect(plan?.region).toHaveLength(3);
+    expect(plan?.spots).toEqual([]);
+  });
+
+  it("is null over a cell that cannot be painted", () => {
+    const { ctx } = setup(3, 1);
+    ctx.selection = rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 3, 1);
+    expect(planFill(ctx, 0, 0, INK)).toBeNull();
   });
 });
 

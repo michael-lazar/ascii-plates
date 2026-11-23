@@ -725,27 +725,13 @@ describe("fill tool", () => {
     expect(row(store, 0)).toBe("....");
   });
 
-  it("fills every matching cell on the layer when Contiguous is off", () => {
+  it("fills every matching cell on the layer when Reach is Layer", () => {
     const store = setup(5, 1);
     setCell(activeLayer(store.getState().plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
     store.setTool("fill");
     store.setFillContiguous(false);
     pointerDown(store, at(0, 0));
     expect(row(store, 0)).toBe("aa#aa");
-  });
-
-  it("recolors by Match without copying the clicked character everywhere", () => {
-    const store = setup(3, 1);
-    const grid = activeLayer(store.getState().plate).grid;
-    setCell(grid, 0, 0, { char: "#", fg: 9, bg: 2 });
-    setCell(grid, 1, 0, { char: "x", fg: 9, bg: 2 });
-    setCell(grid, 2, 0, { char: "y", fg: 8, bg: 2 });
-    store.setTool("fill");
-    store.setApply({ char: false });
-    store.setFillMatch("fg");
-    pointerDown(store, at(0, 0));
-    expect(row(store, 0)).toBe("#xy");
-    expect([0, 1, 2].map((x) => getCell(grid, x, 0).fg)).toEqual([1, 1, 8]);
   });
 });
 

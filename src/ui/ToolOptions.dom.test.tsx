@@ -454,21 +454,10 @@ describe("ToolOptions", () => {
       expect(store.getState().fillContiguous).toBe(true);
     });
 
-    it("sets what counts as the same cell", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("fill");
-      const match = screen.getByRole("combobox", { name: "Match" });
-      expect(match).toHaveValue("cell");
-
-      await user.selectOptions(match, "Foreground");
-      expect(store.getState().fillMatch).toBe("fg");
-    });
-
-    it("keeps both away from every other tool", () => {
+    it("keeps Reach away from every other tool", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("brush");
       expect(screen.queryByRole("group", { name: "Reach" })).toBeNull();
-      expect(screen.queryByRole("combobox", { name: "Match" })).toBeNull();
     });
   });
 

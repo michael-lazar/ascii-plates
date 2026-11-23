@@ -38,8 +38,7 @@ export type PasteMode = "over" | "transparent" | "under";
  * Which of a cell's three parts an operation touches.
  *
  * The same shape as the editor's apply flags, declared here so the paint
- * layer does not reach up into the state for it: erasing part of a cell
- * and matching on part of one are both questions about these three.
+ * layer does not reach up into the state for it.
  */
 export interface CellParts {
   char: boolean;
@@ -47,22 +46,12 @@ export interface CellParts {
   bg: boolean;
 }
 
-/**
- * What Fill counts as the same cell as the one clicked.
- *
- * The whole cell is what it has always done. The others let a fill reach
- * across art that differs in a part nobody is asking about: every red
- * cell whatever its character, or every `#` whatever its colour.
- */
-export type FillMatch = "cell" | "char" | "colors" | "fg" | "bg";
-
 export interface FillOptions {
   /** Spread only through touching cells, rather than across the layer. */
   contiguous: boolean;
-  match: FillMatch;
 }
 
-export const DEFAULT_FILL: FillOptions = { contiguous: true, match: "cell" };
+export const DEFAULT_FILL: FillOptions = { contiguous: true };
 
 export interface PaintContext {
   plate: Plate;
@@ -318,24 +307,8 @@ function sameCell(a: Cell, b: Cell): boolean {
   return a.char === b.char && a.fg === b.fg && a.bg === b.bg && styleOf(a) === styleOf(b);
 }
 
-/** Whether two cells are the same in the parts a fill is matching on. */
-function matches(match: FillMatch, a: Cell, b: Cell): boolean {
-  switch (match) {
-    case "cell":
-      return sameCell(a, b);
-    case "char":
-      return a.char === b.char;
-    case "colors":
-      return a.fg === b.fg && a.bg === b.bg;
-    case "fg":
-      return a.fg === b.fg;
-    case "bg":
-      return a.bg === b.bg;
-  }
-}
-
 /**
- * The cells that match the one at (x, y): the touching run of them, or
+ * The cells the same as the one at (x, y): the touching run of them, or
  * every one on the layer when the fill is not contiguous.
  * Returned as a list of positions in row-major order.
  */
@@ -349,7 +322,7 @@ function fillRegion(
   const target = getCell(grid, x, y);
   const found: number[] = [];
   const wanted = (px: number, py: number) =>
-    canPaint(ctx, px, py) && matches(options.match, getCell(grid, px, py), target);
+    canPaint(ctx, px, py) && sameCell(getCell(grid, px, py), target);
 
   if (!options.contiguous) {
     for (let py = 0; py < grid.height; py++) {
@@ -384,7 +357,7 @@ function fillRegion(
 }
 
 /**
- * Lay a double-width glyph over a filled region.
+ * Where a double-width glyph lands in a filled region.
  *
  * Two things matter, and neither falls out of a plain left-to-right run.
  * The columns are phased on the cell that was clicked rather than on each
@@ -393,35 +366,73 @@ function fillRegion(
  * its columns are inside the region, so a fill never reaches out and
  * overwrites a neighbour that was not part of it.
  */
-function fillWide(
-  tx: Transaction,
+function wideSpots(
   ctx: PaintContext,
   region: ReadonlyArray<{ x: number; y: number }>,
   anchorColumn: number,
-  cellFor: (x: number, y: number) => Cell,
-): number {
+  cell: Cell,
+): Array<{ x: number; y: number; cell: Cell }> {
   const inRegion = new Set(region.map((p) => `${p.x},${p.y}`));
-  let painted = 0;
+  const out: Array<{ x: number; y: number; cell: Cell }> = [];
 
   for (const p of region) {
     if (Math.abs((p.x - anchorColumn) % 2) !== 0) continue;
     if (!inRegion.has(`${p.x + 1},${p.y}`)) continue;
-    if (paintCell(tx, ctx, p.x, p.y, cellFor(p.x, p.y))) painted++;
+    if (canPlace(ctx, p.x, p.y, cell)) out.push({ x: p.x, y: p.y, cell });
   }
-  return painted;
+  return out;
+}
+
+/** What a fill from one cell reaches, and what it would write there. */
+export interface FillPlan {
+  /** Every cell the fill reaches, in row-major order. */
+  region: Array<{ x: number; y: number }>;
+  /**
+   * The cells it writes. Empty when the clicked cell already holds what
+   * the brush would put there; fewer than the region when a wide glyph
+   * covers two of its columns at a time.
+   */
+  spots: Array<{ x: number; y: number; cell: Cell }>;
 }
 
 /**
- * Fill the cells that match the one at (x, y) -- by default the touching
- * run of identical ones.
+ * Work out a fill from (x, y) without making it: the region of cells the
+ * same as the clicked one, and the cells written over it. Null when the
+ * clicked cell cannot be painted at all.
  *
- * Matching is against the active layer's own cells, not the composite, so
- * fill replaces what you can actually edit.
+ * The fill and its hover preview both come from here, so the preview
+ * cannot show a region the click would not fill.
  *
- * `fill` is either the cell to write or a way of composing one from what
- * is there. A fill matching on part of a cell reaches cells that differ
- * in the other parts, and a brush that only recolours must keep each of
- * those as it was rather than copy the clicked one over all of them.
+ * Sameness is the whole cell, on the active layer's own cells rather than
+ * the composite, so fill replaces what you can actually edit. Every cell
+ * reached is identical, so the one cell composed from the clicked one is
+ * what goes in all of them.
+ */
+export function planFill(
+  ctx: PaintContext,
+  x: number,
+  y: number,
+  fill: Cell | ((existing: Cell) => Cell),
+  options: FillOptions = DEFAULT_FILL,
+): FillPlan | null {
+  const layer = findLayer(ctx.plate, ctx.layerId);
+  if (!layer || !canPaint(ctx, x, y)) return null;
+  const grid = layer.grid;
+  const target = getCell(grid, x, y);
+  const cell = typeof fill === "function" ? fill(target) : fill;
+
+  const region = fillRegion(ctx, grid, x, y, options);
+  if (sameCell(target, cell)) return { region, spots: [] };
+  const spots =
+    cellWidth(cell.char) === 2
+      ? wideSpots(ctx, region, x, cell)
+      : runPositions(ctx, region, () => cell);
+  return { region, spots };
+}
+
+/**
+ * Fill the cells the same as the one at (x, y) -- by default the touching
+ * run of them. Returns how many cells were written.
  */
 export function floodFill(
   tx: Transaction,
@@ -431,20 +442,13 @@ export function floodFill(
   fill: Cell | ((existing: Cell) => Cell),
   options: FillOptions = DEFAULT_FILL,
 ): number {
-  const layer = findLayer(ctx.plate, ctx.layerId);
-  if (!layer || !canPaint(ctx, x, y)) return 0;
-  const grid = layer.grid;
-  const compose = typeof fill === "function" ? fill : () => fill;
-  const target = getCell(grid, x, y);
-  const cell = compose(target);
-  // Only a whole-cell match can promise every cell reached is the clicked
-  // one; under any other, the rest may still have something to change.
-  if (options.match === "cell" && sameCell(target, cell)) return 0;
-
-  const region = fillRegion(ctx, grid, x, y, options);
-  const cellFor = (px: number, py: number) => compose(getCell(grid, px, py));
-  if (cellWidth(cell.char) === 2) return fillWide(tx, ctx, region, x, cellFor);
-  return paintRun(tx, ctx, region, cellFor);
+  const plan = planFill(ctx, x, y, fill, options);
+  if (!plan) return 0;
+  let painted = 0;
+  for (const spot of plan.spots) {
+    if (paintCell(tx, ctx, spot.x, spot.y, spot.cell)) painted++;
+  }
+  return painted;
 }
 
 /** Erase every selected cell on the layer. */

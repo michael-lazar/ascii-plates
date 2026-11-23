@@ -66,7 +66,6 @@ import {
   DEFAULT_FILL,
   eraseCell,
   eraseSelection,
-  type FillMatch,
   type PaintContext,
   type PasteMode,
   paintCell,
@@ -230,7 +229,6 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     eraseApply: { char: true, fg: true, bg: true },
     pickApply: { char: true, fg: true, bg: true },
     fillContiguous: DEFAULT_FILL.contiguous,
-    fillMatch: DEFAULT_FILL.match,
     selection: null,
     floating: null,
     cursor: { x: 0, y: 0 },
@@ -841,10 +839,6 @@ export class EditorStore {
 
   setFillContiguous(fillContiguous: boolean): void {
     this.set({ fillContiguous });
-  }
-
-  setFillMatch(fillMatch: FillMatch): void {
-    this.set({ fillMatch });
   }
 
   /**

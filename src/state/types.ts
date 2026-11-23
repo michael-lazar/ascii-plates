@@ -22,7 +22,7 @@ import {
 import type { History } from "@/core/history";
 import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
-import type { FillMatch, PasteMode, RunPhase } from "@/core/paint";
+import type { PasteMode, RunPhase } from "@/core/paint";
 import type { NewDocumentDefaults, Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
@@ -109,7 +109,7 @@ export const TOOLS: readonly ToolDef[] = [
 
     hint: "Drag from the center to draw an ellipse. Hold Shift for a circle.",
   },
-  { id: "fill", name: "Fill", hint: "Click to fill an area of matching cells" },
+  { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },
   { id: "erase", name: "Erase", hint: "Drag to erase cells" },
   { id: "stamp", name: "Stamp", hint: "Click to stamp what you last copied" },
   {
@@ -591,8 +591,6 @@ export interface EditorState {
   pickApply: ApplyFlags;
   /** Whether Fill spreads only through touching cells, or across the layer. */
   fillContiguous: boolean;
-  /** What Fill counts as the same cell as the one clicked. */
-  fillMatch: FillMatch;
   selection: Selection | null;
   /** Cells lifted by a move and not yet set down, or null when none are. */
   floating: Floating | null;
