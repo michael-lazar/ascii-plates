@@ -5,7 +5,9 @@
  * It follows the drawing as it happens -- a stroke shows before it is let
  * go, and so does the line or shape a drag is describing -- because a
  * preview that only caught up on release would be telling you about the
- * plate you had a moment ago.
+ * plate you had a moment ago. Except on a large plate, where drawing the
+ * whole picture costs more than a step of the stroke it is following: there
+ * it holds still while a drag is in hand and catches up on release.
  *
  * It lies over the canvas in a layer of its own that lets the pointer
  * through everywhere but the window, so the canvas keeps all of its own
@@ -38,6 +40,12 @@ import {
 import { PREVIEW_CORNERS, type PreviewCorner } from "@/state/types";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
+
+/**
+ * The most cells the window follows a drag across. Past this a full draw
+ * takes a few hundred milliseconds, on every step of a stroke.
+ */
+export const LIVE_PREVIEW_CELLS = 100_000;
 
 const CORNER_LABELS: Record<PreviewCorner, string> = {
   "top-left": "Top Left",
@@ -107,8 +115,9 @@ export function PreviewWindow(): React.ReactElement {
   // The draw reads the store as it is when the frame comes, so most of
   // what it depends on is listed only to say when to draw, not used.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  const waiting = state.drag !== null && plate.width * plate.height > LIVE_PREVIEW_CELLS;
   useEffect(() => {
-    if (!prefs.showPreview) return;
+    if (!prefs.showPreview || waiting) return;
     const frame = requestAnimationFrame(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -161,6 +170,7 @@ export function PreviewWindow(): React.ReactElement {
     metrics,
     prefs.showPreview,
     prefs.previewSmooth,
+    waiting,
     picture.width,
     picture.height,
     state.plate,

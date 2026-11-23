@@ -64,6 +64,29 @@ describe("PreviewWindow", () => {
     expect(drawn.filter((text) => text === "@")).toHaveLength(4);
   });
 
+  it("holds still through a drag on a large plate, and catches up on release", async () => {
+    const { store } = open();
+    act(() => {
+      store.newDocument(400, 300);
+    });
+    await nextFrame();
+    act(() => {
+      store.setBrushChar("@");
+      store.set({
+        drag: { kind: "line", from: { x: 3, y: 3 }, to: { x: 6, y: 3 }, erasing: false },
+      });
+    });
+    canvasContexts.length = 0;
+    await nextFrame();
+    expect(canvasContexts.flatMap((context) => context.fillTexts)).toHaveLength(0);
+
+    act(() => {
+      store.set({ drag: null });
+    });
+    await nextFrame();
+    expect(canvasContexts.flatMap((context) => context.fillTexts).length).toBeGreaterThan(0);
+  });
+
   describe("the menu button", () => {
     it("opens the same menu as a right-click", async () => {
       const { user } = open();

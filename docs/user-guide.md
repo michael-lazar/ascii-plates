@@ -342,7 +342,8 @@ space inside the border (or the whole canvas, with the frame off), for
 composing by the rule of thirds. _Reference image_
 shows the image being traced. _Preview_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
-an inner edge to resize it. The grid and the guides start off. The View
+an inner edge to resize it. On a canvas of more than 100,000 cells it
+waits for each stroke or drag to end before it catches up. The grid and the guides start off. The View
 menu has the same switches, along with Splines, which the Spline tool
 shows in any case. Picking up the Reference tool shows the reference image
 again.
