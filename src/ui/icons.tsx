@@ -983,6 +983,57 @@ export const PASTE_MODE_ICON: Record<PasteMode, React.ReactElement> = {
   ]),
 };
 
+/**
+ * Fill's two reaches: a box on the sheet, clicked inside.
+ *
+ * Touching paints the inside of the box, where the pointer is; Layer
+ * paints the outside as well, since the empty sheet around the box is
+ * the same as the empty cell clicked, and only the box's line is left.
+ * Colouring inside a box is the fill people make most, so the drawing
+ * is of that. Violet, the bucket's hue, and flat: shading the paint put
+ * a dark edge against the box's line and doubled it.
+ *
+ * Picked over four rounds; the runners-up are in `icons.alternates.ts`.
+ */
+export const REACH_ICON: Record<"touching" | "layer", React.ReactElement> = {
+  touching: pixelIcon([
+    "KKKKKKKKKKKKKKKK",
+    "KWWWWWWWWWWWWWWK",
+    "KWWWWWWWWWWWWWWK",
+    "KWWKKKKKKKKKKWWK",
+    "KWWKvKvvvvvvKWWK",
+    "KWWKvKKvvvvvKWWK",
+    "KWWKvKWKvvvvKWWK",
+    "KWWKvKWWKvvvKWWK",
+    "KWWKvKWWWKvvKWWK",
+    "KWWKvKWWWWKvKWWK",
+    "KWWKvKWWWWWKKWWK",
+    "KWWKvKWWKKKKKWWK",
+    "KWWKKKWKKKKKKWWK",
+    "KWWWWKKWWWWWWWWK",
+    "KWWWWWWWWWWWWWWK",
+    "KKKKKKKKKKKKKKKK",
+  ]),
+  layer: pixelIcon([
+    "KKKKKKKKKKKKKKKK",
+    "KvvvvvvvvvvvvvvK",
+    "KvvvvvvvvvvvvvvK",
+    "KvvKKKKKKKKKKvvK",
+    "KvvKvKvvvvvvKvvK",
+    "KvvKvKKvvvvvKvvK",
+    "KvvKvKWKvvvvKvvK",
+    "KvvKvKWWKvvvKvvK",
+    "KvvKvKWWWKvvKvvK",
+    "KvvKvKWWWWKvKvvK",
+    "KvvKvKWWWWWKKvvK",
+    "KvvKvKWWKKKKKvvK",
+    "KvvKKKWKKKKKKvvK",
+    "KvvvvKKvvvvvvvvK",
+    "KvvvvvvvvvvvvvvK",
+    "KKKKKKKKKKKKKKKK",
+  ]),
+};
+
 /* --- panel and row glyphs ----------------------------------------------
  *
  * These are still the hairline language: a single stroke on a 20x20 grid,

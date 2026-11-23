@@ -20,6 +20,11 @@ pending, so nothing here needs reading before picking something up.
   columns, so the bar does not shift. The empty brush shows a dash, as the
   empty selection does, since the word "none" would not fit.
 
+- **Icons on Fill's Reach.** Reach was the one segment on the bar with
+  words only. Each button now has a box clicked inside: Touching paints
+  the inside, Layer the sheet around it too. Picked over four rounds in
+  an artifact (_Reach Icons_); see the icon guide.
+
 - **Fill matches the whole cell, and shows its reach on hover.**
   Explored in an artifact (_Fill Tool Options_). Fill had a _Match_
   dropdown (whole cell, character, colors, foreground, background) beside

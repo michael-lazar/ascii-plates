@@ -222,3 +222,91 @@ export const CURVED_SPLINE_PIXELS: Pixels = [
   ".KKKK...........",
   "................",
 ];
+
+/**
+ * Fill's reaches with the paint shaded as the tool icons are lit: each
+ * wall throws a pixel of shadow down and to the right. The closest of the
+ * shadings; the flat paint read more plainly at sixteen pixels.
+ */
+export const CAST_SHADOW_REACH_PIXELS: Record<"touching" | "layer", Pixels> = {
+  touching: [
+    "KKKKKKKKKKKKKKKK",
+    "KLLLLLLLLLLLLLLK",
+    "KLWWWWWWWWWWWWWK",
+    "KLWKKKKKKKKKKLWK",
+    "KLWKVKVVVVVVKLWK",
+    "KLWKVKKvvvvvKLWK",
+    "KLWKVKWKvvvvKLWK",
+    "KLWKVKWWKvvvKLWK",
+    "KLWKVKWWWKvvKLWK",
+    "KLWKVKWWWWKvKLWK",
+    "KLWKVKWWWWWKKLWK",
+    "KLWKVKWWKKKKKLWK",
+    "KLWKKKWKKKKKKLWK",
+    "KLWLLKKLLLLLLLWK",
+    "KLWWWWWWWWWWWWWK",
+    "KKKKKKKKKKKKKKKK",
+  ],
+  layer: [
+    "KKKKKKKKKKKKKKKK",
+    "KVVVVVVVVVVVVVVK",
+    "KVvvvvvvvvvvvvvK",
+    "KVvKKKKKKKKKKVvK",
+    "KVvKVKVVVVVVKVvK",
+    "KVvKVKKvvvvvKVvK",
+    "KVvKVKWKvvvvKVvK",
+    "KVvKVKWWKvvvKVvK",
+    "KVvKVKWWWKvvKVvK",
+    "KVvKVKWWWWKvKVvK",
+    "KVvKVKWWWWWKKVvK",
+    "KVvKVKWWKKKKKVvK",
+    "KVvKKKWKKKKKKVvK",
+    "KVvVVKKVVVVVVVvK",
+    "KVvvvvvvvvvvvvvK",
+    "KKKKKKKKKKKKKKKK",
+  ],
+};
+
+/**
+ * Fill's reaches as a sheet split by a wall, the pointer in the left
+ * half: Touching paints that half, Layer both. Simpler than the box, but
+ * it draws no fill anyone makes.
+ */
+export const SPLIT_SHEET_REACH_PIXELS: Record<"touching" | "layer", Pixels> = {
+  touching: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KvvvvvVKWWWWWK.",
+    ".KvvvvvVKWWWWWK.",
+    ".KvKvvvVKWWWWWK.",
+    ".KvKKvvVKWWWWWK.",
+    ".KvKWKvVKWWWWWK.",
+    ".KvKWWKVKWWWWWK.",
+    ".KvKWWWKKWWWWWK.",
+    ".KvKWKKKKWWWWWK.",
+    ".KvKKvvVKWWWWWK.",
+    ".KvvvvvVKWWWWWK.",
+    ".KvvvvvVKWWWWWK.",
+    ".KVVVVVVKWWWWWK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  layer: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KvvvvvVKvvvvVK.",
+    ".KvvvvvVKvvvvVK.",
+    ".KvKvvvVKvvvvVK.",
+    ".KvKKvvVKvvvvVK.",
+    ".KvKWKvVKvvvvVK.",
+    ".KvKWWKVKvvvvVK.",
+    ".KvKWWWKKvvvvVK.",
+    ".KvKWKKKKvvvvVK.",
+    ".KvKKvvVKvvvvVK.",
+    ".KvvvvvVKvvvvVK.",
+    ".KvvvvvVKvvvvVK.",
+    ".KVVVVVVKVVVVVK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+};
