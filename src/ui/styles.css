@@ -2427,8 +2427,10 @@ input.color-number {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  /* Grows with a wide glyph, keeping a margin of white either side. */
+  min-width: 36px;
   height: 36px;
+  padding: 0 6px;
   font-size: 24px;
   line-height: 1;
   overflow: hidden;
