@@ -11,7 +11,8 @@ import { isImagePath, MAX_WIDTH, maxHeightFor, opensAsDocument } from "@/core/fo
 import { type Grid, resizeGrid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { withTheme } from "@/core/plate";
-import { getTheme } from "@/core/themes";
+import { themeFileName, windowsTerminalScheme } from "@/core/themeFiles";
+import { getTheme, themeName } from "@/core/themes";
 import {
   ansiToGrid,
   gridToText,
@@ -493,6 +494,28 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
 
   downloadBlob(blob, suggested);
   store.setMessage(`Exported ${suggested} at ${scale}x${animated}`);
+}
+
+/**
+ * Export the document's palette as a Windows Terminal color scheme, named
+ * after its theme. The palette as it stands, so unsaved changes to the
+ * colours go with it.
+ */
+export async function exportTheme(store: EditorStore): Promise<void> {
+  const { plate } = store.getState();
+  const name = themeName(plate.themeId);
+  const contents = windowsTerminalScheme(name, plate.palette, plate.defaultColors);
+  const suggested = themeFileName(name);
+
+  const desktop = bridge();
+  if (desktop) {
+    const path = await desktop.saveTheme(contents, suggested);
+    if (path) store.setMessage(`Exported ${baseName(path)}`);
+    return;
+  }
+
+  downloadBlob(new Blob([contents], { type: "application/json" }), suggested);
+  store.setMessage(`Exported ${suggested}`);
 }
 
 /** Copy the selection to the OS clipboard as text, and keep a grid copy. */

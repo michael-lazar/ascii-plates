@@ -22,13 +22,19 @@ import {
 import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { CLICK_FOCUS_ATTR } from "@/ui/dom";
+import { exportTheme } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { ManageMenu } from "@/ui/ManageMenu";
 import { PaletteMenu } from "@/ui/PaletteMenu";
 import { Panel } from "@/ui/panels/Panel";
 import { type Roving, useRoving } from "@/ui/roving";
-import { DeleteThemeDialog, RenameThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
+import {
+  DeleteThemeDialog,
+  ImportThemeDialog,
+  RenameThemeDialog,
+  SaveThemeDialog,
+} from "@/ui/ThemeDialogs";
 
 type Role = "fg" | "bg";
 
@@ -71,6 +77,7 @@ export function ColorPanel(): React.ReactElement {
   const [saving, setSaving] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [importing, setImporting] = useState(false);
   // Which channel's Default is having its slot chosen, or null.
   const [changing, setChanging] = useState<Role | null>(null);
   const fgDefaultRef = useRef<HTMLButtonElement>(null);
@@ -460,7 +467,7 @@ export function ColorPanel(): React.ReactElement {
         </select>
         <ManageMenu
           label="Manage themes"
-          title="Manage themes: save, rename, reset or delete"
+          title="Manage themes"
           opens="down"
           items={[
             {
@@ -481,6 +488,19 @@ export function ColorPanel(): React.ReactElement {
               disabled: !saved,
               onSelect: () => {
                 setRenaming(true);
+              },
+            },
+            "separator",
+            {
+              label: "Import Theme…",
+              onSelect: () => {
+                setImporting(true);
+              },
+            },
+            {
+              label: "Export Theme…",
+              onSelect: () => {
+                void exportTheme(store);
               },
             },
             "separator",
@@ -534,6 +554,13 @@ export function ColorPanel(): React.ReactElement {
           name={themeName(plate.themeId)}
           onClose={() => {
             setRenaming(false);
+          }}
+        />
+      ) : null}
+      {importing ? (
+        <ImportThemeDialog
+          onClose={() => {
+            setImporting(false);
           }}
         />
       ) : null}

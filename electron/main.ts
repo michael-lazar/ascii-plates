@@ -1021,6 +1021,16 @@ ipcMain.handle(CHANNELS.saveBinary, async (event, data: Uint8Array, suggestedNam
   return result.filePath;
 });
 
+ipcMain.handle(CHANNELS.saveTheme, async (event, contents: string, suggestedName: string) => {
+  const result = await saveDialog(event.sender, {
+    defaultPath: suggestedName,
+    filters: [{ name: "Windows Terminal Color Scheme", extensions: ["json"] }],
+  });
+  if (result.canceled || !result.filePath) return null;
+  await writeFile(result.filePath, contents, "utf8");
+  return result.filePath;
+});
+
 /**
  * The renderer reports the open document so the window can carry a proxy
  * icon and the modified dot, the way a document-based app does. The title
