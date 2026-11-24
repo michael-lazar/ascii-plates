@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: greyscale and flip in the preview's menu, View > Greyscale on the canvas, the canvas flip later)
+- Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: Greyscale, Flip Horizontal and Flip Vertical in the preview's menu, View > Greyscale on the canvas, the canvas flip later. Decided: the flips are image flips, glyphs drawn backwards, and there is no shortcut for now)
 - Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey, and the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). Planned as option B, with the choices and copy reviewed: https://claude.ai/artifact/A68kcJwWBmVFkVatVbdyBd
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
 
