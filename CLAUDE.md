@@ -14,7 +14,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: greyscale and flip in the preview's menu, View > Greyscale on the canvas, the canvas flip later)
 - Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey, and the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ)
-- An accessibility audit. The canvas is reachable and typable and the controls are labelled, but the panels' focus order has not been checked and not every control can be reached from the keyboard.
+- An accessibility audit. The canvas is reachable and typable and the controls are labelled, but the panels' focus order has not been checked and not every control can be reached from the keyboard. (see the audit, https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4: the window's key handler takes Tab, Enter and Space from every control, so that is the first fix)
 
 ## Parked Issues
 
