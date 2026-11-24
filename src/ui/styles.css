@@ -2816,6 +2816,11 @@ button:disabled .hotkey-key {
   box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 
+/* Focused only to hold the keyboard when nothing in it can be. */
+.modal:focus {
+  outline: none;
+}
+
 /*
  * A dialog's title bar is the era's navy, with its title in white and
  * written as it is rather than in capitals. A floating panel's bar stays

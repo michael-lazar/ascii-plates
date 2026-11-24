@@ -799,7 +799,7 @@ describe("useKeyboard", () => {
 
       fireEvent.pointerDown(button);
       button.focus();
-      fireEvent.click(button);
+      fireEvent.click(button, { detail: 1 });
 
       expect(document.activeElement).toBe(entry);
     });
@@ -812,17 +812,21 @@ describe("useKeyboard", () => {
 
       fireEvent.pointerDown(button);
       button.focus();
-      fireEvent.click(button);
+      fireEvent.click(button, { detail: 1 });
 
       expect(document.activeElement).toBe(button);
     });
 
-    it("keeps the focus when it was reached from the keyboard", () => {
+    it("keeps the focus when it was pressed from the keyboard", () => {
       setup();
+      const entry = screen.getByLabelText("Canvas entry");
       const button = screen.getByRole("button", { name: "A button" });
+      // A press on the canvas earlier, then Tab to the button and Enter.
+      entry.focus();
+      fireEvent.pointerDown(entry);
       button.focus();
 
-      fireEvent.click(button);
+      fireEvent.click(button, { detail: 0 });
 
       expect(document.activeElement).toBe(button);
     });

@@ -6,11 +6,37 @@
  * layer -- a dialog left inside it would sit under any panel raised above
  * that one. Escape and a press on the backdrop both close it without
  * doing anything, and submitting the form is the one way it acts.
+ *
+ * It holds the keyboard while it is open: the focus goes into it, the
+ * window behind is made inert so Tab cannot walk out into it, and the
+ * focus goes back to where it came from when it closes.
  */
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { focusCanvas } from "@/ui/dom";
 import { CLOSE_ICON } from "@/ui/icons";
+
+/** What the focus starts on in a dialog that has not chosen for itself. */
+const FIRST_CONTROL =
+  "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex='0']";
+
+/**
+ * Make everything in the body but this dialog inert, and return how to
+ * undo it. Only what this call made inert is restored, so a dialog opened
+ * over another leaves the first one inert until it is itself closed.
+ */
+function inertBehind(dialog: Element): () => void {
+  const made: Element[] = [];
+  for (const child of document.body.children) {
+    if (child === dialog || child.hasAttribute("inert")) continue;
+    child.setAttribute("inert", "");
+    made.push(child);
+  }
+  return () => {
+    for (const child of made) child.removeAttribute("inert");
+  };
+}
 
 interface ModalProps {
   title: string;
@@ -33,6 +59,30 @@ export function Modal({
   className = "modal-narrow",
   bodyClassName,
 }: ModalProps): React.ReactElement {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Taken while rendering, before a field marked autoFocus can move it.
+  const [opener] = useState(() => document.activeElement);
+
+  useEffect(() => {
+    const backdrop = backdropRef.current;
+    const form = formRef.current;
+    if (!backdrop || !form) return;
+    const restore = inertBehind(backdrop);
+    // A field marked autoFocus has already taken it; otherwise the first
+    // control in the body does, and failing that the dialog itself.
+    if (!form.contains(document.activeElement)) {
+      const first = form.querySelector<HTMLElement>(`.panel-body :is(${FIRST_CONTROL})`);
+      (first ?? form).focus();
+    }
+    return () => {
+      restore();
+      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) {
+        opener.focus({ preventScroll: true });
+      } else focusCanvas();
+    };
+  }, [opener]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -49,13 +99,16 @@ export function Modal({
 
   return createPortal(
     <div
+      ref={backdropRef}
       className="modal-backdrop"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <form
+        ref={formRef}
         className={`modal ${className} panel`}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={label}

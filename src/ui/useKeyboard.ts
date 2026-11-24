@@ -461,7 +461,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
     // the next Space would press Bold again instead of typing. A click that
     // opened a dialog has moved the focus into it, and that is left alone.
     const click = (event: MouseEvent) => {
-      if (!fromCanvas) return;
+      // A click from Enter or Space has no count, and is the keyboard's.
+      if (!fromCanvas || event.detail === 0) return;
       fromCanvas = false;
       const active = document.activeElement;
       if (!active || !isPressable(active) || !active.contains(event.target as Node)) return;

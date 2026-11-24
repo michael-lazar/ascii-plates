@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A dialog holds the keyboard while it is open.** Settings opened with
+  the focus left on the canvas, Tab inside a dialog could walk out into
+  the window behind it, and closing one left the focus wherever it fell.
+  `Modal` now puts the focus on the field marked to take it, or the first
+  control in its body, or failing both on itself. It makes everything else
+  in the body inert while it is open, and gives the focus back to what
+  had it when it opened. That is taken while rendering, since a field
+  with autoFocus has already moved the focus by the time an effect runs.
+  A dialog opened over another leaves the first inert until it closes.
 - **The window's controls work from the keyboard.** The window's key
   handler answered every key not aimed at a text field, so Tab stepped
   the text cursor wherever the focus was, Enter on a focused button moved
