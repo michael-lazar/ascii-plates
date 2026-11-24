@@ -6,6 +6,29 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A grayscale view, and a flipped preview.** View ▸ Grayscale shows the
+  canvas with each color replaced by the gray of the same relative
+  luminance, the WCAG weighting of linear sRGB, rather than an average of
+  R, G and B, which makes red, green and blue one gray. It is applied
+  where colors are resolved, so the art goes gray and the selection, mask
+  wash, crop frame and cursor do not. Color emoji are bitmaps, so they get
+  a canvas filter for their one draw call. The preview's menu has the
+  same switch and two flips, which mirror the picture as an image instead
+  of swapping characters for their mirrors; that waits for the mirror
+  map. A flipped canvas was left out: every gesture, the rulers and the
+  Text tool would have to work in mirror, and the preview already shows
+  the mirrored picture. None of these is saved or carried into a new
+  launch, and the status bar shows when the canvas is gray, since a gray
+  canvas left on looks like a broken theme. Of five ways of showing it
+  there, it is latched, as the tool column's view switches are when on,
+  so it reads as a switch held down that a click lets up; a plain readout
+  was too quiet, an always-present CAPS-style cell spent room on
+  something used now and then, and the highlight navy means a selection.
+  The view is called Grayscale, the same as the built-in theme; the two
+  live in different places, and Grayscale View said View twice in the
+  View menu. There is no shortcut: Cmd+Y, which Photoshop and Krita use,
+  is Redo here. Report: https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn
+  and copy: https://claude.ai/artifact/H7JSKQPXWXs6km8p7maqUw
 - **Terminal themes in and out.** A plate's palette is sixteen terminal
   colors and a foreground and background, which is all a terminal theme
   is, so the theme menu has _Import Theme…_ and _Export Theme…_. Import

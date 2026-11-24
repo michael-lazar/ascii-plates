@@ -390,6 +390,22 @@ menu has the same switches, along with Splines, which the Spline tool
 shows in any case. Picking up the Reference tool shows the reference image
 again.
 
+**Grayscale** in the View menu shows the canvas in shades of gray, each
+as light as the color it stands for, so you can check the values without
+the colors. Two colors that look nothing alike can turn out to be the
+same gray: in the CGA and VGA themes, Red and Bright Black are. The
+selection, the mask, the cursor and the guides keep their colors. Only
+the view changes, never the document: export, the swatches and the theme
+stay in color. While it is on, _Grayscale_ shows in the status bar,
+held down, and clicking it brings the colors back.
+
+The preview's menu, on a right-click or the button in its title, has
+_Grayscale_ too, along with _Flip Horizontal_ and _Flip Vertical_. The
+flips mirror the picture, to show the composition fresh, so the
+characters read backwards or upside down. The preview's title says when
+any of them is on. With these you can keep drawing in color on the
+canvas and watch the values or the mirror image in the corner.
+
 **Rulers** run along the top and left of the canvas, counting cells from
 its top-left corner with a number every ten, and a line in each follows
 the pointer. They are always shown.
@@ -462,8 +478,8 @@ size and position, the preview's corner, size and smoothing, the grid
 and guides switches, the hotkey set in use, recent characters and the
 skin tone. Others start over every launch, and in every new window: the
 panels are docked in their usual order, the preview and the character
-lookup are closed, splines and the reference image are shown, and paste
-is Transparent.
+lookup are closed, splines and the reference image are shown, paste is
+Transparent, and grayscale and the preview's flips are off.
 
 ## Files
 
