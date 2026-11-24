@@ -53,6 +53,52 @@ export function isTextEntry(target: unknown): boolean {
   );
 }
 
+/** True when the target is the canvas's own entry field, which is where the canvas keeps the focus. */
+export function isCanvasEntry(target: unknown): boolean {
+  const element = asElement(target);
+  return (
+    element !== null &&
+    typeof element.getAttribute === "function" &&
+    element.getAttribute(CANVAS_ENTRY_ATTR) !== null
+  );
+}
+
+/** Roles whose element is pressed with Enter or Space, as a button is. */
+const PRESSED_ROLES = new Set([
+  "button",
+  "tab",
+  "menuitem",
+  "menuitemcheckbox",
+  "menuitemradio",
+  "option",
+  "gridcell",
+]);
+
+/** True when the target is a control that answers Enter and Space itself. */
+export function isPressable(target: unknown): boolean {
+  const element = asElement(target);
+  if (!element) return false;
+  if (element.tagName === "BUTTON" || element.tagName === "A" || element.tagName === "SUMMARY") {
+    return true;
+  }
+  const role = typeof element.getAttribute === "function" ? element.getAttribute("role") : null;
+  return role !== null && PRESSED_ROLES.has(role);
+}
+
+/**
+ * Marks a control, or a group of them, that keeps the focus when it is
+ * clicked, because it has keys of its own to answer: Delete on a swatch,
+ * the arrows in a grid. Every other button hands the focus back to the
+ * canvas after a click.
+ */
+export const CLICK_FOCUS_ATTR = "data-click-focus";
+
+/** Put the focus back on the canvas, where the editor's keys go. */
+export function focusCanvas(): void {
+  if (typeof document === "undefined") return;
+  document.querySelector<HTMLElement>(`[${CANVAS_ENTRY_ATTR}]`)?.focus({ preventScroll: true });
+}
+
 /** True when focus is currently in a text field. */
 export function focusInTextEntry(): boolean {
   if (typeof document === "undefined") return false;

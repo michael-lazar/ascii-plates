@@ -12,7 +12,7 @@ import { HOTKEY_SETS } from "@/core/hotkeys";
 import { rectSelection } from "@/core/selection";
 import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
-import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
+import { CANVAS_ENTRY_ATTR, CLICK_FOCUS_ATTR } from "@/ui/dom";
 import { type KeyboardActions, useKeyboard } from "@/ui/useKeyboard";
 
 function stubActions(): KeyboardActions {
@@ -38,6 +38,10 @@ function Host({ actions }: { actions: KeyboardActions }): React.ReactElement {
       <input aria-label="Elsewhere" />
       {/* The canvas's own entry field, which is not prose. */}
       <input aria-label="Canvas entry" {...{ [CANVAS_ENTRY_ATTR]: "" }} />
+      <button type="button">A button</button>
+      <button type="button" {...{ [CLICK_FOCUS_ATTR]: "" }}>
+        Keeps focus
+      </button>
     </>
   );
 }
@@ -190,14 +194,28 @@ describe("useKeyboard", () => {
       expect(layerCharAt(1, 1)).toBe("A");
     });
 
-    it("steps four columns on Tab, and back on Shift+Tab", () => {
+    it("steps four columns on Tab, and back on Shift+Tab, on the canvas", () => {
+      const { store } = setup();
+      store.setCursor(8, 0);
+      const entry = screen.getByLabelText("Canvas entry");
+
+      fireEvent.keyDown(entry, { key: "Tab" });
+      expect(store.getState().cursor).toMatchObject({ x: 12, y: 0 });
+
+      fireEvent.keyDown(entry, { key: "Tab", shiftKey: true });
+      expect(store.getState().cursor).toMatchObject({ x: 8, y: 0 });
+    });
+
+    it("leaves Tab to move the focus anywhere but the canvas", () => {
       const { store } = setup();
       store.setCursor(8, 0);
 
-      press("Tab");
-      expect(store.getState().cursor).toMatchObject({ x: 12, y: 0 });
+      // Nothing focused, and a focused button: neither is the canvas.
+      expect(press("Tab")).toBe(true);
+      expect(
+        fireEvent.keyDown(screen.getByRole("button", { name: "A button" }), { key: "Tab" }),
+      ).toBe(true);
 
-      press("Tab", { shiftKey: true });
       expect(store.getState().cursor).toMatchObject({ x: 8, y: 0 });
     });
 
@@ -748,7 +766,66 @@ describe("useKeyboard", () => {
     // fireEvent returns false when preventDefault was called.
     expect(press("s", { ctrlKey: true })).toBe(false);
     expect(press("ArrowLeft")).toBe(false);
-    expect(press("Tab")).toBe(false);
+    expect(fireEvent.keyDown(screen.getByLabelText("Canvas entry"), { key: "Tab" })).toBe(false);
+  });
+
+  describe("a focused button", () => {
+    it("is pressed by Enter and Space rather than the canvas answering them", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      const button = screen.getByRole("button", { name: "A button" });
+
+      expect(fireEvent.keyDown(button, { key: "Enter" })).toBe(true);
+      expect(fireEvent.keyDown(button, { key: " " })).toBe(true);
+
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 0 });
+      expect(layerCharAt(0, 0)).toBe("");
+    });
+
+    it("still lets letters through to the canvas", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+
+      fireEvent.keyDown(screen.getByRole("button", { name: "A button" }), { key: "A" });
+
+      expect(layerCharAt(0, 0)).toBe("A");
+    });
+
+    it("hands the focus back to the canvas after a click that took it from there", () => {
+      setup();
+      const entry = screen.getByLabelText("Canvas entry");
+      const button = screen.getByRole("button", { name: "A button" });
+      entry.focus();
+
+      fireEvent.pointerDown(button);
+      button.focus();
+      fireEvent.click(button);
+
+      expect(document.activeElement).toBe(entry);
+    });
+
+    it("keeps the focus after a click when it has keys of its own", () => {
+      setup();
+      const entry = screen.getByLabelText("Canvas entry");
+      const button = screen.getByRole("button", { name: "Keeps focus" });
+      entry.focus();
+
+      fireEvent.pointerDown(button);
+      button.focus();
+      fireEvent.click(button);
+
+      expect(document.activeElement).toBe(button);
+    });
+
+    it("keeps the focus when it was reached from the keyboard", () => {
+      setup();
+      const button = screen.getByRole("button", { name: "A button" });
+      button.focus();
+
+      fireEvent.click(button);
+
+      expect(document.activeElement).toBe(button);
+    });
   });
 
   it("leaves unhandled accelerator combinations to the browser", () => {

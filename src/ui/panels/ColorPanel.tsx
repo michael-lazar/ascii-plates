@@ -19,6 +19,7 @@ import {
 } from "@/core/themes";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
+import { CLICK_FOCUS_ATTR } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { ManageMenu } from "@/ui/ManageMenu";
@@ -330,7 +331,8 @@ export function ColorPanel(): React.ReactElement {
           {swatches.length} of {MAX_SWATCHES}
         </span>
       </div>
-      <div className="palette">
+      {/* Delete removes the focused swatch, so a click leaves it focused. */}
+      <div className="palette" {...{ [CLICK_FOCUS_ATTR]: "" }}>
         {Array.from({ length: wells }, (_, i) => {
           const color = swatches[i];
           if (color !== undefined) {

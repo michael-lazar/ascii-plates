@@ -105,10 +105,7 @@ describe("ToolOptions", () => {
       expect(store.getState().apply.char).toBe(true);
 
       store.setTool("brush");
-      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
+      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute("aria-pressed", "true");
     });
 
     it("offers the dropper what to pick up, under its own caption", async () => {
@@ -136,10 +133,7 @@ describe("ToolOptions", () => {
 
       await user.click(writes().getByRole("button", { name: "Ch" }));
       expect(store.getState().apply.char).toBe(false);
-      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute(
-        "aria-pressed",
-        "false",
-      );
+      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute("aria-pressed", "false");
 
       await user.click(writes().getByRole("button", { name: "Ch" }));
       expect(store.getState().apply.char).toBe(true);

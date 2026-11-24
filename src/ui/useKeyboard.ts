@@ -7,6 +7,10 @@
  * and a few bare keys are the tool's own: X and D swap and reset the
  * colours, the brackets step the nib, and T, O and U pick the paste mode. Shortcuts are matched before
  * any of that, and anything a text field should see is left alone.
+ *
+ * A focused button keeps Enter and Space, which press it, and Tab moves
+ * the focus on from anywhere but the canvas. A click on a button does not
+ * take the focus from the canvas, so typing carries on where it was going.
  */
 
 import { useEffect } from "react";
@@ -25,7 +29,7 @@ import {
   typesText,
   usesNib,
 } from "@/state/types";
-import { isTextEntry } from "@/ui/dom";
+import { CLICK_FOCUS_ATTR, focusCanvas, isCanvasEntry, isPressable, isTextEntry } from "@/ui/dom";
 
 export interface KeyboardActions {
   save: () => void;
@@ -147,6 +151,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (isTextEntry(event.target)) return;
+      // Pressed by the control that has the focus, as in any window.
+      if ((event.key === "Enter" || event.key === " ") && isPressable(event.target)) return;
 
       const accel = event.metaKey || event.ctrlKey;
       const state = store.getState();
@@ -418,6 +424,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           store.setCursor(state.plate.width - 1, state.cursor.y);
           return;
         case "Tab":
+          // Off the canvas, Tab moves the focus on, as it does in any window.
+          if (!isCanvasEntry(event.target)) return;
           event.preventDefault();
           store.moveCursor(event.shiftKey ? -4 : 4, 0);
           return;
@@ -439,4 +447,32 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       window.removeEventListener("keydown", handler);
     };
   }, [store, actions]);
+
+  useEffect(() => {
+    // Whether the canvas had the keyboard when the press began. Asked on
+    // the way down, before the press can move the focus.
+    let fromCanvas = false;
+    const down = () => {
+      const active = document.activeElement;
+      fromCanvas = active === null || active === document.body || isCanvasEntry(active);
+    };
+    // After the click has done its work, a button that took the focus from
+    // the canvas gives it back, as a Mac button never takes it: otherwise
+    // the next Space would press Bold again instead of typing. A click that
+    // opened a dialog has moved the focus into it, and that is left alone.
+    const click = (event: MouseEvent) => {
+      if (!fromCanvas) return;
+      fromCanvas = false;
+      const active = document.activeElement;
+      if (!active || !isPressable(active) || !active.contains(event.target as Node)) return;
+      if (active.closest(`[${CLICK_FOCUS_ATTR}]`)) return;
+      focusCanvas();
+    };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("click", click);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("click", click);
+    };
+  }, []);
 }

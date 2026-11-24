@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The window's controls work from the keyboard.** The window's key
+  handler answered every key not aimed at a text field, so Tab stepped
+  the text cursor wherever the focus was, Enter on a focused button moved
+  the cursor down a row, and Space typed a space: nothing outside a text
+  field could be reached or pressed. Now a focused button keeps Enter and
+  Space, and Tab moves the focus on from anywhere but the canvas, where it
+  still steps four columns. Letters, arrows and Escape still reach the
+  plate from a focused button. A click on a button gives the focus back to
+  the canvas if it came from there, as a Mac button never takes it, so a
+  click on Bold mid-word does not leave the next Space pressing Bold
+  again. A control with keys of its own keeps the focus after a click
+  (`CLICK_FOCUS_ATTR`): the Swatches, whose Delete removes the one
+  focused. Found by the keyboard audit
+  (https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4).
 - **T, O and U pick the paste mode.** Transparent, Over and Under, by
   first letter, wherever _Paste_ shows on the options bar: Stamp, Select
   and Lasso, which includes a paste held waiting for Enter, since Ctrl+V
