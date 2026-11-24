@@ -21,10 +21,10 @@ import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
+  ATTRS,
   NUMBERED_TOOLS,
   PASTE_MODE_KEYS,
   pastes,
-  STYLES,
   TOOLS,
   typesText,
   usesNib,
@@ -179,10 +179,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         // Before the clipboard: Cmd+X cuts, and only with Shift is it
         // strikethrough. Cmd+V pastes, and nothing is on V with Shift,
         // which every other program spends on a paste of some kind.
-        const style = STYLES.find((def) => def.key === key && def.shift === event.shiftKey);
+        const style = ATTRS.find((def) => def.key === key && def.shift === event.shiftKey);
         if (style) {
           event.preventDefault();
-          store.toggleStyle(style);
+          store.toggleAttr(style);
           return;
         }
 

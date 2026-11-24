@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor, grayOf } from "@/core/colors";
 import {
+  ATTR_BLINK,
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
   createGrid,
   type Grid,
-  STYLE_BLINK,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_REVERSE,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
   setCell,
 } from "@/core/grid";
 import { rectSelection, selectionFromMask } from "@/core/selection";
@@ -409,9 +409,9 @@ const rules = (recorder: Recorder, ink: string) =>
 describe("styled glyphs", () => {
   it("sets a bold or italic glyph in that face, and the next plain one plain", () => {
     const grid = createGrid(3, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD | STYLE_ITALIC });
-    setCell(grid, 1, 0, { char: "b", fg: 1, bg: 2, style: STYLE_UNDERLINE });
-    setCell(grid, 2, 0, { char: "c", fg: 1, bg: 2, style: STYLE_BOLD });
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, attrs: ATTR_BOLD | ATTR_ITALIC });
+    setCell(grid, 1, 0, { char: "b", fg: 1, bg: 2, attrs: ATTR_UNDERLINE });
+    setCell(grid, 2, 0, { char: "c", fg: 1, bg: 2, attrs: ATTR_BOLD });
     expect(
       render(grid)
         .glyphs()
@@ -425,15 +425,15 @@ describe("styled glyphs", () => {
 
   it("still scales a styled font with the zoom", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_ITALIC });
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: 2, attrs: ATTR_ITALIC });
     const recorder = render(grid, { viewport: { zoom: 2, offsetX: 0, offsetY: 0 } });
     expect(recorder.glyphs()[0]!.font).toBe('italic 20px "mono", monospace');
   });
 
   it("underlines below the baseline and strikes above it, in the ink", () => {
     const grid = createGrid(2, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, style: STYLE_UNDERLINE });
-    setCell(grid, 1, 0, { char: "b", fg: 4, bg: 2, style: STYLE_STRIKE });
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, attrs: ATTR_UNDERLINE });
+    setCell(grid, 1, 0, { char: "b", fg: 4, bg: 2, attrs: ATTR_STRIKE });
     const [under, strike] = rules(render(grid), THEME.palette[4]!);
     // A ten-pixel cell with its baseline at 8.5: the underline sits under
     // it, kept inside the cell, and the strike crosses the x-height.
@@ -444,7 +444,7 @@ describe("styled glyphs", () => {
   it("joins an underlined run into one unbroken line", () => {
     const grid = createGrid(3, 1);
     for (let x = 0; x < 3; x++) {
-      setCell(grid, x, 0, { char: "a", fg: 4, bg: 2, style: STYLE_UNDERLINE });
+      setCell(grid, x, 0, { char: "a", fg: 4, bg: 2, attrs: ATTR_UNDERLINE });
     }
     const spans = rules(render(grid), THEME.palette[4]!).map((c) => [
       c.args[0],
@@ -459,13 +459,13 @@ describe("styled glyphs", () => {
 
   it("underlines a wide glyph across both of its columns", () => {
     const grid = createGrid(3, 1);
-    setCell(grid, 0, 0, { char: "漢", fg: 4, bg: 2, style: STYLE_UNDERLINE });
+    setCell(grid, 0, 0, { char: "漢", fg: 4, bg: 2, attrs: ATTR_UNDERLINE });
     expect(rules(render(grid), THEME.palette[4]!).map((c) => c.args[2])).toEqual([20]);
   });
 
   it("leaves a block element as the shape it is", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { char: "▄", fg: 4, bg: 2, style: STYLE_UNDERLINE | STYLE_ITALIC });
+    setCell(grid, 0, 0, { char: "▄", fg: 4, bg: 2, attrs: ATTR_UNDERLINE | ATTR_ITALIC });
     const recorder = render(grid);
     expect(recorder.glyphs()).toHaveLength(0);
     expect(rules(recorder, THEME.palette[4]!)).toHaveLength(0);
@@ -475,7 +475,7 @@ describe("styled glyphs", () => {
 describe("renderScene reverse and blink", () => {
   it("fills a reversed cell with its ink and cuts the glyph out in its background", () => {
     const grid = createGrid(2, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, style: STYLE_REVERSE });
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, attrs: ATTR_REVERSE });
     const recorder = render(grid);
     const fill = recorder.ops("fillRect").find((c) => c.style === THEME.palette[4]);
     expect(fill!.args).toEqual([0, 0, 10, 10]);
@@ -484,7 +484,7 @@ describe("renderScene reverse and blink", () => {
 
   it("cuts a reversed glyph with no background of its own out in the paper", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 4, bg: COLOR_INHERIT, style: STYLE_REVERSE });
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: COLOR_INHERIT, attrs: ATTR_REVERSE });
     const recorder = render(grid, { paper: false, checker: false });
     expect(recorder.ops("fillRect").map((c) => c.style)).toEqual([THEME.palette[4]]);
     expect(recorder.glyphs()[0]!.style).toBe(PAPER);
@@ -492,7 +492,7 @@ describe("renderScene reverse and blink", () => {
 
   it("fills both columns of a reversed wide glyph", () => {
     const grid = createGrid(3, 1);
-    setCell(grid, 0, 0, { char: "漢", fg: 4, bg: 2, style: STYLE_REVERSE });
+    setCell(grid, 0, 0, { char: "漢", fg: 4, bg: 2, attrs: ATTR_REVERSE });
     const fill = render(grid)
       .ops("fillRect")
       .find((c) => c.style === THEME.palette[4]);
@@ -501,7 +501,7 @@ describe("renderScene reverse and blink", () => {
 
   it("draws a blinking glyph when lit, and only its background when dark", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, style: STYLE_BLINK | STYLE_UNDERLINE });
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, attrs: ATTR_BLINK | ATTR_UNDERLINE });
     const lit = render(grid);
     const dark = render(grid, { blinkLit: false });
 
@@ -514,7 +514,7 @@ describe("renderScene reverse and blink", () => {
 
   it("leaves glyphs that do not blink alone on the dark half", () => {
     const grid = createGrid(2, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, style: STYLE_BLINK });
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, attrs: ATTR_BLINK });
     setCell(grid, 1, 0, { char: "b", fg: 4, bg: 2 });
     expect(
       render(grid, { blinkLit: false })
@@ -525,7 +525,7 @@ describe("renderScene reverse and blink", () => {
 
   it("keeps a reversed cell's ink on the dark half of a blink", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, style: STYLE_BLINK | STYLE_REVERSE });
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 2, attrs: ATTR_BLINK | ATTR_REVERSE });
     const dark = render(grid, { blinkLit: false });
     expect(dark.glyphs()).toHaveLength(0);
     expect(dark.ops("fillRect").some((c) => c.style === THEME.palette[4])).toBe(true);

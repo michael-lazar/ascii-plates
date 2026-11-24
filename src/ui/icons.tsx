@@ -19,7 +19,7 @@
 
 import type { NibShape } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
-import type { Channel, StyleId, ToolId } from "@/state/types";
+import type { AttrId, Channel, ToolId } from "@/state/types";
 import type { DropKind } from "@/ui/files";
 
 /* --- pixel icons ------------------------------------------------------- */
@@ -477,7 +477,7 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
 ) as Record<ToolId, React.ReactElement>;
 
 /**
- * The six style switches: bold, italic, underline, strikethrough, blink
+ * The six attribute switches: bold, italic, underline, strikethrough, blink
  * and reverse.
  *
  * The first four are letterforms, because B, I, U and S are what every
@@ -496,7 +496,7 @@ export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
  * a bar under the letter (U) against a bar through it (S), and two cells
  * (blink) against one block with a letter cut from it (reverse).
  */
-const STYLE_PIXELS: Record<StyleId, Pixels> = {
+const ATTR_PIXELS: Record<AttrId, Pixels> = {
   /** A heavy B: 3px stem and bars, the lower bowl wider than the upper. */
   bold: [
     "................",
@@ -621,9 +621,9 @@ const STYLE_PIXELS: Record<StyleId, Pixels> = {
   ],
 };
 
-export const STYLE_ICON: Record<StyleId, React.ReactElement> = Object.fromEntries(
-  Object.entries(STYLE_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
-) as Record<StyleId, React.ReactElement>;
+export const ATTR_ICON: Record<AttrId, React.ReactElement> = Object.fromEntries(
+  Object.entries(ATTR_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
+) as Record<AttrId, React.ReactElement>;
 
 /**
  * The two things that can be drawn over the plate without being part of
@@ -799,7 +799,7 @@ export const LOOKUP_ICON: React.ReactElement = pixelIcon([
  * masses -- a bare glyph, an outlined box, a solid box -- so they are told
  * apart in greyscale and at a glance, not only by the blue.
  *
- * The glyph is a `#` rather than a letter: Type and the style switches
+ * The glyph is a `#` rather than a letter: Type and the attribute switches
  * have spent the letterform, and a hash is as much the stuff of ASCII art
  * as anything. Character against Type, resolved on the letter: a `#` is
  * not an `A`, and these sit on the options bar, never in the tool column.

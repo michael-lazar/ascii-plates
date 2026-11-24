@@ -7,7 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { createGrid, EMPTY, type Grid, STYLE_BLINK, setCell } from "@/core/grid";
+import { createGrid, EMPTY, type Grid, ATTR_BLINK, setCell } from "@/core/grid";
 import { createHistory } from "@/core/history";
 import { compositeCell } from "@/core/layer";
 import * as ops from "@/core/ops";
@@ -60,7 +60,7 @@ function bareComposite(plate: Plate): Grid {
 
 function hasBlinkLoop(grid: Grid): boolean {
   const s = grid.style;
-  for (let i = 0; i < s.length; i++) if (s[i]! & STYLE_BLINK) return true;
+  for (let i = 0; i < s.length; i++) if (s[i]! & ATTR_BLINK) return true;
   return false;
 }
 
@@ -94,7 +94,7 @@ it("composite floor", () => {
         for (let y = 10; y < 13; y++)
           for (let x = 9; x < 14; x++) setCell(full, x, y, compositeCell(stack, x, y, defaults));
       }, 200),
-      blinkSome_ms: t(() => full.style.some((v) => (v & STYLE_BLINK) !== 0), reps),
+      blinkSome_ms: t(() => full.style.some((v) => (v & ATTR_BLINK) !== 0), reps),
       blinkLoop_ms: t(() => hasBlinkLoop(full), reps),
     });
   }

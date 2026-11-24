@@ -44,7 +44,7 @@ reverse, or a steady dotted outline round the cell, like the one the
 drawing tools show under the pointer. All four take their colour from
 the cell's background, so the cursor stays visible on any art.
 
-**Styles** — the six switches under the tools set what the brush writes
+**Attributes** — the six switches under the tools set what the brush writes
 in, and with a selection they set it on every selected cell too: bold
 (`Cmd+B`), italic (`Cmd+I`), underline (`Cmd+U`), strikethrough
 (`Cmd+Shift+X`), blink (`Cmd+Shift+B`) and reverse (`Cmd+Shift+R`). Reverse
@@ -584,4 +584,4 @@ Blinking. Everything else is each window's own: the hotkey set in use,
 recent characters, the emoji skin tone, the panels, the paste mode and
 the rest of the View settings. A new window starts with the ones you used
 last. Copying in one window and pasting in another keeps the colors and
-styles, as it does within one window.
+attributes, as it does within one window.

@@ -7,7 +7,7 @@
  * menu, which is not a decision anybody made, just the places each one
  * happened to be invented in. The one rule about what lives here rather
  * than in the toolbar column: the column holds what acts on the selection
- * or the view whatever the tool (the styles, the view switches), and the
+ * or the view whatever the tool (the attributes, the view switches), and the
  * bar holds how the tool in your hand behaves.
  *
  * Settings sit on the left in three zones, always in this order, and a

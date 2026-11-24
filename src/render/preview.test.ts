@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_INHERIT, checkerTone } from "@/core/colors";
-import { type Cell, STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
+import { ATTR_BOLD, ATTR_UNDERLINE, type Cell } from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
 import { createPlate } from "@/core/plate";
@@ -298,7 +298,7 @@ describe("drawToolCursor backgrounds", () => {
 
   it("sets the ghost in the brush's style, rule and all", () => {
     const ctx = new Recorder();
-    const cell: Cell = { char: "a", fg: 1, bg: 2, style: STYLE_BOLD | STYLE_UNDERLINE };
+    const cell: Cell = { char: "a", fg: 1, bg: 2, attrs: ATTR_BOLD | ATTR_UNDERLINE };
     const under: Cell = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
     const cursor: ToolCursor = {
       x: 2,

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
 import {
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_UNDERLINE,
   anchorX,
   type Cell,
   cellWidth,
@@ -13,9 +16,6 @@ import {
   getCell,
   gridsEqual,
   resizeGrid,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_UNDERLINE,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
@@ -127,34 +127,34 @@ describe("styles", () => {
 
   it("keeps a style with its grapheme", () => {
     const grid = createGrid(2, 1);
-    setCell(grid, 0, 0, { ...cell("a"), style: STYLE_BOLD | STYLE_ITALIC });
-    expect(getCell(grid, 0, 0).style).toBe(STYLE_BOLD | STYLE_ITALIC);
+    setCell(grid, 0, 0, { ...cell("a"), attrs: ATTR_BOLD | ATTR_ITALIC });
+    expect(getCell(grid, 0, 0).attrs).toBe(ATTR_BOLD | ATTR_ITALIC);
   });
 
   it("styles both halves of a wide grapheme", () => {
     const grid = createGrid(3, 1);
-    setCell(grid, 0, 0, { ...cell("漢"), style: STYLE_UNDERLINE });
-    expect(getCell(grid, 0, 0).style).toBe(STYLE_UNDERLINE);
-    expect(getCell(grid, 1, 0).style).toBe(STYLE_UNDERLINE);
+    setCell(grid, 0, 0, { ...cell("漢"), attrs: ATTR_UNDERLINE });
+    expect(getCell(grid, 0, 0).attrs).toBe(ATTR_UNDERLINE);
+    expect(getCell(grid, 1, 0).attrs).toBe(ATTR_UNDERLINE);
   });
 
   it("drops a style that has no grapheme to belong to", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { char: EMPTY, fg: FG, bg: BG, style: STYLE_BOLD });
-    expect(getCell(grid, 0, 0).style).toBeUndefined();
+    setCell(grid, 0, 0, { char: EMPTY, fg: FG, bg: BG, attrs: ATTR_BOLD });
+    expect(getCell(grid, 0, 0).attrs).toBeUndefined();
   });
 
   it("drops bits that are not a style", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { ...cell("a"), style: 0xc0 | STYLE_BOLD });
-    expect(getCell(grid, 0, 0).style).toBe(STYLE_BOLD);
+    setCell(grid, 0, 0, { ...cell("a"), attrs: 0xc0 | ATTR_BOLD });
+    expect(getCell(grid, 0, 0).attrs).toBe(ATTR_BOLD);
   });
 
   it("clears the style with the cell", () => {
     const grid = createGrid(1, 1);
-    setCell(grid, 0, 0, { ...cell("a"), style: STYLE_BOLD });
+    setCell(grid, 0, 0, { ...cell("a"), attrs: ATTR_BOLD });
     clearCell(grid, 0, 0);
-    expect(grid.style[0]).toBe(0);
+    expect(grid.attrs[0]).toBe(0);
   });
 
   it("tells grids apart by style alone", () => {
@@ -162,14 +162,14 @@ describe("styles", () => {
     setCell(a, 0, 0, cell("a"));
     const b = cloneGrid(a);
     expect(gridsEqual(a, b)).toBe(true);
-    setCell(b, 0, 0, { ...cell("a"), style: STYLE_BOLD });
+    setCell(b, 0, 0, { ...cell("a"), attrs: ATTR_BOLD });
     expect(gridsEqual(a, b)).toBe(false);
   });
 
   it("copies styles with a region", () => {
     const grid = createGrid(3, 1);
-    setCell(grid, 1, 0, { ...cell("a"), style: STYLE_ITALIC });
-    expect(getCell(copyRegion(grid, 1, 0, 1, 1), 0, 0).style).toBe(STYLE_ITALIC);
+    setCell(grid, 1, 0, { ...cell("a"), attrs: ATTR_ITALIC });
+    expect(getCell(copyRegion(grid, 1, 0, 1, 1), 0, 0).attrs).toBe(ATTR_ITALIC);
   });
 });
 

@@ -163,7 +163,7 @@ const bridge = {
 
   /**
    * Tell the other windows what this one copied, so a paste there keeps
-   * its colours and styles rather than falling back to plain text.
+   * its colours and attributes rather than falling back to plain text.
    */
   shareClipboard: (grid: Grid) => {
     ipcRenderer.send(CHANNELS.shareClipboard, grid);

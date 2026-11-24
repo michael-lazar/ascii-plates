@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { COLOR_DEFAULT } from "@/core/colors";
 import { deserializePlate, serializePlate } from "@/core/format";
-import { gridHasStyle, STYLE_BLINK, setCell } from "@/core/grid";
+import { gridHasAttr, ATTR_BLINK, setCell } from "@/core/grid";
 import { createHistory, type Transaction } from "@/core/history";
 import * as ops from "@/core/ops";
 import { floodFill } from "@/core/paint";
@@ -203,7 +203,7 @@ it("scales with the canvas", () => {
     row.exportText_ms = time(() => plateToText(plate)).ms;
     row.exportAnsi_ms = time(() => plateToAnsi(plate)).ms;
     const composited = compositePlate(plate);
-    row.blinkScan_ms = time(() => gridHasStyle(composited, STYLE_BLINK), reps).ms;
+    row.blinkScan_ms = time(() => gridHasAttr(composited, ATTR_BLINK), reps).ms;
 
     // Drawing: a viewport at 100% (only visible cells) vs zoomed right out.
     const ctx = new NullCtx();

@@ -1,9 +1,9 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { STYLE_BOLD, STYLE_ITALIC, setCell } from "@/core/grid";
+import { ATTR_BOLD, ATTR_ITALIC, setCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
-import { NUMBERED_TOOLS, STYLES, TOOLS } from "@/state/types";
+import { ATTRS, NUMBERED_TOOLS, TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
@@ -13,7 +13,7 @@ const VIEW_TOGGLES = ["Grid", "Guides", "Reference image", "Preview"];
 describe("ToolBar", () => {
   it("offers a button for every tool, style and view toggle, and nothing else", () => {
     const { store } = renderUI(<ToolBar />);
-    const count = TOOLS.length + STYLES.length + VIEW_TOGGLES.length;
+    const count = TOOLS.length + ATTRS.length + VIEW_TOGGLES.length;
     expect(screen.getAllByRole("button")).toHaveLength(count);
 
     // The shape style and the nib live on the options bar now. The column
@@ -28,7 +28,7 @@ describe("ToolBar", () => {
     const { container } = renderUI(<ToolBar />);
 
     const buttons = container.querySelectorAll(".tool-button");
-    expect(buttons).toHaveLength(TOOLS.length + STYLES.length + VIEW_TOGGLES.length);
+    expect(buttons).toHaveLength(TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
     for (const button of buttons) {
       // An inline SVG, and nothing else: a glyph would depend on the
       // machine having a font that covers it.
@@ -64,7 +64,7 @@ describe("ToolBar", () => {
     // only thing separating two tools was their interior detail. Every
     // icon here has to differ in the pixels themselves.
     const drawn = [...container.querySelectorAll(".tool-button svg")].map((svg) => svg.innerHTML);
-    expect(new Set(drawn).size).toBe(TOOLS.length + STYLES.length + VIEW_TOGGLES.length);
+    expect(new Set(drawn).size).toBe(TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
   });
 
   it("marks the active tool as pressed, and only that one", () => {
@@ -76,7 +76,7 @@ describe("ToolBar", () => {
           (button) =>
             button.getAttribute("aria-pressed") === "true" &&
             !button.classList.contains("view-toggle") &&
-            !button.classList.contains("style-toggle"),
+            !button.classList.contains("attr-toggle"),
         );
 
     // "type" is the tool a fresh document opens with.
@@ -90,7 +90,7 @@ describe("ToolBar", () => {
   describe("the style toggles", () => {
     it("sit between the tools and the view toggles, two by two", () => {
       const { container } = renderUI(<ToolBar />);
-      const block = container.querySelector(".toolbar-styles")!;
+      const block = container.querySelector(".toolbar-attrs")!;
       expect(
         [...block.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")),
       ).toEqual(["Bold", "Italic", "Underline", "Strikethrough", "Blink", "Reverse"]);
@@ -98,7 +98,7 @@ describe("ToolBar", () => {
       expect(children).toEqual([
         "toolbar-group",
         "toolbar-separator",
-        "toolbar-styles",
+        "toolbar-attrs",
         "toolbar-separator",
         "toolbar-toggles",
       ]);
@@ -112,11 +112,11 @@ describe("ToolBar", () => {
 
       await user.click(bold);
       await user.click(italic);
-      expect(store.getState().brush.style).toBe(STYLE_BOLD | STYLE_ITALIC);
+      expect(store.getState().brush.attrs).toBe(ATTR_BOLD | ATTR_ITALIC);
       expect(bold).toHaveAttribute("aria-pressed", "true");
 
       await user.click(bold);
-      expect(store.getState().brush.style).toBe(STYLE_ITALIC);
+      expect(store.getState().brush.attrs).toBe(ATTR_ITALIC);
       expect(bold).toHaveAttribute("aria-pressed", "false");
     });
 
@@ -124,18 +124,18 @@ describe("ToolBar", () => {
       const { store, user } = renderUI(<ToolBar />);
       const grid = activeLayer(store.getState().plate).grid;
       setCell(grid, 1, 1, { char: "a", fg: 1, bg: 2 });
-      setCell(grid, 2, 1, { char: "b", fg: 1, bg: 2, style: STYLE_BOLD });
+      setCell(grid, 2, 1, { char: "b", fg: 1, bg: 2, attrs: ATTR_BOLD });
       store.setSelection(
         rectSelection({ x: 1, y: 1, width: 2, height: 1 }, grid.width, grid.height),
       );
 
       await user.click(screen.getByRole("button", { name: "Bold" }));
-      expect(grid.style[grid.width + 1]).toBe(STYLE_BOLD);
-      expect(grid.style[grid.width + 2]).toBe(STYLE_BOLD);
+      expect(grid.attrs[grid.width + 1]).toBe(ATTR_BOLD);
+      expect(grid.attrs[grid.width + 2]).toBe(ATTR_BOLD);
 
       store.undo();
-      expect(grid.style[grid.width + 1]).toBe(0);
-      expect(grid.style[grid.width + 2]).toBe(STYLE_BOLD);
+      expect(grid.attrs[grid.width + 1]).toBe(0);
+      expect(grid.attrs[grid.width + 2]).toBe(ATTR_BOLD);
     });
 
     it("name the accelerator in each tooltip", () => {

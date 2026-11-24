@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import {
+  ATTR_BLINK,
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
   createGrid,
   EMPTY,
   getCell,
-  STYLE_BLINK,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_REVERSE,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
@@ -165,10 +165,10 @@ describe("gridToAnsi", () => {
   it("writes each style as its attribute, and turns off only what goes off", () => {
     const grid = createGrid(4, 1);
     const ink = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT };
-    setCell(grid, 0, 0, { char: "a", ...ink, style: STYLE_BOLD | STYLE_UNDERLINE });
-    setCell(grid, 1, 0, { char: "b", ...ink, style: STYLE_UNDERLINE | STYLE_ITALIC });
-    setCell(grid, 2, 0, { char: "c", ...ink, style: STYLE_UNDERLINE | STYLE_ITALIC });
-    setCell(grid, 3, 0, { char: "d", ...ink, style: STYLE_STRIKE });
+    setCell(grid, 0, 0, { char: "a", ...ink, attrs: ATTR_BOLD | ATTR_UNDERLINE });
+    setCell(grid, 1, 0, { char: "b", ...ink, attrs: ATTR_UNDERLINE | ATTR_ITALIC });
+    setCell(grid, 2, 0, { char: "c", ...ink, attrs: ATTR_UNDERLINE | ATTR_ITALIC });
+    setCell(grid, 3, 0, { char: "d", ...ink, attrs: ATTR_STRIKE });
     expect(gridToAnsi(grid)).toBe(
       `${ESC}[1;4;39;49ma${ESC}[22;3;39;49mbc${ESC}[23;24;9;39;49md${ESC}[0m`,
     );
@@ -181,7 +181,7 @@ describe("gridToAnsi", () => {
       [1, " "],
       [2, "b"],
     ] as const) {
-      setCell(grid, x, 0, { char, fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_UNDERLINE });
+      setCell(grid, x, 0, { char, fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, attrs: ATTR_UNDERLINE });
     }
     expect(gridToAnsi(grid)).toBe(`${ESC}[4;39;49ma b${ESC}[0m`);
   });
@@ -260,7 +260,7 @@ describe("ansiToGrid", () => {
       char: "X",
       fg: 1,
       bg: COLOR_DEFAULT,
-      style: STYLE_BOLD,
+      attrs: ATTR_BOLD,
     });
   });
 
@@ -270,15 +270,15 @@ describe("ansiToGrid", () => {
 
   it("reads italic, underline and strikethrough, and turns each off alone", () => {
     const grid = ansiToGrid(`${E}[3;4;9mA${E}[23mB${E}[24;29mC`);
-    expect(getCell(grid, 0, 0).style).toBe(STYLE_ITALIC | STYLE_UNDERLINE | STYLE_STRIKE);
-    expect(getCell(grid, 1, 0).style).toBe(STYLE_UNDERLINE | STYLE_STRIKE);
-    expect(getCell(grid, 2, 0).style).toBeUndefined();
+    expect(getCell(grid, 0, 0).attrs).toBe(ATTR_ITALIC | ATTR_UNDERLINE | ATTR_STRIKE);
+    expect(getCell(grid, 1, 0).attrs).toBe(ATTR_UNDERLINE | ATTR_STRIKE);
+    expect(getCell(grid, 2, 0).attrs).toBeUndefined();
   });
 
   it("drops every style on a reset, bare or spelled out", () => {
     const grid = ansiToGrid(`${E}[1;31mA${E}[mB${E}[4mC${E}[0mD`);
     expect(getCell(grid, 1, 0)).toEqual({ char: "B", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    expect(getCell(grid, 3, 0).style).toBeUndefined();
+    expect(getCell(grid, 3, 0).attrs).toBeUndefined();
   });
 
   it("reads a 256-colour index: a slot below sixteen, a fixed colour above", () => {
@@ -295,7 +295,7 @@ describe("ansiToGrid", () => {
 
   it("carries on with the codes that follow an extended colour", () => {
     const cell = getCell(ansiToGrid(`${E}[38;2;1;2;3;44;1mX`), 0, 0);
-    expect(cell).toEqual({ char: "X", fg: directColor(1, 2, 3), bg: 4, style: STYLE_BOLD });
+    expect(cell).toEqual({ char: "X", fg: directColor(1, 2, 3), bg: 4, attrs: ATTR_BOLD });
   });
 
   it("reads the colon forms, with or without the colour-space slot", () => {
@@ -322,9 +322,9 @@ describe("ansiToGrid", () => {
       char: "X",
       fg: 1,
       bg: 2,
-      style: STYLE_REVERSE,
+      attrs: ATTR_REVERSE,
     });
-    expect(getCell(ansiToGrid(`${E}[7;27mX`), 0, 0).style).toBeUndefined();
+    expect(getCell(ansiToGrid(`${E}[7;27mX`), 0, 0).attrs).toBeUndefined();
   });
 
   it("keeps a reversed space as a space, since it is filled with its foreground", () => {
@@ -332,15 +332,15 @@ describe("ansiToGrid", () => {
       char: " ",
       fg: COLOR_DEFAULT,
       bg: COLOR_DEFAULT,
-      style: STYLE_REVERSE,
+      attrs: ATTR_REVERSE,
     });
   });
 
   it("reads 5 as blink and 25 as its end, and ignores rapid blink", () => {
     const grid = ansiToGrid(`${E}[5mA${E}[25mB${E}[6mC`);
-    expect(getCell(grid, 0, 0).style).toBe(STYLE_BLINK);
-    expect(getCell(grid, 1, 0).style).toBeUndefined();
-    expect(getCell(grid, 2, 0).style).toBeUndefined();
+    expect(getCell(grid, 0, 0).attrs).toBe(ATTR_BLINK);
+    expect(getCell(grid, 1, 0).attrs).toBeUndefined();
+    expect(getCell(grid, 2, 0).attrs).toBeUndefined();
   });
 
   it("keeps a background-filled space as a painted cell", () => {
@@ -403,10 +403,10 @@ describe("ansiToGrid", () => {
   it("round trips extended colours and every style", () => {
     const grid = createGrid(4, 1);
     const cells = [
-      { char: "a", fg: 208, bg: directColor(1, 2, 3), style: STYLE_BOLD | STYLE_ITALIC },
-      { char: "b", fg: directColor(250, 214, 110), bg: 17, style: STYLE_UNDERLINE },
-      { char: "c", fg: 3, bg: COLOR_DEFAULT, style: STYLE_STRIKE | STYLE_BOLD },
-      { char: "d", fg: 4, bg: 5, style: STYLE_BLINK | STYLE_REVERSE },
+      { char: "a", fg: 208, bg: directColor(1, 2, 3), attrs: ATTR_BOLD | ATTR_ITALIC },
+      { char: "b", fg: directColor(250, 214, 110), bg: 17, attrs: ATTR_UNDERLINE },
+      { char: "c", fg: 3, bg: COLOR_DEFAULT, attrs: ATTR_STRIKE | ATTR_BOLD },
+      { char: "d", fg: 4, bg: 5, attrs: ATTR_BLINK | ATTR_REVERSE },
     ];
     cells.forEach((cell, x) => {
       setCell(grid, x, 0, cell);

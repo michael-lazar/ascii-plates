@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { loadCatalog } from "@/core/characters";
-import { STYLE_ITALIC, STYLE_STRIKE } from "@/core/grid";
+import { ATTR_ITALIC, ATTR_STRIKE } from "@/core/grid";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
 import { installFontFile } from "@/test/fontFile";
 import { resizeObserved } from "@/test/setup";
@@ -99,7 +99,7 @@ describe("CharacterPanel", () => {
   it("sets the catalogue in the brush's style, except the block elements", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
     await whenLoaded();
-    store.setBrushStyle(STYLE_ITALIC | STYLE_STRIKE);
+    store.setBrushAttrs(ATTR_ITALIC | ATTR_STRIKE);
 
     await user.selectOptions(screen.getByLabelText("Category"), "box");
     const rule = await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/);

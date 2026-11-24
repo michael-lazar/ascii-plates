@@ -9,9 +9,11 @@
 import type { Rect } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import {
+  ATTR_NONE,
   anchorX,
+  attrsOf,
   type Cell,
-  type CellStyle,
+  type CellAttrs,
   cellWidth,
   copyRegion,
   createGrid,
@@ -19,8 +21,6 @@ import {
   type Grid,
   getCell,
   inBounds,
-  STYLE_NONE,
-  styleOf,
   WIDE_CONT,
 } from "@/core/grid";
 import type { Transaction } from "@/core/history";
@@ -136,7 +136,7 @@ export function eraseCellParts(
     char: parts.char ? EMPTY : current.char,
     fg: parts.fg ? COLOR_INHERIT : current.fg,
     bg: parts.bg ? COLOR_INHERIT : current.bg,
-    style: parts.char ? STYLE_NONE : styleOf(current),
+    attrs: parts.char ? ATTR_NONE : attrsOf(current),
   };
   if (sameCell(current, next)) return false;
   return tx.setCell(ctx.layerId, ax, y, next);
@@ -304,7 +304,7 @@ export function eraseLine(
 }
 
 function sameCell(a: Cell, b: Cell): boolean {
-  return a.char === b.char && a.fg === b.fg && a.bg === b.bg && styleOf(a) === styleOf(b);
+  return a.char === b.char && a.fg === b.fg && a.bg === b.bg && attrsOf(a) === attrsOf(b);
 }
 
 /**
@@ -545,19 +545,19 @@ export function stampGrid(
 }
 
 /**
- * Turn one style on or off across the selected cells of a layer.
+ * Turn one attribute on or off across the selected cells of a layer.
  *
  * Sets rather than flips, so a selection that was half bold comes out
  * all bold: the button says what the cells will be, not what to invert.
  * Only the one bit changes -- an italic cell made bold stays italic --
- * and only where there is a grapheme, since a style belongs to one.
+ * and only where there is a grapheme, since an attribute belongs to one.
  * A wide grapheme is restyled once, by its anchor; a selection that
  * clips one of its halves leaves it alone, as painting does.
  */
-export function restyleSelection(
+export function setSelectionAttr(
   tx: Transaction,
   ctx: PaintContext,
-  bit: CellStyle,
+  bit: CellAttrs,
   on: boolean,
 ): number {
   const layer = findLayer(ctx.plate, ctx.layerId);
@@ -569,10 +569,10 @@ export function restyleSelection(
     for (let x = x0; x < x0 + width; x++) {
       const cell = getCell(layer.grid, x, y);
       if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
-      const before = styleOf(cell);
-      const style = on ? before | bit : before & ~bit;
-      if (style === before) continue;
-      if (paintCell(tx, ctx, x, y, { ...cell, style })) restyled++;
+      const before = attrsOf(cell);
+      const attrs = on ? before | bit : before & ~bit;
+      if (attrs === before) continue;
+      if (paintCell(tx, ctx, x, y, { ...cell, attrs })) restyled++;
     }
   }
   return restyled;
@@ -593,7 +593,7 @@ export function copySelection(plate: Plate, layerId: LayerId, selection: Selecti
       out.chars[i] = EMPTY;
       out.fg[i] = COLOR_INHERIT;
       out.bg[i] = COLOR_INHERIT;
-      out.style[i] = STYLE_NONE;
+      out.attrs[i] = ATTR_NONE;
     }
   }
   return out;

@@ -257,7 +257,7 @@ test.describe("between windows", () => {
         chars: ["a", "b"],
         fg: Int32Array.from([3, 5]),
         bg: Int32Array.from([0, 0]),
-        style: Uint8Array.from([0, 0]),
+        attrs: Uint8Array.from([0, 0]),
       });
     });
 

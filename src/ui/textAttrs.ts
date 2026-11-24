@@ -10,30 +10,24 @@
  * a block element simply does not.
  */
 
-import {
-  type CellStyle,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
-} from "@/core/grid";
-import { STYLES } from "@/state/types";
+import { ATTR_BOLD, ATTR_ITALIC, ATTR_STRIKE, ATTR_UNDERLINE, type CellAttrs } from "@/core/grid";
+import { ATTRS } from "@/state/types";
 
-export function textStyleVars(style: CellStyle): React.CSSProperties {
+export function textAttrVars(style: CellAttrs): React.CSSProperties {
   const lines = [
-    style & STYLE_UNDERLINE ? "underline" : "",
-    style & STYLE_STRIKE ? "line-through" : "",
+    style & ATTR_UNDERLINE ? "underline" : "",
+    style & ATTR_STRIKE ? "line-through" : "",
   ].filter(Boolean);
   return {
-    "--glyph-weight": style & STYLE_BOLD ? "bold" : "normal",
-    "--glyph-slant": style & STYLE_ITALIC ? "italic" : "normal",
+    "--glyph-weight": style & ATTR_BOLD ? "bold" : "normal",
+    "--glyph-slant": style & ATTR_ITALIC ? "italic" : "normal",
     "--glyph-line": lines.length > 0 ? lines.join(" ") : "none",
   } as React.CSSProperties;
 }
 
 /** The styles that are on, lower case and run together: "bold and italic". */
-export function describeStyle(style: CellStyle): string {
-  const names = STYLES.filter((def) => style & def.bit).map((def) => def.name.toLowerCase());
+export function describeAttrs(style: CellAttrs): string {
+  const names = ATTRS.filter((def) => style & def.bit).map((def) => def.name.toLowerCase());
   if (names.length < 2) return names[0] ?? "";
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }

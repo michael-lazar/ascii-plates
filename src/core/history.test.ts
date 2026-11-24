@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { EMPTY, getCell, STYLE_BOLD, setCell } from "@/core/grid";
+import { ATTR_BOLD, EMPTY, getCell, setCell } from "@/core/grid";
 import {
   canRedo,
   canUndo,
@@ -29,7 +29,7 @@ function plateAndHistory(): { plate: Plate; history: History } {
 
 function cellOf(patch: LayerPatch, side: "before" | "after", i: number) {
   const cells = patch[side];
-  return { char: cells.chars[i], fg: cells.fg[i], bg: cells.bg[i], style: cells.style[i] };
+  return { char: cells.chars[i], fg: cells.fg[i], bg: cells.bg[i], attrs: cells.attrs[i] };
 }
 
 function charAt(plate: Plate, x: number, y: number): string {
@@ -57,9 +57,9 @@ describe("Transaction", () => {
       char: EMPTY,
       fg: COLOR_INHERIT,
       bg: COLOR_INHERIT,
-      style: 0,
+      attrs: 0,
     });
-    expect(cellOf(patch!, "after", 0)).toEqual({ char: "a", fg: 1, bg: 2, style: 0 });
+    expect(cellOf(patch!, "after", 0)).toEqual({ char: "a", fg: 1, bg: 2, attrs: 0 });
   });
 
   it("drops cells that end up unchanged", () => {
@@ -136,14 +136,14 @@ describe("undo / redo of cell edits", () => {
     setCell(grid, 1, 0, { char: "a", fg: 1, bg: 2 });
 
     const tx = new Transaction(plate);
-    tx.setCell(plate.activeLayerId, 1, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD });
+    tx.setCell(plate.activeLayerId, 1, 0, { char: "a", fg: 1, bg: 2, attrs: ATTR_BOLD });
     commit(history, tx, "Bold");
 
-    expect(getCell(grid, 1, 0).style).toBe(STYLE_BOLD);
+    expect(getCell(grid, 1, 0).attrs).toBe(ATTR_BOLD);
     undo(history, plate);
-    expect(getCell(grid, 1, 0).style).toBeUndefined();
+    expect(getCell(grid, 1, 0).attrs).toBeUndefined();
     redo(history, plate);
-    expect(getCell(grid, 1, 0).style).toBe(STYLE_BOLD);
+    expect(getCell(grid, 1, 0).attrs).toBe(ATTR_BOLD);
   });
 
   it("restores both halves of a detached wide grapheme", () => {

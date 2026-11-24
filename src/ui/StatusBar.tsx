@@ -13,7 +13,7 @@ import {
   resolveColor,
   type Theme,
 } from "@/core/colors";
-import type { CellStyle } from "@/core/grid";
+import type { CellAttrs } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
@@ -23,7 +23,7 @@ import type { DragState, Point } from "@/state/types";
 import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useEditor, useStore } from "@/ui/hooks";
-import { describeStyle, textStyleVars } from "@/ui/textStyle";
+import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
 
 /**
  * Hold a readout to the width of the longest thing it will ever say.
@@ -65,11 +65,11 @@ const CHAR_MARGIN = 2;
  *
  * Measured against the element's own computed font rather than against
  * the stylesheet written out a second time here, and remeasured only
- * when the character or its style changes.
+ * when the character or its attributes change.
  */
 function useGlyphSeat(
   char: string,
-  cellStyle: CellStyle,
+  cellStyle: CellAttrs,
 ): {
   ref: React.RefObject<HTMLSpanElement | null>;
   seat: GlyphSeat;
@@ -79,7 +79,7 @@ function useGlyphSeat(
 
   // The style is never read here: it reaches the element through CSS, and
   // the effect reads the result back off the element's computed font. It
-  // is a dependency so that a change of style is remeasured all the same.
+  // is a dependency so that a change of attributes is remeasured all the same.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useLayoutEffect(() => {
     const element = ref.current;
@@ -201,8 +201,8 @@ export function StatusBar({
   // to place a paste or make a crop, Esc to leave it. Otherwise a tool's
   // hint is said once, when the tool is taken up.
   const hint = state.floating?.pasted ? PASTE_HINT : state.crop ? tool?.hint : undefined;
-  const glyph = useGlyphSeat(brush.char, brush.style);
-  const styled = describeStyle(brush.style);
+  const glyph = useGlyphSeat(brush.char, brush.attrs);
+  const styled = describeAttrs(brush.attrs);
   const charName = useCharacterName(brush.char);
   const fgName = describeColor(brush.fg, theme, "fg", plate.defaultColors);
   const bgName = describeColor(brush.bg, theme, "bg", plate.defaultColors);
@@ -276,7 +276,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 6px)", ...textStyleVars(brush.style) }}
+        style={{ minWidth: "calc(2ch + 6px)", ...textAttrVars(brush.attrs) }}
       >
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>

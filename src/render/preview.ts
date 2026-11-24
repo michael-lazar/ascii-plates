@@ -23,7 +23,7 @@ import {
   cropView,
   fullFrame,
 } from "@/core/crop";
-import { type Cell, cellWidth, EMPTY, type Grid, getCell, styleOf, WIDE_CONT } from "@/core/grid";
+import { attrsOf, type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
 import {
   canPlace,
@@ -223,7 +223,7 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
   const bg = cell.bg === COLOR_INHERIT ? context.under(x, y).bg : cell.bg;
   ctx.fillStyle = reversed ? colorIn(context, bg, "bg") : colorIn(context, fg, "fg");
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
-  const style = styleOf(cell);
+  const style = attrsOf(cell);
   const font = ctx.font;
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style);
   fillGlyph(

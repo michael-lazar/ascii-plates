@@ -1,7 +1,7 @@
-import { NUMBERED_TOOLS, STYLES, type StyleDef, TOOLS, type ToolDef } from "@/state/types";
+import { ATTRS, type AttrDef, NUMBERED_TOOLS, TOOLS, type ToolDef } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { STYLE_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
+import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 
 /**
  * What can be drawn over the plate without being part of it, as the
@@ -43,13 +43,13 @@ function accelHint(def: ToolDef, index: number): string {
   return `${def.name} (${ACCEL}+${index + 1}) — ${def.hint}`;
 }
 
-/** The tooltip for a style switch, with its accelerator. */
-function styleHint(def: StyleDef): string {
-  return `${def.name} (${ACCEL}+${styleKeys(def)}) — Turn ${def.name.toLowerCase()} on or off`;
+/** The tooltip for an attribute switch, with its accelerator. */
+function attrHint(def: AttrDef): string {
+  return `${def.name} (${ACCEL}+${attrKeys(def)}) — Turn ${def.name.toLowerCase()} on or off`;
 }
 
-/** A style switch's keys after Accel. */
-function styleKeys(def: StyleDef): string {
+/** An attribute switch's keys after Accel. */
+function attrKeys(def: AttrDef): string {
   return `${def.shift ? "Shift+" : ""}${def.key.toUpperCase()}`;
 }
 
@@ -101,25 +101,25 @@ export function ToolBar(): React.ReactElement {
       </div>
       <div className="toolbar-separator" />
       {/*
-       * The styles the brush writes in. The same bevel as the tools, but four
-       * independent switches rather than one choice among many, which is
+       * The attributes the brush writes in. The same bevel as the tools, but
+       * six independent switches rather than one choice among many, which is
        * what the grooves either side of them are there to say.
        */}
-      <div className="toolbar-styles">
-        {STYLES.map((def) => (
+      <div className="toolbar-attrs">
+        {ATTRS.map((def) => (
           <button
             key={def.id}
             type="button"
-            className="tool-button style-toggle"
-            aria-pressed={(brush.style & def.bit) !== 0}
+            className="tool-button attr-toggle"
+            aria-pressed={(brush.attrs & def.bit) !== 0}
             aria-label={def.name}
-            title={styleHint(def)}
-            data-shortcut={`Accel+${styleKeys(def)}`}
+            title={attrHint(def)}
+            data-shortcut={`Accel+${attrKeys(def)}`}
             onClick={() => {
-              store.toggleStyle(def);
+              store.toggleAttr(def);
             }}
           >
-            {STYLE_ICON[def.id]}
+            {ATTR_ICON[def.id]}
           </button>
         ))}
       </div>

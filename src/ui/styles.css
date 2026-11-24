@@ -298,8 +298,8 @@ body {
   gap: 2px;
 }
 
-/* The four style switches: the same two columns as the tools above them. */
-.toolbar-styles {
+/* The six attribute switches: the same two columns as the tools above them. */
+.toolbar-attrs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 2px;

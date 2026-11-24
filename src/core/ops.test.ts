@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
-import { createGrid, EMPTY, type Grid, getCell, STYLE_BOLD, setCell, WIDE_CONT } from "@/core/grid";
+import { ATTR_BOLD, createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { commit, createHistory, type History, redo, Transaction, undo } from "@/core/history";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
@@ -286,13 +286,13 @@ describe("mergeLayerDown", () => {
   it("carries the upper grapheme's style down with it", () => {
     const { plate, history } = setup(2, 1);
     const two = addLayer(history, plate);
-    setCell(two.layers[0]!.grid, 0, 0, { char: "a", fg: 1, bg: 2, style: STYLE_BOLD });
-    setCell(two.layers[0]!.grid, 1, 0, { char: "b", fg: 1, bg: 2, style: STYLE_BOLD });
+    setCell(two.layers[0]!.grid, 0, 0, { char: "a", fg: 1, bg: 2, attrs: ATTR_BOLD });
+    setCell(two.layers[0]!.grid, 1, 0, { char: "b", fg: 1, bg: 2, attrs: ATTR_BOLD });
     setCell(two.layers[1]!.grid, 1, 0, { char: "B", fg: 3, bg: 4 });
 
     const next = mergeLayerDown(history, two, two.layers[1]!.id);
-    expect(getCell(next.layers[0]!.grid, 0, 0).style).toBe(STYLE_BOLD);
-    expect(getCell(next.layers[0]!.grid, 1, 0).style).toBeUndefined();
+    expect(getCell(next.layers[0]!.grid, 0, 0).attrs).toBe(ATTR_BOLD);
+    expect(getCell(next.layers[0]!.grid, 1, 0).attrs).toBeUndefined();
   });
 
   it("keeps the lower background under a transparent upper cell", () => {
@@ -465,7 +465,7 @@ describe("the layer steps on the history", () => {
       [...layer.grid.chars],
       [...layer.grid.fg],
       [...layer.grid.bg],
-      [...layer.grid.style],
+      [...layer.grid.attrs],
     ]);
 
   /** A plate of three layers with art on each, and a stencil on the top one. */

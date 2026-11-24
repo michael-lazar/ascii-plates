@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import {
+  ATTR_BOLD,
   type Cell,
   createGrid,
   EMPTY,
   type Grid,
   getCell,
-  STYLE_BOLD,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
@@ -141,7 +141,7 @@ describe("eraseCell", () => {
 });
 
 describe("eraseCellParts", () => {
-  const BOLD_INK: Cell = { ...INK, style: STYLE_BOLD };
+  const BOLD_INK: Cell = { ...INK, attrs: ATTR_BOLD };
 
   it("clears only the background, and keeps the character and its color", () => {
     const { plate, ctx, tx } = setup();
@@ -151,7 +151,7 @@ describe("eraseCellParts", () => {
       char: "a",
       fg: 1,
       bg: COLOR_INHERIT,
-      style: STYLE_BOLD,
+      attrs: ATTR_BOLD,
     });
   });
 
@@ -286,7 +286,7 @@ describe("floodFill", () => {
   it("tells a styled cell from a plain one", () => {
     const { plate, ctx, tx } = setup(4, 1);
     paintCell(tx, ctx, 0, 0, INK);
-    paintCell(tx, ctx, 1, 0, { ...INK, style: STYLE_BOLD });
+    paintCell(tx, ctx, 1, 0, { ...INK, attrs: ATTR_BOLD });
     paintCell(tx, ctx, 2, 0, INK);
     expect(floodFill(tx, ctx, 0, 0, { char: "#", fg: 1, bg: 2 })).toBe(1);
     expect(row(plate, 0)).toBe("#aa.");
@@ -295,8 +295,8 @@ describe("floodFill", () => {
   it("restyles a region that differs from the fill only in style", () => {
     const { plate, ctx, tx } = setup(3, 1);
     for (let x = 0; x < 3; x++) paintCell(tx, ctx, x, 0, INK);
-    expect(floodFill(tx, ctx, 0, 0, { ...INK, style: STYLE_BOLD })).toBe(3);
-    expect(getCell(activeLayer(plate).grid, 2, 0).style).toBe(STYLE_BOLD);
+    expect(floodFill(tx, ctx, 0, 0, { ...INK, attrs: ATTR_BOLD })).toBe(3);
+    expect(getCell(activeLayer(plate).grid, 2, 0).attrs).toBe(ATTR_BOLD);
   });
 
   it("does nothing when the seed already matches the fill", () => {

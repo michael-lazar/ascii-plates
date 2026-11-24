@@ -110,7 +110,7 @@ export function useMenuState(store: EditorStore): void {
  * Share the clipboard with the other windows.
  *
  * Each window's store holds what was last copied, with its colours and
- * styles; the system clipboard has only the text. So whatever this window
+ * attributes; the system clipboard has only the text. So whatever this window
  * puts on its clipboard -- a copy, a cut, text pasted in -- is passed to
  * the host for the others, and whatever another window copies is put on
  * this one's. Paste and every other use of the clipboard then work across

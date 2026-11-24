@@ -12,7 +12,7 @@
  * shows, and that should be the whole picture.
  */
 
-import { type Grid, gridHasStyle, STYLE_BLINK } from "@/core/grid";
+import { ATTR_BLINK, type Grid, gridHasAttr } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { compositePlate, plateTheme } from "@/core/plate";
 import { BLINK_HALF_MS } from "@/render/blink";
@@ -45,7 +45,7 @@ export function renderPlateToCanvas(
 
 /** Whether a plate exports animated: something visible on it blinks. */
 export function plateBlinks(plate: Plate): boolean {
-  return gridHasStyle(compositePlate(plate), STYLE_BLINK);
+  return gridHasAttr(compositePlate(plate), ATTR_BLINK);
 }
 
 function renderGridToCanvas(
@@ -115,7 +115,7 @@ export async function plateToPngBlob(
 ): Promise<Blob> {
   const grid = compositePlate(plate);
   const lit = await encodePng(renderGridToCanvas(plate, grid, font, options, true));
-  if (!gridHasStyle(grid, STYLE_BLINK)) return lit;
+  if (!gridHasAttr(grid, ATTR_BLINK)) return lit;
 
   const dark = await encodePng(renderGridToCanvas(plate, grid, font, options, false));
   const animated = assembleApng([await bytesOf(lit), await bytesOf(dark)], BLINK_HALF_MS);

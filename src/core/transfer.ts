@@ -22,21 +22,21 @@ import {
   type Theme,
 } from "@/core/colors";
 import {
+  ATTR_BLINK,
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_NONE,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
+  attrsOf,
   type Cell,
-  type CellStyle,
+  type CellAttrs,
   createGrid,
   EMPTY,
   type Grid,
   getCell,
-  STYLE_BLINK,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_NONE,
-  STYLE_REVERSE,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
   setCell,
-  styleOf,
   WIDE_CONT,
 } from "@/core/grid";
 import { compositePlate, type Plate, plateTheme } from "@/core/plate";
@@ -107,7 +107,7 @@ const ESC = "\u001b";
 const SGR_RESET = `${ESC}[0m`;
 
 /**
- * Each style's SGR attribute, and the code that turns that one off again.
+ * Each attribute's SGR code, and the code that turns that one off again.
  *
  * Read and written the way a terminal of today means them: 1 is weight,
  * 5 is blink, and a bright colour is its own code. The DOS readings of 1
@@ -115,13 +115,13 @@ const SGR_RESET = `${ESC}[0m`;
  * in either direction. 6, rapid blink, is not read at all: there is one
  * rate of blinking, and a second one would be a second clock.
  */
-const SGR_STYLES: ReadonlyArray<[bit: CellStyle, on: number, off: number]> = [
-  [STYLE_BOLD, 1, 22],
-  [STYLE_ITALIC, 3, 23],
-  [STYLE_UNDERLINE, 4, 24],
-  [STYLE_BLINK, 5, 25],
-  [STYLE_REVERSE, 7, 27],
-  [STYLE_STRIKE, 9, 29],
+const SGR_STYLES: ReadonlyArray<[bit: CellAttrs, on: number, off: number]> = [
+  [ATTR_BOLD, 1, 22],
+  [ATTR_ITALIC, 3, 23],
+  [ATTR_UNDERLINE, 4, 24],
+  [ATTR_BLINK, 5, 25],
+  [ATTR_REVERSE, 7, 27],
+  [ATTR_STRIKE, 9, 29],
 ];
 
 export interface AnsiExportOptions {
@@ -138,10 +138,10 @@ export interface AnsiExportOptions {
 interface SgrState {
   fg: ColorRef;
   bg: ColorRef;
-  style: CellStyle;
+  attrs: CellAttrs;
 }
 
-const SGR_DEFAULT: SgrState = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE };
+const SGR_DEFAULT: SgrState = { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, attrs: ATTR_NONE };
 
 /**
  * The parameters that select one colour, for the foreground or the
@@ -170,14 +170,14 @@ function colorCodes(color: ColorRef, role: "fg" | "bg", options: AnsiExportOptio
 /**
  * The escape that takes the terminal from one state to the next.
  *
- * Both colours are always restated, as they always were. A style is only
- * mentioned when it changes, so a plate with no styles exports exactly as
+ * Both colours are always restated, as they always were. An attribute is
+ * only mentioned when it changes, so a plate with none exports exactly as
  * it did before there were any.
  */
 function sgrFor(next: SgrState, from: SgrState, options: AnsiExportOptions): string {
   const codes: number[] = [];
   for (const [bit, on, off] of SGR_STYLES) {
-    if ((next.style & bit) !== (from.style & bit)) codes.push(next.style & bit ? on : off);
+    if ((next.attrs & bit) !== (from.attrs & bit)) codes.push(next.attrs & bit ? on : off);
   }
   codes.push(...colorCodes(next.fg, "fg", options), ...colorCodes(next.bg, "bg", options));
   return `${ESC}[${codes.join(";")}m`;
@@ -185,7 +185,7 @@ function sgrFor(next: SgrState, from: SgrState, options: AnsiExportOptions): str
 
 /** Compared as the terminal sees them: Default and Transparent both say 39 and 49. */
 function sameSgr(a: SgrState, b: SgrState, options: AnsiExportOptions): boolean {
-  if (a.style !== b.style) return false;
+  if (a.attrs !== b.attrs) return false;
   const same = (role: "fg" | "bg") =>
     colorCodes(a[role], role, options).join(";") === colorCodes(b[role], role, options).join(";");
   return same("fg") && same("bg");
@@ -193,7 +193,7 @@ function sameSgr(a: SgrState, b: SgrState, options: AnsiExportOptions): boolean 
 
 /**
  * Render a grid as ANSI, emitting an escape only when the colour or the
- * style actually changes. A line that uses neither emits no escapes at
+ * attributes actually change. A line that uses neither emits no escapes at
  * all, and a line that does resets at its end, so the output is safe to
  * `cat`.
  */
@@ -210,7 +210,7 @@ export function gridToAnsi(grid: Grid, options: AnsiExportOptions = {}): string 
       const cell = getCell(grid, x, y);
       if (cell.char === WIDE_CONT) continue;
 
-      const next = { fg: cell.fg, bg: cell.bg, style: styleOf(cell) };
+      const next = { fg: cell.fg, bg: cell.bg, attrs: attrsOf(cell) };
       // The terminal's own state is never the same as a colour spelled out
       // in 24 bits, so the first cell of a baked line always says its own.
       if (!sameSgr(next, active, options) || (options.truecolor && !colored)) {
@@ -245,11 +245,11 @@ const SUB = "\u001a";
 interface AnsiState {
   fg: ColorRef;
   bg: ColorRef;
-  style: CellStyle;
+  attrs: CellAttrs;
 }
 
 function initialAnsiState(): AnsiState {
-  return { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, style: STYLE_NONE };
+  return { fg: COLOR_DEFAULT, bg: COLOR_DEFAULT, attrs: ATTR_NONE };
 }
 
 /** The colour SGR 38;5 names: a slot below sixteen, a fixed colour above. */
@@ -317,7 +317,7 @@ function applySgr(state: AnsiState, groups: ReadonlyArray<readonly number[]>): v
 
     if (code === 0) Object.assign(state, initialAnsiState());
     // 4:0 is the colon form's way of turning an underline off.
-    else if (code === 4 && group.length > 1 && group[1] === 0) state.style &= ~STYLE_UNDERLINE;
+    else if (code === 4 && group.length > 1 && group[1] === 0) state.attrs &= ~ATTR_UNDERLINE;
     else if (code >= 30 && code <= 37) state.fg = code - 30;
     else if (code === 39) state.fg = COLOR_DEFAULT;
     else if (code >= 40 && code <= 47) state.bg = code - 40;
@@ -326,8 +326,8 @@ function applySgr(state: AnsiState, groups: ReadonlyArray<readonly number[]>): v
     else if (code >= 100 && code <= 107) state.bg = code - 100 + 8;
     else {
       for (const [bit, on, off] of SGR_STYLES) {
-        if (code === on) state.style |= bit;
-        else if (code === off) state.style &= ~bit;
+        if (code === on) state.attrs |= bit;
+        else if (code === off) state.attrs &= ~bit;
       }
     }
   }
@@ -402,14 +402,14 @@ export function ansiToGrid(text: string): Grid {
       continue;
     }
 
-    const { fg, bg, style } = state;
+    const { fg, bg, attrs } = state;
     // Spaces still carry their background, which is how ANSI art fills
     // areas. A reversed space is filled with its foreground instead, so it
-    // is kept as a space: an empty cell cannot carry the style.
-    const reversed = (style & STYLE_REVERSE) !== 0;
+    // is kept as a space: an empty cell cannot carry attributes.
+    const reversed = (attrs & ATTR_REVERSE) !== 0;
     if (g !== " " || bg !== COLOR_DEFAULT || reversed) {
       const char = g === " " && !reversed ? EMPTY : g;
-      placed.push({ x, y, cell: { char, fg, bg, style } });
+      placed.push({ x, y, cell: { char, fg, bg, attrs } });
     }
     x += graphemeWidth(g);
     maxX = Math.max(maxX, x);

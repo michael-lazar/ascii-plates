@@ -20,20 +20,20 @@ import {
   type Theme,
 } from "@/core/colors";
 import {
+  ATTR_BLINK,
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_NONE,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
+  attrsOf,
   type Cell,
-  type CellStyle,
+  type CellAttrs,
   cellWidth,
   EMPTY,
   type Grid,
   getCell,
-  STYLE_BLINK,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_NONE,
-  STYLE_REVERSE,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
-  styleOf,
   WIDE_CONT,
 } from "@/core/grid";
 import type { Selection } from "@/core/selection";
@@ -512,11 +512,11 @@ export function fillGlyph(
 /**
  * Whether a cell is drawn with its colours exchanged.
  *
- * Only a grapheme, or the right half of one, can be: a style on an empty
+ * Only a grapheme, or the right half of one, can be: an attribute on an empty
  * cell means nothing.
  */
 export function isReversed(cell: Cell): boolean {
-  return (styleOf(cell) & STYLE_REVERSE) !== 0 && cell.char !== EMPTY;
+  return (attrsOf(cell) & ATTR_REVERSE) !== 0 && cell.char !== EMPTY;
 }
 
 /**
@@ -695,7 +695,7 @@ function drawGlyphs(
   let activeColor = "";
   // Assigning a font has it parsed again, so it is only done when the
   // weight or the slant actually changes, the way the colour is.
-  let activeFace = STYLE_NONE;
+  let activeFace = ATTR_NONE;
   // Start one column left so a wide glyph anchored just off-screen still draws.
   const from = Math.max(0, range.x0 - 1);
 
@@ -703,8 +703,8 @@ function drawGlyphs(
     for (let x = from; x <= range.x1; x++) {
       const cell = getCell(grid, x, y);
       if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
-      const style = styleOf(cell);
-      if (scene.blinkLit === false && style & STYLE_BLINK) continue;
+      const style = attrsOf(cell);
+      if (scene.blinkLit === false && style & ATTR_BLINK) continue;
 
       const color = glyphColor(cell, scene);
       if (color !== activeColor) {
@@ -735,7 +735,7 @@ function drawGlyphs(
 }
 
 /** The styles that are a different face of the font, rather than a line drawn. */
-const FACE_BITS = STYLE_BOLD | STYLE_ITALIC;
+const FACE_BITS = ATTR_BOLD | ATTR_ITALIC;
 
 /**
  * A font string set bold, italic or both.
@@ -744,9 +744,9 @@ const FACE_BITS = STYLE_BOLD | STYLE_ITALIC;
  * scaling finds the size at the head of the string. Where the family has
  * no bold or italic face of its own, the browser makes one up.
  */
-export function styledFont(font: string, style: CellStyle): string {
-  const italic = style & STYLE_ITALIC ? "italic " : "";
-  const bold = style & STYLE_BOLD ? "bold " : "";
+export function styledFont(font: string, style: CellAttrs): string {
+  const italic = style & ATTR_ITALIC ? "italic " : "";
+  const bold = style & ATTR_BOLD ? "bold " : "";
   return `${italic}${bold}${font}`;
 }
 
@@ -769,7 +769,7 @@ const DECORATION_WEIGHT = 1 / 14;
  */
 export function fillDecorations(
   ctx: Canvas2D,
-  style: CellStyle,
+  style: CellAttrs,
   x: number,
   y: number,
   span: number,
@@ -777,7 +777,7 @@ export function fillDecorations(
   metrics: CellMetrics,
   zoom: number,
 ): void {
-  if ((style & (STYLE_UNDERLINE | STYLE_STRIKE)) === 0) return;
+  if ((style & (ATTR_UNDERLINE | ATTR_STRIKE)) === 0) return;
 
   const snap = (value: number) => Math.round(value * geom.ratio) / geom.ratio;
   const em = metrics.fontSize * zoom;
@@ -790,8 +790,8 @@ export function fillDecorations(
     const clamped = Math.min(Math.max(at, top), top + geom.height - weight);
     ctx.fillRect(left, snap(clamped), width, weight);
   };
-  if (style & STYLE_UNDERLINE) rule(baseline + em * UNDERLINE_DROP);
-  if (style & STYLE_STRIKE) rule(baseline - em * STRIKE_RISE - weight / 2);
+  if (style & ATTR_UNDERLINE) rule(baseline + em * UNDERLINE_DROP);
+  if (style & ATTR_STRIKE) rule(baseline - em * STRIKE_RISE - weight / 2);
 }
 
 /** Scale the px size inside a font string without reparsing the family. */
@@ -1067,7 +1067,7 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
   ctx.fillStyle = background;
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
   const { metrics, viewport } = scene;
-  const style = styleOf(cell);
+  const style = attrsOf(cell);
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style & FACE_BITS);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";

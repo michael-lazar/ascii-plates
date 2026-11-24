@@ -21,19 +21,19 @@ import {
 } from "@/core/colors";
 import { fullFrame, resizeCropFrame } from "@/core/crop";
 import {
+  ATTR_BLINK,
+  ATTR_NONE,
+  attrsOf,
   type Cell,
-  type CellStyle,
+  type CellAttrs,
   cellWidth,
   cloneGrid,
   createGrid,
   type Grid,
   getCell,
-  gridHasStyle,
+  gridHasAttr,
   isWideCont,
   resizeGrid,
-  STYLE_BLINK,
-  STYLE_NONE,
-  styleOf,
 } from "@/core/grid";
 import {
   canRedo,
@@ -73,7 +73,7 @@ import {
   type PaintContext,
   type PasteMode,
   paintCell,
-  restyleSelection,
+  setSelectionAttr,
   stampGrid,
 } from "@/core/paint";
 import {
@@ -149,6 +149,7 @@ import { loadLibrary, loadPreferences, savePreferences } from "@/state/persisten
 import { clampPreviewWidth } from "@/state/previewWindow";
 import {
   type ApplyFlags,
+  type AttrDef,
   type DockTarget,
   type EditorState,
   keepsSelection,
@@ -156,7 +157,6 @@ import {
   type Point,
   type Preferences,
   type PreviewCorner,
-  type StyleDef,
   TOOLS,
   type ToolId,
   typesText,
@@ -229,7 +229,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     filePath: null,
     dirty: false,
     tool: "type",
-    brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT, style: STYLE_NONE },
+    brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT, attrs: ATTR_NONE },
     shapeStyle: "outline",
     nib: SINGLE_CELL,
     apply: { char: true, fg: true, bg: true },
@@ -373,7 +373,7 @@ export class EditorStore {
       char: apply.char ? brush.char : existing.char,
       fg: apply.fg ? brush.fg : existing.fg,
       bg: apply.bg ? brush.bg : existing.bg,
-      style: apply.char ? brush.style : styleOf(existing),
+      attrs: apply.char ? brush.attrs : attrsOf(existing),
     };
   }
 
@@ -740,24 +740,24 @@ export class EditorStore {
     this.set({ pickerRequest: { char, id: this.state.pickerRequest.id + 1 } });
   }
 
-  setBrushStyle(style: CellStyle): void {
-    this.set({ brush: { ...this.state.brush, style } });
+  setBrushAttrs(attrs: CellAttrs): void {
+    this.set({ brush: { ...this.state.brush, attrs } });
   }
 
   /**
-   * Flip one style on the brush, and give the selection the same.
+   * Flip one attribute on the brush, and give the selection the same.
    *
    * The button shows the brush, and what the brush says is what a click
    * makes the selected cells: turning bold on with half of them bold
    * already makes the rest bold, rather than inverting each one.
    */
-  toggleStyle(def: StyleDef): void {
+  toggleAttr(def: AttrDef): void {
     const { brush, selection } = this.state;
-    const on = (brush.style & def.bit) === 0;
-    this.setBrushStyle(on ? brush.style | def.bit : brush.style & ~def.bit);
+    const on = (brush.attrs & def.bit) === 0;
+    this.setBrushAttrs(on ? brush.attrs | def.bit : brush.attrs & ~def.bit);
     if (selection) {
       this.edit(on ? def.setLabel : def.clearLabel, (tx, ctx) => {
-        restyleSelection(tx, ctx, def.bit, on);
+        setSelectionAttr(tx, ctx, def.bit, on);
       });
     }
   }
@@ -935,7 +935,7 @@ export class EditorStore {
           char: g,
           fg: this.state.apply.fg ? this.state.brush.fg : existing.fg,
           bg: this.state.apply.bg ? this.state.brush.bg : existing.bg,
-          style: this.state.brush.style,
+          attrs: this.state.brush.attrs,
         })
       ) {
         written.push(g);
@@ -1115,7 +1115,7 @@ export class EditorStore {
   /** Paste text from the host clipboard as a grid at the cursor. */
   pasteText(text: string): void {
     if (text === "") return;
-    // Text with escapes in it brings its own colours and styles; plain
+    // Text with escapes in it brings its own colours and attributes; plain
     // text takes the brush's.
     const read = looksLikeAnsi(text)
       ? ansiToGrid(text)
@@ -2484,7 +2484,7 @@ export class EditorStore {
   compositedBlinks(): boolean {
     this.composited();
     const cached = this.composite!;
-    cached.blink ??= gridHasStyle(cached.grid, STYLE_BLINK);
+    cached.blink ??= gridHasAttr(cached.grid, ATTR_BLINK);
     return cached.blink;
   }
 
@@ -2498,7 +2498,7 @@ function rowsBlink(grid: Grid, rows: Iterable<number>): boolean {
   for (const y of rows) {
     if (y < 0 || y >= grid.height) continue;
     for (let i = y * grid.width; i < (y + 1) * grid.width; i++) {
-      if ((grid.style[i]! & STYLE_BLINK) !== 0) return true;
+      if ((grid.attrs[i]! & ATTR_BLINK) !== 0) return true;
     }
   }
   return false;

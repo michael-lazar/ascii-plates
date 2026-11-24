@@ -31,7 +31,7 @@ import { canAskRenderedFonts, fontCoverage, installedFontsKey, renderedFonts } f
 import { useEditor, useStore } from "@/ui/hooks";
 import { LOOKUP_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
-import { textStyleVars } from "@/ui/textStyle";
+import { textAttrVars } from "@/ui/textAttrs";
 
 const RECENT_ID = "recent";
 const USED_ID = "used";
@@ -808,7 +808,7 @@ export function CharacterPanel(): React.ReactElement {
       </div>
 
       {/*
-       * Set in the plate's own font and the brush's own style, but in the
+       * Set in the plate's own font and the brush's own attributes, but in the
        * chrome's colours: the brush's could be anything, and a grid of
        * characters in red on blue is hard to read. The footer shows the
        * chosen one in the brush's colours.
@@ -840,7 +840,7 @@ export function CharacterPanel(): React.ReactElement {
           style={{
             height: GRID_HEIGHT,
             fontFamily: drawingFamily(family),
-            ...textStyleVars(brush.style),
+            ...textAttrVars(brush.attrs),
             ...cellStyle,
           }}
         >

@@ -1,7 +1,7 @@
 import { act, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
-import { STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
+import { ATTR_BOLD, ATTR_UNDERLINE } from "@/core/grid";
 import { plateTheme } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
@@ -188,12 +188,12 @@ describe("StatusBar", () => {
 
   it("sets the current character in the brush's style, and names it", () => {
     const { store } = renderUI(<StatusBar />);
-    store.setBrushStyle(STYLE_BOLD | STYLE_UNDERLINE);
+    store.setBrushAttrs(ATTR_BOLD | ATTR_UNDERLINE);
     const cell = screen.getByTitle(/^Current character: .*, bold and underline$/);
     expect(cell.style.getPropertyValue("--glyph-weight")).toBe("bold");
     expect(cell.style.getPropertyValue("--glyph-line")).toBe("underline");
 
-    store.setBrushStyle(0);
+    store.setBrushAttrs(0);
     expect(screen.getByTitle(/^Current character: [^,]*$/)).toBeInTheDocument();
   });
 

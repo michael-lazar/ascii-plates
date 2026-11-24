@@ -1,13 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import {
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_REVERSE,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
-} from "@/core/grid";
+import { ATTR_BOLD, ATTR_ITALIC, ATTR_REVERSE, ATTR_STRIKE, ATTR_UNDERLINE } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
 import { rectSelection } from "@/core/selection";
 import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
@@ -417,10 +411,10 @@ describe("useKeyboard", () => {
       press("b", { metaKey: true });
       press("i", { ctrlKey: true });
       press("u", { metaKey: true });
-      expect(store.getState().brush.style).toBe(STYLE_BOLD | STYLE_ITALIC | STYLE_UNDERLINE);
+      expect(store.getState().brush.attrs).toBe(ATTR_BOLD | ATTR_ITALIC | ATTR_UNDERLINE);
 
       press("X", { metaKey: true, shiftKey: true });
-      expect(store.getState().brush.style & STYLE_STRIKE).toBe(STYLE_STRIKE);
+      expect(store.getState().brush.attrs & ATTR_STRIKE).toBe(ATTR_STRIKE);
       expect(actions.cutToSystem).not.toHaveBeenCalled();
 
       press("x", { metaKey: true });
@@ -431,11 +425,11 @@ describe("useKeyboard", () => {
       const { store, actions } = setup();
 
       press("V", { metaKey: true, shiftKey: true });
-      expect(store.getState().brush.style & STYLE_REVERSE).toBe(0);
+      expect(store.getState().brush.attrs & ATTR_REVERSE).toBe(0);
       expect(actions.pasteFromSystem).toHaveBeenCalledOnce();
 
       press("R", { metaKey: true, shiftKey: true });
-      expect(store.getState().brush.style & STYLE_REVERSE).toBe(STYLE_REVERSE);
+      expect(store.getState().brush.attrs & ATTR_REVERSE).toBe(ATTR_REVERSE);
     });
 
     it("flips the grid and the guides on the quote and the semicolon", () => {

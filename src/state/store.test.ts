@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
-import { EMPTY, getCell, STYLE_BOLD, STYLE_ITALIC, STYLE_UNDERLINE } from "@/core/grid";
+import { ATTR_BOLD, ATTR_ITALIC, ATTR_UNDERLINE, EMPTY, getCell } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
 import {
   activeLayer,
@@ -17,7 +17,7 @@ import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/the
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { loadPreferences, savePreferences } from "@/state/persistence";
 import { EditorStore } from "@/state/store";
-import { styleDef } from "@/state/types";
+import { attrDef } from "@/state/types";
 
 function setup(width = 8, height = 4): EditorStore {
   const store = new EditorStore({ storage: null });
@@ -303,7 +303,7 @@ describe("the composited plate", () => {
     store.typeGrapheme("x");
     expect(store.compositedBlinks()).toBe(false);
 
-    store.toggleStyle(styleDef("blink"));
+    store.toggleAttr(attrDef("blink"));
     store.typeGrapheme("y");
     expect(store.compositedBlinks()).toBe(true);
 
@@ -318,51 +318,51 @@ describe("styles", () => {
 
   it("types in the brush's style, spaces included", () => {
     const store = setup();
-    store.toggleStyle(styleDef("underline"));
+    store.toggleAttr(attrDef("underline"));
     store.typeText("a b");
-    expect(cellAt(store, 0, 0).style).toBe(STYLE_UNDERLINE);
+    expect(cellAt(store, 0, 0).attrs).toBe(ATTR_UNDERLINE);
     // A typed space is a real character, so an underlined run is unbroken.
-    expect(cellAt(store, 1, 0)).toMatchObject({ char: " ", style: STYLE_UNDERLINE });
-    expect(cellAt(store, 2, 0).style).toBe(STYLE_UNDERLINE);
+    expect(cellAt(store, 1, 0)).toMatchObject({ char: " ", attrs: ATTR_UNDERLINE });
+    expect(cellAt(store, 2, 0).attrs).toBe(ATTR_UNDERLINE);
   });
 
   it("writes the style with the character, and leaves it on a recolour", () => {
     const store = setup();
-    store.toggleStyle(styleDef("bold"));
-    expect(store.brushCell(cellAt(store, 0, 0)).style).toBe(STYLE_BOLD);
+    store.toggleAttr(attrDef("bold"));
+    expect(store.brushCell(cellAt(store, 0, 0)).attrs).toBe(ATTR_BOLD);
 
-    store.setBrushStyle(0);
+    store.setBrushAttrs(0);
     store.setApply({ char: false });
-    const existing = { char: "q", fg: 1, bg: 2, style: STYLE_ITALIC };
-    expect(store.brushCell(existing).style).toBe(STYLE_ITALIC);
+    const existing = { char: "q", fg: 1, bg: 2, attrs: ATTR_ITALIC };
+    expect(store.brushCell(existing).attrs).toBe(ATTR_ITALIC);
   });
 
   it("changes only the brush when nothing is selected", () => {
     const store = setup();
     store.typeText("a");
-    store.toggleStyle(styleDef("bold"));
-    expect(cellAt(store, 0, 0).style).toBeUndefined();
-    expect(store.getState().brush.style).toBe(STYLE_BOLD);
+    store.toggleAttr(attrDef("bold"));
+    expect(cellAt(store, 0, 0).attrs).toBeUndefined();
+    expect(store.getState().brush.attrs).toBe(ATTR_BOLD);
   });
 
   it("sets a style across a selection, leaving its other styles alone", () => {
     const store = setup();
-    store.toggleStyle(styleDef("italic"));
+    store.toggleAttr(attrDef("italic"));
     store.typeText("ab");
-    store.toggleStyle(styleDef("italic"));
+    store.toggleAttr(attrDef("italic"));
     store.setCursor(2, 0);
     store.typeText("c");
     store.selectAll();
 
-    store.toggleStyle(styleDef("bold"));
-    expect(cellAt(store, 0, 0).style).toBe(STYLE_BOLD | STYLE_ITALIC);
-    expect(cellAt(store, 2, 0).style).toBe(STYLE_BOLD);
+    store.toggleAttr(attrDef("bold"));
+    expect(cellAt(store, 0, 0).attrs).toBe(ATTR_BOLD | ATTR_ITALIC);
+    expect(cellAt(store, 2, 0).attrs).toBe(ATTR_BOLD);
     // Empty cells have no grapheme to carry it.
-    expect(cellAt(store, 5, 2).style).toBeUndefined();
+    expect(cellAt(store, 5, 2).attrs).toBeUndefined();
     expect(store.getState().history.entries.at(-1)?.label).toBe("Bold");
 
-    store.toggleStyle(styleDef("bold"));
-    expect(cellAt(store, 0, 0).style).toBe(STYLE_ITALIC);
+    store.toggleAttr(attrDef("bold"));
+    expect(cellAt(store, 0, 0).attrs).toBe(ATTR_ITALIC);
     expect(store.getState().history.entries.at(-1)?.label).toBe("Remove bold");
   });
 
@@ -372,8 +372,8 @@ describe("styles", () => {
     const id = store.getState().plate.activeLayerId;
     store.setLayerLocked(id, true);
     store.selectAll();
-    store.toggleStyle(styleDef("bold"));
-    expect(cellAt(store, 0, 0).style).toBeUndefined();
+    store.toggleAttr(attrDef("bold"));
+    expect(cellAt(store, 0, 0).attrs).toBeUndefined();
   });
 });
 
@@ -1069,7 +1069,7 @@ describe("pasting text", () => {
       char: "A",
       fg: directColor(30, 40, 50),
       bg: 208,
-      style: STYLE_BOLD,
+      attrs: ATTR_BOLD,
     });
   });
 });

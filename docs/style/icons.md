@@ -204,7 +204,7 @@ mention again.
 | Red          | Dropper                                |
 | White        | Pan, Crop                              |
 | None         | Type, Select, Lasso                    |
-| Grey shadow  | The six style switches                 |
+| Grey shadow  | The six attribute switches                 |
 | A picture    | Reference: blue sky, yellow, green     |
 
 Three icons are deliberately achromatic. They are drawing aids rather than
@@ -258,7 +258,7 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Reference | A picture on a sheet       | blue, yellow, green | Crop, on what is on the sheet — a full picture against an empty one |
 | Pan       | A four-way move cross      | white               | Everything — nothing else is radially symmetrical                   |
 
-### The style switches
+### The attribute switches
 
 Bold, italic, underline and strikethrough sit in a block of their own
 between the tools and the view toggles, and they are letterforms: B, I,
@@ -307,7 +307,7 @@ hold up in greyscale and not only by their blue. They are not mistaken for
 Box, which also spends blue: they live on the options bar, never in the
 tool column, and Box is a ring of cells with nothing inside it.
 
-The glyph is a hash because the letterform is spent on Type and the style
+The glyph is a hash because the letterform is spent on Type and the attribute
 switches, and a hash is as much the stuff of ASCII art as any letter.
 
 Each toggle is named beside its drawing, _Char_, _Fg_ and _Bg_, as every
@@ -444,8 +444,8 @@ and size together. That went when size became a number.
   reads as a mistake next to twelve hard ones.
 - **No gradients, bevels or drop shadows inside the artwork.** The bevel
   belongs to the button, not to the glyph. The one exception is the
-  shadow on the four style switches, which is there to mark them as a
-  family apart from the tools; see _The style switches_.
+  shadow on the six attribute switches, which is there to mark them as a
+  family apart from the tools; see _The attribute switches_.
 - **No glyphs from a font.** The characters that came closest were all
   meant for something else, and half of them rendered differently from
   one machine to the next. That was true of the old set and is still the

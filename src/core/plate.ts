@@ -27,11 +27,11 @@ import {
   type Theme,
 } from "@/core/colors";
 import {
+  ATTR_NONE,
   cellIndex,
   createGrid,
   EMPTY,
   type Grid,
-  STYLE_NONE,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
@@ -582,7 +582,7 @@ export function plateCompositor(plate: Plate): PlateCompositor {
       out.chars.fill(EMPTY, start, end);
       out.fg.fill(COLOR_INHERIT, start, end);
       out.bg.fill(COLOR_INHERIT, start, end);
-      out.style.fill(STYLE_NONE, start, end);
+      out.attrs.fill(ATTR_NONE, start, end);
 
       // setCell keeps double-width footprints intact.
       for (let x = 0; x < plate.width; x++) {

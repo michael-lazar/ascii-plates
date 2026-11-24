@@ -61,7 +61,7 @@ export const BORDER_STYLES: readonly BorderStyle[] = [
   style("ascii", "ASCII", "+-+|+-+|"),
 ];
 
-const STYLE_BY_ID = new Map(BORDER_STYLES.map((s) => [s.id, s]));
+const ATTR_BY_ID = new Map(BORDER_STYLES.map((s) => [s.id, s]));
 
 export const DEFAULT_BORDER_STYLE_ID = "single";
 
@@ -82,7 +82,7 @@ export function hasRule(styleId: string): boolean {
 }
 
 export function getBorderStyle(id: string): BorderStyle {
-  return STYLE_BY_ID.get(id) ?? STYLE_BY_ID.get(DEFAULT_BORDER_STYLE_ID)!;
+  return ATTR_BY_ID.get(id) ?? ATTR_BY_ID.get(DEFAULT_BORDER_STYLE_ID)!;
 }
 
 /**

@@ -10,14 +10,14 @@ import type { Rect } from "@/core/border";
 import type { ColorRef, Theme } from "@/core/colors";
 import type { CropGrip } from "@/core/crop";
 import {
-  type CellStyle,
+  ATTR_BLINK,
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
+  type CellAttrs,
   type Grid,
-  STYLE_BLINK,
-  STYLE_BOLD,
-  STYLE_ITALIC,
-  STYLE_REVERSE,
-  STYLE_STRIKE,
-  STYLE_UNDERLINE,
 } from "@/core/grid";
 import type { History } from "@/core/history";
 import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
@@ -360,15 +360,15 @@ export interface Brush {
   char: string;
   fg: ColorRef;
   bg: ColorRef;
-  /** The styles the character is written in; they travel with it. */
-  style: CellStyle;
+  /** The attributes the character is written in. */
+  attrs: CellAttrs;
 }
 
-export type StyleId = "bold" | "italic" | "underline" | "strike" | "blink" | "reverse";
+export type AttrId = "bold" | "italic" | "underline" | "strike" | "blink" | "reverse";
 
-export interface StyleDef {
-  id: StyleId;
-  bit: CellStyle;
+export interface AttrDef {
+  id: AttrId;
+  bit: CellAttrs;
   name: string;
   /** The letter the accelerator is on, with or without Shift. */
   key: string;
@@ -386,13 +386,13 @@ export interface StyleDef {
  * takes the one Pages and Google Docs give it. Blink is Bold's letter
  * with Shift. Reverse is on R. It was on V, for reverse video, but Shift
  * and V is a paste of some kind everywhere else -- paste and match style,
- * paste in place, paste as plain text -- and a style switched on by a
+ * paste in place, paste as plain text -- and an attribute switched on by a
  * reach for Paste is a change nobody sees being made.
  */
-export const STYLES: readonly StyleDef[] = [
+export const ATTRS: readonly AttrDef[] = [
   {
     id: "bold",
-    bit: STYLE_BOLD,
+    bit: ATTR_BOLD,
     name: "Bold",
     key: "b",
     shift: false,
@@ -401,7 +401,7 @@ export const STYLES: readonly StyleDef[] = [
   },
   {
     id: "italic",
-    bit: STYLE_ITALIC,
+    bit: ATTR_ITALIC,
     name: "Italic",
     key: "i",
     shift: false,
@@ -410,7 +410,7 @@ export const STYLES: readonly StyleDef[] = [
   },
   {
     id: "underline",
-    bit: STYLE_UNDERLINE,
+    bit: ATTR_UNDERLINE,
     name: "Underline",
     key: "u",
     shift: false,
@@ -419,7 +419,7 @@ export const STYLES: readonly StyleDef[] = [
   },
   {
     id: "strike",
-    bit: STYLE_STRIKE,
+    bit: ATTR_STRIKE,
     name: "Strikethrough",
     key: "x",
     shift: true,
@@ -428,7 +428,7 @@ export const STYLES: readonly StyleDef[] = [
   },
   {
     id: "blink",
-    bit: STYLE_BLINK,
+    bit: ATTR_BLINK,
     name: "Blink",
     key: "b",
     shift: true,
@@ -437,7 +437,7 @@ export const STYLES: readonly StyleDef[] = [
   },
   {
     id: "reverse",
-    bit: STYLE_REVERSE,
+    bit: ATTR_REVERSE,
     name: "Reverse",
     key: "r",
     shift: true,
@@ -446,8 +446,8 @@ export const STYLES: readonly StyleDef[] = [
   },
 ];
 
-export function styleDef(id: StyleId): StyleDef {
-  return STYLES.find((def) => def.id === id)!;
+export function attrDef(id: AttrId): AttrDef {
+  return ATTRS.find((def) => def.id === id)!;
 }
 
 export interface Point {

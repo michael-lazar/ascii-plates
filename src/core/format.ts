@@ -19,7 +19,7 @@ import {
   isExtendedColor,
   isValidColorRef,
 } from "@/core/colors";
-import { createGrid, EMPTY, type Grid, STYLE_MASK, STYLE_NONE } from "@/core/grid";
+import { ATTR_MASK, ATTR_NONE, createGrid, EMPTY, type Grid } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
 import { clampSize } from "@/core/ops";
 import {
@@ -139,15 +139,15 @@ function deserializeGrid(raw: unknown, width: number, height: number): Grid {
   const fg = decodeRuns<unknown>((cells.fg ?? []) as Array<Run<unknown>>, size, COLOR_INHERIT);
   const bg = decodeRuns<unknown>((cells.bg ?? []) as Array<Run<unknown>>, size, COLOR_INHERIT);
   // Absent before version 4, when every cell was plain.
-  const style = decodeRuns((cells.style ?? []) as Array<Run<number>>, size, STYLE_NONE);
+  const attrs = decodeRuns((cells.attrs ?? []) as Array<Run<number>>, size, ATTR_NONE);
 
   for (let i = 0; i < size; i++) {
     grid.chars[i] = typeof chars[i] === "string" ? chars[i]! : "";
     grid.fg[i] = decodeColor(fg[i]);
     grid.bg[i] = decodeColor(bg[i]);
-    const bits = style[i]!;
-    grid.style[i] =
-      grid.chars[i] !== EMPTY && Number.isInteger(bits) ? bits & STYLE_MASK : STYLE_NONE;
+    const bits = attrs[i]!;
+    grid.attrs[i] =
+      grid.chars[i] !== EMPTY && Number.isInteger(bits) ? bits & ATTR_MASK : ATTR_NONE;
   }
   return grid;
 }
@@ -356,8 +356,8 @@ function* layerInSteps(layer: Layer): Generator<void, string> {
   const chars = yield* runsInSteps(grid.chars, same);
   const fg = yield* runsInSteps(grid.fg, encodeColor);
   const bg = yield* runsInSteps(grid.bg, encodeColor);
-  const style = yield* runsInSteps(grid.style, same);
-  const cells = `{"chars":${chars},"fg":${fg},"bg":${bg},"style":${style}}`;
+  const attrs = yield* runsInSteps(grid.attrs, same);
+  const cells = `{"chars":${chars},"fg":${fg},"bg":${bg},"attrs":${attrs}}`;
   return `${head.slice(0, -1)},"mask":${mask},"cells":${cells}}`;
 }
 

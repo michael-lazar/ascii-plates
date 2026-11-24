@@ -10,8 +10,10 @@
 
 import { COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import {
+  ATTR_NONE,
+  attrsOf,
   type Cell,
-  type CellStyle,
+  type CellAttrs,
   cellIndex,
   cloneGrid,
   createGrid,
@@ -20,8 +22,6 @@ import {
   getCell,
   inBounds,
   resizeGrid,
-  STYLE_NONE,
-  styleOf,
 } from "@/core/grid";
 
 export type LayerId = string;
@@ -112,7 +112,7 @@ export function compositeCell(
 ): Cell {
   let char: string | null = null;
   let fg: ColorRef = COLOR_INHERIT;
-  let style: CellStyle = STYLE_NONE;
+  let attrs: CellAttrs = ATTR_NONE;
   let bg: ColorRef | null = null;
 
   for (let i = layers.length - 1; i >= 0; i--) {
@@ -124,9 +124,9 @@ export function compositeCell(
     if (char === null && cell.char !== EMPTY && !hidesGlyph?.(layer, x, y)) {
       char = cell.char;
       fg = cell.fg;
-      // The style is the grapheme's, so it comes from whichever layer's
-      // grapheme shows: a bare cell above cannot restyle the one below.
-      style = styleOf(cell);
+      // The attributes are the grapheme's, so they come from whichever layer's
+      // grapheme shows: a bare cell above cannot change the one below.
+      attrs = attrsOf(cell);
     }
     if (bg === null && cell.bg !== COLOR_INHERIT) {
       bg = cell.bg;
@@ -138,6 +138,6 @@ export function compositeCell(
     char: char ?? EMPTY,
     fg: fg === COLOR_INHERIT ? defaults.fg : fg,
     bg: bg === null || bg === COLOR_INHERIT ? defaults.bg : bg,
-    ...(style === STYLE_NONE ? {} : { style }),
+    ...(attrs === ATTR_NONE ? {} : { attrs }),
   };
 }

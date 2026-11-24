@@ -204,7 +204,7 @@ function stopQuitting(): void {
 
 /**
  * The last thing copied in any window, as the window's own clipboard holds
- * it: cells with their colours and styles. The system clipboard only has
+ * it: cells with their colours and attributes. The system clipboard only has
  * the text, so this is what lets a copy in one window paste whole in
  * another. Given to each new window as it loads.
  */

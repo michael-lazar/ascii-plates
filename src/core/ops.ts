@@ -228,7 +228,7 @@ function mergeInto(lower: Layer, upper: Layer): void {
     if (char !== EMPTY) {
       lower.grid.chars[i] = char;
       lower.grid.fg[i] = grid.fg[i]!;
-      lower.grid.style[i] = grid.style[i]!;
+      lower.grid.attrs[i] = grid.attrs[i]!;
     }
     if (bg !== COLOR_INHERIT) lower.grid.bg[i] = bg;
   }

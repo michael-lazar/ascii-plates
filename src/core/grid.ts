@@ -2,7 +2,7 @@
  * A fixed-size grid of text cells.
  *
  * Every cell holds at most one grapheme, one foreground and one background,
- * and the grapheme may be set in any of six styles.
+ * and the grapheme may carry any of six attributes.
  * A double-width grapheme occupies two cells: the anchor carries the
  * grapheme, and the cell to its right carries WIDE_CONT. The two are always
  * written and cleared together, so the grid can never hold a half-glyph.
@@ -20,25 +20,25 @@ export const WIDE_CONT = "\u0000";
 /**
  * Bold, italic, underline, strikethrough, blink and reverse, as bits.
  *
- * Six a terminal has an SGR attribute for, so a styled plate still
- * flattens to something a terminal could print. A style belongs to the
- * grapheme: it composites with it, merges with it and is cleared with it,
- * and on a cell with no grapheme it means nothing.
+ * The six a terminal has an SGR attribute for, so a plate that uses them
+ * still flattens to something a terminal could print. An attribute
+ * belongs to the grapheme: it composites with it, merges with it and is
+ * cleared with it, and on a cell with no grapheme it means nothing.
  */
-export type CellStyle = number;
+export type CellAttrs = number;
 
-export const STYLE_NONE: CellStyle = 0;
-export const STYLE_BOLD: CellStyle = 1;
-export const STYLE_ITALIC: CellStyle = 2;
-export const STYLE_UNDERLINE: CellStyle = 4;
-export const STYLE_STRIKE: CellStyle = 8;
+export const ATTR_NONE: CellAttrs = 0;
+export const ATTR_BOLD: CellAttrs = 1;
+export const ATTR_ITALIC: CellAttrs = 2;
+export const ATTR_UNDERLINE: CellAttrs = 4;
+export const ATTR_STRIKE: CellAttrs = 8;
 /** Shown on one half of the shared blink clock and gone on the other. */
-export const STYLE_BLINK: CellStyle = 16;
+export const ATTR_BLINK: CellAttrs = 16;
 /** Drawn with its two colours exchanged: the ink fills the cell, and the glyph is cut from it. */
-export const STYLE_REVERSE: CellStyle = 32;
+export const ATTR_REVERSE: CellAttrs = 32;
 
 /** Every bit a style may carry; anything outside it is not a style. */
-export const STYLE_MASK: CellStyle = 63;
+export const ATTR_MASK: CellAttrs = 63;
 
 export interface Cell {
   readonly char: string;
@@ -48,11 +48,11 @@ export interface Cell {
    * Left out for a plain cell, which is most of them -- so a plain cell is
    * still written, and compared, as the three channels it always was.
    */
-  readonly style?: CellStyle;
+  readonly attrs?: CellAttrs;
 }
 
-export function styleOf(cell: Cell): CellStyle {
-  return cell.style ?? STYLE_NONE;
+export function attrsOf(cell: Cell): CellAttrs {
+  return cell.attrs ?? ATTR_NONE;
 }
 
 export interface Grid {
@@ -63,7 +63,7 @@ export interface Grid {
   /** Wide enough for a direct colour, which is 25 bits. */
   fg: Int32Array;
   bg: Int32Array;
-  style: Uint8Array;
+  attrs: Uint8Array;
 }
 
 export const TRANSPARENT_CELL: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
@@ -86,7 +86,7 @@ export function createGrid(width: number, height: number): Grid {
     chars: new Array<string>(size).fill(EMPTY),
     fg: new Int32Array(size).fill(COLOR_INHERIT),
     bg: new Int32Array(size).fill(COLOR_INHERIT),
-    style: new Uint8Array(size),
+    attrs: new Uint8Array(size),
   };
 }
 
@@ -97,13 +97,13 @@ export function cloneGrid(grid: Grid): Grid {
     chars: grid.chars.slice(),
     fg: grid.fg.slice(),
     bg: grid.bg.slice(),
-    style: grid.style.slice(),
+    attrs: grid.attrs.slice(),
   };
 }
 
 /** Whether any cell carries this style. A style is only ever kept with a grapheme. */
-export function gridHasStyle(grid: Grid, bit: CellStyle): boolean {
-  return grid.style.some((style) => (style & bit) !== 0);
+export function gridHasAttr(grid: Grid, bit: CellAttrs): boolean {
+  return grid.attrs.some((attrs) => (attrs & bit) !== 0);
 }
 
 export function inBounds(grid: Grid, x: number, y: number): boolean {
@@ -117,9 +117,9 @@ export function cellIndex(grid: Grid, x: number, y: number): number {
 export function getCell(grid: Grid, x: number, y: number): Cell {
   if (!inBounds(grid, x, y)) return TRANSPARENT_CELL;
   const i = cellIndex(grid, x, y);
-  const style = grid.style[i]!;
+  const attrs = grid.attrs[i]!;
   const cell = { char: grid.chars[i]!, fg: grid.fg[i]!, bg: grid.bg[i]! };
-  return style === STYLE_NONE ? cell : { ...cell, style };
+  return attrs === ATTR_NONE ? cell : { ...cell, attrs };
 }
 
 /** Raw write of one cell with no double-width bookkeeping. */
@@ -129,16 +129,16 @@ function writeRaw(
   char: string,
   fg: ColorRef,
   bg: ColorRef,
-  style: CellStyle,
+  style: CellAttrs,
 ): void {
   grid.chars[i] = char;
   grid.fg[i] = fg;
   grid.bg[i] = bg;
-  grid.style[i] = style;
+  grid.attrs[i] = style;
 }
 
 function blank(grid: Grid, i: number): void {
-  writeRaw(grid, i, EMPTY, COLOR_INHERIT, COLOR_INHERIT, STYLE_NONE);
+  writeRaw(grid, i, EMPTY, COLOR_INHERIT, COLOR_INHERIT, ATTR_NONE);
 }
 
 /** Clear only a wide grapheme's *other* half if (x, y) is part of one. */
@@ -177,8 +177,8 @@ export function setCell(grid: Grid, x: number, y: number, cell: Cell): boolean {
 
   for (let dx = 0; dx < width; dx++) clearOverlap(grid, x + dx, y);
 
-  // A style without a grapheme has nothing to style, so it is not kept.
-  const style = char === EMPTY ? STYLE_NONE : styleOf(cell) & STYLE_MASK;
+  // An attribute without a grapheme has nothing to apply to, so it is not kept.
+  const style = char === EMPTY ? ATTR_NONE : attrsOf(cell) & ATTR_MASK;
   const i = cellIndex(grid, x, y);
   writeRaw(grid, i, char, cell.fg, cell.bg, style);
   if (width === 2) writeRaw(grid, i + 1, WIDE_CONT, cell.fg, cell.bg, style);
@@ -236,7 +236,7 @@ export function gridsEqual(a: Grid, b: Grid): boolean {
   if (a.width !== b.width || a.height !== b.height) return false;
   for (let i = 0; i < a.chars.length; i++) {
     if (a.chars[i] !== b.chars[i] || a.fg[i] !== b.fg[i] || a.bg[i] !== b.bg[i]) return false;
-    if (a.style[i] !== b.style[i]) return false;
+    if (a.attrs[i] !== b.attrs[i]) return false;
   }
   return true;
 }

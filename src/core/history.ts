@@ -26,7 +26,7 @@ export interface PatchCells {
   chars: string[];
   fg: Int32Array;
   bg: Int32Array;
-  style: Uint8Array;
+  attrs: Uint8Array;
 }
 
 /**
@@ -217,7 +217,7 @@ interface Remembered {
   chars: string[];
   fg: number[];
   bg: number[];
-  style: number[];
+  attrs: number[];
 }
 
 function patchCells(size: number): PatchCells {
@@ -225,7 +225,7 @@ function patchCells(size: number): PatchCells {
     chars: new Array<string>(size),
     fg: new Int32Array(size),
     bg: new Int32Array(size),
-    style: new Uint8Array(size),
+    attrs: new Uint8Array(size),
   };
 }
 
@@ -260,7 +260,7 @@ export class Transaction {
     layer.chars.push(grid.chars[index]!);
     layer.fg.push(grid.fg[index]!);
     layer.bg.push(grid.bg[index]!);
-    layer.style.push(grid.style[index]!);
+    layer.attrs.push(grid.attrs[index]!);
   }
 
   /**
@@ -283,7 +283,7 @@ export class Transaction {
         chars: [],
         fg: [],
         bg: [],
-        style: [],
+        attrs: [],
       };
       this.layers.set(layerId, remembered);
     }
@@ -331,7 +331,7 @@ export class Transaction {
         grid.chars[index] = layer.chars[i]!;
         grid.fg[index] = layer.fg[i]!;
         grid.bg[index] = layer.bg[i]!;
-        grid.style[index] = layer.style[i]!;
+        grid.attrs[index] = layer.attrs[i]!;
       }
     }
     this.layers.clear();
@@ -349,7 +349,7 @@ export class Transaction {
           grid.chars[index] !== layer.chars[i] ||
           grid.fg[index] !== layer.fg[i] ||
           grid.bg[index] !== layer.bg[i] ||
-          grid.style[index] !== layer.style[i]
+          grid.attrs[index] !== layer.attrs[i]
         ) {
           changed.push(i);
         }
@@ -368,11 +368,11 @@ export class Transaction {
         before.chars[k] = layer.chars[i]!;
         before.fg[k] = layer.fg[i]!;
         before.bg[k] = layer.bg[i]!;
-        before.style[k] = layer.style[i]!;
+        before.attrs[k] = layer.attrs[i]!;
         after.chars[k] = grid.chars[index]!;
         after.fg[k] = grid.fg[index]!;
         after.bg[k] = grid.bg[index]!;
-        after.style[k] = grid.style[index]!;
+        after.attrs[k] = grid.attrs[index]!;
       }
       out.push({ layerId: layer.layerId, indices, before, after });
     }
@@ -498,7 +498,7 @@ function applyPatches(
       grid.chars[index] = cells.chars[i]!;
       grid.fg[index] = cells.fg[i]!;
       grid.bg[index] = cells.bg[i]!;
-      grid.style[index] = cells.style[i]!;
+      grid.attrs[index] = cells.attrs[i]!;
     }
   }
 }

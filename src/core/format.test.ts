@@ -6,7 +6,7 @@ import {
   serializePlate,
   serializePlateInSteps,
 } from "@/core/format";
-import { EMPTY, getCell, STYLE_ITALIC, STYLE_STRIKE, setCell } from "@/core/grid";
+import { ATTR_ITALIC, ATTR_STRIKE, EMPTY, getCell, setCell } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
 import { createSpline, SPLINE_REACH, splinePoint } from "@/core/spline";
@@ -41,7 +41,7 @@ function richPlate(): Plate {
   upper.locked = true;
   upper.mask = new Uint8Array(32);
   upper.mask[3] = 1;
-  setCell(upper.grid, 0, 0, { char: "x", fg: 1, bg: 2, style: STYLE_ITALIC | STYLE_STRIKE });
+  setCell(upper.grid, 0, 0, { char: "x", fg: 1, bg: 2, attrs: ATTR_ITALIC | ATTR_STRIKE });
   plate.layers.push(upper);
 
   return plate;
@@ -226,8 +226,8 @@ describe("round trip", () => {
 
   it("preserves styles", () => {
     const out = roundTrip(richPlate());
-    expect(getCell(out.layers[1]!.grid, 0, 0).style).toBe(STYLE_ITALIC | STYLE_STRIKE);
-    expect(getCell(out.layers[0]!.grid, 1, 1).style).toBeUndefined();
+    expect(getCell(out.layers[1]!.grid, 0, 0).attrs).toBe(ATTR_ITALIC | ATTR_STRIKE);
+    expect(getCell(out.layers[0]!.grid, 1, 1).attrs).toBeUndefined();
   });
 
   it("preserves layer flags, names and masks", () => {
@@ -336,7 +336,7 @@ describe("deserializePlate tolerance", () => {
         layers: [{ cells: { chars: [["a", 2]] } }],
       }),
     );
-    expect(Array.from(out.layers[0]!.grid.style)).toEqual([0, 0]);
+    expect(Array.from(out.layers[0]!.grid.attrs)).toEqual([0, 0]);
   });
 
   it("drops style bits that are not a style, or sit on an empty cell", () => {
@@ -353,13 +353,13 @@ describe("deserializePlate tolerance", () => {
                 ["a", 2],
                 ["", 1],
               ],
-              style: [[0xc2, 3]],
+              attrs: [[0xc2, 3]],
             },
           },
         ],
       }),
     );
-    expect(Array.from(out.layers[0]!.grid.style)).toEqual([STYLE_ITALIC, STYLE_ITALIC, 0]);
+    expect(Array.from(out.layers[0]!.grid.attrs)).toEqual([ATTR_ITALIC, ATTR_ITALIC, 0]);
   });
 
   it("truncates a run list that overruns the canvas", () => {
