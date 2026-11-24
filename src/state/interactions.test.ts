@@ -1871,7 +1871,7 @@ describe("the spline tool", () => {
     expect(store.getState().draft?.points[0]).toEqual({ x: 3, y: 2 });
   });
 
-  it("places a point on a press back at its first point", () => {
+  it("closes the path on a press back at its first point", () => {
     const store = splined(setup());
     for (const [cx, cy] of [
       [1, 1],
@@ -1882,11 +1882,12 @@ describe("the spline tool", () => {
       pointerUp(store, atCell(cx, cy));
     }
     pointerDown(store, atCell(1, 1));
-    pointerUp(store, atCell(1, 1));
 
-    const draft = store.getState().draft;
-    expect(draft?.points).toHaveLength(4);
-    expect(draft?.points.at(-1)).toEqual(draft?.points[0]);
+    const splines = store.getState().plate.splines;
+    expect(store.getState().draft).toBeNull();
+    expect(splines).toHaveLength(1);
+    expect(splines[0]!.points).toHaveLength(4);
+    expect(splines[0]!.points.at(-1)).toEqual(splines[0]!.points[0]);
   });
 
   it("throws away a path of one point", () => {

@@ -6,13 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Splines are always open.** The Closed path checkbox is gone, and so
-  is closing a path by pressing back on its first point; that press now
-  places a point like any other, so a path that ends where it began
-  still looks closed. It was not worth what it cost: a flag on every
-  guide, a wrap in the line, the hit test and the undo comparison, and a
-  control that was disabled until the third point. Files saved with a
-  `closed` flag open, and the flag is ignored.
+- **Splines have no closed flag.** The Closed path checkbox is gone, and
+  so is the flag on every guide, with the wrap it needed in the line, the
+  hit test and the undo comparison. A press back on the first point still
+  closes a path: it puts a last point exactly on the first and finishes,
+  so the ring is just points. Moving the first point afterwards opens it
+  again, since the two are separate points. Files saved with a `closed`
+  flag open, and the flag is ignored.
 
 - **The hotkey set back after the keys.** The set list and its Manage
   button lead the bar no longer: the keys come first, where the hand
