@@ -10,8 +10,7 @@ pending, so nothing here needs reading before picking something up.
   drew bold, italic, underline and strikethrough but not blink or
   reverse, so two of the six never showed. It now swaps its colors under
   reverse and blinks on the plate's clock, holding lit when blinking is
-  off. A new cell names the attributes in words, a dash for none, and
-  greys when the tool in hand has _Attr_ off. It sits last before the
+  off. A new cell names the attributes in words, a dash for none. It sits last before the
   hint, since it changes width and there only the hint moves for it.
   Picked from five in an artifact (_Attributes in the Status Bar_,
   https://claude.ai/artifact/LMJE8hV6zMqATJHuf6oqR2), which also tried

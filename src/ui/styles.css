@@ -1691,11 +1691,6 @@ legend {
     repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
-/* The brush's attributes, while the tool in hand is set not to write them. */
-.status-cell.status-unwritten {
-  color: var(--text-disabled);
-}
-
 /* Readouts whose content is narrower than their pin sit in the middle. */
 .status-cell.center {
   justify-content: center;

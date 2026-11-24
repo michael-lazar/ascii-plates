@@ -20,7 +20,7 @@ import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
-import { marqueeIsClick, PASTE_HINT, TOOLS, writableChannels } from "@/state/types";
+import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
@@ -217,12 +217,6 @@ export function StatusBar({
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
   /*
-   * Whether the tool in hand writes the brush's attributes at all. Under a
-   * tool that writes cells with Attr off in Affects, they stay on the
-   * brush but will not land, and the readout greys to say so.
-   */
-  const unwritten = writableChannels(state.tool).includes("attr") && !state.apply.attr;
-  /*
    * The crop frame outranks the selection in this cell, the way a marquee
    * being dragged outranks the selection it is on its way to replacing:
    * while the crop tool is in hand the size being decided is the frame's,
@@ -362,14 +356,7 @@ export function StatusBar({
        * changes width as attributes are turned on and off, and there only
        * the hint moves for it.
        */}
-      <div
-        className={unwritten ? "status-cell status-unwritten" : "status-cell"}
-        title={
-          styled
-            ? `Attributes: ${styled}${unwritten ? " (not written: Attr is off)" : ""}`
-            : "Attributes: none"
-        }
-      >
+      <div className="status-cell" title={styled ? `Attributes: ${styled}` : "Attributes: none"}>
         {styled ? (
           `${styled.charAt(0).toUpperCase()}${styled.slice(1)}`
         ) : (

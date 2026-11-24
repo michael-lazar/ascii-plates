@@ -270,20 +270,6 @@ describe("StatusBar", () => {
     expect(cell()).toHaveAttribute("title", "Attributes: bold and blink");
   });
 
-  it("greys the attributes when the tool in hand will not write them", () => {
-    const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle(/^Attributes/);
-    store.setTool("brush");
-    store.setBrushAttrs(ATTR_BOLD);
-    store.setApply({ attr: false });
-    expect(cell()).toHaveClass("status-unwritten");
-    expect(cell()).toHaveAttribute("title", "Attributes: bold (not written: Attr is off)");
-
-    // The dropper writes nothing, so there is nothing to grey.
-    store.setTool("dropper");
-    expect(cell()).not.toHaveClass("status-unwritten");
-  });
-
   it("paints the character's field one column wide, or two for a wide character", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByTitle(/^Current character/);

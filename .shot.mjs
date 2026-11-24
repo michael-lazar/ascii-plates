@@ -1,0 +1,17 @@
+import { chromium } from "@playwright/test";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });
+await page.goto("http://localhost:5799/");
+await page.waitForTimeout(1500);
+await page.getByRole("button", { name: "Brush", exact: false }).first().click();
+await page.getByRole("button", { name: /^Bold/ }).first().click();
+const bar = page.getByRole("region", { name: "Status bar" });
+await bar.screenshot({ path: "/tmp/claude-501/bar-on.png" });
+const attr = page.getByRole("group", { name: "Affects" }).getByRole("button", { name: "Attr" });
+await attr.click();
+await page.waitForTimeout(200);
+await bar.screenshot({ path: "/tmp/claude-501/bar-off.png" });
+const cell = page.locator(".statusbar [title^='Attributes']");
+console.log("title:", await cell.getAttribute("title"), "class:", await cell.getAttribute("class"), "pressed:", await attr.getAttribute("aria-pressed"));
+await page.screenshot({ path: "/tmp/claude-501/full.png" });
+await browser.close();
