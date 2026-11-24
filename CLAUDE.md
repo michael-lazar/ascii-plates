@@ -13,10 +13,11 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: greyscale and flip in the preview's menu, View > Greyscale on the canvas, the canvas flip later)
-- Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey, and the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). Planned as option B, with the choices and copy reviewed: https://claude.ai/artifact/A68kcJwWBmVFkVatVbdyBd
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
 
 ## Parked Issues
+
+- Import Lospec `.hex` and GIMP `.gpl` palettes into Swatches: append, skip colors already there, stop at 32 (see the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). They are any length and in no ANSI order, so not into the sixteen slots.
 
 - What is left from the keyboard audit (https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4), whose blockers and majors are done: Tab on the canvas still steps four columns, so focus cannot leave the canvas by Tab; panels are moved only by dragging, and a floating panel comes last in the tab order; the focus ring is faint on dark swatches and pressed buttons; the layer list tabs bottom-up; the toolbar is 25 stops. A key to jump between regions and screen-reader extras (a live region for messages, landmarks, naming the canvas's entry field) were set aside.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
