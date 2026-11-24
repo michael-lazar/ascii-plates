@@ -51,6 +51,21 @@ describe("CanvasView", () => {
     expect(area).toHaveAttribute("tabindex", "0");
   });
 
+  it("rings the canvas when Tab reaches it, and not when it is clicked", () => {
+    setup();
+    const area = screen.getByRole("application", { name: "Canvas" });
+
+    // Tab lands on the area, which hands the focus to its entry field.
+    act(() => {
+      area.focus();
+    });
+    expect(area).toHaveAttribute("data-keyboard-focus");
+    expect(screen.getByLabelText("Canvas", { selector: "input" })).toHaveFocus();
+
+    fireEvent.pointerDown(area);
+    expect(area).not.toHaveAttribute("data-keyboard-focus");
+  });
+
   it("resizes its backing store when the pixel ratio changes under it", () => {
     const { store } = setup();
     const before = canvas().width;

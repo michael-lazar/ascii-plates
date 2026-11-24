@@ -215,7 +215,7 @@ export function StatusBar({
   const size = frame ?? selectionSize(state.drag, selection);
 
   return (
-    <div className="statusbar">
+    <div className="statusbar" role="region" aria-label="Status bar">
       <div
         className="status-cell mono"
         title="Cursor position"
@@ -318,7 +318,14 @@ export function StatusBar({
         {Math.round(viewport.zoom * 100)}%
       </div>
       <div className="status-cell grow" title={hint}>
-        <span className="status-message">{message || hint || ""}</span>
+        {/*
+         * The message is announced; the hint, which follows the pointer,
+         * is not, or it would be read out at every move.
+         */}
+        <span className="status-message" role="status">
+          {message}
+        </span>
+        {message ? null : <span className="status-message">{hint || ""}</span>}
       </div>
     </div>
   );

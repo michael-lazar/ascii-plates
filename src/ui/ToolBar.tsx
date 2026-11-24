@@ -80,7 +80,7 @@ export function ToolBar(): React.ReactElement {
   };
 
   return (
-    <div className="toolbar">
+    <div className="toolbar" role="region" aria-label="Tools">
       <div className="toolbar-group">
         {TOOLS.map((def, index) => (
           <button

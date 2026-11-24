@@ -18,7 +18,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Parked Issues
 
-- What is left from the keyboard audit (https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4), whose blockers and majors are done: Tab on the canvas still steps four columns, so focus cannot leave the canvas by Tab; panels are moved only by dragging, and a floating panel comes last in the tab order; the focus ring is faint on dark swatches and pressed buttons; the layer list tabs bottom-up; the toolbar is 25 stops. A key to jump between regions and screen-reader extras (a live region for messages, landmarks, naming the canvas's entry field) were set aside.
+- What is left from the keyboard audit (https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4): Tab on the canvas still steps four columns, so focus cannot leave the canvas by Tab; panels are moved only by dragging, and a floating panel comes last in the tab order; the toolbar is 25 stops. A key to jump between regions was set aside, and so were keys for the double-clicks and modifier-clicks (M2).
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.
 - A gradient tool (see the feature survey). The roadmap rules out dithering and generated effects, so this needs a version that stays hand-placed, such as a character or colour ramp laid across a selection.

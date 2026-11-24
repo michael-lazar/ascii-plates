@@ -123,6 +123,7 @@ interface PanelProps {
 export function Panel({ id, title, children, defaultOpen = true }: PanelProps): React.ReactElement {
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
+  const titleId = useId();
   const store = useStore();
   const placement = useEditor().prefs.panels[id];
   const { floating } = placement;
@@ -222,6 +223,8 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     <section
       ref={boxRef}
       className={floating ? "panel panel-floating" : "panel"}
+      // Named, so a screen reader can go from panel to panel.
+      aria-labelledby={titleId}
       {...{ [PANEL_ATTR]: id }}
       style={
         floating
@@ -244,7 +247,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
           // thing here with no keyboard equivalent; docking, which is how
           // a panel gets back to somewhere it can be reached, has one.
           <div className="panel-grip" onPointerDown={beginDrag}>
-            <span>{title}</span>
+            <span id={titleId}>{title}</span>
             <span className="title-grip" aria-hidden="true" />
           </div>
         ) : (
@@ -258,7 +261,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
               setOpen((value) => !value);
             }}
           >
-            <span>{title}</span>
+            <span id={titleId}>{title}</span>
             <span className="title-grip" aria-hidden="true" />
             {open ? OPEN_ICON : CLOSED_ICON}
           </button>

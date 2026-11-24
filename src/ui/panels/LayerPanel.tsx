@@ -76,31 +76,12 @@ export function LayerPanel(): React.ReactElement {
 
   return (
     <Panel id="layers" title="Layers">
-      {/* Reversed in CSS so the top of the list is the top of the stack. */}
+      {/*
+       * Top of the stack first, in the order drawn, so Tab goes down the
+       * list as it is read.
+       */}
       <div className="layer-list well">
-        {/*
-         * The Background: the paper under every layer. Its eye hides the
-         * paper and nothing else; the frame drawn on it has its own switch
-         * in the Document panel. It is first here because the list is
-         * reversed, so it draws at the foot, under a divider. An eye and a
-         * name and nothing else -- no lock, because there is nothing on it
-         * to paint over; no position, because it cannot move; and clicking
-         * the row does nothing, because its settings are elsewhere: its
-         * colours are Default's, in the Colors panel. The pin stands where the
-         * padlock would, and says why.
-         */}
-        <div className="layer-row layer-row-background">
-          <EyeButton id={BACKGROUND_LAYER_ID} what="Background" visible={plate.backgroundVisible} />
-          <span
-            className="layer-mark"
-            title="The background is always the bottom layer and cannot be painted on"
-          >
-            {PIN_ICON}
-          </span>
-          <span className="layer-name">Background</span>
-        </div>
-        <div className="layer-divider" />
-        {plate.layers.map((layer) => (
+        {plate.layers.toReversed().map((layer) => (
           // biome-ignore lint/a11y/noStaticElementInteractions: the row holds its own buttons, so it cannot be an option; it is focused by a press only so that Delete reaches it
           <div
             key={layer.id}
@@ -226,6 +207,27 @@ export function LayerPanel(): React.ReactElement {
             ) : null}
           </div>
         ))}
+        <div className="layer-divider" />
+        {/*
+         * The Background: the paper under every layer. Its eye hides the
+         * paper and nothing else; the frame drawn on it has its own switch
+         * in the Document panel. It is last, at the foot under a divider. An eye and a
+         * name and nothing else -- no lock, because there is nothing on it
+         * to paint over; no position, because it cannot move; and clicking
+         * the row does nothing, because its settings are elsewhere: its
+         * colours are Default's, in the Colors panel. The pin stands where the
+         * padlock would, and says why.
+         */}
+        <div className="layer-row layer-row-background">
+          <EyeButton id={BACKGROUND_LAYER_ID} what="Background" visible={plate.backgroundVisible} />
+          <span
+            className="layer-mark"
+            title="The background is always the bottom layer and cannot be painted on"
+          >
+            {PIN_ICON}
+          </span>
+          <span className="layer-name">Background</span>
+        </div>
       </div>
 
       <div className="row layer-actions">

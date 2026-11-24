@@ -37,10 +37,24 @@ describe("StatusBar", () => {
     store.copy();
 
     store.paste({ x: 0, y: 0 });
-    expect(document.querySelector(".status-message")).toHaveTextContent(PASTE_HINT);
+    expect(document.querySelector(".status-cell.grow")).toHaveTextContent(PASTE_HINT);
 
     store.dismissMessage();
-    expect(document.querySelector(".status-message")).toHaveTextContent(PASTE_HINT);
+    expect(document.querySelector(".status-cell.grow")).toHaveTextContent(PASTE_HINT);
+  });
+
+  it("announces a message, and not the hint that follows the pointer", () => {
+    const { store } = renderUI(<StatusBar />);
+    const status = screen.getByRole("status");
+
+    store.selectAll();
+    store.copy();
+    store.paste({ x: 0, y: 0 });
+    store.dismissMessage();
+    expect(status).toHaveTextContent("");
+
+    store.setMessage("Cleared cached data");
+    expect(status).toHaveTextContent("Cleared cached data");
   });
 
   it("shows the cursor position", () => {

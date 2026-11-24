@@ -4,7 +4,7 @@ import { rectSelection } from "@/core/selection";
 import { renderUI } from "@/test/utils";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 
-/** The layer rows, bottom of the stack first, as the store holds them. */
+/** The layer rows, top of the stack first, as they are drawn. */
 function rowNames(): string[] {
   return screen
     .getAllByTitle("Double-click to rename (F2)")
@@ -94,8 +94,8 @@ describe("LayerPanel", () => {
     await user.click(screen.getByTitle("Add layer"));
     const activeBefore = store.getState().plate.activeLayerId;
 
-    // The bottom layer's eye, while the top layer is active.
-    const hide = screen.getAllByLabelText("Hide layer")[0]!;
+    // The bottom layer's eye, last in the list, while the top layer is active.
+    const hide = screen.getAllByLabelText("Hide layer")[1]!;
     await user.click(hide);
 
     expect(store.getState().plate.layers[0]!.visible).toBe(false);
@@ -114,8 +114,8 @@ describe("LayerPanel", () => {
       expect(within(row).queryByLabelText(/lock layer/i)).not.toBeInTheDocument();
       // Not one of the art rows: no rename, no count in the list of layers.
       expect(rowNames()).toHaveLength(1);
-      // First in the DOM, because the list is reversed: it draws at the foot.
-      expect(row.parentElement!.firstElementChild).toBe(row);
+      // Last in the list, at the foot under the divider.
+      expect(row.parentElement!.lastElementChild).toBe(row);
     });
 
     it("hides and shows the Background from its eye", async () => {
@@ -145,8 +145,8 @@ describe("LayerPanel", () => {
     await user.click(screen.getByTitle("Add layer"));
     const [lower, upper] = store.getState().plate.layers;
 
-    // The eyes read bottom-first, as the store holds them.
-    const upperEye = screen.getAllByLabelText("Hide layer")[1]!;
+    // The eyes read top-first, as the list is drawn.
+    const upperEye = screen.getAllByLabelText("Hide layer")[0]!;
     await user.keyboard("{Alt>}");
     await user.click(upperEye);
     await user.keyboard("{/Alt}");
@@ -168,7 +168,8 @@ describe("LayerPanel", () => {
     await user.click(screen.getByTitle("Add layer"));
     const activeBefore = store.getState().plate.activeLayerId;
 
-    await user.click(screen.getAllByLabelText("Lock layer")[0]!);
+    // The bottom layer's lock, last in the list.
+    await user.click(screen.getAllByLabelText("Lock layer")[1]!);
 
     expect(store.getState().plate.layers[0]!.locked).toBe(true);
     expect(store.getState().plate.activeLayerId).toBe(activeBefore);

@@ -1568,6 +1568,12 @@ legend {
   outline: none;
 }
 
+/* Reached by Tab: the dotted ring every control has, inside the edge. */
+.canvas-area[data-keyboard-focus] {
+  outline: 1px dotted var(--chrome-dark);
+  outline-offset: -4px;
+}
+
 /*
  * The field the canvas holds its focus in, so the system character
  * palette has somewhere to insert. Invisible but not `display: none`,
@@ -1787,6 +1793,17 @@ legend {
   outline: 2px solid var(--chrome-dark);
   outline-offset: -2px;
   box-shadow: inset 0 0 0 3px var(--chrome-light);
+}
+
+/*
+ * Focused: the dotted ring on a light band, so it shows on a dark swatch
+ * as on a pale one. Lighter than a pressed swatch's, so the two can be
+ * told apart.
+ */
+.swatch:focus-visible {
+  outline: 1px dotted var(--chrome-dark);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--chrome-light);
 }
 
 /* Focused as well: the same outline, dotted, so the two can be told apart. */
@@ -2646,7 +2663,7 @@ button:disabled .hotkey-key {
 
 .layer-list {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   max-height: 168px;
   overflow-y: auto;
   background: var(--field);

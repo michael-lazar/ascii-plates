@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { borderInterior } from "@/core/border";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
@@ -101,6 +101,8 @@ export function CanvasView(): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const entryRef = useRef<HTMLInputElement>(null);
+  // Whether the keyboard brought the focus here, which is when it is ringed.
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
   const cursorOnRef = useRef(true);
@@ -776,10 +778,23 @@ export function CanvasView(): React.ReactElement {
         tabIndex={0}
         role="application"
         aria-label="Canvas"
+        data-keyboard-focus={keyboardFocus ? "" : undefined}
         onFocus={(event) => {
           // Reached by Tab rather than by a click: pass it on, so focus
-          // always ends up where an insertion can land.
-          if (event.target === event.currentTarget) entryRef.current?.focus();
+          // always ends up where an insertion can land, and ring the canvas
+          // as any control is ringed when the keyboard reaches it.
+          if (event.target === event.currentTarget) {
+            setKeyboardFocus(true);
+            entryRef.current?.focus();
+          }
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setKeyboardFocus(false);
+          }
+        }}
+        onPointerDown={() => {
+          setKeyboardFocus(false);
         }}
       >
         <canvas
@@ -833,7 +848,7 @@ export function CanvasView(): React.ReactElement {
           ref={entryRef}
           className="canvas-entry"
           {...{ [CANVAS_ENTRY_ATTR]: "" }}
-          aria-hidden="true"
+          aria-label="Canvas"
           tabIndex={-1}
           autoComplete="off"
           autoCorrect="off"

@@ -80,7 +80,7 @@ export function HotkeyBar(): React.ReactElement {
   );
 
   return (
-    <div className="hotkeybar">
+    <div className="hotkeybar" role="region" aria-label="Hotkeys">
       <div className="hotkey-set">
         <select
           className="hotkey-set-select"

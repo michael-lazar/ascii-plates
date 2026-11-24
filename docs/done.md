@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The last of the keyboard audit's small things.** The canvas is
+  ringed with the chrome's dotted line when Tab reaches it, and not when
+  it is clicked, since a click already says where the focus is. Its entry
+  field was hidden from screen readers while it held the focus, so
+  reaching the canvas said nothing; it is now named Canvas. A focused
+  swatch has its dotted ring on a light band, as a pressed one has, so
+  the ring shows on Black as on White, a pixel lighter so the two can be
+  told apart. The footer's message is announced (`role="status"`) and
+  the hint beside it is not, or it would be read at every move of the
+  pointer. The panels, the tool column, the options bar, the hotkeys and
+  the status bar are named regions. The layer list was drawn reversed
+  with `column-reverse`, so Tab climbed it from the Background; it is now
+  written top of the stack first, as it is drawn, and opens scrolled to
+  the top of the stack. A textarea had no focus style of its own and
+  showed the system's ring, in the accent colour; it has the dotted one.
 - **The menus have their keys.** In the browser's menu bar Enter opened
   a menu but left the focus on its title, so the items were reached only
   by Tab, and Left and Right did nothing. Now Down, Up, Enter or Space on
