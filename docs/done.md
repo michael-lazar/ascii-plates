@@ -15,14 +15,6 @@ pending, so nothing here needs reading before picking something up.
   ring says when the keyboard brought the focus there, told by whether
   the last thing done was a key or a press, so a click handing the focus
   back is not ringed.
-- **A text field has no focus ring.** Clicking into one drew the dotted
-  ring round it. Its caret already says where typing goes, and the era
-  the chrome copies never ringed a field, only buttons, boxes and lists,
-  as Windows still does; macOS rings a focused field, but in its own
-  look, not this one. So text, number and search fields and textareas
-  have no ring, by click or by Tab, and the hex field in the Color dialog
-  loses the ring round its box. Buttons, checkboxes, selects and swatches
-  keep theirs, shown only when the keyboard put the focus there.
 - **The bars are sections.** The tool column, the options bar, the
   hotkeys and the status bar were divs given `role="region"`, which the
   linter rightly flagged: they are `<section>` elements with a name.
