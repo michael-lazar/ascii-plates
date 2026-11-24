@@ -662,6 +662,61 @@ describe("the plate's palette", () => {
   });
 });
 
+describe("importing a theme", () => {
+  const vga = getTheme("vga");
+  const scheme = {
+    name: "VGA",
+    palette: [...vga.palette],
+    foreground: "#aaaaaa",
+    background: "#282a36",
+  };
+
+  it("saves the theme and switches the plate to it", () => {
+    const store = setup();
+
+    expect(store.importTheme(" Retro ", scheme)).toBe(true);
+
+    const { plate, prefs } = store.getState();
+    expect(prefs.themes).toEqual([
+      {
+        id: userThemeId("Retro"),
+        name: "Retro",
+        palette: vga.palette,
+        defaultColors: { fg: 7, bg: directColor(0x28, 0x2a, 0x36) },
+      },
+    ]);
+    expect(plate.themeId).toBe(userThemeId("Retro"));
+    expect(plate.palette).toEqual(vga.palette);
+    expect(plate.defaultColors).toMatchObject({ fg: 7, bg: directColor(0x28, 0x2a, 0x36) });
+    expect(store.getState().message).toBe("Imported theme Retro");
+  });
+
+  it("undoes the colours but keeps the theme saved", () => {
+    const store = setup();
+    const before = store.getState().plate;
+    store.importTheme("Retro", scheme);
+
+    store.undo();
+
+    const { plate, prefs } = store.getState();
+    expect(plate.palette).toEqual(before.palette);
+    expect(plate.themeId).toBe(before.themeId);
+    expect(prefs.themes).toHaveLength(1);
+  });
+
+  it("refuses a built-in name, a saved one and an empty one", () => {
+    const store = setup();
+    store.importTheme("Retro", scheme);
+
+    expect(store.importTheme("vga", scheme)).toBe(false);
+    expect(store.getState().message).toBe("vga is a built-in theme. Choose another name.");
+    expect(store.importTheme("retro", scheme)).toBe(false);
+    expect(store.getState().message).toBe("A theme named retro is already saved");
+    expect(store.importTheme(" ", scheme)).toBe(false);
+    expect(store.getState().prefs.themes).toHaveLength(1);
+  });
+});
+
 describe("saved themes", () => {
   it("saves the plate's palette under a name and points the plate at it", () => {
     const store = setup();
