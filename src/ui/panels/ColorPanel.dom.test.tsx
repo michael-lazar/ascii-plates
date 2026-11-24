@@ -96,6 +96,20 @@ describe("ColorPanel", () => {
     expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
   });
 
+  it("moves through Default's palette menu with the arrows", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setDefaultColor("fg", RED);
+    button("Foreground Default").focus();
+
+    await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(button("Default foreground Red")).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(button("Default foreground Green")).toHaveFocus();
+    await user.keyboard("{Enter}");
+
+    expect(store.getState().plate.defaultColors.fg).toBe(PALETTE_SLOT_NAMES.indexOf("Green"));
+  });
+
   it("offers Default the palette slots and More colors: no Default, no Transparent", async () => {
     const { user } = renderUI(<ColorPanel />);
 

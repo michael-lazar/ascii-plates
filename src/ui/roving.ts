@@ -49,6 +49,86 @@ function nearestInRow(items: HTMLElement[], from: number, way: -1 | 1): number {
 }
 
 /**
+ * Where an arrow, Home or End takes the focus among these controls, from
+ * the one at `from`: an index, or null when the key is not one of them.
+ */
+export function arrowTarget(items: HTMLElement[], from: number, key: string): number | null {
+  switch (key) {
+    case "ArrowLeft":
+      return from - 1;
+    case "ArrowRight":
+      return from + 1;
+    case "ArrowUp":
+      return nearestInRow(items, from, -1);
+    case "ArrowDown":
+      return nearestInRow(items, from, 1);
+    case "Home":
+      return 0;
+    case "End":
+      return items.length - 1;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Move the focus among the controls inside the element an arrow key was
+ * pressed in, and keep the key from the window, where it would move the
+ * text cursor. For a grid with no tab stop of its own to keep, such as a
+ * popup of swatches.
+ */
+export function arrowsIn(event: React.KeyboardEvent<HTMLElement>, selector: string): void {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const items = [...event.currentTarget.querySelectorAll<HTMLElement>(selector)].filter(
+    (item) => !(item as HTMLButtonElement).disabled,
+  );
+  const from = items.indexOf(event.target as HTMLElement);
+  if (from < 0) return;
+  const to = arrowTarget(items, from, event.key);
+  if (to === null) return;
+  event.preventDefault();
+  event.stopPropagation();
+  items[to]?.focus();
+}
+
+/**
+ * Up and Down through a popup menu's items, round from one end to the
+ * other, and Home and End, as in a system menu.
+ */
+export function menuArrows(event: React.KeyboardEvent<HTMLElement>): void {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const items = [...event.currentTarget.querySelectorAll<HTMLElement>(".menu-item:not(:disabled)")];
+  if (!items.length) return;
+  const from = items.indexOf(event.target as HTMLElement);
+  let to: number;
+  switch (event.key) {
+    case "ArrowDown":
+      to = from < 0 ? 0 : (from + 1) % items.length;
+      break;
+    case "ArrowUp":
+      to = from < 0 ? items.length - 1 : (from - 1 + items.length) % items.length;
+      break;
+    case "Home":
+      to = 0;
+      break;
+    case "End":
+      to = items.length - 1;
+      break;
+    case "ArrowLeft":
+    case "ArrowRight":
+      // Nowhere to go in a menu with no neighbours, but not the canvas's either.
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    default:
+      return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  items[to]?.focus();
+}
+
+/**
  * A group of `count` controls. The tab stop is the one last focused while
  * the focus is in the group, and otherwise `preferred`: the one chosen.
  */
@@ -72,29 +152,8 @@ export function useRoving(count: number, preferred = 0): Roving {
         ].filter((item) => !(item as HTMLButtonElement).disabled);
         const from = items.indexOf(event.target as HTMLElement);
         if (from < 0) return;
-        let to: number;
-        switch (event.key) {
-          case "ArrowLeft":
-            to = from - 1;
-            break;
-          case "ArrowRight":
-            to = from + 1;
-            break;
-          case "ArrowUp":
-            to = nearestInRow(items, from, -1);
-            break;
-          case "ArrowDown":
-            to = nearestInRow(items, from, 1);
-            break;
-          case "Home":
-            to = 0;
-            break;
-          case "End":
-            to = items.length - 1;
-            break;
-          default:
-            return;
-        }
+        const to = arrowTarget(items, from, event.key);
+        if (to === null) return;
         // Taken even at an edge, so the key never falls through to the
         // window and moves the text cursor instead.
         event.preventDefault();

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MORE_ICON } from "@/ui/icons";
+import { menuArrows } from "@/ui/roving";
 
 /** One command in the menu, or a separator between groups of them. */
 export type ManageItem = { label: string; disabled?: boolean; onSelect: () => void } | "separator";
@@ -72,6 +73,7 @@ export function ManageMenu({ label, title, opens, items }: ManageMenuProps): Rea
           className={`menu manage-menu manage-menu-${opens}`}
           role="menu"
           aria-label={label}
+          onKeyDown={menuArrows}
         >
           {items.map((item, i) =>
             item === "separator" ? (

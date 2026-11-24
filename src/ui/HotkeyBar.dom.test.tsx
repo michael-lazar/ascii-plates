@@ -214,6 +214,20 @@ describe("HotkeyBar", () => {
     expect(screen.getByRole("menuitem", { name: "Delete Hotkey Set…" })).toBeEnabled();
   });
 
+  it("moves through the menu's items on Up and Down, round from one end to the other", async () => {
+    const { user } = renderUI(<HotkeyBar />);
+    await openMenu(user);
+    const enabled = screen
+      .getAllByRole("menuitem")
+      .filter((element) => !(element as HTMLButtonElement).disabled);
+    expect(enabled[0]).toHaveFocus();
+
+    await user.keyboard("{ArrowUp}");
+    expect(enabled.at(-1)).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(enabled[0]).toHaveFocus();
+  });
+
   it("closes the menu on Escape or a press elsewhere", async () => {
     const { user } = renderUI(<HotkeyBar />);
 

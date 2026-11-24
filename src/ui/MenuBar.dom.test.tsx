@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, renderUI } from "@/test/utils";
+import { APP_NAME_PLAIN } from "@/ui/brand";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { version } from "../../package.json";
 
@@ -440,6 +441,88 @@ describe("MenuBar", () => {
 
     expect(screen.getByRole("button", { name: "Edit" })).toHaveAttribute("aria-expanded", "true");
     expect(item("Select All")).toBeInTheDocument();
+  });
+
+  describe("from the keyboard", () => {
+    const title = (name: string) => screen.getByRole("button", { name });
+
+    it("opens a menu on Enter or Down, with the focus on its first item", async () => {
+      const { user } = setup();
+
+      title("File").focus();
+      await user.keyboard("{Enter}");
+      expect(item("New")).toHaveFocus();
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(title("File")).toHaveFocus();
+
+      await user.keyboard("{ArrowDown}");
+      expect(item("New")).toHaveFocus();
+    });
+
+    it("moves through the items on Up and Down, wrapping, and skips what is disabled", async () => {
+      const { user } = setup();
+      title("Edit").focus();
+      await user.keyboard("{ArrowDown}");
+
+      // Undo and Redo are disabled with no history, and are passed over.
+      const first = document.activeElement as HTMLButtonElement;
+      expect(first).toHaveAttribute("role", "menuitem");
+      expect(first.disabled).toBe(false);
+      expect(screen.getAllByRole("menuitem")[0]).toBeDisabled();
+      await user.keyboard("{ArrowUp}");
+      expect(document.activeElement).not.toBe(first);
+      await user.keyboard("{ArrowDown}");
+      expect(document.activeElement).toBe(first);
+      await user.keyboard("{End}{Home}");
+      expect(document.activeElement).toBe(first);
+    });
+
+    it("goes to the next menu on Right and the last on Left, from either end", async () => {
+      const { user } = setup();
+      title("File").focus();
+      await user.keyboard("{ArrowDown}{ArrowRight}");
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+      expect(title("Edit")).toHaveAttribute("aria-expanded", "true");
+
+      await user.keyboard("{ArrowLeft}{ArrowLeft}");
+      expect(title("Help")).toHaveAttribute("aria-expanded", "true");
+      expect(item(`About ${APP_NAME_PLAIN}`)).not.toBeNull();
+    });
+
+    it("runs an item on Enter and gives the focus back to its title", async () => {
+      const { user, actions } = setup();
+      title("File").focus();
+      await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+
+      expect(actions.open).toHaveBeenCalled();
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(title("File")).toHaveFocus();
+    });
+
+    it("answers the arrows in a menu the pointer opened, and keeps them from the window", async () => {
+      const { user } = setup();
+      const windowHeard = vi.fn();
+      window.addEventListener("keydown", windowHeard);
+      await user.click(title("File"));
+
+      await user.keyboard("{ArrowDown}");
+      window.removeEventListener("keydown", windowHeard);
+
+      expect(item("New")).toHaveFocus();
+      expect(windowHeard).not.toHaveBeenCalled();
+    });
+
+    it("walks along the closed titles on Left and Right", async () => {
+      const { user } = setup();
+      title("File").focus();
+      await user.keyboard("{ArrowRight}");
+      expect(title("Edit")).toHaveFocus();
+      await user.keyboard("{ArrowLeft}{ArrowLeft}");
+      expect(title("Help")).toHaveFocus();
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
   });
 
   it("still closes an open menu when its own title is clicked again", async () => {

@@ -19,6 +19,11 @@ controls, and Enter or Space presses the one that has the focus. Backspace erase
 the selection when there is one; outside the Text tool it only clears a
 selection.
 
+In the browser the menu bar answers the keys a system menu does: Tab to
+it, then Down or Enter opens a menu, Up and Down move through it, Left
+and Right go to the next menu, Enter chooses, and Esc closes it. The
+three-dot menus and the preview's menu go round on Up and Down.
+
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
 tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
 rest are picked from the column. Only the first eight have a number —

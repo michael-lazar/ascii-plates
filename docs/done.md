@@ -6,6 +6,25 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The menus have their keys.** In the browser's menu bar Enter opened
+  a menu but left the focus on its title, so the items were reached only
+  by Tab, and Left and Right did nothing. Now Down, Up, Enter or Space on
+  a title opens its menu on the first (or, with Up, the last) item; Up
+  and Down go round the items, passing over what is disabled, Home and
+  End go to the ends, Left and Right go on to the next menu, and Escape
+  closes it with the focus back on its title. Left and Right walk the
+  closed titles too. While a menu is open its keys are caught on the way
+  down, wherever the focus is, so a menu the pointer opened answers the
+  arrows as a system menu does, and neither the arrows nor a typed
+  letter reach the canvas under it. A menu the pointer opened gives the
+  keyboard back to the canvas when it closes; one the keyboard opened
+  gives it to the title. The focused item is lit as the hovered one is,
+  and with the keyboard in a menu the pointer moves the light, so only
+  one item is ever lit. The popup menus -- the three-dot Manage menus,
+  the preview's, and the palette Default opens -- already took the focus
+  but let the arrows fall through to the canvas; the first two now go
+  round their items on Up and Down, and Default's palette moves on all
+  four arrows, as the Colors panel does.
 - **A grid of swatches or characters is one tab stop.** The Colors panel
   was 42 stops of the window's 125, a stop per swatch, and every
   character drawn in the grid was another. The grid draws only the rows

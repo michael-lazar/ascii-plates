@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
 import { PASTE_MODE_KEYS } from "@/state/types";
 import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
-import { ACCEL, DELETE_KEY } from "@/ui/dom";
+import { ACCEL, DELETE_KEY, focusCanvas } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ZOOM_LEVELS } from "../../electron/menu";
 
@@ -82,27 +82,131 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
    * leave nothing open.
    */
   const openedByHover = useRef<string | null>(null);
+  /**
+   * Whether the keyboard is working the menus, and so where the focus
+   * goes when one closes: back to its title, for the next key. A menu the
+   * pointer opened gives the keyboard back to the canvas instead.
+   */
+  const byKeyboard = useRef(false);
+  /** Which item to focus once the menu just opened is drawn. */
+  const focusOnOpen = useRef<"first" | "last" | null>(null);
 
-  // A click anywhere else, or Escape, closes the open menu.
+  const titleOf = (name: string) =>
+    barRef.current?.querySelector<HTMLElement>(`[data-menu="${name}"]`) ?? null;
+
+  /** Open a menu from the keyboard, with the focus on its first or last item. */
+  const openWithKeys = (name: string, at: "first" | "last" = "first") => {
+    byKeyboard.current = true;
+    focusOnOpen.current = at;
+    openedByHover.current = null;
+    setOpen(name);
+  };
+
+  /** Close the open menu, putting the focus back where the next key should go. */
+  const close = () => {
+    const was = open;
+    openedByHover.current = null;
+    setOpen(null);
+    if (byKeyboard.current && was !== null) titleOf(was)?.focus();
+    else if (barRef.current?.contains(document.activeElement)) focusCanvas();
+    byKeyboard.current = false;
+  };
+
+  useLayoutEffect(() => {
+    const at = focusOnOpen.current;
+    if (open === null || at === null) return;
+    focusOnOpen.current = null;
+    const items = barRef.current?.querySelectorAll<HTMLElement>(".menu .menu-item:not(:disabled)");
+    (at === "first" ? items?.[0] : items?.[items.length - 1])?.focus();
+  }, [open]);
+
+  // A click anywhere else, or Escape, closes the open menu. While one is
+  // open its keys are the menu's, wherever the focus is: a menu opened by
+  // the pointer answers the arrows too, as a system menu does.
   useEffect(() => {
     if (open === null) return;
     const dismiss = (event: Event) => {
       if (event.target instanceof Node && barRef.current?.contains(event.target)) return;
+      byKeyboard.current = false;
       setOpen(null);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        openedByHover.current = null;
-        setOpen(null);
+      if (event.metaKey || event.ctrlKey) return;
+      const names = menus.map((menu) => menu.name);
+      const at = names.indexOf(open);
+      const items = [
+        ...(barRef.current?.querySelectorAll<HTMLElement>(".menu .menu-item:not(:disabled)") ?? []),
+      ];
+      const focused = items.indexOf(document.activeElement as HTMLElement);
+      const take = () => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
+      switch (event.key) {
+        case "Escape":
+          take();
+          close();
+          return;
+        case "ArrowDown":
+        case "ArrowUp": {
+          take();
+          byKeyboard.current = true;
+          const way = event.key === "ArrowDown" ? 1 : -1;
+          const next =
+            focused < 0
+              ? way > 0
+                ? 0
+                : items.length - 1
+              : (focused + way + items.length) % items.length;
+          items[next]?.focus();
+          return;
+        }
+        case "Home":
+        case "End":
+          take();
+          byKeyboard.current = true;
+          items[event.key === "Home" ? 0 : items.length - 1]?.focus();
+          return;
+        case "ArrowLeft":
+        case "ArrowRight": {
+          take();
+          const next =
+            names[(at + (event.key === "ArrowRight" ? 1 : -1) + names.length) % names.length]!;
+          // Into the next menu's items if the keyboard was in this one's.
+          if (focused >= 0) openWithKeys(next);
+          else {
+            openedByHover.current = null;
+            setOpen(next);
+            if (byKeyboard.current) titleOf(next)?.focus();
+          }
+          return;
+        }
+        case "Tab":
+          // Leaves the menu, from its title, so Tab goes on along the bar
+          // rather than starting again from the top of the window.
+          if (focused >= 0) titleOf(open)?.focus();
+          byKeyboard.current = false;
+          setOpen(null);
+          return;
+        case "Enter":
+        case " ":
+          // An item with the focus is pressed by the key; with none, the
+          // key is the menu's and does nothing, rather than reach the canvas.
+          if (focused < 0) take();
+          return;
+        default:
+          // A typed character does not go on to the canvas under an open menu.
+          if ([...event.key].length === 1 && !event.altKey) take();
       }
     };
     document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("keydown", onKey);
+    // Capture, so the window's own handler never sees a key the menu took.
+    window.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
-  }, [open]);
+  });
 
   const { plate } = state;
   const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
@@ -493,14 +597,39 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           <button
             type="button"
             className="menubar-button"
+            data-menu={menu.name}
             aria-expanded={open === menu.name}
             aria-haspopup="menu"
-            onClick={() => {
+            onClick={(event) => {
               if (openedByHover.current === menu.name) {
                 openedByHover.current = null;
                 return;
               }
-              setOpen((current) => (current === menu.name ? null : menu.name));
+              if (open === menu.name) {
+                close();
+                return;
+              }
+              // From Enter or Space, which give a click no count.
+              if (event.detail === 0) openWithKeys(menu.name);
+              else setOpen(menu.name);
+            }}
+            onKeyDown={(event) => {
+              // With nothing open: Down and Up open the menu, Left and
+              // Right go along the bar. Once one is open the menu's own
+              // keys take over.
+              if (open !== null || event.altKey || event.metaKey || event.ctrlKey) return;
+              const names = menus.map((entry) => entry.name);
+              const at = names.indexOf(menu.name);
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                event.stopPropagation();
+                openWithKeys(menu.name, event.key === "ArrowDown" ? "first" : "last");
+              } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                event.stopPropagation();
+                const way = event.key === "ArrowRight" ? 1 : -1;
+                titleOf(names[(at + way + names.length) % names.length]!)?.focus();
+              }
             }}
             onPointerEnter={() => {
               // Once a menu is open, hovering moves between them.
@@ -540,8 +669,15 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
                         })}
                     disabled={item.disabled}
                     onClick={() => {
-                      setOpen(null);
+                      close();
                       item.run?.();
+                    }}
+                    // With the keyboard in the menu, the pointer moves its
+                    // highlight, so only ever one item is lit.
+                    onPointerEnter={(event) => {
+                      if (barRef.current?.querySelector(".menu-item:focus")) {
+                        event.currentTarget.focus();
+                      }
                     }}
                   >
                     <span>{item.label}</span>

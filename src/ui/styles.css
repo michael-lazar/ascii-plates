@@ -1400,10 +1400,16 @@ legend {
   text-align: left;
 }
 
-.menu-item:not(:disabled):hover {
+.menu-item:not(:disabled):hover,
+.menu-item:focus {
   background: var(--highlight);
   color: var(--highlight-text);
   padding: 1px 6px 1px 18px;
+}
+
+/* The highlight is the keyboard's mark here, as in a system menu. */
+.menu-item:focus-visible {
+  outline: none;
 }
 
 /* A switch that is on: a tick in the margin every item leaves for one. */
@@ -1425,7 +1431,8 @@ legend {
   color: inherit;
 }
 
-.menu-item:not(:disabled):hover .menu-shortcut {
+.menu-item:not(:disabled):hover .menu-shortcut,
+.menu-item:focus .menu-shortcut {
   color: var(--highlight-text);
 }
 

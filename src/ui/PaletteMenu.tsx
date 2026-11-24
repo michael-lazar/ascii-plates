@@ -12,6 +12,7 @@
 import { useEffect, useRef } from "react";
 import { type ColorRef, isPaletteIndex } from "@/core/colors";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
+import { arrowsIn } from "@/ui/roving";
 
 export interface PaletteMenuProps {
   /** Accessible name of the menu, and the stem of each swatch's name. */
@@ -74,7 +75,14 @@ export function PaletteMenu({
   }, [anchor, onClose]);
 
   return (
-    <fieldset className="color-menu raised" ref={menuRef} aria-label={label}>
+    <fieldset
+      className="color-menu raised"
+      ref={menuRef}
+      aria-label={label}
+      onKeyDown={(event) => {
+        arrowsIn(event, "button");
+      }}
+    >
       <div className="palette">
         {PALETTE_SLOT_NAMES.map((name, slot) => (
           <button

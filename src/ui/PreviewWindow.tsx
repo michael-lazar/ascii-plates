@@ -40,6 +40,7 @@ import {
 import { PREVIEW_CORNERS, type PreviewCorner } from "@/state/types";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
+import { menuArrows } from "@/ui/roving";
 
 /**
  * The most cells the window follows a drag across. Past this a full draw
@@ -200,6 +201,10 @@ export function PreviewWindow(): React.ReactElement {
       event.preventDefault();
       event.stopPropagation();
       setMenu(null);
+      // Back to the button, if the keyboard was in the menu.
+      if (document.activeElement?.closest(".preview-menu")) {
+        document.querySelector<HTMLElement>(".preview-menu-button")?.focus();
+      }
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKey, true);
@@ -446,6 +451,7 @@ function PreviewMenu({
       role="menu"
       aria-label="Preview"
       style={{ position: "fixed", ...place }}
+      onKeyDown={menuArrows}
     >
       {PREVIEW_CORNERS.map((each) => (
         <button
