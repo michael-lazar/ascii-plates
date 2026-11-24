@@ -8,35 +8,32 @@ pending, so nothing here needs reading before picking something up.
 
 - **Terminal themes in and out.** A plate's palette is sixteen terminal
   colors and a foreground and background, which is all a terminal theme
-  is, so the theme menu has _Import Theme…_ and _Export Theme…_. Import
-  reads iTerm2 presets, a Windows Terminal scheme, Alacritty's TOML, and
-  kitty, Ghostty and Xresources, the last three through one reader
-  since they differ only in punctuation (`src/core/themeFiles.ts`). The
-  largest collection, iTerm2-Color-Schemes, publishes every scheme in
-  all of these, so any one format reaches the whole library; several are
-  for bringing over the theme already in your own terminal. A foreground
-  or background that is exactly one of the sixteen is stored as that
-  slot, as the built-in themes have it. A theme must have all sixteen.
-  One scheme per file: a Windows Terminal settings file with a list of
-  them is refused like anything else that does not read, rather than
-  quietly taking one. The iTerm2 reader parses the property list by
-  hand, because the core runs without a DOM. P3 colors are converted to
-  sRGB; the older calibrated space is taken as sRGB. Cursor, selection
-  and bold colors, X11 color names and Alacritty's old YAML are not read.
+  is, so the theme menu has _Import Theme…_ and _Export Theme…_, both in
+  one format, a Windows Terminal color scheme (`src/core/themeFiles.ts`):
+  plain JSON with the colors named, which carries the theme's name and
+  is the easiest to copy into any other terminal. The largest collection,
+  iTerm2-Color-Schemes, publishes every scheme in it, so one format
+  reaches the whole library. Readers for iTerm2, Alacritty, kitty,
+  Ghostty and Xresources were built and taken out again before release,
+  as more formats than the feature needed and more to test; they are in
+  commit e223376 if they are wanted. A foreground or background that is
+  exactly one of the sixteen is stored as that slot, as the built-in
+  themes have it. A theme must have all sixteen. One scheme per file: a
+  settings file with a list of them is refused like anything else that
+  does not read, rather than quietly taking one. Comments and trailing
+  commas are allowed, so a scheme copied out of settings.json reads.
 
   The dialog takes a file, a drop or pasted text, since themes are often
   shared as a snippet, and shows the sixteen and the default colors as
-  they are read, with the format it read them as, so a wrong read is
-  seen before anything is saved. The name is the theme's own, then the
-  file's; a name already taken is refused as Save as New Theme refuses
-  it. Importing saves the theme and switches the document to it as one
-  undo step, and undo leaves the theme saved, as after a save.
+  they are read, so a wrong read is seen before anything is saved. The
+  name is the theme's own, then the file's; a name already taken is
+  refused as Save as New Theme refuses it. Importing saves the theme and
+  switches the document to it as one undo step, and undo leaves the
+  theme saved, as after a save.
 
-  Export writes one format, a Windows Terminal scheme: plain JSON with
-  the colors named, which carries the theme's name and is the easiest to
-  copy into any other terminal. Its file is the theme's name in lowercase
-  with hyphens. No cursor or selection colors are written; the file
-  holds only what the app has. The design was reviewed at
+  Export's file is the theme's name in lowercase with hyphens. No cursor
+  or selection colors are written; the file holds only what the app
+  has. The design was reviewed at
   https://claude.ai/artifact/A68kcJwWBmVFkVatVbdyBd. The two Manage
   menus' tooltips became just their names, as a list of verbs after a
   colon broke the copy guide.

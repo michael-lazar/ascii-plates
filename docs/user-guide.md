@@ -365,15 +365,14 @@ what they say; deleting the theme the open document uses switches it to
 the default theme. Every other document carries its own copy of the
 colors, so deleting or changing a theme never recolors it.
 
-_Import Theme…_, in the same menu, brings in a theme from a terminal: an
-iTerm2 color preset, a Windows Terminal color scheme, or an Alacritty,
-kitty, Ghostty or Xresources theme. Choose the file, drop it on the
-dialog or paste its text, check the colors and the name, and _Import_
-saves it as a theme of your own and switches this document to it. A
-theme's sixteen colors and its foreground and background come across.
-Its cursor, selection and bold colors do not. _Export Theme…_ writes the
-palette as a Windows Terminal color scheme, a short JSON file that
-Windows Terminal takes as it is and that is easy to copy into any other
+_Import Theme…_, in the same menu, brings in a Windows Terminal color
+scheme: a short JSON file naming sixteen colors and a foreground and
+background. Choose the file, drop it on the dialog or paste its text,
+check the colors and the name, and _Import_ saves it as a theme of your
+own and switches this document to it. Its cursor and selection colors do
+not come across. iTerm2-Color-Schemes, the largest collection of
+terminal themes, publishes each of its themes in this format. _Export Theme…_ writes the palette as one, which Windows
+Terminal takes as it is and which is easy to copy into any other
 terminal's settings. Set a terminal to it and an ANSI export shows there
 in the colors it was drawn in.
 

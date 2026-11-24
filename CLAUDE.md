@@ -17,6 +17,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Parked Issues
 
+- Import terminal themes in other formats: iTerm2 `.itermcolors`, Alacritty TOML, and kitty, Ghostty and Xresources through one reader. Built and then taken out to keep the scope to Windows Terminal schemes; the readers and their tests are in commit e223376 (see docs/done.md).
 - Import Lospec `.hex` and GIMP `.gpl` palettes into Swatches: append, skip colors already there, stop at 32 (see the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). They are any length and in no ANSI order, so not into the sixteen slots.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.

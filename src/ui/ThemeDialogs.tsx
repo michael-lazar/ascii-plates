@@ -2,16 +2,11 @@
  * The questions the Theme menu asks: what to call a new theme, what to
  * rename a saved one to, and whether a saved one is really to go. As the
  * hotkey set's dialogs, so the two lists are looked after alike. And the
- * one that brings a theme in from a terminal's theme file.
+ * one that brings a theme in from a Windows Terminal color scheme.
  */
 
 import { useId, useMemo, useRef, useState } from "react";
-import {
-  readThemeFile,
-  THEME_FORMAT_NAMES,
-  type ThemeProblem,
-  type ThemeRead,
-} from "@/core/themeFiles";
+import { readThemeFile, type ThemeProblem, type ThemeRead } from "@/core/themeFiles";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
 import { useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
@@ -193,11 +188,11 @@ function problemMessage(problem: ThemeProblem, source: Source): string {
     case "unreadable":
       return source.kind === "file"
         ? `Could not read ${source.name}. Choose a theme file.`
-        : "Could not read this as a theme. Paste or choose a theme in one of the supported formats.";
+        : "Could not read this as a theme. Paste or choose a Windows Terminal color scheme.";
   }
 }
 
-/** A file's name without its extension: Dracula.itermcolors as Dracula. */
+/** A file's name without its extension: dracula.json as dracula. */
 function fileStem(name: string): string {
   return name.replace(/\.[^.]*$/, "").trim();
 }
@@ -207,8 +202,8 @@ interface ImportThemeDialogProps {
 }
 
 /**
- * Bring a theme in from a terminal's theme file: chosen, dropped on the
- * dialog, or pasted. What was read shows as it is read, the sixteen and
+ * Bring a theme in from a Windows Terminal color scheme: chosen, dropped
+ * on the dialog, or pasted. What was read shows as it is read, the sixteen and
  * the default colours, so a wrong one is seen before it is saved. The
  * name is the theme's own, or the file's, until it is typed over.
  */
@@ -251,10 +246,7 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
     status = <p className="modal-note import-theme-problem">{refused}</p>;
   } else if (!read) {
     status = (
-      <p className="muted modal-note">
-        Choose a theme file or paste one. Supported formats are iTerm2, Windows Terminal, Alacritty,
-        kitty, Ghostty and Xresources.
-      </p>
+      <p className="muted modal-note">Choose a Windows Terminal color scheme or paste one.</p>
     );
   } else if (!read.ok) {
     status = (
@@ -329,10 +321,10 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
           {source.kind === "file" ? (
             <span className="import-theme-file muted">{source.name}</span>
           ) : null}
-          {/* No accept list: Ghostty and Xresources files usually have no extension. */}
           <input
             ref={fileInput}
             type="file"
+            accept=".json,application/json"
             hidden
             tabIndex={-1}
             aria-hidden="true"
@@ -357,12 +349,6 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
             setRefused(null);
           }}
         />
-        {read?.format ? (
-          <div className="row">
-            <span className="row-label">Format</span>
-            <span>{THEME_FORMAT_NAMES[read.format]}</span>
-          </div>
-        ) : null}
         {status}
         <div className="row">
           <label className="row-label" htmlFor={nameId}>

@@ -781,13 +781,19 @@ describe("ColorPanel theme", () => {
 
   describe("Import Theme", () => {
     const vga = getTheme("vga");
-    const ghostty = (lines: string[] = []) =>
-      [
-        "background = 282a36",
-        "foreground = aaaaaa",
-        ...vga.palette.map((hex, slot) => `palette = ${slot}=${hex}`),
-        ...lines,
-      ].join("\n");
+    const KEYS = ["black", "red", "green", "yellow", "blue", "purple", "cyan", "white"];
+    /** VGA as a Windows Terminal scheme with no name, paper off the sixteen; undefined leaves a key out. */
+    const scheme = (overrides: Record<string, string | undefined> = {}) =>
+      JSON.stringify({
+        foreground: "#aaaaaa",
+        background: "#282a36",
+        ...Object.fromEntries(
+          [...KEYS, ...KEYS.map((key) => `bright${key[0]!.toUpperCase()}${key.slice(1)}`)].map(
+            (key, slot) => [key, vga.palette[slot]],
+          ),
+        ),
+        ...overrides,
+      });
     const dialog = () => screen.getByRole("dialog", { name: "Import Theme" });
     const field = (label: string) => within(dialog()).getByLabelText(label);
     const importButton = () => within(dialog()).getByRole("button", { name: "Import" });
@@ -800,18 +806,15 @@ describe("ColorPanel theme", () => {
       const { user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
 
-      expect(dialog()).toHaveTextContent(
-        "Choose a theme file or paste one. Supported formats are iTerm2, Windows Terminal, Alacritty, kitty, Ghostty and Xresources.",
-      );
+      expect(dialog()).toHaveTextContent("Choose a Windows Terminal color scheme or paste one.");
       expect(importButton()).toBeDisabled();
     });
 
     it("reads a pasted theme, shows it, and imports it under the name given", async () => {
       const { store, user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
-      await paste(user, ghostty());
+      await paste(user, scheme());
 
-      expect(dialog()).toHaveTextContent("FormatGhostty");
       const preview = within(dialog()).getByRole("group", { name: "Preview" });
       expect(within(preview).getByRole("img", { name: "Bright Blue" })).toHaveStyle({
         background: vga.palette[12],
@@ -841,37 +844,37 @@ describe("ColorPanel theme", () => {
       await choose(user, "Import Theme…");
       await user.upload(
         screen.getByTestId("theme-file"),
-        new File([ghostty()], "Night Owl.conf", { type: "text/plain" }),
+        new File([scheme()], "Night Owl.json", { type: "application/json" }),
       );
 
       // The file is read after it is chosen, so the name follows a moment later.
       await waitFor(() => expect(field("Name")).toHaveValue("Night Owl"));
-      expect(within(dialog()).getByText("Night Owl.conf")).toBeInTheDocument();
+      expect(within(dialog()).getByText("Night Owl.json")).toBeInTheDocument();
     });
 
     it("takes a file dropped on the dialog", async () => {
       const { user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
-      const file = new File([ghostty()], "dusk", { type: "" });
+      const file = new File([scheme()], "dusk.json", { type: "application/json" });
       fireEvent.drop(field("Theme text"), { dataTransfer: { files: [file], types: ["Files"] } });
 
       await waitFor(() => expect(field("Name")).toHaveValue("dusk"));
-      expect(within(dialog()).getByText("dusk")).toBeInTheDocument();
+      expect(within(dialog()).getByText("dusk.json")).toBeInTheDocument();
     });
 
     it("says which colour is missing, and imports nothing", async () => {
       const { user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
-      await paste(user, ghostty().replace(/^palette = 12=.*$/m, ""));
+      await paste(user, scheme({ brightBlue: undefined }));
 
-      expect(dialog()).toHaveTextContent("There is no color for Bright Blue (palette 12).");
+      expect(dialog()).toHaveTextContent("There is no color for Bright Blue (brightBlue).");
       expect(importButton()).toBeDisabled();
     });
 
     it("says which colour will not read", async () => {
       const { user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
-      await paste(user, ghostty().replace("foreground = aaaaaa", "foreground = grey"));
+      await paste(user, scheme({ foreground: "grey" }));
 
       expect(dialog()).toHaveTextContent("Could not read “grey” as the color for the foreground.");
     });
@@ -882,7 +885,7 @@ describe("ColorPanel theme", () => {
       await paste(user, "Hello there");
 
       expect(dialog()).toHaveTextContent(
-        "Could not read this as a theme. Paste or choose a theme in one of the supported formats.",
+        "Could not read this as a theme. Paste or choose a Windows Terminal color scheme.",
       );
 
       await user.upload(
@@ -897,7 +900,7 @@ describe("ColorPanel theme", () => {
     it("keeps the dialog up when the name is taken", async () => {
       const { store, user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
-      await paste(user, ghostty());
+      await paste(user, scheme());
       await user.clear(field("Name"));
       await user.type(field("Name"), "VGA");
       await user.click(importButton());
