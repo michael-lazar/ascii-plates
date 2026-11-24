@@ -13,7 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb)
-- Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey)
+- Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey, and the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ)
 - An accessibility audit. The canvas is reachable and typable and the controls are labelled, but the panels' focus order has not been checked and not every control can be reached from the keyboard.
 
 ## Parked Issues
