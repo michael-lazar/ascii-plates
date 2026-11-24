@@ -223,7 +223,7 @@ describe("ToolOptions", () => {
         expect(screen.getByRole("group", { name: "Nib" })).toBeInTheDocument();
       }
 
-      // The shapes draw with a square nib, so only its size is a choice.
+      // Each shape draws with its own nib, so only the size is a choice.
       for (const tool of ["box", "ellipse"] as const) {
         store.setTool(tool);
         expect(screen.queryByRole("group", { name: "Nib" })).toBeNull();

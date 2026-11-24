@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { choosesNibShape, toolNib } from "@/state/types";
 
 describe("toolNib", () => {
-  it("draws the shapes with a square nib of the chosen size", () => {
-    for (const tool of ["box", "ellipse"] as const) {
-      expect(choosesNibShape(tool)).toBe(false);
-      expect(toolNib(tool, { shape: "circle", size: 4 })).toEqual({ shape: "square", size: 4 });
-    }
+  it("draws each shape with its own nib, at the chosen size", () => {
+    expect(choosesNibShape("box")).toBe(false);
+    expect(choosesNibShape("ellipse")).toBe(false);
+    expect(toolNib("box", { shape: "circle", size: 4 })).toEqual({ shape: "square", size: 4 });
+    expect(toolNib("ellipse", { shape: "cross", size: 4 })).toEqual({ shape: "circle", size: 4 });
   });
 
   it("leaves the freehand tools the nib they were given", () => {

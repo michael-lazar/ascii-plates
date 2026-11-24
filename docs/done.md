@@ -8,10 +8,11 @@ pending, so nothing here needs reading before picking something up.
 
 - **A shorter bar for Box and Ellipse.** Outline and Fill are words
   alone; their empty and filled boxes went to `icons.alternates.ts`. The
-  two shapes lost the Nib shapes and draw with a square nib of the size
-  set, so an outline is equally thick all round and a box keeps its
-  corners: a cross notched them and a disc rounded them, which made a
-  different shape rather than a thicker one. The nib's shape is still
+  two shapes lost the Nib shapes and each draws with the nib that
+  matches it, at the size set, so an outline is equally thick all round.
+  Box takes the square, which keeps its corners where a disc rounded
+  them; Ellipse takes the circle, since a square is widest across its
+  diagonal and thickened the ring wherever the curve ran at a slant. The nib's shape is still
   shared with the brush, eraser and line, and is only ignored here.
   Under Fill the Size field is greyed rather than hidden, so nothing on
   the bar moves when the style changes. Done to make room for a fourth

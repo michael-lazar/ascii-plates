@@ -177,18 +177,20 @@ export function usesNib(tool: ToolId, shapeStyle: ShapeStyle): boolean {
 /**
  * Whether the tool offers a choice of nib shape, or only a size.
  *
- * Box and Ellipse draw with a square nib: an outline is as thick as the
- * size on every side, and corners stay corners. A cross would notch
- * them and a disc round them, which is a different shape, not a thicker
- * one.
+ * The shapes draw with the nib that matches them, so an outline is as
+ * thick all the way round. Box takes the square: its edges run only
+ * across and down, and its corners stay corners, where a disc would round
+ * them. Ellipse takes the circle: a square is widest across its diagonal,
+ * so it thickens the ring wherever the curve runs at a slant.
  */
 export function choosesNibShape(tool: ToolId): boolean {
   return shapeFor(tool) === null;
 }
 
-/** The nib a tool actually draws with: the live one, squared for the shapes. */
+/** The nib a tool actually draws with: the live one, or the shape's own. */
 export function toolNib(tool: ToolId, nib: Nib): Nib {
-  return choosesNibShape(tool) ? nib : { shape: "square", size: nib.size };
+  if (choosesNibShape(tool)) return nib;
+  return { shape: tool === "ellipse" ? "circle" : "square", size: nib.size };
 }
 
 /**

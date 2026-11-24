@@ -575,8 +575,8 @@ export function ToolOptions(): React.ReactElement {
 
   /*
    * The nib: a shape, one of three, and a size to cut it to. Last in its
-   * zone. Box and Ellipse offer the size alone, since they draw with a
-   * square nib, and keep it under Fill, greyed: a filled shape has no
+   * zone. Box and Ellipse offer the size alone, since each draws with
+   * the nib that matches it, and keep it under Fill, greyed: a filled shape has no
    * stroke to size, and a field that vanished there made the bar jump.
    */
   const sized = nibbed || shape !== null;

@@ -134,8 +134,10 @@ it with the art, both ways.
 
 **Nib** is what the brush, eraser, line and shape outlines draw with: a
 shape -- square, cross or circle -- and a size from 1 to 16. Box and
-ellipse always draw with a square nib, so an outline is as thick on every
-side and its corners stay corners; on their bar only the size shows. Type a size,
+ellipse draw with the nib that matches them, so an outline is as thick
+all the way round: a box with the square, which keeps its corners, and an
+ellipse with the circle, which a slant does not thicken. On their bar only
+the size shows. Type a size,
 or step it with the arrow keys or the wheel over the field, or with `[`
 and `]` anywhere; the tooltip says what it comes to.
 
