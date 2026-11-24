@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { COLOR_DEFAULT } from "@/core/colors";
 import { deserializePlate, serializePlate } from "@/core/format";
-import { gridHasAttr, ATTR_BLINK, setCell } from "@/core/grid";
+import { ATTR_BLINK, gridHasAttr, setCell } from "@/core/grid";
 import { createHistory, type Transaction } from "@/core/history";
 import * as ops from "@/core/ops";
 import { floodFill } from "@/core/paint";

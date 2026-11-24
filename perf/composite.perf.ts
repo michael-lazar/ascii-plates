@@ -7,7 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { createGrid, EMPTY, type Grid, ATTR_BLINK, setCell } from "@/core/grid";
+import { ATTR_BLINK, createGrid, EMPTY, type Grid, setCell } from "@/core/grid";
 import { createHistory } from "@/core/history";
 import { compositeCell } from "@/core/layer";
 import * as ops from "@/core/ops";
