@@ -14,7 +14,9 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: Greyscale, Flip Horizontal and Flip Vertical in the preview's menu, View > Greyscale on the canvas, the canvas flip later. Decided: the flips are image flips, glyphs drawn backwards, and there is no shortcut for now)
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
-- theme browser
+- a theme browser that shows the palettes like the import theme window does.
+- move hotkey set selection back to the right, use "Group" instead of "Set" for wording.
+- We need to be able to affect attributes
 
 ## Parked Issues
 
