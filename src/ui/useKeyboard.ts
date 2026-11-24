@@ -319,6 +319,18 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         }
       }
 
+      // The layer above and below, on Alt and the brackets, as in
+      // Photoshop. By the key's place, since on a Mac Option turns the
+      // bracket into a quote mark.
+      if (event.altKey && (event.code === "BracketLeft" || event.code === "BracketRight")) {
+        event.preventDefault();
+        const { layers, activeLayerId } = state.plate;
+        const next =
+          layers[layerIndex(state.plate, activeLayerId) + (event.code === "BracketRight" ? 1 : -1)];
+        if (next) store.selectLayer(next.id);
+        return;
+      }
+
       // Function keys type whatever the active set binds them to, or load
       // it into the brush outside the Text tool.
       const hotkey = hotkeyIndex(event.key);

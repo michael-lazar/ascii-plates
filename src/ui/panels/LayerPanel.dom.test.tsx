@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { renderUI } from "@/test/utils";
@@ -6,7 +6,9 @@ import { LayerPanel } from "@/ui/panels/LayerPanel";
 
 /** The layer rows, bottom of the stack first, as the store holds them. */
 function rowNames(): string[] {
-  return screen.getAllByTitle("Double-click to rename").map((button) => button.textContent ?? "");
+  return screen
+    .getAllByTitle("Double-click to rename (F2)")
+    .map((button) => button.textContent ?? "");
 }
 
 describe("LayerPanel", () => {
@@ -62,7 +64,7 @@ describe("LayerPanel", () => {
     expect(store.getState().plate.layers).toHaveLength(1);
 
     store.addLayer();
-    await user.dblClick(screen.getAllByTitle("Double-click to rename")[0]!);
+    await user.dblClick(screen.getAllByTitle("Double-click to rename (F2)")[0]!);
     await user.keyboard("{Backspace}");
     expect(store.getState().plate.layers).toHaveLength(2);
   });
@@ -183,6 +185,55 @@ describe("LayerPanel", () => {
 
     expect(store.getState().plate.layers[0]!.name).toBe("Sky");
     expect(screen.getByText("Sky")).toBeInTheDocument();
+  });
+
+  describe("from the keyboard", () => {
+    it("chooses a layer by pressing its name", async () => {
+      const { store, user } = renderUI(<LayerPanel />);
+      store.addLayer();
+      const [first] = store.getState().plate.layers;
+
+      screen.getByText(first!.name).focus();
+      await user.keyboard("{Enter}");
+
+      expect(store.getState().plate.activeLayerId).toBe(first!.id);
+    });
+
+    it("renames on F2, and on Enter when the layer is already chosen", async () => {
+      const { store, user } = renderUI(<LayerPanel />);
+      const only = store.getState().plate.layers[0]!;
+
+      screen.getByText(only.name).focus();
+      await user.keyboard("{F2}");
+      // The old name is selected, so typing replaces it.
+      await user.keyboard("Sky{Enter}");
+      expect(store.getState().plate.layers[0]!.name).toBe("Sky");
+
+      screen.getByText("Sky").focus();
+      await user.keyboard("{Enter}");
+      expect(screen.getByDisplayValue("Sky")).toHaveFocus();
+    });
+
+    it("puts the focus back on the name when a rename ends", async () => {
+      const { store, user } = renderUI(<LayerPanel />);
+      const only = store.getState().plate.layers[0]!;
+
+      screen.getByText(only.name).focus();
+      await user.keyboard("{F2}{Escape}");
+
+      await waitFor(() => expect(screen.getByText(only.name)).toHaveFocus());
+    });
+
+    it("deletes the layer whose name has the focus", async () => {
+      const { store, user } = renderUI(<LayerPanel />);
+      store.addLayer();
+      const [, second] = store.getState().plate.layers;
+
+      screen.getByText(second!.name).focus();
+      await user.keyboard("{Delete}");
+
+      expect(store.getState().plate.layers.map((layer) => layer.id)).not.toContain(second!.id);
+    });
   });
 
   it("keeps the old name when a rename is left blank", async () => {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { LayerId } from "@/core/layer";
 import { BACKGROUND_LAYER_ID, layerIndex } from "@/core/plate";
-import { isTextEntry } from "@/ui/dom";
+import { CLICK_FOCUS_ATTR, isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import {
   DOWN_ICON,
@@ -55,6 +55,16 @@ function EyeButton({
       {visible ? EYE_OPEN_ICON : EYE_SHUT_ICON}
     </button>
   );
+}
+
+/** Marks a layer's name, so the focus can find its way back after a rename. */
+const LAYER_NAME_ATTR = "data-layer-name";
+
+/** Put the focus back on a layer's name, once the rename field has gone. */
+function focusName(id: LayerId): void {
+  requestAnimationFrame(() => {
+    document.querySelector<HTMLElement>(`[${LAYER_NAME_ATTR}="${id}"]`)?.focus();
+  });
 }
 
 export function LayerPanel(): React.ReactElement {
@@ -140,13 +150,23 @@ export function LayerPanel(): React.ReactElement {
                 // biome-ignore lint/a11y/noAutofocus: the field opens on demand, for one edit
                 autoFocus
                 defaultValue={layer.name}
+                // Selected, so typing replaces the name, as in the Finder.
+                onFocus={(event) => {
+                  event.currentTarget.select();
+                }}
                 onBlur={(event) => {
                   store.renameLayer(layer.id, event.target.value.trim() || layer.name);
                   setRenaming(null);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") event.currentTarget.blur();
-                  if (event.key === "Escape") setRenaming(null);
+                  if (event.key === "Enter") {
+                    event.currentTarget.blur();
+                    focusName(layer.id);
+                  }
+                  if (event.key === "Escape") {
+                    setRenaming(null);
+                    focusName(layer.id);
+                  }
                 }}
               />
             ) : (
@@ -160,9 +180,27 @@ export function LayerPanel(): React.ReactElement {
                   color: "inherit",
                   textAlign: "left",
                 }}
-                title="Double-click to rename"
+                title="Double-click to rename (F2)"
+                aria-current={layer.id === plate.activeLayerId}
+                // Keeps the focus after a click, so Delete then means this
+                // layer and F2 renames it.
+                {...{ [CLICK_FOCUS_ATTR]: "", [LAYER_NAME_ATTR]: layer.id }}
+                onClick={() => {
+                  store.selectLayer(layer.id);
+                }}
                 onDoubleClick={() => {
                   setRenaming(layer.id);
+                }}
+                onKeyDown={(event) => {
+                  // F2 renames, as in a file list; so does Enter on the
+                  // layer already chosen, as in the Finder.
+                  const active = layer.id === plate.activeLayerId;
+                  if (event.key === "F2" || (event.key === "Enter" && active)) {
+                    event.preventDefault();
+                    // Not the window's handler, where F2 is a hotkey.
+                    event.stopPropagation();
+                    setRenaming(layer.id);
+                  }
                 }}
               >
                 {layer.name}

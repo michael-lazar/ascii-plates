@@ -769,6 +769,21 @@ describe("useKeyboard", () => {
     expect(fireEvent.keyDown(screen.getByLabelText("Canvas entry"), { key: "Tab" })).toBe(false);
   });
 
+  it("chooses the layer above and below on Alt and the brackets", () => {
+    const { store } = setup();
+    store.addLayer();
+    const [bottom, top] = store.getState().plate.layers;
+
+    // By the key's place: on a Mac, Option and [ make a quote mark.
+    press("“", { altKey: true, code: "BracketLeft" });
+    expect(store.getState().plate.activeLayerId).toBe(bottom!.id);
+    press("“", { altKey: true, code: "BracketLeft" });
+    expect(store.getState().plate.activeLayerId).toBe(bottom!.id);
+
+    press("‘", { altKey: true, code: "BracketRight" });
+    expect(store.getState().plate.activeLayerId).toBe(top!.id);
+  });
+
   describe("a focused button", () => {
     it("is pressed by Enter and Space rather than the canvas answering them", () => {
       const { store } = setup();

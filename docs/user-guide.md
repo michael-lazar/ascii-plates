@@ -274,8 +274,11 @@ mask a layer for longer than that, make a mask.
 **Layers** are added, duplicated, deleted and reordered from the buttons
 under the list, or the Layer menu: `Cmd+Shift+N` adds one, `Cmd+J`
 duplicates it, `Cmd+[` and `Cmd+]` move it down and up, and `Cmd+E`
-merges it down. Click a layer's row and press Delete (or Backspace) to
-delete it; with the canvas in focus, Delete clears cells as usual.
+merges it down. Click a layer's name, or press Enter on it, to make it
+the active layer; `Alt+[` and `Alt+]` step to the layer below and above.
+Double-click the name, or press F2 or Enter on the active one, to rename
+it. Click a layer's row and press Delete (or Backspace) to delete it;
+with the canvas in focus, Delete clears cells as usual.
 
 **Masks** hide part of a layer without erasing anything: make a selection,
 then _From selection_ in the Layers panel. The mask takes the

@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Layers are chosen and renamed from the keyboard.** A row became the
+  active layer on a press of the pointer, and the name was a button that
+  did nothing until double-clicked, so from the keyboard the active layer
+  could not be changed or renamed. Pressing the name now chooses the
+  layer, with Enter or Space as with a click. F2 renames, as in a file
+  list, and so does Enter on the layer already chosen, as in the Finder.
+  The field opens with the name selected, so typing replaces it, and the
+  focus goes back to the name when the rename ends. `Alt+[` and `Alt+]`
+  step to the layer below and above, as in Photoshop, matched by the
+  key's place since Option turns a bracket into a quote mark on a Mac.
+  The name says it is the active one with `aria-current` rather than
+  `aria-pressed`, which would sink it like a pressed button.
 - **A dialog holds the keyboard while it is open.** Settings opened with
   the focus left on the canvas, Tab inside a dialog could walk out into
   the window behind it, and closing one left the focus wherever it fell.
