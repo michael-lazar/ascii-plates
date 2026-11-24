@@ -1709,8 +1709,8 @@ legend {
 }
 
 /*
- * The brush's style, on the characters the chrome sets as text. The
- * properties come from the container (see textStyle.ts); a block element
+ * The brush's attributes, on the characters the chrome sets as text. The
+ * properties come from the container (see textAttrs.ts); a block element
  * opts out, being a shape the canvas fills rather than a letter.
  */
 .status-char,

@@ -1,8 +1,8 @@
 /**
- * A cell's style, for the places the chrome shows a character as text.
+ * A cell's attributes, for the places the chrome shows a character as text.
  *
  * The picker and the status bar set characters in the DOM rather than on
- * the canvas, so the style has to be said in CSS there. It is said as
+ * the canvas, so the attributes have to be said in CSS there. It is said as
  * custom properties on a container and taken up by the glyphs inside,
  * because a text decoration cannot be taken back off a descendant: a
  * block element in an underlined picker would be underlined whatever its
@@ -25,7 +25,7 @@ export function textAttrVars(style: CellAttrs): React.CSSProperties {
   } as React.CSSProperties;
 }
 
-/** The styles that are on, lower case and run together: "bold and italic". */
+/** The attributes that are on, lower case and run together: "bold and italic". */
 export function describeAttrs(style: CellAttrs): string {
   const names = ATTRS.filter((def) => style & def.bit).map((def) => def.name.toLowerCase());
   if (names.length < 2) return names[0] ?? "";
