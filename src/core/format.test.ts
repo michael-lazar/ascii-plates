@@ -445,14 +445,13 @@ describe("splines", () => {
     const plate = createPlate(20, 10);
     plate.splines = [
       createSpline([splinePoint(2, 3), splinePoint(9.25, 6.5), splinePoint(17, 2)]),
-      createSpline([splinePoint(1, 1), splinePoint(5, 5)], true),
+      createSpline([splinePoint(1, 1), splinePoint(5, 5)]),
     ];
     const back = deserializePlate(serializePlate(plate));
 
     expect(back.splines).toHaveLength(2);
     expect(back.splines[0]!.points).toEqual(plate.splines[0]!.points);
-    expect(back.splines[0]!.closed).toBe(false);
-    expect(back.splines[1]!.closed).toBe(true);
+    expect(back.splines[1]!.points).toEqual(plate.splines[1]!.points);
   });
 
   it("writes points as pairs", () => {
@@ -464,7 +463,6 @@ describe("splines", () => {
         [1, 1],
         [6, 3],
       ],
-      closed: false,
     });
   });
 

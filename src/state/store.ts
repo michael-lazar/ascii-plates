@@ -1983,19 +1983,6 @@ export class EditorStore {
     this.editSplines("Clear splines", (splines) => (splines.length > 0 ? [] : null));
   }
 
-  setSplineClosed(id: SplineId, closed: boolean): void {
-    const spline = this.splineById(id);
-    if (!spline || spline.closed === closed) return;
-    const next = { ...spline, closed };
-    if (this.state.draft?.id === id) {
-      this.set({ draft: next });
-      return;
-    }
-    this.editSplines(closed ? "Close spline" : "Open spline", (splines) =>
-      replaceSpline(splines, next),
-    );
-  }
-
   // ------------------------------------------------------------ the draft
 
   /** Begin a path at a point. Nothing is in the document yet. */
@@ -2038,20 +2025,19 @@ export class EditorStore {
    * of the document in the first place. A single point is not a line and
    * is dropped rather than kept as a dot only this tool can see.
    */
-  finishDraft(closed = false): boolean {
+  finishDraft(): boolean {
     const draft = this.state.draft;
     if (!draft) return false;
     if (draft.points.length < MIN_SPLINE_POINTS) {
       this.set({ draft: null, activeSpline: null });
       return false;
     }
-    const spline = closed ? { ...draft, closed: true } : draft;
-    const splines = [...this.state.plate.splines, spline];
+    const splines = [...this.state.plate.splines, draft];
     commitSplines(this.state.history, "Draw spline", this.state.plate.splines, splines);
     this.touch({
       plate: { ...this.state.plate, splines },
       draft: null,
-      activeSpline: { id: spline.id, point: null },
+      activeSpline: { id: draft.id, point: null },
     });
     return true;
   }

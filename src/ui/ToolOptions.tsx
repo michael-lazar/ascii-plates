@@ -53,7 +53,6 @@ import type { PasteMode } from "@/core/paint";
 import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
-import { MIN_SPLINE_POINTS } from "@/core/spline";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -505,14 +504,6 @@ export function ToolOptions(): React.ReactElement {
   } = state;
   const store = useStore();
 
-  /*
-   * The guide the controls are about: the one being drawn, else the one
-   * selected. Closed path needs a guide with enough points for closing it
-   * to mean anything.
-   */
-  const target = tool === "spline" ? store.targetSpline() : null;
-  const closable = target !== null && target.points.length > MIN_SPLINE_POINTS;
-
   const parts = channelSet(tool, state);
   const shape = shapeFor(tool);
   const nibbed = usesNib(tool, shapeStyle);
@@ -623,26 +614,6 @@ export function ToolOptions(): React.ReactElement {
           }}
         />
       </Pair>,
-    );
-  }
-
-  if (tool === "spline") {
-    behaviourZone.push(
-      <label
-        key="closed"
-        className="tool-options-check"
-        title="Join the last point back to the first"
-      >
-        <input
-          type="checkbox"
-          checked={target?.closed ?? false}
-          disabled={!closable}
-          onChange={(event) => {
-            if (target) store.setSplineClosed(target.id, event.target.checked);
-          }}
-        />
-        Closed path
-      </label>,
     );
   }
 

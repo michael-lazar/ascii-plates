@@ -241,7 +241,6 @@ While a path is being drawn:
 | Gesture                  | What happens                                       |
 | ------------------------ | -------------------------------------------------- |
 | Press                    | Appends a point; dragging before release places it |
-| Press on the first point | Closes the path and finishes it                    |
 | Double-click, `Enter`    | Finishes the path                                  |
 | `Esc`                    | Abandons it (changed after review)                 |
 | `Backspace`              | Takes back the last point placed                   |

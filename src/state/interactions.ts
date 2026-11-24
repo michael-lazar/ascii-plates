@@ -35,8 +35,8 @@ import {
   translateSelection,
 } from "@/core/selection";
 import { shapeRect, shapeStrokePoints } from "@/core/shapes";
-import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/spline";
-import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
+import { type SplineGrip, splineAt, viewToCell } from "@/core/spline";
+import { type CellMetrics, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
 import { type EditorState, marqueeIsClick, type Point } from "@/state/types";
 
@@ -605,13 +605,6 @@ function splinePress(store: EditorStore, info: PointerInfo): void {
   // A path in hand takes every press until it is finished.
   const draft = state.draft;
   if (draft) {
-    const first = draft.points[0];
-    const grip = first ? pointGrip(draft, info, view) : null;
-    // Back on the first point: the path closes and that finishes it.
-    if (grip === 0 && draft.points.length >= 3) {
-      store.finishDraft(true);
-      return;
-    }
     const index = store.appendDraftPoint(at);
     beginSplineDrag(store, draft.id, { kind: "point", index }, at, "");
     return;
@@ -664,12 +657,6 @@ export function splineDoubleClick(store: EditorStore): void {
   // other, so the second comes back off before the path lands.
   store.popDraftPoint();
   store.finishDraft();
-}
-
-/** Which control point of a guide a press landed on, or null. */
-function pointGrip(spline: Spline, info: PointerInfo, view: GridView): number | null {
-  const grab = splineAt([spline], info.px, info.py, view);
-  return grab?.grip.kind === "point" ? grab.grip.index : null;
 }
 
 /**

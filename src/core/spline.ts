@@ -34,8 +34,6 @@ export type SplineId = string;
 export interface Spline {
   id: SplineId;
   points: Point[];
-  /** The last point joins back to the first. */
-  closed: boolean;
 }
 
 /** Below this a spline is not a line, and is thrown away rather than kept. */
@@ -68,11 +66,10 @@ export function splinePoint(x: number, y: number): Point {
   return { x: clampReach(x), y: clampReach(y) };
 }
 
-export function createSpline(points: readonly Point[], closed = false): Spline {
+export function createSpline(points: readonly Point[]): Spline {
   return {
     id: newSplineId(),
     points: points.map((p) => splinePoint(p.x, p.y)),
-    closed,
   };
 }
 
@@ -134,8 +131,7 @@ export function translateSpline(spline: Spline, dx: number, dy: number): Spline 
 // ---------------------------------------------------------------- the line
 
 /**
- * The guide as a polyline, in cell coordinates: its points, and the first
- * again at the end if it is closed.
+ * The guide as a polyline, in cell coordinates: a copy of its points.
  *
  * Always straight between points. The centre line, the thirds and the
  * diagonals that classical composition is built on are all straight, and
@@ -143,9 +139,7 @@ export function translateSpline(spline: Spline, dx: number, dy: number): Spline 
  * here, with a tension and corner points to kink it; it was dropped.
  */
 export function splinePolyline(spline: Spline): Point[] {
-  const points = spline.points.map((p) => ({ x: p.x, y: p.y }));
-  if (spline.closed && points.length > 1) points.push({ ...points[0]! });
-  return points;
+  return spline.points.map((p) => ({ x: p.x, y: p.y }));
 }
 
 /**
@@ -254,13 +248,12 @@ export function pointAt(spline: Spline, px: number, py: number, view: GridView):
 export function curveAt(spline: Spline, px: number, py: number, view: GridView): number {
   if (spline.points.length < 2) return -1;
 
-  const spans = spline.closed ? spline.points.length : spline.points.length - 1;
   let best = -1;
   let bestDistance = SPLINE_CURVE_REACH;
 
-  for (let i = 0; i < spans; i++) {
+  for (let i = 0; i < spline.points.length - 1; i++) {
     const a = cellToView(spline.points[i]!, view);
-    const b = cellToView(spline.points[(i + 1) % spline.points.length]!, view);
+    const b = cellToView(spline.points[i + 1]!, view);
     const distance = distanceToSegment(px, py, a, b);
     if (distance < bestDistance) {
       bestDistance = distance;

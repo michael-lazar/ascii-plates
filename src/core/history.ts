@@ -473,7 +473,6 @@ function sameSplines(a: readonly Spline[], b: readonly Spline[]): boolean {
   return a.every((spline, i) => {
     const other = b[i]!;
     if (spline.id !== other.id) return false;
-    if (spline.closed !== other.closed) return false;
     if (spline.points.length !== other.points.length) return false;
     return spline.points.every((p, j) => {
       const q = other.points[j]!;

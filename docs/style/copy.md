@@ -156,7 +156,7 @@ button showing _Under_ is named _Paste under_.
 Captions are a noun or a short verb: _Affects_, _Picks_, _Shape_, _Nib_,
 _Paste_, _Reach_, _Match_, _Size_, _Opacity_. The colon after
 each is drawn by the stylesheet, not written in the string. A checkbox is
-its own caption: _Closed path_, _Visible_. Commands carry no
+its own caption: _Visible_. Commands carry no
 caption, so a command whose verb alone would be unclear names its object:
 _Select all_, _Delete spline_. Where the tool makes the object plain, the
 shorter verb wins the width: the spline bar's second command is _Clear

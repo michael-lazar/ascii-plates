@@ -246,7 +246,6 @@ export function deserializeFrame(raw: unknown, fallback: FrameSpec): FrameSpec {
 function serializeSpline(spline: Spline): Record<string, unknown> {
   return {
     points: spline.points.map((p) => [round(p.x), round(p.y)]),
-    closed: spline.closed,
   };
 }
 
@@ -265,6 +264,8 @@ function round(value: number): number {
  *
  * Files from when guides could curve also carry a `tension`, and a third
  * corner flag on each point. Both are ignored: every guide is straight.
+ * Older files also carry a `closed` flag, from when a path could join
+ * back to its start; that is ignored too.
  */
 function deserializeSpline(raw: unknown): Spline | null {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
@@ -280,7 +281,7 @@ function deserializeSpline(raw: unknown): Spline | null {
   }
   if (points.length < MIN_SPLINE_POINTS) return null;
 
-  return createSpline(points, asBool(obj.closed, false));
+  return createSpline(points);
 }
 
 /**

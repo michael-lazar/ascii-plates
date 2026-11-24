@@ -51,15 +51,8 @@ describe("splinePolyline", () => {
     ]);
   });
 
-  it("comes back to its first point when closed", () => {
-    const spline = createSpline([at(4, 2), at(12, 2), at(12, 8), at(4, 8)], true);
-    const samples = splinePolyline(spline);
-    expect(samples).toHaveLength(5);
-    expect(samples.at(-1)).toEqual({ x: 4, y: 2 });
-  });
-
   it("hands back copies, so drawing it cannot move a point", () => {
-    const spline = createSpline([at(1, 1), at(5, 3)], true);
+    const spline = createSpline([at(1, 1), at(5, 3)]);
     for (const sample of splinePolyline(spline)) sample.x = 99;
     expect(spline.points.map((p) => p.x)).toEqual([1, 5]);
   });
@@ -132,10 +125,10 @@ describe("hit-testing", () => {
     expect(splineAt([spline], pixel.x, pixel.y, VIEW)).toBeNull();
   });
 
-  it("closes the ring, so the span back to the first point can be hit", () => {
-    const spline = createSpline([at(2, 2), at(10, 2), at(10, 8), at(2, 8)], true);
+  it("does not join the last point back to the first", () => {
+    const spline = createSpline([at(2, 2), at(10, 2), at(10, 8), at(2, 8)]);
     const pixel = cellToView({ x: 2, y: 5 }, VIEW);
-    expect(curveAt(spline, pixel.x, pixel.y, VIEW)).toBe(4);
+    expect(curveAt(spline, pixel.x, pixel.y, VIEW)).toBe(-1);
   });
 
   it("takes the spline drawn last, which is the one in front", () => {

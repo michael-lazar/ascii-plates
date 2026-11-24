@@ -77,16 +77,8 @@ test.describe("splines", () => {
     expect(instance.errors).toEqual([]);
   });
 
-  test("draws a guide, and the options bar follows it", async () => {
-    const { window } = instance;
+  test("draws a guide", async () => {
     await drawGuide();
-
-    // Closing the path is only offered once there is a path to close.
-    const closed = window.getByRole("checkbox", { name: "Closed path" });
-    await expect(closed).toBeEnabled();
-    await closed.click();
-    await expect(closed).toBeChecked();
-
     expect(instance.errors).toEqual([]);
   });
 

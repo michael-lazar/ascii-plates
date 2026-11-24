@@ -555,21 +555,6 @@ describe("the spline bar", () => {
     expect(screen.queryByRole("button", { name: "Smooth" })).toBeNull();
   });
 
-  it("only offers to close a path with enough points to close", async () => {
-    const { store, user } = renderUI(<ToolOptions />);
-    store.setTool("spline");
-    expect(screen.getByRole("checkbox", { name: "Closed path" })).toBeDisabled();
-
-    store.startDraft({ x: 1, y: 1 });
-    store.appendDraftPoint({ x: 5, y: 3 });
-    store.appendDraftPoint({ x: 9, y: 1 });
-    expect(screen.getByRole("checkbox", { name: "Closed path" })).toBeEnabled();
-
-    await user.click(screen.getByRole("checkbox", { name: "Closed path" }));
-    expect(store.getState().draft?.closed).toBe(true);
-    expect(screen.getByRole("checkbox", { name: "Closed path" })).toBeChecked();
-  });
-
   it("shows and hides every guide from the one switch", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");

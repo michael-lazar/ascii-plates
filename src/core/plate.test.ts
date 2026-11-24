@@ -426,7 +426,7 @@ describe("splines and the art", () => {
     const guided = createPlate(10, 5);
     guided.splines = [
       createSpline([splinePoint(1, 1), splinePoint(5, 3), splinePoint(9, 1)]),
-      createSpline([splinePoint(0, 0), splinePoint(9, 4)], true),
+      createSpline([splinePoint(0, 0), splinePoint(9, 4)]),
     ];
 
     // The promise the whole feature rests on: a guide is drawn over the
