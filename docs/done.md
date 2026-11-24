@@ -6,6 +6,26 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Tab leaves the canvas.** Tab and Shift+Tab stepped the text cursor
+  four columns on the canvas, so the keyboard could reach the canvas but
+  not get out of it again. They now move the focus, as everywhere else.
+  The canvas's entry field is its one Tab stop; the area round it takes
+  the focus from a press and passes it on, and is no longer a stop of its
+  own, or Shift+Tab from the field would land straight back on it. The
+  ring says when the keyboard brought the focus there, told by whether
+  the last thing done was a key or a press, so a click handing the focus
+  back is not ringed.
+- **A text field has no focus ring.** Clicking into one drew the dotted
+  ring round it. Its caret already says where typing goes, and the era
+  the chrome copies never ringed a field, only buttons, boxes and lists,
+  as Windows still does; macOS rings a focused field, but in its own
+  look, not this one. So text, number and search fields and textareas
+  have no ring, by click or by Tab, and the hex field in the Color dialog
+  loses the ring round its box. Buttons, checkboxes, selects and swatches
+  keep theirs, shown only when the keyboard put the focus there.
+- **The bars are sections.** The tool column, the options bar, the
+  hotkeys and the status bar were divs given `role="region"`, which the
+  linter rightly flagged: they are `<section>` elements with a name.
 - **The last of the keyboard audit's small things.** The canvas is
   ringed with the chrome's dotted line when Tab reaches it, and not when
   it is clicked, since a click already says where the focus is. Its entry

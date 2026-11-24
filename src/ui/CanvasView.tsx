@@ -103,9 +103,23 @@ export function CanvasView(): React.ReactElement {
   const entryRef = useRef<HTMLInputElement>(null);
   // Whether the keyboard brought the focus here, which is when it is ringed.
   const [keyboardFocus, setKeyboardFocus] = useState(false);
-  // A press on the canvas also lands the focus on the area, as the
-  // browser's own default for a press, and that is not the keyboard's.
-  const pressingRef = useRef(false);
+  // Whether the last thing done was a key rather than a press, which is
+  // what tells Tab arriving from a click handing the focus back.
+  const byKeyRef = useRef(false);
+  useEffect(() => {
+    const key = () => {
+      byKeyRef.current = true;
+    };
+    const press = () => {
+      byKeyRef.current = false;
+    };
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("pointerdown", press, true);
+    return () => {
+      window.removeEventListener("keydown", key, true);
+      window.removeEventListener("pointerdown", press, true);
+    };
+  }, []);
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
   const cursorOnRef = useRef(true);
@@ -775,21 +789,21 @@ export function CanvasView(): React.ReactElement {
         className="canvas-area"
         data-tool={state.tool}
         data-panning={state.tool === "pan" || drag?.kind === "pan" ? "" : undefined}
-        // The canvas is an editing surface: it has to take focus to receive
-        // typing, so it belongs in the tab order despite not being a control.
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: see above
-        tabIndex={0}
+        // Focusable, but not a stop for Tab: a press on the canvas lands
+        // the focus here, as the browser's default for a press, and it is
+        // passed on to the entry field, which is the stop. With the area a
+        // stop too, Shift+Tab from the field came straight back to it.
+        tabIndex={-1}
         role="application"
         aria-label="Canvas"
         data-keyboard-focus={keyboardFocus ? "" : undefined}
         onFocus={(event) => {
-          // Reached by Tab rather than by a click: pass it on, so focus
-          // always ends up where an insertion can land, and ring the canvas
-          // as any control is ringed when the keyboard reaches it.
           if (event.target === event.currentTarget) {
-            if (!pressingRef.current) setKeyboardFocus(true);
             entryRef.current?.focus();
+            return;
           }
+          // Ringed, as any control is, when the keyboard brought it here.
+          if (byKeyRef.current) setKeyboardFocus(true);
         }}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -797,14 +811,7 @@ export function CanvasView(): React.ReactElement {
           }
         }}
         onPointerDown={() => {
-          pressingRef.current = true;
           setKeyboardFocus(false);
-        }}
-        onPointerUp={() => {
-          pressingRef.current = false;
-        }}
-        onPointerCancel={() => {
-          pressingRef.current = false;
         }}
       >
         <canvas
@@ -859,7 +866,8 @@ export function CanvasView(): React.ReactElement {
           className="canvas-entry"
           {...{ [CANVAS_ENTRY_ATTR]: "" }}
           aria-label="Canvas"
-          tabIndex={-1}
+          // The canvas's one stop for Tab, which goes on past it both ways.
+          tabIndex={0}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"

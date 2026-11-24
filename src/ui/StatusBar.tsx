@@ -215,7 +215,7 @@ export function StatusBar({
   const size = frame ?? selectionSize(state.drag, selection);
 
   return (
-    <div className="statusbar" role="region" aria-label="Status bar">
+    <section className="statusbar" aria-label="Status bar">
       <div
         className="status-cell mono"
         title="Cursor position"
@@ -327,6 +327,6 @@ export function StatusBar({
         </span>
         {message ? null : <span className="status-message">{hint || ""}</span>}
       </div>
-    </div>
+    </section>
   );
 }

@@ -65,3 +65,21 @@ test("a click on a button leaves the keyboard with the canvas", async () => {
     await window.evaluate(() => document.activeElement?.hasAttribute("data-canvas-entry")),
   ).toBe(true);
 });
+
+test("Tab and Shift+Tab go on past the canvas", async () => {
+  const { window } = instance;
+  await window
+    .locator(".canvas-area canvas")
+    .first()
+    .click({ position: { x: 40, y: 40 } });
+  const onCanvas = () =>
+    window.evaluate(() => document.activeElement?.hasAttribute("data-canvas-entry") ?? false);
+  expect(await onCanvas()).toBe(true);
+
+  await window.keyboard.press("Tab");
+  expect(await onCanvas()).toBe(false);
+  await window.keyboard.press("Shift+Tab");
+  expect(await onCanvas()).toBe(true);
+  await window.keyboard.press("Shift+Tab");
+  expect(await onCanvas()).toBe(false);
+});

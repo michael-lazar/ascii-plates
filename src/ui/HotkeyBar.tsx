@@ -80,7 +80,7 @@ export function HotkeyBar(): React.ReactElement {
   );
 
   return (
-    <div className="hotkeybar" role="region" aria-label="Hotkeys">
+    <section className="hotkeybar" aria-label="Hotkeys">
       <div className="hotkey-set">
         <select
           className="hotkey-set-select"
@@ -180,6 +180,6 @@ export function HotkeyBar(): React.ReactElement {
       {asking === "delete" ? (
         <DeleteHotkeySetDialog setId={active.id} name={active.name} onClose={closeDialog} />
       ) : null}
-    </div>
+    </section>
   );
 }

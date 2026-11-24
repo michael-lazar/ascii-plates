@@ -9,7 +9,7 @@
  * any of that, and anything a text field should see is left alone.
  *
  * A focused button keeps Enter and Space, which press it, and Tab moves
- * the focus on from anywhere but the canvas. A click on a button does not
+ * the focus on from everywhere, the canvas included. A click on a button does not
  * take the focus from the canvas, so typing carries on where it was going.
  */
 
@@ -434,12 +434,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         case "End":
           event.preventDefault();
           store.setCursor(state.plate.width - 1, state.cursor.y);
-          return;
-        case "Tab":
-          // Off the canvas, Tab moves the focus on, as it does in any window.
-          if (!isCanvasEntry(event.target)) return;
-          event.preventDefault();
-          store.moveCursor(event.shiftKey ? -4 : 4, 0);
           return;
         default:
           break;

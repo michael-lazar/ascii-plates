@@ -722,10 +722,6 @@ body {
   margin: 0;
 }
 
-.stepper .stepper-field:focus-visible {
-  outline-offset: -1px;
-}
-
 .stepper-button {
   display: flex;
   align-items: center;
@@ -787,10 +783,23 @@ button:disabled {
 
 button:focus-visible,
 select:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
+input:focus-visible {
   outline: 1px dotted var(--chrome-dark);
   outline-offset: -4px;
+}
+
+/*
+ * A text field shows that it has the focus by its caret, as in the era
+ * the chrome copies, which drew the dotted ring round buttons, boxes and
+ * lists but never round a field: the caret already says where typing
+ * goes. So no ring, whether the field was clicked or reached by Tab.
+ */
+input:not([type]):focus-visible,
+input[type="text"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="search"]:focus-visible,
+textarea:focus-visible {
+  outline: none;
 }
 
 .tool-button {
@@ -2220,15 +2229,6 @@ input.color-number {
   background: transparent;
   font: inherit;
   text-transform: lowercase;
-}
-
-.color-hex:focus-within {
-  outline: 1px dotted var(--chrome-dark);
-  outline-offset: -4px;
-}
-
-.color-hex input:focus-visible {
-  outline: none;
 }
 
 .color-system {

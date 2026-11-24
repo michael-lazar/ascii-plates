@@ -47,31 +47,34 @@ describe("CanvasView", () => {
 
     const area = screen.getByRole("application", { name: "Canvas" });
     expect(area).toBeInTheDocument();
-    // The surface has to be focusable to receive typing.
-    expect(area).toHaveAttribute("tabindex", "0");
+    // Its entry field is the stop for Tab; the area takes a press and
+    // hands it on, and is not a stop of its own.
+    expect(screen.getByLabelText("Canvas", { selector: "input" })).toHaveAttribute("tabindex", "0");
+    expect(area).toHaveAttribute("tabindex", "-1");
   });
 
   it("rings the canvas when Tab reaches it, and not when it is clicked", () => {
     setup();
     const area = screen.getByRole("application", { name: "Canvas" });
+    const entry = screen.getByLabelText("Canvas", { selector: "input" });
 
-    // Tab lands on the area, which hands the focus to its entry field.
+    // Tab: a key, and then the focus arriving at the entry field.
+    fireEvent.keyDown(window, { key: "Tab" });
     act(() => {
-      area.focus();
+      entry.focus();
     });
     expect(area).toHaveAttribute("data-keyboard-focus");
-    expect(screen.getByLabelText("Canvas", { selector: "input" })).toHaveFocus();
 
     fireEvent.pointerDown(area);
     expect(area).not.toHaveAttribute("data-keyboard-focus");
 
-    // A press lands the focus on the area too, and that is not Tab.
+    // A press lands the focus on the area, which passes it on, unringed.
     act(() => {
-      screen.getByLabelText("Canvas", { selector: "input" }).blur();
+      entry.blur();
       area.focus();
     });
+    expect(entry).toHaveFocus();
     expect(area).not.toHaveAttribute("data-keyboard-focus");
-    fireEvent.pointerUp(area);
   });
 
   it("resizes its backing store when the pixel ratio changes under it", () => {

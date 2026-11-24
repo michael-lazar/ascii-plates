@@ -863,7 +863,7 @@ export function ToolOptions(): React.ReactElement {
   ).filter(([, zone]) => zone.length > 0);
 
   return (
-    <div className="tool-options" role="region" aria-label="Tool options">
+    <section className="tool-options" aria-label="Tool options">
       {/*
        * The bar takes the tool and canvas columns, and the line runs
        * across both, so the commands end over the canvas's right edge --
@@ -905,6 +905,6 @@ export function ToolOptions(): React.ReactElement {
           </Fragment>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

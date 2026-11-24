@@ -194,23 +194,15 @@ describe("useKeyboard", () => {
       expect(layerCharAt(1, 1)).toBe("A");
     });
 
-    it("steps four columns on Tab, and back on Shift+Tab, on the canvas", () => {
-      const { store } = setup();
-      store.setCursor(8, 0);
-      const entry = screen.getByLabelText("Canvas entry");
-
-      fireEvent.keyDown(entry, { key: "Tab" });
-      expect(store.getState().cursor).toMatchObject({ x: 12, y: 0 });
-
-      fireEvent.keyDown(entry, { key: "Tab", shiftKey: true });
-      expect(store.getState().cursor).toMatchObject({ x: 8, y: 0 });
-    });
-
-    it("leaves Tab to move the focus anywhere but the canvas", () => {
+    it("leaves Tab to move the focus, from the canvas as from anywhere", () => {
       const { store } = setup();
       store.setCursor(8, 0);
 
-      // Nothing focused, and a focused button: neither is the canvas.
+      // The canvas, nothing focused, and a focused button.
+      expect(fireEvent.keyDown(screen.getByLabelText("Canvas entry"), { key: "Tab" })).toBe(true);
+      expect(
+        fireEvent.keyDown(screen.getByLabelText("Canvas entry"), { key: "Tab", shiftKey: true }),
+      ).toBe(true);
       expect(press("Tab")).toBe(true);
       expect(
         fireEvent.keyDown(screen.getByRole("button", { name: "A button" }), { key: "Tab" }),
@@ -766,7 +758,6 @@ describe("useKeyboard", () => {
     // fireEvent returns false when preventDefault was called.
     expect(press("s", { ctrlKey: true })).toBe(false);
     expect(press("ArrowLeft")).toBe(false);
-    expect(fireEvent.keyDown(screen.getByLabelText("Canvas entry"), { key: "Tab" })).toBe(false);
   });
 
   it("chooses the layer above and below on Alt and the brackets", () => {
