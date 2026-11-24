@@ -16,3 +16,4 @@ playwright-report/
 .DS_Store
 .idea/
 build/.icon-profile/
+perf/results/
