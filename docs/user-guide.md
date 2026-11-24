@@ -29,8 +29,8 @@ tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
 rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
-swaps the brush colors and `D` resets them, and wherever the _Nib_ shows,
-`[` and `]` step its size, and wherever _Paste_ shows, `T`, `O` and `U`
+swaps the brush colors and `D` resets them, and wherever the nib's _Size_
+shows, `[` and `]` step it, and wherever _Paste_ shows, `T`, `O` and `U`
 pick Transparent, Over and Under; in the Text tool those keys are typed
 like any other.
 The painting tools outline the cell under the pointer and show the character
@@ -133,7 +133,9 @@ cells, so zooming leaves it where it was on the canvas, and a crop carries
 it with the art, both ways.
 
 **Nib** is what the brush, eraser, line and shape outlines draw with: a
-shape -- square, cross or circle -- and a size from 1 to 16. Type a size,
+shape -- square, cross or circle -- and a size from 1 to 16. Box and
+ellipse always draw with a square nib, so an outline is as thick on every
+side and its corners stay corners; on their bar only the size shows. Type a size,
 or step it with the arrow keys or the wheel over the field, or with `[`
 and `]` anywhere; the tooltip says what it comes to.
 
@@ -150,8 +152,10 @@ since an even block has no middle. The cross needs a middle to be one
 emoji thick along, so it grows across and then down: 1x1, 3x1, 3x3, 5x3.
 Erasing is counted in columns whatever the brush holds.
 
-The _Nib_ segment appears on the options bar only when the active tool
-draws a stroke; a filled shape has none, so it does not show.
+The nib's _Size_ appears on the options bar only when the active tool
+draws a stroke, and the _Nib_ shapes only for the brush, eraser and line.
+A filled shape has no stroke, so its _Size_ is greyed out rather than
+taken away, and nothing on the bar moves when you switch.
 
 **The options bar** carries how the tool in hand behaves. Settings come
 first, then the tool's commands after a rule. A number on the bar has

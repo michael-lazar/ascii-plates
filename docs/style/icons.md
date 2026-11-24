@@ -320,11 +320,13 @@ lean on mass. The runners-up are kept; see below.
 
 ### The paste modes and the shape styles
 
-Both carry a drawing and the word, because no drawing says what it
-does as plainly as _Over_ or _Under_, and the word alone, on a flat
-button, did not look like something to press. The shape styles, a box
-empty or filled, were drawings alone until they proved hard to tell
-apart at a glance.
+The paste modes carry a drawing and the word, because no drawing says
+what it does as plainly as _Over_ or _Under_, and the word alone, on a
+flat button, did not look like something to press. Now that every choice
+on the bar is a raised button, a word alone does look pressable, which
+is how the shape styles are written: _Outline_ and _Fill_. They were a
+box empty or filled, first alone, then beside the words, and the
+drawings went when the shape tools' bar needed the room.
 
 The paste modes are stacked sheets, the block in front large: the white
 sheet is what is already there and the teal one is the block, teal being
@@ -458,7 +460,7 @@ not chosen: the word-processor cell parts, the caret-and-arch curves, and
 the corner drawings for the Curve choice, Gentle among them, from before
 splines were straight only, the curved Spline tool icon, and the Fill
 reaches: the box that shipped and was dropped, with cast shadows, and
-as a split sheet. Nothing
+as a split sheet, and the shape styles' empty and filled boxes. Nothing
 imports it either; the grids are in the same format, and `pixelIcon`
 renders any of them.
 

@@ -37,7 +37,7 @@ import {
   resizedWidth,
   type Size,
 } from "@/state/previewWindow";
-import { PREVIEW_CORNERS, type PreviewCorner } from "@/state/types";
+import { PREVIEW_CORNERS, type PreviewCorner, toolNib } from "@/state/types";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
 import { menuArrows } from "@/ui/roving";
@@ -174,7 +174,7 @@ export function PreviewWindow(): React.ReactElement {
             cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
             under: (x, y) => getCell(grid, x, y),
             shapeStyle: live.shapeStyle,
-            nib: live.nib,
+            nib: toolNib(live.tool, live.nib),
             nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
             grayscale: live.prefs.previewGrayscale,

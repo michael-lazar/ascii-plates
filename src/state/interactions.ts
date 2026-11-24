@@ -38,7 +38,7 @@ import { shapeRect, shapeStrokePoints } from "@/core/shapes";
 import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/spline";
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
-import { type EditorState, marqueeIsClick, type Point } from "@/state/types";
+import { type EditorState, marqueeIsClick, type Point, toolNib } from "@/state/types";
 
 export interface PointerInfo {
   /** Cell under the pointer; may be outside the canvas. */
@@ -493,7 +493,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
         drag.shape,
         state.shapeStyle,
         rect,
-        state.nib,
+        toolNib(drag.shape, state.nib),
         plateRect(plate),
         span,
       );

@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A shorter bar for Box and Ellipse.** Outline and Fill are words
+  alone; their empty and filled boxes went to `icons.alternates.ts`. The
+  two shapes lost the Nib shapes and draw with a square nib of the size
+  set, so an outline is equally thick all round and a box keeps its
+  corners: a cross notched them and a disc rounded them, which made a
+  different shape rather than a thicker one. The nib's shape is still
+  shared with the brush, eraser and line, and is only ignored here.
+  Under Fill the Size field is greyed rather than hidden, so nothing on
+  the bar moves when the style changes. Done to make room for a fourth
+  Affects toggle (see the open issue on attributes).
+
 - **Splines have no closed flag.** The Closed path checkbox is gone, and
   so is the flag on every guide, with the wrap it needed in the line, the
   hit test and the undo comparison. A press back on the first point still

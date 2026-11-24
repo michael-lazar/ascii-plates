@@ -58,18 +58,20 @@ import type { EditorStore } from "@/state/store";
 import {
   type ApplyFlags,
   type Channel,
+  choosesNibShape,
   type EditorState,
   PASTE_MODE_KEYS,
   pastes,
   shapeFor,
   TOOLS,
   type ToolId,
+  toolNib,
   usesNib,
   writableChannels,
 } from "@/state/types";
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, SHAPE_STYLE_ICON, TOOL_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
@@ -563,7 +565,6 @@ export function ToolOptions(): React.ReactElement {
                 store.setShapeStyle(style.id);
               }}
             >
-              {SHAPE_STYLE_ICON[style.id]}
               {style.word}
             </button>
           ))}
@@ -574,40 +575,53 @@ export function ToolOptions(): React.ReactElement {
 
   /*
    * The nib: a shape, one of three, and a size to cut it to. Last in its
-   * zone, because it is the one segment that comes and goes while its
-   * tool is still selected.
+   * zone. Box and Ellipse offer the size alone, since they draw with a
+   * square nib, and keep it under Fill, greyed: a filled shape has no
+   * stroke to size, and a field that vanished there made the bar jump.
    */
-  if (nibbed) {
+  const sized = nibbed || shape !== null;
+  if (nibbed && choosesNibShape(tool)) {
     behaviourZone.push(
       <Pair key="nib">
         <Caption id="nib-label">Nib</Caption>
         <Segments labelledBy="nib-label">
-          {NIB_SHAPES.map((shape) => (
+          {NIB_SHAPES.map((nibShape) => (
             <button
-              key={shape}
+              key={nibShape}
               type="button"
               className="tool-options-segment tool-options-segment-icon nib-button"
-              aria-pressed={liveNib.shape === shape}
-              aria-label={NIB_SHAPE_NAMES[shape]}
-              title={`${NIB_SHAPE_NAMES[shape]} nib`}
+              aria-pressed={liveNib.shape === nibShape}
+              aria-label={NIB_SHAPE_NAMES[nibShape]}
+              title={`${NIB_SHAPE_NAMES[nibShape]} nib`}
               onClick={() => {
-                store.setNibShape(shape);
+                store.setNibShape(nibShape);
               }}
             >
-              {nibMark(shape)}
+              {nibMark(nibShape)}
             </button>
           ))}
         </Segments>
       </Pair>,
+    );
+  }
+  if (sized) {
+    behaviourZone.push(
       <Pair key="nib-size">
-        <Caption id="nib-size-label">Size</Caption>
+        <Caption id="nib-size-label" disabled={!nibbed}>
+          Size
+        </Caption>
         <NumberField
           label="Nib size"
-          title={`${nibFootprint(liveNib, store.brushSpan())}. Press [ or ] to step the size.`}
+          title={
+            nibbed
+              ? `${nibFootprint(toolNib(tool, liveNib), store.brushSpan())}. Press [ or ] to step the size.`
+              : "A filled shape covers the box you drag, so it has no size"
+          }
           className="tool-options-number"
           min={MIN_NIB_SIZE}
           max={MAX_NIB_SIZE}
           value={liveNib.size}
+          disabled={!nibbed}
           stepper
           onCommit={(size) => {
             store.setNibSize(size);

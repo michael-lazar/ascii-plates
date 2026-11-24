@@ -357,3 +357,47 @@ export const BOX_REACH_PIXELS: Record<"touching" | "layer", Pixels> = {
     "KKKKKKKKKKKKKKKK",
   ],
 };
+
+/**
+ * The two shape styles, as the shape itself: an empty box for Outline
+ * and a full one for Fill. They sat beside the words on the options bar
+ * until the bar needed the room; the words alone say it.
+ */
+export const SHAPE_STYLE_PIXELS: Record<"outline" | "fill", Pixels> = {
+  outline: [
+    "................",
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KW........WK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+  ],
+  fill: [
+    "................",
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+  ],
+};

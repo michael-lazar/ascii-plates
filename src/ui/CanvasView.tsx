@@ -54,7 +54,7 @@ import {
   pointerUp,
   splineDoubleClick,
 } from "@/state/interactions";
-import { type Point, type ToolId, usesNib } from "@/state/types";
+import { type Point, type ToolId, toolNib, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
@@ -343,7 +343,7 @@ export function CanvasView(): React.ReactElement {
       shapeStyle: state.shapeStyle,
       // Measured for the glyph the write will lay, as the write is: an
       // emoji nib is counted in whole emoji.
-      nib: state.nib,
+      nib: toolNib(state.tool, state.nib),
       nibSpan: store.brushSpan(),
       pasteMode: prefs.pasteMode,
       visible: visibleRange(scene, width, height),
@@ -488,7 +488,9 @@ export function CanvasView(): React.ReactElement {
     const span = reads
       ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
       : cellWidth(cell!.char);
-    const nib = usesNib(state.tool, state.shapeStyle) ? state.nib : SINGLE_CELL;
+    const nib = usesNib(state.tool, state.shapeStyle)
+      ? toolNib(state.tool, state.nib)
+      : SINGLE_CELL;
     // Erase and the dropper do not write the brush, so they are not
     // counted in its glyphs either.
     const nibSpan = reads ? 1 : store.brushSpan();

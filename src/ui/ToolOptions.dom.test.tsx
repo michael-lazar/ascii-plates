@@ -184,7 +184,7 @@ describe("ToolOptions", () => {
       expect(outline).toHaveAttribute("aria-pressed", "false");
     });
 
-    it("draws each style and names it, the caption left off the word", () => {
+    it("names each style in a word, the caption left off it", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("box");
 
@@ -193,7 +193,8 @@ describe("ToolOptions", () => {
         ["Shape fill", "Fill"],
       ] as const) {
         const button = screen.getByRole("button", { name });
-        expect(button.querySelector("svg")).not.toBeNull();
+        // The word alone: the drawings went to give the bar the room.
+        expect(button.querySelector("svg")).toBeNull();
         expect(button.textContent).toBe(word);
       }
     });
@@ -205,22 +206,37 @@ describe("ToolOptions", () => {
 
       for (const tool of ["brush", "erase", "line", "box", "ellipse"] as const) {
         store.setTool(tool);
-        expect(screen.getByRole("group", { name: "Nib" })).toBeInTheDocument();
+        expect(sizeField()).toBeEnabled();
       }
 
       for (const tool of ["type", "fill", "select", "dropper", "stamp", "pan"] as const) {
+        store.setTool(tool);
+        expect(screen.queryByRole("spinbutton", { name: "Nib size" })).toBeNull();
+      }
+    });
+
+    it("offers a choice of nib shape only to the freehand tools", () => {
+      const { store } = renderUI(<ToolOptions />);
+
+      for (const tool of ["brush", "erase", "line"] as const) {
+        store.setTool(tool);
+        expect(screen.getByRole("group", { name: "Nib" })).toBeInTheDocument();
+      }
+
+      // The shapes draw with a square nib, so only its size is a choice.
+      for (const tool of ["box", "ellipse"] as const) {
         store.setTool(tool);
         expect(screen.queryByRole("group", { name: "Nib" })).toBeNull();
       }
     });
 
-    it("goes away for a filled shape, which has no stroke to widen", () => {
+    it("is greyed for a filled shape, which has no stroke to widen", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("ellipse");
-      expect(screen.getByRole("group", { name: "Nib" })).toBeInTheDocument();
+      expect(sizeField()).toBeEnabled();
 
       store.setShapeStyle("fill");
-      expect(screen.queryByRole("group", { name: "Nib" })).toBeNull();
+      expect(sizeField()).toBeDisabled();
     });
 
     it("offers the three shapes, drawn, and a field for the size", () => {
@@ -494,12 +510,13 @@ describe("ToolOptions", () => {
       expect(segments()).toEqual(["affects-label", "nib-label"]);
 
       store.setTool("box");
-      expect(segments()).toEqual(["affects-label", "shape-label", "nib-label"]);
+      expect(segments()).toEqual(["affects-label", "shape-label"]);
 
-      // Filling the shape takes Nib away, and takes nothing with it:
-      // Affects and Shape are where they were.
+      // Filling the shape greys the size rather than taking it away, so
+      // nothing on the bar moves.
       store.setShapeStyle("fill");
       expect(segments()).toEqual(["affects-label", "shape-label"]);
+      expect(sizeField()).toBeDisabled();
 
       // Nothing about a selection is conditional, so its segments never
       // move at all.

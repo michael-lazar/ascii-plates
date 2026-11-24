@@ -19,7 +19,6 @@
 
 import type { NibShape } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
-import type { ShapeStyle } from "@/core/shapes";
 import type { Channel, StyleId, ToolId } from "@/state/types";
 import type { DropKind } from "@/ui/files";
 
@@ -790,52 +789,6 @@ export const LOOKUP_ICON: React.ReactElement = pixelIcon([
   "............KK..",
   "................",
 ]);
-
-/**
- * The two shape styles, as the shape itself.
- *
- * The only difference the tool makes is whether the inside is written, so
- * the only difference between the icons is whether the inside is there.
- * Drawn on the same grid as the tools because they sit beside one.
- */
-export const SHAPE_STYLE_ICON: Record<ShapeStyle, React.ReactElement> = {
-  outline: pixelIcon([
-    "................",
-    "................",
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KWWWWWWWWWWK..",
-    "..KW........WK..",
-    "..KW........WK..",
-    "..KW........WK..",
-    "..KW........WK..",
-    "..KW........WK..",
-    "..KW........WK..",
-    "..KWWWWWWWWWWK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-    "................",
-    "................",
-  ]),
-  fill: pixelIcon([
-    "................",
-    "................",
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-    "................",
-    "................",
-  ]),
-};
 
 /**
  * The three parts of a cell, for the options bar's Affects and Picks.
