@@ -205,6 +205,22 @@ ever matters, it would have to be per-document and mutually exclusive with
 the wide-character support, which is a large fork in the model for a case
 this app was not built for.
 
+**A switch for autosave.** What autosave writes is a recovery copy in
+the app's own folder, never the file, and it is gone once the document
+is saved or closed. Since it is written a slice at a time it costs
+nothing you can feel, so turning it off would only lose work after a
+crash. An interval is no better: a copy two seconds after editing stops
+is already sooner than any number of minutes someone would type.
+
+**Quitting without being asked to save.** Considered as a setting under
+_Reopen documents from last session_: Quit would close at once, and the
+next launch would bring the unsaved windows back from their recovery
+copies (mockup: https://claude.ai/artifact/CUBBbPCm4GqMXrDejbknb1). Not
+worth it. The copy does not hold the undo history, so a window would
+come back edited with nothing to undo, and keeping the history would
+mean a format of its own and a slower quit, for a saving of one alert
+per window.
+
 ---
 
 ## 7. Engineering
