@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The keyboard audit is done.** The audit
+  (https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4) found that nothing
+  outside a text field could be reached or pressed from the keyboard. The
+  entries below, from "The window's controls work from the keyboard" up,
+  are its fixes. Left as they are, by choice: panels are moved only by
+  dragging, a floating panel comes last in the tab order, the toolbar is
+  25 stops, there is no key to jump between regions, and double-clicks
+  and modifier-clicks have no key of their own. Focus is shown by the
+  browser's own `:focus-visible` rule, drawn as the chrome's dotted ring;
+  the one exception is the canvas, ringed only when the keyboard brings
+  the focus there.
 - **Tab leaves the canvas.** Tab and Shift+Tab stepped the text cursor
   four columns on the canvas, so the keyboard could reach the canvas but
   not get out of it again. They now move the focus, as everywhere else.
