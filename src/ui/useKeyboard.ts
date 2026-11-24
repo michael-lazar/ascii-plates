@@ -5,17 +5,26 @@
  * text field, so the editor behaves like a terminal: click a cell and
  * start typing. Under every other tool nothing is written at the cursor,
  * and a few bare keys are the tool's own: X and D swap and reset the
- * colours, and the brackets step the nib. Shortcuts are matched before
+ * colours, the brackets step the nib, and T, O and U pick the paste mode. Shortcuts are matched before
  * any of that, and anything a text field should see is left alone.
  */
 
 import { useEffect } from "react";
 import { COLOR_INHERIT } from "@/core/colors";
 import { hotkeyIndex } from "@/core/hotkeys";
+import type { PasteMode } from "@/core/paint";
 import { layerIndex } from "@/core/plate";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
-import { NUMBERED_TOOLS, STYLES, TOOLS, typesText, usesNib } from "@/state/types";
+import {
+  NUMBERED_TOOLS,
+  PASTE_MODE_KEYS,
+  pastes,
+  STYLES,
+  TOOLS,
+  typesText,
+  usesNib,
+} from "@/state/types";
 import { isTextEntry } from "@/ui/dom";
 
 export interface KeyboardActions {
@@ -52,6 +61,14 @@ function toolKey(store: EditorStore, key: string): void {
     store.setNibSize(state.nib.size + (key === "[" ? -1 : 1));
     return;
   }
+  // Where the mode shows on the options bar, which includes a paste held
+  // waiting for Enter: the preview follows, so the three can be compared
+  // in place before the block is set down.
+  const mode = pastes(state.tool) ? pasteModeFor(key) : null;
+  if (mode) {
+    store.setPasteMode(mode);
+    return;
+  }
   const letter = key.toLowerCase();
   if (letter === "x") {
     // Said, because the key cannot be greyed out the way the Colors
@@ -62,6 +79,15 @@ function toolKey(store: EditorStore, key: string): void {
     return;
   }
   if (letter === "d") store.resetBrushColors();
+}
+
+/** The paste mode a bare key picks, if it picks one. */
+function pasteModeFor(key: string): PasteMode | null {
+  const upper = key.toUpperCase();
+  for (const [mode, modeKey] of Object.entries(PASTE_MODE_KEYS)) {
+    if (modeKey === upper) return mode as PasteMode;
+  }
+  return null;
 }
 
 /** Which way each arrow key goes, in cells across and down. */

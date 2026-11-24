@@ -60,6 +60,8 @@ import {
   type ApplyFlags,
   type Channel,
   type EditorState,
+  PASTE_MODE_KEYS,
+  pastes,
   shapeFor,
   TOOLS,
   type ToolId,
@@ -514,13 +516,7 @@ export function ToolOptions(): React.ReactElement {
   const parts = channelSet(tool, state);
   const shape = shapeFor(tool);
   const nibbed = usesNib(tool, shapeStyle);
-  /*
-   * The three tools whose business is a block of cells rather than a
-   * stroke: the stamp puts one down, and the two selection tools are how
-   * one is lifted and where Ctrl+V lands it. How a block covers what is
-   * under it belongs to all three.
-   */
-  const pastes = tool === "stamp" || tool === "select" || tool === "lasso";
+  const pasting = pastes(tool);
   const commands = COMMANDS[tool];
 
   // ---- zone 1: the cell
@@ -658,7 +654,7 @@ export function ToolOptions(): React.ReactElement {
    * the whole of what the stamp does, and the thing the selection tools
    * are a prelude to.
    */
-  if (pastes) {
+  if (pasting) {
     behaviourZone.push(
       <Pair key="paste">
         <Caption id="paste-label">Paste</Caption>
@@ -670,7 +666,7 @@ export function ToolOptions(): React.ReactElement {
               className="tool-options-segment"
               aria-pressed={prefs.pasteMode === mode.id}
               aria-label={pasteLabel(mode.name)}
-              title={mode.hint}
+              title={`${mode.hint} (${PASTE_MODE_KEYS[mode.id]})`}
               onClick={() => {
                 store.setPasteMode(mode.id);
               }}

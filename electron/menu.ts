@@ -111,11 +111,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     if (accelerator) node.accelerator = accelerator;
     return node;
   };
-  const radio = (label: string, checked: boolean, command: string): MenuNode => ({
+  // A key is shown but not bound: the paste modes' letters are bare keys
+  // the page answers only under the tools they mean something to, and a
+  // bound accelerator would take the letter from the Text tool.
+  const radio = (label: string, checked: boolean, command: string, key?: string): MenuNode => ({
     label,
     type: "radio",
     checked,
     command,
+    ...(key ? { accelerator: key, registerAccelerator: false } : {}),
   });
 
   const file: MenuNode = {
@@ -187,9 +191,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       {
         label: "Paste Mode",
         submenu: [
-          radio("Transparent", state.pasteMode === "transparent", "pasteTransparent"),
-          radio("Over", state.pasteMode === "over", "pasteOver"),
-          radio("Under", state.pasteMode === "under", "pasteUnder"),
+          radio("Transparent", state.pasteMode === "transparent", "pasteTransparent", "T"),
+          radio("Over", state.pasteMode === "over", "pasteOver", "O"),
+          radio("Under", state.pasteMode === "under", "pasteUnder", "U"),
         ],
       },
       // The key is the page's own: Backspace on a Mac, where it is the

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PNG_SCALES } from "@/render/png";
+import { PASTE_MODE_KEYS } from "@/state/types";
 import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { ACCEL, DELETE_KEY } from "@/ui/dom";
@@ -188,6 +189,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { label: "Paste", shortcut: `${ACCEL}+V`, run: actions.paste },
         ...PASTE_MODES.map((mode) => ({
           label: mode.label,
+          shortcut: PASTE_MODE_KEYS[mode.id],
           checked: state.prefs.pasteMode === mode.id,
           run: () => {
             store.setPasteMode(mode.id);

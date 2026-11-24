@@ -175,6 +175,29 @@ export function usesNib(tool: ToolId, shapeStyle: ShapeStyle): boolean {
 }
 
 /**
+ * Whether the paste mode means anything under a tool.
+ *
+ * The three tools whose business is a block of cells rather than a
+ * stroke: the stamp puts one down, and the two selection tools are how
+ * one is lifted and where Ctrl+V lands it. How a block covers what is
+ * under it belongs to all three.
+ */
+export function pastes(tool: ToolId): boolean {
+  return tool === "stamp" || tool === "select" || tool === "lasso";
+}
+
+/**
+ * The bare key that picks each paste mode, its first letter. Live only
+ * where the mode shows on the options bar, and never in the Text tool,
+ * where a letter is typed.
+ */
+export const PASTE_MODE_KEYS: Readonly<Record<PasteMode, string>> = {
+  transparent: "T",
+  over: "O",
+  under: "U",
+};
+
+/**
  * What the canvas is being asked to do with the view: fit the plate to
  * the window, centred. Bumped by id, so asking twice fits twice.
  */

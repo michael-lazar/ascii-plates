@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **T, O and U pick the paste mode.** Transparent, Over and Under, by
+  first letter, wherever _Paste_ shows on the options bar: Stamp, Select
+  and Lasso, which includes a paste held waiting for Enter, since Ctrl+V
+  picks up Select. The mode is applied when the block is set down and the
+  preview follows it, so the three can be compared in place. Not in the
+  Text tool, where the letters are typed. The Edit menu shows the keys
+  without binding them (`registerAccelerator: false`), because a bound
+  accelerator would take the letter from the Text tool too. One key per
+  mode rather than one that cycles, so the key pressed says the result.
+
 - **Only the Text tool types.** Under every other tool a bare key wrote
   at the text cursor, wherever it had last been left, out of sight of
   the stroke in hand. Now nothing is written there outside the Text tool:

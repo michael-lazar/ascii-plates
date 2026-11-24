@@ -262,6 +262,16 @@ describe("menu state", () => {
     expect(find(template, "Over")).toMatchObject({ type: "radio", checked: true });
   });
 
+  it("shows the paste modes' bare keys without binding them, so the Text tool can type them", () => {
+    const template = menuTemplate(ctx);
+    expect(find(template, "Transparent")).toMatchObject({
+      accelerator: "T",
+      registerAccelerator: false,
+    });
+    expect(find(template, "Over")).toMatchObject({ accelerator: "O", registerAccelerator: false });
+    expect(find(template, "Under")).toMatchObject({ accelerator: "U", registerAccelerator: false });
+  });
+
   it("draws the text cursor as radios under View, the blinking underline chosen first", () => {
     const template = menuTemplate(ctx);
     expect(find(template, "Blinking Underline")).toMatchObject({ type: "radio", checked: true });

@@ -9,6 +9,7 @@ import {
   STYLE_UNDERLINE,
 } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
+import { rectSelection } from "@/core/selection";
 import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
 import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
@@ -579,10 +580,55 @@ describe("useKeyboard", () => {
       expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
       expect(store.getState().message).toMatch(/Cannot swap/);
     });
+
+    it.each(["stamp", "select", "lasso"] as const)(
+      "picks the paste mode on T, O and U under %s",
+      (tool) => {
+        const { store } = setup();
+        store.setTool(tool);
+
+        press("o");
+        expect(store.getState().prefs.pasteMode).toBe("over");
+        press("U");
+        expect(store.getState().prefs.pasteMode).toBe("under");
+        press("t");
+        expect(store.getState().prefs.pasteMode).toBe("transparent");
+      },
+    );
+
+    it("sets a held paste down in the mode picked while it was held", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      store.typeText("A");
+      const { width, height } = store.getState().plate;
+      store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, width, height));
+      store.copy();
+      store.setSelection(null);
+      store.setCursor(5, 0);
+      store.typeText("B");
+
+      // The block is the A and a blank, landing with the blank on the B:
+      // only Over writes it.
+      store.paste({ x: 4, y: 0 });
+      press("o");
+      press("Enter");
+
+      expect(layerCharAt(4, 0)).toBe("A");
+      expect(layerCharAt(5, 0)).toBe("");
+    });
+
+    it("leaves the paste mode alone under a tool that does not paste", () => {
+      const { store } = setup();
+      store.setTool("brush");
+
+      press("o");
+
+      expect(store.getState().prefs.pasteMode).toBe("transparent");
+    });
   });
 
   describe("in the Text tool", () => {
-    it("types the brackets, X and D rather than acting on them", () => {
+    it("types the brackets, X, D and O rather than acting on them", () => {
       const { store } = setup();
       store.set({ brush: { ...store.getState().brush, fg: 3, bg: 5 } });
       store.setCursor(0, 0);
@@ -590,12 +636,15 @@ describe("useKeyboard", () => {
       press("]");
       press("x");
       press("d");
+      press("o");
 
       expect(store.getState().nib.size).toBe(1);
       expect(store.getState().brush).toMatchObject({ fg: 3, bg: 5 });
+      expect(store.getState().prefs.pasteMode).toBe("transparent");
       expect(layerCharAt(0, 0)).toBe("]");
       expect(layerCharAt(1, 0)).toBe("x");
       expect(layerCharAt(2, 0)).toBe("d");
+      expect(layerCharAt(3, 0)).toBe("o");
     });
   });
 

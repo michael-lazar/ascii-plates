@@ -24,8 +24,9 @@ rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
 swaps the brush colors and `D` resets them, and wherever the _Nib_ shows,
-`[` and `]` step its size; in the Text tool those keys are typed like any
-other.
+`[` and `]` step its size, and wherever _Paste_ shows, `T`, `O` and `U`
+pick Transparent, Over and Under; in the Text tool those keys are typed
+like any other.
 The painting tools outline the cell under the pointer and show the character
 they would leave there.
 
@@ -165,6 +166,10 @@ stepping, or type the number. The Pan tool's _Reset_ fits the canvas to the wind
   would fill are drawn as they would turn out and traced round, so a fill
   that would leak through a gap shows it before you click.
 - _Paste_ on Stamp, Select and Lasso is the paste mode the Edit menu sets.
+  `T`, `O` and `U` pick Transparent, Over and Under. A paste waiting to be
+  placed lands in whichever mode is chosen when it is set down, and is
+  ghosted that way meanwhile, so the three can be tried in place before
+  Enter.
 
 Text and Select hand off to each other on intent: dragging with the Text
 tool starts a selection, and clicking without dragging with Select or
