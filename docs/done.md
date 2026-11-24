@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A menu opened by a click lights nothing.** The three-dot menus and
+  the preview's menu put the focus on their first item however they were
+  opened, so a click showed that item lit as if chosen. Opened by a
+  click or a right-click, the menu now holds the focus itself, so the
+  arrows and Escape still work and nothing is lit until the pointer or
+  an arrow picks an item. Opened by Enter or Space, the first item takes
+  the focus as before. A click from the keyboard is told by its count of
+  zero, as the canvas's focus handling already tells it.
 - **A dialog holds the keyboard.** With a dialog open, a key pressed
   while one of its buttons had the focus, as after Choose File in Import
   Theme, went on to the window's handler and typed into the canvas

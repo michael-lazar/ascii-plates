@@ -1408,6 +1408,11 @@ legend {
   padding: 1px 6px 1px 18px;
 }
 
+/* A menu holding the focus itself, opened by the pointer, shows no ring. */
+.menu:focus {
+  outline: none;
+}
+
 /* The highlight is the keyboard's mark here, as in a system menu. */
 .menu-item:focus-visible {
   outline: none;

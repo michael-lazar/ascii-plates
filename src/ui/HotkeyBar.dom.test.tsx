@@ -208,12 +208,27 @@ describe("HotkeyBar", () => {
     const enabled = screen
       .getAllByRole("menuitem")
       .filter((element) => !(element as HTMLButtonElement).disabled);
-    expect(enabled[0]).toHaveFocus();
+    // Opened by a click, the menu holds the focus with no item lit.
+    expect(screen.getByRole("menu")).toHaveFocus();
 
+    await user.keyboard("{ArrowDown}");
+    expect(enabled[0]).toHaveFocus();
     await user.keyboard("{ArrowUp}");
     expect(enabled.at(-1)).toHaveFocus();
     await user.keyboard("{ArrowDown}");
     expect(enabled[0]).toHaveFocus();
+  });
+
+  it("starts on the first item when the keyboard opens the menu", async () => {
+    const { user } = renderUI(<HotkeyBar />);
+    screen.getByRole("button", { name: /^Manage/ }).focus();
+
+    await user.keyboard("{Enter}");
+
+    const first = screen
+      .getAllByRole("menuitem")
+      .find((element) => !(element as HTMLButtonElement).disabled);
+    expect(first).toHaveFocus();
   });
 
   it("closes the menu on Escape or a press elsewhere", async () => {

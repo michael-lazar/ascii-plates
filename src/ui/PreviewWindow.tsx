@@ -73,7 +73,8 @@ export function PreviewWindow(): React.ReactElement {
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
   const [room, setRoom] = useState<Size>({ width: 0, height: 0 });
   const [gesture, setGesture] = useState<Gesture | null>(null);
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  // Where the menu opens, and whether the keyboard opened it, which is when an item starts lit.
+  const [menu, setMenu] = useState<{ x: number; y: number; byKeyboard: boolean } | null>(null);
 
   // Measured only while the window is open: shut, it has no use for the
   // answer, and no business making a canvas to get one.
@@ -303,7 +304,7 @@ export function PreviewWindow(): React.ReactElement {
             style={{ left: at.x, top: at.y, width: size.width, height: size.height }}
             onContextMenu={(event) => {
               event.preventDefault();
-              setMenu({ x: event.clientX, y: event.clientY });
+              setMenu({ x: event.clientX, y: event.clientY, byKeyboard: false });
             }}
           >
             <div className="panel-title preview-title">
@@ -328,7 +329,8 @@ export function PreviewWindow(): React.ReactElement {
                     return;
                   }
                   const button = event.currentTarget.getBoundingClientRect();
-                  setMenu({ x: button.left, y: button.bottom });
+                  // A click from Enter or Space has no count, and is the keyboard's.
+                  setMenu({ x: button.left, y: button.bottom, byKeyboard: event.detail === 0 });
                 }}
               >
                 {MENU_ICON}
@@ -383,6 +385,7 @@ export function PreviewWindow(): React.ReactElement {
         <PreviewMenu
           x={menu.x}
           y={menu.y}
+          byKeyboard={menu.byKeyboard}
           corner={corner}
           smooth={prefs.previewSmooth}
           onPin={(next) => {
@@ -406,6 +409,8 @@ export function PreviewWindow(): React.ReactElement {
 interface PreviewMenuProps {
   x: number;
   y: number;
+  /** Whether the keyboard opened it, so its first item starts with the focus. */
+  byKeyboard: boolean;
   corner: PreviewCorner;
   smooth: boolean;
   onPin: (corner: PreviewCorner) => void;
@@ -418,6 +423,7 @@ interface PreviewMenuProps {
 function PreviewMenu({
   x,
   y,
+  byKeyboard,
   corner,
   smooth,
   onPin,
@@ -428,7 +434,9 @@ function PreviewMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState({ left: x, top: y });
 
-  // Kept on screen, and given the focus so the keyboard can reach it.
+  // Kept on screen, and given the focus so the keyboard can reach it: on
+  // its first item when the keyboard opened it, and on the menu itself
+  // when the pointer did, so nothing is lit until something is chosen.
   useLayoutEffect(() => {
     const menu = menuRef.current;
     if (!menu) return;
@@ -436,8 +444,9 @@ function PreviewMenu({
       left: Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth)),
       top: Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight)),
     });
-    menu.querySelector<HTMLElement>("button")?.focus();
-  }, [x, y]);
+    if (byKeyboard) menu.querySelector<HTMLElement>("button")?.focus();
+    else menu.focus();
+  }, [x, y, byKeyboard]);
 
   const choose = (run: () => void) => () => {
     onClose();
@@ -450,6 +459,7 @@ function PreviewMenu({
       className="menu preview-menu"
       role="menu"
       aria-label="Preview"
+      tabIndex={-1}
       style={{ position: "fixed", ...place }}
       onKeyDown={menuArrows}
     >
