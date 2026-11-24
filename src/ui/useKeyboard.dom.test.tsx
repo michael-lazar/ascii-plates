@@ -90,6 +90,22 @@ describe("useKeyboard", () => {
       expect(layerCharAt(0, 0)).toBe("");
     });
 
+    it("types nothing while a dialog is open, wherever the focus is", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      const backdrop = document.createElement("div");
+      backdrop.className = "modal-backdrop";
+      document.body.append(backdrop);
+
+      fireEvent.keyDown(screen.getByRole("button", { name: "A button" }), { key: "A" });
+      press("z", { metaKey: true });
+
+      expect(layerCharAt(0, 0)).toBe("");
+      backdrop.remove();
+      press("A");
+      expect(layerCharAt(0, 0)).toBe("A");
+    });
+
     it("still types through the canvas's own entry field", () => {
       const { store } = setup();
       store.setCursor(0, 0);

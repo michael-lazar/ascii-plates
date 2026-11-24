@@ -53,6 +53,15 @@ export function isTextEntry(target: unknown): boolean {
   );
 }
 
+/**
+ * True while a dialog is open. A dialog holds the keyboard until it
+ * closes, so nothing behind it answers a key, whichever of its controls
+ * has the focus.
+ */
+export function dialogOpen(): boolean {
+  return typeof document !== "undefined" && document.querySelector(".modal-backdrop") !== null;
+}
+
 /** True when the target is the canvas's own entry field, which is where the canvas keeps the focus. */
 export function isCanvasEntry(target: unknown): boolean {
   const element = asElement(target);

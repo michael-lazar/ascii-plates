@@ -188,7 +188,7 @@ function problemMessage(problem: ThemeProblem, source: Source): string {
     case "unreadable":
       return source.kind === "file"
         ? `Could not read ${source.name}. Choose a theme file.`
-        : "Could not read this as a theme. Paste or choose a Windows Terminal color scheme.";
+        : "Could not read this as a theme.";
   }
 }
 
@@ -254,30 +254,46 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
     );
   } else {
     status = (
-      // biome-ignore lint/a11y/useSemanticElements: colour samples, not a set of form controls
-      <div className="import-theme-preview" role="group" aria-label="Preview">
-        <div className="import-theme-palette">
-          {read.scheme.palette.map((hex, slot) => (
-            <span
-              key={PALETTE_SLOT_NAMES[slot]}
-              className="import-theme-swatch"
-              role="img"
-              aria-label={PALETTE_SLOT_NAMES[slot]}
-              title={PALETTE_SLOT_NAMES[slot]}
-              style={{ background: hex }}
-            />
-          ))}
+      <>
+        {/* biome-ignore lint/a11y/useSemanticElements: colour samples, not a set of form controls */}
+        <div className="import-theme-preview" role="group" aria-label="Preview">
+          <div className="import-theme-palette">
+            {read.scheme.palette.map((hex, slot) => (
+              <span
+                key={PALETTE_SLOT_NAMES[slot]}
+                className="import-theme-swatch"
+                role="img"
+                aria-label={PALETTE_SLOT_NAMES[slot]}
+                title={PALETTE_SLOT_NAMES[slot]}
+                style={{ background: hex }}
+              />
+            ))}
+          </div>
+          <span
+            className="import-theme-default"
+            role="img"
+            aria-label="Default colors"
+            title="Default colors"
+            style={{ color: read.scheme.foreground, background: read.scheme.background }}
+          >
+            Aa
+          </span>
         </div>
-        <span
-          className="import-theme-default"
-          role="img"
-          aria-label="Default colors"
-          title="Default colors"
-          style={{ color: read.scheme.foreground, background: read.scheme.background }}
-        >
-          Aa
-        </span>
-      </div>
+        <div className="row">
+          <label className="row-label" htmlFor={nameId}>
+            Name
+          </label>
+          <input
+            id={nameId}
+            type="text"
+            className="grow"
+            value={name}
+            onChange={(event) => {
+              setTypedName(event.target.value);
+            }}
+          />
+        </div>
+      </>
     );
   }
 
@@ -340,7 +356,7 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
           className="import-theme-text"
           aria-label="Theme text"
           placeholder="Or paste a theme here"
-          rows={5}
+          rows={10}
           spellCheck={false}
           value={text}
           onChange={(event) => {
@@ -349,27 +365,8 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
             setRefused(null);
           }}
         />
-        {status}
-        <div className="row">
-          <label className="row-label" htmlFor={nameId}>
-            Name
-          </label>
-          <input
-            id={nameId}
-            type="text"
-            className="grow"
-            value={name}
-            disabled={!scheme}
-            onChange={(event) => {
-              setTypedName(event.target.value);
-            }}
-          />
-        </div>
-        {scheme ? (
-          <p className="muted modal-note">
-            The theme will be saved and applied to the current document.
-          </p>
-        ) : null}
+        {/* As tall as the preview and the name, so the dialog keeps its size as the text reads or not. */}
+        <div className="import-theme-status">{status}</div>
         <div className="row modal-actions">
           <button type="submit" className="grow" disabled={!scheme || name.trim() === ""}>
             Import

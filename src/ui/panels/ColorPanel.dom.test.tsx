@@ -884,9 +884,7 @@ describe("ColorPanel theme", () => {
       await choose(user, "Import Theme…");
       await paste(user, "Hello there");
 
-      expect(dialog()).toHaveTextContent(
-        "Could not read this as a theme. Paste or choose a Windows Terminal color scheme.",
-      );
+      expect(dialog()).toHaveTextContent("Could not read this as a theme.");
 
       await user.upload(
         screen.getByTestId("theme-file"),

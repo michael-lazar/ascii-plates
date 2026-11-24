@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A dialog holds the keyboard.** With a dialog open, a key pressed
+  while one of its buttons had the focus, as after Choose File in Import
+  Theme, went on to the window's handler and typed into the canvas
+  behind it. The handler skipped text fields only. It now stands down
+  while any dialog is open (`dialogOpen` in `src/ui/dom.ts`), as the
+  dialog's own comment always said it did.
 - **Terminal themes in and out.** A plate's palette is sixteen terminal
   colors and a foreground and background, which is all a terminal theme
   is, so the theme menu has _Import Theme…_ and _Export Theme…_, both in

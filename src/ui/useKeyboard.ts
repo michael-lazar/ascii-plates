@@ -29,7 +29,14 @@ import {
   typesText,
   usesNib,
 } from "@/state/types";
-import { CLICK_FOCUS_ATTR, focusCanvas, isCanvasEntry, isPressable, isTextEntry } from "@/ui/dom";
+import {
+  CLICK_FOCUS_ATTR,
+  dialogOpen,
+  focusCanvas,
+  isCanvasEntry,
+  isPressable,
+  isTextEntry,
+} from "@/ui/dom";
 
 export interface KeyboardActions {
   save: () => void;
@@ -150,7 +157,7 @@ function jumpCursor(store: EditorStore, key: string): void {
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (isTextEntry(event.target)) return;
+      if (isTextEntry(event.target) || dialogOpen()) return;
       // Pressed by the control that has the focus, as in any window.
       if ((event.key === "Enter" || event.key === " ") && isPressable(event.target)) return;
 

@@ -2931,10 +2931,26 @@ button:disabled .hotkey-key {
   white-space: nowrap;
 }
 
+/*
+ * The chrome's scrollbar, with its arrow buttons, does not fit a field
+ * this short; asking for a thin one hands it back to the system's.
+ */
 .import-theme-text {
   font-family: var(--mono-font);
   font-size: var(--ui-size-small);
-  white-space: pre;
+  scrollbar-width: thin;
+}
+
+/* Room for the preview and the name, whatever is in it. */
+.import-theme-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: calc(2 * var(--control-compact) + 1px + 8px + 4px + 23px);
+}
+
+.import-theme-status .modal-note {
+  margin: 4px 0;
 }
 
 .import-theme-preview {
