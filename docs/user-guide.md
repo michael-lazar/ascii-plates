@@ -277,9 +277,14 @@ it is used the same way, once; hover its button to read it again. A paste
 waiting to be placed and the crop frame keep their instructions up until
 they are done, since both wait on Enter or Esc.
 
-**The status bar** shows the brush: its two colors as chips and its
-character in those colors. Hover a chip for the color's name and the hex it comes
-out as, and the character for its Unicode name and code point.
+**The status bar** shows the brush: its two colors as chips, its
+character in those colors and attributes, and the attributes in words,
+such as _Bold and blink_, or a dash for none. The character blinks with
+the canvas and swaps its colors under reverse, as it would on the plate.
+The words grey out when the tool in hand is set not to write attributes,
+because _Attr_ is off in its _Affects_. Hover a chip for the color's name
+and the hex it comes out as, and the character for its Unicode name and
+code point.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so

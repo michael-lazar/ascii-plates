@@ -13,16 +13,16 @@ import {
   resolveColor,
   type Theme,
 } from "@/core/colors";
-import type { CellAttrs } from "@/core/grid";
+import { ATTR_BLINK, ATTR_REVERSE, type CellAttrs } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
-import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
+import { marqueeIsClick, PASTE_HINT, TOOLS, writableChannels } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
-import { useEditor, useStore } from "@/ui/hooks";
+import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
 
 /**
@@ -206,6 +206,22 @@ export function StatusBar({
   const charName = useCharacterName(brush.char);
   const fgName = describeColor(brush.fg, theme, "fg", plate.defaultColors);
   const bgName = describeColor(brush.bg, theme, "bg", plate.defaultColors);
+  const fgColor = resolveColor(brush.fg, theme, "fg", plate.defaultColors);
+  const bgColor = resolveColor(brush.bg, theme, "bg", plate.defaultColors);
+  /*
+   * The character as the canvas would draw it, all six attributes in. The
+   * text decorations come in through `textAttrVars`; reverse exchanges the
+   * field's two colours, and blink hides the glyph on the plate's own
+   * clock and keeps its field, as a blinking cell keeps its background.
+   */
+  const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
+  const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
+  /*
+   * Whether the tool in hand writes the brush's attributes at all. Under a
+   * tool that writes cells with Attr off in Affects, they stay on the
+   * brush but will not land, and the readout greys to say so.
+   */
+  const unwritten = writableChannels(state.tool).includes("attr") && !state.apply.attr;
   /*
    * The crop frame outranks the selection in this cell, the way a marquee
    * being dragged outranks the selection it is on its way to replacing:
@@ -285,11 +301,15 @@ export function StatusBar({
             className="status-char-field"
             style={{
               width: `${graphemeWidth(brush.char)}ch`,
-              color: resolveColor(brush.fg, theme, "fg", plate.defaultColors),
-              background: resolveColor(brush.bg, theme, "bg", plate.defaultColors),
+              color: reversed ? bgColor : fgColor,
+              background: reversed ? fgColor : bgColor,
             }}
           >
-            <span ref={glyph.ref} className="status-char" style={seatStyle(glyph.seat)}>
+            <span
+              ref={glyph.ref}
+              className="status-char"
+              style={{ ...seatStyle(glyph.seat), visibility: lit ? undefined : "hidden" }}
+            >
               {brush.char}
             </span>
           </span>
@@ -337,6 +357,25 @@ export function StatusBar({
           Grayscale
         </button>
       ) : null}
+      {/*
+       * The brush's attributes, in words. Last before the hint, because it
+       * changes width as attributes are turned on and off, and there only
+       * the hint moves for it.
+       */}
+      <div
+        className={unwritten ? "status-cell status-unwritten" : "status-cell"}
+        title={
+          styled
+            ? `Attributes: ${styled}${unwritten ? " (not written: Attr is off)" : ""}`
+            : "Attributes: none"
+        }
+      >
+        {styled ? (
+          `${styled.charAt(0).toUpperCase()}${styled.slice(1)}`
+        ) : (
+          <span className="muted">{EMPTY_READOUT}</span>
+        )}
+      </div>
       <div className="status-cell grow" title={hint}>
         {/*
          * The message is announced; the hint, which follows the pointer,

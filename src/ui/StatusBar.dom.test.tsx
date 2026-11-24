@@ -1,9 +1,10 @@
 import { act, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
-import { ATTR_BOLD, ATTR_UNDERLINE } from "@/core/grid";
+import { ATTR_BLINK, ATTR_BOLD, ATTR_REVERSE, ATTR_UNDERLINE } from "@/core/grid";
 import { plateTheme } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
+import { BLINK_HALF_MS } from "@/render/blink";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
@@ -219,6 +220,68 @@ describe("StatusBar", () => {
     expect(cell()).toHaveTextContent("–");
     expect(cell()).toHaveAttribute("title", "Current character: none");
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
+  });
+
+  it("exchanges the field's colours under reverse, as the canvas draws it", () => {
+    const { store } = renderUI(<StatusBar />);
+    const field = () =>
+      screen.getByTitle(/^Current character/).querySelector<HTMLElement>(".status-char-field");
+    const palette = plateTheme(store.getState().plate).palette;
+    store.setBrushChar("@");
+    store.setBrushColor("fg", 1);
+    store.setBrushColor("bg", 4);
+    store.setBrushAttrs(ATTR_REVERSE);
+    expect(field()).toHaveStyle({ color: palette[4], background: palette[1] });
+  });
+
+  it("blinks the character on the plate's clock, and holds it lit when blinking is off", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(0);
+      const { store } = renderUI(<StatusBar />);
+      const glyph = () =>
+        screen.getByTitle(/^Current character/).querySelector<HTMLElement>(".status-char")!;
+      store.setBrushChar("@");
+      store.setBrushAttrs(ATTR_BLINK);
+      expect(glyph().style.visibility).toBe("");
+
+      act(() => {
+        vi.advanceTimersByTime(BLINK_HALF_MS);
+      });
+      expect(glyph().style.visibility).toBe("hidden");
+
+      act(() => {
+        store.toggleBlinkAnimation();
+      });
+      expect(glyph().style.visibility).toBe("");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("names the brush's attributes, and a dash for none", () => {
+    const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle(/^Attributes/);
+    expect(cell()).toHaveTextContent("–");
+    expect(cell()).toHaveAttribute("title", "Attributes: none");
+
+    store.setBrushAttrs(ATTR_BOLD | ATTR_BLINK);
+    expect(cell()).toHaveTextContent("Bold and blink");
+    expect(cell()).toHaveAttribute("title", "Attributes: bold and blink");
+  });
+
+  it("greys the attributes when the tool in hand will not write them", () => {
+    const { store } = renderUI(<StatusBar />);
+    const cell = () => screen.getByTitle(/^Attributes/);
+    store.setTool("brush");
+    store.setBrushAttrs(ATTR_BOLD);
+    store.setApply({ attr: false });
+    expect(cell()).toHaveClass("status-unwritten");
+    expect(cell()).toHaveAttribute("title", "Attributes: bold (not written: Attr is off)");
+
+    // The dropper writes nothing, so there is nothing to grey.
+    store.setTool("dropper");
+    expect(cell()).not.toHaveClass("status-unwritten");
   });
 
   it("paints the character's field one column wide, or two for a wide character", () => {

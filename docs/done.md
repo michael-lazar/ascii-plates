@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The brush's attributes in the status bar.** The character readout
+  drew bold, italic, underline and strikethrough but not blink or
+  reverse, so two of the six never showed. It now swaps its colors under
+  reverse and blinks on the plate's clock, holding lit when blinking is
+  off. A new cell names the attributes in words, a dash for none, and
+  greys when the tool in hand has _Attr_ off. It sits last before the
+  hint, since it changes width and there only the hint moves for it.
+  Picked from five in an artifact (_Attributes in the Status Bar_,
+  https://claude.ai/artifact/LMJE8hV6zMqATJHuf6oqR2), which also tried
+  the switches' drawings, all six faint, and SGR codes.
+
 - **Attributes are a cell part of their own.** _Affects_ and _Picks_
   gain a fourth toggle, _Attr_, for all six attributes together, and _Ch_
   is now _Char_. Until now the attributes went wherever the character
