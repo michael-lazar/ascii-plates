@@ -98,8 +98,31 @@ export function replaceSpline(splines: readonly Spline[], next: Spline): Spline[
   return splines.map((s) => (s.id === next.id ? next : s));
 }
 
+/**
+ * True when the path ends on the point it began at.
+ *
+ * Nothing is stored to say so: the ring is the two end points in one
+ * place, and the edits below keep them together so a corner of it moves
+ * as one. Three points at least, or it is a line drawn there and back.
+ */
+export function isClosed(spline: Spline): boolean {
+  const { points } = spline;
+  if (points.length < 3) return false;
+  const first = points[0]!;
+  const last = points.at(-1)!;
+  return first.x === last.x && first.y === last.y;
+}
+
+/** The indices that move together with this one: both ends of a ring. */
+function joined(spline: Spline, index: number): number[] {
+  const last = spline.points.length - 1;
+  if ((index === 0 || index === last) && isClosed(spline)) return [0, last];
+  return [index];
+}
+
 export function movePoint(spline: Spline, index: number, to: Point): Spline {
-  const points = spline.points.map((p, i) => (i === index ? splinePoint(to.x, to.y) : p));
+  const moved = joined(spline, index);
+  const points = spline.points.map((p, i) => (moved.includes(i) ? splinePoint(to.x, to.y) : p));
   return { ...spline, points };
 }
 
@@ -114,11 +137,14 @@ export function insertPoint(spline: Spline, index: number, at: Point): Spline {
  *
  * Two points are a line and one is nothing, so taking a point off a pair
  * removes the guide rather than leaving a dot on the canvas that only the
- * tool that made it can see.
+ * tool that made it can see. The corner where a ring closes is both its
+ * ends, so taking it off takes both and leaves the path open.
  */
 export function removePoint(spline: Spline, index: number): Spline | null {
-  if (spline.points.length <= MIN_SPLINE_POINTS) return null;
-  return { ...spline, points: spline.points.filter((_, i) => i !== index) };
+  const removed = joined(spline, index);
+  const points = spline.points.filter((_, i) => !removed.includes(i));
+  if (points.length < MIN_SPLINE_POINTS) return null;
+  return { ...spline, points };
 }
 
 export function translateSpline(spline: Spline, dx: number, dy: number): Spline {

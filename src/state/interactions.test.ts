@@ -1890,6 +1890,27 @@ describe("the spline tool", () => {
     expect(splines[0]!.points.at(-1)).toEqual(splines[0]!.points[0]);
   });
 
+  it("drags the corner a path closed on as one point", () => {
+    const store = splined(setup());
+    for (const [cx, cy] of [
+      [1, 1],
+      [4, 2],
+      [6, 1],
+    ] as const) {
+      pointerDown(store, atCell(cx, cy));
+      pointerUp(store, atCell(cx, cy));
+    }
+    pointerDown(store, atCell(1, 1));
+
+    pointerDown(store, atCell(1, 1));
+    pointerMove(store, atCell(2, 3));
+    pointerUp(store, atCell(2, 3));
+
+    const points = store.getState().plate.splines[0]!.points;
+    expect(points[0]).toEqual({ x: 2, y: 3 });
+    expect(points.at(-1)).toEqual({ x: 2, y: 3 });
+  });
+
   it("throws away a path of one point", () => {
     const store = splined(setup());
     pointerDown(store, atCell(2, 1));

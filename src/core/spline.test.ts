@@ -4,6 +4,7 @@ import {
   createSpline,
   curveAt,
   insertPoint,
+  isClosed,
   movePoint,
   pointAt,
   removePoint,
@@ -157,6 +158,38 @@ describe("edits", () => {
     const spline = createSpline([at(1, 1), at(5, 5), at(9, 1)]);
     expect(removePoint(spline, 1)?.points).toHaveLength(2);
     expect(removePoint(createSpline([at(1, 1), at(9, 1)]), 0)).toBeNull();
+  });
+
+  it("calls a path closed when it ends on its first point", () => {
+    expect(isClosed(createSpline([at(1, 1), at(5, 5), at(9, 1), at(1, 1)]))).toBe(true);
+    expect(isClosed(createSpline([at(1, 1), at(5, 5), at(9, 1)]))).toBe(false);
+    // There and back along one line is not a ring.
+    expect(isClosed(createSpline([at(1, 1), at(1, 1)]))).toBe(false);
+  });
+
+  it("moves both ends of a closed path together, from either one", () => {
+    const ring = createSpline([at(1, 1), at(5, 5), at(9, 1), at(1, 1)]);
+    for (const index of [0, 3]) {
+      const moved = movePoint(ring, index, { x: 2, y: 0 });
+      expect(moved.points[0]).toEqual({ x: 2, y: 0 });
+      expect(moved.points[3]).toEqual({ x: 2, y: 0 });
+      expect(isClosed(moved)).toBe(true);
+    }
+  });
+
+  it("leaves the far end of an open path where it is", () => {
+    const spline = createSpline([at(1, 1), at(5, 5), at(9, 1)]);
+    expect(movePoint(spline, 0, { x: 2, y: 0 }).points[2]).toEqual({ x: 9, y: 1 });
+  });
+
+  it("takes both ends off a closed path, and leaves it open", () => {
+    const ring = createSpline([at(1, 1), at(5, 5), at(9, 5), at(9, 1), at(1, 1)]);
+    const opened = removePoint(ring, 0);
+    expect(opened?.points).toEqual([at(5, 5), at(9, 5), at(9, 1)]);
+    expect(removePoint(createSpline([at(1, 1), at(5, 5), at(9, 1), at(1, 1)]), 3)?.points).toEqual([
+      at(5, 5),
+      at(9, 1),
+    ]);
   });
 
   it("translates every point by the same amount", () => {

@@ -10,9 +10,11 @@ pending, so nothing here needs reading before picking something up.
   so is the flag on every guide, with the wrap it needed in the line, the
   hit test and the undo comparison. A press back on the first point still
   closes a path: it puts a last point exactly on the first and finishes,
-  so the ring is just points. Moving the first point afterwards opens it
-  again, since the two are separate points. Files saved with a `closed`
-  flag open, and the flag is ignored.
+  so the ring is just points. A path is taken to be closed when it ends
+  where it began, and the two ends then move together and are deleted
+  together, so the corner it closed on behaves like any other; deleting
+  it leaves the path open. Files saved with a `closed` flag open, and the
+  flag is ignored.
 
 - **The hotkey set back after the keys.** The set list and its Manage
   button lead the bar no longer: the keys come first, where the hand
