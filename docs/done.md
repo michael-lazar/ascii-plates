@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Transparent paste sees through typed spaces.** The Text tool keeps
+  a typed space as a character, so an underlined run stays unbroken, but
+  Transparent skipped only empty cells, so a sentence dragged over another
+  covered it at every space. A space with no background that draws
+  nothing (no underline, strikethrough or reverse) now counts as blank:
+  Transparent leaves what is under it, and Under writes over it.
+
 - **The brush's attributes in the status bar.** The character readout
   drew bold, italic, underline and strikethrough but not blink or
   reverse, so two of the six never showed. It now swaps its colors under

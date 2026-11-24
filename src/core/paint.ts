@@ -10,6 +10,9 @@ import type { Rect } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import {
   ATTR_NONE,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
   anchorX,
   attrsOf,
   type Cell,
@@ -510,17 +513,35 @@ export function eraseSelection(tx: Transaction, ctx: PaintContext, bounds?: Rect
  */
 export function stampLands(cell: Cell, under: Cell, mode: PasteMode): boolean {
   if (cell.char === WIDE_CONT) return false; // the anchor writes both columns
-  if (mode === "transparent" && cell.char === EMPTY && cell.bg === COLOR_INHERIT) return false;
-  if (mode === "under" && under.char !== EMPTY) return false;
+  if (mode === "transparent" && showsNothing(cell)) return false;
+  if (mode === "under" && !isBlank(under)) return false;
   return true;
+}
+
+/** The attributes that still draw something on a space. */
+const SPACE_INK = ATTR_UNDERLINE | ATTR_STRIKE | ATTR_REVERSE;
+
+/**
+ * A cell with nothing to see in it: empty, or a space the Text tool typed
+ * that draws no line and fills nothing. The space is kept as a character
+ * so an underlined run stays unbroken, but a plain one shows as a gap.
+ */
+function isBlank(cell: Cell): boolean {
+  if (cell.char === EMPTY) return true;
+  return cell.char === " " && (attrsOf(cell) & SPACE_INK) === 0;
+}
+
+/** A blank with no background either, which Transparent lets the layer show through. */
+function showsNothing(cell: Cell): boolean {
+  return isBlank(cell) && cell.bg === COLOR_INHERIT;
 }
 
 /**
  * Stamp a grid onto the layer at an offset.
  *
  * `over` writes every source cell including its blanks, so the stamp lands
- * as a solid rectangle. `transparent` skips blank source cells. `under`
- * writes only where the destination has no grapheme of its own.
+ * as a solid rectangle. `transparent` skips blank source cells, plain spaces
+ * included. `under` writes only where the destination is blank.
  */
 export function stampGrid(
   tx: Transaction,

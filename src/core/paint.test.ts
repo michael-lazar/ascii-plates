@@ -3,6 +3,7 @@ import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import {
   ATTR_BOLD,
+  ATTR_UNDERLINE,
   type Cell,
   createGrid,
   EMPTY,
@@ -594,6 +595,35 @@ describe("stampGrid", () => {
     paintLine(tx, ctx, { x: 0, y: 0 }, { x: 4, y: 0 }, INK);
     stampGrid(tx, ctx, source(), 1, 0, "transparent");
     expect(row(plate, 0)).toBe("axaza");
+  });
+
+  it("transparent mode sees through a plain typed space", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 4, y: 0 }, INK);
+    const words = createGrid(3, 1);
+    setCell(words, 0, 0, { char: "x", fg: 1, bg: COLOR_INHERIT });
+    setCell(words, 1, 0, { char: " ", fg: 1, bg: COLOR_INHERIT });
+    setCell(words, 2, 0, { char: "z", fg: 1, bg: COLOR_INHERIT });
+    stampGrid(tx, ctx, words, 1, 0, "transparent");
+    expect(row(plate, 0)).toBe("axaza");
+  });
+
+  it("transparent mode keeps a space that draws a line or a background", () => {
+    const { plate, ctx, tx } = setup(3, 1);
+    paintLine(tx, ctx, { x: 0, y: 0 }, { x: 2, y: 0 }, INK);
+    const marks = createGrid(3, 1);
+    setCell(marks, 0, 0, { char: " ", fg: 1, bg: COLOR_INHERIT, attrs: ATTR_UNDERLINE });
+    setCell(marks, 1, 0, { char: " ", fg: 1, bg: 2 });
+    setCell(marks, 2, 0, { char: " ", fg: 1, bg: COLOR_INHERIT, attrs: ATTR_BOLD });
+    stampGrid(tx, ctx, marks, 0, 0, "transparent");
+    expect(row(plate, 0)).toBe("  a");
+  });
+
+  it("under mode writes over a plain space", () => {
+    const { plate, ctx, tx } = setup(3, 1);
+    paintCell(tx, ctx, 1, 0, { char: " ", fg: 1, bg: COLOR_INHERIT });
+    stampGrid(tx, ctx, source(), 0, 0, "under");
+    expect(row(plate, 0)).toBe("x.z");
   });
 
   it("under mode only writes where the destination is empty", () => {
