@@ -142,6 +142,44 @@ describe("PreviewWindow", () => {
       expect(store.getState().prefs.previewSmooth).toBe(false);
     });
 
+    it("switches the picture to grayscale, and says so in the title", async () => {
+      const { store, user } = open();
+      menu();
+      await user.click(screen.getByRole("menuitemcheckbox", { name: "Grayscale" }));
+      expect(store.getState().prefs.previewGrayscale).toBe(true);
+      expect(store.getState().prefs.grayscale).toBe(false);
+      expect(screen.getByRole("region", { name: "Preview" })).toHaveTextContent(
+        "Preview · Grayscale",
+      );
+    });
+
+    it("flips the picture either way, and says Flipped for both", async () => {
+      const { store, user } = open();
+      menu();
+      await user.click(screen.getByRole("menuitemcheckbox", { name: "Flip Horizontal" }));
+      menu();
+      await user.click(screen.getByRole("menuitemcheckbox", { name: "Flip Vertical" }));
+      const { prefs } = store.getState();
+      expect([prefs.previewFlipH, prefs.previewFlipV]).toEqual([true, true]);
+      const title = screen.getByRole("region", { name: "Preview" });
+      expect(title).toHaveTextContent("Preview · Flipped");
+      expect(title).not.toHaveTextContent("Flipped · Flipped");
+    });
+
+    it("draws the picture mirrored", async () => {
+      const { store } = open();
+      act(() => {
+        store.togglePreviewFlip("h");
+      });
+      await nextFrame();
+      const mirrored = canvasContexts.some((context) =>
+        context.recordedCalls.some(
+          (call) => call.name === "setTransform" && call.args[0] === -1 && call.args[3] === 1,
+        ),
+      );
+      expect(mirrored).toBe(true);
+    });
+
     it("hides the window", async () => {
       const { store, user } = open();
       menu();

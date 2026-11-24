@@ -288,6 +288,9 @@ describe("commandMap", () => {
 
       run("toggleMask");
       expect(store.getState().prefs.showMask).toBe(true);
+
+      run("toggleGrayscale");
+      expect(store.getState().prefs.grayscale).toBe(true);
     });
   });
 

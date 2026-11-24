@@ -203,6 +203,34 @@ export function checkerTone(paper: string): string {
   return toHex(rgb.map((c) => c + (toward - c) * amount));
 }
 
+/** An sRGB channel, 0-255, as linear light from 0 to 1. */
+function toLinear(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+/** Linear light from 0 to 1, as an sRGB channel 0-255. */
+function fromLinear(light: number): number {
+  const c = light <= 0.0031308 ? 12.92 * light : 1.055 * light ** (1 / 2.4) - 0.055;
+  return c * 255;
+}
+
+/**
+ * The grey as light as a colour, for the grayscale view.
+ *
+ * Its relative luminance, the weighting WCAG's contrast check uses, taken
+ * on linear light and encoded again. An average of the three channels is
+ * what a quick desaturate does, and it gives pure red, green and blue one
+ * grey when green is about three times as light as red and ten times as
+ * light as blue. A plate's palette is chosen for hue, and the point of the
+ * view is to show which of its colours are the same value.
+ */
+export function grayOf(color: string): string {
+  const [r, g, b] = hexToRgb(color).map(toLinear) as [number, number, number];
+  const v = Math.round(fromLinear(0.2126 * r + 0.7152 * g + 0.0722 * b));
+  return toHex([v, v, v]);
+}
+
 /**
  * The colour the text cursor is drawn in over a given background.
  *

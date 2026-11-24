@@ -75,10 +75,11 @@ function isLibraryPref(key: string): key is LibraryPref {
  * Never saved and never read back, so every launch and every new window
  * starts them from the defaults: the panels docked in their usual order,
  * the preview and the lookup closed, the splines and the reference image
- * shown and pasting transparent. Each is a moment in a session rather
- * than a choice, and kept, it turned up later looking like a fault -- a
- * panel left floating over the canvas, a paste landing under the art, a
- * document whose reference image seemed to have gone. Where the preview
+ * shown, pasting transparent, and the canvas and the preview in colour and
+ * unflipped. Each is a moment in a session rather than a choice, and kept,
+ * it turned up later looking like a fault -- a panel left floating over
+ * the canvas, a paste landing under the art, a document whose reference
+ * image seemed to have gone, a canvas gone grey. Where the preview
  * and the lookup were put is still kept, so each opens there again.
  */
 export const SESSION_PREFS = [
@@ -87,6 +88,10 @@ export const SESSION_PREFS = [
   "showPreview",
   "showLookup",
   "lookupPosition",
+  "grayscale",
+  "previewGrayscale",
+  "previewFlipH",
+  "previewFlipV",
   "pasteMode",
   "panels",
   "panelOrder",
@@ -101,12 +106,16 @@ export function defaultPreferences(): Preferences {
     showGrid: false,
     showGuides: false,
     showMask: false,
+    grayscale: false,
     showSplines: true,
     showReference: true,
     showPreview: false,
     previewCorner: "bottom-right",
     previewWidth: DEFAULT_PREVIEW_WIDTH,
     previewSmooth: true,
+    previewGrayscale: false,
+    previewFlipH: false,
+    previewFlipV: false,
     showLookup: false,
     lookupPosition: null,
     hotkeySets: [],

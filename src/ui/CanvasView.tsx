@@ -316,6 +316,7 @@ export function CanvasView(): React.ReactElement {
       backdrop: CHROME.backdrop,
       pixelRatio: ratio,
       maskWash: prefs.showMask ? activeMask : null,
+      grayscale: prefs.grayscale,
       // Hidden means hidden under every tool, its own included -- the
       // tool turns the switch back on when it is picked up.
       reference:
@@ -346,6 +347,7 @@ export function CanvasView(): React.ReactElement {
       nibSpan: store.brushSpan(),
       pasteMode: prefs.pasteMode,
       visible: visibleRange(scene, width, height),
+      grayscale: prefs.grayscale,
     };
     /*
      * The guides, over the art and under everything a gesture is doing.

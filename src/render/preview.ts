@@ -8,8 +8,10 @@
 import type { Rect } from "@/core/border";
 import {
   COLOR_INHERIT,
+  type ColorRef,
   type DefaultColors,
   defaultHex,
+  grayOf,
   resolveColor,
   type Theme,
 } from "@/core/colors";
@@ -54,6 +56,7 @@ import {
   fillCheckerCell,
   fillDecorations,
   fillDots,
+  fillGlyph,
   isReversed,
   scaledFont,
   snapX,
@@ -114,6 +117,14 @@ export interface PreviewContext {
    * follows the window rather than the plate. Everything when absent.
    */
   visible?: { x0: number; y0: number; x1: number; y1: number };
+  /** Whether the scene under it is drawn in greys, which the cells it lays down follow. */
+  grayscale?: boolean;
+}
+
+/** A cell colour as the scene under the preview draws it. */
+function colorIn(context: PreviewContext, color: ColorRef, role: "fg" | "bg"): string {
+  const hex = resolveColor(color, context.theme, role, context.defaultColors);
+  return context.grayscale ? grayOf(hex) : hex;
 }
 
 /** What a place holds when there is nothing there at all. */
@@ -173,7 +184,7 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
     );
     return;
   }
-  const { theme, metrics, viewport } = context;
+  const { metrics, viewport } = context;
   const box = cellBox({ x, y }, metrics, viewport);
   const geom = cellGeometry(metrics, viewport, context.pixelRatio);
   const span = cellWidth(cell.char);
@@ -186,7 +197,7 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
     if (reversed) {
       const [left, width] = snapX(geom, x + dx, x + dx + 1);
       const [top, height] = snapY(geom, y, y + 1);
-      ctx.fillStyle = resolveColor(fg, theme, "fg", context.defaultColors);
+      ctx.fillStyle = colorIn(context, fg, "fg");
       ctx.fillRect(left, top, width, height);
       continue;
     }
@@ -195,28 +206,33 @@ function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: Prev
     // checker, and the preview draws that rather than the paper it stands
     // in for.
     if (bg === COLOR_INHERIT) {
-      fillCheckerCell(ctx, x + dx, y, geom, defaultHex(theme, "bg", context.defaultColors));
+      const paper = defaultHex(context.theme, "bg", context.defaultColors);
+      fillCheckerCell(ctx, x + dx, y, geom, context.grayscale ? grayOf(paper) : paper);
       continue;
     }
     // Snapped the way the renderer snaps its background runs, so
     // neighbouring cells meet without a seam between them.
     const [left, width] = snapX(geom, x + dx, x + dx + 1);
     const [top, height] = snapY(geom, y, y + 1);
-    ctx.fillStyle = resolveColor(bg, theme, "bg", context.defaultColors);
+    ctx.fillStyle = colorIn(context, bg, "bg");
     ctx.fillRect(left, top, width, height);
   }
 
   // Under reverse a background that is still transparent resolves to the
   // paper's colour, which is what the glyph is cut out in.
   const bg = cell.bg === COLOR_INHERIT ? context.under(x, y).bg : cell.bg;
-  ctx.fillStyle = reversed
-    ? resolveColor(bg, theme, "bg", context.defaultColors)
-    : resolveColor(fg, theme, "fg", context.defaultColors);
+  ctx.fillStyle = reversed ? colorIn(context, bg, "bg") : colorIn(context, fg, "fg");
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
   const style = styleOf(cell);
   const font = ctx.font;
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style);
-  ctx.fillText(cell.char, box.x + (span / 2) * box.w, box.y + metrics.baseline * viewport.zoom);
+  fillGlyph(
+    ctx,
+    cell.char,
+    box.x + (span / 2) * box.w,
+    box.y + metrics.baseline * viewport.zoom,
+    context.grayscale,
+  );
   ctx.font = font;
   fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
 }

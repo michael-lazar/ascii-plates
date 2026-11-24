@@ -38,6 +38,15 @@ export interface ThumbnailInput {
   pixelRatio: number;
   /** Smooth scaling, or nearest pixel. */
   smooth: boolean;
+  /** The picture in greys, each as light as its colour. */
+  grayscale?: boolean;
+  /**
+   * The picture mirrored, left to right and top to bottom, to see the
+   * composition fresh. As an image: the glyphs read backwards or upside
+   * down, which is what a painter's mirror does.
+   */
+  flipH?: boolean;
+  flipV?: boolean;
   /** False on the dark half of the shared blink clock. Defaults to lit. */
   blinkLit?: boolean;
   /**
@@ -109,6 +118,7 @@ export function renderThumbnail(
       showGrid: false,
       showCanvasEdge: false,
       backdrop: null,
+      grayscale: input.grayscale ?? false,
     },
     sourceWidth,
     sourceHeight,
@@ -121,5 +131,17 @@ export function renderThumbnail(
   target.clearRect(0, 0, width, height);
   target.imageSmoothingEnabled = input.smooth;
   if (input.smooth) target.imageSmoothingQuality = "high";
+  const flipH = input.flipH ?? false;
+  const flipV = input.flipV ?? false;
+  if (flipH || flipV)
+    target.setTransform(
+      flipH ? -1 : 1,
+      0,
+      0,
+      flipV ? -1 : 1,
+      flipH ? width : 0,
+      flipV ? height : 0,
+    );
   target.drawImage(source, 0, 0, width, height);
+  target.setTransform(1, 0, 0, 1, 0, 0);
 }

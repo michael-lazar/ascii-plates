@@ -15,6 +15,7 @@ import {
   cursorColor,
   type DefaultColors,
   defaultHex,
+  grayOf,
   resolveColor,
   type Theme,
 } from "@/core/colors";
@@ -120,6 +121,12 @@ export interface RenderScene {
    * wash. On screen only, and left out unless Show Mask is on.
    */
   maskWash?: Uint8Array | null;
+  /**
+   * Whether the art is drawn in greys, each as light as its colour, for
+   * checking values. Only the art: the selection, the mask's wash, the
+   * guides and the grid keep their colours, so every tool still reads.
+   */
+  grayscale?: boolean;
 }
 
 /** The reference image as the scene draws it: decoded, placed in cells, and faded. */
@@ -266,6 +273,8 @@ export interface Canvas2D {
   globalCompositeOperation: GlobalCompositeOperation;
   fillStyle: string;
   strokeStyle: string;
+  /** Optional, so a recording context in a test can leave it out. */
+  filter?: string;
   lineWidth: number;
   font: string;
   textAlign: CanvasTextAlign;
@@ -457,13 +466,47 @@ export function fillBlockGlyph(
   return true;
 }
 
+/**
+ * Every colour the art is drawn in comes through here or paperColor, which
+ * is where the grayscale view turns it grey: the paper, the checker, the
+ * backgrounds, the glyphs and their decorations, and nothing drawn after.
+ */
 function colorOf(color: ColorRef, scene: RenderScene, role: "fg" | "bg"): string {
-  return resolveColor(color, scene.theme, role, scene.defaultColors);
+  const hex = resolveColor(color, scene.theme, role, scene.defaultColors);
+  return scene.grayscale ? grayOf(hex) : hex;
 }
 
 /** What the Background's paper is painted in, whether or not it is painted. */
 function paperColor(scene: RenderScene): string {
-  return defaultHex(scene.theme, "bg", scene.defaultColors);
+  const hex = defaultHex(scene.theme, "bg", scene.defaultColors);
+  return scene.grayscale ? grayOf(hex) : hex;
+}
+
+/** A character a font may draw in colours of its own, which no fill colour reaches. */
+const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
+
+/**
+ * Draw a glyph, grey where the grayscale view is on.
+ *
+ * A colour emoji is a picture, not a shape filled with fillStyle, so a
+ * grey fill leaves it in colour. Those few are drawn through the canvas's
+ * own grayscale filter. Only those: a filter costs something on every
+ * draw it is set for, and a plate is thousands of glyphs.
+ */
+export function fillGlyph(
+  ctx: Canvas2D,
+  char: string,
+  x: number,
+  y: number,
+  grayscale: boolean | undefined,
+): void {
+  if (!grayscale || !PICTOGRAPHIC.test(char)) {
+    ctx.fillText(char, x, y);
+    return;
+  }
+  ctx.filter = "grayscale(1)";
+  ctx.fillText(char, x, y);
+  ctx.filter = "none";
 }
 
 /**
@@ -679,10 +722,12 @@ function drawGlyphs(
       }
 
       const span = cellWidth(cell.char);
-      ctx.fillText(
+      fillGlyph(
+        ctx,
         cell.char,
         geom.offsetX + (x + span / 2) * geom.width,
         geom.offsetY + y * geom.height + metrics.baseline * viewport.zoom,
+        scene.grayscale,
       );
       fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
     }

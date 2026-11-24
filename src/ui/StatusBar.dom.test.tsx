@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
 import { STYLE_BOLD, STYLE_UNDERLINE } from "@/core/grid";
@@ -55,6 +55,22 @@ describe("StatusBar", () => {
 
     store.setMessage("Cleared cached data");
     expect(status).toHaveTextContent("Cleared cached data");
+  });
+
+  it("shows Grayscale, held down, only while the canvas is gray", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    expect(screen.queryByRole("button", { name: "Grayscale" })).not.toBeInTheDocument();
+
+    act(() => {
+      store.toggleGrayscale();
+    });
+    const button = screen.getByRole("button", { name: "Grayscale" });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(button).toHaveAttribute("title", "Turn off grayscale");
+
+    await user.click(button);
+    expect(store.getState().prefs.grayscale).toBe(false);
+    expect(screen.queryByRole("button", { name: "Grayscale" })).not.toBeInTheDocument();
   });
 
   it("shows the cursor position", () => {

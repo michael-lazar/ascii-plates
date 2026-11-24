@@ -5,6 +5,7 @@ import {
   directColor,
   directFromHex,
   extendedHex,
+  grayOf,
   indexedHex,
   isDirectColor,
   isExtendedColor,
@@ -115,6 +116,25 @@ describe("resolveColor", () => {
   it("resolves the specials to the default colours", () => {
     expect(resolveColor(COLOR_DEFAULT, VGA, "fg", VGA.defaultColors)).toBe("#aaaaaa");
     expect(resolveColor(COLOR_INHERIT, VGA, "bg", VGA.defaultColors)).toBe("#000000");
+  });
+});
+
+describe("grayOf", () => {
+  it("leaves black, white and greys as they are", () => {
+    expect(grayOf("#000000")).toBe("#000000");
+    expect(grayOf("#ffffff")).toBe("#ffffff");
+    expect(grayOf("#808080")).toBe("#808080");
+  });
+
+  it("weighs the channels by how light they look", () => {
+    expect(grayOf("#00ff00") > grayOf("#ff0000")).toBe(true);
+    expect(grayOf("#ff0000") > grayOf("#0000ff")).toBe(true);
+  });
+
+  it("makes VGA's Red and Bright Black nearly the same grey", () => {
+    const red = Number.parseInt(grayOf(VGA.palette[1]!).slice(1, 3), 16);
+    const brightBlack = Number.parseInt(grayOf(VGA.palette[8]!).slice(1, 3), 16);
+    expect(Math.abs(red - brightBlack)).toBeLessThanOrEqual(3);
   });
 });
 

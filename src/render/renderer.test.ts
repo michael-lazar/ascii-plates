@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor, grayOf } from "@/core/colors";
 import {
   createGrid,
   type Grid,
@@ -34,6 +34,8 @@ interface Call {
   /** How the mark is composited, for the ones drawn as an inverse. */
   mode?: GlobalCompositeOperation;
   font?: string;
+  /** The canvas filter a glyph was drawn through, where one was set. */
+  filter?: string;
   dash?: number[];
   dashOffset?: number;
 }
@@ -50,6 +52,7 @@ class Recorder implements Canvas2D {
   font = "";
   textAlign: CanvasTextAlign = "start";
   textBaseline: CanvasTextBaseline = "alphabetic";
+  filter = "none";
 
   save(): void {}
   restore(): void {}
@@ -95,7 +98,14 @@ class Recorder implements Canvas2D {
     return { width: text.length * 6 };
   }
   fillText(text: string, x: number, y: number): void {
-    this.calls.push({ op: "fillText", args: [x, y], text, style: this.fillStyle, font: this.font });
+    this.calls.push({
+      op: "fillText",
+      args: [x, y],
+      text,
+      style: this.fillStyle,
+      font: this.font,
+      filter: this.filter,
+    });
   }
   moveTo(x: number, y: number): void {
     this.calls.push({ op: "moveTo", args: [x, y], style: this.strokeStyle });
@@ -259,6 +269,39 @@ describe("renderScene backgrounds", () => {
     const recorder = render(grid, { defaultColors: { fg: 1, bg: 4 } });
     expect(recorder.ops("fillRect")[0]!.style).toBe(THEME.palette[4]);
     expect(recorder.glyphs()[0]!.style).toBe(THEME.palette[1]);
+  });
+});
+
+describe("renderScene in grayscale", () => {
+  it("paints the paper, the backgrounds and the glyphs in greys as light as their colours", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 1, 0, { char: "a", fg: 1, bg: 2 });
+    const recorder = render(grid, { grayscale: true });
+    const fills = recorder.ops("fillRect");
+    expect(fills[0]!.style).toBe(grayOf(PAPER));
+    expect(fills[1]!.style).toBe(grayOf(THEME.palette[2]!));
+    expect(recorder.glyphs()[0]!.style).toBe(grayOf(THEME.palette[1]!));
+  });
+
+  it("leaves the mask's wash in its colour", () => {
+    const mask = Uint8Array.from([0, 1]);
+    const recorder = render(createGrid(2, 1), { maskWash: mask, grayscale: true });
+    expect(recorder.ops("fillRect").some((c) => c.style === CHROME.maskWash)).toBe(true);
+  });
+
+  it("draws an emoji through a grayscale filter, since no fill colour reaches it", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 1, bg: COLOR_INHERIT });
+    setCell(grid, 1, 0, { char: "🍎", fg: 1, bg: COLOR_INHERIT });
+    const [letter, emoji] = render(grid, { grayscale: true }).glyphs();
+    expect(letter!.filter).toBe("none");
+    expect(emoji!.filter).toBe("grayscale(1)");
+  });
+
+  it("draws an emoji in colour with grayscale off", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 0, 0, { char: "🍎", fg: 1, bg: COLOR_INHERIT });
+    expect(render(grid).glyphs()[0]!.filter).toBe("none");
   });
 });
 

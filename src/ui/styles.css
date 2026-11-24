@@ -1669,6 +1669,23 @@ legend {
   background: var(--chrome-face);
 }
 
+/*
+ * A view switch that is on, in the bar: Grayscale. Latched as the tool
+ * column's switches are -- sunken, with the checker on its face -- so it
+ * reads as a switch held down rather than as one more readout. It sets
+ * its own type back to the chrome's, which the readout buttons give up
+ * for the monospace face.
+ */
+.status-cell.status-latched,
+.status-cell.status-latched:active:not(:disabled) {
+  font-family: var(--ui-font);
+  padding: 1px 5px 0 7px;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+}
+
 /* Readouts whose content is narrower than their pin sit in the middle. */
 .status-cell.center {
   justify-content: center;
@@ -3165,6 +3182,11 @@ button:disabled .hotkey-key {
 
 .preview-window .panel-grip {
   cursor: move;
+}
+
+/* "· Grayscale", "· Flipped": quieter than the name they follow. */
+.preview-tags {
+  color: var(--text-secondary);
 }
 
 .preview-picture {

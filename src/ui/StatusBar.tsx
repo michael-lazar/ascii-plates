@@ -22,7 +22,7 @@ import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/ren
 import type { DragState, Point } from "@/state/types";
 import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
-import { useEditor } from "@/ui/hooks";
+import { useEditor, useStore } from "@/ui/hooks";
 import { describeStyle, textStyleVars } from "@/ui/textStyle";
 
 /**
@@ -191,6 +191,7 @@ export function StatusBar({
   onCanvasSize?: () => void;
 } = {}): React.ReactElement {
   const state = useEditor();
+  const store = useStore();
   const { plate, cursor, hover, selection, brush, viewport, message } = state;
   const theme = plateTheme(plate);
   const layer = activeLayer(plate);
@@ -317,6 +318,25 @@ export function StatusBar({
       <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
         {Math.round(viewport.zoom * 100)}%
       </div>
+      {/*
+       * Grayscale, while it is on: a gray canvas left on looks like a broken
+       * theme, so the bar says so. Drawn as the tool column draws a view
+       * switch that is on, latched down, and a click lets it up. Gone when
+       * it is off; the View menu turns it on.
+       */}
+      {state.prefs.grayscale ? (
+        <button
+          type="button"
+          className="status-cell status-button status-latched"
+          title="Turn off grayscale"
+          aria-pressed="true"
+          onClick={() => {
+            store.toggleGrayscale();
+          }}
+        >
+          Grayscale
+        </button>
+      ) : null}
       <div className="status-cell grow" title={hint}>
         {/*
          * The message is announced; the hint, which follows the pointer,
