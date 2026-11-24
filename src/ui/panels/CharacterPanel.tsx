@@ -26,6 +26,7 @@ import { compositePlate, type Plate } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
 import type { Coverage } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
+import { isShiftEnter } from "@/ui/dom";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { canAskRenderedFonts, fontCoverage, installedFontsKey, renderedFonts } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -730,6 +731,13 @@ export function CharacterPanel(): React.ReactElement {
                           }}
                           onDoubleClick={() => {
                             // Double-click places it without binding it to a key first.
+                            store.typeText(entry.char);
+                          }}
+                          onKeyDown={(event) => {
+                            // The double-click, from the keyboard.
+                            if (!isShiftEnter(event)) return;
+                            event.preventDefault();
+                            event.stopPropagation();
                             store.typeText(entry.char);
                           }}
                         >

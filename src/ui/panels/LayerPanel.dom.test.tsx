@@ -163,6 +163,16 @@ describe("LayerPanel", () => {
     expect(store.getState().plate.backgroundVisible).toBe(true);
   });
 
+  it("shows one layer alone on Alt+Enter, from the keyboard", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    store.addLayer();
+
+    screen.getAllByLabelText("Hide layer")[1]!.focus();
+    await user.keyboard("{Alt>}{Enter}{/Alt}");
+
+    expect(store.getState().plate.layers.map((l) => l.visible)).toEqual([false, true]);
+  });
+
   it("toggles the lock without changing the selection", async () => {
     const { store, user } = renderUI(<LayerPanel />);
     await user.click(screen.getByTitle("Add layer"));

@@ -651,6 +651,19 @@ describe("CharacterPanel", () => {
     expect(layerCharAt(1, 1)).toBe("│");
   });
 
+  it("places a character on Shift+Enter, as a double-click does", async () => {
+    const { store, user } = renderUI(<CharacterPanel />);
+    store.setCursor(1, 1);
+    await whenLoaded();
+    await user.selectOptions(screen.getByLabelText("Category"), "box");
+    const cell = await screen.findByTitle(/^Box Drawings Light Vertical U\+2502$/);
+
+    cell.focus();
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+
+    expect(layerCharAt(1, 1)).toBe("│");
+  });
+
   it("shows characters placed earlier under Recent", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
     await whenLoaded();

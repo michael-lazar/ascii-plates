@@ -290,6 +290,30 @@ describe("ColorPanel swatches", () => {
     expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 208 });
   });
 
+  it("takes Shift+Enter as the right button, from the keyboard", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+
+    swatch("ANSI 208").focus();
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+
+    expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: 208 });
+  });
+
+  it("edits a swatch or a palette slot on Alt+Down, as a double-click does", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.addSwatch(208);
+
+    swatch("ANSI 208").focus();
+    await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(colorWindow()).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    screen.getByRole("button", { name: "Foreground Red" }).focus();
+    await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(colorWindow()).toBeInTheDocument();
+  });
+
   it("deletes the focused swatch with the Delete key", async () => {
     const { store, user } = renderUI(<ColorPanel />);
     store.addSwatch(208);

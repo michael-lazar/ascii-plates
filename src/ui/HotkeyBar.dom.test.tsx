@@ -109,6 +109,18 @@ describe("HotkeyBar", () => {
     expect(hotkey("F1").getAttribute("title")).toContain("unbound");
   });
 
+  it("binds on Shift+Enter and clears on Delete, from the keyboard", async () => {
+    const { store, user } = renderUI(<HotkeyBar />);
+    store.setBrushChar("§");
+
+    hotkey("F4").focus();
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    expect(store.activeHotkeySet().bindings[3]).toBe("§");
+
+    await user.keyboard("{Delete}");
+    expect(store.activeHotkeySet().bindings[3]).toBe("");
+  });
+
   it("does nothing when an unbound key is clicked", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.setCursor(0, 0);

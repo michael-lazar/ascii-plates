@@ -180,7 +180,8 @@ drag off it and back onto it before letting go.
 **Function keys** type whatever the active hotkey set binds them to — a
 single character or a whole run. Outside the Text tool they load the
 brush with it instead, as a click in the character panel does. Shift-click a key to bind it to the
-current character, Alt-click to clear it. The list to the right of the
+current character, Alt-click to clear it; from the keyboard, Shift+Enter
+binds the focused key and Delete clears it. The list to the right of the
 keys switches sets, so a different cast of characters can sit under the
 keys for each scene. The built-in sets are always there, as the themes
 are; rebinding one puts an asterisk after its name in the list. The menu
@@ -209,7 +210,7 @@ take a skin tone are listed once, in the tone chosen beside the grid. The line u
 the selected character and the font that actually drew it. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
-with it, double-click to place it at the cursor. **Recent** holds the
+with it, double-click (or Shift+Enter) to place it at the cursor. **Recent** holds the
 characters that have actually been placed — browsing the catalog does not
 fill it — and is shown in code point order, so a palette you have learned
 the shape of does not reshuffle every time you use something from it. The
@@ -226,7 +227,7 @@ colors of their own, such as emoji, by the color picked. _Wide
 characters_, under the pad, finds characters two cells wide instead of
 one; every character with colors of its own is two cells wide, so Color
 finds wide ones only and leaves the checkbox out. The closest matches come
-first. Click one to load the brush, double-click to place it, as in the
+first. Click one to load the brush, double-click (or Shift+Enter) to place it, as in the
 picker; hover one for its name. A click also turns the picker to the
 character's category and scrolls to it there, so its neighbours are in
 reach. The first time it opens, it draws every
@@ -294,8 +295,9 @@ hides the paper and nothing else. With the Background hidden, the cells
 nothing has given a background to show as a checker in two tones of the
 paper, half a cell per square, so a glyph with no background reads as ink
 on checker and a background with no glyph reads as a flat cell. The frame
-stays, standing on the checker too. Alt-click any eye to see that layer
-alone; Alt-click again to bring the others back. Its colors are Default's,
+stays, standing on the checker too. Alt-click any eye (or press
+Alt+Enter on it) to see that layer alone; do it again to bring the
+others back. Its colors are Default's,
 set in the Colors panel.
 
 **The frame** is the border, the margin around it, and the title above it
@@ -327,8 +329,9 @@ Transparent. The two letters work whenever the Text tool is not active.
 One you pick in the Color dialog or with the dropper joins at the end and
 stays until you change it, up to 32. Here one set serves both channels:
 the left button sets the foreground and the right button the background,
-and Shift-click is the right button. Double-click a swatch to change it,
-or press Delete with it focused to remove it.
+and Shift-click (or Shift+Enter) is the right button. Double-click a
+swatch, or press Alt+Down on it, to change it, or press Delete with it
+focused to remove it.
 
 **The Color dialog** opens from a chip, the plus in Swatches, or a
 double-click on any swatch. _True Color_ picks any RGB value from a
@@ -341,7 +344,7 @@ show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a
 pair of default colors loaded into it, and choosing one sets both.
-Double-click a swatch to change that slot; the theme then gets an
+Double-click a swatch (or press Alt+Down on it) to change that slot; the theme then gets an
 asterisk after its name in the list. Changing Default marks it too. The
 menu under the three-dot button beside the list has _Reset Theme_, which puts
 the theme's colors back, and _Save as New Theme…_, which keeps the
