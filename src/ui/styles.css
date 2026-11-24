@@ -2622,8 +2622,8 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list and its Manage
- * button. The rule after it is the options bar's.
+ * The set the keys come from, after them: the list and its Manage
+ * button. The rule before it is the options bar's.
  */
 .hotkey-set {
   display: flex;

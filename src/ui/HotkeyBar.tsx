@@ -30,10 +30,11 @@ type Asking = "rename" | "new" | "duplicate" | "reset" | "delete";
 /**
  * The function-key row.
  *
- * The set leads the bar, unlabelled, and the keys follow it after a
- * rule. The list picks a set and is as wide as its longest name; the
- * button after it, three dots, opens Manage, what can be done to a set, each item
- * asking first in a dialog, as Theme does.
+ * The keys lead the bar, and the set follows them, unlabelled, after a
+ * rule, beside them rather than across the window. The list picks a set
+ * and is as wide as its longest name; the button after it, three dots,
+ * opens Manage, what can be done to a set, each item asking first in a
+ * dialog, as Theme does.
  *
  * Clicking a key types its binding. Shift-clicking binds it to the
  * current character instead, which is the fastest way to load a set
@@ -81,38 +82,6 @@ export function HotkeyBar(): React.ReactElement {
 
   return (
     <section className="hotkeybar" aria-label="Hotkeys">
-      <div className="hotkey-set">
-        <select
-          className="hotkey-set-select"
-          title={modified ? `${active.name} (modified)` : undefined}
-          aria-label="Hotkey set"
-          value={active.id}
-          onChange={(event) => {
-            store.setActiveHotkeySet(event.target.value);
-          }}
-        >
-          <optgroup label="Built-in">
-            {HOTKEY_SETS.map((set) => (
-              <option key={set.id} value={set.id}>
-                {isHotkeySetModified(set.id, prefs.hotkeyEdits) ? `${set.name}*` : set.name}
-              </option>
-            ))}
-          </optgroup>
-          {saved.length > 0 ? (
-            <optgroup label="Saved">
-              {saved.map((set) => (
-                <option key={set.id} value={set.id}>
-                  {set.name}
-                </option>
-              ))}
-            </optgroup>
-          ) : null}
-        </select>
-        {manageMenu}
-      </div>
-
-      <span className="tool-options-rule" aria-hidden="true" />
-
       <div className="hotkey-banks">
         {BANKS.map((bank) => (
           <div key={bank[0]} className="hotkey-bank">
@@ -143,6 +112,38 @@ export function HotkeyBar(): React.ReactElement {
             })}
           </div>
         ))}
+      </div>
+
+      <span className="tool-options-rule" aria-hidden="true" />
+
+      <div className="hotkey-set">
+        <select
+          className="hotkey-set-select"
+          title={modified ? `${active.name} (modified)` : undefined}
+          aria-label="Hotkey set"
+          value={active.id}
+          onChange={(event) => {
+            store.setActiveHotkeySet(event.target.value);
+          }}
+        >
+          <optgroup label="Built-in">
+            {HOTKEY_SETS.map((set) => (
+              <option key={set.id} value={set.id}>
+                {isHotkeySetModified(set.id, prefs.hotkeyEdits) ? `${set.name}*` : set.name}
+              </option>
+            ))}
+          </optgroup>
+          {saved.length > 0 ? (
+            <optgroup label="Saved">
+              {saved.map((set) => (
+                <option key={set.id} value={set.id}>
+                  {set.name}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+        </select>
+        {manageMenu}
       </div>
 
       {asking === "rename" ? (

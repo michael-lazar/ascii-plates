@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey set back after the keys.** The set list and its Manage
+  button lead the bar no longer: the keys come first, where the hand
+  looks for F1, and the set follows them after the rule, beside them
+  rather than across the window, as it did before it moved to the front.
+
 - **A grayscale view, and a flipped preview.** View ▸ Grayscale shows the
   canvas with each color replaced by the gray of the same relative
   luminance, the WCAG weighting of linear sRGB, rather than an average of
