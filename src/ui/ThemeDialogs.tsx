@@ -390,7 +390,6 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
           ref={textRef}
           className="import-theme-text"
           aria-label="Theme text"
-          placeholder="Paste a theme here"
           rows={10}
           spellCheck={false}
           value={text}
