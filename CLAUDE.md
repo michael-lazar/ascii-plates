@@ -14,7 +14,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
 - a theme browser that shows the palettes like the import theme window does.
-- We need to be able to select affect on attributes
+- We need to be able to select affect on attributes (see https://claude.ai/artifact/4VAojUTbvsg2oBXcWrpd5N: a fourth Affects toggle, St, for the whole style)
 
 ## Parked Issues
 
