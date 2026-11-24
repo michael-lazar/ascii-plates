@@ -165,11 +165,20 @@ its own minus and plus buttons, one either side; hold one to keep
 stepping, or type the number. The Pan tool's _Reset_ fits the canvas to the window
 (`Cmd+9`).
 
-- _Affects_ chooses which parts of a cell a tool changes: the character,
-  the foreground color and the background color. The painting tools share
-  one set. The Erase tool has its own, so it can clear just the background
-  and leave the character, and the Dropper's is called _Picks_, for which
-  parts it picks up. At least one part is always on.
+- _Affects_ chooses which parts of a cell a tool changes: the character
+  (_Char_), the foreground color (_Fg_), the background color (_Bg_) and
+  the attributes (_Attr_), all six of them together. The painting tools
+  share one set. The Erase tool has its own, so it can clear just the
+  background and leave the character, and the Dropper's is called
+  _Picks_, for which parts it picks up. At least one part is always on.
+  With only _Attr_ on, the brush paints its attributes over a picture
+  without changing its characters or colors, the eraser takes them off,
+  and the dropper copies them. The brush's attributes replace a cell's
+  rather than adding to them: painting blink over bold leaves blink. An
+  empty cell takes no attributes, since there is no character for them
+  to apply to, and erasing a character always takes its attributes too.
+  With _Attr_ off, the brush and the Text tool write characters and keep
+  each cell's attributes.
 - _Reach_ on the Fill tool is _Touching_, which keeps the fill to the
   cells touching the one clicked that are identical to it, or _Layer_,
   which fills every identical cell on the layer. Identical means the

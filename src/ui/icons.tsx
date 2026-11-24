@@ -791,7 +791,7 @@ export const LOOKUP_ICON: React.ReactElement = pixelIcon([
 ]);
 
 /**
- * The three parts of a cell, for the options bar's Affects and Picks.
+ * The four parts of a cell, for the options bar's Affects and Picks.
  *
  * One cell drawn three ways: the glyph alone for the character, the glyph
  * in colour on a white cell for the foreground, and a cell filled with
@@ -805,6 +805,15 @@ export const LOOKUP_ICON: React.ReactElement = pixelIcon([
  * not an `A`, and these sit on the options bar, never in the tool column.
  *
  * Picked from eight sets; the runners-up are in `icons.alternates.ts`.
+ *
+ * The attributes are the same cell in black and white, its left half in
+ * reverse video: Bg's knocked-out hash on the left and Fg's inked one on
+ * the right. Reverse is the swap of the two colours, so the drawing reads
+ * against the two buttons beside it. Against both, resolved on mass: a
+ * box split down the middle, half dark and half light, which nothing else
+ * on the bar is. It uses Fg's thin hash, not Char's heavy one, which
+ * flipping colour across the split made too busy to read (_Affects
+ * Attributes_, round two).
  */
 const CHANNEL_PIXELS: Record<Channel, Pixels> = {
   char: [
@@ -861,12 +870,31 @@ const CHANNEL_PIXELS: Record<Channel, Pixels> = {
     "..KKKKKKKKKKKK..",
     "................",
   ],
+  attr: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKWKWKWWWK..",
+    "..KKKKWKWKWWWK..",
+    "..KKWWWWKKKKWK..",
+    "..KKKKWKWKWWWK..",
+    "..KKKKWKWKWWWK..",
+    "..KKWWWWKKKKWK..",
+    "..KKKKWKWKWWWK..",
+    "..KKKKWKWKWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
 };
 
 export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
   char: pixelIcon(CHANNEL_PIXELS.char),
   fg: pixelIcon(CHANNEL_PIXELS.fg),
   bg: pixelIcon(CHANNEL_PIXELS.bg),
+  attr: pixelIcon(CHANNEL_PIXELS.attr),
 };
 
 /**

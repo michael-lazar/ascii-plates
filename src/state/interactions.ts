@@ -197,10 +197,10 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // Only the parts the bar says to pick up: matching a colour should
       // not cost the brush the character it is loaded with.
       const picks = state.pickApply;
-      if (picks.char && picked.char !== EMPTY) {
-        store.setBrushChar(picked.char);
-        store.setBrushAttrs(attrsOf(picked));
-      }
+      // An empty cell has no character and no attributes to give, so it
+      // leaves both as they were rather than clearing the brush's.
+      if (picks.char && picked.char !== EMPTY) store.setBrushChar(picked.char);
+      if (picks.attr && picked.char !== EMPTY) store.setBrushAttrs(attrsOf(picked));
       if (picks.fg) store.setBrushColor("fg", picked.fg);
       if (picks.bg) store.setBrushColor("bg", picked.bg);
       // Foreground first, so it is the one that comes first when both

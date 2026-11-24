@@ -6,6 +6,25 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Attributes are a cell part of their own.** _Affects_ and _Picks_
+  gain a fourth toggle, _Attr_, for all six attributes together, and _Ch_
+  is now _Char_. Until now the attributes went wherever the character
+  went, so there was no way to paint blink over a finished picture or to
+  take the attributes off and keep the characters. With _Attr_ alone the
+  brush writes its attributes over what is there, the eraser clears
+  them and the dropper copies them; with it off, a stroke or typing keeps
+  each cell's attributes. Painting replaces the whole set, as a colour is
+  replaced, so blink over bold leaves blink; the attribute switches are
+  still the way to add one to a selection and keep the rest. On by
+  default in all three sets, so nothing changes until it is turned off.
+  Erasing the character still takes its attributes, and an empty cell
+  still holds none, because the grid drops an attribute with no
+  character. The icon is the cell split in half, one side in reverse
+  video, picked over two rounds in _Affects Attributes_
+  (https://claude.ai/artifact/4VAojUTbvsg2oBXcWrpd5N). Before it,
+  styles were renamed attributes throughout, the terminal's word for
+  them: the code, the guides, and the saved file's field.
+
 - **A shorter bar for Box and Ellipse.** Outline and Fill are words
   alone; their empty and filled boxes went to `icons.alternates.ts`. The
   two shapes lost the Nib shapes and each draws with the nib that

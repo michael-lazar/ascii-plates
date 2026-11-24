@@ -236,23 +236,23 @@ export interface PickerRequest {
   id: number;
 }
 
-/** The three parts of a cell, named the way the controls for them are. */
-export type Channel = "char" | "fg" | "bg";
+/** The four parts of a cell, named the way the controls for them are. */
+export type Channel = "char" | "fg" | "bg" | "attr";
 
 /**
- * Which of the three a tool will actually consult the apply flags for.
+ * Which of the four a tool will actually consult the apply flags for.
  *
  * The flags are not uniform and never were, so the controls for them
- * should not be either. `brushCell` composes a cell out of all three, and
+ * should not be either. `brushCell` composes a cell out of all four, and
  * the brush, the line, the two shapes and the fill all paint through it.
  * Type writes whatever the keyboard sent, so its character is not a choice
- * -- only the two colours are. Erase clears a cell outright and never
- * looks, and nothing else writes a cell at all.
+ * -- only the two colours and the attributes are. Erase clears a cell
+ * outright and never looks, and nothing else writes a cell at all.
  */
 export function writableChannels(tool: ToolId): readonly Channel[] {
-  if (tool === "type") return ["fg", "bg"];
-  if (tool === "brush" || tool === "line" || tool === "fill") return ["char", "fg", "bg"];
-  return shapeFor(tool) !== null ? ["char", "fg", "bg"] : [];
+  if (tool === "type") return ["fg", "bg", "attr"];
+  if (tool === "brush" || tool === "line" || tool === "fill") return ["char", "fg", "bg", "attr"];
+  return shapeFor(tool) !== null ? ["char", "fg", "bg", "attr"] : [];
 }
 
 /**
@@ -354,6 +354,8 @@ export interface ApplyFlags {
   char: boolean;
   fg: boolean;
   bg: boolean;
+  /** All six attributes together, as one part. */
+  attr: boolean;
 }
 
 export interface Brush {

@@ -146,7 +146,9 @@ describe("eraseCellParts", () => {
   it("clears only the background, and keeps the character and its color", () => {
     const { plate, ctx, tx } = setup();
     paintCell(tx, ctx, 0, 0, BOLD_INK);
-    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: true })).toBe(true);
+    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: true, attr: false })).toBe(
+      true,
+    );
     expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({
       char: "a",
       fg: 1,
@@ -155,23 +157,34 @@ describe("eraseCellParts", () => {
     });
   });
 
-  it("takes the style with the character, and leaves the colors", () => {
+  it("takes the attributes with the character, and leaves the colors", () => {
     const { plate, ctx, tx } = setup();
     paintCell(tx, ctx, 0, 0, BOLD_INK);
-    eraseCellParts(tx, ctx, 0, 0, { char: true, fg: false, bg: false });
+    eraseCellParts(tx, ctx, 0, 0, { char: true, fg: false, bg: false, attr: false });
     expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({ char: EMPTY, fg: 1, bg: 2 });
+  });
+
+  it("clears the attributes alone, and keeps the character and its colors", () => {
+    const { plate, ctx, tx } = setup();
+    paintCell(tx, ctx, 0, 0, BOLD_INK);
+    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: false, attr: true })).toBe(
+      true,
+    );
+    expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({ char: "a", fg: 1, bg: 2 });
   });
 
   it("reports nothing erased when the parts asked for are already clear", () => {
     const { ctx, tx } = setup();
     paintCell(tx, ctx, 0, 0, { char: "a", fg: 1, bg: COLOR_INHERIT });
-    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: true })).toBe(false);
+    expect(eraseCellParts(tx, ctx, 0, 0, { char: false, fg: false, bg: true, attr: false })).toBe(
+      false,
+    );
   });
 
   it("recolors a wide grapheme whole, from either half", () => {
     const { plate, ctx, tx } = setup();
     setCell(activeLayer(plate).grid, 1, 0, { char: "漢", fg: 1, bg: 2 });
-    eraseCellParts(tx, ctx, 2, 0, { char: false, fg: true, bg: false });
+    eraseCellParts(tx, ctx, 2, 0, { char: false, fg: true, bg: false, attr: false });
     expect(row(plate, 0)).toBe(".漢>...");
     expect(getCell(activeLayer(plate).grid, 1, 0).fg).toBe(COLOR_INHERIT);
   });
@@ -179,7 +192,7 @@ describe("eraseCellParts", () => {
   it("is a whole erase when every part is asked for", () => {
     const { plate, ctx, tx } = setup();
     paintCell(tx, ctx, 0, 0, BOLD_INK);
-    eraseCellParts(tx, ctx, 0, 0, { char: true, fg: true, bg: true });
+    eraseCellParts(tx, ctx, 0, 0, { char: true, fg: true, bg: true, attr: false });
     expect(getCell(activeLayer(plate).grid, 0, 0)).toEqual({
       char: EMPTY,
       fg: COLOR_INHERIT,

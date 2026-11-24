@@ -238,6 +238,7 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Four-way cross        | Pan                                    |
 | Letterform, shadowed  | Bold, Italic, Underline, Strikethrough |
 | Cell, shadowed        | Blink, Reverse                         |
+| Cell, split in half   | Attr                                   |
 
 ## The set
 
@@ -298,20 +299,35 @@ size, with a two-pixel R.
 
 ### The cell parts
 
-The options bar's _Affects_ and _Picks_ toggles draw the three parts of a
-cell as one cell three ways: a bare `#` for the character, a white cell
-with a blue `#` for the foreground, and a blue cell with the `#` knocked
-out in white for the background. Kept apart from one another on mass, a
-bare glyph against an outlined box against a solid one, so the three
-hold up in greyscale and not only by their blue. They are not mistaken for
+The options bar's _Affects_ and _Picks_ toggles draw the four parts of a
+cell as one cell four ways: a bare `#` for the character, a white cell
+with a blue `#` for the foreground, a blue cell with the `#` knocked out
+in white for the background, and for the attributes the same cell in
+black and white, split down the middle: its left half in reverse video,
+a white `#` on ink, and its right half an ink `#` on white. Kept apart
+from one another on mass, a bare glyph against an outlined box against a
+solid one against a half-and-half one, so the four hold up in greyscale
+and not only by their blue. They are not mistaken for
 Box, which also spends blue: they live on the options bar, never in the
 tool column, and Box is a ring of cells with nothing inside it.
 
 The glyph is a hash because the letterform is spent on Type and the attribute
 switches, and a hash is as much the stuff of ASCII art as any letter.
 
-Each toggle is named beside its drawing, _Char_, _Fg_ and _Bg_, as every
-choice on the options bar is: the drawings alone had to be learned.
+Each toggle is named beside its drawing, _Char_, _Fg_, _Bg_ and _Attr_,
+as every choice on the options bar is: the drawings alone had to be
+learned.
+
+The attributes toggle was picked over two rounds in an artifact
+(_Affects Attributes_). Reverse video is the swap of the foreground and
+the background, so the split cell reads against the two buttons beside
+it: Bg's cell on the left, Fg's on the right, both in black and white.
+It casts none of the attribute switches' grey shadow, because on the
+options bar its family is the cell parts, and they cast none. Its first
+draft used Char's heavy hash, which flipping from white to black across
+the split made too busy to read; Fg's thin hash fixed it. The runner-up
+was Char's hash slanted like Italic and standing on Underline's rule,
+which belongs to the switches rather than the cell parts.
 
 They were picked from eight sets. The word processor's idiom (a colored
 bar under the glyph for the foreground, a highlight block behind it for

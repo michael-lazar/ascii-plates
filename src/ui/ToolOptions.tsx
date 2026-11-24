@@ -338,16 +338,22 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   },
 };
 
-const CHANNEL_NAMES: Record<Channel, string> = { char: "Ch", fg: "Fg", bg: "Bg" };
+const CHANNEL_NAMES: Record<Channel, string> = {
+  char: "Char",
+  fg: "Fg",
+  bg: "Bg",
+  attr: "Attr",
+};
 
 /** What each part of a cell is called in a sentence, for the tooltips. */
 const CHANNEL_NOUNS: Record<Channel, string> = {
   char: "the character",
   fg: "the foreground color",
   bg: "the background color",
+  attr: "the attributes",
 };
 
-const ALL_CHANNELS: readonly Channel[] = ["char", "fg", "bg"];
+const ALL_CHANNELS: readonly Channel[] = ["char", "fg", "bg", "attr"];
 
 /**
  * The cell parts a tool works on, which set of flags holds them, and

@@ -188,7 +188,7 @@ function armedCrop(tool: ToolId, plate: Plate): Rect | null {
  */
 function keepOnePart(flags: ApplyFlags, patch: Partial<ApplyFlags>): ApplyFlags | null {
   const next = { ...flags, ...patch };
-  return next.char || next.fg || next.bg ? next : null;
+  return next.char || next.fg || next.bg || next.attr ? next : null;
 }
 
 /** The plate with a generic font named as `family`; any other font is kept. */
@@ -232,9 +232,9 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT, attrs: ATTR_NONE },
     shapeStyle: "outline",
     nib: SINGLE_CELL,
-    apply: { char: true, fg: true, bg: true },
-    eraseApply: { char: true, fg: true, bg: true },
-    pickApply: { char: true, fg: true, bg: true },
+    apply: { char: true, fg: true, bg: true, attr: true },
+    eraseApply: { char: true, fg: true, bg: true, attr: true },
+    pickApply: { char: true, fg: true, bg: true, attr: true },
     fillContiguous: DEFAULT_FILL.contiguous,
     selection: null,
     floating: null,
@@ -363,9 +363,11 @@ export class EditorStore {
   /**
    * Compose the cell a paint writes, honouring the apply flags.
    *
-   * The style goes wherever the character goes: a stroke that writes the
-   * character writes it in the brush's style, and one that only recolours
-   * leaves each cell's style as it found it.
+   * The attributes are a part of their own, so a stroke can write them
+   * over a picture and leave its characters alone, or write characters
+   * and keep the attributes each cell had. Attributes landing on an empty
+   * cell are dropped by the grid, since there is nothing for them to
+   * apply to.
    */
   brushCell(existing: Cell): Cell {
     const { brush, apply } = this.state;
@@ -373,7 +375,7 @@ export class EditorStore {
       char: apply.char ? brush.char : existing.char,
       fg: apply.fg ? brush.fg : existing.fg,
       bg: apply.bg ? brush.bg : existing.bg,
-      attrs: apply.char ? brush.attrs : attrsOf(existing),
+      attrs: apply.attr ? brush.attrs : attrsOf(existing),
     };
   }
 
@@ -935,7 +937,7 @@ export class EditorStore {
           char: g,
           fg: this.state.apply.fg ? this.state.brush.fg : existing.fg,
           bg: this.state.apply.bg ? this.state.brush.bg : existing.bg,
-          attrs: this.state.brush.attrs,
+          attrs: this.state.apply.attr ? this.state.brush.attrs : attrsOf(existing),
         })
       ) {
         written.push(g);

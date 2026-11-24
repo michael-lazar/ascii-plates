@@ -744,7 +744,7 @@ describe("dropper tool", () => {
     expect(store.getState().brush).toEqual({ char: "z", fg: 6, bg: 7, attrs: 0 });
   });
 
-  it("picks up the cell's style, plain included", () => {
+  it("picks up the cell's attributes, plain included", () => {
     const store = setup();
     const grid = activeLayer(store.getState().plate).grid;
     setCell(grid, 2, 1, { char: "z", fg: 6, bg: 7, attrs: ATTR_ITALIC });
@@ -755,6 +755,21 @@ describe("dropper tool", () => {
 
     pointerDown(store, at(3, 1));
     expect(store.getState().brush.attrs).toBe(0);
+  });
+
+  it("picks up the attributes alone, keeping the brush's character", () => {
+    const store = setup();
+    setCell(activeLayer(store.getState().plate).grid, 2, 1, {
+      char: "z",
+      fg: 6,
+      bg: 7,
+      attrs: ATTR_ITALIC,
+    });
+    store.setTool("dropper");
+    store.setPickApply({ char: false, fg: false, bg: false });
+    const before = store.getState().brush;
+    pointerDown(store, at(2, 1));
+    expect(store.getState().brush).toEqual({ ...before, attrs: ATTR_ITALIC });
   });
 
   it("picks up colors from an empty cell without clearing the character", () => {

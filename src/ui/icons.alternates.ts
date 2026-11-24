@@ -23,7 +23,7 @@ type Pixels = readonly string[];
  * that shipped, which pass greyscale on mass where these lean on red and
  * yellow -- two hues the tool column has other uses for.
  */
-export const WORD_PROCESSOR_CHANNEL_PIXELS: Record<Channel, Pixels> = {
+export const WORD_PROCESSOR_CHANNEL_PIXELS: Record<Exclude<Channel, "attr">, Pixels> = {
   char: [
     "................",
     "................",

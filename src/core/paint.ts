@@ -35,7 +35,7 @@ export const ERASED: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT 
 export type PasteMode = "over" | "transparent" | "under";
 
 /**
- * Which of a cell's three parts an operation touches.
+ * Which of a cell's four parts an operation touches.
  *
  * The same shape as the editor's apply flags, declared here so the paint
  * layer does not reach up into the state for it.
@@ -44,6 +44,7 @@ export interface CellParts {
   char: boolean;
   fg: boolean;
   bg: boolean;
+  attr: boolean;
 }
 
 export interface FillOptions {
@@ -113,10 +114,12 @@ export function eraseCell(tx: Transaction, ctx: PaintContext, x: number, y: numb
 /**
  * Erase some of a cell's parts and keep the rest.
  *
- * The character goes with its style, because a style is how a character
- * is written and means nothing without one; a colour goes back to
- * inherit, which is what an erased cell holds. All three at once is a
- * whole erase, and takes the same path one always has.
+ * A colour goes back to inherit, which is what an erased cell holds, and
+ * the attributes go back to none. Erasing the character takes the
+ * attributes with it whatever the flag says, because an attribute is how
+ * a character is written and means nothing without one. So the
+ * character and both colours are a whole erase, and take the same path
+ * one always has.
  */
 export function eraseCellParts(
   tx: Transaction,
@@ -136,7 +139,7 @@ export function eraseCellParts(
     char: parts.char ? EMPTY : current.char,
     fg: parts.fg ? COLOR_INHERIT : current.fg,
     bg: parts.bg ? COLOR_INHERIT : current.bg,
-    attrs: parts.char ? ATTR_NONE : attrsOf(current),
+    attrs: parts.char || parts.attr ? ATTR_NONE : attrsOf(current),
   };
   if (sameCell(current, next)) return false;
   return tx.setCell(ctx.layerId, ax, y, next);

@@ -326,15 +326,35 @@ describe("styles", () => {
     expect(cellAt(store, 2, 0).attrs).toBe(ATTR_UNDERLINE);
   });
 
-  it("writes the style with the character, and leaves it on a recolour", () => {
+  it("writes the attributes as a part of their own", () => {
     const store = setup();
     store.toggleAttr(attrDef("bold"));
-    expect(store.brushCell(cellAt(store, 0, 0)).attrs).toBe(ATTR_BOLD);
-
-    store.setBrushAttrs(0);
-    store.setApply({ char: false });
     const existing = { char: "q", fg: 1, bg: 2, attrs: ATTR_ITALIC };
-    expect(store.brushCell(existing).attrs).toBe(ATTR_ITALIC);
+    expect(store.brushCell(existing).attrs).toBe(ATTR_BOLD);
+
+    // Off, a stroke keeps each cell's attributes, characters or not.
+    store.setApply({ attr: false });
+    const { brush } = store.getState();
+    expect(store.brushCell(existing)).toEqual({ ...brush, attrs: ATTR_ITALIC });
+
+    // On alone, it writes the whole set over the picture: bold replaces
+    // italic rather than joining it, and the character stays.
+    store.setApply({ attr: true, char: false, fg: false, bg: false });
+    expect(store.brushCell(existing)).toEqual({ ...existing, attrs: ATTR_BOLD });
+  });
+
+  it("types in the brush's attributes, or keeps the cell's", () => {
+    const store = setup();
+    store.toggleAttr(attrDef("bold"));
+    store.typeText("a");
+    expect(cellAt(store, 0, 0).attrs).toBe(ATTR_BOLD);
+
+    store.setApply({ attr: false });
+    store.toggleAttr(attrDef("bold"));
+    store.toggleAttr(attrDef("italic"));
+    store.setCursor(0, 0);
+    store.typeText("b");
+    expect(cellAt(store, 0, 0)).toMatchObject({ char: "b", attrs: ATTR_BOLD });
   });
 
   it("changes only the brush when nothing is selected", () => {
@@ -1126,23 +1146,23 @@ describe("cell parts", () => {
   it("keeps each tool's parts apart", () => {
     const store = setup();
     store.setApply({ char: false });
-    expect(store.getState().eraseApply).toEqual({ char: true, fg: true, bg: true });
-    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true });
+    expect(store.getState().eraseApply).toEqual({ char: true, fg: true, bg: true, attr: true });
+    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true, attr: true });
 
     store.setEraseApply({ fg: false });
-    store.setPickApply({ bg: false });
-    expect(store.getState().apply).toEqual({ char: false, fg: true, bg: true });
-    expect(store.getState().eraseApply).toEqual({ char: true, fg: false, bg: true });
-    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: false });
+    store.setPickApply({ attr: false });
+    expect(store.getState().apply).toEqual({ char: false, fg: true, bg: true, attr: true });
+    expect(store.getState().eraseApply).toEqual({ char: true, fg: false, bg: true, attr: true });
+    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true, attr: false });
   });
 
   it("refuses to turn the last part off, in every set", () => {
     const store = setup();
-    store.setEraseApply({ char: false, fg: false });
-    store.setEraseApply({ bg: false });
-    expect(store.getState().eraseApply).toEqual({ char: false, fg: false, bg: true });
-    store.setPickApply({ char: false, fg: false, bg: false });
-    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true });
+    store.setEraseApply({ char: false, fg: false, bg: false });
+    store.setEraseApply({ attr: false });
+    expect(store.getState().eraseApply).toEqual({ char: false, fg: false, bg: false, attr: true });
+    store.setPickApply({ char: false, fg: false, bg: false, attr: false });
+    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true, attr: true });
   });
 });
 
