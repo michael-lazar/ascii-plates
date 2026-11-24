@@ -13,8 +13,9 @@ is in [CLAUDE.md](../CLAUDE.md).
 
 - [development.md](development.md) -- where the code lives, the three
   layers of tests and when to run each, and packaging and signing.
-- [roadmap.md](roadmap.md) -- what is missing, what is deliberately out of
-  scope, and the rough edges in what exists. Longer-range than the TODO.
+- [roadmap.md](roadmap.md) -- abandoned. An early list of what was
+  missing; what is still wanted moved to CLAUDE.md. Its section on what
+  is deliberately out of scope, and why, still stands.
 - [done.md](done.md) -- what has been finished, newest first, and why it
   was done that way. Search it before changing a behavior that looks odd:
   the reason is usually here.

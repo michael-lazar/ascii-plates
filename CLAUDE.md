@@ -14,6 +14,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb)
 - Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey)
+- Signing and notarization. The packaging is configured for it and falls back to ad-hoc; a Developer ID certificate and an app-specific password turn on a distributable build. Without them a downloaded DMG is blocked by Gatekeeper.
+- An accessibility audit. The canvas is reachable and typable and the controls are labelled, but the panels' focus order has not been checked and not every control can be reached from the keyboard.
 
 ## Parked Issues
 
