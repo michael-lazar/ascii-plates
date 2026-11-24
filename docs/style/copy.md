@@ -137,6 +137,9 @@ way: those go in a hint, as a paste's do (`PASTE_HINT`).
 - A confirmation names the thing in curly quotes and says what will
   happen: _Delete the theme “Seaside”? This document will be reverted to
   the default theme._
+- Text beside a button that carries on from its label starts lowercase
+  and has no final period, so the two read as one line: _Choose File…_
+  _or paste a Windows Terminal color scheme below_.
 - The desktop app's native alerts keep the platform's own wording, such as
   macOS's unsaved-changes alert (_Do you want to save the changes you
   made to…_, _Don't Save_). People read those at a glance.

@@ -369,7 +369,7 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
           <span className="import-theme-file muted">
             {source.kind === "file"
               ? source.name
-              : "Or paste a Windows Terminal color scheme below."}
+              : "or paste a Windows Terminal color scheme below"}
           </span>
           <input
             ref={fileInput}
@@ -390,7 +390,7 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
           ref={textRef}
           className="import-theme-text"
           aria-label="Theme text"
-          placeholder="Or paste a theme here"
+          placeholder="Paste a theme here"
           rows={10}
           spellCheck={false}
           value={text}

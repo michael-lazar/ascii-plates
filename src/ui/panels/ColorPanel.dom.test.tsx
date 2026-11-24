@@ -811,7 +811,7 @@ describe("ColorPanel theme", () => {
       expect(JSON.parse(text.value)).toMatchObject({ name: "VGA", brightBlue: vga.palette[12] });
       expect(text).toHaveFocus();
       expect([text.selectionStart, text.selectionEnd]).toEqual([0, text.value.length]);
-      expect(dialog()).toHaveTextContent("Or paste a Windows Terminal color scheme below.");
+      expect(dialog()).toHaveTextContent("or paste a Windows Terminal color scheme below");
       expect(within(dialog()).getByRole("group", { name: "Preview" })).toBeInTheDocument();
       expect(importButton()).toBeDisabled();
     });
