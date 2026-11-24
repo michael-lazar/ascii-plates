@@ -49,7 +49,6 @@ import {
   type Stroke,
 } from "@/render/glyphTemplates";
 import { PANEL_IDS } from "@/state/types";
-import { isShiftEnter } from "@/ui/dom";
 import { installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON } from "@/ui/icons";
@@ -485,13 +484,6 @@ function LookupWindow(): React.ReactElement {
                 store.revealInPicker(glyph.char);
               }}
               onDoubleClick={() => {
-                store.typeText(glyph.char);
-              }}
-              onKeyDown={(event) => {
-                // The double-click, from the keyboard.
-                if (!isShiftEnter(event)) return;
-                event.preventDefault();
-                event.stopPropagation();
                 store.typeText(glyph.char);
               }}
             >

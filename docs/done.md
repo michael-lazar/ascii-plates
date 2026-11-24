@@ -43,19 +43,6 @@ pending, so nothing here needs reading before picking something up.
   the grid itself takes the stop and hands it on. A row's headings come
   into view with it on the way up. The toolbar's 25 stops were left as
   they are.
-- **Every double-click and modifier-click has a key.** Editing a swatch
-  or a palette slot was a double-click, binding a function key a
-  Shift-click and clearing it an Alt-click, showing one layer alone an
-  Alt-click on its eye, taking a swatch as the background a Shift-click,
-  and placing a character a double-click. Each now has a key on the
-  focused control: Alt+Down edits a colour, as it already opened Default's
-  menu; Shift+Enter is a Shift-click (a hotkey binds, a swatch goes to the
-  background, a character is placed); Delete clears a hotkey, as it
-  removes a swatch; Alt+Enter on an eye shows that layer alone. Each is
-  handled by name rather than through the click Enter raises, because
-  Chromium carries Shift into that click but raises none at all for
-  Alt+Enter, and other browsers differ again. Delete on a swatch no longer
-  also reaches the window, where it cleared the selection.
 - **Layers are chosen and renamed from the keyboard.** A row became the
   active layer on a press of the pointer, and the name was a button that
   did nothing until double-clicked, so from the keyboard the active layer

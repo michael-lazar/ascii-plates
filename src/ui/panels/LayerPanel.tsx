@@ -51,14 +51,6 @@ function EyeButton({
         if (event.altKey) store.soloLayer(id);
         else store.setLayerVisible(id, !visible);
       }}
-      // Alt-click from the keyboard. A browser may not raise a click for
-      // Enter with Alt held, so it is asked for here.
-      onKeyDown={(event) => {
-        if (!event.altKey || event.key !== "Enter") return;
-        event.preventDefault();
-        event.stopPropagation();
-        store.soloLayer(id);
-      }}
     >
       {visible ? EYE_OPEN_ICON : EYE_SHUT_ICON}
     </button>

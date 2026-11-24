@@ -21,7 +21,7 @@ import {
 } from "@/core/themes";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
-import { CLICK_FOCUS_ATTR, isEditKey, isShiftEnter } from "@/ui/dom";
+import { CLICK_FOCUS_ATTR } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { ManageMenu } from "@/ui/ManageMenu";
@@ -124,18 +124,12 @@ export function ColorPanel(): React.ReactElement {
           className="swatch"
           aria-pressed={brush[role] === slot}
           aria-label={`${ROLE_NAME[role]} ${name}`}
-          title={`${name} (double-click or Alt+Down to edit)`}
+          title={`${name} (double-click to edit)`}
           style={{ background: plate.palette[slot] }}
           onClick={() => {
             store.setBrushColor(role, slot);
           }}
           onDoubleClick={() => {
-            setPicking({ kind: "slot", slot });
-          }}
-          onKeyDown={(event) => {
-            if (!isEditKey(event)) return;
-            event.preventDefault();
-            event.stopPropagation();
             setPicking({ kind: "slot", slot });
           }}
         />
@@ -172,9 +166,8 @@ export function ColorPanel(): React.ReactElement {
           // There is no double-click from the keyboard; Alt+Down opens a
           // menu here as it opens a select.
           onKeyDown={(event) => {
-            if (!isEditKey(event)) return;
+            if (!event.altKey || event.key !== "ArrowDown") return;
             event.preventDefault();
-            event.stopPropagation();
             setChanging(role);
           }}
         >
@@ -376,7 +369,7 @@ export function ColorPanel(): React.ReactElement {
                 {...swatchGroup.item(i)}
                 className={`swatch${marks(color)}`}
                 aria-label={`${name}${held(color)}`}
-                title={`${name} (double-click or Alt+Down to edit)`}
+                title={`${name} (double-click to edit)`}
                 style={{ background: extendedHex(color) ?? undefined }}
                 onClick={(event) => {
                   store.setBrushColor(roleOf(event), color);
@@ -389,19 +382,6 @@ export function ColorPanel(): React.ReactElement {
                   setPicking({ kind: "swatch", index: i });
                 }}
                 onKeyDown={(event) => {
-                  if (isEditKey(event)) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setPicking({ kind: "swatch", index: i });
-                    return;
-                  }
-                  // The right button, from the keyboard.
-                  if (isShiftEnter(event)) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    store.setBrushColor("bg", color);
-                    return;
-                  }
                   if (event.key !== "Delete" && event.key !== "Backspace") return;
                   event.preventDefault();
                   // Not the window's handler too, which would clear cells.

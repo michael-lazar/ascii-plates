@@ -99,23 +99,6 @@ export function focusCanvas(): void {
   document.querySelector<HTMLElement>(`[${CANVAS_ENTRY_ATTR}]`)?.focus({ preventScroll: true });
 }
 
-/**
- * True when a key asks to edit the focused control rather than press it:
- * Alt+Down, the key that opens a select, and what a double-click does.
- */
-export function isEditKey(event: { key: string; altKey: boolean }): boolean {
-  return event.altKey && event.key === "ArrowDown";
-}
-
-/**
- * True for Shift+Enter, which presses a control as a Shift-click does.
- * Asked for by name, because whether a click raised by Enter carries
- * Shift varies with the browser.
- */
-export function isShiftEnter(event: { key: string; shiftKey: boolean }): boolean {
-  return event.shiftKey && event.key === "Enter";
-}
-
 /** True when focus is currently in a text field. */
 export function focusInTextEntry(): boolean {
   if (typeof document === "undefined") return false;

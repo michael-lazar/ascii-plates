@@ -8,7 +8,6 @@ import {
   isBuiltInHotkeySet,
   isHotkeySetModified,
 } from "@/core/hotkeys";
-import { isShiftEnter } from "@/ui/dom";
 import {
   DeleteHotkeySetDialog,
   HotkeySetNameDialog,
@@ -135,16 +134,6 @@ export function HotkeyBar(): React.ReactElement {
                     if (event.shiftKey) store.bindHotkey(index, brush.char);
                     else if (event.altKey) store.bindHotkey(index, "");
                     else store.pressHotkey(index);
-                  }}
-                  // Shift-click and Alt-click from the keyboard: Shift+Enter
-                  // binds, and Delete clears, as it removes a swatch.
-                  onKeyDown={(event) => {
-                    const clear = event.key === "Delete" || event.key === "Backspace";
-                    if (!clear && !isShiftEnter(event)) return;
-                    event.preventDefault();
-                    // Not the window's handler, where Delete clears cells.
-                    event.stopPropagation();
-                    store.bindHotkey(index, clear ? "" : brush.char);
                   }}
                 >
                   <span className="hotkey-glyph">{bindingLabel(binding, 2)}</span>
