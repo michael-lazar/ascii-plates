@@ -2909,6 +2909,63 @@ button:disabled .hotkey-key {
   line-height: 1.35;
 }
 
+/*
+ * Import Theme: room for a pasted theme's lines, and the colours read
+ * from it as the panel lays the sixteen out, with the default colours as
+ * text on paper beside them.
+ */
+.modal-import-theme {
+  width: min(360px, calc(100vw - 48px));
+}
+
+.import-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.import-theme-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-theme-text {
+  font-family: var(--mono-font);
+  font-size: var(--ui-size-small);
+  white-space: pre;
+}
+
+.import-theme-preview {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.import-theme-palette {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1px;
+}
+
+.import-theme-swatch {
+  height: var(--control-compact);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+}
+
+.import-theme-default {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(2 * var(--control-compact) + 1px);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  font: var(--ui-size-display) var(--mono-font);
+}
+
 .modal-actions {
   margin-top: 6px;
 }

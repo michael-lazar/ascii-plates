@@ -1,10 +1,18 @@
 /**
  * The questions the Theme menu asks: what to call a new theme, what to
  * rename a saved one to, and whether a saved one is really to go. As the
- * hotkey set's dialogs, so the two lists are looked after alike.
+ * hotkey set's dialogs, so the two lists are looked after alike. And the
+ * one that brings a theme in from a terminal's theme file.
  */
 
-import { useId, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import {
+  readThemeFile,
+  THEME_FORMAT_NAMES,
+  type ThemeProblem,
+  type ThemeRead,
+} from "@/core/themeFiles";
+import { PALETTE_SLOT_NAMES } from "@/core/themes";
 import { useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 
@@ -156,6 +164,234 @@ export function DeleteThemeDialog({
         <button type="button" className="grow" autoFocus onClick={onClose}>
           Cancel
         </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Larger than any theme file; anything bigger is not one. */
+const MAX_THEME_FILE = 1024 * 1024;
+
+/** The name a theme gets when neither it nor its file says one. */
+const UNNAMED_THEME = "Imported Theme";
+
+/** Where the text being read came from, for what a problem says. */
+type Source = { kind: "paste" } | { kind: "file"; name: string };
+
+/** What a slot is called in a message: its name, or the foreground or background. */
+function slotLabel(slot: number | "foreground" | "background"): string {
+  return typeof slot === "number" ? PALETTE_SLOT_NAMES[slot]! : `the ${slot}`;
+}
+
+/** What to say about a theme that did not read. */
+function problemMessage(problem: ThemeProblem, source: Source): string {
+  switch (problem.kind) {
+    case "missing":
+      return `There is no color for ${PALETTE_SLOT_NAMES[problem.slot]} (${problem.key}).`;
+    case "badColor":
+      return `Could not read “${problem.value}” as the color for ${slotLabel(problem.slot)}.`;
+    case "unreadable":
+      return source.kind === "file"
+        ? `Could not read ${source.name}. Choose a theme file.`
+        : "Could not read this as a theme. Paste or choose a theme in one of the supported formats.";
+  }
+}
+
+/** A file's name without its extension: Dracula.itermcolors as Dracula. */
+function fileStem(name: string): string {
+  return name.replace(/\.[^.]*$/, "").trim();
+}
+
+interface ImportThemeDialogProps {
+  onClose: () => void;
+}
+
+/**
+ * Bring a theme in from a terminal's theme file: chosen, dropped on the
+ * dialog, or pasted. What was read shows as it is read, the sixteen and
+ * the default colours, so a wrong one is seen before it is saved. The
+ * name is the theme's own, or the file's, until it is typed over.
+ */
+export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.ReactElement {
+  const store = useStore();
+  const [text, setText] = useState("");
+  const [source, setSource] = useState<Source>({ kind: "paste" });
+  // A chosen file that is not text, or too large to be a theme.
+  const [refused, setRefused] = useState<string | null>(null);
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const nameId = useId();
+
+  const read: ThemeRead | null = useMemo(
+    () => (text.trim() === "" ? null : readThemeFile(text)),
+    [text],
+  );
+  const scheme = read?.ok ? read.scheme : null;
+  const suggestedName = scheme
+    ? scheme.name || (source.kind === "file" ? fileStem(source.name) : "") || UNNAMED_THEME
+    : "";
+  const name = typedName ?? suggestedName;
+
+  const takeFile = async (file: File) => {
+    // A file chosen afresh names the theme afresh.
+    setTypedName(null);
+    setSource({ kind: "file", name: file.name });
+    const contents = file.size > MAX_THEME_FILE ? null : await file.text();
+    if (contents === null || contents.includes("\u0000")) {
+      setText("");
+      setRefused(`Could not read ${file.name}. Choose a theme file.`);
+      return;
+    }
+    setRefused(null);
+    setText(contents);
+  };
+
+  let status: React.ReactNode;
+  if (refused) {
+    status = <p className="modal-note import-theme-problem">{refused}</p>;
+  } else if (!read) {
+    status = (
+      <p className="muted modal-note">
+        Choose a theme file or paste one. Supported formats are iTerm2, Windows Terminal, Alacritty,
+        kitty, Ghostty and Xresources.
+      </p>
+    );
+  } else if (!read.ok) {
+    status = (
+      <p className="modal-note import-theme-problem">{problemMessage(read.problem, source)}</p>
+    );
+  } else {
+    status = (
+      // biome-ignore lint/a11y/useSemanticElements: colour samples, not a set of form controls
+      <div className="import-theme-preview" role="group" aria-label="Preview">
+        <div className="import-theme-palette">
+          {read.scheme.palette.map((hex, slot) => (
+            <span
+              key={PALETTE_SLOT_NAMES[slot]}
+              className="import-theme-swatch"
+              role="img"
+              aria-label={PALETTE_SLOT_NAMES[slot]}
+              title={PALETTE_SLOT_NAMES[slot]}
+              style={{ background: hex }}
+            />
+          ))}
+        </div>
+        <span
+          className="import-theme-default"
+          role="img"
+          aria-label="Default colors"
+          title="Default colors"
+          style={{ color: read.scheme.foreground, background: read.scheme.background }}
+        >
+          Aa
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      title="Import Theme"
+      className="modal-import-theme"
+      onClose={onClose}
+      onSubmit={() => {
+        // A refused name leaves the dialog up, the reason in the status bar.
+        if (scheme && store.importTheme(name, scheme)) onClose();
+      }}
+    >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for a theme file */}
+      <div
+        className="import-theme"
+        // A file dropped here is the theme, not a document to open: kept
+        // from the window's own drop, which would open it as one.
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+        onDrop={(event) => {
+          const file = event.dataTransfer.files[0];
+          if (!file) return;
+          event.preventDefault();
+          event.stopPropagation();
+          void takeFile(file);
+        }}
+      >
+        <div className="row">
+          <button
+            type="button"
+            onClick={() => {
+              fileInput.current?.click();
+            }}
+          >
+            Choose File…
+          </button>
+          {source.kind === "file" ? (
+            <span className="import-theme-file muted">{source.name}</span>
+          ) : null}
+          {/* No accept list: Ghostty and Xresources files usually have no extension. */}
+          <input
+            ref={fileInput}
+            type="file"
+            hidden
+            tabIndex={-1}
+            aria-hidden="true"
+            data-testid="theme-file"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void takeFile(file);
+            }}
+          />
+        </div>
+        <textarea
+          className="import-theme-text"
+          aria-label="Theme text"
+          placeholder="Or paste a theme here"
+          rows={5}
+          spellCheck={false}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            setSource({ kind: "paste" });
+            setRefused(null);
+          }}
+        />
+        {read?.format ? (
+          <div className="row">
+            <span className="row-label">Format</span>
+            <span>{THEME_FORMAT_NAMES[read.format]}</span>
+          </div>
+        ) : null}
+        {status}
+        <div className="row">
+          <label className="row-label" htmlFor={nameId}>
+            Name
+          </label>
+          <input
+            id={nameId}
+            type="text"
+            className="grow"
+            value={name}
+            disabled={!scheme}
+            onChange={(event) => {
+              setTypedName(event.target.value);
+            }}
+          />
+        </div>
+        {scheme ? (
+          <p className="muted modal-note">
+            The theme will be saved and applied to the current document.
+          </p>
+        ) : null}
+        <div className="row modal-actions">
+          <button type="submit" className="grow" disabled={!scheme || name.trim() === ""}>
+            Import
+          </button>
+          <button type="button" className="grow" onClick={onClose}>
+            Cancel
+          </button>
+        </div>
       </div>
     </Modal>
   );

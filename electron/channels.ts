@@ -13,6 +13,8 @@ export const CHANNELS = {
   newWindow: "window:new",
   saveText: "plate:saveText",
   saveBinary: "plate:saveBinary",
+  /** Save an exported theme, in the Save dialog with its own file type. */
+  saveTheme: "theme:save",
   documentState: "plate:documentState",
   menu: "menu",
   /** The keys that just chose a menu command, so the page can show them on a button. */

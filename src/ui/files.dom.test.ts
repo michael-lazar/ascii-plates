@@ -17,6 +17,7 @@ import {
   copyToSystem,
   exportPng,
   exportText,
+  exportTheme,
   loadPlateText,
   loadTextAsPlate,
   newDocument,
@@ -704,6 +705,48 @@ describe("exportText", () => {
     installDesktopBridge({ saveText: async () => null });
 
     await exportText(store, "txt");
+
+    expect(store.getState().message).toBe("");
+  });
+});
+
+describe("exportTheme", () => {
+  it("writes the palette as a Windows Terminal scheme, named after its theme", async () => {
+    const written: Array<{ contents: string; name: string }> = [];
+    installDesktopBridge({
+      saveTheme: async (contents: string, name: string) => {
+        written.push({ contents, name });
+        return "/tmp/windows-3-1.json";
+      },
+    });
+    store.setTheme("windows");
+    store.setPaletteColor(1, "#c2452d");
+
+    await exportTheme(store);
+
+    expect(written[0]!.name).toBe("windows-3-1.json");
+    expect(JSON.parse(written[0]!.contents)).toMatchObject({
+      name: "Windows 3.1",
+      red: "#c2452d",
+      foreground: "#000000",
+      background: "#ffffff",
+    });
+    expect(store.getState().message).toBe("Exported windows-3-1.json");
+  });
+
+  it("downloads in the browser", async () => {
+    const downloads = captureDownloads();
+
+    await exportTheme(store);
+
+    expect(downloads[0]!.name).toBe("ink.json");
+    expect(store.getState().message).toBe("Exported ink.json");
+  });
+
+  it("says nothing when the host dialog is cancelled", async () => {
+    installDesktopBridge({ saveTheme: async () => null });
+
+    await exportTheme(store);
 
     expect(store.getState().message).toBe("");
   });

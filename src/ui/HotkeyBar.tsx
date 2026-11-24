@@ -66,7 +66,7 @@ export function HotkeyBar(): React.ReactElement {
   const manageMenu = (
     <ManageMenu
       label="Manage hotkey sets"
-      title="Manage hotkey sets: add, copy, rename, reset or delete"
+      title="Manage hotkey sets"
       opens="up"
       items={[
         { label: "New Hotkey Set…", onSelect: ask("new") },

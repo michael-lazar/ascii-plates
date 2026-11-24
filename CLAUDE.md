@@ -13,11 +13,11 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: Greyscale, Flip Horizontal and Flip Vertical in the preview's menu, View > Greyscale on the canvas, the canvas flip later. Decided: the flips are image flips, glyphs drawn backwards, and there is no shortcut for now)
-- Explore importing and exporting terminal themes as palettes: iTerm2 `.itermcolors`, Windows Terminal schemes, Xresources, Alacritty/kitty. Perhaps Lospec `.hex` and GIMP `.gpl` into Swatches. (see the feature survey, and the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). Planned as option B, with the choices and copy reviewed: https://claude.ai/artifact/A68kcJwWBmVFkVatVbdyBd
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
 
 ## Parked Issues
 
+- Import Lospec `.hex` and GIMP `.gpl` palettes into Swatches: append, skip colors already there, stop at 32 (see the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). They are any length and in no ANSI order, so not into the sixteen slots.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.
 - A gradient tool (see the feature survey). The roadmap rules out dithering and generated effects, so this needs a version that stays hand-placed, such as a character or colour ramp laid across a selection.

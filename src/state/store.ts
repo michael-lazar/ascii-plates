@@ -124,6 +124,7 @@ import {
   type SplineId,
   splinePoint,
 } from "@/core/spline";
+import { schemeToTheme, type ThemeScheme } from "@/core/themeFiles";
 import {
   DEFAULT_THEME_ID,
   findTheme,
@@ -1518,20 +1519,10 @@ export class EditorStore {
    */
   saveTheme(name: string): boolean {
     const trimmed = name.trim();
-    if (trimmed === "") return false;
-    if (THEMES.some((theme) => theme.name.toLowerCase() === trimmed.toLowerCase())) {
-      this.setMessage(`${trimmed} is a built-in theme. Choose another name.`);
-      return false;
-    }
+    if (!this.themeNameFree(trimmed)) return false;
     const { plate, prefs } = this.state;
-    const id = userThemeId(trimmed);
-    const taken = trimmed.toLowerCase();
-    if (prefs.themes.some((entry) => entry.id === id || entry.name.toLowerCase() === taken)) {
-      this.setMessage(`A theme named ${trimmed} is already saved`);
-      return false;
-    }
     const theme: Theme = {
-      id,
+      id: userThemeId(trimmed),
       name: trimmed,
       palette: [...plate.palette],
       defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
@@ -1539,6 +1530,44 @@ export class EditorStore {
     this.updatePrefs({ themes: [...prefs.themes, theme] });
     this.editColors("Save theme", (current) => ({ ...current, themeId: theme.id }));
     this.setMessage(`Saved theme ${trimmed}`);
+    return true;
+  }
+
+  /**
+   * Save a theme read from a terminal's theme file under the name given,
+   * and switch the plate to it, as one undo step. Names are refused as
+   * Save refuses them. Undo puts the plate's colours back and leaves the
+   * theme saved, as it does after Save.
+   */
+  importTheme(name: string, scheme: ThemeScheme): boolean {
+    const trimmed = name.trim();
+    if (!this.themeNameFree(trimmed)) return false;
+    const theme = schemeToTheme(scheme, trimmed);
+    this.updatePrefs({ themes: [...this.state.prefs.themes, theme] });
+    this.editColors("Import theme", (plate) => withTheme(plate, theme));
+    this.setMessage(`Imported theme ${trimmed}`);
+    return true;
+  }
+
+  /**
+   * Whether a new theme may take this name, saying why not when it may
+   * not: not empty, not a built-in theme's, and not a saved one's, in any
+   * case.
+   */
+  private themeNameFree(name: string): boolean {
+    if (name === "") return false;
+    const taken = name.toLowerCase();
+    if (THEMES.some((theme) => theme.name.toLowerCase() === taken)) {
+      this.setMessage(`${name} is a built-in theme. Choose another name.`);
+      return false;
+    }
+    const id = userThemeId(name);
+    if (
+      this.state.prefs.themes.some((entry) => entry.id === id || entry.name.toLowerCase() === taken)
+    ) {
+      this.setMessage(`A theme named ${name} is already saved`);
+      return false;
+    }
     return true;
   }
 

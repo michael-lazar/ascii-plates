@@ -68,6 +68,9 @@ const bridge = {
   saveBinary: (data: Uint8Array, suggestedName: string) =>
     ipcRenderer.invoke(CHANNELS.saveBinary, data, suggestedName) as Promise<string | null>,
 
+  saveTheme: (contents: string, suggestedName: string) =>
+    ipcRenderer.invoke(CHANNELS.saveTheme, contents, suggestedName) as Promise<string | null>,
+
   /** Tell the window which document is open, for its title and proxy icon. */
   setDocumentState: (state: { fileName: string; filePath: string | null; dirty: boolean }) => {
     ipcRenderer.send(CHANNELS.documentState, state);
