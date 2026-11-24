@@ -1432,7 +1432,7 @@ legend {
 }
 
 .menu-item:not(:disabled):hover .menu-shortcut,
-.menu-item:focus .menu-shortcut {
+.menu-item:not(:disabled):focus .menu-shortcut {
   color: var(--highlight-text);
 }
 
