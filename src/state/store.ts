@@ -181,16 +181,6 @@ function armedCrop(tool: ToolId, plate: Plate): Rect | null {
   return tool === "crop" ? fullFrame(plate.width, plate.height) : null;
 }
 
-/**
- * A set of cell parts with a change applied, or null when the change
- * would turn the last one off. Painting, erasing or picking up nothing is
- * never what is wanted, so every set keeps at least one part on.
- */
-function keepOnePart(flags: ApplyFlags, patch: Partial<ApplyFlags>): ApplyFlags | null {
-  const next = { ...flags, ...patch };
-  return next.char || next.fg || next.bg || next.attr ? next : null;
-}
-
 /** The plate with a generic font named as `family`; any other font is kept. */
 function namedFont(plate: Plate, family: string): Plate {
   if (!isGenericFamily(plate.font.family)) return plate;
@@ -836,19 +826,22 @@ export class EditorStore {
     this.touch({ plate: { ...this.state.plate, swatches: next } });
   }
 
+  /*
+   * Any part may be turned off, the last one included. Refusing the last
+   * click left a pressed toggle that would not come up, with nothing to
+   * say why -- under Type, because of a Char the bar was not showing. A
+   * set with nothing on changes nothing, and the bar says so plainly.
+   */
   setApply(patch: Partial<ApplyFlags>): void {
-    const apply = keepOnePart(this.state.apply, patch);
-    if (apply) this.set({ apply });
+    this.set({ apply: { ...this.state.apply, ...patch } });
   }
 
   setEraseApply(patch: Partial<ApplyFlags>): void {
-    const eraseApply = keepOnePart(this.state.eraseApply, patch);
-    if (eraseApply) this.set({ eraseApply });
+    this.set({ eraseApply: { ...this.state.eraseApply, ...patch } });
   }
 
   setPickApply(patch: Partial<ApplyFlags>): void {
-    const pickApply = keepOnePart(this.state.pickApply, patch);
-    if (pickApply) this.set({ pickApply });
+    this.set({ pickApply: { ...this.state.pickApply, ...patch } });
   }
 
   setFillContiguous(fillContiguous: boolean): void {

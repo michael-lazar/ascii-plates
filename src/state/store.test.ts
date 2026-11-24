@@ -1156,13 +1156,15 @@ describe("cell parts", () => {
     expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true, attr: false });
   });
 
-  it("refuses to turn the last part off, in every set", () => {
+  it("turns the last part off too, and then a stroke changes nothing", () => {
     const store = setup();
     store.setEraseApply({ char: false, fg: false, bg: false });
     store.setEraseApply({ attr: false });
-    expect(store.getState().eraseApply).toEqual({ char: false, fg: false, bg: false, attr: true });
-    store.setPickApply({ char: false, fg: false, bg: false, attr: false });
-    expect(store.getState().pickApply).toEqual({ char: true, fg: true, bg: true, attr: true });
+    expect(store.getState().eraseApply).toEqual({ char: false, fg: false, bg: false, attr: false });
+
+    store.setApply({ char: false, fg: false, bg: false, attr: false });
+    const existing = { char: "q", fg: 1, bg: 2, attrs: ATTR_ITALIC };
+    expect(store.brushCell(existing)).toEqual(existing);
   });
 });
 

@@ -170,7 +170,8 @@ stepping, or type the number. The Pan tool's _Reset_ fits the canvas to the wind
   the attributes (_Attr_), all six of them together. The painting tools
   share one set. The Erase tool has its own, so it can clear just the
   background and leave the character, and the Dropper's is called
-  _Picks_, for which parts it picks up. At least one part is always on.
+  _Picks_, for which parts it picks up. Any part can be turned off; with
+  none on, the tool changes nothing.
   With only _Attr_ on, the brush paints its attributes over a picture
   without changing its characters or colors, the eraser takes them off,
   and the dropper copies them. The brush's attributes replace a cell's

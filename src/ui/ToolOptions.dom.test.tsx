@@ -149,19 +149,18 @@ describe("ToolOptions", () => {
       expect(store.getState().apply.char).toBe(true);
     });
 
-    it("refuses to turn off the last channel, so a paint always writes something", async () => {
+    it("lets the last channel up, so no toggle sticks", async () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("brush");
 
-      await user.click(writes().getByRole("button", { name: "Char" }));
-      await user.click(writes().getByRole("button", { name: "Fg" }));
-      await user.click(writes().getByRole("button", { name: "Attr" }));
-      expect(store.getState().apply).toEqual({ char: false, fg: false, bg: true, attr: false });
-
-      // The guard in the store holds, and the button stays in step with it.
-      await user.click(writes().getByRole("button", { name: "Bg" }));
-      expect(store.getState().apply.bg).toBe(true);
-      expect(writes().getByRole("button", { name: "Bg" })).toHaveAttribute("aria-pressed", "true");
+      for (const name of ["Char", "Fg", "Bg", "Attr"]) {
+        await user.click(writes().getByRole("button", { name }));
+      }
+      expect(store.getState().apply).toEqual({ char: false, fg: false, bg: false, attr: false });
+      expect(writes().getByRole("button", { name: "Attr" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
     });
   });
 

@@ -17,6 +17,10 @@ pending, so nothing here needs reading before picking something up.
   replaced, so blink over bold leaves blink; the attribute switches are
   still the way to add one to a selection and keep the rest. On by
   default in all three sets, so nothing changes until it is turned off.
+  The rule that one part must stay on went with it: with four parts the
+  last pressed toggle refusing a click looked stuck, and under Type it
+  could be held down by a Char the bar was not showing. A set with
+  nothing on now changes nothing.
   Erasing the character still takes its attributes, and an empty cell
   still holds none, because the grid drops an attribute with no
   character. The icon is the cell split in half, ink and paper, with
