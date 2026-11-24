@@ -787,7 +787,8 @@ button:disabled {
 
 button:focus-visible,
 select:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible {
   outline: 1px dotted var(--chrome-dark);
   outline-offset: -4px;
 }
