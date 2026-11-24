@@ -103,6 +103,9 @@ export function CanvasView(): React.ReactElement {
   const entryRef = useRef<HTMLInputElement>(null);
   // Whether the keyboard brought the focus here, which is when it is ringed.
   const [keyboardFocus, setKeyboardFocus] = useState(false);
+  // A press on the canvas also lands the focus on the area, as the
+  // browser's own default for a press, and that is not the keyboard's.
+  const pressingRef = useRef(false);
   const spaceRef = useRef(false);
   const antPhaseRef = useRef(0);
   const cursorOnRef = useRef(true);
@@ -784,7 +787,7 @@ export function CanvasView(): React.ReactElement {
           // always ends up where an insertion can land, and ring the canvas
           // as any control is ringed when the keyboard reaches it.
           if (event.target === event.currentTarget) {
-            setKeyboardFocus(true);
+            if (!pressingRef.current) setKeyboardFocus(true);
             entryRef.current?.focus();
           }
         }}
@@ -794,7 +797,14 @@ export function CanvasView(): React.ReactElement {
           }
         }}
         onPointerDown={() => {
+          pressingRef.current = true;
           setKeyboardFocus(false);
+        }}
+        onPointerUp={() => {
+          pressingRef.current = false;
+        }}
+        onPointerCancel={() => {
+          pressingRef.current = false;
         }}
       >
         <canvas

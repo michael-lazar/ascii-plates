@@ -64,6 +64,14 @@ describe("CanvasView", () => {
 
     fireEvent.pointerDown(area);
     expect(area).not.toHaveAttribute("data-keyboard-focus");
+
+    // A press lands the focus on the area too, and that is not Tab.
+    act(() => {
+      screen.getByLabelText("Canvas", { selector: "input" }).blur();
+      area.focus();
+    });
+    expect(area).not.toHaveAttribute("data-keyboard-focus");
+    fireEvent.pointerUp(area);
   });
 
   it("resizes its backing store when the pixel ratio changes under it", () => {
