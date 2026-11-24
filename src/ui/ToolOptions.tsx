@@ -337,7 +337,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   },
 };
 
-const CHANNEL_NAMES: Record<Channel, string> = { char: "Char", fg: "Fg", bg: "Bg" };
+const CHANNEL_NAMES: Record<Channel, string> = { char: "Ch", fg: "Fg", bg: "Bg" };
 
 /** What each part of a cell is called in a sentence, for the tooltips. */
 const CHANNEL_NOUNS: Record<Channel, string> = {

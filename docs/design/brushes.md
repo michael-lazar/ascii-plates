@@ -268,7 +268,7 @@ the cursor.
 This is the bar as it is today, for the Brush:
 
 ```
- 🖌 Brush │ Writes [Char][Fg][Bg] │ Nib [■][✚][●] Size [ 3 ]
+ 🖌 Brush │ Writes [Ch][Fg][Bg] │ Nib [■][✚][●] Size [ 3 ]
 ```
 
 With presets, the **preset picker** goes first, right after the tool
@@ -277,7 +277,7 @@ whatever that engine puts on the bar:
 
 ```
  Glyph engine — no change past the picker
- 🖌 Brush │ [ ✱✱✱ Glyph          ▾] │ Writes [Char][Fg][Bg] │ Nib [■][✚][●] Size [ 3 ] │ [Settings…]
+ 🖌 Brush │ [ ✱✱✱ Glyph          ▾] │ Writes [Ch][Fg][Bg] │ Nib [■][✚][●] Size [ 3 ] │ [Settings…]
 
  Braille engine
  🖌 Brush │ [ ⣠⣴⣾ Braille Marker ▾] │ Writes [Fg][Bg] │ Nib [■][✚][●] Size [ 4 ] dots │ [Draw|Erase] │ Density [▮▮▮▯▯] │ [Settings…]
@@ -310,7 +310,7 @@ Details:
   so a dot can be taken out of a braille cell. Holding Alt flips the
   mode while the key is down. The right button erases, as it already
   does for the shape tools.
-- **Writes** loses *Char* under any engine other than Glyph, because
+- **Writes** loses *Ch* under any engine other than Glyph, because
   those engines choose their own characters. *Fg* and *Bg* keep their
   meaning: turn *Fg* off and Braille changes the dots without
   recoloring them.

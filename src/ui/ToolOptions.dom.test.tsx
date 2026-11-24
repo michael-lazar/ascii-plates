@@ -60,7 +60,7 @@ describe("ToolOptions", () => {
           .map((b) => b.textContent);
 
       store.setTool("brush");
-      expect(names()).toEqual(["Char", "Fg", "Bg"]);
+      expect(names()).toEqual(["Ch", "Fg", "Bg"]);
 
       // Type writes whatever the keyboard sent, so the character is not a
       // choice -- only the two colours are.
@@ -69,7 +69,7 @@ describe("ToolOptions", () => {
 
       // Erase clears whichever parts it is set to.
       store.setTool("erase");
-      expect(names()).toEqual(["Char", "Fg", "Bg"]);
+      expect(names()).toEqual(["Ch", "Fg", "Bg"]);
 
       for (const tool of ["stamp", "select", "dropper", "crop", "pan"] as const) {
         store.setTool(tool);
@@ -90,7 +90,7 @@ describe("ToolOptions", () => {
       );
 
       store.setTool("erase");
-      expect(writes().getByRole("button", { name: "Char" })).toHaveAttribute(
+      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute(
         "title",
         "Erase the character",
       );
@@ -100,12 +100,12 @@ describe("ToolOptions", () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("erase");
 
-      await user.click(writes().getByRole("button", { name: "Char" }));
+      await user.click(writes().getByRole("button", { name: "Ch" }));
       expect(store.getState().eraseApply.char).toBe(false);
       expect(store.getState().apply.char).toBe(true);
 
       store.setTool("brush");
-      expect(writes().getByRole("button", { name: "Char" })).toHaveAttribute(
+      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute(
         "aria-pressed",
         "true",
       );
@@ -116,7 +116,7 @@ describe("ToolOptions", () => {
       store.setTool("dropper");
       const picks = within(screen.getByRole("group", { name: "Picks" }));
 
-      await user.click(picks.getByRole("button", { name: "Char" }));
+      await user.click(picks.getByRole("button", { name: "Ch" }));
       expect(store.getState().pickApply).toEqual({ char: false, fg: true, bg: true });
       expect(store.getState().apply.char).toBe(true);
       expect(picks.getByRole("button", { name: "Fg" })).toHaveAttribute(
@@ -134,14 +134,14 @@ describe("ToolOptions", () => {
         expect(button).toHaveAttribute("aria-pressed", "true");
       }
 
-      await user.click(writes().getByRole("button", { name: "Char" }));
+      await user.click(writes().getByRole("button", { name: "Ch" }));
       expect(store.getState().apply.char).toBe(false);
-      expect(writes().getByRole("button", { name: "Char" })).toHaveAttribute(
+      expect(writes().getByRole("button", { name: "Ch" })).toHaveAttribute(
         "aria-pressed",
         "false",
       );
 
-      await user.click(writes().getByRole("button", { name: "Char" }));
+      await user.click(writes().getByRole("button", { name: "Ch" }));
       expect(store.getState().apply.char).toBe(true);
     });
 
@@ -149,7 +149,7 @@ describe("ToolOptions", () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("brush");
 
-      await user.click(writes().getByRole("button", { name: "Char" }));
+      await user.click(writes().getByRole("button", { name: "Ch" }));
       await user.click(writes().getByRole("button", { name: "Fg" }));
       expect(store.getState().apply).toEqual({ char: false, fg: false, bg: true });
 
