@@ -26,6 +26,10 @@ describe("what a launch starts over", () => {
     store.toggleSplines();
     store.toggleReference();
     store.setPasteMode("under");
+    store.toggleGrayscale();
+    store.togglePreviewGrayscale();
+    store.togglePreviewFlip("h");
+    store.togglePreviewFlip("v");
     // Something that is kept, so the window's part is written at all.
     store.toggleGrid();
 
@@ -41,6 +45,10 @@ describe("what a launch starts over", () => {
     expect(loaded.showSplines).toBe(true);
     expect(loaded.showReference).toBe(true);
     expect(loaded.pasteMode).toBe("transparent");
+    expect(loaded.grayscale).toBe(false);
+    expect(loaded.previewGrayscale).toBe(false);
+    expect(loaded.previewFlipH).toBe(false);
+    expect(loaded.previewFlipV).toBe(false);
   });
 
   it("keeps them for as long as the window is open", () => {

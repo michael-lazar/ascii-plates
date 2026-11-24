@@ -12,7 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Explore a greyscale view, to check a plate's values without its colours. Maybe also flip the view horizontally, to see a composition fresh. (see the feature survey, https://claude.ai/artifact/DXCUofZviGYAxxDpy17hjb, and the report, https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn: Greyscale, Flip Horizontal and Flip Vertical in the preview's menu, View > Greyscale on the canvas, the canvas flip later. Decided: the flips are image flips, glyphs drawn backwards, and there is no shortcut for now)
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
 - a theme browser that shows the palettes like the import theme window does.
 - move hotkey set selection back to the right, use "Group" instead of "Set" for wording.
@@ -22,6 +21,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Import terminal themes in other formats: iTerm2 `.itermcolors`, Alacritty TOML, and kitty, Ghostty and Xresources through one reader. Built and then taken out to keep the scope to Windows Terminal schemes; the readers and their tests are in commit e223376 (see docs/done.md).
 - Import Lospec `.hex` and GIMP `.gpl` palettes into Swatches: append, skip colors already there, stop at 32 (see the report on the formats, https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ). They are any length and in no ANSI order, so not into the sixteen slots.
+- A flipped canvas. Grayscale and the preview's flips are built (see done.md); flipping the canvas itself was left out, since every gesture, the rulers and the Text tool would have to work in mirror (see https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn).
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.
 - A gradient tool (see the feature survey). The roadmap rules out dithering and generated effects, so this needs a version that stays hand-placed, such as a character or colour ramp laid across a selection.

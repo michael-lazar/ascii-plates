@@ -1780,6 +1780,10 @@ export class EditorStore {
     this.updatePrefs({ showMask: !this.state.prefs.showMask });
   }
 
+  toggleGrayscale(): void {
+    this.updatePrefs({ grayscale: !this.state.prefs.grayscale });
+  }
+
   toggleSplines(): void {
     this.updatePrefs({ showSplines: !this.state.prefs.showSplines });
   }
@@ -1820,6 +1824,18 @@ export class EditorStore {
 
   togglePreviewSmooth(): void {
     this.updatePrefs({ previewSmooth: !this.state.prefs.previewSmooth });
+  }
+
+  togglePreviewGrayscale(): void {
+    this.updatePrefs({ previewGrayscale: !this.state.prefs.previewGrayscale });
+  }
+
+  /** Mirror the preview left to right ("h") or top to bottom ("v"), or put it back. */
+  togglePreviewFlip(axis: "h" | "v"): void {
+    const { prefs } = this.state;
+    this.updatePrefs(
+      axis === "h" ? { previewFlipH: !prefs.previewFlipH } : { previewFlipV: !prefs.previewFlipV },
+    );
   }
 
   // ---------------------------------------------------------------- splines

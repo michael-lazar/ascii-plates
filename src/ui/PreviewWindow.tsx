@@ -55,6 +55,22 @@ const CORNER_LABELS: Record<PreviewCorner, string> = {
   "bottom-right": "Bottom Right",
 };
 
+/**
+ * What the title says after "Preview" while the picture is not plain:
+ * " · Grayscale", " · Flipped", or both. One word for either flip, since
+ * which way it was turned is plain from the picture. Empty when neither.
+ */
+function previewTags(prefs: {
+  previewGrayscale: boolean;
+  previewFlipH: boolean;
+  previewFlipV: boolean;
+}): string {
+  let tags = "";
+  if (prefs.previewGrayscale) tags += " · Grayscale";
+  if (prefs.previewFlipH || prefs.previewFlipV) tags += " · Flipped";
+  return tags;
+}
+
 /** A gesture on the window in progress: a move by the title, or a resize. */
 type Gesture =
   | { kind: "move"; x: number; y: number }
@@ -142,6 +158,9 @@ export function PreviewWindow(): React.ReactElement {
         height: picture.height,
         pixelRatio: ratio,
         smooth: live.prefs.previewSmooth,
+        grayscale: live.prefs.previewGrayscale,
+        flipH: live.prefs.previewFlipH,
+        flipV: live.prefs.previewFlipV,
         blinkLit: lit,
         // What is on its way into the plate but not in it yet: the block a
         // move is holding, and the glyphs of a line or shape in flight.
@@ -158,6 +177,7 @@ export function PreviewWindow(): React.ReactElement {
             nib: live.nib,
             nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
+            grayscale: live.prefs.previewGrayscale,
           };
           if (live.floating) drawFloating(sourceCtx, live.floating, context);
           drawDragGlyphs(sourceCtx, live.drag, context);
@@ -172,6 +192,9 @@ export function PreviewWindow(): React.ReactElement {
     metrics,
     prefs.showPreview,
     prefs.previewSmooth,
+    prefs.previewGrayscale,
+    prefs.previewFlipH,
+    prefs.previewFlipV,
     waiting,
     picture.width,
     picture.height,
@@ -217,6 +240,7 @@ export function PreviewWindow(): React.ReactElement {
 
   const corner = prefs.previewCorner;
   const pinned = cornerOffset(corner, size, room);
+  const tags = previewTags(prefs);
 
   /** Follow a press to its release, reporting how far it has moved. */
   const track = (
@@ -309,7 +333,10 @@ export function PreviewWindow(): React.ReactElement {
           >
             <div className="panel-title preview-title">
               <div className="panel-grip" onPointerDown={beginMove}>
-                <span>Preview</span>
+                <span>
+                  Preview
+                  {tags ? <span className="preview-tags">{tags}</span> : null}
+                </span>
                 <span className="title-grip" aria-hidden="true" />
               </div>
               {/*
@@ -388,11 +415,20 @@ export function PreviewWindow(): React.ReactElement {
           byKeyboard={menu.byKeyboard}
           corner={corner}
           smooth={prefs.previewSmooth}
+          grayscale={prefs.previewGrayscale}
+          flipH={prefs.previewFlipH}
+          flipV={prefs.previewFlipV}
           onPin={(next) => {
             store.setPreviewCorner(next);
           }}
           onSmooth={() => {
             store.togglePreviewSmooth();
+          }}
+          onGrayscale={() => {
+            store.togglePreviewGrayscale();
+          }}
+          onFlip={(axis) => {
+            store.togglePreviewFlip(axis);
           }}
           onHide={() => {
             store.togglePreview();
@@ -413,8 +449,13 @@ interface PreviewMenuProps {
   byKeyboard: boolean;
   corner: PreviewCorner;
   smooth: boolean;
+  grayscale: boolean;
+  flipH: boolean;
+  flipV: boolean;
   onPin: (corner: PreviewCorner) => void;
   onSmooth: () => void;
+  onGrayscale: () => void;
+  onFlip: (axis: "h" | "v") => void;
   onHide: () => void;
   onClose: () => void;
 }
@@ -426,8 +467,13 @@ function PreviewMenu({
   byKeyboard,
   corner,
   smooth,
+  grayscale,
+  flipH,
+  flipV,
   onPin,
   onSmooth,
+  onGrayscale,
+  onFlip,
   onHide,
   onClose,
 }: PreviewMenuProps): React.ReactElement {
@@ -488,6 +534,40 @@ function PreviewMenu({
         onClick={choose(onSmooth)}
       >
         <span>Smooth Scaling</span>
+      </button>
+      <button
+        type="button"
+        className="menu-item"
+        role="menuitemcheckbox"
+        aria-checked={grayscale}
+        data-checked={grayscale}
+        onClick={choose(onGrayscale)}
+      >
+        <span>Grayscale</span>
+      </button>
+      <button
+        type="button"
+        className="menu-item"
+        role="menuitemcheckbox"
+        aria-checked={flipH}
+        data-checked={flipH}
+        onClick={choose(() => {
+          onFlip("h");
+        })}
+      >
+        <span>Flip Horizontal</span>
+      </button>
+      <button
+        type="button"
+        className="menu-item"
+        role="menuitemcheckbox"
+        aria-checked={flipV}
+        data-checked={flipV}
+        onClick={choose(() => {
+          onFlip("v");
+        })}
+      >
+        <span>Flip Vertical</span>
       </button>
       <div className="menu-separator" />
       <button type="button" className="menu-item" role="menuitem" onClick={choose(onHide)}>

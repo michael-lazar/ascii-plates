@@ -518,6 +518,12 @@ export interface Preferences {
   /** Whether the cells the active layer's mask hides are washed red. */
   showMask: boolean;
   /**
+   * Whether the canvas draws the art in greys, each as light as its
+   * colour, for checking values. Only the view: the document, its export
+   * and the swatches keep their colours.
+   */
+  grayscale: boolean;
+  /**
    * Whether the guides are drawn under the other tools.
    *
    * Only under the others: picking up the Spline tool shows them whatever
@@ -551,6 +557,12 @@ export interface Preferences {
    * but shimmers at scales that are not whole fractions.
    */
   previewSmooth: boolean;
+  /** Whether the preview shows the plate in greys, whatever the canvas shows. */
+  previewGrayscale: boolean;
+  /** Whether the preview is mirrored left to right, to see the composition fresh. */
+  previewFlipH: boolean;
+  /** Whether the preview is mirrored top to bottom. */
+  previewFlipV: boolean;
   /** Whether the Character Lookup window is open. */
   showLookup: boolean;
   /**

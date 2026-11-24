@@ -552,6 +552,13 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.toggleMask();
           },
         },
+        {
+          label: "Grayscale",
+          checked: state.prefs.grayscale,
+          run: () => {
+            store.toggleGrayscale();
+          },
+        },
         { separator: true, label: "" },
         ...CURSOR_STYLES.map((style) => ({
           label: style.label,
