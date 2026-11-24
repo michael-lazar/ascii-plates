@@ -19,8 +19,8 @@ pending, so nothing here needs reading before picking something up.
   default in all three sets, so nothing changes until it is turned off.
   Erasing the character still takes its attributes, and an empty cell
   still holds none, because the grid drops an attribute with no
-  character. The icon is the cell split in half, one side in reverse
-  video, picked over two rounds in _Affects Attributes_
+  character. The icon is the cell split in half, ink and paper, with
+  no glyph in it, picked over two rounds in _Affects Attributes_
   (https://claude.ai/artifact/4VAojUTbvsg2oBXcWrpd5N). Before it,
   styles were renamed attributes throughout, the terminal's word for
   them: the code, the guides, and the saved file's field.

@@ -806,14 +806,13 @@ export const LOOKUP_ICON: React.ReactElement = pixelIcon([
  *
  * Picked from eight sets; the runners-up are in `icons.alternates.ts`.
  *
- * The attributes are the same cell in black and white, its left half in
- * reverse video: Bg's knocked-out hash on the left and Fg's inked one on
- * the right. Reverse is the swap of the two colours, so the drawing reads
- * against the two buttons beside it. Against both, resolved on mass: a
- * box split down the middle, half dark and half light, which nothing else
- * on the bar is. It uses Fg's thin hash, not Char's heavy one, which
- * flipping colour across the split made too busy to read (_Affects
- * Attributes_, round two).
+ * The attributes are the same cell in black and white, split down the
+ * middle: its left half ink, its right half paper, the way reverse video
+ * swaps the two. Against Fg and Bg, resolved on mass: a box half dark and
+ * half light, which nothing else on the bar is. It carries no hash. A
+ * hash flipping from white to black across the split was too busy at
+ * 16px, even Fg's thin one (_Affects Attributes_, round two); the drawing
+ * that went is kept in `icons.alternates.ts`.
  */
 const CHANNEL_PIXELS: Record<Channel, Pixels> = {
   char: [
@@ -875,14 +874,14 @@ const CHANNEL_PIXELS: Record<Channel, Pixels> = {
     "..KKKKKKKKKKKK..",
     "..KKKKKKWWWWWK..",
     "..KKKKKKWWWWWK..",
-    "..KKKKWKWKWWWK..",
-    "..KKKKWKWKWWWK..",
-    "..KKWWWWKKKKWK..",
-    "..KKKKWKWKWWWK..",
-    "..KKKKWKWKWWWK..",
-    "..KKWWWWKKKKWK..",
-    "..KKKKWKWKWWWK..",
-    "..KKKKWKWKWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
     "..KKKKKKWWWWWK..",
     "..KKKKKKWWWWWK..",
     "..KKKKKKKKKKKK..",

@@ -401,3 +401,28 @@ export const SHAPE_STYLE_PIXELS: Record<"outline" | "fill", Pixels> = {
     "................",
   ],
 };
+
+/**
+ * The attributes as Fg's cell split down the middle, the hash white on
+ * the ink half and ink on the white half: Bg's cell beside Fg's, in black
+ * and white. Shipped first, and dropped for the plain split, since the
+ * hash changing colour at the split was too busy at 16px.
+ */
+export const HASHED_SPLIT_ATTR_PIXELS: Pixels = [
+  "................",
+  "..KKKKKKKKKKKK..",
+  "..KKKKKKWWWWWK..",
+  "..KKKKKKWWWWWK..",
+  "..KKKKWKWKWWWK..",
+  "..KKKKWKWKWWWK..",
+  "..KKWWWWKKKKWK..",
+  "..KKKKWKWKWWWK..",
+  "..KKKKWKWKWWWK..",
+  "..KKWWWWKKKKWK..",
+  "..KKKKWKWKWWWK..",
+  "..KKKKWKWKWWWK..",
+  "..KKKKKKWWWWWK..",
+  "..KKKKKKWWWWWK..",
+  "..KKKKKKKKKKKK..",
+  "................",
+];

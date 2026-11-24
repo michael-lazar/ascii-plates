@@ -303,8 +303,8 @@ The options bar's _Affects_ and _Picks_ toggles draw the four parts of a
 cell as one cell four ways: a bare `#` for the character, a white cell
 with a blue `#` for the foreground, a blue cell with the `#` knocked out
 in white for the background, and for the attributes the same cell in
-black and white, split down the middle: its left half in reverse video,
-a white `#` on ink, and its right half an ink `#` on white. Kept apart
+black and white, split down the middle, its left half ink and its right
+half paper, with no `#` in it. Kept apart
 from one another on mass, a bare glyph against an outlined box against a
 solid one against a half-and-half one, so the four hold up in greyscale
 and not only by their blue. They are not mistaken for
@@ -323,9 +323,10 @@ The attributes toggle was picked over two rounds in an artifact
 the background, so the split cell reads against the two buttons beside
 it: Bg's cell on the left, Fg's on the right, both in black and white.
 It casts none of the attribute switches' grey shadow, because on the
-options bar its family is the cell parts, and they cast none. Its first
-draft used Char's heavy hash, which flipping from white to black across
-the split made too busy to read; Fg's thin hash fixed it. The runner-up
+options bar its family is the cell parts, and they cast none. It shipped
+first with Fg's thin `#` across the split, white on the ink half and ink
+on the white, and seen on the bar that was still too busy; the hash went,
+and that drawing is kept with the runners-up. The runner-up
 was Char's hash slanted like Italic and standing on Underline's rule,
 which belongs to the switches rather than the cell parts.
 
