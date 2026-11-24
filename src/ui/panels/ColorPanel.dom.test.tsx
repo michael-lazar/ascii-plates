@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
 import { MAX_SWATCHES } from "@/core/plate";
 import { getTheme, PALETTE_SLOT_NAMES, THEMES, userThemeId } from "@/core/themes";
-import { renderUI } from "@/test/utils";
+import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
 
 const RED = PALETTE_SLOT_NAMES.indexOf("Red");
@@ -798,16 +798,47 @@ describe("ColorPanel theme", () => {
     const field = (label: string) => within(dialog()).getByLabelText(label);
     const importButton = () => within(dialog()).getByRole("button", { name: "Import" });
     const paste = async (user: User, text: string) => {
-      await user.click(field("Theme text"));
+      await user.clear(field("Theme text"));
       await user.paste(text);
     };
 
-    it("says what it reads before anything is chosen", async () => {
+    it("opens on the document's own theme, selected, with nothing to import", async () => {
+      const { user } = renderUI(<ColorPanel />);
+      await user.selectOptions(theme(), "vga");
+      await choose(user, "Import Theme…");
+
+      const text = field("Theme text") as HTMLTextAreaElement;
+      expect(JSON.parse(text.value)).toMatchObject({ name: "VGA", brightBlue: vga.palette[12] });
+      expect(text).toHaveFocus();
+      expect([text.selectionStart, text.selectionEnd]).toEqual([0, text.value.length]);
+      expect(dialog()).toHaveTextContent("Or paste a Windows Terminal color scheme below.");
+      expect(within(dialog()).getByRole("group", { name: "Preview" })).toBeInTheDocument();
+      expect(importButton()).toBeDisabled();
+    });
+
+    it("chooses a file in the system's own dialog on the desktop", async () => {
+      const chooseTheme = vi.fn(async () => ({ name: "Dusk.json", contents: scheme() }));
+      installDesktopBridge({ chooseTheme });
       const { user } = renderUI(<ColorPanel />);
       await choose(user, "Import Theme…");
 
-      expect(dialog()).toHaveTextContent("Choose a Windows Terminal color scheme or paste one.");
-      expect(importButton()).toBeDisabled();
+      await user.click(within(dialog()).getByRole("button", { name: "Choose File…" }));
+
+      await waitFor(() => expect(field("Name")).toHaveValue("Dusk"));
+      expect(chooseTheme).toHaveBeenCalledOnce();
+      expect(importButton()).toBeEnabled();
+    });
+
+    it("refuses a file too large to be a theme", async () => {
+      installDesktopBridge({ chooseTheme: async () => ({ name: "huge.json", contents: null }) });
+      const { user } = renderUI(<ColorPanel />);
+      await choose(user, "Import Theme…");
+
+      await user.click(within(dialog()).getByRole("button", { name: "Choose File…" }));
+
+      expect(
+        await within(dialog()).findByText("Could not read huge.json. Choose a theme file."),
+      ).toBeInTheDocument();
     });
 
     it("reads a pasted theme, shows it, and imports it under the name given", async () => {

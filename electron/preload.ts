@@ -68,6 +68,16 @@ const bridge = {
   saveBinary: (data: Uint8Array, suggestedName: string) =>
     ipcRenderer.invoke(CHANNELS.saveBinary, data, suggestedName) as Promise<string | null>,
 
+  /**
+   * Choose a theme file to import. Its contents are null when it is too
+   * large to be a theme.
+   */
+  chooseTheme: () =>
+    ipcRenderer.invoke(CHANNELS.chooseTheme) as Promise<{
+      name: string;
+      contents: string | null;
+    } | null>,
+
   saveTheme: (contents: string, suggestedName: string) =>
     ipcRenderer.invoke(CHANNELS.saveTheme, contents, suggestedName) as Promise<string | null>,
 

@@ -39,8 +39,13 @@ pending, so nothing here needs reading before picking something up.
 
   The dialog takes a file, a drop or pasted text, since themes are often
   shared as a snippet, and shows the sixteen and the default colors as
-  they are read, so a wrong read is seen before anything is saved. The
-  name is the theme's own, then the file's; a name already taken is
+  they are read, so a wrong read is seen before anything is saved. It
+  opens on the document's own colors written as a scheme, selected so a
+  paste replaces it, which shows what a scheme looks like; Import waits
+  until that text is replaced or changed. On the desktop Choose File is
+  the system's Open dialog, which can name the file type; the browser's
+  chooser could only say Custom Files. The name is the theme's own, then
+  the file's; a name already taken is
   refused as Save as New Theme refuses it. Importing saves the theme and
   switches the document to it as one undo step, and undo leaves the
   theme saved, as after a save.

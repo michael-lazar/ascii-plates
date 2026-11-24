@@ -2920,7 +2920,7 @@ button:disabled .hotkey-key {
  * text on paper beside them.
  */
 .modal-import-theme {
-  width: min(360px, calc(100vw - 48px));
+  width: min(420px, calc(100vw - 48px));
 }
 
 .import-theme {

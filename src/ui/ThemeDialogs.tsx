@@ -5,9 +5,14 @@
  * one that brings a theme in from a Windows Terminal color scheme.
  */
 
-import { useId, useMemo, useRef, useState } from "react";
-import { readThemeFile, type ThemeProblem, type ThemeRead } from "@/core/themeFiles";
-import { PALETTE_SLOT_NAMES } from "@/core/themes";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  readThemeFile,
+  type ThemeProblem,
+  type ThemeRead,
+  windowsTerminalScheme,
+} from "@/core/themeFiles";
+import { PALETTE_SLOT_NAMES, themeName } from "@/core/themes";
 import { useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 
@@ -206,10 +211,19 @@ interface ImportThemeDialogProps {
  * on the dialog, or pasted. What was read shows as it is read, the sixteen and
  * the default colours, so a wrong one is seen before it is saved. The
  * name is the theme's own, or the file's, until it is typed over.
+ *
+ * It opens on the document's own colours written as a scheme, which shows
+ * what one looks like, selected so a paste replaces it. There is nothing
+ * to import until it is replaced or changed.
  */
 export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.ReactElement {
   const store = useStore();
-  const [text, setText] = useState("");
+  const [current] = useState(() => {
+    const { plate } = store.getState();
+    return windowsTerminalScheme(themeName(plate.themeId), plate.palette, plate.defaultColors);
+  });
+  const [text, setText] = useState(current);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const [source, setSource] = useState<Source>({ kind: "paste" });
   // A chosen file that is not text, or too large to be a theme.
   const [refused, setRefused] = useState<string | null>(null);
@@ -227,27 +241,50 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
     : "";
   const name = typedName ?? suggestedName;
 
-  const takeFile = async (file: File) => {
+  // Before the dialog's own focus, which leaves a field that already has it.
+  useEffect(() => {
+    textRef.current?.focus();
+    textRef.current?.select();
+  }, []);
+
+  /** Take a file's text, or null for one that is not text or too large to be a theme. */
+  const takeText = (fileName: string, contents: string | null) => {
     // A file chosen afresh names the theme afresh.
     setTypedName(null);
-    setSource({ kind: "file", name: file.name });
-    const contents = file.size > MAX_THEME_FILE ? null : await file.text();
+    setSource({ kind: "file", name: fileName });
     if (contents === null || contents.includes("\u0000")) {
       setText("");
-      setRefused(`Could not read ${file.name}. Choose a theme file.`);
+      setRefused(`Could not read ${fileName}. Choose a theme file.`);
       return;
     }
     setRefused(null);
     setText(contents);
   };
 
+  const takeFile = async (file: File) => {
+    takeText(file.name, file.size > MAX_THEME_FILE ? null : await file.text());
+  };
+
+  /**
+   * The system's Open dialog on the desktop, which can name the file type;
+   * the browser's file chooser elsewhere.
+   */
+  const chooseFile = () => {
+    const desktop = typeof window !== "undefined" ? window.asciiPlates : undefined;
+    if (!desktop) {
+      fileInput.current?.click();
+      return;
+    }
+    void desktop.chooseTheme().then((picked) => {
+      if (picked) takeText(picked.name, picked.contents);
+    });
+  };
+
   let status: React.ReactNode;
   if (refused) {
     status = <p className="modal-note import-theme-problem">{refused}</p>;
   } else if (!read) {
-    status = (
-      <p className="muted modal-note">Choose a Windows Terminal color scheme or paste one.</p>
-    );
+    status = null;
   } else if (!read.ok) {
     status = (
       <p className="modal-note import-theme-problem">{problemMessage(read.problem, source)}</p>
@@ -326,21 +363,18 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
         }}
       >
         <div className="row">
-          <button
-            type="button"
-            onClick={() => {
-              fileInput.current?.click();
-            }}
-          >
+          <button type="button" onClick={chooseFile}>
             Choose File…
           </button>
-          {source.kind === "file" ? (
-            <span className="import-theme-file muted">{source.name}</span>
-          ) : null}
+          <span className="import-theme-file muted">
+            {source.kind === "file"
+              ? source.name
+              : "Or paste a Windows Terminal color scheme below."}
+          </span>
           <input
             ref={fileInput}
             type="file"
-            accept=".json,application/json"
+            accept=".json"
             hidden
             tabIndex={-1}
             aria-hidden="true"
@@ -353,6 +387,7 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
           />
         </div>
         <textarea
+          ref={textRef}
           className="import-theme-text"
           aria-label="Theme text"
           placeholder="Or paste a theme here"
@@ -368,7 +403,11 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
         {/* As tall as the preview and the name, so the dialog keeps its size as the text reads or not. */}
         <div className="import-theme-status">{status}</div>
         <div className="row modal-actions">
-          <button type="submit" className="grow" disabled={!scheme || name.trim() === ""}>
+          <button
+            type="submit"
+            className="grow"
+            disabled={!scheme || text === current || name.trim() === ""}
+          >
             Import
           </button>
           <button type="button" className="grow" onClick={onClose}>

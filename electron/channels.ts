@@ -13,6 +13,8 @@ export const CHANNELS = {
   newWindow: "window:new",
   saveText: "plate:saveText",
   saveBinary: "plate:saveBinary",
+  /** Choose a theme to import, in the Open dialog with its own file type. */
+  chooseTheme: "theme:choose",
   /** Save an exported theme, in the Save dialog with its own file type. */
   saveTheme: "theme:save",
   documentState: "plate:documentState",

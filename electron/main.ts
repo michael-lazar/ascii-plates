@@ -89,6 +89,8 @@ const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
 
 const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: [DOCUMENT_EXTENSION] };
 const TEXT_FILTERS = [{ name: "Text and ANSI Files", extensions: [...TEXT_EXTENSIONS] }];
+/** The file type a theme is imported from and exported to. */
+const THEME_FILTER = { name: "Windows Terminal Color Scheme", extensions: ["json"] };
 /** The Open dialog's last filter: anything, read as text. See `openDocument`. */
 const ALL_FILES_FILTER = { name: "All Files", extensions: ["*"] };
 
@@ -1021,10 +1023,29 @@ ipcMain.handle(CHANNELS.saveBinary, async (event, data: Uint8Array, suggestedNam
   return result.filePath;
 });
 
+/** Larger than any theme file; anything bigger is not read. */
+const MAX_THEME_FILE = 1024 * 1024;
+
+ipcMain.handle(CHANNELS.chooseTheme, async (event) => {
+  const window = BrowserWindow.fromWebContents(event.sender);
+  const options: Electron.OpenDialogOptions = {
+    properties: ["openFile"],
+    filters: [THEME_FILTER],
+  };
+  const result = window
+    ? await dialog.showOpenDialog(window, options)
+    : await dialog.showOpenDialog(options);
+  const filePath = result.filePaths[0];
+  if (result.canceled || !filePath) return null;
+  const name = path.basename(filePath);
+  if ((await stat(filePath)).size > MAX_THEME_FILE) return { name, contents: null };
+  return { name, contents: await readFile(filePath, "utf8") };
+});
+
 ipcMain.handle(CHANNELS.saveTheme, async (event, contents: string, suggestedName: string) => {
   const result = await saveDialog(event.sender, {
     defaultPath: suggestedName,
-    filters: [{ name: "Windows Terminal Color Scheme", extensions: ["json"] }],
+    filters: [THEME_FILTER],
   });
   if (result.canceled || !result.filePath) return null;
   await writeFile(result.filePath, contents, "utf8");
