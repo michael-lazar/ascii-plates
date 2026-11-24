@@ -1748,6 +1748,11 @@ legend {
 
 /* --- swatches ---------------------------------------------------------- */
 
+/* A channel's rows, grouped for the arrow keys only: laid out as if not there. */
+.color-channel {
+  display: contents;
+}
+
 .palette {
   display: grid;
   grid-template-columns: repeat(8, 1fr);

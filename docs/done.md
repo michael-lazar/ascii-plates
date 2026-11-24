@@ -6,6 +6,24 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A grid of swatches or characters is one tab stop.** The Colors panel
+  was 42 stops of the window's 125, a stop per swatch, and every
+  character drawn in the grid was another. The grid draws only the rows
+  in view, so Tab also ran out at the last one drawn and left it. Now
+  each channel (its sixteen, its Default, and the background's
+  Transparent), the Swatches, and the character grid are one stop each,
+  entered on the colour or character in use; the arrows, Home and End
+  move inside, and the grid adds Page Up and Page Down. Moving is not
+  choosing: Enter or Space picks. The keys are taken even at an edge, so
+  they never fall through and move the text cursor. `useRoving` in
+  `src/ui/roving.ts` does the colours, finding the row above or below by
+  where each control is drawn, so a row of sixteen and the wider Default
+  under it are one group. The grid keeps its own, because the character
+  a key moves to may not be drawn yet: it scrolls there first and the
+  focus follows, and while the brush's character is off the drawn rows
+  the grid itself takes the stop and hands it on. A row's headings come
+  into view with it on the way up. The toolbar's 25 stops were left as
+  they are.
 - **Every double-click and modifier-click has a key.** Editing a swatch
   or a palette slot was a double-click, binding a function key a
   Shift-click and clearing it an Alt-click, showing one layer alone an

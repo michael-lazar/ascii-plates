@@ -326,6 +326,68 @@ describe("ColorPanel swatches", () => {
   });
 });
 
+describe("ColorPanel from the keyboard", () => {
+  /** The controls Tab stops on, in order. */
+  const stops = () =>
+    [...document.querySelectorAll<HTMLElement>("button, select, input")].filter(
+      (element) => element.tabIndex >= 0 && !(element as HTMLButtonElement).disabled,
+    );
+
+  it("makes each channel and the Swatches one tab stop, on the colour in use", () => {
+    const { store } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", RED);
+    store.setBrushColor("bg", COLOR_INHERIT);
+    store.addSwatch(208);
+    store.addSwatch(209);
+
+    const names = stops().map(
+      (element) => element.getAttribute("aria-label") ?? element.getAttribute("title"),
+    );
+    expect(names).toContain("Foreground Red");
+    expect(names).toContain("Make the background transparent");
+    // The chips at the top are buttons of their own, and stay stops.
+    const inChannel = (role: string) =>
+      names.filter((name) => name?.startsWith(`${role} `) && name !== `${role} color`);
+    expect(inChannel("Foreground")).toEqual(["Foreground Red"]);
+    expect(inChannel("Background")).toEqual([]);
+    expect(names.filter((name) => name?.startsWith("ANSI "))).toHaveLength(1);
+  });
+
+  it("moves between colours with the arrows, home and end, and keeps them from the window", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", RED);
+    store.setCursor(5, 5);
+    button("Foreground Red").focus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(button("Foreground Green")).toHaveFocus();
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(button("Foreground Black")).toHaveFocus();
+    // At the edge the key is still taken, not passed on to the canvas.
+    await user.keyboard("{ArrowLeft}");
+    expect(button("Foreground Black")).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(button("Foreground Default")).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(button("Foreground Black")).toHaveFocus();
+
+    expect(store.getState().cursor).toMatchObject({ x: 5, y: 5 });
+    // Moving is not choosing.
+    expect(store.getState().brush.fg).toBe(RED);
+  });
+
+  it("comes back in on the colour in use, wherever the focus last was", async () => {
+    const { store, user } = renderUI(<ColorPanel />);
+    store.setBrushColor("fg", RED);
+    button("Foreground Red").focus();
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+
+    await user.tab();
+    expect(button("Foreground Red")).toHaveAttribute("tabindex", "0");
+    expect(button("Foreground Yellow")).toHaveAttribute("tabindex", "-1");
+  });
+});
+
 describe("ColorPanel colour window", () => {
   it("is called Color whatever it is opened for", async () => {
     const { store, user } = renderUI(<ColorPanel />);

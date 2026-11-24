@@ -210,7 +210,10 @@ take a skin tone are listed once, in the tone chosen beside the grid. The line u
 the selected character and the font that actually drew it. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
-with it, double-click (or Shift+Enter) to place it at the cursor. **Recent** holds the
+with it, double-click (or Shift+Enter) to place it at the cursor. From the
+keyboard the grid is one stop for Tab, which lands on the brush's
+character: the arrow keys, Page Up, Page Down, Home and End move through
+it, and Enter loads the brush. **Recent** holds the
 characters that have actually been placed — browsing the catalog does not
 fill it — and is shown in code point order, so a palette you have learned
 the shape of does not reshuffle every time you use something from it. The
@@ -324,6 +327,11 @@ top show the brush, with its colors named beside them; _Swap_ (`X`)
 exchanges them (not while the background is transparent, since a
 foreground cannot be) and _Reset_ (`D`) goes back to Default on
 Transparent. The two letters work whenever the Text tool is not active.
+
+From the keyboard each channel, with its Default (and Transparent), is
+one stop for Tab, and so are the Swatches. Tab lands on the color in use;
+the arrow keys, Home and End move between colors, and Enter or Space
+picks one.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and

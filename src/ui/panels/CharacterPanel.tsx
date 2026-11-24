@@ -267,6 +267,17 @@ function useGridFrame(cellWidth: number): {
   };
 }
 
+/** Marks a character in the grid with its key, so the arrows can find it. */
+const CELL_ATTR = "data-cell";
+
+/**
+ * What tells one character in the grid from another. The same character
+ * can appear under more than one name, so the name is part of it.
+ */
+function cellKey(entry: CharEntry): string {
+  return `${entry.char}\u0000${entry.name}`;
+}
+
 function looseEntry(char: string, names: Map<string, string>, categoryId: string): CharEntry {
   return {
     char,
@@ -595,6 +606,126 @@ export function CharacterPanel(): React.ReactElement {
   };
 
   const selected = brush.char;
+
+  /*
+   * The grid is one tab stop, and the arrows move inside it.
+   *
+   * Every character was a stop of its own, and the grid only draws the
+   * rows in view, so Tab ran out at the last one drawn and left. The stop
+   * is the character last focused while the focus is in the grid, and
+   * otherwise the one on the brush. A move to a row not drawn yet scrolls
+   * to it first, and the focus follows once it is there.
+   */
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const pendingFocus = useRef<string | null>(null);
+  const stop = useMemo(() => {
+    let first: { key: string; line: number } | null = null;
+    let chosen: { key: string; line: number } | null = null;
+    for (let line = 0; line < lines.length; line++) {
+      const at = lines[line]!.line;
+      if (at.kind !== "cells") continue;
+      for (const entry of at.entries) {
+        const key = cellKey(entry);
+        if (key === focusKey) return { key, line };
+        first ??= { key, line };
+        if (!chosen && entry.char === selected) chosen = { key, line };
+      }
+    }
+    return chosen ?? first;
+  }, [lines, focusKey, selected]);
+  const stopDrawn = stop !== null && stop.line >= from && stop.line < to;
+
+  // Compared rather than put in a selector: a key holds a NUL, which a
+  // selector cannot.
+  const cellAt = (key: string) =>
+    [...(frame.ref.current?.querySelectorAll<HTMLElement>(`[${CELL_ATTR}]`) ?? [])].find(
+      (cell) => cell.getAttribute(CELL_ATTR) === key,
+    ) ?? null;
+
+  /** Bring a character's row into view, and the focus to it once it is drawn. */
+  const focusCell = (line: number, column: number) => {
+    const at = lines[line];
+    if (at?.line.kind !== "cells") return;
+    const key = cellKey(at.line.entries[column]!);
+    setFocusKey(key);
+    // Going up, the headings just above the row come into view with it.
+    let first = line;
+    while (first > 0 && lines[first - 1]!.line.kind !== "cells") first--;
+    const top = lines[first]!.top;
+    if (top < frame.scrollTop) scrollTo(top);
+    else if (at.top + at.height > frame.scrollTop + GRID_HEIGHT) {
+      scrollTo(at.top + at.height - GRID_HEIGHT);
+    }
+    const drawn = cellAt(key);
+    if (drawn) drawn.focus({ preventScroll: true });
+    else pendingFocus.current = key;
+  };
+
+  useLayoutEffect(() => {
+    if (pendingFocus.current === null) return;
+    const drawn = cellAt(pendingFocus.current);
+    if (!drawn) return;
+    pendingFocus.current = null;
+    drawn.focus({ preventScroll: true });
+  });
+
+  const onGridKey = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = (event.target as HTMLElement).getAttribute(CELL_ATTR);
+    if (key === null) return;
+    // The rows of characters, by their place among the lines.
+    const rows = lines.flatMap((at, index) => (at.line.kind === "cells" ? [index] : []));
+    const row = rows.findIndex((index) => {
+      const at = lines[index]!.line;
+      return at.kind === "cells" && at.entries.some((entry) => cellKey(entry) === key);
+    });
+    if (row < 0) return;
+    const here = lines[rows[row]!]!.line;
+    if (here.kind !== "cells") return;
+    const column = here.entries.findIndex((entry) => cellKey(entry) === key);
+    const length = (index: number) => {
+      const at = lines[rows[index]!]!.line;
+      return at.kind === "cells" ? at.entries.length : 0;
+    };
+    const page = Math.max(1, Math.floor(GRID_HEIGHT / rowHeight) - 1);
+    // A row and a column to go to; a column past a short row's end is its last.
+    let to: [number, number];
+    switch (event.key) {
+      case "ArrowLeft":
+        to = column > 0 ? [row, column - 1] : row > 0 ? [row - 1, length(row - 1) - 1] : [row, 0];
+        break;
+      case "ArrowRight":
+        to =
+          column < here.entries.length - 1
+            ? [row, column + 1]
+            : row < rows.length - 1
+              ? [row + 1, 0]
+              : [row, column];
+        break;
+      case "ArrowUp":
+      case "ArrowDown":
+      case "PageUp":
+      case "PageDown": {
+        const step = event.key.startsWith("Page") ? page : 1;
+        const way = event.key === "ArrowUp" || event.key === "PageUp" ? -1 : 1;
+        const next = Math.max(0, Math.min(rows.length - 1, row + way * step));
+        to = [next, Math.min(column, length(next) - 1)];
+        break;
+      }
+      case "Home":
+        to = [0, 0];
+        break;
+      case "End":
+        to = [rows.length - 1, length(rows.length - 1) - 1];
+        break;
+      default:
+        return;
+    }
+    // Taken even at an edge, so the key never reaches the canvas.
+    event.preventDefault();
+    event.stopPropagation();
+    focusCell(rows[to[0]]!, to[1]);
+  };
   const selectedName = selected === "" ? "" : (names.get(selected) ?? codePointLabel(selected));
   const drawingFont = useDrawingFont(selected, family, fontCover);
 
@@ -684,10 +815,29 @@ export function CharacterPanel(): React.ReactElement {
        * chosen one in the brush's colours.
        */}
       <div className="well char-grid-well">
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: the keys are its characters', caught here as they bubble, and it is focused only to pass the focus on to one */}
         <div
           ref={frame.attach}
           className="char-grid"
           onScroll={frame.onScroll}
+          // The stop itself while its row is not drawn: Tab lands here and
+          // is passed on to the character.
+          tabIndex={stopDrawn || stop === null ? -1 : 0}
+          onFocus={(event) => {
+            if (event.target !== event.currentTarget || !stop) return;
+            const line = lines[stop.line];
+            if (line?.line.kind !== "cells") return;
+            focusCell(
+              stop.line,
+              line.line.entries.findIndex((entry) => cellKey(entry) === stop.key),
+            );
+          }}
+          onBlur={(event) => {
+            // Left for somewhere outside: Tab comes back in on the brush's.
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              setFocusKey(null);
+          }}
+          onKeyDown={onGridKey}
           style={{
             height: GRID_HEIGHT,
             fontFamily: drawingFamily(family),
@@ -721,8 +871,13 @@ export function CharacterPanel(): React.ReactElement {
                         <button
                           // The same character can appear under more than one
                           // name, so the name is part of what makes it distinct.
-                          key={`${entry.char}\u0000${entry.name}`}
+                          key={cellKey(entry)}
                           type="button"
+                          tabIndex={cellKey(entry) === stop?.key ? 0 : -1}
+                          {...{ [CELL_ATTR]: cellKey(entry) }}
+                          onFocus={() => {
+                            setFocusKey(cellKey(entry));
+                          }}
                           className={blockRects(entry.char) ? "char-cell char-block" : "char-cell"}
                           aria-pressed={selected === entry.char}
                           title={describe(entry)}

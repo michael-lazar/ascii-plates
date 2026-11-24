@@ -651,6 +651,32 @@ describe("CharacterPanel", () => {
     expect(layerCharAt(1, 1)).toBe("│");
   });
 
+  it("is one tab stop, on the brush's character, and moves on the arrows", async () => {
+    const { store, user } = renderUI(<CharacterPanel />);
+    store.setCursor(4, 4);
+    await whenLoaded();
+    await user.selectOptions(screen.getByLabelText("Category"), "box");
+    const vertical = await screen.findByTitle(/^Box Drawings Light Vertical U\+2502$/);
+    store.setBrushChar("│");
+
+    await waitFor(() => expect(vertical).toHaveAttribute("tabindex", "0"));
+    const cells = [...document.querySelectorAll<HTMLElement>(".char-cell")];
+    expect(cells.filter((cell) => cell.tabIndex === 0)).toEqual([vertical]);
+
+    vertical.focus();
+    // The set runs ─ ━ │, and the left edge holds.
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByTitle(/^Box Drawings Heavy Horizontal U\+2501$/)).toHaveFocus();
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toHaveFocus();
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(vertical).toHaveFocus();
+
+    // The arrows stay in the grid, and moving is not choosing.
+    expect(store.getState().cursor).toMatchObject({ x: 4, y: 4 });
+    expect(store.getState().brush.char).toBe("│");
+  });
+
   it("places a character on Shift+Enter, as a double-click does", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
     store.setCursor(1, 1);

@@ -6,6 +6,8 @@ import {
   directFromHex,
   extendedHex,
   isExtendedColor,
+  isPaletteIndex,
+  PALETTE_SIZE,
   resolveColor,
 } from "@/core/colors";
 import { MAX_SWATCHES, plateTheme } from "@/core/plate";
@@ -25,6 +27,7 @@ import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { ManageMenu } from "@/ui/ManageMenu";
 import { PaletteMenu } from "@/ui/PaletteMenu";
 import { Panel } from "@/ui/panels/Panel";
+import { type Roving, useRoving } from "@/ui/roving";
 import { DeleteThemeDialog, RenameThemeDialog, SaveThemeDialog } from "@/ui/ThemeDialogs";
 
 type Role = "fg" | "bg";
@@ -76,6 +79,21 @@ export function ColorPanel(): React.ReactElement {
     setChanging(null);
   }, []);
 
+  // Each channel is one tab stop, its sixteen and its Default (and the
+  // background's Transparent), entered on the one the brush is on.
+  const channelStop = (color: ColorRef) => {
+    if (isPaletteIndex(color)) return color;
+    if (color === COLOR_DEFAULT) return PALETTE_SIZE;
+    return color === COLOR_INHERIT ? PALETTE_SIZE + 1 : 0;
+  };
+  const fgGroup = useRoving(PALETTE_SIZE + 1, channelStop(brush.fg));
+  const bgGroup = useRoving(PALETTE_SIZE + 2, channelStop(brush.bg));
+  // The Swatches too, with the plus while there is room for another.
+  const swatchGroup = useRoving(
+    swatches.length + (swatches.length < MAX_SWATCHES ? 1 : 0),
+    Math.max(0, swatches.indexOf(brush.fg)),
+  );
+
   const status = themeStatus(plate.themeId, plate.palette, defaultColors, prefs.themes);
   const saved = prefs.themes.some((entry) => entry.id === plate.themeId);
 
@@ -96,12 +114,13 @@ export function ColorPanel(): React.ReactElement {
   );
 
   /** One channel's sixteen: a click sets that channel, a double-click edits the slot. */
-  const palette = (role: Role) => (
+  const palette = (role: Role, group: Roving) => (
     <div className="palette grow">
       {PALETTE_SLOT_NAMES.map((name, slot) => (
         <button
           key={name}
           type="button"
+          {...group.item(slot)}
           className="swatch"
           aria-pressed={brush[role] === slot}
           aria-label={`${ROLE_NAME[role]} ${name}`}
@@ -130,12 +149,13 @@ export function ColorPanel(): React.ReactElement {
    * palette slot, so the menu that opens is the palette, with a way on to
    * the colour window for anything else.
    */
-  const defaultSwatch = (role: Role) => {
+  const defaultSwatch = (role: Role, group: Roving) => {
     const anchor = role === "fg" ? fgDefaultRef : bgDefaultRef;
     return (
       <div className="color-special-cell">
         <button
           type="button"
+          {...group.item(PALETTE_SIZE)}
           ref={anchor}
           className="color-special"
           aria-pressed={brush[role] === COLOR_DEFAULT}
@@ -292,36 +312,41 @@ export function ColorPanel(): React.ReactElement {
       </div>
 
       <div className="panel-rule" />
-      <div className="row">
-        <span className="color-section">Fg</span>
-        {palette("fg")}
-      </div>
-      <div className="row">
-        <span className="color-section" />
-        <div className="palette grow">{defaultSwatch("fg")}</div>
+      <div className="color-channel" {...fgGroup.group}>
+        <div className="row">
+          <span className="color-section">Fg</span>
+          {palette("fg", fgGroup)}
+        </div>
+        <div className="row">
+          <span className="color-section" />
+          <div className="palette grow">{defaultSwatch("fg", fgGroup)}</div>
+        </div>
       </div>
 
-      <div className="row color-section-gap">
-        <span className="color-section">Bg</span>
-        {palette("bg")}
-      </div>
-      <div className="row">
-        <span className="color-section" />
-        <div className="palette grow">
-          {defaultSwatch("bg")}
-          <div className="color-special-cell">
-            <button
-              type="button"
-              className="color-special"
-              aria-pressed={brush.bg === COLOR_INHERIT}
-              title="Make the background transparent"
-              onClick={() => {
-                store.setBrushColor("bg", COLOR_INHERIT);
-              }}
-            >
-              <span className="color-special-swatch" style={{ background: TRANSPARENT_SWATCH }} />
-              <span className="color-special-name">Transparent</span>
-            </button>
+      <div className="color-channel" {...bgGroup.group}>
+        <div className="row color-section-gap">
+          <span className="color-section">Bg</span>
+          {palette("bg", bgGroup)}
+        </div>
+        <div className="row">
+          <span className="color-section" />
+          <div className="palette grow">
+            {defaultSwatch("bg", bgGroup)}
+            <div className="color-special-cell">
+              <button
+                type="button"
+                {...bgGroup.item(PALETTE_SIZE + 1)}
+                className="color-special"
+                aria-pressed={brush.bg === COLOR_INHERIT}
+                title="Make the background transparent"
+                onClick={() => {
+                  store.setBrushColor("bg", COLOR_INHERIT);
+                }}
+              >
+                <span className="color-special-swatch" style={{ background: TRANSPARENT_SWATCH }} />
+                <span className="color-special-name">Transparent</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -339,7 +364,7 @@ export function ColorPanel(): React.ReactElement {
         </span>
       </div>
       {/* Delete removes the focused swatch, so a click leaves it focused. */}
-      <div className="palette" {...{ [CLICK_FOCUS_ATTR]: "" }}>
+      <div className="palette" {...swatchGroup.group} {...{ [CLICK_FOCUS_ATTR]: "" }}>
         {Array.from({ length: wells }, (_, i) => {
           const color = swatches[i];
           if (color !== undefined) {
@@ -348,6 +373,7 @@ export function ColorPanel(): React.ReactElement {
               <button
                 key={color}
                 type="button"
+                {...swatchGroup.item(i)}
                 className={`swatch${marks(color)}`}
                 aria-label={`${name}${held(color)}`}
                 title={`${name} (double-click or Alt+Down to edit)`}
@@ -396,6 +422,7 @@ export function ColorPanel(): React.ReactElement {
               <button
                 key="add"
                 type="button"
+                {...swatchGroup.item(i)}
                 className="swatch swatch-add"
                 aria-label="Add a color"
                 title="Add a color…"
