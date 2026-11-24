@@ -797,7 +797,9 @@ export const LOOKUP_ICON: React.ReactElement = pixelIcon([
  * in colour on a white cell for the foreground, and a cell filled with
  * colour, the glyph knocked out of it, for the background. Three different
  * masses -- a bare glyph, an outlined box, a solid box -- so they are told
- * apart in greyscale and at a glance, not only by the blue.
+ * apart in greyscale and at a glance, not only by the blue. They are
+ * drawn flat, with no shadow tone inside the box: each is one object, and
+ * flat reads faster at 16px.
  *
  * The glyph is a `#` rather than a letter: Type and the attribute switches
  * have spent the letterform, and a hash is as much the stuff of ASCII art
@@ -854,18 +856,18 @@ const CHANNEL_PIXELS: Record<Channel, Pixels> = {
   bg: [
     "................",
     "..KKKKKKKKKKKK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbWbbWbbBK..",
-    "..KbbbWbbWbbBK..",
-    "..KbWWWWWWWWBK..",
-    "..KbbbWbbWbbBK..",
-    "..KbbbWbbWbbBK..",
-    "..KbWWWWWWWWBK..",
-    "..KbbbWbbWbbBK..",
-    "..KbbbWbbWbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KBBBBBBBBBBK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbWWWWWWWWbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbWWWWWWWWbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
     "..KKKKKKKKKKKK..",
     "................",
   ],
@@ -902,9 +904,12 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
  * The white sheet is what is already on the canvas and the teal one is
  * the block (teal being the stamp's hue). Over is mostly teal, Under
  * mostly white, and Transparent hatches the block so the canvas shows
- * through. The best of eight stacked-sheet drawings. A blending mode is
- * hard to draw, so these sit beside the mode's name rather than in place
- * of it: the drawing gives the button a face, the word says what it does.
+ * through. Unlike the Affects icons these keep the shadow tone along each
+ * sheet's right and bottom edges, since it is what puts one sheet in
+ * front of the other. The best of eight stacked-sheet drawings. A
+ * blending mode is hard to draw, so these sit beside the mode's name
+ * rather than in place of it: the drawing gives the button a face, the
+ * word says what it does.
  */
 export const PASTE_MODE_ICON: Record<PasteMode, React.ReactElement> = {
   transparent: pixelIcon([
