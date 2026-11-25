@@ -743,6 +743,106 @@ describe("importing a theme", () => {
   });
 });
 
+describe("the Themes window's theme operations", () => {
+  const vga = getTheme("vga");
+  const scheme = {
+    name: "VGA",
+    palette: [...vga.palette],
+    foreground: "#aaaaaa",
+    background: "#282a36",
+  };
+  /** VGA's colours with Blue changed, as the window holds them. */
+  const changed = {
+    palette: vga.palette.map((hex, i) => (i === 4 ? "#3366ff" : hex)),
+    defaultColors: vga.defaultColors,
+  };
+
+  it("uses a theme in colours of the window's, as one undo step", () => {
+    const store = setup();
+    const before = store.getState().plate;
+
+    store.applyTheme("vga", changed);
+
+    const { plate } = store.getState();
+    expect(plate.themeId).toBe("vga");
+    expect(plate.palette[4]).toBe("#3366ff");
+    store.undo();
+    expect(store.getState().plate.palette).toEqual(before.palette);
+    expect(store.getState().plate.themeId).toBe(before.themeId);
+  });
+
+  it("uses a theme in its saved colours when given none", () => {
+    const store = setup();
+    store.applyTheme("vga");
+    expect(store.getState().plate.palette).toEqual(vga.palette);
+  });
+
+  it("adds an imported theme without changing the document", () => {
+    const store = setup();
+    const before = store.getState().plate;
+
+    const id = store.addTheme(scheme, "Retro");
+
+    expect(id).toBe(userThemeId("Retro"));
+    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro"]);
+    expect(store.getState().plate).toBe(before);
+    expect(store.getState().message).toBe("Imported theme Retro");
+  });
+
+  it("numbers an imported theme whose name is taken", () => {
+    const store = setup();
+    store.addTheme(scheme, "Retro");
+    store.addTheme(scheme, "retro");
+    store.addTheme(scheme, "VGA");
+
+    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro", "retro 2", "VGA 2"]);
+  });
+
+  it("saves a copy without moving the document, unless asked to", () => {
+    const store = setup();
+    const before = store.getState().plate;
+
+    store.saveThemeAs("VGA copy", changed, false);
+    expect(store.getState().plate).toBe(before);
+
+    const id = store.saveThemeAs("VGA copy", changed, true);
+    expect(id).toBe(userThemeId("VGA copy 2"));
+    expect(store.getState().plate.themeId).toBe(id);
+    expect(store.getState().prefs.themes[1]!.palette[4]).toBe("#3366ff");
+    expect(store.getState().message).toBe("Saved theme VGA copy 2");
+  });
+
+  it("saves colours over a saved theme, but not a built-in one", () => {
+    const store = setup();
+    const id = store.addTheme(scheme, "Retro");
+
+    expect(store.saveThemeColors(id, changed)).toBe(true);
+    expect(store.getState().prefs.themes[0]!.palette[4]).toBe("#3366ff");
+    expect(store.saveThemeColors("vga", changed)).toBe(false);
+    expect(getTheme("vga").palette[4]).not.toBe("#3366ff");
+  });
+
+  it("says why a name is taken, without counting the theme's own", () => {
+    const store = setup();
+    const id = store.addTheme(scheme, "Retro");
+
+    expect(store.themeNameProblem("Monokai")).toBe(
+      "Monokai is a built-in theme. Choose another name.",
+    );
+    expect(store.themeNameProblem(" retro ")).toBe("A theme named retro is already saved");
+    expect(store.themeNameProblem("RETRO", id)).toBeNull();
+    expect(store.themeNameProblem("Night")).toBeNull();
+    expect(store.themeNameProblem("  ")).toBeNull();
+  });
+
+  it("says when a theme is deleted", () => {
+    const store = setup();
+    const id = store.addTheme(scheme, "Retro");
+    store.deleteTheme(id);
+    expect(store.getState().message).toBe("Deleted theme Retro");
+  });
+});
+
 describe("saved themes", () => {
   it("saves the plate's palette under a name and points the plate at it", () => {
     const store = setup();

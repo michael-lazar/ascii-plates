@@ -182,6 +182,25 @@ export function themeName(id: string): string {
   return id.startsWith(USER_THEME_PREFIX) ? id.slice(USER_THEME_PREFIX.length) : id;
 }
 
+/**
+ * A theme's colours without the theme: the sixteen and the default pair.
+ * What the Themes window holds while it changes a theme the document is
+ * not using, and hands to the store to save or use.
+ */
+export interface ThemeColors {
+  readonly palette: readonly string[];
+  readonly defaultColors: DefaultColors;
+}
+
+/** True when two sets of theme colours are the same. */
+export function sameColors(a: ThemeColors, b: ThemeColors): boolean {
+  return (
+    a.defaultColors.fg === b.defaultColors.fg &&
+    a.defaultColors.bg === b.defaultColors.bg &&
+    samePalette(a.palette, b.palette)
+  );
+}
+
 /** True when two palettes are the same sixteen colours. */
 export function samePalette(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;

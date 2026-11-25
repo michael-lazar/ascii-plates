@@ -131,6 +131,7 @@ import {
   getTheme,
   isBuiltInTheme,
   THEMES,
+  type ThemeColors,
   userThemeId,
 } from "@/core/themes";
 import { ansiToGrid, looksLikeAnsi, textToGrid } from "@/core/transfer";
@@ -1462,8 +1463,25 @@ export class EditorStore {
    * rarely.
    */
   setTheme(themeId: string): void {
+    this.applyTheme(themeId);
+  }
+
+  /**
+   * Put a theme in the document, in the colours given or else its saved
+   * ones, as one undo step. The Themes window passes the colours it has
+   * been changing, so a theme can be tried out before it is saved.
+   */
+  applyTheme(themeId: string, colors?: ThemeColors): void {
     const theme = findTheme(themeId, this.state.prefs.themes);
-    if (theme) this.editColors("Change theme", (plate) => withTheme(plate, theme));
+    if (!theme) return;
+    const chosen = colors ?? theme;
+    this.editColors("Change theme", (plate) =>
+      withTheme(plate, {
+        ...theme,
+        palette: chosen.palette,
+        defaultColors: chosen.defaultColors,
+      }),
+    );
   }
 
   /**
@@ -1551,19 +1569,72 @@ export class EditorStore {
    */
   private themeNameFree(name: string): boolean {
     if (name === "") return false;
-    const taken = name.toLowerCase();
+    const problem = this.themeNameProblem(name);
+    if (problem) this.setMessage(problem);
+    return problem === null;
+  }
+
+  /**
+   * Why a theme may not take this name, or null when it may. The theme
+   * being renamed, if any, does not count against its own name. An empty
+   * name has no message: it is not a name, and is simply not taken.
+   */
+  themeNameProblem(name: string, renaming?: string): string | null {
+    const trimmed = name.trim();
+    if (trimmed === "") return null;
+    const taken = trimmed.toLowerCase();
     if (THEMES.some((theme) => theme.name.toLowerCase() === taken)) {
-      this.setMessage(`${name} is a built-in theme. Choose another name.`);
-      return false;
+      return `${trimmed} is a built-in theme. Choose another name.`;
     }
-    const id = userThemeId(name);
-    if (
-      this.state.prefs.themes.some((entry) => entry.id === id || entry.name.toLowerCase() === taken)
-    ) {
-      this.setMessage(`A theme named ${name} is already saved`);
-      return false;
-    }
-    return true;
+    const id = userThemeId(trimmed);
+    const clash = this.state.prefs.themes.some(
+      (entry) => entry.id !== renaming && (entry.id === id || entry.name.toLowerCase() === taken),
+    );
+    return clash ? `A theme named ${trimmed} is already saved` : null;
+  }
+
+  /**
+   * A name no theme has yet: the one given, or failing that the first of
+   * it followed by 2, 3 and on. "Dracula copy", then "Dracula copy 2".
+   */
+  freeThemeName(stem: string): string {
+    const base = stem.trim() || "Imported Theme";
+    let name = base;
+    for (let n = 2; this.themeNameProblem(name) !== null; n++) name = `${base} ${n}`;
+    return name;
+  }
+
+  /**
+   * Save colours as a new theme, named from the stem under a name no theme
+   * has. With `use`, the document moves to the new theme too, as an undo
+   * step: Save as New from the theme the document uses. Without it, the
+   * theme is added and nothing else changes. Returns the new theme's id.
+   */
+  saveThemeAs(stem: string, colors: ThemeColors, use: boolean): string {
+    const name = this.freeThemeName(stem);
+    const theme: Theme = {
+      id: userThemeId(name),
+      name,
+      palette: [...colors.palette],
+      defaultColors: { ...colors.defaultColors },
+    };
+    this.updatePrefs({ themes: [...this.state.prefs.themes, theme] });
+    if (use) this.editColors("Save theme", (plate) => ({ ...plate, themeId: theme.id }));
+    this.setMessage(`Saved theme ${name}`);
+    return theme.id;
+  }
+
+  /**
+   * Add a theme read from a terminal's theme file, under its own name or
+   * the next free one, without putting it in the document: the Themes
+   * window shows it, selected, to be looked at, renamed or used. Returns
+   * the new theme's id.
+   */
+  addTheme(scheme: ThemeScheme, stem: string): string {
+    const theme = schemeToTheme(scheme, this.freeThemeName(stem));
+    this.updatePrefs({ themes: [...this.state.prefs.themes, theme] });
+    this.setMessage(`Imported theme ${theme.name}`);
+    return theme.id;
   }
 
   /**
@@ -1573,13 +1644,23 @@ export class EditorStore {
    * name it keep the colours they have.
    */
   saveThemeChanges(): boolean {
-    const { plate, prefs } = this.state;
-    const saved = prefs.themes.find((entry) => entry.id === plate.themeId);
+    const { plate } = this.state;
+    return this.saveThemeColors(plate.themeId, plate);
+  }
+
+  /**
+   * Save colours over a saved theme: Save Changes, for the theme the
+   * document uses or one the Themes window has been changing. Not for a
+   * built-in theme, nor one this machine does not have.
+   */
+  saveThemeColors(themeId: string, colors: ThemeColors): boolean {
+    const { prefs } = this.state;
+    const saved = prefs.themes.find((entry) => entry.id === themeId);
     if (!saved) return false;
     const theme: Theme = {
       ...saved,
-      palette: [...plate.palette],
-      defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
+      palette: [...colors.palette],
+      defaultColors: { fg: colors.defaultColors.fg, bg: colors.defaultColors.bg },
     };
     this.updatePrefs({
       themes: prefs.themes.map((entry) => (entry.id === theme.id ? theme : entry)),
@@ -1632,9 +1713,11 @@ export class EditorStore {
   deleteTheme(themeId: string): void {
     if (isBuiltInTheme(themeId)) return;
     const { themes } = this.state.prefs;
-    if (!themes.some((theme) => theme.id === themeId)) return;
-    this.updatePrefs({ themes: themes.filter((theme) => theme.id !== themeId) });
+    const theme = themes.find((entry) => entry.id === themeId);
+    if (!theme) return;
+    this.updatePrefs({ themes: themes.filter((entry) => entry.id !== themeId) });
     if (this.state.plate.themeId === themeId) this.setTheme(DEFAULT_THEME_ID);
+    this.setMessage(`Deleted theme ${theme.name}`);
   }
 
   /**
