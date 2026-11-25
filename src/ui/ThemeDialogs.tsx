@@ -6,15 +6,17 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-  readThemeFile,
-  type ThemeProblem,
-  type ThemeRead,
-  windowsTerminalScheme,
-} from "@/core/themeFiles";
+import { readThemeFile, type ThemeRead, windowsTerminalScheme } from "@/core/themeFiles";
 import { PALETTE_SLOT_NAMES, themeName } from "@/core/themes";
 import { useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
+import {
+  fileStem,
+  MAX_THEME_FILE,
+  problemMessage,
+  type ThemeSource,
+  UNNAMED_THEME,
+} from "@/ui/themeImport";
 
 interface SaveThemeDialogProps {
   /** What the field starts as. */
@@ -169,39 +171,6 @@ export function DeleteThemeDialog({
   );
 }
 
-/** Larger than any theme file; anything bigger is not one. */
-const MAX_THEME_FILE = 1024 * 1024;
-
-/** The name a theme gets when neither it nor its file says one. */
-const UNNAMED_THEME = "Imported Theme";
-
-/** Where the text being read came from, for what a problem says. */
-type Source = { kind: "paste" } | { kind: "file"; name: string };
-
-/** What a slot is called in a message: its name, or the foreground or background. */
-function slotLabel(slot: number | "foreground" | "background"): string {
-  return typeof slot === "number" ? PALETTE_SLOT_NAMES[slot]! : `the ${slot}`;
-}
-
-/** What to say about a theme that did not read. */
-function problemMessage(problem: ThemeProblem, source: Source): string {
-  switch (problem.kind) {
-    case "missing":
-      return `There is no color for ${PALETTE_SLOT_NAMES[problem.slot]} (${problem.key}).`;
-    case "badColor":
-      return `Could not read “${problem.value}” as the color for ${slotLabel(problem.slot)}.`;
-    case "unreadable":
-      return source.kind === "file"
-        ? `Could not read ${source.name}. Choose a theme file.`
-        : "Could not read this as a theme.";
-  }
-}
-
-/** A file's name without its extension: dracula.json as dracula. */
-function fileStem(name: string): string {
-  return name.replace(/\.[^.]*$/, "").trim();
-}
-
 interface ImportThemeDialogProps {
   onClose: () => void;
 }
@@ -224,7 +193,7 @@ export function ImportThemeDialog({ onClose }: ImportThemeDialogProps): React.Re
   });
   const [text, setText] = useState(current);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const [source, setSource] = useState<Source>({ kind: "paste" });
+  const [source, setSource] = useState<ThemeSource>({ kind: "paste" });
   // A chosen file that is not text, or too large to be a theme.
   const [refused, setRefused] = useState<string | null>(null);
   const [typedName, setTypedName] = useState<string | null>(null);

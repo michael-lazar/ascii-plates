@@ -15,7 +15,7 @@ import type { EditorStore } from "@/state/store";
 import { typesText } from "@/state/types";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
-import { focusInTextEntry, runFieldCommand } from "@/ui/dom";
+import { dialogOpen, focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
 import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
@@ -325,11 +325,14 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     exportPng4: () => actions.exportPng(4),
 
     // edit
+    // Not under a dialog: the Themes window shows colours an undo would
+    // change behind it, and no dialog promises its steps can be undone
+    // while it is open. A field in it still undoes its own typing.
     undo: () => {
-      if (!runFieldCommand("undo")) store.undo();
+      if (!runFieldCommand("undo") && !dialogOpen()) store.undo();
     },
     redo: () => {
-      if (!runFieldCommand("redo")) store.redo();
+      if (!runFieldCommand("redo") && !dialogOpen()) store.redo();
     },
     delete: () => {
       if (focusInTextEntry()) return;

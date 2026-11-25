@@ -35,6 +35,7 @@ import {
   RenameThemeDialog,
   SaveThemeDialog,
 } from "@/ui/ThemeDialogs";
+import { ThemesWindow } from "@/ui/ThemesWindow";
 
 type Role = "fg" | "bg";
 
@@ -78,6 +79,7 @@ export function ColorPanel(): React.ReactElement {
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
   // Which channel's Default is having its slot chosen, or null.
   const [changing, setChanging] = useState<Role | null>(null);
   const fgDefaultRef = useRef<HTMLButtonElement>(null);
@@ -471,6 +473,13 @@ export function ColorPanel(): React.ReactElement {
           opens="down"
           items={[
             {
+              label: "Themes…",
+              onSelect: () => {
+                setBrowsing(true);
+              },
+            },
+            "separator",
+            {
               label: "Save Theme Changes",
               disabled: !(saved && status === "modified"),
               onSelect: () => {
@@ -554,6 +563,13 @@ export function ColorPanel(): React.ReactElement {
           name={themeName(plate.themeId)}
           onClose={() => {
             setRenaming(false);
+          }}
+        />
+      ) : null}
+      {browsing ? (
+        <ThemesWindow
+          onClose={() => {
+            setBrowsing(false);
           }}
         />
       ) : null}

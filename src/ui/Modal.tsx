@@ -85,10 +85,14 @@ export function Modal({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-      }
+      if (event.key !== "Escape") return;
+      // Only the dialog on top answers, and not while a menu in it is
+      // open: that menu closes first, on the same key.
+      const backdrop = backdropRef.current;
+      const open = document.querySelectorAll(".modal-backdrop");
+      if (open[open.length - 1] !== backdrop || backdrop?.querySelector(".menu")) return;
+      event.stopPropagation();
+      onClose();
     };
     // Capture, so the canvas does not also act on the key.
     window.addEventListener("keydown", onKey, true);

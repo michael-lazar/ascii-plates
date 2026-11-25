@@ -12,7 +12,7 @@ import { type Grid, resizeGrid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { withTheme } from "@/core/plate";
 import { themeFileName, windowsTerminalScheme } from "@/core/themeFiles";
-import { getTheme, themeName } from "@/core/themes";
+import { getTheme, type ThemeColors, themeName } from "@/core/themes";
 import {
   ansiToGrid,
   gridToText,
@@ -497,14 +497,18 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
 }
 
 /**
- * Export the document's palette as a Windows Terminal color scheme, named
- * after its theme. The palette as it stands, so unsaved changes to the
- * colours go with it.
+ * Export a theme as a Windows Terminal color scheme: the one given, in
+ * the colours given, or else the document's palette named after its
+ * theme. The colours as they stand, so unsaved changes go with them.
  */
-export async function exportTheme(store: EditorStore): Promise<void> {
+export async function exportTheme(
+  store: EditorStore,
+  theme?: { name: string } & ThemeColors,
+): Promise<void> {
   const { plate } = store.getState();
-  const name = themeName(plate.themeId);
-  const contents = windowsTerminalScheme(name, plate.palette, plate.defaultColors);
+  const name = theme?.name ?? themeName(plate.themeId);
+  const colors = theme ?? plate;
+  const contents = windowsTerminalScheme(name, colors.palette, colors.defaultColors);
   const suggested = themeFileName(name);
 
   const desktop = bridge();

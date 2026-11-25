@@ -3,7 +3,9 @@ import { MORE_ICON } from "@/ui/icons";
 import { menuArrows } from "@/ui/roving";
 
 /** One command in the menu, or a separator between groups of them. */
-export type ManageItem = { label: string; disabled?: boolean; onSelect: () => void } | "separator";
+export type ManageItem =
+  | { label: string; shortcut?: string; disabled?: boolean; onSelect: () => void }
+  | "separator";
 
 interface ManageMenuProps {
   /** What the button is called, to a screen reader and as the menu's name. */
@@ -12,6 +14,10 @@ interface ManageMenuProps {
   /** Which way the menu opens: up from a bar at the window's foot, down from a panel. */
   opens: "up" | "down";
   items: readonly ManageItem[];
+  /** What the button shows, when it is not the three dots: a labelled button such as Import. */
+  face?: React.ReactNode;
+  /** A class for the whole, to size the button and place the menu. */
+  className?: string;
 }
 
 /**
@@ -24,7 +30,14 @@ interface ManageMenuProps {
  * anywhere else, or Escape, closes it; Escape is caught on the way down
  * so it does not also reach the editor and clear the selection.
  */
-export function ManageMenu({ label, title, opens, items }: ManageMenuProps): React.ReactElement {
+export function ManageMenu({
+  label,
+  title,
+  opens,
+  items,
+  face,
+  className,
+}: ManageMenuProps): React.ReactElement {
   const [open, setOpen] = useState(false);
   // Whether the keyboard opened it, which is when an item starts lit.
   const byKeyboard = useRef(false);
@@ -58,7 +71,7 @@ export function ManageMenu({ label, title, opens, items }: ManageMenuProps): Rea
   }, [open]);
 
   return (
-    <div className="manage">
+    <div className={className ? `manage ${className}` : "manage"}>
       <button
         ref={buttonRef}
         type="button"
@@ -73,7 +86,7 @@ export function ManageMenu({ label, title, opens, items }: ManageMenuProps): Rea
           setOpen((was) => !was);
         }}
       >
-        {MORE_ICON}
+        {face ?? MORE_ICON}
       </button>
       {open ? (
         <div
@@ -101,6 +114,7 @@ export function ManageMenu({ label, title, opens, items }: ManageMenuProps): Rea
                 }}
               >
                 <span>{item.label}</span>
+                {item.shortcut ? <span className="menu-shortcut">{item.shortcut}</span> : null}
               </button>
             ),
           )}
