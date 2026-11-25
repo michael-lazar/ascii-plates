@@ -195,14 +195,15 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   };
 
   /**
-   * What the list and the window's heading say about a theme after its
-   * name: edited or not saved, and in use.
+   * What the list says about a theme after its name: edited or not saved,
+   * and in use. The heading leaves out in use, which the list and the
+   * disabled Use Theme already say.
    */
-  const notes = (entry: Entry): string => {
+  const notes = (entry: Entry, withUse = true): string => {
     const words: string[] = [];
     if (entry.unsaved) words.push("not saved");
     else if (changed(entry.id)) words.push("edited");
-    if (entry.id === inUseId) words.push("in use");
+    if (withUse && entry.id === inUseId) words.push("in use");
     return words.map((word) => ` · ${word}`).join("");
   };
 
@@ -574,7 +575,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   ) : (
                     <>
                       {current.name}
-                      <span className="themes-name-meta">{notes(current)}</span>
+                      <span className="themes-name-meta">{notes(current, false)}</span>
                     </>
                   )}
                 </legend>

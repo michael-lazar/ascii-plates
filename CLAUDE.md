@@ -13,6 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar. A Colors menu is drawn in https://claude.ai/artifact/GGufmmMSTjh5Rc9AMGEZzz#colors-menu, tabled until the new Colors panel and Themes window ship.
+- Review how the app marks something as changed and make it one rule in docs/style/copy.md. The Themes window now says "· edited" and "· in use" after a theme's name, but the Colors panel's theme menu shows "Ink*" with a "(modified)" tooltip, the window title and the hotkey sets use an asterisk, and the old theme list said "(not saved)". Decide on one word and one form (asterisk, "· edited", "(edited)") for edited, modified, not saved and in use, write it into the style guide, and apply it everywhere.
 
 ## Parked Issues
 
