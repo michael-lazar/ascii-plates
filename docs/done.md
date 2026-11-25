@@ -6,6 +6,51 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **One palette, and a Themes window.** The Colors panel is one grid
+  again: the sixteen, with Default (an A in the default pair) and
+  Transparent in a ninth column, under the rule the Swatches already
+  had, left button for the foreground, right button, Shift-click or
+  Shift+Enter for the background. Transparent takes only the background,
+  and a left click says so. One grid under that rule was built once and
+  undone in the second pass (below): "a rule to remember on every
+  click". Two things changed since. The Swatches had brought the rule
+  back, so the panel taught two ways to pick a channel. And editing has
+  left the panel, which was what made Default hard to fold into one
+  grid: one swatch cannot say which channel's default a double-click
+  means. Designed in an artifact (_One Palette, Two Channels_,
+  https://claude.ai/artifact/8Pb4iRWwTCvqfmXX3FE4vS).
+
+  The theme moved to a window of its own, which closes the issue asking
+  for a browser that shows each theme's palette. Its list shows every
+  theme with its sixteen and its default pair, and opens on the one the
+  document uses, in its place. It previews a theme as a sample, as the
+  document's own canvas, or as the scheme it exports. Any theme can be
+  changed. The document's own theme is changed in the document, as the
+  palette always was, so a change shows at once and is an undo step.
+  Any other is held in the window until it is used, saved or reset, and
+  closing with one held asks. The theme is named in a field at the top,
+  so Rename went; Save as New adds a copy with its name ready to type, so
+  its dialog went; and Import adds the theme straight to the list, from
+  a file, the clipboard or a drop, so its dialog went too. A row that
+  stood for a theme being imported was tried and dropped as one more
+  kind of thing in the list. The palette menu that changed Default went
+  with the double-click that opened it. Designed over nine rounds in
+  artifacts (_The Themes Window_,
+  https://claude.ai/artifact/GGufmmMSTjh5Rc9AMGEZzz, and a canvas before
+  it, https://claude.ai/artifact/XTKWDcbVeuDdTnfpNRi3He). A Colors menu
+  for the theme commands was drawn there too and is waiting.
+
+  The default colors are colors of their own, never a palette slot.
+  Terminal schemes keep their foreground and background apart from the
+  sixteen, often equal to one of them but never tied to it, and import
+  had been quietly tying any default that matched a slot to it: after
+  importing Gruvbox, changing Bright White moved the foreground. The
+  built-in themes copy their defaults out of the slot they name, and a
+  document or saved theme with a slot default reads it as that slot's
+  color. Only the topmost dialog answers Escape now, and not while a
+  menu in it is open, and the desktop Edit menu's Undo leaves the
+  document alone while a dialog is up.
+
 - **Transparent paste sees through typed spaces.** The Text tool keeps
   a typed space as a character, so an underlined run stays unbroken, but
   Transparent skipped only empty cells, so a sentence dragged over another

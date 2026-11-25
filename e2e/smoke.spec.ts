@@ -172,9 +172,11 @@ test.describe("the panels", () => {
   test("picks a colour", async () => {
     const { window } = instance;
 
-    const red = window.getByRole("button", { name: "Foreground Red", exact: true });
-    await red.click();
-    await expect(red).toHaveAttribute("aria-pressed", "true");
+    const sidebar = window.locator(".sidebar");
+    await sidebar.getByRole("button", { name: "Red", exact: true }).click();
+    // Named for the channel it now holds, and marked in its corner.
+    const red = sidebar.getByRole("button", { name: "Red, foreground", exact: true });
+    await expect(red).toHaveClass(/is-fg/);
     expect(instance.errors).toEqual([]);
   });
 

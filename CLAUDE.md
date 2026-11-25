@@ -13,7 +13,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar. A Colors menu is drawn in https://claude.ai/artifact/GGufmmMSTjh5Rc9AMGEZzz#colors-menu, tabled until the new Colors panel and Themes window ship.
-- a theme browser that shows the palettes like the import theme window does.
 
 ## Parked Issues
 

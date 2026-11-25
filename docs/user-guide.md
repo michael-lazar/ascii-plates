@@ -323,7 +323,7 @@ paper, half a cell per square, so a glyph with no background reads as ink
 on checker and a background with no glyph reads as a flat cell. The frame
 stays, standing on the checker too. Alt-click any eye to see that layer
 alone; Alt-click again to bring the others back. Its colors are Default's,
-set in the Colors panel.
+set in the Themes window.
 
 **The frame** is the border, the margin around it, and the title above it
 and caption below, set in the Frame panel. _Use frame_
@@ -337,23 +337,24 @@ line's cells are the art's and only the margin is hidden. A wide character
 that reaches the frame with either half is hidden whole. The Document
 menu has _Use Frame_ and _Mask the Frame_ too.
 
-**Colors** has a section for each channel. A click on one of the sixteen
-under _Fg_ sets the foreground and one under _Bg_ the background; the
-pressed swatch shows which slot each is on. **Default**, under each, is
-the document's default color for that channel: the Background's paper and
-ink. A cell painted in it follows Default wherever it goes, and exports
-to ANSI as the terminal's own color. Double-click Default (or press
-Alt+Down on it) to choose which of the sixteen it is. **Transparent**,
-under _Bg_ only, lets the layer below show through. The two chips at the
-top show the brush, with its colors named beside them; _Swap_ (`X`)
-exchanges them (not while the background is transparent, since a
-foreground cannot be) and _Reset_ (`D`) goes back to Default on
-Transparent. The two letters work whenever the Text tool is not active.
+**Colors** has one grid for both channels: the sixteen colors of the
+palette, then **Default** and **Transparent** in a column of their own.
+Click a color for the foreground; right-click it, Shift-click it or press
+Shift+Enter on it for the background. A small square in a corner shows
+which color each channel is on: top left for the foreground, bottom right
+for the background. **Default**, drawn as an A, is the document's default
+colors: the Background's paper and ink. A cell painted in it follows
+Default wherever it goes, and exports to ANSI as the terminal's own color.
+**Transparent** is for the background only and lets the layer below show
+through; a left click on it says so. The two chips at the top show the
+brush, with its colors named beside them; _Swap_ (`X`) exchanges them (not
+while the background is transparent, since a foreground cannot be) and
+_Reset_ (`D`) goes back to Default on Transparent. The two letters work
+whenever the Text tool is not active.
 
-From the keyboard each channel, with its Default (and Transparent), is
-one stop for Tab, and so are the Swatches. Tab lands on the color in use;
-the arrow keys, Home and End move between colors, and Enter or Space
-picks one.
+From the keyboard the grid is one stop for Tab, and so are the Swatches.
+Tab lands on the foreground's color; the arrow keys, Home and End move
+between colors, and Enter or Space picks one.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
@@ -362,8 +363,8 @@ the left button sets the foreground and the right button the background,
 and Shift-click is the right button. Double-click a swatch to change it,
 or press Delete with it focused to remove it.
 
-**The Color dialog** opens from a chip, the plus in Swatches, or a
-double-click on any swatch. _True Color_ picks any RGB value from a
+**The Color dialog** opens from a chip, the plus in Swatches, a
+double-click on a swatch, or a color in the Themes window. _True Color_ picks any RGB value from a
 spectrum, by its R, G and B values or its hex, or from the system's own
 picker. _256 Color_ shows the 256-color table's fixed colors: the color
 cube seen down its gray axis, one lightness layer at a time, and the gray
@@ -372,28 +373,44 @@ strip beside the cube, or drag along it to sweep through the layers. New and Cur
 show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a
-pair of default colors loaded into it, and choosing one sets both.
-Double-click a swatch to change that slot; the theme then gets an
-asterisk after its name in the list. Changing Default marks it too. The
-menu under the three-dot button beside the list has _Reset Theme_, which puts
-the theme's colors back, and _Save as New Theme…_, which keeps the
-palette as a theme of your own, listed under Saved after the built-in
-ones for any document to use. On a theme of your own, _Save Theme Changes_
-saves the palette over it, and _Rename Theme…_ and _Delete Theme…_ do
-what they say; deleting the theme the open document uses switches it to
-the default theme. Every other document carries its own copy of the
-colors, so deleting or changing a theme never recolors it.
+pair of default colors loaded into it, and choosing one sets both. The
+list beside _Theme_ in the Colors panel switches theme; _Themes…_ opens
+the Themes window, where themes are changed, named, saved, imported and
+exported. Every other document carries its own copy of the colors, so
+deleting or changing a theme never recolors it.
 
-_Import Theme…_, in the same menu, brings in a Windows Terminal color
-scheme: a short JSON file naming sixteen colors and a foreground and
-background. Choose the file, drop it on the dialog or paste its text,
-check the colors and the name, and _Import_ saves it as a theme of your
-own and switches this document to it. Its cursor and selection colors do
-not come across. iTerm2-Color-Schemes, the largest collection of
-terminal themes, publishes each of its themes in this format. _Export Theme…_ writes the palette as one, which Windows
-Terminal takes as it is and which is easy to copy into any other
-terminal's settings. Set a terminal to it and an ANSI export shows there
-in the colors it was drawn in.
+**The Themes window** lists the built-in themes and your own, each with
+its colors and its default pair, and opens on the one the document uses.
+Select a theme to see it on the right: its name, a preview (_Sample_, your
+own canvas in its colors under _Canvas_, or the scheme as it exports under
+_JSON_, with _Copy_), and its sixteen colors with the default foreground
+and background beside them. Double-click a color, or press Enter on it,
+to change it in the Color dialog; a small square in its corner marks a
+color that differs from the saved theme, and the theme gets an asterisk.
+Changes to the theme the document uses are made in the document, so they
+show on the canvas at once and can be undone once the window is closed.
+Changes to any other theme stay in the window until you _Use Theme_
+(Enter, or a double-click in the list), _Save Changes…_ over it, _Save as
+New_, or _Reset_ them; closing the window with any left asks whether to
+save them. A built-in theme cannot be changed or deleted, but _Save as
+New_ copies it; the copy appears in the list with its name ready to type
+over. A theme of your own is renamed in its name field, and _Delete…_
+removes it; deleting the theme the open document uses switches it to the
+default theme. The default colors are colors of their own, as a
+terminal's are: changing one of the sixteen never moves them.
+
+_Import_, under the list, brings in a Windows Terminal color scheme: a
+short JSON file naming sixteen colors and a foreground and background.
+Choose _From File…_, drop the file on the window, or copy the scheme's
+text and choose _From Clipboard_ (or press Ctrl+V, Cmd+V on a Mac, in the
+list). The theme is added to the list under its own name, numbered if
+the name is taken, and selected so you can look at it, rename it or use
+it. Its cursor and selection colors do not come across.
+iTerm2-Color-Schemes, the largest collection of terminal themes,
+publishes each of its themes in this format. _Export…_ writes a theme as
+one, which Windows Terminal takes as it is and which is easy to copy
+into any other terminal's settings. Set a terminal to it and an ANSI
+export shows there in the colors it was drawn in.
 
 **Grid, Guides, Reference image and Preview** are the switches at the foot
 of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition
