@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, directColor, directFromHex } from "@/core/colors";
 import { MAX_SWATCHES } from "@/core/plate";
 import { getTheme, PALETTE_SLOT_NAMES, THEMES, userThemeId } from "@/core/themes";
 import { installDesktopBridge, renderUI } from "@/test/utils";
@@ -79,7 +79,11 @@ describe("ColorPanel", () => {
     expect(fg.querySelector(".color-special-swatch")).toHaveStyle({
       background: store.getState().plate.palette[RED],
     });
-    expect(fg).toHaveAttribute("title", "Default: Red (double-click to change)");
+    // A default is a colour of its own, named by its hex.
+    expect(fg).toHaveAttribute(
+      "title",
+      `Default: ${store.getState().plate.palette[RED]} (double-click to change)`,
+    );
   });
 
   it("changes what Default is from the palette menu its double-click opens", async () => {
@@ -90,7 +94,11 @@ describe("ColorPanel", () => {
     await user.dblClick(button("Background Default"));
     await user.click(button("Default background Blue"));
 
-    expect(store.getState().plate.defaultColors).toMatchObject({ fg: RED, bg: BLUE });
+    const { palette } = store.getState().plate;
+    expect(store.getState().plate.defaultColors).toMatchObject({
+      fg: directFromHex(palette[RED]!),
+      bg: directFromHex(palette[BLUE]!),
+    });
     expect(screen.queryByRole("group", { name: /^Default/ })).toBeNull();
     // The first click of the double-click put Default on the brush.
     expect(store.getState().brush).toMatchObject({ fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
@@ -98,16 +106,20 @@ describe("ColorPanel", () => {
 
   it("moves through Default's palette menu with the arrows", async () => {
     const { store, user } = renderUI(<ColorPanel />);
-    store.setDefaultColor("fg", RED);
     button("Foreground Default").focus();
 
+    // A default is never a slot, so the menu opens on More colors.
     await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
-    expect(button("Default foreground Red")).toHaveFocus();
+    expect(button("More colors…")).toHaveFocus();
+    button("Default foreground Red").focus();
     await user.keyboard("{ArrowRight}");
     expect(button("Default foreground Green")).toHaveFocus();
     await user.keyboard("{Enter}");
 
-    expect(store.getState().plate.defaultColors.fg).toBe(PALETTE_SLOT_NAMES.indexOf("Green"));
+    const { palette } = store.getState().plate;
+    expect(store.getState().plate.defaultColors.fg).toBe(
+      directFromHex(palette[PALETTE_SLOT_NAMES.indexOf("Green")]!),
+    );
   });
 
   it("offers Default the palette slots and More colors: no Default, no Transparent", async () => {
@@ -143,15 +155,14 @@ describe("ColorPanel", () => {
     );
   });
 
-  it("opens Default's menu from the keyboard, on its current slot", async () => {
-    const { store, user } = renderUI(<ColorPanel />);
-    const slot = store.getState().plate.defaultColors.bg;
+  it("opens Default's menu from the keyboard, on More colors", async () => {
+    const { user } = renderUI(<ColorPanel />);
 
     button("Background Default").focus();
     await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
 
     expect(button("Background Default")).toHaveAttribute("aria-expanded", "true");
-    expect(button(`Default background ${PALETTE_SLOT_NAMES[slot]}`)).toHaveFocus();
+    expect(button("More colors…")).toHaveFocus();
   });
 
   it("closes Default's menu on Escape, with the focus back on Default", async () => {

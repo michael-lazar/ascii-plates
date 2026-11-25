@@ -13,11 +13,11 @@ import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
-  isConcreteColor,
   isExtendedColor,
   isPaletteIndex,
   normalizeHex,
   type Theme,
+  toDefaultColor,
 } from "@/core/colors";
 import { fullFrame, resizeCropFrame } from "@/core/crop";
 import {
@@ -1638,17 +1638,19 @@ export class EditorStore {
   }
 
   /**
-   * Set a default colour: the paper (bg) or the ink (fg). A slot or a
-   * colour of its own, never Default or Transparent.
+   * Set a default colour: the paper (bg) or the ink (fg). A colour of its
+   * own, never Default or Transparent; a slot is copied as the colour it
+   * holds, since a default colour is never tied to the palette.
    *
    * A colour step like a palette edit: the pair is half of what a theme
    * saves, so it undoes with the palette rather than with the art.
    */
   setDefaultColor(role: "fg" | "bg", color: ColorRef): void {
-    if (!isConcreteColor(color)) return;
+    const own = toDefaultColor(color, this.state.plate.palette);
+    if (own === null) return;
     this.editColors("Change default color", (plate) => ({
       ...plate,
-      defaultColors: { ...plate.defaultColors, [role]: color },
+      defaultColors: { ...plate.defaultColors, [role]: own },
     }));
   }
 

@@ -93,7 +93,16 @@ describe("schemeToTheme", () => {
   it("keeps one off the sixteen as its own colour", () => {
     const text = VGA_SCHEME.replace('"background": "#000000"', '"background": "#282a36"');
     const theme = schemeToTheme(scheme(readThemeFile(text)), "Mine");
-    expect(theme.defaultColors).toEqual({ fg: 7, bg: directFromHex("#282a36") });
+    expect(theme.defaultColors).toEqual({
+      fg: directFromHex("#aaaaaa"),
+      bg: directFromHex("#282a36"),
+    });
+  });
+
+  it("keeps one equal to a slot as its own colour, not tied to the slot", () => {
+    const theme = schemeToTheme(scheme(readThemeFile(VGA_SCHEME)), "Mine");
+    // VGA's foreground is the grey of its White, but a copy of it.
+    expect(theme.defaultColors.fg).toBe(directFromHex(theme.palette[7]!));
   });
 });
 
@@ -113,7 +122,7 @@ describe("windowsTerminalScheme", () => {
 
   it("writes a default colour of its own as that colour", () => {
     const text = windowsTerminalScheme("Paper", VGA.palette, {
-      fg: 7,
+      fg: directFromHex("#aaaaaa")!,
       bg: directFromHex("#282a36")!,
     });
     expect(JSON.parse(text)).toMatchObject({ foreground: "#aaaaaa", background: "#282a36" });

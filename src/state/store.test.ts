@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
-import { COLOR_DEFAULT, COLOR_INHERIT, directColor } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, directColor, directFromHex } from "@/core/colors";
 import { ATTR_BOLD, ATTR_ITALIC, ATTR_UNDERLINE, EMPTY, getCell } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
 import {
@@ -673,8 +673,11 @@ describe("the plate's palette", () => {
   it("undoes a change to a default colour as a colour step", () => {
     const store = setup();
     const before = store.getState().plate.defaultColors.bg;
+    // A slot is taken as the colour it holds, not tied to it.
     store.setDefaultColor("bg", 4);
-    expect(store.getState().plate.defaultColors.bg).toBe(4);
+    expect(store.getState().plate.defaultColors.bg).toBe(
+      directFromHex(store.getState().plate.palette[4]!),
+    );
 
     store.undo();
 
@@ -702,12 +705,15 @@ describe("importing a theme", () => {
         id: userThemeId("Retro"),
         name: "Retro",
         palette: vga.palette,
-        defaultColors: { fg: 7, bg: directColor(0x28, 0x2a, 0x36) },
+        defaultColors: { fg: directColor(0xaa, 0xaa, 0xaa), bg: directColor(0x28, 0x2a, 0x36) },
       },
     ]);
     expect(plate.themeId).toBe(userThemeId("Retro"));
     expect(plate.palette).toEqual(vga.palette);
-    expect(plate.defaultColors).toMatchObject({ fg: 7, bg: directColor(0x28, 0x2a, 0x36) });
+    expect(plate.defaultColors).toMatchObject({
+      fg: directColor(0xaa, 0xaa, 0xaa),
+      bg: directColor(0x28, 0x2a, 0x36),
+    });
     expect(store.getState().message).toBe("Imported theme Retro");
   });
 

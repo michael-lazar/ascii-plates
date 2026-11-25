@@ -6,7 +6,7 @@
  */
 
 import { SKIN_TONES } from "@/core/characters";
-import { isConcreteColor, type Theme } from "@/core/colors";
+import { type Theme, toDefaultColor } from "@/core/colors";
 import { deserializeFont, deserializeFrame } from "@/core/format";
 import {
   builtInHotkeySetNamed,
@@ -176,10 +176,14 @@ function readThemes(value: unknown): Theme[] {
     const name = typeof obj.name === "string" ? obj.name.trim() : "";
     const palette = readPalette(obj.palette);
     const defaultColors = (obj.defaultColors ?? {}) as Record<string, unknown>;
-    const { fg, bg } = defaultColors;
     if (name === "" || palette === null) continue;
-    if (typeof fg !== "number" || typeof bg !== "number") continue;
-    if (!isConcreteColor(fg) || !isConcreteColor(bg)) continue;
+    // A slot, as themes saved before default colours stood apart from the
+    // palette have it, is read as the colour it holds.
+    const own = (value: unknown) =>
+      typeof value === "number" ? toDefaultColor(value, palette) : null;
+    const fg = own(defaultColors.fg);
+    const bg = own(defaultColors.bg);
+    if (fg === null || bg === null) continue;
     const id = userThemeId(name);
     if (isBuiltInTheme(id)) continue;
     themes.set(id, { id, name, palette, defaultColors: { fg, bg } });

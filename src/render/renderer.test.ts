@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor, grayOf } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor, defaultHex, grayOf } from "@/core/colors";
 import {
   ATTR_BLINK,
   ATTR_BOLD,
@@ -129,7 +129,7 @@ const METRICS = measureCell(
 );
 const THEME = getTheme("vga");
 /** The paper and ink the VGA theme starts a plate with. */
-const PAPER = THEME.palette[THEME.defaultColors.bg]!;
+const PAPER = defaultHex(THEME, "bg", THEME.defaultColors);
 
 function scene(grid: Grid, overrides: Partial<RenderScene> = {}): RenderScene {
   return {

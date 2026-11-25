@@ -57,9 +57,30 @@ export function isExtendedColor(color: ColorRef): boolean {
   return isIndexedColor(color) || isDirectColor(color);
 }
 
-/** A colour that is one, not a special: what a default colour can be. */
+/** A colour that is one, not a special. */
 export function isConcreteColor(color: ColorRef): boolean {
   return isPaletteIndex(color) || isExtendedColor(color);
+}
+
+/**
+ * What a default colour can be: a colour of its own, never a slot.
+ *
+ * Terminal schemes keep their foreground and background apart from the
+ * sixteen, often equal to one of them but never tied to it, so changing a
+ * slot never moves them. Here too.
+ */
+export function isDefaultColor(color: ColorRef): boolean {
+  return isExtendedColor(color);
+}
+
+/**
+ * A colour as a default colour: a slot is copied as the colour it holds
+ * in this palette now, as an older file or saved theme had it; anything
+ * that is not a colour at all is null.
+ */
+export function toDefaultColor(color: ColorRef, palette: readonly string[]): ColorRef | null {
+  if (isPaletteIndex(color)) return directFromHex(palette[color]!);
+  return isDefaultColor(color) ? color : null;
 }
 
 export function isValidColorRef(color: ColorRef): boolean {
@@ -125,10 +146,9 @@ export function extendedHex(color: ColorRef): string | null {
  * The two colours Default is, and the Background is drawn in.
  *
  * The background is the paper; the foreground is what the border, the
- * lettering and every cell painted Default are drawn in. Each is a palette
- * slot or a colour of its own -- a scheme's paper is often none of its
- * sixteen -- but never Default or Transparent: this is where Default
- * resolves, so it has to be concrete.
+ * lettering and every cell painted Default are drawn in. Each is a colour
+ * of its own (see isDefaultColor), never a slot and never Default or
+ * Transparent: this is where Default resolves, so it has to be a colour.
  */
 export interface DefaultColors {
   readonly fg: ColorRef;

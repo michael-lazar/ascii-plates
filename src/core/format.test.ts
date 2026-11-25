@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { COLOR_INHERIT, directColor } from "@/core/colors";
+import { COLOR_INHERIT, directColor, directFromHex } from "@/core/colors";
 import {
   deserializePlate,
   PlateFormatError,
@@ -20,7 +20,7 @@ function roundTrip(plate: Plate): Plate {
 function richPlate(): Plate {
   const plate = createPlate(8, 4);
   plate.themeId = "vga";
-  plate.defaultColors = { fg: 7, bg: 0 };
+  plate.defaultColors = { fg: directFromHex("#aaaaaa")!, bg: directFromHex("#282a36")! };
   plate.backgroundVisible = false;
   plate.frame = { enabled: false, masked: true, border: "double", inset: { x: 2, y: 1 } };
   plate.title = { text: "The Fall of Troy" };
@@ -166,7 +166,10 @@ describe("round trip", () => {
 
   it("preserves the default colours and the Background's eye", () => {
     const plate = roundTrip(richPlate());
-    expect(plate.defaultColors).toEqual({ fg: 7, bg: 0 });
+    expect(plate.defaultColors).toEqual({
+      fg: directFromHex("#aaaaaa"),
+      bg: directFromHex("#282a36"),
+    });
     expect(plate.backgroundVisible).toBe(false);
   });
 
@@ -253,6 +256,16 @@ describe("round trip", () => {
     const fresh = createLayer(1, 1, "new");
     expect(out.layers.map((l) => l.id)).not.toContain(fresh.id);
     expect(new Set(out.layers.map((l) => l.id)).size).toBe(2);
+  });
+
+  it("reads a default colour saved as a slot as the colour the slot held", () => {
+    const doc = JSON.parse(serializePlate(richPlate())) as Record<string, unknown>;
+    doc.defaultColors = { fg: 7, bg: 0 };
+    const plate = deserializePlate(JSON.stringify(doc));
+    expect(plate.defaultColors).toEqual({
+      fg: directFromHex(plate.palette[7]!),
+      bg: directFromHex(plate.palette[0]!),
+    });
   });
 
   it("survives a second round trip unchanged", () => {

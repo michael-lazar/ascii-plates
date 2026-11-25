@@ -16,7 +16,6 @@ import {
   type DefaultColors,
   directFromHex,
   extendedHex,
-  isPaletteIndex,
   normalizeHex,
   PALETTE_SIZE,
   type Theme,
@@ -124,20 +123,20 @@ export function readThemeFile(text: string): ThemeRead {
 }
 
 /**
- * The theme a scheme makes, under the name given. A foreground or
- * background that is exactly one of the sixteen is stored as that slot,
- * as the built-in themes have it; any other is stored as its own colour.
+ * The theme a scheme makes, under the name given. The foreground and
+ * background are kept as the colours they are, even one that equals one
+ * of the sixteen: a terminal does not tie them to a slot, so editing the
+ * slot leaves them alone.
  */
 export function schemeToTheme(scheme: ThemeScheme, name: string): Theme {
-  const ref = (hex: string): ColorRef => {
-    const slot = scheme.palette.indexOf(hex);
-    return slot >= 0 ? slot : directFromHex(hex)!;
-  };
   return {
     id: userThemeId(name),
     name,
     palette: [...scheme.palette],
-    defaultColors: { fg: ref(scheme.foreground), bg: ref(scheme.background) },
+    defaultColors: {
+      fg: directFromHex(scheme.foreground)!,
+      bg: directFromHex(scheme.background)!,
+    },
   };
 }
 
@@ -150,8 +149,7 @@ export function windowsTerminalScheme(
   palette: readonly string[],
   defaultColors: DefaultColors,
 ): string {
-  const hex = (color: ColorRef) =>
-    isPaletteIndex(color) ? palette[color]! : (extendedHex(color) ?? palette[0]!);
+  const hex = (color: ColorRef) => extendedHex(color) ?? palette[0]!;
   const scheme: Record<string, string> = {
     name,
     foreground: hex(defaultColors.fg),

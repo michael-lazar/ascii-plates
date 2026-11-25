@@ -14,10 +14,10 @@ import {
   type DefaultColors,
   directFromHex,
   extendedHex,
-  isConcreteColor,
   isDirectColor,
   isExtendedColor,
   isValidColorRef,
+  toDefaultColor,
 } from "@/core/colors";
 import { ATTR_MASK, ATTR_NONE, createGrid, EMPTY, type Grid } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
@@ -181,13 +181,19 @@ function deserializeTextBlock(raw: unknown): TextBlock {
   return { text: asString(obj.text, createTextBlock().text) };
 }
 
-/** Read the default colours; one that is not a colour takes the theme's. */
-function deserializeDefaultColors(raw: unknown, theme: DefaultColors): DefaultColors {
+/**
+ * Read the default colours; one that is not a colour takes the theme's.
+ * A slot, as files before default colours stood apart from the palette
+ * wrote them, reads as the colour it held in the file's palette.
+ */
+function deserializeDefaultColors(
+  raw: unknown,
+  palette: readonly string[],
+  theme: DefaultColors,
+): DefaultColors {
   const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const concrete = (value: unknown, fallback: ColorRef): ColorRef => {
-    const color = decodeColor(value);
-    return isConcreteColor(color) ? color : fallback;
-  };
+  const concrete = (value: unknown, fallback: ColorRef): ColorRef =>
+    toDefaultColor(decodeColor(value), palette) ?? fallback;
   return {
     fg: concrete(obj.fg, theme.fg),
     bg: concrete(obj.bg, theme.bg),
@@ -441,13 +447,18 @@ export function deserializePlate(text: string): Plate {
   if (layers.length === 0) layers.push(deserializeLayer({}, width, height, 0));
 
   const activeIndex = Math.max(0, Math.min(layers.length - 1, asInt(doc.activeLayer, 0)));
+  const palette = readPalette(doc.palette) ?? [...getTheme(themeId).palette];
 
   return {
     width,
     height,
     layers,
     activeLayerId: layers[activeIndex]!.id,
-    defaultColors: deserializeDefaultColors(doc.defaultColors, getTheme(themeId).defaultColors),
+    defaultColors: deserializeDefaultColors(
+      doc.defaultColors,
+      palette,
+      getTheme(themeId).defaultColors,
+    ),
     backgroundVisible: asBool(doc.backgroundVisible, true),
     // Called border before version 9.
     frame: deserializeFrame(doc.frame ?? doc.border, defaults.frame),
@@ -456,7 +467,7 @@ export function deserializePlate(text: string): Plate {
     font: deserializeFont(doc.font),
     themeId,
     // Absent before version 6, when a plate took its colours from the theme.
-    palette: readPalette(doc.palette) ?? [...getTheme(themeId).palette],
+    palette,
     // Called recentColors for a while before it was a set kept on purpose.
     swatches: deserializeSwatches(doc.swatches ?? doc.recentColors),
     splines: (Array.isArray(doc.splines) ? doc.splines : [])

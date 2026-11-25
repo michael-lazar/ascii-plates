@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_INHERIT, checkerTone } from "@/core/colors";
+import { COLOR_INHERIT, checkerTone, defaultHex } from "@/core/colors";
 import { ATTR_BOLD, ATTR_UNDERLINE, type Cell } from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
@@ -327,7 +327,7 @@ describe("drawToolCursor backgrounds", () => {
 
   it("draws the checker under a cell that stays transparent", () => {
     const theme = getTheme("ink");
-    const paper = theme.palette[theme.defaultColors.bg]!;
+    const paper = defaultHex(theme, "bg", theme.defaultColors);
     const fills = (x: number, y: number) =>
       ghost(COLOR_INHERIT, COLOR_INHERIT, x, y).calls.filter((c) => c.op === "fillRect");
     // The paper tone across the cell, then the darker tone where the cell

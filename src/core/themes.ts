@@ -6,8 +6,8 @@
  *
  * Each theme also names two default colours: what a plate's paper and
  * ink start as. The theme sets them when it is chosen, and the plate keeps
- * them from then on. Each is a palette slot or a colour of its own, since
- * plenty of schemes put their paper outside the sixteen.
+ * them from then on. Each is a colour of its own; the built-in themes
+ * below name a slot for brevity, and that slot's colour is copied in.
  */
 
 import {
@@ -20,6 +20,7 @@ import {
   isPaletteIndex,
   PALETTE_SIZE,
   type Theme,
+  toDefaultColor,
 } from "@/core/colors";
 
 export const PALETTE_SLOT_NAMES: readonly string[] = [
@@ -41,7 +42,7 @@ export const PALETTE_SLOT_NAMES: readonly string[] = [
   "Bright White",
 ];
 
-export const THEMES: readonly Theme[] = [
+const BUILT_IN_THEMES: readonly Theme[] = [
   {
     id: "ink",
     name: "Ink",
@@ -134,6 +135,15 @@ export const THEMES: readonly Theme[] = [
     defaultColors: { fg: 0, bg: 15 },
   },
 ];
+
+/** The built-in themes, each default colour copied out of the slot it names. */
+export const THEMES: readonly Theme[] = BUILT_IN_THEMES.map((theme) => ({
+  ...theme,
+  defaultColors: {
+    fg: toDefaultColor(theme.defaultColors.fg, theme.palette)!,
+    bg: toDefaultColor(theme.defaultColors.bg, theme.palette)!,
+  },
+}));
 
 export const DEFAULT_THEME_ID = "ink";
 
