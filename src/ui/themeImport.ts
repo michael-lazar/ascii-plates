@@ -13,7 +13,7 @@ import type { EditorStore } from "@/state/store";
 export const MAX_THEME_FILE = 1024 * 1024;
 
 /** The name a theme gets when neither it nor its file says one. */
-export const UNNAMED_THEME = "Imported Theme";
+const UNNAMED_THEME = "Imported Theme";
 
 /** Where the text being read came from, for what a problem says. */
 export type ThemeSource = { kind: "paste" } | { kind: "file"; name: string };
@@ -24,7 +24,7 @@ function slotLabel(slot: number | "foreground" | "background"): string {
 }
 
 /** What to say about a theme that did not read. */
-export function problemMessage(problem: ThemeProblem, source: ThemeSource): string {
+function problemMessage(problem: ThemeProblem, source: ThemeSource): string {
   switch (problem.kind) {
     case "missing":
       return `There is no color for ${PALETTE_SLOT_NAMES[problem.slot]} (${problem.key}).`;
@@ -38,7 +38,7 @@ export function problemMessage(problem: ThemeProblem, source: ThemeSource): stri
 }
 
 /** A file's name without its extension: dracula.json as dracula. */
-export function fileStem(name: string): string {
+function fileStem(name: string): string {
   return name.replace(/\.[^.]*$/, "").trim();
 }
 

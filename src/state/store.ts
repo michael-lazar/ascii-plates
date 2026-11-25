@@ -1522,59 +1522,6 @@ export class EditorStore {
   }
 
   /**
-   * Save the plate's palette and default colours as a new theme of that
-   * name, and point the plate at it.
-   *
-   * A built-in theme's name is refused, so the list never shows two of
-   * one name with different colours behind them, and so is a saved one's:
-   * replacing a saved theme is Save Changes, which says what it does.
-   * Other plates keep the colours they have.
-   */
-  saveTheme(name: string): boolean {
-    const trimmed = name.trim();
-    if (!this.themeNameFree(trimmed)) return false;
-    const { plate, prefs } = this.state;
-    const theme: Theme = {
-      id: userThemeId(trimmed),
-      name: trimmed,
-      palette: [...plate.palette],
-      defaultColors: { fg: plate.defaultColors.fg, bg: plate.defaultColors.bg },
-    };
-    this.updatePrefs({ themes: [...prefs.themes, theme] });
-    this.editColors("Save theme", (current) => ({ ...current, themeId: theme.id }));
-    this.setMessage(`Saved theme ${trimmed}`);
-    return true;
-  }
-
-  /**
-   * Save a theme read from a terminal's theme file under the name given,
-   * and switch the plate to it, as one undo step. Names are refused as
-   * Save refuses them. Undo puts the plate's colours back and leaves the
-   * theme saved, as it does after Save.
-   */
-  importTheme(name: string, scheme: ThemeScheme): boolean {
-    const trimmed = name.trim();
-    if (!this.themeNameFree(trimmed)) return false;
-    const theme = schemeToTheme(scheme, trimmed);
-    this.updatePrefs({ themes: [...this.state.prefs.themes, theme] });
-    this.editColors("Import theme", (plate) => withTheme(plate, theme));
-    this.setMessage(`Imported theme ${trimmed}`);
-    return true;
-  }
-
-  /**
-   * Whether a new theme may take this name, saying why not when it may
-   * not: not empty, not a built-in theme's, and not a saved one's, in any
-   * case.
-   */
-  private themeNameFree(name: string): boolean {
-    if (name === "") return false;
-    const problem = this.themeNameProblem(name);
-    if (problem) this.setMessage(problem);
-    return problem === null;
-  }
-
-  /**
    * Why a theme may not take this name, or null when it may. The theme
    * being renamed, if any, does not count against its own name. An empty
    * name has no message: it is not a name, and is simply not taken.
@@ -1635,17 +1582,6 @@ export class EditorStore {
     this.updatePrefs({ themes: [...this.state.prefs.themes, theme] });
     this.setMessage(`Imported theme ${theme.name}`);
     return theme.id;
-  }
-
-  /**
-   * Save the plate's palette and default colours over the saved theme it
-   * names, which is how a theme is edited. Not for a built-in theme, which
-   * never changes, nor one this machine does not have. Other plates that
-   * name it keep the colours they have.
-   */
-  saveThemeChanges(): boolean {
-    const { plate } = this.state;
-    return this.saveThemeColors(plate.themeId, plate);
   }
 
   /**

@@ -19,6 +19,11 @@ import { loadPreferences, savePreferences } from "@/state/persistence";
 import { EditorStore } from "@/state/store";
 import { attrDef } from "@/state/types";
 
+/** Save the document's colours as a new theme and move the document to it. */
+function saveAs(store: EditorStore, name: string): string {
+  return store.saveThemeAs(name, store.getState().plate, true);
+}
+
 function setup(width = 8, height = 4): EditorStore {
   const store = new EditorStore({ storage: null });
   store.newDocument(width, height);
@@ -616,8 +621,8 @@ describe("the plate's palette", () => {
   it("renames a saved theme in place, and the plate follows it", () => {
     const store = setup();
     store.setPaletteColor(1, "#c2452d");
-    store.saveTheme("Dusk");
-    store.saveTheme("Dawn");
+    saveAs(store, "Dusk");
+    saveAs(store, "Dawn");
     store.setTheme(userThemeId("Dusk"));
 
     expect(store.renameTheme(userThemeId("Dusk"), " Ember ")).toBe(true);
@@ -630,8 +635,8 @@ describe("the plate's palette", () => {
 
   it("refuses to rename a theme to a built-in name or another saved one", () => {
     const store = setup();
-    store.saveTheme("Dusk");
-    store.saveTheme("Dawn");
+    saveAs(store, "Dusk");
+    saveAs(store, "Dawn");
 
     expect(store.renameTheme(userThemeId("Dusk"), "vga")).toBe(false);
     expect(store.renameTheme(userThemeId("Dusk"), "Dawn")).toBe(false);
@@ -658,7 +663,7 @@ describe("the plate's palette", () => {
     const store = setup();
     const paper = directColor(0x27, 0x28, 0x22);
     store.setDefaultColor("bg", paper);
-    store.saveTheme("Dusk");
+    saveAs(store, "Dusk");
 
     const storage = new Map<string, string>();
     const fake = {
@@ -682,64 +687,6 @@ describe("the plate's palette", () => {
     store.undo();
 
     expect(store.getState().plate.defaultColors.bg).toBe(before);
-  });
-});
-
-describe("importing a theme", () => {
-  const vga = getTheme("vga");
-  const scheme = {
-    name: "VGA",
-    palette: [...vga.palette],
-    foreground: "#aaaaaa",
-    background: "#282a36",
-  };
-
-  it("saves the theme and switches the plate to it", () => {
-    const store = setup();
-
-    expect(store.importTheme(" Retro ", scheme)).toBe(true);
-
-    const { plate, prefs } = store.getState();
-    expect(prefs.themes).toEqual([
-      {
-        id: userThemeId("Retro"),
-        name: "Retro",
-        palette: vga.palette,
-        defaultColors: { fg: directColor(0xaa, 0xaa, 0xaa), bg: directColor(0x28, 0x2a, 0x36) },
-      },
-    ]);
-    expect(plate.themeId).toBe(userThemeId("Retro"));
-    expect(plate.palette).toEqual(vga.palette);
-    expect(plate.defaultColors).toMatchObject({
-      fg: directColor(0xaa, 0xaa, 0xaa),
-      bg: directColor(0x28, 0x2a, 0x36),
-    });
-    expect(store.getState().message).toBe("Imported theme Retro");
-  });
-
-  it("undoes the colours but keeps the theme saved", () => {
-    const store = setup();
-    const before = store.getState().plate;
-    store.importTheme("Retro", scheme);
-
-    store.undo();
-
-    const { plate, prefs } = store.getState();
-    expect(plate.palette).toEqual(before.palette);
-    expect(plate.themeId).toBe(before.themeId);
-    expect(prefs.themes).toHaveLength(1);
-  });
-
-  it("refuses a built-in name, a saved one and an empty one", () => {
-    const store = setup();
-    store.importTheme("Retro", scheme);
-
-    expect(store.importTheme("vga", scheme)).toBe(false);
-    expect(store.getState().message).toBe("vga is a built-in theme. Choose another name.");
-    expect(store.importTheme("retro", scheme)).toBe(false);
-    expect(store.getState().message).toBe("A theme named retro is already saved");
-    expect(store.importTheme(" ", scheme)).toBe(false);
-    expect(store.getState().prefs.themes).toHaveLength(1);
   });
 });
 
@@ -848,7 +795,7 @@ describe("saved themes", () => {
     const store = setup();
     store.setPaletteColor(1, "#c2452d");
 
-    expect(store.saveTheme("  Dusk ")).toBe(true);
+    saveAs(store, "  Dusk ");
 
     const { plate, prefs } = store.getState();
     expect(prefs.themes).toHaveLength(1);
@@ -860,15 +807,13 @@ describe("saved themes", () => {
     );
   });
 
-  it("refuses a new theme under a saved one's name, and saves changes over it", () => {
+  it("numbers a new theme under a saved one's name, and saves changes over it", () => {
     const store = setup();
-    store.saveTheme("Dusk");
+    saveAs(store, "Dusk");
     store.setPaletteColor(2, "#010203");
 
-    expect(store.saveTheme("dusk")).toBe(false);
     expect(store.getState().prefs.themes[0]!.palette[2]).not.toBe("#010203");
-
-    expect(store.saveThemeChanges()).toBe(true);
+    expect(store.saveThemeColors(userThemeId("Dusk"), store.getState().plate)).toBe(true);
     const { themes } = store.getState().prefs;
     expect(themes).toHaveLength(1);
     expect(themes[0]!.palette[2]).toBe("#010203");
@@ -878,7 +823,7 @@ describe("saved themes", () => {
     const store = setup();
     store.setPaletteColor(2, "#010203");
 
-    expect(store.saveThemeChanges()).toBe(false);
+    expect(store.saveThemeColors("ink", store.getState().plate)).toBe(false);
     expect(store.getState().prefs.themes).toEqual([]);
   });
 
@@ -895,17 +840,16 @@ describe("saved themes", () => {
     expect(store.getState().plate.palette[2]).toBe("#010203");
   });
 
-  it("refuses an empty name and the name of a built-in theme", () => {
+  it("numbers a copy named for a built-in theme", () => {
     const store = setup();
-    expect(store.saveTheme("   ")).toBe(false);
-    expect(store.saveTheme("vga")).toBe(false);
-    expect(store.getState().prefs.themes).toEqual([]);
+    saveAs(store, "vga");
+    expect(store.getState().prefs.themes.map((theme) => theme.name)).toEqual(["vga 2"]);
   });
 
   it("can be chosen like any other theme", () => {
     const store = setup();
     store.setPaletteColor(1, "#c2452d");
-    store.saveTheme("Dusk");
+    saveAs(store, "Dusk");
     store.setTheme("vga");
 
     store.setTheme(userThemeId("Dusk"));
@@ -916,7 +860,7 @@ describe("saved themes", () => {
   it("deletes a saved theme, and puts the plate that names it on the default", () => {
     const store = setup();
     store.setPaletteColor(1, "#c2452d");
-    store.saveTheme("Dusk");
+    saveAs(store, "Dusk");
 
     store.deleteTheme(userThemeId("Dusk"));
 
@@ -931,7 +875,7 @@ describe("saved themes", () => {
 
   it("leaves the plate alone when another theme is deleted", () => {
     const store = setup();
-    store.saveTheme("Dusk");
+    saveAs(store, "Dusk");
     store.setTheme("vga");
 
     store.deleteTheme(userThemeId("Dusk"));
@@ -1316,7 +1260,7 @@ describe("windows sharing preferences", () => {
     // The bug: each window wrote its whole copy of the preferences, so the
     // second window's stale list of themes replaced the first's new one.
     const { storage, a, b } = twoWindows();
-    a.saveTheme("Seaside");
+    saveAs(a, "Seaside");
 
     b.toggleGrid();
 
@@ -1328,7 +1272,7 @@ describe("windows sharing preferences", () => {
   it("takes in the library another window saved, and keeps its own view switches", () => {
     const { a, b } = twoWindows();
     b.toggleGrid();
-    a.saveTheme("Seaside");
+    saveAs(a, "Seaside");
     a.setCursorStyle("block");
 
     b.reloadLibrary();
