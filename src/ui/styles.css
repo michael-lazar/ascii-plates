@@ -3151,14 +3151,14 @@ button:disabled .hotkey-key {
 }
 
 /* Import, as wide as the list, its menu opening up from its left. */
-.themes-import .manage-button {
-  width: 100%;
-  padding: 2px 8px;
-}
-
-.themes-import .manage-menu {
-  left: 0;
-  right: auto;
+/* The other two ways in, under Import…, on one line. */
+.themes-import-hint {
+  margin-top: -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ui-size-small);
+  color: var(--text-secondary);
 }
 
 .themes-detail {
@@ -3193,6 +3193,17 @@ button:disabled .hotkey-key {
   white-space: nowrap;
   font-size: var(--ui-size-display);
   font-weight: 700;
+}
+
+/* Rename: an icon button after the name, small enough for its bevel to fit the legend. */
+.themes-rename {
+  width: 20px;
+  height: var(--control-compact);
+  min-height: 0;
+}
+
+.themes-rename:active:not(:disabled) {
+  padding: 1px 0 0 1px;
 }
 
 .themes-name-meta {
@@ -3240,6 +3251,32 @@ button:disabled .hotkey-key {
   padding: 8px 12px;
   font: 14px / 18px var(--mono-font);
   white-space: pre;
+}
+
+/* The JSON and the Copy on it. */
+.themes-preview-box {
+  position: relative;
+  flex: 1 1 150px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+}
+
+.themes-preview-box > .themes-preview {
+  flex: 1 1 auto;
+}
+
+.themes-copy {
+  position: absolute;
+  top: 6px;
+  height: var(--control-compact);
+  min-height: 0;
+  padding: 0 6px;
+  font-size: var(--ui-size-small);
+}
+
+.themes-copy:active:not(:disabled) {
+  padding: 1px 5px 0 7px;
 }
 
 .themes-json {

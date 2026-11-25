@@ -34,6 +34,12 @@ const button = (name: string) => inThemes().getByRole("button", { name });
 /** The footer's Close, not the title bar's close box. */
 const close = () => inThemes().getAllByRole("button", { name: "Close" }).at(-1)!;
 
+/** Paste with the keys, from a row of the list, as anywhere in the window. */
+async function pasteInWindow(user: UserEvent): Promise<void> {
+  row(/^Ink/).focus();
+  await user.keyboard("{Control>}v{/Control}");
+}
+
 /** Open the colour window on a well and choose a colour by its hex. */
 async function chooseColor(user: UserEvent, well: string, hex: string): Promise<void> {
   await user.dblClick(button(well));
@@ -225,12 +231,11 @@ describe("ThemesWindow", () => {
     expect(inThemes().getByLabelText("Theme name")).toHaveFocus();
   });
 
-  it("imports from the clipboard, and says why a scheme cannot be read", async () => {
+  it("imports what is pasted in the window, and says why a scheme cannot be read", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
     await navigator.clipboard.writeText(scheme("Broken", { blue: undefined }));
-    await user.click(inThemes().getByRole("button", { name: "Import" }));
-    await user.click(screen.getByRole("menuitem", { name: /From Clipboard/ }));
+    await pasteInWindow(user);
     // The clipboard is read asynchronously.
     const problem = await screen.findByRole("dialog", { name: "Import Theme" });
     expect(problem).toHaveTextContent("There is no color for Blue (blue).");
@@ -238,8 +243,7 @@ describe("ThemesWindow", () => {
     expect(store.getState().prefs.themes).toEqual([]);
 
     await navigator.clipboard.writeText(scheme("Dusk"));
-    await user.click(inThemes().getByRole("button", { name: "Import" }));
-    await user.click(screen.getByRole("menuitem", { name: /From Clipboard/ }));
+    await pasteInWindow(user);
     await waitFor(() => {
       expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk"]);
     });
@@ -250,12 +254,37 @@ describe("ThemesWindow", () => {
     store.addTheme(RETRO, "Dusk");
 
     await navigator.clipboard.writeText(scheme("Dusk"));
-    await user.click(inThemes().getByRole("button", { name: "Import" }));
-    await user.click(screen.getByRole("menuitem", { name: /From Clipboard/ }));
+    await pasteInWindow(user);
 
     await waitFor(() => {
       expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk", "Dusk 2"]);
     });
+  });
+
+  it("leaves the name field's own paste alone", async () => {
+    const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
+    store.addTheme(RETRO, "Retro");
+
+    await navigator.clipboard.writeText(scheme("Dusk"));
+    await user.click(row(/^Retro/));
+    await user.click(button("Rename"));
+    await user.keyboard("{Control>}v{/Control}");
+
+    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro"]);
+  });
+
+  it("copies the scheme from the JSON tab", async () => {
+    const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
+
+    await user.click(row(/^VGA/));
+    expect(inThemes().queryByRole("button", { name: "Copy" })).toBeNull();
+    await user.click(button("JSON"));
+    await user.click(button("Copy"));
+
+    await waitFor(() => {
+      expect(store.getState().message).toBe("Copied");
+    });
+    expect(JSON.parse(await navigator.clipboard.readText())).toMatchObject({ name: "VGA" });
   });
 
   it("shows the scheme as it exports on the JSON tab", async () => {

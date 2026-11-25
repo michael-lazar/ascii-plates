@@ -10,7 +10,7 @@
  * and asked about if the window is closed first.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type ColorRef, directFromHex, extendedHex, PALETTE_SIZE } from "@/core/colors";
 import { windowsTerminalScheme } from "@/core/themeFiles";
 import {
@@ -26,10 +26,10 @@ import {
 import { measureCell } from "@/render/metrics";
 import { renderThumbnail } from "@/render/thumbnail";
 import { ColorDialog } from "@/ui/ColorDialog";
-import { ACCEL } from "@/ui/dom";
+import { ACCEL, isTextEntry } from "@/ui/dom";
 import { exportTheme } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
-import { ManageMenu } from "@/ui/ManageMenu";
+import { PENCIL_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
 import { importThemeText, MAX_THEME_FILE, type ThemeSource } from "@/ui/themeImport";
@@ -325,7 +325,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
       .catch(() => {
         setAsking({
           kind: "import",
-          problem: `Could not read the clipboard. Select the list and press ${ACCEL}+V.`,
+          problem: "Could not read the clipboard. Import the scheme from a file instead.",
         });
       });
   };
@@ -486,6 +486,21 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             event.stopPropagation();
             void takeFile(file);
           }}
+          // A scheme pasted anywhere in the window but the name field is imported.
+          onKeyDown={(event) => {
+            if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "v") return;
+            if (isTextEntry(event.target)) return;
+            event.preventDefault();
+            fromClipboard();
+          }}
+          // Paste from a menu, or by keys the menu took first.
+          onPaste={(event) => {
+            if (isTextEntry(event.target)) return;
+            const text = event.clipboardData.getData("text");
+            if (!text) return;
+            event.preventDefault();
+            take(text, { kind: "paste" });
+          }}
         >
           <div className="themes-main">
             <div className="themes-side">
@@ -495,21 +510,6 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 role="listbox"
                 aria-label="Themes"
                 {...list.group}
-                onKeyDown={(event) => {
-                  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v") {
-                    event.preventDefault();
-                    fromClipboard();
-                    return;
-                  }
-                  list.group.onKeyDown(event);
-                }}
-                // Paste from a menu, or by keys the menu took first.
-                onPaste={(event) => {
-                  const text = event.clipboardData.getData("text");
-                  if (!text) return;
-                  event.preventDefault();
-                  take(text, { kind: "paste" });
-                }}
               >
                 <div className="themes-heading">Built-in</div>
                 {entries.slice(0, builtInCount).map((entry, i) => row(entry, i))}
@@ -520,17 +520,16 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   <div className="themes-empty">No saved themes yet</div>
                 )}
               </div>
-              <ManageMenu
-                label="Import"
+              <button
+                type="button"
                 title="Add a theme from a Windows Terminal color scheme"
-                opens="up"
-                className="themes-import"
-                face={<span>Import ▾</span>}
-                items={[
-                  { label: "From File…", onSelect: fromFile },
-                  { label: "From Clipboard", shortcut: `${ACCEL}+V`, onSelect: fromClipboard },
-                ]}
-              />
+                onClick={fromFile}
+              >
+                Import…
+              </button>
+              <div className="themes-import-hint">
+                Or paste one with {ACCEL}+V, or drop a file on the list.
+              </div>
               <input
                 ref={fileInput}
                 type="file"
@@ -576,6 +575,22 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                     <>
                       {current.name}
                       <span className="themes-name-meta">{notes(current, false)}</span>
+                      <button
+                        type="button"
+                        className="icon-button themes-rename"
+                        aria-label="Rename"
+                        disabled={!canRename}
+                        title={
+                          canRename
+                            ? "Rename the theme (F2)"
+                            : builtIn
+                              ? "A built-in theme cannot be renamed"
+                              : undefined
+                        }
+                        onClick={rename}
+                      >
+                        {PENCIL_ICON}
+                      </button>
                     </>
                   )}
                 </legend>
@@ -602,31 +617,10 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                       </button>
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    disabled={tab !== "json"}
-                    title="Copy the scheme as JSON"
-                    onClick={() => {
-                      navigator.clipboard
-                        .writeText(
-                          windowsTerminalScheme(current.name, colors.palette, colors.defaultColors),
-                        )
-                        .then(() => {
-                          store.setMessage("Copied");
-                        })
-                        .catch(() => {
-                          store.setMessage("Could not copy the scheme");
-                        });
-                    }}
-                  >
-                    Copy
-                  </button>
                 </div>
 
                 {tab === "json" ? (
-                  <pre className="themes-preview themes-json">
-                    {windowsTerminalScheme(current.name, colors.palette, colors.defaultColors)}
-                  </pre>
+                  <JsonPreview name={current.name} colors={colors} />
                 ) : tab === "canvas" ? (
                   <CanvasPreview colors={colors} />
                 ) : (
@@ -708,20 +702,6 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   onClick={reset}
                 >
                   Reset
-                </button>
-                <button
-                  type="button"
-                  disabled={!canRename}
-                  title={
-                    canRename
-                      ? "Rename the theme (F2)"
-                      : builtIn
-                        ? "A built-in theme cannot be renamed"
-                        : undefined
-                  }
-                  onClick={rename}
-                >
-                  Rename
                 </button>
                 <span className="grow" />
                 <button
@@ -875,6 +855,48 @@ function Question({
         </button>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * The JSON tab: the scheme as it exports, with Copy on it in the top
+ * right corner, clear of the scrollbar when there is one.
+ */
+function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): React.ReactElement {
+  const store = useStore();
+  const preRef = useRef<HTMLPreElement>(null);
+  const [scrollbar, setScrollbar] = useState(0);
+  const text = windowsTerminalScheme(name, colors.palette, colors.defaultColors);
+
+  useLayoutEffect(() => {
+    const pre = preRef.current;
+    if (pre) setScrollbar(pre.offsetWidth - pre.clientWidth);
+  });
+
+  return (
+    <div className="themes-preview-box">
+      <pre ref={preRef} className="themes-preview themes-json">
+        {text}
+      </pre>
+      <button
+        type="button"
+        className="themes-copy"
+        style={{ right: 6 + scrollbar }}
+        title="Copy the scheme as JSON"
+        onClick={() => {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => {
+              store.setMessage("Copied");
+            })
+            .catch(() => {
+              store.setMessage("Could not copy the scheme");
+            });
+        }}
+      >
+        Copy
+      </button>
+    </div>
   );
 }
 

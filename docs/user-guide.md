@@ -383,7 +383,8 @@ deleting or changing a theme never recolors it.
 its colors and its default pair, and opens on the one the document uses,
 marked _in use_. Select a theme to see it on the right, in a box headed
 with its name: a preview (_Sample_, your own canvas in its colors under
-_Canvas_, or the scheme as it exports under _JSON_, with _Copy_), and its
+_Canvas_, or the scheme as it exports under _JSON_, with _Copy_ in its
+corner), and its
 sixteen colors under the hue each is, normal over bright, with the
 default foreground (_Fg_) and background (_Bg_) beside them. Double-click
 a color, or press Enter on it, to change it in the Color dialog; a small
@@ -396,16 +397,16 @@ _Save_ them over it, _Clone_ it, or _Reset_ them; closing the window with
 any left asks whether to save them. A built-in theme cannot be changed,
 renamed or deleted, but _Clone_ copies it; the copy appears in the list
 with its name ready to type over. A theme of your own is renamed with
-_Rename_ (or F2 in the list), and _Delete…_ removes it; deleting the
+the pencil after its name (or F2 in the list), and _Delete…_ removes it; deleting the
 theme the open document uses switches it to the default theme. The
 default colors are colors of their own, as a terminal's are: changing
 one of the sixteen never moves them.
 
-_Import_, under the list, brings in a Windows Terminal color scheme: a
+_Import…_, under the list, brings in a Windows Terminal color scheme: a
 short JSON file naming sixteen colors and a foreground and background.
-Choose _From File…_, drop the file on the window, or copy the scheme's
-text and choose _From Clipboard_ (or press Ctrl+V, Cmd+V on a Mac, in the
-list). The theme is added to the list under its own name, numbered if
+Choose the file with _Import…_, drop it on the window, or copy the
+scheme's text and paste it anywhere in the window with Ctrl+V (Cmd+V on
+a Mac). The theme is added to the list under its own name, numbered if
 the name is taken, and selected so you can look at it, rename it or use
 it. Its cursor and selection colors do not come across.
 iTerm2-Color-Schemes, the largest collection of terminal themes,

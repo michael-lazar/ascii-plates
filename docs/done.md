@@ -29,11 +29,13 @@ pending, so nothing here needs reading before picking something up.
   palette always was, so a change shows at once and is an undo step.
   Any other is held in the window until it is used, saved or reset, and
   closing with one held asks. The selected theme sits in a group box
-  headed with its name, which Rename (or F2) turns into a field in
-  place, so the rename dialog went; Clone adds a copy with its name ready
+  headed with its name, which a pencil after it (or F2) turns into a
+  field in place, so the rename dialog went; Clone adds a copy with its name ready
   to type, so the Save as New dialog went; Save saves at once, as Save
   does elsewhere; and Import adds the theme straight to the list, from a
-  file, the clipboard or a drop, so its dialog went too. A theme is
+  file, a paste anywhere in the window or a drop, so its dialog went
+  too. Import is one button for the file, with a line under it naming
+  the other two ways, and Copy sits in the corner of the JSON it copies. A theme is
   marked "· edited" and "· in use" after its name, in the list and over
   the box, rather than with an asterisk. The palette is labelled, the
   hue over each column and Normal and Bright down the side, so the

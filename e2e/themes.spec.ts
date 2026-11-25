@@ -60,8 +60,7 @@ test("imports a theme from a file, changes a colour, and uses it on the canvas",
 
   await window.getByRole("button", { name: "Themes…" }).click();
   const themes = window.getByRole("dialog", { name: "Themes" });
-  await themes.getByRole("button", { name: "Import" }).click();
-  await window.getByRole("menuitem", { name: "From File…" }).click();
+  await themes.getByRole("button", { name: "Import…" }).click();
 
   // In the list, selected, not yet in the document.
   await expect(themes.getByRole("option", { name: /^Harbor/ })).toHaveAttribute(

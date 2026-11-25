@@ -1178,6 +1178,18 @@ export const MENU_ICON = (
   </Icon>
 );
 
+/**
+ * Rename: a pencil, writing down and to the left. The Brush tool's
+ * silhouette is the same diagonal, which is why Lookup turned one down;
+ * here it sits beside a name in a dialog, far from the tools.
+ */
+export const PENCIL_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M3.6 16.4l.9-3.8 9.1-9.1 2.9 2.9-9.1 9.1-3.8.9z" />
+    <path d="M11.7 5.4l2.9 2.9" />
+  </Icon>
+);
+
 export const CLOSE_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M4.4 4.4 15.6 15.6M15.6 4.4 4.4 15.6" />
