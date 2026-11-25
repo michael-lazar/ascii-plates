@@ -605,7 +605,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   </span>
                   {WELLS.map((target, i) => wellButton(target, i))}
                 </div>
-                <div className="themes-hint">Double-click to change</div>
+                <div className="themes-hint">Double-click to change a color</div>
               </fieldset>
 
               <div className="themes-actions">
