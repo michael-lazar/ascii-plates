@@ -1904,6 +1904,22 @@ legend {
   font-size: var(--ui-size-small);
 }
 
+/*
+ * The palette: the sixteen in two rows of eight, then a narrow gap and a
+ * ninth column holding Default over Transparent.
+ */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) 3px minmax(0, 1fr);
+  gap: 1px;
+}
+
+/* Default: an A in the default foreground on the default background. */
+.swatch.color-default {
+  font: 700 var(--ui-size) / 1 var(--mono-font);
+  text-align: center;
+}
+
 /* The Fg and Bg labels, narrower than a row label: the swatches want the room. */
 .color-section {
   width: 18px;

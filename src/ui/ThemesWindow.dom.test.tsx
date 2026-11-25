@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { getTheme, userThemeId } from "@/core/themes";
@@ -219,7 +219,8 @@ describe("ThemesWindow", () => {
     await navigator.clipboard.writeText(scheme("Broken", { blue: undefined }));
     await user.click(inThemes().getByRole("button", { name: "Import" }));
     await user.click(screen.getByRole("menuitem", { name: /From Clipboard/ }));
-    const problem = screen.getByRole("dialog", { name: "Import Theme" });
+    // The clipboard is read asynchronously.
+    const problem = await screen.findByRole("dialog", { name: "Import Theme" });
     expect(problem).toHaveTextContent("There is no color for Blue (blue).");
     await user.click(within(problem).getByRole("button", { name: "OK" }));
     expect(store.getState().prefs.themes).toEqual([]);
@@ -227,7 +228,9 @@ describe("ThemesWindow", () => {
     await navigator.clipboard.writeText(scheme("Dusk"));
     await user.click(inThemes().getByRole("button", { name: "Import" }));
     await user.click(screen.getByRole("menuitem", { name: /From Clipboard/ }));
-    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk"]);
+    await waitFor(() => {
+      expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk"]);
+    });
   });
 
   it("numbers an imported theme whose name is taken", async () => {
@@ -238,7 +241,9 @@ describe("ThemesWindow", () => {
     await user.click(inThemes().getByRole("button", { name: "Import" }));
     await user.click(screen.getByRole("menuitem", { name: /From Clipboard/ }));
 
-    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk", "Dusk 2"]);
+    await waitFor(() => {
+      expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk", "Dusk 2"]);
+    });
   });
 
   it("shows the scheme as it exports on the JSON tab", async () => {

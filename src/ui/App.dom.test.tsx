@@ -49,17 +49,22 @@ describe("App", () => {
     }
   });
 
-  it("keeps Escape inside an open colour menu", async () => {
+  it("keeps Escape inside the Themes window, and inside its menu", async () => {
     const { store, user } = renderUI(<App />);
     store.selectAll();
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
-    const trigger = sidebar.getByRole("button", { name: "Foreground Default" });
 
-    await user.dblClick(trigger);
+    await user.click(sidebar.getByRole("button", { name: "Themes…" }));
+    const themes = screen.getByRole("dialog", { name: "Themes" });
+    await user.click(within(themes).getByRole("button", { name: "Import" }));
     await user.keyboard("{Escape}");
 
-    // The menu closes; the selection Escape would otherwise clear stands.
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    // The menu closes and the window stays; the next Escape closes the window.
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Themes" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Themes" })).toBeNull();
+    // The selection Escape would otherwise clear stands.
     expect(store.getState().selection).not.toBeNull();
   });
 
