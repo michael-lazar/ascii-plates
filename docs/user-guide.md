@@ -381,39 +381,38 @@ deleting or changing a theme never recolors it.
 
 **The Themes window** lists the built-in themes and your own, each with
 its colors and its default pair, and opens on the one the document uses,
-marked _in use_. Select a theme to see it on the right, in a box headed
-with its name: a preview (_Sample_, your own canvas in its colors under
-_Canvas_, or the scheme as it exports under _JSON_, with _Copy_ in its
-corner), and its
-sixteen colors under the hue each is, normal over bright, with the
-default foreground (_Fg_) and background (_Bg_) beside them. Double-click
-a color, or press Enter on it, to change it in the Color dialog; a small
-square in its corner marks a color that differs from the saved theme,
-and the theme is marked _edited_. Changes to the theme the document uses
-are made in the document, so they show on the canvas at once and can be
-undone once the window is closed. Changes to any other theme stay in the
-window until you _Use Theme_ (Enter, or a double-click in the list),
-_Save_ them over it, _Save As…_ a new theme, or _Reset_ them; closing the window with
-any left asks whether to save them. A built-in theme cannot be changed,
-renamed or deleted, but _Save As…_ saves it under a new name, and the
-new theme appears in the list, selected. A theme of your own is renamed with _Rename…_ (or F2 in
-the list), and _Delete…_ removes it; deleting the
-theme the open document uses switches it to the default theme. The
-default colors are colors of their own, as a terminal's are: changing
-one of the sixteen never moves them.
+marked _active_. Select a theme to see it on the right, in a box headed
+with its name: a preview on three tabs (_Sample_, your own canvas in its
+colors under _Canvas_, or the scheme as it exports under _JSON_, with
+_Copy_ in its corner), and its sixteen colors under the hue each is,
+normal over bright, with the default foreground (_Fg_) and background
+(_Bg_) beside them. Double-click a color, or press Enter on it, to change
+it in the Color dialog; a small square in its corner marks a color that
+differs from the saved theme, and the theme is marked _edited_. Changes to
+the theme the document uses are made in the document, so they show on the
+canvas at once and can be undone once the window is closed. Changes to any
+other theme stay in the window until you _Use Theme_ (Enter, or a
+double-click in the list), _Save_ them over it, _Save As…_ a new theme, or
+_Reset_ them; closing the window with any left asks whether to save them.
+A built-in theme cannot be changed, renamed or deleted, but _Save As…_
+saves it under a new name, and the new theme appears in the list,
+selected. A theme of your own is renamed with _Rename…_ (or F2 in the
+list), and _Delete…_ removes it; deleting the theme the open document uses
+switches it to the default theme. The default colors are colors of their
+own, as a terminal's are: changing one of the sixteen never moves them.
 
-_Import…_, under the list, brings in a Windows Terminal color scheme: a
-short JSON file naming sixteen colors and a foreground and background.
-Choose the file with _Import…_, drop it on the window, or copy the
-scheme's text and paste it anywhere in the window with Ctrl+V (Cmd+V on
-a Mac). The theme is added to the list under its own name, numbered if
-the name is taken, and selected so you can look at it, rename it or use
-it. Its cursor and selection colors do not come across.
-iTerm2-Color-Schemes, the largest collection of terminal themes,
-publishes each of its themes in this format. _Export…_ writes a theme as
-one, which Windows Terminal takes as it is and which is easy to copy
-into any other terminal's settings. Set a terminal to it and an ANSI
-export shows there in the colors it was drawn in.
+_Import…_, under the list, brings in a .json color scheme: a short file
+naming sixteen colors and a foreground and background, in the format
+Windows Terminal uses. Choose the file with _Import…_, drop it on the
+window, or copy the scheme's text and paste it anywhere in the window with
+Ctrl+V (Cmd+V on a Mac). The theme is added to the list under its own
+name, numbered if the name is taken, and selected so you can look at it,
+rename it or use it. Its cursor and selection colors do not come across.
+iTerm2-Color-Schemes, the largest collection of terminal themes, publishes
+each of its themes in this format. _Export…_ writes a theme as one, which
+Windows Terminal takes as it is and which is easy to copy into any other
+terminal's settings. Set a terminal to it and an ANSI export shows there
+in the colors it was drawn in.
 
 **Grid, Guides, Reference image and Preview** are the switches at the foot
 of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition

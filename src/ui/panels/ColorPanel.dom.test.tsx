@@ -56,7 +56,7 @@ describe("ColorPanel", () => {
     for (const name of PALETTE_SLOT_NAMES) {
       expect(screen.getAllByRole("button", { name: new RegExp(`^${name}(,|$)`) })).toHaveLength(1);
     }
-    expect(entry("Default")).toHaveAttribute("title", "Default colors");
+    expect(entry("Default")).toHaveAttribute("title", "Default foreground and background");
     expect(entry("Transparent")).toHaveAttribute("title", "Transparent background (right-click)");
   });
 
@@ -91,9 +91,7 @@ describe("ColorPanel", () => {
 
     await user.click(entry("Transparent"));
     expect(store.getState().brush).toMatchObject({ fg: 1, bg: 3 });
-    expect(store.getState().message).toBe(
-      "Transparent is for the background only. Right-click it.",
-    );
+    expect(store.getState().message).toBe("Only the background can be transparent");
 
     await user.pointer({ keys: "[MouseRight]", target: entry("Transparent") });
     expect(store.getState().brush.bg).toBe(COLOR_INHERIT);

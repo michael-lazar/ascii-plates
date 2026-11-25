@@ -90,7 +90,7 @@ const copies = new RecoveryCopies(recoveryFolder(app.getPath("userData")));
 const PLATE_FILTER = { name: "Ascii Plates Documents", extensions: [DOCUMENT_EXTENSION] };
 const TEXT_FILTERS = [{ name: "Text and ANSI Files", extensions: [...TEXT_EXTENSIONS] }];
 /** The file type a theme is imported from and exported to. */
-const THEME_FILTER = { name: "Windows Terminal Color Scheme", extensions: ["json"] };
+const THEME_FILTER = { name: "Color Scheme Files", extensions: ["json"] };
 /** The Open dialog's last filter: anything, read as text. See `openDocument`. */
 const ALL_FILES_FILTER = { name: "All Files", extensions: ["*"] };
 

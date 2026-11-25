@@ -27,13 +27,13 @@ function slotLabel(slot: number | "foreground" | "background"): string {
 function problemMessage(problem: ThemeProblem, source: ThemeSource): string {
   switch (problem.kind) {
     case "missing":
-      return `There is no color for ${PALETTE_SLOT_NAMES[problem.slot]} (${problem.key}).`;
+      return `Missing field for ${PALETTE_SLOT_NAMES[problem.slot]} (${problem.key})`;
     case "badColor":
-      return `Could not read “${problem.value}” as the color for ${slotLabel(problem.slot)}.`;
+      return `Could not read the color for ${slotLabel(problem.slot)} (“${problem.value}”).`;
     case "unreadable":
       return source.kind === "file"
         ? `Could not read ${source.name}. Choose a theme file.`
-        : "Could not read this as a theme.";
+        : "Could not read the clipboard as a theme.";
   }
 }
 

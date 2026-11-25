@@ -196,7 +196,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     const words: string[] = [];
     if (entry.unsaved) words.push("not saved");
     else if (changed(entry.id)) words.push("edited");
-    if (entry.id === inUseId) words.push("in use");
+    if (entry.id === inUseId) words.push("active");
     return words.map((word) => ` · ${word}`).join("");
   };
 
@@ -300,7 +300,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
       .catch(() => {
         setAsking({
           kind: "import",
-          problem: "Could not read the clipboard. Import the scheme from a file instead.",
+          problem: "Could not read the clipboard. Choose Import… to open the file.",
         });
       });
   };
@@ -487,16 +487,10 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   <div className="themes-empty">No saved themes yet</div>
                 )}
               </div>
-              <button
-                type="button"
-                title="Add a theme from a Windows Terminal color scheme"
-                onClick={fromFile}
-              >
+              <button type="button" title="Import a .json color scheme file" onClick={fromFile}>
                 Import…
               </button>
-              <div className="themes-import-hint">
-                Or paste one with {ACCEL}+V, or drop a file on the list.
-              </div>
+              <div className="themes-import-hint">Or paste ({ACCEL}+V) or drop a file here</div>
               <input
                 ref={fileInput}
                 type="file"
@@ -518,19 +512,15 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
               <fieldset className="themes-group">
                 <legend className="themes-name">{current.name}</legend>
 
-                <div className="themes-tabs-row">
-                  {/* biome-ignore lint/a11y/useSemanticElements: a switch of three, as the toolbar's are */}
-                  <div
-                    className="themes-tabs tool-options-segments"
-                    role="group"
-                    aria-label="Preview"
-                  >
+                {/* Tabs as the Color dialog draws them, over a sheet holding the preview. */}
+                <div className="themes-preview-tabs">
+                  <div className="tabs" role="tablist" aria-label="Preview">
                     {(Object.keys(TAB_NAMES) as Tab[]).map((key) => (
                       <button
                         key={key}
                         type="button"
-                        className="tool-options-segment"
-                        aria-pressed={tab === key}
+                        role="tab"
+                        aria-selected={tab === key}
                         onClick={() => {
                           setTab(key);
                         }}
@@ -539,36 +529,37 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                       </button>
                     ))}
                   </div>
-                </div>
-
-                {tab === "json" ? (
-                  <JsonPreview name={current.name} colors={colors} />
-                ) : tab === "canvas" ? (
-                  <CanvasPreview colors={colors} />
-                ) : (
-                  <pre
-                    className="themes-preview themes-sample"
-                    style={{ background: defaultHex(colors, "bg") }}
-                  >
-                    {SAMPLE.map((line, i) => (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: the sample's lines are fixed
-                      <div key={i}>
-                        {line.map(([text, slot], j) => (
-                          <span
-                            // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a fixed line
-                            key={j}
-                            style={{
-                              color:
-                                slot === null ? defaultHex(colors, "fg") : colors.palette[slot],
-                            }}
-                          >
-                            {text || " "}
-                          </span>
+                  <div className="tab-body themes-preview-sheet" role="tabpanel">
+                    {tab === "json" ? (
+                      <JsonPreview name={current.name} colors={colors} />
+                    ) : tab === "canvas" ? (
+                      <CanvasPreview colors={colors} />
+                    ) : (
+                      <pre
+                        className="themes-preview themes-sample"
+                        style={{ background: defaultHex(colors, "bg") }}
+                      >
+                        {SAMPLE.map((line, i) => (
+                          // biome-ignore lint/suspicious/noArrayIndexKey: the sample's lines are fixed
+                          <div key={i}>
+                            {line.map(([text, slot], j) => (
+                              <span
+                                // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a fixed line
+                                key={j}
+                                style={{
+                                  color:
+                                    slot === null ? defaultHex(colors, "fg") : colors.palette[slot],
+                                }}
+                              >
+                                {text || " "}
+                              </span>
+                            ))}
+                          </div>
                         ))}
-                      </div>
-                    ))}
-                  </pre>
-                )}
+                      </pre>
+                    )}
+                  </div>
+                </div>
 
                 <div className="themes-wells" {...wells.group}>
                   {PALETTE_SLOT_NAMES.slice(0, 8).map((hue, i) => (
@@ -603,10 +594,10 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   disabled={!canSaveChanges}
                   title={
                     builtIn
-                      ? "A built-in theme cannot be changed. Use Save As."
+                      ? "A built-in theme cannot be changed"
                       : isChanged
-                        ? "Save these colors over the saved theme"
-                        : "Nothing has changed"
+                        ? "Save the changes to this theme"
+                        : "No changes to save"
                   }
                   onClick={() => {
                     saveChanges(current.id);
@@ -626,7 +617,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 <button
                   type="button"
                   disabled={!isChanged}
-                  title={isChanged ? "Put back the saved colors" : "Nothing has changed"}
+                  title={isChanged ? "Undo the changes to this theme" : "No changes to save"}
                   onClick={reset}
                 >
                   Reset
@@ -637,7 +628,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   disabled={!canRename}
                   title={
                     canRename
-                      ? "Rename the theme (F2)"
+                      ? "Rename this theme (F2)"
                       : builtIn
                         ? "A built-in theme cannot be renamed"
                         : undefined
@@ -650,7 +641,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 </button>
                 <button
                   type="button"
-                  title="Save as a Windows Terminal color scheme"
+                  title="Save as a .json color scheme file"
                   onClick={() => {
                     void exportTheme(store, { name: current.name, ...colors });
                   }}
@@ -660,11 +651,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 <button
                   type="button"
                   disabled={!canRename}
-                  title={
-                    builtIn
-                      ? "A built-in theme cannot be deleted"
-                      : "Delete the theme from this computer"
-                  }
+                  title={builtIn ? "A built-in theme cannot be deleted" : "Delete this theme"}
                   onClick={() => {
                     setAsking({ kind: "delete", id: current.id });
                   }}
@@ -680,7 +667,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
               type="submit"
               className="themes-default themes-footer-button"
               disabled={inUse}
-              title={inUse ? "This document uses this theme" : "Use these colors in this document"}
+              title={inUse ? "This document uses this theme" : "Apply this theme to the document"}
             >
               Use Theme
             </button>
@@ -859,7 +846,7 @@ function Question({
   if (asking.kind === "close") {
     const what = heldCount === 1 ? `“${heldName}”` : `${heldCount} themes`;
     return (
-      <Modal title="Themes" onClose={cancel} onSubmit={() => onAnswer("yes")}>
+      <Modal title="Unsaved Changes" onClose={cancel} onSubmit={() => onAnswer("yes")}>
         <p className="modal-note">Save the changes to {what} before closing?</p>
         <div className="row modal-actions">
           {/* biome-ignore lint/a11y/noAutofocus: saving is the usual answer */}
@@ -916,7 +903,7 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
         type="button"
         className="themes-copy"
         style={{ right: 6 + scrollbar }}
-        title="Copy the scheme as JSON"
+        title="Copy the JSON to the clipboard"
         onClick={() => {
           navigator.clipboard
             .writeText(text)
@@ -924,7 +911,7 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
               store.setMessage("Copied");
             })
             .catch(() => {
-              store.setMessage("Could not copy the scheme");
+              store.setMessage("Could not copy to the clipboard");
             });
         }}
       >
@@ -981,11 +968,7 @@ function CanvasPreview({ colors }: { colors: ThemeColors }): React.ReactElement 
 
   return (
     <div ref={boxRef} className="themes-preview themes-canvas">
-      <canvas
-        ref={canvasRef}
-        className="themes-canvas-picture"
-        aria-label="The canvas in these colors"
-      />
+      <canvas ref={canvasRef} className="themes-canvas-picture" aria-label="Canvas preview" />
     </div>
   );
 }

@@ -26,8 +26,8 @@ const RETRO = {
   background: "#282a36",
 };
 
-/** The window, which is the first dialog named Themes; the second is its question on closing. */
-const themes = () => screen.getAllByRole("dialog", { name: "Themes" })[0]!;
+/** The window; its question on closing is a dialog of its own. */
+const themes = () => screen.getByRole("dialog", { name: "Themes" });
 const inThemes = () => within(themes());
 const row = (name: RegExp) => inThemes().getByRole("option", { name });
 const button = (name: string) => inThemes().getByRole("button", { name });
@@ -55,7 +55,7 @@ describe("ThemesWindow", () => {
     renderUI(<ThemesWindow onClose={() => {}} />);
 
     expect(row(/^Ink/)).toHaveAttribute("aria-selected", "true");
-    expect(row(/^Ink/)).toHaveTextContent("in use");
+    expect(row(/^Ink/)).toHaveTextContent("active");
     expect(row(/^VGA/)).toHaveAttribute("aria-selected", "false");
     expect(themes()).toHaveTextContent("No saved themes yet");
   });
@@ -79,7 +79,7 @@ describe("ThemesWindow", () => {
     await chooseColor(user, "Blue", "3366ff");
 
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
-    expect(row(/^Ink · edited · in use/)).toBeInTheDocument();
+    expect(row(/^Ink · edited · active/)).toBeInTheDocument();
     expect(button("Blue, edited")).toHaveAttribute("title", "Blue (edited)");
     store.undo();
     expect(store.getState().plate.palette[4]).toBe(before);
@@ -105,7 +105,7 @@ describe("ThemesWindow", () => {
     await user.dblClick(row(/^CGA/));
 
     expect(store.getState().plate.themeId).toBe("cga");
-    expect(row(/^CGA/)).toHaveTextContent("in use");
+    expect(row(/^CGA/)).toHaveTextContent("active");
   });
 
   it("puts a held change back with Reset", async () => {
@@ -138,7 +138,7 @@ describe("ThemesWindow", () => {
     await user.click(row(/^VGA/));
     await chooseColor(user, "Blue", "3366ff");
     await user.click(close());
-    const question = screen.getAllByRole("dialog", { name: "Themes" })[1]!;
+    const question = screen.getByRole("dialog", { name: "Unsaved Changes" });
     expect(question).toHaveTextContent("Save the changes to “VGA” before closing?");
     await user.click(within(question).getByRole("button", { name: "Cancel" }));
     expect(onClose).not.toHaveBeenCalled();
@@ -173,7 +173,7 @@ describe("ThemesWindow", () => {
     expect(field).toHaveFocus();
     await user.clear(field);
     await user.type(field, "Monokai{Enter}");
-    expect(dialog).toHaveTextContent("Monokai is a built-in theme. Choose another name.");
+    expect(dialog).toHaveTextContent("A theme named Monokai already exists. Choose another name.");
     expect(store.getState().prefs.themes[0]!.name).toBe("Retro");
 
     await user.clear(field);
@@ -208,7 +208,7 @@ describe("ThemesWindow", () => {
 
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Paper"]);
     expect(store.getState().plate.themeId).toBe(userThemeId("Paper"));
-    expect(row(/^Paper · in use/)).toHaveAttribute("aria-selected", "true");
+    expect(row(/^Paper · active/)).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog", { name: "Save Theme As" })).toBeNull();
   });
 
@@ -226,7 +226,7 @@ describe("ThemesWindow", () => {
     dialog = screen.getByRole("dialog", { name: "Save Theme As" });
     await user.clear(within(dialog).getByLabelText("Name"));
     await user.type(within(dialog).getByLabelText("Name"), "Retro{Enter}");
-    expect(dialog).toHaveTextContent("A theme named Retro is already saved");
+    expect(dialog).toHaveTextContent("A theme named Retro already exists. Choose another name.");
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro"]);
   });
 
@@ -277,7 +277,7 @@ describe("ThemesWindow", () => {
     await pasteInWindow(user);
     // The clipboard is read asynchronously.
     const problem = await screen.findByRole("dialog", { name: "Import Theme" });
-    expect(problem).toHaveTextContent("There is no color for Blue (blue).");
+    expect(problem).toHaveTextContent("Missing field for Blue (blue)");
     await user.click(within(problem).getByRole("button", { name: "OK" }));
     expect(store.getState().prefs.themes).toEqual([]);
 
@@ -317,7 +317,7 @@ describe("ThemesWindow", () => {
 
     await user.click(row(/^VGA/));
     expect(inThemes().queryByRole("button", { name: "Copy" })).toBeNull();
-    await user.click(button("JSON"));
+    await user.click(inThemes().getByRole("tab", { name: "JSON" }));
     await user.click(button("Copy"));
 
     await waitFor(() => {
@@ -330,7 +330,7 @@ describe("ThemesWindow", () => {
     const { user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
     await user.click(row(/^VGA/));
-    await user.click(button("JSON"));
+    await user.click(inThemes().getByRole("tab", { name: "JSON" }));
 
     const json = JSON.parse(themes().querySelector(".themes-json")!.textContent!) as Record<
       string,

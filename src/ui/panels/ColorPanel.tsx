@@ -58,7 +58,7 @@ function roleOf(event: React.MouseEvent): Role {
 }
 
 /** Said when a press asks for a transparent foreground, which there is not. */
-const TRANSPARENT_FOREGROUND = "Transparent is for the background only. Right-click it.";
+const TRANSPARENT_FOREGROUND = "Only the background can be transparent";
 
 /** The list's tooltip for a theme that is not as saved. */
 function themeStatusLabel(name: string, status: "modified" | "unsaved"): string {
@@ -159,7 +159,7 @@ export function ColorPanel(): React.ReactElement {
     } else if (color === COLOR_DEFAULT) {
       // The default pair, drawn as both: an A in the ink on the paper.
       name = "Default";
-      title = "Default colors";
+      title = "Default foreground and background";
       face = "A";
       className += " color-default";
       style = {

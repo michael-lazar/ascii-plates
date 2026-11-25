@@ -774,9 +774,11 @@ describe("the Themes window's theme operations", () => {
     const id = store.addTheme(scheme, "Retro");
 
     expect(store.themeNameProblem("Monokai")).toBe(
-      "Monokai is a built-in theme. Choose another name.",
+      "A theme named Monokai already exists. Choose another name.",
     );
-    expect(store.themeNameProblem(" retro ")).toBe("A theme named retro is already saved");
+    expect(store.themeNameProblem(" retro ")).toBe(
+      "A theme named retro already exists. Choose another name.",
+    );
     expect(store.themeNameProblem("RETRO", id)).toBeNull();
     expect(store.themeNameProblem("Night")).toBeNull();
     expect(store.themeNameProblem("  ")).toBeNull();

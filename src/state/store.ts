@@ -1530,14 +1530,13 @@ export class EditorStore {
     const trimmed = name.trim();
     if (trimmed === "") return null;
     const taken = trimmed.toLowerCase();
-    if (THEMES.some((theme) => theme.name.toLowerCase() === taken)) {
-      return `${trimmed} is a built-in theme. Choose another name.`;
-    }
     const id = userThemeId(trimmed);
-    const clash = this.state.prefs.themes.some(
-      (entry) => entry.id !== renaming && (entry.id === id || entry.name.toLowerCase() === taken),
-    );
-    return clash ? `A theme named ${trimmed} is already saved` : null;
+    const clash =
+      THEMES.some((theme) => theme.name.toLowerCase() === taken) ||
+      this.state.prefs.themes.some(
+        (entry) => entry.id !== renaming && (entry.id === id || entry.name.toLowerCase() === taken),
+      );
+    return clash ? `A theme named ${trimmed} already exists. Choose another name.` : null;
   }
 
   /**
@@ -1622,12 +1621,9 @@ export class EditorStore {
     if (!theme) return false;
     const id = userThemeId(trimmed);
     if (id === themeId) return true;
-    if (THEMES.some((entry) => entry.name.toLowerCase() === trimmed.toLowerCase())) {
-      this.setMessage(`${trimmed} is a built-in theme. Choose another name.`);
-      return false;
-    }
-    if (prefs.themes.some((entry) => entry.id === id)) {
-      this.setMessage(`A theme named ${trimmed} is already saved`);
+    const problem = this.themeNameProblem(trimmed, themeId);
+    if (problem) {
+      this.setMessage(problem);
       return false;
     }
     this.updatePrefs({

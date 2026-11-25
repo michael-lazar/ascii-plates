@@ -3193,24 +3193,24 @@ button:disabled .hotkey-key {
   font-weight: 700;
 }
 
-.themes-tabs-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-
-.themes-tabs .tool-options-segment {
-  min-width: 64px;
-}
-
-/*
- * The sample, the canvas or the JSON: one sunken frame, one height, taking
- * whatever room the window has to spare.
- */
-.themes-preview {
+/* The tabs and their sheet, which takes the room the window has to spare. */
+.themes-preview-tabs {
   flex: 1 1 150px;
   min-height: 150px;
+  display: flex;
+  flex-direction: column;
+}
+
+.themes-preview-sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px;
+}
+
+/* The sample, the canvas or the JSON: one sunken frame, filling the sheet. */
+.themes-preview {
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
   overflow: hidden;
   border: 1px solid;
@@ -3227,8 +3227,8 @@ button:disabled .hotkey-key {
 /* The JSON and the Copy on it. */
 .themes-preview-box {
   position: relative;
-  flex: 1 1 150px;
-  min-height: 150px;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
