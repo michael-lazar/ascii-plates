@@ -3182,38 +3182,13 @@ button:disabled .hotkey-key {
   padding: 2px 8px 8px;
 }
 
-/* As tall as the field it turns into, so renaming does not move anything. */
 .themes-name {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   max-width: 100%;
-  height: var(--control-height);
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--ui-size-display);
   font-weight: 700;
-}
-
-/* Rename: an icon button after the name, small enough for its bevel to fit the legend. */
-.themes-rename {
-  width: 20px;
-  height: var(--control-compact);
-  min-height: 0;
-}
-
-.themes-rename:active:not(:disabled) {
-  padding: 1px 0 0 1px;
-}
-
-.themes-name-field {
-  width: 260px;
-  height: var(--control-height);
-  font-weight: 700;
-}
-
-.themes-name-error {
-  font-size: var(--ui-size-small);
 }
 
 .themes-tabs-row {
@@ -3336,15 +3311,10 @@ button:disabled .hotkey-key {
   border: 1px solid var(--chrome-dark);
 }
 
-.themes-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: -4px;
-  font-size: var(--ui-size-small);
-}
-
 .themes-hint {
+  margin-top: -4px;
+  text-align: right;
+  font-size: var(--ui-size-small);
   color: var(--text-secondary);
 }
 

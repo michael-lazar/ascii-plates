@@ -67,7 +67,6 @@ test("imports a theme from a file, changes a colour, and uses it on the canvas",
     "aria-selected",
     "true",
   );
-  await expect(themes.getByLabel("Theme name")).toHaveValue("Harbor");
   expect(await canvasMiddle()).toBe(before);
 
   // A change held in the window, then the theme used with it.

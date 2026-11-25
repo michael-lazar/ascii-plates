@@ -56,7 +56,6 @@ describe("ThemesWindow", () => {
 
     expect(row(/^Ink/)).toHaveAttribute("aria-selected", "true");
     expect(row(/^Ink/)).toHaveTextContent("in use");
-    expect(themes().querySelector(".themes-foot")).toHaveTextContent(/^In use/);
     expect(row(/^VGA/)).toHaveAttribute("aria-selected", "false");
     expect(themes()).toHaveTextContent("No saved themes yet");
   });
@@ -66,7 +65,7 @@ describe("ThemesWindow", () => {
 
     expect(button("Save")).toBeDisabled();
     expect(button("Reset")).toBeDisabled();
-    expect(button("Rename")).toBeDisabled();
+    expect(button("Rename…")).toBeDisabled();
     expect(button("Delete…")).toBeDisabled();
     expect(button("Use Theme")).toBeDisabled();
     expect(button("Clone")).toBeEnabled();
@@ -95,7 +94,6 @@ describe("ThemesWindow", () => {
 
     expect(store.getState().plate).toBe(before);
     expect(row(/^VGA · edited/)).toBeInTheDocument();
-    expect(themes().querySelector(".themes-foot")).toHaveTextContent(/^Edited/);
     await user.click(button("Use Theme"));
     expect(store.getState().plate.themeId).toBe("vga");
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
@@ -169,19 +167,20 @@ describe("ThemesWindow", () => {
     store.addTheme(RETRO, "Retro");
 
     await user.click(row(/^Retro/));
-    expect(inThemes().queryByLabelText("Theme name")).toBeNull();
-    await user.click(button("Rename"));
-    const field = inThemes().getByLabelText("Theme name");
+    await user.click(button("Rename…"));
+    const dialog = screen.getByRole("dialog", { name: "Rename Theme" });
+    const field = within(dialog).getByLabelText("Name");
+    expect(field).toHaveFocus();
     await user.clear(field);
     await user.type(field, "Monokai{Enter}");
-    expect(themes()).toHaveTextContent("Monokai is a built-in theme. Choose another name.");
+    expect(dialog).toHaveTextContent("Monokai is a built-in theme. Choose another name.");
     expect(store.getState().prefs.themes[0]!.name).toBe("Retro");
 
-    await user.clear(inThemes().getByLabelText("Theme name"));
-    await user.type(inThemes().getByLabelText("Theme name"), "Night{Enter}");
+    await user.clear(field);
+    await user.type(field, "Night{Enter}");
     expect(store.getState().prefs.themes[0]!.name).toBe("Night");
     expect(row(/^Night/)).toHaveAttribute("aria-selected", "true");
-    expect(inThemes().queryByLabelText("Theme name")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Rename Theme" })).toBeNull();
   });
 
   it("renames the selected theme on F2 in the list", async () => {
@@ -190,21 +189,20 @@ describe("ThemesWindow", () => {
 
     await user.click(row(/^Retro/));
     await user.keyboard("{F2}");
-    await user.keyboard("{Control>}a{/Control}Night{Enter}");
+    expect(screen.getByRole("dialog", { name: "Rename Theme" })).toBeInTheDocument();
+    await user.keyboard("Night{Enter}");
 
     expect(store.getState().prefs.themes[0]!.name).toBe("Night");
   });
 
-  it("saves a copy with its name ready to type, and moves the document to it", async () => {
+  it("clones the theme, and moves the document to the copy", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
     await user.click(button("Clone"));
 
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Ink copy"]);
     expect(store.getState().plate.themeId).toBe(userThemeId("Ink copy"));
-    const field = inThemes().getByLabelText("Theme name") as HTMLInputElement;
-    expect(field).toHaveFocus();
-    expect(field.value).toBe("Ink copy");
+    expect(row(/^Ink copy/)).toHaveAttribute("aria-selected", "true");
   });
 
   it("deletes a saved theme after asking", async () => {
@@ -221,7 +219,7 @@ describe("ThemesWindow", () => {
     expect(store.getState().message).toBe("Deleted theme Retro");
   });
 
-  it("imports a file into the list without using it, its name ready to change", async () => {
+  it("imports a file into the list, selected, without using it", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
     const file = new File([scheme("Dusk")], "dusk.json", { type: "application/json" });
@@ -230,7 +228,6 @@ describe("ThemesWindow", () => {
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Dusk"]);
     expect(store.getState().plate.themeId).toBe("ink");
     expect(row(/^Dusk/)).toHaveAttribute("aria-selected", "true");
-    expect(inThemes().getByLabelText("Theme name")).toHaveFocus();
   });
 
   it("imports what is pasted in the window, and says why a scheme cannot be read", async () => {
@@ -263,13 +260,13 @@ describe("ThemesWindow", () => {
     });
   });
 
-  it("leaves the name field's own paste alone", async () => {
+  it("leaves a paste in the Rename dialog alone", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
     store.addTheme(RETRO, "Retro");
 
     await navigator.clipboard.writeText(scheme("Dusk"));
     await user.click(row(/^Retro/));
-    await user.click(button("Rename"));
+    await user.click(button("Rename…"));
     await user.keyboard("{Control>}v{/Control}");
 
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro"]);

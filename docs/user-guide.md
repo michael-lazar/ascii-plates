@@ -395,9 +395,9 @@ undone once the window is closed. Changes to any other theme stay in the
 window until you _Use Theme_ (Enter, or a double-click in the list),
 _Save_ them over it, _Clone_ it, or _Reset_ them; closing the window with
 any left asks whether to save them. A built-in theme cannot be changed,
-renamed or deleted, but _Clone_ copies it; the copy appears in the list
-with its name ready to type over. A theme of your own is renamed with
-the pencil after its name (or F2 in the list), and _Delete…_ removes it; deleting the
+renamed or deleted, but _Clone_ copies it, and the copy appears in the
+list, selected. A theme of your own is renamed with _Rename…_ (or F2 in
+the list), and _Delete…_ removes it; deleting the
 theme the open document uses switches it to the default theme. The
 default colors are colors of their own, as a terminal's are: changing
 one of the sixteen never moves them.

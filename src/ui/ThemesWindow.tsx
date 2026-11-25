@@ -10,7 +10,7 @@
  * and asked about if the window is closed first.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type ColorRef, directFromHex, extendedHex, PALETTE_SIZE } from "@/core/colors";
 import { windowsTerminalScheme } from "@/core/themeFiles";
 import {
@@ -29,7 +29,6 @@ import { ColorDialog } from "@/ui/ColorDialog";
 import { ACCEL, isTextEntry } from "@/ui/dom";
 import { exportTheme } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
-import { PENCIL_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
 import { importThemeText, MAX_THEME_FILE, type ThemeSource } from "@/ui/themeImport";
@@ -136,12 +135,8 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const [well, setWell] = useState<Well>(0);
   const [picking, setPicking] = useState<Well | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
-  // The name is a field only while it is being changed.
-  const [renaming, setRenaming] = useState(false);
-  const [nameError, setNameError] = useState<string | null>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
-  // Set when the name is the next thing to type: a theme just added, or Rename.
-  const nameNext = useRef(false);
+  // The theme the Rename dialog is open on, or null while it is shut.
+  const [renaming, setRenaming] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -194,41 +189,19 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     });
   };
 
-  /** How a theme stands: edited or not saved, and in use. */
-  const notes = (entry: Entry): string[] => {
+  /** What the list says after a theme's name: edited or not saved, and in use. */
+  const notes = (entry: Entry): string => {
     const words: string[] = [];
     if (entry.unsaved) words.push("not saved");
     else if (changed(entry.id)) words.push("edited");
     if (entry.id === inUseId) words.push("in use");
-    return words;
+    return words.map((word) => ` · ${word}`).join("");
   };
 
   const select = (id: string) => {
     if (id === current.id) return;
     setSelected(id);
-    setRenaming(false);
-    setNameError(null);
   };
-
-  /** Put the selected theme's name in a field, ready to type over. */
-  const rename = () => {
-    nameNext.current = true;
-    setRenaming(true);
-  };
-
-  /** Select a theme just added, with its name ready to type over. */
-  const selectToName = (id: string) => {
-    setSelected(id);
-    setNameError(null);
-    rename();
-  };
-
-  useEffect(() => {
-    if (!nameNext.current) return;
-    nameNext.current = false;
-    nameRef.current?.focus();
-    nameRef.current?.select();
-  });
 
   // The selected row in view inside the list, on opening and as it moves.
   useEffect(() => {
@@ -263,7 +236,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     const id = store.saveThemeAs(`${current.name} copy`, colors, inUse);
     // The change goes with the copy, and the original is as it was saved.
     if (!inUse) drop(current.id);
-    selectToName(id);
+    setSelected(id);
   };
 
   const reset = () => {
@@ -293,7 +266,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const take = (text: string | null, source: ThemeSource) => {
     const result = importThemeText(store, text, source);
     if ("problem" in result) setAsking({ kind: "import", problem: result.problem });
-    else selectToName(result.id);
+    else setSelected(result.id);
   };
 
   /** The system's Open dialog on the desktop, which can name the file type; the browser's elsewhere. */
@@ -326,20 +299,13 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
       });
   };
 
-  const commitName = (input: HTMLInputElement) => {
-    const name = input.value.trim();
-    if (name === "" || name === current.name) {
-      setRenaming(false);
-      setNameError(null);
-      return;
-    }
-    const problem = store.themeNameProblem(name, current.id);
-    if (problem) {
-      setNameError(problem);
-      return;
-    }
-    const before = current.id;
-    if (!store.renameTheme(before, name)) return;
+  /** Rename a theme, or say why the name will not do. */
+  const renameTo = (before: string, typed: string): string | null => {
+    const name = typed.trim();
+    if (name === themeName(before)) return null;
+    const problem = store.themeNameProblem(name, before);
+    if (problem) return problem;
+    if (!store.renameTheme(before, name)) return null;
     const after = userThemeId(name);
     // A held change follows its theme to the new name.
     if (held[before]) {
@@ -349,8 +315,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
       });
     }
     setSelected(after);
-    setRenaming(false);
-    setNameError(null);
+    return null;
   };
 
   const list = useRoving(entries.length, Math.max(0, entries.indexOf(current)));
@@ -359,9 +324,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const row = (entry: Entry, index: number) => {
     const rowColors = colorsOf(entry.id);
     const on = entry.id === current.id;
-    const note = notes(entry)
-      .map((word) => ` · ${word}`)
-      .join("");
+    const note = notes(entry);
     return (
       <button
         key={entry.id}
@@ -385,7 +348,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             use(entry.id);
           } else if (event.key === "F2" && !entry.builtIn && !entry.unsaved) {
             event.preventDefault();
-            rename();
+            setRenaming(entry.id);
           } else if (
             (event.key === "Delete" || event.key === "Backspace") &&
             !entry.builtIn &&
@@ -456,9 +419,6 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   };
 
   const builtIn = current.builtIn;
-  const status = notes(current)
-    .join(" · ")
-    .replace(/^./, (first) => first.toUpperCase());
   const canRename = !builtIn && !current.unsaved;
   const canSaveChanges = canRename && isChanged;
 
@@ -550,51 +510,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             <div className="themes-detail">
               {/* The theme's name heads a group box round all that shows it. */}
               <fieldset className="themes-group">
-                <legend className="themes-name">
-                  {renaming && canRename ? (
-                    <input
-                      key={current.id}
-                      ref={nameRef}
-                      className="themes-name-field"
-                      aria-label="Theme name"
-                      defaultValue={current.name}
-                      spellCheck={false}
-                      onInput={() => {
-                        setNameError(null);
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key !== "Enter") return;
-                        // Not the form's default button: Enter here names the theme.
-                        event.preventDefault();
-                        commitName(event.currentTarget);
-                      }}
-                      onBlur={(event) => {
-                        commitName(event.currentTarget);
-                      }}
-                    />
-                  ) : (
-                    <>
-                      {current.name}
-                      <button
-                        type="button"
-                        className="icon-button themes-rename"
-                        aria-label="Rename"
-                        disabled={!canRename}
-                        title={
-                          canRename
-                            ? "Rename the theme (F2)"
-                            : builtIn
-                              ? "A built-in theme cannot be renamed"
-                              : undefined
-                        }
-                        onClick={rename}
-                      >
-                        {PENCIL_ICON}
-                      </button>
-                    </>
-                  )}
-                </legend>
-                {nameError ? <div className="themes-name-error">{nameError}</div> : null}
+                <legend className="themes-name">{current.name}</legend>
 
                 <div className="themes-tabs-row">
                   {/* biome-ignore lint/a11y/useSemanticElements: a switch of three, as the toolbar's are */}
@@ -672,11 +588,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   </span>
                   {WELLS.map((target, i) => wellButton(target, i))}
                 </div>
-                {/* How the theme stands at the left, out of the name's way; the hint at the right. */}
-                <div className="themes-foot">
-                  <span>{status}</span>
-                  <span className="themes-hint">Double-click to change</span>
-                </div>
+                <div className="themes-hint">Double-click to change</div>
               </fieldset>
 
               <div className="themes-actions">
@@ -706,6 +618,22 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   onClick={reset}
                 >
                   Reset
+                </button>
+                <button
+                  type="button"
+                  disabled={!canRename}
+                  title={
+                    canRename
+                      ? "Rename the theme (F2)"
+                      : builtIn
+                        ? "A built-in theme cannot be renamed"
+                        : undefined
+                  }
+                  onClick={() => {
+                    setRenaming(current.id);
+                  }}
+                >
+                  Rename…
                 </button>
                 <span className="grow" />
                 <button
@@ -769,6 +697,19 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
           }}
         />
       ) : null}
+      {renaming !== null ? (
+        <RenameDialog
+          name={themeName(renaming)}
+          onRename={(name) => {
+            const problem = renameTo(renaming, name);
+            if (problem === null) setRenaming(null);
+            return problem;
+          }}
+          onClose={() => {
+            setRenaming(null);
+          }}
+        />
+      ) : null}
       {asking ? (
         <Question
           asking={asking}
@@ -790,6 +731,67 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         />
       ) : null}
     </>
+  );
+}
+
+interface RenameDialogProps {
+  /** The theme's name now, which the field starts as. */
+  name: string;
+  /** Rename the theme: null when it was, or why the name will not do. */
+  onRename: (name: string) => string | null;
+  onClose: () => void;
+}
+
+/** A new name for a saved theme; a refused one leaves the dialog up and says why. */
+function RenameDialog({
+  name: initialName,
+  onRename,
+  onClose,
+}: RenameDialogProps): React.ReactElement {
+  const [name, setName] = useState(initialName);
+  const [problem, setProblem] = useState<string | null>(null);
+  const nameId = useId();
+
+  return (
+    <Modal
+      title="Rename Theme"
+      className="modal-narrow"
+      onClose={onClose}
+      onSubmit={() => {
+        setProblem(onRename(name));
+      }}
+    >
+      <div className="row">
+        <label className="row-label" htmlFor={nameId}>
+          Name
+        </label>
+        <input
+          id={nameId}
+          type="text"
+          className="grow"
+          value={name}
+          spellCheck={false}
+          // biome-ignore lint/a11y/noAutofocus: the dialog exists to take this name
+          autoFocus
+          onFocus={(event) => {
+            event.currentTarget.select();
+          }}
+          onChange={(event) => {
+            setName(event.target.value);
+            setProblem(null);
+          }}
+        />
+      </div>
+      {problem ? <p className="modal-note">{problem}</p> : null}
+      <div className="row modal-actions">
+        <button type="submit" className="grow" disabled={name.trim() === ""}>
+          Rename
+        </button>
+        <button type="button" className="grow" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
   );
 }
 
