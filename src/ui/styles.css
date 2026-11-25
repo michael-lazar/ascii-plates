@@ -3290,9 +3290,11 @@ button:disabled .hotkey-key {
   color: var(--text-secondary);
 }
 
+/* Set off from the palette above, so its hint is not read with the buttons. */
 .themes-actions {
   display: flex;
   gap: 4px;
+  margin-top: 8px;
 }
 
 .themes-footer {
