@@ -36,8 +36,9 @@ pending, so nothing here needs reading before picking something up.
   file, a paste anywhere in the window or a drop, so its dialog went
   too. Import is one button for the file, with a line under it naming
   the other two ways, and Copy sits in the corner of the JSON it copies. A theme is
-  marked "· edited" and "· in use" after its name, in the list and over
-  the box, rather than with an asterisk. The palette is labelled, the
+  marked "· edited" and "· in use" after its name in the list, rather
+  than with an asterisk, and the box says the same at its bottom left,
+  away from the pencil by the name. The palette is labelled, the
   hue over each column and Normal and Bright down the side, so the
   selected color's name is no longer spelled out under it. These four were
   chosen in a mock of the whole window built from the app's stylesheet

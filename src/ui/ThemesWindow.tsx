@@ -194,17 +194,13 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     });
   };
 
-  /**
-   * What the list says about a theme after its name: edited or not saved,
-   * and in use. The heading leaves out in use, which the list and the
-   * disabled Use Theme already say.
-   */
-  const notes = (entry: Entry, withUse = true): string => {
+  /** How a theme stands: edited or not saved, and in use. */
+  const notes = (entry: Entry): string[] => {
     const words: string[] = [];
     if (entry.unsaved) words.push("not saved");
     else if (changed(entry.id)) words.push("edited");
-    if (withUse && entry.id === inUseId) words.push("in use");
-    return words.map((word) => ` · ${word}`).join("");
+    if (entry.id === inUseId) words.push("in use");
+    return words;
   };
 
   const select = (id: string) => {
@@ -363,7 +359,9 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const row = (entry: Entry, index: number) => {
     const rowColors = colorsOf(entry.id);
     const on = entry.id === current.id;
-    const note = notes(entry);
+    const note = notes(entry)
+      .map((word) => ` · ${word}`)
+      .join("");
     return (
       <button
         key={entry.id}
@@ -458,6 +456,9 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   };
 
   const builtIn = current.builtIn;
+  const status = notes(current)
+    .join(" · ")
+    .replace(/^./, (first) => first.toUpperCase());
   const canRename = !builtIn && !current.unsaved;
   const canSaveChanges = canRename && isChanged;
 
@@ -574,7 +575,6 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   ) : (
                     <>
                       {current.name}
-                      <span className="themes-name-meta">{notes(current, false)}</span>
                       <button
                         type="button"
                         className="icon-button themes-rename"
@@ -672,7 +672,11 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   </span>
                   {WELLS.map((target, i) => wellButton(target, i))}
                 </div>
-                <div className="themes-hint">Double-click to change</div>
+                {/* How the theme stands at the left, out of the name's way; the hint at the right. */}
+                <div className="themes-foot">
+                  <span>{status}</span>
+                  <span className="themes-hint">Double-click to change</span>
+                </div>
               </fieldset>
 
               <div className="themes-actions">

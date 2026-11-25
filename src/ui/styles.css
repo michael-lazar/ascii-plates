@@ -3206,12 +3206,6 @@ button:disabled .hotkey-key {
   padding: 1px 0 0 1px;
 }
 
-.themes-name-meta {
-  font-size: var(--ui-size-small);
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
 .themes-name-field {
   width: 260px;
   height: var(--control-height);
@@ -3342,10 +3336,15 @@ button:disabled .hotkey-key {
   border: 1px solid var(--chrome-dark);
 }
 
-.themes-hint {
+.themes-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: -4px;
-  text-align: right;
   font-size: var(--ui-size-small);
+}
+
+.themes-hint {
   color: var(--text-secondary);
 }
 

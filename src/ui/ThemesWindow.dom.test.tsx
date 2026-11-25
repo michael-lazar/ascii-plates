@@ -56,6 +56,7 @@ describe("ThemesWindow", () => {
 
     expect(row(/^Ink/)).toHaveAttribute("aria-selected", "true");
     expect(row(/^Ink/)).toHaveTextContent("in use");
+    expect(themes().querySelector(".themes-foot")).toHaveTextContent(/^In use/);
     expect(row(/^VGA/)).toHaveAttribute("aria-selected", "false");
     expect(themes()).toHaveTextContent("No saved themes yet");
   });
@@ -94,6 +95,7 @@ describe("ThemesWindow", () => {
 
     expect(store.getState().plate).toBe(before);
     expect(row(/^VGA · edited/)).toBeInTheDocument();
+    expect(themes().querySelector(".themes-foot")).toHaveTextContent(/^Edited/);
     await user.click(button("Use Theme"));
     expect(store.getState().plate.themeId).toBe("vga");
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
