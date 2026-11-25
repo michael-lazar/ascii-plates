@@ -3169,24 +3169,45 @@ button:disabled .hotkey-key {
   gap: 8px;
 }
 
-.themes-name,
-.themes-name-field {
+/*
+ * The selected theme in a group box, its name the legend: the name heads
+ * everything that shows the theme, and the buttons below act on it.
+ */
+.themes-group {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 8px 8px;
+}
+
+/* As tall as the field it turns into, so renaming does not move anything. */
+.themes-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
   height: var(--control-height);
+  overflow: hidden;
+  white-space: nowrap;
   font-size: var(--ui-size-display);
   font-weight: 700;
 }
 
-.themes-name {
-  display: flex;
-  align-items: center;
+.themes-name-meta {
+  font-size: var(--ui-size-small);
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .themes-name-field {
-  width: 100%;
+  width: 260px;
+  height: var(--control-height);
+  font-weight: 700;
 }
 
 .themes-name-error {
-  margin-top: 2px;
   font-size: var(--ui-size-small);
 }
 
@@ -3240,26 +3261,31 @@ button:disabled .hotkey-key {
   display: block;
 }
 
-/* The sixteen, a gap, then the default foreground over the default background. */
-.themes-palette-head,
+/*
+ * The sixteen under the hue each is, Normal over Bright, then a gap and
+ * the default foreground over the default background. Each label and
+ * well is placed by the window.
+ */
 .themes-wells {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr)) 6px minmax(0, 1fr);
+  grid-template-columns: auto repeat(8, minmax(0, 1fr)) 8px auto minmax(0, 1fr);
+  grid-template-rows: auto 22px 22px;
   gap: 1px;
+  align-items: center;
 }
 
-.themes-palette-head {
+.themes-axis {
+  padding-right: 4px;
   font-size: var(--ui-size-small);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.themes-palette-head span:first-child {
-  grid-column: 1 / span 8;
-}
-
-.themes-palette-head span:last-child {
-  grid-column: 10;
-  text-align: center;
+/* Centred over its column, and free to run a little past it: Magenta is wider than a well. */
+.themes-axis-hue {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 1px;
 }
 
 .themes-well,
@@ -3279,22 +3305,16 @@ button:disabled .hotkey-key {
   border: 1px solid var(--chrome-dark);
 }
 
-.themes-readout {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+.themes-hint {
+  margin-top: -4px;
+  text-align: right;
   font-size: var(--ui-size-small);
-}
-
-.themes-readout-hint {
   color: var(--text-secondary);
 }
 
-/* Set off from the palette above, so its hint is not read with the buttons. */
 .themes-actions {
   display: flex;
   gap: 4px;
-  margin-top: 8px;
 }
 
 .themes-footer {

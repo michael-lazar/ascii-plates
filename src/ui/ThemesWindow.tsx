@@ -51,7 +51,6 @@ const DEFAULT_NAME: Record<"fg" | "bg", string> = {
 
 /** A question asked over the window, or null while none is. */
 type Asking =
-  | { kind: "save"; id: string }
   | { kind: "delete"; id: string }
   | { kind: "close" }
   | { kind: "import"; problem: string }
@@ -137,9 +136,11 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const [well, setWell] = useState<Well>(0);
   const [picking, setPicking] = useState<Well | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
+  // The name is a field only while it is being changed.
+  const [renaming, setRenaming] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  // Set when a new theme is selected whose name is the next thing to type.
+  // Set when the name is the next thing to type: a theme just added, or Rename.
   const nameNext = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -193,17 +194,36 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     });
   };
 
+  /**
+   * What the list and the window's heading say about a theme after its
+   * name: edited or not saved, and in use.
+   */
+  const notes = (entry: Entry): string => {
+    const words: string[] = [];
+    if (entry.unsaved) words.push("not saved");
+    else if (changed(entry.id)) words.push("edited");
+    if (entry.id === inUseId) words.push("in use");
+    return words.map((word) => ` · ${word}`).join("");
+  };
+
   const select = (id: string) => {
     if (id === current.id) return;
     setSelected(id);
+    setRenaming(false);
     setNameError(null);
+  };
+
+  /** Put the selected theme's name in a field, ready to type over. */
+  const rename = () => {
+    nameNext.current = true;
+    setRenaming(true);
   };
 
   /** Select a theme just added, with its name ready to type over. */
   const selectToName = (id: string) => {
-    nameNext.current = true;
     setSelected(id);
     setNameError(null);
+    rename();
   };
 
   useEffect(() => {
@@ -312,7 +332,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const commitName = (input: HTMLInputElement) => {
     const name = input.value.trim();
     if (name === "" || name === current.name) {
-      input.value = current.name;
+      setRenaming(false);
       setNameError(null);
       return;
     }
@@ -332,6 +352,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
       });
     }
     setSelected(after);
+    setRenaming(false);
     setNameError(null);
   };
 
@@ -341,7 +362,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const row = (entry: Entry, index: number) => {
     const rowColors = colorsOf(entry.id);
     const on = entry.id === current.id;
-    const mark = entry.unsaved ? " (not saved)" : changed(entry.id) ? "*" : "";
+    const note = notes(entry);
     return (
       <button
         key={entry.id}
@@ -365,8 +386,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             use(entry.id);
           } else if (event.key === "F2" && !entry.builtIn && !entry.unsaved) {
             event.preventDefault();
-            nameRef.current?.focus();
-            nameRef.current?.select();
+            rename();
           } else if (
             (event.key === "Delete" || event.key === "Backspace") &&
             !entry.builtIn &&
@@ -381,8 +401,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         <span className="themes-row-top">
           <span className="themes-row-name">
             {entry.name}
-            {mark}
-            {entry.id === inUseId ? <span className="themes-row-meta"> · in use</span> : null}
+            {note ? <span className="themes-row-meta">{note}</span> : null}
           </span>
           <span
             className="themes-chip"
@@ -405,18 +424,19 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     const hex = wellHex(colors, target);
     const isWellChanged = saved !== undefined && hex !== wellHex(saved, target);
     const name = wellName(target);
+    // Under the hue it is, beside Normal or Bright; the defaults at the end.
     const position =
       typeof target === "number"
-        ? { gridRow: target < 8 ? 1 : 2, gridColumn: (target % 8) + 1 }
-        : { gridRow: target === "fg" ? 1 : 2, gridColumn: 10 };
+        ? { gridRow: target < 8 ? 2 : 3, gridColumn: (target % 8) + 2 }
+        : { gridRow: target === "fg" ? 2 : 3, gridColumn: 12 };
     return (
       <button
         key={String(target)}
         type="button"
         className={`swatch themes-well${isWellChanged ? " is-changed" : ""}`}
         aria-pressed={well === target}
-        aria-label={isWellChanged ? `${name}, changed` : name}
-        title={isWellChanged ? `${name} (changed)` : name}
+        aria-label={isWellChanged ? `${name}, edited` : name}
+        title={isWellChanged ? `${name} (edited)` : name}
         style={{ ...position, background: hex }}
         {...wells.item(index)}
         onFocus={() => {
@@ -437,7 +457,8 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   };
 
   const builtIn = current.builtIn;
-  const canSaveChanges = !builtIn && !current.unsaved && isChanged;
+  const canRename = !builtIn && !current.unsaved;
+  const canSaveChanges = canRename && isChanged;
 
   return (
     <>
@@ -526,117 +547,138 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             </div>
 
             <div className="themes-detail">
-              <div className="themes-name-row">
-                {builtIn || current.unsaved ? (
-                  <div className="themes-name">{current.name}</div>
-                ) : (
-                  <input
-                    key={current.id}
-                    ref={nameRef}
-                    className="themes-name-field"
-                    aria-label="Theme name"
-                    defaultValue={current.name}
-                    spellCheck={false}
-                    onInput={() => {
-                      setNameError(null);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter") return;
-                      // Not the form's default button: Enter here names the theme.
-                      event.preventDefault();
-                      commitName(event.currentTarget);
-                    }}
-                    onBlur={(event) => {
-                      commitName(event.currentTarget);
-                    }}
-                  />
-                )}
-                {nameError ? <div className="themes-name-error">{nameError}</div> : null}
-              </div>
-
-              <div className="themes-tabs-row">
-                {/* biome-ignore lint/a11y/useSemanticElements: a switch of three, as the toolbar's are */}
-                <div
-                  className="themes-tabs tool-options-segments"
-                  role="group"
-                  aria-label="Preview"
-                >
-                  {(Object.keys(TAB_NAMES) as Tab[]).map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className="tool-options-segment"
-                      aria-pressed={tab === key}
-                      onClick={() => {
-                        setTab(key);
+              {/* The theme's name heads a group box round all that shows it. */}
+              <fieldset className="themes-group">
+                <legend className="themes-name">
+                  {renaming && canRename ? (
+                    <input
+                      key={current.id}
+                      ref={nameRef}
+                      className="themes-name-field"
+                      aria-label="Theme name"
+                      defaultValue={current.name}
+                      spellCheck={false}
+                      onInput={() => {
+                        setNameError(null);
                       }}
-                    >
-                      {TAB_NAMES[key]}
-                    </button>
-                  ))}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Enter") return;
+                        // Not the form's default button: Enter here names the theme.
+                        event.preventDefault();
+                        commitName(event.currentTarget);
+                      }}
+                      onBlur={(event) => {
+                        commitName(event.currentTarget);
+                      }}
+                    />
+                  ) : (
+                    <>
+                      {current.name}
+                      <span className="themes-name-meta">{notes(current)}</span>
+                    </>
+                  )}
+                </legend>
+                {nameError ? <div className="themes-name-error">{nameError}</div> : null}
+
+                <div className="themes-tabs-row">
+                  {/* biome-ignore lint/a11y/useSemanticElements: a switch of three, as the toolbar's are */}
+                  <div
+                    className="themes-tabs tool-options-segments"
+                    role="group"
+                    aria-label="Preview"
+                  >
+                    {(Object.keys(TAB_NAMES) as Tab[]).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className="tool-options-segment"
+                        aria-pressed={tab === key}
+                        onClick={() => {
+                          setTab(key);
+                        }}
+                      >
+                        {TAB_NAMES[key]}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={tab !== "json"}
+                    title="Copy the scheme as JSON"
+                    onClick={() => {
+                      navigator.clipboard
+                        .writeText(
+                          windowsTerminalScheme(current.name, colors.palette, colors.defaultColors),
+                        )
+                        .then(() => {
+                          store.setMessage("Copied");
+                        })
+                        .catch(() => {
+                          store.setMessage("Could not copy the scheme");
+                        });
+                    }}
+                  >
+                    Copy
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  disabled={tab !== "json"}
-                  title="Copy the scheme as JSON"
-                  onClick={() => {
-                    navigator.clipboard
-                      .writeText(
-                        windowsTerminalScheme(current.name, colors.palette, colors.defaultColors),
-                      )
-                      .then(() => {
-                        store.setMessage("Copied");
-                      })
-                      .catch(() => {
-                        store.setMessage("Could not copy the scheme");
-                      });
-                  }}
-                >
-                  Copy
-                </button>
-              </div>
 
-              {tab === "json" ? (
-                <pre className="themes-preview themes-json">
-                  {windowsTerminalScheme(current.name, colors.palette, colors.defaultColors)}
-                </pre>
-              ) : tab === "canvas" ? (
-                <CanvasPreview colors={colors} />
-              ) : (
-                <pre
-                  className="themes-preview themes-sample"
-                  style={{ background: defaultHex(colors, "bg") }}
-                >
-                  {SAMPLE.map((line, i) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the sample's lines are fixed
-                    <div key={i}>
-                      {line.map(([text, slot], j) => (
-                        <span
-                          // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a fixed line
-                          key={j}
-                          style={{
-                            color: slot === null ? defaultHex(colors, "fg") : colors.palette[slot],
-                          }}
-                        >
-                          {text || " "}
-                        </span>
-                      ))}
-                    </div>
+                {tab === "json" ? (
+                  <pre className="themes-preview themes-json">
+                    {windowsTerminalScheme(current.name, colors.palette, colors.defaultColors)}
+                  </pre>
+                ) : tab === "canvas" ? (
+                  <CanvasPreview colors={colors} />
+                ) : (
+                  <pre
+                    className="themes-preview themes-sample"
+                    style={{ background: defaultHex(colors, "bg") }}
+                  >
+                    {SAMPLE.map((line, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: the sample's lines are fixed
+                      <div key={i}>
+                        {line.map(([text, slot], j) => (
+                          <span
+                            // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a fixed line
+                            key={j}
+                            style={{
+                              color:
+                                slot === null ? defaultHex(colors, "fg") : colors.palette[slot],
+                            }}
+                          >
+                            {text || " "}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                  </pre>
+                )}
+
+                <div className="themes-wells" {...wells.group}>
+                  {PALETTE_SLOT_NAMES.slice(0, 8).map((hue, i) => (
+                    <span
+                      key={hue}
+                      className="themes-axis themes-axis-hue"
+                      style={{ gridRow: 1, gridColumn: i + 2 }}
+                    >
+                      {hue}
+                    </span>
                   ))}
-                </pre>
-              )}
-
-              <div className="themes-palette-head">
-                <span>Palette</span>
-                <span>Default</span>
-              </div>
-              <div className="themes-wells" {...wells.group}>
-                {WELLS.map((target, i) => wellButton(target, i))}
-              </div>
-              <div className="themes-readout">
-                <span>{wellName(well)}</span>
-                <span className="themes-readout-hint">Double-click to change</span>
-              </div>
+                  <span className="themes-axis" style={{ gridRow: 2, gridColumn: 1 }}>
+                    Normal
+                  </span>
+                  <span className="themes-axis" style={{ gridRow: 3, gridColumn: 1 }}>
+                    Bright
+                  </span>
+                  <span className="themes-axis" style={{ gridRow: 2, gridColumn: 11 }}>
+                    Fg
+                  </span>
+                  <span className="themes-axis" style={{ gridRow: 3, gridColumn: 11 }}>
+                    Bg
+                  </span>
+                  {WELLS.map((target, i) => wellButton(target, i))}
+                </div>
+                <div className="themes-hint">Double-click to change</div>
+              </fieldset>
 
               <div className="themes-actions">
                 <button
@@ -644,19 +686,19 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   disabled={!canSaveChanges}
                   title={
                     builtIn
-                      ? "A built-in theme cannot be changed. Use Save as New."
+                      ? "A built-in theme cannot be changed. Use Clone."
                       : isChanged
                         ? "Save these colors over the saved theme"
                         : "Nothing has changed"
                   }
                   onClick={() => {
-                    setAsking({ kind: "save", id: current.id });
+                    saveChanges(current.id);
                   }}
                 >
-                  Save Changes…
+                  Save
                 </button>
                 <button type="button" title="Save these colors as a new theme" onClick={saveAsNew}>
-                  Save as New
+                  Clone
                 </button>
                 <button
                   type="button"
@@ -665,6 +707,20 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   onClick={reset}
                 >
                   Reset
+                </button>
+                <button
+                  type="button"
+                  disabled={!canRename}
+                  title={
+                    canRename
+                      ? "Rename the theme (F2)"
+                      : builtIn
+                        ? "A built-in theme cannot be renamed"
+                        : undefined
+                  }
+                  onClick={rename}
+                >
+                  Rename
                 </button>
                 <span className="grow" />
                 <button
@@ -678,7 +734,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 </button>
                 <button
                   type="button"
-                  disabled={builtIn || current.unsaved}
+                  disabled={!canRename}
                   title={
                     builtIn
                       ? "A built-in theme cannot be deleted"
@@ -740,8 +796,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             const was = asking;
             setAsking(null);
             if (answer === "cancel") return;
-            if (was.kind === "save") saveChanges(was.id);
-            else if (was.kind === "delete") store.deleteTheme(was.id);
+            if (was.kind === "delete") store.deleteTheme(was.id);
             else if (was.kind === "close") {
               if (answer === "yes") saveAllAndClose();
               else onClose();
@@ -798,22 +853,6 @@ function Question({
           </button>
           <button type="button" className="grow" onClick={() => onAnswer("no")}>
             Don't Save
-          </button>
-          <button type="button" className="grow" onClick={cancel}>
-            Cancel
-          </button>
-        </div>
-      </Modal>
-    );
-  }
-  if (asking.kind === "save") {
-    return (
-      <Modal title="Save Changes" onClose={cancel} onSubmit={() => onAnswer("yes")}>
-        <p className="modal-note">Save the changes to {`“${name(asking.id)}”`}?</p>
-        <div className="row modal-actions">
-          {/* biome-ignore lint/a11y/noAutofocus: saving is what was asked for */}
-          <button type="submit" className="grow" autoFocus>
-            Save
           </button>
           <button type="button" className="grow" onClick={cancel}>
             Cancel

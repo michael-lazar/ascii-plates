@@ -28,10 +28,18 @@ pending, so nothing here needs reading before picking something up.
   changed. The document's own theme is changed in the document, as the
   palette always was, so a change shows at once and is an undo step.
   Any other is held in the window until it is used, saved or reset, and
-  closing with one held asks. The theme is named in a field at the top,
-  so Rename went; Save as New adds a copy with its name ready to type, so
-  its dialog went; and Import adds the theme straight to the list, from
-  a file, the clipboard or a drop, so its dialog went too. A row that
+  closing with one held asks. The selected theme sits in a group box
+  headed with its name, which Rename (or F2) turns into a field in
+  place, so the rename dialog went; Clone adds a copy with its name ready
+  to type, so the Save as New dialog went; Save saves at once, as Save
+  does elsewhere; and Import adds the theme straight to the list, from a
+  file, the clipboard or a drop, so its dialog went too. A theme is
+  marked "· edited" and "· in use" after its name, in the list and over
+  the box, rather than with an asterisk. The palette is labelled, the
+  hue over each column and Normal and Bright down the side, so the
+  selected color's name is no longer spelled out under it. These four were
+  chosen in a mock of the whole window built from the app's stylesheet
+  (_Themes Window Review_, https://claude.ai/artifact/KXKYVpdXYK4aFunEEBgnrD). A row that
   stood for a theme being imported was tried and dropped as one more
   kind of thing in the list. The palette menu that changed Default went
   with the double-click that opened it. Designed over nine rounds in

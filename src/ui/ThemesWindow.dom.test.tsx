@@ -57,11 +57,12 @@ describe("ThemesWindow", () => {
   it("greys out what the theme in use, a built-in one, cannot do", () => {
     renderUI(<ThemesWindow onClose={() => {}} />);
 
-    expect(button("Save Changes…")).toBeDisabled();
+    expect(button("Save")).toBeDisabled();
     expect(button("Reset")).toBeDisabled();
+    expect(button("Rename")).toBeDisabled();
     expect(button("Delete…")).toBeDisabled();
     expect(button("Use Theme")).toBeDisabled();
-    expect(button("Save as New")).toBeEnabled();
+    expect(button("Clone")).toBeEnabled();
     expect(button("Export…")).toBeEnabled();
   });
 
@@ -72,8 +73,8 @@ describe("ThemesWindow", () => {
     await chooseColor(user, "Blue", "3366ff");
 
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
-    expect(row(/^Ink\*/)).toBeInTheDocument();
-    expect(button("Blue, changed")).toHaveAttribute("title", "Blue (changed)");
+    expect(row(/^Ink · edited · in use/)).toBeInTheDocument();
+    expect(button("Blue, edited")).toHaveAttribute("title", "Blue (edited)");
     store.undo();
     expect(store.getState().plate.palette[4]).toBe(before);
   });
@@ -86,7 +87,7 @@ describe("ThemesWindow", () => {
     await chooseColor(user, "Blue", "3366ff");
 
     expect(store.getState().plate).toBe(before);
-    expect(row(/^VGA\*/)).toBeInTheDocument();
+    expect(row(/^VGA · edited/)).toBeInTheDocument();
     await user.click(button("Use Theme"));
     expect(store.getState().plate.themeId).toBe("vga");
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
@@ -106,22 +107,19 @@ describe("ThemesWindow", () => {
 
     await user.click(row(/^VGA/));
     await chooseColor(user, "Default background", "102030");
-    expect(row(/^VGA\*/)).toBeInTheDocument();
+    expect(row(/^VGA · edited/)).toBeInTheDocument();
     await user.click(button("Reset"));
 
-    expect(inThemes().queryByRole("option", { name: /^VGA\*/ })).toBeNull();
+    expect(inThemes().queryByRole("option", { name: /^VGA · edited/ })).toBeNull();
   });
 
-  it("asks before saving changes over a saved theme", async () => {
+  it("saves changes over a saved theme", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
     store.addTheme(RETRO, "Retro");
 
     await user.click(row(/^Retro/));
     await chooseColor(user, "Blue", "3366ff");
-    await user.click(button("Save Changes…"));
-    const question = screen.getByRole("dialog", { name: "Save Changes" });
-    expect(question).toHaveTextContent("Save the changes to “Retro”?");
-    await user.click(within(question).getByRole("button", { name: "Save" }));
+    await user.click(button("Save"));
 
     expect(store.getState().prefs.themes[0]!.palette[4]).toBe("#3366ff");
     expect(row(/^Retro$/)).toBeInTheDocument();
@@ -158,11 +156,13 @@ describe("ThemesWindow", () => {
     expect(store.getState().prefs.themes[0]!.palette[4]).toBe(vga.palette[4]);
   });
 
-  it("renames a saved theme in its name field, and says why a name is refused", async () => {
+  it("renames a saved theme, and says why a name is refused", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
     store.addTheme(RETRO, "Retro");
 
     await user.click(row(/^Retro/));
+    expect(inThemes().queryByLabelText("Theme name")).toBeNull();
+    await user.click(button("Rename"));
     const field = inThemes().getByLabelText("Theme name");
     await user.clear(field);
     await user.type(field, "Monokai{Enter}");
@@ -173,12 +173,24 @@ describe("ThemesWindow", () => {
     await user.type(inThemes().getByLabelText("Theme name"), "Night{Enter}");
     expect(store.getState().prefs.themes[0]!.name).toBe("Night");
     expect(row(/^Night/)).toHaveAttribute("aria-selected", "true");
+    expect(inThemes().queryByLabelText("Theme name")).toBeNull();
+  });
+
+  it("renames the selected theme on F2 in the list", async () => {
+    const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
+    store.addTheme(RETRO, "Retro");
+
+    await user.click(row(/^Retro/));
+    await user.keyboard("{F2}");
+    await user.keyboard("{Control>}a{/Control}Night{Enter}");
+
+    expect(store.getState().prefs.themes[0]!.name).toBe("Night");
   });
 
   it("saves a copy with its name ready to type, and moves the document to it", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
-    await user.click(button("Save as New"));
+    await user.click(button("Clone"));
 
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Ink copy"]);
     expect(store.getState().plate.themeId).toBe(userThemeId("Ink copy"));
