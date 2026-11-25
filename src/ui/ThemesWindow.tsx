@@ -536,7 +536,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             <div className="themes-detail">
               {/* The theme's name heads a group box round all that shows it. */}
               <fieldset className="themes-group">
-                <legend className="themes-name">{current.name}</legend>
+                <legend className="themes-name">Theme: {current.name}</legend>
 
                 {/* Tabs as the Color dialog draws them, over a sheet holding the preview. */}
                 <div className="themes-preview-tabs">
