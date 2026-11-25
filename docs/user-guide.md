@@ -393,10 +393,10 @@ and the theme is marked _edited_. Changes to the theme the document uses
 are made in the document, so they show on the canvas at once and can be
 undone once the window is closed. Changes to any other theme stay in the
 window until you _Use Theme_ (Enter, or a double-click in the list),
-_Save_ them over it, _Clone_ it, or _Reset_ them; closing the window with
+_Save_ them over it, _Save As…_ a new theme, or _Reset_ them; closing the window with
 any left asks whether to save them. A built-in theme cannot be changed,
-renamed or deleted, but _Clone_ copies it, and the copy appears in the
-list, selected. A theme of your own is renamed with _Rename…_ (or F2 in
+renamed or deleted, but _Save As…_ saves it under a new name, and the
+new theme appears in the list, selected. A theme of your own is renamed with _Rename…_ (or F2 in
 the list), and _Delete…_ removes it; deleting the
 theme the open document uses switches it to the default theme. The
 default colors are colors of their own, as a terminal's are: changing

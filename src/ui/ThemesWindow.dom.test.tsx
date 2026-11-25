@@ -68,7 +68,7 @@ describe("ThemesWindow", () => {
     expect(button("Rename…")).toBeDisabled();
     expect(button("Delete…")).toBeDisabled();
     expect(button("Use Theme")).toBeDisabled();
-    expect(button("Clone")).toBeEnabled();
+    expect(button("Save As…")).toBeEnabled();
     expect(button("Export…")).toBeEnabled();
   });
 
@@ -195,14 +195,54 @@ describe("ThemesWindow", () => {
     expect(store.getState().prefs.themes[0]!.name).toBe("Night");
   });
 
-  it("clones the theme, and moves the document to the copy", async () => {
+  it("saves the theme as a new one under the name given, and moves the document to it", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
-    await user.click(button("Clone"));
+    await user.click(button("Save As…"));
+    const dialog = screen.getByRole("dialog", { name: "Save Theme As" });
+    const field = within(dialog).getByLabelText("Name") as HTMLInputElement;
+    expect(field.value).toBe("Ink copy");
+    expect(field).toHaveFocus();
+    await user.clear(field);
+    await user.type(field, "Paper{Enter}");
 
-    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Ink copy"]);
-    expect(store.getState().plate.themeId).toBe(userThemeId("Ink copy"));
-    expect(row(/^Ink copy/)).toHaveAttribute("aria-selected", "true");
+    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Paper"]);
+    expect(store.getState().plate.themeId).toBe(userThemeId("Paper"));
+    expect(row(/^Paper · in use/)).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("dialog", { name: "Save Theme As" })).toBeNull();
+  });
+
+  it("saves nothing as a new theme on Cancel, and refuses a name that is taken", async () => {
+    const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
+    store.addTheme(RETRO, "Retro");
+
+    await user.click(row(/^VGA/));
+    await user.click(button("Save As…"));
+    let dialog = screen.getByRole("dialog", { name: "Save Theme As" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro"]);
+
+    await user.click(button("Save As…"));
+    dialog = screen.getByRole("dialog", { name: "Save Theme As" });
+    await user.clear(within(dialog).getByLabelText("Name"));
+    await user.type(within(dialog).getByLabelText("Name"), "Retro{Enter}");
+    expect(dialog).toHaveTextContent("A theme named Retro is already saved");
+    expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Retro"]);
+  });
+
+  it("holds a change to another theme until it is saved as a new one, and leaves the original", async () => {
+    const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
+
+    await user.click(row(/^VGA/));
+    await chooseColor(user, "Blue", "3366ff");
+    await user.click(button("Save As…"));
+    await user.keyboard("{Enter}");
+
+    expect(store.getState().prefs.themes[0]!.name).toBe("VGA copy");
+    expect(store.getState().prefs.themes[0]!.palette[4]).toBe("#3366ff");
+    expect(store.getState().plate.themeId).toBe("ink");
+    expect(row(/^VGA ·|^VGA$/)).toBeInTheDocument();
+    expect(inThemes().queryByRole("option", { name: /^VGA · edited/ })).toBeNull();
   });
 
   it("deletes a saved theme after asking", async () => {

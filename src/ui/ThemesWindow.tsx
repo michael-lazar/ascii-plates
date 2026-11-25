@@ -55,6 +55,9 @@ type Asking =
   | { kind: "import"; problem: string }
   | null;
 
+/** A name being asked for: a theme's new one, or the one to save it as. Null while neither is. */
+type Naming = { kind: "rename"; id: string } | { kind: "saveAs"; id: string } | null;
+
 /** A row of the list. */
 interface Entry {
   id: string;
@@ -135,8 +138,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const [well, setWell] = useState<Well>(0);
   const [picking, setPicking] = useState<Well | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
-  // The theme the Rename dialog is open on, or null while it is shut.
-  const [renaming, setRenaming] = useState<string | null>(null);
+  const [naming, setNaming] = useState<Naming>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -232,11 +234,15 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     if (store.saveThemeColors(id, colorsOf(id))) drop(id);
   };
 
-  const saveAsNew = () => {
-    const id = store.saveThemeAs(`${current.name} copy`, colors, inUse);
-    // The change goes with the copy, and the original is as it was saved.
-    if (!inUse) drop(current.id);
+  /** Save a theme's colours as a new theme, or say why the name will not do. */
+  const saveAs = (from: string, typed: string): string | null => {
+    const problem = store.themeNameProblem(typed);
+    if (problem) return problem;
+    const id = store.saveThemeAs(typed, colorsOf(from), from === inUseId);
+    // The change goes with the new theme, and the original is as it was saved.
+    if (from !== inUseId) drop(from);
     setSelected(id);
+    return null;
   };
 
   const reset = () => {
@@ -348,7 +354,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             use(entry.id);
           } else if (event.key === "F2" && !entry.builtIn && !entry.unsaved) {
             event.preventDefault();
-            setRenaming(entry.id);
+            setNaming({ kind: "rename", id: entry.id });
           } else if (
             (event.key === "Delete" || event.key === "Backspace") &&
             !entry.builtIn &&
@@ -597,7 +603,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   disabled={!canSaveChanges}
                   title={
                     builtIn
-                      ? "A built-in theme cannot be changed. Use Clone."
+                      ? "A built-in theme cannot be changed. Use Save As."
                       : isChanged
                         ? "Save these colors over the saved theme"
                         : "Nothing has changed"
@@ -608,8 +614,14 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 >
                   Save
                 </button>
-                <button type="button" title="Save these colors as a new theme" onClick={saveAsNew}>
-                  Clone
+                <button
+                  type="button"
+                  title="Save these colors as a new theme"
+                  onClick={() => {
+                    setNaming({ kind: "saveAs", id: current.id });
+                  }}
+                >
+                  Save As…
                 </button>
                 <button
                   type="button"
@@ -619,6 +631,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 >
                   Reset
                 </button>
+                <span className="grow" />
                 <button
                   type="button"
                   disabled={!canRename}
@@ -630,12 +643,11 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                         : undefined
                   }
                   onClick={() => {
-                    setRenaming(current.id);
+                    setNaming({ kind: "rename", id: current.id });
                   }}
                 >
                   Rename…
                 </button>
-                <span className="grow" />
                 <button
                   type="button"
                   title="Save as a Windows Terminal color scheme"
@@ -697,16 +709,24 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
           }}
         />
       ) : null}
-      {renaming !== null ? (
-        <RenameDialog
-          name={themeName(renaming)}
-          onRename={(name) => {
-            const problem = renameTo(renaming, name);
-            if (problem === null) setRenaming(null);
+      {naming ? (
+        <NameDialog
+          key={naming.kind}
+          title={naming.kind === "rename" ? "Rename Theme" : "Save Theme As"}
+          action={naming.kind === "rename" ? "Rename" : "Save"}
+          name={
+            naming.kind === "rename"
+              ? themeName(naming.id)
+              : store.freeThemeName(`${themeName(naming.id)} copy`)
+          }
+          onName={(name) => {
+            const problem =
+              naming.kind === "rename" ? renameTo(naming.id, name) : saveAs(naming.id, name);
+            if (problem === null) setNaming(null);
             return problem;
           }}
           onClose={() => {
-            setRenaming(null);
+            setNaming(null);
           }}
         />
       ) : null}
@@ -734,31 +754,39 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   );
 }
 
-interface RenameDialogProps {
-  /** The theme's name now, which the field starts as. */
+interface NameDialogProps {
+  title: string;
+  /** The button that takes the name: Rename, or Save. */
+  action: string;
+  /** What the field starts as. */
   name: string;
-  /** Rename the theme: null when it was, or why the name will not do. */
-  onRename: (name: string) => string | null;
+  /** Take the name: null when it was taken, or why it will not do. */
+  onName: (name: string) => string | null;
   onClose: () => void;
 }
 
-/** A new name for a saved theme; a refused one leaves the dialog up and says why. */
-function RenameDialog({
+/**
+ * A name for a theme, to rename it or to save it as a new one. A refused
+ * name leaves the dialog up and says why.
+ */
+function NameDialog({
+  title,
+  action,
   name: initialName,
-  onRename,
+  onName,
   onClose,
-}: RenameDialogProps): React.ReactElement {
+}: NameDialogProps): React.ReactElement {
   const [name, setName] = useState(initialName);
   const [problem, setProblem] = useState<string | null>(null);
   const nameId = useId();
 
   return (
     <Modal
-      title="Rename Theme"
+      title={title}
       className="modal-narrow"
       onClose={onClose}
       onSubmit={() => {
-        setProblem(onRename(name));
+        setProblem(onName(name));
       }}
     >
       <div className="row">
@@ -785,7 +813,7 @@ function RenameDialog({
       {problem ? <p className="modal-note">{problem}</p> : null}
       <div className="row modal-actions">
         <button type="submit" className="grow" disabled={name.trim() === ""}>
-          Rename
+          {action}
         </button>
         <button type="button" className="grow" onClick={onClose}>
           Cancel

@@ -29,28 +29,32 @@ pending, so nothing here needs reading before picking something up.
   palette always was, so a change shows at once and is an undo step. Any
   other is held in the window until it is used, saved or reset, and
   closing with one held asks. The selected theme sits in a group box
-  headed with its name. Clone adds a copy and selects it, so the Save as
-  New dialog went; Save saves at once, as Save does elsewhere; Rename…
-  keeps a small dialog of its own; and Import adds the theme straight to
-  the list, from a file, a paste anywhere in the window or a drop, so
-  its dialog went too. Renaming in place was built, first as the
-  legend's own field and then from a pencil beside the name, and taken
-  back to the dialog after trying both. A line at the box's foot saying
-  edited and in use was tried and dropped as well. A theme is marked "·
-  edited" and "· in use" after its name in the list, rather than with an
-  asterisk. Other marks for in use were tried in the mock (a check, a
-  dot, a bold name, a label, an outline, a bar down the edge, a section
-  of its own) and the words kept. The palette is labelled, the hue over
-  each column and Normal and Bright down the side, so the selected
-  color's name is no longer spelled out under it. These were chosen in a
-  mock of the whole window built from the app's stylesheet (_Themes
-  Window Review_, https://claude.ai/artifact/KXKYVpdXYK4aFunEEBgnrD).
-  Import is one button for the file, with a line under it naming the
-  other two ways, and Copy sits in the corner of the JSON it copies. A
-  row that stood for a theme being imported was tried and dropped as one
-  more kind of thing in the list. The palette menu that changed Default
-  went with the double-click that opened it. Designed over nine rounds
-  in artifacts (_The Themes Window_,
+  headed with its name. Save saves at once, as Save does elsewhere; Save
+  As… asks for a name and saves the colors as a new theme, moving the
+  document to it when it was the one in use, as a document's Save As
+  does; Rename… has a small dialog of the same shape; the buttons that
+  act on the colors (Save, Save As…, Reset) are at the left and the ones
+  that act on the theme as a whole (Rename…, Export…, Delete…) at the
+  right; and Import adds the theme straight to the list, from a file, a
+  paste anywhere in the window or a drop, so its dialog went too.
+  Renaming in place was built, first as the legend's own field and then
+  from a pencil beside the name, and taken back to the dialog after
+  trying both. A line at the box's foot saying edited and in use was
+  tried and dropped as well. A theme is marked "· edited" and "· in use"
+  after its name in the list, rather than with an asterisk. Other marks
+  for in use were tried in the mock (a check, a dot, a bold name, a
+  label, an outline, a bar down the edge, a section of its own) and the
+  words kept. The palette is labelled, the hue over each column and
+  Normal and Bright down the side, so the selected color's name is no
+  longer spelled out under it. These were chosen in a mock of the whole
+  window built from the app's stylesheet (_Themes Window Review_,
+  https://claude.ai/artifact/KXKYVpdXYK4aFunEEBgnrD). Import is one
+  button for the file, with a line under it naming the other two ways,
+  and Copy sits in the corner of the JSON it copies. A row that stood
+  for a theme being imported was tried and dropped as one more kind of
+  thing in the list. The palette menu that changed Default went with the
+  double-click that opened it. Designed over nine rounds in artifacts
+  (_The Themes Window_,
   https://claude.ai/artifact/GGufmmMSTjh5Rc9AMGEZzz, and a canvas before
   it, https://claude.ai/artifact/XTKWDcbVeuDdTnfpNRi3He). A Colors menu
   for the theme commands was drawn there too and is waiting.
