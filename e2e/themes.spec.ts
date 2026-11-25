@@ -75,7 +75,7 @@ test("imports a theme from a file, changes a colour, and uses it on the canvas",
   await color.getByLabel("Hex").fill("#406080");
   await color.getByRole("button", { name: "OK" }).click();
   await expect(themes.getByRole("option", { name: /^Harbor · edited/ })).toBeVisible();
-  await themes.getByRole("button", { name: "Use Theme" }).click();
+  await themes.getByRole("button", { name: "Apply Theme" }).click();
   await themes.getByRole("button", { name: "Close" }).last().click();
 
   await expect(themes).toBeHidden();

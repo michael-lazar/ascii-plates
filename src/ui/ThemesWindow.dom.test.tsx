@@ -67,7 +67,7 @@ describe("ThemesWindow", () => {
     expect(button("Reset")).toBeDisabled();
     expect(button("Rename…")).toBeDisabled();
     expect(button("Delete…")).toBeDisabled();
-    expect(button("Use Theme")).toBeDisabled();
+    expect(button("Apply Theme")).toBeDisabled();
     expect(button("Save As…")).toBeEnabled();
     expect(button("Export…")).toBeEnabled();
   });
@@ -94,7 +94,7 @@ describe("ThemesWindow", () => {
 
     expect(store.getState().plate).toBe(before);
     expect(row(/^VGA · edited/)).toBeInTheDocument();
-    await user.click(button("Use Theme"));
+    await user.click(button("Apply Theme"));
     expect(store.getState().plate.themeId).toBe("vga");
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
   });

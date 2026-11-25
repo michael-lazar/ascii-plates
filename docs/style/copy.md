@@ -56,7 +56,7 @@ not _render_ (export), not _this build_ (this version).
 | --- | --- | --- |
 | Menu items, menu names | Title Case | Mask the Frame, Fit to Window, Revert to Saved |
 | Window and dialog titles | Title Case | Delete Theme, Ambiguous Width |
-| Buttons in a dialog or window, native or the app's own, and file types | Title Case | Don't Save, Use Theme, Save Changes…, Text and ANSI Files |
+| Buttons in a dialog or window, native or the app's own, and file types | Title Case | Don't Save, Apply Theme, Save As…, Text and ANSI Files |
 | Everything else | Sentence case | Zoom in, Merge down, Font size, Mask the frame |
 
 "Everything else" is panel buttons and labels, options-bar captions and
