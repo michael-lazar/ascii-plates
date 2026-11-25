@@ -3224,6 +3224,16 @@ button:disabled .hotkey-key {
   white-space: pre;
 }
 
+/* A line is one row of cells: its runs fill its height, so backgrounds meet from row to row. */
+.themes-sample > div {
+  display: flex;
+  height: 18px;
+}
+
+.themes-sample > div > span {
+  display: block;
+}
+
 /* The JSON and the Copy on it. */
 .themes-preview-box {
   position: relative;

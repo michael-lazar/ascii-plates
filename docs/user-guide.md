@@ -382,24 +382,26 @@ deleting or changing a theme never recolors it.
 **The Themes window** lists the built-in themes and your own, each with
 its colors and its default pair, and opens on the one the document uses,
 marked _active_. Select a theme to see it on the right, in a box headed
-with its name: a preview on three tabs (_Sample_, your own canvas in its
-colors under _Canvas_, or the scheme as it exports under _JSON_, with
-_Copy_ in its corner), and its sixteen colors under the hue each is,
-normal over bright, with the default foreground (_Fg_) and background
-(_Bg_) beside them. Double-click a color, or press Enter on it, to change
-it in the Color dialog; a small square in its corner marks a color that
-differs from the saved theme, and the theme is marked _edited_. Changes to
-the theme the document uses are made in the document, so they show on the
-canvas at once and can be undone once the window is closed. Changes to any
-other theme stay in the window until you _Use Theme_ (Enter, or a
-double-click in the list), _Save_ them over it, _Save As…_ a new theme, or
-_Reset_ them; closing the window with any left asks whether to save them.
-A built-in theme cannot be changed, renamed or deleted, but _Save As…_
-saves it under a new name, and the new theme appears in the list,
-selected. A theme of your own is renamed with _Rename…_ (or F2 in the
-list), and _Delete…_ removes it; deleting the theme the open document uses
-switches it to the default theme. The default colors are colors of their
-own, as a terminal's are: changing one of the sixteen never moves them.
+with its name: a preview on three tabs (_Sample_, a color test showing
+every normal color on every other and how each reads as text and as a
+background; _Canvas_, your own canvas in its colors; or _JSON_, the scheme
+as it exports, with _Copy_ in its corner), and its sixteen colors under
+the hue each is, normal over bright, with the default foreground (_Fg_)
+and background (_Bg_) beside them. Double-click a color, or press Enter on
+it, to change it in the Color dialog; a small square in its corner marks a
+color that differs from the saved theme, and the theme is marked _edited_.
+Changes to the theme the document uses are made in the document, so they
+show on the canvas at once and can be undone once the window is closed.
+Changes to any other theme stay in the window until you _Use Theme_
+(Enter, or a double-click in the list), _Save_ them over it, _Save As…_ a
+new theme, or _Reset_ them; closing the window with any left asks whether
+to save them. A built-in theme cannot be changed, renamed or deleted, but
+_Save As…_ saves it under a new name, and the new theme appears in the
+list, selected. A theme of your own is renamed with _Rename…_ (or F2 in
+the list), and _Delete…_ removes it; deleting the theme the open document
+uses switches it to the default theme. The default colors are colors of
+their own, as a terminal's are: changing one of the sixteen never moves
+them.
 
 _Import…_, under the list, brings in a .json color scheme: a short file
 naming sixteen colors and a foreground and background, in the format

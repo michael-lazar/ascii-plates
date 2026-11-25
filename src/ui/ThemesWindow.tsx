@@ -67,44 +67,70 @@ interface Entry {
   unsaved: boolean;
 }
 
+/** A colour in the sample: a palette slot, or one of the default pair. */
+type SampleColor = number | "fg" | "bg";
+
+/** A run of the sample's text: the default foreground on no background unless it says. */
+interface SampleRun {
+  text: string;
+  fg?: SampleColor;
+  bg?: SampleColor;
+  style?: "bold" | "underline" | "inverse";
+}
+
+const EIGHT = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+
 /**
- * What the Sample tab shows: a few lines in the theme, each run of text a
- * palette slot, or null for the default foreground.
+ * What the Sample tab shows: a check of the theme rather than a picture.
+ * The terminal color test first, gYw in each normal foreground on each
+ * normal background, labelled by its ANSI code. Then each colour as text
+ * on the theme's background, normal and bright, and the default text on
+ * each colour, normal and bright, with the four text styles beside them.
+ * Thirteen lines of forty-four columns, which the tab shows whole at the
+ * window's default size.
  */
-const SAMPLE: readonly (readonly [string, number | null])[][] = [
-  [["╔════════════════╗", 12]],
+const SAMPLE: readonly (readonly SampleRun[])[] = [
+  ...EIGHT.map((fg) => [{ text: `3${fg}m ` }, ...EIGHT.map((bg) => ({ text: " gYw ", fg, bg }))]),
+  [],
+  [...EIGHT.map((i) => ({ text: " Ab ", fg: i })), { text: "    Plain" }],
   [
-    ["║ ", 12],
-    ["ASCII ", 11],
-    ["PLATES", 14],
-    ["   ║", 12],
-  ],
-  [["╚════════════════╝", 12]],
-  [["", null]],
-  [
-    ["░▒▓█", 1],
-    ["░▒▓█", 2],
-    ["░▒▓█", 3],
-    ["░▒▓█", 4],
-    ["░▒", 6],
+    ...EIGHT.map((i) => ({ text: " Ab ", fg: i + 8 })),
+    { text: "    " },
+    { text: "Bold", style: "bold" },
   ],
   [
-    ["> ", 10],
-    ["ink on paper", null],
-    ["_", 15],
+    ...EIGHT.map((i) => ({ text: " Ab ", fg: "fg" as const, bg: i })),
+    { text: "    " },
+    { text: "Underline", style: "underline" },
   ],
   [
-    ["* ", 9],
-    ["red ", 1],
-    ["grn ", 2],
-    ["blu ", 4],
-    ["mag", 13],
+    ...EIGHT.map((i) => ({ text: " Ab ", fg: "bg" as const, bg: i + 8 })),
+    { text: "    " },
+    { text: "Inverse", style: "inverse" },
   ],
 ];
 
 /** A default colour as "#rrggbb". */
 function defaultHex(colors: ThemeColors, role: "fg" | "bg"): string {
   return extendedHex(colors.defaultColors[role]) ?? colors.palette[0]!;
+}
+
+/** A colour of the sample as "#rrggbb". */
+function sampleHex(colors: ThemeColors, color: SampleColor): string {
+  return typeof color === "number" ? colors.palette[color]! : defaultHex(colors, color);
+}
+
+/** How a run of the sample is drawn: inverse swaps its colours, its background the theme's when it has none. */
+function sampleStyle(colors: ThemeColors, run: SampleRun): React.CSSProperties {
+  let fg = sampleHex(colors, run.fg ?? "fg");
+  let bg = run.bg === undefined ? undefined : sampleHex(colors, run.bg);
+  if (run.style === "inverse") [fg, bg] = [bg ?? defaultHex(colors, "bg"), fg];
+  return {
+    color: fg,
+    background: bg,
+    fontWeight: run.style === "bold" ? 700 : undefined,
+    textDecoration: run.style === "underline" ? "underline" : undefined,
+  };
 }
 
 function wellHex(colors: ThemeColors, well: Well): string {
@@ -542,16 +568,10 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                         {SAMPLE.map((line, i) => (
                           // biome-ignore lint/suspicious/noArrayIndexKey: the sample's lines are fixed
                           <div key={i}>
-                            {line.map(([text, slot], j) => (
-                              <span
-                                // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a fixed line
-                                key={j}
-                                style={{
-                                  color:
-                                    slot === null ? defaultHex(colors, "fg") : colors.palette[slot],
-                                }}
-                              >
-                                {text || " "}
+                            {line.map((run, j) => (
+                              // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a fixed line
+                              <span key={j} style={sampleStyle(colors, run)}>
+                                {run.text}
                               </span>
                             ))}
                           </div>
