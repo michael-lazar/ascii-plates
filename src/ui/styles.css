@@ -1803,8 +1803,13 @@ legend {
   box-shadow: none;
 }
 
-/* The one chosen, where one is: the selected well in the Themes window. */
-.swatch[aria-pressed="true"] {
+/*
+ * The one chosen, where one is: the selected well in the Themes window.
+ * The same while the mouse is down on it, so a double-click does not
+ * flicker.
+ */
+.swatch[aria-pressed="true"],
+.swatch[aria-pressed="true"]:active:not(:disabled) {
   padding: 0;
   border-color: var(--bevel-sunken-border);
   outline: 2px solid var(--chrome-dark);
@@ -3071,9 +3076,7 @@ button:disabled .hotkey-key {
 
 .themes-heading {
   padding: 6px 6px 2px;
-  font-size: var(--ui-size-caps);
-  letter-spacing: var(--caps-tracking);
-  text-transform: uppercase;
+  font-size: var(--ui-size-small);
   color: var(--text-secondary);
 }
 
@@ -3098,7 +3101,9 @@ button:disabled .hotkey-key {
   text-align: left;
 }
 
-.themes-row.is-selected {
+/* The same while the mouse is down on it, so a click does not flicker. */
+.themes-row.is-selected,
+.themes-row.is-selected:active:not(:disabled) {
   background: var(--highlight);
   color: var(--highlight-text);
 }
@@ -3196,10 +3201,13 @@ button:disabled .hotkey-key {
   min-width: 64px;
 }
 
-/* The sample, the canvas or the JSON: one sunken frame, one height. */
+/*
+ * The sample, the canvas or the JSON: one sunken frame, one height, taking
+ * whatever room the window has to spare.
+ */
 .themes-preview {
-  flex: none;
-  height: 150px;
+  flex: 1 1 150px;
+  min-height: 150px;
   margin: 0;
   overflow: hidden;
   border: 1px solid;
@@ -3241,9 +3249,7 @@ button:disabled .hotkey-key {
 }
 
 .themes-palette-head {
-  font-size: var(--ui-size-caps);
-  letter-spacing: var(--caps-tracking);
-  text-transform: uppercase;
+  font-size: var(--ui-size-small);
   color: var(--text-secondary);
 }
 
@@ -3278,13 +3284,15 @@ button:disabled .hotkey-key {
   justify-content: space-between;
   gap: 8px;
   font-size: var(--ui-size-small);
+}
+
+.themes-readout-hint {
   color: var(--text-secondary);
 }
 
 .themes-actions {
   display: flex;
   gap: 4px;
-  margin-top: auto;
 }
 
 .themes-footer {

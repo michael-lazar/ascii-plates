@@ -635,7 +635,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
               </div>
               <div className="themes-readout">
                 <span>{wellName(well)}</span>
-                <span>Double-click to change</span>
+                <span className="themes-readout-hint">Double-click to change</span>
               </div>
 
               <div className="themes-actions">
