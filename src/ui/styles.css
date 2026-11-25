@@ -3155,12 +3155,10 @@ button:disabled .hotkey-key {
 }
 
 /* Import, as wide as the list, its menu opening up from its left. */
-/* The other two ways in, under Import…, on one line. */
+/* The other two ways in, under Import…, wrapping rather than cut off. */
 .themes-import-hint {
   margin-top: -2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
   font-size: var(--ui-size-small);
   color: var(--text-secondary);
 }
