@@ -2686,6 +2686,23 @@ button:disabled .hotkey-key {
   white-space: nowrap;
 }
 
+/*
+ * The focus ring of a row in a list, as Windows 3.1 drew a list's: dotted
+ * round the whole row, just inside its edge, in the chosen row's text
+ * colour so it shows on the navy. A button's own ring, dark and 4px in,
+ * was lost on the navy, and on a theme row ran along the foot of the
+ * colour strip, the row's padding being 4px too.
+ */
+.themes-row:focus-visible,
+.layer-name:focus-visible {
+  outline-offset: -1px;
+}
+
+.themes-row[aria-selected="true"]:focus-visible,
+.layer-row[aria-current="true"] .layer-name:focus-visible {
+  outline-color: var(--highlight-text);
+}
+
 /* The add, duplicate and delete buttons under the list. */
 .layer-actions {
   margin-top: 4px;

@@ -21,6 +21,13 @@ pending, so nothing here needs reading before picking something up.
   `src/core/marks.ts` build the two forms, and the rule is in
   [copy.md](style/copy.md). Weighed in an artifact (_Marking What
   Changed_, https://claude.ai/artifact/ApHmPacBJhuCZBpEXyfEbc).
+- **A list row's focus ring shows on the navy.** Arrowing through the
+  Themes window's list drew a dotted line along the foot of the chosen
+  theme's color strip: a button's ring, dark and 4px in, met the strip
+  there, the row's padding being 4px too, and the rest of it was lost on
+  the navy. A theme row and a layer's name now have the ring Windows 3.1
+  gave a list, dotted round the whole row just inside its edge, white on
+  the chosen row.
 - **Themes and the active layer in the menu bar.** A Colors menu, between
   Layer and View and named for the panel it pairs with as Document and
   Layer are, has _Theme_, a submenu of radios listed as the panel's list
