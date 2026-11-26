@@ -227,6 +227,30 @@ describe("undo and redo", () => {
     expect(store.getState().message).toBe("Copied");
   });
 
+  it("takes the cursor back to where typing began, and redo forward again", () => {
+    const store = setup();
+    store.setCursor(2, 1);
+    store.typeText("ab");
+    store.setCursor(7, 3);
+
+    store.undo();
+    expect(store.getState().cursor).toEqual({ x: 2, y: 1 });
+    store.redo();
+    expect(store.getState().cursor).toEqual({ x: 4, y: 1 });
+
+    store.backspace();
+    expect(store.getState().cursor).toEqual({ x: 3, y: 1 });
+    store.undo();
+    expect(store.getState().cursor).toEqual({ x: 4, y: 1 });
+  });
+
+  it("leaves the cursor where it is when undoing a step not typed", () => {
+    const store = painted();
+    store.setCursor(5, 2);
+    store.undo();
+    expect(store.getState().cursor).toEqual({ x: 5, y: 2 });
+  });
+
   it("goes with any other message when the message is dismissed", () => {
     const store = painted();
     store.undo();

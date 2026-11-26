@@ -11,4 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Grayscale, in the View menu and the preview's menu, to check values without colors.
 - Flip Horizontal and Flip Vertical in the preview's menu.
 
+### Changed
+
+- Undoing typed text, Backspace or Delete puts the text cursor back where it was, and redo moves it on again.
+
 [unreleased]: https://github.com/michael-lazar/ascii-plates/commits/main

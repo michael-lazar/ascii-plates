@@ -19,7 +19,7 @@ import { setCell } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
 import { translateReference } from "@/core/reference";
-import { cloneSplines, type Spline } from "@/core/spline";
+import { cloneSplines, type Point, type Spline } from "@/core/spline";
 
 /** Cells in parallel arrays, laid out as a grid keeps them. */
 export interface PatchCells {
@@ -45,7 +45,17 @@ export interface LayerPatch {
 }
 
 export type HistoryEntry =
-  | { kind: "cells"; label: string; patches: LayerPatch[] }
+  | {
+      kind: "cells";
+      label: string;
+      patches: LayerPatch[];
+      /**
+       * Where the text cursor stood before the step and after it, for a
+       * step typed at the cursor. Undo puts the cursor back where typing
+       * began, as a text editor does; a stroke leaves it out.
+       */
+      cursor?: { before: Point; after: Point };
+    }
   | {
       kind: "snapshot";
       label: string;
@@ -384,10 +394,15 @@ export class Transaction {
  * Commit a transaction as one undo step.
  * Returns false when the edit was a no-op, leaving history untouched.
  */
-export function commit(history: History, tx: Transaction, label: string): boolean {
+export function commit(
+  history: History,
+  tx: Transaction,
+  label: string,
+  cursor?: { before: Point; after: Point },
+): boolean {
   const patches = tx.patches();
   if (patches.length === 0) return false;
-  pushEntry(history, { kind: "cells", label, patches });
+  pushEntry(history, { kind: "cells", label, patches, ...(cursor ? { cursor } : {}) });
   return true;
 }
 

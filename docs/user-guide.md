@@ -274,7 +274,9 @@ out again when next wanted.
 **Undo and Redo** name the step they would take, in the Edit menu --
 _Undo Paint_, _Redo Change theme_ -- and say in the status bar what they
 did (_Undo: Paint_), which matters most for a step nowhere on screen: a
-palette edit, a mask, cells scrolled out of view. Like every status bar
+palette edit, a mask, cells scrolled out of view. Undoing what you typed
+puts the text cursor back where it was before you typed it, and redo
+moves it on again, as in a text editor. Like every status bar
 message, it goes at the next click or key press. Picking a tool says how
 it is used the same way, once; hover its button to read it again. A paste
 waiting to be placed and the crop frame keep their instructions up until

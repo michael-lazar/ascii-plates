@@ -391,9 +391,13 @@ export class EditorStore {
     return new Transaction(this.state.plate);
   }
 
-  /** Commit a transaction, bumping the revision when it changed anything. */
-  commit(tx: Transaction, label: string): boolean {
-    if (!commit(this.state.history, tx, label)) return false;
+  /**
+   * Commit a transaction, bumping the revision when it changed anything.
+   * A step typed at the cursor passes where the cursor was and goes, so
+   * undo and redo can take it there too.
+   */
+  commit(tx: Transaction, label: string, cursor?: { before: Point; after: Point }): boolean {
+    if (!commit(this.state.history, tx, label, cursor)) return false;
     this.state = { ...this.state, revision: this.state.revision + 1, dirty: true };
     this.damaged(tx.takeRows());
     this.emit();
@@ -405,13 +409,17 @@ export class EditorStore {
    * Returns false when it changed nothing, so a caller can tell a stroke
    * that landed from one a locked layer or a selection refused.
    */
-  edit(label: string, run: (tx: Transaction, ctx: PaintContext) => void): boolean {
+  edit(
+    label: string,
+    run: (tx: Transaction, ctx: PaintContext) => void,
+    cursor?: { before: Point; after: Point },
+  ): boolean {
     // Anything that writes to the plate sets a floating block down first.
     // Editing around one would write under cells that are not there yet.
     this.commitFloating();
     const tx = this.transaction();
     run(tx, this.context());
-    return this.commit(tx, label);
+    return this.commit(tx, label, cursor);
   }
 
   /**
@@ -915,7 +923,8 @@ export class EditorStore {
   typeText(text: string): void {
     if (text === "") return;
     const { plate } = this.state;
-    const startX = this.state.cursor.x;
+    const start = this.state.cursor;
+    const startX = start.x;
     let { x, y } = this.state.cursor;
 
     const tx = this.transaction();
@@ -949,8 +958,9 @@ export class EditorStore {
       x += width;
     }
 
-    this.commit(tx, "Type text");
-    this.setCursor(x, y);
+    const end = clampPoint({ x, y }, plate);
+    this.commit(tx, "Type text", { before: start, after: end });
+    this.set({ cursor: end });
 
     // The brush keeps its character: typing is writing, not picking one.
     // Oldest first, so the newest ends up at the front of the recents.
@@ -970,17 +980,25 @@ export class EditorStore {
     // Step over both columns when the cell to the left is a wide glyph's tail.
     const step = isWideCont(this.cellAt(x - 1, y).char) ? 2 : 1;
     const target = Math.max(0, x - step);
-    this.edit("Backspace", (tx, ctx) => {
-      eraseCell(tx, ctx, target, y);
-    });
+    this.edit(
+      "Backspace",
+      (tx, ctx) => {
+        eraseCell(tx, ctx, target, y);
+      },
+      { before: { x, y }, after: { x: target, y } },
+    );
     this.setCursor(target, y);
   }
 
   deleteAtCursor(): void {
     const { x, y } = this.state.cursor;
-    this.edit("Delete", (tx, ctx) => {
-      eraseCell(tx, ctx, x, y);
-    });
+    this.edit(
+      "Delete",
+      (tx, ctx) => {
+        eraseCell(tx, ctx, x, y);
+      },
+      { before: { x, y }, after: { x, y } },
+    );
   }
 
   // -------------------------------------------------------------- selection
@@ -1156,7 +1174,8 @@ export class EditorStore {
     const { history } = this.state;
     const entry = history.entries[history.position - 1];
     const next = undoHistory(history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Undo: ${label}`, entry);
+    const cursor = entry?.kind === "cells" ? entry.cursor?.before : undefined;
+    if (next) this.applyHistoryResult(next, `Undo: ${label}`, entry, cursor);
     else this.sayOfHistory("Nothing to undo");
   }
 
@@ -1166,7 +1185,8 @@ export class EditorStore {
     const { history } = this.state;
     const entry = history.entries[history.position];
     const next = redoHistory(history, this.state.plate);
-    if (next) this.applyHistoryResult(next, `Redo: ${label}`, entry);
+    const cursor = entry?.kind === "cells" ? entry.cursor?.after : undefined;
+    if (next) this.applyHistoryResult(next, `Redo: ${label}`, entry, cursor);
     else this.sayOfHistory("Nothing to redo");
   }
 
@@ -1213,7 +1233,12 @@ export class EditorStore {
     this.state = { ...this.state, message: "" };
   }
 
-  private applyHistoryResult(plate: Plate, message: string, entry?: HistoryEntry): void {
+  private applyHistoryResult(
+    plate: Plate,
+    message: string,
+    entry?: HistoryEntry,
+    cursor?: Point,
+  ): void {
     // A structural step returns a different plate, which may be a new size.
     const structural = plate !== this.state.plate;
     this.state = {
@@ -1223,7 +1248,8 @@ export class EditorStore {
         structural && this.state.selection
           ? resizeSelection(this.state.selection, plate.width, plate.height)
           : this.state.selection,
-      cursor: clampPoint(this.state.cursor, plate),
+      // A step typed at the cursor takes it back to where it was then.
+      cursor: clampPoint(cursor ?? this.state.cursor, plate),
       crop: this.nextCrop(plate),
       // The pointer has not moved, but the cell under it has changed; the
       // next move reports the real one.
