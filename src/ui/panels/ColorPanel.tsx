@@ -396,11 +396,12 @@ export function ColorPanel(): React.ReactElement {
         <button
           type="button"
           title="Browse, edit and import themes"
+          aria-label="Themes…"
           onClick={() => {
             setBrowsing(true);
           }}
         >
-          Themes…
+          …
         </button>
       </div>
 
