@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
+- Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar. Explored in https://claude.ai/artifact/As4FjdgFMqw6VTT2etyVZd: a Colors menu between Layer and View, Rename Layer… under Layer, and the hotkey sets left on their bar for now.
 - Review how the app marks something as changed and make it one rule in docs/style/copy.md. The Themes window now says "· edited" and "· active" after a theme's name, but the Colors panel's theme menu shows "Ink*" with a "(modified)" tooltip, the window title and the hotkey sets use an asterisk, and the old theme list said "(not saved)". Decide on one word and one form (asterisk, "· edited", "(edited)") for edited, modified, not saved and in use, write it into the style guide, and apply it everywhere.
 - explore showing saved above built-in as a general rule
 
