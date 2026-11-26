@@ -304,8 +304,10 @@ selected and deselects, as Cut does. Shift adds, Alt subtracts. _Invert Selectio
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
 selection left out. The status bar counts the selection
 as it is dragged out, not only once it is released. A selection lasts until you pick a tool that has nothing to do
-with one: Select, Lasso and Pan keep it, anything that draws drops it. To
-mask a layer for longer than that, make a mask.
+with one: Select, Lasso and Pan keep it, anything that draws drops it.
+_Select All_, _Invert Selection_ and a mask's _To selection_ switch to
+Select when another tool is in hand. To mask a layer for longer than
+that, make a mask.
 
 **Layers** are added, duplicated, deleted and reordered from the buttons
 under the list, or the Layer menu: `Cmd+Shift+N` adds one, `Cmd+J`

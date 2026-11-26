@@ -1728,6 +1728,56 @@ describe("a selection and the tool that made it", () => {
     expect(store.getState().tool).toBe("brush");
     expect(store.getState().selection).toBeNull();
   });
+
+  it("brings Select with it when a command makes one under a tool that draws", () => {
+    for (const tool of ["stamp", "brush", "type", "crop"] as const) {
+      const store = setup();
+      store.setTool(tool);
+
+      store.selectAll();
+
+      // Left under the stamp, the ants had no click and no button on the
+      // bar that would clear them.
+      expect(store.getState().tool).toBe("select");
+      expect(store.getState().selection).not.toBeNull();
+      expect(store.getState().crop).toBeNull();
+    }
+  });
+
+  it("leaves a tool that keeps a selection in hand", () => {
+    for (const tool of ["lasso", "select", "pan"] as const) {
+      const store = setup();
+      store.setTool(tool);
+
+      store.selectAll();
+
+      expect(store.getState().tool).toBe(tool);
+      expect(store.getState().selection).not.toBeNull();
+    }
+  });
+
+  it("takes up Select to invert nothing into everything", () => {
+    const store = setup();
+    store.setTool("brush");
+
+    store.invertSelection();
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().selection).not.toBeNull();
+  });
+
+  it("takes up Select to turn a mask into a selection", () => {
+    const store = setup();
+    selectSome(store);
+    const id = store.getState().plate.activeLayerId;
+    store.maskFromSelection(id);
+    store.setTool("brush");
+
+    store.selectLayerMask(id);
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().selection?.bounds).toMatchObject({ x: 0, y: 0, width: 3, height: 1 });
+  });
 });
 
 describe("cancelDrag", () => {

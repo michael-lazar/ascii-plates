@@ -667,7 +667,8 @@ export class EditorStore {
    *
    * Only an outright change of tool does this. The handoffs between Type
    * and Select set the tool and the selection together, each knowing what
-   * it means to do with both.
+   * it means to do with both. The commands that make a selection come at
+   * it from the other side, and take up Select first (`holdSelection`).
    */
   setTool(tool: ToolId): void {
     // Reaching for a tool that cannot hold a selection sets down a block
@@ -1040,8 +1041,24 @@ export class EditorStore {
     this.set({ selection });
   }
 
+  /**
+   * Take up Select for a selection a command is about to make, unless the
+   * tool in hand already keeps one.
+   *
+   * A selection lasts as long as a tool that holds it, and `setTool`
+   * keeps to that by dropping it. Select All under the stamp went round
+   * `setTool` and left ants crawling under a tool that neither honours
+   * them nor has a click or a button that clears them. So the command
+   * brings the tool with it, the way Paste does and the way a drag under
+   * Type does.
+   */
+  private holdSelection(): void {
+    if (!keepsSelection(this.state.tool)) this.setTool("select");
+  }
+
   selectAll(): void {
     this.commitFloating();
+    this.holdSelection();
     const { plate } = this.state;
     this.set({ selection: selectAllCells(plate.width, plate.height) });
   }
@@ -1053,6 +1070,7 @@ export class EditorStore {
 
   invertSelection(): void {
     this.commitFloating();
+    this.holdSelection();
     const { plate, selection } = this.state;
     this.set({ selection: invertCells(selection, plate.width, plate.height) });
   }
@@ -1488,6 +1506,7 @@ export class EditorStore {
   selectLayerMask(id: LayerId): void {
     const layer = findLayer(this.state.plate, id);
     if (!layer?.mask) return;
+    this.holdSelection();
     this.set({
       selection: selectionFromMask(
         layer.mask.slice(),
