@@ -12,6 +12,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type ColorRef, directFromHex, extendedHex, PALETTE_SIZE } from "@/core/colors";
+import { type Mark, marked, spoken } from "@/core/marks";
 import { windowsTerminalScheme } from "@/core/themeFiles";
 import {
   findTheme,
@@ -224,12 +225,12 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   };
 
   /** What the list says after a theme's name: edited or not saved, and in use. */
-  const notes = (entry: Entry): string => {
-    const words: string[] = [];
-    if (entry.unsaved) words.push("not saved");
-    else if (changed(entry.id)) words.push("edited");
-    if (entry.id === inUseId) words.push("active");
-    return words.map((word) => ` · ${word}`).join("");
+  const marksOf = (entry: Entry): Mark[] => {
+    const marks: Mark[] = [];
+    if (entry.unsaved) marks.push("not saved");
+    else if (changed(entry.id)) marks.push("edited");
+    if (entry.id === inUseId) marks.push("in use");
+    return marks;
   };
 
   const select = (id: string) => {
@@ -362,13 +363,14 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const row = (entry: Entry, index: number) => {
     const rowColors = colorsOf(entry.id);
     const on = entry.id === current.id;
-    const note = notes(entry);
+    const marks = marksOf(entry);
     return (
       <button
         key={entry.id}
         type="button"
         role="option"
         aria-selected={on}
+        aria-label={spoken(entry.name, marks)}
         className="themes-row"
         data-theme-id={entry.id}
         {...list.item(index)}
@@ -401,7 +403,9 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         <span className="themes-row-top">
           <span className="themes-row-name">
             {entry.name}
-            {note ? <span className="hint themes-row-meta">{note}</span> : null}
+            {marks.length > 0 ? (
+              <span className="hint themes-row-meta">{marked("", marks)}</span>
+            ) : null}
           </span>
           <span
             className="themes-chip"
@@ -435,8 +439,8 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         type="button"
         className={`swatch themes-well${isWellChanged ? " is-changed" : ""}`}
         aria-pressed={well === target}
-        aria-label={isWellChanged ? `${name}, edited` : name}
-        title={isWellChanged ? `${name} (edited)` : name}
+        aria-label={isWellChanged ? spoken(name, ["edited"]) : name}
+        title={isWellChanged ? marked(name, ["edited"]) : name}
         style={{ ...position, background: hex }}
         {...wells.item(index)}
         onFocus={() => {

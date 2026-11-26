@@ -173,8 +173,8 @@ describe("themes", () => {
 
   it("labels the theme with its state", () => {
     expect(themeLabel("vga", VGA.palette, VGA.defaultColors, [])).toBe("VGA");
-    expect(themeLabel("vga", dusk.palette, VGA.defaultColors, [])).toBe("VGA*");
-    expect(themeLabel(dusk.id, dusk.palette, VGA.defaultColors, [])).toBe("Dusk (not saved)");
+    expect(themeLabel("vga", dusk.palette, VGA.defaultColors, [])).toBe("VGA · edited");
+    expect(themeLabel(dusk.id, dusk.palette, VGA.defaultColors, [])).toBe("Dusk · not saved");
   });
 
   it("reads a palette only when it is sixteen hex colours", () => {

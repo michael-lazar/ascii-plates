@@ -8,6 +8,7 @@ import {
   isBuiltInHotkeySet,
   isHotkeySetModified,
 } from "@/core/hotkeys";
+import { marked } from "@/core/marks";
 import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ManageMenu } from "@/ui/ManageMenu";
@@ -116,7 +117,6 @@ export function HotkeyBar(): React.ReactElement {
       <div className="hotkey-set">
         <select
           className="hotkey-set-select"
-          title={modified ? `${active.name} (modified)` : undefined}
           aria-label="Hotkey set"
           value={active.id}
           onChange={(event) => {
@@ -126,7 +126,9 @@ export function HotkeyBar(): React.ReactElement {
           <optgroup label="Built-in">
             {HOTKEY_SETS.map((set) => (
               <option key={set.id} value={set.id}>
-                {isHotkeySetModified(set.id, prefs.hotkeyEdits) ? `${set.name}*` : set.name}
+                {isHotkeySetModified(set.id, prefs.hotkeyEdits)
+                  ? marked(set.name, ["edited"])
+                  : set.name}
               </option>
             ))}
           </optgroup>

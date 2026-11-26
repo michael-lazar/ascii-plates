@@ -262,7 +262,7 @@ describe("menu state", () => {
         ...DEFAULT_MENU_STATE,
         builtInThemes: [
           { id: "ink", label: "Ink" },
-          { id: "vga", label: "VGA*" },
+          { id: "vga", label: "VGA · edited" },
         ],
         savedThemes: [{ id: "user:dusk", label: "Dusk" }],
         themeId: "vga",
@@ -271,7 +271,7 @@ describe("menu state", () => {
     const items = find(template, "Theme")!.submenu!;
     expect(items.map((item) => item.label ?? item.type)).toEqual([
       "Ink",
-      "VGA*",
+      "VGA · edited",
       "separator",
       "Dusk",
     ]);
@@ -289,12 +289,12 @@ describe("menu state", () => {
       state: {
         ...DEFAULT_MENU_STATE,
         builtInThemes: [{ id: "ink", label: "Ink" }],
-        missingTheme: { id: "user:gone", label: "Gone (not saved)" },
+        missingTheme: { id: "user:gone", label: "Gone · not saved" },
         themeId: "user:gone",
       },
     });
     const items = find(template, "Theme")!.submenu!;
-    expect(items[0]).toMatchObject({ label: "Gone (not saved)", checked: true });
+    expect(items[0]).toMatchObject({ label: "Gone · not saved", checked: true });
     expect(items[1]!.type).toBe("separator");
   });
 

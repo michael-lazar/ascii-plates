@@ -554,22 +554,23 @@ describe("ColorPanel theme", () => {
     expect(plate.defaultColors).toMatchObject(getTheme("vga").defaultColors);
   });
 
-  it("marks a modified theme in its own entry", () => {
+  it("marks an edited theme in its own entry", () => {
     const { store } = renderUI(<ColorPanel />);
     const name = THEMES[0]!.name;
     store.setPaletteColor(RED, "#c2452d");
 
-    expect(theme()).toHaveDisplayValue(`${name}*`);
-    expect(theme()).toHaveAttribute("title", `${name} (modified)`);
+    expect(theme()).toHaveDisplayValue(`${name} · edited`);
+    // The menu says it already, so no tooltip repeats it.
+    expect(theme()).not.toHaveAttribute("title");
     // Not listed a second time.
     expect(within(theme()).getAllByRole("option")).toHaveLength(THEMES.length);
   });
 
-  it("says a theme is modified once a default colour moves", () => {
+  it("says a theme is edited once a default colour moves", () => {
     const { store } = renderUI(<ColorPanel />);
     store.setDefaultColor("bg", 4);
 
-    expect(theme()).toHaveDisplayValue(`${THEMES[0]!.name}*`);
+    expect(theme()).toHaveDisplayValue(`${THEMES[0]!.name} · edited`);
   });
 
   it("groups the built-in themes apart from the saved ones", () => {

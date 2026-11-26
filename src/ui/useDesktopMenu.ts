@@ -61,8 +61,8 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
 export function menuStateOf(store: EditorStore): MenuState {
   const { prefs, plate, filePath, dirty } = store.getState();
   const active = plate.layers.find((layer) => layer.id === plate.activeLayerId);
-  // Labelled as the Colors panel's list labels them: the one in use with
-  // its asterisk, and a theme this machine lacks on its own at the top.
+  // Labelled as the Colors panel's list labels them: the one in use marked
+  // edited, and a theme this machine lacks on its own at the top.
   const { themeId, palette, defaultColors } = plate;
   const label = (id: string, name: string) =>
     id === themeId ? themeLabel(id, palette, defaultColors, prefs.themes) : name;

@@ -345,7 +345,7 @@ describe("colors", () => {
     store.setPaletteColor(1, "#123456");
     const state = menuStateOf(store);
     expect(state.themeId).toBe("vga");
-    expect(state.builtInThemes.find((t) => t.id === "vga")!.label).toBe("VGA*");
+    expect(state.builtInThemes.find((t) => t.id === "vga")!.label).toBe("VGA · edited");
     expect(state.builtInThemes.find((t) => t.id === "ink")!.label).toBe("Ink");
     expect(state.missingTheme).toBeNull();
   });

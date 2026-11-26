@@ -11,14 +11,7 @@ import {
   resolveColor,
 } from "@/core/colors";
 import { MAX_SWATCHES, plateTheme } from "@/core/plate";
-import {
-  colorName,
-  PALETTE_SLOT_NAMES,
-  THEMES,
-  themeLabel,
-  themeName,
-  themeStatus,
-} from "@/core/themes";
+import { colorName, PALETTE_SLOT_NAMES, THEMES, themeLabel, themeStatus } from "@/core/themes";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { CLICK_FOCUS_ATTR } from "@/ui/dom";
@@ -58,11 +51,6 @@ function roleOf(event: React.MouseEvent): Role {
 
 /** Said when a press asks for a transparent foreground, which there is not. */
 const TRANSPARENT_FOREGROUND = "Only the background can be transparent";
-
-/** The list's tooltip for a theme that is not as saved. */
-function themeStatusLabel(name: string, status: "modified" | "unsaved"): string {
-  return status === "modified" ? `${name} (modified)` : `${name} (not saved)`;
-}
 
 export function ColorPanel(): React.ReactElement {
   const { plate, brush, prefs } = useEditor();
@@ -220,11 +208,10 @@ export function ColorPanel(): React.ReactElement {
   };
 
   const customThemes = [...prefs.themes];
-  const currentName = themeName(plate.themeId);
   /*
    * A theme this machine does not have (deleted since, or saved on
    * another machine) has no entry in the list to mark, so it is shown on
-   * its own at the top. A modified theme is marked in its own entry.
+   * its own at the top. An edited theme is marked in its own entry.
    */
   const unsaved = status === "unsaved";
   const currentLabel = themeLabel(plate.themeId, plate.palette, defaultColors, prefs.themes);
@@ -364,7 +351,6 @@ export function ColorPanel(): React.ReactElement {
         <select
           className="grow"
           aria-label="Theme"
-          title={status === "clean" ? undefined : themeStatusLabel(currentName, status)}
           value={plate.themeId}
           onChange={(event) => {
             store.setTheme(event.target.value);

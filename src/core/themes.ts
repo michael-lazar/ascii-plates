@@ -22,6 +22,7 @@ import {
   type Theme,
   toDefaultColor,
 } from "@/core/colors";
+import { marked } from "@/core/marks";
 
 export const PALETTE_SLOT_NAMES: readonly string[] = [
   "Black",
@@ -233,8 +234,8 @@ export function themeStatus(
 
 /**
  * The theme's name as the panel's list shows it, with how the plate
- * stands to it: an asterisk when modified, as an edited file is, and
- * "(not saved)" when the theme is not on this machine.
+ * stands to it: "Ink · edited" when its colours have moved, and
+ * "Harbor · not saved" when the theme is not on this machine.
  */
 export function themeLabel(
   themeId: string,
@@ -244,8 +245,8 @@ export function themeLabel(
 ): string {
   const status = themeStatus(themeId, palette, defaultColors, saved);
   const name = themeName(themeId);
-  if (status === "modified") return `${name}*`;
-  return status === "unsaved" ? `${name} (not saved)` : name;
+  if (status === "modified") return marked(name, ["edited"]);
+  return status === "unsaved" ? marked(name, ["not saved"]) : name;
 }
 
 /** Sixteen "#rrggbb" entries, or null for anything else. */

@@ -55,7 +55,7 @@ describe("ThemesWindow", () => {
     renderUI(<ThemesWindow onClose={() => {}} />);
 
     expect(row(/^Ink/)).toHaveAttribute("aria-selected", "true");
-    expect(row(/^Ink/)).toHaveTextContent("active");
+    expect(row(/^Ink/)).toHaveTextContent("in use");
     expect(row(/^VGA/)).toHaveAttribute("aria-selected", "false");
     expect(themes()).toHaveTextContent("No saved themes yet");
   });
@@ -79,8 +79,8 @@ describe("ThemesWindow", () => {
     await chooseColor(user, "Blue", "3366ff");
 
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
-    expect(row(/^Ink · edited · active/)).toBeInTheDocument();
-    expect(button("Blue, edited")).toHaveAttribute("title", "Blue (edited)");
+    expect(row(/^Ink, edited, in use/)).toBeInTheDocument();
+    expect(button("Blue, edited")).toHaveAttribute("title", "Blue · edited");
     store.undo();
     expect(store.getState().plate.palette[4]).toBe(before);
   });
@@ -93,7 +93,7 @@ describe("ThemesWindow", () => {
     await chooseColor(user, "Blue", "3366ff");
 
     expect(store.getState().plate).toBe(before);
-    expect(row(/^VGA · edited/)).toBeInTheDocument();
+    expect(row(/^VGA, edited/)).toBeInTheDocument();
     await user.click(button("Apply Theme"));
     expect(store.getState().plate.themeId).toBe("vga");
     expect(store.getState().plate.palette[4]).toBe("#3366ff");
@@ -105,7 +105,7 @@ describe("ThemesWindow", () => {
     await user.dblClick(row(/^CGA/));
 
     expect(store.getState().plate.themeId).toBe("cga");
-    expect(row(/^CGA/)).toHaveTextContent("active");
+    expect(row(/^CGA/)).toHaveTextContent("in use");
   });
 
   it("puts a held change back with Reset", async () => {
@@ -113,10 +113,10 @@ describe("ThemesWindow", () => {
 
     await user.click(row(/^VGA/));
     await chooseColor(user, "Default background", "102030");
-    expect(row(/^VGA · edited/)).toBeInTheDocument();
+    expect(row(/^VGA, edited/)).toBeInTheDocument();
     await user.click(button("Reset"));
 
-    expect(inThemes().queryByRole("option", { name: /^VGA · edited/ })).toBeNull();
+    expect(inThemes().queryByRole("option", { name: /^VGA, edited/ })).toBeNull();
   });
 
   it("saves changes over a saved theme", async () => {
@@ -208,7 +208,7 @@ describe("ThemesWindow", () => {
 
     expect(store.getState().prefs.themes.map((t) => t.name)).toEqual(["Paper"]);
     expect(store.getState().plate.themeId).toBe(userThemeId("Paper"));
-    expect(row(/^Paper · active/)).toHaveAttribute("aria-selected", "true");
+    expect(row(/^Paper, in use/)).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog", { name: "Save Theme As" })).toBeNull();
   });
 
@@ -241,8 +241,8 @@ describe("ThemesWindow", () => {
     expect(store.getState().prefs.themes[0]!.name).toBe("VGA copy");
     expect(store.getState().prefs.themes[0]!.palette[4]).toBe("#3366ff");
     expect(store.getState().plate.themeId).toBe("ink");
-    expect(row(/^VGA ·|^VGA$/)).toBeInTheDocument();
-    expect(inThemes().queryByRole("option", { name: /^VGA · edited/ })).toBeNull();
+    expect(row(/^VGA,|^VGA$/)).toBeInTheDocument();
+    expect(inThemes().queryByRole("option", { name: /^VGA, edited/ })).toBeNull();
   });
 
   it("deletes a saved theme after asking", async () => {

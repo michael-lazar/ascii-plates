@@ -205,7 +205,7 @@ brush with it instead, as a click in the character panel does. Shift-click a key
 current character, Alt-click to clear it. The list to the right of the
 keys switches sets, so a different cast of characters can sit under the
 keys for each scene. The built-in sets are always there, as the themes
-are; rebinding one puts an asterisk after its name in the list. The menu
+are; rebinding one marks it _edited_ in the list. The menu
 under the three-dot button beside the list has _New Hotkey Set…_, which
 starts an empty set, _Duplicate Hotkey Set…_, which copies the current
 one, and _Reset Hotkey Set…_, which puts a built-in set's keys back.
@@ -386,7 +386,7 @@ it.
 
 **The Themes window** lists the built-in themes and your own, each with
 its colors and its default pair, and opens on the one the document uses,
-marked _active_. Select a theme to see it on the right, in a box headed
+marked _in use_. Select a theme to see it on the right, in a box headed
 with its name: a preview on three tabs (_Sample_, a color test showing
 every normal color on every other and how each reads as text and as a
 background; _Canvas_, your own canvas in its colors; or _JSON_, the scheme

@@ -144,6 +144,37 @@ way: those go in a hint, as a paste's do (`PASTE_HINT`).
   macOS's unsaved-changes alert (_Do you want to save the changes you
   made to…_, _Don't Save_). People read those at a glance.
 
+## Marking a state
+
+Three states are written after a name, each with one word and never a
+synonym:
+
+| State | Word | Means |
+| --- | --- | --- |
+| Edited | edited | A theme, a hotkey set or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_ |
+| Not saved | not saved | The document names a theme this machine does not have |
+| In use | in use | The theme the document uses, in a list of others. A menu shows it as its value and needs no word. Not _active_ |
+
+The word follows the name, lowercase, after a space, a middle dot and a
+space: _Ink · edited_. Two follow in the order above: _Ink · edited · in
+use_, _Harbor · not saved · in use_. Where the app draws the list itself,
+the words are quieter than the name (`--text-secondary`). A native menu
+cannot do that, and shows them as they are. Build them with `marked` in
+`src/core/marks.ts` rather than by hand.
+
+The asterisk means one thing: a document with unsaved changes, in the
+window title (_harbor.plate*_). That is the platform's own mark, and
+macOS draws its dot in the close button beside it. Nothing else gets an
+asterisk.
+
+A tooltip does not repeat a word the control already shows: a menu whose
+value reads _Ink · edited_ has no tooltip saying so. Where there is no
+visible name, as on a color in the Themes window, the tooltip carries the
+word in the same form: _Blue · edited_.
+
+A screen-reader name uses commas instead, since a middle dot is read as
+"dot" or skipped: _Ink, edited, in use_ (`spoken`).
+
 ## Screen-reader names
 
 An `aria-label` is a name, not a description: _Canvas_, _Preview_,

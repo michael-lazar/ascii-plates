@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **One way to mark what changed.** A name is followed by one word per
+  state, after a middle dot: _edited_, _not saved_ and _in use_, as in
+  _Ink · edited · in use_. The Colors panel's theme menu, the Colors
+  menu's Theme submenu and the hotkey set menu said _Ink*_ with a
+  _(modified)_ tooltip, and the Themes window said _active_ and _Blue
+  (edited)_. The middle dot is the only form that carries two states, it
+  reads as plain text in a native menu, and the Preview window's title
+  already used it. _Edited_ over _modified_, being plainer and already in
+  the Themes window; _in use_ over _active_, which sits badly beside a
+  selected row. The asterisk is kept for one thing, an unsaved document in
+  the window title, where every platform puts it. The tooltips that only
+  repeated the menu's word went. `marked` and `spoken` in
+  `src/core/marks.ts` build the two forms, and the rule is in
+  [copy.md](style/copy.md). Weighed in an artifact (_Marking What
+  Changed_, https://claude.ai/artifact/ApHmPacBJhuCZBpEXyfEbc).
 - **Themes and the active layer in the menu bar.** A Colors menu, between
   Layer and View and named for the panel it pairs with as Document and
   Layer are, has _Theme_, a submenu of radios listed as the panel's list
