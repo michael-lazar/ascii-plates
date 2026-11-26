@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Built-in stays above Saved.** Putting your own themes and hotkey
+  sets first in every list was weighed and turned down: it would move
+  every built-in entry down a place with each theme saved, and open the
+  Themes window on _No saved themes yet_ on a first run. The five lists
+  that mix the two already agreed on the order, the headings and the
+  marks; the three places they differ (the native menu's rule for
+  headings, the Themes window's empty Saved, and where a theme this
+  machine lacks is listed) each have a reason, and the rule is now in
+  [copy.md](style/copy.md) so a new list follows it. Weighed in an
+  artifact (_Saved Above Built-in_,
+  https://claude.ai/artifact/BAdkrcSyGveLDQa2idLBj6).
 - **One way to mark what changed.** A name is followed by one word per
   state, after a middle dot: _edited_, _not saved_ and _in use_, as in
   _Ink · edited · in use_. The Colors panel's theme menu, the Colors

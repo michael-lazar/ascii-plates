@@ -12,7 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- explore showing saved above built-in as a general rule (see https://claude.ai/artifact/BAdkrcSyGveLDQa2idLBj6)
 
 ## Parked Issues
 

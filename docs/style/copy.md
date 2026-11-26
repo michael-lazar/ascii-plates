@@ -175,6 +175,24 @@ word in the same form: _Blue · edited_.
 A screen-reader name uses commas instead, since a middle dot is read as
 "dot" or skipped: _Ink, edited, in use_ (`spoken`).
 
+## Built-in and saved
+
+A list that holds the app's entries and your own (themes, hotkey sets,
+and any list like them added later) shows the app's first, under
+_Built-in_, then yours under _Saved_, in the order they were made. The
+built-in ones never change, so they keep their places for good. A
+built-in entry that has been edited stays where it is, marked _· edited_.
+
+- A native menu has no headings, so a rule parts the two groups, drawn
+  only when there is something saved.
+- In a drop-down or a menu, Saved appears only once there is something
+  in it. The Themes window always shows it, with _No saved themes yet_
+  while it is empty, since that is where an import lands.
+- A theme the document names but this machine does not have sits alone
+  at the very top of a drop-down or menu, set apart from the themes
+  there are to pick. In the Themes window it is last among the saved,
+  since saving it is what the window offers.
+
 ## Screen-reader names
 
 An `aria-label` is a name, not a description: _Canvas_, _Preview_,
