@@ -32,7 +32,8 @@
   /*
    * The chrome's type scale. Body, small (hints and help), caps (the
    * uppercase captions on title bars and field labels) and display (the
-   * one heading in About). Glyphs shown as content are sized apart.
+   * name in About and the theme in the Themes window). Glyphs shown as
+   * content are sized apart.
    */
   --ui-size: 12px;
   --ui-size-small: 11px;
@@ -2527,7 +2528,7 @@ input.color-number {
   content: "";
   position: absolute;
   inset: 0;
-  outline: 1px dotted #ffffff;
+  outline: 1px dotted var(--highlight-text);
   outline-offset: -1px;
   mix-blend-mode: difference;
   pointer-events: none;
@@ -2948,12 +2949,6 @@ button:disabled .hotkey-key {
   min-width: 72px;
 }
 
-.modal-body {
-  overflow-y: auto;
-  columns: 2;
-  column-gap: 10px;
-}
-
 /* Settings: a property sheet, its two tabs over one sheet. */
 .modal-settings {
   width: min(560px, calc(100vw - 48px));
@@ -3035,7 +3030,7 @@ button:disabled .hotkey-key {
 
 .themes-main {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   height: min(440px, calc(100vh - 200px));
   min-height: 300px;
 }
@@ -3595,7 +3590,7 @@ button:disabled .hotkey-key {
  */
 .lookup-status {
   contain: inline-size;
-  height: 21px;
+  height: var(--control-height);
   padding: 2px 5px;
   overflow: hidden;
   white-space: nowrap;

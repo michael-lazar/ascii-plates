@@ -55,7 +55,7 @@ sized apart from this.
 | `--ui-size` | 12px | Everything, mono included |
 | `--ui-size-small` | 11px | Hints, help text, the character grid's headings, compact buttons |
 | `--ui-size-caps` | 10px | Uppercase captions: title bars, field labels, hotkey keys, ruler numbers. `--caps-tracking` |
-| `--ui-size-display` | 13px | The name in About |
+| `--ui-size-display` | 13px | The name in About, and the theme heading the Themes window's group box |
 
 Hint text -- help under a field, a heading inside a list, the captions on
 a row of wells, a note beside a row -- is `.hint`: `--ui-size-small` in
