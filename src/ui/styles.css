@@ -2291,10 +2291,6 @@ input.color-number {
   height: 28px;
 }
 
-.color-action {
-  min-width: 72px;
-}
-
 /* --- character grids --------------------------------------------------- */
 
 /*
@@ -2907,16 +2903,19 @@ button:disabled .hotkey-key {
   text-align: right;
 }
 
+/*
+ * The OK and Cancel of a window-sized dialog: at the right, at one width,
+ * eight below what they act on. A question's buttons share its width
+ * instead, with .grow.
+ */
 .modal-actions-end {
   justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.canvas-size .modal-actions {
-  margin-top: 10px;
-}
-
-.canvas-size .modal-actions > button {
-  width: 64px;
+.modal-actions-end > button {
+  min-width: 72px;
 }
 
 .modal-body {
@@ -2956,14 +2955,6 @@ button:disabled .hotkey-key {
 .settings-foot {
   display: flex;
   margin-top: auto;
-}
-
-.settings .settings-actions {
-  margin-top: 8px;
-}
-
-.settings .settings-actions > button {
-  width: 72px;
 }
 
 /* About: the icon, the name and the version, centred over one OK. */
@@ -3302,23 +3293,9 @@ button:disabled .hotkey-key {
   gap: 4px;
 }
 
-.themes-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--chrome-shadow);
-  box-shadow: inset 0 1px 0 var(--chrome-light);
-}
-
-.themes-footer-button {
-  min-width: 75px;
-}
-
-/* The default button, the one Enter presses: the era's black outline. */
-.themes-default:not(:disabled) {
-  outline: 1px solid var(--chrome-dark);
-  outline-offset: 0;
+/* The window's column spaces its rows, the buttons' row with the rest. */
+.themes > .modal-actions-end {
+  margin-top: 0;
 }
 
 /* --- the preview window ------------------------------------------------

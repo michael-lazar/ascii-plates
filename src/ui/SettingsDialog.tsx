@@ -223,7 +223,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
           </button>
         </div>
       </div>
-      <div className="row modal-actions modal-actions-end settings-actions">
+      <div className="row modal-actions modal-actions-end">
         <button type="submit">OK</button>
         <button type="button" onClick={onClose}>
           Cancel

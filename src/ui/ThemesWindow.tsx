@@ -540,7 +540,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             </div>
 
             <div className="themes-detail">
-              {/* The theme's name heads a group box round all that shows it. */}
+              {/* The theme's name heads a group box round all that shows it and acts on it. */}
               <fieldset className="themes-group">
                 <legend className="themes-name">Theme: {current.name}</legend>
 
@@ -604,86 +604,85 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   {WELLS.map((target, i) => wellButton(target, i))}
                 </div>
                 <div className="themes-hint">Double-click to change a color</div>
-              </fieldset>
 
-              <div className="themes-actions">
-                <button
-                  type="button"
-                  disabled={!canSaveChanges}
-                  title={
-                    builtIn
-                      ? "A built-in theme cannot be changed"
-                      : isChanged
-                        ? "Save the changes to this theme"
-                        : "No changes to save"
-                  }
-                  onClick={() => {
-                    saveChanges(current.id);
-                  }}
-                >
-                  Save
-                </button>
-                <button
-                  type="button"
-                  title="Save these colors as a new theme"
-                  onClick={() => {
-                    setNaming({ kind: "saveAs", id: current.id });
-                  }}
-                >
-                  Save As…
-                </button>
-                <button
-                  type="button"
-                  disabled={!isChanged}
-                  title={isChanged ? "Undo the changes to this theme" : "No changes to save"}
-                  onClick={reset}
-                >
-                  Reset
-                </button>
-                <span className="grow" />
-                <button
-                  type="button"
-                  disabled={!canRename}
-                  title={
-                    canRename
-                      ? "Rename this theme (F2)"
-                      : builtIn
-                        ? "A built-in theme cannot be renamed"
-                        : undefined
-                  }
-                  onClick={() => {
-                    setNaming({ kind: "rename", id: current.id });
-                  }}
-                >
-                  Rename…
-                </button>
-                <button
-                  type="button"
-                  title="Save as a .json color scheme file"
-                  onClick={() => {
-                    void exportTheme(store, { name: current.name, ...colors });
-                  }}
-                >
-                  Export…
-                </button>
-                <button
-                  type="button"
-                  disabled={!canRename}
-                  title={builtIn ? "A built-in theme cannot be deleted" : "Delete this theme"}
-                  onClick={() => {
-                    setAsking({ kind: "delete", id: current.id });
-                  }}
-                >
-                  Delete…
-                </button>
-              </div>
+                <div className="themes-actions">
+                  <button
+                    type="button"
+                    disabled={!canSaveChanges}
+                    title={
+                      builtIn
+                        ? "A built-in theme cannot be changed"
+                        : isChanged
+                          ? "Save the changes to this theme"
+                          : "No changes to save"
+                    }
+                    onClick={() => {
+                      saveChanges(current.id);
+                    }}
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    title="Save these colors as a new theme"
+                    onClick={() => {
+                      setNaming({ kind: "saveAs", id: current.id });
+                    }}
+                  >
+                    Save As…
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!isChanged}
+                    title={isChanged ? "Undo the changes to this theme" : "No changes to save"}
+                    onClick={reset}
+                  >
+                    Reset
+                  </button>
+                  <span className="grow" />
+                  <button
+                    type="button"
+                    disabled={!canRename}
+                    title={
+                      canRename
+                        ? "Rename this theme (F2)"
+                        : builtIn
+                          ? "A built-in theme cannot be renamed"
+                          : undefined
+                    }
+                    onClick={() => {
+                      setNaming({ kind: "rename", id: current.id });
+                    }}
+                  >
+                    Rename…
+                  </button>
+                  <button
+                    type="button"
+                    title="Save as a .json color scheme file"
+                    onClick={() => {
+                      void exportTheme(store, { name: current.name, ...colors });
+                    }}
+                  >
+                    Export…
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canRename}
+                    title={builtIn ? "A built-in theme cannot be deleted" : "Delete this theme"}
+                    onClick={() => {
+                      setAsking({ kind: "delete", id: current.id });
+                    }}
+                  >
+                    Delete…
+                  </button>
+                </div>
+              </fieldset>
             </div>
           </div>
 
-          <div className="themes-footer">
+          <div className="row modal-actions modal-actions-end">
             <button
               type="submit"
-              className="themes-default themes-footer-button"
               disabled={inUse}
               title={inUse ? "This document uses this theme" : "Apply this theme to the document"}
             >

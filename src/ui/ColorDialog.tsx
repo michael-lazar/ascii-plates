@@ -550,17 +550,15 @@ export function ColorDialog({
         </div>
       </div>
 
-      <div className="row modal-actions">
+      <div className="row modal-actions modal-actions-end">
         {onDelete ? (
           <button type="button" onClick={onDelete}>
             Delete
           </button>
         ) : null}
         <span className="grow" />
-        <button type="submit" className="color-action">
-          OK
-        </button>
-        <button type="button" className="color-action" onClick={onClose}>
+        <button type="submit">OK</button>
+        <button type="button" onClick={onClose}>
           Cancel
         </button>
       </div>
