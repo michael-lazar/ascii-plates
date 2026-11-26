@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar. Explored in https://claude.ai/artifact/As4FjdgFMqw6VTT2etyVZd: a Colors menu between Layer and View, Rename Layer… under Layer, and the hotkey sets left on their bar for now.
+- Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar. Explored in https://claude.ai/artifact/As4FjdgFMqw6VTT2etyVZd: a Colors menu between Layer and View with only Theme ▸ and Themes… (saving, import and export stay in the Themes window; Swap and Default stay in the panel), and Rename Layer…, Show Layer and Mask ▸ Use Mask under Layer. Still open: Colors menu or the foot of Document, and whether the hotkey sets get a submenu.
 - Review how the app marks something as changed and make it one rule in docs/style/copy.md. The Themes window now says "· edited" and "· active" after a theme's name, but the Colors panel's theme menu shows "Ink*" with a "(modified)" tooltip, the window title and the hotkey sets use an asterisk, and the old theme list said "(not saved)". Decide on one word and one form (asterisk, "· edited", "(edited)") for edited, modified, not saved and in use, write it into the style guide, and apply it everywhere. Explored in https://claude.ai/artifact/ApHmPacBJhuCZBpEXyfEbc: `Name · word` everywhere, with edited, not saved and in use, the asterisk kept only for an unsaved document in the window title, and tooltips that repeat a menu's word dropped.
 - explore showing saved above built-in as a general rule
 
