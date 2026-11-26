@@ -3208,9 +3208,23 @@ button:disabled .hotkey-key {
   flex: 1 1 auto;
 }
 
+/* Copy, a square of the compact height with the copy icon on it. */
 .themes-copy {
   position: absolute;
   top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-compact);
+  padding: 0;
+}
+
+.themes-copy:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+.themes-copy svg {
+  display: block;
 }
 
 .themes-json {

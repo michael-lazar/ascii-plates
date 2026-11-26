@@ -29,6 +29,7 @@ import { ColorDialog } from "@/ui/ColorDialog";
 import { ACCEL, isTextEntry } from "@/ui/dom";
 import { exportTheme } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
+import { COPY_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
@@ -900,7 +901,8 @@ function Question({
 
 /**
  * The JSON tab: the scheme as it exports, with Copy on it in the top
- * right corner, clear of the scrollbar when there is one.
+ * right corner, as far from the side as from the top, and clear of the
+ * scrollbar when there is one.
  */
 function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): React.ReactElement {
   const store = useStore();
@@ -910,7 +912,8 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
 
   useLayoutEffect(() => {
     const pre = preRef.current;
-    if (pre) setScrollbar(pre.offsetWidth - pre.clientWidth);
+    // What the width loses to the scrollbar, without the frame's two borders.
+    if (pre) setScrollbar(pre.offsetWidth - pre.clientWidth - 2 * pre.clientLeft);
   });
 
   return (
@@ -922,6 +925,7 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
         type="button"
         className="button-compact themes-copy"
         style={{ right: 6 + scrollbar }}
+        aria-label="Copy"
         title="Copy the JSON to the clipboard"
         onClick={() => {
           navigator.clipboard
@@ -934,7 +938,7 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
             });
         }}
       >
-        Copy
+        {COPY_ICON}
       </button>
     </div>
   );

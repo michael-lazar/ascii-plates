@@ -1146,6 +1146,17 @@ export const DUPLICATE_ICON = (
   </Icon>
 );
 
+/**
+ * Copy: the duplicate's two sheets, the drawing every app uses for it,
+ * small enough for a compact button.
+ */
+export const COPY_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M6.8 2.8h10.4v10.4H6.8z" />
+    <path d="M13.2 17.2H2.8V6.8" />
+  </Icon>
+);
+
 export const UP_ICON = (
   <Icon size={PANEL_SIZE}>
     <path d="M10 17V3.6M4.6 9 10 3.6 15.4 9" />
