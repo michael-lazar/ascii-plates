@@ -15,7 +15,13 @@ import {
 import { activeLayer, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
-import { centerViewport, fitZoom, measureCell, pixelToCell } from "@/render/metrics";
+import {
+  centerViewport,
+  fitZoom,
+  measureCell,
+  pixelToCell,
+  revealViewport,
+} from "@/render/metrics";
 import {
   drawCropFrame,
   drawDragPreview,
@@ -652,13 +658,28 @@ export function CanvasView(): React.ReactElement {
     fitToWindow(2);
   }, [plate.width, plate.height, fitToWindow]);
 
-  /* An asked-for fit, which is not capped the way the opening one is. */
+  /*
+   * An asked-for fit, which is not capped the way the opening one is, or
+   * cells to scroll into view. The viewport is read from the store rather
+   * than this render, so a reveal that lands in the same frame as another
+   * change of view starts from where that one left it.
+   */
   const lastViewRequest = useRef(state.viewRequest.id);
   useLayoutEffect(() => {
-    if (state.viewRequest.id === lastViewRequest.current) return;
-    lastViewRequest.current = state.viewRequest.id;
-    fitToWindow(Number.POSITIVE_INFINITY);
-  }, [state.viewRequest, fitToWindow]);
+    const request = state.viewRequest;
+    if (request.id === lastViewRequest.current) return;
+    lastViewRequest.current = request.id;
+    if (request.kind === "fit") {
+      fitToWindow(Number.POSITIVE_INFINITY);
+      return;
+    }
+    const { width, height } = sizeRef.current;
+    if (width === 0) return;
+    const metrics = measureCell(plate.font, canvasRef.current?.getContext("2d") ?? null);
+    const viewport = store.getState().viewport;
+    const next = revealViewport(viewport, metrics, request.rect, width, height);
+    if (next !== viewport) store.setViewport(next);
+  }, [state.viewRequest, fitToWindow, plate.font, store]);
 
   // The crop cursor is set on the element, so nothing else would take it
   // off again when the tool is put down.

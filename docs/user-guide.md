@@ -13,7 +13,8 @@ you last placed becomes the current one, so the brush is always loaded
 with it.
 Home and End go to the ends of the row, as `Cmd+Left` and `Cmd+Right` do
 on a Mac; `Cmd+Up` and `Cmd+Down` (`Ctrl+Home` and `Ctrl+End` elsewhere)
-go to the start of the first row and the end of the last. Tab and
+go to the start of the first row and the end of the last. The canvas
+scrolls to keep the cursor in view as you type and move it. Tab and
 Shift+Tab move between the canvas and the controls, and Enter or Space
 presses the control that has the focus. A row of tabs is one stop for
 Tab, and Left and Right move between the tabs. Backspace erases and steps back, or clears
@@ -278,7 +279,8 @@ palette edit, a mask, cells scrolled out of view. Undoing what you typed
 puts the text cursor back where it was before you typed it, and redo
 moves it on again, as in a text editor. Undoing a move, a paste, a cut
 or a delete puts the selection back where it was too, under Select and
-Lasso. Like every status bar
+Lasso. When the cells an undo or redo changes are out of view, the
+canvas scrolls to show them. Like every status bar
 message, it goes at the next click or key press. Picking a tool says how
 it is used the same way, once; hover its button to read it again. A paste
 waiting to be placed and the crop frame keep their instructions up until

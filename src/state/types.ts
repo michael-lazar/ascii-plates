@@ -218,12 +218,11 @@ export const PASTE_MODE_KEYS: Readonly<Record<PasteMode, string>> = {
 
 /**
  * What the canvas is being asked to do with the view: fit the plate to
- * the window, centred. Bumped by id, so asking twice fits twice.
+ * the window, centred, or scroll as little as it takes to show some
+ * cells -- the text cursor moved from the keyboard, the cells an undo put
+ * back. Bumped by id, so asking twice fits twice.
  */
-export interface ViewRequest {
-  kind: "fit";
-  id: number;
-}
+export type ViewRequest = { kind: "fit"; id: number } | { kind: "reveal"; rect: Rect; id: number };
 
 /**
  * What the character picker is being asked to show.
@@ -716,7 +715,7 @@ export interface EditorState {
   clipboard: Grid | null;
   viewport: Viewport;
   /**
-   * A standing ask for the canvas to put the plate in view.
+   * A standing ask for the canvas to put the plate, or part of it, in view.
    *
    * Only the canvas knows how large the viewport is, so the request
    * travels rather than the computation. The id is bumped on every ask,

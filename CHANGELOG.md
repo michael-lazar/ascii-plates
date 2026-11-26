@@ -15,5 +15,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Undoing typed text, Backspace or Delete puts the text cursor back where it was, and redo moves it on again.
 - Undoing a move, paste, cut or delete puts the selection back where it was, and redo moves it on again.
+- The canvas scrolls to keep the text cursor in view as you type or move it from the keyboard, and to show what an undo or redo changed.
 
 [unreleased]: https://github.com/michael-lazar/ascii-plates/commits/main

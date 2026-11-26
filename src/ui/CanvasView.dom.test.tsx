@@ -176,14 +176,14 @@ describe("CanvasView", () => {
 
   it("redraws when the plate changes", () => {
     const { store } = setup();
-    const before = canvasContexts.at(-1)!.fillTexts.length;
+    const drawn = () => canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));
+    expect(drawn()).not.toContain("X");
 
     store.setCursor(5, 5);
     store.typeText("XYZ");
 
-    const after = canvasContexts.at(-1)!.fillTexts;
-    expect(after.length).toBeGreaterThanOrEqual(before);
-    expect(after.map((f) => f.text)).toContain("X");
+    // Looked for on every canvas: the plate is not always the last drawn.
+    expect(drawn()).toContain("X");
   });
 
   it("places the cursor where the canvas was clicked", () => {

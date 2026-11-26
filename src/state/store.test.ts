@@ -244,6 +244,25 @@ describe("undo and redo", () => {
     expect(store.getState().cursor).toEqual({ x: 4, y: 1 });
   });
 
+  it("asks for the cells it put back to be shown, with the cursor", () => {
+    const store = setup();
+    store.setCursor(2, 1);
+    store.typeText("ab");
+    store.setCursor(0, 3);
+    store.typeText("c");
+
+    store.undo();
+    expect(store.getState().viewRequest).toMatchObject({
+      kind: "reveal",
+      rect: { x: 0, y: 3, width: 1, height: 1 },
+    });
+    store.undo();
+    expect(store.getState().viewRequest).toMatchObject({
+      kind: "reveal",
+      rect: { x: 2, y: 1, width: 2, height: 1 },
+    });
+  });
+
   it("leaves the cursor where it is when undoing a step not typed", () => {
     const store = painted();
     store.setCursor(5, 2);
@@ -1022,6 +1041,24 @@ describe("the text cursor", () => {
     expect(loadPreferences(storageHolding({ cursorStyle: "beam" })).cursorStyle).toBe(
       "blinking-underline",
     );
+  });
+
+  it("asks to be shown when the keyboard moves it or typing carries it on", () => {
+    const store = setup();
+    store.moveCursor(1, 0);
+    expect(store.getState().viewRequest).toMatchObject({
+      kind: "reveal",
+      rect: { x: 1, y: 0, width: 1, height: 1 },
+    });
+    store.typeText("ab");
+    expect(store.getState().viewRequest).toMatchObject({ kind: "reveal", rect: { x: 3 } });
+  });
+
+  it("does not ask when it is placed by a click, on a cell already in view", () => {
+    const store = setup();
+    const before = store.getState().viewRequest;
+    store.setCursor(5, 2);
+    expect(store.getState().viewRequest).toBe(before);
   });
 });
 

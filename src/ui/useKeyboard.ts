@@ -148,10 +148,10 @@ function removeFromSpline(store: EditorStore): void {
  */
 function jumpCursor(store: EditorStore, key: string): void {
   const { cursor, plate } = store.getState();
-  if (key === "ArrowLeft") store.setCursor(0, cursor.y);
-  else if (key === "ArrowRight") store.setCursor(plate.width - 1, cursor.y);
-  else if (key === "ArrowUp") store.setCursor(0, 0);
-  else store.setCursor(plate.width - 1, plate.height - 1);
+  if (key === "ArrowLeft") store.moveCursorTo(0, cursor.y);
+  else if (key === "ArrowRight") store.moveCursorTo(plate.width - 1, cursor.y);
+  else if (key === "ArrowUp") store.moveCursorTo(0, 0);
+  else store.moveCursorTo(plate.width - 1, plate.height - 1);
 }
 
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
@@ -315,11 +315,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // And as they are everywhere else, with Ctrl.
           case "home":
             event.preventDefault();
-            store.setCursor(0, 0);
+            store.moveCursorTo(0, 0);
             return;
           case "end":
             event.preventDefault();
-            store.setCursor(state.plate.width - 1, state.plate.height - 1);
+            store.moveCursorTo(state.plate.width - 1, state.plate.height - 1);
             return;
           default:
             return;
@@ -383,7 +383,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             return;
           }
           event.preventDefault();
-          store.setCursor(state.cursor.x, state.cursor.y + 1);
+          store.moveCursorTo(state.cursor.x, state.cursor.y + 1);
           return;
 
         case "Backspace":
@@ -436,11 +436,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         }
         case "Home":
           event.preventDefault();
-          store.setCursor(0, state.cursor.y);
+          store.moveCursorTo(0, state.cursor.y);
           return;
         case "End":
           event.preventDefault();
-          store.setCursor(state.plate.width - 1, state.cursor.y);
+          store.moveCursorTo(state.plate.width - 1, state.cursor.y);
           return;
         default:
           break;

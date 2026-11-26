@@ -15,6 +15,7 @@ import {
   MIN_ZOOM,
   measureCell,
   pixelToCell,
+  revealViewport,
   seatGlyph,
   type TextMeasurer,
   type Viewport,
@@ -149,6 +150,40 @@ describe("clampZoom", () => {
     expect(clampZoom(0.01)).toBe(MIN_ZOOM);
     expect(clampZoom(999)).toBe(MAX_ZOOM);
     expect(clampZoom(2)).toBe(2);
+  });
+});
+
+describe("revealViewport", () => {
+  // Cells 10 across and 20 down, in a view 200 by 100.
+  const metrics = { ...measureCell(DEFAULT_FONT, measurer(10)), cellHeight: 20 };
+  const reveal = (viewport: Viewport, x: number, y: number, width = 1, height = 1) =>
+    revealViewport(viewport, metrics, { x, y, width, height }, 200, 100);
+
+  it("leaves the view alone when the cells are in it", () => {
+    expect(reveal(VIEWPORT, 5, 1)).toBe(VIEWPORT);
+  });
+
+  it("moves only as far as it takes, a margin clear of the edge", () => {
+    // Column 30 starts at 300; with a 20px margin its right edge goes to 180.
+    expect(reveal(VIEWPORT, 30, 1)).toEqual({ zoom: 1, offsetX: -130, offsetY: 0 });
+    // Back to the left, and up, it lands the margin from the near edge.
+    const away = { zoom: 1, offsetX: -500, offsetY: -400 };
+    expect(reveal(away, 2, 1)).toEqual({ zoom: 1, offsetX: 0, offsetY: 0 });
+  });
+
+  it("measures at the zoom", () => {
+    const zoomed = { zoom: 2, offsetX: 0, offsetY: 0 };
+    // Column 12 runs from 240 to 260, with a 40px margin.
+    expect(reveal(zoomed, 12, 0).offsetX).toBe(-100);
+  });
+
+  it("leaves a block too large to fit where it is if any of it shows", () => {
+    expect(reveal(VIEWPORT, 10, 1, 40, 1)).toBe(VIEWPORT);
+  });
+
+  it("centres a block too large to fit when none of it shows", () => {
+    // 400px wide from 1000: its middle, 1200, goes to the view's, 100.
+    expect(reveal(VIEWPORT, 100, 0, 40, 1).offsetX).toBe(-1100);
   });
 });
 

@@ -44,9 +44,10 @@ import {
   commitSwatch,
   createHistory,
   type HistoryEntry,
-  type StepPlaces,
+  type LayerPatch,
   redo as redoHistory,
   redoLabel,
+  type StepPlaces,
   Transaction,
   undo as undoHistory,
   undoLabel,
@@ -162,6 +163,7 @@ import {
   TOOLS,
   type ToolId,
   typesText,
+  type ViewRequest,
   writesBrushChar,
 } from "@/state/types";
 
@@ -910,8 +912,24 @@ export class EditorStore {
     this.set({ cursor: clampPoint({ x, y }, this.state.plate) });
   }
 
+  /**
+   * Move the text cursor from the keyboard, and scroll it into view.
+   *
+   * Not `setCursor`, which a click goes through too: a click lands on a
+   * cell already in view, and one near the edge would otherwise shift the
+   * canvas under the pointer to make room for the margin.
+   */
+  moveCursorTo(x: number, y: number): void {
+    const cursor = clampPoint({ x, y }, this.state.plate);
+    this.set({ cursor, viewRequest: this.revealRequest(cursorRect(cursor)) });
+  }
+
   moveCursor(dx: number, dy: number): void {
-    this.setCursor(this.state.cursor.x + dx, this.state.cursor.y + dy);
+    this.moveCursorTo(this.state.cursor.x + dx, this.state.cursor.y + dy);
+  }
+
+  private revealRequest(rect: Rect): ViewRequest {
+    return { kind: "reveal", rect, id: this.state.viewRequest.id + 1 };
   }
 
   /** Report the cell under the pointer, for the coordinate readout. */
@@ -968,7 +986,7 @@ export class EditorStore {
 
     const end = clampPoint({ x, y }, plate);
     this.commit(tx, "Type text", { cursor: { before: start, after: end } });
-    this.set({ cursor: end });
+    this.moveCursorTo(end.x, end.y);
 
     // The brush keeps its character: typing is writing, not picking one.
     // Oldest first, so the newest ends up at the front of the recents.
@@ -995,7 +1013,7 @@ export class EditorStore {
       },
       { cursor: { before: { x, y }, after: { x: target, y } } },
     );
-    this.setCursor(target, y);
+    this.moveCursorTo(target, y);
   }
 
   deleteAtCursor(): void {
@@ -1267,12 +1285,20 @@ export class EditorStore {
     // being chosen, and ants brought back under the brush would clip the
     // next stroke to a rectangle nothing on screen explains.
     if (places.selection && keepsSelection(this.state.tool)) selection = places.selection[side];
+    const cursor = places.cursor?.[side];
+    const reveal =
+      entry?.kind === "cells" && !structural
+        ? stepRect(entry.patches, plate.width, cursor ? cursorRect(cursor) : null)
+        : null;
     this.state = {
       ...this.state,
       plate,
       selection,
       // A step typed at the cursor takes it back to where it was then.
       cursor: clampPoint(places.cursor?.[side] ?? this.state.cursor, plate),
+      // And the cells it put back are scrolled into view, so an undo has
+      // something to show for itself.
+      viewRequest: reveal ? this.revealRequest(reveal) : this.state.viewRequest,
       crop: this.nextCrop(plate),
       // The pointer has not moved, but the cell under it has changed; the
       // next move reports the real one.
@@ -2582,6 +2608,31 @@ function browserStorage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+/** The one cell the text cursor covers. */
+function cursorRect(cursor: Point): Rect {
+  return { x: cursor.x, y: cursor.y, width: 1, height: 1 };
+}
+
+/** The bounds of every cell a step changed, and of the cursor it moved. */
+function stepRect(patches: readonly LayerPatch[], width: number, cursor: Rect | null): Rect | null {
+  let left = cursor ? cursor.x : Number.POSITIVE_INFINITY;
+  let top = cursor ? cursor.y : Number.POSITIVE_INFINITY;
+  let right = cursor ? cursor.x + 1 : Number.NEGATIVE_INFINITY;
+  let bottom = cursor ? cursor.y + 1 : Number.NEGATIVE_INFINITY;
+  for (const patch of patches) {
+    for (const index of patch.indices) {
+      const x = index % width;
+      const y = Math.floor(index / width);
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  if (right <= left) return null;
+  return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
 function clampPoint(point: Point, plate: Plate): Point {

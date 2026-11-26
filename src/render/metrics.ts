@@ -411,6 +411,46 @@ export function zoomAt(viewport: Viewport, nextZoom: number, px: number, py: num
   };
 }
 
+/**
+ * The viewport moved as little as it takes to show a block of cells.
+ *
+ * Each axis is taken on its own. A block that fits is brought fully into
+ * view, a cell or two clear of the edge, so the text cursor never sits
+ * flush against it. One too large to fit is left where it is if any of it
+ * shows, and centred if none does: scrolling a fill half the size of the
+ * plate end to end to show all of it is not something that can be done.
+ * Already in view, the viewport comes back as it was, the same object.
+ */
+export function revealViewport(
+  viewport: Viewport,
+  metrics: CellMetrics,
+  rect: { x: number; y: number; width: number; height: number },
+  viewWidth: number,
+  viewHeight: number,
+): Viewport {
+  const cw = metrics.cellWidth * viewport.zoom;
+  const ch = metrics.cellHeight * viewport.zoom;
+  const offsetX = revealAxis(viewport.offsetX, rect.x * cw, rect.width * cw, viewWidth, cw * 2);
+  const offsetY = revealAxis(viewport.offsetY, rect.y * ch, rect.height * ch, viewHeight, ch);
+  if (offsetX === viewport.offsetX && offsetY === viewport.offsetY) return viewport;
+  return { ...viewport, offsetX, offsetY };
+}
+
+function revealAxis(offset: number, start: number, size: number, view: number, margin: number) {
+  const from = offset + start;
+  const to = from + size;
+  if (size > view) {
+    if (to > 0 && from < view) return offset;
+    return Math.round(offset + view / 2 - (from + to) / 2);
+  }
+  // The margin shrinks rather than push a block that only just fits off
+  // the other side.
+  const gap = Math.min(margin, (view - size) / 2);
+  if (from < gap) return Math.round(offset + gap - from);
+  if (to > view - gap) return Math.round(offset + view - gap - to);
+  return offset;
+}
+
 /** Centre a grid of the given cell size inside a viewport of pixel size. */
 export function centerViewport(
   gridWidth: number,
