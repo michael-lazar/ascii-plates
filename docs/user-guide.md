@@ -374,10 +374,11 @@ show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a
 pair of default colors loaded into it, and choosing one sets both. The
-list beside _Theme_ in the Colors panel switches theme; the _…_ button
-beside it opens the Themes window, where themes are changed, named,
-saved, imported and exported. Every other document carries its own copy
-of the colors, so deleting or changing a theme never recolors it.
+list beside _Theme_ in the Colors panel switches theme; the button with
+three dots beside it opens the Themes window, where themes are changed,
+named, saved, imported and exported. Every other document carries its
+own copy of the colors, so deleting or changing a theme never recolors
+it.
 
 **The Themes window** lists the built-in themes and your own, each with
 its colors and its default pair, and opens on the one the document uses,

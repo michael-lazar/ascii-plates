@@ -1315,9 +1315,11 @@ export const STEP_DOWN_ICON = stepMark("M0 3h8v2h-8z");
 export const STEP_UP_ICON = stepMark("M0 3h8v2h-8zM3 0h2v3h-2zM3 5h2v3h-2z");
 
 /**
- * More: three dots, two pixels square and two apart, for a button that
- * opens a menu of commands beside a list. Not the menu triangle, which
- * next to a dropdown's own arrow read as a second dropdown.
+ * More: three dots, two pixels square and two apart, for a button at the
+ * end of a list of named sets that leads to managing them: the hotkey
+ * sets' menu of commands, and the Themes window beside the theme list. Not
+ * the menu triangle, which next to a dropdown's own arrow read as a second
+ * dropdown.
  */
 export const MORE_ICON = (
   <svg

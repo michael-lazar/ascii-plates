@@ -23,7 +23,7 @@ import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { CLICK_FOCUS_ATTR } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { SWATCH_PLUS_ICON } from "@/ui/icons";
+import { MORE_ICON, SWATCH_PLUS_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 import { useRoving } from "@/ui/roving";
 import { ThemesWindow } from "@/ui/ThemesWindow";
@@ -395,13 +395,14 @@ export function ColorPanel(): React.ReactElement {
         </select>
         <button
           type="button"
+          className="manage-button"
           title="Browse, edit and import themes"
           aria-label="Themes…"
           onClick={() => {
             setBrowsing(true);
           }}
         >
-          …
+          {MORE_ICON}
         </button>
       </div>
 

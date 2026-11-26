@@ -68,6 +68,15 @@ pending, so nothing here needs reading before picking something up.
   it, https://claude.ai/artifact/XTKWDcbVeuDdTnfpNRi3He). A Colors menu
   for the theme commands was drawn there too and is waiting.
 
+  The window opens from a button at the end of the theme list with the
+  hotkey sets' three dots on it: the same mark in the same place, a
+  list of named sets and the way to manage them, square where _Themes…_
+  took about 60px from the list. The dots open a menu there and a
+  window here; turning these into a menu too, with _Themes…_ first, is
+  for when the theme commands reach the menu bar. Weighed against the
+  word, a typed ellipsis and a command inside the list in an artifact
+  (_The Themes Button_, https://claude.ai/artifact/9kVfrivfUuv1KMNcQXWVgJ).
+
   The default colors are colors of their own, never a palette slot.
   Terminal schemes keep their foreground and background apart from the
   sixteen, often equal to one of them but never tied to it, and import
