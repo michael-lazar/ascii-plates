@@ -252,6 +252,7 @@ export function ColorPanel(): React.ReactElement {
            */}
           <button
             type="button"
+            className="button-compact"
             disabled={brush.bg === COLOR_INHERIT}
             title={
               brush.bg === COLOR_INHERIT
@@ -266,6 +267,7 @@ export function ColorPanel(): React.ReactElement {
           </button>
           <button
             type="button"
+            className="button-compact"
             disabled={brush.fg === COLOR_DEFAULT && brush.bg === COLOR_INHERIT}
             title="Default on Transparent (D)"
             onClick={() => {

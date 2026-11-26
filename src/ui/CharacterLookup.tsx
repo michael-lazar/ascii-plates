@@ -416,7 +416,7 @@ function LookupWindow(): React.ReactElement {
                 <>
                   <button
                     type="button"
-                    className="lookup-small"
+                    className="button-compact"
                     aria-label="Undo stroke"
                     title="Undo the last stroke"
                     disabled={strokes.length === 0}
@@ -430,7 +430,7 @@ function LookupWindow(): React.ReactElement {
                   </button>
                   <button
                     type="button"
-                    className="lookup-small"
+                    className="button-compact"
                     aria-label="Clear drawing"
                     title="Clear the drawing (Esc)"
                     disabled={strokes.length === 0}

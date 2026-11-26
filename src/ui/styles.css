@@ -814,6 +814,19 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
+/* A small button for a tight spot, in the small type. */
+.button-compact {
+  height: var(--control-compact);
+  min-height: 0;
+  padding: 0 6px;
+  font-size: var(--ui-size-small);
+}
+
+.button-compact:active:not(:disabled),
+.button-compact[data-key-pressed]:not(:disabled) {
+  padding: 1px 5px 0 7px;
+}
+
 .tool-button {
   display: flex;
   align-items: center;
@@ -2006,16 +2019,6 @@ legend {
 .color-current-actions {
   width: 50px;
   flex: none;
-}
-
-.color-current-actions button {
-  min-height: var(--control-compact);
-  padding: 1px 6px;
-  font-size: var(--ui-size-small);
-}
-
-.color-current-actions button:active:not(:disabled) {
-  padding: 2px 5px 0 7px;
 }
 
 /* --- tabs -------------------------------------------------------------- */
@@ -3229,14 +3232,6 @@ button:disabled .hotkey-key {
 .themes-copy {
   position: absolute;
   top: 6px;
-  height: var(--control-compact);
-  min-height: 0;
-  padding: 0 6px;
-  font-size: var(--ui-size-small);
-}
-
-.themes-copy:active:not(:disabled) {
-  padding: 1px 5px 0 7px;
 }
 
 .themes-json {
@@ -3541,11 +3536,6 @@ button:disabled .hotkey-key {
 
 .lookup-wide {
   margin-right: auto;
-}
-
-.lookup-small {
-  min-height: 19px;
-  padding: 0 6px;
 }
 
 /*

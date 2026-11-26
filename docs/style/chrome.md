@@ -72,6 +72,10 @@ is seen. It says which key with `data-shortcut` (see `src/ui/keyPress.ts`),
 and only takes a key that always means it: the press is shown before
 the key is handled, whatever the handler then does.
 
+A button for a tight spot is `.button-compact`: `--control-compact` tall,
+in `--ui-size-small`. The Colors panel's Swap and Reset, the Themes
+window's Copy and Character Lookup's Undo and Clear are drawn with it.
+
 The buttons at the end of a title bar are flat at rest, ruled off from the
 grip by an upright etched groove, and from each other by another, and take a thin sunken bevel while
 pressed, drawn as shadows so they keep their size. A button that opens a

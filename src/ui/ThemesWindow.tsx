@@ -918,7 +918,7 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
       </pre>
       <button
         type="button"
-        className="themes-copy"
+        className="button-compact themes-copy"
         style={{ right: 6 + scrollbar }}
         title="Copy the JSON to the clipboard"
         onClick={() => {
