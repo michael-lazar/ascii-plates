@@ -186,54 +186,54 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
   ],
   /**
-   * A rectangle as it lands on the plate: a ring of character cells on a
-   * five-by-four grid, each a 2x3 block with a hard black shadow down and
-   * to the right. The shadow is the keyline -- on the light side the
-   * block's own edge holds against the grey. Kept apart from the marquee
-   * on mass and hue: solid blue blocks against one-pixel black dashes.
+   * A solid rectangle: keyline, one flat blue, and the shadow tone along
+   * its bottom and right. It was a ring of cells, which was the shape as
+   * it lands on the plate and also a broken outline, as the marquee is.
+   * Kept apart from the marquee on mass: a block of colour against dashes
+   * on nothing. Against the Bg cell part, which is also a keylined blue
+   * square: that one has a hash in it, and lives on the options bar.
    */
   box: [
-    "bb.bb.bb.bb.bb..",
-    "bBKbBKbBKbBKbBK.",
-    "BBKBBKBBKBBKBBK.",
-    ".KK.KK.KK.KK.KK.",
-    "bb..........bb..",
-    "bBK.........bBK.",
-    "BBK.........BBK.",
-    ".KK..........KK.",
-    "bb..........bb..",
-    "bBK.........bBK.",
-    "BBK.........BBK.",
-    ".KK..........KK.",
-    "bb.bb.bb.bb.bb..",
-    "bBKbBKbBKbBKbBK.",
-    "BBKBBKBBKBBKBBK.",
-    ".KK.KK.KK.KK.KK.",
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KbbbbbbbbbBK..",
+    "..KBBBBBBBBBBK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
   ],
   /**
-   * The same ring with its four corner cells left out, in green: the
-   * difference between the two tools, at exactly the resolution it
-   * happens. Box and ellipse are a deliberate pair, told apart by the
-   * corners and the hue. Kept apart from the lasso as the box is from
-   * the marquee, and by having no tail.
+   * The same figure with its corners rounded off, in green. Box and
+   * ellipse are a deliberate pair, told apart by the corners and the hue.
+   * Kept apart from the lasso as the box is from the marquee, and by
+   * having no tail.
    */
   ellipse: [
-    "...ee.ee.ee.....",
-    "...eEKeEKeEK....",
-    "...EEKEEKEEK....",
-    "....KK.KK.KK....",
-    "ee..........ee..",
-    "eEK.........eEK.",
-    "EEK.........EEK.",
-    ".KK..........KK.",
-    "ee..........ee..",
-    "eEK.........eEK.",
-    "EEK.........EEK.",
-    ".KK..........KK.",
-    "...ee.ee.ee.....",
-    "...eEKeEKeEK....",
-    "...EEKEEKEEK....",
-    "....KK.KK.KK....",
+    "................",
+    "................",
+    ".....KKKKKK.....",
+    "....KeeeeeEK....",
+    "...KeeeeeeeEK...",
+    "..KeeeeeeeeeEK..",
+    "..KeeeeeeeeeEK..",
+    "..KeeeeeeeeeEK..",
+    "..KeeeeeeeeeEK..",
+    "..KeeeeeeeeeEK..",
+    "..KEeeeeeeeEEK..",
+    "...KEeeeeeEEK...",
+    "....KEEEEEEK....",
+    ".....KKKKKK.....",
+    "................",
+    "................",
   ],
   /**
    * A paint can in profile, tipped, pouring off the bottom of the frame.

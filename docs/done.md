@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Box and Ellipse are solid figures.** They were rings of cells, broken
+  into pieces as the marching ants on Select and Lasso are, and the two
+  pairs were mixed up in use. Each is now a keylined figure in one flat
+  tone, the shadow tone along its bottom and right. Picked over three
+  rounds in an artifact (_Box and Ellipse Icons_,
+  https://claude.ai/artifact/MmkEutwP8PqRLUiz9jZtot): eight mixed ideas,
+  then eight outlines and eight solids in the same treatments. The
+  outlines were still hollow squares the size of the marquee. The ring
+  of cells is kept in `icons.alternates.ts`.
 - **Three parked issues dropped.** Importing terminal themes in other
   formats (iTerm2, Alacritty, kitty, Ghostty, Xresources), importing
   Lospec `.hex` and GIMP `.gpl` palettes into Swatches, and a flipped

@@ -12,7 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- change the box and ellipse tool icons again.
 - A Fonts window in the spirit of the Themes window (see https://claude.ai/artifact/1mPReNtY4KWxfZXGHuziVy): the installed monospaced fonts in a list, and the selected one as a sample on the grid, its coverage by category, and the document drawn in it. The fonts stay the system's: a line of help and a button that opens Font Book, with no saving or loading of font files. A Faces line lists the faces the font really has, with Bold and Italic toggles for the preview, and it zooms to 100%, 200% and 400%. A list row is the name over a strip of text, and both the strip and the Sample tab are mixed: a little of each kind of character. Still to settle: which mix for each, from the variations in the artifact.
 
 ## Parked Issues

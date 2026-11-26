@@ -216,8 +216,8 @@ are told apart by shape, a radial cross against a square.
 Reference borrows three hues at once -- a blue sky, a yellow sun and a
 green hill -- because it is a picture, and a picture in one colour is not
 one. It is not mistaken for Box or Ellipse, which spend blue and green
-on rings of cells: it is the only icon that is a solid sheet of colour
-from edge to edge. Its switch at the foot of the column is the same
+on one flat figure each: it is the only icon with a picture in it, and
+the only sheet of colour that runs from edge to edge. Its switch at the foot of the column is the same
 drawing in greys, so the tool and the thing it moves read as one.
 
 ### The silhouette budget
@@ -227,7 +227,7 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Letterform            | Type                                   |
 | Diagonal implement    | Brush                                  |
 | Thin diagonal rule    | Line                                   |
-| Ring of cells         | Box, Ellipse                           |
+| Solid figure          | Box, Ellipse                           |
 | Cylinder, tipped      | Fill                                   |
 | Tilted block          | Erase                                  |
 | Upright, bottom-heavy | Stamp                                  |
@@ -247,8 +247,8 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Type      | Bold `A` on a baseline     | black               | Everything — it is the only letterform                              |
 | Brush     | Wood, ferrule, loaded tip  | wood, red           | Line, on thickness and temperature                                  |
 | Line      | Rule between two handles   | yellow              | Brush, on thickness; it is the sparsest thing in the row            |
-| Box       | A ring of shadowed cells   | blue                | Select, on mass — solid blocks against one-pixel dashes             |
-| Ellipse   | The same ring, corners out | green               | Box, on its corners and hue; Lasso, on weight                       |
+| Box       | A solid rectangle          | blue                | Select, on mass — a block of colour against one-pixel dashes        |
+| Ellipse   | The same, corners rounded  | green               | Box, on its corners and hue; Lasso, on mass                         |
 | Fill      | Paint can, tipped, pouring | violet              | Stamp, on hue and on lying at an angle rather than upright          |
 | Erase     | Tilted block, crumbs       | pink                | Everything — the only pink, and the only tilted block               |
 | Stamp     | Upright stamp on a surface | teal                | Dropper, on where the weight sits                                   |
@@ -309,7 +309,8 @@ from one another on mass, a bare glyph against an outlined box against a
 solid one against a half-and-half one, so the four hold up in greyscale
 and not only by their blue. They are not mistaken for
 Box, which also spends blue: they live on the options bar, never in the
-tool column, and Box is a ring of cells with nothing inside it.
+tool column, and Box is a plain block with no hash in it and the shadow
+tone along two sides.
 
 The glyph is a hash because the letterform is spent on Type and the attribute
 switches, and a hash is as much the stuff of ASCII art as any letter.
@@ -401,12 +402,21 @@ was turned down as matching neither the app nor the two pages beside it.
 Nearest-neighbour analysis is most of the real work, and these four are
 where it was spent:
 
-- **Box and select** are both rectangles, and both broken into pieces.
-  Resolved on mass and hue: solid blue blocks with black shadows against
-  the thinnest possible black dashes on nothing.
-- **Ellipse and lasso** are both closed loops. Resolved on weight, hue
-  and the tail: green blocks against a thin dashed loop with a rope
-  hanging off it.
+- **Box and select** are both rectangles. Resolved on mass and hue: a
+  solid blue block against the thinnest possible black dashes on
+  nothing.
+- **Ellipse and lasso** are both closed loops. Resolved on mass, hue
+  and the tail: a solid green disc against a thin dashed loop with a
+  rope hanging off it.
+
+Box and Ellipse were a ring of cells for a while, the shape as it lands
+on the plate, and before that a keylined frame and ring. The ring of
+cells was broken into pieces, as the marching ants are, and the two
+pairs were mixed up in use. Outlines and solids were drawn eight ways
+each (_Box and Ellipse Icons_): an unbroken outline, however heavy, was
+still a hollow square the size of the marquee, and a solid is not. The
+keylined solid with the shadow tone was picked over the flat and the
+shadowed ones for following the rules the rest of the set follows.
 - **Stamp and dropper** are both upright and bilaterally symmetrical.
   Resolved on where the weight sits: the stamp is bottom-heavy,
   flat-based and seated on a surface line; the dropper is top-heavy and
@@ -477,7 +487,8 @@ not chosen: the word-processor cell parts, the caret-and-arch curves, and
 the corner drawings for the Curve choice, Gentle among them, from before
 splines were straight only, the curved Spline tool icon, and the Fill
 reaches: the box that shipped and was dropped, with cast shadows, and
-as a split sheet, and the shape styles' empty and filled boxes. Nothing
+as a split sheet, and the shape styles' empty and filled boxes, and the
+ring of cells that Box and Ellipse were. Nothing
 imports it either; the grids are in the same format, and `pixelIcon`
 renders any of them.
 

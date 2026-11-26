@@ -426,3 +426,49 @@ export const HASHED_SPLIT_ATTR_PIXELS: Pixels = [
   "..KKKKKKKKKKKK..",
   "................",
 ];
+
+/**
+ * Box and Ellipse as a ring of character cells, each a 2x3 block with a
+ * hard black shadow: the shape as it lands on the plate, the ellipse with
+ * its four corner cells left out. Shipped, and dropped for the solid
+ * figures: a ring broken into pieces sat too close to the marching ants
+ * on Select and Lasso.
+ */
+export const CELL_RING_SHAPE_PIXELS: Record<"box" | "ellipse", Pixels> = {
+  box: [
+    "bb.bb.bb.bb.bb..",
+    "bBKbBKbBKbBKbBK.",
+    "BBKBBKBBKBBKBBK.",
+    ".KK.KK.KK.KK.KK.",
+    "bb..........bb..",
+    "bBK.........bBK.",
+    "BBK.........BBK.",
+    ".KK..........KK.",
+    "bb..........bb..",
+    "bBK.........bBK.",
+    "BBK.........BBK.",
+    ".KK..........KK.",
+    "bb.bb.bb.bb.bb..",
+    "bBKbBKbBKbBKbBK.",
+    "BBKBBKBBKBBKBBK.",
+    ".KK.KK.KK.KK.KK.",
+  ],
+  ellipse: [
+    "...ee.ee.ee.....",
+    "...eEKeEKeEK....",
+    "...EEKEEKEEK....",
+    "....KK.KK.KK....",
+    "ee..........ee..",
+    "eEK.........eEK.",
+    "EEK.........EEK.",
+    ".KK..........KK.",
+    "ee..........ee..",
+    "eEK.........eEK.",
+    "EEK.........EEK.",
+    ".KK..........KK.",
+    "...ee.ee.ee.....",
+    "...eEKeEKeEK....",
+    "...EEKEEKEEK....",
+    "....KK.KK.KK....",
+  ],
+};
