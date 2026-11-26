@@ -47,6 +47,10 @@ export interface MenuState {
   showPreview: boolean;
   showLookup: boolean;
   backgroundVisible: boolean;
+  /** The active layer's eye, and its mask's switch when it has a mask. */
+  layerVisible: boolean;
+  layerHasMask: boolean;
+  maskEnabled: boolean;
   frameEnabled: boolean;
   frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
@@ -59,7 +63,29 @@ export interface MenuState {
   /** The steps Undo and Redo would take, by their labels; null for none. */
   undoLabel: string | null;
   redoLabel: string | null;
+  /**
+   * The themes Colors > Theme lists, as the Colors panel's list does:
+   * the built-in ones, then the saved ones, each labelled as the panel
+   * labels it, so the one in use carries its asterisk.
+   */
+  builtInThemes: MenuTheme[];
+  savedThemes: MenuTheme[];
+  /** The theme the document names, when this machine has no such theme. */
+  missingTheme: MenuTheme | null;
+  themeId: string;
 }
+
+export interface MenuTheme {
+  id: string;
+  label: string;
+}
+
+/**
+ * Colors > Theme sends this and the theme's id, as `theme:ink`. The
+ * saved themes come and go, so their commands cannot be listed ahead of
+ * time as the zoom levels' are.
+ */
+export const THEME_COMMAND = "theme:";
 
 export const DEFAULT_MENU_STATE: MenuState = {
   showGrid: false,
@@ -71,6 +97,9 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showPreview: false,
   showLookup: false,
   backgroundVisible: true,
+  layerVisible: true,
+  layerHasMask: false,
+  maskEnabled: true,
   frameEnabled: true,
   frameMasked: false,
   pasteMode: "transparent",
@@ -80,6 +109,10 @@ export const DEFAULT_MENU_STATE: MenuState = {
   hasReference: false,
   undoLabel: null,
   redoLabel: null,
+  builtInThemes: [],
+  savedThemes: [],
+  missingTheme: null,
+  themeId: "ink",
 };
 
 export interface MenuContext {
@@ -245,6 +278,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "New Layer", accelerator: "CmdOrCtrl+Shift+N", command: "newLayer" },
       { label: "Duplicate Layer", accelerator: "CmdOrCtrl+J", command: "duplicateLayer" },
       { label: "Delete Layer", command: "deleteLayer" },
+      // A dialog rather than the panel's field, which a folded panel does
+      // not have. Without F2: the function keys are the character hotkeys,
+      // and F2 renames only from the layer's name in the panel.
+      { label: "Rename Layer…", command: "renameLayer" },
       separator,
       { label: "Move Layer Up", accelerator: "CmdOrCtrl+]", command: "moveLayerUp" },
       { label: "Move Layer Down", accelerator: "CmdOrCtrl+[", command: "moveLayerDown" },
@@ -258,12 +295,43 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           separator,
           { label: "Invert Mask", command: "invertMask" },
           { label: "Clear Mask", command: "clearMask" },
+          separator,
+          // The mask button on the layer's row.
+          {
+            ...checkbox("Use Mask", state.layerHasMask && state.maskEnabled, "toggleLayerMask"),
+            enabled: state.layerHasMask,
+          },
         ],
       },
       separator,
-      // The Background's eye, which is also the transparency view: with it off
-      // the art stands on a checker.
+      // The active layer's eye, then the Background's, which is also the
+      // transparency view: with it off the art stands on a checker.
+      checkbox("Show Layer", state.layerVisible, "toggleLayerVisible"),
       checkbox("Show Background", state.backgroundVisible, "toggleBackground"),
+    ],
+  };
+
+  /*
+   * Named for the panel it pairs with, and only what can be done without
+   * looking at it: choosing a theme and opening the window. Saving,
+   * importing and exporting a theme are done in the Themes window, on
+   * the theme in view, and the brush colours' Swap and Default are done
+   * in the panel, where they are seen to change.
+   */
+  const themeItem = (theme: MenuTheme) =>
+    radio(theme.label, theme.id === state.themeId, `${THEME_COMMAND}${theme.id}`);
+  const colors: MenuNode = {
+    label: "Colors",
+    submenu: [
+      {
+        label: "Theme",
+        submenu: [
+          ...(state.missingTheme ? [themeItem(state.missingTheme), separator] : []),
+          ...state.builtInThemes.map(themeItem),
+          ...(state.savedThemes.length > 0 ? [separator, ...state.savedThemes.map(themeItem)] : []),
+        ],
+      },
+      { label: "Themes…", command: "showThemes" },
     ],
   };
 
@@ -330,6 +398,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     edit,
     document,
     layer,
+    colors,
     view,
     { label: "Window", role: "windowMenu" },
     {

@@ -18,8 +18,10 @@ import type { MenuActions } from "@/ui/MenuBar";
 import {
   AUTOSAVE_IDLE_MS,
   AUTOSAVE_MAX_MS,
+  chooseTheme,
   commandMap,
   isDesktop,
+  menuStateOf,
   useAutosave,
   useKeptReference,
   useMenuState,
@@ -42,6 +44,7 @@ function stubCommands(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
+    renameLayer: vi.fn(),
     showSettings: vi.fn(),
     showAbout: vi.fn(),
   };
@@ -236,6 +239,33 @@ describe("commandMap", () => {
       expect(layer().mask).toBeNull();
     });
 
+    it("shows and hides the active layer", () => {
+      const { activeLayerId } = store.getState().plate;
+      const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
+      run("toggleLayerVisible");
+      expect(layer().visible).toBe(false);
+      run("toggleLayerVisible");
+      expect(layer().visible).toBe(true);
+    });
+
+    it("switches the active layer's mask, and only once it has one", () => {
+      const { width, height, activeLayerId } = store.getState().plate;
+      const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
+      run("toggleLayerMask");
+      expect(layer().mask).toBeNull();
+
+      store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 2 }, width, height));
+      run("maskFromSelection");
+      run("toggleLayerMask");
+      expect(layer().maskEnabled).toBe(false);
+      run("toggleLayerMask");
+      expect(layer().maskEnabled).toBe(true);
+    });
+
+    it("asks for the layer's new name", () => {
+      expect(run("renameLayer").renameLayer).toHaveBeenCalled();
+    });
+
     it("shows and hides the Background", () => {
       run("toggleBackground");
       expect(store.getState().plate.backgroundVisible).toBe(false);
@@ -296,6 +326,28 @@ describe("commandMap", () => {
 
   it("forwards the help command", () => {
     expect(run("showAbout").showAbout).toHaveBeenCalledOnce();
+  });
+});
+
+describe("colors", () => {
+  it("opens the Themes window", () => {
+    run("showThemes");
+    expect(store.getState().themesOpen).toBe(true);
+  });
+
+  it("puts the chosen theme in the document", () => {
+    chooseTheme(store, "vga");
+    expect(store.getState().plate.themeId).toBe("vga");
+  });
+
+  it("tells the menu the themes, labelled as the panel labels them", () => {
+    store.setTheme("vga");
+    store.setPaletteColor(1, "#123456");
+    const state = menuStateOf(store);
+    expect(state.themeId).toBe("vga");
+    expect(state.builtInThemes.find((t) => t.id === "vga")!.label).toBe("VGA*");
+    expect(state.builtInThemes.find((t) => t.id === "ink")!.label).toBe("Ink");
+    expect(state.missingTheme).toBeNull();
   });
 });
 

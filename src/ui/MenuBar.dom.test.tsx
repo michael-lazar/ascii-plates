@@ -21,6 +21,7 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
+    renameLayer: vi.fn(),
     showSettings: vi.fn(),
     showAbout: vi.fn(),
   };
@@ -33,7 +34,7 @@ function setup() {
   return { actions, ...result };
 }
 
-const MENUS = ["File", "Edit", "Document", "Layer", "View", "Help"];
+const MENUS = ["File", "Edit", "Document", "Layer", "Colors", "View", "Help"];
 
 /**
  * A menu item by its label alone.
@@ -314,6 +315,47 @@ describe("MenuBar", () => {
     await user.click(screen.getByRole("button", { name: "Layer" }));
     await user.click(item("Clear Mask"));
     expect(layer().mask).toBeNull();
+  });
+
+  it("renames, shows and hides the active layer from the Layer menu", async () => {
+    const { user, store, actions } = setup();
+    const { activeLayerId } = store.getState().plate;
+    const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await user.click(item("Rename Layer…"));
+    expect(actions.renameLayer).toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Show Layer")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Show Layer"));
+    expect(layer().visible).toBe(false);
+  });
+
+  it("switches the active layer's mask from the Layer menu", async () => {
+    const { user, store } = setup();
+    const { width, height, activeLayerId } = store.getState().plate;
+    const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Use Mask")).toBeDisabled();
+    await user.keyboard("{Escape}");
+
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 2 }, width, height));
+    store.maskFromSelection(activeLayerId);
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Use Mask")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Use Mask"));
+    expect(layer().maskEnabled).toBe(false);
+  });
+
+  it("opens the Themes window from the Colors menu", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Colors" }));
+    await user.click(item("Themes…"));
+
+    expect(store.getState().themesOpen).toBe(true);
   });
 
   it("shows and hides the Background from the Layer menu", async () => {

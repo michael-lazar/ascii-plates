@@ -8,13 +8,10 @@ import {
   isBuiltInHotkeySet,
   isHotkeySetModified,
 } from "@/core/hotkeys";
-import {
-  DeleteHotkeySetDialog,
-  HotkeySetNameDialog,
-  ResetHotkeySetDialog,
-} from "@/ui/HotkeySetDialogs";
+import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ManageMenu } from "@/ui/ManageMenu";
+import { NameDialog } from "@/ui/NameDialog";
 
 /** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
 const BANK_SIZE = 4;
@@ -147,7 +144,7 @@ export function HotkeyBar(): React.ReactElement {
       </div>
 
       {asking === "rename" ? (
-        <HotkeySetNameDialog
+        <NameDialog
           title="Rename Hotkey Set"
           action="Rename"
           initialName={active.name}
@@ -156,7 +153,7 @@ export function HotkeyBar(): React.ReactElement {
         />
       ) : null}
       {asking === "new" ? (
-        <HotkeySetNameDialog
+        <NameDialog
           title="New Hotkey Set"
           action="Create"
           initialName={store.nextHotkeySetName()}
@@ -166,7 +163,7 @@ export function HotkeyBar(): React.ReactElement {
         />
       ) : null}
       {asking === "duplicate" ? (
-        <HotkeySetNameDialog
+        <NameDialog
           title="Duplicate Hotkey Set"
           action="Duplicate"
           initialName={`${active.name} copy`}

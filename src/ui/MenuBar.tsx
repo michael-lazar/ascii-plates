@@ -22,6 +22,8 @@ export interface MenuActions {
   cut: () => void;
   paste: () => void;
   showCanvasSize: () => void;
+  /** Rename Layer…, which asks for the active layer's new name. */
+  renameLayer: () => void;
   showSettings: () => void;
   showAbout: () => void;
 }
@@ -390,6 +392,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.removeLayer(plate.activeLayerId);
           },
         },
+        { label: "Rename Layer…", run: actions.renameLayer },
         { separator: true, label: "" },
         {
           label: "Move Layer Up",
@@ -444,13 +447,45 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             store.clearLayerMask(plate.activeLayerId);
           },
         },
+        // The mask button on the layer's row.
+        {
+          label: "Use Mask",
+          checked: Boolean(active?.mask) && Boolean(active?.maskEnabled),
+          disabled: !active?.mask,
+          run: () => {
+            if (active?.mask) store.setLayerMaskEnabled(active.id, !active.maskEnabled);
+          },
+        },
         { separator: true, label: "" },
+        {
+          // The active layer's eye.
+          label: "Show Layer",
+          checked: active?.visible ?? true,
+          run: () => {
+            if (active) store.setLayerVisible(active.id, !active.visible);
+          },
+        },
         {
           // The Background's eye, which is also the transparency view.
           label: "Show Background",
           checked: plate.backgroundVisible,
           run: () => {
             store.setBackgroundVisible(!plate.backgroundVisible);
+          },
+        },
+      ],
+    },
+    {
+      // Named for the panel it pairs with. The native menu also has a
+      // Theme submenu, to choose one; this bar has no submenus, and the
+      // themes are too many to list in the menu itself, so the window
+      // does the choosing here.
+      name: "Colors",
+      items: [
+        {
+          label: "Themes…",
+          run: () => {
+            store.showThemes();
           },
         },
       ],

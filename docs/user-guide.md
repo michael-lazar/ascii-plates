@@ -305,8 +305,10 @@ duplicates it, `Cmd+[` and `Cmd+]` move it down and up, and `Cmd+E`
 merges it down. Click a layer's name, or press Enter on it, to make it
 the active layer; `Alt+[` and `Alt+]` step to the layer below and above.
 Double-click the name, or press F2 or Enter on the active one, to rename
-it. Click a layer's row and press Delete (or Backspace) to delete it;
-with the canvas in focus, Delete clears cells as usual.
+it. _Rename Layer…_ in the Layer menu renames the active layer with the
+panel folded, and _Show Layer_ and _Use Mask_ there are its eye and its
+mask switch. Click a layer's row and press Delete (or Backspace) to
+delete it; with the canvas in focus, Delete clears cells as usual.
 
 **Masks** hide part of a layer without erasing anything: make a selection,
 then _From selection_ in the Layers panel. The mask takes the
@@ -375,9 +377,10 @@ show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a
 pair of default colors loaded into it, and choosing one sets both. The
-list beside _Theme_ in the Colors panel switches theme; the button with
-three dots beside it opens the Themes window, where themes are changed,
-named, saved, imported and exported. Every other document carries its
+list beside _Theme_ in the Colors panel switches theme, as does _Theme_
+in the Colors menu on the desktop; the button with three dots beside the
+list, or _Themes…_ in the Colors menu, opens the Themes window, where
+themes are changed, named, saved, imported and exported. Every other document carries its
 own copy of the colors, so deleting or changing a theme never recolors
 it.
 

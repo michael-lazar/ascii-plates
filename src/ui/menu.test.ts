@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { EditorStore } from "@/state/store";
 import type { MenuActions } from "@/ui/MenuBar";
 import { commandMap } from "@/ui/useDesktopMenu";
-import { DEFAULT_MENU_STATE, type MenuNode, menuCommands, menuTemplate } from "../../electron/menu";
+import {
+  DEFAULT_MENU_STATE,
+  type MenuNode,
+  menuCommands,
+  menuTemplate,
+  THEME_COMMAND,
+} from "../../electron/menu";
 
 function stubActions(): MenuActions {
   return {
@@ -19,6 +25,7 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
+    renameLayer: vi.fn(),
     showSettings: vi.fn(),
     showAbout: vi.fn(),
   };
@@ -236,6 +243,73 @@ describe("menu state", () => {
     const labels = menuTemplate(ctx).map((m) => m.label);
     expect(labels).toContain("Document");
     expect(labels).not.toContain("Plate");
+  });
+
+  it("puts a Colors menu between Layer and View, with only Theme and Themes…", () => {
+    const template = menuTemplate(ctx);
+    const labels = template.map((m) => m.label);
+    expect(labels.indexOf("Colors")).toBe(labels.indexOf("Layer") + 1);
+    expect(labels.indexOf("View")).toBe(labels.indexOf("Colors") + 1);
+    const colors = template.find((m) => m.label === "Colors")!;
+    expect(colors.submenu!.map((item) => item.label)).toEqual(["Theme", "Themes…"]);
+    expect(find(template, "Themes…")).toMatchObject({ command: "showThemes" });
+  });
+
+  it("lists the themes as radios, built-in then saved, with the one in use chosen", () => {
+    const template = menuTemplate({
+      ...ctx,
+      state: {
+        ...DEFAULT_MENU_STATE,
+        builtInThemes: [
+          { id: "ink", label: "Ink" },
+          { id: "vga", label: "VGA*" },
+        ],
+        savedThemes: [{ id: "user:dusk", label: "Dusk" }],
+        themeId: "vga",
+      },
+    });
+    const items = find(template, "Theme")!.submenu!;
+    expect(items.map((item) => item.label ?? item.type)).toEqual([
+      "Ink",
+      "VGA*",
+      "separator",
+      "Dusk",
+    ]);
+    expect(items[1]).toMatchObject({
+      type: "radio",
+      checked: true,
+      command: `${THEME_COMMAND}vga`,
+    });
+    expect(items[0]).toMatchObject({ checked: false });
+  });
+
+  it("puts a theme this machine lacks at the top of the list, chosen", () => {
+    const template = menuTemplate({
+      ...ctx,
+      state: {
+        ...DEFAULT_MENU_STATE,
+        builtInThemes: [{ id: "ink", label: "Ink" }],
+        missingTheme: { id: "user:gone", label: "Gone (not saved)" },
+        themeId: "user:gone",
+      },
+    });
+    const items = find(template, "Theme")!.submenu!;
+    expect(items[0]).toMatchObject({ label: "Gone (not saved)", checked: true });
+    expect(items[1]!.type).toBe("separator");
+  });
+
+  it("offers the active layer's rename, eye and mask switch under Layer", () => {
+    const masked = menuTemplate({
+      ...ctx,
+      state: { ...DEFAULT_MENU_STATE, layerVisible: false, layerHasMask: true, maskEnabled: true },
+    });
+    expect(find(masked, "Rename Layer…")).toMatchObject({ command: "renameLayer" });
+    expect(find(masked, "Rename Layer…")!.accelerator).toBeUndefined();
+    expect(find(masked, "Show Layer")).toMatchObject({ type: "checkbox", checked: false });
+    expect(find(masked, "Use Mask")).toMatchObject({ type: "checkbox", checked: true });
+
+    const bare = menuTemplate(ctx);
+    expect(find(bare, "Use Mask")).toMatchObject({ checked: false, enabled: false });
   });
 
   it("draws the view switches as checkboxes that say what is on", () => {

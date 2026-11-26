@@ -6,6 +6,26 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Themes and the active layer in the menu bar.** A Colors menu, between
+  Layer and View and named for the panel it pairs with as Document and
+  Layer are, has _Theme_, a submenu of radios listed as the panel's list
+  is, and _Themes…_. Only those two: a command reaches the menu bar when
+  it makes sense without the panel or window in view, and saving,
+  resetting, importing and exporting a theme are done in the Themes
+  window on the theme in front of you, as Swap and Default on
+  Transparent are done in the panel where the brush colors are seen to
+  change. The browser's menu bar has no submenus, so its Colors menu has
+  _Themes…_ alone. The saved themes come and go, so a theme is chosen
+  with `theme:` and its id rather than a command listed ahead of time,
+  and not while a dialog is open, as Undo is not. The Themes window's
+  open state moved from the Colors panel into the store, so the menu can
+  open it and folding the panel no longer closes it. The Layer menu
+  gained _Rename Layer…_, which asks in a dialog since a folded panel has
+  no field to rename in, and shows no F2, the function keys being the
+  character hotkeys; _Show Layer_, the active layer's eye; and _Use
+  Mask_ at the foot of the Mask submenu. The hotkey sets stay on their
+  bar, which is always on screen. Weighed in an artifact (_Menu Bar
+  Reach_, https://claude.ai/artifact/As4FjdgFMqw6VTT2etyVZd).
 - **A second sweep over the chrome.** The windows added since the style
   guide was written (Settings, Character Lookup, the Cut dialog, the
   manage menus, the Themes window) were checked against it and against

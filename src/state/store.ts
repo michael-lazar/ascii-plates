@@ -240,6 +240,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
+    themesOpen: false,
     defaultFont,
     monospaceFamily: monospace,
     prefs,
@@ -726,6 +727,15 @@ export class EditorStore {
   chooseBrushChar(char: string): void {
     this.setBrushChar(char);
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
+  }
+
+  /** Open the Themes window, from the Colors panel or the menu bar. */
+  showThemes(): void {
+    this.set({ themesOpen: true });
+  }
+
+  closeThemes(): void {
+    this.set({ themesOpen: false });
   }
 
   /** Ask the character picker to show a character where it lives. */

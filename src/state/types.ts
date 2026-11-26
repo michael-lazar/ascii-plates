@@ -725,6 +725,12 @@ export interface EditorState {
    */
   pickerRequest: PickerRequest;
   /**
+   * Whether the Themes window is open. Held here rather than by the Colors
+   * panel, so the menu bar can open it too and folding the panel does not
+   * close it.
+   */
+  themesOpen: boolean;
+  /**
    * The font a new plate starts in: the one in Settings, with a generic
    * family put under the real name of the face it draws in once the
    * machine has said.

@@ -62,6 +62,29 @@ describe("App", () => {
     expect(store.getState().selection).not.toBeNull();
   });
 
+  it("renames the active layer from Layer > Rename Layer…", async () => {
+    const { store, user } = renderUI(<App />);
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await user.click(screen.getByRole("menuitem", { name: "Rename Layer…" }));
+    const dialog = screen.getByRole("dialog", { name: "Rename Layer" });
+    await user.keyboard("Sky{Enter}");
+
+    expect(dialog).not.toBeInTheDocument();
+    expect(store.getState().plate.layers[0]!.name).toBe("Sky");
+  });
+
+  it("opens the Themes window from the Colors menu", async () => {
+    const { user } = renderUI(<App />);
+
+    // The menu bar's, not the Colors panel's title, which has the same name.
+    const bar = within(document.querySelector(".menubar") as HTMLElement);
+    await user.click(bar.getByRole("button", { name: "Colors" }));
+    await user.click(screen.getByRole("menuitem", { name: "Themes…" }));
+
+    expect(screen.getByRole("dialog", { name: "Themes" })).toBeInTheDocument();
+  });
+
   it("puts the hotkey bar and the status bar below the workspace", () => {
     renderUI(<App />);
     const app = document.querySelector(".app") as HTMLElement;

@@ -585,11 +585,12 @@ describe("ColorPanel theme", () => {
   });
 
   it("opens the Themes window from Themes…", async () => {
-    const { user } = renderUI(<ColorPanel />);
+    const { store, user } = renderUI(<ColorPanel />);
 
     await user.click(button("Themes…"));
 
-    expect(screen.getByRole("dialog", { name: "Themes" })).toBeInTheDocument();
+    // The app draws the window, so the menu bar can open it too.
+    expect(store.getState().themesOpen).toBe(true);
     expect(screen.queryByRole("button", { name: "Manage themes" })).toBeNull();
   });
 

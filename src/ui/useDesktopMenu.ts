@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { serializePlateInSteps } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
+import { THEMES, themeLabel, themeStatus } from "@/core/themes";
 import type { EditorStore } from "@/state/store";
 import { typesText } from "@/state/types";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
@@ -19,7 +20,7 @@ import { dialogOpen, focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { openHostFile, restoreRecovered } from "@/ui/files";
 import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
-import { type MenuState, ZOOM_LEVELS } from "../../electron/menu";
+import { type MenuState, type MenuTheme, THEME_COMMAND, ZOOM_LEVELS } from "../../electron/menu";
 
 /** True when the desktop bridge is present. */
 export function isDesktop(): boolean {
@@ -59,6 +60,17 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  */
 export function menuStateOf(store: EditorStore): MenuState {
   const { prefs, plate, filePath, dirty } = store.getState();
+  const active = plate.layers.find((layer) => layer.id === plate.activeLayerId);
+  // Labelled as the Colors panel's list labels them: the one in use with
+  // its asterisk, and a theme this machine lacks on its own at the top.
+  const { themeId, palette, defaultColors } = plate;
+  const label = (id: string, name: string) =>
+    id === themeId ? themeLabel(id, palette, defaultColors, prefs.themes) : name;
+  const entry = (theme: { id: string; name: string }): MenuTheme => ({
+    id: theme.id,
+    label: label(theme.id, theme.name),
+  });
+  const missing = themeStatus(themeId, palette, defaultColors, prefs.themes) === "unsaved";
   return {
     showGrid: prefs.showGrid,
     showGuides: prefs.showGuides,
@@ -69,6 +81,9 @@ export function menuStateOf(store: EditorStore): MenuState {
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
     backgroundVisible: plate.backgroundVisible,
+    layerVisible: active?.visible ?? true,
+    layerHasMask: Boolean(active?.mask),
+    maskEnabled: active?.maskEnabled ?? true,
     frameEnabled: plate.frame.enabled,
     frameMasked: plate.frame.masked,
     pasteMode: prefs.pasteMode,
@@ -78,6 +93,10 @@ export function menuStateOf(store: EditorStore): MenuState {
     hasReference: plate.reference !== null,
     undoLabel: store.undoLabel,
     redoLabel: store.redoLabel,
+    builtInThemes: THEMES.map(entry),
+    savedThemes: prefs.themes.map(entry),
+    missingTheme: missing ? { id: themeId, label: label(themeId, themeId) } : null,
+    themeId,
   };
 }
 
@@ -371,11 +390,25 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
       store.moveLayer(id, layerIndex(plate(), id) - 1);
     },
     mergeDown: () => store.mergeLayerDown(plate().activeLayerId),
+    renameLayer: actions.renameLayer,
+    toggleLayerVisible: () => {
+      const id = plate().activeLayerId;
+      const layer = plate().layers[layerIndex(plate(), id)];
+      if (layer) store.setLayerVisible(id, !layer.visible);
+    },
     maskFromSelection: () => store.maskFromSelection(plate().activeLayerId),
     maskToSelection: () => store.selectLayerMask(plate().activeLayerId),
     invertMask: () => store.invertLayerMask(plate().activeLayerId),
     clearMask: () => store.clearLayerMask(plate().activeLayerId),
+    toggleLayerMask: () => {
+      const id = plate().activeLayerId;
+      const layer = plate().layers[layerIndex(plate(), id)];
+      if (layer?.mask) store.setLayerMaskEnabled(id, !layer.maskEnabled);
+    },
     toggleBackground: () => store.setBackgroundVisible(!plate().backgroundVisible),
+
+    // colors
+    showThemes: () => store.showThemes(),
 
     // view
     zoomIn: () => store.zoomBy(1.25),
@@ -414,11 +447,23 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
   };
 }
 
+/**
+ * Put a theme in the document, from Colors > Theme.
+ *
+ * Not under a dialog, as Undo is not: the Themes window shows the
+ * document's colours, and would have them change behind it.
+ */
+export function chooseTheme(store: EditorStore, themeId: string): void {
+  if (!dialogOpen()) store.setTheme(themeId);
+}
+
 export function useDesktopMenu(store: EditorStore, actions: MenuActions): void {
   useEffect(() => {
     const commands = commandMap(store, actions);
     return bridge()?.onMenu((command) => {
-      commands[command]?.();
+      if (command.startsWith(THEME_COMMAND))
+        chooseTheme(store, command.slice(THEME_COMMAND.length));
+      else commands[command]?.();
     });
   }, [store, actions]);
 

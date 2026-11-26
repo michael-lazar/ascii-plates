@@ -26,7 +26,6 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { MORE_ICON, SWATCH_PLUS_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 import { useRoving } from "@/ui/roving";
-import { ThemesWindow } from "@/ui/ThemesWindow";
 
 type Role = "fg" | "bg";
 
@@ -71,7 +70,6 @@ export function ColorPanel(): React.ReactElement {
   const theme = plateTheme(plate);
   const { defaultColors, swatches } = plate;
   const [picking, setPicking] = useState<Picking>(null);
-  const [browsing, setBrowsing] = useState(false);
 
   // The palette grid is one tab stop, entered on the foreground's colour.
   const paletteGroup = useRoving(GRID.length, Math.max(0, GRID.indexOf(brush.fg)));
@@ -401,7 +399,7 @@ export function ColorPanel(): React.ReactElement {
           title="Browse, edit and import themes"
           aria-label="Themes…"
           onClick={() => {
-            setBrowsing(true);
+            store.showThemes();
           }}
         >
           {MORE_ICON}
@@ -424,13 +422,6 @@ export function ColorPanel(): React.ReactElement {
                 }
               : undefined
           }
-        />
-      ) : null}
-      {browsing ? (
-        <ThemesWindow
-          onClose={() => {
-            setBrowsing(false);
-          }}
         />
       ) : null}
     </Panel>

@@ -27,10 +27,12 @@ import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
 import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
+import { NameDialog } from "@/ui/NameDialog";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
+import { ThemesWindow } from "@/ui/ThemesWindow";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
 import { useUnsavedDialog } from "@/ui/UnsavedDialog";
@@ -82,9 +84,11 @@ export function App(): React.ReactElement {
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [renamingLayer, setRenamingLayer] = useState(false);
   const unsavedDialog = useUnsavedDialog();
   const cutDialog = useCutDialog();
   const font = state.plate.font;
+  const activeLayer = state.plate.layers.find((layer) => layer.id === state.plate.activeLayerId);
 
   const actions: MenuActions = useMemo(
     () => ({
@@ -126,6 +130,9 @@ export function App(): React.ReactElement {
       },
       showCanvasSize: () => {
         setCanvasSizeOpen(true);
+      },
+      renameLayer: () => {
+        setRenamingLayer(true);
       },
       showSettings: () => {
         setSettingsOpen(true);
@@ -295,6 +302,27 @@ export function App(): React.ReactElement {
         <CanvasSizeDialog
           onClose={() => {
             setCanvasSizeOpen(false);
+          }}
+        />
+      ) : null}
+      {renamingLayer ? (
+        <NameDialog
+          title="Rename Layer"
+          action="Rename"
+          initialName={activeLayer?.name ?? ""}
+          onSubmit={(name) => {
+            store.renameLayer(state.plate.activeLayerId, name.trim());
+            return true;
+          }}
+          onClose={() => {
+            setRenamingLayer(false);
+          }}
+        />
+      ) : null}
+      {state.themesOpen ? (
+        <ThemesWindow
+          onClose={() => {
+            store.closeThemes();
           }}
         />
       ) : null}
