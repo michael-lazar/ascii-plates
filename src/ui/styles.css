@@ -501,13 +501,8 @@ body {
   padding: 1px 6px 0 8px;
 }
 
-/*
- * The default command, the one Enter does: the era's black outline round
- * the button, outside its bevel.
- */
-.tool-options-default:not(:disabled) {
-  outline: 1px solid var(--chrome-dark);
-  outline-offset: 0;
+/* The default command, the one Enter does: room for its outline beside its neighbours. */
+.tool-options-button.default-button {
   margin: 0 1px;
 }
 
@@ -791,6 +786,32 @@ input:focus-visible,
 textarea:focus-visible {
   outline: 1px dotted var(--chrome-dark);
   outline-offset: -4px;
+}
+
+/*
+ * The default button, the one Enter presses: the era's black outline round
+ * it, outside its bevel. Every dialog's submit button is one, without
+ * being told; elsewhere a button says so with .default-button.
+ */
+.default-button:not(:disabled),
+.modal button[type="submit"]:not(:disabled) {
+  outline: 1px solid var(--chrome-dark);
+  outline-offset: 0;
+}
+
+/* The outline is taken, so its focus ring is drawn inside it instead. */
+.default-button:focus-visible,
+.modal button[type="submit"]:focus-visible {
+  position: relative;
+}
+
+.default-button:focus-visible::after,
+.modal button[type="submit"]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dotted var(--chrome-dark);
+  pointer-events: none;
 }
 
 .tool-button {

@@ -819,7 +819,7 @@ export function ToolOptions(): React.ReactElement {
             key={command.name}
             type="button"
             className={
-              command.primary ? "tool-options-button tool-options-default" : "tool-options-button"
+              command.primary ? "tool-options-button default-button" : "tool-options-button"
             }
             title={command.hint}
             data-shortcut={command.shortcut}

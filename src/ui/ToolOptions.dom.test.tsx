@@ -453,8 +453,8 @@ describe("ToolOptions", () => {
     it("marks Apply as the default, the one Enter does", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("crop");
-      expect(screen.getByRole("button", { name: "Apply" })).toHaveClass("tool-options-default");
-      expect(screen.getByRole("button", { name: "Reset" })).not.toHaveClass("tool-options-default");
+      expect(screen.getByRole("button", { name: "Apply" })).toHaveClass("default-button");
+      expect(screen.getByRole("button", { name: "Reset" })).not.toHaveClass("default-button");
     });
   });
 

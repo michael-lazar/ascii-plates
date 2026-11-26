@@ -78,8 +78,10 @@ pressed, drawn as shadows so they keep their size. A button that opens a
 menu stays sunk while the menu is open.
 
 The default button, the one Enter presses, has a one-pixel black outline
-outside its bevel, the era's mark for it. The options bar's _Apply_ for a
-crop is the one there is so far.
+outside its bevel, the era's mark for it, and its focus ring drawn inside
+rather than as an outline. Every dialog's submit button has it from the
+modal's own rule; anywhere else a button takes `.default-button`, as the
+options bar's _Apply_ for a crop does.
 
 ### Segmented buttons
 
