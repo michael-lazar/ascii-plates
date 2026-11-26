@@ -2665,7 +2665,14 @@ button:disabled .hotkey-key {
   cursor: default;
 }
 
-.layer-row[data-active="true"] {
+/*
+ * The chosen row of a list, the layer drawn on or the theme shown: navy,
+ * as a selection is, and the same while the mouse is down on it, so a
+ * click does not flicker.
+ */
+.layer-row[aria-current="true"],
+.themes-row[aria-selected="true"],
+.themes-row[aria-selected="true"]:active:not(:disabled) {
   background: var(--highlight);
   color: var(--highlight-text);
 }
@@ -3041,18 +3048,14 @@ button:disabled .hotkey-key {
   gap: 6px;
 }
 
-/* A white well, as a list is: the sunken bevel round the field's white. */
+/* A white well, as the layer list is. */
 .themes-list {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: 1px;
   background: var(--field);
-  border: 1px solid;
-  border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
 }
 
 .themes-heading {
@@ -3082,13 +3085,6 @@ button:disabled .hotkey-key {
   text-align: left;
 }
 
-/* The same while the mouse is down on it, so a click does not flicker. */
-.themes-row.is-selected,
-.themes-row.is-selected:active:not(:disabled) {
-  background: var(--highlight);
-  color: var(--highlight-text);
-}
-
 .themes-row-top {
   display: flex;
   justify-content: space-between;
@@ -3104,7 +3100,7 @@ button:disabled .hotkey-key {
   white-space: nowrap;
 }
 
-.themes-row.is-selected .themes-row-meta {
+.themes-row[aria-selected="true"] .themes-row-meta {
   color: inherit;
 }
 
@@ -3122,7 +3118,7 @@ button:disabled .hotkey-key {
   height: 10px;
 }
 
-.themes-row.is-selected .themes-strip {
+.themes-row[aria-selected="true"] .themes-strip {
   outline: 1px solid var(--highlight-text);
 }
 

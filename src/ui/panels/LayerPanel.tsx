@@ -86,7 +86,7 @@ export function LayerPanel(): React.ReactElement {
           <div
             key={layer.id}
             className="layer-row"
-            data-active={layer.id === plate.activeLayerId}
+            aria-current={layer.id === plate.activeLayerId}
             // Focusable so that a click on the row takes the keyboard with
             // it, and Delete then means this layer rather than the cells
             // under the canvas cursor.

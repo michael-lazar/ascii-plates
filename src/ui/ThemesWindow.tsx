@@ -369,7 +369,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         type="button"
         role="option"
         aria-selected={on}
-        className={on ? "themes-row is-selected" : "themes-row"}
+        className="themes-row"
         data-theme-id={entry.id}
         {...list.item(index)}
         onFocus={() => {
@@ -505,7 +505,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             <div className="themes-side">
               <div
                 ref={listRef}
-                className="themes-list"
+                className="themes-list well"
                 role="listbox"
                 aria-label="Themes"
                 {...list.group}
