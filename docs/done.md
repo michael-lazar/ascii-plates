@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A second sweep over the chrome.** The windows added since the style
+  guide was written (Settings, Character Lookup, the Cut dialog, the
+  manage menus, the Themes window) were checked against it and against
+  each other (_Chrome Sweep, Second Pass_,
+  https://claude.ai/artifact/HPpV4ctgrRWkgHSnSTCrYF). The window-sized
+  dialogs' OK and Cancel had four sizes and spacings and now share
+  `.modal-actions-end`. The Themes window had a rule over its footer to
+  part it from the row of Save, Rename and the rest; that row moved into
+  the group box, whose foot now does the parting. Every dialog's submit
+  button wears the default button's outline, which only Apply Theme and
+  the options bar's Apply had. The small buttons, the hint text, the
+  theme list's well and the chosen row of a list each became one rule,
+  and the literals and off-scale gaps that had crept in went back to
+  the tokens.
 - **One tab strip.** Settings drew its own tabs (`.tab-strip`, `.tab` and
   `.tab-sheet`), two pixels taller, with wider padding on the chosen tab
   and a grey line inside each tab's right edge; the Color dialog,
