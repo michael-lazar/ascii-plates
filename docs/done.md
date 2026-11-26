@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Three parked issues dropped.** Importing terminal themes in other
+  formats (iTerm2, Alacritty, kitty, Ghostty, Xresources), importing
+  Lospec `.hex` and GIMP `.gpl` palettes into Swatches, and a flipped
+  canvas are no longer wanted. The theme readers and their tests are
+  still in commit e223376; the palette formats were weighed in an
+  artifact (https://claude.ai/artifact/G5QHy5UY2ZLxG5QoXMYjbJ), and the
+  flipped canvas in another
+  (https://claude.ai/artifact/QV6NRkFigiqNdEmRdXJmKn).
 - **Built-in stays above Saved.** Putting your own themes and hotkey
   sets first in every list was weighed and turned down: it would move
   every built-in entry down a place with each theme saved, and open the
