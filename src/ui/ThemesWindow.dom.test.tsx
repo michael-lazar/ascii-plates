@@ -259,6 +259,23 @@ describe("ThemesWindow", () => {
     expect(store.getState().message).toBe("Deleted theme Retro");
   });
 
+  it("keeps the focus in the list after deleting from the keyboard", async () => {
+    const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
+    store.addTheme(RETRO, "Retro");
+    store.addTheme(RETRO, "Dusk");
+
+    row(/^Retro/).focus();
+    await user.keyboard("{Delete}");
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Delete Theme" })).getByRole("button", {
+        name: "Delete",
+      }),
+    );
+
+    expect(row(/^Dusk/)).toHaveFocus();
+    expect(row(/^Dusk/)).toHaveAttribute("aria-selected", "true");
+  });
+
   it("imports a file into the list, selected, without using it", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 

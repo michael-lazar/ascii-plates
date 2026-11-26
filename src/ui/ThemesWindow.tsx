@@ -172,6 +172,9 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const [picking, setPicking] = useState<Well | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
   const [naming, setNaming] = useState<Naming>(null);
+  // The row to take the focus once a dialog has closed, when the one that
+  // opened it is gone.
+  const [focusing, setFocusing] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -244,6 +247,15 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
     const row = [...rows].find((each) => each.dataset.themeId === current.id);
     row?.scrollIntoView?.({ block: "nearest" });
   }, [current.id]);
+
+  // After the dialog's own cleanup, which would have sent the focus to
+  // the canvas for want of the row it came from.
+  useEffect(() => {
+    if (focusing === null) return;
+    setFocusing(null);
+    const rows = listRef.current?.querySelectorAll<HTMLElement>("[data-theme-id]") ?? [];
+    [...rows].find((each) => each.dataset.themeId === focusing)?.focus({ preventScroll: true });
+  }, [focusing]);
 
   const change = (target: Well, color: ColorRef) => {
     if (inUse) {
@@ -752,8 +764,16 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
             const was = asking;
             setAsking(null);
             if (answer === "cancel") return;
-            if (was.kind === "delete") store.deleteTheme(was.id);
-            else if (was.kind === "close") {
+            if (was.kind === "delete") {
+              // The next theme down takes its place, or the one above at the end.
+              const at = entries.findIndex((entry) => entry.id === was.id);
+              const next = entries[at + 1] ?? entries[at - 1];
+              store.deleteTheme(was.id);
+              if (next) {
+                setSelected(next.id);
+                setFocusing(next.id);
+              }
+            } else if (was.kind === "close") {
               if (answer === "yes") saveAllAndClose();
               else onClose();
             }

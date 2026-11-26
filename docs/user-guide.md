@@ -57,6 +57,8 @@ second, keeping its background. Everything that blinks on the plate keeps
 time by one clock, so the canvas and the preview always blink together.
 The text cursor blinks at the same rate but on its own timer, restarted
 whenever it moves, so it never disappears into blinking text around it.
+It blinks only while the canvas has the keyboard, and holds steady behind
+a dialog or a window you are working in.
 _View > Animate Blinking_ stops both on screen, and so does the system's
 reduce-motion setting; blinking cells then hold lit.
 

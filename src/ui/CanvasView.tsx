@@ -103,6 +103,9 @@ export function CanvasView(): React.ReactElement {
   const entryRef = useRef<HTMLInputElement>(null);
   // Whether the keyboard brought the focus here, which is when it is ringed.
   const [keyboardFocus, setKeyboardFocus] = useState(false);
+  // Whether the focus is in the canvas at all: the cursor blinks only then,
+  // so it holds still behind a dialog or a window that has the keys.
+  const [focused, setFocused] = useState(false);
   // Whether the last thing done was a key rather than a press, which is
   // what tells Tab arriving from a click handing the focus back.
   const byKeyRef = useRef(false);
@@ -600,7 +603,8 @@ export function CanvasView(): React.ReactElement {
     };
   }, [blinking]);
 
-  // Blink the cursor, unless its style holds steady, and restart the cycle
+  // Blink the cursor while the canvas has the focus, unless its style
+  // holds steady, and restart the cycle
   // lit whenever it moves so typing never leaves it dark at the moment you
   // look for it. The cursor position is a trigger for restarting the
   // blink, not a value read in the effect. Its own timer rather than the
@@ -608,8 +612,12 @@ export function CanvasView(): React.ReactElement {
   const blinkAllowed = useBlinkAllowed();
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
-    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle) || !blinkAllowed) {
-      cursorOnRef.current = true;
+    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle) || !blinkAllowed || !focused) {
+      // Lit, and drawn so if it stopped dark.
+      if (!cursorOnRef.current) {
+        cursorOnRef.current = true;
+        drawRef.current();
+      }
       return;
     }
     cursorOnRef.current = true;
@@ -620,9 +628,8 @@ export function CanvasView(): React.ReactElement {
     }, BLINK_HALF_MS);
     return () => {
       clearInterval(timer);
-      cursorOnRef.current = true;
     };
-  }, [state.tool, prefs.cursorStyle, blinkAllowed, cursor.x, cursor.y]);
+  }, [state.tool, prefs.cursorStyle, blinkAllowed, focused, cursor.x, cursor.y]);
 
   const fitToWindow = useCallback(
     (maxZoom: number) => {
@@ -802,6 +809,7 @@ export function CanvasView(): React.ReactElement {
         aria-label="Canvas"
         data-keyboard-focus={keyboardFocus ? "" : undefined}
         onFocus={(event) => {
+          setFocused(true);
           if (event.target === event.currentTarget) {
             entryRef.current?.focus();
             return;
@@ -812,6 +820,7 @@ export function CanvasView(): React.ReactElement {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             setKeyboardFocus(false);
+            setFocused(false);
           }
         }}
         onPointerDown={() => {
