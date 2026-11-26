@@ -56,18 +56,6 @@ const BUILT_IN_THEMES: readonly Theme[] = [
     defaultColors: { fg: 0, bg: 15 },
   },
   {
-    id: "cga",
-    name: "CGA",
-    // RGBI as the card sends it, so slot 3 is dark yellow. The IBM 5153
-    // monitor turned that into the brown VGA keeps.
-    // biome-ignore format: palette rows read better 8-up
-    palette: [
-      "#000000", "#aa0000", "#00aa00", "#aaaa00", "#0000aa", "#aa00aa", "#00aaaa", "#aaaaaa",
-      "#555555", "#ff5555", "#55ff55", "#ffff55", "#5555ff", "#ff55ff", "#55ffff", "#ffffff",
-    ],
-    defaultColors: { fg: 7, bg: 0 },
-  },
-  {
     id: "vga",
     name: "VGA",
     // biome-ignore format: palette rows read better 8-up
@@ -78,21 +66,8 @@ const BUILT_IN_THEMES: readonly Theme[] = [
     defaultColors: { fg: 7, bg: 0 },
   },
   {
-    id: "windows",
-    name: "Windows 3.1",
-    // The sixteen Windows set the card to in place of DOS's, from 00, 80,
-    // c0 and ff alone, and black on white as its windows were. HTML took
-    // its sixteen colour names from these.
-    // biome-ignore format: palette rows read better 8-up
-    palette: [
-      "#000000", "#800000", "#008000", "#808000", "#000080", "#800080", "#008080", "#c0c0c0",
-      "#808080", "#ff0000", "#00ff00", "#ffff00", "#0000ff", "#ff00ff", "#00ffff", "#ffffff",
-    ],
-    defaultColors: { fg: 0, bg: 15 },
-  },
-  {
     id: "xterm",
-    name: "xterm",
+    name: "XTerm",
     // biome-ignore format: palette rows read better 8-up
     palette: [
       "#000000", "#cd0000", "#00cd00", "#cdcd00", "#0000ee", "#cd00cd", "#00cdcd", "#e5e5e5",
@@ -109,19 +84,6 @@ const BUILT_IN_THEMES: readonly Theme[] = [
     palette: [
       "#272822", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f8f8f2",
       "#75715e", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f9f8f5",
-    ],
-    defaultColors: { fg: 7, bg: 0 },
-  },
-  {
-    id: "papercolor",
-    name: "PaperColor",
-    // PaperColor Light, slot for slot as its author has it, though that is
-    // not ANSI's order: the paper is slot 0, magenta is a grey and bright
-    // green a pink.
-    // biome-ignore format: palette rows read better 8-up
-    palette: [
-      "#eeeeee", "#af0000", "#008700", "#5f8700", "#0087af", "#878787", "#005f87", "#444444",
-      "#bcbcbc", "#d70000", "#d70087", "#8700af", "#d75f00", "#d75f00", "#005faf", "#005f87",
     ],
     defaultColors: { fg: 7, bg: 0 },
   },

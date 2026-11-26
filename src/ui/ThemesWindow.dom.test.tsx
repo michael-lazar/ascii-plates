@@ -102,10 +102,10 @@ describe("ThemesWindow", () => {
   it("uses a theme on a double-click", async () => {
     const { store, user } = renderUI(<ThemesWindow onClose={() => {}} />);
 
-    await user.dblClick(row(/^CGA/));
+    await user.dblClick(row(/^XTerm/));
 
-    expect(store.getState().plate.themeId).toBe("cga");
-    expect(row(/^CGA/)).toHaveTextContent("in use");
+    expect(store.getState().plate.themeId).toBe("xterm");
+    expect(row(/^XTerm/)).toHaveTextContent("in use");
   });
 
   it("puts a held change back with Reset", async () => {

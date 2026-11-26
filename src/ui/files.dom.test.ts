@@ -716,22 +716,22 @@ describe("exportTheme", () => {
     installDesktopBridge({
       saveTheme: async (contents: string, name: string) => {
         written.push({ contents, name });
-        return "/tmp/windows-3-1.json";
+        return "/tmp/xterm.json";
       },
     });
-    store.setTheme("windows");
+    store.setTheme("xterm");
     store.setPaletteColor(1, "#c2452d");
 
     await exportTheme(store);
 
-    expect(written[0]!.name).toBe("windows-3-1.json");
+    expect(written[0]!.name).toBe("xterm.json");
     expect(JSON.parse(written[0]!.contents)).toMatchObject({
-      name: "Windows 3.1",
+      name: "XTerm",
       red: "#c2452d",
       foreground: "#000000",
       background: "#ffffff",
     });
-    expect(store.getState().message).toBe("Exported windows-3-1.json");
+    expect(store.getState().message).toBe("Exported xterm.json");
   });
 
   it("downloads in the browser", async () => {

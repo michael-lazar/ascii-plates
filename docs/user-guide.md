@@ -437,7 +437,7 @@ again.
 **Grayscale** in the View menu shows the canvas in shades of gray, each
 as light as the color it stands for, so you can check the values without
 the colors. Two colors that look nothing alike can turn out to be the
-same gray: in the CGA and VGA themes, Red and Bright Black are. The
+same gray: in the VGA theme, Red and Bright Black are. The
 selection, the mask, the cursor and the guides keep their colors. Only
 the view changes, never the document: export, the swatches and the theme
 stay in color. While it is on, _Grayscale_ shows in the status bar,
