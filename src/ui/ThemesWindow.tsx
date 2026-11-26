@@ -31,6 +31,7 @@ import { exportTheme } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
+import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 import { importThemeText, MAX_THEME_FILE, type ThemeSource } from "@/ui/themeImport";
 
 /** A palette slot, or one of the two default colours. */
@@ -38,7 +39,11 @@ type Well = number | "fg" | "bg";
 
 type Tab = "sample" | "canvas" | "json";
 
-const TAB_NAMES: Record<Tab, string> = { sample: "Sample", canvas: "Canvas", json: "JSON" };
+const TABS: readonly TabEntry<Tab>[] = [
+  { id: "sample", label: "Sample" },
+  { id: "canvas", label: "Canvas" },
+  { id: "json", label: "JSON" },
+];
 
 /** The wells in the order the arrows take them: the sixteen, then the two defaults. */
 const WELLS: readonly Well[] = [...Array.from({ length: PALETTE_SIZE }, (_, i) => i), "fg", "bg"];
@@ -161,6 +166,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   const [selected, setSelected] = useState(plate.themeId);
   const [held, setHeld] = useState<Readonly<Record<string, ThemeColors>>>({});
   const [tab, setTab] = useState<Tab>("sample");
+  const tabIds = useId();
   const [well, setWell] = useState<Well>(0);
   const [picking, setPicking] = useState<Well | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
@@ -538,24 +544,16 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
               <fieldset className="themes-group">
                 <legend className="themes-name">Theme: {current.name}</legend>
 
-                {/* Tabs as the Color dialog draws them, over a sheet holding the preview. */}
+                {/* Tabs over a sheet holding the preview. */}
                 <div className="themes-preview-tabs">
-                  <div className="tabs" role="tablist" aria-label="Preview">
-                    {(Object.keys(TAB_NAMES) as Tab[]).map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === key}
-                        onClick={() => {
-                          setTab(key);
-                        }}
-                      >
-                        {TAB_NAMES[key]}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="tab-body themes-preview-sheet" role="tabpanel">
+                  <TabStrip
+                    tabs={TABS}
+                    selected={tab}
+                    onSelect={setTab}
+                    label="Preview"
+                    idPrefix={tabIds}
+                  />
+                  <div className="tab-body themes-preview-sheet" {...tabSheetProps(tabIds, tab)}>
                     {tab === "json" ? (
                       <JsonPreview name={current.name} colors={colors} />
                     ) : tab === "canvas" ? (

@@ -42,12 +42,13 @@ import { defaultPreferences } from "@/state/persistence";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
+import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 import { hostReopenDocuments, setHostReopenDocuments } from "@/ui/useDesktopMenu";
 import { useSystemFonts } from "@/ui/useSystemFonts";
 
 type Tab = "new" | "general";
 
-const TABS: readonly { id: Tab; label: string }[] = [
+const TABS: readonly TabEntry<Tab>[] = [
   { id: "new", label: "New Documents" },
   { id: "general", label: "General" },
 ];
@@ -190,17 +191,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
     }
   };
 
-  /** Left and Right move between the tabs, as a tab strip's keys do. */
-  const onTabKey = (event: React.KeyboardEvent) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    const index = TABS.findIndex((entry) => entry.id === tab);
-    const step = event.key === "ArrowRight" ? 1 : -1;
-    const next = TABS[(index + step + TABS.length) % TABS.length]!;
-    setTab(next.id);
-    document.getElementById(`${tabIds}-${next.id}`)?.focus();
-  };
-
   return (
     <Modal
       title="Settings"
@@ -209,32 +199,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       onClose={onClose}
       onSubmit={submit}
     >
-      <div className="tab-strip" role="tablist" aria-label="Settings">
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            id={`${tabIds}-${entry.id}`}
-            type="button"
-            className="tab"
-            role="tab"
-            aria-selected={tab === entry.id}
-            aria-controls={`${tabIds}-sheet`}
-            tabIndex={tab === entry.id ? 0 : -1}
-            onClick={() => {
-              setTab(entry.id);
-            }}
-            onKeyDown={onTabKey}
-          >
-            {entry.label}
-          </button>
-        ))}
-      </div>
-      <div
-        id={`${tabIds}-sheet`}
-        className="tab-sheet"
-        role="tabpanel"
-        aria-labelledby={`${tabIds}-${tab}`}
-      >
+      <TabStrip tabs={TABS} selected={tab} onSelect={setTab} label="Settings" idPrefix={tabIds} />
+      <div className="tab-body" {...tabSheetProps(tabIds, tab)}>
         {tab === "new" ? (
           <NewDocumentsTab
             defaults={draft.newDocument}
@@ -246,7 +212,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
         ) : (
           <GeneralTab draft={draft} update={update} />
         )}
-        <div className="tab-sheet-foot">
+        <div className="settings-foot">
           <button
             type="button"
             title="Put everything on this tab back the way the app came"

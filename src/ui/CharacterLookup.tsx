@@ -24,7 +24,7 @@
  * arrived so far.
  */
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   type CharacterCatalog,
   characterNames,
@@ -53,12 +53,13 @@ import { installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON } from "@/ui/icons";
 import { type IndexPhase, lookupIndex } from "@/ui/lookupIndex";
+import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 
 type Mode = "shape" | "color";
 
-const MODES: ReadonlyArray<{ id: Mode; label: string; hint: string }> = [
-  { id: "shape", label: "Shape", hint: "Find characters by drawing them" },
-  { id: "color", label: "Color", hint: "Find characters by color" },
+const MODES: readonly TabEntry<Mode>[] = [
+  { id: "shape", label: "Shape", title: "Find characters by drawing them" },
+  { id: "color", label: "Color", title: "Find characters by color" },
 ];
 
 /** The input box, every mode alike, in CSS pixels. */
@@ -155,6 +156,7 @@ function LookupWindow(): React.ReactElement {
   const version = useSyncExternalStore(lookupIndex.subscribe, () => lookupIndex.version);
 
   const [mode, setMode] = useState<Mode>("shape");
+  const tabIds = useId();
   const [chosenWidth, setWidth] = useState<1 | 2>(1);
   const width: 1 | 2 = mode === "color" ? 2 : chosenWidth;
   /** Strokes in pad coordinates, 0 to 1 across the whole pad. */
@@ -348,24 +350,15 @@ function LookupWindow(): React.ReactElement {
 
       <div className="lookup-body">
         <div>
-          <div className="tabs" role="tablist" aria-label="Find by">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="tab"
-                aria-selected={mode === m.id}
-                title={m.hint}
-                onClick={() => {
-                  setMode(m.id);
-                }}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          <TabStrip
+            tabs={MODES}
+            selected={mode}
+            onSelect={setMode}
+            label="Find by"
+            idPrefix={tabIds}
+          />
 
-          <div className="tab-body lookup-page" role="tabpanel">
+          <div className="tab-body lookup-page" {...tabSheetProps(tabIds, mode)}>
             <div className="well lookup-field">
               <div className="lookup-surface">
                 <canvas

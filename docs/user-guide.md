@@ -15,7 +15,8 @@ Home and End go to the ends of the row, as `Cmd+Left` and `Cmd+Right` do
 on a Mac; `Cmd+Up` and `Cmd+Down` (`Ctrl+Home` and `Ctrl+End` elsewhere)
 go to the start of the first row and the end of the last. Tab and
 Shift+Tab move between the canvas and the controls, and Enter or Space
-presses the control that has the focus. Backspace erases and steps back, or clears
+presses the control that has the focus. A row of tabs is one stop for
+Tab, and Left and Right move between the tabs. Backspace erases and steps back, or clears
 the selection when there is one; outside the Text tool it only clears a
 selection.
 

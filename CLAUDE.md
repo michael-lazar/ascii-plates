@@ -14,7 +14,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Explore whether the theme commands (save, import, export and the rest) and other panel-only commands should also be reachable from the menu bar.
 - Review how the app marks something as changed and make it one rule in docs/style/copy.md. The Themes window now says "· edited" and "· active" after a theme's name, but the Colors panel's theme menu shows "Ink*" with a "(modified)" tooltip, the window title and the hotkey sets use an asterisk, and the old theme list said "(not saved)". Decide on one word and one form (asterisk, "· edited", "(edited)") for edited, modified, not saved and in use, write it into the style guide, and apply it everywhere.
-- Make the tabs one style across the app. Settings draws its own (`.tab-strip`, `.tab` and `.tab-sheet` in `src/ui/styles.css`), a little taller, while the Color dialog, Character Lookup and the Themes window share another (`.tabs` and `.tab-body`). Keep the Color dialog's, move Settings onto it, and give the tabs one set of keys (Settings' move with the arrows, the others do not).
 - explore showing saved above built-in as a general rule
 
 ## Parked Issues

@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **One tab strip.** Settings drew its own tabs (`.tab-strip`, `.tab` and
+  `.tab-sheet`), two pixels taller, with wider padding on the chosen tab
+  and a grey line inside each tab's right edge; the Color dialog,
+  Character Lookup and the Themes window shared `.tabs` and `.tab-body`.
+  All four now draw the Color dialog's through one `TabStrip` component,
+  and Settings' own rules are gone. The keys went the other way: only
+  Settings had them, one tab stop on the chosen tab and Left and Right
+  to open the tab beside it, and now every strip does. Home and End were
+  proposed and left out, since no strip has more than three tabs. The
+  chosen tab no longer shrinks while it is held down, which the shared
+  rules let it do. Compared in an artifact (_One Tab Strip_,
+  https://claude.ai/artifact/4NFCzx6Tb7nqpmfr4MhUou).
+
 - **One palette, and a Themes window.** The Colors panel is one grid
   again: the sixteen, with Default (an A in the default pair) and
   Transparent in a ninth column, under the rule the Swatches already

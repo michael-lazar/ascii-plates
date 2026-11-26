@@ -1999,7 +1999,12 @@ legend {
 
 /* --- tabs -------------------------------------------------------------- */
 
-/* Tabs on the frame of the page they open, the selected one joined to it. */
+/*
+ * Every tab strip, drawn by TabStrip: tabs over a raised sheet, the chosen
+ * one standing a little taller and open into the sheet below it, the way
+ * the period drew one. A tab is a button with its foot taken off, so it
+ * keeps the button's bevel and never presses in.
+ */
 .tabs {
   display: flex;
   padding-left: 2px;
@@ -2018,7 +2023,8 @@ legend {
   box-shadow: inset 1px 1px 0 var(--chrome-face);
 }
 
-.tabs button[aria-selected="true"] {
+.tabs button[aria-selected="true"],
+.tabs button[aria-selected="true"]:active:not(:disabled) {
   min-height: 22px;
   margin: 0 -2px -1px;
   padding-bottom: 4px;
@@ -2919,57 +2925,13 @@ button:disabled .hotkey-key {
   column-gap: 10px;
 }
 
-/*
- * Settings: a property sheet. A strip of tabs over a raised sheet, the
- * chosen tab standing a little taller and open into the sheet below it,
- * the way the period drew one. A tab is a button with its foot taken
- * off, so it keeps the button's bevel and never presses in.
- */
+/* Settings: a property sheet, its two tabs over one sheet. */
 .modal-settings {
   width: min(560px, calc(100vw - 48px));
 }
 
 .settings {
   padding: 8px 6px 6px;
-}
-
-.tab-strip {
-  display: flex;
-  align-items: flex-end;
-  padding-left: 2px;
-  position: relative;
-  z-index: 1;
-}
-
-.tab,
-.tab:active:not(:disabled) {
-  min-height: 0;
-  margin-top: 2px;
-  padding: 2px 10px 3px;
-  border-color: var(--bevel-raised-border);
-  border-bottom: 0;
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset -1px 0 0 var(--chrome-shadow);
-}
-
-.tab[aria-selected="true"],
-.tab[aria-selected="true"]:active:not(:disabled) {
-  position: relative;
-  z-index: 2;
-  margin: 0 -2px -1px;
-  padding: 3px 12px 5px;
-}
-
-.tab-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 340px;
-  padding: 10px 8px 8px;
-  border: 1px solid;
-  border-color: var(--bevel-raised-border);
-  box-shadow: var(--bevel-raised-inner);
 }
 
 .settings-columns {
@@ -2986,7 +2948,12 @@ button:disabled .hotkey-key {
   min-width: 0;
 }
 
-.tab-sheet-foot {
+/* Tall enough for either tab, so OK and Cancel do not move. */
+.settings .tab-body {
+  min-height: 340px;
+}
+
+.settings-foot {
   display: flex;
   margin-top: auto;
 }

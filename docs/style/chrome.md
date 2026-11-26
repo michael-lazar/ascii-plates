@@ -96,6 +96,19 @@ since a small picture in a square reads as a button anyway; with words it
 did not, and _Transparent Over Under_ read as one line of text with the
 first word boxed. Every choice needs its own edge to look pressable.
 
+### Tabs
+
+Settings, the Color dialog, Character Lookup and the Themes window draw
+their tabs one way, through `TabStrip` (`src/ui/TabStrip.tsx`) and the
+`.tabs` and `.tab-body` rules: buttons with their foot taken off over a
+raised sheet, the chosen one standing three pixels taller and open into
+the sheet. A tab keeps the button's bevel and never presses in.
+
+The strip is one tab stop, on the chosen tab. Left and Right open the tab
+beside it and wrap at the ends; the tab opens as the arrow lands, since
+no sheet is slow to show. Settings once drew its own strip, two pixels
+taller, and was the only one with the arrows.
+
 ### The options bar
 
 One line, one height always. The tool's name, then its settings in three

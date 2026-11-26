@@ -23,8 +23,14 @@ import {
   toHex,
 } from "@/core/colors";
 import { Modal } from "@/ui/Modal";
+import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 
 type Tab = "true" | "indexed";
+
+const TABS: readonly TabEntry<Tab>[] = [
+  { id: "true", label: "True Color" },
+  { id: "indexed", label: "256 Color" },
+];
 
 const CHANNELS = ["R", "G", "B"] as const;
 const CHANNEL_KEYS = ["r", "g", "b"] as const;
@@ -210,6 +216,7 @@ export function ColorDialog({
   const [layer, setLayer] = useState(() => layerOf(initial));
   const systemRef = useRef<HTMLInputElement>(null);
   const indexHelpId = useId();
+  const tabIds = useId();
 
   const hex = extendedHex(color) ?? "#000000";
 
@@ -309,30 +316,9 @@ export function ColorDialog({
         onChoose(color);
       }}
     >
-      <div className="tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "true"}
-          onClick={() => {
-            setTab("true");
-          }}
-        >
-          True Color
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "indexed"}
-          onClick={() => {
-            setTab("indexed");
-          }}
-        >
-          256 Color
-        </button>
-      </div>
+      <TabStrip tabs={TABS} selected={tab} onSelect={setTab} label="Color" idPrefix={tabIds} />
 
-      <div className="tab-body" role="tabpanel">
+      <div className="tab-body" {...tabSheetProps(tabIds, tab)}>
         {tab === "true" ? (
           <>
             <div className="color-pick-row">
