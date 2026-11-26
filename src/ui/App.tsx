@@ -265,7 +265,7 @@ export function App(): React.ReactElement {
                   ? "Drop to open in current window"
                   : DROP_LABEL[dropping]}
               </div>
-              {detail ? <div className="drop-label-detail">{detail}</div> : null}
+              {detail ? <div className="hint">{detail}</div> : null}
             </div>
           </div>
         </div>

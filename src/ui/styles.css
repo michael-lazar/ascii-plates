@@ -2189,10 +2189,8 @@ legend {
   align-items: center;
   min-height: var(--control-height);
   margin: 0;
-  font-size: var(--ui-size-small);
   line-height: 1.3;
   text-wrap: pretty;
-  color: var(--text-secondary);
 }
 
 input.color-number {
@@ -2736,6 +2734,12 @@ button:disabled .hotkey-key {
   color: var(--text-secondary);
 }
 
+/* Hint text: help, a heading in a list, a caption on a row of wells. */
+.hint {
+  font-size: var(--ui-size-small);
+  color: var(--text-secondary);
+}
+
 /* A unit beside a disabled field greys out with it. */
 .frame-settings:disabled .muted {
   color: inherit;
@@ -2802,11 +2806,6 @@ button:disabled .hotkey-key {
 .drop-label-title {
   font-size: var(--ui-size);
   font-weight: bold;
-}
-
-.drop-label-detail {
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
 }
 
 /* --- modal ------------------------------------------------------------- */
@@ -3058,14 +3057,10 @@ button:disabled .hotkey-key {
 
 .themes-heading {
   padding: 6px 6px 2px;
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
 }
 
 .themes-empty {
   padding: 4px 6px;
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
 }
 
 /*
@@ -3109,11 +3104,6 @@ button:disabled .hotkey-key {
   white-space: nowrap;
 }
 
-.themes-row-meta {
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
-}
-
 .themes-row.is-selected .themes-row-meta {
   color: inherit;
 }
@@ -3141,8 +3131,6 @@ button:disabled .hotkey-key {
 .themes-import-hint {
   margin-top: -2px;
   line-height: 1.3;
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
 }
 
 .themes-detail {
@@ -3268,8 +3256,6 @@ button:disabled .hotkey-key {
 
 .themes-axis {
   padding-right: 4px;
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -3300,8 +3286,6 @@ button:disabled .hotkey-key {
 .themes-hint {
   margin-top: -4px;
   text-align: right;
-  font-size: var(--ui-size-small);
-  color: var(--text-secondary);
 }
 
 .themes-actions {

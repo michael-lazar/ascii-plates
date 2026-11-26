@@ -57,6 +57,10 @@ sized apart from this.
 | `--ui-size-caps` | 10px | Uppercase captions: title bars, field labels, hotkey keys, ruler numbers. `--caps-tracking` |
 | `--ui-size-display` | 13px | The name in About |
 
+Hint text -- help under a field, a heading inside a list, the captions on
+a row of wells, a note beside a row -- is `.hint`: `--ui-size-small` in
+`--text-secondary`. A rule for one of them sets only its layout.
+
 ## Controls
 
 `--control-height` (21px) for a control, `--control-compact` (18px) for one

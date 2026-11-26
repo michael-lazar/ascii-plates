@@ -401,7 +401,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         <span className="themes-row-top">
           <span className="themes-row-name">
             {entry.name}
-            {note ? <span className="themes-row-meta">{note}</span> : null}
+            {note ? <span className="hint themes-row-meta">{note}</span> : null}
           </span>
           <span
             className="themes-chip"
@@ -510,19 +510,21 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 aria-label="Themes"
                 {...list.group}
               >
-                <div className="themes-heading">Built-in</div>
+                <div className="hint themes-heading">Built-in</div>
                 {entries.slice(0, builtInCount).map((entry, i) => row(entry, i))}
-                <div className="themes-heading">Saved</div>
+                <div className="hint themes-heading">Saved</div>
                 {entries.length > builtInCount ? (
                   entries.slice(builtInCount).map((entry, i) => row(entry, builtInCount + i))
                 ) : (
-                  <div className="themes-empty">No saved themes yet</div>
+                  <div className="hint themes-empty">No saved themes yet</div>
                 )}
               </div>
               <button type="button" title="Import a .json color scheme file" onClick={fromFile}>
                 Import…
               </button>
-              <div className="themes-import-hint">Or paste ({ACCEL}+V) or drop a file here</div>
+              <div className="hint themes-import-hint">
+                Or paste ({ACCEL}+V) or drop a file here
+              </div>
               <input
                 ref={fileInput}
                 type="file"
@@ -583,27 +585,27 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   {PALETTE_SLOT_NAMES.slice(0, 8).map((hue, i) => (
                     <span
                       key={hue}
-                      className="themes-axis themes-axis-hue"
+                      className="hint themes-axis themes-axis-hue"
                       style={{ gridRow: 1, gridColumn: i + 2 }}
                     >
                       {hue}
                     </span>
                   ))}
-                  <span className="themes-axis" style={{ gridRow: 2, gridColumn: 1 }}>
+                  <span className="hint themes-axis" style={{ gridRow: 2, gridColumn: 1 }}>
                     Normal
                   </span>
-                  <span className="themes-axis" style={{ gridRow: 3, gridColumn: 1 }}>
+                  <span className="hint themes-axis" style={{ gridRow: 3, gridColumn: 1 }}>
                     Bright
                   </span>
-                  <span className="themes-axis" style={{ gridRow: 2, gridColumn: 11 }}>
+                  <span className="hint themes-axis" style={{ gridRow: 2, gridColumn: 11 }}>
                     Fg
                   </span>
-                  <span className="themes-axis" style={{ gridRow: 3, gridColumn: 11 }}>
+                  <span className="hint themes-axis" style={{ gridRow: 3, gridColumn: 11 }}>
                     Bg
                   </span>
                   {WELLS.map((target, i) => wellButton(target, i))}
                 </div>
-                <div className="themes-hint">Double-click to change a color</div>
+                <div className="hint themes-hint">Double-click to change a color</div>
 
                 <div className="themes-actions">
                   <button
