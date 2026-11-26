@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- A Fonts window in the spirit of the Themes window (see https://claude.ai/artifact/1mPReNtY4KWxfZXGHuziVy): the installed monospaced fonts in a list, and the selected one as a sample on the grid, its coverage by category, and the document drawn in it. The fonts stay the system's: a line of help and a button that opens Font Book, with no saving or loading of font files. It says which of bold and italic are real faces, with toggles for the preview, and zooms 1×, 2×, 4× on the Characters panel's button. Still to settle: what a list row shows as its preview.
+- A Fonts window in the spirit of the Themes window (see https://claude.ai/artifact/1mPReNtY4KWxfZXGHuziVy): the installed monospaced fonts in a list, and the selected one as a sample on the grid, its coverage by category, and the document drawn in it. The fonts stay the system's: a line of help and a button that opens Font Book, with no saving or loading of font files. It says which of bold and italic are real faces, with toggles for the preview, and zooms to 100%, 200% and 400%. A list row is the name over a strip of text. Still to settle: what the strip holds, what the Sample tab holds, and whether saying which faces are real is worth the line.
 
 ## Parked Issues
 
