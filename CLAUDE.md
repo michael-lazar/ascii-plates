@@ -12,6 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- A Fonts window in the spirit of the Themes window (see https://claude.ai/artifact/1mPReNtY4KWxfZXGHuziVy): the installed monospaced fonts in a list, and the selected one as a sample on the grid, its coverage by category, and the document drawn in it. The fonts stay the system's: a line of help and a button that opens Font Book, with no saving or loading of font files. It says which of bold and italic are real faces, with toggles for the preview, and zooms 1×, 2×, 4× on the Characters panel's button. Still to settle: what a list row shows as its preview.
+
 ## Parked Issues
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
