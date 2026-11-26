@@ -19,6 +19,7 @@ import { setCell } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
 import { translateReference } from "@/core/reference";
+import type { Selection } from "@/core/selection";
 import { cloneSplines, type Point, type Spline } from "@/core/spline";
 
 /** Cells in parallel arrays, laid out as a grid keeps them. */
@@ -44,18 +45,26 @@ export interface LayerPatch {
   after: PatchCells;
 }
 
+/**
+ * Where the text cursor and the selection stood before a step and after
+ * it, for a step that moved them.
+ *
+ * Undo puts them back with the cells, as a text editor puts back its
+ * caret: undoing what was typed takes the cursor to where typing began,
+ * and undoing a cut brings back the selection it cleared. A stroke moves
+ * neither, so it leaves them out, and undoing it leaves both alone.
+ */
+export interface StepPlaces {
+  cursor?: { before: Point; after: Point };
+  selection?: { before: Selection | null; after: Selection | null };
+}
+
 export type HistoryEntry =
-  | {
+  | ({
       kind: "cells";
       label: string;
       patches: LayerPatch[];
-      /**
-       * Where the text cursor stood before the step and after it, for a
-       * step typed at the cursor. Undo puts the cursor back where typing
-       * began, as a text editor does; a stroke leaves it out.
-       */
-      cursor?: { before: Point; after: Point };
-    }
+    } & StepPlaces)
   | {
       kind: "snapshot";
       label: string;
@@ -398,11 +407,11 @@ export function commit(
   history: History,
   tx: Transaction,
   label: string,
-  cursor?: { before: Point; after: Point },
+  places: StepPlaces = {},
 ): boolean {
   const patches = tx.patches();
   if (patches.length === 0) return false;
-  pushEntry(history, { kind: "cells", label, patches, ...(cursor ? { cursor } : {}) });
+  pushEntry(history, { kind: "cells", label, patches, ...places });
   return true;
 }
 

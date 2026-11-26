@@ -1260,6 +1260,78 @@ describe("pasting", () => {
   });
 });
 
+describe("undo and the selection", () => {
+  function selected(): EditorStore {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+    return store;
+  }
+
+  const bounds = (store: EditorStore) => store.getState().selection?.bounds ?? null;
+  const home = { x: 0, y: 0, width: 3, height: 1 };
+
+  it("takes the selection back to where a moved block came from", () => {
+    const store = selected();
+    drag(store, [1, 0], [4, 0]);
+    store.commitFloating();
+    expect(bounds(store)).toEqual({ ...home, x: 3 });
+
+    store.undo();
+    expect(row(store, 0)).toBe("aaa.....");
+    expect(bounds(store)).toEqual(home);
+    store.redo();
+    expect(bounds(store)).toEqual({ ...home, x: 3 });
+  });
+
+  it("brings back the selection a delete cleared, and redo clears it again", () => {
+    const store = selected();
+    store.deleteSelection();
+    expect(bounds(store)).toBeNull();
+
+    store.undo();
+    expect(bounds(store)).toEqual(home);
+    store.redo();
+    expect(bounds(store)).toBeNull();
+  });
+
+  it("puts back what was selected before a paste", () => {
+    const store = selected();
+    store.copy();
+    store.clearSelection();
+    store.setCursor(4, 2);
+    store.paste();
+    store.commitFloating();
+
+    store.undo();
+    expect(bounds(store)).toBeNull();
+    store.redo();
+    expect(bounds(store)).toEqual({ ...home, x: 4, y: 2 });
+  });
+
+  it("leaves a step that did not move the selection alone", () => {
+    const store = selected();
+    store.setTool("brush");
+    drag(store, [5, 3], [6, 3]);
+    store.setTool("select");
+    drag(store, [4, 1], [5, 2]);
+
+    store.undo();
+    expect(bounds(store)).toEqual({ x: 4, y: 1, width: 2, height: 2 });
+  });
+
+  it("brings none back under a tool that holds no selection", () => {
+    const store = selected();
+    store.deleteSelection();
+    store.setTool("brush");
+
+    store.undo();
+    expect(bounds(store)).toBeNull();
+  });
+});
+
 describe("switching between typing and selecting", () => {
   it("places the cursor on a plain click in the Type tool", () => {
     const store = setup();

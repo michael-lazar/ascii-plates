@@ -44,6 +44,7 @@ import {
   commitSwatch,
   createHistory,
   type HistoryEntry,
+  type StepPlaces,
   redo as redoHistory,
   redoLabel,
   Transaction,
@@ -393,11 +394,11 @@ export class EditorStore {
 
   /**
    * Commit a transaction, bumping the revision when it changed anything.
-   * A step typed at the cursor passes where the cursor was and goes, so
-   * undo and redo can take it there too.
+   * A step that moves the cursor or the selection passes where they were
+   * and where they went, so undo and redo can take them there too.
    */
-  commit(tx: Transaction, label: string, cursor?: { before: Point; after: Point }): boolean {
-    if (!commit(this.state.history, tx, label, cursor)) return false;
+  commit(tx: Transaction, label: string, places?: StepPlaces): boolean {
+    if (!commit(this.state.history, tx, label, places)) return false;
     this.state = { ...this.state, revision: this.state.revision + 1, dirty: true };
     this.damaged(tx.takeRows());
     this.emit();
@@ -412,14 +413,14 @@ export class EditorStore {
   edit(
     label: string,
     run: (tx: Transaction, ctx: PaintContext) => void,
-    cursor?: { before: Point; after: Point },
+    places?: StepPlaces,
   ): boolean {
     // Anything that writes to the plate sets a floating block down first.
     // Editing around one would write under cells that are not there yet.
     this.commitFloating();
     const tx = this.transaction();
     run(tx, this.context());
-    return this.commit(tx, label, cursor);
+    return this.commit(tx, label, places);
   }
 
   /**
@@ -446,7 +447,12 @@ export class EditorStore {
     this.pending = tx;
     eraseSelection(tx, this.context(), selection.bounds);
     this.touch({
-      floating: { grid, at: { x: selection.bounds.x, y: selection.bounds.y }, base: selection },
+      floating: {
+        grid,
+        at: { x: selection.bounds.x, y: selection.bounds.y },
+        base: selection,
+        before: selection,
+      },
     });
   }
 
@@ -473,7 +479,9 @@ export class EditorStore {
       floating.at.y,
       this.state.prefs.pasteMode,
     );
-    return this.commit(tx, floating.pasted ? "Paste" : "Move selection");
+    return this.commit(tx, floating.pasted ? "Paste" : "Move selection", {
+      selection: { before: floating.before, after: this.state.selection },
+    });
   }
 
   /**
@@ -959,7 +967,7 @@ export class EditorStore {
     }
 
     const end = clampPoint({ x, y }, plate);
-    this.commit(tx, "Type text", { before: start, after: end });
+    this.commit(tx, "Type text", { cursor: { before: start, after: end } });
     this.set({ cursor: end });
 
     // The brush keeps its character: typing is writing, not picking one.
@@ -985,7 +993,7 @@ export class EditorStore {
       (tx, ctx) => {
         eraseCell(tx, ctx, target, y);
       },
-      { before: { x, y }, after: { x: target, y } },
+      { cursor: { before: { x, y }, after: { x: target, y } } },
     );
     this.setCursor(target, y);
   }
@@ -997,7 +1005,7 @@ export class EditorStore {
       (tx, ctx) => {
         eraseCell(tx, ctx, x, y);
       },
-      { before: { x, y }, after: { x, y } },
+      { cursor: { before: { x, y }, after: { x, y } } },
     );
   }
 
@@ -1038,9 +1046,13 @@ export class EditorStore {
   deleteSelection(): void {
     const { selection } = this.state;
     if (!selection) return;
-    this.edit("Delete selection", (tx, ctx) => {
-      eraseSelection(tx, ctx, selection.bounds);
-    });
+    this.edit(
+      "Delete selection",
+      (tx, ctx) => {
+        eraseSelection(tx, ctx, selection.bounds);
+      },
+      { selection: { before: selection, after: null } },
+    );
     this.set({ selection: null });
   }
 
@@ -1106,7 +1118,13 @@ export class EditorStore {
     // the erase.
     this.pending = this.transaction();
     this.set({
-      floating: { grid, at: { x: target.x, y: target.y }, base, pasted: true },
+      floating: {
+        grid,
+        at: { x: target.x, y: target.y },
+        base,
+        pasted: true,
+        before: this.state.selection,
+      },
       selection: base,
       // The footer's hint says how to place it, from under whatever was
       // said last.
@@ -1174,8 +1192,7 @@ export class EditorStore {
     const { history } = this.state;
     const entry = history.entries[history.position - 1];
     const next = undoHistory(history, this.state.plate);
-    const cursor = entry?.kind === "cells" ? entry.cursor?.before : undefined;
-    if (next) this.applyHistoryResult(next, `Undo: ${label}`, entry, cursor);
+    if (next) this.applyHistoryResult(next, `Undo: ${label}`, entry, "before");
     else this.sayOfHistory("Nothing to undo");
   }
 
@@ -1185,8 +1202,7 @@ export class EditorStore {
     const { history } = this.state;
     const entry = history.entries[history.position];
     const next = redoHistory(history, this.state.plate);
-    const cursor = entry?.kind === "cells" ? entry.cursor?.after : undefined;
-    if (next) this.applyHistoryResult(next, `Redo: ${label}`, entry, cursor);
+    if (next) this.applyHistoryResult(next, `Redo: ${label}`, entry, "after");
     else this.sayOfHistory("Nothing to redo");
   }
 
@@ -1236,20 +1252,27 @@ export class EditorStore {
   private applyHistoryResult(
     plate: Plate,
     message: string,
-    entry?: HistoryEntry,
-    cursor?: Point,
+    entry: HistoryEntry | undefined,
+    side: "before" | "after",
   ): void {
     // A structural step returns a different plate, which may be a new size.
     const structural = plate !== this.state.plate;
+    const places: StepPlaces = entry?.kind === "cells" ? entry : {};
+    let selection =
+      structural && this.state.selection
+        ? resizeSelection(this.state.selection, plate.width, plate.height)
+        : this.state.selection;
+    // A step that moved the selection takes it back to where it was then,
+    // but only under a tool that holds one: any other tool clears it on
+    // being chosen, and ants brought back under the brush would clip the
+    // next stroke to a rectangle nothing on screen explains.
+    if (places.selection && keepsSelection(this.state.tool)) selection = places.selection[side];
     this.state = {
       ...this.state,
       plate,
-      selection:
-        structural && this.state.selection
-          ? resizeSelection(this.state.selection, plate.width, plate.height)
-          : this.state.selection,
+      selection,
       // A step typed at the cursor takes it back to where it was then.
-      cursor: clampPoint(cursor ?? this.state.cursor, plate),
+      cursor: clampPoint(places.cursor?.[side] ?? this.state.cursor, plate),
       crop: this.nextCrop(plate),
       // The pointer has not moved, but the cell under it has changed; the
       // next move reports the real one.

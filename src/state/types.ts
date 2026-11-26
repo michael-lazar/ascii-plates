@@ -330,6 +330,12 @@ export interface Floating {
   /** The selection it was lifted with, where it was lifted from. */
   base: Selection;
   /**
+   * The selection before the block was taken up, which undoing its
+   * landing puts back: the one it was lifted with, or for a paste
+   * whatever was selected before it.
+   */
+  before: Selection | null;
+  /**
    * Whether it came off the clipboard rather than off the layer. A pasted
    * block left no hole behind, so letting it go puts nothing back -- it
    * is dropped -- and it lands as a Paste rather than a Move.
