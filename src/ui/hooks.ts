@@ -3,6 +3,7 @@ import { blinkLit, onBlink } from "@/render/blink";
 import { LIBRARY_KEY } from "@/state/persistence";
 import { store } from "@/state/store";
 import type { EditorState } from "@/state/types";
+import { canvasHasKeys } from "@/ui/dom";
 
 /** Subscribe to the editor state. */
 export function useEditor(): EditorState {
@@ -44,6 +45,27 @@ function subscribeReducedMotion(onChange: () => void): () => void {
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia?.(REDUCED_MOTION).matches ?? false;
+}
+
+function subscribeFocus(onChange: () => void): () => void {
+  document.addEventListener("focusin", onChange);
+  document.addEventListener("focusout", onChange);
+  window.addEventListener("focus", onChange);
+  window.addEventListener("blur", onChange);
+  return () => {
+    document.removeEventListener("focusin", onChange);
+    document.removeEventListener("focusout", onChange);
+    window.removeEventListener("focus", onChange);
+    window.removeEventListener("blur", onChange);
+  };
+}
+
+/**
+ * Whether a typed character would land on the canvas, kept in step with
+ * the focus as it moves between fields, dialogs and windows.
+ */
+export function useCanvasHasKeys(): boolean {
+  return useSyncExternalStore(subscribeFocus, canvasHasKeys, () => true);
 }
 
 /**

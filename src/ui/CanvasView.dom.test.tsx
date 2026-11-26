@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { CROP_HANDLE_SIZE } from "@/core/crop";
 import { rectSelection } from "@/core/selection";
@@ -924,6 +924,102 @@ describe("CanvasView", () => {
       fireEvent.pointerMove(canvas(), { ...at(8, 5), pointerId: 1 });
 
       expect(canvasContexts.at(-1)!.fillTexts.length).toBe(before);
+    });
+  });
+
+  describe("the text cursor without the keys", () => {
+    /**
+     * The dots drawn inside the cursor's cell since the last `clear`: the
+     * outline is dotted, and a block or an underline is one rectangle.
+     */
+    function cursorDots(x: number, y: number): number {
+      return canvasContexts
+        .at(-1)!
+        .recordedCalls.filter((call) => call.name === "moveTo")
+        .map((call) => call.args as [number, number])
+        .filter(
+          ([px, py]) =>
+            px >= x * CELL_WIDTH - 1 &&
+            px <= (x + 1) * CELL_WIDTH + 1 &&
+            py >= y * CELL_HEIGHT - 1 &&
+            py <= (y + 1) * CELL_HEIGHT + 1,
+        ).length;
+    }
+
+    function clear(): void {
+      canvasContexts.at(-1)!.recordedCalls.length = 0;
+    }
+
+    function setupWithField() {
+      const result = renderUI(
+        <>
+          <CanvasView />
+          <input aria-label="Elsewhere" />
+        </>,
+      );
+      act(() => {
+        rawStore.setViewport({ zoom: 1, offsetX: 0, offsetY: 0 });
+        rawStore.setCursorStyle("block");
+        rawStore.setCursor(2, 1);
+      });
+      return result;
+    }
+
+    it("is solid while typing would land on the canvas, wherever the focus is", () => {
+      setupWithField();
+
+      // On nothing at all, as when the window opens: the keys are still
+      // the canvas's.
+      expect(document.activeElement).toBe(document.body);
+      expect(cursorDots(2, 1)).toBe(0);
+    });
+
+    it("is a hollow outline while a field has the keys, and solid again after", () => {
+      setupWithField();
+      const field = screen.getByLabelText("Elsewhere");
+
+      clear();
+      act(() => {
+        field.focus();
+      });
+      expect(cursorDots(2, 1)).toBeGreaterThan(0);
+
+      clear();
+      act(() => {
+        field.blur();
+      });
+      expect(cursorDots(2, 1)).toBe(0);
+    });
+
+    it("is a hollow outline while another window has the keys", () => {
+      setupWithField();
+      const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+
+      clear();
+      fireEvent.blur(window);
+      expect(cursorDots(2, 1)).toBeGreaterThan(0);
+
+      hasFocus.mockRestore();
+      clear();
+      fireEvent.focus(window);
+      expect(cursorDots(2, 1)).toBe(0);
+    });
+
+    it("is a hollow outline behind a dialog", () => {
+      setupWithField();
+      const backdrop = document.createElement("div");
+      backdrop.className = "modal-backdrop";
+      const button = document.createElement("button");
+      backdrop.append(button);
+      document.body.append(backdrop);
+
+      clear();
+      act(() => {
+        button.focus();
+      });
+      expect(cursorDots(2, 1)).toBeGreaterThan(0);
+
+      backdrop.remove();
     });
   });
 

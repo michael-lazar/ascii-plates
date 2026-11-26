@@ -173,16 +173,16 @@ describe("HotkeyBar", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("duplicates the active set, keys and all", async () => {
+  it("clones the active set, keys and all", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.bindHotkey(0, "§");
 
-    await choose(user, "Duplicate Hotkey Set…");
+    await choose(user, "Clone Hotkey Set…");
     const field = within(
-      screen.getByRole("dialog", { name: "Duplicate Hotkey Set" }),
+      screen.getByRole("dialog", { name: "Clone Hotkey Set" }),
     ).getByLabelText("Name");
     expect(field).toHaveValue(`${HOTKEY_SETS[0]!.name} copy`);
-    await user.click(screen.getByRole("button", { name: "Duplicate" }));
+    await user.click(screen.getByRole("button", { name: "Clone" }));
 
     const copy = store.activeHotkeySet();
     expect(copy.name).toBe(`${HOTKEY_SETS[0]!.name} copy`);

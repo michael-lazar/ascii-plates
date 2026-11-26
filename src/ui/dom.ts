@@ -115,6 +115,18 @@ export function focusInTextEntry(): boolean {
 }
 
 /**
+ * True while a typed character would land on the canvas: this window has
+ * the keyboard, no dialog is open, and the focus is not in a field of its
+ * own. The same test the key handler makes of each key, which is not the
+ * same as the focus being in the canvas -- with it on a button, or on
+ * nothing at all, the keys are still the canvas's.
+ */
+export function canvasHasKeys(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.hasFocus() && !dialogOpen() && !focusInTextEntry();
+}
+
+/**
  * Run a built-in editing command against the focused field.
  * Returns false when there is no field to run it against.
  */

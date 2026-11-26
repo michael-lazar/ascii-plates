@@ -62,7 +62,7 @@ import {
 } from "@/state/interactions";
 import { type Point, type ToolId, toolNib, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
-import { useBlinkAllowed, useBlinking, useEditor, useStore } from "@/ui/hooks";
+import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
 import { useReferenceImage } from "@/ui/reference";
 
@@ -109,9 +109,11 @@ export function CanvasView(): React.ReactElement {
   const entryRef = useRef<HTMLInputElement>(null);
   // Whether the keyboard brought the focus here, which is when it is ringed.
   const [keyboardFocus, setKeyboardFocus] = useState(false);
-  // Whether the focus is in the canvas at all: the cursor blinks only then,
-  // so it holds still behind a dialog or a window that has the keys.
-  const [focused, setFocused] = useState(false);
+  // Whether typing would land here. The cursor is solid and blinks only
+  // then; behind a dialog, a field or a window that has the keys it is a
+  // still outline, the way a terminal draws its cursor when it is not the
+  // one being typed in.
+  const hasKeys = useCanvasHasKeys();
   // Whether the last thing done was a key rather than a press, which is
   // what tells Tab arriving from a click handing the focus back.
   const byKeyRef = useRef(false);
@@ -316,7 +318,7 @@ export function CanvasView(): React.ReactElement {
       selection,
       antPhase: antPhaseRef.current,
       cursor: state.tool === "type" ? cursor : null,
-      cursorStyle: prefs.cursorStyle,
+      cursorStyle: hasKeys ? prefs.cursorStyle : "outline",
       cursorVisible: cursorOnRef.current,
       blinkLit: blinkLitRef.current,
       thirds,
@@ -609,7 +611,7 @@ export function CanvasView(): React.ReactElement {
     };
   }, [blinking]);
 
-  // Blink the cursor while the canvas has the focus, unless its style
+  // Blink the cursor while the canvas has the keys, unless its style
   // holds steady, and restart the cycle
   // lit whenever it moves so typing never leaves it dark at the moment you
   // look for it. The cursor position is a trigger for restarting the
@@ -618,7 +620,7 @@ export function CanvasView(): React.ReactElement {
   const blinkAllowed = useBlinkAllowed();
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
-    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle) || !blinkAllowed || !focused) {
+    if (state.tool !== "type" || !cursorBlinks(prefs.cursorStyle) || !blinkAllowed || !hasKeys) {
       // Lit, and drawn so if it stopped dark.
       if (!cursorOnRef.current) {
         cursorOnRef.current = true;
@@ -635,7 +637,7 @@ export function CanvasView(): React.ReactElement {
     return () => {
       clearInterval(timer);
     };
-  }, [state.tool, prefs.cursorStyle, blinkAllowed, focused, cursor.x, cursor.y]);
+  }, [state.tool, prefs.cursorStyle, blinkAllowed, hasKeys, cursor.x, cursor.y]);
 
   const fitToWindow = useCallback(
     (maxZoom: number) => {
@@ -830,7 +832,6 @@ export function CanvasView(): React.ReactElement {
         aria-label="Canvas"
         data-keyboard-focus={keyboardFocus ? "" : undefined}
         onFocus={(event) => {
-          setFocused(true);
           if (event.target === event.currentTarget) {
             entryRef.current?.focus();
             return;
@@ -841,7 +842,6 @@ export function CanvasView(): React.ReactElement {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             setKeyboardFocus(false);
-            setFocused(false);
           }
         }}
         onPointerDown={() => {

@@ -190,6 +190,11 @@ globalThis.matchMedia ??= ((query: string) => ({
   dispatchEvent: () => false,
 })) as unknown as typeof globalThis.matchMedia;
 
+// jsdom's document has the focus only once something in it has been
+// focused. A browser window in front has it from the start, with the
+// focus on nothing, and that is what says the canvas has the keys.
+Document.prototype.hasFocus = () => true;
+
 URL.createObjectURL ??= () => "blob:stub";
 URL.revokeObjectURL ??= () => {};
 

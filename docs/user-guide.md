@@ -58,8 +58,10 @@ second, keeping its background. Everything that blinks on the plate keeps
 time by one clock, so the canvas and the preview always blink together.
 The text cursor blinks at the same rate but on its own timer, restarted
 whenever it moves, so it never disappears into blinking text around it.
-It blinks only while the canvas has the keyboard, and holds steady behind
-a dialog or a window you are working in.
+While typing would go somewhere else -- a field, a dialog, another
+window -- it is a still, dotted outline of its cell instead, whichever
+style is chosen, as a terminal's cursor is hollow when its window is not
+the one in front.
 _View > Animate Blinking_ stops both on screen, and so does the system's
 reduce-motion setting; blinking cells then hold lit.
 
@@ -210,7 +212,7 @@ keys switches sets, so a different cast of characters can sit under the
 keys for each scene. The built-in sets are always there, as the themes
 are; rebinding one marks it _edited_ in the list. The menu
 under the three-dot button beside the list has _New Hotkey Set…_, which
-starts an empty set, _Duplicate Hotkey Set…_, which copies the current
+starts an empty set, _Clone Hotkey Set…_, which copies the current
 one, and _Reset Hotkey Set…_, which puts a built-in set's keys back.
 Sets of your own are listed under Saved, and can be renamed and deleted
 from the same menu. On a Mac the function keys need Fn held down, unless

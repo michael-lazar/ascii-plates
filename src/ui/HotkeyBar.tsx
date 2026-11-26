@@ -23,7 +23,7 @@ const BANKS: readonly (readonly number[])[] = Array.from(
   (_, bank) => Array.from({ length: BANK_SIZE }, (_, i) => bank * BANK_SIZE + i),
 );
 
-type Asking = "rename" | "new" | "duplicate" | "reset" | "delete";
+type Asking = "rename" | "new" | "clone" | "reset" | "delete";
 
 /**
  * The function-key row.
@@ -69,7 +69,7 @@ export function HotkeyBar(): React.ReactElement {
       opens="up"
       items={[
         { label: "New Hotkey Set…", onSelect: ask("new") },
-        { label: "Duplicate Hotkey Set…", onSelect: ask("duplicate") },
+        { label: "Clone Hotkey Set…", onSelect: ask("clone") },
         { label: "Rename Hotkey Set…", disabled: builtIn, onSelect: ask("rename") },
         "separator",
         { label: "Reset Hotkey Set…", disabled: !modified, onSelect: ask("reset") },
@@ -164,10 +164,10 @@ export function HotkeyBar(): React.ReactElement {
           onClose={closeDialog}
         />
       ) : null}
-      {asking === "duplicate" ? (
+      {asking === "clone" ? (
         <NameDialog
-          title="Duplicate Hotkey Set"
-          action="Duplicate"
+          title="Clone Hotkey Set"
+          action="Clone"
           initialName={`${active.name} copy`}
           note="The current key bindings will be copied to a new hotkey set."
           onSubmit={(name) => store.addHotkeySet(name, active.bindings)}
