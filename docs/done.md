@@ -15,15 +15,16 @@ pending, so nothing here needs reading before picking something up.
   single click on it does nothing.
 
 - **Blocks and shades are drawn by the app, on one grid of dots.** A
-  document setting, _Built-in glyphs_, beside the other font settings
-  and in Settings ▸ New Documents: _On_ (the default) or _Off_, which
-  leaves them to the font. The name is the terminals' own (Windows
-  Terminal's `builtinGlyphs`, Alacritty's `builtin_box_drawing`), and
-  does not say blocks, since box drawing and other shapes may join them
-  later. The first wording, _Blocks and shades_ with a sentence for each
-  choice, was cut off in its row; the rounds are in _Blocks Setting
-  Copy_ (https://claude.ai/artifact/ETSHGhG95Yh6KeYqP2cUqe). The tooltip
-  here and on Ambiguous width lost their examples. It is `FontSpec.blocks`, saved with the
+  document setting, _Block drawing_, beside the other font settings and
+  in Settings ▸ New Documents: _Fill the cell_ (the default) or _Use
+  font_. The wording took three passes in _Blocks Setting Copy_
+  (https://claude.ai/artifact/ETSHGhG95Yh6KeYqP2cUqe). The first,
+  _Blocks and shades_ with a sentence for each choice, was cut off in
+  its row. The terminals' own _Built-in glyphs_, on or off, was tried
+  with box drawing and other shapes in mind, and dropped: the setting is
+  about block elements for now, and On and Off said too little. The
+  tooltip calls it an override of the font's glyphs, and it and the one
+  on Ambiguous width lost their examples. It is `FontSpec.blocks`, saved with the
   font, and the format is version 10. This ends the stopgap below
   (_Block elements are left to the font, for now_): the module switch is
   gone and the geometry carries the choice, as `CellGeometry.dot`, so
