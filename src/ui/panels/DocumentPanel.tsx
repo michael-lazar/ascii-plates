@@ -205,7 +205,7 @@ export function DocumentPanel(): React.ReactElement {
           <select
             id="font-blocks"
             className="grow"
-            title="Draw blocks and shades to the cell's edges, or as the font has them"
+            title="Override the font's glyphs for block elements, so they fill the cell"
             value={font.blocks}
             onChange={(event) => {
               store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
