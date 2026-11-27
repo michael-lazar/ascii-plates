@@ -178,9 +178,9 @@ describe("HotkeyBar", () => {
     store.bindHotkey(0, "§");
 
     await choose(user, "Clone Hotkey Set…");
-    const field = within(
-      screen.getByRole("dialog", { name: "Clone Hotkey Set" }),
-    ).getByLabelText("Name");
+    const field = within(screen.getByRole("dialog", { name: "Clone Hotkey Set" })).getByLabelText(
+      "Name",
+    );
     expect(field).toHaveValue(`${HOTKEY_SETS[0]!.name} copy`);
     await user.click(screen.getByRole("button", { name: "Clone" }));
 
