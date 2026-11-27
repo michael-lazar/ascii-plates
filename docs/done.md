@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Refresh is back beside the font list.** With _Browse…_ moved to a
+  row of its own, the Document panel's family list has room for the
+  refresh icon again, so the list can be read again without opening the
+  Fonts window. It is left out where the browser cannot list fonts.
+
 - **Double-click the zoom to fit, and the Pan tool loses Reset.** A
   double-click on the zoom readout in the status bar is Fit to Window,
   as a double-click on the Hand tool is in Photoshop. The Pan tool's

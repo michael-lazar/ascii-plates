@@ -20,6 +20,7 @@ import {
   MIN_LINE_HEIGHT,
 } from "@/render/metrics";
 import { useEditor, useStore } from "@/ui/hooks";
+import { REFRESH_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
@@ -40,7 +41,7 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
 export function DocumentPanel(): React.ReactElement {
   const { plate, defaultFont } = useEditor();
   const store = useStore();
-  const { families, status } = useSystemFonts();
+  const { families, status, refresh } = useSystemFonts();
   const { font } = plate;
   // The plate's font heads the list whenever the list does not hold it:
   // before the list has arrived, and when this machine does not have it --
@@ -111,15 +112,27 @@ export function DocumentPanel(): React.ReactElement {
             {status === "loading" ? <option disabled>Loading…</option> : null}
             {status === "unavailable" ? <option disabled>Not available</option> : null}
           </select>
+          {/*
+           * Beside the list it refills. Left out where the browser cannot
+           * list fonts, since no press would change the list.
+           */}
+          {refresh ? (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Refresh installed fonts"
+              title="Reload the list of installed monospaced fonts"
+              onClick={refresh}
+            >
+              {REFRESH_ICON}
+            </button>
+          ) : null}
         </div>
         {/*
          * The Fonts window, on a row of its own under the list as Reset is
-         * under the box, so the list keeps the whole row for a long name.
+         * under the box, so the list keeps the row for a long name.
          * A word, since the three dots open a menu on the hotkey bar and
-         * a window here, and one mark should not do both. Refresh was here
-         * and is in that window now, beside the list it refills; this list
-         * is read again with it. In a browser the press is also the
-         * gesture the font list asks for before it will prompt.
+         * a window here, and one mark should not do both.
          */}
         <div className="row">
           <button

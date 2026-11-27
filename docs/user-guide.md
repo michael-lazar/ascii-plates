@@ -503,7 +503,8 @@ nothing else.
 
 The fonts are the system's own, and the app neither keeps nor installs
 any. To add one, install it with the system, in Font Book on a Mac, and
-it appears when the app next comes to the front, or on _Refresh_. On the
+it appears when the app next comes to the front, or on _Refresh_ in the
+Fonts window or the refresh button beside the family list. On the
 desktop, the button beside Refresh opens Font Book, the Fonts page of
 Settings on Windows, or the fonts folder elsewhere. In a browser, the
 fonts have to be allowed once: the first time the window opens, the
