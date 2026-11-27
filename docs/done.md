@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The lookup button is a squiggle.** The reading glass at the end of
+  the picker's search row was the tools' pixel art: large for the row, the
+  only shaded drawing in the sidebar, and beside a search field a glass
+  says "run the search". It is a freehand mark now, the kind the lookup's
+  pad takes, in the hairline of the eye and the padlock, and the button is
+  24px wide as the Layers panel's are. Chosen over two rounds in an
+  artifact (_Lookup Icon Variations_,
+  https://claude.ai/artifact/9zsnDm6dYrZhdGXBWaxdwJ); the runner-up, a
+  viewfinder round a cell, is kept in `icons.alternates.ts` with the glass.
+
 - **The Fonts window.** Choosing a font was a list of names, and a name
   says nothing about how a font draws a box or a shade. The window lists
   the installed monospaced fonts, each over a strip in its own face

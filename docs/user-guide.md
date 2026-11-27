@@ -247,7 +247,7 @@ catalog is generated from the Unicode Character Database; regenerate it
 with `npm run generate:characters`.
 
 **Character Lookup** finds a character by how it looks rather than by its
-name. Open it with the lens at the end of the Characters panel's search
+name. Open it with the squiggle at the end of the Characters panel's search
 row, or from View ▸ Character Lookup; drag it by its title to move it.
 Each way of looking is a tab. _Shape_ takes a character drawn on the pad,
 and finds it whether it is drawn small or large, while still telling `▀`

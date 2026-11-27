@@ -762,36 +762,6 @@ export const RULERS_ICON: React.ReactElement = pixelIcon([
 ]);
 
 /**
- * A reading glass, for the button that opens Character Lookup at the end
- * of the picker's search row: finding a character by looking at it.
- *
- * Picked from fourteen drawings over two rounds. A lens over a letter was
- * the first choice, but the letter crowded the glass at this size; the
- * glass is empty now, and larger for it. The grey rim inside the keyline
- * is what keeps it legible on the bevel, where the plain lenses went pale.
- * Pencils were tried too and turned down: a diagonal implement pointing
- * down and left is the Brush's silhouette.
- */
-export const LOOKUP_ICON: React.ReactElement = pixelIcon([
-  "....KKKK........",
-  "..KKGGGGKK......",
-  ".KGGWWLLGGK.....",
-  ".KGWWLLLLGK.....",
-  "KGWWLLLLLLGK....",
-  "KGWLLLLLLLGK....",
-  "KGLLLLLLLLGK....",
-  "KGLLLLLLLLGK....",
-  ".KGLLLLLLGK.....",
-  ".KGGLLLLGGK.....",
-  "..KKGGGGKKDDK...",
-  "....KKKK.KDKKK..",
-  "..........KDKKK.",
-  "...........KKKK.",
-  "............KK..",
-  "................",
-]);
-
-/**
  * The four parts of a cell, for the options bar's Affects and Picks.
  *
  * One cell drawn three ways: the glyph alone for the character, the glyph
@@ -1203,6 +1173,24 @@ export const DOCK_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M13.4 3.4h3.2v13.2h-3.2z" />
     <path d="M3.4 10h7M7.2 6.6 10.6 10l-3.4 3.4" />
+  </Icon>
+);
+
+/**
+ * A mark drawn freehand, for the button that opens Character Lookup at the
+ * end of the picker's search row: finding a character by drawing it.
+ *
+ * It was a reading glass in the tools' pixel art, which was large for the
+ * row and the only shaded drawing in the sidebar; and a glass beside a
+ * search field says "run the search", which this button does not do. This
+ * is the mark the lookup's pad takes, in the hairline of the glyphs round
+ * it, and the only freehand line among them. Picked from twenty drawings
+ * over two rounds (_Lookup Icon Variations_); the runner-up, four corner
+ * marks round a cell, is in `icons.alternates.ts` with the glass.
+ */
+export const LOOKUP_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M2.8 13.6c2-7 4.4-9 5.6-6.4s-.8 6.4 1.6 6.8 3.6-6.8 7.2-7.6" />
   </Icon>
 );
 

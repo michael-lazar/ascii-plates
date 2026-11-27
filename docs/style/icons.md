@@ -372,16 +372,24 @@ The redrawn pairs in the fifth round (matching patches on a sheet, a
 grid of cells, the globe) were sounder, but each was still a picture to
 learn of something the words already say.
 
-### The lookup lens
+### The lookup squiggle
 
 The button at the end of the character picker's search row opens
-Character Lookup, and is a reading glass: a ring with a short handle,
-grey rimmed inside its keyline. It is the only ring with a handle, and it
-lives in the picker rather than the tool column. It was picked from
-fourteen drawings over two rounds. A letter in the glass crowded it at
-this size; the plain glass went pale on the bevel until the rim was added;
-and the pencils, which said "draw" better, were turned down because a
-diagonal implement pointing down and left is the Brush's silhouette.
+Character Lookup, and is a mark drawn freehand: the kind of mark the
+lookup's pad takes. It is a hairline glyph at 12px, like the eye and the
+padlock, in a button 24px wide, and the only freehand line in the sidebar.
+
+It was a reading glass in the tools' pixel art, picked from fourteen
+drawings over two rounds. That was large for the row and the only shaded
+drawing in the sidebar, and a glass beside a search field says "run the
+search", which the button does not do. Twenty line drawings over two more
+rounds replaced it (_Lookup Icon Variations_,
+https://claude.ai/artifact/9zsnDm6dYrZhdGXBWaxdwJ). The first round was
+glasses, and a glass over a filled cell was the pick; the second was
+everything but a glass. The runner-up was a viewfinder, four corner marks
+round a cell. A crosshair on a cell came out as the Layers panel's plus at
+this size, a cell with a question mark is how a missing glyph is drawn,
+and the pencil is still the Brush's silhouette.
 
 ### The drop label
 
@@ -488,7 +496,8 @@ the corner drawings for the Curve choice, Gentle among them, from before
 splines were straight only, the curved Spline tool icon, and the Fill
 reaches: the box that shipped and was dropped, with cast shadows, and
 as a split sheet, and the shape styles' empty and filled boxes, and the
-ring of cells that Box and Ellipse were. Nothing
+ring of cells that Box and Ellipse were, and the lookup's reading glass
+and its viewfinder, the second as path data for the hairline. Nothing
 imports it either; the grids are in the same format, and `pixelIcon`
 renders any of them.
 

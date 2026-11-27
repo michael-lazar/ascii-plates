@@ -472,3 +472,43 @@ export const CELL_RING_SHAPE_PIXELS: Record<"box" | "ellipse", Pixels> = {
     "....KK.KK.KK....",
   ],
 };
+
+/**
+ * The reading glass the Character Lookup button wore, in the tools' pixel
+ * art: a ring with a short handle, grey rimmed inside its keyline.
+ *
+ * Replaced by the hairline squiggle in `icons.tsx`. It was large for the
+ * picker's search row, the only shaded drawing in the sidebar, and beside
+ * a search field a glass says "run the search".
+ */
+export const LOOKUP_GLASS_PIXELS: Pixels = [
+  "....KKKK........",
+  "..KKGGGGKK......",
+  ".KGGWWLLGGK.....",
+  ".KGWWLLLLGK.....",
+  "KGWWLLLLLLGK....",
+  "KGWLLLLLLLGK....",
+  "KGLLLLLLLLGK....",
+  "KGLLLLLLLLGK....",
+  ".KGLLLLLLGK.....",
+  ".KGGLLLLGGK.....",
+  "..KKGGGGKKDDK...",
+  "....KKKK.KDKKK..",
+  "..........KDKKK.",
+  "...........KKKK.",
+  "............KK..",
+  "................",
+];
+
+/**
+ * The runner-up to the lookup's squiggle: four corner marks round a
+ * filled cell, a viewfinder on the character being identified.
+ *
+ * Not a grid. These are path data for the hairline `Icon` in `icons.tsx`,
+ * on its 20x20 grid at the row size: the corners stroked, the cell filled
+ * and unstroked.
+ */
+export const LOOKUP_VIEWFINDER_PATHS = {
+  corners: "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4",
+  cell: "M7.6 7.6h4.8v4.8H7.6z",
+} as const;

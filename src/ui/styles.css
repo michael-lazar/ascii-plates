@@ -3803,13 +3803,16 @@ button:disabled .hotkey-key {
   border-color: var(--bevel-sunken-border);
 }
 
-/* The lookup button at the end of the picker's search row: just the lens. */
+/*
+ * The lookup button at the end of the picker's search row: just its glyph,
+ * at the width of the Layers panel's icon buttons.
+ */
 .row > button.row-icon {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  width: 24px;
   padding: 0;
 }
 
