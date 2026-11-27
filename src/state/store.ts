@@ -1935,10 +1935,6 @@ export class EditorStore {
     this.updatePrefs({ animateBlink: !this.state.prefs.animateBlink });
   }
 
-  toggleExportAnimation(): void {
-    this.updatePrefs({ animateExport: !this.state.prefs.animateExport });
-  }
-
   /** Pin the preview to a corner, which also opens it if it was shut. */
   setPreviewCorner(previewCorner: PreviewCorner): void {
     this.updatePrefs({ previewCorner, showPreview: true });

@@ -600,10 +600,7 @@ print; `Cmd+Shift+E` exports a PNG at 2×. A plate with anything blinking
 on it exports as an animated PNG of two frames, lit and dark, that loops
 at the canvas's rate, and the export items say so: _Export Animated PNG
 2×…_. The lit frame is also what a viewer without animated PNG support
-shows. Turn off _Animate Blinking in PNG_, beside them, to export that
-lit frame as a still instead. It is greyed out while nothing blinks, and
-kept for every document, like _View > Animate Blinking_, which only
-changes what is on screen.
+shows.
 
 A cell's color is one of the three kinds a terminal has: a palette slot,
 a fixed color from the 256-color table, or a 24-bit color of its own.

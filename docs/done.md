@@ -6,24 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **A blinking PNG says it will animate, and can be a still.** A
-  canvas with blinking cells exported as an animated PNG with nothing in
-  the menu to say so: the status bar's ", animated" came after the file
-  was written, and there was no way to get a still short of taking the
-  blink off. Now the PNG items read _Animated PNG 2×…_ while something
-  blinks, and _Animate Blinking in PNG_ follows them (in the native
-  menu's Export submenu, under the scales), greyed out when nothing
-  blinks so it can be found before it matters. Off, the file is the lit
-  frame alone. Four ways were drawn up in _Blink Export Options_
-  (https://claude.ai/artifact/RTWPhjgZmPRnVWyqujQdA1): labels alone, a
-  second set of Animated items, this switch, and an _Export Image_
-  dialog with a preview, scale, area, background and format. The
-  dialog is the likely next step once PNG export has a third setting;
-  the switch becomes its Blinking group. The switch is a shared
-  preference, `animateExport`, rather than saved with the document, so
-  turning it does not mark the document changed or take an undo step.
-  It is not tied to _View > Animate Blinking_: someone who stops the
-  blinking while drawing should not lose it from their exports.
+- **The PNG export says it will animate.** A canvas with blinking cells
+  exported as an animated PNG with nothing in the menu to say so: the
+  status bar's ", animated" came after the file was written. Now the PNG
+  items read _Animated PNG 2×…_ while something visible blinks, and the
+  status message no longer repeats it. Four ways were drawn up in _Blink
+  Export Options_ (https://claude.ai/artifact/RTWPhjgZmPRnVWyqujQdA1):
+  labels alone, a second set of Animated items, a switch for a still
+  beside the scales, and an _Export Image_ dialog with a preview. The
+  switch was built and taken out again: an option to export a still was
+  not wanted. A dialog is the place for it if PNG export gains settings.
 
 - **Refresh is back beside the font list.** With _Browse…_ moved to a
   row of its own, the Document panel's family list has room for the

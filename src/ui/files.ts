@@ -22,7 +22,7 @@ import {
   textToGrid,
 } from "@/core/transfer";
 import type { FontSpec } from "@/render/metrics";
-import { plateBlinks, plateToPngBlob } from "@/render/png";
+import { plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
 import { askToCutInBrowser } from "@/ui/CutDialog";
 import { pasteReferenceImage } from "@/ui/reference";
@@ -476,24 +476,21 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
 
   let blob: Blob;
   try {
-    blob = await plateToPngBlob(state.plate, font, { scale, animate: state.prefs.animateExport });
+    blob = await plateToPngBlob(state.plate, font, { scale });
   } catch {
     store.setMessage("Could not export the PNG");
     return;
   }
 
-  // Said, because the file's name does not: a PNG that blinks is animated.
-  const animated = state.prefs.animateExport && plateBlinks(state.plate) ? ", animated" : "";
-
   const desktop = bridge();
   if (desktop) {
     const path = await desktop.saveBinary(new Uint8Array(await blob.arrayBuffer()), suggested);
-    if (path) store.setMessage(`Exported ${baseName(path)}${animated}`);
+    if (path) store.setMessage(`Exported ${baseName(path)}`);
     return;
   }
 
   downloadBlob(blob, suggested);
-  store.setMessage(`Exported ${suggested} at ${scale}x${animated}`);
+  store.setMessage(`Exported ${suggested} at ${scale}x`);
 }
 
 /**

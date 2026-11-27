@@ -57,7 +57,6 @@ export const LIBRARY_PREFS = [
   "hotkeyEdits",
   "cursorStyle",
   "animateBlink",
-  "animateExport",
   "newDocument",
 ] as const satisfies readonly (keyof Preferences)[];
 
@@ -128,7 +127,6 @@ export function defaultPreferences(): Preferences {
     pasteMode: "transparent",
     cursorStyle: "blinking-underline",
     animateBlink: true,
-    animateExport: true,
     panels: defaultPanelLayout(),
     panelOrder: defaultPanelOrder(),
     newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
@@ -333,8 +331,6 @@ export function loadPreferences(storage: Storage | null): Preferences {
     themes: readThemes(obj.themes),
     cursorStyle: asCursorStyle(obj.cursorStyle),
     animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
-    animateExport:
-      typeof obj.animateExport === "boolean" ? obj.animateExport : defaults.animateExport,
     newDocument: readNewDocument(obj.newDocument),
   };
 }

@@ -239,27 +239,18 @@ describe("menu state", () => {
     return undefined;
   };
 
-  it("names the PNG exports Animated only when the plate blinks and the switch is on", () => {
-    const labels = (blinks: boolean, animateExport: boolean) =>
-      find(
-        menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, blinks, animateExport } }),
-        "Export",
-      )!
+  it("names the PNG exports Animated while the plate blinks", () => {
+    const labels = (blinks: boolean) =>
+      find(menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, blinks } }), "Export")!
         .submenu!.map((item) => item.label)
-        .filter((label) => label?.includes("2×"));
-    expect(labels(false, true)).toEqual(["PNG 2×…"]);
-    expect(labels(true, true)).toEqual(["Animated PNG 2×…"]);
-    expect(labels(true, false)).toEqual(["PNG 2×…"]);
-  });
-
-  it("offers Animate Blinking in PNG only while something blinks", () => {
-    const toggle = (blinks: boolean) =>
-      find(
-        menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, blinks, animateExport: false } }),
-        "Animate Blinking in PNG",
-      );
-    expect(toggle(false)).toMatchObject({ enabled: false, checked: false });
-    expect(toggle(true)).toMatchObject({ enabled: true, command: "toggleExportAnimation" });
+        .filter((label) => label?.includes("PNG"));
+    expect(labels(false)).toEqual(["PNG 1×…", "PNG 2×…", "PNG 3×…", "PNG 4×…"]);
+    expect(labels(true)).toEqual([
+      "Animated PNG 1×…",
+      "Animated PNG 2×…",
+      "Animated PNG 3×…",
+      "Animated PNG 4×…",
+    ]);
   });
 
   it("names the document menu for the panel it pairs with", () => {

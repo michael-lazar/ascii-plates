@@ -150,24 +150,16 @@ describe("MenuBar", () => {
     expect(actions.exportPng).toHaveBeenCalledWith(2);
   });
 
-  it("says the PNG will animate when something blinks, until that is turned off", async () => {
-    const { user, store } = setup();
-
-    await user.click(screen.getByRole("button", { name: "File" }));
-    expect(item("Animate Blinking in PNG")).toBeDisabled();
-    await user.keyboard("{Escape}");
+  it("names the PNG exports Animated once something blinks", async () => {
+    const { user, store, actions } = setup();
 
     store.setCursor(0, 0);
     store.toggleAttr(attrDef("blink"));
     store.typeGrapheme("x");
 
     await user.click(screen.getByRole("button", { name: "File" }));
-    expect(item("Export Animated PNG 2×…")).toBeInTheDocument();
-    await user.click(item("Animate Blinking in PNG"));
-
-    expect(store.getState().prefs.animateExport).toBe(false);
-    await user.click(screen.getByRole("button", { name: "File" }));
-    expect(item("Export PNG 2×…")).toBeInTheDocument();
+    await user.click(item("Export Animated PNG 2×…"));
+    expect(actions.exportPng).toHaveBeenCalledWith(2);
   });
 
   it("disables undo and redo until there is history", async () => {

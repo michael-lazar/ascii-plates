@@ -56,8 +56,7 @@ export interface MenuState {
   pasteMode: "transparent" | "over" | "under";
   cursorStyle: "underline" | "blinking-underline" | "block" | "outline";
   animateBlink: boolean;
-  /** Whether a PNG of a plate that blinks animates, and whether this one does. */
-  animateExport: boolean;
+  /** Something visible blinks, so a PNG export will be animated. */
   blinks: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
@@ -108,7 +107,6 @@ export const DEFAULT_MENU_STATE: MenuState = {
   pasteMode: "transparent",
   cursorStyle: "blinking-underline",
   animateBlink: true,
-  animateExport: true,
   blinks: false,
   canRevert: false,
   hasReference: false,
@@ -164,7 +162,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
 
   // Named for the file they will write, so a plate that blinks says it
   // will animate before the file is chosen rather than after.
-  const png = state.blinks && state.animateExport ? "Animated PNG" : "PNG";
+  const png = state.blinks ? "Animated PNG" : "PNG";
 
   const file: MenuNode = {
     label: "File",
@@ -200,11 +198,6 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           { label: `${png} 2×…`, accelerator: "CmdOrCtrl+Shift+E", command: "exportPng2" },
           { label: `${png} 3×…`, command: "exportPng3" },
           { label: `${png} 4×…`, command: "exportPng4" },
-          separator,
-          {
-            ...checkbox("Animate Blinking in PNG", state.animateExport, "toggleExportAnimation"),
-            enabled: state.blinks,
-          },
         ],
       },
       separator,
