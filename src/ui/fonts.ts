@@ -73,7 +73,12 @@ export function installedFonts(fresh = false): Promise<LocalFont[]> {
   const query = fontQuery();
   if (!query) return Promise.reject(new Error("This browser cannot list fonts"));
   if (fresh || !installed) {
-    const asked = query();
+    // A browser that was asked and told no does not refuse: it answers with
+    // no fonts at all. No machine has none, so that is a refusal too.
+    const asked = query().then((fonts) => {
+      if (fonts.length === 0) throw new Error("The browser listed no fonts");
+      return fonts;
+    });
     installed = asked;
     coverages.clear();
     asked.then(
@@ -147,6 +152,22 @@ export function fontCoverage(family: string): Promise<Coverage | null> {
     coverages.set(family, pending);
   }
   return pending;
+}
+
+/**
+ * Whether this site has been told it may not list fonts, which a browser
+ * remembers and does not ask about again. False where that cannot be
+ * found out.
+ */
+export async function fontsBlocked(): Promise<boolean> {
+  try {
+    const permission = await navigator.permissions.query({
+      name: "local-fonts" as PermissionName,
+    });
+    return permission.state === "denied";
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -6,6 +6,50 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Fonts window.** Choosing a font was a list of names, and a name
+  says nothing about how a font draws a box or a shade. The window lists
+  the installed monospaced fonts, each over a strip in its own face
+  (`AaBbCc 123 ┌─┼─┐ ░▒▓█ ←`), and shows the selected one three ways: a
+  fixed sample, one category of the picker with what the font lacks
+  grayed, and the open document. The sample and the document are drawn by
+  the canvas renderer, at the document's size, spacing and line height, so
+  joins and blocks are as a drawing will have them; the strip is plain
+  text and is not. It was worked out over seven rounds in an artifact
+  (_Font Browser_, https://claude.ai/artifact/1mPReNtY4KWxfZXGHuziVy).
+  What was decided there, and why:
+  - _The fonts stay the system's._ Nothing is saved or loaded. A line
+    says where fonts come from, and a button opens Font Book, Windows'
+    font settings or the fonts folder. Handing a font file to the system
+    to install, and previewing one without installing it, were left out:
+    the second is the first step of keeping fonts in the app.
+  - _Apply Font changes the family only._ The window has no steppers, so
+    it is a place to choose a face and not a second place to set the
+    font. Like the panel's list, it is not an undo step.
+  - _Three dots where Refresh was._ The Themes window's sign in the same
+    place, and Fonts… in the Document menu. Refresh is in the window,
+    beside the list it refills, and every list is read again when the app
+    comes forward (`onFontsRead`), so the panel does not miss its button.
+  - _The bars are Box, Blocks, Shapes, Arrows and Symbols._ Each counts
+    its whole category in the picker, so a bar never disagrees with the
+    Characters tab, at the price of Shapes and Arrows never filling.
+    Braille and Legacy Computing were the first choice and were dropped
+    after reading every font on one machine: of 80 monospaced families,
+    one had any braille and none a single legacy computing character.
+    Box and Blocks divided them most.
+  - _Faces, without "imitated"._ The window lists the faces a family has
+    and lets the preview be turned bold or italic. Saying that a missing
+    one is imitated was cut: the preview already shows what it does to a
+    box line.
+  - _In a browser, one click._ Chromium turns the font list down until it
+    has been allowed, and a prompt needs a click; once allowed it answers
+    as the page loads, which the written standard does not promise but
+    Chromium 141 does. The click on the three dots is the one that asks,
+    so the panel needs no button of its own for it.
+  - _"Not installed" is a fourth state word,_ for a document's font this
+    machine lacks, in the Fonts window's list. The Document panel's list
+    still writes it in parentheses.
+  Left for later: the same button in Settings ▸ New Documents, with Apply
+  Font setting the default.
 - **Box and Ellipse are solid figures.** They were rings of cells, broken
   into pieces as the marching ants on Select and Lasso are, and the two
   pairs were mixed up in use. Each is now a keylined figure in one flat

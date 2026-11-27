@@ -108,8 +108,8 @@ first word boxed. Every choice needs its own edge to look pressable.
 
 ### Tabs
 
-Settings, the Color dialog, Character Lookup and the Themes window draw
-their tabs one way, through `TabStrip` (`src/ui/TabStrip.tsx`) and the
+Settings, the Color dialog, Character Lookup, the Themes window and the
+Fonts window draw their tabs one way, through `TabStrip` (`src/ui/TabStrip.tsx`) and the
 `.tabs` and `.tab-body` rules: buttons with their foot taken off over a
 raised sheet, the chosen one standing three pixels taller and open into
 the sheet. A tab keeps the button's bevel and never presses in.
@@ -175,7 +175,7 @@ floating. A dialog cannot be moved, so its bar has no grip.
 
 A dialog's buttons come in one of two rows. A question (Unsaved, Cut,
 a name, a delete) shares its width among them with `.grow`. A
-window-sized dialog (Settings, Canvas Size, Color, Themes) sets them at
+window-sized dialog (Settings, Canvas Size, Color, Themes, Fonts) sets them at
 the right with `.modal-actions-end`: at least 72px wide, 6 apart, 8 below
 what they act on, with no rule above. Buttons that act on one part of the
 window go inside that part's group box, whose foot then closes them off

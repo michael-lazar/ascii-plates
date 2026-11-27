@@ -10,9 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Grayscale, in the View menu and the preview's menu, to check values without colors.
 - Flip Horizontal and Flip Vertical in the preview's menu.
+- A Fonts window, from the three dots beside the font list or Fonts… in the Document menu: the installed monospaced fonts, each shown as a sample on the grid, by the characters it has, and with the document drawn in it.
 
 ### Changed
 
+- Refresh for the font list is in the Fonts window, and the list is read again whenever the app comes to the front.
 - Undoing typed text, Backspace or Delete puts the text cursor back where it was, and redo moves it on again.
 - Undoing a move, paste, cut or delete puts the selection back where it was, and redo moves it on again.
 - The canvas scrolls to keep the text cursor in view as you type or move it from the keyboard, and to show what an undo or redo changed.

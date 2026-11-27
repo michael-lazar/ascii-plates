@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { isMonospaced } from "@/render/metrics";
 import {
   canListFonts,
+  fontsBlocked,
   haveInstalledFonts,
   installedFonts,
   type LocalFont,
@@ -28,6 +29,11 @@ export interface SystemFonts {
   status: FontListStatus;
   /** Whether this browser lists fonts at all. Where it does not, no refresh will help. */
   canList: boolean;
+  /**
+   * Whether the browser has been told not to list fonts for this site. It
+   * does not ask again, so a refresh will not help until that is undone.
+   */
+  blocked: boolean;
   /** Read the list again, or null where the browser will not list fonts. */
   refresh: (() => void) | null;
 }
@@ -84,6 +90,8 @@ export function useSystemFonts(): SystemFonts {
   const [families, setFamilies] = useState<string[]>([]);
   const [status, setStatus] = useState<FontListStatus>(supported ? "loading" : "unavailable");
 
+  const [blocked, setBlocked] = useState(false);
+
   const accept = useCallback((fonts: LocalFont[]) => {
     const unique = [...new Set(fonts.map((f) => f.family))].sort((a, b) => a.localeCompare(b));
     const mono = monospacedOnly(unique);
@@ -91,7 +99,14 @@ export function useSystemFonts(): SystemFonts {
     // much use on, but the whole list beats an empty one.
     setFamilies(mono.length > 0 ? mono : unique);
     setStatus("ready");
+    setBlocked(false);
     lastRead = Date.now();
+  }, []);
+
+  /** Turned down: for want of a click, or because the site may not ask. */
+  const refuse = useCallback(() => {
+    setStatus("unavailable");
+    void fontsBlocked().then(setBlocked);
   }, []);
 
   // A reading asked for anywhere -- the Fonts window's Refresh, the window
@@ -115,21 +130,19 @@ export function useSystemFonts(): SystemFonts {
       },
       () => {
         // Refused for want of a gesture. The refresh carries one.
-        if (!cancelled) setStatus("unavailable");
+        if (!cancelled) refuse();
       },
     );
     return () => {
       cancelled = true;
     };
-  }, [accept, supported]);
+  }, [accept, refuse, supported]);
 
   const refresh = supported
     ? () => {
-        installedFonts(true).then(accept, () => {
-          setStatus("unavailable");
-        });
+        installedFonts(true).then(accept, refuse);
       }
     : null;
 
-  return { families, status, canList: supported, refresh };
+  return { families, status, canList: supported, blocked, refresh };
 }

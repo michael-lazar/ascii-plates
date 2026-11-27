@@ -132,6 +132,23 @@ describe("FontsWindow", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("takes an empty list for a refusal, and says how to undo a block", async () => {
+    // What a browser answers once it has been told no: no fonts, and no error.
+    installFonts(async () => []);
+    const query = vi.fn().mockResolvedValue({ state: "denied" });
+    Object.defineProperty(navigator, "permissions", { configurable: true, value: { query } });
+    try {
+      renderUI(<FontsWindow onClose={() => {}} />);
+
+      expect(
+        await inFonts().findByText("Allow fonts for this site in the browser, then press Refresh"),
+      ).toBeInTheDocument();
+      expect(query).toHaveBeenCalledWith({ name: "local-fonts" });
+    } finally {
+      Reflect.deleteProperty(navigator, "permissions");
+    }
+  });
+
   it("says so where the browser cannot list fonts at all", () => {
     renderUI(<FontsWindow onClose={() => {}} />);
 

@@ -476,6 +476,37 @@ starts in whatever font the system draws `monospace` in, under that font's
 real name. A document whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
+**The Fonts window** is for choosing a font by looking. The three dots
+beside the family list open it, as does _Fonts…_ in the Document menu.
+It lists the default font and the installed monospaced ones, each with a
+strip of characters in its own face, and the document's font is marked
+_in use_. Select a font to see it on the right. _Sample_ draws a fixed
+set of letters, boxes, shades and symbols on the cell grid, as the canvas
+would, at the document's font size, spacing and line height and in its
+colors. _Characters_ shows one category of the character picker, with the
+characters the font does not have grayed; another font draws those, and
+the line under the grid names the font that drew the one selected.
+_Canvas_ is the open document in the selected font. Under the tabs, the
+preview can be shown at 100%, 200% or 400%, and in bold or italic.
+_Cell grid_ shows the edges of each cell, and _Mark missing_ colors the
+characters the font does not have. Five bars count how much the font has
+of Box Drawing, Block Elements, Geometric Shapes, Arrows and
+Miscellaneous Symbols, and _Faces_ lists the faces it really has: bold or
+italic text in a font without that face is drawn from the regular one.
+_Apply Font_, a double-click or Enter changes the document's family and
+nothing else.
+
+The fonts are the system's own, and the app neither keeps nor installs
+any. To add one, install it with the system, in Font Book on a Mac, and
+it appears when the app next comes to the front, or on _Refresh_. On the
+desktop, the button beside Refresh opens Font Book, the Fonts page of
+Settings on Windows, or the fonts folder elsewhere. In a browser, the
+fonts have to be allowed once: the first time the window opens, the
+browser asks, and if that is dismissed, Refresh asks again. A browser
+that has been told to block them does not ask again until fonts are
+allowed for the site in its settings. Safari and Firefox cannot list
+fonts, and show the default alone.
+
 _Ambiguous width_ sets how many cells a character Unicode lists as
 ambiguous width takes -- most box drawing, the block elements, `○ ● → °`,
 Greek and Cyrillic letters. Narrow (one cell) matches a Western terminal;

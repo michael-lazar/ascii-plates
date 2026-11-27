@@ -95,11 +95,14 @@ function addingHelp(): string {
 }
 
 /** What the list says in place of the installed fonts while it has none to show. */
-function listNote(status: FontListStatus, canList: boolean): string | null {
+function listNote(status: FontListStatus, canList: boolean, blocked: boolean): string | null {
   if (!canList) return "This browser cannot list fonts";
   if (status === "loading") return "Loading…";
-  if (status === "unavailable") return "Press Refresh to list the installed fonts";
-  return null;
+  if (status !== "unavailable") return null;
+  // A browser that has been told no does not ask again, so Refresh alone would do nothing.
+  return blocked
+    ? "Allow fonts for this site in the browser, then press Refresh"
+    : "Press Refresh to list the installed fonts";
 }
 
 /** A number to two places at most, without trailing zeros. */
@@ -114,7 +117,7 @@ interface FontsWindowProps {
 export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const { plate, defaultFont } = useEditor();
   const store = useStore();
-  const { families, status, canList, refresh } = useSystemFonts();
+  const { families, status, canList, blocked, refresh } = useSystemFonts();
   const inUse = plate.font.family;
   const [selected, setSelected] = useState(inUse);
   const [tab, setTab] = useState<Tab>("sample");
@@ -244,7 +247,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 
   const attrs: CellAttrs = (bold ? ATTR_BOLD : 0) | (italic ? ATTR_ITALIC : 0);
   const onPlate = tab !== "characters";
-  const note = listNote(status, canList);
+  const note = listNote(status, canList, blocked);
   const metrics = measureCell(font, document.createElement("canvas").getContext("2d"));
   const applied = family === inUse;
 
