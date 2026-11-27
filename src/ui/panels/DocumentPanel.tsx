@@ -200,19 +200,19 @@ export function DocumentPanel(): React.ReactElement {
 
         <div className="row">
           <label className="row-label row-label-wide" htmlFor="font-blocks">
-            Block drawing
+            Built-in glyphs
           </label>
           <select
             id="font-blocks"
             className="grow"
-            title="Override the font's glyphs for block elements, so they fill the cell"
+            title="Use built-in glyphs for block elements, overriding the font's"
             value={font.blocks}
             onChange={(event) => {
               store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
             }}
           >
-            <option value="app">Fill the cell</option>
-            <option value="font">Font glyphs</option>
+            <option value="app">On</option>
+            <option value="font">Off</option>
           </select>
         </div>
 
