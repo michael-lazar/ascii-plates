@@ -10,7 +10,8 @@ pending, so nothing here needs reading before picking something up.
   exported as an animated PNG with nothing in the menu to say so: the
   status bar's ", animated" came after the file was written. Now the PNG
   items read _Animated PNG 2×…_ while something visible blinks, and the
-  status message still says so afterwards. Four ways were drawn up in _Blink
+  status message still says so afterwards (_Exported animated
+  neon.png_). Four ways were drawn up in _Blink
   Export Options_ (https://claude.ai/artifact/RTWPhjgZmPRnVWyqujQdA1):
   labels alone, a second set of Animated items, a switch for a still
   beside the scales, and an _Export Image_ dialog with a preview. The

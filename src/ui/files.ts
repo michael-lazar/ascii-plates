@@ -483,17 +483,17 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
   }
 
   // Said, because the file's name does not: a PNG that blinks is animated.
-  const animated = plateBlinks(state.plate) ? ", animated" : "";
+  const animated = plateBlinks(state.plate) ? "animated " : "";
 
   const desktop = bridge();
   if (desktop) {
     const path = await desktop.saveBinary(new Uint8Array(await blob.arrayBuffer()), suggested);
-    if (path) store.setMessage(`Exported ${baseName(path)}${animated}`);
+    if (path) store.setMessage(`Exported ${animated}${baseName(path)}`);
     return;
   }
 
   downloadBlob(blob, suggested);
-  store.setMessage(`Exported ${suggested} at ${scale}x${animated}`);
+  store.setMessage(`Exported ${animated}${suggested} at ${scale}x`);
 }
 
 /**
