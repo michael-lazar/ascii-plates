@@ -475,8 +475,8 @@ starts in whatever font the system draws `monospace` in, under that font's
 real name. A document whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
-**The Fonts window** is for choosing a font by looking. _Browse…_
-under the family list opens it, as does _Fonts…_ in the Document menu.
+**The Font Browser** is for choosing a font by looking. _Browse…_
+under the family list opens it, as does _Font Browser…_ in the Document menu.
 It lists the default font and the installed monospaced ones, each with a
 strip of characters in its own face, and the document's font is marked
 _in use_. Select a font to see it on the right. _Sample_ draws a fixed
@@ -504,7 +504,7 @@ nothing else.
 The fonts are the system's own, and the app neither keeps nor installs
 any. To add one, install it with the system, in Font Book on a Mac, and
 it appears when the app next comes to the front, or on _Refresh_ in the
-Fonts window or the refresh button beside the family list. On the
+Font Browser or the refresh button beside the family list. On the
 desktop, the button beside Refresh opens Font Book, the Fonts page of
 Settings on Windows, or the fonts folder elsewhere. In a browser, the
 fonts have to be allowed once: the first time the window opens, the

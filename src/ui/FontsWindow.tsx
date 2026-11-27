@@ -1,5 +1,5 @@
 /**
- * The Fonts window: the installed monospaced fonts, to look through and
+ * The Font Browser: the installed monospaced fonts, to look through and
  * choose from.
  *
  * The list on the left holds the default font and the installed ones,
@@ -197,6 +197,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const coverage = read?.family === family ? read.coverage : null;
   const faces = read?.family === family ? read.faces : null;
   const reading = read?.family !== family;
+  const unreadable = !coverage && !reading;
 
   // The selected row in view inside the list, on opening and as it moves.
   useEffect(() => {
@@ -270,7 +271,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 
   return (
     <Modal
-      title="Fonts"
+      title="Font Browser"
       className="modal-themes"
       onClose={onClose}
       onSubmit={() => {
@@ -398,14 +399,19 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                           />
                           Cell grid
                         </label>
+                        {/*
+                         * Greyed only for a font that could not be read. While
+                         * its file is read it stays as it was, or stepping
+                         * through the list blinks it on every row.
+                         */}
                         <label
                           title="Mark the characters this font does not have"
-                          data-disabled={!coverage || undefined}
+                          data-disabled={unreadable || undefined}
                         >
                           <input
                             type="checkbox"
                             checked={markMissing}
-                            disabled={!coverage}
+                            disabled={unreadable}
                             onChange={(event) => {
                               setMarkMissing(event.target.checked);
                             }}

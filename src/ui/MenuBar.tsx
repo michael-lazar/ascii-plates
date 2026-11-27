@@ -342,7 +342,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       items: [
         { label: "Canvas Size…", run: actions.showCanvasSize },
         {
-          label: "Fonts…",
+          label: "Font Browser…",
           run: () => {
             store.showFonts();
           },

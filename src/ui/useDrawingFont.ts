@@ -1,7 +1,7 @@
 /**
  * Which font drew a character shown in the chrome.
  *
- * Lifted out of the character picker when the Fonts window wanted the
+ * Lifted out of the character picker when the Font Browser wanted the
  * same line under its own grid.
  */
 

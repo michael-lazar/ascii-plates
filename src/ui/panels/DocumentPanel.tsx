@@ -129,7 +129,7 @@ export function DocumentPanel(): React.ReactElement {
           ) : null}
         </div>
         {/*
-         * The Fonts window, on a row of its own under the list as Reset is
+         * The Font Browser, on a row of its own under the list as Reset is
          * under the box, so the list keeps the row for a long name.
          * A word, since the three dots open a menu on the hotkey bar and
          * a window here, and one mark should not do both.

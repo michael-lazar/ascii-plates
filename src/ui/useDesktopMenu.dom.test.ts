@@ -330,7 +330,7 @@ describe("commandMap", () => {
 });
 
 describe("document", () => {
-  it("opens the Fonts window", () => {
+  it("opens the Font Browser", () => {
     run("showFonts");
     expect(store.getState().fontsOpen).toBe(true);
   });

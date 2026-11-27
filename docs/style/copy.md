@@ -153,7 +153,7 @@ never a synonym:
 | --- | --- | --- |
 | Edited | edited | A theme, a hotkey set or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_ |
 | Not saved | not saved | The document names a theme this machine does not have |
-| Not installed | not installed | The document names a font this machine does not have, in the Fonts window's list. Not _missing_ |
+| Not installed | not installed | The document names a font this machine does not have, in the Font Browser's list. Not _missing_ |
 | In use | in use | The theme the document uses, in a list of others. A menu shows it as its value and needs no word. Not _active_ |
 
 The word follows the name, lowercase, after a space, a middle dot and a

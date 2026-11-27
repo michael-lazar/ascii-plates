@@ -758,7 +758,7 @@ export class EditorStore {
     this.set({ themesOpen: false });
   }
 
-  /** Open the Fonts window, from the Document panel or the menu bar. */
+  /** Open the Font Browser, from the Document panel or the menu bar. */
   showFonts(): void {
     this.set({ fontsOpen: true });
   }

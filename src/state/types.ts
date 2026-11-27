@@ -735,7 +735,7 @@ export interface EditorState {
    * close it.
    */
   themesOpen: boolean;
-  /** Whether the Fonts window is open. Held here for the same reason. */
+  /** Whether the Font Browser is open. Held here for the same reason. */
   fontsOpen: boolean;
   /**
    * The font a new plate starts in: the one in Settings, with a generic

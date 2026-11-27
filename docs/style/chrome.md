@@ -109,7 +109,7 @@ first word boxed. Every choice needs its own edge to look pressable.
 ### Tabs
 
 Settings, the Color dialog, Character Lookup, the Themes window and the
-Fonts window draw their tabs one way, through `TabStrip` (`src/ui/TabStrip.tsx`) and the
+Font Browser draw their tabs one way, through `TabStrip` (`src/ui/TabStrip.tsx`) and the
 `.tabs` and `.tab-body` rules: buttons with their foot taken off over a
 raised sheet, the chosen one standing three pixels taller and open into
 the sheet. A tab keeps the button's bevel and never presses in.

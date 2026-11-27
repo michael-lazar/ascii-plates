@@ -1,5 +1,5 @@
 /**
- * What the Fonts window draws a font with: the strip in each row of its
+ * What the Font Browser draws a font with: the strip in each row of its
  * list, the sample on its first tab, and the changes it makes to a grid
  * before drawing it.
  */
@@ -52,7 +52,7 @@ export function sampleGrid(): Grid {
 }
 
 /**
- * A grid as the Fonts window shows it: every character in the styles
+ * A grid as the Font Browser shows it: every character in the styles
  * asked for, and the ones `missing` picks out in `mark`.
  *
  * The grid given is left as it was.

@@ -109,7 +109,7 @@ export function useSystemFonts(): SystemFonts {
     void fontsBlocked().then(setBlocked);
   }, []);
 
-  // A reading asked for anywhere -- the Fonts window's Refresh, the window
+  // A reading asked for anywhere -- the Font Browser's Refresh, the window
   // coming forward -- refills this list too.
   useEffect(() => onFontsRead(accept), [accept]);
 

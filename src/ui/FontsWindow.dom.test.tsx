@@ -35,7 +35,7 @@ function installFonts(query: () => Promise<Face[]>): void {
   });
 }
 
-const fonts = () => screen.getByRole("dialog", { name: "Fonts" });
+const fonts = () => screen.getByRole("dialog", { name: "Font Browser" });
 const inFonts = () => within(fonts());
 const row = (name: RegExp) => inFonts().getByRole("option", { name });
 const findRow = (name: RegExp) => inFonts().findByRole("option", { name });
@@ -190,6 +190,7 @@ describe("FontsWindow", () => {
     expect(fonts().querySelectorAll(".fonts-bar")).toHaveLength(5);
     expect(fonts().querySelector(".fonts-facts")!.children).toHaveLength(2);
     expect(fonts()).not.toHaveTextContent("Could not read this font's characters");
+    expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeEnabled();
   });
 
   it("says a font could not be read even when its faces are known", async () => {

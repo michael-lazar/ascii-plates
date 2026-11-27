@@ -180,7 +180,7 @@ describe("DocumentPanel", () => {
       renderUI(<DocumentPanel />);
       await screen.findByRole("option", { name: "Iosevka" });
 
-      // The Fonts window's Refresh, or the app coming back to the front.
+      // The Font Browser's Refresh, or the app coming back to the front.
       queryLocalFonts.mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]);
       await act(async () => {
         await installedFonts(true);
@@ -199,7 +199,7 @@ describe("DocumentPanel", () => {
       expect(screen.getByRole("option", { name: "monospace (default)" })).toBeInTheDocument();
     });
 
-    it("opens the Fonts window from the three dots", async () => {
+    it("opens the Font Browser from the three dots", async () => {
       const { user, store } = renderUI(<DocumentPanel />);
 
       await user.click(screen.getByRole("button", { name: "Browse…" }));

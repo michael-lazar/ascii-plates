@@ -30,7 +30,7 @@ export function facesOf(styles: readonly string[]): Faces {
   return faces;
 }
 
-/** The faces by name, the regular one first, as the Fonts window lists them. */
+/** The faces by name, the regular one first, as the Font Browser lists them. */
 export function faceNames(faces: Faces): string[] {
   const names = ["Regular"];
   if (faces.bold) names.push("Bold");

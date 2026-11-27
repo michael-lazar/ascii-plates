@@ -349,11 +349,11 @@ describe("MenuBar", () => {
     expect(layer().maskEnabled).toBe(false);
   });
 
-  it("opens the Fonts window from the Document menu", async () => {
+  it("opens the Font Browser from the Document menu", async () => {
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Document" }));
-    await user.click(item("Fonts…"));
+    await user.click(item("Font Browser…"));
 
     expect(store.getState().fontsOpen).toBe(true);
   });

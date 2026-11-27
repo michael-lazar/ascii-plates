@@ -261,7 +261,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     label: "Document",
     submenu: [
       { label: "Canvas Size…", command: "canvasSize" },
-      { label: "Fonts…", command: "showFonts" },
+      { label: "Font Browser…", command: "showFonts" },
       separator,
       { label: "Crop to Selection", command: "cropSelection" },
       separator,

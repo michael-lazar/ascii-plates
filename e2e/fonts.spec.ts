@@ -1,5 +1,5 @@
 /**
- * The Fonts window, driven through the real app.
+ * The Font Browser, driven through the real app.
  *
  * The fonts are the machine's, read through Chromium's own list, and the
  * sample is drawn by the real renderer in a real font: neither is in
@@ -35,8 +35,8 @@ async function sampleColours(): Promise<number> {
 test("lists the installed fonts, draws the selected one, and applies it to the document", async () => {
   const { window } = instance;
 
-  await window.getByRole("button", { name: "Fonts…" }).click();
-  const fonts = window.getByRole("dialog", { name: "Fonts" });
+  await window.getByRole("button", { name: "Font Browser…" }).click();
+  const fonts = window.getByRole("dialog", { name: "Font Browser" });
   await expect(fonts).toBeVisible();
 
   // The default, in use, and whatever else this machine has.
@@ -75,5 +75,5 @@ test("lists the installed fonts, draws the selected one, and applies it to the d
 
 test("opens from the Document menu", async () => {
   await sendMenuCommand(instance.app, "showFonts");
-  await expect(instance.window.getByRole("dialog", { name: "Fonts" })).toBeVisible();
+  await expect(instance.window.getByRole("dialog", { name: "Font Browser" })).toBeVisible();
 });
