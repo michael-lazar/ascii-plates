@@ -56,6 +56,9 @@ export interface MenuState {
   pasteMode: "transparent" | "over" | "under";
   cursorStyle: "underline" | "blinking-underline" | "block" | "outline";
   animateBlink: boolean;
+  /** Whether a PNG of a plate that blinks animates, and whether this one does. */
+  animateExport: boolean;
+  blinks: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
   /** A reference image laid over the plate, for Remove Reference Image. */
@@ -105,6 +108,8 @@ export const DEFAULT_MENU_STATE: MenuState = {
   pasteMode: "transparent",
   cursorStyle: "blinking-underline",
   animateBlink: true,
+  animateExport: true,
+  blinks: false,
   canRevert: false,
   hasReference: false,
   undoLabel: null,
@@ -157,6 +162,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     ...(key ? { accelerator: key, registerAccelerator: false } : {}),
   });
 
+  // Named for the file they will write, so a plate that blinks says it
+  // will animate before the file is chosen rather than after.
+  const png = state.blinks && state.animateExport ? "Animated PNG" : "PNG";
+
   const file: MenuNode = {
     label: "File",
     submenu: [
@@ -187,10 +196,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           { label: "ANSI…", command: "exportAns" },
           { label: "ANSI (all colors as RGB)…", command: "exportAns24" },
           separator,
-          { label: "PNG 1×…", command: "exportPng1" },
-          { label: "PNG 2×…", accelerator: "CmdOrCtrl+Shift+E", command: "exportPng2" },
-          { label: "PNG 3×…", command: "exportPng3" },
-          { label: "PNG 4×…", command: "exportPng4" },
+          { label: `${png} 1×…`, command: "exportPng1" },
+          { label: `${png} 2×…`, accelerator: "CmdOrCtrl+Shift+E", command: "exportPng2" },
+          { label: `${png} 3×…`, command: "exportPng3" },
+          { label: `${png} 4×…`, command: "exportPng4" },
+          separator,
+          {
+            ...checkbox("Animate Blinking in PNG", state.animateExport, "toggleExportAnimation"),
+            enabled: state.blinks,
+          },
         ],
       },
       separator,

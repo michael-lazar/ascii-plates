@@ -476,14 +476,14 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
 
   let blob: Blob;
   try {
-    blob = await plateToPngBlob(state.plate, font, { scale });
+    blob = await plateToPngBlob(state.plate, font, { scale, animate: state.prefs.animateExport });
   } catch {
     store.setMessage("Could not export the PNG");
     return;
   }
 
   // Said, because the file's name does not: a PNG that blinks is animated.
-  const animated = plateBlinks(state.plate) ? ", animated" : "";
+  const animated = state.prefs.animateExport && plateBlinks(state.plate) ? ", animated" : "";
 
   const desktop = bridge();
   if (desktop) {

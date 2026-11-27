@@ -9,7 +9,8 @@
  * A plate with something blinking on it exports as an animated PNG of two
  * frames, lit and dark, at the rate the canvas blinks. Lit comes first,
  * because the first frame is also the still image a viewer without APNG
- * shows, and that should be the whole picture.
+ * shows, and that should be the whole picture. Asked for a still, it
+ * writes that lit frame alone.
  */
 
 import { ATTR_BLINK, type Grid, gridHasAttr } from "@/core/grid";
@@ -25,6 +26,8 @@ export const DEFAULT_PNG_SCALE = 2;
 
 export interface PngOptions {
   scale?: number;
+  /** Whether blinking cells animate. Off, the file is the lit frame alone. */
+  animate?: boolean;
 }
 
 function createCanvas(width: number, height: number): HTMLCanvasElement {
@@ -107,7 +110,10 @@ async function bytesOf(blob: Blob): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/** Render a plate to PNG bytes: animated when something on it blinks, still otherwise. */
+/**
+ * Render a plate to PNG bytes: animated when something on it blinks and
+ * animation was not turned off, still otherwise.
+ */
 export async function plateToPngBlob(
   plate: Plate,
   font: FontSpec,
@@ -115,7 +121,7 @@ export async function plateToPngBlob(
 ): Promise<Blob> {
   const grid = compositePlate(plate);
   const lit = await encodePng(renderGridToCanvas(plate, grid, font, options, true));
-  if (!gridHasAttr(grid, ATTR_BLINK)) return lit;
+  if (options.animate === false || !gridHasAttr(grid, ATTR_BLINK)) return lit;
 
   const dark = await encodePng(renderGridToCanvas(plate, grid, font, options, false));
   const animated = assembleApng([await bytesOf(lit), await bytesOf(dark)], BLINK_HALF_MS);

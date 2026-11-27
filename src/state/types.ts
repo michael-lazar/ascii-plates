@@ -622,9 +622,16 @@ export interface Preferences {
   /**
    * Whether blinking cells and the cursor blink on screen.
    *
-   * Off, both hold lit. Only what is seen: an export still animates.
+   * Off, both hold lit. Only what is seen: an export animates or not by
+   * `animateExport`.
    */
   animateBlink: boolean;
+  /**
+   * Whether a PNG of a plate that blinks is animated, lit and dark, or a
+   * still of the lit frame. Kept for every document rather than with
+   * one, so turning it does not mark the document changed.
+   */
+  animateExport: boolean;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
   /** The order the column stacks them in, floating ones included. */

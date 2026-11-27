@@ -89,6 +89,8 @@ export function menuStateOf(store: EditorStore): MenuState {
     pasteMode: prefs.pasteMode,
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
+    animateExport: prefs.animateExport,
+    blinks: store.compositedBlinks(),
     canRevert: filePath !== null && dirty,
     hasReference: plate.reference !== null,
     undoLabel: store.undoLabel,
@@ -432,6 +434,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     cursorBlock: () => store.setCursorStyle("block"),
     cursorOutline: () => store.setCursorStyle("outline"),
     toggleBlinkAnimation: () => store.toggleBlinkAnimation(),
+    toggleExportAnimation: () => store.toggleExportAnimation(),
 
     settings: actions.showSettings,
 

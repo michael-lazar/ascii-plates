@@ -213,6 +213,9 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
   const { plate } = state;
   const activeIndex = plate.layers.findIndex((l) => l.id === plate.activeLayerId);
   const active = plate.layers[activeIndex];
+  // Named for the file they will write, as the native menu's are.
+  const blinks = store.compositedBlinks();
+  const png = blinks && state.prefs.animateExport ? "Animated PNG" : "PNG";
 
   const menus: Array<{ name: string; items: Item[] }> = [
     {
@@ -260,12 +263,23 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         ...PNG_SCALES.map((scale) => ({
-          label: `Export PNG ${scale}×…`,
+          label: `Export ${png} ${scale}×…`,
           shortcut: scale === 2 ? `${ACCEL}+Shift+E` : undefined,
           run: () => {
             actions.exportPng(scale);
           },
         })),
+        {
+          // The native menu has it in the Export submenu, under the
+          // scales; here it follows them. Greyed out with nothing that
+          // blinks, so it is there to be found before it matters.
+          label: "Animate Blinking in PNG",
+          checked: state.prefs.animateExport,
+          disabled: !blinks,
+          run: () => {
+            store.toggleExportAnimation();
+          },
+        },
       ],
     },
     {
