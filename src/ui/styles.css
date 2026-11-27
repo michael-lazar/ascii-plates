@@ -3464,9 +3464,17 @@ button:disabled .hotkey-key {
 
 /* Five across: a name, a thin sunken bar, a count. */
 .fonts-bars {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
+}
+
+/* Said where the counts would be, in the line they leave empty. */
+.fonts-bars-note {
+  position: absolute;
+  left: 0;
+  bottom: 0;
 }
 
 .fonts-bar {

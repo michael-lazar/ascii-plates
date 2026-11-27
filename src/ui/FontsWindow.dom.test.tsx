@@ -192,6 +192,18 @@ describe("FontsWindow", () => {
     expect(fonts()).not.toHaveTextContent("Could not read this font's characters");
   });
 
+  it("says a font could not be read even when its faces are known", async () => {
+    // Listed, with a style, but a file the reader can make nothing of.
+    const broken = { ...face("Iosevka"), blob: async () => new Blob([new Uint8Array(8)]) };
+    installFonts(async () => [broken]);
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+
+    await user.click(await findRow(/^Iosevka/));
+
+    expect(await inFonts().findByText("Faces: Regular")).toBeInTheDocument();
+    expect(inFonts().getByText("Could not read this font's characters")).toBeInTheDocument();
+  });
+
   it("names the faces a family really has", async () => {
     installFonts(async () => [face("Iosevka"), face("Iosevka", "Bold"), face("Mono One")]);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);

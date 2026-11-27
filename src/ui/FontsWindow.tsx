@@ -418,7 +418,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 </div>
               </div>
 
-              <Bars coverage={coverage} catalog={catalog} />
+              <Bars coverage={coverage} catalog={catalog} reading={reading} />
 
               {/*
                * Two lines always. A font's file takes a moment to read the
@@ -427,15 +427,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                * shrank back.
                */}
               <div className="hint fonts-facts">
-                <span>
-                  {reading
-                    ? "\u00a0"
-                    : faces
-                      ? `Faces: ${faceNames(faces).join(", ")}`
-                      : coverage
-                        ? "\u00a0"
-                        : "Could not read this font's characters"}
-                </span>
+                <span>{faces ? `Faces: ${faceNames(faces).join(", ")}` : "\u00a0"}</span>
                 <span>
                   Cell {trim(metrics.cellWidth)} × {trim(metrics.cellHeight)} px · 1 :{" "}
                   {(metrics.cellHeight / metrics.cellWidth).toFixed(2)}
@@ -465,6 +457,8 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 interface BarsProps {
   catalog: CharacterCatalog | null;
   coverage: Coverage | null;
+  /** Whether the font's file is still being read. */
+  reading: boolean;
 }
 
 /**
@@ -474,9 +468,10 @@ interface BarsProps {
  *
  * The bars are there before there is anything to count -- while the
  * font's file is read, and for a font with no file to read -- empty and
- * without a number, so nothing moves when the counts arrive.
+ * without a number, so nothing moves when the counts arrive. A font that
+ * cannot be read says so where the counts would have been.
  */
-function Bars({ catalog, coverage }: BarsProps): React.ReactElement {
+function Bars({ catalog, coverage, reading }: BarsProps): React.ReactElement {
   const counts = useMemo(() => {
     if (!catalog || !coverage) return null;
     return BARS.map((bar) => {
@@ -509,6 +504,10 @@ function Bars({ catalog, coverage }: BarsProps): React.ReactElement {
           </div>
         );
       })}
+      {/* The default where it is only a keyword, or a file that could not be read. */}
+      {catalog && !coverage && !reading ? (
+        <span className="hint fonts-bars-note">Could not read this font's characters</span>
+      ) : null}
     </div>
   );
 }
