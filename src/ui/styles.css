@@ -3330,17 +3330,34 @@ button:disabled .hotkey-key {
   gap: 4px;
 }
 
-/* The sample or the document, at its own size in a well it can be scrolled in. */
+/*
+ * The sample or the document, filling its well. It is moved by dragging,
+ * so it shows the hand the canvas shows while panning.
+ */
 .fonts-picture {
   display: flex;
-  overflow: auto;
+  padding: 1px;
+}
+
+.fonts-picture-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
   background: var(--chrome-shadow);
 }
 
-/* Centred while it fits, and reachable to its corner once it does not. */
-.fonts-picture > canvas {
-  flex: none;
-  margin: auto;
+.fonts-picture-view > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.fonts-picture-view > canvas[data-panning] {
+  cursor: grabbing;
 }
 
 .fonts-characters {

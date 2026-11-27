@@ -6,7 +6,8 @@
  * each with a strip set in its own face, and opens with the document's
  * font selected. On the right is the selected font: a sample drawn on the
  * cell grid as the canvas draws, the characters it has by category, and
- * the open document in it. Applying one changes the document's family
+ * the open document in it. The sample and the document open fitted to the
+ * window, and zoom and pan as the canvas does. Applying one changes the document's family
  * and nothing else; size, spacing and line height stay in the Document
  * panel.
  *
@@ -30,8 +31,16 @@ import { type Mark, marked, spoken } from "@/core/marks";
 import { type Plate, plateTheme } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
-import { drawingFamily, type FontSpec, measureCell } from "@/render/metrics";
-import { type Canvas2D, renderScene } from "@/render/renderer";
+import {
+  centerViewport,
+  drawingFamily,
+  type FontSpec,
+  fitZoom,
+  measureCell,
+  type Viewport,
+  zoomAt,
+} from "@/render/metrics";
+import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
 import {
   canOpenFontManager,
   familyFaces,
@@ -54,9 +63,14 @@ const TABS: readonly TabEntry<Tab>[] = [
   { id: "canvas", label: "Canvas" },
 ];
 
-/** How large the preview is shown: the view's zoom, not the font's size. */
-const ZOOMS = [1, 2, 4] as const;
-type Zoom = (typeof ZOOMS)[number];
+/** The room kept clear round a picture fitted to its well, in pixels. */
+const FIT_MARGIN = 8;
+
+/** How far one notch of the wheel zooms, as the canvas has it. */
+const ZOOM_SENSITIVITY = 0.01;
+
+/** How much larger the Characters tab's 2× shows a character. */
+const LARGE_SCALE = 2;
 
 /**
  * The categories with a bar of their own, under the name the bar has room
@@ -122,7 +136,10 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const [selected, setSelected] = useState(inUse);
   const [tab, setTab] = useState<Tab>("sample");
   const tabIds = useId();
-  const [zoom, setZoom] = useState<Zoom>(1);
+  // Where the picture has been zoomed and moved to, or null while it is
+  // fitted to its well. Kept from font to font, so a joint looked at
+  // closely in one is looked at as closely in the next.
+  const [view, setView] = useState<Viewport | null>(null);
   const [bold, setBold] = useState(false);
   const [italic, setItalic] = useState(false);
   const [cellGrid, setCellGrid] = useState(false);
@@ -311,7 +328,11 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 <TabStrip
                   tabs={TABS}
                   selected={tab}
-                  onSelect={setTab}
+                  onSelect={(next) => {
+                    // The sample and the document are different sizes: each starts fitted.
+                    setTab(next);
+                    setView(null);
+                  }}
                   label="Preview"
                   idPrefix={tabIds}
                 />
@@ -321,7 +342,6 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                       catalog={catalog}
                       family={family}
                       coverage={coverage}
-                      zoom={zoom}
                       bold={bold}
                       italic={italic}
                     />
@@ -330,7 +350,8 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                       which={tab}
                       plate={plate}
                       font={font}
-                      zoom={zoom}
+                      view={view}
+                      onView={setView}
                       attrs={attrs}
                       cellGrid={cellGrid}
                       missing={markMissing ? coverage : null}
@@ -340,22 +361,16 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
               </div>
 
               <div className="fonts-options">
-                <fieldset className="tool-options-segments" aria-label="Preview size">
-                  {ZOOMS.map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      className="tool-options-segment"
-                      aria-pressed={zoom === level}
-                      title={`Show the preview at ${level * 100}%`}
-                      onClick={() => {
-                        setZoom(level);
-                      }}
-                    >
-                      {level * 100}%
-                    </button>
-                  ))}
-                </fieldset>
+                <button
+                  type="button"
+                  disabled={!onPlate || view === null}
+                  title="Fit the preview to the window"
+                  onClick={() => {
+                    setView(null);
+                  }}
+                >
+                  Fit to Window
+                </button>
                 <div className="fonts-styles">
                   <button
                     type="button"
@@ -490,7 +505,9 @@ interface PictureProps {
   plate: Plate;
   /** The document's font with the selected family in it. */
   font: FontSpec;
-  zoom: Zoom;
+  /** Where the picture has been zoomed and moved to, or null to fit it to the well. */
+  view: Viewport | null;
+  onView: (view: Viewport) => void;
   attrs: CellAttrs;
   cellGrid: boolean;
   /** The font's coverage while Mark missing is on, and null while it is off. */
@@ -501,18 +518,27 @@ interface PictureProps {
  * The Sample and Canvas tabs: a grid drawn by the canvas renderer in the
  * selected font, at the document's size, spacing and line height, and in
  * its colours. The sample is a fixed one; the canvas is the open document.
+ *
+ * It opens fitted to its well, and is zoomed and moved as the canvas is:
+ * Ctrl or Cmd with the wheel, or a pinch, zooms about the pointer, and the
+ * wheel alone pans. There is no tool in hand here, so a plain drag pans
+ * too.
  */
 function Picture({
   which,
   plate,
   font,
-  zoom,
+  view,
+  onView,
   attrs,
   cellGrid,
   missing,
 }: PictureProps): React.ReactElement {
   const store = useStore();
+  const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const [panning, setPanning] = useState(false);
   const sample = useMemo(sampleGrid, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the plate stands for its flattened grid
@@ -525,20 +551,48 @@ function Picture({
     return previewGrid(base, attrs, lacks, MISSING);
   }, [which, sample, store, plate, attrs, missing]);
 
+  const metrics = useMemo(
+    () => measureCell(font, document.createElement("canvas").getContext("2d")),
+    [font],
+  );
+
+  useEffect(() => {
+    const element = boxRef.current;
+    if (!element) return;
+    const measure = () => {
+      setBox((was) =>
+        was.width === element.clientWidth && was.height === element.clientHeight
+          ? was
+          : { width: element.clientWidth, height: element.clientHeight },
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // Fitted until it has been zoomed or moved, and again once it is reset.
+  const shown: Viewport = useMemo(() => {
+    if (view) return view;
+    const zoom = fitZoom(grid.width, grid.height, metrics, box.width, box.height, FIT_MARGIN);
+    return centerViewport(grid.width, grid.height, metrics, zoom, box.width, box.height);
+  }, [view, grid.width, grid.height, metrics, box]);
+  // What the wheel and a drag start from, read when they happen.
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const metrics = measureCell(font, document.createElement("canvas").getContext("2d"));
     const ratio = window.devicePixelRatio || 1;
-    const width = Math.max(1, Math.ceil(grid.width * metrics.cellWidth * zoom));
-    const height = Math.max(1, Math.ceil(grid.height * metrics.cellHeight * zoom));
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    canvas.width = Math.max(1, Math.round(width * ratio));
-    canvas.height = Math.max(1, Math.round(height * ratio));
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const width = Math.max(1, box.width);
+    const height = Math.max(1, box.height);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     renderScene(
       ctx as unknown as Canvas2D,
       {
@@ -549,25 +603,92 @@ function Picture({
         paper: which === "sample" || plate.backgroundVisible,
         checker: true,
         metrics,
-        viewport: { zoom: zoom * ratio, offsetX: 0, offsetY: 0 },
+        viewport: shown,
         selection: null,
         cursor: null,
         showGrid: cellGrid,
         showCanvasEdge: false,
-        backdrop: null,
+        backdrop: CHROME.backdrop,
+        pixelRatio: ratio,
       },
-      canvas.width,
-      canvas.height,
+      width,
+      height,
     );
-  }, [grid, plate, font, zoom, cellGrid, which]);
+  }, [grid, plate, metrics, shown, box, cellGrid, which]);
+
+  // Listened for by hand: React's wheel listener is passive, and a pinch
+  // not turned down zooms the whole page in a browser.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const from = shownRef.current;
+      if (event.ctrlKey || event.metaKey) {
+        const rect = canvas.getBoundingClientRect();
+        const factor = 2 ** (-event.deltaY * ZOOM_SENSITIVITY);
+        onView(
+          zoomAt(from, from.zoom * factor, event.clientX - rect.left, event.clientY - rect.top),
+        );
+        return;
+      }
+      // A mouse wheel gives only deltaY, so Shift turns it sideways.
+      const sideways = event.shiftKey && event.deltaX === 0;
+      onView({
+        ...from,
+        offsetX: from.offsetX - (sideways ? event.deltaY : event.deltaX),
+        offsetY: from.offsetY - (sideways ? 0 : event.deltaY),
+      });
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener("wheel", onWheel);
+    };
+  }, [onView]);
+
+  const drag = useRef<{ x: number; y: number; from: Viewport } | null>(null);
 
   return (
     <div className="themes-preview fonts-picture">
-      <canvas
-        ref={canvasRef}
-        className="themes-canvas-picture"
-        aria-label={which === "sample" ? "Sample" : "Canvas preview"}
-      />
+      {/* Inside the well's bevel, which a canvas laid over it would cover. */}
+      <div ref={boxRef} className="fonts-picture-view">
+        <canvas
+          ref={canvasRef}
+          aria-label={which === "sample" ? "Sample preview" : "Canvas preview"}
+          data-panning={panning ? "" : undefined}
+          onPointerDown={(event) => {
+            if (event.button !== 0 && event.button !== 1) return;
+            event.preventDefault();
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+            drag.current = { x: event.clientX, y: event.clientY, from: shownRef.current };
+            setPanning(true);
+          }}
+          onPointerMove={(event) => {
+            const held = drag.current;
+            if (!held) return;
+            const dx = event.clientX - held.x;
+            const dy = event.clientY - held.y;
+            // A press that does not travel is not a move, and leaves a fitted picture fitted.
+            if (dx === 0 && dy === 0) return;
+            onView({
+              ...held.from,
+              offsetX: held.from.offsetX + dx,
+              offsetY: held.from.offsetY + dy,
+            });
+          }}
+          onPointerUp={(event) => {
+            if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+            drag.current = null;
+            setPanning(false);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+            setPanning(false);
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -576,7 +697,6 @@ interface CharactersProps {
   catalog: CharacterCatalog | null;
   family: string;
   coverage: Coverage | null;
-  zoom: Zoom;
   bold: boolean;
   italic: boolean;
 }
@@ -590,12 +710,13 @@ function Characters({
   catalog,
   family,
   coverage,
-  zoom,
   bold,
   italic,
 }: CharactersProps): React.ReactElement {
   const [categoryId, setCategoryId] = useState(BARS[0]!.id);
   const [selected, setSelected] = useState<CharEntry | null>(null);
+  const [large, setLarge] = useState(false);
+  const scale = large ? LARGE_SCALE : 1;
 
   const entries = useMemo(
     () => catalog?.entries.filter((entry) => entry.categoryId === categoryId) ?? [],
@@ -634,6 +755,17 @@ function Characters({
         <span className="hint fonts-bar-count">
           {have === null ? entries.length : `${have} of ${entries.length}`}
         </span>
+        {/* The picker's own button, for the same catalogue. */}
+        <button
+          type="button"
+          aria-pressed={large}
+          title="Show the characters at twice the size"
+          onClick={() => {
+            setLarge(!large);
+          }}
+        >
+          2×
+        </button>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring a group box with it */}
       <div
@@ -643,8 +775,8 @@ function Characters({
         style={
           {
             ...glyphStyle,
-            "--fonts-char-cell": `${CHAR_CELL * zoom}px`,
-            fontSize: CHAR_SIZE * zoom,
+            "--fonts-char-cell": `${CHAR_CELL * scale}px`,
+            fontSize: CHAR_SIZE * scale,
           } as React.CSSProperties
         }
         {...cells.group}

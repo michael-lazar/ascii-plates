@@ -36,6 +36,13 @@ pending, so nothing here needs reading before picking something up.
     after reading every font on one machine: of 80 monospaced families,
     one had any braille and none a single legacy computing character.
     Box and Blocks divided them most.
+  - _Zoomed as the canvas is._ The preview had three buttons, 100%, 200%
+    and 400%, and scrolled in its well. In use it wanted what the canvas
+    has: it opens fitted to the window, Ctrl or Cmd with the wheel or a
+    pinch zooms about the pointer, the wheel or a drag pans, and Fit to
+    Window puts it back. The view is kept from font to font, so a joint
+    looked at closely in one is looked at as closely in the next, and
+    each tab starts fitted. Characters has the picker's 2× instead.
   - _Faces, without "imitated"._ The window lists the faces a family has
     and lets the preview be turned bold or italic. Saying that a missing
     one is imitated was cut: the preview already shows what it does to a

@@ -19,7 +19,7 @@ test.afterEach(async () => {
   await instance?.close();
 });
 
-/** How many different colours the sample's picture holds: one is a blank. */
+/** How many different colours the sample's picture holds: the well and the paper make two. */
 async function sampleColours(): Promise<number> {
   return instance.window.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>(".fonts-picture canvas")!;
@@ -43,7 +43,7 @@ test("lists the installed fonts, draws the selected one, and applies it to the d
   const rows = fonts.getByRole("option");
   await expect(rows.first()).toHaveAttribute("aria-selected", "true");
   await expect(rows.first()).toContainText("in use");
-  expect(await sampleColours()).toBeGreaterThan(1);
+  expect(await sampleColours()).toBeGreaterThan(2);
 
   await expect(fonts.getByText("Loading…")).toBeHidden();
   test.skip((await rows.count()) < 2, "this machine has one monospaced font");
@@ -52,8 +52,19 @@ test("lists the installed fonts, draws the selected one, and applies it to the d
   const family = (await other.getAttribute("data-font-family"))!;
   await other.click();
   await expect(fonts.getByRole("group", { name: `Font: ${family}` })).toBeVisible();
-  expect(await sampleColours()).toBeGreaterThan(1);
+  expect(await sampleColours()).toBeGreaterThan(2);
   await expect(fonts.getByText(/^\d+ of 128$/)).toBeVisible();
+
+  // Fitted until it is zoomed, as the canvas is, and fitted again from the button.
+  const fit = fonts.getByRole("button", { name: "Fit to Window" });
+  await expect(fit).toBeDisabled();
+  await fonts.getByLabel("Sample preview").hover();
+  await window.keyboard.down("Control");
+  await window.mouse.wheel(0, -200);
+  await window.keyboard.up("Control");
+  await expect(fit).toBeEnabled();
+  await fit.click();
+  await expect(fit).toBeDisabled();
 
   await fonts.getByRole("button", { name: "Apply Font" }).click();
   await expect(other).toContainText("in use");

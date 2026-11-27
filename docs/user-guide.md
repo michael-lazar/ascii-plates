@@ -486,8 +486,12 @@ would, at the document's font size, spacing and line height and in its
 colors. _Characters_ shows one category of the character picker, with the
 characters the font does not have grayed; another font draws those, and
 the line under the grid names the font that drew the one selected.
-_Canvas_ is the open document in the selected font. Under the tabs, the
-preview can be shown at 100%, 200% or 400%, and in bold or italic.
+_Canvas_ is the open document in the selected font. Both open fitted to
+the window, and are zoomed and moved as the canvas is: `Ctrl`/`Cmd` with
+the wheel, or a trackpad pinch, zooms about the pointer, and the wheel or
+a drag pans. _Fit to Window_ puts the picture back. In Characters, _2×_
+shows the characters at twice the size, as in the Characters panel.
+_Bold_ and _Italic_ turn the whole preview.
 _Cell grid_ shows the edges of each cell, and _Mark missing_ colors the
 characters the font does not have. Five bars count how much the font has
 of Box Drawing, Block Elements, Geometric Shapes, Arrows and

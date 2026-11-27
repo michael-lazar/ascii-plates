@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { fontFile } from "@/test/fontFile";
 import { installDesktopBridge, renderUI } from "@/test/utils";
@@ -223,18 +223,69 @@ describe("FontsWindow", () => {
     expect(await inFonts().findByText("U+2500 · Iosevka")).toBeInTheDocument();
   });
 
-  it("zooms the preview one level at a time, and turns the two switches off for Characters", async () => {
+  it("fits the preview until it is zoomed or moved, and fits it again from the button", async () => {
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+    const picture = inFonts().getByLabelText("Sample preview");
+
+    expect(button("Fit to Window")).toBeDisabled();
+
+    // Ctrl with the wheel, or a pinch, as on the canvas.
+    fireEvent.wheel(picture, { deltaY: -100, ctrlKey: true });
+    expect(button("Fit to Window")).toBeEnabled();
+    await user.click(button("Fit to Window"));
+    expect(button("Fit to Window")).toBeDisabled();
+
+    // The wheel alone pans.
+    fireEvent.wheel(picture, { deltaY: 40 });
+    expect(button("Fit to Window")).toBeEnabled();
+    await user.click(button("Fit to Window"));
+
+    // And so does a drag, there being no tool in hand here.
+    fireEvent.pointerDown(picture, { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(picture, { clientX: 30, clientY: 25, pointerId: 1 });
+    fireEvent.pointerUp(picture, { pointerId: 1 });
+    expect(button("Fit to Window")).toBeEnabled();
+  });
+
+  it("leaves a fitted preview fitted after a press that does not travel", () => {
+    renderUI(<FontsWindow onClose={() => {}} />);
+    const picture = inFonts().getByLabelText("Sample preview");
+
+    fireEvent.pointerDown(picture, { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerUp(picture, { pointerId: 1 });
+
+    expect(button("Fit to Window")).toBeDisabled();
+  });
+
+  it("starts each of the two pictures fitted", async () => {
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(button("100%")).toHaveAttribute("aria-pressed", "true");
-    await user.click(button("400%"));
-    expect(button("400%")).toHaveAttribute("aria-pressed", "true");
-    expect(button("100%")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.wheel(inFonts().getByLabelText("Sample preview"), { deltaY: -100, ctrlKey: true });
+    await user.click(inFonts().getByRole("tab", { name: "Canvas" }));
+
+    expect(button("Fit to Window")).toBeDisabled();
+  });
+
+  it("turns off what belongs to the pictures while Characters is showing", async () => {
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+    fireEvent.wheel(inFonts().getByLabelText("Sample preview"), { deltaY: -100, ctrlKey: true });
 
     const cellGrid = inFonts().getByRole("checkbox", { name: "Cell grid" });
     expect(cellGrid).toBeEnabled();
     await user.click(inFonts().getByRole("tab", { name: "Characters" }));
     expect(cellGrid).toBeDisabled();
+    expect(button("Fit to Window")).toBeDisabled();
+  });
+
+  it("shows the characters at twice the size from 2×, as the picker does", async () => {
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+    await user.click(inFonts().getByRole("tab", { name: "Characters" }));
+    const grid = await inFonts().findByRole("group", { name: "Characters" });
+
+    expect(grid.style.getPropertyValue("--fonts-char-cell")).toBe("22px");
+    await user.click(button("2×"));
+    expect(button("2×")).toHaveAttribute("aria-pressed", "true");
+    expect(grid.style.getPropertyValue("--fonts-char-cell")).toBe("44px");
   });
 
   it("opens the system's font manager on the desktop, and has no button for it elsewhere", async () => {
