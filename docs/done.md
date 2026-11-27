@@ -15,9 +15,11 @@ pending, so nothing here needs reading before picking something up.
   single click on it does nothing.
 
 - **Blocks and shades are drawn by the app, on one grid of dots.** A
-  document setting, _Blocks and shades_, beside the other font settings
-  and in Settings ▸ New Documents: _Drawn to fill the cell_ (the default)
-  or _As the font draws them_. It is `FontSpec.blocks`, saved with the
+  document setting, _Block drawing_, beside the other font settings
+  and in Settings ▸ New Documents: _Fill the cell_ (the default) or
+  _Font glyphs_. The wording was picked in _Blocks Setting Copy_
+  (https://claude.ai/artifact/ETSHGhG95Yh6KeYqP2cUqe) to fit the row,
+  and the tooltips there and on Ambiguous width lost their examples. It is `FontSpec.blocks`, saved with the
   font, and the format is version 10. This ends the stopgap below
   (_Block elements are left to the font, for now_): the module switch is
   gone and the geometry carries the choice, as `CellGeometry.dot`, so

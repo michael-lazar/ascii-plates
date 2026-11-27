@@ -184,7 +184,7 @@ export function DocumentPanel(): React.ReactElement {
           <select
             id="font-ambiguous-width"
             className="grow"
-            title="How many cells to give characters of ambiguous width, such as ─ ░ ○ → °"
+            title="How many cells to give characters of ambiguous width"
             value={font.ambiguousWidth}
             onChange={(event) => {
               const width = event.target.value === "2" ? 2 : 1;
@@ -200,19 +200,19 @@ export function DocumentPanel(): React.ReactElement {
 
         <div className="row">
           <label className="row-label row-label-wide" htmlFor="font-blocks">
-            Blocks and shades
+            Block drawing
           </label>
           <select
             id="font-blocks"
             className="grow"
-            title="Who draws the block elements and the shades, such as █ ▄ ▌ ░ ▒ ▓"
+            title="Draw blocks and shades to the cell's edges, or as the font has them"
             value={font.blocks}
             onChange={(event) => {
               store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
             }}
           >
-            <option value="app">Drawn to fill the cell</option>
-            <option value="font">As the font draws them</option>
+            <option value="app">Fill the cell</option>
+            <option value="font">Font glyphs</option>
           </select>
         </div>
 

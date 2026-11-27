@@ -366,7 +366,7 @@ function NewDocumentsTab({
             <select
               className="grow"
               aria-label="Ambiguous width"
-              title="How many cells to give characters of ambiguous width, such as ─ ░ ○ → °"
+              title="How many cells to give characters of ambiguous width"
               value={font.ambiguousWidth}
               onChange={(event) => {
                 updateFont({ ambiguousWidth: event.target.value === "2" ? 2 : 1 });
@@ -377,18 +377,18 @@ function NewDocumentsTab({
             </select>
           </div>
           <div className="row">
-            <span className="row-label row-label-wide">Blocks and shades</span>
+            <span className="row-label row-label-wide">Block drawing</span>
             <select
               className="grow"
-              aria-label="Blocks and shades"
-              title="Who draws the block elements and the shades, such as █ ▄ ▌ ░ ▒ ▓"
+              aria-label="Block drawing"
+              title="Draw blocks and shades to the cell's edges, or as the font has them"
               value={font.blocks}
               onChange={(event) => {
                 updateFont({ blocks: event.target.value === "font" ? "font" : "app" });
               }}
             >
-              <option value="app">Drawn to fill the cell</option>
-              <option value="font">As the font draws them</option>
+              <option value="app">Fill the cell</option>
+              <option value="font">Font glyphs</option>
             </select>
           </div>
         </fieldset>

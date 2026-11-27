@@ -426,7 +426,16 @@ describe("ToolOptions", () => {
 
     it("leaves the drawing tools without any", () => {
       const { store } = renderUI(<ToolOptions />);
-      for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper", "pan"] as const) {
+      for (const tool of [
+        "brush",
+        "line",
+        "box",
+        "fill",
+        "erase",
+        "type",
+        "dropper",
+        "pan",
+      ] as const) {
         store.setTool(tool);
         for (const name of ["Select all", "Deselect", "Apply", "Reset", "Remove"]) {
           expect(screen.queryByRole("button", { name })).toBeNull();
