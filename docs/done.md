@@ -20,7 +20,12 @@ pending, so nothing here needs reading before picking something up.
   40 to 60px, which is what it was turned down for before (_The Themes
   Button_, above); tried now to see it in place, with the gear the
   runner-up. The dots mean a menu alone, so the tooltips stay and the
-  spoken names are the words on the buttons.
+  spoken names are the words on the buttons. _Browse…_ then went onto
+  a row of its own under the family list, full width as Reset is under
+  the box, so the list keeps the whole row for a long name; weighed
+  against beside the list, flush right below it, a labelled list, and
+  a seat beside Reset in _The Browse Row_
+  (https://claude.ai/artifact/VsxSuveWYUZjRfWen697KA).
 
 - **The lookup button is a squiggle.** The reading glass at the end of
   the picker's search row was the tools' pixel art: large for the row, the

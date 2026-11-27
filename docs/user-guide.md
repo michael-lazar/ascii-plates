@@ -477,7 +477,7 @@ real name. A document whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
 **The Fonts window** is for choosing a font by looking. _Browse…_
-beside the family list opens it, as does _Fonts…_ in the Document menu.
+under the family list opens it, as does _Fonts…_ in the Document menu.
 It lists the default font and the installed monospaced ones, each with a
 strip of characters in its own face, and the document's font is marked
 _in use_. Select a font to see it on the right. _Sample_ draws a fixed

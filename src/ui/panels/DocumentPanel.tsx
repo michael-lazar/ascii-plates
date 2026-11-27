@@ -110,17 +110,20 @@ export function DocumentPanel(): React.ReactElement {
             {status === "loading" ? <option disabled>Loading…</option> : null}
             {status === "unavailable" ? <option disabled>Not available</option> : null}
           </select>
-          {/*
-           * The Fonts window, as Edit… beside the Theme list opens the
-           * Themes window: a word, since the three dots open a menu on the
-           * hotkey bar and a window here, and one mark should not do both.
-           * Refresh was here and is in that window now, beside the list it
-           * refills; this list is read again with it. In a browser the
-           * press is also the gesture the font list asks for before it will
-           * prompt.
-           */}
+        </div>
+        {/*
+         * The Fonts window, on a row of its own under the list as Reset is
+         * under the box, so the list keeps the whole row for a long name.
+         * A word, since the three dots open a menu on the hotkey bar and
+         * a window here, and one mark should not do both. Refresh was here
+         * and is in that window now, beside the list it refills; this list
+         * is read again with it. In a browser the press is also the
+         * gesture the font list asks for before it will prompt.
+         */}
+        <div className="row">
           <button
             type="button"
+            className="grow"
             title="Browse and preview fonts"
             onClick={() => {
               store.showFonts();
