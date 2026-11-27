@@ -211,8 +211,8 @@ export function DocumentPanel(): React.ReactElement {
               store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
             }}
           >
-            <option value="app">On</option>
-            <option value="font">Off</option>
+            <option value="app">On (app draws)</option>
+            <option value="font">Off (font draws)</option>
           </select>
         </div>
 
