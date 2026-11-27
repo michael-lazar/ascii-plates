@@ -417,7 +417,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 </div>
               </div>
 
-              <Bars catalog={catalog} coverage={coverage} />
+              <Bars catalog={catalog} coverage={coverage} pending={read?.family !== family} />
 
               <div className="hint fonts-facts">
                 {faces ? <span>Faces: {faceNames(faces).join(", ")}</span> : null}
@@ -450,6 +450,8 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 interface BarsProps {
   catalog: CharacterCatalog | null;
   coverage: Coverage | null;
+  /** Whether the font's file is still being read. */
+  pending: boolean;
 }
 
 /**
@@ -457,7 +459,7 @@ interface BarsProps {
  * Each counts its whole category in the picker, so a bar and the
  * Characters tab never disagree.
  */
-function Bars({ catalog, coverage }: BarsProps): React.ReactElement {
+function Bars({ catalog, coverage, pending }: BarsProps): React.ReactElement {
   const counts = useMemo(() => {
     if (!catalog || !coverage) return null;
     return BARS.map((bar) => {
@@ -476,7 +478,7 @@ function Bars({ catalog, coverage }: BarsProps): React.ReactElement {
     // The default where it is only a keyword, or a file that could not be read.
     return (
       <div className="hint fonts-bars-none">
-        {catalog ? "Could not read this font's characters" : " "}
+        {catalog && !pending ? "Could not read this font's characters" : " "}
       </div>
     );
   }

@@ -53,6 +53,14 @@ pending, so nothing here needs reading before picking something up.
     Window puts it back. The view is kept from font to font, so a joint
     looked at closely in one is looked at as closely in the next, and
     each tab starts fitted. Characters has the picker's 2× instead.
+  - _A picture's buttons are in its tab._ Fit to Window, Bold, Italic,
+    Cell grid and Mark missing sat in a row under all three tabs, and
+    most of it was grayed on Characters. Gray in place is the options
+    bar's rule, for a line that must not jump; a tab's sheet is swapped
+    whole, so its controls go with it. They are at the foot of Sample
+    and Canvas. Characters has only its category above the grid and the
+    picker's 2× in the corner below, and no bold or italic. The tabs
+    run Sample, Canvas, Characters, the two pictures together.
   - _Faces, without "imitated"._ The window lists the faces a family has
     and lets the preview be turned bold or italic. Saying that a missing
     one is imitated was cut: the preview already shows what it does to a
