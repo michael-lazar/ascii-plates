@@ -105,7 +105,7 @@ describe("StatusBar", () => {
   it("pins every readout that changes, so nothing after it shifts", () => {
     renderUI(<StatusBar />);
 
-    for (const title of ["Cursor position", /^Canvas size/, /^Current character/, "Zoom"]) {
+    for (const title of ["Cursor position", /^Canvas size/, /^Current character/, /^Zoom/]) {
       expect(screen.getByTitle(title).style.minWidth).not.toBe("");
     }
   });
@@ -342,7 +342,18 @@ describe("StatusBar", () => {
     const { store } = renderUI(<StatusBar />);
     store.setViewport({ zoom: 2.5, offsetX: 0, offsetY: 0 });
 
-    expect(screen.getByTitle("Zoom")).toHaveTextContent("250%");
+    expect(screen.getByTitle(/^Zoom/)).toHaveTextContent("250%");
+  });
+
+  it("fits the canvas in the window on a double-click of the zoom", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    const id = store.getState().viewRequest.id;
+
+    await user.click(screen.getByTitle(/^Zoom/));
+    expect(store.getState().viewRequest.id).toBe(id);
+
+    await user.dblClick(screen.getByTitle(/^Zoom/));
+    expect(store.getState().viewRequest).toMatchObject({ kind: "fit", id: id + 1 });
   });
 
   it("says a tool's hint once, when the tool is chosen", () => {

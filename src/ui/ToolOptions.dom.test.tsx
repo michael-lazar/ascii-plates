@@ -424,25 +424,9 @@ describe("ToolOptions", () => {
       expect(crop).toEqual({ x: 0, y: 0, width: plate.width, height: plate.height });
     });
 
-    it("puts the plate back in view from the pan tool", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("pan");
-
-      await user.click(screen.getByRole("button", { name: "Reset" }));
-      expect(store.getState().viewRequest).toMatchObject({ kind: "fit" });
-
-      // Each press is its own request, even when it repeats the last one.
-      const id = store.getState().viewRequest.id;
-      await user.click(screen.getByRole("button", { name: "Reset" }));
-      expect(store.getState().viewRequest.id).toBe(id + 1);
-
-      // Fitting centres, so there is nothing for a Center to do.
-      expect(screen.queryByRole("button", { name: "Center" })).toBeNull();
-    });
-
     it("leaves the drawing tools without any", () => {
       const { store } = renderUI(<ToolOptions />);
-      for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper"] as const) {
+      for (const tool of ["brush", "line", "box", "fill", "erase", "type", "dropper", "pan"] as const) {
         store.setTool(tool);
         for (const name of ["Select all", "Deselect", "Apply", "Reset", "Remove"]) {
           expect(screen.queryByRole("button", { name })).toBeNull();
@@ -556,7 +540,6 @@ describe("ToolOptions", () => {
         ["select", "Selection"],
         ["lasso", "Selection"],
         ["crop", "Crop area"],
-        ["pan", "View"],
         ["spline", "Splines"],
         ["reference", "Reference image"],
       ];

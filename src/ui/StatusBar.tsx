@@ -22,6 +22,7 @@ import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/ren
 import type { DragState, Point } from "@/state/types";
 import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
+import { ACCEL } from "@/ui/dom";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
 
@@ -329,7 +330,17 @@ export function StatusBar({
       >
         {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_READOUT}</span>}
       </div>
-      <div className="status-cell mono" title="Zoom" style={pinned(ZOOM_WIDTH)}>
+      {/*
+       * Double-click for Fit to Window, as a double-click on the Hand tool
+       * is in Photoshop. A readout rather than a button, since a single
+       * click does nothing; the View menu and the key cover the keyboard.
+       */}
+      <div
+        className="status-cell mono"
+        title={`Zoom: double-click to fit the canvas in the window (${ACCEL}+9)`}
+        style={pinned(ZOOM_WIDTH)}
+        onDoubleClick={() => store.requestFit()}
+      >
         {Math.round(viewport.zoom * 100)}%
       </div>
       {/*

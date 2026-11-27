@@ -150,9 +150,8 @@ const FILL_REACHES: ReadonlyArray<{
  *
  * A command earns its place here by being part of the tool's own gesture
  * -- the thing you reach for while that tool is in your hand, mid-task.
- * Applying a crop is how a crop ends; resetting the view is what panning
- * comes back to; selecting everything and selecting nothing are where a selection
- * starts and stops. Undo, Copy, Export and the rest are things done to a
+ * Applying a crop is how a crop ends; selecting everything and selecting
+ * nothing are where a selection starts and stops. Undo, Copy, Export and the rest are things done to a
  * document rather than with a tool, and they stay in the menus. Without
  * that line this strip becomes a second menu bar.
  */
@@ -241,6 +240,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   select: SELECTION_COMMANDS,
   lasso: SELECTION_COMMANDS,
   dropper: null,
+  pan: null,
   spline: {
     label: "Splines",
     commands: [
@@ -314,24 +314,6 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         primary: true,
         run: (store) => {
           commitCrop(store);
-        },
-      },
-    ],
-  },
-  pan: {
-    label: "View",
-    commands: [
-      /*
-       * The view menu's Fit to Window, under the word the Crop and
-       * Reference tools use for putting their thing back. Fitting centres
-       * too, so there is no separate Center.
-       */
-      {
-        name: "Reset",
-        hint: `Reset the view: fit the canvas in the window (${ACCEL}+9)`,
-        shortcut: "Accel+9",
-        run: (store) => {
-          store.requestFit();
         },
       },
     ],

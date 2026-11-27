@@ -168,8 +168,7 @@ taken away, and nothing on the bar moves when you switch.
 **The options bar** carries how the tool in hand behaves. Settings come
 first, then the tool's commands after a rule. A number on the bar has
 its own minus and plus buttons, one either side; hold one to keep
-stepping, or type the number. The Pan tool's _Reset_ fits the canvas to the window
-(`Cmd+9`).
+stepping, or type the number.
 
 - _Affects_ chooses which parts of a cell a tool changes: the character
   (_Char_), the foreground color (_Fg_), the background color (_Bg_) and
@@ -557,7 +556,9 @@ panel docked in its usual order.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >
-_Zoom Level_ jumps to a level from 25% to 400%.
+_Zoom Level_ jumps to a level from 25% to 400%, and _Fit to Window_
+(`Cmd+9`) fits the canvas to the window and centres it; so does a
+double-click on the zoom in the status bar.
 
 ## Settings
 

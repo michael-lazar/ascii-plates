@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Double-click the zoom to fit, and the Pan tool loses Reset.** A
+  double-click on the zoom readout in the status bar is Fit to Window,
+  as a double-click on the Hand tool is in Photoshop. The Pan tool's
+  _Reset_ was the same command under another name, and the only thing
+  on its options bar; Fit to Window stays in the View menu and on
+  `Cmd+9`. The readout stays a readout rather than a button, since a
+  single click on it does nothing.
+
 - **Blocks and shades are drawn by the app, on one grid of dots.** A
   document setting, _Blocks and shades_, beside the other font settings
   and in Settings ▸ New Documents: _Drawn to fill the cell_ (the default)
