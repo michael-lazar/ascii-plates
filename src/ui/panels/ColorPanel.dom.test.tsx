@@ -588,7 +588,7 @@ describe("ColorPanel theme", () => {
   it("opens the Themes window from Themes…", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    await user.click(button("Themes…"));
+    await user.click(button("Edit…"));
 
     // The app draws the window, so the menu bar can open it too.
     expect(store.getState().themesOpen).toBe(true);

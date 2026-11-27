@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Themes and Fonts windows open from a word.** The three dots
+  at the end of the theme and font lists are _Edit…_ and _Browse…_ now.
+  The same dots open a menu on the hotkey bar, and one mark was doing
+  two things: a user who learned them there expected a menu from the
+  theme row and got a window. The dots have two lineages, the Win32
+  Browse button that opens the editor for the field beside it and the
+  modern overflow menu, and the app used both. Weighed in _The Dots
+  Button_ (https://claude.ai/artifact/86z5CCb1mEYFaAZ8qiQP4A): dots
+  everywhere, a gear for the hotkey menu with the dots kept for the
+  windows, every dots button a menu (a one-item menu for Fonts), a word,
+  and a window glyph. The word is the clearest and costs the list about
+  40 to 60px, which is what it was turned down for before (_The Themes
+  Button_, above); tried now to see it in place, with the gear the
+  runner-up. The dots mean a menu alone, so the tooltips stay and the
+  spoken names are the words on the buttons.
+
 - **The lookup button is a squiggle.** The reading glass at the end of
   the picker's search row was the tools' pixel art: large for the row, the
   only shaded drawing in the sidebar, and beside a search field a glass

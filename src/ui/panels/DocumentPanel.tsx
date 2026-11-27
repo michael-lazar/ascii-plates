@@ -20,7 +20,6 @@ import {
   MIN_LINE_HEIGHT,
 } from "@/render/metrics";
 import { useEditor, useStore } from "@/ui/hooks";
-import { MORE_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
@@ -112,22 +111,22 @@ export function DocumentPanel(): React.ReactElement {
             {status === "unavailable" ? <option disabled>Not available</option> : null}
           </select>
           {/*
-           * The Fonts window, as the three dots beside the Theme list open
-           * the Themes window. Refresh was here and is in that window now,
-           * beside the list it refills; this list is read again with it.
-           * In a browser the press is also the gesture the font list asks
-           * for before it will prompt.
+           * The Fonts window, as Edit… beside the Theme list opens the
+           * Themes window: a word, since the three dots open a menu on the
+           * hotkey bar and a window here, and one mark should not do both.
+           * Refresh was here and is in that window now, beside the list it
+           * refills; this list is read again with it. In a browser the
+           * press is also the gesture the font list asks for before it will
+           * prompt.
            */}
           <button
             type="button"
-            className="manage-button"
             title="Browse and preview fonts"
-            aria-label="Fonts…"
             onClick={() => {
               store.showFonts();
             }}
           >
-            {MORE_ICON}
+            Browse…
           </button>
         </div>
 

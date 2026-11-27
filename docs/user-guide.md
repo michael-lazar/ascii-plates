@@ -390,7 +390,7 @@ show what is changing. Nothing changes until OK.
 **The palette** is the document's own. A theme is sixteen colors and a
 pair of default colors loaded into it, and choosing one sets both. The
 list beside _Theme_ in the Colors panel switches theme, as does _Theme_
-in the Colors menu on the desktop; the button with three dots beside the
+in the Colors menu on the desktop; _Edit…_ beside the
 list, or _Themes…_ in the Colors menu, opens the Themes window, where
 themes are changed, named, saved, imported and exported. Every other document carries its
 own copy of the colors, so deleting or changing a theme never recolors
@@ -476,8 +476,8 @@ starts in whatever font the system draws `monospace` in, under that font's
 real name. A document whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
-**The Fonts window** is for choosing a font by looking. The three dots
-beside the family list open it, as does _Fonts…_ in the Document menu.
+**The Fonts window** is for choosing a font by looking. _Browse…_
+beside the family list opens it, as does _Fonts…_ in the Document menu.
 It lists the default font and the installed monospaced ones, each with a
 strip of characters in its own face, and the document's font is marked
 _in use_. Select a font to see it on the right. _Sample_ draws a fixed

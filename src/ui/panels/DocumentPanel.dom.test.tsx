@@ -202,7 +202,7 @@ describe("DocumentPanel", () => {
     it("opens the Fonts window from the three dots", async () => {
       const { user, store } = renderUI(<DocumentPanel />);
 
-      await user.click(screen.getByRole("button", { name: "Fonts…" }));
+      await user.click(screen.getByRole("button", { name: "Browse…" }));
 
       expect(store.getState().fontsOpen).toBe(true);
     });
@@ -297,7 +297,7 @@ describe("DocumentPanel", () => {
       renderUI(<DocumentPanel />);
 
       // The window still has the default font to show, and says why it has no more.
-      expect(screen.getByRole("button", { name: "Fonts…" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Browse…" })).toBeInTheDocument();
     });
   });
 });

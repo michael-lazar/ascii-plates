@@ -54,7 +54,7 @@ describe("App", () => {
     store.selectAll();
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
 
-    await user.click(sidebar.getByRole("button", { name: "Themes…" }));
+    await user.click(sidebar.getByRole("button", { name: "Edit…" }));
     expect(screen.getByRole("dialog", { name: "Themes" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "Themes" })).toBeNull();

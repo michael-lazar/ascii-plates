@@ -16,7 +16,7 @@ interface ManageMenuProps {
 
 /**
  * The three-dot button beside a list of saved things, and the menu of
- * what can be done to the one chosen: the hotkey sets and the themes.
+ * what can be done to the one chosen: the hotkey sets.
  *
  * Opened, the menu takes the focus so the keyboard can reach it: from the
  * keyboard on its first item, and from a click on the menu itself, so no

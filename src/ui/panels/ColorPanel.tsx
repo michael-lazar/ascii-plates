@@ -16,7 +16,7 @@ import { ColorDialog } from "@/ui/ColorDialog";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { CLICK_FOCUS_ATTR } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { MORE_ICON, SWATCH_PLUS_ICON } from "@/ui/icons";
+import { SWATCH_PLUS_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 import { useRoving } from "@/ui/roving";
 
@@ -379,16 +379,18 @@ export function ColorPanel(): React.ReactElement {
             </optgroup>
           ) : null}
         </select>
+        {/*
+         * The Themes window. A word rather than the hotkey bar's three dots,
+         * which open a menu there: one mark, one behaviour.
+         */}
         <button
           type="button"
-          className="manage-button"
           title="Browse, edit and import themes"
-          aria-label="Themes…"
           onClick={() => {
             store.showThemes();
           }}
         >
-          {MORE_ICON}
+          Edit…
         </button>
       </div>
 
