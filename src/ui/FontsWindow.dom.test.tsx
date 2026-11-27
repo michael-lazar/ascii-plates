@@ -173,9 +173,7 @@ describe("FontsWindow", () => {
     renderUI(<FontsWindow onClose={() => {}} />);
 
     // The default is only a keyword here, with no file to read.
-    expect(
-      await inFonts().findByText("Could not read this font's characters"),
-    ).toBeInTheDocument();
+    expect(await inFonts().findByText("Could not read this font's characters")).toBeInTheDocument();
     expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
   });
 
@@ -266,15 +264,28 @@ describe("FontsWindow", () => {
     expect(button("Fit to Window")).toBeDisabled();
   });
 
-  it("turns off what belongs to the pictures while Characters is showing", async () => {
+  it("keeps what acts on a picture inside its tab", async () => {
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
-    fireEvent.wheel(inFonts().getByLabelText("Sample preview"), { deltaY: -100, ctrlKey: true });
 
-    const cellGrid = inFonts().getByRole("checkbox", { name: "Cell grid" });
-    expect(cellGrid).toBeEnabled();
+    expect(inFonts().getByRole("checkbox", { name: "Cell grid" })).toBeEnabled();
+    expect(button("Bold")).toBeInTheDocument();
+
     await user.click(inFonts().getByRole("tab", { name: "Characters" }));
-    expect(cellGrid).toBeDisabled();
-    expect(button("Fit to Window")).toBeDisabled();
+    for (const name of ["Fit to Window", "Bold", "Italic"]) {
+      expect(inFonts().queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    expect(inFonts().queryByRole("checkbox", { name: "Cell grid" })).not.toBeInTheDocument();
+    expect(button("2×")).toBeInTheDocument();
+  });
+
+  it("orders the tabs Sample, Canvas, Characters", () => {
+    renderUI(<FontsWindow onClose={() => {}} />);
+
+    expect(
+      inFonts()
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Sample", "Canvas", "Characters"]);
   });
 
   it("shows the characters at twice the size from 2×, as the picker does", async () => {

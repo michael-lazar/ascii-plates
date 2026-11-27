@@ -3428,7 +3428,17 @@ button:disabled .hotkey-key {
   margin-top: 0;
 }
 
-/* Zoom, the two styles, then the two switches, on one line. */
+/* The name gives way to the 2× in the corner, not the other way about. */
+.fonts-char-selection > .char-selection-text {
+  flex: 0 1 auto;
+}
+
+.fonts-char-selection > button {
+  flex: none;
+  align-self: flex-end;
+}
+
+/* Fit to Window, the two styles, then the two switches, on one line under the picture. */
 .fonts-options {
   display: flex;
   flex-wrap: wrap;

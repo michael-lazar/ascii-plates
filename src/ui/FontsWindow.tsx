@@ -59,8 +59,8 @@ type Tab = "sample" | "characters" | "canvas";
 
 const TABS: readonly TabEntry<Tab>[] = [
   { id: "sample", label: "Sample" },
-  { id: "characters", label: "Characters" },
   { id: "canvas", label: "Canvas" },
+  { id: "characters", label: "Characters" },
 ];
 
 /** The room kept clear round a picture fitted to its well, in pixels. */
@@ -263,7 +263,6 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   };
 
   const attrs: CellAttrs = (bold ? ATTR_BOLD : 0) | (italic ? ATTR_ITALIC : 0);
-  const onPlate = tab !== "characters";
   const note = listNote(status, canList, blocked);
   const metrics = measureCell(font, document.createElement("canvas").getContext("2d"));
   const applied = family === inUse;
@@ -338,86 +337,84 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 />
                 <div className="tab-body themes-preview-sheet" {...tabSheetProps(tabIds, tab)}>
                   {tab === "characters" ? (
-                    <Characters
-                      catalog={catalog}
-                      family={family}
-                      coverage={coverage}
-                      bold={bold}
-                      italic={italic}
-                    />
+                    <Characters catalog={catalog} family={family} coverage={coverage} />
                   ) : (
-                    <Picture
-                      which={tab}
-                      plate={plate}
-                      font={font}
-                      view={view}
-                      onView={setView}
-                      attrs={attrs}
-                      cellGrid={cellGrid}
-                      missing={markMissing ? coverage : null}
-                    />
+                    <>
+                      <Picture
+                        which={tab}
+                        plate={plate}
+                        font={font}
+                        view={view}
+                        onView={setView}
+                        attrs={attrs}
+                        cellGrid={cellGrid}
+                        missing={markMissing ? coverage : null}
+                      />
+                      {/*
+                       * What acts on the picture, at its foot and inside its tab:
+                       * under all three tabs, most of it was greyed on Characters.
+                       */}
+                      <div className="fonts-options">
+                        <button
+                          type="button"
+                          disabled={view === null}
+                          title="Fit the preview to the window"
+                          onClick={() => {
+                            setView(null);
+                          }}
+                        >
+                          Fit to Window
+                        </button>
+                        <div className="fonts-styles">
+                          <button
+                            type="button"
+                            aria-pressed={bold}
+                            title="Show the preview in bold"
+                            onClick={() => {
+                              setBold(!bold);
+                            }}
+                          >
+                            Bold
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={italic}
+                            title="Show the preview in italic"
+                            onClick={() => {
+                              setItalic(!italic);
+                            }}
+                          >
+                            Italic
+                          </button>
+                        </div>
+                        <label title="Show the edges of each cell">
+                          <input
+                            type="checkbox"
+                            checked={cellGrid}
+                            onChange={(event) => {
+                              setCellGrid(event.target.checked);
+                            }}
+                          />
+                          Cell grid
+                        </label>
+                        <label
+                          title="Mark the characters this font does not have"
+                          data-disabled={!coverage || undefined}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={markMissing}
+                            disabled={!coverage}
+                            onChange={(event) => {
+                              setMarkMissing(event.target.checked);
+                            }}
+                          />
+                          Mark missing
+                        </label>
+                      </div>
+                    </>
                   )}
                 </div>
-              </div>
-
-              <div className="fonts-options">
-                <button
-                  type="button"
-                  disabled={!onPlate || view === null}
-                  title="Fit the preview to the window"
-                  onClick={() => {
-                    setView(null);
-                  }}
-                >
-                  Fit to Window
-                </button>
-                <div className="fonts-styles">
-                  <button
-                    type="button"
-                    aria-pressed={bold}
-                    title="Show the preview in bold"
-                    onClick={() => {
-                      setBold(!bold);
-                    }}
-                  >
-                    Bold
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={italic}
-                    title="Show the preview in italic"
-                    onClick={() => {
-                      setItalic(!italic);
-                    }}
-                  >
-                    Italic
-                  </button>
-                </div>
-                <label title="Show the edges of each cell" data-disabled={!onPlate || undefined}>
-                  <input
-                    type="checkbox"
-                    checked={cellGrid}
-                    disabled={!onPlate}
-                    onChange={(event) => {
-                      setCellGrid(event.target.checked);
-                    }}
-                  />
-                  Cell grid
-                </label>
-                <label
-                  title="Mark the characters this font does not have"
-                  data-disabled={!onPlate || !coverage || undefined}
-                >
-                  <input
-                    type="checkbox"
-                    checked={markMissing}
-                    disabled={!onPlate || !coverage}
-                    onChange={(event) => {
-                      setMarkMissing(event.target.checked);
-                    }}
-                  />
-                  Mark missing
-                </label>
               </div>
 
               <Bars catalog={catalog} coverage={coverage} />
@@ -697,8 +694,6 @@ interface CharactersProps {
   catalog: CharacterCatalog | null;
   family: string;
   coverage: Coverage | null;
-  bold: boolean;
-  italic: boolean;
 }
 
 /**
@@ -706,13 +701,7 @@ interface CharactersProps {
  * selected font, with the characters it lacks greyed. Another font draws
  * those, and the line under the grid names it, as the picker's does.
  */
-function Characters({
-  catalog,
-  family,
-  coverage,
-  bold,
-  italic,
-}: CharactersProps): React.ReactElement {
+function Characters({ catalog, family, coverage }: CharactersProps): React.ReactElement {
   const [categoryId, setCategoryId] = useState(BARS[0]!.id);
   const [selected, setSelected] = useState<CharEntry | null>(null);
   const [large, setLarge] = useState(false);
@@ -729,11 +718,7 @@ function Characters({
   const chosen = selected && selected.categoryId === categoryId ? selected : null;
   const drawingFont = useDrawingFont(chosen?.char ?? "", family, coverage, "[data-fonts-glyph]");
   const cells = useRoving(entries.length, Math.max(0, chosen ? entries.indexOf(chosen) : 0));
-  const glyphStyle: React.CSSProperties = {
-    fontFamily: drawingFamily(family),
-    fontWeight: bold ? "bold" : "normal",
-    fontStyle: italic ? "italic" : "normal",
-  };
+  const glyphStyle: React.CSSProperties = { fontFamily: drawingFamily(family) };
 
   return (
     <div className="fonts-characters">
@@ -755,17 +740,6 @@ function Characters({
         <span className="hint fonts-bar-count">
           {have === null ? entries.length : `${have} of ${entries.length}`}
         </span>
-        {/* The picker's own button, for the same catalogue. */}
-        <button
-          type="button"
-          aria-pressed={large}
-          title="Show the characters at twice the size"
-          onClick={() => {
-            setLarge(!large);
-          }}
-        >
-          2×
-        </button>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring a group box with it */}
       <div
@@ -824,6 +798,18 @@ function Characters({
             <span className="muted">No character selected</span>
           )}
         </span>
+        <span className="grow" />
+        {/* The picker's own button, for the same catalogue. */}
+        <button
+          type="button"
+          aria-pressed={large}
+          title="Show the characters at twice the size"
+          onClick={() => {
+            setLarge(!large);
+          }}
+        >
+          2×
+        </button>
       </div>
     </div>
   );
