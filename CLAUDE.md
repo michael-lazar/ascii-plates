@@ -12,6 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- Decide how block elements and shades are drawn. Blocks are left to the font for now (`setBlocksAsGeometry` in `src/render/blocks.ts` turns the app's own drawing back on), which brings back seams and stripes on a line height above 1; the shades are the font's and sit low in the cell in Menlo. See _Block elements are left to the font, for now_ in [docs/done.md](docs/done.md).
 ## Parked Issues
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))

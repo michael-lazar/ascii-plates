@@ -16,6 +16,24 @@ pending, so nothing here needs reading before picking something up.
   https://claude.ai/artifact/9zsnDm6dYrZhdGXBWaxdwJ); the runner-up, a
   viewfinder round a cell, is kept in `icons.alternates.ts` with the glass.
 
+- **Block elements are left to the font, for now.** The app filled them
+  as geometry, a full block as the whole cell, so that a wall of them was
+  solid on any line height (see _A solid fill is solid_, below). The
+  shades were left to the font, being textures, and are about an em tall.
+  So on the default line height of 1.2 a full block stood taller than
+  the ramp it ends, which the Fonts window's sample put side by side:
+  `░▒▓█` with the last one a fifth taller. The blocks are the font's
+  again, the same height as the shades, and a line height of 1 is what
+  closes them up. This knowingly brings back the stripes through a wall
+  of blocks on a taller line and the pale seam between neighbours. It is
+  one switch, `setBlocksAsGeometry` in `src/render/blocks.ts`, with the
+  table and the drawing behind it kept and still tested, while the right
+  behavior is decided. Terminals mostly go the other way: kitty,
+  Alacritty, WezTerm, Ghostty and Windows Terminal draw box lines and
+  blocks themselves, to the full cell, and several draw the shades too.
+  What is not settled here is the shades, which sit low in the cell in
+  Menlo even at a line height of 1: its shade glyph runs from 1.3 px
+  under the top of a 16 px cell to 1.6 px past the bottom.
 - **The Fonts window.** Choosing a font was a list of names, and a name
   says nothing about how a font draws a box or a shade. The window lists
   the installed monospaced fonts, each over a strip in its own face

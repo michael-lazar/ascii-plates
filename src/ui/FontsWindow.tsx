@@ -29,7 +29,7 @@ import { FONT_STRIP, previewGrid, sampleGrid } from "@/core/fontSample";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, type Grid } from "@/core/grid";
 import { type Mark, marked, spoken } from "@/core/marks";
 import { type Plate, plateTheme } from "@/core/plate";
-import { blockRects } from "@/render/blocks";
+import { drawnBlockRects } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
 import {
   centerViewport,
@@ -556,9 +556,9 @@ function Picture({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the plate stands for its flattened grid
   const grid: Grid = useMemo(() => {
     const base = which === "sample" ? sample : store.composited();
-    // A block element is the app's own drawing in any font, so it is never missing.
+    // A block element the app draws itself is there in any font, so it is never missing.
     const lacks = missing
-      ? (char: string) => blockRects(char) === null && !covers(missing, char)
+      ? (char: string) => drawnBlockRects(char) === null && !covers(missing, char)
       : null;
     return previewGrid(base, attrs, lacks, MISSING);
   }, [which, sample, store, plate, attrs, missing]);

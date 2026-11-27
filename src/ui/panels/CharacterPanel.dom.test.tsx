@@ -1,9 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { loadCatalog } from "@/core/characters";
 import { ATTR_ITALIC, ATTR_STRIKE } from "@/core/grid";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
+import { setBlocksAsGeometry } from "@/render/blocks";
 import { installFontFile } from "@/test/fontFile";
 import { resizeObserved } from "@/test/setup";
 import {
@@ -97,6 +98,10 @@ describe("CharacterPanel", () => {
   });
 
   it("sets the catalogue in the brush's style, except the block elements", async () => {
+    setBlocksAsGeometry(true);
+    onTestFinished(() => {
+      setBlocksAsGeometry(false);
+    });
     const { store, user } = renderUI(<CharacterPanel />);
     await whenLoaded();
     store.setBrushAttrs(ATTR_ITALIC | ATTR_STRIKE);
@@ -112,6 +117,15 @@ describe("CharacterPanel", () => {
     const block = await screen.findByTitle(/^Full Block U\+2588$/);
     // The canvas fills a block as a shape, so the picker leaves it plain.
     expect(block).toHaveClass("char-block");
+  });
+
+  it("sets the block elements in the brush's style too, while the font draws them", async () => {
+    const { user } = renderUI(<CharacterPanel />);
+    await whenLoaded();
+
+    await user.selectOptions(screen.getByLabelText("Category"), "blocks");
+
+    expect(await screen.findByTitle(/^Full Block U\+2588$/)).not.toHaveClass("char-block");
   });
 
   describe("headings", () => {

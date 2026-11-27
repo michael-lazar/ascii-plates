@@ -23,7 +23,7 @@ import {
 } from "@/core/characters";
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
-import { blockRects } from "@/render/blocks";
+import { drawnBlockRects } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
@@ -821,7 +821,9 @@ export function CharacterPanel(): React.ReactElement {
                           onFocus={() => {
                             setFocusKey(cellKey(entry));
                           }}
-                          className={blockRects(entry.char) ? "char-cell char-block" : "char-cell"}
+                          className={
+                            drawnBlockRects(entry.char) ? "char-cell char-block" : "char-cell"
+                          }
                           aria-pressed={selected === entry.char}
                           title={describe(entry)}
                           onClick={() => {

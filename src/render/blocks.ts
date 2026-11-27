@@ -65,8 +65,37 @@ for (let eighths = 1; eighths <= 7; eighths++) {
 }
 
 /**
- * The rectangles a character fills, or null for one the font must draw.
+ * The rectangles a character stands for, or null for one that is not a
+ * block element.
  */
 export function blockRects(char: string): readonly CellRect[] | null {
   return RECTS.get(char) ?? null;
+}
+
+/**
+ * Whether the app fills those rectangles itself, or leaves the block
+ * elements to the font like any other character.
+ *
+ * Off for now. Filled as geometry a block takes the whole cell, which is
+ * the font size times the line height, while the shades beside it are the
+ * font's own glyph and about an em tall: on any line height above 1 a
+ * full block stood taller than the ramp it ends. Left to the font, the
+ * blocks and the shades are the same height again, and a line height of
+ * 1 is what closes them up. That brings back what the geometry was for --
+ * stripes through a wall of blocks on a taller line, and a pale seam
+ * between neighbours -- while the better answer is worked out, which is
+ * why the table and the drawing are both still here.
+ */
+let asGeometry = false;
+
+export function setBlocksAsGeometry(on: boolean): void {
+  asGeometry = on;
+}
+
+/**
+ * The rectangles the app fills for a character in place of the font's
+ * glyph, or null for one the font draws.
+ */
+export function drawnBlockRects(char: string): readonly CellRect[] | null {
+  return asGeometry ? blockRects(char) : null;
 }

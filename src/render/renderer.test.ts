@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor, defaultHex, grayOf } from "@/core/colors";
 import {
   ATTR_BLINK,
@@ -14,6 +14,7 @@ import {
 import { rectSelection, selectionFromMask } from "@/core/selection";
 import { getTheme } from "@/core/themes";
 import { withAmbiguousWidth } from "@/core/unicode";
+import { setBlocksAsGeometry } from "@/render/blocks";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
   type Canvas2D,
@@ -154,6 +155,12 @@ function render(grid: Grid, overrides: Partial<RenderScene> = {}, w = 200, h = 1
   renderScene(recorder, scene(grid, overrides), w, h);
   return recorder;
 }
+
+// Block elements are left to the font for now. The tests of filling them
+// as geometry turn that on for themselves, and it goes off again here.
+afterEach(() => {
+  setBlocksAsGeometry(false);
+});
 
 describe("visibleRange", () => {
   it("covers the whole grid when it fits", () => {
@@ -464,6 +471,7 @@ describe("styled glyphs", () => {
   });
 
   it("leaves a block element as the shape it is", () => {
+    setBlocksAsGeometry(true);
     const grid = createGrid(1, 1);
     setCell(grid, 0, 0, { char: "▄", fg: 4, bg: 2, attrs: ATTR_UNDERLINE | ATTR_ITALIC });
     const recorder = render(grid);
@@ -855,7 +863,15 @@ describe("renderScene seams", () => {
     return Math.abs(value * ratio - Math.round(value * ratio)) < 1e-9;
   }
 
+  it("leaves a block element to the font, as it does a shade", () => {
+    const recorder = render(blocks(2, 1), { metrics: ODD });
+
+    expect(recorder.glyphs()).toHaveLength(2);
+    expect(glyphFills(recorder)).toHaveLength(0);
+  });
+
   it("fills a block element rather than setting it as text", () => {
+    setBlocksAsGeometry(true);
     const recorder = render(blocks(2, 1), { metrics: ODD });
 
     expect(recorder.glyphs()).toHaveLength(0);
@@ -863,6 +879,7 @@ describe("renderScene seams", () => {
   });
 
   it("stretches a block across both columns where ambiguous characters are wide", () => {
+    setBlocksAsGeometry(true);
     const fills = withAmbiguousWidth(2, () => {
       const grid = createGrid(4, 1);
       setCell(grid, 0, 0, { char: "█", fg: 0, bg: -1 });
@@ -880,6 +897,7 @@ describe("renderScene seams", () => {
   });
 
   it("gives a full block the whole cell, so a wall of them is solid", () => {
+    setBlocksAsGeometry(true);
     const fills = glyphFills(render(blocks(2, 2), { metrics: ODD }));
     const [x, y, w, h] = fills[0]!.args;
 
@@ -919,6 +937,7 @@ describe("renderScene seams", () => {
   });
 
   it("stacks a half block against its opposite with nothing between them", () => {
+    setBlocksAsGeometry(true);
     const grid = createGrid(1, 2);
     setCell(grid, 0, 0, { char: "▄", fg: 0, bg: -1 }); // lower half
     setCell(grid, 0, 1, { char: "▀", fg: 0, bg: -1 }); // upper half

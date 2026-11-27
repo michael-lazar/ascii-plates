@@ -37,7 +37,7 @@ import {
   WIDE_CONT,
 } from "@/core/grid";
 import type { Selection } from "@/core/selection";
-import { blockRects } from "@/render/blocks";
+import { drawnBlockRects } from "@/render/blocks";
 import type { CellMetrics, Viewport } from "@/render/metrics";
 
 export interface RenderScene {
@@ -442,7 +442,8 @@ export function snapY(geom: CellGeometry, from: number, to: number): [number, nu
 
 /**
  * Fill the rectangles a block element stands for, or report that the
- * character is not one and has to be drawn by the font.
+ * character has to be drawn by the font: it is not one, or blocks are
+ * being left to the font (see `drawnBlockRects`).
  *
  * Shared with the previews, so a block put down under the pointer is the
  * same shape as the one that lands.
@@ -454,7 +455,7 @@ export function fillBlockGlyph(
   y: number,
   geom: CellGeometry,
 ): boolean {
-  const rects = blockRects(char);
+  const rects = drawnBlockRects(char);
   if (!rects) return false;
   // Where ambiguous characters are wide, a block covers both its columns.
   const span = cellWidth(char);

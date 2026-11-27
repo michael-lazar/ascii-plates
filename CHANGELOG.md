@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Block elements are drawn by the font again, as the shades are, so a full block is no taller than the shades beside it. Set the line height to 1 to close them up.
 - Refresh for the font list is in the Fonts window, and the list is read again whenever the app comes to the front.
 - Undoing typed text, Backspace or Delete puts the text cursor back where it was, and redo moves it on again.
 - Undoing a move, paste, cut or delete puts the selection back where it was, and redo moves it on again.
