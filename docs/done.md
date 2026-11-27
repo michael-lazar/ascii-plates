@@ -9,7 +9,8 @@ pending, so nothing here needs reading before picking something up.
 - **Box and Ellipse are solid figures.** They were rings of cells, broken
   into pieces as the marching ants on Select and Lasso are, and the two
   pairs were mixed up in use. Each is now a keylined figure in one flat
-  tone, the shadow tone along its bottom and right. Picked over three
+  tone; the shadow tone along its bottom and right was tried first and
+  barely showed at 16px. Picked over three
   rounds in an artifact (_Box and Ellipse Icons_,
   https://claude.ai/artifact/MmkEutwP8PqRLUiz9jZtot): eight mixed ideas,
   then eight outlines and eight solids in the same treatments. The

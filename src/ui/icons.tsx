@@ -186,9 +186,10 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
   ],
   /**
-   * A solid rectangle: keyline, one flat blue, and the shadow tone along
-   * its bottom and right. It was a ring of cells, which was the shape as
-   * it lands on the plate and also a broken outline, as the marquee is.
+   * A solid rectangle: a keyline round one flat blue, with no second
+   * tone, since at this size one pixel of it barely showed. It was a ring
+   * of cells, which was the shape as it lands on the plate and also a
+   * broken outline, as the marquee is.
    * Kept apart from the marquee on mass: a block of colour against dashes
    * on nothing. Against the Bg cell part, which is also a keylined blue
    * square: that one has a hash in it, and lives on the options bar.
@@ -197,16 +198,16 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
     "................",
     "..KKKKKKKKKKKK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KbbbbbbbbbBK..",
-    "..KBBBBBBBBBBK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
     "..KKKKKKKKKKKK..",
     "................",
     "................",
@@ -221,16 +222,16 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "................",
     "................",
     ".....KKKKKK.....",
-    "....KeeeeeEK....",
-    "...KeeeeeeeEK...",
-    "..KeeeeeeeeeEK..",
-    "..KeeeeeeeeeEK..",
-    "..KeeeeeeeeeEK..",
-    "..KeeeeeeeeeEK..",
-    "..KeeeeeeeeeEK..",
-    "..KEeeeeeeeEEK..",
-    "...KEeeeeeEEK...",
-    "....KEEEEEEK....",
+    "....KeeeeeeK....",
+    "...KeeeeeeeeK...",
+    "..KeeeeeeeeeeK..",
+    "..KeeeeeeeeeeK..",
+    "..KeeeeeeeeeeK..",
+    "..KeeeeeeeeeeK..",
+    "..KeeeeeeeeeeK..",
+    "..KeeeeeeeeeeK..",
+    "...KeeeeeeeeK...",
+    "....KeeeeeeK....",
     ".....KKKKKK.....",
     "................",
     "................",

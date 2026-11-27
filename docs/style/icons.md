@@ -309,8 +309,7 @@ from one another on mass, a bare glyph against an outlined box against a
 solid one against a half-and-half one, so the four hold up in greyscale
 and not only by their blue. They are not mistaken for
 Box, which also spends blue: they live on the options bar, never in the
-tool column, and Box is a plain block with no hash in it and the shadow
-tone along two sides.
+tool column, and Box is a plain block with no hash in it.
 
 The glyph is a hash because the letterform is spent on Type and the attribute
 switches, and a hash is as much the stuff of ASCII art as any letter.
@@ -415,8 +414,9 @@ cells was broken into pieces, as the marching ants are, and the two
 pairs were mixed up in use. Outlines and solids were drawn eight ways
 each (_Box and Ellipse Icons_): an unbroken outline, however heavy, was
 still a hollow square the size of the marquee, and a solid is not. The
-keylined solid with the shadow tone was picked over the flat and the
-shadowed ones for following the rules the rest of the set follows.
+keylined solid in one flat tone was picked. The shadow tone along its
+bottom and right shipped first and went the same day: one pixel of it
+barely showed at 16px, and the figure is plainer without.
 - **Stamp and dropper** are both upright and bilaterally symmetrical.
   Resolved on where the weight sits: the stamp is bottom-heavy,
   flat-based and seated on a surface line; the dropper is top-heavy and
