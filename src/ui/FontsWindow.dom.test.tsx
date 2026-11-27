@@ -177,6 +177,21 @@ describe("FontsWindow", () => {
     expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
   });
 
+  it("keeps its bars and both lines of facts in place while a font's file is read", async () => {
+    // A file that never arrives: the window as it is in the moment after a font is selected.
+    const slow = { ...face("Iosevka"), blob: () => new Promise<Blob>(() => {}) };
+    installFonts(async () => [slow]);
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+    await inFonts().findByText("Could not read this font's characters");
+
+    await user.click(await findRow(/^Iosevka/));
+
+    // Nothing has come and gone that would move the picture above.
+    expect(fonts().querySelectorAll(".fonts-bar")).toHaveLength(5);
+    expect(fonts().querySelector(".fonts-facts")!.children).toHaveLength(2);
+    expect(fonts()).not.toHaveTextContent("Could not read this font's characters");
+  });
+
   it("names the faces a family really has", async () => {
     installFonts(async () => [face("Iosevka"), face("Iosevka", "Bold"), face("Mono One")]);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);

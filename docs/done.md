@@ -61,6 +61,13 @@ pending, so nothing here needs reading before picking something up.
     and Canvas. Characters has only its category above the grid and the
     picker's 2× in the corner below, and no bold or italic. The tabs
     run Sample, Canvas, Characters, the two pictures together.
+  - _Nothing under the tabs comes and goes._ A font's file takes a
+    moment to read the first time it is selected, and the bars and the
+    Faces line were left out until it had been. For those few frames the
+    picture above grew by their height, was fitted again, and shrank
+    back: a flicker on every font opened for the first time. The bars
+    are always there, empty until there is a count, and the facts are
+    always two lines.
   - _Faces, without "imitated"._ The window lists the faces a family has
     and lets the preview be turned bold or italic. Saying that a missing
     one is imitated was cut: the preview already shows what it does to a

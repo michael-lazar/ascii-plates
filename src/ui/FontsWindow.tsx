@@ -196,6 +196,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   }, [family, families]);
   const coverage = read?.family === family ? read.coverage : null;
   const faces = read?.family === family ? read.faces : null;
+  const reading = read?.family !== family;
 
   // The selected row in view inside the list, on opening and as it moves.
   useEffect(() => {
@@ -417,10 +418,24 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 </div>
               </div>
 
-              <Bars catalog={catalog} coverage={coverage} pending={read?.family !== family} />
+              <Bars coverage={coverage} catalog={catalog} />
 
+              {/*
+               * Two lines always. A font's file takes a moment to read the
+               * first time, and a line that came and went with it moved
+               * everything above: the picture grew, was fitted again, and
+               * shrank back.
+               */}
               <div className="hint fonts-facts">
-                {faces ? <span>Faces: {faceNames(faces).join(", ")}</span> : null}
+                <span>
+                  {reading
+                    ? "\u00a0"
+                    : faces
+                      ? `Faces: ${faceNames(faces).join(", ")}`
+                      : coverage
+                        ? "\u00a0"
+                        : "Could not read this font's characters"}
+                </span>
                 <span>
                   Cell {trim(metrics.cellWidth)} × {trim(metrics.cellHeight)} px · 1 :{" "}
                   {(metrics.cellHeight / metrics.cellWidth).toFixed(2)}
@@ -450,16 +465,18 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 interface BarsProps {
   catalog: CharacterCatalog | null;
   coverage: Coverage | null;
-  /** Whether the font's file is still being read. */
-  pending: boolean;
 }
 
 /**
  * How much of each drawing category the font has, as a bar and a count.
  * Each counts its whole category in the picker, so a bar and the
  * Characters tab never disagree.
+ *
+ * The bars are there before there is anything to count -- while the
+ * font's file is read, and for a font with no file to read -- empty and
+ * without a number, so nothing moves when the counts arrive.
  */
-function Bars({ catalog, coverage, pending }: BarsProps): React.ReactElement {
+function Bars({ catalog, coverage }: BarsProps): React.ReactElement {
   const counts = useMemo(() => {
     if (!catalog || !coverage) return null;
     return BARS.map((bar) => {
@@ -470,31 +487,28 @@ function Bars({ catalog, coverage, pending }: BarsProps): React.ReactElement {
         of += 1;
         if (covers(coverage, entry.char)) have += 1;
       }
-      return { ...bar, have, of };
+      return { have, of };
     });
   }, [catalog, coverage]);
 
-  if (!counts) {
-    // The default where it is only a keyword, or a file that could not be read.
-    return (
-      <div className="hint fonts-bars-none">
-        {catalog && !pending ? "Could not read this font's characters" : " "}
-      </div>
-    );
-  }
   return (
     <div className="fonts-bars">
-      {counts.map((bar) => (
-        <div key={bar.id} className="fonts-bar">
-          <span className="hint">{bar.name}</span>
-          <span className="fonts-bar-track" aria-hidden="true">
-            <span style={{ width: `${bar.of > 0 ? (100 * bar.have) / bar.of : 0}%` }} />
-          </span>
-          <span className="hint fonts-bar-count">
-            {bar.have} of {bar.of}
-          </span>
-        </div>
-      ))}
+      {BARS.map((bar, index) => {
+        const count = counts?.[index];
+        return (
+          <div key={bar.id} className="fonts-bar">
+            <span className="hint">{bar.name}</span>
+            <span className="fonts-bar-track" aria-hidden="true">
+              <span
+                style={{ width: `${count && count.of > 0 ? (100 * count.have) / count.of : 0}%` }}
+              />
+            </span>
+            <span className="hint fonts-bar-count">
+              {count ? `${count.have} of ${count.of}` : "\u00a0"}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
