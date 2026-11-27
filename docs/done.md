@@ -16,8 +16,8 @@ pending, so nothing here needs reading before picking something up.
 
 - **Blocks and shades are drawn by the app, on one grid of dots.** A
   document setting, _Built-in glyphs_, beside the other font settings
-  and in Settings ▸ New Documents: _On (app draws)_, the default, or
-  _Off (font draws)_. The name is the terminals' own (Windows
+  and in Settings ▸ New Documents: _On_ (the default) or _Off_, which
+  leaves them to the font. The name is the terminals' own (Windows
   Terminal's `builtinGlyphs`, Alacritty's `builtin_box_drawing`), and
   does not say blocks, since box drawing and other shapes may join them
   later. The first wording, _Blocks and shades_ with a sentence for each
