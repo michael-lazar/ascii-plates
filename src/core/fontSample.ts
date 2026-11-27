@@ -10,11 +10,12 @@ import { textToGrid } from "@/core/transfer";
 import { withAmbiguousWidth } from "@/core/unicode";
 
 /**
- * A row's strip: letters, digits, a joint, the shades and an arrow. Set
- * as text in the font itself, so about two dozen characters is all the
- * row has room for.
+ * A row's strip: letters, digits and the shades, set as text in the font
+ * itself. It had a box joint and an arrow as well; as text those are not
+ * on the cell grid, so they showed a join the canvas would not draw, and
+ * the sample is where lines are judged.
  */
-export const FONT_STRIP = "AaBbCc 123 ┌─┼─┐ ░▒▓█ ←";
+export const FONT_STRIP = "AaBbCc 123 ░▒▓█";
 
 /**
  * The sample: a little of each kind of character a drawing is made of.

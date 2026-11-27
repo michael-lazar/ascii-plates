@@ -19,7 +19,7 @@ pending, so nothing here needs reading before picking something up.
 - **The Fonts window.** Choosing a font was a list of names, and a name
   says nothing about how a font draws a box or a shade. The window lists
   the installed monospaced fonts, each over a strip in its own face
-  (`AaBbCc 123 ┌─┼─┐ ░▒▓█ ←`), and shows the selected one three ways: a
+  (`AaBbCc 123 ░▒▓█`), and shows the selected one three ways: a
   fixed sample, one category of the picker with what the font lacks
   grayed, and the open document. The sample and the document are drawn by
   the canvas renderer, at the document's size, spacing and line height, so
@@ -61,6 +61,10 @@ pending, so nothing here needs reading before picking something up.
     and Canvas. Characters has only its category above the grid and the
     picker's 2× in the corner below, and no bold or italic. The tabs
     run Sample, Canvas, Characters, the two pictures together.
+  - _The strip is letters, digits and the shades._ It also had a box
+    joint and an arrow. They were dropped in use: the list is for telling
+    faces apart at a glance, and lines are judged in the sample, on the
+    grid.
   - _Nothing under the tabs comes and goes._ A font's file takes a
     moment to read the first time it is selected, and the bars and the
     Faces line were left out until it had been. For those few frames the
