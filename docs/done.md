@@ -16,8 +16,7 @@ pending, so nothing here needs reading before picking something up.
 
 - **Blocks and shades are drawn by the app, on one grid of dots.** A
   document setting, _Block drawing_, beside the other font settings and
-  in Settings ▸ New Documents: _Fill the cell_ (the default) or _Use
-  font_. The wording took three passes in _Blocks Setting Copy_
+  in Settings ▸ New Documents: _Built-in_ (the default) or _Use font_. The wording took three passes in _Blocks Setting Copy_
   (https://claude.ai/artifact/ETSHGhG95Yh6KeYqP2cUqe). The first,
   _Blocks and shades_ with a sentence for each choice, was cut off in
   its row. The terminals' own _Built-in glyphs_, on or off, was tried

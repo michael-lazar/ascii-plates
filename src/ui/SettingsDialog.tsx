@@ -387,7 +387,7 @@ function NewDocumentsTab({
                 updateFont({ blocks: event.target.value === "font" ? "font" : "app" });
               }}
             >
-              <option value="app">Fill the cell</option>
+              <option value="app">Built-in</option>
               <option value="font">Use font</option>
             </select>
           </div>
