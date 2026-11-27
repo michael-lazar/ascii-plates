@@ -1,5 +1,5 @@
 /**
- * The block elements, as geometry rather than as text.
+ * The block elements and the shades, as geometry rather than as text.
  *
  * A block element is not a letter. It is a statement about which part of
  * the cell is filled, and the font's drawing of it is only an
@@ -10,17 +10,21 @@
  * showing between them, which is the pale seam you see running through a
  * filled area once it is small enough for the seams to meet.
  *
- * So the renderer fills the rectangle the character names instead, on the
- * same snapped pixel grid the background runs use. Neighbours then share
- * an edge exactly, and a wall of FULL BLOCK is the solid wall it is meant
- * to be at every zoom.
+ * So where a document asks for it, the renderer fills the rectangle the
+ * character names instead. Neighbours then share an edge exactly, and a
+ * wall of FULL BLOCK is the solid wall it is meant to be at every zoom.
  *
- * The shades -- U+2591 to U+2593 -- are deliberately absent. They are
- * textures rather than rectangles, and painting them as a flat tint would
- * throw away the dither that is the whole point of them. So are the
- * box-drawing rules: they tile too, but along their own joins rather than
- * along the cell edge, and a table of rectangles is not what describes
- * them.
+ * The shades -- U+2591 to U+2593 -- are textures, and a flat tint would
+ * throw away the dither that is the whole point of them. They are drawn
+ * as the dither a bitmap font holds: square dots, every one the same
+ * whole number of device pixels, on one grid the whole document shares.
+ * A cell is not a whole number of those dots wide, so the cell edges go
+ * to the dot grid rather than the dots to the cell (see `snapSpan` in
+ * the renderer), and no dot is ever cut or stretched.
+ *
+ * The box-drawing rules are not here: they tile too, but along their own
+ * joins rather than along the cell edge, and a table of rectangles is not
+ * what describes them.
  */
 
 /** A rectangle within one cell, as fractions of the cell: x, y, w, h. */
@@ -73,29 +77,64 @@ export function blockRects(char: string): readonly CellRect[] | null {
 }
 
 /**
- * Whether the app fills those rectangles itself, or leaves the block
- * elements to the font like any other character.
- *
- * Off for now. Filled as geometry a block takes the whole cell, which is
- * the font size times the line height, while the shades beside it are the
- * font's own glyph and about an em tall: on any line height above 1 a
- * full block stood taller than the ramp it ends. Left to the font, the
- * blocks and the shades are the same height again, and a line height of
- * 1 is what closes them up. That brings back what the geometry was for --
- * stripes through a wall of blocks on a taller line, and a pale seam
- * between neighbours -- while the better answer is worked out, which is
- * why the table and the drawing are both still here.
+ * A shade's dots: two rows of four, 1 where a dot is lit, repeated across
+ * the document's dot grid from its corner.
  */
-let asGeometry = false;
+export type ShadeTile = readonly [readonly number[], readonly number[]];
 
-export function setBlocksAsGeometry(on: boolean): void {
-  asGeometry = on;
+/**
+ * The patterns of the VGA text font: one dot in four, each row's set two
+ * along from the last; a checkerboard; and the first one inverted. Lit
+ * dots touch, so the three are exactly a quarter, a half and three
+ * quarters ink.
+ */
+const SHADES = new Map<string, ShadeTile>([
+  [
+    "░",
+    [
+      [0, 0, 0, 1],
+      [0, 1, 0, 0],
+    ],
+  ], // light
+  [
+    "▒",
+    [
+      [0, 1, 0, 1],
+      [1, 0, 1, 0],
+    ],
+  ], // medium
+  [
+    "▓",
+    [
+      [1, 1, 0, 1],
+      [0, 1, 1, 1],
+    ],
+  ], // dark
+]);
+
+/** The dots a shade is drawn in, or null for a character that is not one. */
+export function shadeTile(char: string): ShadeTile | null {
+  return SHADES.get(char) ?? null;
 }
 
 /**
- * The rectangles the app fills for a character in place of the font's
- * glyph, or null for one the font draws.
+ * Whether a character is one the app can draw itself, a block element or
+ * a shade. Whether it does is the document's choice (`FontSpec.blocks`).
  */
-export function drawnBlockRects(char: string): readonly CellRect[] | null {
-  return asGeometry ? blockRects(char) : null;
+export function isBlockOrShade(char: string): boolean {
+  return RECTS.has(char) || SHADES.has(char);
+}
+
+/** How many dots go across a cell, near enough: what a VGA cell has. */
+const DOTS_ACROSS = 8;
+
+/**
+ * The side of one dot, in device pixels, for a cell that many wide.
+ *
+ * A whole number, which is what keeps every dot the same and its edges
+ * sharp. So the count across a cell is only about eight: it drifts as the
+ * zoom changes and comes back when the dot steps up a pixel.
+ */
+export function dotSize(cellWidth: number): number {
+  return Math.max(1, Math.round(cellWidth / DOTS_ACROSS));
 }

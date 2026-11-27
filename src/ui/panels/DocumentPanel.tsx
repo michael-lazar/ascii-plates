@@ -32,7 +32,8 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
     a.size === b.size &&
     a.letterSpacing === b.letterSpacing &&
     a.lineHeight === b.lineHeight &&
-    a.ambiguousWidth === b.ambiguousWidth
+    a.ambiguousWidth === b.ambiguousWidth &&
+    a.blocks === b.blocks
   );
 }
 
@@ -194,6 +195,24 @@ export function DocumentPanel(): React.ReactElement {
           >
             <option value={1}>Narrow (1 cell)</option>
             <option value={2}>Wide (2 cells)</option>
+          </select>
+        </div>
+
+        <div className="row">
+          <label className="row-label row-label-wide" htmlFor="font-blocks">
+            Blocks and shades
+          </label>
+          <select
+            id="font-blocks"
+            className="grow"
+            title="Who draws the block elements and the shades, such as █ ▄ ▌ ░ ▒ ▓"
+            value={font.blocks}
+            onChange={(event) => {
+              store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
+            }}
+          >
+            <option value="app">Drawn to fill the cell</option>
+            <option value="font">As the font draws them</option>
           </select>
         </div>
 

@@ -20,7 +20,14 @@ export interface FontSpec {
    * geometric shapes are ambiguous, so this decides how a frame is laid.
    */
   ambiguousWidth: 1 | 2;
+  /**
+   * Who draws the block elements and the shades: the app, as shapes that
+   * fill the cell on any line height, or the font, as its own glyphs.
+   */
+  blocks: BlockDrawing;
 }
+
+export type BlockDrawing = "app" | "font";
 
 export interface CellMetrics {
   cellWidth: number;
@@ -31,6 +38,8 @@ export interface CellMetrics {
   fontSize: number;
   /** A ready-to-assign canvas font string. */
   fontString: string;
+  /** Whether the app draws the block elements and the shades itself. */
+  drawBlocks: boolean;
 }
 
 /**
@@ -50,6 +59,7 @@ export const DEFAULT_FONT: FontSpec = {
   letterSpacing: 0,
   lineHeight: 1.2,
   ambiguousWidth: 1,
+  blocks: "app",
 };
 
 export const MIN_FONT_SIZE = 6;
@@ -284,6 +294,7 @@ export function measureCell(font: FontSpec, measurer?: TextMeasurer | null): Cel
     baseline: cellHeight / 2 + font.size * 0.35,
     fontSize: font.size,
     fontString: fontString(font),
+    drawBlocks: font.blocks === "app",
   };
 }
 
@@ -294,6 +305,7 @@ export function clampFont(font: FontSpec): FontSpec {
     letterSpacing: clamp(font.letterSpacing, MIN_LETTER_SPACING, MAX_LETTER_SPACING),
     lineHeight: clamp(font.lineHeight, MIN_LINE_HEIGHT, MAX_LINE_HEIGHT),
     ambiguousWidth: font.ambiguousWidth === 2 ? 2 : 1,
+    blocks: font.blocks === "font" ? "font" : "app",
   };
 }
 

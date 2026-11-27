@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockRects } from "@/render/blocks";
+import { blockRects, dotSize, isBlockOrShade, shadeTile } from "@/render/blocks";
 
 /** The area a character's rectangles cover, as a fraction of the cell. */
 function area(char: string): number {
@@ -17,7 +17,7 @@ describe("blockRects", () => {
     for (const char of ["A", " ", "─", "│", "☃"]) expect(blockRects(char)).toBeNull();
   });
 
-  it("leaves the shades alone, so their dither survives", () => {
+  it("has no rectangles for the shades, which are dots", () => {
     for (const char of ["░", "▒", "▓"]) expect(blockRects(char)).toBeNull();
   });
 
@@ -71,5 +71,44 @@ describe("blockRects", () => {
         expect(y + h).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+describe("shadeTile", () => {
+  const share = (char: string) => {
+    const tile = shadeTile(char)!;
+    return tile.flat().reduce((sum, dot) => sum + dot, 0) / 8;
+  };
+
+  it("lights a quarter, a half and three quarters of the dots", () => {
+    expect(["░", "▒", "▓"].map(share)).toEqual([0.25, 0.5, 0.75]);
+  });
+
+  it("makes the medium shade a checkerboard", () => {
+    const [even, odd] = shadeTile("▒")!;
+    expect(even.map((dot) => 1 - dot)).toEqual(odd);
+  });
+
+  it("is nothing for a block or a letter", () => {
+    for (const char of ["█", "▄", "A", " "]) expect(shadeTile(char)).toBeNull();
+  });
+});
+
+describe("isBlockOrShade", () => {
+  it("is the blocks and the shades and nothing else", () => {
+    for (const char of ["█", "▁", "▚", "░", "▒", "▓"]) expect(isBlockOrShade(char)).toBe(true);
+    for (const char of ["A", " ", "─", "☃"]) expect(isBlockOrShade(char)).toBe(false);
+  });
+});
+
+describe("dotSize", () => {
+  it("is an eighth of the cell, in whole device pixels", () => {
+    expect(dotSize(9.63)).toBe(1);
+    expect(dotSize(19.27)).toBe(2);
+    expect(dotSize(24.1)).toBe(3);
+  });
+
+  it("is never less than a pixel, however far out", () => {
+    expect(dotSize(2)).toBe(1);
   });
 });

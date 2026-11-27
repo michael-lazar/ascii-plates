@@ -27,6 +27,7 @@ function at(x: number, y: number): PointerInfo {
       baseline: 16,
       fontSize: 20,
       fontString: "20px monospace",
+      drawBlocks: false,
     },
   };
 }

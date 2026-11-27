@@ -6,6 +6,55 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Blocks and shades are drawn by the app, on one grid of dots.** A
+  document setting, _Blocks and shades_, beside the other font settings
+  and in Settings ▸ New Documents: _Drawn to fill the cell_ (the default)
+  or _As the font draws them_. It is `FontSpec.blocks`, saved with the
+  font, and the format is version 10. This ends the stopgap below
+  (_Block elements are left to the font, for now_): the module switch is
+  gone and the geometry carries the choice, as `CellGeometry.dot`, so
+  two windows can differ.
+
+  The shades were the hard part, worked out over four rounds in _Shade
+  Patterns_ (https://claude.ai/artifact/9LUyU4YvSEM9vN29pza7wN). A
+  bitmap font's shades look right because every dot is one square of a
+  grid the whole screen shares and a cell is a whole number of them. A
+  cell here is 9.63 px wide, so something gives by a pixel, and each
+  rejected candidate gave the wrong thing: a flat tint gave up the
+  texture (what Alacritty, WezTerm, Ghostty and VTE do; kitty and
+  Windows Terminal draw patterns); a dither of single device pixels was
+  too fine on a 2x screen; a pattern cut at the cell edge left slivers;
+  dots with the fraction pushed into the gaps stopped touching, so the
+  weights were wrong; a pattern fitted to the cell and antialiased was
+  soft and banded. What was built gives up the cell edge instead:
+  - _One grid of dots for the document._ A dot is a square a whole
+    number of device pixels on a side, the cell width over eight,
+    rounded (`dotSize` in `src/render/blocks.ts`), counted from the
+    plate's corner so panning moves the dots with the art.
+  - _Every cell edge goes to that grid._ `snapSpan` in
+    `src/render/renderer.ts` rounds to whole dots where it rounded to
+    device pixels, so backgrounds, blocks, shades, the cursor, the grid
+    lines and the selection all end on the same lines, at most half a
+    dot from where the font's cell ends. A cell is nine dots wide or
+    ten, turn about, which on a 2x screen at 100% is what a 1x screen
+    always showed. Text is not moved.
+  - _The patterns are the VGA font's,_ from memory: one dot in four,
+    staggered; a checkerboard; the first inverted. Dots touch, so the
+    weights are exactly 25, 50 and 75%.
+  - _A part of a block is measured from the edge it touches,_ so an
+    eighth is the same number of dots thick in every row; the middle is
+    always counted from the near edge so two halves meet.
+  - _A shade is copied from a small picture of its pattern,_ kept per
+    shade, colour and dot size. Filled a dot at a time, a screen of
+    8,000 shades took 200 ms against 10 for text; a canvas pattern fill
+    was slower still (1.6 s); copied, it is about 40. The dot-by-dot
+    fill remains, is what the tests record, and was checked pixel for
+    pixel against the copy at four ratio and zoom pairs.
+
+  Left as they were: the picker and the Fonts window's list strip set
+  shades as text, so they show the font's own. The dot only grows a
+  whole pixel at a time, so the number across a cell drifts between
+  about 6 and 10 as the zoom changes.
 - **The Themes and Fonts windows open from a word.** The three dots
   at the end of the theme and font lists are _Edit…_ and _Browse…_ now.
   The same dots open a menu on the hotkey bar, and one mark was doing

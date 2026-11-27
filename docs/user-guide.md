@@ -524,6 +524,21 @@ table comes from the Unicode Character Database; regenerate it with
 `npm run generate:ambiguous`. Which characters are always wide comes from the same
 database; regenerate that with `npm run generate:wide`.
 
+_Blocks and shades_ sets who draws the block elements and the three
+shades, `█ ▄ ▌ ░ ▒ ▓` and the rest of U+2580 to U+259F. _Drawn to fill the
+cell_, the default, has the app draw them: a block is exactly its part of
+the cell, so a wall of them is solid on any line height, and a shade is a
+dither of square dots as a bitmap font has, the same height as the block
+beside it. The dots are whole pixels, about eight across a cell, on one
+grid for the whole document, so a pattern runs on from one cell into the
+next and no dot is cut. Cell edges go to that grid, which moves an edge
+by half a dot at most. _As the font draws them_ sets them as text like
+any other character, in the font's own design: about as tall as the
+font size, so a line height above 1 leaves a gap between rows. It is
+saved with the document, and Settings ▸ New Documents has the same
+choice for new ones. An exported PNG draws them the same way; at 1x a dot
+there is one pixel.
+
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker

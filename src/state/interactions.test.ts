@@ -36,6 +36,7 @@ function at(x: number, y: number, overrides: Partial<PointerInfo> = {}): Pointer
       baseline: 16,
       fontSize: 20,
       fontString: "20px monospace",
+      drawBlocks: false,
     },
     ...overrides,
   };

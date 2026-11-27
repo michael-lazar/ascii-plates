@@ -130,6 +130,7 @@ describe("clampFont", () => {
       letterSpacing: -99,
       lineHeight: 99,
       ambiguousWidth: 1,
+      blocks: "font",
     });
     expect(font.size).toBe(96);
     expect(font.letterSpacing).toBe(-4);
@@ -254,7 +255,7 @@ describe("zoomAt", () => {
 describe("centerViewport", () => {
   it("centres the grid in the view", () => {
     const metrics = measureCell(
-      { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1 },
+      { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1, blocks: "font" },
       measurer(10),
     );
     const viewport = centerViewport(10, 10, metrics, 1, 300, 200);
@@ -264,7 +265,7 @@ describe("centerViewport", () => {
 
   it("allows a negative offset when the grid is larger than the view", () => {
     const metrics = measureCell(
-      { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1 },
+      { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1, blocks: "font" },
       measurer(10),
     );
     expect(centerViewport(100, 1, metrics, 1, 200, 200).offsetX).toBe(-400);
@@ -273,7 +274,7 @@ describe("centerViewport", () => {
 
 describe("fitZoom", () => {
   const metrics = measureCell(
-    { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1 },
+    { ...DEFAULT_FONT, size: 10, lineHeight: 1, ambiguousWidth: 1, blocks: "font" },
     measurer(10),
   );
 

@@ -25,6 +25,7 @@ const METRICS = measureCell({
   letterSpacing: 0,
   lineHeight: 1.2,
   ambiguousWidth: 1,
+  blocks: "font",
 });
 
 /** Records the marks a preview makes, so it can be drawn without a DOM. */

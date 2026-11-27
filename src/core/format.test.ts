@@ -31,6 +31,7 @@ function richPlate(): Plate {
     letterSpacing: 0.5,
     lineHeight: 1.4,
     ambiguousWidth: 1,
+    blocks: "font",
   };
 
   setCell(activeLayer(plate).grid, 1, 1, { char: "漢", fg: 5, bg: 6 });
@@ -60,7 +61,7 @@ describe("serializePlate", () => {
     expect(text.trimEnd()).not.toContain("\n");
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(9);
+    expect(doc.version).toBe(10);
     expect(doc.width).toBe(4);
   });
 
@@ -407,6 +408,14 @@ describe("deserializePlate tolerance", () => {
 });
 
 describe("a saved font", () => {
+  it("keeps who draws the blocks and shades, and has the app draw them when it does not say", () => {
+    const read = (font: string) =>
+      deserializePlate(`{"format":"ascii-plates","version":10,"font":${font}}`).font.blocks;
+    expect(read('{"blocks":"font"}')).toBe("font");
+    expect(read('{"blocks":"app"}')).toBe("app");
+    expect(read("{}")).toBe("app");
+  });
+
   it("is clamped to its limits", () => {
     const out = deserializePlate(
       '{"format":"ascii-plates","version":3,"font":{"family":"Menlo","size":9999,"letterSpacing":-99,"lineHeight":0}}',
@@ -417,6 +426,7 @@ describe("a saved font", () => {
       letterSpacing: -4,
       lineHeight: 0.6,
       ambiguousWidth: 1,
+      blocks: "app",
     });
   });
 

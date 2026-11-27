@@ -23,7 +23,7 @@ import {
 } from "@/core/characters";
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
-import { drawnBlockRects } from "@/render/blocks";
+import { isBlockOrShade } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
@@ -346,6 +346,8 @@ export function CharacterPanel(): React.ReactElement {
   const { plate, brush, prefs, revision } = useEditor();
   const store = useStore();
   const family = plate.font.family;
+  // Shapes the canvas fills, where the document has the app draw them.
+  const drawsBlocks = plate.font.blocks === "app";
 
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   const [failed, setFailed] = useState(false);
@@ -822,7 +824,9 @@ export function CharacterPanel(): React.ReactElement {
                             setFocusKey(cellKey(entry));
                           }}
                           className={
-                            drawnBlockRects(entry.char) ? "char-cell char-block" : "char-cell"
+                            drawsBlocks && isBlockOrShade(entry.char)
+                              ? "char-cell char-block"
+                              : "char-cell"
                           }
                           aria-pressed={selected === entry.char}
                           title={describe(entry)}

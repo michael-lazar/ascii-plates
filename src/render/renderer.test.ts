@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT, cursorColor, defaultHex, grayOf } from "@/core/colors";
 import {
   ATTR_BLINK,
@@ -14,7 +14,6 @@ import {
 import { rectSelection, selectionFromMask } from "@/core/selection";
 import { getTheme } from "@/core/themes";
 import { withAmbiguousWidth } from "@/core/unicode";
-import { setBlocksAsGeometry } from "@/render/blocks";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
   type Canvas2D,
@@ -125,7 +124,7 @@ class Recorder implements Canvas2D {
 
 const MEASURER: TextMeasurer = { font: "", measureText: () => ({ width: 10 }) };
 const METRICS = measureCell(
-  { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1, ambiguousWidth: 1 },
+  { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1, ambiguousWidth: 1, blocks: "font" },
   MEASURER,
 );
 const THEME = getTheme("vga");
@@ -156,11 +155,11 @@ function render(grid: Grid, overrides: Partial<RenderScene> = {}, w = 200, h = 1
   return recorder;
 }
 
-// Block elements are left to the font for now. The tests of filling them
-// as geometry turn that on for themselves, and it goes off again here.
-afterEach(() => {
-  setBlocksAsGeometry(false);
-});
+/** The same cell, in a document that has the app draw blocks and shades. */
+const DRAWN = measureCell(
+  { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1, ambiguousWidth: 1, blocks: "app" },
+  MEASURER,
+);
 
 describe("visibleRange", () => {
   it("covers the whole grid when it fits", () => {
@@ -471,10 +470,9 @@ describe("styled glyphs", () => {
   });
 
   it("leaves a block element as the shape it is", () => {
-    setBlocksAsGeometry(true);
     const grid = createGrid(1, 1);
     setCell(grid, 0, 0, { char: "▄", fg: 4, bg: 2, attrs: ATTR_UNDERLINE | ATTR_ITALIC });
-    const recorder = render(grid);
+    const recorder = render(grid, { metrics: DRAWN });
     expect(recorder.glyphs()).toHaveLength(0);
     expect(rules(recorder, THEME.palette[4]!)).toHaveLength(0);
   });
@@ -709,7 +707,14 @@ describe("renderScene background seams", () => {
       for (let x = 0; x < 3; x++) setCell(grid, x, y, { char: "", fg: 0, bg: 1 });
     }
     const metrics = measureCell(
-      { family: "mono", size: 10, letterSpacing: 0, lineHeight: 1.15, ambiguousWidth: 1 },
+      {
+        family: "mono",
+        size: 10,
+        letterSpacing: 0,
+        lineHeight: 1.15,
+        ambiguousWidth: 1,
+        blocks: "font",
+      },
       MEASURER,
     );
     const recorder = render(grid, { metrics, viewport: { zoom: 1, offsetX: 0.5, offsetY: 0.5 } });
@@ -837,7 +842,14 @@ describe("renderScene selection", () => {
 describe("renderScene seams", () => {
   /** Fractional in both axes, which is what every real font gives. */
   const ODD = measureCell(
-    { family: "mono", size: 16, letterSpacing: 0, lineHeight: 1.2, ambiguousWidth: 1 },
+    {
+      family: "mono",
+      size: 16,
+      letterSpacing: 0,
+      lineHeight: 1.2,
+      ambiguousWidth: 1,
+      blocks: "font",
+    },
     { font: "", measureText: () => ({ width: 9.6328125 }) },
   );
 
@@ -863,27 +875,40 @@ describe("renderScene seams", () => {
     return Math.abs(value * ratio - Math.round(value * ratio)) < 1e-9;
   }
 
-  it("leaves a block element to the font, as it does a shade", () => {
-    const recorder = render(blocks(2, 1), { metrics: ODD });
+  /** The same, in a document that has the app draw blocks and shades. */
+  const ODD_DRAWN = measureCell(
+    {
+      family: "mono",
+      size: 16,
+      letterSpacing: 0,
+      lineHeight: 1.2,
+      ambiguousWidth: 1,
+      blocks: "app",
+    },
+    { font: "", measureText: () => ({ width: 9.6328125 }) },
+  );
+
+  it("leaves a block element and a shade to the font where the document says so", () => {
+    const grid = blocks(2, 1);
+    setCell(grid, 1, 0, { char: "▒", fg: 0, bg: -1 });
+    const recorder = render(grid, { metrics: ODD });
 
     expect(recorder.glyphs()).toHaveLength(2);
     expect(glyphFills(recorder)).toHaveLength(0);
   });
 
   it("fills a block element rather than setting it as text", () => {
-    setBlocksAsGeometry(true);
-    const recorder = render(blocks(2, 1), { metrics: ODD });
+    const recorder = render(blocks(2, 1), { metrics: ODD_DRAWN });
 
     expect(recorder.glyphs()).toHaveLength(0);
     expect(glyphFills(recorder)).toHaveLength(2);
   });
 
   it("stretches a block across both columns where ambiguous characters are wide", () => {
-    setBlocksAsGeometry(true);
     const fills = withAmbiguousWidth(2, () => {
       const grid = createGrid(4, 1);
       setCell(grid, 0, 0, { char: "█", fg: 0, bg: -1 });
-      return glyphFills(render(grid, { metrics: ODD }));
+      return glyphFills(render(grid, { metrics: ODD_DRAWN }));
     });
 
     expect(fills).toHaveLength(1);
@@ -891,14 +916,13 @@ describe("renderScene seams", () => {
   });
 
   it("still sets an ordinary character as text", () => {
-    const recorder = render(blocks(2, 1, "A"), { metrics: ODD });
+    const recorder = render(blocks(2, 1, "A"), { metrics: ODD_DRAWN });
 
     expect(recorder.glyphs().map((c) => c.text)).toEqual(["A", "A"]);
   });
 
   it("gives a full block the whole cell, so a wall of them is solid", () => {
-    setBlocksAsGeometry(true);
-    const fills = glyphFills(render(blocks(2, 2), { metrics: ODD }));
+    const fills = glyphFills(render(blocks(2, 2), { metrics: ODD_DRAWN }));
     const [x, y, w, h] = fills[0]!.args;
 
     // Neighbours start exactly where this one ends, in both axes.
@@ -937,20 +961,143 @@ describe("renderScene seams", () => {
   });
 
   it("stacks a half block against its opposite with nothing between them", () => {
-    setBlocksAsGeometry(true);
     const grid = createGrid(1, 2);
     setCell(grid, 0, 0, { char: "▄", fg: 0, bg: -1 }); // lower half
     setCell(grid, 0, 1, { char: "▀", fg: 0, bg: -1 }); // upper half
-    const fills = glyphFills(render(grid, { metrics: ODD, pixelRatio: 2 }));
+    const fills = glyphFills(render(grid, { metrics: ODD_DRAWN, pixelRatio: 2 }));
 
     expect(fills).toHaveLength(2);
     // The lower half of one row and the upper half of the next meet in the
     // middle of the boundary and together cover one whole cell.
     expect(fills[0]!.args[1]! + fills[0]!.args[3]!).toBe(fills[1]!.args[1]);
-    // Together they are a cell tall, give or take the one device pixel
-    // the boundary between them had to be rounded to.
+    // Together they are a cell tall, give or take the one dot the
+    // boundary between them had to be rounded to: two device pixels here.
     const covered = fills[0]!.args[3]! + fills[1]!.args[3]!;
-    expect(Math.abs(covered - ODD.cellHeight)).toBeLessThanOrEqual(1 / 2);
+    expect(Math.abs(covered - ODD.cellHeight)).toBeLessThanOrEqual(1);
+  });
+
+  /**
+   * The shades. On a 2x display this cell is 19.27 device pixels wide,
+   * so a dot is two of them, and a cell is nine dots wide or ten.
+   */
+  describe("shades", () => {
+    const RATIO = 2;
+    const DOT = 1; // two device pixels, in the context's units
+
+    function shades(text: string, rows = 1): Grid {
+      const grid = createGrid(text.length, rows);
+      for (let y = 0; y < rows; y++) {
+        [...text].forEach((char, x) => {
+          setCell(grid, x, y, { char, fg: 0, bg: -1 });
+        });
+      }
+      return grid;
+    }
+
+    function dots(grid: Grid, overrides: Partial<RenderScene> = {}): Call[] {
+      return glyphFills(render(grid, { metrics: ODD_DRAWN, pixelRatio: RATIO, ...overrides }));
+    }
+
+    /** The lit dots as "column,row" on the document's dot grid. */
+    function lit(fills: Call[]): Set<string> {
+      const set = new Set<string>();
+      for (const [x, y, w] of fills.map((c) => c.args)) {
+        for (let i = 0; i < w! / DOT; i++) set.add(`${x! / DOT + i},${y! / DOT}`);
+      }
+      return set;
+    }
+
+    it("draws a shade as dots rather than setting it as text", () => {
+      const recorder = render(shades("░▒▓"), { metrics: ODD_DRAWN, pixelRatio: RATIO });
+
+      expect(recorder.glyphs()).toHaveLength(0);
+      expect(glyphFills(recorder).length).toBeGreaterThan(0);
+    });
+
+    it("makes every dot the same whole number of device pixels, never cut", () => {
+      for (const [x, y, w, h] of dots(shades("░▒▓░▒▓", 3)).map((c) => c.args)) {
+        expect(h).toBe(DOT);
+        // A run of lit dots along a row: a whole number of them.
+        expect(Number.isInteger(w! / DOT)).toBe(true);
+        expect(Number.isInteger(x! / DOT)).toBe(true);
+        expect(Number.isInteger(y! / DOT)).toBe(true);
+      }
+    });
+
+    it("inks a quarter, a half and three quarters of the dots", () => {
+      for (const [char, share] of [
+        ["░", 0.25],
+        ["▒", 0.5],
+        ["▓", 0.75],
+      ] as const) {
+        const grid = createGrid(40, 5);
+        for (let y = 0; y < 5; y++) {
+          for (let x = 0; x < 40; x++) setCell(grid, x, y, { char, fg: 4, bg: 3 });
+        }
+        const recorder = render(grid, { metrics: ODD_DRAWN, pixelRatio: RATIO }, 800, 200);
+        const area = (style: string) =>
+          recorder
+            .ops("fillRect")
+            .filter((c) => c.style === style)
+            .reduce((sum, c) => sum + c.args[2]! * c.args[3]!, 0);
+        expect(area(THEME.palette[4]!) / area(THEME.palette[3]!)).toBeCloseTo(share, 2);
+      }
+    });
+
+    it("runs the pattern on unbroken from one cell into the next", () => {
+      // A wall of one shade is the same dots whether it is drawn as one
+      // cell or many: where a dot is lit depends only on where it is.
+      const wall = lit(dots(shades("▒▒▒▒", 2)));
+      for (const key of wall) {
+        const [column, row] = key.split(",").map(Number) as [number, number];
+        expect((column + row) % 2).toBe(1);
+      }
+    });
+
+    it("ends a shade where its background and the block beside it end", () => {
+      const grid = shades("▓█");
+      setCell(grid, 0, 0, { char: "▓", fg: 4, bg: 3 });
+      setCell(grid, 1, 0, { char: "█", fg: 4, bg: -1 });
+      const recorder = render(grid, { metrics: ODD_DRAWN, pixelRatio: RATIO });
+      const background = recorder.ops("fillRect").find((c) => c.style === THEME.palette[3])!;
+      const fills = recorder.ops("fillRect").filter((c) => c.style === THEME.palette[4]);
+      const block = fills[fills.length - 1]!;
+      const shade = fills.slice(0, -1);
+
+      const right = Math.max(...shade.map((c) => c.args[0]! + c.args[2]!));
+      expect(background.args[0]! + background.args[2]!).toBe(block.args[0]);
+      expect(right).toBeLessThanOrEqual(block.args[0]!);
+      expect(block.args[0]! - right).toBeLessThan(2 * DOT);
+      // And the two are the same height.
+      expect(block.args[3]).toBe(background.args[3]);
+    });
+
+    it("moves the dots with the plate when it is panned", () => {
+      const still = lit(dots(shades("░░", 2)));
+      const panned = dots(shades("░░", 2), { viewport: { zoom: 1, offsetX: 7.5, offsetY: 3.5 } });
+      const moved = new Set(
+        panned.flatMap((c) => {
+          const [x, y, w] = c.args;
+          return Array.from(
+            { length: w! / DOT },
+            (_, i) => `${(x! - 7.5) / DOT + i},${(y! - 3.5) / DOT}`,
+          );
+        }),
+      );
+      expect(moved).toEqual(still);
+    });
+
+    it("keeps an eighth the same thickness in every row", () => {
+      const grid = createGrid(1, 6);
+      for (let y = 0; y < 6; y++) setCell(grid, 0, y, { char: "▁", fg: 0, bg: -1 });
+      const heights = new Set(dots(grid).map((c) => c.args[3]));
+      expect(heights.size).toBe(1);
+    });
+
+    it("draws a pixel dither in an export, where a dot is one pixel", () => {
+      const fills = glyphFills(render(shades("▒"), { metrics: ODD_DRAWN }));
+      expect(new Set(fills.map((c) => c.args[3]))).toEqual(new Set([1]));
+    });
   });
 });
 
@@ -961,6 +1108,7 @@ describe("checkerSquare", () => {
     width,
     height,
     ratio: 1,
+    dot: 0,
   });
 
   it("is a row tall and square on screen, so two columns of a tall cell", () => {

@@ -36,6 +36,7 @@ const FONT = {
   letterSpacing: 0,
   lineHeight: 1.2,
   ambiguousWidth: 1 as const,
+  blocks: "font" as const,
 };
 
 /**

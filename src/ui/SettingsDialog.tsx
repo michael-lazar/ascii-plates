@@ -98,7 +98,8 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
     a.size === b.size &&
     a.letterSpacing === b.letterSpacing &&
     a.lineHeight === b.lineHeight &&
-    a.ambiguousWidth === b.ambiguousWidth
+    a.ambiguousWidth === b.ambiguousWidth &&
+    a.blocks === b.blocks
   );
 }
 
@@ -373,6 +374,21 @@ function NewDocumentsTab({
             >
               <option value={1}>Narrow (1 cell)</option>
               <option value={2}>Wide (2 cells)</option>
+            </select>
+          </div>
+          <div className="row">
+            <span className="row-label row-label-wide">Blocks and shades</span>
+            <select
+              className="grow"
+              aria-label="Blocks and shades"
+              title="Who draws the block elements and the shades, such as █ ▄ ▌ ░ ▒ ▓"
+              value={font.blocks}
+              onChange={(event) => {
+                updateFont({ blocks: event.target.value === "font" ? "font" : "app" });
+              }}
+            >
+              <option value="app">Drawn to fill the cell</option>
+              <option value="font">As the font draws them</option>
             </select>
           </div>
         </fieldset>

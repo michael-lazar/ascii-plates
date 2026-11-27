@@ -477,16 +477,22 @@ function outlineCells(
   context: PreviewContext,
 ): void {
   const { metrics, viewport } = context;
+  const geom = cellGeometry(metrics, viewport, context.pixelRatio);
   const dots = new Set<string>();
   for (const key of marked) {
     const [x, y] = key.split(",").map(Number) as [number, number];
     const box = cellBox({ x: origin.x + x, y: origin.y + y }, metrics, viewport);
     // The cell's edges on whole pixels, and the line the pixel just
-    // inside each, so it sits within the cell.
-    const x0 = Math.round(box.x);
-    const y0 = Math.round(box.y);
-    const x1 = Math.round(box.x + box.w);
-    const y1 = Math.round(box.y + box.h);
+    // inside each, so it sits within the cell. Where the fills go to the
+    // dot grid, so does this, or the box would sit off the cell it marks.
+    const [left, width] =
+      geom.dot === 0 ? [box.x, box.w] : snapX(geom, origin.x + x, origin.x + x + 1);
+    const [top, height] =
+      geom.dot === 0 ? [box.y, box.h] : snapY(geom, origin.y + y, origin.y + y + 1);
+    const x0 = Math.round(left);
+    const y0 = Math.round(top);
+    const x1 = Math.round(left + width);
+    const y1 = Math.round(top + height);
     if (!marked.has(`${x},${y - 1}`)) dotsAcross(dots, y0, x0, x1);
     if (!marked.has(`${x},${y + 1}`)) dotsAcross(dots, y1 - 1, x0, x1);
     if (!marked.has(`${x - 1},${y}`)) dotsDown(dots, x0, y0, y1);
