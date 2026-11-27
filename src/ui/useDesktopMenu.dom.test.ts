@@ -329,6 +329,13 @@ describe("commandMap", () => {
   });
 });
 
+describe("document", () => {
+  it("opens the Fonts window", () => {
+    run("showFonts");
+    expect(store.getState().fontsOpen).toBe(true);
+  });
+});
+
 describe("colors", () => {
   it("opens the Themes window", () => {
     run("showThemes");

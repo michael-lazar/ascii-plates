@@ -2,6 +2,7 @@ import { act, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/render/metrics";
 import { renderUI } from "@/test/utils";
+import { installedFonts } from "@/ui/fonts";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
 
 /** Stand in for the local font API, which jsdom does not have. */
@@ -172,42 +173,38 @@ describe("DocumentPanel", () => {
       expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
     });
 
-    it("reads the list again when refreshed", async () => {
+    it("refills the list when the fonts are read again anywhere", async () => {
       const queryLocalFonts = vi.fn().mockResolvedValue([{ family: "Iosevka" }]);
       installFontQuery(queryLocalFonts);
 
-      const { user, findByRole } = renderUI(<DocumentPanel />);
+      renderUI(<DocumentPanel />);
       await screen.findByRole("option", { name: "Iosevka" });
 
-      // A font installed since launch is picked up by pressing it.
+      // The Fonts window's Refresh, or the app coming back to the front.
       queryLocalFonts.mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]);
-      await user.click(await findByRole("button", { name: "Refresh installed fonts" }));
+      await act(async () => {
+        await installedFonts(true);
+      });
 
       expect(await screen.findByRole("option", { name: "Berkeley Mono" })).toBeInTheDocument();
     });
 
-    it("falls back to the refresh when the browser wants a gesture", async () => {
+    it("says the list is not available when the browser turns it down", async () => {
       // What a browser does with no user gesture behind the call.
-      const queryLocalFonts = vi.fn().mockRejectedValueOnce(new Error("gesture required"));
-      queryLocalFonts.mockResolvedValue([{ family: "Iosevka" }]);
-      installFontQuery(queryLocalFonts);
+      installFontQuery(vi.fn().mockRejectedValue(new Error("gesture required")));
 
-      const { user, findByRole } = renderUI(<DocumentPanel />);
-      expect(screen.getByRole("option", { name: "monospace (default)" })).toBeInTheDocument();
-
-      await user.click(await findByRole("button", { name: "Refresh installed fonts" }));
-
-      expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
-    });
-
-    it("says the list is not available when permission is refused", async () => {
-      installFontQuery(vi.fn().mockRejectedValue(new Error("denied")));
-
-      const { user, findByRole } = renderUI(<DocumentPanel />);
-      await user.click(await findByRole("button", { name: "Refresh installed fonts" }));
+      renderUI(<DocumentPanel />);
 
       expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
       expect(screen.getByRole("option", { name: "monospace (default)" })).toBeInTheDocument();
+    });
+
+    it("opens the Fonts window from the three dots", async () => {
+      const { user, store } = renderUI(<DocumentPanel />);
+
+      await user.click(screen.getByRole("button", { name: "Fonts…" }));
+
+      expect(store.getState().fontsOpen).toBe(true);
     });
 
     it("says it is loading until the list arrives, and nothing else", () => {
@@ -296,12 +293,11 @@ describe("DocumentPanel", () => {
       expect(screen.getByLabelText("Ambiguous width")).toHaveValue("2");
     });
 
-    it("shows no refresh button when the browser cannot list fonts", () => {
+    it("keeps the three dots where the browser cannot list fonts", () => {
       renderUI(<DocumentPanel />);
 
-      expect(
-        screen.queryByRole("button", { name: "Refresh installed fonts" }),
-      ).not.toBeInTheDocument();
+      // The window still has the default font to show, and says why it has no more.
+      expect(screen.getByRole("button", { name: "Fonts…" })).toBeInTheDocument();
     });
   });
 });

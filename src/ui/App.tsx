@@ -7,6 +7,7 @@ import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
 import { useCutDialog } from "@/ui/CutDialog";
 import { followCacheClears } from "@/ui/caches";
+import { FontsWindow } from "@/ui/FontsWindow";
 import {
   copyToSystem,
   type DropKind,
@@ -323,6 +324,13 @@ export function App(): React.ReactElement {
         <ThemesWindow
           onClose={() => {
             store.closeThemes();
+          }}
+        />
+      ) : null}
+      {state.fontsOpen ? (
+        <FontsWindow
+          onClose={() => {
+            store.closeFonts();
           }}
         />
       ) : null}

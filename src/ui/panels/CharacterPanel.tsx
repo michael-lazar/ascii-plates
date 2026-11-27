@@ -24,14 +24,15 @@ import {
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
 import { blockRects } from "@/render/blocks";
-import type { Coverage } from "@/render/coverage";
+import { type Coverage, covers } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
-import { canAskRenderedFonts, fontCoverage, installedFontsKey, renderedFonts } from "@/ui/fonts";
+import { fontCoverage, installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { LOOKUP_ICON } from "@/ui/icons";
 import { Panel } from "@/ui/panels/Panel";
 import { textAttrVars } from "@/ui/textAttrs";
+import { useDrawingFont } from "@/ui/useDrawingFont";
 
 const RECENT_ID = "recent";
 const USED_ID = "used";
@@ -101,14 +102,6 @@ const LARGE_LABEL_SCALE = 1.5;
 
 /** Pixels kept rendered past each edge, so a scroll does not flicker. */
 const OVERSCAN = 80;
-
-/**
- * Joiners and the text-style selector, which say how to draw a sequence
- * rather than what is in it. The emoji-style selector (U+FE0F) is not
- * one of them: it asks for a colour emoji, which a text font that has the
- * plain character still does not draw.
- */
-const SEQUENCE_CONTROLS = /\u200d|\ufe0e/gu;
 
 /**
  * One line of the grid: a heading, a block's label, the empty notice, or a
@@ -310,22 +303,6 @@ function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[
 }
 
 /**
- * Whether the font itself has every character in a grapheme.
- *
- * The joiners in a sequence are instructions, not characters a font is
- * expected to carry, so they are not asked about.
- * No coverage to ask means no way to tell, and everything counts as the
- * font's own rather than being left out on a guess.
- */
-function inFont(char: string, coverage: Coverage | null): boolean {
-  if (!coverage) return true;
-  for (const c of char.replace(SEQUENCE_CONTROLS, "")) {
-    if (!coverage.has(c.codePointAt(0)!)) return false;
-  }
-  return true;
-}
-
-/**
  * A list of characters as parts, one per category, labelled by block.
  *
  * In the order the categories and blocks are first met, so a search's
@@ -363,39 +340,6 @@ function partsByCategory(catalog: CharacterCatalog, entries: CharEntry[]): Part[
 function describe(entry: CharEntry): string {
   const label = codePointLabel(entry.char);
   return entry.name === label ? label : `${entry.name}\n${label}`;
-}
-
-/**
- * Which font drew the selected character.
- *
- * On the desktop Chromium is asked about the glyph shown in the selection
- * line, which is set in the plate's own font, so a character the font
- * lacks names the fallback font that stepped in. Elsewhere the plate's
- * font is named when its character map has the character, and nothing is
- * said when it does not.
- */
-function useDrawingFont(char: string, family: string, coverage: Coverage | null): string {
-  const [asked, setAsked] = useState<{ char: string; family: string; font: string } | null>(null);
-  const canAsk = canAskRenderedFonts();
-
-  useEffect(() => {
-    if (!canAsk || char === "") return;
-    let cancelled = false;
-    // After the glyph has been laid out in the font it is being asked about.
-    const frame = requestAnimationFrame(() => {
-      void renderedFonts("[data-selection-glyph]").then(([font]) => {
-        if (!cancelled) setAsked({ char, family, font: font ?? "" });
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
-  }, [canAsk, char, family]);
-
-  if (char === "") return "";
-  if (canAsk) return asked?.char === char && asked.family === family ? asked.font : "";
-  return coverage && inFont(char, coverage) ? family : "";
 }
 
 export function CharacterPanel(): React.ReactElement {
@@ -470,7 +414,7 @@ export function CharacterPanel(): React.ReactElement {
     if (!catalog) return [];
     const shown = (entries: CharEntry[]) =>
       entries
-        .filter((entry) => inFont(entry.char, fontCover) || drawableGlyphs.draws(entry.char))
+        .filter((entry) => covers(fontCover, entry.char) || drawableGlyphs.draws(entry.char))
         .map((entry) => withSkinTone(entry, tone));
     if (searching) {
       return partsByCategory(
@@ -726,7 +670,7 @@ export function CharacterPanel(): React.ReactElement {
     focusCell(rows[to[0]]!, to[1]);
   };
   const selectedName = selected === "" ? "" : (names.get(selected) ?? codePointLabel(selected));
-  const drawingFont = useDrawingFont(selected, family, fontCover);
+  const drawingFont = useDrawingFont(selected, family, fontCover, "[data-selection-glyph]");
 
   const cellStyle = {
     "--char-cell": `${rowHeight}px`,

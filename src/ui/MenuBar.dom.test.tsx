@@ -349,6 +349,15 @@ describe("MenuBar", () => {
     expect(layer().maskEnabled).toBe(false);
   });
 
+  it("opens the Fonts window from the Document menu", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    await user.click(item("Fonts…"));
+
+    expect(store.getState().fontsOpen).toBe(true);
+  });
+
   it("opens the Themes window from the Colors menu", async () => {
     const { user, store } = setup();
 

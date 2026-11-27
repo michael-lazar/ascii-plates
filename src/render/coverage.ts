@@ -20,6 +20,30 @@ export interface Coverage {
   readonly size: number;
 }
 
+/**
+ * Joiners and the text-style selector, which say how to draw a sequence
+ * rather than what is in it. The emoji-style selector (U+FE0F) is not
+ * one of them: it asks for a colour emoji, which a text font that has the
+ * plain character still does not draw.
+ */
+const SEQUENCE_CONTROLS = /\u200d|\ufe0e/gu;
+
+/**
+ * Whether the font itself has every character in a grapheme.
+ *
+ * The joiners in a sequence are instructions, not characters a font is
+ * expected to carry, so they are not asked about.
+ * No coverage to ask means no way to tell, and everything counts as the
+ * font's own rather than being left out on a guess.
+ */
+export function covers(coverage: Coverage | null, char: string): boolean {
+  if (!coverage) return true;
+  for (const c of char.replace(SEQUENCE_CONTROLS, "")) {
+    if (!coverage.has(c.codePointAt(0)!)) return false;
+  }
+  return true;
+}
+
 /** Inclusive [start, end] runs of code points, sorted and not overlapping. */
 type Ranges = Array<[number, number]>;
 

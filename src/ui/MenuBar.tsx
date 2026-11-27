@@ -341,6 +341,12 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       name: "Document",
       items: [
         { label: "Canvas Size…", run: actions.showCanvasSize },
+        {
+          label: "Fonts…",
+          run: () => {
+            store.showFonts();
+          },
+        },
         { separator: true, label: "" },
         {
           label: "Crop to Selection",

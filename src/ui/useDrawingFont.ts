@@ -1,0 +1,48 @@
+/**
+ * Which font drew a character shown in the chrome.
+ *
+ * Lifted out of the character picker when the Fonts window wanted the
+ * same line under its own grid.
+ */
+
+import { useEffect, useState } from "react";
+import { type Coverage, covers } from "@/render/coverage";
+import { canAskRenderedFonts, renderedFonts } from "@/ui/fonts";
+
+/**
+ * The font that drew `char`, or "" where that cannot be said.
+ *
+ * On the desktop Chromium is asked about the glyph `selector` finds,
+ * which is set in the font being asked about, so a character the font
+ * lacks names the fallback font that stepped in. Elsewhere the font is
+ * named when its character map has the character, and nothing is said
+ * when it does not.
+ */
+export function useDrawingFont(
+  char: string,
+  family: string,
+  coverage: Coverage | null,
+  selector: string,
+): string {
+  const [asked, setAsked] = useState<{ char: string; family: string; font: string } | null>(null);
+  const canAsk = canAskRenderedFonts();
+
+  useEffect(() => {
+    if (!canAsk || char === "") return;
+    let cancelled = false;
+    // After the glyph has been laid out in the font it is being asked about.
+    const frame = requestAnimationFrame(() => {
+      void renderedFonts(selector).then(([font]) => {
+        if (!cancelled) setAsked({ char, family, font: font ?? "" });
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [canAsk, char, family, selector]);
+
+  if (char === "") return "";
+  if (canAsk) return asked?.char === char && asked.family === family ? asked.font : "";
+  return coverage && covers(coverage, char) ? family : "";
+}

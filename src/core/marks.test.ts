@@ -6,6 +6,9 @@ describe("marks", () => {
     expect(marked("Ink", [])).toBe("Ink");
     expect(marked("Ink", ["edited"])).toBe("Ink · edited");
     expect(marked("Harbor", ["not saved", "in use"])).toBe("Harbor · not saved · in use");
+    expect(marked("IBM 3270", ["not installed", "in use"])).toBe(
+      "IBM 3270 · not installed · in use",
+    );
   });
 
   it("separates them with commas for a screen reader", () => {

@@ -255,6 +255,13 @@ describe("menu state", () => {
     expect(find(template, "Themes…")).toMatchObject({ command: "showThemes" });
   });
 
+  it("puts Fonts… in the Document menu, after Canvas Size…", () => {
+    const template = menuTemplate(ctx);
+    const labels = template.find((m) => m.label === "Document")!.submenu!.map((i) => i.label);
+    expect(labels.slice(0, 2)).toEqual(["Canvas Size…", "Fonts…"]);
+    expect(find(template, "Fonts…")).toMatchObject({ command: "showFonts" });
+  });
+
   it("lists the themes as radios, built-in then saved, with the one in use chosen", () => {
     const template = menuTemplate({
       ...ctx,

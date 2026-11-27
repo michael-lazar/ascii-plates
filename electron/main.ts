@@ -880,6 +880,23 @@ ipcMain.on(CHANNELS.showReferences, () => {
   void mkdir(folder, { recursive: true }).then(() => shell.openPath(folder));
 });
 
+/**
+ * Open the system's own place for adding and removing fonts: Font Book
+ * on a Mac, the Fonts page of Settings on Windows, and elsewhere the
+ * folder a person's own fonts are kept in, made first if it is not there.
+ * The app installs nothing itself.
+ */
+ipcMain.on(CHANNELS.openFontManager, () => {
+  if (process.platform === "darwin") {
+    void shell.openPath("/System/Applications/Font Book.app");
+  } else if (process.platform === "win32") {
+    void shell.openExternal("ms-settings:fonts");
+  } else {
+    const folder = path.join(app.getPath("home"), ".local", "share", "fonts");
+    void mkdir(folder, { recursive: true }).then(() => shell.openPath(folder));
+  }
+});
+
 /** Sheet-style dialogs, attached to the window that asked. */
 function saveDialog(contents: Electron.WebContents, options: Electron.SaveDialogOptions) {
   const window = BrowserWindow.fromWebContents(contents);

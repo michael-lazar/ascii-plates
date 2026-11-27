@@ -20,7 +20,7 @@ import {
   MIN_LINE_HEIGHT,
 } from "@/render/metrics";
 import { useEditor, useStore } from "@/ui/hooks";
-import { REFRESH_ICON } from "@/ui/icons";
+import { MORE_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
@@ -40,7 +40,7 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
 export function DocumentPanel(): React.ReactElement {
   const { plate, defaultFont } = useEditor();
   const store = useStore();
-  const { families, status, refresh } = useSystemFonts();
+  const { families, status } = useSystemFonts();
   const { font } = plate;
   // The plate's font heads the list whenever the list does not hold it:
   // before the list has arrived, and when this machine does not have it --
@@ -112,20 +112,23 @@ export function DocumentPanel(): React.ReactElement {
             {status === "unavailable" ? <option disabled>Not available</option> : null}
           </select>
           {/*
-           * Beside the list it refills, rather than a full-width button
-           * below it saying what it does over again.
+           * The Fonts window, as the three dots beside the Theme list open
+           * the Themes window. Refresh was here and is in that window now,
+           * beside the list it refills; this list is read again with it.
+           * In a browser the press is also the gesture the font list asks
+           * for before it will prompt.
            */}
-          {refresh ? (
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Refresh installed fonts"
-              title="Reload the list of installed monospaced fonts"
-              onClick={refresh}
-            >
-              {REFRESH_ICON}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="manage-button"
+            title="Browse and preview fonts"
+            aria-label="Fonts…"
+            onClick={() => {
+              store.showFonts();
+            }}
+          >
+            {MORE_ICON}
+          </button>
         </div>
 
         <div className="row">

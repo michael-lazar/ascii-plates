@@ -244,6 +244,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
     themesOpen: false,
+    fontsOpen: false,
     defaultFont,
     monospaceFamily: monospace,
     prefs,
@@ -755,6 +756,15 @@ export class EditorStore {
 
   closeThemes(): void {
     this.set({ themesOpen: false });
+  }
+
+  /** Open the Fonts window, from the Document panel or the menu bar. */
+  showFonts(): void {
+    this.set({ fontsOpen: true });
+  }
+
+  closeFonts(): void {
+    this.set({ fontsOpen: false });
   }
 
   /** Ask the character picker to show a character where it lives. */

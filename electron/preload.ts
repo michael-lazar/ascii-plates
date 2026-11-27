@@ -153,6 +153,11 @@ const bridge = {
     ipcRenderer.send(CHANNELS.showReferences);
   },
 
+  /** Open the system's own place for adding and removing fonts. */
+  openFontManager: () => {
+    ipcRenderer.send(CHANNELS.openFontManager);
+  },
+
   /**
    * The fonts Chromium drew the first element matching `selector` with,
    * most glyphs first. Empty when there is no such element or it cannot

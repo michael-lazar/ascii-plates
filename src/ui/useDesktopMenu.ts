@@ -370,6 +370,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
 
     // document
     canvasSize: actions.showCanvasSize,
+    showFonts: () => store.showFonts(),
     cropSelection: () => {
       const { selection } = store.getState();
       if (selection) store.crop(selection.bounds);

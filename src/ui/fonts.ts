@@ -8,6 +8,7 @@
  * last has no web API at all, so in a plain browser it has no answer.
  */
 
+import { type Faces, facesOf } from "@/core/faces";
 import { type Coverage, parseCoverage } from "@/render/coverage";
 
 /** One face, as the local font API reports it. */
@@ -36,6 +37,21 @@ let answeredBy: unknown = null;
 
 const coverages = new Map<string, Promise<Coverage | null>>();
 
+/** Who is told when the installed fonts have been read again. */
+const readers = new Set<(fonts: LocalFont[]) => void>();
+
+/**
+ * Hear of every fresh reading of the installed fonts, whoever asked for
+ * it, so that a refresh in one place refills the list in every other.
+ * Returns how to stop.
+ */
+export function onFontsRead(listener: (fonts: LocalFont[]) => void): () => void {
+  readers.add(listener);
+  return () => {
+    readers.delete(listener);
+  };
+}
+
 /** Forget what was learned from a font API that is no longer the one installed. */
 function checkSource(): void {
   const source = (window as unknown as { queryLocalFonts?: unknown }).queryLocalFonts;
@@ -60,11 +76,22 @@ export function installedFonts(fresh = false): Promise<LocalFont[]> {
     const asked = query();
     installed = asked;
     coverages.clear();
-    asked.catch(() => {
-      if (installed === asked) installed = null;
-    });
+    asked.then(
+      (fonts) => {
+        if (installed === asked) for (const reader of readers) reader(fonts);
+      },
+      () => {
+        if (installed === asked) installed = null;
+      },
+    );
   }
   return installed;
+}
+
+/** Whether the installed fonts have been read, and the answer is still held. */
+export function haveInstalledFonts(): boolean {
+  checkSource();
+  return installed !== null;
 }
 
 /**
@@ -120,6 +147,35 @@ export function fontCoverage(family: string): Promise<Coverage | null> {
     coverages.set(family, pending);
   }
   return pending;
+}
+
+/**
+ * Which of bold and italic a family has faces of its own for, or null
+ * where its faces cannot be listed.
+ */
+export async function familyFaces(family: string): Promise<Faces | null> {
+  try {
+    const own = (await installedFonts()).filter((face) => face.family === family);
+    return own.length > 0 ? facesOf(own.map((face) => face.style)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The system's own place for adding and removing fonts, as this platform names it. */
+export function fontManagerName(): string {
+  const platform = typeof navigator === "undefined" ? "" : navigator.platform;
+  if (/Mac/i.test(platform)) return "Font Book";
+  return /Win/i.test(platform) ? "Font Settings" : "Fonts Folder";
+}
+
+/** Whether the app can open the system's font manager. Only on the desktop. */
+export function canOpenFontManager(): boolean {
+  return typeof window !== "undefined" && window.asciiPlates?.openFontManager !== undefined;
+}
+
+export function openFontManager(): void {
+  window.asciiPlates?.openFontManager?.();
 }
 
 /** Whether the app can ask which font drew something. Only on the desktop. */
