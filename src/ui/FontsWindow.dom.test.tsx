@@ -174,7 +174,7 @@ describe("FontsWindow", () => {
 
     // The default is only a keyword here, with no file to read.
     expect(
-      await inFonts().findByText("Which characters this font has is not known"),
+      await inFonts().findByText("Could not read this font's characters"),
     ).toBeInTheDocument();
     expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
   });

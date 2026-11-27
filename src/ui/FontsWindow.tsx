@@ -479,7 +479,7 @@ function Bars({ catalog, coverage }: BarsProps): React.ReactElement {
     // The default where it is only a keyword, or a file that could not be read.
     return (
       <div className="hint fonts-bars-none">
-        {catalog ? "Which characters this font has is not known" : " "}
+        {catalog ? "Could not read this font's characters" : " "}
       </div>
     );
   }
