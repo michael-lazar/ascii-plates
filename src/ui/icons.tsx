@@ -1176,15 +1176,15 @@ export const DOCK_ICON = (
   </Icon>
 );
 
-/** Collapse the panel column: two chevrons pushing it out at the right. */
-export const COLLAPSE_PANELS_ICON = (
+/** Collapse the sidebar: two chevrons pushing it out at the right. */
+export const COLLAPSE_SIDEBAR_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M4.4 4.6 9.8 10l-5.4 5.4M10.2 4.6 15.6 10l-5.4 5.4" />
   </Icon>
 );
 
 /** Expand it again: the same chevrons, pulling it back in. */
-export const EXPAND_PANELS_ICON = (
+export const EXPAND_SIDEBAR_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M15.6 4.6 10.2 10l5.4 5.4M9.8 4.6 4.4 10l5.4 5.4" />
   </Icon>

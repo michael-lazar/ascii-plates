@@ -542,16 +542,29 @@ one pixel.
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
 press the button beside the chevron, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker
-most of all, being the tallest thing in the column. Clicking the title
+most of all, being the tallest thing in the sidebar. Clicking the title
 still folds a docked panel; only a press that travels picks it up. A loose
 panel does not fold, so it has no chevron: the one control is the button
 that puts it back.
 
-Dropping a panel anywhere on the column puts it back in its own place,
-as the button does, and a line shows where that is. The column's order
-is fixed: to arrange panels, float them. Where every panel is lasts
-until the app quits: each launch, and each new window, starts with every
-panel docked.
+Dropping a panel anywhere on the sidebar puts it back in its own place,
+as the button does; the sidebar is outlined while a panel is held over
+it. The sidebar's order is fixed: to arrange panels, float them. Where
+every panel is lasts until the app quits: each launch, and each new
+window, starts with every panel docked.
+
+**The sidebar collapses** to a strip of its panels' names, turned on
+their side, with the double chevron at its top right, beside _Sidebar_.
+The canvas gets the room; the drawing stays where it was. Click a name
+and that panel opens beside the strip, over the canvas, until you click
+the name again, press Escape, or press anywhere else — a press on the
+canvas closes it and draws as well. Drag its title, or press its float
+button, to float it instead. Floating panels are left where they are,
+and a panel dropped on the strip docks there as a name. The chevron, now
+pointing the other way, expands the sidebar again. Every launch, and
+every new window, starts with it expanded. Characters is the panel
+reached for most, so it is worth floating near the work before
+collapsing the rest.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >

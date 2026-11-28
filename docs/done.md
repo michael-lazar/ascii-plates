@@ -6,6 +6,45 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The sidebar collapses to a strip of names.** The sidebar took 289
+  pixels at every window size, a fifth of a 13-inch laptop's window. The
+  double chevron at its top right collapses it to a strip of the docked
+  panels' names, turned on their side to read down, as on a right-hand
+  edge; a name opens its panel beside the strip, over the canvas, until
+  the name, Escape or a press anywhere else closes it, and the press on
+  the canvas draws as well. Icons were the first proposal, as Photoshop,
+  VS Code and JetBrains' new UI draw their strips, and rotated names were
+  chosen over them: there are only five, and a name needs no learning.
+  The worked-through design, with screenshots of each round, is _Collapsible
+  Panel Column_ (https://claude.ai/artifact/He6GMmjdHjnhUpdeVpjJVr).
+
+  The button was tried in four places: the top of the sidebar, the end
+  of the options bar, a tab on the sidebar's edge, and the end of the
+  status bar. The top won because it stays in the window's top-right
+  corner whether the sidebar is open or not, so a second press undoes
+  the first. On its own there it was a row holding a button, so the row
+  became a band the options bar's height, with no etched foot, and the
+  sidebar's name in it as the options bar writes a caption: _Sidebar:_ in
+  grey, beside the control. _Panels_ was weighed and dropped: it names
+  what is in the sidebar, not what collapses, and the dock button's
+  tooltips already said sidebar. A caption over the column, bold caps, a
+  title-bar-style rule and a row of Fold all, Open all and Dock all were
+  the other bands drawn.
+
+  It never collapses by itself, it is never saved, and it does not
+  animate. An earlier pass kept the drawing centred by moving the view
+  half the sidebar's width; resizing the window does not do that, so
+  collapsing does not either.
+
+  A panel held over the sidebar now outlines the whole sidebar over a
+  light wash, as a file held over the window is shown, in place of the
+  line marking where it would land. With the order fixed there is
+  nothing to aim at, and the line fell under the panel in hand nearly
+  every time. A gap opening at the panel's place, a label, and the line
+  with the outline were also drawn.
+
+  Still open: a menu item and a key, and arrow keys between the names.
+
 - **The panel column keeps its order.** Dropping a panel on the column
   put it back at the height it was let go, which was the only way to
   reorder the column. It was a fringe use, and floating already arranges

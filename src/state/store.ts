@@ -156,7 +156,6 @@ import {
   type DockTarget,
   type EditorState,
   keepsSelection,
-  PANEL_IDS,
   type PanelId,
   type Point,
   type Preferences,
@@ -251,9 +250,8 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     monospaceFamily: monospace,
     prefs,
     docking: null,
-    panelsCollapsed: false,
+    sidebarCollapsed: false,
     stripPanel: null,
-    foldRequest: { open: true, id: 0 },
     message: "",
   };
 }
@@ -2331,27 +2329,10 @@ export class EditorStore {
     if (this.state.stripPanel?.id === id) this.set({ stripPanel: null });
   }
 
-  /** Draw the column as a strip of names, or as the column again. */
-  setPanelsCollapsed(panelsCollapsed: boolean): void {
-    if (panelsCollapsed === this.state.panelsCollapsed) return;
-    this.set({ panelsCollapsed, stripPanel: null });
-  }
-
-  /** Fold every docked panel, or open them all. */
-  foldPanels(open: boolean): void {
-    this.set({ foldRequest: { open, id: this.state.foldRequest.id + 1 } });
-  }
-
-  /** Put every floating panel back in the column, each in its own place. */
-  dockAllPanels(): void {
-    const panels = { ...this.state.prefs.panels };
-    let moved = false;
-    for (const id of PANEL_IDS) {
-      if (!panels[id].floating) continue;
-      panels[id] = { ...panels[id], floating: false };
-      moved = true;
-    }
-    if (moved) this.updatePrefs({ panels: restack(panels, null) });
+  /** Draw the sidebar as a strip of its panels' names, or as the sidebar again. */
+  setSidebarCollapsed(sidebarCollapsed: boolean): void {
+    if (sidebarCollapsed === this.state.sidebarCollapsed) return;
+    this.set({ sidebarCollapsed, stripPanel: null });
   }
 
   /** Open a docked panel beside the strip, or shut the one that is open. */
@@ -2383,14 +2364,13 @@ export class EditorStore {
   }
 
   /**
-   * Say which panel is being dragged over the sidebar and where it would
-   * land, so the line marking the spot can be drawn. Transient and never
-   * persisted.
+   * Say which panel is being dragged over the sidebar, so the sidebar can
+   * be outlined as the place it will go. Transient and never persisted.
    *
    * Set on every pointer move, so a target that has not changed is
    * dropped here rather than re-rendering the whole editor thirty times a
-   * second. Only the panel is compared: a panel has one place in the
-   * column, so while it is over the column the line does not move.
+   * second. Only the panel is compared: the sidebar does not move while a
+   * panel is carried over it.
    */
   setDocking(target: DockTarget | null): void {
     const current = this.state.docking;

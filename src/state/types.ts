@@ -502,7 +502,7 @@ export interface PanelPlacement {
 export type PanelLayout = Record<PanelId, PanelPlacement>;
 
 /**
- * A panel opened from the collapsed column: its top, level with its name
+ * A panel opened from the collapsed sidebar: its top, level with its name
  * in the strip, and how far its right edge is from the window's, which
  * puts it against the strip. Both in viewport pixels.
  */
@@ -513,24 +513,22 @@ export interface StripPanel {
 }
 
 /**
- * A panel being dragged over the column, which it would go back into if
+ * A panel being dragged over the sidebar, which it would go back into if
  * it were let go now, in its own place.
  */
 export interface DockTarget {
   id: PanelId;
   /**
-   * Where to draw the line that says so, in viewport pixels.
-   *
-   * Carried rather than worked out again at paint time because the thing
-   * that found the spot had the column measured in front of it, and
-   * because the line is drawn over the panel in hand rather than in the
-   * column -- a panel is nearly as wide as the column it came out of, so
-   * a mark left in the column would sit behind the very thing it is
-   * telling you about.
+   * The sidebar's box, in viewport pixels, for the outline that says it
+   * will take the panel. Carried rather than measured again at paint time
+   * because the drag that found it had the sidebar measured in front of
+   * it, and because the outline is drawn out in the body, not in the
+   * sidebar, which scrolls.
    */
   top: number;
   left: number;
   width: number;
+  height: number;
 }
 
 export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
@@ -762,16 +760,14 @@ export interface EditorState {
   docking: DockTarget | null;
 
   /**
-   * The panel column drawn as a strip of names instead. Starts expanded
-   * every launch, so it is never persisted.
+   * The sidebar drawn as a strip of its panels' names instead. Starts
+   * expanded every launch and in every new window, so it is never
+   * persisted, and only its own button changes it.
    */
-  panelsCollapsed: boolean;
+  sidebarCollapsed: boolean;
 
   /** The docked panel opened from the strip, if one is, and where. */
   stripPanel: StripPanel | null;
-
-  /** A request for every docked panel to fold or open, counted so a repeat is new. */
-  foldRequest: { open: boolean; id: number };
 
   /** Transient line of text for the status bar. */
   message: string;

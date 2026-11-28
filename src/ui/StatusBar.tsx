@@ -24,7 +24,6 @@ import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { ACCEL } from "@/ui/dom";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
-import { CollapseButton } from "@/ui/panels/CollapseButton";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
 
 /**
@@ -385,7 +384,6 @@ export function StatusBar({
         </span>
         {message ? null : <span className="status-message">{hint || ""}</span>}
       </div>
-      <CollapseButton place="status" />
     </section>
   );
 }

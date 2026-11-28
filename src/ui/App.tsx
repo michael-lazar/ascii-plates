@@ -29,7 +29,6 @@ import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { NameDialog } from "@/ui/NameDialog";
-import { CollapseButton } from "@/ui/panels/CollapseButton";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
@@ -294,8 +293,6 @@ export function App(): React.ReactElement {
         <ToolBar />
         <CanvasView />
         <Sidebar />
-        <CollapseButton place="options" />
-        <CollapseButton place="seam" />
       </div>
       <CharacterLookup />
 

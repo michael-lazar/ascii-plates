@@ -17,7 +17,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { type DockTarget, PANEL_IDS, type PanelId } from "@/state/types";
+import type { DockTarget, PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSED_ICON, DOCK_ICON, FLOAT_ICON, OPEN_ICON } from "@/ui/icons";
 
@@ -65,50 +65,20 @@ function onScreen(x: number, y: number, width: number): { x: number; y: number }
   };
 }
 
-/** How thick the line marking a drop is, and the gap it is centred in. */
-const MARK_HEIGHT = 4;
-
-/** The sidebar's own padding, which is the inset its line is drawn to. */
-const COLUMN_INSET = 2;
-
 /**
- * Where to draw the line saying a drop here would put this panel back, or
- * null when the point is not over the column at all.
+ * The sidebar's box when the point is over it, which is where a drop would
+ * put the panel back, or null when it is not.
  *
- * The column's order is fixed, so wherever on it the panel is let go, it
- * goes back to its own place: above the first docked panel that comes
- * after it, or at the foot. Measured live rather than from anything held
- * in state, because the column scrolls, panels fold, and the one being
- * dragged is not in it at all.
+ * The order is fixed, so anywhere on the sidebar will do: the panel goes
+ * back to its own place. Measured live, because the sidebar changes width
+ * when it collapses.
  */
-function dropSpotAt(id: PanelId, x: number, y: number): Omit<DockTarget, "id"> | null {
-  const column = document.querySelector(`[${DOCK_TARGET_ATTR}]`);
-  if (!column) return null;
-  const box = column.getBoundingClientRect();
+function sidebarAt(x: number, y: number): Omit<DockTarget, "id"> | null {
+  const sidebar = document.querySelector(`[${DOCK_TARGET_ATTR}]`);
+  if (!sidebar) return null;
+  const box = sidebar.getBoundingClientRect();
   if (x < box.left || x > box.right || y < box.top || y > box.bottom) return null;
-
-  // Kept inside the column even when the panel it belongs to is half
-  // scrolled past, so the line never floats loose of what it is marking.
-  const line = (at: number, panel: DOMRect | null) => ({
-    // Rounded, because a measured box need not land on a whole pixel and
-    // a hairline groove drawn across half of one is a smear, not a line.
-    top: Math.round(clamp(at - MARK_HEIGHT / 2, box.top, box.bottom - MARK_HEIGHT)),
-    left: panel ? panel.left : box.left + COLUMN_INSET,
-    width: panel ? panel.width : Math.max(0, box.width - COLUMN_INSET * 2),
-  });
-
-  const sections = [...column.querySelectorAll<HTMLElement>(`[${PANEL_ATTR}]`)];
-  const after = PANEL_IDS.slice(PANEL_IDS.indexOf(id) + 1);
-  const next = sections.find((section) =>
-    after.includes(section.getAttribute(PANEL_ATTR) as PanelId),
-  );
-  if (next) {
-    const panel = next.getBoundingClientRect();
-    return line(panel.top, panel);
-  }
-
-  const last = sections.at(-1)?.getBoundingClientRect() ?? null;
-  return line(last ? last.bottom : box.top + COLUMN_INSET, last);
+  return { top: box.top, left: box.left, width: box.width, height: box.height };
 }
 
 interface PanelProps {
@@ -125,13 +95,13 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
   const bodyId = useId();
   const titleId = useId();
   const store = useStore();
-  const { prefs, panelsCollapsed, stripPanel, foldRequest } = useEditor();
+  const { prefs, sidebarCollapsed, stripPanel } = useEditor();
   const placement = prefs.panels[id];
   const { floating } = placement;
   // Collapsed, a docked panel is either open beside the strip or tucked
   // away. Tucked, it stays mounted so nothing inside it starts over.
   const flyout = !floating && stripPanel?.id === id;
-  const tucked = !floating && panelsCollapsed && !flyout;
+  const tucked = !floating && sidebarCollapsed && !flyout;
   const loose = floating || flyout;
 
   const boxRef = useRef<HTMLElement | null>(null);
@@ -176,7 +146,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       }
       const at = onScreen(moved.clientX - grabX, moved.clientY - grabY, box.width);
       float(at.x, at.y);
-      const spot = dropSpotAt(id, moved.clientX, moved.clientY);
+      const spot = sidebarAt(moved.clientX, moved.clientY);
       store.setDocking(spot === null ? null : { id, ...spot });
     };
 
@@ -225,14 +195,6 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     };
   }, [floating, placement.x, placement.y, id, store]);
 
-  // Fold All and Open All reach the docked panels; a loose one never folds.
-  const lastFold = useRef(foldRequest.id);
-  useEffect(() => {
-    if (foldRequest.id === lastFold.current) return;
-    lastFold.current = foldRequest.id;
-    if (!floating) setOpen(foldRequest.open);
-  }, [foldRequest, floating]);
-
   // Opened level with its name, but never with its foot off the window.
   useLayoutEffect(() => {
     if (!flyout || !stripPanel) return;
@@ -250,8 +212,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       }
       // Named, so a screen reader can go from panel to panel.
       aria-labelledby={titleId}
-      // A tucked panel is not in the column, so a drop must not aim at it.
-      {...(tucked ? {} : { [PANEL_ATTR]: id })}
+      {...{ [PANEL_ATTR]: id }}
       hidden={tucked}
       style={
         floating

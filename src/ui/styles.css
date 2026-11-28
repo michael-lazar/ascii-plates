@@ -284,7 +284,7 @@ body {
 }
 
 /*
- * Collapsed, the column is as wide as the names standing in for its
+ * Collapsed, the sidebar is as wide as the names standing in for its
  * panels. It does not scroll: five names fit any window worth drawing in.
  */
 .sidebar-collapsed {
@@ -323,25 +323,20 @@ body {
   left: auto;
 }
 
-.collapse-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  padding: 0;
-}
-
-.collapse-button:active:not(:disabled) {
-  padding: 1px 0 0 1px;
-}
-
-/* Place one: a row of its own at the top of the column, at the right. */
+/*
+ * The band at the top of the sidebar: the options bar's height, across the
+ * sidebar's full width, with no etched foot. The name and the button sit
+ * at its right end, a caption and its control.
+ */
 .sidebar-head {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 4px;
+  height: 25px;
+  margin: -2px -2px 0;
+  padding: 0 3px;
 }
 
 .sidebar-collapsed .sidebar-head {
@@ -349,132 +344,28 @@ body {
   align-self: stretch;
 }
 
-.collapse-head {
-  width: 22px;
-  height: 16px;
-}
-
-/*
- * Caption: the column named, in a panel title's caps, with the etched rule
- * running from the name to the button, as a group box's heading runs into
- * its frame. No grip: the column cannot be dragged.
- */
-.column-caption {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 3px;
-  font-size: var(--ui-size-caps);
-  font-weight: 700;
-  letter-spacing: var(--caps-tracking);
-  text-transform: uppercase;
+/* Written as the options bar writes a caption. */
+.sidebar-label {
   color: var(--text-secondary);
+  user-select: none;
 }
 
-.column-caption::after {
-  content: "";
-  flex: 1 1 auto;
-  height: 0;
-  margin-right: 4px;
-  border-top: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-light);
-}
-
-.column-caption + .collapse-head {
-  width: 19px;
-  height: 17px;
-}
-
-/*
- * Band: the row is the options bar's height and runs the column's full
- * width, so the button sits on the same line as the tool's settings and
- * the column's panels start level with the ruler. No etched foot: the
- * column's first panel is edge enough.
- */
-.head-band {
-  height: 25px;
-  margin: -2px -2px 0;
-  padding: 0 3px;
-}
-
-/* The column named in the band, as a caption or as a panel title. */
-.band-label-left {
-  margin-right: auto;
-  padding-left: 3px;
-}
-
-.band-label-right {
-  margin-right: 2px;
-}
-
-.band-label-caption {
-  color: var(--text-secondary);
-}
-
-.band-label-caption::after {
+.sidebar-label::after {
   content: ":";
 }
 
-.band-label-hint {
-  color: var(--text-secondary);
-}
-
-.band-label-caps {
-  font-size: var(--ui-size-caps);
-  font-weight: 700;
-  letter-spacing: var(--caps-tracking);
-  text-transform: uppercase;
-}
-
-.head-band .collapse-head {
-  height: var(--control-compact);
-}
-
-/* Tools: commands for the whole column, then the button. */
-.head-tools {
-  justify-content: flex-start;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--chrome-light);
-  box-shadow: inset 0 -1px 0 var(--chrome-shadow);
-}
-
-.head-tools .collapse-head {
-  height: var(--control-compact);
-}
-
-.head-spacer {
-  flex: 1 1 auto;
-}
-
-/* Place two: the end of the options bar, against the column. */
-.collapse-options {
-  grid-area: options;
-  justify-self: end;
-  align-self: center;
+.sidebar-collapse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 22px;
-  height: var(--control-height);
-  margin-right: 3px;
-  position: relative;
-  z-index: 1;
+  height: var(--control-compact);
+  min-height: 0;
+  padding: 0;
 }
 
-/* Place three: a tab on the seam, halfway down, standing out over the canvas. */
-.collapse-seam {
-  grid-area: sidebar;
-  justify-self: start;
-  align-self: center;
-  width: 13px;
-  height: 44px;
-  margin-left: -12px;
-  border-right: 0;
-  position: relative;
-  z-index: 2;
-}
-
-/* Place four: the end of the status bar, the window's corner. */
-.collapse-status {
-  width: 22px;
+.sidebar-collapse:active:not(:disabled) {
+  padding: 1px 0 0 1px;
 }
 
 .toolbar {
@@ -1411,7 +1302,7 @@ legend {
 /* --- the drag mark ----------------------------------------------------
  *
  * One mark for "this is where it goes" and "this can be taken hold of":
- * where a dragged panel would land in the column, where the preview would
+ * the sidebar a dragged panel would go back into, where the preview would
  * settle, and which of the preview's edges is under the pointer. Black
  * between two white lines, the keyline the icons are drawn with, so it
  * reads on whatever it crosses -- the grey of the column, a carried
@@ -1426,24 +1317,23 @@ legend {
 
 /* --- putting a panel back ----------------------------------------------
  *
- * The line saying where a dragged panel would come to rest in the column.
+ * A panel carried over the sidebar outlines the whole sidebar, over a
+ * light wash, as a file held over the window is shown: anywhere on it
+ * will do, since a panel always goes back to its own place. The outline
+ * is the drag mark, as the preview's target corner is.
  *
- * Drawn over everything rather than in the column, at a z above the
- * floating panels and below the modal: a panel is nearly as wide as the
- * column it came out of, so a mark left among the panels would sit behind
- * the one being carried and say nothing. Positioned rather than laid out,
- * for the same reason the floating panels are -- an element between the
- * panels would push the rest of the column down every time the line
- * moved, which is the column flinching at a gesture that has not
- * happened yet.
- *
- * Drawn in the drag mark, above.
+ * Positioned in the body rather than drawn on the sidebar, which scrolls,
+ * and at a z under the floating panels, so the panel in hand is above it.
+ * It replaced a line marking the place, which fell under the panel being
+ * carried nearly every time.
  */
-.dock-mark {
+.dock-target {
   position: fixed;
-  z-index: 49;
-  height: 4px;
-  background: var(--drag-mark-across);
+  z-index: 39;
+  border: 2px solid var(--chrome-dark);
+  outline: 1px solid var(--chrome-light);
+  box-shadow: inset 0 0 0 1px var(--chrome-light);
+  background: color-mix(in srgb, var(--highlight) 12%, transparent);
   pointer-events: none;
 }
 
@@ -3850,7 +3740,8 @@ button:disabled .hotkey-key {
 
 /*
  * Where the window will settle if it is let go now: its outline at that
- * corner, in the drag mark, as the column shows where a panel will land.
+ * corner, in the drag mark, as the sidebar is outlined when a panel is
+ * carried over it.
  */
 .preview-target {
   position: absolute;

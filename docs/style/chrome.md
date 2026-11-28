@@ -137,6 +137,11 @@ and a plain button for a command. A control that cannot act yet is
 greyed in place, its caption with it, rather than hidden, so nothing on
 the line moves.
 
+The sidebar's band carries the line across the sidebar: the same height,
+with no etched foot, and at its right end a caption and its control,
+_Sidebar:_ and the button that collapses it. Collapsed, the caption goes
+and the button heads the strip.
+
 ### Steppers
 
 A number with step buttons of its own, inside the field's well, one at

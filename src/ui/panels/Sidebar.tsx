@@ -1,12 +1,12 @@
 /**
- * The panel column.
+ * The sidebar: the column of panels at the window's right.
  *
- * Every panel is mounted here whether or not it is in the column: a
+ * Every panel is mounted here whether or not it is in the sidebar: a
  * floating one portals its own box out to the body and leaves nothing
- * behind, so the column is simply the ones that render in place, in the
+ * behind, so the sidebar is simply the ones that render in place, in the
  * fixed order `PANEL_IDS` gives.
  *
- * Collapsed, the column is a strip of the docked panels' names, turned on
+ * Collapsed, the sidebar is a strip of the docked panels' names, turned on
  * their side. A name opens its panel beside the strip, over the canvas,
  * until the name is pressed again, Escape is pressed, or anything outside
  * the panel is -- a press on the canvas shuts it and draws as well.
@@ -17,12 +17,12 @@ import { createPortal } from "react-dom";
 import { PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
-import { ColumnHead } from "@/ui/panels/CollapseButton";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
 import { FramePanel } from "@/ui/panels/FramePanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
-import { DOCK_TARGET_ATTR, PANEL_ATTR } from "@/ui/panels/Panel";
+import { DOCK_TARGET_ATTR } from "@/ui/panels/Panel";
+import { SidebarHead } from "@/ui/panels/SidebarHead";
 
 const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   colors: ColorPanel,
@@ -44,7 +44,7 @@ const PANEL_TITLE: Record<PanelId, string> = {
 const KEEPS_STRIP_PANEL = '.panel-flyout, .strip-tab, [role="menu"], [role="listbox"], .modal';
 
 export function Sidebar(): React.ReactElement {
-  const { docking, prefs, panelsCollapsed, stripPanel } = useEditor();
+  const { docking, prefs, sidebarCollapsed, stripPanel } = useEditor();
   const store = useStore();
 
   useEffect(() => {
@@ -72,11 +72,11 @@ export function Sidebar(): React.ReactElement {
 
   return (
     <div
-      className={panelsCollapsed ? "sidebar sidebar-collapsed" : "sidebar"}
+      className={sidebarCollapsed ? "sidebar sidebar-collapsed" : "sidebar"}
       {...{ [DOCK_TARGET_ATTR]: "" }}
     >
-      <ColumnHead />
-      {panelsCollapsed
+      <SidebarHead />
+      {sidebarCollapsed
         ? docked.map((id) => {
             const open = stripPanel?.id === id;
             return (
@@ -84,9 +84,6 @@ export function Sidebar(): React.ReactElement {
                 key={id}
                 type="button"
                 className="strip-tab"
-                // The name stands in for its panel as somewhere a drop can
-                // land above.
-                {...{ [PANEL_ATTR]: id }}
                 data-strip={id}
                 aria-expanded={open}
                 onClick={(event) => {
@@ -113,18 +110,22 @@ export function Sidebar(): React.ReactElement {
         return <Component key={id} />;
       })}
       {/*
-       * The line saying where a drop would land, drawn over the top of
-       * everything -- including the panel being carried, which is nearly
-       * as wide as the column and would otherwise be sitting on it. Out
-       * in the body, like the floating panels themselves, because it has
-       * to clear them and the column scrolls.
+       * A panel carried over the sidebar outlines the whole of it: anywhere
+       * on it will do, since the panel goes back to its own place. Out in
+       * the body, under the floating panels and so under the one in hand,
+       * because the sidebar scrolls.
        */}
       {docking === null
         ? null
         : createPortal(
             <div
-              className="dock-mark"
-              style={{ top: docking.top, left: docking.left, width: docking.width }}
+              className="dock-target"
+              style={{
+                top: docking.top,
+                left: docking.left,
+                width: docking.width,
+                height: docking.height,
+              }}
             />,
             document.body,
           )}

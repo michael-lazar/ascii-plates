@@ -25,9 +25,9 @@ function sidebar(): HTMLElement {
   return document.querySelector(".sidebar") as HTMLElement;
 }
 
-/** The line saying where a drop would land, when one is being offered. */
-function mark(): HTMLElement | null {
-  return document.querySelector(".dock-mark");
+/** The outline saying the sidebar will take a panel, when one is held over it. */
+function target(): HTMLElement | null {
+  return document.querySelector(".dock-target");
 }
 
 /** The panels still in the column, in the order they are stacked. */
@@ -189,7 +189,7 @@ describe("Panel", () => {
     expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 
-  it("draws the line at the panel's own place, and takes it away on release", () => {
+  it("outlines the sidebar while a panel is held over it, and takes it away on release", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
@@ -197,35 +197,27 @@ describe("Panel", () => {
 
     fireEvent.pointerDown(grip("document"), { button: 0, clientX: 110, clientY: 110 });
 
-    // Anywhere over the column, the line sits on the join above Frame,
-    // the panel after Document.
+    // Anywhere over the sidebar, the outline is the whole of it.
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
-    expect(mark()?.style.top).toBe("298px");
+    expect(target()?.style).toMatchObject({
+      top: "0px",
+      left: "700px",
+      width: "288px",
+      height: "600px",
+    });
     fireEvent.pointerMove(document, { clientX: 760, clientY: 560 });
-    expect(mark()?.style.top).toBe("298px");
+    expect(target()?.style.top).toBe("0px");
 
-    // Off the column altogether: no line at all.
+    // Off the sidebar altogether: no outline at all.
     fireEvent.pointerMove(document, { clientX: 300, clientY: 300 });
-    expect(mark()).toBeNull();
+    expect(target()).toBeNull();
 
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
     fireEvent.pointerUp(document, {});
-    expect(mark()).toBeNull();
+    expect(target()).toBeNull();
   });
 
-  it("draws the line at the foot for the last panel", () => {
-    const { store: acting } = renderUI(<Sidebar />);
-    layOutColumn();
-    acting.movePanel("frame", 100, 100);
-    layOutColumn();
-
-    fireEvent.pointerDown(grip("frame"), { button: 0, clientX: 110, clientY: 110 });
-    fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
-    expect(mark()?.style.top).toBe("398px");
-    fireEvent.pointerUp(document, {});
-  });
-
-  it("draws the line outside the column, so it can clear the panel in hand", () => {
+  it("draws the outline outside the sidebar, which scrolls", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
@@ -234,11 +226,8 @@ describe("Panel", () => {
     fireEvent.pointerDown(grip("document"), { button: 0, clientX: 110, clientY: 110 });
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
 
-    // In the body beside the floating panels rather than among the docked
-    // ones, which is what lets it be stacked above them. It is also why it
-    // has to be told its width: it is no longer in the box that had one.
-    expect(sidebar().contains(mark())).toBe(false);
-    expect(mark()?.style.width).toBe("268px");
+    expect(sidebar().contains(target())).toBe(false);
+    fireEvent.pointerUp(document, {});
   });
 
   it("brings the panel last pressed to the front", async () => {
@@ -277,5 +266,132 @@ describe("Panel", () => {
       y: 150,
     });
     expect(reloaded().panels.document.floating).toBe(false);
+  });
+});
+
+describe("Collapsed sidebar", () => {
+  /** The names in the strip, top to bottom. */
+  function strip(): string[] {
+    return [...document.querySelectorAll(".strip-tab")].map((tab) => tab.textContent ?? "");
+  }
+
+  function name(id: PanelId): HTMLElement {
+    return document.querySelector(`[data-strip="${id}"]`) as HTMLElement;
+  }
+
+  it("collapses to the docked panels' names, and drops its own", async () => {
+    const { user } = renderUI(<Sidebar />);
+    expect(screen.getByText("Sidebar")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+
+    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(panel("colors")).not.toBeVisible();
+    expect(screen.queryByText("Sidebar")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Expand the sidebar" }));
+    expect(strip()).toEqual([]);
+    expect(panel("colors")).toBeVisible();
+  });
+
+  it("leaves a floating panel out of the strip, and where it was", async () => {
+    const { user, store: acting } = renderUI(<Sidebar />);
+    acting.movePanel("layers", 100, 100);
+
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+
+    expect(strip()).toEqual(["Colors", "Characters", "Document", "Frame"]);
+    expect(panel("layers")).toHaveClass("panel-floating");
+    expect(panel("layers")).toBeVisible();
+  });
+
+  it("opens a panel beside the strip, and shuts it from its name", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+
+    await user.click(name("characters"));
+    expect(panel("characters")).toHaveClass("panel-flyout");
+    expect(panel("characters")).toBeVisible();
+    expect(name("characters")).toHaveAttribute("aria-expanded", "true");
+
+    // Another name swaps it.
+    await user.click(name("layers"));
+    expect(panel("characters")).not.toBeVisible();
+    expect(panel("layers")).toHaveClass("panel-flyout");
+
+    await user.click(name("layers"));
+    expect(panel("layers")).not.toBeVisible();
+  });
+
+  it("opens a folded panel unfolded, with no fold of its own", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(grip("colors"));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+
+    await user.click(name("colors"));
+
+    expect(within(panel("colors")).getByText("Swap")).toBeInTheDocument();
+    expect(grip("colors").tagName).toBe("DIV");
+  });
+
+  it("shuts the open panel on Escape, and goes back to its name", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+    await user.click(name("colors"));
+
+    await user.keyboard("{Escape}");
+
+    expect(panel("colors")).not.toBeVisible();
+    expect(name("colors")).toHaveFocus();
+  });
+
+  it("shuts the open panel on a press anywhere else, but not inside it", async () => {
+    const { user } = renderUI(
+      <>
+        <Sidebar />
+        <div data-testid="canvas" />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+    await user.click(name("colors"));
+
+    fireEvent.pointerDown(within(panel("colors")).getByText("Swap"));
+    expect(panel("colors")).toBeVisible();
+
+    fireEvent.pointerDown(screen.getByTestId("canvas"));
+    expect(panel("colors")).not.toBeVisible();
+  });
+
+  it("floats the open panel from its float button, and takes its name out", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+    await user.click(name("document"));
+
+    await user.click(screen.getByRole("button", { name: "Float Document" }));
+
+    expect(panel("document")).toHaveClass("panel-floating");
+    expect(panel("document")).not.toHaveClass("panel-flyout");
+    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Frame"]);
+  });
+
+  it("docks a panel dropped on the strip back among the names", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
+    acting.movePanel("layers", 100, 100);
+    stubRect(sidebar(), { left: 960, top: 0, width: 28, height: 600 });
+
+    dragFrom(grip("layers"), [110, 110], [970, 300]);
+
+    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(panel("layers")).not.toBeVisible();
+  });
+
+  it("is never saved, so every launch starts expanded", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
+
+    expect(reloaded()).not.toHaveProperty("sidebarCollapsed");
+    store.reset();
+    expect(store.getState().sidebarCollapsed).toBe(false);
   });
 });
