@@ -502,6 +502,17 @@ export interface PanelPlacement {
 export type PanelLayout = Record<PanelId, PanelPlacement>;
 
 /**
+ * A panel opened from the collapsed column: its top, level with its name
+ * in the strip, and how far its right edge is from the window's, which
+ * puts it against the strip. Both in viewport pixels.
+ */
+export interface StripPanel {
+  id: PanelId;
+  top: number;
+  right: number;
+}
+
+/**
  * A panel being dragged over the column, which it would go back into if
  * it were let go now, in its own place.
  */
@@ -749,6 +760,15 @@ export interface EditorState {
    * would land. Null whenever no drag would dock anything.
    */
   docking: DockTarget | null;
+
+  /**
+   * The panel column drawn as a strip of names instead. Starts expanded
+   * every launch, so it is never persisted.
+   */
+  panelsCollapsed: boolean;
+
+  /** The docked panel opened from the strip, if one is, and where. */
+  stripPanel: StripPanel | null;
 
   /** Transient line of text for the status bar. */
   message: string;

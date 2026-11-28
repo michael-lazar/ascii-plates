@@ -283,6 +283,104 @@ body {
   box-shadow: inset 1px 0 0 var(--chrome-light);
 }
 
+/*
+ * Collapsed, the column is as wide as the names standing in for its
+ * panels. It does not scroll: five names fit any window worth drawing in.
+ */
+.sidebar-collapsed {
+  width: auto;
+  align-items: center;
+  overflow-y: hidden;
+}
+
+/* A docked panel's name, on its side, reading down as on a right-hand edge. */
+.strip-tab {
+  flex: none;
+  writing-mode: vertical-rl;
+  width: 22px;
+  min-height: 0;
+  padding: 8px 0;
+}
+
+.strip-tab:active:not(:disabled) {
+  padding: 9px 0 7px 0;
+}
+
+/* Open: latched, with the checked face, as a tool button that stays down. */
+.strip-tab[aria-expanded="true"] {
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+  padding: 9px 0 7px 0;
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+}
+
+/*
+ * A panel opened from the strip floats over the canvas against it, so it
+ * takes a floating panel's frame and shadow, and is placed from the right.
+ */
+.panel-flyout {
+  left: auto;
+}
+
+.collapse-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+}
+
+.collapse-button:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
+/* Place one: a row of its own at the top of the column, at the right. */
+.sidebar-head {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sidebar-collapsed .sidebar-head {
+  justify-content: center;
+}
+
+.collapse-head {
+  width: 22px;
+  height: 16px;
+}
+
+/* Place two: the end of the options bar, against the column. */
+.collapse-options {
+  grid-area: options;
+  justify-self: end;
+  align-self: center;
+  width: 22px;
+  height: var(--control-height);
+  margin-right: 3px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Place three: a tab on the seam, halfway down, standing out over the canvas. */
+.collapse-seam {
+  grid-area: sidebar;
+  justify-self: start;
+  align-self: center;
+  width: 13px;
+  height: 44px;
+  margin-left: -12px;
+  border-right: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Place four: the end of the status bar, the window's corner. */
+.collapse-status {
+  width: 22px;
+}
+
 .toolbar {
   grid-area: tools;
   display: flex;

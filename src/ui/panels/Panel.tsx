@@ -15,7 +15,7 @@
  * being used -- so the title is only a grip and the chevron goes.
  */
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type DockTarget, PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -39,6 +39,9 @@ const TITLE_HEIGHT = 19;
 
 /** Floating panels sit above the chrome and below the modal, which is 50. */
 const FLOAT_Z = 40;
+
+/** A panel opened from the strip sits over the floating ones. */
+const FLYOUT_Z = 48;
 
 /** The lift a panel takes when the float button, rather than a drag, frees it. */
 const POP_OFFSET = 10;
@@ -122,8 +125,14 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
   const bodyId = useId();
   const titleId = useId();
   const store = useStore();
-  const placement = useEditor().prefs.panels[id];
+  const { prefs, panelsCollapsed, stripPanel } = useEditor();
+  const placement = prefs.panels[id];
   const { floating } = placement;
+  // Collapsed, a docked panel is either open beside the strip or tucked
+  // away. Tucked, it stays mounted so nothing inside it starts over.
+  const flyout = !floating && stripPanel?.id === id;
+  const tucked = !floating && panelsCollapsed && !flyout;
+  const loose = floating || flyout;
 
   const boxRef = useRef<HTMLElement | null>(null);
 
@@ -216,17 +225,32 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     };
   }, [floating, placement.x, placement.y, id, store]);
 
+  // Opened level with its name, but never with its foot off the window.
+  useLayoutEffect(() => {
+    if (!flyout || !stripPanel) return;
+    const node = boxRef.current;
+    if (!node) return;
+    const top = clamp(stripPanel.top, 0, Math.max(0, window.innerHeight - node.offsetHeight));
+    node.style.top = `${top}px`;
+  }, [flyout, stripPanel]);
+
   const box = (
     <section
       ref={boxRef}
-      className={floating ? "panel panel-floating" : "panel"}
+      className={
+        floating ? "panel panel-floating" : flyout ? "panel panel-floating panel-flyout" : "panel"
+      }
       // Named, so a screen reader can go from panel to panel.
       aria-labelledby={titleId}
-      {...{ [PANEL_ATTR]: id }}
+      // A tucked panel is not in the column, so a drop must not aim at it.
+      {...(tucked ? {} : { [PANEL_ATTR]: id })}
+      hidden={tucked}
       style={
         floating
           ? { left: placement.x, top: placement.y, zIndex: FLOAT_Z + placement.z }
-          : undefined
+          : flyout && stripPanel
+            ? { top: stripPanel.top, right: stripPanel.right, zIndex: FLYOUT_Z }
+            : undefined
       }
       onPointerDownCapture={
         floating
@@ -237,7 +261,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       }
     >
       <div className="panel-title">
-        {floating ? (
+        {loose ? (
           // Only a grip. There is nothing here to click -- the dock button
           // is the one control -- and a button that did nothing when
           // pressed would be a button in name only. Dragging is the one
@@ -276,7 +300,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
           {floating ? DOCK_ICON : FLOAT_ICON}
         </button>
       </div>
-      {open ? (
+      {open || flyout ? (
         <div className="panel-body" id={bodyId}>
           {children}
         </div>
@@ -284,5 +308,5 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     </section>
   );
 
-  return floating ? createPortal(box, document.body) : box;
+  return loose ? createPortal(box, document.body) : box;
 }
