@@ -26,7 +26,7 @@ export interface ViewOptions {
 const CUT_GLYPH = "▯";
 
 /** The part of a grid a rectangle covers, or all of it. */
-export function clipRect(grid: Grid, rect?: Rect): Rect {
+export function clipRect(grid: { width: number; height: number }, rect?: Rect): Rect {
   if (!rect) return { x: 0, y: 0, width: grid.width, height: grid.height };
   const x = Math.max(0, Math.min(grid.width, Math.floor(rect.x)));
   const y = Math.max(0, Math.min(grid.height, Math.floor(rect.y)));
