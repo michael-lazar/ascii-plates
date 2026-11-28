@@ -345,14 +345,11 @@ describe("StatusBar", () => {
     expect(screen.getByTitle(/^Zoom/)).toHaveTextContent("250%");
   });
 
-  it("fits the canvas in the window on a double-click of the zoom", async () => {
+  it("fits the canvas in the window on a click of the zoom", async () => {
     const { store, user } = renderUI(<StatusBar />);
     const id = store.getState().viewRequest.id;
 
-    await user.click(screen.getByTitle(/^Zoom/));
-    expect(store.getState().viewRequest.id).toBe(id);
-
-    await user.dblClick(screen.getByTitle(/^Zoom/));
+    await user.click(screen.getByRole("button", { name: /%$/ }));
     expect(store.getState().viewRequest).toMatchObject({ kind: "fit", id: id + 1 });
   });
 

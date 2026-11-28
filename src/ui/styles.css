@@ -1767,7 +1767,7 @@ legend {
 }
 
 /*
- * A readout that is also a button: Canvas size. It looks like the cells
+ * A readout that is also a button: Canvas size, Zoom. It looks like the cells
  * beside it, and only its tooltip and a press say otherwise.
  */
 .status-cell.status-button {
