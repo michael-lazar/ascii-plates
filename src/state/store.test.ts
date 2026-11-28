@@ -1405,3 +1405,74 @@ describe("pasteText", () => {
     expect(store.getState().message).toBe("Pasted, cut to 1000 × 1 from 1500 × 1");
   });
 });
+
+describe("groups of steps", () => {
+  it("takes steps of different kinds back as one", () => {
+    const store = setup();
+    store.group("Both", () => {
+      store.addLayer();
+      store.setPaletteColor(1, "#102030");
+    });
+
+    expect(store.undoLabel).toBe("Both");
+    store.undo();
+    expect(store.getState().plate.layers).toHaveLength(1);
+    expect(store.getState().plate.palette[1]).not.toBe("#102030");
+    store.redo();
+    expect(store.getState().plate.layers).toHaveLength(2);
+    expect(store.getState().plate.palette[1]).toBe("#102030");
+  });
+
+  it("closes the group around what was done before a throw", () => {
+    const store = setup();
+    expect(() =>
+      store.group("Half", () => {
+        store.addLayer();
+        throw new Error("stop");
+      }),
+    ).toThrow("stop");
+    expect(store.undoLabel).toBe("Half");
+    expect(store.getState().history.limit).toBeGreaterThan(0);
+    expect(Number.isFinite(store.getState().history.limit)).toBe(true);
+  });
+
+  it("abandons a group, leaving nothing to undo or redo", () => {
+    const store = setup();
+    const group = store.beginGroup();
+    store.addLayer();
+    store.setPaletteColor(1, "#102030");
+    store.abandonGroup(group);
+
+    expect(store.getState().plate.layers).toHaveLength(1);
+    expect(store.canUndo).toBe(false);
+    expect(store.canRedo).toBe(false);
+    expect(store.getState().message).toBe("");
+  });
+
+  it("composites the cells an undone group put back", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.group("Two cells", () => {
+      for (const x of [0, 1]) {
+        store.edit("Paint", (tx, ctx) => {
+          tx.setCell(ctx.layerId, x, 0, { char: "a", fg: 1, bg: COLOR_INHERIT });
+        });
+      }
+    });
+    expect(getCell(store.composited(), 1, 0).char).toBe("a");
+    store.undo();
+    expect(getCell(store.composited(), 1, 0).char).toBe(EMPTY);
+  });
+});
+
+describe("showing where something happened", () => {
+  it("outlines a rectangle until that outline is cleared, and no later one", () => {
+    const store = setup();
+    const first = store.showHighlight({ x: 0, y: 0, width: 2, height: 1 });
+    const second = store.showHighlight({ x: 1, y: 1, width: 1, height: 1 });
+    store.clearHighlight(first);
+    expect(store.getState().highlight?.rect).toEqual({ x: 1, y: 1, width: 1, height: 1 });
+    store.clearHighlight(second);
+    expect(store.getState().highlight).toBeNull();
+  });
+});
