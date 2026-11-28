@@ -378,7 +378,7 @@ describe("StatusBar", () => {
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
   });
 
-  it("says so while Claude Code may control the app, and follows the switch", async () => {
+  it("says so while other programs may control the app, and follows the switch", async () => {
     let tell: (on: boolean) => void = () => {};
     installDesktopBridge({
       agentBridge: async () => true,
@@ -389,15 +389,15 @@ describe("StatusBar", () => {
     });
     renderUI(<StatusBar />);
 
-    expect(await screen.findByText("Claude Code")).toBeInTheDocument();
+    expect(await screen.findByText("Automation")).toBeInTheDocument();
     act(() => {
       tell(false);
     });
-    expect(screen.queryByText("Claude Code")).not.toBeInTheDocument();
+    expect(screen.queryByText("Automation")).not.toBeInTheDocument();
   });
 
-  it("says nothing of Claude Code in the browser", () => {
+  it("says nothing of automation in the browser", () => {
     renderUI(<StatusBar />);
-    expect(screen.queryByText("Claude Code")).not.toBeInTheDocument();
+    expect(screen.queryByText("Automation")).not.toBeInTheDocument();
   });
 });

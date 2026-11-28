@@ -19,7 +19,7 @@ relative to this skill's folder.
 
 - "has not been built": run `npm run build:cli` in the repository.
 - "not running, or its bridge is off": ask the person to open the app
-  and turn on Settings ▸ General ▸ Allow control from Claude Code. Do not
+  and turn on Settings ▸ General ▸ Allow control from other programs. Do not
   try to start the app yourself.
 - `plates --help` lists every command and flag.
 

@@ -45,7 +45,7 @@ export function setHostReopenDocuments(on: boolean): void {
 }
 
 /**
- * Whether the agent bridge is listening: Allow control from Claude Code,
+ * Whether the agent bridge is listening: Allow control from other programs,
  * in Settings. The host keeps it, as it keeps the other. Null in the
  * browser, which has no bridge.
  */

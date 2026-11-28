@@ -590,12 +590,12 @@ that is on another computer.
 **General** holds the app's own settings, which every window takes at
 once: the text cursor, whether blinking text blinks on screen, and, in
 the desktop app, whether to reopen the documents that were open when
-you last quit and whether to allow control from Claude Code.
+you last quit and whether to allow control from other programs.
 
-_Allow control from Claude Code_ lets the `plates` command, and through
-it Claude Code, read and change the documents you have open. It is off
-until you turn it on, and while it is on the status bar says _Claude
-Code_. Anything Claude changes on the canvas is one step in Undo, named
+_Allow control from other programs_ lets the `plates` command, and through
+it any program, such as Claude Code, read and change the documents you
+have open. It is off until you turn it on, and while it is on the status
+bar says _Automation_. Anything Claude changes on the canvas is one step in Undo, named
 for what you asked for, as in _Undo Claude: Dither bottom half_. Setting
 it up is covered in [development.md](development.md).
 

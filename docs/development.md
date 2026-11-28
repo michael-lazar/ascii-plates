@@ -51,7 +51,7 @@ ln -s "$PWD/.claude/skills/ascii-plates" ~/.claude/skills/ascii-plates
                          # optional: the skill, from a terminal opened anywhere
 ```
 
-Then turn on Settings ▸ General ▸ Allow control from Claude Code in the
+Then turn on Settings ▸ General ▸ Allow control from other programs in the
 app, and `plates windows` should list what is open. `electron:dev` does
 not rebuild the command, so run `build:cli` again after changing
 `cli/` or `src/agent/`.

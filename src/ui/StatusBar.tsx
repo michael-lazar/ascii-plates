@@ -18,7 +18,12 @@ import { activeLayer, plateTheme } from "@/core/plate";
 import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
-import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
+import {
+  GLYPH_SEAT_AS_IS,
+  type GlyphSeat,
+  measureGlyph,
+  seatGlyph,
+} from "@/render/metrics";
 import type { DragState, Point } from "@/state/types";
 import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
@@ -39,7 +44,8 @@ function pinned(characters: number): React.CSSProperties {
   return { minWidth: `${characters}ch` };
 }
 
-const digits = (value: number): number => String(Math.max(0, Math.trunc(value))).length;
+const digits = (value: number): number =>
+  String(Math.max(0, Math.trunc(value))).length;
 
 /** What a readout says when it has nothing to show: a dash, as a blank table cell does. */
 const EMPTY_READOUT = "–";
@@ -95,7 +101,11 @@ function useGlyphSeat(
     const glyph = measureGlyph(char, size, style.fontFamily, face);
     const height = element.parentElement?.clientHeight ?? 0;
     // The span is set at `line-height: 1`, so its line box is the size.
-    setSeat(glyph && height > 0 ? seatGlyph(glyph, size, height, CHAR_MARGIN) : GLYPH_SEAT_AS_IS);
+    setSeat(
+      glyph && height > 0
+        ? seatGlyph(glyph, size, height, CHAR_MARGIN)
+        : GLYPH_SEAT_AS_IS,
+    );
   }, [char, cellStyle]);
 
   return { ref, seat };
@@ -110,7 +120,10 @@ function useGlyphSeat(
  * being dragged out is the thing being decided. Every other drag -- a
  * move, a shape, a pan -- leaves the standing selection to report itself.
  */
-function selectionSize(drag: DragState | null, selection: Selection | null): Size | null {
+function selectionSize(
+  drag: DragState | null,
+  selection: Selection | null,
+): Size | null {
   if (drag?.kind === "marquee")
     return marqueeIsClick(drag)
       ? null
@@ -202,7 +215,11 @@ export function StatusBar({
   // Standing only while a mode waits on a key nobody would guess: Enter
   // to place a paste or make a crop, Esc to leave it. Otherwise a tool's
   // hint is said once, when the tool is taken up.
-  const hint = state.floating?.pasted ? PASTE_HINT : state.crop ? tool?.hint : undefined;
+  const hint = state.floating?.pasted
+    ? PASTE_HINT
+    : state.crop
+      ? tool?.hint
+      : undefined;
   const glyph = useGlyphSeat(brush.char, brush.attrs);
   const styled = describeAttrs(brush.attrs);
   const charName = useCharacterName(brush.char);
@@ -217,7 +234,9 @@ export function StatusBar({
    * clock and keeps its field, as a blinking cell keeps its background.
    */
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
-  const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
+  const lit = useBlinkLit(
+    useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0,
+  );
   /*
    * The crop frame outranks the selection in this cell, the way a marquee
    * being dragged outranks the selection it is on its way to replacing:
@@ -261,7 +280,14 @@ export function StatusBar({
         <span
           className="status-chip"
           title={`Foreground: ${fgName}`}
-          style={{ background: resolveColor(brush.fg, theme, "fg", plate.defaultColors) }}
+          style={{
+            background: resolveColor(
+              brush.fg,
+              theme,
+              "fg",
+              plate.defaultColors,
+            ),
+          }}
         />
         <span
           className="status-chip"
@@ -305,7 +331,10 @@ export function StatusBar({
             <span
               ref={glyph.ref}
               className="status-char"
-              style={{ ...seatStyle(glyph.seat), visibility: lit ? undefined : "hidden" }}
+              style={{
+                ...seatStyle(glyph.seat),
+                visibility: lit ? undefined : "hidden",
+              }}
             >
               {brush.char}
             </span>
@@ -328,9 +357,15 @@ export function StatusBar({
         // of its numbers covers that, so the cell does not breathe while
         // the frame is dragged. It changes width when the crop tool is
         // picked up, and not after.
-        style={pinned(digits(plate.width) + digits(plate.height) + (frame ? 5 : 3))}
+        style={pinned(
+          digits(plate.width) + digits(plate.height) + (frame ? 5 : 3),
+        )}
       >
-        {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_READOUT}</span>}
+        {size ? (
+          `${size.width} × ${size.height}`
+        ) : (
+          <span className="muted">{EMPTY_READOUT}</span>
+        )}
       </div>
       {/*
        * A click for Fit to Window. A button, as the canvas size is, so it
@@ -373,9 +408,9 @@ export function StatusBar({
       {agentBridge ? (
         <div
           className="status-cell"
-          title="Claude Code can read and change the open documents. Turn this off in Settings."
+          title="Other programs can read and change the open documents through the plates command. Turn this off in Settings."
         >
-          Claude Code
+          Automation
         </div>
       ) : null}
       {/*
@@ -383,7 +418,10 @@ export function StatusBar({
        * changes width as attributes are turned on and off, and there only
        * the hint moves for it.
        */}
-      <div className="status-cell" title={styled ? `Attributes: ${styled}` : "Attributes: none"}>
+      <div
+        className="status-cell"
+        title={styled ? `Attributes: ${styled}` : "Attributes: none"}
+      >
         {styled ? (
           `${styled.charAt(0).toUpperCase()}${styled.slice(1)}`
         ) : (

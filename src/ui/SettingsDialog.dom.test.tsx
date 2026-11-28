@@ -124,21 +124,21 @@ describe("SettingsDialog", () => {
     });
   });
 
-  it("has no Claude Code setting in the browser", async () => {
+  it("has no Automation setting in the browser", async () => {
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
 
-    expect(screen.queryByLabelText("Allow control from Claude Code")).toBeNull();
+    expect(screen.queryByLabelText("Allow control from other programs")).toBeNull();
   });
 
-  it("asks the desktop host whether Claude Code may control the app, and tells it on OK", async () => {
+  it("asks the desktop host whether other programs may control the app, and tells it on OK", async () => {
     const setAgentBridge = vi.fn();
     installDesktopBridge({ agentBridge: async () => false, setAgentBridge });
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    const allow = await screen.findByLabelText("Allow control from Claude Code");
+    const allow = await screen.findByLabelText("Allow control from other programs");
     expect(allow).not.toBeChecked();
     await user.click(allow);
     await user.click(screen.getByRole("button", { name: "OK" }));
@@ -148,13 +148,13 @@ describe("SettingsDialog", () => {
     });
   });
 
-  it("turns control from Claude Code back off with Restore Defaults", async () => {
+  it("turns control from other programs back off with Restore Defaults", async () => {
     const setAgentBridge = vi.fn();
     installDesktopBridge({ agentBridge: async () => true, setAgentBridge });
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    expect(await screen.findByLabelText("Allow control from Claude Code")).toBeChecked();
+    expect(await screen.findByLabelText("Allow control from other programs")).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Restore defaults" }));
     await user.click(screen.getByRole("button", { name: "OK" }));
 

@@ -25,7 +25,7 @@ export interface Session {
   /** The files open when the app last quit, in the order their windows closed. */
   documents: string[];
   /**
-   * Whether the agent bridge listens: Allow control from Claude Code, in
+   * Whether the agent bridge listens: Allow control from other programs, in
    * Settings. Kept here with the other setting the main process has to
    * know before any page has loaded. Off unless turned on.
    */

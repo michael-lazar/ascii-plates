@@ -631,7 +631,7 @@ async function main(): Promise<number> {
     if (!filePath || APP_ONLY.has(request.cmd)) {
       process.stderr.write(
         "Ascii Plates is not running, or its bridge is off. Open the app and turn on " +
-          "Settings ▸ General ▸ Allow control from Claude Code.\n",
+          "Settings ▸ General ▸ Allow control from other programs.\n",
       );
       return 1;
     }

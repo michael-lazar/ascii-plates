@@ -1108,7 +1108,7 @@ ipcMain.on(CHANNELS.documentState, (event, state: DocumentState) => {
 // ----------------------------------------------------------- agent bridge
 
 /**
- * The agent bridge: the `plates` command, and through it Claude Code,
+ * The agent bridge: the `plates` command, and through it any program,
  * reading and changing the open documents. See docs/design/agent-bridge.md.
  *
  * What is here is which window a request is for, and the requests that
@@ -1116,7 +1116,7 @@ ipcMain.on(CHANNELS.documentState, (event, state: DocumentState) => {
  * the window's page, which answers it against its own store.
  */
 
-/** Allow control from Claude Code, as Settings has it. Read at launch. */
+/** Allow control from other programs, as Settings has it. Read at launch. */
 let agentBridge = false;
 let agentServer: AgentServer | null = null;
 

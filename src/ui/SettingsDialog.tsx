@@ -89,7 +89,7 @@ interface Draft {
   animateBlink: boolean;
   /** Null in the browser, which has no session to reopen, and until the host has said. */
   reopen: boolean | null;
-  /** Allow control from Claude Code. Null in the browser, and until the host has said. */
+  /** Allow control from other programs. Null in the browser, and until the host has said. */
   agent: boolean | null;
 }
 
@@ -598,7 +598,7 @@ function GeneralTab({
       {/* Desktop only: the bridge is a socket the app listens on. */}
       {draft.agent !== null ? (
         <fieldset>
-          <legend>Claude Code</legend>
+          <legend>Automation</legend>
           <div className="row">
             <label title="Let the plates command read and change the open documents">
               <input
@@ -608,7 +608,7 @@ function GeneralTab({
                   update({ agent: event.target.checked });
                 }}
               />
-              Allow control from Claude Code
+              Allow control from other programs
             </label>
           </div>
         </fieldset>
