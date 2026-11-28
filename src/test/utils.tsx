@@ -198,6 +198,10 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     // Reopen documents from last session, on, as the host starts it.
     reopenDocuments: async () => true,
     setReopenDocuments: () => {},
+    // Allow control from Claude Code, off, as the host starts it.
+    agentBridge: async () => false,
+    setAgentBridge: () => {},
+    onAgentBridge: () => () => {},
     writeRecovery: () => {},
     abandonRecovery: () => {},
     onRecover: () => () => {},

@@ -1,0 +1,18 @@
+{
+  // The recipes are plain JavaScript in .ts files: they are run as they
+  // are written, so they carry no type annotations. Checked loosely for
+  // that reason. What the check is for is the names: a store method or a
+  // core function that was renamed, or called with the wrong arguments,
+  // fails here.
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "strict": false,
+    "noImplicitAny": false,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "paths": { "@/*": ["../../../../src/*"] }
+  },
+  "include": ["./*.ts"]
+}

@@ -7,7 +7,7 @@ import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { PASTE_HINT, TOOLS } from "@/state/types";
-import { renderUI } from "@/test/utils";
+import { installDesktopBridge, renderUI } from "@/test/utils";
 import { StatusBar } from "@/ui/StatusBar";
 
 /** A pointer event over one cell, as the interaction layer wants it. */
@@ -376,5 +376,28 @@ describe("StatusBar", () => {
     store.setMessage("Saved plate.plate");
     expect(screen.getByText("Saved plate.plate")).toBeInTheDocument();
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
+  });
+
+  it("says so while Claude Code may control the app, and follows the switch", async () => {
+    let tell: (on: boolean) => void = () => {};
+    installDesktopBridge({
+      agentBridge: async () => true,
+      onAgentBridge: (handler) => {
+        tell = handler;
+        return () => {};
+      },
+    });
+    renderUI(<StatusBar />);
+
+    expect(await screen.findByText("Claude Code")).toBeInTheDocument();
+    act(() => {
+      tell(false);
+    });
+    expect(screen.queryByText("Claude Code")).not.toBeInTheDocument();
+  });
+
+  it("says nothing of Claude Code in the browser", () => {
+    renderUI(<StatusBar />);
+    expect(screen.queryByText("Claude Code")).not.toBeInTheDocument();
   });
 });

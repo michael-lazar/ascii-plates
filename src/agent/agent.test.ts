@@ -228,12 +228,13 @@ throw new Error("half way");`,
 
   it("honours the selection, and can be told not to", async () => {
     const { agent, store } = setup();
-    await ask(agent, {
+    const clipped = await ask<{ notes: string[] }>(agent, {
       cmd: "run",
       code: `select({ x: 0, y: 0, width: 2, height: 1 });
 ${FILL}`,
     });
     expect(store.getState().selection?.bounds).toEqual({ x: 0, y: 0, width: 2, height: 1 });
+    expect(clipped.notes[0]).toContain("selection at 0,0 (2×1)");
     expect(charAt(store, 1, 0)).toBe("#");
     expect(charAt(store, 2, 0)).toBe("");
 
@@ -316,6 +317,7 @@ describe("what an undo cannot bring back", () => {
     const { agent, store } = setup();
     const result = await ask(agent, { cmd: "run", code: "store.toggleGrid();" });
     expect(result).toMatchObject({ preferencesChanged: ["showGrid"], step: null });
+    expect((result.notes as string[])[0]).toContain("plates prefs restore");
     expect(store.getState().prefs.showGrid).toBe(true);
     expect(await ask(agent, { cmd: "prefs", action: "status" })).toEqual({
       kept: true,

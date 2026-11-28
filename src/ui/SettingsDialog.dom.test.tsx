@@ -123,4 +123,43 @@ describe("SettingsDialog", () => {
       expect(setReopenDocuments).toHaveBeenCalledWith(true);
     });
   });
+
+  it("has no Claude Code setting in the browser", async () => {
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+
+    expect(screen.queryByLabelText("Allow control from Claude Code")).toBeNull();
+  });
+
+  it("asks the desktop host whether Claude Code may control the app, and tells it on OK", async () => {
+    const setAgentBridge = vi.fn();
+    installDesktopBridge({ agentBridge: async () => false, setAgentBridge });
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    const allow = await screen.findByLabelText("Allow control from Claude Code");
+    expect(allow).not.toBeChecked();
+    await user.click(allow);
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    await waitFor(() => {
+      expect(setAgentBridge).toHaveBeenCalledWith(true);
+    });
+  });
+
+  it("turns control from Claude Code back off with Restore Defaults", async () => {
+    const setAgentBridge = vi.fn();
+    installDesktopBridge({ agentBridge: async () => true, setAgentBridge });
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    expect(await screen.findByLabelText("Allow control from Claude Code")).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Restore defaults" }));
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    await waitFor(() => {
+      expect(setAgentBridge).toHaveBeenCalledWith(false);
+    });
+  });
 });

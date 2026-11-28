@@ -40,10 +40,11 @@ describe("the last session", () => {
   it("keeps only the paths among the documents", () => {
     writeFileSync(
       path.join(folder, "session.json"),
-      JSON.stringify({ reopen: "yes", documents: ["/a.plate", 4, null] }),
+      JSON.stringify({ reopen: "yes", documents: ["/a.plate", 4, null], agent: "yes" }),
     );
 
-    expect(readSession(folder)).toEqual({ reopen: true, documents: ["/a.plate"] });
+    // The agent bridge is on only for a plain true: anything else is off.
+    expect(readSession(folder)).toEqual({ reopen: true, documents: ["/a.plate"], agent: false });
   });
 
   it("does not throw when the folder cannot be written", () => {

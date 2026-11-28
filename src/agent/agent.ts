@@ -437,6 +437,23 @@ export class Agent {
     if (diff?.bounds) this.highlight(diff.bounds);
     store.setMessage(label);
 
+    const notes: string[] = [];
+    if (prefsChanged.length > 0) {
+      notes.push(
+        "Preferences are not undone by Undo. `plates prefs restore` puts them back as they were before this run.",
+      );
+    }
+    // The commonest reason a script draws less than it meant to, and one
+    // nothing in its own output would say.
+    const { selection } = store.getState();
+    if (selection) {
+      const { x, y, width, height } = selection.bounds;
+      notes.push(
+        `There is a selection at ${x},${y} (${width}×${height}), and edits were kept inside it. ` +
+          "Pass { clip: false } to edit, or select(null), to write anywhere.",
+      );
+    }
+
     return {
       result: plain(value),
       logs,
@@ -450,10 +467,7 @@ export class Agent {
           ? undefined
           : { before: layersBefore, after: layersAfter },
       preferencesChanged: prefsChanged.length > 0 ? prefsChanged : undefined,
-      note:
-        prefsChanged.length > 0
-          ? "Preferences are not undone by Undo. `plates prefs restore` puts them back as they were before this run."
-          : undefined,
+      notes: notes.length > 0 ? notes : undefined,
     };
   }
 

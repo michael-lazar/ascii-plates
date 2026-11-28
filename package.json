@@ -35,7 +35,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build:all && playwright test",
     "test:e2e:only": "playwright test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p .claude/skills/ascii-plates/recipes",
     "lint": "biome check .",
     "format": "biome check --write .",
     "check": "npm run typecheck && npm run lint && npm run test",

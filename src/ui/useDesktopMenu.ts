@@ -50,11 +50,11 @@ export function setHostReopenDocuments(on: boolean): void {
  * browser, which has no bridge.
  */
 export function hostAgentBridge(): Promise<boolean> | null {
-  return bridge()?.agentBridge?.() ?? null;
+  return bridge()?.agentBridge() ?? null;
 }
 
 export function setHostAgentBridge(on: boolean): void {
-  bridge()?.setAgentBridge?.(on);
+  bridge()?.setAgentBridge(on);
 }
 
 /**
@@ -68,7 +68,7 @@ export function useAgentBridge(): boolean {
     void hostAgentBridge()?.then((listening) => {
       if (live) setOn(listening);
     });
-    const unsubscribe = bridge()?.onAgentBridge?.(setOn);
+    const unsubscribe = bridge()?.onAgentBridge(setOn);
     return () => {
       live = false;
       unsubscribe?.();
