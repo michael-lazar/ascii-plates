@@ -6,6 +6,29 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Automation fills the gaps a long session found.** A tour of the app
+  driven entirely through `plates` (seven Christmas scenes, from a
+  shaded ANSI village to a true-colour snowman traced from a reference
+  image) kept writing the same workarounds, and each became part of the
+  bridge. `layer()` makes a new layer on top, where a new piece of art
+  goes, rather than above whichever layer was active. `shape()` draws a
+  box or an ellipse that fits a rectangle exactly, since the Ellipse tool
+  drags from the centre through a point on the curve and could not be
+  aimed. `shown()` says what a cell looks like with transparency settled,
+  half by half, so a `▀` laid over a dither can match what shows under
+  it. `rgb`, `hex`, `mix` and `gradient` do colour arithmetic over slots
+  and direct colours alike, and `await reference()` reads the reference
+  image's colours by cell, decoded in the page. `edit` takes
+  `clip: "frame"`, and a run says when it wrote outside the frame's
+  inside. `plates group --since CHECKPOINT` folds several runs into one
+  undo step, and refuses when the person took a step of their own in
+  between. A run leaves Recent characters alone; a resize no longer hides
+  the count of cells changed; `state` gives the default colours as hex;
+  and a picture or export may overwrite a file in a temporary folder,
+  where it was the command's own. None of it changes how the app itself
+  behaves. Two recipes use the new helpers: `gradient.ts` and
+  `trace-reference.ts`.
+
 - **Claude Code can drive the app.** With _Allow control from Claude
   Code_ on in Settings, the app listens on a socket in its data folder,
   and the `plates` command sends it one request a run: read the state,

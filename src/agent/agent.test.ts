@@ -280,6 +280,143 @@ ${FILL}`,
   });
 });
 
+describe("what a script is given to work with", () => {
+  it("puts a new layer on top, or just above the active one when asked", async () => {
+    const { agent, store } = setup();
+    await ask(agent, { cmd: "run", code: `layer("Sky"); layer("Ground");` });
+    expect(store.getState().plate.layers.map((l) => l.name)).toEqual(["Layer 1", "Sky", "Ground"]);
+    await ask(agent, { cmd: "run", code: `layer("Haze", { top: false });` });
+    expect(store.getState().plate.layers.map((l) => l.name)).toEqual([
+      "Layer 1",
+      "Haze",
+      "Sky",
+      "Ground",
+    ]);
+  });
+
+  it("draws a shape that fills exactly the box it is given", async () => {
+    const { agent, store } = setup(12, 6);
+    store.setShapeStyle("fill");
+    const result = await ask<{ changed: { bounds: unknown } }>(agent, {
+      cmd: "run",
+      code: `shape("ellipse", { x: 2, y: 1, width: 7, height: 5 });`,
+    });
+    expect(result.changed.bounds).toEqual({ x: 2, y: 1, width: 7, height: 5 });
+    const box = await ask<{ changed: { cells: number } }>(agent, {
+      cmd: "run",
+      code: `shape("box", { x: 0, y: 0, width: 3, height: 3 }, { style: "outline", layer: layer("Box") });`,
+    });
+    expect(box.changed.cells).toBeGreaterThan(0);
+    expect(charAt(store, 1, 1, "Box")).toBe("");
+    expect(charAt(store, 0, 0, "Box")).toBe("█");
+  });
+
+  it("says what a cell shows, under a layer too, with shades read as a mix", async () => {
+    const { agent } = setup();
+    const result = await ask<{ result: Record<string, string> }>(agent, {
+      cmd: "run",
+      code: `
+const black = rgb(0, 0, 0), white = rgb(255, 255, 255);
+edit((tx, ctx, put) => put(0, 0, { char: "▒", fg: white, bg: black, attrs: 0 }));
+edit((tx, ctx, put) => put(0, 0, { char: "▀", fg: rgb(255, 0, 0), bg: -2, attrs: 0 }), { layer: layer("Top") });
+const top = shown(0, 0), under = shown(0, 0, { below: "Top" });
+return { top: hex(top.top), bottom: hex(top.bottom), tone: hex(under.tone) };`,
+    });
+    // The ▀'s clear half shows the background under it, not the ▒ on the layer below.
+    expect(result.result).toEqual({ top: "#ff0000", bottom: "#000000", tone: "#808080" });
+  });
+
+  it("mixes colours and lays gradients, slots included", async () => {
+    const { agent, store } = setup();
+    store.setPaletteColor(1, "#ff0000");
+    const result = await ask<{ result: string[] }>(agent, {
+      cmd: "run",
+      code: `return [hex(mix(1, "#0000ff", 0.5)), hex(gradient(["#000000", "#ffffff", "#00ff00"], 0.75)), hex(1)];`,
+    });
+    expect(result.result).toEqual(["#800080", "#80ff80", "#ff0000"]);
+  });
+
+  it("reads the reference image's colours by cell", async () => {
+    const { store } = setup();
+    // Two pixels: red, then blue.
+    const data = new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255]);
+    const agent = new Agent(store, {
+      write: async () => {},
+      referencePixels: async () => ({ width: 2, height: 1, data }),
+    });
+    store.setReferenceImage("data:image/png;base64,AA==", 2, 1, 0.5);
+    const result = await ask<{ result: (string | null)[] }>(agent, {
+      cmd: "run",
+      code: `
+const r = await reference();
+const { x, y, width, height } = r.rect;
+return [hex(r.at(x + width * 0.25, y + height / 2)), hex(r.average(x, y, width, height)), r.at(x - 1, y)];`,
+    });
+    expect(result.result).toEqual(["#ff0000", "#800080", null]);
+  });
+
+  it("says reading the reference image needs the app when nothing here can decode it", async () => {
+    const { agent, store } = setup();
+    store.setReferenceImage("data:image/png;base64,AA==", 2, 1, 0.5);
+    expect((await refused(agent, { cmd: "run", code: "await reference();" })).code).toBe(
+      "unsupported",
+    );
+  });
+
+  it("keeps an edit inside the frame when asked, and says when one ran outside it", async () => {
+    const { agent, store } = setup(12, 6);
+    store.setBorderStyle("single");
+    store.setMargin("x", 1);
+    store.setMargin("y", 1);
+    const row = `for (let x = 0; x < plate.width; x++) put(x, 2, { ...brush, char: "#" });`;
+    const kept = await ask<{ result: unknown; changed: { cells: number }; notes?: string[] }>(
+      agent,
+      { cmd: "run", code: `edit((tx, ctx, put) => { ${row} }, { clip: "frame" }); return inside;` },
+    );
+    expect(kept.result).toEqual({ x: 2, y: 2, width: 8, height: 2 });
+    expect(kept.changed.cells).toBe(8);
+    expect(kept.notes).toBeUndefined();
+    const over = await ask<{ notes: string[] }>(agent, {
+      cmd: "run",
+      code: `edit((tx, ctx, put) => { ${row} });`,
+    });
+    expect(over.notes.join(" ")).toContain("outside the frame");
+  });
+
+  it("leaves the Recent characters alone when it types", async () => {
+    const { agent, store } = setup();
+    const before = store.getState().prefs.recentChars;
+    const result = await ask<{ preferencesChanged?: string[] }>(agent, {
+      cmd: "run",
+      code: `store.setTool("type"); store.setCursor(0, 0); store.typeText("hi");`,
+    });
+    expect(charAt(store, 1, 0)).toBe("i");
+    expect(store.getState().prefs.recentChars).toBe(before);
+    expect(result.preferencesChanged).toBeUndefined();
+  });
+
+  it("counts the cells it changed when it also resized the canvas", async () => {
+    const { agent } = setup(4, 2);
+    const result = await ask<{ changed: Record<string, unknown> }>(agent, {
+      cmd: "run",
+      code: `store.resize(6, 2); edit((tx, ctx, put) => put(5, 1, { ...brush, char: "#" }));`,
+    });
+    expect(result.changed).toEqual({
+      cells: 1,
+      bounds: { x: 5, y: 1, width: 1, height: 1 },
+      resized: { width: 6, height: 2 },
+    });
+  });
+
+  it("gives the default colours as the hex they draw in", async () => {
+    const { agent } = setup();
+    const state = await ask<{ colors: { defaultColors: { fg: { hex: string } } } }>(agent, {
+      cmd: "state",
+    });
+    expect(state.colors.defaultColors.fg.hex).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
 describe("a dry run", () => {
   it("says what would change and changes nothing", async () => {
     const { agent, store } = setup(4, 2);
@@ -353,6 +490,36 @@ describe("the history", () => {
     store.undo();
     expect((await refused(agent, { cmd: "undo", to: "checkpoint" })).code).toBe("stale");
     expect((await refused(agent, { cmd: "undo", to: "nowhere" })).code).toBe("bad-request");
+  });
+
+  it("folds the runs since a checkpoint into one step", async () => {
+    const { agent, store } = setup();
+    await ask(agent, { cmd: "checkpoint", name: "start" });
+    await ask(agent, { cmd: "run", label: "One", code: FILL });
+    await ask(agent, {
+      cmd: "run",
+      label: "Two",
+      code: `edit((tx, ctx, put) => put(0, 1, { ...brush, char: "x" }));`,
+    });
+    const folded = await ask(agent, { cmd: "group", since: "start", label: "Both" });
+    expect(folded).toMatchObject({ grouped: 2, step: "Automation: Both" });
+    expect(store.undoLabel).toBe("Automation: Both");
+    store.undo();
+    expect(charAt(store, 0, 0)).toBe("");
+    expect(charAt(store, 0, 1)).toBe("");
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("will not fold in a step the window took itself", async () => {
+    const { agent, store } = setup();
+    await ask(agent, { cmd: "checkpoint", name: "start" });
+    await ask(agent, { cmd: "run", code: FILL });
+    store.edit("Paint", (tx, ctx) => {
+      tx.setCell(ctx.layerId, 3, 1, { char: "x", fg: 1, bg: COLOR_INHERIT });
+    });
+    const reply = await refused(agent, { cmd: "group", since: "start" });
+    expect(reply.code).toBe("stale");
+    expect(reply.error).toContain("Paint");
   });
 
   it("undoes and redoes by steps", async () => {

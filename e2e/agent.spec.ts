@@ -9,7 +9,7 @@
  */
 
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,6 +111,48 @@ test.describe("with the bridge on", () => {
       .toBe("          \n");
   });
 
+  test("reads the reference image's colours in the page", async () => {
+    // Red on the left half, blue on the right.
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10">' +
+      '<rect width="10" height="10" fill="#ff0000"/><rect x="10" width="10" height="10" fill="#0000ff"/></svg>';
+    const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    await ask(
+      "run",
+      "--args",
+      JSON.stringify({ src }),
+      "-e",
+      `
+store.setReferenceImage(args.src, 20, 10, 0.5);`,
+    );
+    const ran = await ask<{ result: string[] }>(
+      "run",
+      "-e",
+      `
+const r = await reference();
+const { x, y, width, height } = r.rect;
+return [hex(r.at(x + width * 0.25, y + height / 2)), hex(r.at(x + width * 0.75, y + height / 2))];`,
+    );
+    expect(ran.result).toEqual(["#ff0000", "#0000ff"]);
+  });
+
+  test("folds the runs since a checkpoint into one step", async () => {
+    await ask("checkpoint", "start");
+    await ask("run", "-e", RULE, "--label", "One");
+    await ask("run", "-e", RULE.replace("put(x, 1", "put(x, 2"), "--label", "Two");
+    const folded = await ask<{ grouped: number }>("group", "--since", "start", "--label", "Both");
+    expect(folded.grouped).toBe(2);
+    const state = await ask<{ history: { undo: string | null } }>("state");
+    expect(state.history.undo).toBe("Automation: Both");
+  });
+
+  test("renders again over its own picture in a temporary folder", async () => {
+    const out = path.join(instance.tempDir, "again.png");
+    await ask("png", out);
+    await ask("png", out);
+    expect(existsSync(out)).toBe(true);
+  });
+
   test("leaves nothing behind when a script fails, and says why", async () => {
     const ran = await plates("run", "-e", `${RULE}\nthrow new Error("half way");`);
     expect(ran.code).toBe(1);
@@ -145,9 +187,18 @@ test.describe("with the bridge on", () => {
     expect(second.width).toBeGreaterThan(first.width);
     expect(second.height).toBeGreaterThan(first.height);
 
-    const again = await plates("png", plain);
-    expect(again.code).toBe(4);
-    expect(again.stderr).toContain("already exists");
+    // Outside a temporary folder, a file that is there is someone's work.
+    const kept = path.join(ROOT, "test-results", `agent-kept-${process.pid}.png`);
+    mkdirSync(path.dirname(kept), { recursive: true });
+    writeFileSync(kept, "mine");
+    try {
+      const again = await plates("png", kept);
+      expect(again.code).toBe(4);
+      expect(again.stderr).toContain("already exists");
+      expect(readFileSync(kept, "utf8")).toBe("mine");
+    } finally {
+      rmSync(kept, { force: true });
+    }
   });
 
   test("saves to a path, and the window takes the file as its own", async () => {

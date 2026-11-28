@@ -20,7 +20,15 @@ declare global {
   const group: ScriptScope["group"];
   const layer: ScriptScope["layer"];
   const cell: ScriptScope["cell"];
+  const shown: ScriptScope["shown"];
+  const inside: ScriptScope["inside"];
+  const shape: ScriptScope["shape"];
   const color: ScriptScope["color"];
+  const rgb: ScriptScope["rgb"];
+  const hex: ScriptScope["hex"];
+  const mix: ScriptScope["mix"];
+  const gradient: ScriptScope["gradient"];
+  const reference: ScriptScope["reference"];
   const select: ScriptScope["select"];
   const mask: ScriptScope["mask"];
   const stroke: ScriptScope["stroke"];

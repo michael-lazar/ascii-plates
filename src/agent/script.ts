@@ -36,8 +36,17 @@ import * as unicode from "@/core/unicode";
 import { gridView, measureCell } from "@/render/metrics";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
-import type { EditorState, Point, ToolId } from "@/state/types";
+import { type EditorState, type Point, type ToolId, toolNib } from "@/state/types";
+import {
+  type ColorInput,
+  describeShown,
+  gradientColor,
+  mixColors,
+  type Shown,
+  toHexString,
+} from "./colorMath";
 import { AgentError } from "./protocol";
+import { createSampler, type Pixels, type ReferenceSampler } from "./referencePixels";
 
 /**
  * The document model, flat: `core.paintCell`, `core.splinePolyline`,
@@ -65,9 +74,26 @@ export type CellSet = readonly Point[] | Rect | Uint8Array;
 
 export interface EditOptions {
   /** The layer to write to, by id or by name. The active layer when left out. */
+  layer?: string | undefined;
+  /**
+   * False to write outside the selection too. "frame" to keep inside the
+   * frame's rule as well as the selection, so text cannot run over it.
+   */
+  clip?: boolean | "frame" | undefined;
+}
+
+export interface ShapeOptions {
+  /** "outline" or "fill". The style the Box and Ellipse tools are set to when left out. */
+  style?: shapes.ShapeStyle;
+  /** The layer to draw on, by id or by name. The active layer when left out. */
   layer?: string;
-  /** False to write outside the selection too. */
-  clip?: boolean;
+  /** As for `edit`. */
+  clip?: boolean | "frame";
+}
+
+export interface ShownOptions {
+  /** Read what shows under this layer, as though it and everything above it were gone. */
+  below?: string;
 }
 
 export interface StrokeOptions {
@@ -81,7 +107,7 @@ export interface StrokeOptions {
 }
 
 export interface LayerOptions {
-  /** Where a new layer goes: above the active one unless this says the top. */
+  /** Where a new layer goes: on top of the stack, or with false just above the active one. */
   top?: boolean;
 }
 
@@ -115,12 +141,49 @@ export interface ScriptScope {
   ): boolean;
   /** Take several store actions as one step within the script's own. */
   group(run: () => void): void;
-  /** The id of the layer with this name, made first if there is none. The active layer stays as it was. */
+  /**
+   * The id of the layer with this name, made first if there is none: on
+   * top of the stack, unless `{ top: false }` asks for just above the
+   * active layer. The active layer stays as it was.
+   */
   layer(name: string, options?: LayerOptions): LayerId;
   /** One cell of a layer, or of the composite when no layer is named. */
   cell(x: number, y: number, layer?: string): Cell;
+  /**
+   * What a cell looks like on the canvas, with transparency settled: its
+   * glyph, its ink and paper, the colours of its top and bottom halves,
+   * and the one colour it reads as. `{ below: "Snow" }` reads what shows
+   * under that layer, which is what a half block laid on it should match.
+   */
+  shown(x: number, y: number, options?: ShownOptions): Shown;
+  /**
+   * The area art goes in: inside the frame's rule, or the whole canvas
+   * when there is no frame.
+   */
+  readonly inside: Rect;
+  /**
+   * Draw a box or an ellipse that fills exactly this rectangle, with the
+   * brush, the nib and the shape style, as the tool would. The Ellipse
+   * tool drags from the centre through a point on the curve, which is
+   * hard to aim from a script; this takes the box the shape fits in.
+   */
+  shape(kind: shapes.ShapeKind, rect: Rect, options?: ShapeOptions): boolean;
   /** A direct color from "#rrggbb". */
   color(hex: string): number;
+  /** A direct color from red, green and blue, 0-255 each. */
+  rgb(r: number, g: number, b: number): number;
+  /** A color as "#rrggbb", as the canvas draws it. Slots and the default are looked up. */
+  hex(color: ColorInput, role?: "fg" | "bg"): string;
+  /** The color `t` (0-1) of the way from `a` to `b`, as a direct color. */
+  mix(a: ColorInput, b: ColorInput, t: number): number;
+  /** The color `t` (0-1) of the way along evenly spaced stops, as a direct color. */
+  gradient(stops: readonly ColorInput[], t: number): number;
+  /**
+   * The reference image, decoded, to read colours from by cell: null
+   * when there is none. Needs the app, since only a page can decode a
+   * picture. `await` it.
+   */
+  reference(): Promise<ReferenceSampler | null>;
   /** Select these cells, or nothing. */
   select(cells: CellSet | null): void;
   /** Mask a layer to these cells, or clear its mask. */
@@ -214,10 +277,46 @@ function say(value: unknown): string {
   }
 }
 
+/** The area art goes in: inside the frame's rule, or the whole canvas without a frame. */
+export function insideRect(plate: Plate): Rect {
+  const whole = { x: 0, y: 0, width: plate.width, height: plate.height };
+  if (!plate.frame.enabled) return whole;
+  const rule = plates.plateBorderRect(plate);
+  if (!rule) return whole;
+  return plates.hasBorder(plate) ? border.borderInterior(rule) : rule;
+}
+
+/** A selection to edit within: the selection, kept to the frame's inside when asked. */
+function editSelection(
+  plate: Plate,
+  selection: EditorState["selection"],
+  clip: boolean | "frame" | undefined,
+): EditorState["selection"] {
+  if (clip === false) return null;
+  if (clip !== "frame") return selection;
+  const inside = stencil(insideRect(plate), plate);
+  if (selection) for (let i = 0; i < inside.length; i++) inside[i]! &= selection.mask[i]!;
+  // Nothing left to write in is a selection of nothing, not no selection.
+  return (
+    selections.selectionFromMask(inside, plate.width, plate.height) ?? {
+      mask: inside,
+      width: plate.width,
+      height: plate.height,
+      bounds: { x: 0, y: 0, width: 0, height: 0 },
+    }
+  );
+}
+
 /** Build the names a script runs with, over a store. */
 export function createScope(
   store: EditorStore,
-  options: { label: string; allowDestructive?: boolean; args?: unknown },
+  options: {
+    label: string;
+    allowDestructive?: boolean;
+    args?: unknown;
+    /** Decode the reference image. Left out where nothing can, as with a file and no app. */
+    referencePixels?: (() => Promise<Pixels | null>) | undefined;
+  },
 ): ScriptRun {
   const guarded = guardStore(store, options.allowDestructive === true);
   const logs: string[] = [];
@@ -247,7 +346,7 @@ export function createScope(
       const ctx: PaintContext = {
         plate,
         layerId: editOptions.layer ? resolveLayer(plate, editOptions.layer) : plate.activeLayerId,
-        selection: editOptions.clip === false ? null : selection,
+        selection: editSelection(plate, selection, editOptions.clip),
       };
       const tx = store.transaction();
       try {
@@ -274,7 +373,7 @@ export function createScope(
         store.addLayer();
         made = now().plate.activeLayerId;
         store.renameLayer(made, name);
-        if (layerOptions.top) store.moveLayer(made, now().plate.layers.length - 1);
+        if (layerOptions.top !== false) store.moveLayer(made, now().plate.layers.length - 1);
         store.selectLayer(active);
       });
       return made;
@@ -288,10 +387,91 @@ export function createScope(
       return grid.getCell(source, Math.floor(x), Math.floor(y));
     },
 
+    shown(x, y, shownOptions = {}) {
+      const { plate } = now();
+      let source: Grid;
+      if (shownOptions.below) {
+        const id = resolveLayer(plate, shownOptions.below);
+        const index = plate.layers.findIndex((l) => l.id === id);
+        source = plates.compositePlate({ ...plate, layers: plate.layers.slice(0, index) });
+      } else {
+        source = store.composited();
+      }
+      return describeShown(plate, grid.getCell(source, Math.floor(x), Math.floor(y)));
+    },
+
+    get inside() {
+      return insideRect(now().plate);
+    },
+
+    shape(kind, rect, shapeOptions = {}) {
+      const state = now();
+      const box = {
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        width: Math.max(1, Math.round(rect.width)),
+        height: Math.max(1, Math.round(rect.height)),
+      };
+      const span = store.brushSpan();
+      const points = shapes.shapeStrokePoints(
+        kind,
+        shapeOptions.style ?? state.shapeStyle,
+        box,
+        toolNib(kind, state.nib),
+        { x: 0, y: 0, width: state.plate.width, height: state.plate.height },
+        span,
+      );
+      return scope.edit(
+        (tx, ctx) => {
+          // The brush over what is there, so the Affects switches hold as they do for the tool.
+          const target = plates.findLayer(ctx.plate, ctx.layerId)!.grid;
+          paint.paintRun(tx, ctx, points, (x, y) => store.brushCell(grid.getCell(target, x, y)));
+        },
+        { layer: shapeOptions.layer, clip: shapeOptions.clip },
+      );
+    },
+
     color(hex) {
       const color = colors.directFromHex(hex);
       if (color === null) throw new AgentError("bad-request", `"${hex}" is not a color.`);
       return color;
+    },
+
+    rgb(r, g, b) {
+      return colors.directColor(r, g, b);
+    },
+
+    hex(color, role = "fg") {
+      return toHexString(now().plate, color, role);
+    },
+
+    mix(a, b, t) {
+      return mixColors(now().plate, a, b, t);
+    },
+
+    gradient(stops, t) {
+      return gradientColor(now().plate, stops, t);
+    },
+
+    async reference() {
+      const { reference } = now().plate;
+      if (!reference) return null;
+      if (!options.referencePixels) {
+        throw new AgentError(
+          "unsupported",
+          "Reading the reference image needs the app: open the document in Ascii Plates.",
+        );
+      }
+      const pixels = await options.referencePixels();
+      if (!pixels) {
+        throw new AgentError("unsupported", "The reference image could not be read.");
+      }
+      return createSampler(pixels, {
+        x: reference.x,
+        y: reference.y,
+        width: reference.width,
+        height: reference.height,
+      });
     },
 
     select(cells) {

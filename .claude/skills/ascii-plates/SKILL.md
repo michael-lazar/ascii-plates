@@ -43,8 +43,11 @@ which one you are about to change and pass `--window ID` from then on.
    `plates png out.png --editor` when how it looks matters. Then tell the
    person what you did and on which layer.
 
-Before a request that will take several runs, `plates checkpoint`. If it
-goes wrong, or they say "undo all that", `plates undo --to checkpoint`.
+Before a request that will take several runs, `plates checkpoint NAME`. If
+it goes wrong, or they say "undo all that", `plates undo --to NAME`. When
+it went right, `plates group --since NAME --label "Decorate the tree"`
+folds those runs into one step, so the person undoes it as one thing. It
+refuses if the person made a step of their own in between.
 
 ## What a document is
 
@@ -88,13 +91,24 @@ the plate with that layer.
 | `core` | The document model's functions, flat: `core.getCell`, `core.findCells`, `core.splinePolyline`, `core.isClosed`, `core.linePoints`, `core.cellWidth` |
 | `brush` | The brush as a cell, to spread: `{ ...brush, char: "░" }` |
 | `composite` | Every layer flattened into one grid |
-| `edit((tx, ctx, put) => { ... }, { layer, clip })` | Write cells. `put(x, y, cell)` returns false where the write was refused |
-| `layer("Name")` | The id of the layer with that name, made if there is none. The active layer does not change |
+| `edit((tx, ctx, put) => { ... }, { layer, clip })` | Write cells. `put(x, y, cell)` returns false where the write was refused. `clip: "frame"` also keeps writes inside the frame's rule |
+| `inside` | The rectangle art goes in: inside the frame's rule, or the whole canvas with no frame |
+| `layer("Name")` | The id of the layer with that name, made **on top** if there is none (`{ top: false }`: just above the active one). The active layer does not change |
 | `cell(x, y, layer?)` | One cell, of a layer or of the composite |
-| `color("#rrggbb")` | A direct color |
+| `shown(x, y, { below })` | What a cell looks like, transparency settled: `{ char, fg, bg, top, bottom, tone }`. `top`/`bottom` are its half colors, `tone` what it reads as (a ▒ is half ink, half paper). `below: "Layer"` reads what shows under that layer |
+| `shape("box" \| "ellipse", { x, y, width, height }, { style, layer })` | Draw a box or ellipse that fits exactly that rectangle, with the brush and nib, as the tool would |
+| `color("#rrggbb")`, `rgb(r, g, b)` | A direct color |
+| `hex(color)` | Any color as `"#rrggbb"`, slots and the default looked up |
+| `mix(a, b, t)`, `gradient([a, b, c], t)` | A direct color part way between colors (numbers or hex), `t` from 0 to 1 |
+| `await reference()` | The reference image to read colors from: `.rect` where it sits, `.at(x, y)` and `.average(x, y, w, h)` in cell coordinates, null off the picture. Needs the app |
 | `select(cells)`, `mask(layer, cells)` | Select, or mask a layer to, a rectangle, a list of `{x, y}`, or `null` for none |
 | `stroke(points, { tool })` | Drag the pointer through cells with a tool, as a hand would |
 | `log(...)`, `args` | Print back to the terminal; the JSON given with `--args` |
+
+The Ellipse tool drags from the centre, and the curve passes *through*
+the pointer, so a `stroke` with it is hard to aim: use `shape` for a box
+or an ellipse of a known size. A run leaves the Recent characters as
+they were, whatever it types.
 
 `return` a value to have it printed. A script that throws changes nothing.
 
@@ -121,6 +135,15 @@ Recipes to copy from or run as they are, each documented at its top:
 - `recipes/palette.ts` replaces the sixteen palette colors
 - `recipes/recolor.ts` recolors every matching cell in place
 - `recipes/stroke.ts` draws with a tool as the pointer would
+- `recipes/gradient.ts` lays a color gradient across an area, as ░▒▓█ or as solid color
+- `recipes/trace-reference.ts` paints the reference image in true color, two pixels a cell with ▀
+
+**Half blocks and shades over other art.** A cell has one glyph, and a
+transparent background shows the *color* under it, not the glyph. So a
+`▀` with a transparent half laid over ░▒▓ shows a solid patch there.
+Give the clear half `shown(x, y, { below: "ThisLayer" }).tone` instead.
+The same holds for text: a letter with a transparent background over a
+dither punches a hole in it.
 
 ## Rules
 
@@ -157,7 +180,8 @@ shows what moved.
   you replace or remove one.
 - *What cannot be brought back* is refused with exit code 4: replacing
   the document (`store.openPlate`, `store.newDocument`), closing a window
-  with unsaved changes, writing over a file that exists. Stop and ask
+  with unsaved changes, writing over a file that exists (a `png`,
+  `screenshot` or `export` into a temporary folder may overwrite). Stop and ask
   the person. Only after they agree, run it again with
   `--allow-destructive`. Never add that flag on your own.
 

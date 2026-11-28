@@ -54,6 +54,8 @@ export type AgentRequest =
   | { cmd: "redo"; steps?: number }
   /** Mark where the history stands, for `undo` to come back to. */
   | { cmd: "checkpoint"; name?: string }
+  /** Fold every step since a checkpoint into one, under one name. */
+  | { cmd: "group"; since: string; label?: string }
   /** The preferences as they were before a script last changed them. */
   | { cmd: "prefs"; action: "status" | "restore" }
   /** How wide each character is, and whether it can be drawn. */

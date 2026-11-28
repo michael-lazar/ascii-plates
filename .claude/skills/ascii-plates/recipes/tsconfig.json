@@ -12,6 +12,9 @@
     "exactOptionalPropertyTypes": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
+    // Every recipe is the body of an async function when it runs, so it
+    // may `await` at the top, which only a module may do here.
+    "moduleDetection": "force",
     "paths": { "@/*": ["../../../../src/*"] }
   },
   "include": ["./*.ts"]

@@ -36,6 +36,7 @@ import { plateToAnsi, plateToText } from "@/core/transfer";
 import { toGraphemes } from "@/core/unicode";
 import { EditorStore } from "@/state/store";
 import { ATTRS, type Preferences } from "@/state/types";
+import { toHexString } from "./colorMath";
 import {
   AgentError,
   type AgentReply,
@@ -43,7 +44,8 @@ import {
   type DocumentInfo,
   type LayerRef,
 } from "./protocol";
-import { compileScript, createScope, resolveLayer } from "./script";
+import type { Pixels } from "./referencePixels";
+import { compileScript, createScope, insideRect, resolveLayer } from "./script";
 import { cellRows, clipRect, viewGrid } from "./view";
 
 /** What only the surroundings can do: a page, or the command on its own. */
@@ -55,6 +57,8 @@ export interface AgentHost {
   ): Promise<{ base64: string; width: number; height: number }>;
   /** The reference image's bytes, or null when they are not to be had. */
   reference?(store: EditorStore): Promise<{ base64: string; type: string } | null>;
+  /** The reference image decoded to pixels, for a script to read colours from. */
+  referencePixels?(store: EditorStore): Promise<Pixels | null>;
   /** Whether the plate's font has each character, and whether any font draws it. Null for not known. */
   glyphs?(
     chars: readonly string[],
@@ -68,10 +72,13 @@ export interface AgentHost {
   keptPrefs?(): Preferences | null;
 }
 
+/** What every step automation takes is named with, so it can be told from the person's own. */
+const STEP_PREFIX = "Automation: ";
+
 /** The step a run is recorded as: its label, said to come from automation. */
 export function stepLabel(label: string | undefined): string {
   const text = label?.trim();
-  return `Automation: ${text ? text : "Run script"}`;
+  return `${STEP_PREFIX}${text ? text : "Run script"}`;
 }
 
 /** How long the outline around a change stays up. */
@@ -122,6 +129,86 @@ function changedPrefs(before: Preferences, after: Preferences): string[] {
   );
 }
 
+/**
+ * Put back what a run did to the Recent characters. Typing and choosing
+ * a brush note each character there, which is for the person's own
+ * hands: a script that types a paragraph would fill the strip with its
+ * letters.
+ */
+function keepRecents(store: EditorStore, before: Preferences): void {
+  const { prefs } = store.getState();
+  if (prefs.recentChars !== before.recentChars) {
+    store.restorePreferences({ ...prefs, recentChars: before.recentChars });
+  }
+}
+
+/**
+ * What changed between two flattenings of different sizes: the cells of
+ * the area both share that differ, and every cell with something in it
+ * outside that area.
+ */
+function diffResized(before: Grid, after: Grid): { count: number; bounds: Rect | null } {
+  let count = 0;
+  let minX = after.width;
+  let minY = after.height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < after.height; y++) {
+    for (let x = 0; x < after.width; x++) {
+      const i = y * after.width + x;
+      let differs: boolean;
+      if (x < before.width && y < before.height) {
+        const j = y * before.width + x;
+        differs =
+          before.chars[j] !== after.chars[i] ||
+          before.fg[j] !== after.fg[i] ||
+          before.bg[j] !== after.bg[i] ||
+          before.attrs[j] !== after.attrs[i];
+      } else {
+        differs = after.chars[i] !== "";
+      }
+      if (!differs) continue;
+      count++;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+  }
+  const bounds =
+    count === 0 ? null : { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+  return { count, bounds };
+}
+
+/** How many changed cells lie outside a rectangle. */
+function changedOutside(before: Grid, after: Grid, area: Rect): number {
+  let count = 0;
+  for (let y = 0; y < after.height; y++) {
+    for (let x = 0; x < after.width; x++) {
+      if (x >= area.x && y >= area.y && x < area.x + area.width && y < area.y + area.height) {
+        continue;
+      }
+      const i = y * after.width + x;
+      if (
+        before.chars[i] !== after.chars[i] ||
+        before.fg[i] !== after.fg[i] ||
+        before.bg[i] !== after.bg[i] ||
+        before.attrs[i] !== after.attrs[i]
+      ) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+/** A run's changes, the same shape whether or not the canvas changed size. */
+function summarize(before: Grid, after: Grid): { cells: number; bounds: Rect | null } {
+  const resized = before.width !== after.width || before.height !== after.height;
+  const diff = resized ? diffResized(before, after) : diffGrids(before, after);
+  return { cells: diff.count, bounds: diff.bounds };
+}
+
 /** Everything about the editor but the cells, as the `state` request gives it. */
 export function describeState(store: EditorStore): unknown {
   const state = store.getState();
@@ -156,7 +243,11 @@ export function describeState(store: EditorStore): unknown {
     colors: {
       themeId: plate.themeId,
       palette: plate.palette,
-      defaultColors: plate.defaultColors,
+      // The default colours are references like any cell's; the hex is what they draw as.
+      defaultColors: {
+        fg: { color: plate.defaultColors.fg, hex: toHexString(plate, -1, "fg") },
+        bg: { color: plate.defaultColors.bg, hex: toHexString(plate, -1, "bg") },
+      },
       swatches: plate.swatches,
       backgroundVisible: plate.backgroundVisible,
     },
@@ -292,6 +383,8 @@ export class Agent {
         return this.redo(request.steps ?? 1);
       case "checkpoint":
         return this.checkpoint(request.name ?? "checkpoint");
+      case "group":
+        return this.group(request.since, request.label);
       case "prefs":
         return this.prefs(request.action);
       case "glyphs":
@@ -410,6 +503,7 @@ export class Agent {
       label,
       allowDestructive: request.allowDestructive === true,
       args: request.args,
+      referencePixels: this.pixelsOf(store),
     });
 
     const group = store.beginGroup();
@@ -426,15 +520,16 @@ export class Agent {
       throw new AgentError("script", `The script failed, and nothing was changed.\n${text}`);
     }
     const stepped = store.endGroup(group, label);
+    keepRecents(store, prefsBefore);
 
     const prefsChanged = changedPrefs(prefsBefore, store.getState().prefs);
     if (prefsChanged.length > 0) this.keepPrefs(prefsBefore);
 
     const after = store.composited();
     const resized = before.width !== after.width || before.height !== after.height;
-    const diff = resized ? null : diffGrids(before, after);
+    const changed = summarize(before, after);
     const layersAfter = layerList(store.getState().plate);
-    if (diff?.bounds) this.highlight(diff.bounds);
+    if (changed.bounds) this.highlight(changed.bounds);
     store.setMessage(label);
 
     const notes: string[] = [];
@@ -453,6 +548,20 @@ export class Agent {
           "Pass { clip: false } to edit, or select(null), to write anywhere.",
       );
     }
+    // Art that ran out over the frame's rule or into its margin, which
+    // nothing on the canvas stops and nothing in the output would say.
+    const { plate } = store.getState();
+    if (!resized && plate.frame.enabled) {
+      const inside = insideRect(plate);
+      const over = changedOutside(before, after, inside);
+      if (over > 0) {
+        notes.push(
+          `${over} changed cell${over === 1 ? " is" : "s are"} outside the frame's inside ` +
+            `(${inside.x},${inside.y} ${inside.width}×${inside.height}). ` +
+            'If that was not meant, edit with { clip: "frame" }.',
+        );
+      }
+    }
 
     return {
       result: plain(value),
@@ -460,8 +569,8 @@ export class Agent {
       // The step Undo would take back, or null when the script changed nothing on the history.
       step: stepped ? label : null,
       changed: resized
-        ? { resized: { width: after.width, height: after.height } }
-        : { cells: diff!.count, bounds: diff!.bounds },
+        ? { ...changed, resized: { width: after.width, height: after.height } }
+        : changed,
       layers:
         JSON.stringify(layersBefore) === JSON.stringify(layersAfter)
           ? undefined
@@ -483,6 +592,7 @@ export class Agent {
       // The copy is there to be thrown away: nothing done to it is lost.
       allowDestructive: true,
       args: request.args,
+      referencePixels: this.pixelsOf(copy),
     });
     let value: unknown;
     try {
@@ -492,21 +602,22 @@ export class Agent {
       const text = error instanceof Error ? (error.stack ?? error.message) : String(error);
       throw new AgentError("script", `The script failed.\n${text}`);
     }
+    keepRecents(copy, prefsBefore);
     const after = copy.composited();
     const resized = before.width !== after.width || before.height !== after.height;
-    const diff = resized ? null : diffGrids(before, after);
+    const changed = summarize(before, after);
     const layersAfter = layerList(copy.getState().plate);
     const shown =
-      diff?.bounds && diff.bounds.height > MAX_PREVIEW_ROWS
-        ? { ...diff.bounds, height: MAX_PREVIEW_ROWS }
-        : diff?.bounds;
+      changed.bounds && changed.bounds.height > MAX_PREVIEW_ROWS
+        ? { ...changed.bounds, height: MAX_PREVIEW_ROWS }
+        : changed.bounds;
     return {
       dryRun: true,
       result: plain(value),
       logs,
       changed: resized
-        ? { resized: { width: after.width, height: after.height } }
-        : { cells: diff!.count, bounds: diff!.bounds },
+        ? { ...changed, resized: { width: after.width, height: after.height } }
+        : changed,
       layers:
         JSON.stringify(layersBefore) === JSON.stringify(layersAfter)
           ? undefined
@@ -514,8 +625,54 @@ export class Agent {
       preferencesChanged: changedPrefs(prefsBefore, copy.getState().prefs),
       // The changed part of the canvas as it would be, to read before it is real.
       view: shown ? viewGrid(after, { rect: shown }) : undefined,
-      viewTruncated: shown !== diff?.bounds ? true : undefined,
+      viewTruncated: shown !== changed.bounds ? true : undefined,
     };
+  }
+
+  /** A way for a script to decode the reference image, where the host can. */
+  private pixelsOf(store: EditorStore): (() => Promise<Pixels | null>) | undefined {
+    const { host } = this;
+    if (!host.referencePixels) return undefined;
+    return () => host.referencePixels!(store);
+  }
+
+  /**
+   * Fold every step since a checkpoint into one, as though it had been
+   * one run. Only steps automation took: a stroke the person made in the
+   * window in the meantime is theirs, and is not folded into a step named
+   * for something else.
+   */
+  private group(since: string, label: string | undefined): unknown {
+    this.refuseIfBusy();
+    const { store } = this;
+    const { history } = store.getState();
+    if (!this.checkpoints.has(since)) {
+      throw new AgentError("bad-request", `There is no checkpoint "${since}".`);
+    }
+    const mark = this.checkpoints.get(since)!;
+    const at = mark === null ? 0 : history.entries.indexOf(mark) + 1;
+    if (mark !== null && (at === 0 || at > history.position)) {
+      throw new AgentError(
+        "stale",
+        `The checkpoint "${since}" is no longer in the history: the steps before it were undone or replaced.`,
+      );
+    }
+    const taken = history.entries.slice(at, history.position);
+    if (taken.length === 0) {
+      throw new AgentError("bad-request", `Nothing has been done since the checkpoint "${since}".`);
+    }
+    const theirs = taken.filter((entry) => !entry.label.startsWith(STEP_PREFIX));
+    if (theirs.length > 0) {
+      throw new AgentError(
+        "stale",
+        `Since "${since}" the window has taken steps of its own (${theirs
+          .map((entry) => entry.label)
+          .join(", ")}), which are not automation's to fold.`,
+      );
+    }
+    const name = stepLabel(label ?? since);
+    store.endGroup({ history, mark: { position: at, limit: history.limit } }, name);
+    return { grouped: taken.length, steps: taken.map((entry) => entry.label), step: name };
   }
 
   private highlight(rect: Rect): void {

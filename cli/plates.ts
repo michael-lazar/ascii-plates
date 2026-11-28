@@ -12,15 +12,17 @@
  * answered here against the file itself, with no app at all.
  *
  * What cannot be undone is refused without `--allow-destructive`:
- * writing over a file that is already there, closing a window with
- * unsaved changes, and whatever a script does that replaces a document.
+ * writing over a file that is already there (except a picture or an
+ * export in a temporary folder), closing a window with unsaved changes,
+ * and whatever a script does that replaces a document.
  *
  * Exit codes: 0 done, 1 failed, 2 the window was busy, 3 the document
  * changed since it was read, 4 refused as destructive.
  */
 
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 import { type AgentEnvelope, type AgentTarget, agentSocketPath } from "../electron/agentSocket";
 import { Agent, type AgentHost } from "../src/agent/agent";
@@ -72,6 +74,8 @@ Changing
   undo [N] [--to CHECKPOINT]      Undo N steps, or back to a checkpoint.
   redo [N]
   checkpoint [NAME]               Mark the history, for \`undo --to\`.
+  group --since CHECKPOINT [--label TEXT]
+                                  Fold every run since a checkpoint into one undo step.
   prefs status | restore          Put preferences back as they were before a script changed them.
   show X,Y,W,H [--no-reveal]      Outline part of the canvas and scroll to it.
   save [PATH]                     Save the document, to its own file or to PATH.
@@ -234,6 +238,7 @@ const NEEDS_APP = new Set([
   "undo",
   "redo",
   "checkpoint",
+  "group",
   "changed",
   "prefs",
   "show",
@@ -360,11 +365,43 @@ function refuseOverwrite(target: string, args: Args): void {
   }
 }
 
+/** The folders the system clears by itself, where nothing is kept for long. */
+function temporaryFolders(): string[] {
+  const candidates = [os.tmpdir(), process.env.TMPDIR, "/tmp", "/private/tmp"];
+  return candidates.flatMap((folder) => {
+    if (!folder) return [];
+    try {
+      return [realpathSync(folder)];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Whether a path is somewhere temporary: a scratch picture, not anyone's work. */
+function isTemporary(target: string): boolean {
+  let folder: string;
+  try {
+    folder = realpathSync(path.dirname(target));
+  } catch {
+    return false;
+  }
+  return temporaryFolders().some(
+    (root) => folder === root || folder.startsWith(`${root}${path.sep}`),
+  );
+}
+
+/**
+ * Where a picture or an export goes. Writing over a file that is there
+ * is refused, except in a temporary folder: a render checked, changed and
+ * rendered again is the commonest thing a script does, and the file it
+ * replaces was its own.
+ */
 function outputPath(args: Args, what: string): string {
   const target = args.positional[1];
   if (!target) throw new UsageError(`${what} needs a file to write to.`);
   const resolved = path.resolve(target);
-  refuseOverwrite(resolved, args);
+  if (!isTemporary(resolved)) refuseOverwrite(resolved, args);
   return resolved;
 }
 
@@ -488,6 +525,11 @@ function plan(args: Args): Plan {
       };
     case "checkpoint":
       return { request: compact({ cmd: "checkpoint", name: first }) };
+    case "group": {
+      const since = flag(args, "since");
+      if (!since) throw new UsageError("group needs --since CHECKPOINT.");
+      return { request: compact({ cmd: "group", since, label: flag(args, "label") }) };
+    }
     case "prefs":
       if (first !== "status" && first !== "restore") {
         throw new UsageError("prefs needs status or restore.");

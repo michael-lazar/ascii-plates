@@ -9,7 +9,8 @@
  * asking.
  *
  * What is here is what only a page can do for the agent: draw the
- * canvas to a PNG, read the reference image, and ask about fonts.
+ * canvas to a PNG, read and decode the reference image, and ask about
+ * fonts.
  * Everything else is `Agent`, which the `plates` command runs without a
  * page too.
  */
@@ -233,6 +234,21 @@ const host: AgentHost = {
     const kept = await window.asciiPlates?.readReference(src).catch(() => null);
     if (!kept) return null;
     return { type: kept.type, base64: await toBase64(new Blob([kept.bytes])) };
+  },
+
+  async referencePixels(store) {
+    const src = store.getState().plate.reference?.src;
+    if (!src) return null;
+    const image = await loadReference(src);
+    if (!image) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(image, 0, 0);
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return { width: canvas.width, height: canvas.height, data };
   },
 
   async glyphs(chars, family) {
