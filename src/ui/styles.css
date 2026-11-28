@@ -334,9 +334,8 @@ body {
   align-self: stretch;
 }
 
-/* The sidebar's name, quiet beside its button. */
+/* The sidebar's name, beside its button: a name, so in the text's own black. */
 .sidebar-label {
-  color: var(--text-secondary);
   user-select: none;
 }
 

@@ -27,8 +27,9 @@ pending, so nothing here needs reading before picking something up.
   corner whether the sidebar is open or not, so a second press undoes
   the first. On its own there it was a row holding a button, so the row
   became a band the options bar's height, with no etched foot, and the
-  sidebar's name in grey beside the button, _Sidebar_. It had a colon at
-  first, as an options-bar caption does, and lost it. _Panels_ was weighed and dropped: it names
+  sidebar's name beside the button, _Sidebar_, in black. It was grey with
+  a colon at first, as an options-bar caption is; without the colon, grey
+  read as a hint, so it is a plain name in the text's colour. _Panels_ was weighed and dropped: it names
   what is in the sidebar, not what collapses, and the dock button's
   tooltips already said sidebar. A caption over the column, bold caps, a
   title-bar-style rule and a row of Fold all, Open all and Dock all were

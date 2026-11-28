@@ -139,7 +139,7 @@ the line moves.
 
 The sidebar's band carries the line across the sidebar: the same height,
 with no etched foot, and at its right end the sidebar's name in
-`--text-secondary`, _Sidebar_, with no colon, then the button that
+`--text`, _Sidebar_, with no colon, then the button that
 collapses it. It is a name, not a caption. Collapsed, the name goes and
 the button heads the strip.
 
