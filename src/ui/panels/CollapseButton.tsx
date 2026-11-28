@@ -35,6 +35,21 @@ export const HEAD_STYLE: HeadStyle = (() => {
 })();
 
 /**
+ * The band's label, naming the column: `?label=caption` (Panels:, as an
+ * options-bar caption), `caps` (PANELS, as a panel title) or `none`; and
+ * where it sits, `?align=left` or `right`, beside the button.
+ */
+type BandLabel = "caption" | "caps" | "none";
+
+const BAND_LABEL: BandLabel = (() => {
+  const asked = new URLSearchParams(window.location.search).get("label");
+  return asked === "caption" || asked === "caps" ? asked : "none";
+})();
+
+const BAND_ALIGN =
+  new URLSearchParams(window.location.search).get("align") === "right" ? "right" : "left";
+
+/**
  * The row at the top of the column. Collapsed, it is only the button,
  * heading the strip, whichever way it is drawn expanded.
  */
@@ -48,6 +63,11 @@ export function ColumnHead(): React.ReactElement | null {
     <div className={`sidebar-head head-${style}`}>
       {style === "caption" && !panelsCollapsed ? (
         <span className="column-caption">Panels</span>
+      ) : null}
+      {style === "band" && BAND_LABEL !== "none" && !panelsCollapsed ? (
+        <span className={`band-label band-label-${BAND_LABEL} band-label-${BAND_ALIGN}`}>
+          Panels
+        </span>
       ) : null}
       {style === "tools" ? (
         <>

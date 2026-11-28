@@ -398,6 +398,31 @@ body {
   padding: 0 3px;
 }
 
+/* The column named in the band, as a caption or as a panel title. */
+.band-label-left {
+  margin-right: auto;
+  padding-left: 3px;
+}
+
+.band-label-right {
+  margin-right: 2px;
+}
+
+.band-label-caption {
+  color: var(--text-secondary);
+}
+
+.band-label-caption::after {
+  content: ":";
+}
+
+.band-label-caps {
+  font-size: var(--ui-size-caps);
+  font-weight: 700;
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
+}
+
 .head-band .collapse-head {
   height: var(--control-compact);
 }
