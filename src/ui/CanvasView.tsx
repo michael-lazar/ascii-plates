@@ -661,30 +661,6 @@ export function CanvasView(): React.ReactElement {
   }, [plate.width, plate.height, fitToWindow]);
 
   /*
-   * Collapsing or expanding the panel column moves the canvas's right edge
-   * by the column's width. Half of that goes to each side, so whatever was
-   * in the middle of the view stays there. The draw has already measured
-   * the new size by now, so the old one is the width the last render left.
-   */
-  const collapsedFor = useRef(state.panelsCollapsed);
-  const widthBefore = useRef(0);
-  useEffect(() => {
-    widthBefore.current = sizeRef.current.width;
-  });
-  useLayoutEffect(() => {
-    if (collapsedFor.current === state.panelsCollapsed) return;
-    collapsedFor.current = state.panelsCollapsed;
-    const before = widthBefore.current;
-    const after = containerRef.current?.clientWidth ?? before;
-    if (before === 0 || after === before) return;
-    const viewport = store.getState().viewport;
-    store.setViewport({
-      ...viewport,
-      offsetX: viewport.offsetX + Math.round((after - before) / 2),
-    });
-  }, [state.panelsCollapsed, store]);
-
-  /*
    * An asked-for fit, which is not capped the way the opening one is, or
    * cells to scroll into view. The viewport is read from the store rather
    * than this render, so a reveal that lands in the same frame as another

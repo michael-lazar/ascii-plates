@@ -31,7 +31,7 @@ const HEAD_STYLES: readonly HeadStyle[] = ["plain", "caption", "band", "tools"];
 
 export const HEAD_STYLE: HeadStyle = (() => {
   const asked = new URLSearchParams(window.location.search).get("head");
-  return HEAD_STYLES.find((style) => style === asked) ?? "caption";
+  return HEAD_STYLES.find((style) => style === asked) ?? "band";
 })();
 
 /**
