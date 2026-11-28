@@ -43,6 +43,9 @@ works the way it does.
 - [design/splines.md](design/splines.md) -- the Spline tool. Built.
 - [design/brushes.md](design/brushes.md) -- brush presets and engines. Not
   built yet.
+- [design/agent-bridge.md](design/agent-bridge.md) -- controlling the
+  running app from a Claude Code terminal, through a local socket, a
+  `plates` command and a skill. Not built yet.
 - [design/character-lookup.md](design/character-lookup.md) -- how
   Character Lookup finds a character, its benchmark, and what was measured.
   Built.

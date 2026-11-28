@@ -12,6 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- Agent bridge: control the running app from a Claude Code terminal through a local socket, a `plates` command and a skill (see [docs/design/agent-bridge.md](docs/design/agent-bridge.md) and https://claude.ai/artifact/7wfqUtrWWjbvaYVRZcmj4U). Stage 1 is the read-only bridge.
+
 ## Parked Issues
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
