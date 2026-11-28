@@ -206,7 +206,6 @@ export function installDesktopBridge(overrides: Partial<DesktopBridge> = {}): {
     // Allow control from other programs, off, as the host starts it.
     agentBridge: async () => false,
     setAgentBridge: () => {},
-    onAgentBridge: () => () => {},
     writeRecovery: () => {},
     abandonRecovery: () => {},
     onRecover: () => () => {},

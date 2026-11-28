@@ -1145,9 +1145,6 @@ ipcMain.on(CHANNELS.setAgentBridge, (_event, on: unknown) => {
     agent: agentBridge,
   });
   listenForAgent();
-  for (const record of windows.values()) {
-    record.window.webContents.send(CHANNELS.agentBridge, agentWanted());
-  }
 });
 
 /** A request turned down, in the shape every reply has. */

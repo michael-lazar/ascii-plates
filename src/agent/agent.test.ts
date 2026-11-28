@@ -137,11 +137,11 @@ return plate.width;`,
     });
     expect(result).toMatchObject({
       result: 8,
-      step: "Claude: Rule the top",
+      step: "Automation: Rule the top",
       changed: { cells: 8, bounds: { x: 0, y: 0, width: 8, height: 1 } },
     });
-    expect(store.undoLabel).toBe("Claude: Rule the top");
-    expect(store.getState().message).toBe("Claude: Rule the top");
+    expect(store.undoLabel).toBe("Automation: Rule the top");
+    expect(store.getState().message).toBe("Automation: Rule the top");
 
     store.undo();
     expect(charAt(store, 0, 0)).toBe("");
@@ -341,7 +341,7 @@ describe("the history", () => {
     await ask(agent, { cmd: "run", code: `edit((tx, ctx, put) => put(0, 2, { ...brush }));` });
 
     const result = await ask(agent, { cmd: "undo", to: "start" });
-    expect(result).toMatchObject({ undone: 2, next: "Claude: Before" });
+    expect(result).toMatchObject({ undone: 2, next: "Automation: Before" });
     expect(charAt(store, 0, 0)).toBe("#");
     expect(charAt(store, 0, 1)).toBe("");
   });

@@ -213,8 +213,6 @@ const bridge = {
   setAgentBridge: (on: boolean) => {
     ipcRenderer.send(CHANNELS.setAgentBridge, on);
   },
-  /** The agent bridge switched on or off, from any window. Returns an unsubscribe function. */
-  onAgentBridge: (handler: (on: boolean) => void) => subscribe(CHANNELS.agentBridge, handler),
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string; asked?: boolean }) => void) =>
     subscribe(CHANNELS.openFile, handler),

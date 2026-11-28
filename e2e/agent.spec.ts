@@ -38,11 +38,7 @@ function plates(...args: string[]): Promise<Ran> {
       [PLATES, "--socket", SOCKET, ...args],
       { encoding: "utf8" },
       (error, stdout, stderr) => {
-        const code = error
-          ? typeof error.code === "number"
-            ? error.code
-            : 1
-          : 0;
+        const code = error ? (typeof error.code === "number" ? error.code : 1) : 0;
         resolve({ code, stdout, stderr });
       },
     );
@@ -80,21 +76,15 @@ test.describe("with the bridge on", () => {
   });
 
   test("lists the open document and describes it", async () => {
-    const windows =
-      await ask<{ fileName: string; front: boolean }[]>("windows");
+    const windows = await ask<{ fileName: string; front: boolean }[]>("windows");
     expect(windows).toHaveLength(1);
     expect(windows[0]).toMatchObject({ fileName: "Untitled", front: true });
 
-    const state = await ask<{
-      canvas: { width: number };
-      layers: unknown[];
-      tool: string;
-    }>("state");
+    const state = await ask<{ canvas: { width: number }; layers: unknown[]; tool: string }>(
+      "state",
+    );
     expect(state.canvas.width).toBeGreaterThan(0);
     expect(state.layers).toHaveLength(1);
-    await expect(
-      instance.window.locator(".status-cell", { hasText: "Automation" }),
-    ).toBeVisible();
   });
 
   test("runs a script as one step the window can undo", async () => {
@@ -102,47 +92,27 @@ test.describe("with the bridge on", () => {
     expect(ran.code, ran.stderr).toBe(0);
     expect(ran.stderr).toContain("Untitled");
     expect(JSON.parse(ran.stdout)).toMatchObject({
-      step: "Claude: Rule a line",
+      step: "Automation: Rule a line",
       changed: { cells: 6, bounds: { x: 2, y: 1, width: 6, height: 1 } },
     });
     await expect(instance.window.locator(".status-message").first()).toHaveText(
-      "Claude: Rule a line",
+      "Automation: Rule a line",
     );
 
-    const drawn = await plates(
-      "view",
-      "--layer",
-      "active",
-      "--rect",
-      "0,1,10,1",
-      "--no-rulers",
-    );
+    const drawn = await plates("view", "--layer", "active", "--rect", "0,1,10,1", "--no-rulers");
     expect(drawn.stdout).toBe("  ######  \n");
 
     await sendMenuCommand(instance.app, "undo");
     await expect
       .poll(
         async () =>
-          (
-            await plates(
-              "view",
-              "--layer",
-              "active",
-              "--rect",
-              "0,1,10,1",
-              "--no-rulers",
-            )
-          ).stdout,
+          (await plates("view", "--layer", "active", "--rect", "0,1,10,1", "--no-rulers")).stdout,
       )
       .toBe("          \n");
   });
 
   test("leaves nothing behind when a script fails, and says why", async () => {
-    const ran = await plates(
-      "run",
-      "-e",
-      `${RULE}\nthrow new Error("half way");`,
-    );
+    const ran = await plates("run", "-e", `${RULE}\nthrow new Error("half way");`);
     expect(ran.code).toBe(1);
     expect(ran.stderr).toContain("half way");
     expect(ran.stderr).toContain("nothing was changed");
@@ -154,13 +124,7 @@ test.describe("with the bridge on", () => {
     const before = await plates("info");
     const revision = Number(/revision (\d+)/.exec(before.stderr)?.[1]);
     await plates("run", "-e", RULE);
-    const ran = await plates(
-      "run",
-      "-e",
-      RULE,
-      "--if-revision",
-      String(revision),
-    );
+    const ran = await plates("run", "-e", RULE, "--if-revision", String(revision));
     expect(ran.code).toBe(3);
   });
 
@@ -170,11 +134,7 @@ test.describe("with the bridge on", () => {
     const marked = path.join(instance.tempDir, "marked.png");
     const shot = path.join(instance.tempDir, "window.png");
     const first = await ask<{ width: number; height: number }>("png", plain);
-    const second = await ask<{ width: number; height: number }>(
-      "png",
-      marked,
-      "--editor",
-    );
+    const second = await ask<{ width: number; height: number }>("png", marked, "--editor");
     await ask("screenshot", shot);
 
     const PNG = Buffer.from([137, 80, 78, 71]);
@@ -197,10 +157,7 @@ test.describe("with the bridge on", () => {
     expect(readFileSync(target, "utf8")).toContain('"format"');
 
     await expect
-      .poll(
-        async () =>
-          (await ask<{ filePath: string; dirty: boolean }[]>("windows"))[0],
-      )
+      .poll(async () => (await ask<{ filePath: string; dirty: boolean }[]>("windows"))[0])
       .toMatchObject({ filePath: target, dirty: false });
 
     // By its path, it is the window that answers, not the file.
@@ -212,12 +169,8 @@ test.describe("with the bridge on", () => {
 
   test("will not close a window with unsaved changes unless told it may", async () => {
     await plates("new");
-    await expect
-      .poll(async () => (await ask<unknown[]>("windows")).length)
-      .toBe(2);
-    await expect
-      .poll(async () => (await plates("run", "-e", RULE)).code)
-      .toBe(0);
+    await expect.poll(async () => (await ask<unknown[]>("windows")).length).toBe(2);
+    await expect.poll(async () => (await plates("run", "-e", RULE)).code).toBe(0);
 
     const refused = await plates("close");
     expect(refused.code).toBe(4);
@@ -225,39 +178,28 @@ test.describe("with the bridge on", () => {
     expect(await ask<unknown[]>("windows")).toHaveLength(2);
 
     expect((await plates("close", "--allow-destructive")).code).toBe(0);
-    await expect
-      .poll(async () => (await ask<unknown[]>("windows")).length)
-      .toBe(1);
+    await expect.poll(async () => (await ask<unknown[]>("windows")).length).toBe(1);
   });
 
   test("chooses a menu command and presses a key", async () => {
-    const commands =
-      await ask<{ command: string; label: string }[]>("commands");
+    const commands = await ask<{ command: string; label: string }[]>("commands");
     expect(commands.map((entry) => entry.command)).toContain("newLayer");
 
     await ask("command", "newLayer");
     await expect
-      .poll(
-        async () => (await ask<{ layers: unknown[] }>("state")).layers.length,
-      )
+      .poll(async () => (await ask<{ layers: unknown[] }>("state")).layers.length)
       .toBe(2);
     expect((await plates("command", "noSuchCommand")).code).toBe(1);
 
     // Under the Text tool a bare key is typed where the cursor is.
     await ask("key", "q");
     await expect
-      .poll(
-        async () =>
-          (await plates("view", "--rect", "0,0,1,1", "--no-rulers")).stdout,
-      )
+      .poll(async () => (await plates("view", "--rect", "0,0,1,1", "--no-rulers")).stdout)
       .toBe("q\n");
     // And a key with a modifier is the shortcut it is everywhere else.
     await ask("key", "Accel+Z");
     await expect
-      .poll(
-        async () =>
-          (await plates("view", "--rect", "0,0,1,1", "--no-rulers")).stdout,
-      )
+      .poll(async () => (await plates("view", "--rect", "0,0,1,1", "--no-rulers")).stdout)
       .toBe(" \n");
   });
 
@@ -279,17 +221,10 @@ test.describe("with the bridge off", () => {
 
     await sendMenuCommand(instance.app, "settings");
     await instance.window.getByRole("tab", { name: "General" }).click();
-    await instance.window
-      .getByLabel("Allow control from other programs")
-      .check();
-    await instance.window
-      .getByRole("button", { name: "OK", exact: true })
-      .click();
+    await instance.window.getByLabel("Allow control from other programs").check();
+    await instance.window.getByRole("button", { name: "OK", exact: true }).click();
 
     await expect.poll(async () => (await plates("windows")).code).toBe(0);
-    await expect(
-      instance.window.locator(".status-cell", { hasText: "Automation" }),
-    ).toBeVisible();
   });
 
   test("answers for a file with no app to ask", async () => {
@@ -301,15 +236,7 @@ test.describe("with the bridge off", () => {
     await expect.poll(() => existsSync(saved)).toBe(true);
     const original = readFileSync(saved, "utf8");
 
-    const ran = await plates(
-      "--file",
-      saved,
-      "run",
-      "-e",
-      RULE,
-      "--label",
-      "Rule",
-    );
+    const ran = await plates("--file", saved, "run", "-e", RULE, "--label", "Rule");
     expect(ran.code, ran.stderr).toBe(0);
     expect(ran.stderr).toContain(`${saved}.bak`);
     expect(readFileSync(`${saved}.bak`, "utf8")).toBe(original);
@@ -328,8 +255,6 @@ test.describe("with the bridge off", () => {
     expect((await plates("--file", saved, "undo")).code).toBe(1);
 
     writeFileSync(saved, "not a document");
-    expect((await plates("--file", saved, "state")).stderr).toContain(
-      "damaged",
-    );
+    expect((await plates("--file", saved, "state")).stderr).toContain("damaged");
   });
 });

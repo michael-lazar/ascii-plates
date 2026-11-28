@@ -7,7 +7,7 @@
  * its proxy icon and its modified dot.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { serializePlateInSteps } from "@/core/format";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
@@ -55,26 +55,6 @@ export function hostAgentBridge(): Promise<boolean> | null {
 
 export function setHostAgentBridge(on: boolean): void {
   bridge()?.setAgentBridge(on);
-}
-
-/**
- * Whether the agent bridge is listening, kept up to date: it is switched
- * in one window's Settings and every window's status bar says so.
- */
-export function useAgentBridge(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void hostAgentBridge()?.then((listening) => {
-      if (live) setOn(listening);
-    });
-    const unsubscribe = bridge()?.onAgentBridge(setOn);
-    return () => {
-      live = false;
-      unsubscribe?.();
-    };
-  }, []);
-  return on;
 }
 
 /** Keep the host window in step with the open document. */

@@ -68,10 +68,10 @@ export interface AgentHost {
   keptPrefs?(): Preferences | null;
 }
 
-/** The step a run is recorded as: its label, said to be Claude's. */
+/** The step a run is recorded as: its label, said to come from automation. */
 export function stepLabel(label: string | undefined): string {
   const text = label?.trim();
-  return `Claude: ${text ? text : "Run script"}`;
+  return `Automation: ${text ? text : "Run script"}`;
 }
 
 /** How long the outline around a change stays up. */
@@ -604,7 +604,7 @@ export class Agent {
     const restored = changedPrefs(this.store.getState().prefs, backup);
     this.store.restorePreferences(backup);
     this.keepPrefs(null);
-    this.store.setMessage("Claude: Restored preferences");
+    this.store.setMessage("Automation: Restored preferences");
     return { restored };
   }
 

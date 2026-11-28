@@ -7,7 +7,7 @@ import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
 import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { PASTE_HINT, TOOLS } from "@/state/types";
-import { installDesktopBridge, renderUI } from "@/test/utils";
+import { renderUI } from "@/test/utils";
 import { StatusBar } from "@/ui/StatusBar";
 
 /** A pointer event over one cell, as the interaction layer wants it. */
@@ -376,28 +376,5 @@ describe("StatusBar", () => {
     store.setMessage("Saved plate.plate");
     expect(screen.getByText("Saved plate.plate")).toBeInTheDocument();
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
-  });
-
-  it("says so while other programs may control the app, and follows the switch", async () => {
-    let tell: (on: boolean) => void = () => {};
-    installDesktopBridge({
-      agentBridge: async () => true,
-      onAgentBridge: (handler) => {
-        tell = handler;
-        return () => {};
-      },
-    });
-    renderUI(<StatusBar />);
-
-    expect(await screen.findByText("Automation")).toBeInTheDocument();
-    act(() => {
-      tell(false);
-    });
-    expect(screen.queryByText("Automation")).not.toBeInTheDocument();
-  });
-
-  it("says nothing of automation in the browser", () => {
-    renderUI(<StatusBar />);
-    expect(screen.queryByText("Automation")).not.toBeInTheDocument();
   });
 });
