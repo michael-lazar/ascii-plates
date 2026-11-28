@@ -7,12 +7,11 @@
  * fixed order `PANEL_IDS` gives.
  *
  * Collapsed, the sidebar is a strip of the docked panels' names, turned on
- * their side. A name opens its panel beside the strip, over the canvas,
- * until the name is pressed again, Escape is pressed, or anything outside
- * the panel is -- a press on the canvas shuts it and draws as well.
+ * their side. A name floats its panel, beside the strip and level with
+ * the name, as the panel's own float button would; docking it puts the
+ * name back.
  */
 
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -40,33 +39,18 @@ const PANEL_TITLE: Record<PanelId, string> = {
   frame: "Frame",
 };
 
-/** What a press can land on without shutting the panel open from the strip. */
-const KEEPS_STRIP_PANEL = '.panel-flyout, .strip-tab, [role="menu"], [role="listbox"], .modal';
+/** The width a floating panel takes, which is the one it lays out in. */
+function panelWidth(): number {
+  return (
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--panel-width"),
+    ) || 0
+  );
+}
 
 export function Sidebar(): React.ReactElement {
-  const { docking, prefs, sidebarCollapsed, stripPanel } = useEditor();
+  const { docking, prefs, sidebarCollapsed } = useEditor();
   const store = useStore();
-
-  useEffect(() => {
-    if (stripPanel === null) return;
-    const press = (event: PointerEvent) => {
-      if (event.target instanceof Element && event.target.closest(KEEPS_STRIP_PANEL)) return;
-      store.setStripPanel(null);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      store.setStripPanel(null);
-      document.querySelector<HTMLElement>(`[data-strip="${stripPanel.id}"]`)?.focus();
-    };
-    document.addEventListener("pointerdown", press, true);
-    window.addEventListener("keydown", key, true);
-    return () => {
-      document.removeEventListener("pointerdown", press, true);
-      window.removeEventListener("keydown", key, true);
-    };
-  }, [stripPanel, store]);
 
   const docked = PANEL_IDS.filter((id) => !prefs.panels[id].floating);
 
@@ -77,33 +61,24 @@ export function Sidebar(): React.ReactElement {
     >
       <SidebarHead />
       {sidebarCollapsed
-        ? docked.map((id) => {
-            const open = stripPanel?.id === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                className="strip-tab"
-                data-strip={id}
-                aria-expanded={open}
-                onClick={(event) => {
-                  if (open) {
-                    store.setStripPanel(null);
-                    return;
-                  }
-                  const tab = event.currentTarget.getBoundingClientRect();
-                  const strip = event.currentTarget.parentElement?.getBoundingClientRect();
-                  store.setStripPanel({
-                    id,
-                    top: tab.top,
-                    right: document.documentElement.clientWidth - (strip?.left ?? tab.left) + 2,
-                  });
-                }}
-              >
-                {PANEL_TITLE[id]}
-              </button>
-            );
-          })
+        ? docked.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="strip-tab"
+              data-strip={id}
+              title="Pull out of the sidebar"
+              onClick={(event) => {
+                // Beside the strip, level with the name, which is on screen
+                // already, so the title bar is too.
+                const tab = event.currentTarget.getBoundingClientRect();
+                const strip = event.currentTarget.parentElement?.getBoundingClientRect() ?? tab;
+                store.movePanel(id, Math.max(0, strip.left - panelWidth() - 2), tab.top);
+              }}
+            >
+              {PANEL_TITLE[id]}
+            </button>
+          ))
         : null}
       {PANEL_IDS.map((id) => {
         const Component = PANEL_COMPONENT[id];

@@ -160,7 +160,6 @@ import {
   type Point,
   type Preferences,
   type PreviewCorner,
-  type StripPanel,
   TOOLS,
   type ToolId,
   typesText,
@@ -251,7 +250,6 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     prefs,
     docking: null,
     sidebarCollapsed: false,
-    stripPanel: null,
     message: "",
   };
 }
@@ -2325,20 +2323,12 @@ export class EditorStore {
     panels[id] = { ...panels[id], floating: true, x: Math.round(x), y: Math.round(y) };
     // A panel being moved is one being handled, so it comes to the front.
     this.updatePrefs({ panels: restack(panels, id) });
-    // Dragged out of the strip, it is floating now rather than open there.
-    if (this.state.stripPanel?.id === id) this.set({ stripPanel: null });
   }
 
   /** Draw the sidebar as a strip of its panels' names, or as the sidebar again. */
   setSidebarCollapsed(sidebarCollapsed: boolean): void {
     if (sidebarCollapsed === this.state.sidebarCollapsed) return;
-    this.set({ sidebarCollapsed, stripPanel: null });
-  }
-
-  /** Open a docked panel beside the strip, or shut the one that is open. */
-  setStripPanel(stripPanel: StripPanel | null): void {
-    if (stripPanel === null && this.state.stripPanel === null) return;
-    this.set({ stripPanel });
+    this.set({ sidebarCollapsed });
   }
 
   /**

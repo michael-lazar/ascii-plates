@@ -10,9 +10,11 @@ pending, so nothing here needs reading before picking something up.
   pixels at every window size, a fifth of a 13-inch laptop's window. The
   double chevron at its top right collapses it to a strip of the docked
   panels' names, turned on their side to read down, as on a right-hand
-  edge; a name opens its panel beside the strip, over the canvas, until
-  the name, Escape or a press anywhere else closes it, and the press on
-  the canvas draws as well. Icons were the first proposal, as Photoshop,
+  edge. A name floats its panel beside the strip, level with the name,
+  as its float button would, and docking it puts the name back. The
+  first build opened the panel over the canvas until a press elsewhere
+  shut it, while it stayed docked; that was a third state between docked
+  and floating, and a panel worth opening is one worth floating. Icons were the first proposal, as Photoshop,
   VS Code and JetBrains' new UI draw their strips, and rotated names were
   chosen over them: there are only five, and a name needs no learning.
   The worked-through design, with screenshots of each round, is _Collapsible
@@ -24,8 +26,8 @@ pending, so nothing here needs reading before picking something up.
   corner whether the sidebar is open or not, so a second press undoes
   the first. On its own there it was a row holding a button, so the row
   became a band the options bar's height, with no etched foot, and the
-  sidebar's name in it as the options bar writes a caption: _Sidebar:_ in
-  grey, beside the control. _Panels_ was weighed and dropped: it names
+  sidebar's name in grey beside the button, _Sidebar_. It had a colon at
+  first, as an options-bar caption does, and lost it. _Panels_ was weighed and dropped: it names
   what is in the sidebar, not what collapses, and the dock button's
   tooltips already said sidebar. A caption over the column, bold caps, a
   title-bar-style rule and a row of Fold all, Open all and Dock all were

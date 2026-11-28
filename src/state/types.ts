@@ -502,17 +502,6 @@ export interface PanelPlacement {
 export type PanelLayout = Record<PanelId, PanelPlacement>;
 
 /**
- * A panel opened from the collapsed sidebar: its top, level with its name
- * in the strip, and how far its right edge is from the window's, which
- * puts it against the strip. Both in viewport pixels.
- */
-export interface StripPanel {
-  id: PanelId;
-  top: number;
-  right: number;
-}
-
-/**
  * A panel being dragged over the sidebar, which it would go back into if
  * it were let go now, in its own place.
  */
@@ -765,9 +754,6 @@ export interface EditorState {
    * persisted, and only its own button changes it.
    */
   sidebarCollapsed: boolean;
-
-  /** The docked panel opened from the strip, if one is, and where. */
-  stripPanel: StripPanel | null;
 
   /** Transient line of text for the status bar. */
   message: string;

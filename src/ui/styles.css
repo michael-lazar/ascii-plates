@@ -306,27 +306,10 @@ body {
   padding: 9px 0 7px 0;
 }
 
-/* Open: latched, with the checked face, as a tool button that stays down. */
-.strip-tab[aria-expanded="true"] {
-  border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
-  padding: 9px 0 7px 0;
-  background:
-    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
-}
-
-/*
- * A panel opened from the strip floats over the canvas against it, so it
- * takes a floating panel's frame and shadow, and is placed from the right.
- */
-.panel-flyout {
-  left: auto;
-}
-
 /*
  * The band at the top of the sidebar: the options bar's height, across the
  * sidebar's full width, with no etched foot. The name and the button sit
- * at its right end, a caption and its control.
+ * at its right end.
  */
 .sidebar-head {
   flex: none;
@@ -344,14 +327,10 @@ body {
   align-self: stretch;
 }
 
-/* Written as the options bar writes a caption. */
+/* The sidebar's name, quiet beside its button. */
 .sidebar-label {
   color: var(--text-secondary);
   user-select: none;
-}
-
-.sidebar-label::after {
-  content: ":";
 }
 
 .sidebar-collapse {

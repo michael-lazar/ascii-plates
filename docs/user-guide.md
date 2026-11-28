@@ -556,15 +556,11 @@ window, starts with every panel docked.
 **The sidebar collapses** to a strip of its panels' names, turned on
 their side, with the double chevron at its top right, beside _Sidebar_.
 The canvas gets the room; the drawing stays where it was. Click a name
-and that panel opens beside the strip, over the canvas, until you click
-the name again, press Escape, or press anywhere else — a press on the
-canvas closes it and draws as well. Drag its title, or press its float
-button, to float it instead. Floating panels are left where they are,
-and a panel dropped on the strip docks there as a name. The chevron, now
-pointing the other way, expands the sidebar again. Every launch, and
-every new window, starts with it expanded. Characters is the panel
-reached for most, so it is worth floating near the work before
-collapsing the rest.
+and that panel floats beside the strip, level with its name, as if you
+had pressed its float button; dock it, by its button or by dropping it
+on the strip, and its name comes back. Floating panels are left where
+they are. The chevron, now pointing the other way, expands the sidebar
+again. Every launch, and every new window, starts with it expanded.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >

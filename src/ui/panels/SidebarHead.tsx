@@ -4,10 +4,9 @@
  *
  * The band is the options bar's height, so the button sits on the same
  * line as the tool's settings and the panels start level with the ruler.
- * The name is written as the options bar writes a caption, grey with a
- * colon, beside the control it names. It goes while the sidebar is
- * collapsed: the strip is too narrow for it, and the names in the strip
- * say what it is. The button stays in the window's top-right corner
+ * The name is grey, beside the button, with no colon. It goes while the
+ * sidebar is collapsed: the strip is too narrow for it, and the names in
+ * the strip say what it is. The button stays in the window's top-right corner
  * either way, so a second press undoes the first without the pointer
  * moving.
  */
