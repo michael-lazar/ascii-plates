@@ -416,6 +416,10 @@ body {
   content: ":";
 }
 
+.band-label-hint {
+  color: var(--text-secondary);
+}
+
 .band-label-caps {
   font-size: var(--ui-size-caps);
   font-weight: 700;

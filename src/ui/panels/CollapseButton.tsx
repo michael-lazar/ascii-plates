@@ -35,16 +35,22 @@ export const HEAD_STYLE: HeadStyle = (() => {
 })();
 
 /**
- * The band's label, naming the column: `?label=caption` (Panels:, as an
- * options-bar caption), `caps` (PANELS, as a panel title) or `none`; and
- * where it sits, `?align=left` or `right`, beside the button.
+ * The band's label, naming the column: `?label=caption` (grey with a
+ * colon, as an options-bar caption), `hint` (grey, no colon), `plain`
+ * (black, no colon), `caps` (as a panel title) or `none`; its words,
+ * `?text=Sidebar` or `Panels`; and where it sits, `?align=left` or
+ * `right`, beside the button.
  */
-type BandLabel = "caption" | "caps" | "none";
+type BandLabel = "caption" | "hint" | "plain" | "caps" | "none";
+
+const BAND_LABELS: readonly BandLabel[] = ["caption", "hint", "plain", "caps"];
 
 const BAND_LABEL: BandLabel = (() => {
   const asked = new URLSearchParams(window.location.search).get("label");
-  return asked === "caption" || asked === "caps" ? asked : "none";
+  return BAND_LABELS.find((label) => label === asked) ?? "none";
 })();
+
+const BAND_TEXT = new URLSearchParams(window.location.search).get("text") ?? "Panels";
 
 const BAND_ALIGN =
   new URLSearchParams(window.location.search).get("align") === "right" ? "right" : "left";
@@ -66,7 +72,7 @@ export function ColumnHead(): React.ReactElement | null {
       ) : null}
       {style === "band" && BAND_LABEL !== "none" && !panelsCollapsed ? (
         <span className={`band-label band-label-${BAND_LABEL} band-label-${BAND_ALIGN}`}>
-          Panels
+          {BAND_TEXT}
         </span>
       ) : null}
       {style === "tools" ? (
