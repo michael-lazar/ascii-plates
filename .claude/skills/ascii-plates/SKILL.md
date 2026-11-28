@@ -152,6 +152,9 @@ shows what moved.
 - *Preferences* (saved themes, hotkey sets, settings, panels) are not on
   Undo. You may change them, and the bridge keeps a copy first. Tell the
   person what you changed, and that `plates prefs restore` puts it back.
+- *The reference image* is not on Undo either: setting, moving or
+  removing it cannot be taken back, and nothing refuses it. Ask before
+  you replace or remove one.
 - *What cannot be brought back* is refused with exit code 4: replacing
   the document (`store.openPlate`, `store.newDocument`), closing a window
   with unsaved changes, writing over a file that exists. Stop and ask

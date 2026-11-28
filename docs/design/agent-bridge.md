@@ -1,12 +1,40 @@
 # Agent bridge — design and proposal
 
-**Status: not built.** This is a plan for controlling the running app
-from a Claude Code terminal, written after comparing four ways to do it.
-The comparison, with diagrams, is at
-https://claude.ai/artifact/7wfqUtrWWjbvaYVRZcmj4U. Section 9 is the order
-I would build it in, and section 10 is the questions still open. The
-scripts below are sketches: names that exist in the code today are used
-as they are, and the rest is what the bridge would add.
+**Status: built.** This was the proposal, written after comparing four
+ways to control the running app from a Claude Code terminal. The
+comparison, with diagrams, is at
+https://claude.ai/artifact/7wfqUtrWWjbvaYVRZcmj4U. The three questions in
+section 10 were answered as suggested: one undo step a run, `plates`
+fails when the app is not running, and the agent functions were built
+in the order use asked for them. Kept as the record of why the code
+looks the way it does. How to work on it is in
+[development.md](../development.md), and what Claude is told is in
+`.claude/skills/ascii-plates/SKILL.md`.
+
+What was built differently from what is below:
+
+- **The page is asked, and has no channel of its own.** The main process
+  runs one line of script in the window, a call to
+  `window.__asciiPlatesAgent.request`. The preload bridge gained only the
+  Settings switch.
+- **A script's names are live.** `plate` is the plate after the script's
+  own last change, which a script handed its names once could not have.
+- **A script that throws changes nothing.** Its steps are undone and
+  dropped, and preferences it changed are put back.
+- **`--file` keeps a `.bak`.** There is no Undo for a file on disk, so a
+  run that rewrites one leaves the file as it was beside it.
+- **Character search is by name only.** Searching by shape needs a
+  sketch, which a terminal has no way to give.
+- **`changed` compares against reads, not a log.** The canvas is kept at
+  each revision the agent read, and `changed --since` compares with that.
+- **The reply to a run says what it did**: how many cells changed and
+  where, which layers came and went, which preferences changed, and
+  whether a selection clipped it.
+- **Windows is not tested.** The named pipe is written and has not been
+  run.
+
+The scripts below are sketches from before the code existed. The real
+ones are the recipes beside the skill.
 
 The ask:
 

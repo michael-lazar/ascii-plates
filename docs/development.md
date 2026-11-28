@@ -13,6 +13,9 @@ src/ui/       React components
 src/workers/  background work: Character Lookup's index
 electron/     desktop main and preload processes
 scripts/      the generators for the Unicode catalogue and width tables
+src/agent/    the agent bridge: what a document answers, DOM-free
+cli/          the `plates` command
+.claude/skills/ascii-plates/   what Claude is told, and recipes to run
 ```
 
 `src/core` has no dependency on React or on the DOM, and neither does the
@@ -34,6 +37,50 @@ can keep the component's state, reloaded where it cannot. An edit under
 `electron/` rebuilds the main and preload processes and restarts the app,
 since those cannot be swapped under it. Quitting the app stops the server.
 Only one copy of the app runs at a time, so quit any other first.
+
+## The agent bridge
+
+The bridge lets Claude Code read and change the open documents. Why it
+is built the way it is is in
+[design/agent-bridge.md](design/agent-bridge.md).
+
+```sh
+npm run build:cli        # build the plates command into dist-cli/
+npm link                 # optional: put `plates` on the PATH
+ln -s "$PWD/.claude/skills/ascii-plates" ~/.claude/skills/ascii-plates
+                         # optional: the skill, from a terminal opened anywhere
+```
+
+Then turn on Settings ▸ General ▸ Allow control from Claude Code in the
+app, and `plates windows` should list what is open. `electron:dev` does
+not rebuild the command, so run `build:cli` again after changing
+`cli/` or `src/agent/`.
+
+A request travels in three hops:
+
+- **`cli/plates.ts`** turns a command line into one JSON request and
+  sends it to the socket in the app's data folder (`agent.sock`, or the
+  path in `ASCII_PLATES_SOCKET`). With `--file` and no window holding
+  that file, it answers the request itself against the file.
+- **`electron/main.ts`**, under "agent bridge", picks the window and
+  answers what is about windows: `windows`, `open`, `close`, `command`,
+  `key`, `screenshot`. The rest it hands to the window's page.
+- **`src/agent/agent.ts`** answers against that window's store. What
+  only a page can do, the PNGs and the font questions, is in
+  `src/ui/agentHost.ts`.
+
+A script runs with the names made in `src/agent/script.ts`. Add a name
+there and it must be declared in
+`.claude/skills/ascii-plates/recipes/globals.d.ts` too, which is what
+lets `npm run typecheck` check the recipes: a store method renamed under
+one fails there. A new store method that replaces the document, or loses
+anything else Undo cannot bring back, goes in `DESTRUCTIVE` in
+`script.ts`.
+
+The socket is the whole of the exposure: whatever can open it can change
+every open document. It is readable by its owner only, exists only while
+the setting is on, and `ASCII_PLATES_AGENT=1` turns it on for a test run
+without touching the setting.
 
 ## Cached data
 
@@ -70,7 +117,8 @@ Tests come in three layers:
   fills in the browser APIs jsdom lacks, including a recording 2D context so
   a test can assert on what was drawn.
 - **End-to-end** (`e2e/*.spec.ts`) — Playwright driving the packaged desktop
-  app: draw, save to disk, reopen, export, close. `e2e/app.ts` handles the
+  app: draw, save to disk, reopen, export, close. `e2e/agent.spec.ts`
+  runs the real `plates` command against it. `e2e/app.ts` handles the
   things that make Electron awkward to automate — the blocking native alert,
   the single-instance lock, and the user profile. The app runs with its
   window hidden so a run does not take over the screen; set

@@ -6,6 +6,45 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Claude Code can drive the app.** With _Allow control from Claude
+  Code_ on in Settings, the app listens on a socket in its data folder,
+  and the `plates` command sends it one request a run: read the state,
+  read the canvas as ruled text or as a picture, or run a script against
+  the window's own store. A skill in `.claude/skills/ascii-plates` tells
+  Claude how. The design, and the three other ways in that were weighed
+  against it, is [design/agent-bridge.md](design/agent-bridge.md).
+
+  A script was chosen over a list of typed commands because the store
+  already has some 190 methods that the menus and keys call, and a
+  script reaches all of them through one handler. What it costs is that
+  recipes name store methods, so they are typechecked with the code.
+
+  Every run is one undo step named for the instruction, _Claude: Dither
+  bottom half_, however many things the script did. The history has a
+  new kind of entry for that, a group, since sixteen palette slots set
+  one at a time were sixteen undos. A script that throws is undone and
+  dropped, so nothing half done is left.
+
+  What Undo cannot bring back is handled in two ways. Preferences are
+  copied before a script changes them and `plates prefs restore` puts
+  them back. Replacing the document, closing a window with unsaved
+  changes and writing over a file are refused without
+  `--allow-destructive`, which the skill tells Claude to use only after
+  asking.
+
+  Things built for a reader with no eyes and no pointer: `view` numbers
+  every row and column, since counting along a row is what a model gets
+  wrong; `png --editor` draws the splines, the selection, the reference
+  image and numbered margins, all of which the export leaves out; a run
+  can paint on a layer without making it the active one; a dry run says
+  what would change; and what a run changed is outlined on the canvas
+  for a moment, since no pointer was there to show where.
+
+  The page has no new channel to the host. The main process runs one
+  line of script in the window to ask it, so the preload bridge gained
+  the Settings switch and nothing else. With `--file`, `plates` answers
+  for a document that is not open, from the file itself, and keeps a
+  `.bak` beside it, as there is no Undo there.
 - **A click on the zoom fits.** The zoom readout in the status bar was
   a double-click for Fit to Window, which nothing about it suggested. It
   is now a button, as the canvas size is: one click fits, and it is drawn

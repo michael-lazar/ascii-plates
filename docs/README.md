@@ -45,7 +45,7 @@ works the way it does.
   built yet.
 - [design/agent-bridge.md](design/agent-bridge.md) -- controlling the
   running app from a Claude Code terminal, through a local socket, a
-  `plates` command and a skill. Not built yet.
+  `plates` command and a skill. Built.
 - [design/character-lookup.md](design/character-lookup.md) -- how
   Character Lookup finds a character, its benchmark, and what was measured.
   Built.
