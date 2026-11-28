@@ -449,6 +449,16 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showMask).toBe(true);
     });
 
+    it("collapses the sidebar on the full stop, and expands it again", () => {
+      const { store } = setup();
+
+      expect(press(".", { ctrlKey: true })).toBe(false);
+      expect(store.getState().sidebarCollapsed).toBe(true);
+
+      press(".", { metaKey: true });
+      expect(store.getState().sidebarCollapsed).toBe(false);
+    });
+
     it("opens and shuts the preview on Shift+P", () => {
       const { store } = setup();
 

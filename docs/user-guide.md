@@ -543,25 +543,30 @@ one pixel.
 press the button beside the chevron, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker
 most of all, being the tallest thing in the sidebar. Clicking the title
-still folds a docked panel; only a press that travels picks it up. A loose
+still folds a docked panel; only a press that travels picks it up. The
+button floats it beside the sidebar, level with where it was. A floating
 panel does not fold, so it has no chevron: the one control is the button
-that puts it back.
+that docks it.
 
-Dropping a panel anywhere on the sidebar puts it back in its own place,
-as the button does; the sidebar is outlined while a panel is held over
-it. The sidebar's order is fixed: to arrange panels, float them. Where
-every panel is lasts until the app quits: each launch, and each new
-window, starts with every panel docked.
+Each panel has a slot in the sidebar, and a floating panel leaves its
+slot behind: a sunken bar with the panel's name, where the panel was.
+Press it and the panel docks. Dropping a panel anywhere on the sidebar
+docks it in its own slot too; the sidebar is outlined while a panel is
+held over it. The sidebar's order is fixed: to arrange panels, float
+them. Where every panel is lasts until the app quits: each launch, and
+each new window, starts with every panel docked.
 
-**The sidebar collapses** to a strip of its panels' names, turned on
-their side, with _Collapse_ at its top right.
-The canvas gets the room; the drawing stays where it was. Click a name
-and that panel floats beside the strip, level with its name, as if you
-had pressed its float button, and the name stays pressed in while the
-panel is out. Click it again, or dock the panel by its button or by
-dropping it on the strip, and it docks. Panels already floating are left
-where they are, their names pressed in. The chevron, now pointing the other way, expands the sidebar
-again. Every launch, and every new window, starts with it expanded.
+**The sidebar collapses** to its slots, the panels' names turned on
+their side. The _Sidebar_ switch at the right end of the options bar
+does it, as do View > _Sidebar_ and `Ctrl`/`Cmd+.`; the switch is down
+while the sidebar is expanded. The canvas gets the room; the drawing
+stays where it was. Click a slot and that panel floats beside the
+sidebar, level with the slot, or drag the slot to carry the panel out
+under the pointer. The slot stays sunken while the panel is out. Press
+it again, or dock the panel by its button or by dropping it on the
+sidebar, and it docks. Panels already floating are left where they are,
+their slots sunken. The arrow keys move between slots. Every launch, and
+every new window, starts with the sidebar collapsed.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >

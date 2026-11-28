@@ -254,7 +254,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     monospaceFamily: monospace,
     prefs,
     docking: null,
-    sidebarCollapsed: false,
+    sidebarCollapsed: true,
     highlight: null,
     message: "",
   };
@@ -2430,6 +2430,10 @@ export class EditorStore {
   setSidebarCollapsed(sidebarCollapsed: boolean): void {
     if (sidebarCollapsed === this.state.sidebarCollapsed) return;
     this.set({ sidebarCollapsed });
+  }
+
+  toggleSidebar(): void {
+    this.set({ sidebarCollapsed: !this.state.sidebarCollapsed });
   }
 
   /**

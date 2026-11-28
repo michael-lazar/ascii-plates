@@ -73,6 +73,7 @@ import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
+import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 
 /**
@@ -836,13 +837,13 @@ export function ToolOptions(): React.ReactElement {
   ).filter(([, zone]) => zone.length > 0);
 
   return (
-    <section className="tool-options" aria-label="Tool options">
+    <div className="tool-options">
       {/*
-       * The bar takes the tool and canvas columns, and the line runs
-       * across both, so the commands end over the canvas's right edge --
-       * wherever that is.
+       * The bar runs the window's width. The tool's line has all of it
+       * but the far end, and is clipped there when the window is too
+       * narrow for it.
        */}
-      <div className="tool-options-line">
+      <section className="tool-options-line" aria-label="Tool options">
         {/*
          * The tool, named. The status bar says what to do with it, which is
          * a longer thing and a different one; this is the label on the
@@ -877,7 +878,16 @@ export function ToolOptions(): React.ReactElement {
             <span className="tool-options-zone">{zone}</span>
           </Fragment>
         ))}
+      </section>
+      {/*
+       * The far end is the window's, not the tool's: the switch for the
+       * sidebar it stands over, ruled off as a zone is, and there
+       * whatever tool is in hand.
+       */}
+      <div className="tool-options-end">
+        <Separator />
+        <SidebarSwitch />
       </div>
-    </section>
+    </div>
   );
 }

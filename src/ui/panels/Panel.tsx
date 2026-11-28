@@ -1,5 +1,6 @@
 /**
- * A titled box, docked in the sidebar or loose over the canvas.
+ * A titled box, docked in the sidebar or floating over the canvas, and
+ * its slot in the sidebar.
  *
  * The same component draws both. Floating is a portal into the body
  * rather than a second component, so the panel's contents keep their place
@@ -7,12 +8,19 @@
  * layer list's selection and every other piece of state inside one is
  * owned above this and never sees the move.
  *
- * Docked, the title bar is both the collapse toggle and the grip. A press
+ * Docked, the title bar is both the fold toggle and the grip. A press
  * that goes nowhere is a click and folds the panel; a press that travels
  * picks it up. The two cannot be told apart at the moment of pressing,
  * which is the same bargain the Type tool's own press makes on the canvas.
- * Loose, there is nothing to fold -- a panel out over the canvas is one
+ * Floating, there is nothing to fold -- a panel out over the canvas is one
  * being used -- so the title is only a grip and the chevron goes.
+ *
+ * The slot is the panel's place in the sidebar, and it is always drawn.
+ * With the sidebar expanded and the panel docked, the panel is its own
+ * slot. Otherwise the slot is a button with the panel's name on it:
+ * raised while the panel is in it, which is only so in the collapsed
+ * sidebar, and sunken while the panel is out. A raised one floats its
+ * panel, by a click or by a drag as a title does; a sunken one docks it.
  */
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -27,6 +35,9 @@ export const DOCK_TARGET_ATTR = "data-dock-target";
 /** Names the panel a box belongs to, which is how a drop finds its place. */
 export const PANEL_ATTR = "data-panel";
 
+/** Names the panel a slot is the place of. */
+export const SLOT_ATTR = "data-slot";
+
 /**
  * How far a press has to travel before it is a drag rather than a click.
  * Three pixels is past the wobble of a deliberate click and well short of
@@ -40,8 +51,15 @@ const TITLE_HEIGHT = 19;
 /** Floating panels sit above the chrome and below the modal, which is 50. */
 const FLOAT_Z = 40;
 
-/** The lift a panel takes when the float button, rather than a drag, frees it. */
-const POP_OFFSET = 10;
+/** The gap between the sidebar and a panel floated beside it. */
+const SIDE_GAP = 2;
+
+/**
+ * Where a panel is held when it is dragged out by its slot in the
+ * collapsed sidebar: on its title bar, a little way along. It is hidden
+ * until then, so there is no place on it that the press landed.
+ */
+const SLOT_GRAB = { x: 40, y: 9 };
 
 function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
@@ -62,18 +80,30 @@ function onScreen(x: number, y: number, width: number): { x: number; y: number }
   };
 }
 
+/** The width a floating panel takes, which is the one it lays out in. */
+function panelWidth(): number {
+  return (
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--panel-width"),
+    ) || 0
+  );
+}
+
+/** The sidebar's box. Measured live, because it changes width when it collapses. */
+function sidebarBox(): DOMRect | null {
+  return document.querySelector(`[${DOCK_TARGET_ATTR}]`)?.getBoundingClientRect() ?? null;
+}
+
 /**
  * The sidebar's box when the point is over it, which is where a drop would
- * put the panel back, or null when it is not.
+ * dock the panel, or null when it is not.
  *
  * The order is fixed, so anywhere on the sidebar will do: the panel goes
- * back to its own place. Measured live, because the sidebar changes width
- * when it collapses.
+ * back to its own slot.
  */
 function sidebarAt(x: number, y: number): Omit<DockTarget, "id"> | null {
-  const sidebar = document.querySelector(`[${DOCK_TARGET_ATTR}]`);
-  if (!sidebar) return null;
-  const box = sidebar.getBoundingClientRect();
+  const box = sidebarBox();
+  if (!box) return null;
   if (x < box.left || x > box.right || y < box.top || y > box.bottom) return null;
   return { top: box.top, left: box.left, width: box.width, height: box.height };
 }
@@ -86,7 +116,7 @@ interface PanelProps {
   defaultOpen?: boolean;
 }
 
-/** A titled, collapsible box that can be pulled out of the sidebar. */
+/** A titled box that folds, and floats out of its slot in the sidebar. */
 export function Panel({ id, title, children, defaultOpen = true }: PanelProps): React.ReactElement {
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
@@ -95,8 +125,8 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
   const { prefs, sidebarCollapsed } = useEditor();
   const placement = prefs.panels[id];
   const { floating } = placement;
-  // Collapsed, a docked panel is tucked away behind its name in the strip.
-  // It stays mounted, so nothing inside it starts over.
+  // Collapsed, a docked panel is tucked away behind its slot. It stays
+  // mounted, so nothing inside it starts over.
   const tucked = !floating && sidebarCollapsed;
 
   const boxRef = useRef<HTMLElement | null>(null);
@@ -105,11 +135,11 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
   const measure = useCallback(() => boxRef.current?.getBoundingClientRect() ?? null, []);
 
   /**
-   * Set a panel loose at a point.
+   * Float the panel at a point.
    *
-   * Opening it is part of floating rather than a side effect: a loose
-   * panel does not fold, so one pulled out while shut would be a title
-   * bar and nothing else, with no control left to open it.
+   * Opening it is part of floating rather than a side effect: a floating
+   * panel does not fold, so one floated while shut would be a title bar
+   * and nothing else, with no control left to open it.
    */
   const float = useCallback(
     (x: number, y: number) => {
@@ -119,23 +149,26 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     [id, store],
   );
 
-  // Floated from its name in the collapsed strip, which is not this
-  // component's own doing, a shut panel opens all the same.
+  // Floated by the store, which is not this component's own doing, a
+  // shut panel opens all the same.
   useEffect(() => {
     if (floating) setOpen(true);
   }, [floating]);
 
   const beginDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
-    const box = measure();
-    if (!box) return;
-
     const startX = event.clientX;
     const startY = event.clientY;
     // Where in the panel the grab landed, so it tracks under the pointer
     // instead of jumping its corner to it.
-    const grabX = startX - box.left;
-    const grabY = startY - box.top;
+    let grab = SLOT_GRAB;
+    let width = panelWidth();
+    if (!tucked) {
+      const box = measure();
+      if (!box) return;
+      grab = { x: startX - box.left, y: startY - box.top };
+      width = box.width;
+    }
     let travelled = false;
 
     const move = (moved: PointerEvent) => {
@@ -145,7 +178,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
         }
         travelled = true;
       }
-      const at = onScreen(moved.clientX - grabX, moved.clientY - grabY, box.width);
+      const at = onScreen(moved.clientX - grab.x, moved.clientY - grab.y, width);
       float(at.x, at.y);
       const spot = sidebarAt(moved.clientX, moved.clientY);
       store.setDocking(spot === null ? null : { id, ...spot });
@@ -156,7 +189,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       document.removeEventListener("pointerup", end);
       document.removeEventListener("pointercancel", end);
       if (!travelled) return;
-      // Let go over the column and it goes back into it, in its own place
+      // Let go over the sidebar and it goes back into it, in its own slot
       // -- including the short drag that never really left, which is what
       // someone who changed their mind a pixel in meant.
       const target = store.getState().docking;
@@ -169,14 +202,17 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     document.addEventListener("pointercancel", end);
   };
 
-  /** The float button's own move: out and up a little from where it sits. */
-  const pop = () => {
-    const box = measure();
-    const at = onScreen(
-      (box?.left ?? 0) - POP_OFFSET,
-      (box?.top ?? 0) - POP_OFFSET,
-      box?.width ?? 0,
-    );
+  /**
+   * The float button's move, and a click on the slot's: out beside the
+   * sidebar, level with where the panel or its slot was. One place for
+   * both, clear of the sidebar and of the switch above it. The button
+   * once lifted the panel ten pixels up and left, which left it over the
+   * sidebar it had just come out of.
+   */
+  const floatBeside = (from: DOMRect) => {
+    const width = panelWidth();
+    const edge = sidebarBox()?.left ?? from.left;
+    const at = onScreen(edge - width - SIDE_GAP, from.top, width);
     float(at.x, at.y);
   };
 
@@ -247,11 +283,15 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
         <button
           type="button"
           className="panel-dock"
-          aria-label={floating ? `Dock ${title}` : `Float ${title}`}
-          title={floating ? "Put back in the sidebar" : "Pull out of the sidebar"}
+          aria-label={`${floating ? "Dock" : "Float"} the ${title} panel`}
+          title={`${floating ? "Dock" : "Float"} the ${title} panel`}
           onClick={() => {
-            if (floating) store.dockPanel(id);
-            else pop();
+            if (floating) {
+              store.dockPanel(id);
+              return;
+            }
+            const from = measure();
+            if (from) floatBeside(from);
           }}
         >
           {floating ? DOCK_ICON : FLOAT_ICON}
@@ -265,5 +305,31 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     </section>
   );
 
-  return floating ? createPortal(box, document.body) : box;
+  // Named for its panel and pressed while the panel is out, so its name
+  // is the same whichever way a press would take the panel.
+  const slot =
+    floating || sidebarCollapsed ? (
+      <button
+        type="button"
+        className="panel-slot"
+        {...{ [SLOT_ATTR]: id }}
+        aria-pressed={floating}
+        title={`${floating ? "Dock" : "Float"} the ${title} panel`}
+        onPointerDown={floating ? undefined : beginDrag}
+        onClick={(event) => {
+          if (floating) store.dockPanel(id);
+          else floatBeside(event.currentTarget.getBoundingClientRect());
+        }}
+      >
+        <span>{title}</span>
+        {sidebarCollapsed ? null : DOCK_ICON}
+      </button>
+    ) : null;
+
+  return (
+    <>
+      {slot}
+      {floating ? createPortal(box, document.body) : box}
+    </>
+  );
 }

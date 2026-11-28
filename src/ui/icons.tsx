@@ -870,6 +870,35 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
 };
 
 /**
+ * The sidebar, for the switch ending the options bar: the window, wider
+ * than it is tall, with the column at its right in the chrome's grey.
+ *
+ * One drawing for both states, since the switch's bevel says which it is
+ * in. It replaced two pairs of chevrons, one pair pushing the sidebar out
+ * and one pulling it back, which were an action each and drew nothing of
+ * the sidebar. Against the attributes' box, which is also split upright:
+ * that one is tall and half black, and this is wide with a grey quarter.
+ */
+export const SIDEBAR_ICON = pixelIcon([
+  "................",
+  "................",
+  ".KKKKKKKKKKKKKK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KWWWWWWWWKGGGK.",
+  ".KKKKKKKKKKKKKK.",
+  "................",
+  "................",
+]);
+
+/**
  * The three paste modes as stacked sheets, the block in front large.
  *
  * The white sheet is what is already on the canvas and the teal one is
@@ -1173,20 +1202,6 @@ export const DOCK_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M13.4 3.4h3.2v13.2h-3.2z" />
     <path d="M3.4 10h7M7.2 6.6 10.6 10l-3.4 3.4" />
-  </Icon>
-);
-
-/** Collapse the sidebar: two chevrons pushing it out at the right. */
-export const COLLAPSE_SIDEBAR_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M4.4 4.6 9.8 10l-5.4 5.4M10.2 4.6 15.6 10l-5.4 5.4" />
-  </Icon>
-);
-
-/** Expand it again: the same chevrons, pulling it back in. */
-export const EXPAND_SIDEBAR_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M15.6 4.6 10.2 10l5.4 5.4M9.8 4.6 4.4 10l5.4 5.4" />
   </Icon>
 );
 

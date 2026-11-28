@@ -16,7 +16,7 @@
  * because it sets the cell drawn in as well as the results. Color leaves it
  * out, since every character with colors of its own is two cells wide.
  *
- * It floats over the canvas like a loose panel and is moved by its title.
+ * It floats over the canvas like a floating panel and is moved by its title.
  * Opening it is what asks for the index it searches (see lookupIndex):
  * read back in a moment when it was kept, built otherwise, which takes
  * seconds the first time. The line at the foot says how far along that is,

@@ -46,6 +46,8 @@ export interface MenuState {
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
+  /** The sidebar at its full width, rather than collapsed to its slots. */
+  showSidebar: boolean;
   backgroundVisible: boolean;
   /** The active layer's eye, and its mask's switch when it has a mask. */
   layerVisible: boolean;
@@ -98,6 +100,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showReference: true,
   showPreview: false,
   showLookup: false,
+  showSidebar: false,
   backgroundVisible: true,
   layerVisible: true,
   layerHasMask: false,
@@ -366,6 +369,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       checkbox("Splines", state.showSplines, "toggleSplines"),
       checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
       checkbox("Grayscale", state.grayscale, "toggleGrayscale"),
+      separator,
+      // The options bar's own switch, which is at the far end of it.
+      checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       separator,
       // How the Text tool's cursor looks. Under View because it changes
       // only what is seen, never the plate.

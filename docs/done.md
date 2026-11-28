@@ -45,6 +45,31 @@ pending, so nothing here needs reading before picking something up.
   the Settings switch and nothing else. With `--file`, `plates` answers
   for a document that is not open, from the file itself, and keeps a
   `.bak` beside it, as there is no Undo there.
+- **Every panel has a slot, and the sidebar's switch is on the options
+  bar.** The sidebar had grown by additions: a band of its own at the
+  options bar's height, a push button on it that said _Collapse_ at one
+  width and was two chevrons at the other, names on the collapsed strip
+  that were a different control from the panels they stood for, and a
+  floating panel that left no trace in the expanded sidebar. Now the
+  options bar runs the window's width and ends with a latching _Sidebar_
+  switch, the same size in the same place at both widths, and the band
+  is gone. The sidebar is five slots in a fixed order: a docked panel is
+  its own slot, and otherwise the slot is a button with the panel's
+  name, raised while the panel is behind it and sunken while it floats.
+  A click or a drag on a raised slot floats the panel; a press on a
+  sunken one docks it. The float button now puts the panel beside the
+  sidebar, where a slot does, in place of ten pixels up and left. The
+  words are down to one pair for each move: collapse and expand, float
+  and dock, fold and open. View > _Sidebar_ and `Ctrl`/`Cmd+.` flip the
+  switch (`Cmd+B` is Bold and `Cmd+\` is Layer Mask), and the arrow
+  keys go between slots. Each slot is still its own tab stop, since each
+  panel draws its own. The rules are in
+  [style/chrome.md](style/chrome.md); the proposal is _Sidebar Slots_
+  (https://claude.ai/artifact/HHJrF2hTADfV6sk7wu8uvk).
+- **A window opens with the sidebar collapsed.** Every launch, and every
+  new window, now starts with the strip of names in place of the 289
+  pixel sidebar, so the canvas has the room until a panel is asked for.
+  It is still never saved: expanding it lasts as long as the window.
 - **A click on the zoom fits.** The zoom readout in the status bar was
   a double-click for Fit to Window, which nothing about it suggested. It
   is now a button, as the canvas size is: one click fits, and it is drawn

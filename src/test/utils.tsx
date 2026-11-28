@@ -20,10 +20,15 @@ import type { MenuState } from "../../electron/menu";
 
 export { store };
 
-/** Put the shared store back to a just-launched state before every test. */
+/**
+ * Put the shared store back to a just-launched state before every test,
+ * but for the sidebar: a launch starts with it collapsed, and nearly every
+ * test here is of a panel docked in it, so it is expanded.
+ */
 beforeEach(() => {
   window.localStorage.clear();
   store.reset();
+  store.setSidebarCollapsed(false);
 });
 
 afterEach(() => {

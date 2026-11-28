@@ -322,6 +322,14 @@ describe("commandMap", () => {
       run("toggleGrayscale");
       expect(store.getState().prefs.grayscale).toBe(true);
     });
+
+    it("collapses the sidebar and expands it again", () => {
+      run("toggleSidebar");
+      expect(store.getState().sidebarCollapsed).toBe(true);
+
+      run("toggleSidebar");
+      expect(store.getState().sidebarCollapsed).toBe(false);
+    });
   });
 
   it("forwards the help command", () => {
@@ -379,6 +387,18 @@ describe("useMenuState", () => {
       showGrid: true,
       pasteMode: "over",
     });
+  });
+
+  it("ticks Sidebar while the sidebar is expanded", () => {
+    const host = installDesktopBridge();
+    renderHook(() => useMenuState(store));
+    expect(host.menuStates.at(-1)).toMatchObject({ showSidebar: true });
+
+    act(() => {
+      store.toggleSidebar();
+    });
+
+    expect(host.menuStates.at(-1)).toMatchObject({ showSidebar: false });
   });
 
   it("says nothing to the host for a change the menu does not show", () => {

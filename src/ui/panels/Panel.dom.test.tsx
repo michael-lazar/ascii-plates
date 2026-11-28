@@ -1,7 +1,7 @@
 /**
  * Floating and docking, exercised through the sidebar rather than through
- * a lone panel: where a panel lands when it is put back is a fact about
- * the column, and the column is also the thing dropped on.
+ * a lone panel: where a panel lands when it is docked is a fact about the
+ * sidebar, and the sidebar is also the thing dropped on.
  */
 
 import { fireEvent, screen, within } from "@testing-library/react";
@@ -16,7 +16,7 @@ function panel(id: PanelId): HTMLElement {
   return document.querySelector(`[data-panel="${id}"]`) as HTMLElement;
 }
 
-/** Its title bar, which is the collapse toggle docked and the grip always. */
+/** Its title bar, which is the fold toggle docked and the grip always. */
 function grip(id: PanelId): HTMLElement {
   return panel(id).querySelector(".panel-grip") as HTMLElement;
 }
@@ -35,6 +35,16 @@ function column(): string[] {
   return [...sidebar().querySelectorAll("[data-panel]")].map(
     (section) => section.getAttribute("data-panel") ?? "",
   );
+}
+
+/** The button standing in a panel's place in the sidebar, when there is one. */
+function slot(id: PanelId): HTMLElement {
+  return document.querySelector(`[data-slot="${id}"]`) as HTMLElement;
+}
+
+/** The names on the slots drawn as buttons, top to bottom. */
+function slots(): string[] {
+  return [...sidebar().querySelectorAll(".panel-slot")].map((button) => button.textContent ?? "");
 }
 
 /** jsdom lays nothing out, so anything that has to be somewhere says where. */
@@ -89,25 +99,62 @@ describe("Panel", () => {
   it("lifts a panel out of the column with its float button", async () => {
     const { user } = renderUI(<Sidebar />);
 
-    await user.click(screen.getByRole("button", { name: "Float Characters" }));
+    await user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
 
     expect(panel("characters")).toHaveClass("panel-floating");
     expect(column()).toEqual(["colors", "layers", "document", "frame"]);
   });
 
-  it("puts a panel back in its own place in the column", async () => {
+  it("floats a panel beside the sidebar, level with where it was", async () => {
+    const { user } = renderUI(<Sidebar />);
+    document.documentElement.style.setProperty("--panel-width", "268px");
+    layOutColumn();
+
+    await user.click(screen.getByRole("button", { name: "Float the Layers panel" }));
+
+    // Its right edge two pixels short of the sidebar's left, at 700.
+    expect(store.getState().prefs.panels.layers).toMatchObject({ x: 430, y: 200 });
+    document.documentElement.style.removeProperty("--panel-width");
+  });
+
+  it("docks a panel in its own place in the column", async () => {
     const { user } = renderUI(<Sidebar />);
 
-    await user.click(screen.getByRole("button", { name: "Float Characters" }));
-    await user.click(screen.getByRole("button", { name: "Dock Characters" }));
+    await user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
+    await user.click(
+      within(panel("characters")).getByRole("button", { name: "Dock the Characters panel" }),
+    );
 
     expect(panel("characters")).not.toHaveClass("panel-floating");
     expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 
-  it("keeps what is inside a panel working once it is loose", async () => {
+  it("draws no slot for a panel that is in its place", () => {
+    renderUI(<Sidebar />);
+
+    expect(slots()).toEqual([]);
+  });
+
+  it("leaves a sunken slot where a floating panel belongs, which docks it", async () => {
     const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Float Colors" }));
+    await user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
+
+    // Between Colors and Layers, where the panel was.
+    expect(slots()).toEqual(["Characters"]);
+    expect(slot("characters").previousElementSibling).toBe(panel("colors"));
+    expect(slot("characters").nextElementSibling).toBe(panel("layers"));
+    expect(slot("characters")).toHaveAttribute("aria-pressed", "true");
+    expect(slot("characters")).toHaveAttribute("title", "Dock the Characters panel");
+
+    await user.click(slot("characters"));
+
+    expect(slots()).toEqual([]);
+    expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
+  });
+
+  it("keeps what is inside a panel working once it is floating", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
 
     await user.click(within(panel("colors")).getByRole("button", { name: "Red" }));
 
@@ -132,24 +179,24 @@ describe("Panel", () => {
     expect(grip("colors")).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("offers no fold on a loose panel, and opens one that was shut", async () => {
+  it("offers no fold on a floating panel, and opens one that was shut", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(grip("colors"));
     expect(panel("colors").querySelector(".panel-body")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Float Colors" }));
+    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
 
     // The grip is a grip and nothing else, so what it held has to be shown.
     expect(grip("colors").tagName).toBe("DIV");
     expect(panel("colors").querySelector(".panel-body")).not.toBeNull();
   });
 
-  it("leaves a panel open once it has been out and put back", async () => {
+  it("leaves a panel open once it has been out and docked again", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(grip("colors"));
 
-    await user.click(screen.getByRole("button", { name: "Float Colors" }));
-    await user.click(screen.getByRole("button", { name: "Dock Colors" }));
+    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
+    await user.click(slot("colors"));
 
     expect(grip("colors")).toHaveAttribute("aria-expanded", "true");
   });
@@ -166,7 +213,7 @@ describe("Panel", () => {
     expect(panel("layers")).not.toHaveClass("panel-floating");
   });
 
-  it("leaves a panel loose when it is dropped away from the column", () => {
+  it("leaves a panel floating when it is dropped away from the column", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("layers", 100, 100);
@@ -176,7 +223,7 @@ describe("Panel", () => {
     expect(panel("layers")).toHaveClass("panel-floating");
   });
 
-  it("puts a dropped panel back in its own place, wherever it is let go", () => {
+  it("docks a dropped panel in its own place, wherever it is let go", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
@@ -232,8 +279,8 @@ describe("Panel", () => {
 
   it("brings the panel last pressed to the front", async () => {
     const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Float Colors" }));
-    await user.click(screen.getByRole("button", { name: "Float Document" }));
+    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
+    await user.click(screen.getByRole("button", { name: "Float the Document panel" }));
     expect(Number(panel("document").style.zIndex)).toBeGreaterThan(
       Number(panel("colors").style.zIndex),
     );
@@ -270,95 +317,100 @@ describe("Panel", () => {
 });
 
 describe("Collapsed sidebar", () => {
-  /** The names in the strip, top to bottom. */
-  function strip(): string[] {
-    return [...document.querySelectorAll(".strip-tab")].map((tab) => tab.textContent ?? "");
-  }
+  it("collapses to a slot for every panel, and expands to the panels", () => {
+    const { store: acting } = renderUI(<Sidebar />);
 
-  function name(id: PanelId): HTMLElement {
-    return document.querySelector(`[data-strip="${id}"]`) as HTMLElement;
-  }
+    acting.setSidebarCollapsed(true);
 
-  it("collapses to the panels' names, and the button to its chevrons", async () => {
-    const { user } = renderUI(<Sidebar />);
-    expect(screen.getByText("Collapse")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
-
-    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(sidebar()).toHaveClass("sidebar-collapsed");
+    expect(slots()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
     expect(panel("colors")).not.toBeVisible();
-    expect(screen.queryByText("Collapse")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Expand the sidebar" }));
-    expect(strip()).toEqual([]);
+    acting.setSidebarCollapsed(false);
+    expect(slots()).toEqual([]);
     expect(panel("colors")).toBeVisible();
   });
 
-  it("shows a floating panel's name pressed, and leaves the panel where it was", async () => {
-    const { user, store: acting } = renderUI(<Sidebar />);
+  it("shows a floating panel's slot sunken, and leaves the panel where it was", () => {
+    const { store: acting } = renderUI(<Sidebar />);
     acting.movePanel("layers", 100, 100);
 
-    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+    acting.setSidebarCollapsed(true);
 
-    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
-    expect(name("layers")).toHaveAttribute("aria-pressed", "true");
-    expect(name("colors")).toHaveAttribute("aria-pressed", "false");
-    expect(name("layers")).toHaveAttribute("title", "Dock the Layers panel");
-    expect(name("colors")).toHaveAttribute("title", "Float the Colors panel");
+    expect(slots()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(slot("layers")).toHaveAttribute("aria-pressed", "true");
+    expect(slot("colors")).toHaveAttribute("aria-pressed", "false");
+    expect(slot("layers")).toHaveAttribute("title", "Dock the Layers panel");
+    expect(slot("colors")).toHaveAttribute("title", "Float the Colors panel");
     expect(panel("layers")).toHaveClass("panel-floating");
     expect(panel("layers")).toBeVisible();
   });
 
-  it("floats a panel from its name, beside the strip, and keeps the name down", async () => {
-    const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+  it("floats a panel from its slot, beside the sidebar, and sinks the slot", async () => {
+    const { user, store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
     stubRect(sidebar(), { left: 960, top: 0, width: 28, height: 600 });
-    stubRect(name("characters"), { left: 963, top: 120, width: 22, height: 80 });
+    stubRect(slot("characters"), { left: 963, top: 120, width: 22, height: 80 });
 
-    await user.click(name("characters"));
+    await user.click(slot("characters"));
 
     expect(panel("characters")).toHaveClass("panel-floating");
     expect(panel("characters")).toBeVisible();
-    expect(name("characters")).toHaveAttribute("aria-pressed", "true");
-    // Against the strip, level with the name it came from.
+    expect(slot("characters")).toHaveAttribute("aria-pressed", "true");
+    // Against the sidebar, level with the slot it came from.
     const { x, y } = store.getState().prefs.panels.characters;
     expect(y).toBe(120);
     expect(x).toBeLessThan(960);
   });
 
-  it("floats a folded panel open", async () => {
-    const { user } = renderUI(<Sidebar />);
-    await user.click(grip("colors"));
-    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+  it("drags a panel out by its slot, held by its title bar", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
+    stubRect(sidebar(), { left: 960, top: 0, width: 28, height: 600 });
 
-    await user.click(name("colors"));
+    dragFrom(slot("document"), [970, 300], [500, 200]);
+
+    expect(panel("document")).toHaveClass("panel-floating");
+    expect(slot("document")).toHaveAttribute("aria-pressed", "true");
+    // The pointer a little way along the title, not at the panel's corner.
+    expect(store.getState().prefs.panels.document).toMatchObject({ x: 460, y: 191 });
+  });
+
+  it("floats a folded panel open", async () => {
+    const { user, store: acting } = renderUI(<Sidebar />);
+    await user.click(grip("colors"));
+    acting.setSidebarCollapsed(true);
+
+    await user.click(slot("colors"));
 
     expect(within(panel("colors")).getByText("Swap")).toBeInTheDocument();
   });
 
-  it("docks the panel when its pressed name is pressed again", async () => {
-    const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
-    await user.click(name("document"));
+  it("docks the panel when its sunken slot is pressed", async () => {
+    const { user, store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
+    await user.click(slot("document"));
 
-    await user.click(name("document"));
+    await user.click(slot("document"));
 
-    expect(name("document")).toHaveAttribute("aria-pressed", "false");
+    expect(slot("document")).toHaveAttribute("aria-pressed", "false");
     expect(panel("document")).not.toBeVisible();
   });
 
-  it("lets the name up when the panel is docked from its own button", async () => {
-    const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
-    await user.click(name("document"));
+  it("raises the slot when the panel is docked from its own button", async () => {
+    const { user, store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
+    await user.click(slot("document"));
 
-    await user.click(screen.getByRole("button", { name: "Dock Document" }));
+    await user.click(
+      within(panel("document")).getByRole("button", { name: "Dock the Document panel" }),
+    );
 
-    expect(name("document")).toHaveAttribute("aria-pressed", "false");
+    expect(slot("document")).toHaveAttribute("aria-pressed", "false");
     expect(panel("document")).not.toBeVisible();
   });
 
-  it("docks a panel dropped on the strip back among the names", () => {
+  it("docks a panel dropped on the collapsed sidebar back behind its slot", () => {
     const { store: acting } = renderUI(<Sidebar />);
     acting.setSidebarCollapsed(true);
     acting.movePanel("layers", 100, 100);
@@ -366,16 +418,30 @@ describe("Collapsed sidebar", () => {
 
     dragFrom(grip("layers"), [110, 110], [970, 300]);
 
-    expect(name("layers")).toHaveAttribute("aria-pressed", "false");
+    expect(slot("layers")).toHaveAttribute("aria-pressed", "false");
     expect(panel("layers")).not.toBeVisible();
   });
 
-  it("is never saved, so every launch starts expanded", () => {
-    const { store: acting } = renderUI(<Sidebar />);
+  it("moves between the slots on the arrow keys", async () => {
+    const { user, store: acting } = renderUI(<Sidebar />);
     acting.setSidebarCollapsed(true);
+    slot("colors").focus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(slot("characters")).toHaveFocus();
+
+    await user.keyboard("{End}");
+    expect(slot("frame")).toHaveFocus();
+
+    await user.keyboard("{ArrowLeft}{Home}");
+    expect(slot("colors")).toHaveFocus();
+  });
+
+  it("is never saved, so every launch starts collapsed", () => {
+    renderUI(<Sidebar />);
 
     expect(reloaded()).not.toHaveProperty("sidebarCollapsed");
     store.reset();
-    expect(store.getState().sidebarCollapsed).toBe(false);
+    expect(store.getState().sidebarCollapsed).toBe(true);
   });
 });
