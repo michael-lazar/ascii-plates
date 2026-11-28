@@ -751,7 +751,8 @@ export interface EditorState {
   /**
    * The sidebar drawn as a strip of its panels' names instead. Starts
    * collapsed every launch and in every new window, so it is never
-   * persisted, and only its own button changes it.
+   * persisted. The options bar's Sidebar switch changes it, and View >
+   * Sidebar and its key.
    */
   sidebarCollapsed: boolean;
 

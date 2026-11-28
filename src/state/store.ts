@@ -2432,6 +2432,10 @@ export class EditorStore {
     this.set({ sidebarCollapsed });
   }
 
+  toggleSidebar(): void {
+    this.set({ sidebarCollapsed: !this.state.sidebarCollapsed });
+  }
+
   /**
    * Put a panel back in the sidebar, in its own place in the column. The
    * dock button does this, and so does a drop anywhere on the column: the

@@ -143,7 +143,7 @@ export async function launchApp(
   // A window opens with the sidebar collapsed, and the tests are of the
   // panels docked in it. The click is dispatched bare, with no press
   // before it: a press would let go of whatever the footer says at launch.
-  await window.getByRole("button", { name: "Expand the sidebar" }).dispatchEvent("click");
+  await window.getByRole("button", { name: "Sidebar", exact: true }).dispatchEvent("click");
 
   // Captured now: once the app is closed, `app.process()` throws.
   const child = app.process();

@@ -292,6 +292,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.togglePreview();
             return;
+          case ".":
+            event.preventDefault();
+            store.toggleSidebar();
+            return;
           // Layer order, on the brackets every paint program uses for it.
           case "]":
           case "[": {

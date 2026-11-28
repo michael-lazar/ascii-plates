@@ -456,6 +456,19 @@ describe("MenuBar", () => {
     expect(store.getState().prefs.showMask).toBe(true);
   });
 
+  it("ticks Sidebar while the sidebar is expanded, and collapses it", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "View" }));
+    expect(item("Sidebar")).toHaveAttribute("aria-checked", "true");
+
+    await user.click(item("Sidebar"));
+    expect(store.getState().sidebarCollapsed).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "View" }));
+    expect(item("Sidebar")).toHaveAttribute("aria-checked", "false");
+  });
+
   it("ends Help with About", async () => {
     const { user, actions } = setup();
 

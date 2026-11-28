@@ -58,7 +58,7 @@
   --drop-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
   /* The chrome's own scrollbar, below, and the gutter reserved for it. */
   --scrollbar: 16px;
-  /* What a panel lays out in, whether it is in the sidebar or loose. */
+  /* What a panel lays out in, whether it is docked or floating. */
   --panel-width: 268px;
   /*
    * The drag mark, across and down: a dark core between two light edges,
@@ -247,7 +247,7 @@ body {
   flex: 1 1 auto;
   display: grid;
   grid-template:
-    "options options sidebar" auto
+    "options options options" auto
     "tools canvas sidebar" minmax(0, 1fr)
     / auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -264,7 +264,7 @@ body {
  * something missing.
  *
  * The width is derived from what a panel lays out in rather than the other
- * way about, because a panel pulled out of the column has to be that same
+ * way about, because a panel floated out of the column has to be that same
  * width or everything inside it -- the character grid's column count most
  * of all -- would relay itself on the way out. So: the panel, the gutter
  * the scrollbar is reserved in, this box's own padding, and the rule.
@@ -284,80 +284,65 @@ body {
 }
 
 /*
- * Collapsed, the sidebar is as wide as the names standing in for its
- * panels. It does not scroll: five names fit any window worth drawing in.
+ * Collapsed, the sidebar is as wide as a slot. It does not scroll: five
+ * names fit any window worth drawing in.
  */
 .sidebar-collapsed {
   width: auto;
-  align-items: center;
   overflow-y: hidden;
 }
 
-/* A docked panel's name, on its side, reading down as on a right-hand edge. */
-.strip-tab {
+/*
+ * A panel's slot, where the panel itself is not standing in it: a button
+ * with the panel's name, in the title bar's own type, since it is that
+ * title. Raised, the panel is in it; sunken, with the checked face, the
+ * panel is out and a press docks it. The bevel means what it means
+ * everywhere: a well is a place that holds something.
+ *
+ * In the expanded sidebar only a panel that is out has one, the height of
+ * a folded panel, with the dock mark at its end.
+ */
+.panel-slot {
   flex: none;
-  writing-mode: vertical-rl;
-  width: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 23px;
   min-height: 0;
-  padding: 8px 0;
+  padding: 0 4px 0 6px;
+  font-weight: 700;
+  font-size: var(--ui-size-caps);
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
 }
 
-.strip-tab:active:not(:disabled),
-.strip-tab[aria-pressed="true"] {
-  padding: 9px 0 7px 0;
+.panel-slot:active:not(:disabled),
+.panel-slot[aria-pressed="true"] {
+  padding: 1px 3px 0 7px;
 }
 
-/* Its panel is out: latched, with the checked face, as a switch that is on. */
-.strip-tab[aria-pressed="true"] {
+.panel-slot[aria-pressed="true"] {
   background:
     repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
-/*
- * The band at the top of the sidebar: the options bar's height, across the
- * sidebar's full width, with no etched foot. The name and the button sit
- * at its right end.
- */
-.sidebar-head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  height: 25px;
-  margin: -2px -2px 0;
-  padding: 0 3px;
+.panel-slot svg {
+  display: block;
 }
 
-.sidebar-collapsed .sidebar-head {
+/* Collapsed, the name is on its side, reading down as on a right-hand edge. */
+.sidebar-collapsed .panel-slot {
   justify-content: center;
-  align-self: stretch;
-}
-
-.sidebar-collapse {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  writing-mode: vertical-rl;
   width: 22px;
-  height: var(--control-compact);
-  min-height: 0;
-  padding: 0;
+  height: auto;
+  padding: 8px 0;
 }
 
-.sidebar-collapse:active:not(:disabled) {
-  padding: 1px 0 0 1px;
-}
-
-/* Expanded, the button says what it does before its chevrons. */
-.sidebar-collapse[aria-expanded="true"] {
-  width: auto;
-  gap: 4px;
-  padding: 0 4px 0 6px;
-  font-size: var(--ui-size-small);
-}
-
-.sidebar-collapse[aria-expanded="true"]:active:not(:disabled) {
-  padding: 1px 3px 0 7px;
+.sidebar-collapsed .panel-slot:active:not(:disabled),
+.sidebar-collapsed .panel-slot[aria-pressed="true"] {
+  padding: 9px 0 7px 0;
 }
 
 .toolbar {
@@ -418,16 +403,16 @@ body {
  */
 
 /*
- * The bar spans the tools and the canvas, and borrows their columns as a
- * subgrid, so its line of controls ends over the canvas's right edge
- * whatever width the tool column comes to. The panel column runs up past
- * it to the top of the window rather than sitting under a stretch of bar
- * with nothing on it.
+ * The bar runs the window's width, as the menu, hotkey and status bars
+ * do, and the two columns stand under it. It stopped at the sidebar for a
+ * while, so that the panels ran to the top of the window and not under a
+ * stretch of bar with nothing on it. Then the sidebar needed somewhere
+ * for its collapse button and took the same 25 pixels back as a band of
+ * its own. The stretch now has the switch at its end.
  */
 .tool-options {
   grid-area: options;
-  display: grid;
-  grid-template-columns: subgrid;
+  display: flex;
   height: 25px;
   border-bottom: 1px solid var(--chrome-light);
   box-shadow: inset 0 -1px 0 var(--chrome-shadow);
@@ -524,16 +509,26 @@ body {
 }
 
 /*
- * The line of controls, across the tool column and the canvas. When the
- * window is too narrow for it, the bar clips it at the panel column.
+ * The tool's line of controls. When the window is too narrow for it, it
+ * is clipped where the bar's end begins, which keeps its place.
  */
 .tool-options-line {
-  grid-column: 1 / -1;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
   padding: 1px 4px;
+  overflow: hidden;
+}
+
+/* The bar's far end: the sidebar's switch, after a rule. */
+.tool-options-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px 1px 0;
 }
 
 /*
@@ -600,7 +595,8 @@ body {
 }
 
 .tool-options-toggle[aria-pressed="true"],
-.tool-options-toggle:active:not(:disabled) {
+.tool-options-toggle:active:not(:disabled),
+.tool-options-toggle[data-key-pressed]:not(:disabled) {
   padding: 1px 6px 0 5px;
 }
 
@@ -1254,7 +1250,7 @@ legend {
   white-space: nowrap;
 }
 
-/* A loose panel is dragged by its title, so it says so under the pointer. */
+/* A floating panel is dragged by its title, so it says so under the pointer. */
 .panel-floating .panel-grip {
   cursor: move;
 }
@@ -1331,7 +1327,7 @@ legend {
 
 /* --- floating panels ---------------------------------------------------
  *
- * A panel pulled out of the sidebar, set loose over the canvas. It keeps
+ * A panel floated out of the sidebar, over the canvas. It keeps
  * the width it had in the column, so nothing inside has to lay itself out
  * a second way, and takes a hard offset shadow -- the era's whole
  * vocabulary for "this one is above the rest".
@@ -1355,7 +1351,7 @@ legend {
 }
 
 /*
- * A window's title bar, raised: a loose panel's and the preview's. A
+ * A window's title bar, raised: a floating panel's and the preview's. A
  * dialog's is navy instead; see "modal" below.
  *
  * A window needs telling from a heading inside one, and the era's way was
@@ -1378,7 +1374,7 @@ legend {
 /*
  * The grip: three raised ridges in the title bar after the name, saying
  * the bar is something to take hold of -- which every title here that has
- * one is, docked or loose. The same grip on both; the raised bar is what
+ * one is, docked or floating. The same grip on both; the raised bar is what
  * tells a window from a docked panel. A dialog stays where it opens, so
  * it has none.
  */

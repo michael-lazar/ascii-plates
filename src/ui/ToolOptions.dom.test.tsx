@@ -534,9 +534,11 @@ describe("ToolOptions", () => {
         for (const group of screen.queryAllByRole("group")) {
           expect(group).toHaveAccessibleName();
         }
-        // And every button on the bar sits in one of them, bar a number
-        // field's own step buttons, which the field names.
-        for (const button of screen.queryAllByRole("button")) {
+        // And every button among the options sits in one of them, bar a
+        // number field's own step buttons, which the field names. The
+        // Sidebar switch ending the bar is no option, and names itself.
+        const options = screen.getByRole("region", { name: "Tool options" });
+        for (const button of within(options).queryAllByRole("button")) {
           if (button.closest(".stepper")) continue;
           expect(button.closest("fieldset")).not.toBeNull();
         }

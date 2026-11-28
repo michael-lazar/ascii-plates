@@ -341,6 +341,18 @@ describe("menu state", () => {
     expect(find(on, "Show Background")).toMatchObject({ type: "checkbox", checked: true });
   });
 
+  it("ticks Sidebar while the sidebar is expanded, on the full stop", () => {
+    const collapsed = menuTemplate(ctx);
+    const expanded = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showSidebar: true } });
+    expect(find(collapsed, "Sidebar")).toMatchObject({
+      type: "checkbox",
+      checked: false,
+      command: "toggleSidebar",
+      accelerator: "CmdOrCtrl+.",
+    });
+    expect(find(expanded, "Sidebar")).toMatchObject({ checked: true });
+  });
+
   it("puts the preview on Cmd+Shift+P, since the function keys type characters", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showPreview: true } });
     expect(find(template, "Preview")).toMatchObject({

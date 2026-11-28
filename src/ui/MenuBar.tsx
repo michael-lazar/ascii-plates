@@ -603,6 +603,15 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
+        {
+          label: "Sidebar",
+          shortcut: `${ACCEL}+.`,
+          checked: !state.sidebarCollapsed,
+          run: () => {
+            store.toggleSidebar();
+          },
+        },
+        { separator: true, label: "" },
         ...CURSOR_STYLES.map((style) => ({
           label: style.label,
           checked: state.prefs.cursorStyle === style.id,
