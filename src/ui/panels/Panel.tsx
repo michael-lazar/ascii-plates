@@ -125,7 +125,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
   const bodyId = useId();
   const titleId = useId();
   const store = useStore();
-  const { prefs, panelsCollapsed, stripPanel } = useEditor();
+  const { prefs, panelsCollapsed, stripPanel, foldRequest } = useEditor();
   const placement = prefs.panels[id];
   const { floating } = placement;
   // Collapsed, a docked panel is either open beside the strip or tucked
@@ -224,6 +224,14 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       window.removeEventListener("resize", settle);
     };
   }, [floating, placement.x, placement.y, id, store]);
+
+  // Fold All and Open All reach the docked panels; a loose one never folds.
+  const lastFold = useRef(foldRequest.id);
+  useEffect(() => {
+    if (foldRequest.id === lastFold.current) return;
+    lastFold.current = foldRequest.id;
+    if (!floating) setOpen(foldRequest.open);
+  }, [foldRequest, floating]);
 
   // Opened level with its name, but never with its foot off the window.
   useLayoutEffect(() => {

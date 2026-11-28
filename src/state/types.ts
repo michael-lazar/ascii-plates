@@ -770,6 +770,9 @@ export interface EditorState {
   /** The docked panel opened from the strip, if one is, and where. */
   stripPanel: StripPanel | null;
 
+  /** A request for every docked panel to fold or open, counted so a repeat is new. */
+  foldRequest: { open: boolean; id: number };
+
   /** Transient line of text for the status bar. */
   message: string;
 }

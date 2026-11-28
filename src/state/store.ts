@@ -156,6 +156,7 @@ import {
   type DockTarget,
   type EditorState,
   keepsSelection,
+  PANEL_IDS,
   type PanelId,
   type Point,
   type Preferences,
@@ -252,6 +253,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     docking: null,
     panelsCollapsed: false,
     stripPanel: null,
+    foldRequest: { open: true, id: 0 },
     message: "",
   };
 }
@@ -2333,6 +2335,23 @@ export class EditorStore {
   setPanelsCollapsed(panelsCollapsed: boolean): void {
     if (panelsCollapsed === this.state.panelsCollapsed) return;
     this.set({ panelsCollapsed, stripPanel: null });
+  }
+
+  /** Fold every docked panel, or open them all. */
+  foldPanels(open: boolean): void {
+    this.set({ foldRequest: { open, id: this.state.foldRequest.id + 1 } });
+  }
+
+  /** Put every floating panel back in the column, each in its own place. */
+  dockAllPanels(): void {
+    const panels = { ...this.state.prefs.panels };
+    let moved = false;
+    for (const id of PANEL_IDS) {
+      if (!panels[id].floating) continue;
+      panels[id] = { ...panels[id], floating: false };
+      moved = true;
+    }
+    if (moved) this.updatePrefs({ panels: restack(panels, null) });
   }
 
   /** Open a docked panel beside the strip, or shut the one that is open. */

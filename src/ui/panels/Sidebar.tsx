@@ -17,7 +17,7 @@ import { createPortal } from "react-dom";
 import { PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
-import { COLLAPSE_PLACE, CollapseButton } from "@/ui/panels/CollapseButton";
+import { ColumnHead } from "@/ui/panels/CollapseButton";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
 import { FramePanel } from "@/ui/panels/FramePanel";
@@ -75,11 +75,7 @@ export function Sidebar(): React.ReactElement {
       className={panelsCollapsed ? "sidebar sidebar-collapsed" : "sidebar"}
       {...{ [DOCK_TARGET_ATTR]: "" }}
     >
-      {COLLAPSE_PLACE === "head" ? (
-        <div className="sidebar-head">
-          <CollapseButton place="head" />
-        </div>
-      ) : null}
+      <ColumnHead />
       {panelsCollapsed
         ? docked.map((id) => {
             const open = stripPanel?.id === id;

@@ -339,16 +339,84 @@ body {
 .sidebar-head {
   flex: none;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 2px;
 }
 
 .sidebar-collapsed .sidebar-head {
   justify-content: center;
+  align-self: stretch;
 }
 
 .collapse-head {
   width: 22px;
   height: 16px;
+}
+
+/*
+ * Caption: the column named, in a panel title's caps, with the etched rule
+ * running from the name to the button, as a group box's heading runs into
+ * its frame. No grip: the column cannot be dragged.
+ */
+.column-caption {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 3px;
+  font-size: var(--ui-size-caps);
+  font-weight: 700;
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.column-caption::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 0;
+  margin-right: 4px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+}
+
+.column-caption + .collapse-head {
+  width: 19px;
+  height: 17px;
+}
+
+/*
+ * Band: the row is the options bar's height, with its etched foot, and runs
+ * the column's full width, so one band crosses the top of the window and
+ * the column's panels start under it as the canvas does.
+ */
+.head-band {
+  height: 25px;
+  margin: -2px -2px 0;
+  padding: 0 3px;
+  border-bottom: 1px solid var(--chrome-light);
+  box-shadow: inset 0 -1px 0 var(--chrome-shadow);
+}
+
+.head-band .collapse-head {
+  height: var(--control-compact);
+}
+
+/* Tools: commands for the whole column, then the button. */
+.head-tools {
+  justify-content: flex-start;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--chrome-light);
+  box-shadow: inset 0 -1px 0 var(--chrome-shadow);
+}
+
+.head-tools .collapse-head {
+  height: var(--control-compact);
+}
+
+.head-spacer {
+  flex: 1 1 auto;
 }
 
 /* Place two: the end of the options bar, against the column. */
