@@ -334,11 +334,6 @@ body {
   align-self: stretch;
 }
 
-/* The sidebar's name, beside its button: a name, so in the text's own black. */
-.sidebar-label {
-  user-select: none;
-}
-
 .sidebar-collapse {
   display: flex;
   align-items: center;
@@ -351,6 +346,18 @@ body {
 
 .sidebar-collapse:active:not(:disabled) {
   padding: 1px 0 0 1px;
+}
+
+/* Expanded, the button says what it does before its chevrons. */
+.sidebar-collapse[aria-expanded="true"] {
+  width: auto;
+  gap: 4px;
+  padding: 0 4px 0 6px;
+  font-size: var(--ui-size-small);
+}
+
+.sidebar-collapse[aria-expanded="true"]:active:not(:disabled) {
+  padding: 1px 3px 0 7px;
 }
 
 .toolbar {

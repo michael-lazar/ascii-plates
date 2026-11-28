@@ -279,15 +279,15 @@ describe("Collapsed sidebar", () => {
     return document.querySelector(`[data-strip="${id}"]`) as HTMLElement;
   }
 
-  it("collapses to the panels' names, and drops its own", async () => {
+  it("collapses to the panels' names, and the button to its chevrons", async () => {
     const { user } = renderUI(<Sidebar />);
-    expect(screen.getByText("Sidebar")).toBeInTheDocument();
+    expect(screen.getByText("Collapse")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
 
     expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
     expect(panel("colors")).not.toBeVisible();
-    expect(screen.queryByText("Sidebar")).toBeNull();
+    expect(screen.queryByText("Collapse")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Expand the sidebar" }));
     expect(strip()).toEqual([]);

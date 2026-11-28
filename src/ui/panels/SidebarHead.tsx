@@ -21,7 +21,6 @@ export function SidebarHead(): React.ReactElement {
 
   return (
     <div className="sidebar-head">
-      {sidebarCollapsed ? null : <span className="sidebar-label">Sidebar</span>}
       <button
         type="button"
         className="sidebar-collapse"
@@ -32,7 +31,7 @@ export function SidebarHead(): React.ReactElement {
           store.setSidebarCollapsed(!sidebarCollapsed);
         }}
       >
-        {sidebarCollapsed ? EXPAND_SIDEBAR_ICON : COLLAPSE_SIDEBAR_ICON}
+        {sidebarCollapsed ? EXPAND_SIDEBAR_ICON : <>Collapse {COLLAPSE_SIDEBAR_ICON}</>}
       </button>
     </div>
   );
