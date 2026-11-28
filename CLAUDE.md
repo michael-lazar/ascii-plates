@@ -12,6 +12,9 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- The transparency checker is very difficult to see against a black background
+- The blinking text cursor looks weird when over a half-block, only the bottom half appears to blink. What's going on?
+
 
 ## Parked Issues
 
