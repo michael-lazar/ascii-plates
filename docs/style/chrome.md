@@ -137,11 +137,45 @@ and a plain button for a command. A control that cannot act yet is
 greyed in place, its caption with it, rather than hidden, so nothing on
 the line moves.
 
-The sidebar's band carries the line across the sidebar: the same height,
-with no etched foot, and at its right end a compact button that says
-what it does, _Collapse_, before its chevrons. Collapsed, the
-strip is too narrow for words, so the button there is the chevrons
-alone, heading the strip.
+The bar runs the whole width of the window, over the tool column, the
+canvas and the sidebar. It ends with the _Sidebar_ switch, after a rule:
+a toggle like the bar's others, down while the sidebar is expanded, the
+same size in the same place at both widths. The sidebar once had a band
+of its own at the bar's height with a _Collapse_ button on it, which was
+a second bar beside the first and a push button doing a latch's job.
+
+### The sidebar and its slots
+
+Three rules hold the sidebar together, and anything added to it follows
+them.
+
+- **Bars span, columns stand.** The menu bar, the options bar and the
+  status bar run the window's width. The tool column and the sidebar
+  stand between them and start under the options bar. A column has no
+  bar of its own.
+- **A show or hide is a latch.** Anything that shows or hides part of
+  the window is a toggle drawn down while the thing is shown, named for
+  the thing and not for the move: _Sidebar_, as _Grid_ and _Preview_ are
+  in the tool column. Its tooltip says what a press would do.
+- **One move, one word, one mark.** The sidebar _collapses_ and
+  _expands_, on the latch. A panel _floats_ and _docks_, on the arrow. A
+  panel _folds_ and _opens_, on the chevron. No other words for these
+  appear in a tooltip, a menu or the guide.
+
+The sidebar is five slots in a fixed order, and every slot is always
+drawn. A panel docked in the expanded sidebar is its own slot. Otherwise
+the slot is a button with the panel's name in the title bar's type:
+raised while the panel is behind it, which only happens in the collapsed
+sidebar, and sunken with the checked face while the panel floats. A
+raised slot floats its panel, on a click or a drag; a sunken one docks
+it. Collapsed, the names are turned on their side. Expanded, a sunken
+slot is the height of a folded panel and ends with the dock mark. So a
+floating panel always has a place to go back to that can be seen, and
+the collapsed sidebar is the expanded one with every panel behind its
+slot, not a second widget.
+
+A panel floated by its button or its slot lands beside the sidebar,
+level with where it was. The arrow keys go from slot to slot.
 
 ### Steppers
 
