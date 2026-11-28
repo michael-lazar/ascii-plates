@@ -750,7 +750,7 @@ export interface EditorState {
 
   /**
    * The sidebar drawn as a strip of its panels' names instead. Starts
-   * expanded every launch and in every new window, so it is never
+   * collapsed every launch and in every new window, so it is never
    * persisted, and only its own button changes it.
    */
   sidebarCollapsed: boolean;

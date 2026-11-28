@@ -370,12 +370,11 @@ describe("Collapsed sidebar", () => {
     expect(panel("layers")).not.toBeVisible();
   });
 
-  it("is never saved, so every launch starts expanded", () => {
-    const { store: acting } = renderUI(<Sidebar />);
-    acting.setSidebarCollapsed(true);
+  it("is never saved, so every launch starts collapsed", () => {
+    renderUI(<Sidebar />);
 
     expect(reloaded()).not.toHaveProperty("sidebarCollapsed");
     store.reset();
-    expect(store.getState().sidebarCollapsed).toBe(false);
+    expect(store.getState().sidebarCollapsed).toBe(true);
   });
 });

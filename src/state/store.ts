@@ -254,7 +254,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     monospaceFamily: monospace,
     prefs,
     docking: null,
-    sidebarCollapsed: false,
+    sidebarCollapsed: true,
     highlight: null,
     message: "",
   };

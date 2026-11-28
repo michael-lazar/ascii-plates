@@ -561,7 +561,7 @@ had pressed its float button, and the name stays pressed in while the
 panel is out. Click it again, or dock the panel by its button or by
 dropping it on the strip, and it docks. Panels already floating are left
 where they are, their names pressed in. The chevron, now pointing the other way, expands the sidebar
-again. Every launch, and every new window, starts with it expanded.
+again. Every launch, and every new window, starts with it collapsed.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >

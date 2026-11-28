@@ -6,6 +6,10 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A window opens with the sidebar collapsed.** Every launch, and every
+  new window, now starts with the strip of names in place of the 289
+  pixel sidebar, so the canvas has the room until a panel is asked for.
+  It is still never saved: expanding it lasts as long as the window.
 - **A click on the zoom fits.** The zoom readout in the status bar was
   a double-click for Fit to Window, which nothing about it suggested. It
   is now a button, as the canvas size is: one click fits, and it is drawn
