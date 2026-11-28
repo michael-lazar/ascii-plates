@@ -138,10 +138,10 @@ greyed in place, its caption with it, rather than hidden, so nothing on
 the line moves.
 
 The sidebar's band carries the line across the sidebar: the same height,
-with no etched foot, and at its right end the sidebar's name in
-`--text`, _Sidebar_, with no colon, then the button that
-collapses it. It is a name, not a caption. Collapsed, the name goes and
-the button heads the strip.
+with no etched foot, and at its right end a compact button that says
+what it does, _Collapse sidebar_, before its chevrons. Collapsed, the
+strip is too narrow for words, so the button there is the chevrons
+alone, heading the strip.
 
 ### Steppers
 

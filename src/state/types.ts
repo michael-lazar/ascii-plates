@@ -755,6 +755,13 @@ export interface EditorState {
    */
   sidebarCollapsed: boolean;
 
+  /**
+   * A part of the canvas outlined for a moment, to show where something
+   * just happened that no pointer was there for: what the agent bridge
+   * changed. The id tells one outline from the next over the same cells.
+   */
+  highlight: { rect: Rect; id: number } | null;
+
   /** Transient line of text for the status bar. */
   message: string;
 }

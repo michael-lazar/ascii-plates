@@ -109,7 +109,16 @@ export type HistoryEntry =
       index: number;
       before: ColorRef | null;
       after: ColorRef | null;
-    };
+    }
+  /**
+   * Several steps taken as one, in the order they were taken.
+   *
+   * What a run of the agent bridge leaves: a script that adds a layer,
+   * paints on it and changes a colour has done three things of three
+   * kinds, and it is one thing to take back. Undone last first, since
+   * each step was recorded against the plate the one before it left.
+   */
+  | { kind: "group"; label: string; entries: HistoryEntry[] };
 
 /** The part of a plate a change of colour can touch. */
 export interface PlateColors {
@@ -527,11 +536,13 @@ function applyPatches(
   }
 }
 
-/** Step back one entry. Returns the plate to use, or null when at the start. */
-export function undo(history: History, plate: Plate): Plate | null {
-  if (!canUndo(history)) return null;
-  const entry = history.entries[history.position - 1]!;
-  history.position--;
+/** The plate with one entry taken back. The same plate, where the entry was cells. */
+function stepBack(entry: HistoryEntry, plate: Plate): Plate {
+  if (entry.kind === "group") {
+    let next = plate;
+    for (let i = entry.entries.length - 1; i >= 0; i--) next = stepBack(entry.entries[i]!, next);
+    return next;
+  }
   if (entry.kind === "snapshot") {
     return restoreSnapshot(entry.before, plate, -(entry.shift?.x ?? 0), -(entry.shift?.y ?? 0));
   }
@@ -544,11 +555,13 @@ export function undo(history: History, plate: Plate): Plate | null {
   return plate;
 }
 
-/** Step forward one entry. Returns the plate to use, or null when at the end. */
-export function redo(history: History, plate: Plate): Plate | null {
-  if (!canRedo(history)) return null;
-  const entry = history.entries[history.position]!;
-  history.position++;
+/** The plate with one entry put back. */
+function stepForward(entry: HistoryEntry, plate: Plate): Plate {
+  if (entry.kind === "group") {
+    let next = plate;
+    for (const inner of entry.entries) next = stepForward(inner, next);
+    return next;
+  }
   if (entry.kind === "snapshot") {
     return restoreSnapshot(entry.after, plate, entry.shift?.x ?? 0, entry.shift?.y ?? 0);
   }
@@ -557,4 +570,76 @@ export function redo(history: History, plate: Plate): Plate | null {
   if (entry.kind === "swatch") return withSwatch(plate, entry.index, entry.before, entry.after);
   applyPatches(plate, entry.patches, "after");
   return plate;
+}
+
+/** Step back one entry. Returns the plate to use, or null when at the start. */
+export function undo(history: History, plate: Plate): Plate | null {
+  if (!canUndo(history)) return null;
+  const entry = history.entries[history.position - 1]!;
+  history.position--;
+  return stepBack(entry, plate);
+}
+
+/** Step forward one entry. Returns the plate to use, or null when at the end. */
+export function redo(history: History, plate: Plate): Plate | null {
+  if (!canRedo(history)) return null;
+  const entry = history.entries[history.position]!;
+  history.position++;
+  return stepForward(entry, plate);
+}
+
+/** Where a group began, to be handed back to `endGroup`. */
+export interface GroupMark {
+  /** How many entries had been applied when it began. */
+  position: number;
+  /** The limit the history had, lifted while the group is open. */
+  limit: number;
+}
+
+/**
+ * Start gathering steps into one.
+ *
+ * The limit is lifted until the group ends: trimmed while it is open, the
+ * history would lose entries from under the mark, and the group would
+ * close around steps that were never part of it.
+ */
+export function beginGroup(history: History): GroupMark {
+  const mark = { position: history.position, limit: history.limit };
+  history.limit = Number.POSITIVE_INFINITY;
+  return mark;
+}
+
+/**
+ * Close a group: every step taken since `mark` becomes one step under
+ * `label`. Returns false when none was taken, leaving the history as it
+ * was. A single step is kept as it is and takes the label.
+ *
+ * A group that undid past its own start has nothing to gather, and is
+ * left as the undo left it.
+ */
+export function endGroup(history: History, mark: GroupMark, label: string): boolean {
+  history.limit = mark.limit;
+  const count = history.position - mark.position;
+  if (count <= 0) return false;
+  const taken = history.entries.slice(mark.position, history.position);
+  const entry: HistoryEntry =
+    taken.length === 1 ? { ...taken[0]!, label } : { kind: "group", label, entries: taken };
+  history.entries.splice(mark.position, count, entry);
+  history.position = mark.position + 1;
+  if (history.entries.length > history.limit) {
+    const over = history.entries.length - history.limit;
+    history.entries.splice(0, over);
+    history.position = Math.max(0, history.position - over);
+  }
+  return true;
+}
+
+/**
+ * The cell patches an entry holds, a group's taken together. Empty for a
+ * step that wrote no cells.
+ */
+export function entryPatches(entry: HistoryEntry): LayerPatch[] {
+  if (entry.kind === "cells") return entry.patches;
+  if (entry.kind === "group") return entry.entries.flatMap(entryPatches);
+  return [];
 }

@@ -36,6 +36,7 @@ import {
   resizeGrid,
 } from "@/core/grid";
 import {
+  beginGroup,
   canRedo,
   canUndo,
   commit,
@@ -43,6 +44,8 @@ import {
   commitSplines,
   commitSwatch,
   createHistory,
+  endGroup,
+  entryPatches,
   type HistoryEntry,
   type LayerPatch,
   redo as redoHistory,
@@ -250,6 +253,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     prefs,
     docking: null,
     sidebarCollapsed: false,
+    highlight: null,
     message: "",
   };
 }
@@ -307,6 +311,15 @@ export class EditorStore {
     const prefs = { ...this.state.prefs, ...patch };
     savePreferences(prefs, this.storage, Object.keys(patch) as (keyof Preferences)[]);
     this.set({ prefs, defaultFont: defaultFontOf(prefs, this.state.monospaceFamily) });
+  }
+
+  /**
+   * Put the preferences back as they were at some earlier moment, and
+   * save them. What the agent bridge does to undo a change to them,
+   * since they are not on the history.
+   */
+  restorePreferences(prefs: Preferences): void {
+    this.updatePrefs(prefs);
   }
 
   /**
@@ -407,6 +420,32 @@ export class EditorStore {
     this.damaged(tx.takeRows());
     this.emit();
     return true;
+  }
+
+  /**
+   * Take every step `run` takes as one, under one label.
+   *
+   * For a run of things that are each a step of their own -- sixteen
+   * palette slots, a layer added and then painted on -- and are one thing
+   * to whoever asked for them. Returns false when nothing was done. A
+   * block in hand is set down first, as before any edit, so that landing
+   * is its own step and not part of this one.
+   */
+  group(label: string, run: () => void): boolean {
+    this.commitFloating();
+    const { history } = this.state;
+    const mark = beginGroup(history);
+    let grouped = false;
+    try {
+      run();
+    } finally {
+      // The history the group began in: a document opened inside it
+      // starts another, and has nothing of this one's to gather.
+      grouped = endGroup(history, mark, label);
+    }
+    // The step on top has a new name, which the Edit menu shows.
+    if (grouped) this.emit();
+    return grouped;
   }
 
   /**
@@ -642,6 +681,29 @@ export class EditorStore {
 
   setMessage(message: string): void {
     this.set({ message });
+  }
+
+  /**
+   * Scroll part of the canvas into view, as an undo does for the cells
+   * it put back.
+   */
+  reveal(rect: Rect): void {
+    this.set({ viewRequest: this.revealRequest(rect) });
+  }
+
+  /**
+   * Outline part of the canvas, to show where something just happened.
+   * Returns the outline's id, for `clearHighlight` to take down that one
+   * and no later one.
+   */
+  showHighlight(rect: Rect): number {
+    const id = (this.state.highlight?.id ?? 0) + 1;
+    this.set({ highlight: { rect, id } });
+    return id;
+  }
+
+  clearHighlight(id: number): void {
+    if (this.state.highlight?.id === id) this.set({ highlight: null });
   }
 
   /**
@@ -1315,9 +1377,12 @@ export class EditorStore {
     // next stroke to a rectangle nothing on screen explains.
     if (places.selection && keepsSelection(this.state.tool)) selection = places.selection[side];
     const cursor = places.cursor?.[side];
+    // The cells the step wrote, where it wrote nothing else: a step of
+    // cells alone, or a group of them, hands back the plate it was given.
+    const patches = entry && !structural ? entryPatches(entry) : [];
     const reveal =
-      entry?.kind === "cells" && !structural
-        ? stepRect(entry.patches, plate.width, cursor ? cursorRect(cursor) : null)
+      patches.length > 0
+        ? stepRect(patches, plate.width, cursor ? cursorRect(cursor) : null)
         : null;
     this.state = {
       ...this.state,
@@ -1337,9 +1402,9 @@ export class EditorStore {
       message,
     };
     // Cells put back in place touch only their own rows, as a stroke does.
-    if (entry?.kind === "cells" && !structural) {
+    if (patches.length > 0) {
       const rows = new Set<number>();
-      for (const patch of entry.patches) {
+      for (const patch of patches) {
         for (const index of patch.indices) rows.add(Math.floor(index / plate.width));
       }
       this.damaged(rows);
