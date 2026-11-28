@@ -302,8 +302,15 @@ body {
   padding: 8px 0;
 }
 
-.strip-tab:active:not(:disabled) {
+.strip-tab:active:not(:disabled),
+.strip-tab[aria-pressed="true"] {
   padding: 9px 0 7px 0;
+}
+
+/* Its panel is out: latched, with the checked face, as a switch that is on. */
+.strip-tab[aria-pressed="true"] {
+  background:
+    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 /*

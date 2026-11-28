@@ -279,7 +279,7 @@ describe("Collapsed sidebar", () => {
     return document.querySelector(`[data-strip="${id}"]`) as HTMLElement;
   }
 
-  it("collapses to the docked panels' names, and drops its own", async () => {
+  it("collapses to the panels' names, and drops its own", async () => {
     const { user } = renderUI(<Sidebar />);
     expect(screen.getByText("Sidebar")).toBeInTheDocument();
 
@@ -294,18 +294,22 @@ describe("Collapsed sidebar", () => {
     expect(panel("colors")).toBeVisible();
   });
 
-  it("leaves a floating panel out of the strip, and where it was", async () => {
+  it("shows a floating panel's name pressed, and leaves the panel where it was", async () => {
     const { user, store: acting } = renderUI(<Sidebar />);
     acting.movePanel("layers", 100, 100);
 
     await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
 
-    expect(strip()).toEqual(["Colors", "Characters", "Document", "Frame"]);
+    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(name("layers")).toHaveAttribute("aria-pressed", "true");
+    expect(name("colors")).toHaveAttribute("aria-pressed", "false");
+    expect(name("layers")).toHaveAttribute("title", "Dock the Layers panel");
+    expect(name("colors")).toHaveAttribute("title", "Float the Colors panel");
     expect(panel("layers")).toHaveClass("panel-floating");
     expect(panel("layers")).toBeVisible();
   });
 
-  it("floats a panel from its name, beside the strip, and takes the name out", async () => {
+  it("floats a panel from its name, beside the strip, and keeps the name down", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
     stubRect(sidebar(), { left: 960, top: 0, width: 28, height: 600 });
@@ -315,7 +319,7 @@ describe("Collapsed sidebar", () => {
 
     expect(panel("characters")).toHaveClass("panel-floating");
     expect(panel("characters")).toBeVisible();
-    expect(strip()).toEqual(["Colors", "Layers", "Document", "Frame"]);
+    expect(name("characters")).toHaveAttribute("aria-pressed", "true");
     // Against the strip, level with the name it came from.
     const { x, y } = store.getState().prefs.panels.characters;
     expect(y).toBe(120);
@@ -332,14 +336,25 @@ describe("Collapsed sidebar", () => {
     expect(within(panel("colors")).getByText("Swap")).toBeInTheDocument();
   });
 
-  it("puts the name back when the panel is docked", async () => {
+  it("docks the panel when its pressed name is pressed again", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
+    await user.click(name("document"));
+
+    await user.click(name("document"));
+
+    expect(name("document")).toHaveAttribute("aria-pressed", "false");
+    expect(panel("document")).not.toBeVisible();
+  });
+
+  it("lets the name up when the panel is docked from its own button", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
     await user.click(name("document"));
 
     await user.click(screen.getByRole("button", { name: "Dock Document" }));
 
-    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(name("document")).toHaveAttribute("aria-pressed", "false");
     expect(panel("document")).not.toBeVisible();
   });
 
@@ -351,7 +366,7 @@ describe("Collapsed sidebar", () => {
 
     dragFrom(grip("layers"), [110, 110], [970, 300]);
 
-    expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
+    expect(name("layers")).toHaveAttribute("aria-pressed", "false");
     expect(panel("layers")).not.toBeVisible();
   });
 

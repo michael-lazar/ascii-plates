@@ -557,9 +557,10 @@ window, starts with every panel docked.
 their side, with the double chevron at its top right, beside _Sidebar_.
 The canvas gets the room; the drawing stays where it was. Click a name
 and that panel floats beside the strip, level with its name, as if you
-had pressed its float button; dock it, by its button or by dropping it
-on the strip, and its name comes back. Floating panels are left where
-they are. The chevron, now pointing the other way, expands the sidebar
+had pressed its float button, and the name stays pressed in while the
+panel is out. Click it again, or dock the panel by its button or by
+dropping it on the strip, and it docks. Panels already floating are left
+where they are, their names pressed in. The chevron, now pointing the other way, expands the sidebar
 again. Every launch, and every new window, starts with it expanded.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`

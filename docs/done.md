@@ -10,8 +10,9 @@ pending, so nothing here needs reading before picking something up.
   pixels at every window size, a fifth of a 13-inch laptop's window. The
   double chevron at its top right collapses it to a strip of the docked
   panels' names, turned on their side to read down, as on a right-hand
-  edge. A name floats its panel beside the strip, level with the name,
-  as its float button would, and docking it puts the name back. The
+  edge. Each name is a switch: it floats its panel beside the strip,
+  level with the name, as its float button would, stays pressed in while
+  the panel is out, and docks it when pressed again. The
   first build opened the panel over the canvas until a press elsewhere
   shut it, while it stayed docked; that was a third state between docked
   and floating, and a panel worth opening is one worth floating. Icons were the first proposal, as Photoshop,

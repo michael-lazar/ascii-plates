@@ -6,10 +6,10 @@
  * behind, so the sidebar is simply the ones that render in place, in the
  * fixed order `PANEL_IDS` gives.
  *
- * Collapsed, the sidebar is a strip of the docked panels' names, turned on
- * their side. A name floats its panel, beside the strip and level with
- * the name, as the panel's own float button would; docking it puts the
- * name back.
+ * Collapsed, the sidebar is a strip of every panel's name, turned on
+ * their side. A name is a switch: it floats its panel, beside the strip
+ * and level with the name, as the panel's own float button would, and
+ * stays down while the panel is out; pressed again, it docks it.
  */
 
 import { createPortal } from "react-dom";
@@ -52,8 +52,6 @@ export function Sidebar(): React.ReactElement {
   const { docking, prefs, sidebarCollapsed } = useEditor();
   const store = useStore();
 
-  const docked = PANEL_IDS.filter((id) => !prefs.panels[id].floating);
-
   return (
     <div
       className={sidebarCollapsed ? "sidebar sidebar-collapsed" : "sidebar"}
@@ -61,24 +59,32 @@ export function Sidebar(): React.ReactElement {
     >
       <SidebarHead />
       {sidebarCollapsed
-        ? docked.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="strip-tab"
-              data-strip={id}
-              title="Pull out of the sidebar"
-              onClick={(event) => {
-                // Beside the strip, level with the name, which is on screen
-                // already, so the title bar is too.
-                const tab = event.currentTarget.getBoundingClientRect();
-                const strip = event.currentTarget.parentElement?.getBoundingClientRect() ?? tab;
-                store.movePanel(id, Math.max(0, strip.left - panelWidth() - 2), tab.top);
-              }}
-            >
-              {PANEL_TITLE[id]}
-            </button>
-          ))
+        ? PANEL_IDS.map((id) => {
+            const { floating } = prefs.panels[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                className="strip-tab"
+                data-strip={id}
+                aria-pressed={floating}
+                title={`${floating ? "Dock" : "Float"} the ${PANEL_TITLE[id]} panel`}
+                onClick={(event) => {
+                  if (floating) {
+                    store.dockPanel(id);
+                    return;
+                  }
+                  // Beside the strip, level with the name, which is on
+                  // screen already, so the title bar is too.
+                  const tab = event.currentTarget.getBoundingClientRect();
+                  const strip = event.currentTarget.parentElement?.getBoundingClientRect() ?? tab;
+                  store.movePanel(id, Math.max(0, strip.left - panelWidth() - 2), tab.top);
+                }}
+              >
+                {PANEL_TITLE[id]}
+              </button>
+            );
+          })
         : null}
       {PANEL_IDS.map((id) => {
         const Component = PANEL_COMPONENT[id];
