@@ -58,7 +58,7 @@ test("imports a theme from a file, changes a colour, and uses it on the canvas",
   await instance.planDialogs({ openPaths: [file] });
   const before = await canvasMiddle();
 
-  await window.getByRole("button", { name: "Themes…" }).click();
+  await window.getByRole("button", { name: "Edit…" }).click();
   const themes = window.getByRole("dialog", { name: "Themes" });
   await themes.getByRole("button", { name: "Import…" }).click();
 
