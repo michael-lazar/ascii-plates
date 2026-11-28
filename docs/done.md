@@ -29,9 +29,10 @@ pending, so nothing here needs reading before picking something up.
   became a band the options bar's height, with no etched foot. The band
   first held the sidebar's name beside the button: _Sidebar:_ in grey as
   an options-bar caption, then without the colon, then in black. It went
-  in favour of words on the button itself, _Collapse sidebar_ before the
+  in favour of a word on the button itself, _Collapse_ before the
   chevrons, which says what pressing does rather than naming what it
-  acts on. _Panels_ was weighed and dropped for the name: it names what
+  acts on. _Collapse sidebar_ was tried and cut back: where the button
+  sits says what it collapses, and its tooltip says it in full. _Panels_ was weighed and dropped for the name: it names what
   is in the sidebar, not what collapses, and the dock button's tooltips
   already said sidebar. A caption over the column, bold caps, a
   title-bar-style rule and a row of Fold all, Open all and Dock all were

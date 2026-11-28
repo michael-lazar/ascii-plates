@@ -554,7 +554,7 @@ every panel is lasts until the app quits: each launch, and each new
 window, starts with every panel docked.
 
 **The sidebar collapses** to a strip of its panels' names, turned on
-their side, with _Collapse sidebar_ at its top right.
+their side, with _Collapse_ at its top right.
 The canvas gets the room; the drawing stays where it was. Click a name
 and that panel floats beside the strip, level with its name, as if you
 had pressed its float button, and the name stays pressed in while the

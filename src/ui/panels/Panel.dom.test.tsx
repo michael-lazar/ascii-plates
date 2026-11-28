@@ -281,13 +281,13 @@ describe("Collapsed sidebar", () => {
 
   it("collapses to the panels' names, and the button to its chevrons", async () => {
     const { user } = renderUI(<Sidebar />);
-    expect(screen.getByText("Collapse sidebar")).toBeInTheDocument();
+    expect(screen.getByText("Collapse")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
 
     expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
     expect(panel("colors")).not.toBeVisible();
-    expect(screen.queryByText("Collapse sidebar")).toBeNull();
+    expect(screen.queryByText("Collapse")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Expand the sidebar" }));
     expect(strip()).toEqual([]);
@@ -298,7 +298,7 @@ describe("Collapsed sidebar", () => {
     const { user, store: acting } = renderUI(<Sidebar />);
     acting.movePanel("layers", 100, 100);
 
-    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
 
     expect(strip()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
     expect(name("layers")).toHaveAttribute("aria-pressed", "true");
@@ -311,7 +311,7 @@ describe("Collapsed sidebar", () => {
 
   it("floats a panel from its name, beside the strip, and keeps the name down", async () => {
     const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
     stubRect(sidebar(), { left: 960, top: 0, width: 28, height: 600 });
     stubRect(name("characters"), { left: 963, top: 120, width: 22, height: 80 });
 
@@ -329,7 +329,7 @@ describe("Collapsed sidebar", () => {
   it("floats a folded panel open", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(grip("colors"));
-    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
 
     await user.click(name("colors"));
 
@@ -338,7 +338,7 @@ describe("Collapsed sidebar", () => {
 
   it("docks the panel when its pressed name is pressed again", async () => {
     const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
     await user.click(name("document"));
 
     await user.click(name("document"));
@@ -349,7 +349,7 @@ describe("Collapsed sidebar", () => {
 
   it("lets the name up when the panel is docked from its own button", async () => {
     const { user } = renderUI(<Sidebar />);
-    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Collapse the sidebar" }));
     await user.click(name("document"));
 
     await user.click(screen.getByRole("button", { name: "Dock Document" }));

@@ -4,7 +4,7 @@
  *
  * The band is the options bar's height, so the button sits on the same
  * line as the tool's settings and the panels start level with the ruler.
- * Expanded, the button says what it does, Collapse sidebar, before its
+ * Expanded, the button says what it does, Collapse, before its
  * chevrons. Collapsed, the strip is too narrow for words, so it is the
  * chevrons alone, named for screen readers and in its tooltip. It stays
  * in the window's top-right corner either way, so a second press undoes
@@ -23,15 +23,15 @@ export function SidebarHead(): React.ReactElement {
       <button
         type="button"
         className="sidebar-collapse"
-        // Only the chevrons need naming; expanded, the button says so itself.
-        aria-label={sidebarCollapsed ? "Expand the sidebar" : undefined}
-        title={sidebarCollapsed ? "Expand the sidebar" : undefined}
+        // Collapse alone does not say what collapses, so the name does.
+        aria-label={sidebarCollapsed ? "Expand the sidebar" : "Collapse the sidebar"}
+        title={sidebarCollapsed ? "Expand the sidebar" : "Collapse the sidebar"}
         aria-expanded={!sidebarCollapsed}
         onClick={() => {
           store.setSidebarCollapsed(!sidebarCollapsed);
         }}
       >
-        {sidebarCollapsed ? EXPAND_SIDEBAR_ICON : <>Collapse sidebar {COLLAPSE_SIDEBAR_ICON}</>}
+        {sidebarCollapsed ? EXPAND_SIDEBAR_ICON : <>Collapse {COLLAPSE_SIDEBAR_ICON}</>}
       </button>
     </div>
   );

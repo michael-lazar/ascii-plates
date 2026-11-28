@@ -139,7 +139,7 @@ the line moves.
 
 The sidebar's band carries the line across the sidebar: the same height,
 with no etched foot, and at its right end a compact button that says
-what it does, _Collapse sidebar_, before its chevrons. Collapsed, the
+what it does, _Collapse_, before its chevrons. Collapsed, the
 strip is too narrow for words, so the button there is the chevrons
 alone, heading the strip.
 

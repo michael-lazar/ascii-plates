@@ -46,6 +46,8 @@ import {
   createHistory,
   endGroup,
   entryPatches,
+  type GroupMark,
+  type History,
   type HistoryEntry,
   type LayerPatch,
   redo as redoHistory,
@@ -258,6 +260,12 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
   };
 }
 
+/** A group of steps under way, as `beginGroup` hands it out. */
+export interface StepGroup {
+  history: History;
+  mark: GroupMark;
+}
+
 export interface EditorStoreOptions {
   /** Where preferences live. Pass null to keep the store self-contained. */
   storage?: Storage | null;
@@ -432,20 +440,48 @@ export class EditorStore {
    * is its own step and not part of this one.
    */
   group(label: string, run: () => void): boolean {
-    this.commitFloating();
-    const { history } = this.state;
-    const mark = beginGroup(history);
-    let grouped = false;
+    const group = this.beginGroup();
     try {
       run();
-    } finally {
-      // The history the group began in: a document opened inside it
-      // starts another, and has nothing of this one's to gather.
-      grouped = endGroup(history, mark, label);
+    } catch (error) {
+      this.endGroup(group, label);
+      throw error;
     }
+    return this.endGroup(group, label);
+  }
+
+  /**
+   * Start a group that something other than one call will end: a script
+   * that waits on something part-way. Every step taken until `endGroup`
+   * or `abandonGroup` is given this back becomes one.
+   */
+  beginGroup(): StepGroup {
+    this.commitFloating();
+    const { history } = this.state;
+    return { history, mark: beginGroup(history) };
+  }
+
+  /** Close a group as one step under `label`. False when it took none. */
+  endGroup(group: StepGroup, label: string): boolean {
+    // The history the group began in: a document opened inside it
+    // starts another, and has nothing of this one's to gather.
+    const grouped = endGroup(group.history, group.mark, label);
     // The step on top has a new name, which the Edit menu shows.
     if (grouped) this.emit();
     return grouped;
+  }
+
+  /**
+   * Close a group and take back everything it did, leaving nothing to
+   * redo: what failed half-way is not a step anyone took.
+   */
+  abandonGroup(group: StepGroup): void {
+    if (!endGroup(group.history, group.mark, "")) return;
+    const { history } = this.state;
+    if (history !== group.history) return;
+    this.undo();
+    history.entries.length = history.position;
+    this.dismissMessage();
   }
 
   /**
