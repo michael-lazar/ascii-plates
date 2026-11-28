@@ -18,11 +18,15 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "main": "dist-electron/main.cjs",
+  "bin": {
+    "plates": "bin/plates.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:electron": "vite build --config vite.electron.config.ts",
-    "build:all": "npm run build && npm run build:electron",
+    "build:cli": "vite build --config vite.cli.config.ts",
+    "build:all": "npm run build && npm run build:electron && npm run build:cli",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

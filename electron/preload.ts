@@ -5,7 +5,9 @@
  * are kept in, two event channels, two reports of state -- the
  * document's, for the window, and the menu's -- two questions put to the
  * person in the native alert, one question about fonts that only the
- * browser engine can answer, and the one setting the host keeps itself.
+ * browser engine can answer, and the two settings the host keeps itself.
+ * The agent bridge adds its switch here and nothing else: the host asks
+ * the page, and the page never asks the host.
  * What opens a window, and which window a file goes to, is the main
  * process's.
  * The renderer never sees Node, and the web build simply finds no bridge
@@ -206,6 +208,13 @@ const bridge = {
   setReopenDocuments: (on: boolean) => {
     ipcRenderer.send(CHANNELS.setReopenDocuments, on);
   },
+  /** Whether the agent bridge is listening for the `plates` command. */
+  agentBridge: () => ipcRenderer.invoke(CHANNELS.getAgentBridge) as Promise<boolean>,
+  setAgentBridge: (on: boolean) => {
+    ipcRenderer.send(CHANNELS.setAgentBridge, on);
+  },
+  /** The agent bridge switched on or off, from any window. Returns an unsubscribe function. */
+  onAgentBridge: (handler: (on: boolean) => void) => subscribe(CHANNELS.agentBridge, handler),
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string; asked?: boolean }) => void) =>
     subscribe(CHANNELS.openFile, handler),

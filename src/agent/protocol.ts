@@ -14,6 +14,8 @@ import type { Rect } from "@/core/border";
 export type LayerRef = string;
 
 export type AgentRequest =
+  /** Nothing but which document this is, which every reply says. */
+  | { cmd: "info" }
   /** Everything about the editor but the cells. */
   | { cmd: "state" }
   /** The canvas as text. */

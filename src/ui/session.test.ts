@@ -25,9 +25,10 @@ describe("the last session", () => {
   });
 
   it("reads back what was written", () => {
-    writeSession(folder, { reopen: false, documents: ["/a.plate", "/b.plate"] });
+    const session = { reopen: false, documents: ["/a.plate", "/b.plate"], agent: true };
+    writeSession(folder, session);
 
-    expect(readSession(folder)).toEqual({ reopen: false, documents: ["/a.plate", "/b.plate"] });
+    expect(readSession(folder)).toEqual(session);
   });
 
   it("falls back to the default for a file it cannot read", () => {

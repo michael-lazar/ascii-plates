@@ -10,6 +10,7 @@
       "**",
       "!dist",
       "!dist-electron",
+      "!dist-cli",
       "!release",
       "!.idea",
       "!.claude",

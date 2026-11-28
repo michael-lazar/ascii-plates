@@ -127,7 +127,7 @@ export async function pasteReferenceImage(store: EditorStore): Promise<boolean> 
  * had here -- a kept name with no host to ask, or no picture by that name
  * on this computer.
  */
-async function resolveSource(src: string): Promise<{ url: string; blob: boolean } | null> {
+export async function resolveSource(src: string): Promise<{ url: string; blob: boolean } | null> {
   if (isEmbeddedReference(src)) return { url: src, blob: false };
   const host = typeof window === "undefined" ? undefined : window.asciiPlates;
   if (!isKeptReferenceName(src) || !host) return null;

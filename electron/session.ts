@@ -24,12 +24,18 @@ export interface Session {
   reopen: boolean;
   /** The files open when the app last quit, in the order their windows closed. */
   documents: string[];
+  /**
+   * Whether the agent bridge listens: Allow control from Claude Code, in
+   * Settings. Kept here with the other setting the main process has to
+   * know before any page has loaded. Off unless turned on.
+   */
+  agent: boolean;
 }
 
 const FILE = "session.json";
 
 /** On unless turned off, as a Mac does with the windows an app had open. */
-export const DEFAULT_SESSION: Session = { reopen: true, documents: [] };
+export const DEFAULT_SESSION: Session = { reopen: true, documents: [], agent: false };
 
 function sessionPath(folder: string): string {
   return path.join(folder, FILE);
@@ -46,6 +52,7 @@ export function readSession(folder: string): Session {
       documents: Array.isArray(obj.documents)
         ? obj.documents.filter((entry): entry is string => typeof entry === "string")
         : [],
+      agent: obj.agent === true,
     };
   } catch {
     return { ...DEFAULT_SESSION, documents: [] };

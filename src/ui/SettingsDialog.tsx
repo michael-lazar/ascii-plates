@@ -43,7 +43,12 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
-import { hostReopenDocuments, setHostReopenDocuments } from "@/ui/useDesktopMenu";
+import {
+  hostAgentBridge,
+  hostReopenDocuments,
+  setHostAgentBridge,
+  setHostReopenDocuments,
+} from "@/ui/useDesktopMenu";
 import { useSystemFonts } from "@/ui/useSystemFonts";
 
 type Tab = "new" | "general";
@@ -84,12 +89,19 @@ interface Draft {
   animateBlink: boolean;
   /** Null in the browser, which has no session to reopen, and until the host has said. */
   reopen: boolean | null;
+  /** Allow control from Claude Code. Null in the browser, and until the host has said. */
+  agent: boolean | null;
 }
 
 /** How the General tab came, from the defaults the preferences start with. */
 const BUILT_IN_GENERAL = (() => {
   const prefs = defaultPreferences();
-  return { cursorStyle: prefs.cursorStyle, animateBlink: prefs.animateBlink, reopen: true };
+  return {
+    cursorStyle: prefs.cursorStyle,
+    animateBlink: prefs.animateBlink,
+    reopen: true,
+    agent: false,
+  };
 })();
 
 function sameFont(a: FontSpec, b: FontSpec): boolean {
@@ -130,6 +142,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       cursorStyle: prefs.cursorStyle,
       animateBlink: prefs.animateBlink,
       reopen: null,
+      agent: null,
     };
   });
   // The draft as of the last change, for OK. A number field commits on
@@ -161,15 +174,21 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       latest.current = { ...latest.current, reopen };
       setDraft(latest.current);
     });
+    void hostAgentBridge()?.then((agent) => {
+      if (cancelled) return;
+      latest.current = { ...latest.current, agent };
+      setDraft(latest.current);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
   const submit = () => {
-    const { newDocument, cursorStyle, animateBlink, reopen } = latest.current;
+    const { newDocument, cursorStyle, animateBlink, reopen, agent } = latest.current;
     store.applySettings({ newDocument, cursorStyle, animateBlink });
     if (reopen !== null) setHostReopenDocuments(reopen);
+    if (agent !== null) setHostAgentBridge(agent);
     onClose();
   };
 
@@ -178,7 +197,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       ? sameDefaults(draft.newDocument, BUILT_IN_DEFAULTS)
       : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
         draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
-        (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen);
+        (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen) &&
+        (draft.agent === null || draft.agent === BUILT_IN_GENERAL.agent);
 
   const restore = () => {
     if (tab === "new") {
@@ -188,6 +208,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
         cursorStyle: BUILT_IN_GENERAL.cursorStyle,
         animateBlink: BUILT_IN_GENERAL.animateBlink,
         reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
+        agent: latest.current.agent === null ? null : BUILT_IN_GENERAL.agent,
       });
     }
   };
@@ -569,6 +590,25 @@ function GeneralTab({
                 }}
               />
               Reopen documents from last session
+            </label>
+          </div>
+        </fieldset>
+      ) : null}
+
+      {/* Desktop only: the bridge is a socket the app listens on. */}
+      {draft.agent !== null ? (
+        <fieldset>
+          <legend>Claude Code</legend>
+          <div className="row">
+            <label title="Let the plates command read and change the open documents">
+              <input
+                type="checkbox"
+                checked={draft.agent}
+                onChange={(event) => {
+                  update({ agent: event.target.checked });
+                }}
+              />
+              Allow control from Claude Code
             </label>
           </div>
         </fieldset>

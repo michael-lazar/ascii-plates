@@ -268,6 +268,8 @@ export class Agent {
 
   private answer(request: AgentRequest): unknown {
     switch (request.cmd) {
+      case "info":
+        return null;
       case "state":
         return describeState(this.store);
       case "view":

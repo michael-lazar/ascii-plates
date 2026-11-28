@@ -867,6 +867,30 @@ export function drawReferenceFrame(ctx: Canvas2D, rect: Rect, context: PreviewCo
 }
 
 /**
+ * An outline around part of the canvas, to show where something just
+ * happened: what the agent bridge changed, with no pointer there to say.
+ * In the colours of the crop area's frame, which is already the editor's
+ * mark for "this rectangle", and with none of its handles: there is
+ * nothing here to take hold of.
+ */
+export function drawHighlight(ctx: Canvas2D, rect: Rect, context: PreviewContext): void {
+  const frame = cropFrameBox(rect, cropView(context.metrics, context.viewport));
+  const left = Math.round(frame.left) + 0.5;
+  const top = Math.round(frame.top) + 0.5;
+  const width = Math.round(frame.right - frame.left);
+  const height = Math.round(frame.bottom - frame.top);
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = CHROME.selectionAlt;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(left, top, width, height);
+  ctx.strokeStyle = CHROME.frame;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(left, top, width, height);
+  ctx.restore();
+}
+
+/**
  * The canvas with the frame taken out of it, as four bands.
  *
  * Clipped to the canvas on both counts: a frame reaching past an edge

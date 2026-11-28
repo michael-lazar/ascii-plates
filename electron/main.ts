@@ -36,6 +36,8 @@ import {
   opensAsDocument,
   TEXT_EXTENSIONS,
 } from "../src/core/formats";
+import { type AgentServer, startAgentServer } from "./agentServer";
+import { type AgentEnvelope, type AgentTarget, agentSocketPath, ENABLE_ENV } from "./agentSocket";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import {
@@ -817,7 +819,11 @@ ipcMain.handle(CHANNELS.getReopenDocuments, () => reopenDocuments);
 
 ipcMain.on(CHANNELS.setReopenDocuments, (_event, on: unknown) => {
   reopenDocuments = on === true;
-  writeSession(app.getPath("userData"), { reopen: reopenDocuments, documents: [] });
+  writeSession(app.getPath("userData"), {
+    reopen: reopenDocuments,
+    documents: [],
+    agent: agentBridge,
+  });
 });
 
 /** Read a plate back from disk, for Revert to Saved. Null when it cannot. */
@@ -1099,6 +1105,230 @@ ipcMain.on(CHANNELS.documentState, (event, state: DocumentState) => {
   }
 });
 
+// ----------------------------------------------------------- agent bridge
+
+/**
+ * The agent bridge: the `plates` command, and through it Claude Code,
+ * reading and changing the open documents. See docs/design/agent-bridge.md.
+ *
+ * What is here is which window a request is for, and the requests that
+ * are about windows rather than a document. Everything else is handed to
+ * the window's page, which answers it against its own store.
+ */
+
+/** Allow control from Claude Code, as Settings has it. Read at launch. */
+let agentBridge = false;
+let agentServer: AgentServer | null = null;
+
+/** Whether the bridge should be listening: the setting, or a test run's say-so. */
+function agentWanted(): boolean {
+  return agentBridge || process.env[ENABLE_ENV] === "1";
+}
+
+/** Start or stop listening, to match the setting. */
+function listenForAgent(): void {
+  if (agentWanted() && !agentServer) {
+    agentServer = startAgentServer(agentSocketPath(app.getPath("userData")), answerAgent);
+  } else if (!agentWanted() && agentServer) {
+    agentServer.close();
+    agentServer = null;
+  }
+}
+
+ipcMain.handle(CHANNELS.getAgentBridge, () => agentWanted());
+
+ipcMain.on(CHANNELS.setAgentBridge, (_event, on: unknown) => {
+  agentBridge = on === true;
+  writeSession(app.getPath("userData"), {
+    reopen: reopenDocuments,
+    documents: [],
+    agent: agentBridge,
+  });
+  listenForAgent();
+  for (const record of windows.values()) {
+    record.window.webContents.send(CHANNELS.agentBridge, agentWanted());
+  }
+});
+
+/** A request turned down, in the shape every reply has. */
+function agentFailure(code: string, error: string): string {
+  return JSON.stringify({ ok: false, code, error });
+}
+
+function agentSuccess(result: unknown): string {
+  return JSON.stringify({ ok: true, result });
+}
+
+/** The open windows, as `plates windows` lists them. */
+function agentWindows(): unknown[] {
+  return [...windows.entries()].map(([id, record]) => ({
+    id,
+    fileName: record.document.fileName,
+    filePath: record.document.filePath,
+    dirty: record.document.dirty,
+    front: record === current,
+  }));
+}
+
+/** The window a request names, or the one last in front. An error to send back when there is none. */
+function agentWindow(target: AgentTarget | undefined): DocumentWindow | string {
+  if (target?.window !== undefined) {
+    return windows.get(target.window) ?? `There is no window ${target.window}.`;
+  }
+  if (target?.file !== undefined) {
+    const wanted = path.resolve(target.file);
+    const byPath = [...windows.values()].filter((r) => r.document.filePath === wanted);
+    if (byPath.length === 1) return byPath[0]!;
+    const byName = [...windows.values()].filter((r) => r.document.fileName === target.file);
+    if (byName.length === 1) return byName[0]!;
+    return byName.length > 1
+      ? `More than one open document is named "${target.file}". Name one by its window id.`
+      : `"${target.file}" is not open in any window.`;
+  }
+  return current ?? "No document is open.";
+}
+
+/** Every command the menu can send, with the menu's own words for it. */
+function agentCommands(record: DocumentWindow): { command: string; label: string }[] {
+  const out: { command: string; label: string }[] = [];
+  const walk = (nodes: readonly MenuNode[], trail: string) => {
+    for (const node of nodes) {
+      const label = node.label ? `${trail}${node.label}` : trail;
+      if (node.command) out.push({ command: node.command, label });
+      if (node.submenu) walk(node.submenu, `${label} ▸ `);
+    }
+  };
+  walk(
+    menuTemplate({
+      appName: app.getName(),
+      isMac,
+      isDev: devServerUrl !== undefined,
+      state: record.menuState,
+    }),
+    "",
+  );
+  return out;
+}
+
+const KEY_MODIFIERS: Record<string, "meta" | "control" | "alt" | "shift"> = {
+  cmd: "meta",
+  command: "meta",
+  meta: "meta",
+  ctrl: "control",
+  control: "control",
+  alt: "alt",
+  option: "alt",
+  shift: "shift",
+  // The platform's own: Cmd on a Mac, Ctrl elsewhere.
+  accel: isMac ? "meta" : "control",
+  cmdorctrl: isMac ? "meta" : "control",
+};
+
+/** Press a key in a window, as the keyboard would: "Cmd+Shift+Z", "Escape", "b". */
+function pressKey(record: DocumentWindow, keys: string): void {
+  const parts = keys.split("+").map((part) => part.trim());
+  const key = parts.pop() || "+";
+  const modifiers = parts.map((part) => KEY_MODIFIERS[part.toLowerCase()]).filter((m) => !!m);
+  const contents = record.window.webContents;
+  contents.focus();
+  contents.sendInputEvent({ type: "keyDown", keyCode: key, modifiers });
+  // A bare character is typed as well as pressed, as a keyboard does it.
+  const typed = modifiers.every((modifier) => modifier === "shift") && [...key].length === 1;
+  if (typed) contents.sendInputEvent({ type: "char", keyCode: key, modifiers });
+  contents.sendInputEvent({ type: "keyUp", keyCode: key, modifiers });
+}
+
+/** Answer one request from the socket. Never rejects: a failure is a reply that says so. */
+async function answerAgent(input: unknown): Promise<string> {
+  try {
+    const envelope = input as Partial<AgentEnvelope> | null;
+    const request = envelope?.request;
+    if (!request || typeof request.cmd !== "string") {
+      return agentFailure("bad-request", "The request names no command.");
+    }
+
+    // About the app rather than a window.
+    if (request.cmd === "windows") return agentSuccess(agentWindows());
+    if (request.cmd === "new") {
+      createDocumentWindow();
+      return agentSuccess(agentWindows());
+    }
+    if (request.cmd === "open") {
+      const filePath = path.resolve(String(request.path ?? ""));
+      // Asked first: a file that cannot be read is reported in an alert
+      // nobody at a terminal would see.
+      if (!existsSync(filePath) || !opensAsDocument(filePath)) {
+        return agentFailure(
+          "bad-request",
+          `"${filePath}" is missing, or is not a file Ascii Plates opens.`,
+        );
+      }
+      await openDocument(filePath);
+      return agentSuccess(agentWindows());
+    }
+
+    const record = agentWindow(envelope?.target);
+    if (typeof record === "string") return agentFailure("bad-request", record);
+    const contents = record.window.webContents;
+
+    // About a window rather than its document.
+    if (request.cmd === "focus") {
+      show(record);
+      return agentSuccess(agentWindows());
+    }
+    if (request.cmd === "close") {
+      if (record.document.dirty && request.allowDestructive !== true) {
+        return agentFailure(
+          "destructive",
+          `"${record.document.fileName}" has unsaved changes, which closing it would lose. ` +
+            "Save it, or ask first and close it with --allow-destructive.",
+        );
+      }
+      record.forceClose = true;
+      record.window.close();
+      return agentSuccess({ closed: record.document.fileName });
+    }
+    if (request.cmd === "commands") return agentSuccess(agentCommands(record));
+    if (request.cmd === "command") {
+      const name = String(request.name ?? "");
+      if (!agentCommands(record).some((entry) => entry.command === name)) {
+        return agentFailure(
+          "bad-request",
+          `There is no menu command "${name}". \`plates commands\` lists them.`,
+        );
+      }
+      runCommand(name, record.window);
+      return agentSuccess({ sent: name });
+    }
+    if (request.cmd === "key") {
+      pressKey(record, String(request.keys ?? ""));
+      return agentSuccess({ pressed: request.keys });
+    }
+    if (request.cmd === "screenshot") {
+      const image = await contents.capturePage();
+      const size = image.getSize();
+      return agentSuccess({ base64: image.toPNG().toString("base64"), ...size });
+    }
+
+    // Everything else is the document's, and its page answers.
+    if (contents.isLoading() || record.pending || record.recovering) {
+      return agentFailure("busy", `"${record.document.fileName}" is still opening.`);
+    }
+    const reply: unknown = await contents.executeJavaScript(
+      `window.__asciiPlatesAgent ? window.__asciiPlatesAgent.request(${JSON.stringify(
+        JSON.stringify(request),
+      )}) : null`,
+      true,
+    );
+    if (typeof reply !== "string") {
+      return agentFailure("busy", `"${record.document.fileName}" is still opening.`);
+    }
+    return reply;
+  } catch (error) {
+    return agentFailure("bad-request", error instanceof Error ? error.message : String(error));
+  }
+}
+
 // ------------------------------------------------------------- lifecycle
 
 // A second launch should reach the running app rather than start another.
@@ -1130,7 +1360,10 @@ if (!app.requestSingleInstanceLock()) {
     writeSession(app.getPath("userData"), {
       reopen: reopenDocuments,
       documents: closingDocuments,
+      agent: agentBridge,
     });
+    agentServer?.close();
+    agentServer = null;
     if (!copies.busy) return;
     event.preventDefault();
     void copies.settled().then(() => app.quit());
@@ -1169,7 +1402,9 @@ if (!app.requestSingleInstanceLock()) {
     const userData = app.getPath("userData");
     const session = readSession(userData);
     reopenDocuments = session.reopen;
-    writeSession(userData, { reopen: session.reopen, documents: [] });
+    agentBridge = session.agent;
+    writeSession(userData, { reopen: session.reopen, documents: [], agent: session.agent });
+    listenForAgent();
     if (session.reopen) {
       for (const file of session.documents) {
         if (existsSync(file)) await openDocument(file, current, { anyKind: true });

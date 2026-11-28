@@ -25,6 +25,7 @@ import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { ACCEL } from "@/ui/dom";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
+import { useAgentBridge } from "@/ui/useDesktopMenu";
 
 /**
  * Hold a readout to the width of the longest thing it will ever say.
@@ -225,6 +226,7 @@ export function StatusBar({
    */
   const frame = state.crop;
   const size = frame ?? selectionSize(state.drag, selection);
+  const agentBridge = useAgentBridge();
 
   return (
     <section className="statusbar" aria-label="Status bar">
@@ -362,6 +364,19 @@ export function StatusBar({
         >
           Grayscale
         </button>
+      ) : null}
+      {/*
+       * The agent bridge, while it is listening: something outside the
+       * window can change the document, so the window says so. Gone when
+       * it is off; Settings turns it on.
+       */}
+      {agentBridge ? (
+        <div
+          className="status-cell"
+          title="Claude Code can read and change the open documents. Turn this off in Settings."
+        >
+          Claude Code
+        </div>
       ) : null}
       {/*
        * The brush's attributes, in words. Last before the hint, because it

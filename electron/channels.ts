@@ -56,6 +56,11 @@ export const CHANNELS = {
   /** Whether the next launch reopens the documents open at quit. */
   getReopenDocuments: "settings:getReopenDocuments",
   setReopenDocuments: "settings:setReopenDocuments",
+  /** Whether the agent bridge is listening, asked and set from Settings. */
+  getAgentBridge: "settings:getAgentBridge",
+  setAgentBridge: "settings:setAgentBridge",
+  /** The host telling every window the agent bridge was switched on or off. */
+  agentBridge: "agent:listening",
 } as const;
 
 /**

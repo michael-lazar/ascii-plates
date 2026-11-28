@@ -27,6 +27,7 @@ import {
   drawDragPreview,
   drawFillPreview,
   drawFloating,
+  drawHighlight,
   drawReferenceFrame,
   drawSplines,
   drawStampPreview,
@@ -395,6 +396,7 @@ export function CanvasView(): React.ReactElement {
     if (state.tool === "reference" && prefs.showReference && plate.reference) {
       drawReferenceFrame(ctx as unknown as Canvas2D, referenceRect(plate.reference), preview);
     }
+    if (state.highlight) drawHighlight(ctx as unknown as Canvas2D, state.highlight.rect, preview);
     const plan = fillPlan();
     if (plan) drawFillPreview(ctx as unknown as Canvas2D, plan, preview);
     else drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);

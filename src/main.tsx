@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { store } from "@/state/store";
 import { App } from "@/ui/App";
+import { installAgent } from "@/ui/agentHost";
 import "@/ui/styles.css";
 
 // On the desktop each window's empty document has a name of its own --
@@ -9,6 +10,9 @@ import "@/ui/styles.css";
 // first render, so the window never reports the plain one.
 const untitled = window.asciiPlates?.untitledName;
 if (untitled) store.set({ fileName: untitled });
+
+// The agent bridge is the desktop's: the main process is what asks.
+if (window.asciiPlates) installAgent(store);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
