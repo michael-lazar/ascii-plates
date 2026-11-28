@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The panel column keeps its order.** Dropping a panel on the column
+  put it back at the height it was let go, which was the only way to
+  reorder the column. It was a fringe use, and floating already arranges
+  panels wherever the work wants them. A drop anywhere on the column now
+  docks the panel in its own place, as the dock button does, and the line
+  marks that place. The stored order is gone from the preferences, and
+  the column draws in the order `PANEL_IDS` gives.
+
 - **The PNG export says it will animate.** A canvas with blinking cells
   exported as an animated PNG with nothing in the menu to say so: the
   status bar's ", animated" came after the file was written. Now the PNG

@@ -176,43 +176,20 @@ describe("Panel", () => {
     expect(panel("layers")).toHaveClass("panel-floating");
   });
 
-  it("drops a panel in above the one it was let go over", () => {
+  it("puts a dropped panel back in its own place, wherever it is let go", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
     // Four left in the column, a hundred tall each: colors, characters,
-    // layers, frame. Twenty into the second is above its middle.
+    // layers, frame. Let go at the top, over Characters.
     layOutColumn();
 
     dragFrom(grip("document"), [110, 110], [760, 120]);
 
-    expect(column()).toEqual(["colors", "document", "characters", "layers", "frame"]);
+    expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 
-  it("drops a panel in below the one it was let go over", () => {
-    const { store: acting } = renderUI(<Sidebar />);
-    layOutColumn();
-    acting.movePanel("document", 100, 100);
-    layOutColumn();
-
-    // Eighty into the second panel is past its middle, so it goes under it.
-    dragFrom(grip("document"), [110, 110], [760, 180]);
-
-    expect(column()).toEqual(["colors", "characters", "document", "layers", "frame"]);
-  });
-
-  it("drops a panel at the foot when it is let go below them all", () => {
-    const { store: acting } = renderUI(<Sidebar />);
-    layOutColumn();
-    acting.movePanel("colors", 100, 100);
-    layOutColumn();
-
-    dragFrom(grip("colors"), [110, 110], [760, 560]);
-
-    expect(column()).toEqual(["characters", "layers", "document", "frame", "colors"]);
-  });
-
-  it("draws the line where the drop would land, and takes it away on release", () => {
+  it("draws the line at the panel's own place, and takes it away on release", () => {
     const { store: acting } = renderUI(<Sidebar />);
     layOutColumn();
     acting.movePanel("document", 100, 100);
@@ -220,13 +197,12 @@ describe("Panel", () => {
 
     fireEvent.pointerDown(grip("document"), { button: 0, clientX: 110, clientY: 110 });
 
-    // Above Characters' middle: the line sits on the join above it.
+    // Anywhere over the column, the line sits on the join above Frame,
+    // the panel after Document.
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
-    expect(mark()?.style.top).toBe("98px");
-
-    // Past the last panel: the line goes to the foot of the column.
+    expect(mark()?.style.top).toBe("298px");
     fireEvent.pointerMove(document, { clientX: 760, clientY: 560 });
-    expect(mark()?.style.top).toBe("398px");
+    expect(mark()?.style.top).toBe("298px");
 
     // Off the column altogether: no line at all.
     fireEvent.pointerMove(document, { clientX: 300, clientY: 300 });
@@ -235,6 +211,18 @@ describe("Panel", () => {
     fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
     fireEvent.pointerUp(document, {});
     expect(mark()).toBeNull();
+  });
+
+  it("draws the line at the foot for the last panel", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    layOutColumn();
+    acting.movePanel("frame", 100, 100);
+    layOutColumn();
+
+    fireEvent.pointerDown(grip("frame"), { button: 0, clientX: 110, clientY: 110 });
+    fireEvent.pointerMove(document, { clientX: 760, clientY: 120 });
+    expect(mark()?.style.top).toBe("398px");
+    fireEvent.pointerUp(document, {});
   });
 
   it("draws the line outside the column, so it can clear the panel in hand", () => {
@@ -289,24 +277,5 @@ describe("Panel", () => {
       y: 150,
     });
     expect(reloaded().panels.document.floating).toBe(false);
-  });
-
-  it("keeps the column's order for this session only", () => {
-    const { store: acting } = renderUI(<Sidebar />);
-    layOutColumn();
-    acting.movePanel("document", 100, 100);
-    layOutColumn();
-
-    dragFrom(grip("document"), [110, 110], [760, 120]);
-
-    expect(acting.getState().prefs.panels.document.floating).toBe(false);
-    expect(acting.getState().prefs.panelOrder).toEqual([
-      "colors",
-      "document",
-      "characters",
-      "layers",
-      "frame",
-    ]);
-    expect(reloaded().panelOrder).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 });

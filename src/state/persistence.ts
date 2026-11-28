@@ -27,7 +27,7 @@ import {
 } from "@/core/plate";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
 import { CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
-import { defaultPanelLayout, defaultPanelOrder } from "@/state/panels";
+import { defaultPanelLayout } from "@/state/panels";
 import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
 import { PREVIEW_CORNERS, type Preferences, type PreviewCorner } from "@/state/types";
 
@@ -94,7 +94,6 @@ export const SESSION_PREFS = [
   "previewFlipV",
   "pasteMode",
   "panels",
-  "panelOrder",
 ] as const satisfies readonly (keyof Preferences)[];
 
 function isSessionPref(key: string): boolean {
@@ -128,7 +127,6 @@ export function defaultPreferences(): Preferences {
     cursorStyle: "blinking-underline",
     animateBlink: true,
     panels: defaultPanelLayout(),
-    panelOrder: defaultPanelOrder(),
     newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
   };
 }

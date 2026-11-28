@@ -147,7 +147,7 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import type { CursorStyle } from "@/render/renderer";
-import { reorder, restack } from "@/state/panels";
+import { restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewWidth } from "@/state/previewWindow";
 import {
@@ -2324,26 +2324,17 @@ export class EditorStore {
     this.updatePrefs({ panels: restack(panels, id) });
   }
 
-  /** Put a panel back in the sidebar, where its place in the column waits. */
-  dockPanel(id: PanelId): void {
-    this.putBack(id, this.state.prefs.panelOrder);
-  }
-
   /**
-   * Put a panel back above another, or at the foot of the column when
-   * `before` is null. This is the drop that ends a drag, and so is also
-   * the only way the column gets rearranged.
+   * Put a panel back in the sidebar, in its own place in the column. The
+   * dock button does this, and so does a drop anywhere on the column: the
+   * column's order is fixed.
    */
-  dockPanelBefore(id: PanelId, before: PanelId | null): void {
-    this.putBack(id, reorder(this.state.prefs.panelOrder, id, before));
-  }
-
-  private putBack(id: PanelId, panelOrder: PanelId[]): void {
+  dockPanel(id: PanelId): void {
     const panels = { ...this.state.prefs.panels };
     if (!panels[id].floating) return;
     // The point is kept: pulling it out again returns it to where it was.
     panels[id] = { ...panels[id], floating: false };
-    this.updatePrefs({ panels: restack(panels, null), panelOrder });
+    this.updatePrefs({ panels: restack(panels, null) });
   }
 
   /** Bring a floating panel to the front of the stack. */
@@ -2362,14 +2353,13 @@ export class EditorStore {
    *
    * Set on every pointer move, so a target that has not changed is
    * dropped here rather than re-rendering the whole editor thirty times a
-   * second. Only the slot is compared: the line's place on screen is
-   * decided by the panel it marks, which does not move while the drop
-   * would still land in the same place.
+   * second. Only the panel is compared: a panel has one place in the
+   * column, so while it is over the column the line does not move.
    */
   setDocking(target: DockTarget | null): void {
     const current = this.state.docking;
     if (current === target) return;
-    if (current && target && current.id === target.id && current.before === target.before) return;
+    if (current && target && current.id === target.id) return;
     this.set({ docking: target });
   }
 

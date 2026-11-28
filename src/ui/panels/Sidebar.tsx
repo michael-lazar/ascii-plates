@@ -3,17 +3,12 @@
  *
  * Every panel is mounted here whether or not it is in the column: a
  * floating one portals its own box out to the body and leaves nothing
- * behind, so the column is simply the ones that render in place.
- *
- * The order is data rather than the order they are written in, because a
- * panel dropped back at a different height in the column rewrites it.
- * Keying the list by panel is what makes that a move rather than a
- * rebuild -- the character picker would otherwise lose its search, and
- * re-measure its grid, every time something above it was rearranged.
+ * behind, so the column is simply the ones that render in place, in the
+ * fixed order `PANEL_IDS` gives.
  */
 
 import { createPortal } from "react-dom";
-import type { PanelId } from "@/state/types";
+import { PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
@@ -31,11 +26,11 @@ const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
 };
 
 export function Sidebar(): React.ReactElement {
-  const { docking, prefs } = useEditor();
+  const { docking } = useEditor();
 
   return (
     <div className="sidebar" {...{ [DOCK_TARGET_ATTR]: "" }}>
-      {prefs.panelOrder.map((id) => {
+      {PANEL_IDS.map((id) => {
         const Component = PANEL_COMPONENT[id];
         return <Component key={id} />;
       })}

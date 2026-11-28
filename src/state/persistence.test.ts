@@ -38,7 +38,6 @@ describe("what a launch starts over", () => {
 
     expect(loaded.showGrid).toBe(true);
     expect(loaded.panels).toEqual(fresh.panels);
-    expect(loaded.panelOrder).toEqual(fresh.panelOrder);
     expect(loaded.showLookup).toBe(false);
     expect(loaded.lookupPosition).toBeNull();
     expect(loaded.showPreview).toBe(false);

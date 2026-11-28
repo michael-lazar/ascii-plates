@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  defaultPanelLayout,
-  defaultPanelOrder,
-  defaultPlacement,
-  reorder,
-  restack,
-} from "@/state/panels";
+import { defaultPanelLayout, defaultPlacement, restack } from "@/state/panels";
 import { PANEL_IDS, type PanelId, type PanelLayout } from "@/state/types";
 
 /** A layout with the named panels floating, stacked in the order given. */
@@ -32,54 +26,6 @@ describe("defaultPanelLayout", () => {
     const panels = defaultPanelLayout();
     panels.colors.x = 40;
     expect(panels.document.x).toBe(0);
-  });
-});
-
-describe("reorder", () => {
-  const order = defaultPanelOrder();
-
-  it("lifts a panel to just above another", () => {
-    expect(reorder(order, "document", "characters")).toEqual([
-      "colors",
-      "document",
-      "characters",
-      "layers",
-      "frame",
-    ]);
-  });
-
-  it("drops a panel to the foot of the column", () => {
-    expect(reorder(order, "colors", null)).toEqual([
-      "characters",
-      "layers",
-      "document",
-      "frame",
-      "colors",
-    ]);
-  });
-
-  it("leaves the order alone when a panel is put back above its successor", () => {
-    expect(reorder(order, "characters", "layers")).toEqual(order);
-  });
-
-  it("keeps every panel exactly once, wherever it goes", () => {
-    expect(reorder(order, "layers", "colors").toSorted()).toEqual([...PANEL_IDS].toSorted());
-  });
-
-  it("falls back to the foot when the panel to go above is not there", () => {
-    const without = order.filter((id) => id !== "document");
-    expect(reorder(without, "colors", "document")).toEqual([
-      "characters",
-      "layers",
-      "frame",
-      "colors",
-    ]);
-  });
-
-  it("does not disturb the order it was given", () => {
-    const before = [...order];
-    reorder(order, "document", "colors");
-    expect(order).toEqual(before);
   });
 });
 

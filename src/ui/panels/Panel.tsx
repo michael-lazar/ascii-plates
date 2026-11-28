@@ -17,7 +17,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { DockTarget, PanelId } from "@/state/types";
+import { type DockTarget, PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSED_ICON, DOCK_ICON, FLOAT_ICON, OPEN_ICON } from "@/ui/icons";
 
@@ -69,21 +69,16 @@ const MARK_HEIGHT = 4;
 const COLUMN_INSET = 2;
 
 /**
- * Where a drop at this point would land, or null when it is not over the
- * column at all.
+ * Where to draw the line saying a drop here would put this panel back, or
+ * null when the point is not over the column at all.
  *
- * The answer is the panel it would go above, found by walking the boxes
- * actually in the column and taking the first whose middle the point has
- * not passed, plus where to draw the line that says so. Measuring live
- * rather than from anything held in state is the only way it can be
- * right: the column scrolls, panels fold, and the one being dragged is
- * not in it at all.
- *
- * A panel scrolled clean out of the column has its middle off-screen, so
- * the point has always passed it and it is skipped -- which is the right
- * answer, since there is nowhere visible to have aimed at it.
+ * The column's order is fixed, so wherever on it the panel is let go, it
+ * goes back to its own place: above the first docked panel that comes
+ * after it, or at the foot. Measured live rather than from anything held
+ * in state, because the column scrolls, panels fold, and the one being
+ * dragged is not in it at all.
  */
-function dropSpotAt(x: number, y: number): Omit<DockTarget, "id"> | null {
+function dropSpotAt(id: PanelId, x: number, y: number): Omit<DockTarget, "id"> | null {
   const column = document.querySelector(`[${DOCK_TARGET_ATTR}]`);
   if (!column) return null;
   const box = column.getBoundingClientRect();
@@ -100,15 +95,17 @@ function dropSpotAt(x: number, y: number): Omit<DockTarget, "id"> | null {
   });
 
   const sections = [...column.querySelectorAll<HTMLElement>(`[${PANEL_ATTR}]`)];
-  for (const section of sections) {
-    const panel = section.getBoundingClientRect();
-    if (y < panel.top + panel.height / 2) {
-      return { before: section.getAttribute(PANEL_ATTR) as PanelId, ...line(panel.top, panel) };
-    }
+  const after = PANEL_IDS.slice(PANEL_IDS.indexOf(id) + 1);
+  const next = sections.find((section) =>
+    after.includes(section.getAttribute(PANEL_ATTR) as PanelId),
+  );
+  if (next) {
+    const panel = next.getBoundingClientRect();
+    return line(panel.top, panel);
   }
 
   const last = sections.at(-1)?.getBoundingClientRect() ?? null;
-  return { before: null, ...line(last ? last.bottom : box.top + COLUMN_INSET, last) };
+  return line(last ? last.bottom : box.top + COLUMN_INSET, last);
 }
 
 interface PanelProps {
@@ -170,7 +167,7 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       }
       const at = onScreen(moved.clientX - grabX, moved.clientY - grabY, box.width);
       float(at.x, at.y);
-      const spot = dropSpotAt(moved.clientX, moved.clientY);
+      const spot = dropSpotAt(id, moved.clientX, moved.clientY);
       store.setDocking(spot === null ? null : { id, ...spot });
     };
 
@@ -179,12 +176,12 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
       document.removeEventListener("pointerup", end);
       document.removeEventListener("pointercancel", end);
       if (!travelled) return;
-      // Let go over the column and it goes back into it, at the height it
-      // was let go at -- including the short drag that never really left,
-      // which is what someone who changed their mind a pixel in meant.
+      // Let go over the column and it goes back into it, in its own place
+      // -- including the short drag that never really left, which is what
+      // someone who changed their mind a pixel in meant.
       const target = store.getState().docking;
       store.setDocking(null);
-      if (target?.id === id) store.dockPanelBefore(id, target.before);
+      if (target?.id === id) store.dockPanel(id);
     };
 
     document.addEventListener("pointermove", move);

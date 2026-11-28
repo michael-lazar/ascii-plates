@@ -547,13 +547,11 @@ still folds a docked panel; only a press that travels picks it up. A loose
 panel does not fold, so it has no chevron: the one control is the button
 that puts it back.
 
-Dropping a panel on the column puts it back, at whatever height you let it
-go — which is also how the column is reordered, since a panel can be taken
-out and dropped in somewhere else. A line shows where it would land. The
-button returns a panel to its own place instead, without disturbing the
-order. Where every panel is, and the order they are stacked in, lasts
+Dropping a panel anywhere on the column puts it back in its own place,
+as the button does, and a line shows where that is. The column's order
+is fixed: to arrange panels, float them. Where every panel is lasts
 until the app quits: each launch, and each new window, starts with every
-panel docked in its usual order.
+panel docked.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >
@@ -587,7 +585,7 @@ Some things are kept between launches without a setting: the window's
 size and position, the preview's corner, size and smoothing, the grid
 and guides switches, the hotkey set in use, recent characters and the
 skin tone. Others start over every launch, and in every new window: the
-panels are docked in their usual order, the preview and the character
+panels are all docked, the preview and the character
 lookup are closed, splines and the reference image are shown, paste is
 Transparent, and grayscale and the preview's flips are off.
 

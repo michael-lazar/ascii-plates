@@ -501,16 +501,12 @@ export interface PanelPlacement {
 
 export type PanelLayout = Record<PanelId, PanelPlacement>;
 
-/** Where a panel being dragged would land if it were let go now. */
+/**
+ * A panel being dragged over the column, which it would go back into if
+ * it were let go now, in its own place.
+ */
 export interface DockTarget {
   id: PanelId;
-  /**
-   * The panel it would come to rest above, or null for the foot of the
-   * column. Said as a neighbour rather than as an index because the panels
-   * in the column are only the ones not currently floating, so a position
-   * counted among them is not a position in the order.
-   */
-  before: PanelId | null;
   /**
    * Where to draw the line that says so, in viewport pixels.
    *
@@ -627,8 +623,6 @@ export interface Preferences {
   animateBlink: boolean;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
-  /** The order the column stacks them in, floating ones included. */
-  panelOrder: PanelId[];
   /** What a new document starts with, from the New Documents tab of Settings. */
   newDocument: NewDocumentDefaults;
 }
