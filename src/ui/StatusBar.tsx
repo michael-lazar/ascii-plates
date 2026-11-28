@@ -331,18 +331,19 @@ export function StatusBar({
         {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_READOUT}</span>}
       </div>
       {/*
-       * Double-click for Fit to Window, as a double-click on the Hand tool
-       * is in Photoshop. A readout rather than a button, since a single
-       * click does nothing; the View menu and the key cover the keyboard.
+       * A click for Fit to Window. A button, as the canvas size is, so it
+       * is drawn pressed while it is held; the View menu and the key cover
+       * the keyboard.
        */}
-      <div
-        className="status-cell mono"
-        title={`Zoom: double-click to fit the canvas in the window (${ACCEL}+9)`}
+      <button
+        type="button"
+        className="status-cell status-button mono"
+        title={`Zoom: click to fit the canvas in the window (${ACCEL}+9)`}
         style={pinned(ZOOM_WIDTH)}
-        onDoubleClick={() => store.requestFit()}
+        onClick={() => store.requestFit()}
       >
         {Math.round(viewport.zoom * 100)}%
-      </div>
+      </button>
       {/*
        * Grayscale, while it is on: a gray canvas left on looks like a broken
        * theme, so the bar says so. Drawn as the tool column draws a view

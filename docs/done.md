@@ -6,6 +6,10 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A click on the zoom fits.** The zoom readout in the status bar was
+  a double-click for Fit to Window, which nothing about it suggested. It
+  is now a button, as the canvas size is: one click fits, and it is drawn
+  pressed while held.
 - **The sidebar collapses to a strip of names.** The sidebar took 289
   pixels at every window size, a fifth of a 13-inch laptop's window. The
   double chevron at its top right collapses it to a strip of the docked
