@@ -469,17 +469,18 @@ the pointer. They are always shown.
 drawing's proportions are the font's: the same grid at a different cell
 width is a different picture. It is set in the Document panel -- family,
 font size, letter spacing and line height -- where _Reset_ goes back to the
-default font. The family list starts with that default, followed by the
-installed monospaced fonts. Until you choose otherwise, a new document
+default font. The family list starts with the face the system draws
+`monospace` in, marked _(system)_, followed by the installed monospaced
+fonts. Until you choose otherwise in Settings, a new document
 starts in whatever font the system draws `monospace` in, under that font's
 real name. A document whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
 **The Font Browser** is for choosing a font by looking. _Browse…_
 under the family list opens it, as does _Font Browser…_ in the Document menu.
-It lists the default font and the installed monospaced ones, each with a
-strip of characters in its own face, and the document's font is marked
-_in use_. Select a font to see it on the right. _Sample_ draws a fixed
+It lists the system's monospaced face, marked _system_, then the
+installed monospaced ones, each with a strip of characters in its own
+face, and the document's font is marked _in use_. Select a font to see it on the right. _Sample_ draws a fixed
 set of letters, boxes, shades and symbols on the cell grid, as the canvas
 would, at the document's font size, spacing and line height and in its
 colors. _Canvas_ is the open document in the selected font. Both open
@@ -511,7 +512,7 @@ fonts have to be allowed once: the first time the window opens, the
 browser asks, and if that is dismissed, Refresh asks again. A browser
 that has been told to block them does not ask again until fonts are
 allowed for the site in its settings. Safari and Firefox cannot list
-fonts, and show the default alone.
+fonts, and show the system's face alone.
 
 _Ambiguous width_ sets how many cells a character Unicode lists as
 ambiguous width takes -- most box drawing, the block elements, `○ ● → °`,

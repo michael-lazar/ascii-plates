@@ -46,13 +46,13 @@ describe("FontsWindow", () => {
     renderUI(<FontsWindow onClose={() => {}} />);
 
     expect(row(/^Monospace/)).toHaveAttribute("aria-selected", "true");
-    expect(row(/^Monospace/)).toHaveTextContent("Monospace · in use");
-    expect(row(/^Monospace/)).toHaveAccessibleName("Monospace, in use");
+    expect(row(/^Monospace/)).toHaveTextContent("Monospace · system · in use");
+    expect(row(/^Monospace/)).toHaveAccessibleName("Monospace, system, in use");
     expect(fonts()).toHaveTextContent("Font: Monospace");
     expect(button("Apply Font")).toBeDisabled();
   });
 
-  it("lists the installed fonts under the default", async () => {
+  it("lists the installed fonts under the system's face", async () => {
     installFonts(async () => [face("Iosevka"), face("Berkeley Mono")]);
     renderUI(<FontsWindow onClose={() => {}} />);
 
@@ -60,7 +60,28 @@ describe("FontsWindow", () => {
     const names = inFonts()
       .getAllByRole("option")
       .map((option) => option.getAttribute("aria-label"));
-    expect(names).toEqual(["Monospace, in use", "Berkeley Mono", "Iosevka"]);
+    expect(names).toEqual(["Monospace, system, in use", "Berkeley Mono", "Iosevka"]);
+  });
+
+  it("lists a default font from Settings with the rest, not first", async () => {
+    installFonts(async () => [face("Iosevka"), face("Berkeley Mono")]);
+    const { store } = renderUI(<FontsWindow onClose={() => {}} />);
+    act(() => {
+      const { prefs } = store.getState();
+      store.applySettings({
+        ...prefs,
+        newDocument: {
+          ...prefs.newDocument,
+          font: { ...prefs.newDocument.font, family: "Iosevka" },
+        },
+      });
+    });
+
+    await findRow(/^Iosevka/);
+    const names = inFonts()
+      .getAllByRole("option")
+      .map((option) => option.getAttribute("aria-label"));
+    expect(names).toEqual(["Monospace, system, in use", "Berkeley Mono", "Iosevka"]);
   });
 
   it("applies the selected font's family to the document, and nothing else", async () => {

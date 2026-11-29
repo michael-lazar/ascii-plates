@@ -33,6 +33,7 @@ import { isBlockOrShade } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
 import {
   centerViewport,
+  DEFAULT_FONT,
   drawingFamily,
   type FontSpec,
   familyLabel,
@@ -130,7 +131,7 @@ interface FontsWindowProps {
 }
 
 export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
-  const { plate, defaultFont } = useEditor();
+  const { plate, monospaceFamily } = useEditor();
   const store = useStore();
   const { families, status, canList, blocked, refresh } = useSystemFonts();
   const inUse = plate.font.family;
@@ -148,14 +149,16 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // The default first, then the installed families. A document can name a
-  // font this machine does not have; it is listed last, so it can be seen
-  // for what it is.
-  const defaultFamily = defaultFont.family;
+  // The system's face first, as the Document panel and Settings list it,
+  // then the installed families. Where the browser cannot name that face,
+  // it is the keyword, and this row is the only way to it. A document can
+  // name a font this machine does not have; it is listed last, so it can
+  // be seen for what it is.
+  const systemFamily = monospaceFamily ?? DEFAULT_FONT.family;
   const entries: Entry[] = [
-    { family: defaultFamily, missing: false },
+    { family: systemFamily, missing: false },
     ...families
-      .filter((family) => family !== defaultFamily)
+      .filter((family) => family !== systemFamily)
       .map((family) => ({ family, missing: false })),
   ];
   if (!entries.some((entry) => entry.family === inUse)) {
@@ -216,6 +219,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const marksOf = (entry: Entry): Mark[] => {
     const marks: Mark[] = [];
     if (entry.missing) marks.push("not installed");
+    if (entry.family === systemFamily) marks.push("system");
     if (entry.family === inUse) marks.push("in use");
     return marks;
   };
