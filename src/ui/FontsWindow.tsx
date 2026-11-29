@@ -133,7 +133,7 @@ interface FontsWindowProps {
 export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const { plate, monospaceFamily } = useEditor();
   const store = useStore();
-  const { families, status, canList, blocked, refresh } = useSystemFonts();
+  const { families, status, canList, blocked, refresh } = useSystemFonts({ ask: true });
   const inUse = plate.font.family;
   const [selected, setSelected] = useState(inUse);
   const [tab, setTab] = useState<Tab>("sample");

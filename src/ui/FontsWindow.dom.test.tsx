@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { fontFile } from "@/test/fontFile";
-import { installDesktopBridge, renderUI } from "@/test/utils";
+import { fontPermission, installDesktopBridge, renderUI } from "@/test/utils";
 import { FontsWindow } from "@/ui/FontsWindow";
 
 interface Face {
@@ -156,18 +156,23 @@ describe("FontsWindow", () => {
   it("takes an empty list for a refusal, and says how to undo a block", async () => {
     // What a browser answers once it has been told no: no fonts, and no error.
     installFonts(async () => []);
-    const query = vi.fn().mockResolvedValue({ state: "denied" });
-    Object.defineProperty(navigator, "permissions", { configurable: true, value: { query } });
-    try {
-      renderUI(<FontsWindow onClose={() => {}} />);
+    const query = fontPermission("denied");
+    renderUI(<FontsWindow onClose={() => {}} />);
 
-      expect(
-        await inFonts().findByText("Allow fonts for this site in the browser, then press Refresh"),
-      ).toBeInTheDocument();
-      expect(query).toHaveBeenCalledWith({ name: "local-fonts" });
-    } finally {
-      Reflect.deleteProperty(navigator, "permissions");
-    }
+    expect(
+      await inFonts().findByText("Allow fonts for this site in the browser, then press Refresh"),
+    ).toBeInTheDocument();
+    expect(query).toHaveBeenCalledWith({ name: "local-fonts" });
+  });
+
+  it("asks the browser for the fonts when it opens, since listing them is its point", async () => {
+    const query = vi.fn().mockResolvedValue([face("Iosevka")]);
+    installFonts(query);
+    fontPermission("prompt");
+    renderUI(<FontsWindow onClose={() => {}} />);
+
+    expect(await findRow(/^Iosevka/)).toBeInTheDocument();
+    expect(query).toHaveBeenCalledOnce();
   });
 
   it("says so where the browser cannot list fonts at all", () => {

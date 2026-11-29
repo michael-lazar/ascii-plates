@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Chrome asks about fonts only when asked to.** Settings mounts from a
+  click, and Chrome lets anything a click set going put a prompt up, so
+  opening Settings asked for permission to use local fonts; so did
+  choosing a family, which reads the new font's characters. The fonts are
+  now read unprompted only where nobody would be asked: on the desktop,
+  or once the site has been allowed. Only a fresh reading may prompt,
+  which comes from Refresh or from opening the Font Browser, whose point
+  is the list. The browser's lists also head with the system's face, named
+  _Monospace (system)_ as Settings already named it, rather than the
+  bare keyword or the default for new documents.
 - **The web build's first fixes, carried to main.** A sweep of the
   browser build in Chrome, Firefox and Safari found where it differs from
   the desktop app ([web-issues.md](web-issues.md)). The fixes made on the

@@ -1,7 +1,7 @@
 import { act, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/render/metrics";
-import { renderUI } from "@/test/utils";
+import { fontPermission, renderUI } from "@/test/utils";
 import { installedFonts } from "@/ui/fonts";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
 
@@ -165,11 +165,27 @@ describe("DocumentPanel", () => {
         .mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]);
       installFontQuery(queryLocalFonts);
 
+      fontPermission("granted");
+
       renderUI(<DocumentPanel />);
 
-      // No press: on the desktop the list simply answers, and being made to
+      // No press: once allowed the list simply answers, and being made to
       // ask for what the app can fetch by itself is a button for nothing.
-      expect(queryLocalFonts).toHaveBeenCalled();
+      expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
+      expect(queryLocalFonts).toHaveBeenCalledOnce();
+    });
+
+    it("leaves the browser unasked until the fonts are asked for", async () => {
+      // Anything opened by a click may prompt; a panel opening is no reason to.
+      const queryLocalFonts = vi.fn().mockResolvedValue([{ family: "Iosevka" }]);
+      installFontQuery(queryLocalFonts);
+      fontPermission("prompt");
+      const { user } = renderUI(<DocumentPanel />);
+
+      expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
+      expect(queryLocalFonts).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: "Refresh installed fonts" }));
       expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
     });
 

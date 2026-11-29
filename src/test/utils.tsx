@@ -9,7 +9,7 @@
 
 import { act, type RenderResult, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect } from "vitest";
+import { afterEach, beforeEach, expect, vi } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { getCell } from "@/core/grid";
 import { gridToText } from "@/core/transfer";
@@ -34,10 +34,22 @@ beforeEach(() => {
 afterEach(() => {
   delete window.asciiPlates;
   Reflect.deleteProperty(window, "queryLocalFonts");
+  Reflect.deleteProperty(navigator, "permissions");
   drawableGlyphs.reset();
   restoreGlyphCanvas();
   store.reset();
 });
+
+/**
+ * Say how the browser stands on listing fonts for this site: `prompt`
+ * until it has been asked, then `granted` or `denied`. Left unset, the
+ * permission cannot be looked up, as in jsdom.
+ */
+export function fontPermission(state: PermissionState): ReturnType<typeof vi.fn> {
+  const query = vi.fn().mockResolvedValue({ state });
+  Object.defineProperty(navigator, "permissions", { configurable: true, value: { query } });
+  return query;
+}
 
 /** Code points no font has a glyph for, as a real machine reports them. */
 const UNDRAWABLE = ["\u0E7F", "\u05FF", "\u{EFFFF}"];

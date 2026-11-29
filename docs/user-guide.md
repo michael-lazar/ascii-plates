@@ -509,8 +509,9 @@ it appears when the app next comes to the front, or on _Refresh_ in the
 Font Browser or the refresh button beside the family list. On the
 desktop, the button beside Refresh opens Font Book, the Fonts page of
 Settings on Windows, or the fonts folder elsewhere. In a browser, the
-fonts have to be allowed once: the first time the window opens, the
-browser asks, and if that is dismissed, Refresh asks again. A browser
+fonts have to be allowed once: the first time the Font Browser opens, the
+browser asks, and if that is dismissed, Refresh asks again. Nothing else
+asks; until then the family lists show the system's face alone. A browser
 that has been told to block them does not ask again until fonts are
 allowed for the site in its settings. Safari and Firefox cannot list
 fonts, and show the system's face alone.

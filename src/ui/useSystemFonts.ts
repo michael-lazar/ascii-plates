@@ -80,12 +80,13 @@ function rereadOnFocus(): void {
  *
  * Read on mount: on the desktop the answer simply comes back, and making
  * someone press a button for what the app can do by itself is a button for
- * nothing. A browser refuses the local font API without a user gesture
- * behind the call -- it is permission-gated -- and the refresh is what
- * provides one. A font installed since launch is picked up by a refresh,
- * or when the app next comes forward.
+ * nothing. A browser gates the local font API behind a permission, and
+ * asks only for a press: Refresh, or with `ask`, the press that opened
+ * whatever lists the fonts. Elsewhere the list waits until it has been
+ * allowed. A font installed since launch is picked up by a refresh, or
+ * when the app next comes forward.
  */
-export function useSystemFonts(): SystemFonts {
+export function useSystemFonts({ ask = false }: { ask?: boolean } = {}): SystemFonts {
   const supported = canListFonts();
   const [families, setFamilies] = useState<string[]>([]);
   const [status, setStatus] = useState<FontListStatus>(supported ? "loading" : "unavailable");
@@ -124,7 +125,9 @@ export function useSystemFonts(): SystemFonts {
   useEffect(() => {
     if (!supported) return;
     let cancelled = false;
-    installedFonts().then(
+    // Asking puts the browser's prompt up, so only where the list is the
+    // point of what was opened, and only once it has not been read.
+    installedFonts(ask && !haveInstalledFonts()).then(
       (fonts) => {
         if (!cancelled) accept(fonts);
       },
@@ -136,7 +139,7 @@ export function useSystemFonts(): SystemFonts {
     return () => {
       cancelled = true;
     };
-  }, [accept, refuse, supported]);
+  }, [accept, refuse, supported, ask]);
 
   const refresh = supported
     ? () => {

@@ -62,20 +62,48 @@ function checkSource(): void {
 }
 
 /**
+ * Whether the fonts can be read without the browser asking first. The
+ * desktop grants them itself; a browser does once it has been allowed.
+ * Where the permission cannot be looked up, nothing says a prompt would
+ * follow.
+ */
+async function readableUnasked(): Promise<boolean> {
+  if (window.asciiPlates !== undefined) return true;
+  try {
+    const permission = await navigator.permissions.query({
+      name: "local-fonts" as PermissionName,
+    });
+    return permission.state === "granted";
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Every installed face, read once and shared.
  *
- * A refusal is not kept: a browser turns the API down without a user
- * gesture behind the call, and the next ask -- from the refresh button --
- * carries one.
+ * Only a fresh reading may put the browser's prompt up, since one is
+ * asked for by a press -- Refresh, or opening the Font Browser. Otherwise
+ * the fonts are read only where nobody would be asked: anything opened by
+ * a click carries that click's leave to prompt, and Settings opening is
+ * no reason to ask about fonts. A refusal is not kept, so the next ask
+ * can succeed.
  */
 export function installedFonts(fresh = false): Promise<LocalFont[]> {
   checkSource();
   const query = fontQuery();
   if (!query) return Promise.reject(new Error("This browser cannot list fonts"));
   if (fresh || !installed) {
+    // Called straight away when fresh, while the press that asked still
+    // counts as one.
+    const read = fresh
+      ? query()
+      : readableUnasked().then((ok) =>
+          ok ? query() : Promise.reject(new Error("The fonts have not been asked for")),
+        );
     // A browser that was asked and told no does not refuse: it answers with
     // no fonts at all. No machine has none, so that is a refusal too.
-    const asked = query().then((fonts) => {
+    const asked = read.then((fonts) => {
       if (fonts.length === 0) throw new Error("The browser listed no fonts");
       return fonts;
     });

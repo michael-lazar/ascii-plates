@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BUILT_IN_DEFAULTS } from "@/core/plate";
-import { installDesktopBridge, renderUI } from "@/test/utils";
+import { fontPermission, installDesktopBridge, renderUI } from "@/test/utils";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 
 describe("SettingsDialog", () => {
@@ -14,6 +14,22 @@ describe("SettingsDialog", () => {
     );
     expect(screen.getByLabelText("Width")).toHaveValue(BUILT_IN_DEFAULTS.width);
     expect(screen.getByLabelText("Height")).toHaveValue(BUILT_IN_DEFAULTS.height);
+  });
+
+  it("does not ask the browser for the fonts on opening", async () => {
+    // Settings opens from a click, which would let the browser's prompt up.
+    const queryLocalFonts = vi.fn().mockResolvedValue([{ family: "Iosevka" }]);
+    Object.defineProperty(window, "queryLocalFonts", {
+      configurable: true,
+      value: queryLocalFonts,
+    });
+    const permission = fontPermission("prompt");
+    renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(permission).toHaveBeenCalled();
+    });
+    expect(queryLocalFonts).not.toHaveBeenCalled();
   });
 
   it("keeps the defaults on OK, and closes", async () => {
