@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The web build's first fixes, carried to main.** A sweep of the
+  browser build in Chrome, Firefox and Safari found where it differs from
+  the desktop app ([web-issues.md](web-issues.md)). The fixes made on the
+  `web-parity` branch that still fit main were carried over once the
+  branch fell behind. Safari's left ruler is stretched to its track with
+  its size contained, since Safari does not resolve a percentage height
+  there and the ruler kept the height it was once drawn at. Safari's
+  dropdowns are square, and Character Lookup's results no longer show the
+  horizontal bar Safari gave an empty grid's gaps. The browser's menu bar
+  leaves out Revert to Saved, which needs a file on disk. The page keeps
+  the desktop window's 940 by 620 minimum and scrolls below it. The
+  canvas's wheel handler is bound natively and cancels every event,
+  because React binds `onWheel` passive and a pinch zoomed the whole page
+  while a sideways swipe went Back. Firefox loses its permanent spin
+  buttons and takes the chrome's scrollbar colours. With no font file to
+  read, the Characters panel now shows only what something can draw,
+  where it had counted every character as the font's own and listed tofu.
 - **The checker shows on black paper.** The checker's second tone was
   the paper moved 6% of the way to black or white in sRGB: `#f0f0f0` on
   white, which reads, and `#0f0f0f` on black, which does not, since eyes
