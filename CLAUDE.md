@@ -12,7 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- The transparency checker is very difficult to see against a black background
 
 
 ## Parked Issues

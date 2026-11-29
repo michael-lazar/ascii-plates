@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   COLOR_DEFAULT,
   COLOR_INHERIT,
+  checkerTone,
   directColor,
   directFromHex,
   extendedHex,
   grayOf,
+  hexToRgb,
   indexedHex,
   isDirectColor,
   isExtendedColor,
@@ -135,6 +137,35 @@ describe("grayOf", () => {
     const red = Number.parseInt(grayOf(VGA.palette[1]!).slice(1, 3), 16);
     const brightBlack = Number.parseInt(grayOf(VGA.palette[8]!).slice(1, 3), 16);
     expect(Math.abs(red - brightBlack)).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("checkerTone", () => {
+  /** WCAG's contrast ratio between two colours. */
+  function contrast(a: string, b: string): number {
+    const lum = (hex: string) => {
+      const v = Number.parseInt(grayOf(hex).slice(1, 3), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number];
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  it("lightens a dark paper and darkens a light one", () => {
+    expect(checkerTone("#000000")).toBe("#191919");
+    expect(checkerTone("#ffffff")).toBe("#eaeaea");
+  });
+
+  it("keeps the same contrast with the paper whatever the paper is", () => {
+    for (const paper of ["#000000", "#272822", "#ffffff", "#808080", "#101820"]) {
+      expect(contrast(paper, checkerTone(paper))).toBeCloseTo(1.2, 1);
+    }
+  });
+
+  it("keeps a tinted paper's hue", () => {
+    const [r, g, b] = hexToRgb(checkerTone("#272822"));
+    expect(g).toBeGreaterThan(b);
+    expect(r).toBeGreaterThan(b);
   });
 });
 

@@ -212,16 +212,30 @@ export function toHex(rgb: readonly number[]): string {
  * paper interrupted rather than as a second surface, and so ink drawn
  * over it stays as legible as it was on the paper -- a light theme's
  * black on a near-white checker, a dark theme's grey on a near-black
- * one. Shifted toward whichever of black and white is further away, by
+ * one. Shifted toward whichever of black and white has more room, by
  * enough to be seen and no more.
+ *
+ * The step is a fixed contrast ratio, WCAG's, rather than a fixed share of
+ * the way in sRGB. The same share that shows on white is lost on black:
+ * eyes and screens separate dark greys far worse than light ones, and the
+ * ratio's allowance for flare is what accounts for it. The mix is done in
+ * linear light so a tinted paper keeps its hue.
  */
 export function checkerTone(paper: string): string {
-  const rgb = hexToRgb(paper);
-  const luma = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-  const toward = luma > 0.5 ? 0 : 255;
-  const amount = 0.06;
-  return toHex(rgb.map((c) => c + (toward - c) * amount));
+  const light = hexToRgb(paper).map(toLinear);
+  const lum = 0.2126 * light[0]! + 0.7152 * light[1]! + 0.0722 * light[2]!;
+  // Below this, white gives more contrast than black does.
+  const lighter = lum < Math.sqrt(1.05 * 0.05) - 0.05;
+  const target = lighter
+    ? CHECKER_CONTRAST * (lum + 0.05) - 0.05
+    : (lum + 0.05) / CHECKER_CONTRAST - 0.05;
+  const toward = lighter ? 1 : 0;
+  const share = lum === toward ? 0 : Math.min(1, (target - lum) / (toward - lum));
+  return toHex(light.map((c) => Math.round(fromLinear(c + (toward - c) * share))));
 }
+
+/** The contrast ratio between the checker's two tones. */
+const CHECKER_CONTRAST = 1.2;
 
 /** An sRGB channel, 0-255, as linear light from 0 to 1. */
 function toLinear(channel: number): number {

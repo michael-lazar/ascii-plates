@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The checker shows on black paper.** The checker's second tone was
+  the paper moved 6% of the way to black or white in sRGB: `#f0f0f0` on
+  white, which reads, and `#0f0f0f` on black, which does not, since eyes
+  and screens separate dark greys far worse than light ones. The tone is
+  now whatever has a contrast ratio of 1.2 with the paper, mixed in
+  linear light so a tinted paper keeps its hue: `#191919` on black,
+  `#eaeaea` on white. It turns from lighter to darker where white and
+  black give the paper equal contrast, so a mid grey now gets a lighter
+  checker. The options were compared at
+  https://claude.ai/artifact/A8pJu51a5FQQWPoEKB87Gm.
 - **The block cursor lights a half block whole.** The block cursor fills
   the cell in a colour far from its background and knocks the glyph out
   of it in the background's colour. Over a `▀` that knocked-out glyph is
