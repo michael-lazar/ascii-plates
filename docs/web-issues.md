@@ -17,12 +17,10 @@ H1a undrawable glyphs hidden in Chrome, H4 pinch and swipe kept on the
 canvas, M1 Safari's ruler, M4 Safari's rounded dropdowns, M5 Lookup's
 horizontal scrollbar, M2 Firefox's scrollbar colours, M6 Firefox's spin
 buttons, L1a no Revert to Saved on the web menu, L4 the 940 by 620
-minimum. L6, the shipped source maps, is kept on purpose.
+minimum, L3 the generic face named Monospace wherever a family is shown. L6, the shipped source maps, is kept on purpose.
 
 ## Open
 
-- **L3** The default font is "(default)" in the Document panel and
-  "(system)" in Settings.
 - **M3** Settings may ask Chrome for the font list unprompted:
   `useSystemFonts` reads on mount.
 - **H3** Browsers take some of the app's shortcuts (Cmd+N everywhere,
