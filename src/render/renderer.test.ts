@@ -650,6 +650,24 @@ describe("renderScene chrome", () => {
     expect(glyphs.map((c) => c.style)).toEqual([THEME.palette[15], blue]);
   });
 
+  it("lights a half block's ink as well as its paper under a block cursor", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 1, 0, { char: "▀", fg: 4, bg: 1 });
+    const recorder = render(grid, {
+      metrics: DRAWN,
+      cursor: { x: 1, y: 0 },
+      cursorStyle: "block",
+    });
+
+    const fills = recorder.ops("fillRect");
+    const block = fills.findIndex((c) => c.style === cursorColor(THEME.palette[1]!));
+    const ink = fills.findIndex((c) => c.style === cursorColor(THEME.palette[4]!));
+    expect(block).toBeGreaterThanOrEqual(0);
+    // The top half is drawn over the block, not cut out of it in blue.
+    expect(ink).toBeGreaterThan(block);
+    expect(fills.slice(block).some((c) => c.style === THEME.palette[1])).toBe(false);
+  });
+
   it("dots an outline round the cell, a pixel inside its edges", () => {
     const grid = createGrid(4, 1);
     setCell(grid, 1, 0, { char: "A", fg: 15, bg: 1 });

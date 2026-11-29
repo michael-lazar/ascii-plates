@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The block cursor lights a half block whole.** The block cursor fills
+  the cell in a colour far from its background and knocks the glyph out
+  of it in the background's colour. Over a `▀` that knocked-out glyph is
+  the top half of the cell, so only the bottom half lit and the cursor
+  read as half a cell tall (over a `█`, as nothing lit at all). A block
+  or shade's ink is now drawn in the cursor colour taken from that ink,
+  so every part of the cell turns to a colour far from its own. Text
+  keeps the knockout, which is the most legible way to show a letter.
 - **Automation fills the gaps a long session found.** A tour of the app
   driven entirely through `plates` (seven Christmas scenes, from a
   shaded ANSI village to a true-colour snowman traced from a reference

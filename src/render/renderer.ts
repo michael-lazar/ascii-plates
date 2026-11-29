@@ -1249,7 +1249,8 @@ function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): v
 
 /**
  * The text cursor: an underline along the foot of the cell, a dotted
- * outline round it, or the whole cell lit with its glyph knocked out of it.
+ * outline round it, or the whole cell lit with its glyph knocked out of it
+ * (a block element's ink lit too, in its own contrasting colour).
  *
  * Drawn in a colour taken from the cell's background, so it reads on any
  * art: a fixed blue was lost on blue, and a plain inverse on middle grey.
@@ -1295,10 +1296,15 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
 
   ctx.fillRect(left, top, width, height);
   if (!drawn) return;
-  // The glyph in the background's colour, which the cursor's is as far
-  // from as it can be.
-  ctx.fillStyle = background;
+  // A block or shade is part of the cell's area, so its ink is lit in
+  // the cursor's colour for that ink, as the paper is for the paper.
+  // Knocked out in the background's colour, the top of a `▀` would go
+  // dark and the cursor read as a half-height block.
+  ctx.fillStyle = cursorColor(glyphColor(cell, scene));
   if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
+  // Any other glyph in the background's colour, which the cursor's is as
+  // far from as it can be.
+  ctx.fillStyle = background;
   const { metrics, viewport } = scene;
   const style = attrsOf(cell);
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style & FACE_BITS);
