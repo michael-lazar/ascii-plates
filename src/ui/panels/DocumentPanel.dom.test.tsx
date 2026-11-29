@@ -196,7 +196,7 @@ describe("DocumentPanel", () => {
       renderUI(<DocumentPanel />);
 
       expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
-      expect(screen.getByRole("option", { name: "Monospace (default)" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "Monospace (system)" })).toBeInTheDocument();
     });
 
     it("opens the Font Browser from the three dots", async () => {
@@ -214,11 +214,11 @@ describe("DocumentPanel", () => {
       const options = within(screen.getByLabelText("Font family"))
         .getAllByRole("option")
         .map((o) => o.textContent);
-      expect(options).toEqual(["Monospace (default)", "Loading…"]);
+      expect(options).toEqual(["Monospace (system)", "Loading…"]);
       expect(screen.getByRole("option", { name: "Loading…" })).toBeDisabled();
     });
 
-    it("lists the default first, then the installed families", async () => {
+    it("lists the system face first, then the installed families", async () => {
       installFontQuery(
         vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
       );
@@ -230,10 +230,10 @@ describe("DocumentPanel", () => {
         within(screen.getByLabelText("Font family"))
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["Monospace (default)", "Berkeley Mono", "Iosevka"]);
+      ).toEqual(["Monospace (system)", "Berkeley Mono", "Iosevka"]);
     });
 
-    it("lists the default once when it is installed too", async () => {
+    it("lists the system face once when it is installed too", async () => {
       installFontQuery(
         vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
       );
@@ -247,7 +247,31 @@ describe("DocumentPanel", () => {
         within(screen.getByLabelText("Font family"))
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["Iosevka (default)", "Berkeley Mono"]);
+      ).toEqual(["Iosevka (system)", "Berkeley Mono"]);
+    });
+
+    it("lists a default font from Settings with the rest, not as the system's", async () => {
+      installFontQuery(
+        vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
+      );
+      const { store } = renderUI(<DocumentPanel />);
+      act(() => {
+        const { prefs } = store.getState();
+        store.applySettings({
+          ...prefs,
+          newDocument: {
+            ...prefs.newDocument,
+            font: { ...prefs.newDocument.font, family: "Iosevka" },
+          },
+        });
+      });
+
+      await screen.findByRole("option", { name: "Berkeley Mono" });
+      expect(
+        within(screen.getByLabelText("Font family"))
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Monospace (system)", "Berkeley Mono", "Iosevka"]);
     });
 
     it("marks the plate's font when this machine does not have it", async () => {
@@ -263,7 +287,7 @@ describe("DocumentPanel", () => {
         within(screen.getByLabelText("Font family"))
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["Iosevka Term (not installed)", "Monospace (default)", "Iosevka"]);
+      ).toEqual(["Iosevka Term (not installed)", "Monospace (system)", "Iosevka"]);
     });
 
     it("makes ambiguous characters wide straight away when nothing is in the way", async () => {

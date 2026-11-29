@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
 import {
+  DEFAULT_FONT,
   type FontSpec,
   familyLabel,
   MAX_FONT_SIZE,
@@ -40,18 +41,19 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
 }
 
 export function DocumentPanel(): React.ReactElement {
-  const { plate, defaultFont } = useEditor();
+  const { plate, defaultFont, monospaceFamily } = useEditor();
   const store = useStore();
   const { families, status, refresh } = useSystemFonts();
   const { font } = plate;
   // The plate's font heads the list whenever the list does not hold it:
   // before the list has arrived, and when this machine does not have it --
-  // which is worth saying, since the plate is drawn in the default. The
-  // default comes next, then the installed families.
-  const defaultFamily = defaultFont.family;
-  const installed = families.filter((family) => family !== defaultFamily);
+  // which is worth saying, since the plate is drawn in the system's face.
+  // That face comes next, as Settings lists it, then the installed
+  // families. Where the browser cannot name it, it is the keyword.
+  const systemFamily = monospaceFamily ?? DEFAULT_FONT.family;
+  const installed = families.filter((family) => family !== systemFamily);
   const missing = status === "ready" && !families.includes(font.family);
-  const showOwn = font.family !== defaultFamily && (status !== "ready" || missing);
+  const showOwn = font.family !== systemFamily && (status !== "ready" || missing);
   const [pendingWidth, setPendingWidth] = useState<1 | 2 | null>(null);
 
   return (
@@ -104,7 +106,7 @@ export function DocumentPanel(): React.ReactElement {
                 {missing ? `${font.family} (not installed)` : font.family}
               </option>
             ) : null}
-            <option value={defaultFamily}>{familyLabel(defaultFamily)} (default)</option>
+            <option value={systemFamily}>{familyLabel(systemFamily)} (system)</option>
             {installed.map((family) => (
               <option key={family} value={family}>
                 {family}
