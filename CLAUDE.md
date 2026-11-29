@@ -16,6 +16,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Change "Themes..." to "Theme Editor..."?
 - Organize the View menu, it's getting crowded/cluttered.
 - Revisit the "About" screen - cluttered/has some claude-isms.
+- Drop icon on the toolbar options, right align the title, adjust the space needed
 
 ## Parked Issues
 
