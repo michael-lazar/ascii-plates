@@ -182,7 +182,9 @@ describe("DocumentPanel", () => {
       fontPermission("prompt");
       const { user } = renderUI(<DocumentPanel />);
 
-      expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
+      expect(
+        await screen.findByRole("option", { name: "Press Refresh to list the installed fonts" }),
+      ).toBeDisabled();
       expect(queryLocalFonts).not.toHaveBeenCalled();
 
       await user.click(screen.getByRole("button", { name: "Refresh installed fonts" }));
@@ -205,14 +207,36 @@ describe("DocumentPanel", () => {
       expect(await screen.findByRole("option", { name: "Berkeley Mono" })).toBeInTheDocument();
     });
 
-    it("says the list is not available when the browser turns it down", async () => {
+    it("asks for a Refresh when the browser turns the list down", async () => {
       // What a browser does with no user gesture behind the call.
       installFontQuery(vi.fn().mockRejectedValue(new Error("gesture required")));
 
       renderUI(<DocumentPanel />);
 
-      expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
+      expect(
+        await screen.findByRole("option", { name: "Press Refresh to list the installed fonts" }),
+      ).toBeDisabled();
       expect(screen.getByRole("option", { name: "Monospace (system)" })).toBeInTheDocument();
+    });
+
+    it("says how to undo a block, since Refresh alone would not", async () => {
+      installFontQuery(vi.fn().mockResolvedValue([]));
+      fontPermission("denied");
+
+      renderUI(<DocumentPanel />);
+
+      expect(
+        await screen.findByRole("option", {
+          name: "Allow fonts for this site in the browser, then press Refresh",
+        }),
+      ).toBeDisabled();
+    });
+
+    it("says so where the browser cannot list fonts at all", () => {
+      renderUI(<DocumentPanel />);
+
+      expect(screen.getByRole("option", { name: "This browser cannot list fonts" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: "Refresh installed fonts" })).toBeNull();
     });
 
     it("opens the Font Browser from the three dots", async () => {

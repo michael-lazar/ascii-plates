@@ -38,6 +38,24 @@ export interface SystemFonts {
   refresh: (() => void) | null;
 }
 
+/**
+ * What a list says in place of the installed fonts while it has none to
+ * show, beside a Refresh that would fill it. Null once it has them.
+ */
+export function fontListNote(
+  status: FontListStatus,
+  canList: boolean,
+  blocked: boolean,
+): string | null {
+  if (!canList) return "This browser cannot list fonts";
+  if (status === "loading") return "Loading…";
+  if (status !== "unavailable") return null;
+  // A browser that has been told no does not ask again, so Refresh alone would do nothing.
+  return blocked
+    ? "Allow fonts for this site in the browser, then press Refresh"
+    : "Press Refresh to list the installed fonts";
+}
+
 /** Whether each family measured is fixed-pitch, kept so a family is measured once. */
 const pitches = new Map<string, boolean>();
 

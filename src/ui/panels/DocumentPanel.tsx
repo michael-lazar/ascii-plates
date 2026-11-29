@@ -26,7 +26,7 @@ import { REFRESH_ICON } from "@/ui/icons";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
-import { useSystemFonts } from "@/ui/useSystemFonts";
+import { fontListNote, useSystemFonts } from "@/ui/useSystemFonts";
 
 /** Whether two fonts draw a plate the same way. */
 function sameFont(a: FontSpec, b: FontSpec): boolean {
@@ -43,7 +43,8 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
 export function DocumentPanel(): React.ReactElement {
   const { plate, defaultFont, monospaceFamily } = useEditor();
   const store = useStore();
-  const { families, status, refresh } = useSystemFonts();
+  const { families, status, canList, blocked, refresh } = useSystemFonts();
+  const note = fontListNote(status, canList, blocked);
   const { font } = plate;
   // The plate's font heads the list whenever the list does not hold it:
   // before the list has arrived, and when this machine does not have it --
@@ -112,8 +113,7 @@ export function DocumentPanel(): React.ReactElement {
                 {family}
               </option>
             ))}
-            {status === "loading" ? <option disabled>Loading…</option> : null}
-            {status === "unavailable" ? <option disabled>Not available</option> : null}
+            {note ? <option disabled>{note}</option> : null}
           </select>
           {/*
            * Beside the list it refills. Left out where the browser cannot

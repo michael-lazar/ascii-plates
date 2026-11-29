@@ -55,7 +55,7 @@ import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 import { useDrawingFont } from "@/ui/useDrawingFont";
-import { type FontListStatus, useSystemFonts } from "@/ui/useSystemFonts";
+import { fontListNote, useSystemFonts } from "@/ui/useSystemFonts";
 
 type Tab = "sample" | "characters" | "canvas";
 
@@ -108,17 +108,6 @@ function addingHelp(): string {
   const how =
     manager === "Fonts Folder" ? "copy it to the fonts folder" : `install it in ${manager}`;
   return `To add a font, ${how}, then press Refresh. Only monospaced fonts are listed.`;
-}
-
-/** What the list says in place of the installed fonts while it has none to show. */
-function listNote(status: FontListStatus, canList: boolean, blocked: boolean): string | null {
-  if (!canList) return "This browser cannot list fonts";
-  if (status === "loading") return "Loading…";
-  if (status !== "unavailable") return null;
-  // A browser that has been told no does not ask again, so Refresh alone would do nothing.
-  return blocked
-    ? "Allow fonts for this site in the browser, then press Refresh"
-    : "Press Refresh to list the installed fonts";
 }
 
 /** A number to two places at most, without trailing zeros. */
@@ -274,7 +263,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   };
 
   const attrs: CellAttrs = (bold ? ATTR_BOLD : 0) | (italic ? ATTR_ITALIC : 0);
-  const note = listNote(status, canList, blocked);
+  const note = fontListNote(status, canList, blocked);
   const metrics = measureCell(font, document.createElement("canvas").getContext("2d"));
   const applied = family === inUse;
 
