@@ -5,7 +5,8 @@ in the order it is being taken, is at
 https://claude.ai/artifact/T2nqjxAVRyVXRDgvyX2WPZ; the first sweep, with
 screenshots (Chrome 157, Firefox 143 and Safari 26.6 on macOS, build
 a74eeb4), is at https://claude.ai/artifact/CnUJwgqRzrxS5ChSMZ9qqN. IDs are
-that sweep's: H high, M medium, L low, N new on main since.
+that sweep's: H high, M medium, L low, N new on main since, U asked for
+since.
 
 Whether to ship a web version at all is still open: it depends on how close
 these get to parity. The work is on main; the old `web-parity` branch fell
@@ -21,6 +22,12 @@ minimum, L3 the generic face named Monospace wherever a family is shown. L6, the
 
 ## Open
 
+- **U1** The web menu bar has no submenus, so it flattens the desktop's
+  Paste Mode, Text Cursor and Theme submenus and runs long. Give it
+  submenus, built from the desktop's menu tree in `electron/menu.ts`.
+- **U2** Below 940 by 620 the page scrolls with the chrome's bevelled
+  scrollbars. Use native ones for the page, or show a screen saying the
+  window is too small.
 - **M3** Settings may ask Chrome for the font list unprompted:
   `useSystemFonts` reads on mount.
 - **H3** Browsers take some of the app's shortcuts (Cmd+N everywhere,
