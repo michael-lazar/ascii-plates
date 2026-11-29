@@ -146,7 +146,7 @@ way: those go in a hint, as a paste's do (`PASTE_HINT`).
 
 ## Marking a state
 
-Five states are written after a name, each with one word or two and
+Four states are written after a name, each with one word or two and
 never a synonym:
 
 | State | Word | Means |
@@ -154,12 +154,11 @@ never a synonym:
 | Edited | edited | A theme, a hotkey set or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_ |
 | Not saved | not saved | The document names a theme this machine does not have |
 | Not installed | not installed | The document names a font this machine does not have, in the Font Browser's list. Not _missing_ |
-| System | system | The machine's own monospaced face, in the Font Browser's list. The font dropdowns in the Document panel and Settings write it _Menlo (system)_ |
 | In use | in use | The theme the document uses, in a list of others. A menu shows it as its value and needs no word. Not _active_ |
 
 The word follows the name, lowercase, after a space, a middle dot and a
 space: _Ink · edited_. Two follow in the order above: _Ink · edited · in
-use_, _Harbor · not saved · in use_, _IBM 3270 · not installed · in use_, _Menlo · system · in use_. Where the app draws the list itself,
+use_, _Harbor · not saved · in use_, _IBM 3270 · not installed · in use_. Where the app draws the list itself,
 the words are quieter than the name (`--text-secondary`). A native menu
 cannot do that, and shows them as they are. Build them with `marked` in
 `src/core/marks.ts` rather than by hand.

@@ -478,7 +478,8 @@ list, and is drawn in the default until another is chosen.
 
 **The Font Browser** is for choosing a font by looking. _Browse…_
 under the family list opens it, as does _Font Browser…_ in the Document menu.
-It lists the system's monospaced face, marked _system_, then the
+It lists the system's monospaced face, named _(system)_ as in the
+family list, then the
 installed monospaced ones, each with a strip of characters in its own
 face, and the document's font is marked _in use_. Select a font to see it on the right. _Sample_ draws a fixed
 set of letters, boxes, shades and symbols on the cell grid, as the canvas

@@ -219,10 +219,14 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const marksOf = (entry: Entry): Mark[] => {
     const marks: Mark[] = [];
     if (entry.missing) marks.push("not installed");
-    if (entry.family === systemFamily) marks.push("system");
     if (entry.family === inUse) marks.push("in use");
     return marks;
   };
+
+  // The system's face is named as the dropdowns name it, Menlo (system):
+  // part of its name here, not a state of it.
+  const nameOf = (family: string): string =>
+    family === systemFamily ? `${familyLabel(family)} (system)` : familyLabel(family);
 
   const list = useRoving(entries.length, Math.max(0, entries.indexOf(current)));
 
@@ -234,7 +238,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
         type="button"
         role="option"
         aria-selected={entry === current}
-        aria-label={spoken(familyLabel(entry.family), marks)}
+        aria-label={spoken(nameOf(entry.family), marks)}
         className="themes-row"
         data-font-family={entry.family}
         {...list.item(index)}
@@ -253,7 +257,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
         }}
       >
         <span className="themes-row-name">
-          {familyLabel(entry.family)}
+          {nameOf(entry.family)}
           {marks.length > 0 ? (
             <span className="hint themes-row-meta">{marked("", marks)}</span>
           ) : null}
@@ -328,7 +332,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 
           <div className="themes-detail">
             <fieldset className="themes-group">
-              <legend className="themes-name">Font: {familyLabel(family)}</legend>
+              <legend className="themes-name">Font: {nameOf(family)}</legend>
 
               <div className="themes-preview-tabs">
                 <TabStrip
