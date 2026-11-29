@@ -26,8 +26,8 @@ minimum, L3 the generic face named Monospace wherever a family is shown. L6, the
   Paste Mode, Text Cursor and Theme submenus and runs long. Give it
   submenus, built from the desktop's menu tree in `electron/menu.ts`.
 - **U2** Below 940 by 620 the page scrolls with the chrome's bevelled
-  scrollbars. Use native ones for the page, or show a screen saying the
-  window is too small.
+  scrollbars. Decided: show a screen saying the window is too small
+  instead.
 - **M3** Settings may ask Chrome for the font list unprompted:
   `useSystemFonts` reads on mount.
 - **H3** Browsers take some of the app's shortcuts (Cmd+N everywhere,
