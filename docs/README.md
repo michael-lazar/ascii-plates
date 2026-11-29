@@ -16,6 +16,8 @@ is in [CLAUDE.md](../CLAUDE.md).
 - [roadmap.md](roadmap.md) -- abandoned. An early list of what was
   missing; what is still wanted moved to CLAUDE.md. Its section on what
   is deliberately out of scope, and why, still stands.
+- [web-issues.md](web-issues.md) -- where the browser build differs from
+  the desktop app, and what is left to make them match.
 - [done.md](done.md) -- what has been finished, newest first, and why it
   was done that way. Search it before changing a behavior that looks odd:
   the reason is usually here.

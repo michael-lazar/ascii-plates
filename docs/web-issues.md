@@ -1,0 +1,46 @@
+# Web build issues
+
+Where the browser build differs from the desktop app. The working list,
+in the order it is being taken, is at
+https://claude.ai/artifact/T2nqjxAVRyVXRDgvyX2WPZ; the first sweep, with
+screenshots (Chrome 157, Firefox 143 and Safari 26.6 on macOS, build
+a74eeb4), is at https://claude.ai/artifact/CnUJwgqRzrxS5ChSMZ9qqN. IDs are
+that sweep's: H high, M medium, L low, N new on main since.
+
+Whether to ship a web version at all is still open: it depends on how close
+these get to parity. The work is on main; the old `web-parity` branch fell
+behind and its fixes that still fit were carried over.
+
+## Done
+
+H1a undrawable glyphs hidden in Chrome, H4 pinch and swipe kept on the
+canvas, M1 Safari's ruler, M4 Safari's rounded dropdowns, M5 Lookup's
+horizontal scrollbar, M2 Firefox's scrollbar colours, M6 Firefox's spin
+buttons, L1a no Revert to Saved on the web menu, L4 the 940 by 620
+minimum. L6, the shipped source maps, is kept on purpose.
+
+## Open
+
+- **L3** The default font is "(default)" in the Document panel and
+  "(system)" in Settings.
+- **M3** Settings may ask Chrome for the font list unprompted:
+  `useSystemFonts` reads on mount.
+- **H3** Browsers take some of the app's shortcuts (Cmd+N everywhere,
+  Cmd+Shift+N in Chrome, Cmd+Shift+P in Firefox, Cmd+1-9, Cmd+, and Cmd+O
+  in Safari), and the menu keys and Cmd+Shift+I are new since.
+- **L2** Paste reads the clipboard API, which can prompt; the `paste`
+  event would not.
+- **H2** Safari draws plates in Courier, and Firefox and Safari cannot
+  change the font.
+- **L1b** Save downloads a new file each time; Chrome could save in place.
+- **H1b** Firefox and Safari cannot tell a missing glyph.
+- **L5** Safari slows Character Lookup's indexing in the background.
+  Likely left.
+
+## Not yet tried in a browser
+
+New on main since the sweep: the Font Browser, the Themes window, built-in
+block drawing, the collapsible sidebar, drop handling, Open Reference
+Image, animated PNG export, large canvases and the recovery copy, the
+keyboard audit's keys, the grayscale view and preview flips, the agent
+bridge staying out, and the options bar's steppers.
