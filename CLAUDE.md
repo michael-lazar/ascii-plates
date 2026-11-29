@@ -15,6 +15,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Web parity: work through [docs/web-issues.md](docs/web-issues.md) on main, one item at a time (tracker: https://claude.ai/artifact/T2nqjxAVRyVXRDgvyX2WPZ)
 - Change "Themes..." to "Theme Editor..."?
 - Organize the View menu, it's getting crowded/cluttered.
+- Revisit the "About" screen - cluttered/has some claude-isms.
 
 ## Parked Issues
 
