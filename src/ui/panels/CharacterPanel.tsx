@@ -411,12 +411,19 @@ export function CharacterPanel(): React.ReactElement {
   // thing that says they changed underneath us; `drawable` is not read,
   // but it changing is what says its answers did.
   const tone: SkinTone = prefs.skinTone;
+  // With no coverage -- always so in the browser, which cannot read a font
+  // file -- nothing counts as the font's own, and only what something can
+  // draw is shown. `covers` says yes to everything there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   const parts = useMemo((): Part[] => {
     if (!catalog) return [];
     const shown = (entries: CharEntry[]) =>
       entries
-        .filter((entry) => covers(fontCover, entry.char) || drawableGlyphs.draws(entry.char))
+        .filter(
+          (entry) =>
+            (fontCover !== null && covers(fontCover, entry.char)) ||
+            drawableGlyphs.draws(entry.char),
+        )
         .map((entry) => withSkinTone(entry, tone));
     if (searching) {
       return partsByCategory(

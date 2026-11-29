@@ -13,6 +13,7 @@ import {
   layerCharAt,
   renderUI,
 } from "@/test/utils";
+import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 
 /** The catalogue loads asynchronously; wait for the grid's first heading. */
@@ -174,6 +175,26 @@ describe("CharacterPanel", () => {
         expect(cells()).toContain("─");
         expect(cells()).not.toContain("━");
       });
+    });
+    it("leaves out what no font can draw where the font cannot be read, as in the browser", async () => {
+      // A panel from an earlier test can finish measuring after the reset,
+      // with the canvas that drew everything; forget it.
+      drawableGlyphs.reset();
+      installGlyphCanvas({ missing: ["\u2501"] });
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      // Which characters those are is measured across the whole catalogue in
+      // the background, and the panel waits on that alone here.
+      await waitFor(
+        () => {
+          expect(cells()).toContain("─");
+          expect(cells()).not.toContain("━");
+        },
+        { timeout: 5000 },
+      );
     });
   });
 
