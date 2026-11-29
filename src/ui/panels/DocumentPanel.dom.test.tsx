@@ -196,7 +196,7 @@ describe("DocumentPanel", () => {
       renderUI(<DocumentPanel />);
 
       expect(await screen.findByRole("option", { name: "Not available" })).toBeDisabled();
-      expect(screen.getByRole("option", { name: "monospace (default)" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "Monospace (default)" })).toBeInTheDocument();
     });
 
     it("opens the Font Browser from the three dots", async () => {
@@ -214,7 +214,7 @@ describe("DocumentPanel", () => {
       const options = within(screen.getByLabelText("Font family"))
         .getAllByRole("option")
         .map((o) => o.textContent);
-      expect(options).toEqual(["monospace (default)", "Loading…"]);
+      expect(options).toEqual(["Monospace (default)", "Loading…"]);
       expect(screen.getByRole("option", { name: "Loading…" })).toBeDisabled();
     });
 
@@ -230,7 +230,7 @@ describe("DocumentPanel", () => {
         within(screen.getByLabelText("Font family"))
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["monospace (default)", "Berkeley Mono", "Iosevka"]);
+      ).toEqual(["Monospace (default)", "Berkeley Mono", "Iosevka"]);
     });
 
     it("lists the default once when it is installed too", async () => {
@@ -263,7 +263,7 @@ describe("DocumentPanel", () => {
         within(screen.getByLabelText("Font family"))
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["Iosevka Term (not installed)", "monospace (default)", "Iosevka"]);
+      ).toEqual(["Iosevka Term (not installed)", "Monospace (default)", "Iosevka"]);
     });
 
     it("makes ambiguous characters wide straight away when nothing is in the way", async () => {

@@ -6,6 +6,7 @@ import {
   clampZoom,
   cssFamily,
   DEFAULT_FONT,
+  familyLabel,
   fitZoom,
   fontString,
   type GlyphBox,
@@ -60,6 +61,18 @@ describe("cssFamily", () => {
 
   it("falls back to monospace when there is no name at all", () => {
     expect(cssFamily("  ")).toBe("monospace");
+  });
+});
+
+describe("familyLabel", () => {
+  it("names a generic keyword the way Settings does", () => {
+    expect(familyLabel("monospace")).toBe("Monospace");
+    expect(familyLabel(" ui-monospace ")).toBe("Ui-monospace");
+  });
+
+  it("leaves a real name as it is", () => {
+    expect(familyLabel("Berkeley Mono")).toBe("Berkeley Mono");
+    expect(familyLabel("menlo")).toBe("menlo");
   });
 });
 

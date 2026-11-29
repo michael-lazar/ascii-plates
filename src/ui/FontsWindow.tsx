@@ -35,6 +35,7 @@ import {
   centerViewport,
   drawingFamily,
   type FontSpec,
+  familyLabel,
   fitZoom,
   measureCell,
   type Viewport,
@@ -229,7 +230,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
         type="button"
         role="option"
         aria-selected={entry === current}
-        aria-label={spoken(entry.family, marks)}
+        aria-label={spoken(familyLabel(entry.family), marks)}
         className="themes-row"
         data-font-family={entry.family}
         {...list.item(index)}
@@ -248,7 +249,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
         }}
       >
         <span className="themes-row-name">
-          {entry.family}
+          {familyLabel(entry.family)}
           {marks.length > 0 ? (
             <span className="hint themes-row-meta">{marked("", marks)}</span>
           ) : null}
@@ -323,7 +324,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 
           <div className="themes-detail">
             <fieldset className="themes-group">
-              <legend className="themes-name">Font: {family}</legend>
+              <legend className="themes-name">Font: {familyLabel(family)}</legend>
 
               <div className="themes-preview-tabs">
                 <TabStrip
@@ -785,7 +786,7 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
               type="button"
               className={`fonts-char${entry.width === 2 ? " is-wide" : ""}${missing ? " is-missing" : ""}`}
               aria-pressed={entry === chosen}
-              aria-label={missing ? `${entry.name}, not in ${family}` : entry.name}
+              aria-label={missing ? `${entry.name}, not in ${familyLabel(family)}` : entry.name}
               title={`${entry.name}\n${codePointLabel(entry.char)}`}
               {...cells.item(index)}
               onFocus={() => {

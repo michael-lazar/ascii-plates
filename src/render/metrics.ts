@@ -87,6 +87,18 @@ const GENERIC_FAMILIES = new Set([
 ]);
 
 /**
+ * A family as the chrome names it. A generic keyword is a stand-in rather
+ * than a name, so it is capitalised the way Settings names it, "Monospace":
+ * the browser cannot resolve the keyword to the face behind it, and printed
+ * bare it reads as a leak from the stylesheet.
+ */
+export function familyLabel(family: string): string {
+  const name = family.trim();
+  if (!isGenericFamily(name)) return name;
+  return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+}
+
+/**
  * A family name written the way CSS will accept it.
  *
  * An unquoted name is a run of identifiers, and an identifier cannot begin

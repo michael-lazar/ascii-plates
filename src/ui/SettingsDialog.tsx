@@ -29,6 +29,7 @@ import { DEFAULT_THEME_ID, findTheme, THEMES } from "@/core/themes";
 import {
   DEFAULT_FONT,
   type FontSpec,
+  familyLabel,
   isGenericFamily,
   MAX_FONT_SIZE,
   MAX_LETTER_SPACING,
@@ -328,7 +329,9 @@ function NewDocumentsTab({
                 updateFont({ family: event.target.value });
               }}
             >
-              <option value={DEFAULT_FONT.family}>{monospaceFamily ?? "Monospace"} (system)</option>
+              <option value={DEFAULT_FONT.family}>
+                {monospaceFamily ?? familyLabel(DEFAULT_FONT.family)} (system)
+              </option>
               {showOwn ? (
                 <option value={font.family}>
                   {missing ? `${font.family} (not installed)` : font.family}

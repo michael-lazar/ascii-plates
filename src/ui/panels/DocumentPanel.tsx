@@ -12,6 +12,7 @@ import { useState } from "react";
 import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
 import {
   type FontSpec,
+  familyLabel,
   MAX_FONT_SIZE,
   MAX_LETTER_SPACING,
   MAX_LINE_HEIGHT,
@@ -103,7 +104,7 @@ export function DocumentPanel(): React.ReactElement {
                 {missing ? `${font.family} (not installed)` : font.family}
               </option>
             ) : null}
-            <option value={defaultFamily}>{defaultFamily} (default)</option>
+            <option value={defaultFamily}>{familyLabel(defaultFamily)} (default)</option>
             {installed.map((family) => (
               <option key={family} value={family}>
                 {family}

@@ -45,10 +45,10 @@ describe("FontsWindow", () => {
   it("opens on the font the document uses, selected and marked in use", () => {
     renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(row(/^monospace/)).toHaveAttribute("aria-selected", "true");
-    expect(row(/^monospace/)).toHaveTextContent("monospace · in use");
-    expect(row(/^monospace/)).toHaveAccessibleName("monospace, in use");
-    expect(fonts()).toHaveTextContent("Font: monospace");
+    expect(row(/^Monospace/)).toHaveAttribute("aria-selected", "true");
+    expect(row(/^Monospace/)).toHaveTextContent("Monospace · in use");
+    expect(row(/^Monospace/)).toHaveAccessibleName("Monospace, in use");
+    expect(fonts()).toHaveTextContent("Font: Monospace");
     expect(button("Apply Font")).toBeDisabled();
   });
 
@@ -60,7 +60,7 @@ describe("FontsWindow", () => {
     const names = inFonts()
       .getAllByRole("option")
       .map((option) => option.getAttribute("aria-label"));
-    expect(names).toEqual(["monospace, in use", "Berkeley Mono", "Iosevka"]);
+    expect(names).toEqual(["Monospace, in use", "Berkeley Mono", "Iosevka"]);
   });
 
   it("applies the selected font's family to the document, and nothing else", async () => {
