@@ -164,12 +164,21 @@ describe("cropPlate", () => {
     expect(getCell(activeLayer(next).grid, 0, 0).char).toBe(EMPTY);
   });
 
-  it("keeps the border its own distance from the new edges", () => {
+  it("grows the frame with the canvas", () => {
     const { plate, history } = setup();
-    const next = cropPlate(history, plate, { x: -2, y: 0, width: 10, height: 4 });
+    const next = cropPlate(history, plate, { x: -2, y: -1, width: 10, height: 6 });
 
-    // Two columns added on each side of a border that was one cell in.
-    expect(next.frame.inset.x).toBe(3);
+    // Room added on every side, and the border stays one cell in.
+    expect(next.frame.inset).toEqual({ x: 1, y: 1 });
+  });
+
+  it("keeps the border over the art when a crop cuts into the margin", () => {
+    const { plate, history } = setup();
+    plate.frame.inset = { x: 2, y: 1 };
+    // One column cut on the left, three added on the right.
+    const next = cropPlate(history, plate, { x: 1, y: 0, width: 8, height: 4 });
+
+    expect(next.frame.inset.x).toBe(1);
   });
 
   it("opens the stencil over ground the crop brought in", () => {

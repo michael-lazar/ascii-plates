@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A crop that grows the canvas grows the frame.** Room added on a side
+  used to be added to the margin too, so the border stayed where it was
+  over the art and the new ground sat outside it. The border now keeps
+  its inset from the new edges. A crop that cuts into the margin still
+  keeps the border over the art as far as it can, taking the deepest cut
+  on each axis off the inset.
 - **The sidebar's switch is icon only, a slot's width.** The word
   Sidebar was a label for the thing standing directly under the button --
   expanded, the panels; collapsed, slots carrying their own names -- as

@@ -16,7 +16,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Organize the View menu, it's getting crowded/cluttered.
 - Revisit hotkey bar UI again
 - change document to font, drop canvas size from sidebar
-- when I make the document larger via crop, the frame doesn't resize
 
 ## Parked Issues
 
