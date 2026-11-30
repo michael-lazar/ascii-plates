@@ -138,7 +138,7 @@ describe("HotkeyBar", () => {
 
     // The catalogue's names may not have arrived; the code point always has.
     expect(hotkey("F1").getAttribute("title")).toMatch(
-      /U\+2500\nClick to select the character\. Right-click to rebind or clear\.$/,
+      /U\+2500\nClick to select the character\. Right-click to edit\.$/,
     );
 
     store.bindHotkey(0, "");

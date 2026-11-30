@@ -33,7 +33,7 @@ export function hotkeyTitle(
   const label = codePointLabel(binding);
   const name = names?.get(binding);
   const head = name && name !== label ? `${name}\n${label}` : label;
-  return `${head}\nClick to select the character. Right-click to rebind or clear.`;
+  return `${head}\nClick to select the character. Right-click to edit.`;
 }
 
 /**
