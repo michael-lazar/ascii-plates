@@ -125,6 +125,7 @@ export interface RenderScene {
    * Whether the art is drawn in greys, each as light as its colour, for
    * checking values. Only the art: the selection, the mask's wash, the
    * guides and the grid keep their colours, so every tool still reads.
+   * Plain needs nothing here: it is a grid of its own (see `plainGrid`).
    */
   grayscale?: boolean;
 }

@@ -305,7 +305,9 @@ export function CanvasView(): React.ReactElement {
             },
           }
         : { area: sheet, reach: sheet };
-    const composited = store.composited();
+    // In Plain, the plain grid: the scene and the preview under a gesture
+    // both draw from it, so a write lands as Plain would show it.
+    const composited = store.shown();
 
     const scene: RenderScene = {
       grid: composited,
@@ -327,7 +329,7 @@ export function CanvasView(): React.ReactElement {
       backdrop: CHROME.backdrop,
       pixelRatio: ratio,
       maskWash: prefs.showMask ? activeMask : null,
-      grayscale: prefs.grayscale,
+      grayscale: prefs.canvasView === "grayscale",
       // Hidden means hidden under every tool, its own included -- the
       // tool turns the switch back on when it is picked up.
       reference:
@@ -358,7 +360,8 @@ export function CanvasView(): React.ReactElement {
       nibSpan: store.brushSpan(),
       pasteMode: prefs.pasteMode,
       visible: visibleRange(scene, width, height),
-      grayscale: prefs.grayscale,
+      grayscale: prefs.canvasView === "grayscale",
+      plain: prefs.canvasView === "plain",
     };
     /*
      * The guides, over the art and under everything a gesture is doing.

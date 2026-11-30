@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { codePointLabel } from "@/core/characters";
 import {
   COLOR_INHERIT,
@@ -13,11 +13,18 @@ import { activeLayer, plateTheme } from "@/core/plate";
 import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
-import { PASTE_HINT, TOOLS } from "@/state/types";
+import {
+  CANVAS_VIEW_LABELS,
+  CANVAS_VIEWS,
+  type CanvasView,
+  PASTE_HINT,
+  TOOLS,
+} from "@/state/types";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
+import { menuArrows } from "@/ui/roving";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
 import { useCharacterNames } from "@/ui/useCharacterNames";
 import { accelLabel } from "@/ui/webKeys";
@@ -29,9 +36,15 @@ import { accelLabel } from "@/ui/webKeys";
  * coordinate ticking from 9 to 10 used to shove everything after it along.
  * Every readout that changes is pinned instead, in `ch` of the monospace
  * face it is set in.
+ *
+ * A width rather than a least width. The text of the longest reading
+ * came out a sixty-fourth of a pixel wider than its own count of `ch`, so
+ * a least width let the cell grow by that much whenever the coordinates
+ * reached it, and the border after the next cell crossed a pixel and
+ * jumped. A width holds the cell still whatever the text measures.
  */
 function pinned(characters: number): React.CSSProperties {
-  return { minWidth: `${characters}ch` };
+  return { width: `${characters}ch` };
 }
 
 const digits = (value: number): number => String(Math.max(0, Math.trunc(value))).length;
@@ -180,9 +193,6 @@ export function StatusBar({
       >
         {plate.width}×{plate.height}
       </button>
-      <div className="status-cell" title="Active layer">
-        {layer.name}
-      </div>
       {/*
        * The two colours, and nothing else. They used to be captioned with
        * their slot names -- "default/none" -- which names the mechanism
@@ -264,6 +274,36 @@ export function StatusBar({
         )}
       </div>
       {/*
+       * The brush's attributes, in words. Last of the brush, and next to the
+       * layer and the message, since it changes width as attributes are
+       * turned on and off, and there only the layer and the message move.
+       */}
+      <div className="status-cell" title={styled ? `Attributes: ${styled}` : "Attributes: none"}>
+        {styled ? (
+          `${styled.charAt(0).toUpperCase()}${styled.slice(1)}`
+        ) : (
+          <span className="muted">{EMPTY_READOUT}</span>
+        )}
+      </div>
+      {/*
+       * The layer the brush paints on, after the brush: it says what the
+       * next stroke goes onto. Next to the message, since a layer's name
+       * is any length, and only the message gives way to it.
+       */}
+      <div className="status-cell" title="Active layer">
+        {layer.name}
+      </div>
+      <div className="status-cell grow" title={hint}>
+        {/*
+         * The message is announced; the hint, which follows the pointer,
+         * is not, or it would be read out at every move.
+         */}
+        <span className="status-message" role="status">
+          {message}
+        </span>
+        {message ? null : <span className="status-message">{hint || ""}</span>}
+      </div>
+      {/*
        * A click for Fit to Window. A button, as the canvas size is, so it
        * is drawn pressed while it is held; the View menu and the key cover
        * the keyboard.
@@ -278,50 +318,153 @@ export function StatusBar({
         {Math.round(viewport.zoom * 100)}%
       </button>
       {/*
-       * Grayscale, as a switch that is always there: a gray canvas looks
-       * like a broken theme, so the bar says whether it is on, and a click
-       * turns it on or off. A readout while off, which keeps out of the
-       * way; latched down while on, as the tool column draws a view switch
-       * that is on, so a gray canvas is explained at a glance.
+       * How the canvas is shown, at the right-hand end beside the zoom:
+       * the two are how the canvas is looked at, not what is on it. A
+       * dropdown, as a choice of three; a readout in Color, and latched
+       * down in the other two, so a gray or uncolored canvas is explained
+       * at a glance.
        */}
+      <CanvasViewControl />
+    </section>
+  );
+}
+
+/**
+ * The canvas view, as a dropdown: the view's name, and an arrow that says
+ * there is a list. A press anywhere on it opens the list above it, since
+ * the bar is at the foot of the window.
+ */
+function CanvasViewControl(): React.ReactElement {
+  const state = useEditor();
+  const store = useStore();
+  const view = state.prefs.canvasView;
+  const label = CANVAS_VIEW_LABELS[view];
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // Open, and whether the keyboard opened it, which is when the item for
+  // the view shown starts with the focus.
+  const [menu, setMenu] = useState<{ byKeyboard: boolean } | null>(null);
+
+  // A press anywhere else, or Escape, closes it. Escape is caught on the
+  // way down, so it shuts the list rather than also reaching the editor.
+  useEffect(() => {
+    if (!menu) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      // The button toggles it, on its click.
+      if (target?.closest?.(".canvas-view-menu, .canvas-view-button")) return;
+      setMenu(null);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setMenu(null);
+      if (document.activeElement?.closest(".canvas-view-menu")) buttonRef.current?.focus();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [menu]);
+
+  return (
+    <>
       <button
+        ref={buttonRef}
         type="button"
-        className={`status-cell status-button status-switch${state.prefs.grayscale ? " status-latched" : ""}`}
-        title={state.prefs.grayscale ? "Turn off grayscale" : "Turn on grayscale"}
-        aria-pressed={state.prefs.grayscale}
-        onClick={() => {
-          store.toggleGrayscale();
+        className={`status-cell status-button status-dropdown canvas-view-button${view === "color" ? "" : " status-latched"}`}
+        title="Choose how the canvas is shown"
+        aria-label={`Canvas view: ${label}`}
+        aria-haspopup="menu"
+        aria-expanded={menu !== null}
+        onClick={(event) => {
+          setMenu(menu ? null : { byKeyboard: event.detail === 0 });
         }}
       >
-        <span>Grayscale:</span>
-        {/* Both words laid over each other, so the cell is as wide as "off" either way. */}
+        {/* Every name laid over the others, so the cell is as wide as the longest. */}
         <span className="status-switch-value">
-          <span>{state.prefs.grayscale ? "on" : "off"}</span>
-          <span aria-hidden="true">{state.prefs.grayscale ? "off" : "on"}</span>
+          <span>{label}</span>
+          {CANVAS_VIEWS.filter((each) => each !== view).map((each) => (
+            <span key={each} aria-hidden="true">
+              {CANVAS_VIEW_LABELS[each]}
+            </span>
+          ))}
         </span>
+        <span className="status-dropdown-arrow" aria-hidden="true" />
       </button>
-      {/*
-       * The brush's attributes, in words. Last before the hint, because it
-       * changes width as attributes are turned on and off, and there only
-       * the hint moves for it.
-       */}
-      <div className="status-cell" title={styled ? `Attributes: ${styled}` : "Attributes: none"}>
-        {styled ? (
-          `${styled.charAt(0).toUpperCase()}${styled.slice(1)}`
-        ) : (
-          <span className="muted">{EMPTY_READOUT}</span>
-        )}
-      </div>
-      <div className="status-cell grow" title={hint}>
-        {/*
-         * The message is announced; the hint, which follows the pointer,
-         * is not, or it would be read out at every move.
-         */}
-        <span className="status-message" role="status">
-          {message}
-        </span>
-        {message ? null : <span className="status-message">{hint || ""}</span>}
-      </div>
-    </section>
+      {menu && buttonRef.current ? (
+        <CanvasViewMenu
+          anchor={buttonRef.current}
+          view={view}
+          byKeyboard={menu.byKeyboard}
+          onChoose={(next) => {
+            setMenu(null);
+            store.setCanvasView(next);
+            buttonRef.current?.focus();
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** The list of views, in the menu bar's own dress, above the cell and level with its right edge. */
+function CanvasViewMenu({
+  anchor,
+  view,
+  byKeyboard,
+  onChoose,
+}: {
+  anchor: HTMLElement;
+  view: CanvasView;
+  byKeyboard: boolean;
+  onChoose: (view: CanvasView) => void;
+}): React.ReactElement {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+
+  // Placed once it can be measured, and given the focus: on the view shown
+  // when the keyboard opened it, and on the menu itself when the pointer
+  // did, so nothing is lit until something is chosen.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    const cell = anchor.getBoundingClientRect();
+    setPlace({
+      left: Math.max(0, cell.right - menu.offsetWidth),
+      top: Math.max(0, cell.top - menu.offsetHeight - 1),
+    });
+    if (byKeyboard) menu.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    else menu.focus();
+  }, [anchor, byKeyboard]);
+
+  return (
+    <div
+      ref={menuRef}
+      className="menu canvas-view-menu"
+      role="menu"
+      aria-label="Canvas view"
+      tabIndex={-1}
+      style={{ position: "fixed", ...(place ?? { left: 0, top: 0, visibility: "hidden" }) }}
+      onKeyDown={menuArrows}
+    >
+      {CANVAS_VIEWS.map((each) => (
+        <button
+          key={each}
+          type="button"
+          className="menu-item"
+          role="menuitemradio"
+          aria-checked={each === view}
+          data-checked={each === view}
+          onClick={() => {
+            onChoose(each);
+          }}
+        >
+          <span>{CANVAS_VIEW_LABELS[each]}</span>
+        </button>
+      ))}
+    </div>
   );
 }

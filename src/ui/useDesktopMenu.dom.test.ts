@@ -318,9 +318,17 @@ describe("commandMap", () => {
 
       run("toggleMask");
       expect(store.getState().prefs.showMask).toBe(true);
+    });
 
-      run("toggleGrayscale");
-      expect(store.getState().prefs.grayscale).toBe(true);
+    it("switches the canvas view", () => {
+      run("viewPlain");
+      expect(store.getState().prefs.canvasView).toBe("plain");
+
+      run("viewGrayscale");
+      expect(store.getState().prefs.canvasView).toBe("grayscale");
+
+      run("viewColor");
+      expect(store.getState().prefs.canvasView).toBe("color");
     });
   });
 

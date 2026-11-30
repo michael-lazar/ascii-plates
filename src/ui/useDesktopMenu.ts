@@ -13,7 +13,7 @@ import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import { THEMES, themeLabel, themeStatus } from "@/core/themes";
 import type { EditorStore } from "@/state/store";
-import { typesText } from "@/state/types";
+import { CANVAS_VIEW_LABELS, CANVAS_VIEWS, typesText } from "@/state/types";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { dialogOpen, focusInTextEntry, runFieldCommand } from "@/ui/dom";
@@ -90,7 +90,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showGuides: prefs.showGuides,
     showSplines: prefs.showSplines,
     showMask: prefs.showMask,
-    grayscale: prefs.grayscale,
+    canvasView: prefs.canvasView,
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
@@ -458,7 +458,12 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),
     toggleMask: () => store.toggleMask(),
-    toggleGrayscale: () => store.toggleGrayscale(),
+    ...Object.fromEntries(
+      CANVAS_VIEWS.map((view) => [
+        `view${CANVAS_VIEW_LABELS[view]}`,
+        () => store.setCanvasView(view),
+      ]),
+    ),
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),
     toggleLookup: () => store.toggleLookup(),

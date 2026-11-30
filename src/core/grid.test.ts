@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { COLOR_INHERIT } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import {
   ATTR_BOLD,
   ATTR_ITALIC,
@@ -15,6 +15,7 @@ import {
   type Grid,
   getCell,
   gridsEqual,
+  plainGrid,
   resizeGrid,
   setCell,
   WIDE_CONT,
@@ -244,6 +245,25 @@ describe("resizeGrid", () => {
     const grid = createGrid(4, 1);
     setCell(grid, 3, 0, cell("a"));
     expect(row(resizeGrid(grid, 2, 1), 0)).toBe("..");
+  });
+});
+
+describe("plainGrid", () => {
+  it("keeps the characters and drops the colours and attributes", () => {
+    const grid = createGrid(2, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 1, attrs: ATTR_BOLD | ATTR_UNDERLINE });
+    const plain = plainGrid(grid, true);
+
+    expect(getCell(plain, 0, 0)).toEqual({ char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    expect(getCell(plain, 1, 0)).toEqual({ char: EMPTY, fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    expect(getCell(grid, 0, 0).fg).toBe(4);
+  });
+
+  it("leaves every background transparent with the Background hidden", () => {
+    const grid = createGrid(1, 1);
+    setCell(grid, 0, 0, { char: "a", fg: 4, bg: 1 });
+
+    expect(getCell(plainGrid(grid, false), 0, 0).bg).toBe(COLOR_INHERIT);
   });
 });
 

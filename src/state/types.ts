@@ -525,6 +525,24 @@ export interface DockTarget {
   height: number;
 }
 
+/**
+ * The ways the canvas can be looked at. Color is the art as drawn;
+ * Grayscale is each colour as a grey as light as it, for checking values;
+ * Plain is the art as a copy in plain text would show it, every cell in
+ * the default colours with no attributes. Only the view: the document,
+ * its export and the swatches are the same in all three.
+ */
+export const CANVAS_VIEWS = ["color", "grayscale", "plain"] as const;
+
+export type CanvasView = (typeof CANVAS_VIEWS)[number];
+
+/** Each view's name, as the View menu and the status bar give it. */
+export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
+  color: "Color",
+  grayscale: "Grayscale",
+  plain: "Plain",
+};
+
 export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 
 /** A corner of the canvas the preview window can be pinned to. */
@@ -542,12 +560,8 @@ export interface Preferences {
   showGuides: boolean;
   /** Whether the cells the active layer's mask hides are washed red. */
   showMask: boolean;
-  /**
-   * Whether the canvas draws the art in greys, each as light as its
-   * colour, for checking values. Only the view: the document, its export
-   * and the swatches keep their colours.
-   */
-  grayscale: boolean;
+  /** How the canvas, and the preview with it, shows the art. */
+  canvasView: CanvasView;
   /**
    * Whether the guides are drawn under the other tools.
    *

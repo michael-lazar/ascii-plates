@@ -310,9 +310,12 @@ it is used the same way, once; hover its button to read it again. A paste
 waiting to be placed and the crop frame keep their instructions up until
 they are done, since both wait on Enter or Esc.
 
-**The status bar** shows the brush: its two colors as chips, its
-character in those colors and attributes, and the attributes in words,
-such as _Bold and blink_, or a dash for none. The character blinks with
+**The status bar** reads from left to right as the canvas, the brush,
+messages, then the view: the cursor position and the canvas size; the
+brush and the layer it paints on; any message; and the zoom and the
+canvas view. The brush is its two colors as chips, its character in
+those colors and attributes, and the attributes in words, such as _Bold
+and blink_, or a dash for none. The character blinks with
 the canvas and swaps its colors under reverse, as it would on the plate.
 Hover a chip for the color's name and the hex it comes out as. Hover the
 character to see it magnified, black on white in its cell as the canvas
@@ -470,16 +473,27 @@ menu has the same switches, along with Splines, which the Spline tool
 shows in any case. Picking up the Reference tool shows the reference image
 again.
 
-**Grayscale** in the View menu shows the canvas in shades of gray, each
-as light as the color it stands for, so you can check the values without
-the colors. Two colors that look nothing alike can turn out to be the
-same gray: in the VGA theme, Red and Bright Black are. The
-selection, the mask, the cursor and the guides keep their colors. Only
-the view changes, never the document: export, the swatches and the theme
-stay in color. The status bar reads _Grayscale: off_ or _Grayscale: on_,
-held down while it is on, and a click turns it on or off.
+**Canvas View** in the View menu chooses how the canvas is shown:
 
-The preview shows grayscale whenever the canvas does. Its menu, on a
+- _Color_ is the art as drawn.
+- _Grayscale_ shows each color as a gray as light as it, so you can check
+  the values without the colors. Two colors that look nothing alike can
+  turn out to be the same gray: in the VGA theme, Red and Bright Black
+  are. Emoji turn gray too.
+- _Plain_ shows the art as a copy in plain text would: the characters
+  only, every one in the document's default colors, with no attributes.
+  Anything made of reversed spaces disappears, as it does in plain text.
+  Emoji keep their colors, since they have them in plain text too.
+
+The selection, the mask, the cursor and the guides keep their colors in
+every view. Only the view changes, never the document: export, the
+swatches and the theme stay as they are. The view is also at the right
+end of the status bar, beside the zoom: it names the view, and a click
+opens the list to choose another. It is held down in Grayscale and
+Plain, so a gray or uncolored canvas is explained at a glance. The app
+always opens in Color.
+
+The preview shows the canvas in whichever view the canvas is in. Its menu, on a
 right-click or the button in its title, has _Flip Horizontal_ and _Flip
 Vertical_, which mirror the picture to show the composition fresh, so
 the characters read backwards or upside down. The preview's title says
@@ -636,7 +650,7 @@ and guides switches, the hotkey set in use, recent characters and the
 skin tone. Others start over every launch, and in every new window: the
 panels are all docked, the preview and the character
 lookup are closed, splines and the reference image are shown, paste is
-Transparent, and grayscale and the preview's flips are off.
+Transparent, the canvas is in Color, and the preview's flips are off.
 
 ## Files
 

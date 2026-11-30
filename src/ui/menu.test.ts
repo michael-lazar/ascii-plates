@@ -377,8 +377,22 @@ describe("menu state", () => {
     }
     expect(groups).toEqual([
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
-      ["Grid", "Guides", "Reference Image", "Splines", "Layer Mask", "Grayscale"],
+      ["Grid", "Guides", "Reference Image", "Splines", "Layer Mask"],
+      ["Canvas View"],
       ["Preview", "Character Lookup"],
+    ]);
+  });
+
+  it("lists the canvas views as radios, the one shown checked", () => {
+    const template = menuTemplate({
+      ...ctx,
+      state: { ...DEFAULT_MENU_STATE, canvasView: "plain" },
+    });
+    const views = find(template, "Canvas View")!.submenu!;
+    expect(views.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
+      ["Color", "radio", false, "viewColor"],
+      ["Grayscale", "radio", false, "viewGrayscale"],
+      ["Plain", "radio", true, "viewPlain"],
     ]);
   });
 

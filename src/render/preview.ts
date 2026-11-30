@@ -7,6 +7,7 @@
 
 import type { Rect } from "@/core/border";
 import {
+  COLOR_DEFAULT,
   COLOR_INHERIT,
   type ColorRef,
   type DefaultColors,
@@ -118,6 +119,11 @@ export interface PreviewContext {
   visible?: { x0: number; y0: number; x1: number; y1: number };
   /** Whether the scene under it is drawn in greys, which the cells it lays down follow. */
   grayscale?: boolean;
+  /**
+   * Whether the scene under it is in Plain, which the cells it lays down
+   * follow. `under` is then the plain grid the scene was drawn from.
+   */
+  plain?: boolean;
 }
 
 /** A cell colour as the scene under the preview draws it. */
@@ -164,8 +170,20 @@ function inverted(ctx: Canvas2D, draw: () => void): void {
  * in the background, as the renderer draws it. A blinking one is shown
  * lit: a preview is of what is being put down, not of when it shows.
  */
-function drawCell(ctx: Canvas2D, cell: Cell, x: number, y: number, context: PreviewContext): void {
-  if (cell.char === WIDE_CONT) return;
+function drawCell(
+  ctx: Canvas2D,
+  written: Cell,
+  x: number,
+  y: number,
+  context: PreviewContext,
+): void {
+  if (written.char === WIDE_CONT) return;
+  // Plain shows a cell's character and nothing else, so a write of only a
+  // background shows nothing, and a glyph lands in the default colours.
+  if (context.plain && written.char === EMPTY) return;
+  const cell: Cell = context.plain
+    ? { char: written.char, fg: COLOR_DEFAULT, bg: COLOR_INHERIT }
+    : written;
   if (cell.char === EMPTY) {
     // A bare cell still holds a background, and a stroke that only paints
     // the background over bare cells writes nothing else. Compositing lets

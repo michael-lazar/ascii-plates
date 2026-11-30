@@ -36,22 +36,65 @@ describe("StatusBar", () => {
     expect(status).toHaveTextContent("Cleared cached data");
   });
 
-  it("shows Grayscale always, held down while the canvas is gray, and toggles it", async () => {
+  it("shows the canvas view, latched outside Color, and picks one from its list", async () => {
     const { store, user } = renderUI(<StatusBar />);
-    const button = () => screen.getByRole("button", { name: /^Grayscale/ });
-    expect(button()).toHaveAccessibleName("Grayscale: off");
-    expect(button()).toHaveAttribute("aria-pressed", "false");
-    expect(button()).toHaveAttribute("title", "Turn on grayscale");
+    const button = () => screen.getByRole("button", { name: /^Canvas view/ });
+    expect(button()).toHaveAccessibleName("Canvas view: Color");
+    expect(button()).not.toHaveClass("status-latched");
+    expect(button()).toHaveAttribute("aria-expanded", "false");
 
     await user.click(button());
-    expect(store.getState().prefs.grayscale).toBe(true);
-    expect(button()).toHaveAccessibleName("Grayscale: on");
-    expect(button()).toHaveAttribute("aria-pressed", "true");
-    expect(button()).toHaveAttribute("title", "Turn off grayscale");
+    const menu = screen.getByRole("menu", { name: "Canvas view" });
+    expect(button()).toHaveAttribute("aria-expanded", "true");
+    expect(
+      within(menu)
+        .getAllByRole("menuitemradio")
+        .map((item) => [item.textContent, item.getAttribute("aria-checked")]),
+    ).toEqual([
+      ["Color", "true"],
+      ["Grayscale", "false"],
+      ["Plain", "false"],
+    ]);
 
-    await user.click(button());
-    expect(store.getState().prefs.grayscale).toBe(false);
-    expect(button()).toHaveAttribute("aria-pressed", "false");
+    await user.click(within(menu).getByRole("menuitemradio", { name: "Plain" }));
+    expect(store.getState().prefs.canvasView).toBe("plain");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(button()).toHaveAccessibleName("Canvas view: Plain");
+    expect(button()).toHaveClass("status-latched");
+  });
+
+  it("closes the view list on Escape, and from the keyboard starts on the view shown", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    store.setCanvasView("grayscale");
+    const button = screen.getByRole("button", { name: /^Canvas view/ });
+    button.focus();
+
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("menuitemradio", { name: "Grayscale" })).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+    expect(store.getState().prefs.canvasView).toBe("grayscale");
+  });
+
+  it("orders its cells as canvas, brush and layer, message, then zoom and view", () => {
+    renderUI(<StatusBar />);
+    const cells = [...document.querySelectorAll(".statusbar > *")];
+    const at = (cell: Element | null) => cells.indexOf(cell!);
+    const order = [
+      screen.getByTitle("Cursor position"),
+      screen.getByTitle(/^Canvas size/),
+      screen.getByTitle(/^Foreground/).parentElement,
+      screen.getByLabelText(/^Current character/),
+      screen.getByTitle(/^Attributes/),
+      screen.getByTitle("Active layer"),
+      document.querySelector(".status-cell.grow"),
+      screen.getByTitle(/^Zoom/),
+      screen.getByRole("button", { name: /^Canvas view/ }),
+    ].map(at);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order.at(-1)).toBe(cells.length - 1);
   });
 
   it("shows the cursor position", () => {
@@ -66,26 +109,26 @@ describe("StatusBar", () => {
     const cell = () => screen.getByTitle("Cursor position");
 
     store.setCursor(7, 3);
-    const narrow = cell().style.minWidth;
+    const narrow = cell().style.width;
     store.setCursor(40, 12);
 
     // A 50x16 plate reaches "49, 15": two digits, a comma and a space.
     expect(narrow).toBe("6ch");
-    expect(cell().style.minWidth).toBe(narrow);
+    expect(cell().style.width).toBe(narrow);
   });
 
   it("widens the coordinate readout for a plate that needs more digits", () => {
     const { store } = renderUI(<StatusBar />);
     store.resize(400, 200);
 
-    expect(screen.getByTitle("Cursor position").style.minWidth).toBe("8ch");
+    expect(screen.getByTitle("Cursor position").style.width).toBe("8ch");
   });
 
   it("pins every readout that changes, so nothing after it shifts", () => {
     renderUI(<StatusBar />);
 
     for (const title of ["Cursor position", /^Canvas size/, /^Zoom/]) {
-      expect(screen.getByTitle(title).style.minWidth).not.toBe("");
+      expect(screen.getByTitle(title).style.width).not.toBe("");
     }
     expect(screen.getByLabelText(/^Current character/).style.minWidth).not.toBe("");
   });

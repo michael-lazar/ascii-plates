@@ -6,6 +6,34 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Canvas views, and the status bar reordered.** Reviewed in _Canvas
+  Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
+  became one of three views, Color, Grayscale and Plain, chosen from a
+  _Canvas View_ submenu in the View menu and a dropdown at the right end
+  of the status bar. Plain is the art as a plain-text copy shows it:
+  `plainGrid` keeps the characters and gives every cell the default
+  colours and no attributes, and the store hands the canvas and the
+  preview that grid (`shown`), so the scene and the preview under a
+  gesture both draw from it. Emoji keep their colour in Plain, since
+  they have it in plain text. The view is a session preference, as
+  Grayscale was, so the app always opens in Color. Value Bands (Grayscale
+  cut to three values), separate switches, a cycling cell, a row of
+  buttons, and hold-to-peek were all mocked up and left out; the submenu
+  won over radio items inline, and the dropdown over a popup from a
+  labelled _View:_ cell. The submenu has no Next View item, since no key
+  was chosen for it.
+
+  The bar was reordered on the same page: cursor and size, then the brush
+  (colours, character, attributes) and its layer, the message, then the
+  zoom and the view. The two cells whose width changes, the attributes
+  and the layer, sit next to the message, so only the message gives way.
+  A wider gap between the groups was mocked up and left out. The bar
+  keeps 10 pixels at each side, since the window's rounded corners cut
+  into its end cells. The pinned readouts are held by a width rather than
+  a least width: the longest coordinates measured a sixty-fourth of a
+  pixel over their count of `ch`, which grew the cell and made the
+  border after the canvas size jump a pixel.
+
 - **The preview follows the canvas's grayscale.** The preview had a
   Grayscale of its own in its menu, so the values could be checked in
   the corner while the canvas stayed in colour. With the switch always in

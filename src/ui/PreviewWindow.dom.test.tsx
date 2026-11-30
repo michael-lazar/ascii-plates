@@ -149,16 +149,26 @@ describe("PreviewWindow", () => {
       expect(store.getState().prefs.previewSmooth).toBe(false);
     });
 
-    it("has no grayscale of its own, and follows the canvas's", async () => {
+    it("has no view of its own, and follows the canvas's", async () => {
       const { store } = open();
       menu();
       expect(screen.queryByRole("menuitemcheckbox", { name: "Grayscale" })).not.toBeInTheDocument();
       act(() => {
-        store.toggleGrayscale();
+        store.setCanvasView("grayscale");
       });
       await nextFrame();
       expect(vi.mocked(renderThumbnail).mock.lastCall?.[2].grayscale).toBe(true);
       expect(screen.getByRole("region", { name: "Preview" })).not.toHaveTextContent("Grayscale");
+
+      act(() => {
+        store.setCanvasView("plain");
+      });
+      await nextFrame();
+      const input = vi.mocked(renderThumbnail).mock.lastCall![2];
+      expect(input.grayscale).toBe(false);
+      // The plain grid, not the plate's own composite.
+      expect(input.grid).toBe(store.shown());
+      expect(input.grid).not.toBe(store.composited());
     });
 
     it("flips the picture either way, and says Flipped for both", async () => {

@@ -8,11 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Grayscale, in the View menu and the preview's menu, to check values without colors.
+- Canvas View, in the View menu and the status bar: Color, Grayscale to check values without colors, and Plain to see the picture as plain text, with no colors or attributes.
 - Flip Horizontal and Flip Vertical in the preview's menu.
 - A Font Browser, from the three dots beside the font list or Font Browser… in the Document menu: the installed monospaced fonts, each shown as a sample on the grid, by the characters it has, and with the document drawn in it.
 
 ### Changed
+
+- The status bar reads as the canvas, the brush and its layer, messages, then the zoom and the canvas view, and keeps clear of the window's rounded corners.
 
 - Block elements are drawn by the font again, as the shades are, so a full block is no taller than the shades beside it. Set the line height to 1 to close them up.
 - Refresh for the font list is in the Font Browser, and the list is read again whenever the app comes to the front.
@@ -21,5 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The canvas scrolls to keep the text cursor in view as you type or move it from the keyboard, and to show what an undo or redo changed.
 - The text cursor is a still, dotted outline while a field, a dialog or another window has the keyboard, and solid whenever typing would land on the canvas.
 - Select All, Invert Selection and a mask's To selection switch to the Select tool, unless Select, Lasso or Pan is in hand.
+
+### Fixed
+
+- The status bar no longer shifts by a pixel when the cursor position is at its longest.
 
 [unreleased]: https://github.com/michael-lazar/ascii-plates/commits/main

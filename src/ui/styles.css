@@ -1820,12 +1820,16 @@ legend {
 
 /* --- status bar -------------------------------------------------------- */
 
+/*
+ * Wider at the sides than above and below: a window's rounded corners
+ * cut into the first and last cells otherwise.
+ */
 .statusbar {
   display: flex;
   align-items: stretch;
   gap: 2px;
   height: 22px;
-  padding: 2px;
+  padding: 2px 10px;
   border-top: 1px solid var(--chrome-shadow);
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
@@ -1870,16 +1874,54 @@ legend {
 }
 
 /*
- * A view switch in the bar: Grayscale. A readout while off, pressed as
- * the zoom is, and latched while on, as the tool column's switches are --
+ * The canvas view, as a dropdown. A readout in Color, pressed as the zoom
+ * is, and latched in the other views, as the tool column's switches are --
  * sunken, with the checker on its face. It sets its own type back to the
- * chrome's, which the readout buttons give up for the monospace face.
+ * chrome's, which the readout buttons give up for the monospace face, and
+ * ends in a small raised arrow button that says there is a list.
  */
-.status-cell.status-switch {
+.status-cell.status-dropdown,
+.status-cell.status-dropdown:active:not(:disabled) {
   font-family: var(--ui-font);
+  gap: 6px;
+  padding: 0 1px 0 6px;
+  justify-content: space-between;
+  text-align: left;
 }
 
-/* The two words stacked in one grid cell, the one not said hidden. */
+.status-dropdown-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 13px;
+  margin: 1px 0;
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
+}
+
+/* Pointing up, the way the list opens. */
+.status-dropdown-arrow::after {
+  content: "";
+  border-style: solid;
+  border-width: 0 3px 3px;
+  border-color: transparent transparent currentColor;
+}
+
+.status-dropdown:active .status-dropdown-arrow,
+.status-dropdown[aria-expanded="true"] .status-dropdown-arrow {
+  border-color: var(--bevel-sunken-border);
+  box-shadow: none;
+}
+
+.canvas-view-menu {
+  z-index: 45;
+  min-width: 0;
+}
+
+/* Words stacked in one grid cell, the ones not said hidden. */
 .status-switch-value {
   display: inline-grid;
 }
@@ -1899,6 +1941,12 @@ legend {
   box-shadow: var(--bevel-sunken-inner);
   background:
     repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+}
+
+/* The dropdown latched: its arrow keeps to the right-hand edge. */
+.status-cell.status-dropdown.status-latched,
+.status-cell.status-dropdown.status-latched:active:not(:disabled) {
+  padding: 1px 0 0 7px;
 }
 
 /* Readouts whose content is narrower than their pin sit in the middle. */
@@ -3951,7 +3999,7 @@ button:disabled .hotkey-key {
   cursor: move;
 }
 
-/* "· Grayscale", "· Flipped": quieter than the name they follow. */
+/* "· Flipped": quieter than the name it follows. */
 .preview-tags {
   color: var(--text-secondary);
 }

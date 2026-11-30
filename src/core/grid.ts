@@ -8,7 +8,7 @@
  * written and cleared together, so the grid can never hold a half-glyph.
  */
 
-import { COLOR_INHERIT, type ColorRef } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import { graphemeWidth } from "@/core/unicode";
 
 /** No grapheme on this layer at this cell. */
@@ -98,6 +98,24 @@ export function cloneGrid(grid: Grid): Grid {
     fg: grid.fg.slice(),
     bg: grid.bg.slice(),
     attrs: grid.attrs.slice(),
+  };
+}
+
+/**
+ * The grid as a copy in plain text shows it: the same characters, each in
+ * the default foreground, with no attributes. Every background is the
+ * paper's where the Background is shown, and transparent where it is
+ * hidden, so the checker shows through as it does under the art.
+ */
+export function plainGrid(grid: Grid, paper: boolean): Grid {
+  const size = grid.width * grid.height;
+  return {
+    width: grid.width,
+    height: grid.height,
+    chars: grid.chars.slice(),
+    fg: new Int32Array(size).fill(COLOR_DEFAULT),
+    bg: new Int32Array(size).fill(paper ? COLOR_DEFAULT : COLOR_INHERIT),
+    attrs: new Uint8Array(size),
   };
 }
 

@@ -42,7 +42,8 @@ export interface MenuState {
   showGuides: boolean;
   showSplines: boolean;
   showMask: boolean;
-  grayscale: boolean;
+  /** Which of CANVAS_VIEWS the canvas is shown in. */
+  canvasView: string;
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
@@ -105,7 +106,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showGuides: false,
   showSplines: true,
   showMask: false,
-  grayscale: false,
+  canvasView: "color",
   showReference: true,
   showPreview: false,
   showLookup: false,
@@ -165,6 +166,17 @@ const separator: MenuNode = { type: "separator" };
  * rebuilt on every wheel step, and the status bar already says the level.
  */
 export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
+
+/**
+ * View > Canvas View, in order: each view and the name it is listed
+ * under. Each sends `view` and its name, as `viewPlain`. The same three
+ * as CANVAS_VIEWS in src/state/types.ts, which this file cannot import.
+ */
+export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
+  { view: "color", label: "Color" },
+  { view: "grayscale", label: "Grayscale" },
+  { view: "plain", label: "Plain" },
+];
 
 /** Settings, under the shortcut every platform gives it. */
 const SETTINGS: MenuNode = { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" };
@@ -431,14 +443,22 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       // What is drawn on the sheet: the tool column's three overlay
       // switches in its order, then Splines, which the Spline tool shows
-      // in any case, and the mask wash, then Grayscale last as the one
-      // that changes how all of it draws rather than adding to it.
+      // in any case, and the mask wash.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Reference Image", state.showReference, "toggleReference"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
       checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
-      checkbox("Grayscale", state.grayscale, "toggleGrayscale"),
+      separator,
+      // How all of it is drawn, rather than something added to it: a
+      // section of its own, and a submenu, so the menu stays as long
+      // however many views there are.
+      {
+        label: "Canvas View",
+        submenu: CANVAS_VIEWS.map(({ view, label }) =>
+          radio(label, state.canvasView === view, `view${label}`),
+        ),
+      },
       separator,
       // The two floating windows. The preview cannot have F7, as other
       // editors give it: the function keys are the character hotkeys.

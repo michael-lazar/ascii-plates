@@ -26,7 +26,7 @@ describe("what a launch starts over", () => {
     store.toggleSplines();
     store.toggleReference();
     store.setPasteMode("under");
-    store.toggleGrayscale();
+    store.setCanvasView("plain");
     store.togglePreviewFlip("h");
     store.togglePreviewFlip("v");
     // Something that is kept, so the window's part is written at all.
@@ -43,7 +43,7 @@ describe("what a launch starts over", () => {
     expect(loaded.showSplines).toBe(true);
     expect(loaded.showReference).toBe(true);
     expect(loaded.pasteMode).toBe("transparent");
-    expect(loaded.grayscale).toBe(false);
+    expect(loaded.canvasView).toBe("color");
     expect(loaded.previewFlipH).toBe(false);
     expect(loaded.previewFlipV).toBe(false);
   });

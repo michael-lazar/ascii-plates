@@ -33,6 +33,7 @@ import {
   getCell,
   gridHasAttr,
   isWideCont,
+  plainGrid,
   resizeGrid,
 } from "@/core/grid";
 import {
@@ -159,6 +160,7 @@ import { clampPreviewWidth } from "@/state/previewWindow";
 import {
   type ApplyFlags,
   type AttrDef,
+  type CanvasView,
   type DockTarget,
   type EditorState,
   keepsSelection,
@@ -1996,8 +1998,8 @@ export class EditorStore {
     this.updatePrefs({ showMask: !this.state.prefs.showMask });
   }
 
-  toggleGrayscale(): void {
-    this.updatePrefs({ grayscale: !this.state.prefs.grayscale });
+  setCanvasView(canvasView: CanvasView): void {
+    this.updatePrefs({ canvasView });
   }
 
   toggleSplines(): void {
@@ -2676,6 +2678,9 @@ export class EditorStore {
    */
   private damage: { since: number; through: number; rows: Set<number> } | null = null;
 
+  /** The composite in Plain, kept for the plate and revision it was made from. */
+  private plain: { plate: Plate; revision: number; grid: Grid } | null = null;
+
   /**
    * Note that the revision just bumped was cell writes to these rows and
    * nothing else. A bump that does not say so breaks the run, and the
@@ -2690,6 +2695,23 @@ export class EditorStore {
     } else {
       this.damage = { since: revision - 1, through: revision, rows: new Set(rows) };
     }
+  }
+
+  /**
+   * The composite as the canvas shows it: as it is, or in Plain, every
+   * cell in the default colours with no attributes. What the canvas and
+   * the preview draw; anything that reads the plate's cells reads
+   * `composited`.
+   */
+  shown(): Grid {
+    const grid = this.composited();
+    const { plate, revision, prefs } = this.state;
+    if (prefs.canvasView !== "plain") return grid;
+    const cached = this.plain;
+    if (cached && cached.plate === plate && cached.revision === revision) return cached.grid;
+    const plain = plainGrid(grid, plate.backgroundVisible);
+    this.plain = { plate, revision, grid: plain };
+    return plain;
   }
 
   composited(): Grid {

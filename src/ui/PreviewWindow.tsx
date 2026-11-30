@@ -58,7 +58,7 @@ const CORNER_LABELS: Record<PreviewCorner, string> = {
 /**
  * What the title says after "Preview" while the picture is mirrored:
  * " · Flipped", one word for either flip, since which way it was turned
- * is plain from the picture. Empty when neither. Grayscale is not said
+ * is plain from the picture. Empty when neither. The view is not said
  * here: the preview follows the canvas, and the status bar says it.
  */
 function previewTags(prefs: { previewFlipH: boolean; previewFlipV: boolean }): string {
@@ -143,7 +143,7 @@ export function PreviewWindow(): React.ReactElement {
       sourceRef.current ??= document.createElement("canvas");
 
       const live = store.getState();
-      const grid = store.composited();
+      const grid = store.shown();
       renderThumbnail(ctx, sourceRef.current, {
         plate: live.plate,
         grid,
@@ -152,7 +152,7 @@ export function PreviewWindow(): React.ReactElement {
         height: picture.height,
         pixelRatio: ratio,
         smooth: live.prefs.previewSmooth,
-        grayscale: live.prefs.grayscale,
+        grayscale: live.prefs.canvasView === "grayscale",
         flipH: live.prefs.previewFlipH,
         flipV: live.prefs.previewFlipV,
         blinkLit: lit,
@@ -171,7 +171,8 @@ export function PreviewWindow(): React.ReactElement {
             nib: toolNib(live.tool, live.nib),
             nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
-            grayscale: live.prefs.grayscale,
+            grayscale: live.prefs.canvasView === "grayscale",
+            plain: live.prefs.canvasView === "plain",
           };
           if (live.floating) drawFloating(sourceCtx, live.floating, context);
           drawDragGlyphs(sourceCtx, live.drag, context);
@@ -186,7 +187,7 @@ export function PreviewWindow(): React.ReactElement {
     metrics,
     prefs.showPreview,
     prefs.previewSmooth,
-    prefs.grayscale,
+    prefs.canvasView,
     prefs.previewFlipH,
     prefs.previewFlipV,
     waiting,
