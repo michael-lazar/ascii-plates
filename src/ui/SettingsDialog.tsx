@@ -405,14 +405,14 @@ function NewDocumentsTab({
             <select
               className="grow"
               aria-label="Block drawing"
-              title="Override the font's glyphs for block elements, so they fill the cell"
+              title="Draw custom block characters so they connect cleanly across cells"
               value={font.blocks}
               onChange={(event) => {
                 updateFont({ blocks: event.target.value === "font" ? "font" : "app" });
               }}
             >
-              <option value="app">Built-in</option>
-              <option value="font">Use font</option>
+              <option value="app">Override glyphs</option>
+              <option value="font">Use the font</option>
             </select>
           </div>
         </fieldset>
