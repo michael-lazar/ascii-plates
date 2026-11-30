@@ -45,10 +45,24 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 - **L5** Safari slows Character Lookup's indexing in the background.
   Likely left.
 
-## Not yet tried in a browser
+## The browser pass on main
 
-New on main since the sweep: the Font Browser, the Theme Editor, built-in
-block drawing, the collapsible sidebar, drop handling, Open Reference
-Image, animated PNG export, large canvases and the recovery copy, the
-keyboard audit's keys, the grayscale view and preview flips, the agent
-bridge staying out, and the options bar's steppers.
+Driven with Playwright over the production build in Chrome 157, Firefox
+and WebKit (Playwright's, which is not Safari and lacks Safari's fonts),
+on 29 Nov 2026. Everything new on main since the sweep works in all
+three: the Font Browser, the Theme Editor (import, JSON copy, export),
+built-in block drawing, the collapsible sidebar, drops (.md opens, a zip
+is refused, an image sets the reference), Open Reference Image, animated
+PNG export, a 1000 by 1000 canvas, grayscale and the preview, the zoom
+readout's fit, and the agent bridge staying out (no outside requests, no
+Automation setting). No console errors in any. M1 and M5 still hold.
+Drops were synthetic events, so a real drag is still to try by hand, and
+so are the keyboard's keys (H3), which Playwright cannot press past the
+browser.
+
+One gap it found:
+
+- **N13** The browser build keeps no recovery copy. On the desktop,
+  unsaved changes are written to a recovery copy and reopened after a
+  crash; in the browser a closed or crashed tab loses them, with only the
+  leave-page warning before.
