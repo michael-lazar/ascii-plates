@@ -476,8 +476,8 @@ the colors. Two colors that look nothing alike can turn out to be the
 same gray: in the VGA theme, Red and Bright Black are. The
 selection, the mask, the cursor and the guides keep their colors. Only
 the view changes, never the document: export, the swatches and the theme
-stay in color. While it is on, _Grayscale_ shows in the status bar,
-held down, and clicking it brings the colors back.
+stay in color. _Grayscale_ in the status bar shows whether it is on,
+held down while it is, and a click turns it on or off.
 
 The preview's menu, on a right-click or the button in its title, has
 _Grayscale_ too, along with _Flip Horizontal_ and _Flip Vertical_. The

@@ -278,24 +278,22 @@ export function StatusBar({
         {Math.round(viewport.zoom * 100)}%
       </button>
       {/*
-       * Grayscale, while it is on: a gray canvas left on looks like a broken
-       * theme, so the bar says so. Drawn as the tool column draws a view
-       * switch that is on, latched down, and a click lets it up. Gone when
-       * it is off; the View menu turns it on.
+       * Grayscale, as a switch that is always there: a gray canvas looks
+       * like a broken theme, so the bar says whether it is on, and a click
+       * turns it on or off. Drawn as the tool column draws a view switch,
+       * raised while off and latched down while on.
        */}
-      {state.prefs.grayscale ? (
-        <button
-          type="button"
-          className="status-cell status-button status-latched"
-          title="Turn off grayscale"
-          aria-pressed="true"
-          onClick={() => {
-            store.toggleGrayscale();
-          }}
-        >
-          Grayscale
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className={`status-cell status-button status-switch${state.prefs.grayscale ? " status-latched" : ""}`}
+        title={state.prefs.grayscale ? "Turn off grayscale" : "Turn on grayscale"}
+        aria-pressed={state.prefs.grayscale}
+        onClick={() => {
+          store.toggleGrayscale();
+        }}
+      >
+        Grayscale
+      </button>
       {/*
        * The brush's attributes, in words. Last before the hint, because it
        * changes width as attributes are turned on and off, and there only

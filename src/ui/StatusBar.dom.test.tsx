@@ -36,20 +36,20 @@ describe("StatusBar", () => {
     expect(status).toHaveTextContent("Cleared cached data");
   });
 
-  it("shows Grayscale, held down, only while the canvas is gray", async () => {
+  it("shows Grayscale always, held down while the canvas is gray, and toggles it", async () => {
     const { store, user } = renderUI(<StatusBar />);
-    expect(screen.queryByRole("button", { name: "Grayscale" })).not.toBeInTheDocument();
+    const button = () => screen.getByRole("button", { name: "Grayscale" });
+    expect(button()).toHaveAttribute("aria-pressed", "false");
+    expect(button()).toHaveAttribute("title", "Turn on grayscale");
 
-    act(() => {
-      store.toggleGrayscale();
-    });
-    const button = screen.getByRole("button", { name: "Grayscale" });
-    expect(button).toHaveAttribute("aria-pressed", "true");
-    expect(button).toHaveAttribute("title", "Turn off grayscale");
+    await user.click(button());
+    expect(store.getState().prefs.grayscale).toBe(true);
+    expect(button()).toHaveAttribute("aria-pressed", "true");
+    expect(button()).toHaveAttribute("title", "Turn off grayscale");
 
-    await user.click(button);
+    await user.click(button());
     expect(store.getState().prefs.grayscale).toBe(false);
-    expect(screen.queryByRole("button", { name: "Grayscale" })).not.toBeInTheDocument();
+    expect(button()).toHaveAttribute("aria-pressed", "false");
   });
 
   it("shows the cursor position", () => {
