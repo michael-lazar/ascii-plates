@@ -26,7 +26,7 @@ describe("what a launch starts over", () => {
     store.toggleSplines();
     store.toggleReference();
     store.setPasteMode("under");
-    store.setCanvasView("plain");
+    store.setCanvasView("plaintext");
     store.togglePreviewFlip("h");
     store.togglePreviewFlip("v");
     // Something that is kept, so the window's part is written at all.

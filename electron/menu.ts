@@ -169,13 +169,13 @@ export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
 
 /**
  * View > Canvas View, in order: each view and the name it is listed
- * under. Each sends `view` and its name, as `viewPlain`. The same three
+ * under. Each sends `view` and its name, as `viewPlaintext`. The same three
  * as CANVAS_VIEWS in src/state/types.ts, which this file cannot import.
  */
 export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
   { view: "color", label: "Color" },
   { view: "grayscale", label: "Grayscale" },
-  { view: "plain", label: "Plain" },
+  { view: "plaintext", label: "Plaintext" },
 ];
 
 /** Settings, under the shortcut every platform gives it. */

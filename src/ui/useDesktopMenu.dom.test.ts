@@ -321,8 +321,8 @@ describe("commandMap", () => {
     });
 
     it("switches the canvas view", () => {
-      run("viewPlain");
-      expect(store.getState().prefs.canvasView).toBe("plain");
+      run("viewPlaintext");
+      expect(store.getState().prefs.canvasView).toBe("plaintext");
 
       run("viewGrayscale");
       expect(store.getState().prefs.canvasView).toBe("grayscale");

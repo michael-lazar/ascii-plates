@@ -120,7 +120,7 @@ export interface PreviewContext {
   /** Whether the scene under it is drawn in greys, which the cells it lays down follow. */
   grayscale?: boolean;
   /**
-   * Whether the scene under it is in Plain, which the cells it lays down
+   * Whether the scene under it is in Plaintext, which the cells it lays down
    * follow. `under` is then the plain grid the scene was drawn from.
    */
   plain?: boolean;
@@ -178,7 +178,7 @@ function drawCell(
   context: PreviewContext,
 ): void {
   if (written.char === WIDE_CONT) return;
-  // Plain shows a cell's character and nothing else, so a write of only a
+  // Plaintext shows a cell's character and nothing else, so a write of only a
   // background shows nothing, and a glyph lands in the default colours.
   if (context.plain && written.char === EMPTY) return;
   const cell: Cell = context.plain

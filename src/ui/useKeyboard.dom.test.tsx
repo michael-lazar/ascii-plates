@@ -540,7 +540,7 @@ describe("useKeyboard", () => {
       expect(press("G", { ctrlKey: true, shiftKey: true })).toBe(false);
       expect(store.getState().prefs.canvasView).toBe("grayscale");
       press("G", { ctrlKey: true, shiftKey: true });
-      expect(store.getState().prefs.canvasView).toBe("plain");
+      expect(store.getState().prefs.canvasView).toBe("plaintext");
       press("G", { ctrlKey: true, shiftKey: true });
       expect(store.getState().prefs.canvasView).toBe("color");
     });

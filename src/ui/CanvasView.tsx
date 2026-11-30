@@ -305,8 +305,8 @@ export function CanvasView(): React.ReactElement {
             },
           }
         : { area: sheet, reach: sheet };
-    // In Plain, the plain grid: the scene and the preview under a gesture
-    // both draw from it, so a write lands as Plain would show it.
+    // In Plaintext, the plain grid: the scene and the preview under a gesture
+    // both draw from it, so a write lands as Plaintext would show it.
     const composited = store.shown();
 
     const scene: RenderScene = {
@@ -361,7 +361,7 @@ export function CanvasView(): React.ReactElement {
       pasteMode: prefs.pasteMode,
       visible: visibleRange(scene, width, height),
       grayscale: prefs.canvasView === "grayscale",
-      plain: prefs.canvasView === "plain",
+      plain: prefs.canvasView === "plaintext",
     };
     /*
      * The guides, over the art and under everything a gesture is doing.

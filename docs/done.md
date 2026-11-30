@@ -27,13 +27,13 @@ pending, so nothing here needs reading before picking something up.
 
 - **Canvas views, and the status bar reordered.** Reviewed in _Canvas
   Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
-  became one of three views, Color, Grayscale and Plain, chosen from a
+  became one of three views, Color, Grayscale and Plaintext, chosen from a
   _Canvas View_ submenu in the View menu and a dropdown in the status
-  bar. Plain is the art as a plain-text copy shows it:
+  bar. Plaintext is the art as a plain-text copy shows it:
   `plainGrid` keeps the characters and gives every cell the default
   colours and no attributes, and the store hands the canvas and the
   preview that grid (`shown`), so the scene and the preview under a
-  gesture both draw from it. Emoji keep their colour in Plain, since
+  gesture both draw from it. Emoji keep their colour in Plaintext, since
   they have it in plain text. The view is a session preference, as
   Grayscale was, so the app always opens in Color. Value Bands (Grayscale
   cut to three values), separate switches, a cycling cell, a row of

@@ -2003,7 +2003,7 @@ export class EditorStore {
     this.updatePrefs({ canvasView });
   }
 
-  /** The view after the one shown, round from Plain to Color. */
+  /** The view after the one shown, round from Plaintext to Color. */
   nextCanvasView(): void {
     const at = CANVAS_VIEWS.indexOf(this.state.prefs.canvasView);
     this.setCanvasView(CANVAS_VIEWS[(at + 1) % CANVAS_VIEWS.length]!);
@@ -2685,7 +2685,7 @@ export class EditorStore {
    */
   private damage: { since: number; through: number; rows: Set<number> } | null = null;
 
-  /** The composite in Plain, kept for the plate and revision it was made from. */
+  /** The composite in Plaintext, kept for the plate and revision it was made from. */
   private plain: { plate: Plate; revision: number; grid: Grid } | null = null;
 
   /**
@@ -2705,7 +2705,7 @@ export class EditorStore {
   }
 
   /**
-   * The composite as the canvas shows it: as it is, or in Plain, every
+   * The composite as the canvas shows it: as it is, or in Plaintext, every
    * cell in the default colours with no attributes. What the canvas and
    * the preview draw; anything that reads the plate's cells reads
    * `composited`.
@@ -2713,7 +2713,7 @@ export class EditorStore {
   shown(): Grid {
     const grid = this.composited();
     const { plate, revision, prefs } = this.state;
-    if (prefs.canvasView !== "plain") return grid;
+    if (prefs.canvasView !== "plaintext") return grid;
     const cached = this.plain;
     if (cached && cached.plate === plate && cached.revision === revision) return cached.grid;
     const plain = plainGrid(grid, plate.backgroundVisible);

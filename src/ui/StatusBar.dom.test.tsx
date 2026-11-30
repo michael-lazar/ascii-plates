@@ -53,13 +53,13 @@ describe("StatusBar", () => {
     ).toEqual([
       ["Color", "true"],
       ["Grayscale", "false"],
-      ["Plain", "false"],
+      ["Plaintext", "false"],
     ]);
 
-    await user.click(within(menu).getByRole("menuitemradio", { name: "Plain" }));
-    expect(store.getState().prefs.canvasView).toBe("plain");
+    await user.click(within(menu).getByRole("menuitemradio", { name: "Plaintext" }));
+    expect(store.getState().prefs.canvasView).toBe("plaintext");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(button()).toHaveAccessibleName("Canvas view: Plain");
+    expect(button()).toHaveAccessibleName("Canvas view: Plaintext");
     expect(button()).toHaveClass("status-latched");
   });
 

@@ -161,7 +161,7 @@ describe("PreviewWindow", () => {
       expect(screen.getByRole("region", { name: "Preview" })).not.toHaveTextContent("Grayscale");
 
       act(() => {
-        store.setCanvasView("plain");
+        store.setCanvasView("plaintext");
       });
       await nextFrame();
       const input = vi.mocked(renderThumbnail).mock.lastCall![2];

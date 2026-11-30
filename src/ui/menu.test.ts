@@ -386,13 +386,13 @@ describe("menu state", () => {
   it("lists the canvas views as radios, the one shown checked", () => {
     const template = menuTemplate({
       ...ctx,
-      state: { ...DEFAULT_MENU_STATE, canvasView: "plain" },
+      state: { ...DEFAULT_MENU_STATE, canvasView: "plaintext" },
     });
     const views = find(template, "Canvas View")!.submenu!;
     expect(views.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
       ["Color", "radio", false, "viewColor"],
       ["Grayscale", "radio", false, "viewGrayscale"],
-      ["Plain", "radio", true, "viewPlain"],
+      ["Plaintext", "radio", true, "viewPlaintext"],
       [undefined, "separator", undefined, undefined],
       ["Next View", undefined, undefined, "nextCanvasView"],
     ]);

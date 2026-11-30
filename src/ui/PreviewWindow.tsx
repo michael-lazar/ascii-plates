@@ -172,7 +172,7 @@ export function PreviewWindow(): React.ReactElement {
             nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
             grayscale: live.prefs.canvasView === "grayscale",
-            plain: live.prefs.canvasView === "plain",
+            plain: live.prefs.canvasView === "plaintext",
           };
           if (live.floating) drawFloating(sourceCtx, live.floating, context);
           drawDragGlyphs(sourceCtx, live.drag, context);
