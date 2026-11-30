@@ -7,7 +7,8 @@ is in [CLAUDE.md](../CLAUDE.md).
 ## Using the app
 
 - [user-guide.md](user-guide.md) -- the tools, panels, keys and gestures,
-  the files Ascii Plates reads and writes, and how it behaves on a Mac.
+  the files Ascii Plates reads and writes, how it behaves on a Mac, and
+  what the browser version does differently.
 
 ## Working on it
 

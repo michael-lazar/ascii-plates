@@ -8,6 +8,11 @@ a74eeb4), is at https://claude.ai/artifact/CnUJwgqRzrxS5ChSMZ9qqN. IDs are
 that sweep's: H high, M medium, L low, N new on main since, U asked for
 since.
 
+What the browser version does differently on purpose, or cannot help,
+is listed for users in the user guide, under
+[In a browser](user-guide.md#in-a-browser). An item settled as a known
+difference goes there.
+
 Whether to ship a web version at all is still open: it depends on how close
 these get to parity. The work is on main; the old `web-parity` branch fell
 behind and its fixes that still fit were carried over.
@@ -55,9 +60,6 @@ Drops were synthetic events, so a real drag is still to try by hand, and
 so are the keyboard's keys (H3), which Playwright cannot press past the
 browser.
 
-One gap it found:
-
-- **N13** The browser build keeps no recovery copy. On the desktop,
-  unsaved changes are written to a recovery copy and reopened after a
-  crash; in the browser a closed or crashed tab loses them, with only the
-  leave-page warning before.
+One gap it found, N13: the browser build keeps no recovery copy, where
+the desktop reopens unsaved changes after a crash. Left unsupported, as
+a known difference.

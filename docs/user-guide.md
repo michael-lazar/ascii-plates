@@ -692,6 +692,66 @@ for DOS, where bold meant a brighter foreground and blink a brighter
 background, opens with those cells bold or blinking instead. Rapid blink,
 `6`, is not read.
 
+## In a browser
+
+The browser version is the same editor, and a plate made in one opens in
+the other. What a browser does not allow a page to do, it does without,
+and some of it works differently. The desktop app is the full version.
+
+**Documents.** A tab holds one document. New, Open and dropping a file
+replace it, asking first when there are unsaved changes; there is no
+second window, so no Open in Current Window, and no Open Recent. Save and
+Save As download the `.plate` file, so a second save is a second
+download, which the browser may name `Untitled (1).plate`; there is no
+saving in place and no Revert to Saved. The exports download too.
+
+**No recovery copy.** The desktop app keeps a copy of unsaved changes and
+reopens it after a crash. The browser version keeps none: closing the
+tab, after the browser's warning, or a crash loses what was not saved.
+
+**Reference images** are kept inside the `.plate` file, which makes it
+larger, rather than in the desktop app's own folder. A plate saved by
+the desktop app names its picture in that folder, so in a browser the
+picture cannot be found, and the plate opens without it.
+
+**The clipboard.** Copying between tabs carries the text alone; the
+colors and attributes stay in the tab they came from, where the desktop
+app's windows share them. Pasting from another app may ask for the
+browser's permission first, or show a Paste button.
+
+**Fonts.** The default face is the browser's own monospaced font, so a
+plate can look different from one browser to the next: Chrome and
+Firefox on a Mac usually draw it in Menlo, Safari in SF Mono. It is listed as
+_Monospace (system)_, since a page cannot learn the font's name, and the
+Font Browser cannot read its characters. Chrome, Edge and other
+Chromium browsers list the installed fonts once you allow it, which the
+Font Browser or the refresh button beside the family list asks for.
+Firefox and Safari do not let a page list fonts, so there the system's
+face is the only one on offer. There is no button to open the system's
+font manager.
+
+**Characters.** Firefox and Safari cannot tell the app which characters
+no installed font draws, so the Characters panel lists them anyway, drawn
+as the browser's missing-character boxes. No browser can say which font drew a character, so the
+line under the character grid names none.
+
+**Keys and menus.** The menu bar is drawn in the page, with Settings at
+the foot of Edit and About at the foot of Help. A few shortcuts a
+browser keeps for itself take `Alt` there (see Drawing above), and the
+zoom keys zoom the page; the canvas zooms with the wheel or a pinch.
+Edit ▸ Emoji & Symbols is not in the menu, though the system's own
+shortcut for the palette may still work.
+
+**The window.** Below 780 by 620 the page scrolls, where the desktop
+window stops getting smaller.
+
+**Desktop only.** Automation, the `plates` command that lets Claude Code
+work on the open document; _Reopen documents from last session_; and
+Help ▸ Show Reference Images.
+
+**Safari** slows Character Lookup's indexing while its tab is in the
+background, so the first search can take longer there.
+
 ## On macOS
 
 It behaves as a document-based application: the window carries the
