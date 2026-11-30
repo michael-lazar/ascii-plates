@@ -2561,6 +2561,26 @@ export class EditorStore {
   }
 
   /**
+   * Save a set's keys as it stands, edits and all, as a new set of your
+   * own under the name given, and put it in use. The edits to a built-in
+   * set go with the copy, and the built-in set is as it ships again: that
+   * is how a built-in set, which cannot itself be saved, is kept. A
+   * refused name saves nothing.
+   */
+  saveHotkeySetAs(id: string, name: string): boolean {
+    const { hotkeySets, hotkeyEdits } = this.state.prefs;
+    const source = findHotkeySet(id, hotkeySets, hotkeyEdits);
+    if (!source) return false;
+    if (!this.addHotkeySet(name, source.bindings)) return false;
+    if (isBuiltInHotkeySet(id)) {
+      const { [id]: _, ...rest } = this.state.prefs.hotkeyEdits;
+      this.updatePrefs({ hotkeyEdits: rest });
+    }
+    this.setMessage(`Saved hotkey set ${name.trim()}`);
+    return true;
+  }
+
+  /**
    * A set name trimmed, or null when it cannot be one. A saved set cannot
    * take a built-in one's name, so the list never shows two of one name
    * with different keys behind them.

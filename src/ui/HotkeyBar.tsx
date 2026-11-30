@@ -48,7 +48,7 @@ export function hotkeyTitle(
  * The set leads the bar, as the Colors panel's Theme row leads with its
  * list: a caption, the list of sets, and Edit…, which opens the Hotkey
  * Editor. The keys follow past a rule, in banks of four as on a keyboard
- * so one can be found by eye, and centre in the room left to them.
+ * so one can be found by eye, with any room left over at the bar's end.
  *
  * Clicking a key picks its character, as a click in the Characters panel
  * does: the brush takes it and the Brush tool comes up unless the tool in

@@ -1,6 +1,7 @@
 /**
  * The Hotkey Editor: every hotkey set, to look through, choose, make,
- * rename, reset and delete, and the keys of the chosen one to type into.
+ * save as your own, rename, reset and delete, and the keys of the chosen
+ * one to type into.
  *
  * The Theme Editor's shape: the list at the left, built-in sets then
  * saved ones, opening with the set in use selected; the chosen set at
@@ -35,7 +36,7 @@ import { NameDialog } from "@/ui/NameDialog";
 import { useRoving } from "@/ui/roving";
 import { useCharacterNames } from "@/ui/useCharacterNames";
 
-type Asking = "new" | "rename" | "delete" | "reset";
+type Asking = "new" | "saveAs" | "rename" | "delete" | "reset";
 
 /**
  * The character a key's field now holds, from what was typed or pasted
@@ -230,6 +231,15 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
                 <div className="themes-actions">
                   <button
                     type="button"
+                    title="Save these keys as a new hotkey set"
+                    onClick={() => {
+                      setAsking("saveAs");
+                    }}
+                  >
+                    Save As…
+                  </button>
+                  <button
+                    type="button"
                     disabled={!edited}
                     title={edited ? "Undo the changes to this hotkey set" : "No changes to undo"}
                     onClick={() => {
@@ -304,6 +314,19 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
             const added = store.addHotkeySet(name);
             if (added) setSelectedId(store.getState().prefs.activeHotkeySetId);
             return added;
+          }}
+          onClose={closeDialog}
+        />
+      ) : null}
+      {asking === "saveAs" ? (
+        <NameDialog
+          title="Save Hotkey Set As"
+          action="Save"
+          initialName={`${current.name} copy`}
+          onSubmit={(name) => {
+            const saved = store.saveHotkeySetAs(current.id, name);
+            if (saved) setSelectedId(store.getState().prefs.activeHotkeySetId);
+            return saved;
           }}
           onClose={closeDialog}
         />

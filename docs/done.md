@@ -10,16 +10,19 @@ pending, so nothing here needs reading before picking something up.
   Pass_ (https://claude.ai/artifact/BgEaMbjcJAhY46HzmH85iE) and _Hotkeys
   in Detail_ (https://claude.ai/artifact/6QTFzZYwccenYzoSqt8LRb). The set
   leads the bar as the Colors panel's Theme row does: a _Hotkeys_ caption,
-  the list and _Edit…_, then the keys past a rule, centred in the room
-  left to them. The set used to trail the keys at the right, where it sat
-  wherever the keys stopped. The three dots went with their menu: they
+  the list and _Edit…_, then the keys past a rule, with any room left
+  over at the bar's end. The set used to trail the keys at the right,
+  where it sat wherever the keys stopped. Centring the keys in the room
+  left to them was built and taken out: with the set before them, the
+  middle of that room is past the window's, so they read as off-centre. The three dots went with their menu: they
   opened a menu here and a window from the Theme and Font rows, and a word
   opens a window everywhere now. Each key's character sits in a thin
   sunken white cell one column wide, two for a wide character, so a half
   block shows which half it fills and an emoji shows it takes two; the
   glyph stayed at 15px, since 19px in a cell ran two pixels into the key's
-  bevel. The status bar's character field takes the same bevel and always
-  keeps room for two columns, so it does not shift. An unbound key shows
+  bevel. The status bar's character field takes the same bevel and is
+  exactly the character's columns, with the cell around it always
+  keeping room for two, so it does not shift. An unbound key shows
   the status bar's dash. A click on a key picks its character as a click
   in the Characters panel does (`chooseBrushChar`); it used to type in
   the Text tool and load the brush elsewhere, and so appeared to do
@@ -36,8 +39,11 @@ pending, so nothing here needs reading before picking something up.
   name and code point, since most of these characters are not on a
   keyboard and a field takes a paste. Keycaps in a well, fields in the
   keys' arrangement and keycaps with a field inside were drawn and set
-  aside. Clone went, since New starts blank and the bar binds from the
-  panel. The word stayed _hotkey set_, after Keymap and Character set
+  aside. New starts blank, and _Save As…_ saves the chosen set's keys as
+  a set of your own, as the Theme Editor's does: that is how a built-in
+  set, which can be changed in place but never itself saved, is kept.
+  Saving one as your own moves its edits into the copy and leaves it as
+  it ships. The word stayed _hotkey set_, after Keymap and Character set
   were weighed: the ANSI editors' own word, kept in prose and dialog
   titles and off the bar, where _Hotkeys_ names the keys.
 

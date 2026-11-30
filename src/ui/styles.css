@@ -1932,18 +1932,20 @@ legend {
   align-items: center;
   justify-content: center;
   /*
-   * A margin of the brush's background either side, outside the columns,
-   * so a glyph that fills its cell does not run into the bar's grey. The
-   * thin sunken bevel is the hotkeys' cell, so the two places that show
-   * a character agree.
+   * Exactly the character's columns inside a thin sunken bevel, as a
+   * hotkey's cell is, so the two places that show a character agree. The
+   * bevel parts a glyph that fills its cell from the bar's grey.
    */
   box-sizing: content-box;
-  padding-inline: 3px;
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
 }
 
-/* The field and its margin are all the cell holds, so it needs little padding. */
+/*
+ * The field is all the cell holds, so it needs little padding. The cell
+ * always has room for a two-column field, so it does not shift as the
+ * character's width does.
+ */
 .status-cell.status-char-cell {
   padding: 0 2px;
 }
@@ -2749,8 +2751,10 @@ input.color-number {
 
 /*
  * The keys in banks of four, as on a keyboard. A bank widens with the
- * window, up to a point; past that the keys centre in the room left to
- * them, rather than spreading too wide to find one by eye.
+ * window, up to a point; past that the room is left over at the bar's
+ * end, rather than spreading the keys too wide to find one by eye.
+ * Centring them in that room was tried and read as off-centre, since the
+ * set before them puts the middle of the room past the window's.
  */
 .hotkey-banks {
   --bank-max: calc(4 * 72px + 3 * 2px);
@@ -2760,7 +2764,6 @@ input.color-number {
   gap: 8px;
   min-width: 0;
   max-width: calc(3 * var(--bank-max) + 2 * 8px);
-  margin-inline: auto;
 }
 
 .hotkey-bank {

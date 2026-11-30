@@ -235,8 +235,10 @@ character's Unicode name and code point beside it. Type or paste a
 character into a field to bind its key, or delete it to clear the key; a
 change takes at once, and a right-click on a field gives the bar's menu.
 _New…_ makes a blank set of your own, _Rename…_ and _Delete…_ act on a
-set of your own, and _Reset_ puts a built-in set's keys back as they ship.
-_Use_ puts the chosen set on the bar.
+set of your own, and _Use_ puts the chosen set on the bar. A built-in set
+can be changed in place: the changes are kept until _Reset_ puts its keys
+back as they ship, or _Save As…_ moves them into a set of your own under
+a name of yours and leaves the built-in set as it was.
 
 **Characters** are browsed by category — Unicode blocks, grouped under
 Drawing, Symbols and Text — or searched by Unicode name, by alias, by

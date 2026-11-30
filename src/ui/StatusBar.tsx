@@ -218,7 +218,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 8px)", ...textAttrVars(brush.attrs) }}
+        style={{ minWidth: "calc(2ch + 2px)", ...textAttrVars(brush.attrs) }}
       >
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>

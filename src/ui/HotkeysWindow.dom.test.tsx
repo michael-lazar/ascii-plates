@@ -179,6 +179,26 @@ describe("HotkeysWindow", () => {
     expect(legend()).toHaveTextContent(`Hotkey Set: ${HOTKEY_SETS[0]!.name}`);
   });
 
+  it("saves an edited built-in set as one of your own, and puts the built-in back", async () => {
+    const { store, user } = renderUI(<HotkeysWindow onClose={() => {}} />);
+    store.bindHotkey(0, "§");
+
+    await user.click(screen.getByRole("button", { name: "Save As…" }));
+    const dialog = screen.getByRole("dialog", { name: "Save Hotkey Set As" });
+    const name = within(dialog).getByLabelText("Name");
+    expect(name).toHaveValue(`${HOTKEY_SETS[0]!.name} copy`);
+    await user.clear(name);
+    await user.type(name, "Mine{Enter}");
+
+    const prefs = store.getState().prefs;
+    expect(prefs.hotkeySets.map((set) => [set.name, set.bindings[0]])).toEqual([["Mine", "§"]]);
+    expect(prefs.hotkeyEdits).toEqual({});
+    expect(prefs.activeHotkeySetId).toBe(prefs.hotkeySets[0]!.id);
+    expect(legend()).toHaveTextContent("Hotkey Set: Mine");
+    expect(rowNamed(HOTKEY_SETS[0]!.name)).toBeInTheDocument();
+    expect(store.getState().message).toBe("Saved hotkey set Mine");
+  });
+
   it("puts the chosen set on the bar with Use, which is greyed for the one in use", async () => {
     const { store, user } = renderUI(<HotkeysWindow onClose={() => {}} />);
     const use = () => screen.getByRole("button", { name: "Use" });
