@@ -27,7 +27,6 @@ describe("what a launch starts over", () => {
     store.toggleReference();
     store.setPasteMode("under");
     store.toggleGrayscale();
-    store.togglePreviewGrayscale();
     store.togglePreviewFlip("h");
     store.togglePreviewFlip("v");
     // Something that is kept, so the window's part is written at all.
@@ -45,7 +44,6 @@ describe("what a launch starts over", () => {
     expect(loaded.showReference).toBe(true);
     expect(loaded.pasteMode).toBe("transparent");
     expect(loaded.grayscale).toBe(false);
-    expect(loaded.previewGrayscale).toBe(false);
     expect(loaded.previewFlipH).toBe(false);
     expect(loaded.previewFlipV).toBe(false);
   });

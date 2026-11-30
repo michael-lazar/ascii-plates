@@ -56,19 +56,13 @@ const CORNER_LABELS: Record<PreviewCorner, string> = {
 };
 
 /**
- * What the title says after "Preview" while the picture is not plain:
- * " · Grayscale", " · Flipped", or both. One word for either flip, since
- * which way it was turned is plain from the picture. Empty when neither.
+ * What the title says after "Preview" while the picture is mirrored:
+ * " · Flipped", one word for either flip, since which way it was turned
+ * is plain from the picture. Empty when neither. Grayscale is not said
+ * here: the preview follows the canvas, and the status bar says it.
  */
-function previewTags(prefs: {
-  previewGrayscale: boolean;
-  previewFlipH: boolean;
-  previewFlipV: boolean;
-}): string {
-  let tags = "";
-  if (prefs.previewGrayscale) tags += " · Grayscale";
-  if (prefs.previewFlipH || prefs.previewFlipV) tags += " · Flipped";
-  return tags;
+function previewTags(prefs: { previewFlipH: boolean; previewFlipV: boolean }): string {
+  return prefs.previewFlipH || prefs.previewFlipV ? " · Flipped" : "";
 }
 
 /** A gesture on the window in progress: a move by the title, or a resize. */
@@ -158,7 +152,7 @@ export function PreviewWindow(): React.ReactElement {
         height: picture.height,
         pixelRatio: ratio,
         smooth: live.prefs.previewSmooth,
-        grayscale: live.prefs.previewGrayscale,
+        grayscale: live.prefs.grayscale,
         flipH: live.prefs.previewFlipH,
         flipV: live.prefs.previewFlipV,
         blinkLit: lit,
@@ -177,7 +171,7 @@ export function PreviewWindow(): React.ReactElement {
             nib: toolNib(live.tool, live.nib),
             nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
-            grayscale: live.prefs.previewGrayscale,
+            grayscale: live.prefs.grayscale,
           };
           if (live.floating) drawFloating(sourceCtx, live.floating, context);
           drawDragGlyphs(sourceCtx, live.drag, context);
@@ -192,7 +186,7 @@ export function PreviewWindow(): React.ReactElement {
     metrics,
     prefs.showPreview,
     prefs.previewSmooth,
-    prefs.previewGrayscale,
+    prefs.grayscale,
     prefs.previewFlipH,
     prefs.previewFlipV,
     waiting,
@@ -415,7 +409,6 @@ export function PreviewWindow(): React.ReactElement {
           byKeyboard={menu.byKeyboard}
           corner={corner}
           smooth={prefs.previewSmooth}
-          grayscale={prefs.previewGrayscale}
           flipH={prefs.previewFlipH}
           flipV={prefs.previewFlipV}
           onPin={(next) => {
@@ -423,9 +416,6 @@ export function PreviewWindow(): React.ReactElement {
           }}
           onSmooth={() => {
             store.togglePreviewSmooth();
-          }}
-          onGrayscale={() => {
-            store.togglePreviewGrayscale();
           }}
           onFlip={(axis) => {
             store.togglePreviewFlip(axis);
@@ -449,12 +439,10 @@ interface PreviewMenuProps {
   byKeyboard: boolean;
   corner: PreviewCorner;
   smooth: boolean;
-  grayscale: boolean;
   flipH: boolean;
   flipV: boolean;
   onPin: (corner: PreviewCorner) => void;
   onSmooth: () => void;
-  onGrayscale: () => void;
   onFlip: (axis: "h" | "v") => void;
   onHide: () => void;
   onClose: () => void;
@@ -467,12 +455,10 @@ function PreviewMenu({
   byKeyboard,
   corner,
   smooth,
-  grayscale,
   flipH,
   flipV,
   onPin,
   onSmooth,
-  onGrayscale,
   onFlip,
   onHide,
   onClose,
@@ -534,16 +520,6 @@ function PreviewMenu({
         onClick={choose(onSmooth)}
       >
         <span>Smooth Scaling</span>
-      </button>
-      <button
-        type="button"
-        className="menu-item"
-        role="menuitemcheckbox"
-        aria-checked={grayscale}
-        data-checked={grayscale}
-        onClick={choose(onGrayscale)}
-      >
-        <span>Grayscale</span>
       </button>
       <button
         type="button"

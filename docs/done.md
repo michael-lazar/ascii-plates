@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The preview follows the canvas's grayscale.** The preview had a
+  Grayscale of its own in its menu, so the values could be checked in
+  the corner while the canvas stayed in colour. With the switch always in
+  the status bar, two grayscales were one too many: the preview now shows
+  grey exactly when the canvas does, and its menu and title no longer
+  mention it. The flips stay the preview's own.
 - **Grayscale always in the status bar.** Reviewed in _Grayscale Status
   Switch_ (https://claude.ai/artifact/ASsrYnwaTmtK9MquSrr1Sr). It used to
   show only while on; now it is always there and a click turns it on or

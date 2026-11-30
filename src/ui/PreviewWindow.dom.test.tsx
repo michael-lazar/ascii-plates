@@ -1,8 +1,15 @@
 import { act, fireEvent, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { renderThumbnail } from "@/render/thumbnail";
 import { canvasContexts } from "@/test/setup";
 import { renderUI } from "@/test/utils";
 import { PreviewWindow } from "@/ui/PreviewWindow";
+
+// Passed through, so the picture is drawn as ever and what it was asked for can be seen.
+vi.mock("@/render/thumbnail", async (original) => {
+  const actual = await original<typeof import("@/render/thumbnail")>();
+  return { ...actual, renderThumbnail: vi.fn(actual.renderThumbnail) };
+});
 
 /** Let the window's next frame happen. */
 async function nextFrame(): Promise<void> {
@@ -142,15 +149,16 @@ describe("PreviewWindow", () => {
       expect(store.getState().prefs.previewSmooth).toBe(false);
     });
 
-    it("switches the picture to grayscale, and says so in the title", async () => {
-      const { store, user } = open();
+    it("has no grayscale of its own, and follows the canvas's", async () => {
+      const { store } = open();
       menu();
-      await user.click(screen.getByRole("menuitemcheckbox", { name: "Grayscale" }));
-      expect(store.getState().prefs.previewGrayscale).toBe(true);
-      expect(store.getState().prefs.grayscale).toBe(false);
-      expect(screen.getByRole("region", { name: "Preview" })).toHaveTextContent(
-        "Preview · Grayscale",
-      );
+      expect(screen.queryByRole("menuitemcheckbox", { name: "Grayscale" })).not.toBeInTheDocument();
+      act(() => {
+        store.toggleGrayscale();
+      });
+      await nextFrame();
+      expect(vi.mocked(renderThumbnail).mock.lastCall?.[2].grayscale).toBe(true);
+      expect(screen.getByRole("region", { name: "Preview" })).not.toHaveTextContent("Grayscale");
     });
 
     it("flips the picture either way, and says Flipped for both", async () => {

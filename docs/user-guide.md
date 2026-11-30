@@ -479,12 +479,11 @@ the view changes, never the document: export, the swatches and the theme
 stay in color. The status bar reads _Grayscale: off_ or _Grayscale: on_,
 held down while it is on, and a click turns it on or off.
 
-The preview's menu, on a right-click or the button in its title, has
-_Grayscale_ too, along with _Flip Horizontal_ and _Flip Vertical_. The
-flips mirror the picture, to show the composition fresh, so the
-characters read backwards or upside down. The preview's title says when
-any of them is on. With these you can keep drawing in color on the
-canvas and watch the values or the mirror image in the corner.
+The preview shows grayscale whenever the canvas does. Its menu, on a
+right-click or the button in its title, has _Flip Horizontal_ and _Flip
+Vertical_, which mirror the picture to show the composition fresh, so
+the characters read backwards or upside down. The preview's title says
+when either is on.
 
 **Rulers** run along the top and left of the canvas, counting cells from
 its top-left corner with a number every ten, and a line in each follows

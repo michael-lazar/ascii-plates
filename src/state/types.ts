@@ -582,8 +582,6 @@ export interface Preferences {
    * but shimmers at scales that are not whole fractions.
    */
   previewSmooth: boolean;
-  /** Whether the preview shows the plate in greys, whatever the canvas shows. */
-  previewGrayscale: boolean;
   /** Whether the preview is mirrored left to right, to see the composition fresh. */
   previewFlipH: boolean;
   /** Whether the preview is mirrored top to bottom. */

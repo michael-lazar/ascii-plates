@@ -2042,10 +2042,6 @@ export class EditorStore {
     this.updatePrefs({ previewSmooth: !this.state.prefs.previewSmooth });
   }
 
-  togglePreviewGrayscale(): void {
-    this.updatePrefs({ previewGrayscale: !this.state.prefs.previewGrayscale });
-  }
-
   /** Mirror the preview left to right ("h") or top to bottom ("v"), or put it back. */
   togglePreviewFlip(axis: "h" | "v"): void {
     const { prefs } = this.state;
