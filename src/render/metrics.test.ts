@@ -348,12 +348,12 @@ describe("seatGlyph", () => {
   const MARGIN = 2;
 
   function seat(glyph: Partial<GlyphBox>) {
-    return seatGlyph({ ...FACE, ascent: 0, descent: 0, ...glyph }, LINE, HEIGHT, MARGIN);
+    return seatGlyph({ ...FACE, ascent: 0, descent: 0, width: 0, ...glyph }, LINE, HEIGHT, MARGIN);
   }
 
   /** Where the ink lands in the cell once the seat is applied. */
   function gaps(glyph: Partial<GlyphBox>) {
-    const box = { ...FACE, ascent: 0, descent: 0, ...glyph };
+    const box = { ...FACE, ascent: 0, descent: 0, width: 0, ...glyph };
     const { scale, shift } = seatGlyph(box, LINE, HEIGHT, MARGIN);
     const ink = (box.ascent + box.descent) * scale;
     const baseline = (LINE - (box.faceAscent + box.faceDescent)) / 2 + box.faceAscent;
@@ -410,5 +410,15 @@ describe("seatGlyph", () => {
     expect(scale).toBe(1);
     expect(shift).toBeLessThan(0);
     expect(shift).toBeGreaterThan(-1.5);
+  });
+
+  it("shrinks ink wider than a given width, without a margin", () => {
+    // An emoji at 15px is drawn 21px square, wider than the 18px of the
+    // two columns it takes.
+    const emoji = { ...FACE, ascent: 16, descent: 5, width: 21 };
+    expect(seatGlyph(emoji, 15, 40, MARGIN, 18).scale).toBeCloseTo(18 / 21, 5);
+    // Within the width, the height alone decides.
+    expect(seatGlyph(emoji, 15, 17, 1, 18).scale).toBeCloseTo(15 / 21, 5);
+    expect(seatGlyph({ ...emoji, width: 9 }, 15, 40, MARGIN, 18).scale).toBe(1);
   });
 });

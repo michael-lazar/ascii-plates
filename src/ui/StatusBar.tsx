@@ -8,11 +8,10 @@ import {
   resolveColor,
   type Theme,
 } from "@/core/colors";
-import { ATTR_BLINK, ATTR_REVERSE, type CellAttrs } from "@/core/grid";
+import { ATTR_BLINK, ATTR_REVERSE } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
-import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import {
   CANVAS_VIEW_LABELS,
   CANVAS_VIEWS,
@@ -27,6 +26,7 @@ import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { menuArrows } from "@/ui/roving";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
 import { useCharacterNames } from "@/ui/useCharacterNames";
+import { seatStyle, useGlyphSeat } from "@/ui/useGlyphSeat";
 import { accelLabel } from "@/ui/webKeys";
 
 /**
@@ -65,45 +65,6 @@ const ZOOM_WIDTH = 5;
 const CHAR_MARGIN = 2;
 
 /**
- * Seat the current character in its cell with that margin around it.
- *
- * Measured against the element's own computed font rather than against
- * the stylesheet written out a second time here, and remeasured only
- * when the character or its attributes change.
- */
-function useGlyphSeat(
-  char: string,
-  cellStyle: CellAttrs,
-): {
-  ref: React.RefObject<HTMLSpanElement | null>;
-  seat: GlyphSeat;
-} {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [seat, setSeat] = useState<GlyphSeat>(GLYPH_SEAT_AS_IS);
-
-  // The style is never read here: it reaches the element through CSS, and
-  // the effect reads the result back off the element's computed font. It
-  // is a dependency so that a change of attributes is remeasured all the same.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) {
-      setSeat(GLYPH_SEAT_AS_IS);
-      return;
-    }
-    const style = getComputedStyle(element);
-    const size = Number.parseFloat(style.fontSize);
-    const face = `${style.fontStyle} ${style.fontWeight} `;
-    const glyph = measureGlyph(char, size, style.fontFamily, face);
-    const height = element.parentElement?.clientHeight ?? 0;
-    // The span is set at `line-height: 1`, so its line box is the size.
-    setSeat(glyph && height > 0 ? seatGlyph(glyph, size, height, CHAR_MARGIN) : GLYPH_SEAT_AS_IS);
-  }, [char, cellStyle]);
-
-  return { ref, seat };
-}
-
-/**
  * A brush colour as its tooltip gives it: the name the Colour panel uses,
  * and the colour it comes out as where the name does not already say.
  * Transparent comes out as whatever is under it, so it has no hex.
@@ -133,12 +94,6 @@ function useCharacterName(char: string): string {
   return name ? `${name} (${label})` : label;
 }
 
-/** The transform a seat asks for, or none where it asks for nothing. */
-function seatStyle(seat: GlyphSeat): React.CSSProperties | undefined {
-  if (seat.scale === 1 && seat.shift === 0) return undefined;
-  return { transform: `translateY(${seat.shift}px) scale(${seat.scale})` };
-}
-
 export function StatusBar({
   onCanvasSize,
 }: {
@@ -156,7 +111,7 @@ export function StatusBar({
   // to place a paste or make a crop, Esc to leave it. Otherwise a tool's
   // hint is said once, when the tool is taken up.
   const hint = state.floating?.pasted ? PASTE_HINT : state.crop ? tool?.hint : undefined;
-  const glyph = useGlyphSeat(brush.char, brush.attrs);
+  const glyph = useGlyphSeat(brush.char, CHAR_MARGIN, brush.attrs);
   const styled = describeAttrs(brush.attrs);
   const charName = useCharacterName(brush.char);
   const fgName = describeColor(brush.fg, theme, "fg", plate.defaultColors);
@@ -193,6 +148,27 @@ export function StatusBar({
       >
         {plate.width}×{plate.height}
       </button>
+      {/*
+       * A click for Fit to Window. A button, as the canvas size is, so it
+       * is drawn pressed while it is held; the View menu and the key cover
+       * the keyboard.
+       */}
+      <button
+        type="button"
+        className="status-cell status-button mono"
+        title={`Zoom: click to fit the canvas in the window (${accelLabel("9")})`}
+        style={pinned(ZOOM_WIDTH)}
+        onClick={() => store.requestFit()}
+      >
+        {Math.round(viewport.zoom * 100)}%
+      </button>
+      {/*
+       * How the canvas is shown, beside the zoom: the two are how the
+       * canvas is looked at, not what is on it. A dropdown, as a choice of
+       * three; a readout in Color, and latched down in the other two, so a
+       * gray or uncolored canvas is explained at a glance.
+       */}
+      <CanvasViewControl />
       {/*
        * The two colours, and nothing else. They used to be captioned with
        * their slot names -- "default/none" -- which names the mechanism
@@ -303,28 +279,6 @@ export function StatusBar({
         </span>
         {message ? null : <span className="status-message">{hint || ""}</span>}
       </div>
-      {/*
-       * A click for Fit to Window. A button, as the canvas size is, so it
-       * is drawn pressed while it is held; the View menu and the key cover
-       * the keyboard.
-       */}
-      <button
-        type="button"
-        className="status-cell status-button mono"
-        title={`Zoom: click to fit the canvas in the window (${accelLabel("9")})`}
-        style={pinned(ZOOM_WIDTH)}
-        onClick={() => store.requestFit()}
-      >
-        {Math.round(viewport.zoom * 100)}%
-      </button>
-      {/*
-       * How the canvas is shown, at the right-hand end beside the zoom:
-       * the two are how the canvas is looked at, not what is on it. A
-       * dropdown, as a choice of three; a readout in Color, and latched
-       * down in the other two, so a gray or uncolored canvas is explained
-       * at a glance.
-       */}
-      <CanvasViewControl />
     </section>
   );
 }
@@ -411,7 +365,7 @@ function CanvasViewControl(): React.ReactElement {
   );
 }
 
-/** The list of views, in the menu bar's own dress, above the cell and level with its right edge. */
+/** The list of views, in the menu bar's own dress, above the cell and level with its left edge. */
 function CanvasViewMenu({
   anchor,
   view,
@@ -434,7 +388,7 @@ function CanvasViewMenu({
     if (!menu) return;
     const cell = anchor.getBoundingClientRect();
     setPlace({
-      left: Math.max(0, cell.right - menu.offsetWidth),
+      left: Math.max(0, Math.min(cell.left, window.innerWidth - menu.offsetWidth)),
       top: Math.max(0, cell.top - menu.offsetHeight - 1),
     });
     if (byKeyboard) menu.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();

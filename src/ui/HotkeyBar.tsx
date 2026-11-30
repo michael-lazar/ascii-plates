@@ -6,6 +6,7 @@ import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { useEditor, useStore } from "@/ui/hooks";
 import { useCharacterNames } from "@/ui/useCharacterNames";
+import { seatStyle, useGlyphSeat } from "@/ui/useGlyphSeat";
 
 /** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
 const BANK_SIZE = 4;
@@ -34,6 +35,26 @@ export function hotkeyTitle(
   const name = names?.get(binding);
   const head = name && name !== label ? `${name}\n${label}` : label;
   return `${head}\nClick to select the character. Right-click to edit.`;
+}
+
+/**
+ * Clear space kept above and below a key's character, in pixels: the
+ * cell is only seventeen inside its bevel.
+ */
+const KEY_MARGIN = 1;
+
+/**
+ * A key's character, seated in its cell as the status bar seats its own:
+ * an emoji is drawn larger than the two columns it takes, and a
+ * box-drawing rule taller than its line, so each is scaled down to fit.
+ */
+function KeyChar({ char }: { char: string }): React.ReactElement {
+  const { ref, seat } = useGlyphSeat(char, KEY_MARGIN);
+  return (
+    <span ref={ref} className="hotkey-char" style={seatStyle(seat)}>
+      {char}
+    </span>
+  );
 }
 
 /**
@@ -152,7 +173,7 @@ export function HotkeyBar(): React.ReactElement {
                     ) : drawsCell(binding, blocks) ? (
                       <CellGlyph char={binding} className="cell-glyph" />
                     ) : (
-                      binding
+                      <KeyChar char={binding} />
                     )}
                   </span>
                   <span className="hotkey-key">{key}</span>

@@ -6,11 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Emoji fitted to the hotkeys' cells.** At the keys' 15px, an Apple
+  emoji is drawn about 21px square, past the 18 by 17 inside a key's
+  cell. A key's character is now seated as the status bar's is
+  (`useGlyphSeat`, moved to a module of its own): `seatGlyph` also takes
+  a width, and ink wider than it is scaled down to it, with no margin,
+  so a letter, whose ink stays inside its advance, keeps its size. The
+  cell centres its character, with a pixel clear above and below.
+
 - **Canvas views, and the status bar reordered.** Reviewed in _Canvas
   Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
   became one of three views, Color, Grayscale and Plain, chosen from a
-  _Canvas View_ submenu in the View menu and a dropdown at the right end
-  of the status bar. Plain is the art as a plain-text copy shows it:
+  _Canvas View_ submenu in the View menu and a dropdown in the status
+  bar. Plain is the art as a plain-text copy shows it:
   `plainGrid` keeps the characters and gives every cell the default
   colours and no attributes, and the store hands the canvas and the
   preview that grid (`shown`), so the scene and the preview under a
@@ -23,11 +31,14 @@ pending, so nothing here needs reading before picking something up.
   labelled _View:_ cell. _Next View_, on `Cmd+Shift+G` (G for gray),
   steps through the three, round to Color.
 
-  The bar was reordered on the same page: cursor and size, then the brush
-  (colours, character, attributes) and its layer, the message, then the
-  zoom and the view. The two cells whose width changes, the attributes
-  and the layer, sit next to the message, so only the message gives way.
-  A wider gap between the groups was mocked up and left out. The bar
+  The bar was reordered on the same page: cursor and size, the zoom and
+  the view, then the brush (colours, character, attributes) and its
+  layer, and the message. Everything sits from the left: the page's
+  pick put the zoom and the view at the right-hand end, and a bar split
+  between its two ends read as two bars. The two cells whose width
+  changes, the attributes and the layer, sit last before the message, so
+  only the message gives way. A wider gap between the groups was mocked
+  up and left out. The bar
   keeps 10 pixels at each side, since the window's rounded corners cut
   into its end cells. The pinned readouts are held by a width rather than
   a least width: the longest coordinates measured a sixty-fourth of a

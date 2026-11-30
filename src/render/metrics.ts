@@ -215,6 +215,8 @@ export interface GlyphBox {
   /** The glyph's own ink, above and below the baseline. */
   ascent: number;
   descent: number;
+  /** The ink's width, which an emoji drawn past its advance can exceed. */
+  width: number;
   /** The face's ascent and descent, which are what fix the baseline. */
   faceAscent: number;
   faceDescent: number;
@@ -247,6 +249,7 @@ export function measureGlyph(
   const box = {
     ascent: m.actualBoundingBoxAscent,
     descent: m.actualBoundingBoxDescent,
+    width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
     faceAscent: m.fontBoundingBoxAscent,
     faceDescent: m.fontBoundingBoxDescent,
   };
@@ -282,16 +285,23 @@ export const GLYPH_SEAT_AS_IS: GlyphSeat = { scale: 1, shift: 0 };
  *
  * `line` is the height of the line box the glyph is laid out in, which
  * is the font size wherever the line height is 1.
+ *
+ * Given a `width`, ink wider than it is scaled down to it too, with no
+ * margin: an emoji is drawn wider than the two columns it takes, while a
+ * letter's ink stays inside its advance and is left as it is.
  */
 export function seatGlyph(
   glyph: GlyphBox,
   line: number,
   height: number,
   margin: number,
+  width = Number.POSITIVE_INFINITY,
 ): GlyphSeat {
   const ink = glyph.ascent + glyph.descent;
   const room = Math.max(0, height - margin * 2);
-  const scale = ink > room && ink > 0 ? room / ink : 1;
+  const tall = ink > room && ink > 0 ? room / ink : 1;
+  const wide = glyph.width > width ? width / glyph.width : 1;
+  const scale = Math.min(tall, wide);
 
   // The line box is centred in the height, and the scale is taken about
   // its centre, so the ink's own centre moves with it.

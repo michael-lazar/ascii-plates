@@ -78,20 +78,20 @@ describe("StatusBar", () => {
     expect(store.getState().prefs.canvasView).toBe("grayscale");
   });
 
-  it("orders its cells as canvas, brush and layer, message, then zoom and view", () => {
+  it("orders its cells as canvas, view, brush and layer, then the message", () => {
     renderUI(<StatusBar />);
     const cells = [...document.querySelectorAll(".statusbar > *")];
     const at = (cell: Element | null) => cells.indexOf(cell!);
     const order = [
       screen.getByTitle("Cursor position"),
       screen.getByTitle(/^Canvas size/),
+      screen.getByTitle(/^Zoom/),
+      screen.getByRole("button", { name: /^Canvas view/ }),
       screen.getByTitle(/^Foreground/).parentElement,
       screen.getByLabelText(/^Current character/),
       screen.getByTitle(/^Attributes/),
       screen.getByTitle("Active layer"),
       document.querySelector(".status-cell.grow"),
-      screen.getByTitle(/^Zoom/),
-      screen.getByRole("button", { name: /^Canvas view/ }),
     ].map(at);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order.at(-1)).toBe(cells.length - 1);

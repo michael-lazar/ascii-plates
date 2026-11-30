@@ -310,10 +310,10 @@ it is used the same way, once; hover its button to read it again. A paste
 waiting to be placed and the crop frame keep their instructions up until
 they are done, since both wait on Enter or Esc.
 
-**The status bar** reads from left to right as the canvas, the brush,
-messages, then the view: the cursor position and the canvas size; the
-brush and the layer it paints on; any message; and the zoom and the
-canvas view. The brush is its two colors as chips, its character in
+**The status bar** reads from left to right as the canvas, the view, the
+brush, then messages: the cursor position and the canvas size; the zoom
+and the canvas view; the brush and the layer it paints on; and any
+message. The brush is its two colors as chips, its character in
 those colors and attributes, and the attributes in words, such as _Bold
 and blink_, or a dash for none. The character blinks with
 the canvas and swaps its colors under reverse, as it would on the plate.
@@ -487,8 +487,8 @@ again.
 
 The selection, the mask, the cursor and the guides keep their colors in
 every view. Only the view changes, never the document: export, the
-swatches and the theme stay as they are. The view is also at the right
-end of the status bar, beside the zoom: it names the view, and a click
+swatches and the theme stay as they are. The view is also in the status
+bar, beside the zoom: it names the view, and a click
 opens the list to choose another. _Next View_, `Cmd+Shift+G`, steps
 through them in turn, round to Color. The view is held down in Grayscale and
 Plain, so a gray or uncolored canvas is explained at a glance. The app

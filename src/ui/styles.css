@@ -2935,13 +2935,15 @@ input.color-number {
  * key's name come to 32px, inside the 34 a key has within its bevel.
  */
 .hotkey-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   width: calc(1ch + 2px);
   height: 19px;
   font-family: var(--mono-font);
   font-size: 15px;
   line-height: 17px;
-  text-align: center;
   white-space: nowrap;
   background: var(--field);
   border: 1px solid;
@@ -2950,6 +2952,12 @@ input.color-number {
 
 .hotkey-glyph.is-wide {
   width: calc(2ch + 2px);
+}
+
+/* Set at a line height of one, which the seat it is given assumes. */
+.hotkey-char {
+  display: inline-block;
+  line-height: 1;
 }
 
 /* An unbound key shows a dash, as the status bar reads out nothing. */
