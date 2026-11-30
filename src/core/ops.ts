@@ -107,17 +107,8 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
       draft.reference = plate.reference
         ? translateReference(plate.reference, -rect.x, -rect.y)
         : null;
-      // A crop that cuts into the margin keeps the border where it was over
-      // the art, as far as it can: a centred border has one margin per axis,
-      // so it follows whichever side the crop cut deepest. Room added on a
-      // side cuts nothing, and the frame grows with the canvas.
-      const { inset } = plate.frame;
-      const cutX = Math.max(0, rect.x, plate.width - rect.x - rect.width);
-      const cutY = Math.max(0, rect.y, plate.height - rect.y - rect.height);
-      draft.frame.inset = {
-        x: Math.max(0, inset.x - cutX),
-        y: Math.max(0, inset.y - cutY),
-      };
+      // The margin stays as it was, as it does on a resize: the border
+      // keeps its distance from the new edges, whichever way they moved.
       clampInset(draft);
     },
     { x: -rect.x, y: -rect.y },

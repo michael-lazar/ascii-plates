@@ -172,13 +172,13 @@ describe("cropPlate", () => {
     expect(next.frame.inset).toEqual({ x: 1, y: 1 });
   });
 
-  it("keeps the border over the art when a crop cuts into the margin", () => {
+  it("keeps the margin when a crop cuts into it", () => {
     const { plate, history } = setup();
     plate.frame.inset = { x: 2, y: 1 };
     // One column cut on the left, three added on the right.
     const next = cropPlate(history, plate, { x: 1, y: 0, width: 8, height: 4 });
 
-    expect(next.frame.inset.x).toBe(1);
+    expect(next.frame.inset).toEqual({ x: 2, y: 1 });
   });
 
   it("opens the stencil over ground the crop brought in", () => {
