@@ -151,7 +151,7 @@ never a synonym:
 
 | State | Word | Means |
 | --- | --- | --- |
-| Edited | edited | A theme, a hotkey set or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_ |
+| Edited | edited | A theme or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_. A rebound built-in hotkey set is not marked: its edits are kept as they are, and the Hotkey Editor's Reset is enabled while they differ |
 | Not saved | not saved | The document names a theme this machine does not have |
 | Not installed | not installed | The document names a font this machine does not have, in the Font Browser's list. Not _missing_ |
 | In use | in use | The theme the document uses, in a list of others. A menu shows it as its value and needs no word. Not _active_ |
@@ -182,7 +182,8 @@ A list that holds the app's entries and your own (themes, hotkey sets,
 and any list like them added later) shows the app's first, under
 _Built-in_, then yours under _Saved_, in the order they were made. The
 built-in ones never change, so they keep their places for good. A
-built-in entry that has been edited stays where it is, marked _· edited_.
+built-in theme that has been edited stays where it is, marked _· edited_;
+a built-in hotkey set stays where it is, unmarked.
 
 - A native menu has no headings, so a rule parts the two groups, drawn
   only when there is something saved.

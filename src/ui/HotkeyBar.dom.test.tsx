@@ -95,7 +95,7 @@ describe("HotkeyBar", () => {
     expect(store.getState().tool).toBe("type");
   });
 
-  it("binds the current character on shift-click, marking a built-in set edited", async () => {
+  it("binds the current character on shift-click, keeping the edit as a built-in set's", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     store.setBrushChar("§");
 
@@ -110,16 +110,14 @@ describe("HotkeyBar", () => {
     expect(store.getState().prefs.hotkeySets).toEqual([]);
     expect(HOTKEY_SETS[0]!.bindings[3]).not.toBe("§");
 
-    // Marked edited in its own place, not listed a second time.
+    // One entry in the list, under its own name, not marked and not listed a second time.
     const select = screen.getByLabelText("Hotkey set");
-    expect(select).toHaveDisplayValue(`${HOTKEY_SETS[0]!.name} · edited`);
+    expect(select).toHaveDisplayValue(HOTKEY_SETS[0]!.name);
     expect(within(select).getAllByRole("option")).toHaveLength(HOTKEY_SETS.length);
 
-    // And still marked once another set is in use.
+    // The edit is kept while another set is in use.
     await user.selectOptions(select, HOTKEY_SETS[1]!.id);
-    expect(
-      within(select).getByRole("option", { name: `${HOTKEY_SETS[0]!.name} · edited` }),
-    ).toBeInTheDocument();
+    expect(store.getState().prefs.hotkeyEdits[HOTKEY_SETS[0]!.id]?.[3]).toBe("§");
     expect(select).toHaveDisplayValue(HOTKEY_SETS[1]!.name);
   });
 

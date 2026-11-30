@@ -3595,10 +3595,19 @@ button:disabled .hotkey-key {
   opacity: 1;
 }
 
-/* The field with a block drawn over it: the drawing shows, the text does not, the caret still does. */
+/*
+ * The field with a block drawn over it: the drawing shows, the text does
+ * not, the caret still does. The drawing is one column wide, in the
+ * field's own font so a column is the field's, and as tall as the field
+ * inside its bevel; stretched to the field it was a block three cells
+ * wide. The wrapper is a flex box so the field sits in it with no
+ * baseline gap under it for the drawing to fill.
+ */
 .hotkeys-cell {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  font-family: var(--mono-font);
+  font-size: 15px;
 }
 
 .hotkeys-field.is-drawn {
@@ -3608,9 +3617,12 @@ button:disabled .hotkey-key {
 
 .hotkeys-drawn {
   position: absolute;
-  inset: 2px;
-  width: auto;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1ch;
   height: auto;
+  margin-left: -0.5ch;
   pointer-events: none;
 }
 

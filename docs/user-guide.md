@@ -224,7 +224,7 @@ Font panel's _Blocks_ setting), a key shows the block as the canvas
 draws it, filling its cell, and so do the Hotkey Editor and the status
 bar. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
-are; rebinding one marks it _edited_ in the list. _Edit…_ beside the list,
+are, and can be rebound like any other. _Edit…_ beside the list,
 or _Hotkey Editor…_ in the Document menu, opens the Hotkey Editor. On a
 Mac the function keys need Fn held down, unless _Use F1, F2, etc. keys as
 standard function keys_ is on in the system's Keyboard settings. F11 is

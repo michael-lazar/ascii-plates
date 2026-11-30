@@ -30,7 +30,11 @@ pending, so nothing here needs reading before picking something up.
   key shows what it will draw rather than the font's guess at it; in
   the editor the drawing lies over the field, whose own text is made
   clear while the caret and a paste still work. An unbound key shows
-  the status bar's dash. A click on a key picks its character as a click
+  the status bar's dash. A rebound built-in set is no longer marked
+  _· edited_ in either list: its edits are simply kept, Reset is enabled
+  while they differ from the shipped keys, and a saved set has no
+  shipped keys to differ from, so the mark fell on one kind of entry
+  only. A click on a key picks its character as a click
   in the Characters panel does (`chooseBrushChar`); it used to type in
   the Text tool and load the brush elsewhere, and so appeared to do
   nothing with the eraser in hand. The F-key itself still types. A

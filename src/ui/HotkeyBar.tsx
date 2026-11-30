@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { codePointLabel } from "@/core/characters";
-import {
-  getBinding,
-  HOTKEY_COUNT,
-  HOTKEY_KEYS,
-  HOTKEY_SETS,
-  isHotkeySetModified,
-} from "@/core/hotkeys";
-import { marked } from "@/core/marks";
+import { getBinding, HOTKEY_COUNT, HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
 import { graphemeWidth } from "@/core/unicode";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
@@ -58,8 +51,9 @@ export function hotkeyTitle(
  * the fastest way to load a set while working, Alt-clicking clears it,
  * and a right-click opens a menu that names both.
  *
- * A built-in set that has been rebound stays one entry in the list,
- * marked edited in its own place, whether or not it is the one in use.
+ * A built-in set can be rebound like any other and stays one entry in
+ * the list, unmarked: its edits are kept until the Hotkey Editor's Reset
+ * puts the shipped keys back.
  */
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush, plate } = useEditor();
@@ -86,9 +80,7 @@ export function HotkeyBar(): React.ReactElement {
           <optgroup label="Built-in">
             {HOTKEY_SETS.map((set) => (
               <option key={set.id} value={set.id}>
-                {isHotkeySetModified(set.id, prefs.hotkeyEdits)
-                  ? marked(set.name, ["edited"])
-                  : set.name}
+                {set.name}
               </option>
             ))}
           </optgroup>

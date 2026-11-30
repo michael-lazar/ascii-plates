@@ -88,10 +88,9 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
   const edited = isHotkeySetModified(current.id, edits);
   const inUse = current.id === activeId;
 
-  const marksOf = (id: string): Mark[] => [
-    ...(isHotkeySetModified(id, edits) ? (["edited"] as const) : []),
-    ...(id === activeId ? (["in use"] as const) : []),
-  ];
+  // A built-in set with edits is not marked: Reset says so, and a saved
+  // set has no shipped keys to differ from, so the mark would be uneven.
+  const marksOf = (id: string): Mark[] => (id === activeId ? ["in use"] : []);
 
   const use = (id: string) => {
     store.setActiveHotkeySet(id);
@@ -162,8 +161,9 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
         </label>
         {/*
          * A block element is drawn over its field as the canvas would draw
-         * it, with the field's own text made clear so the two do not show
-         * at once. The field still takes the focus, the caret and a paste.
+         * it, in one cell's width in the middle of the field, with the
+         * field's own text made clear so the two do not show at once. The
+         * field still takes the focus, the caret and a paste.
          */}
         <span className="hotkeys-cell">
           <input

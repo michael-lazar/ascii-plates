@@ -105,7 +105,9 @@ describe("HotkeysWindow", () => {
 
     expect(store.getState().prefs.hotkeyEdits.blocks?.[0]).toBe("§");
     expect(store.activeHotkeySet().bindings[0]).toBe(HOTKEY_SETS[0]!.bindings[0]);
-    expect(rowNamed("Blocks, edited")).toBeInTheDocument();
+    // Not marked in the list; Reset is how the window says a built-in set differs.
+    expect(rowNamed("Blocks")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset" })).toBeEnabled();
   });
 
   it("resets an edited built-in set once confirmed", async () => {
