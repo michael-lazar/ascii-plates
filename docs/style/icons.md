@@ -18,7 +18,7 @@ hairline, monochrome and uniform in mass. Adopting one would change the
 flavour of the sameness, not the sameness. Modern colour packs are the
 wrong era and the wrong grammar: rounded, glossy, soft-shadowed, with no
 art-tool vocabulary. Windows-era rips are Microsoft's artwork, and an OS
-icon set has no lasso, dropper, stamp or crop — the exact ones needed are
+icon set has no lasso, dropper or crop — the exact ones needed are
 the exact ones it lacks. Pixel sets from itch.io and OpenGameArt cover
 about half the list, and filling the gaps from a second source puts two
 palettes and two line weights in one toolbar, which reads worse than
@@ -139,24 +139,24 @@ typically 20–40 rects per icon, which is smaller than the path data it
 replaces.
 
 ```js
-/** A rubber stamp. Upright and symmetrical: nothing else in the row is. */
-const STAMP = [
-  "......KKKK......",
-  "......KDDK......",
-  "......KDDK......",
-  "......KDDK......",
-  "....KKKKKKKK....",
-  "....KDDDDDDK....",
-  "...KccccccccK...",
-  "...KCCCCCCCCK...",
-  "..KCCCCCCCCCCK..",
-  "..KCCCCCCCCCCK..",
-  ".KKKKKKKKKKKKKK.",
-  ".KLLLLLLLLLLLLK.",
-  ".KKKKKKKKKKKKKK.",
+/** A pipette: bulb, collar and barrel, top-heavy and pointed. */
+const DROPPER = [
   "................",
-  "KKKKKKKKKKKKKKKK",
-  "................",
+  ".....KKKKKK.....",
+  "....KGGGGGGK....",
+  "...KGWGGGGGGK...",
+  "...KGWGGGGGGK...",
+  "...KGGGGGGGGK...",
+  "....KGGGGGGK....",
+  "...KKKKKKKKKK...",
+  "...KKLWLLLLKK...",
+  "...KKKKKKKKKK...",
+  ".....KrrrrK.....",
+  ".....KrrrrK.....",
+  "......KRRK......",
+  "......KRRK......",
+  "......KRRK......",
+  ".......KK.......",
 ];
 ```
 
@@ -169,7 +169,7 @@ mention again.
 ## Adding an icon
 
 1. **Name the object, not the action.** Draw a thing that exists — a
-   bucket, a stamp, a pipette — rather than an abstraction of what the
+   bucket, a brush, a pipette — rather than an abstraction of what the
    tool does. Things are recognised; abstractions are decoded.
 
 2. **Check the budgets below.** Pick a hue and a silhouette family that
@@ -200,7 +200,7 @@ mention again.
 | Green        | Ellipse                                |
 | Violet       | Fill                                   |
 | Pink         | Erase                                  |
-| Teal         | Stamp                                  |
+| Teal         | The paste modes                        |
 | Red          | Dropper                                |
 | White        | Pan, Crop                              |
 | None         | Type, Select, Lasso                    |
@@ -230,7 +230,6 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Solid figure          | Box, Ellipse                           |
 | Cylinder, tipped      | Fill                                   |
 | Tilted block          | Erase                                  |
-| Upright, bottom-heavy | Stamp                                  |
 | Dashed outline        | Select, Lasso                          |
 | Upright, top-heavy    | Dropper                                |
 | Sheet with trim marks | Crop                                   |
@@ -249,12 +248,11 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Line      | Rule between two handles   | yellow              | Brush, on thickness; it is the sparsest thing in the row            |
 | Box       | A solid rectangle          | blue                | Select, on mass — a block of colour against one-pixel dashes        |
 | Ellipse   | The same, corners rounded  | green               | Box, on its corners and hue; Lasso, on mass                         |
-| Fill      | Paint can, tipped, pouring | violet              | Stamp, on hue and on lying at an angle rather than upright          |
+| Fill      | Paint can, tipped, pouring | violet              | Everything — the only violet, and the only thing pouring            |
 | Erase     | Tilted block, crumbs       | pink                | Everything — the only pink, and the only tilted block               |
-| Stamp     | Upright stamp on a surface | teal                | Dropper, on where the weight sits                                   |
 | Select    | Marching ants, rectangular | none                | Box, on mass; Lasso, on curvature                                   |
 | Lasso     | Marching ants, freehand    | none, wood          | Select, on curvature and the rope tail; Ellipse, on weight          |
-| Dropper   | Pipette, bulb and barrel   | red                 | Stamp — top-heavy and pointed against bottom-heavy and flat         |
+| Dropper   | Pipette, bulb and barrel   | red                 | Brush, on standing upright rather than lying on a diagonal          |
 | Crop      | A sheet with trim marks    | white               | Select, on mass — a solid sheet against dashes on nothing           |
 | Reference | A picture on a sheet       | blue, yellow, green | Crop, on what is on the sheet — a full picture against an empty one |
 | Pan       | A four-way move cross      | white               | Everything — nothing else is radially symmetrical                   |
@@ -347,7 +345,7 @@ drawings went when the shape tools' bar needed the room.
 
 The paste modes are stacked sheets, the block in front large: the white
 sheet is what is already there and the teal one is the block, teal being
-the Stamp's hue. Over is mostly teal, Under mostly white, and Transparent
+spent on nothing else. Over is mostly teal, Under mostly white, and Transparent
 hatches the block so the canvas shows through. The best of eight.
 
 Splines had a Curve choice too, Straight or Smooth, drawn as a corner
@@ -425,10 +423,6 @@ still a hollow square the size of the marquee, and a solid is not. The
 keylined solid in one flat tone was picked. The shadow tone along its
 bottom and right shipped first and went the same day: one pixel of it
 barely showed at 16px, and the figure is plainer without.
-- **Stamp and dropper** are both upright and bilaterally symmetrical.
-  Resolved on where the weight sits: the stamp is bottom-heavy,
-  flat-based and seated on a surface line; the dropper is top-heavy and
-  tapers to a point in mid-air.
 - **Brush and line** are the two diagonals, both running down-left.
   Resolved on thickness and temperature: a fat warm implement against two
   black pixels of rule between two yellow handles.

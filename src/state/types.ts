@@ -38,7 +38,6 @@ export type ToolId =
   | "ellipse"
   | "fill"
   | "erase"
-  | "stamp"
   | "select"
   | "lasso"
   | "dropper"
@@ -111,7 +110,6 @@ export const TOOLS: readonly ToolDef[] = [
   },
   { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },
   { id: "erase", name: "Erase", hint: "Drag to erase cells" },
-  { id: "stamp", name: "Stamp", hint: "Click to stamp what you last copied" },
   {
     id: "select",
     name: "Select",
@@ -196,13 +194,12 @@ export function toolNib(tool: ToolId, nib: Nib): Nib {
 /**
  * Whether the paste mode means anything under a tool.
  *
- * The three tools whose business is a block of cells rather than a
- * stroke: the stamp puts one down, and the two selection tools are how
- * one is lifted and where Ctrl+V lands it. How a block covers what is
- * under it belongs to all three.
+ * The two tools whose business is a block of cells rather than a
+ * stroke: the selection tools are how one is lifted and where Ctrl+V
+ * lands it. How a block covers what is under it belongs to both.
  */
 export function pastes(tool: ToolId): boolean {
-  return tool === "stamp" || tool === "select" || tool === "lasso";
+  return tool === "select" || tool === "lasso";
 }
 
 /**

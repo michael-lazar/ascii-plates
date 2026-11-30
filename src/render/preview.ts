@@ -26,7 +26,6 @@ import {
 import { attrsOf, type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
 import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
 import {
-  canPlace,
   type FillPlan,
   type PaintContext,
   type PasteMode,
@@ -102,9 +101,8 @@ export interface PreviewContext {
   /**
    * How a block of cells lands on what is already there.
    *
-   * Carried here because two previews show one being put down -- the
-   * stamp's ghost and the block a move drag is holding -- and both have to
-   * show the cells that will really arrive.
+   * Carried here because the block a move drag is holding has to show the
+   * cells that will really arrive.
    */
   pasteMode: PasteMode;
   /**
@@ -328,9 +326,8 @@ function layerCellAt(context: PreviewContext, x: number, y: number): Cell {
 /**
  * Draw a block of cells where it would land, as it would land.
  *
- * Shared by the move drag and the stamp's ghost, which are two ways of
- * putting the same kind of block down. Every cell is run past the rule
- * that will write it: in `transparent` the blanks are skipped, in `under`
+ * What the move drag shows of the block it carries. Every cell is run
+ * past the rule that will write it: in `transparent` the blanks are skipped, in `under`
  * anything with a grapheme already beneath it is skipped -- so a block
  * dragged across artwork visibly dissolves, because that is what dropping
  * it there would do -- and in `over` the blanks land too, clearing what
@@ -564,42 +561,6 @@ export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewC
     }
   }
   outlineCells(ctx, marked, { x: 0, y: 0 }, context);
-  ctx.restore();
-}
-
-/**
- * Ghost the clipboard where the stamp tool would put it.
- *
- * The stamp writes a whole block from one click, so unlike the painting
- * tools there is no single cell to outline; the block itself is the cursor.
- */
-export function drawStampPreview(
-  ctx: Canvas2D,
-  source: Grid,
-  at: Point,
-  context: PreviewContext,
-): void {
-  if (source.width === 0 || source.height === 0) return;
-  const { metrics, viewport } = context;
-
-  ctx.save();
-  applyGlyphFont(ctx, metrics, viewport);
-  // Skip what the stamp itself would refuse, so the ghost is not a promise
-  // of cells that land outside the border or off the plate.
-  drawBlock(ctx, source, at, context, (x, y, cell) => !canPlace(context.paint, x, y, cell));
-
-  ctx.lineWidth = 1;
-  ctx.setLineDash([3, 3]);
-  inverted(ctx, () => {
-    strokeCellRect(
-      ctx,
-      at,
-      { x: at.x + source.width - 1, y: at.y + source.height - 1 },
-      metrics,
-      viewport,
-    );
-  });
-  ctx.setLineDash([]);
   ctx.restore();
 }
 

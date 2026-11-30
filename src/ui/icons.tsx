@@ -283,29 +283,6 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "KKKKKKKKKKKKKKKK",
   ],
   /**
-   * Teal, upright, bilaterally symmetrical, with a narrow neck and a flat
-   * base plate. Kept apart from the dropper by where the weight sits:
-   * this is bottom-heavy and seated, that is top-heavy and pointed.
-   */
-  stamp: [
-    "......KKKK......",
-    "......KDDK......",
-    "......KDDK......",
-    "......KDDK......",
-    "....KKKKKKKK....",
-    "....KDDDDDDK....",
-    "...KccccccccK...",
-    "...KCCCCCCCCK...",
-    "..KCCCCCCCCCCK..",
-    "..KCCCCCCCCCCK..",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-    "KKKKKKKKKKKKKKKK",
-    "................",
-  ],
-  /**
    * Marching ants and nothing else. Maximum emptiness, hard right angles,
    * no colour at all.
    */
@@ -902,7 +879,7 @@ export const SIDEBAR_ICON = pixelIcon([
  * The three paste modes as stacked sheets, the block in front large.
  *
  * The white sheet is what is already on the canvas and the teal one is
- * the block (teal being the stamp's hue). Over is mostly teal, Under
+ * the block. Over is mostly teal, Under
  * mostly white, and Transparent hatches the block so the canvas shows
  * through. Unlike the Affects icons these keep the shadow tone along each
  * sheet's right and bottom edges, since it is what puts one sheet in

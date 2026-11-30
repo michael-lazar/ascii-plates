@@ -94,14 +94,6 @@ const EllipseIcon = (
   </Icon>
 );
 
-/** A rubber stamp, resting on the line it prints onto. */
-const StampIcon = (
-  <Icon>
-    <path d="M5.4 14.6h9.2v-1.3c0-1.3-2.1-1.6-2.1-2.9l.4-4a2.9 2.9 0 0 0-5.8 0l.4 4c0 1.3-2.1 1.6-2.1 2.9Z" />
-    <path d="M3.6 17.2h12.8" />
-  </Icon>
-);
-
 /** A region filling to a level, which is what a flood fill looks like. */
 const FillIcon = (
   <Icon>
@@ -183,7 +175,6 @@ export const LEGACY_TOOL_ICON: Record<ToolId, React.ReactElement> = {
   ellipse: EllipseIcon,
   fill: FillIcon,
   erase: EraseIcon,
-  stamp: StampIcon,
   select: SelectIcon,
   lasso: LassoIcon,
   dropper: DropperIcon,

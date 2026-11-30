@@ -1,5 +1,5 @@
 /**
- * Cell-level editing: brush, line, fill, stamp, erase.
+ * Cell-level editing: brush, line, fill, paste, erase.
  *
  * Every write goes through a Transaction so a whole stroke commits as one
  * undo step, and every write is gated on the layer's lock, the layer's mask
@@ -506,9 +506,8 @@ export function eraseSelection(tx: Transaction, ctx: PaintContext, bounds?: Rect
  * Whether one cell of a stamped block lands, given the mode and what is
  * already at the place it would land on.
  *
- * Pulled out of `stampGrid` so the previews can ask the same question:
- * the block ghosted under the stamp tool and the one carried by a move
- * drag are both drawn from this, which is the only way they and the write
+ * Pulled out of `stampGrid` so the preview can ask the same question:
+ * the block carried by a move drag is drawn from this, which is the only way it and the write
  * that follows cannot disagree about which cells arrive.
  */
 export function stampLands(cell: Cell, under: Cell, mode: PasteMode): boolean {

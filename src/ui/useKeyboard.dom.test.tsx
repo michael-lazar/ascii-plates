@@ -687,20 +687,17 @@ describe("useKeyboard", () => {
       expect(store.getState().message).toMatch(/Cannot swap/);
     });
 
-    it.each(["stamp", "select", "lasso"] as const)(
-      "picks the paste mode on T, O and U under %s",
-      (tool) => {
-        const { store } = setup();
-        store.setTool(tool);
+    it.each(["select", "lasso"] as const)("picks the paste mode on T, O and U under %s", (tool) => {
+      const { store } = setup();
+      store.setTool(tool);
 
-        press("o");
-        expect(store.getState().prefs.pasteMode).toBe("over");
-        press("U");
-        expect(store.getState().prefs.pasteMode).toBe("under");
-        press("t");
-        expect(store.getState().prefs.pasteMode).toBe("transparent");
-      },
-    );
+      press("o");
+      expect(store.getState().prefs.pasteMode).toBe("over");
+      press("U");
+      expect(store.getState().prefs.pasteMode).toBe("under");
+      press("t");
+      expect(store.getState().prefs.pasteMode).toBe("transparent");
+    });
 
     it("sets a held paste down in the mode picked while it was held", () => {
       const { store } = setup();

@@ -177,10 +177,6 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
-    case "stamp":
-      store.stamp(cell);
-      return;
-
     case "fill": {
       const filled = store.edit("Fill", (tx, ctx) => {
         floodFill(tx, ctx, cell.x, cell.y, (existing) => store.brushCell(existing), {

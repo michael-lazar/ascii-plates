@@ -116,12 +116,6 @@ and a brush that paints along one, is standard in every ANSI editor and
 absent here. Which ramp is in use should be selectable, since the right one
 depends on the font.
 
-**A stamp library.** The stamp tool places whatever was last copied, over
-and over, which covers the repetitive half of this. What is still missing
-is the library: saving a selection as a _named_ fragment — a column, a
-figure, a wave motif — so a scene's parts outlive the clipboard. That is
-storage and a panel; the placing is already done.
-
 **Find and replace characters.** Swap every `─` for `━`, or every cell of
 palette slot 4 to slot 12, across the plate or within a selection.
 Mechanical, tedious by hand, trivial to automate.

@@ -40,7 +40,7 @@ zoom the browser's page, and the canvas zooms with the wheel or a
 pinch. The menus and tooltips show the keys that work where you are.
 
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
-tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
+tool column: text, brush, line, box, ellipse, fill, erase and select. The
 rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
@@ -103,10 +103,6 @@ proportions can be judged while dragging. With an emoji loaded, a shape is
 laid out a whole emoji at a time, so it is always an even number of
 columns across and an ellipse grows by one emoji as the drag moves out a
 column.
-
-**Stamp** puts whatever was last copied down at the cell you click, as many
-times as you like, following the paste mode. The block is ghosted under the
-pointer, clipped to what would really be written.
 
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the
 tool puts the crop area around the whole canvas, with handles at the
@@ -205,7 +201,7 @@ stepping, or type the number.
   stops at a box's lines. With the Fill tool in hand, the cells a click
   would fill are drawn as they would turn out and traced round, so a fill
   that would leak through a gap shows it before you click.
-- _Paste_ on Stamp, Select and Lasso is the paste mode the Edit menu sets.
+- _Paste_ on Select and Lasso is the paste mode the Edit menu sets.
   `T`, `O` and `U` pick Transparent, Over and Under. A paste waiting to be
   placed lands in whichever mode is chosen when it is set down, and is
   ghosted that way meanwhile, so the three can be tried in place before

@@ -371,8 +371,7 @@ export class EditorStore {
    * The same context with the selection ignored.
    *
    * For the writes that are deliberately not clipped by it: the cells a
-   * move drag sets down have carried the selection with them, and a stamp
-   * is placed wherever it is clicked.
+   * move drag sets down have carried the selection with them.
    */
   unclippedContext(): PaintContext {
     return { ...this.context(), selection: null };
@@ -1155,9 +1154,9 @@ export class EditorStore {
    * tool in hand already keeps one.
    *
    * A selection lasts as long as a tool that holds it, and `setTool`
-   * keeps to that by dropping it. Select All under the stamp went round
-   * `setTool` and left ants crawling under a tool that neither honours
-   * them nor has a click or a button that clears them. So the command
+   * keeps to that by dropping it. Select All under the brush went round
+   * `setTool` and left ants crawling under a tool that has neither a
+   * click nor a button that clears them. So the command
    * brings the tool with it, the way Paste does and the way a drag under
    * Type does.
    */
@@ -1275,28 +1274,6 @@ export class EditorStore {
       // said last.
       message: "",
     });
-  }
-
-  /**
-   * Stamp the clipboard at one cell, through whatever is selected.
-   *
-   * Pasting leaves the pasted block selected, which is right for an edit
-   * you are about to nudge. The stamp tool is for putting the same thing
-   * down over and over, so it neither leaves a selection behind nor
-   * honours one: the selection still up is usually the one the block was
-   * copied from, and clipping to it would pin every stamp to the spot the
-   * original came from.
-   */
-  stamp(at: Point): boolean {
-    const grid = this.state.clipboard;
-    if (!grid) {
-      this.setMessage("Nothing to stamp — copy something first");
-      return false;
-    }
-    this.edit("Stamp", (tx) => {
-      stampGrid(tx, this.unclippedContext(), grid, at.x, at.y, this.state.prefs.pasteMode);
-    });
-    return true;
   }
 
   /** Paste text from the host clipboard as a grid at the cursor. */

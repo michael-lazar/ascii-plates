@@ -653,62 +653,6 @@ describe("box and ellipse tools", () => {
   });
 });
 
-describe("stamp tool", () => {
-  it("stamps the clipboard where it is clicked", () => {
-    const store = setup(8, 3);
-    store.setTool("brush");
-    drag(store, [0, 0], [1, 0]);
-    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
-    store.copy();
-    store.clearSelection();
-
-    store.setTool("stamp");
-    pointerDown(store, at(4, 2));
-    expect(row(store, 2)).toBe("....aa..");
-  });
-
-  it("stamps again on the next click, rather than clipping to the last one", () => {
-    const store = setup(8, 3);
-    store.setTool("brush");
-    pointerDown(store, at(0, 0));
-    pointerUp(store, at(0, 0));
-    store.setSelection(rectSelection({ x: 0, y: 0, width: 1, height: 1 }, 8, 3));
-    store.copy();
-    store.clearSelection();
-
-    store.setTool("stamp");
-    pointerDown(store, at(3, 1));
-    pointerDown(store, at(5, 1));
-    expect(row(store, 1)).toBe("...a.a..");
-    expect(store.getState().selection).toBeNull();
-  });
-
-  it("stamps outside the selection the block was copied from", () => {
-    const store = setup(8, 3);
-    store.setTool("brush");
-    drag(store, [0, 0], [1, 0]);
-    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
-    store.copy();
-
-    store.setTool("stamp");
-    // A selection can be up under the stamp -- a paste leaves one behind,
-    // and so does Select All -- and the stamp goes where it is clicked
-    // rather than being clipped back into it.
-    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 3));
-    pointerDown(store, at(4, 2));
-    expect(row(store, 2)).toBe("....aa..");
-    expect(store.getState().selection).not.toBeNull();
-  });
-
-  it("says so rather than doing nothing when the clipboard is empty", () => {
-    const store = setup(8, 3);
-    store.setTool("stamp");
-    pointerDown(store, at(2, 1));
-    expect(row(store, 1)).toBe("........");
-    expect(store.getState().message).toMatch(/nothing to stamp/i);
-  });
-});
-
 describe("fill tool", () => {
   it("fills the contiguous region on press", () => {
     const store = setup(4, 2);
@@ -1694,7 +1638,7 @@ describe("a selection and the tool that made it", () => {
   }
 
   it("is dropped by reaching for a tool that draws", () => {
-    for (const tool of ["erase", "brush", "line", "box", "fill", "stamp", "type"] as const) {
+    for (const tool of ["erase", "brush", "line", "box", "fill", "type"] as const) {
       const store = setup();
       selectSome(store);
 
@@ -1731,7 +1675,7 @@ describe("a selection and the tool that made it", () => {
   });
 
   it("brings Select with it when a command makes one under a tool that draws", () => {
-    for (const tool of ["stamp", "brush", "type", "crop"] as const) {
+    for (const tool of ["brush", "type", "crop"] as const) {
       const store = setup();
       store.setTool(tool);
 

@@ -237,7 +237,6 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   ellipse: null,
   fill: null,
   erase: null,
-  stamp: null,
   select: SELECTION_COMMANDS,
   lasso: SELECTION_COMMANDS,
   dropper: null,
@@ -625,8 +624,7 @@ export function ToolOptions(): React.ReactElement {
    * keeps its place in that menu: Ctrl+V works under any tool, so its
    * mode has to be reachable from wherever you are. Here it is not a copy
    * of a command but the tool's own behaviour -- putting a block down is
-   * the whole of what the stamp does, and the thing the selection tools
-   * are a prelude to.
+   * what the selection tools are a prelude to.
    */
   if (pasting) {
     behaviourZone.push(

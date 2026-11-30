@@ -71,7 +71,7 @@ describe("ToolOptions", () => {
       store.setTool("erase");
       expect(names()).toEqual(["Char", "Fg", "Bg", "Attr"]);
 
-      for (const tool of ["stamp", "select", "dropper", "crop", "pan"] as const) {
+      for (const tool of ["select", "dropper", "crop", "pan"] as const) {
         store.setTool(tool);
         expect(screen.queryByRole("group", { name: "Affects" })).toBeNull();
       }
@@ -219,7 +219,7 @@ describe("ToolOptions", () => {
         expect(sizeField()).toBeEnabled();
       }
 
-      for (const tool of ["type", "fill", "select", "dropper", "stamp", "pan"] as const) {
+      for (const tool of ["type", "fill", "select", "dropper", "pan"] as const) {
         store.setTool(tool);
         expect(screen.queryByRole("spinbutton", { name: "Nib size" })).toBeNull();
       }
@@ -341,7 +341,7 @@ describe("ToolOptions", () => {
     it("rides with the tools whose business is a block of cells", () => {
       const { store } = renderUI(<ToolOptions />);
 
-      for (const tool of ["stamp", "select", "lasso"] as const) {
+      for (const tool of ["select", "lasso"] as const) {
         store.setTool(tool);
         expect(screen.getByRole("group", { name: "Paste" })).toBeInTheDocument();
       }
@@ -355,7 +355,7 @@ describe("ToolOptions", () => {
 
     it("sets the mode the Edit menu sets, and shows which one is on", async () => {
       const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("stamp");
+      store.setTool("select");
       const paste = () => within(screen.getByRole("group", { name: "Paste" }));
 
       expect(paste().getByRole("button", { name: "Paste transparent" })).toHaveAttribute(

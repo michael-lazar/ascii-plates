@@ -640,7 +640,7 @@ describe("CharacterPanel", () => {
     expect(store.getState().brush.char).toBe("─");
     expect(cell).toHaveAttribute("aria-pressed", "true");
   });
-  it.each(["type", "erase", "crop", "select", "dropper", "stamp"] as const)(
+  it.each(["type", "erase", "crop", "select", "dropper"] as const)(
     "reaches for the brush when a character is picked in the %s tool",
     async (tool) => {
       const { store, user } = renderUI(<CharacterPanel />);

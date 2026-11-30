@@ -13,7 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Organize the View menu, it's getting crowded/cluttered.
-- Revisit hotkey bar UI again
+- Revisit hotkey bar UI again.
 
 ## Parked Issues
 

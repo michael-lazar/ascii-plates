@@ -1,10 +1,8 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { CROP_HANDLE_SIZE } from "@/core/crop";
 import { rectSelection } from "@/core/selection";
 import { shapeRect } from "@/core/shapes";
-import { textToGrid } from "@/core/transfer";
 import { canvasContexts } from "@/test/setup";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
 import { CanvasView } from "@/ui/CanvasView";
@@ -953,49 +951,6 @@ describe("CanvasView", () => {
       // Every cell of the 6x4 box rather than only its perimeter.
       const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
       expect(drawn.filter((t) => t === "@").length).toBe(24);
-    });
-  });
-
-  describe("the stamp preview", () => {
-    /** Put a 2x2 block of one character on the clipboard. */
-    function loadClipboard(store: ReturnType<typeof setup>["store"], char: string) {
-      store.setClipboard(
-        textToGrid(`${char}${char}\n${char}${char}`, COLOR_DEFAULT, COLOR_INHERIT),
-      );
-    }
-
-    it("ghosts the clipboard under the pointer", () => {
-      const { store } = setup();
-      loadClipboard(store, "%");
-      store.setTool("stamp");
-
-      fireEvent.pointerMove(canvas(), { ...at(8, 5), pointerId: 1 });
-
-      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(drawn.filter((t) => t === "%").length).toBe(4);
-    });
-
-    it("ghosts only the part that would actually land", () => {
-      const { store } = setup();
-      loadClipboard(store, "%");
-      store.setTool("stamp");
-
-      // Hung off the bottom-right corner of the plate: of the block's four
-      // cells only the one still on the canvas is going to be written.
-      fireEvent.pointerMove(canvas(), { ...at(49, 15), pointerId: 1 });
-
-      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(drawn.filter((t) => t === "%").length).toBe(1);
-    });
-
-    it("shows nothing when there is nothing on the clipboard", () => {
-      const { store } = setup();
-      store.setTool("stamp");
-      const before = canvasContexts.at(-1)!.fillTexts.length;
-
-      fireEvent.pointerMove(canvas(), { ...at(8, 5), pointerId: 1 });
-
-      expect(canvasContexts.at(-1)!.fillTexts.length).toBe(before);
     });
   });
 

@@ -285,7 +285,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           ]
         : [{ role: "cut" }, { role: "copy" }, { role: "paste" }]),
       // A setting rather than an action, so it sits by Paste as the way
-      // Paste and the stamp will land, and shows which way is chosen.
+      // Paste will land, and shows which way is chosen.
       {
         label: "Paste Mode",
         submenu: [

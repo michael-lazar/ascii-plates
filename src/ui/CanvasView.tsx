@@ -30,7 +30,6 @@ import {
   drawHighlight,
   drawReferenceFrame,
   drawSplines,
-  drawStampPreview,
   drawToolCursor,
   type PreviewContext,
   type ToolCursor,
@@ -400,14 +399,6 @@ export function CanvasView(): React.ReactElement {
     const plan = fillPlan();
     if (plan) drawFillPreview(ctx as unknown as Canvas2D, plan, preview);
     else drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
-    // The stamp has no single cell to outline, so it shows the whole block.
-    // Through the selection, because that is how the stamp itself writes.
-    if (state.tool === "stamp" && hover && state.clipboard) {
-      drawStampPreview(ctx as unknown as Canvas2D, state.clipboard, hover, {
-        ...preview,
-        paint: store.unclippedContext(),
-      });
-    }
     drawRulers();
   };
 
