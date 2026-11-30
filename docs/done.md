@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The options bar's name stands against the first rule.** The tool's
+  name is right-aligned in its fixed cell, and the icon that sat beside
+  it is gone: it was a smaller copy of the toolbar button latched an inch
+  below. The cell has a 65-pixel floor that lands the rule on the
+  toolbar's seam, so the name reads as a header over the tool column,
+  the options start where the canvas does, and the slack a short name
+  leaves sits in the window's corner rather than between the label and
+  its controls. Four treatments were tried on the live chrome -- the old
+  bar, this one, Photoshop's bare icon chip, and no label at all
+  (https://claude.ai/artifact/1CufwpdD1QD59KzBBKKftr); the unnamed ones
+  lose the word that keeps the one-height bar from standing empty under
+  Pan.
 - **A double-click on the Pan tool fits the canvas to the window**, as
   one on Photoshop's Hand tool does. AutoCAD's double-click of the wheel
   was considered and left out.

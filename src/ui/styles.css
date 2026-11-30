@@ -468,17 +468,31 @@ body {
 .tool-options-name {
   display: flex;
   align-items: center;
-  gap: 5px;
   font-weight: 700;
 }
 
 /*
- * Every tool's name in the one grid cell, only the live one shown: the
- * cell is as wide as the longest name, so the segments after it do not
- * jump left and right as tools change.
+ * Every tool's name in the one grid cell, only the live one shown, set
+ * against the cell's right edge. The cell is as wide as the longest name
+ * or the floor, whichever is more, so the rule after it never moves: the
+ * name ends at the rule whatever the tool is, and the slack a short name
+ * leaves sits in the window's corner, where it reads as the toolbar's
+ * margin rather than as a hole between the label and what it labels.
+ *
+ * The floor is what lands the rule on the toolbar's seam. The column
+ * below is 76 pixels to its white border -- 3 of padding a side, two
+ * 34-pixel buttons, 2 between them -- with its shadow line in the last
+ * pixel; the rule's own shadow line sits after the line's 4 pixels of
+ * padding, the cell, the 4-pixel gap and the rule's 2-pixel margin, and
+ * 4 + 65 + 4 + 2 is 75. So the name stands as a header over the tool
+ * column, and the options start where the canvas does. The cell held
+ * the tool's icon too, which pushed it past the seam; the icon went, as
+ * a smaller copy of the latched tool button below.
  */
 .tool-options-name-text {
   display: grid;
+  justify-items: end;
+  min-width: 65px;
 }
 
 .tool-options-name-text > span {
@@ -488,21 +502,6 @@ body {
 
 .tool-options-name-text > .is-current {
   visibility: visible;
-}
-
-.tool-options-icon {
-  display: flex;
-}
-
-/*
- * The tool's own icon, at the size it was drawn. Pixel art has to render
- * at its authored size or a whole multiple of it; 14px off a 16 grid is a
- * fractional scale, and the keyline goes to mush.
- */
-.tool-options-icon svg {
-  display: block;
-  width: 16px;
-  height: 16px;
 }
 
 /*

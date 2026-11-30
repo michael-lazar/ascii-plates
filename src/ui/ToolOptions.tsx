@@ -70,7 +70,7 @@ import {
   writableChannels,
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, TOOL_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
@@ -848,16 +848,17 @@ export function ToolOptions(): React.ReactElement {
          * The tool, named. The status bar says what to do with it, which is
          * a longer thing and a different one; this is the label on the
          * controls to its right, and without it they belong to nothing.
+         * It carried the tool's icon too, until that read as what it was:
+         * a smaller copy of the toolbar button latched an inch below.
          */}
         <span className="tool-options-name">
-          <span className="tool-options-icon" aria-hidden="true">
-            {TOOL_ICON[tool]}
-          </span>
           {/*
            * Every name, stacked in one cell with all but the live one hidden,
            * so the box is as wide as the longest and what follows it stays
            * put when the tool changes. Measured rather than set, so it holds
-           * in whatever font the system draws the chrome in.
+           * in whatever font the system draws the chrome in; the stylesheet
+           * gives the cell a floor and sets the names against its right
+           * edge, which is where the rule is.
            */}
           <span className="tool-options-name-text">
             {TOOLS.map((def) => (
