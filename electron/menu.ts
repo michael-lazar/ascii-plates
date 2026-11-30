@@ -450,11 +450,14 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu
-      // is named View, and nothing an app can do stops it: the user default
-      // that used to -- `NSFullScreenMenuItemEverywhere` -- is not honoured
-      // by a current macOS, which is how two rows survived both of the
-      // previous attempts at this. The system's row is the better of the
-      // two in any case. It says Enter or Exit rather than Toggle, which is
+      // is named View. Two earlier attempts kept a row of the template's
+      // and tried to suppress the system's with the
+      // `NSFullScreenMenuItemEverywhere` user default, and both times two
+      // rows survived. (The default does take when it is in the app's
+      // domain before launch -- a dev run with it left over showed no
+      // full-screen row at all -- so the attempts most likely set it too
+      // late.) The system's row is the better of the two in any case. It
+      // says Enter or Exit rather than Toggle, which is
       // the state the window is actually in; it sits at the foot of the
       // menu, where every Mac app keeps it; and it carries Globe-F, which
       // is the shortcut this version of macOS has settled on. So macOS

@@ -25,7 +25,15 @@ pending, so nothing here needs reading before picking something up.
   keeps out, and Start Dictation, which the
   `NSDisabledDictationMenuItem` user default does; the main process sets
   it before the menu is first built, since there is nothing here to
-  dictate into. Weighed in _View Menu Review_
+  dictate into. Checked in the running app through System Events: Edit
+  ends Writing Tools, AutoFill, Emoji & Symbols, and View ends with the
+  system's Enter Full Screen. The first check showed neither the palette
+  nor the full-screen row, because the dev shell's defaults domain
+  (`com.github.Electron`) still held `NSDisabledCharacterPaletteMenuItem`
+  and `NSFullScreenMenuItemEverywhere` from earlier attempts; a user
+  default set with `setUserDefault` outlives the code that set it, and
+  the packaged app's domain (`art.asciiplates.editor`) never had them.
+  Both were deleted from the dev domain. Weighed in _View Menu Review_
   (https://claude.ai/artifact/Exjx9D3zWsABWvExL7aiQH) against moving
   the windows to a Window menu, which is the more Mac-native shape but
   needs one built by hand on both builds and a rule for which windows
