@@ -17,7 +17,7 @@ import { typesText } from "@/state/types";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { dialogOpen, focusInTextEntry, runFieldCommand } from "@/ui/dom";
-import { openHostFile, restoreRecovered } from "@/ui/files";
+import { hasSavedFile, openHostFile, restoreRecovered } from "@/ui/files";
 import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
 import { type MenuState, type MenuTheme, THEME_COMMAND, ZOOM_LEVELS } from "../../electron/menu";
@@ -105,7 +105,8 @@ export function menuStateOf(store: EditorStore): MenuState {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
     blinks: store.compositedBlinks(),
-    canRevert: filePath !== null && dirty,
+    // A path on the desktop, or the file a browser opened or saved.
+    canRevert: (filePath !== null || hasSavedFile()) && dirty,
     hasReference: plate.reference !== null,
     hasSelection: selection !== null,
     canUndo: store.canUndo || focusInTextEntry(),

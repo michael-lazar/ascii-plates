@@ -506,7 +506,8 @@ describe("App", () => {
       const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
       const { store, user, dialog } = await dropOnEdited();
 
-      await user.click(dialog.getByRole("button", { name: "Save" }));
+      // Download, where the browser can only download: jsdom has no file pickers.
+      await user.click(dialog.getByRole("button", { name: "Download" }));
 
       await waitFor(() => {
         expect(store.getState().fileName).toBe("dropped.plate");

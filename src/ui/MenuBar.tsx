@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { APP_NAME_PLAIN } from "@/ui/brand";
 import { DELETE_KEY, focusCanvas } from "@/ui/dom";
+import { savesInPlace } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
 import { chooseTheme, commandMap, menuStateOf } from "@/ui/useDesktopMenu";
 import { accelLabel } from "@/ui/webKeys";
@@ -94,6 +95,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     isMac: false,
     isDev: false,
     web: true,
+    saveInPlace: savesInPlace(),
     state: menuStateOf(store),
   }).filter((menu): menu is MenuNode & { label: string; submenu: MenuNode[] } =>
     Boolean(menu.label && menu.submenu),

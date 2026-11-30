@@ -6,7 +6,7 @@
  * exercised here against the same expectations.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
 import { getTheme } from "@/core/themes";
@@ -604,6 +604,100 @@ describe("savePlate", () => {
     expect(store.getState().message).toBe(
       "Could not save harbor.plate. Use Save As to save it somewhere else.",
     );
+  });
+});
+
+describe("saving in place, where the browser has file pickers", () => {
+  /** A file as the File System Access API hands it over, writable in place. */
+  function fakeFile(name: string, contents = "", permission: PermissionState = "granted") {
+    const file = {
+      kind: "file",
+      name,
+      contents,
+      writes: 0,
+      getFile: async () => new File([file.contents], name),
+      createWritable: async () => ({
+        write: async (data: string) => {
+          file.contents = data;
+          file.writes++;
+        },
+        close: async () => {},
+      }),
+      queryPermission: vi.fn(async () => permission),
+      requestPermission: vi.fn(async () => "granted" as PermissionState),
+    };
+    return file;
+  }
+
+  function installPickers(file: ReturnType<typeof fakeFile>) {
+    const showSaveFilePicker = vi.fn(async () => file);
+    const showOpenFilePicker = vi.fn(async () => [file]);
+    Object.assign(window, { showSaveFilePicker, showOpenFilePicker });
+    return { showSaveFilePicker, showOpenFilePicker };
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(window, "showSaveFilePicker");
+    Reflect.deleteProperty(window, "showOpenFilePicker");
+  });
+
+  it("asks where the first time, then saves over the same file, and asks again for Save As", async () => {
+    const file = fakeFile("harbor.plate");
+    const { showSaveFilePicker } = installPickers(file);
+
+    await savePlate(store, false);
+    expect(showSaveFilePicker).toHaveBeenCalledOnce();
+    expect(JSON.parse(file.contents)).toHaveProperty("layers");
+    expect(store.getState().fileName).toBe("harbor.plate");
+    expect(store.getState().dirty).toBe(false);
+
+    makeDirty();
+    await savePlate(store, false);
+    expect(showSaveFilePicker).toHaveBeenCalledOnce();
+    expect(file.writes).toBe(2);
+
+    await savePlate(store, true);
+    expect(showSaveFilePicker).toHaveBeenCalledTimes(2);
+  });
+
+  it("saves over a file chosen in Open, asking leave to write it first", async () => {
+    const file = fakeFile("harbor.plate", plateFile(), "prompt");
+    const { showSaveFilePicker } = installPickers(file);
+
+    await openFile(store);
+    expect(store.getState().fileName).toBe("harbor.plate");
+    makeDirty();
+    await savePlate(store, false);
+
+    expect(showSaveFilePicker).not.toHaveBeenCalled();
+    expect(file.requestPermission).toHaveBeenCalledWith({ mode: "readwrite" });
+    expect(file.writes).toBe(1);
+  });
+
+  it("says so when the browser will not let the file be written", async () => {
+    const file = fakeFile("harbor.plate", "", "prompt");
+    file.requestPermission.mockResolvedValue("denied");
+    installPickers(file);
+
+    await savePlate(store, false);
+
+    expect(file.writes).toBe(0);
+    expect(store.getState().message).toBe(
+      "Could not save harbor.plate. Use Save As to save it somewhere else.",
+    );
+  });
+
+  it("reverts to the file as it now is", async () => {
+    const file = fakeFile("harbor.plate", plateFile());
+    installPickers(file);
+    await openFile(store);
+    const width = store.getState().plate.width;
+    file.contents = serializePlate(createPlate(width + 3, 4));
+
+    await revertPlate(store);
+
+    expect(store.getState().plate.width).toBe(width + 3);
+    expect(store.getState().message).toBe("Reverted to the saved harbor.plate");
   });
 });
 

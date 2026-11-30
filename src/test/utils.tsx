@@ -16,6 +16,7 @@ import { gridToText } from "@/core/transfer";
 import { store } from "@/state/store";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import type { DesktopBridge } from "@/ui/files";
+import { forgetSavedFile } from "@/ui/files";
 import type { MenuState } from "../../electron/menu";
 
 export { store };
@@ -36,6 +37,7 @@ afterEach(() => {
   Reflect.deleteProperty(window, "queryLocalFonts");
   Reflect.deleteProperty(navigator, "permissions");
   drawableGlyphs.reset();
+  forgetSavedFile();
   restoreGlyphCanvas();
   store.reset();
 });

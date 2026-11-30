@@ -25,7 +25,7 @@ import type { FontSpec } from "@/render/metrics";
 import { plateBlinks, plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
 import { askToCutInBrowser } from "@/ui/CutDialog";
-import { askInBrowser } from "@/ui/UnsavedDialog";
+import { askInBrowser, askToRevertInBrowser } from "@/ui/UnsavedDialog";
 
 /**
  * The surface the Electron preload script exposes, when there is one.
@@ -57,6 +57,80 @@ function stripExtension(name: string): string {
   return name.replace(/\.[^.]+$/, "");
 }
 
+/**
+ * The file pickers of the File System Access API, where the browser has
+ * them: Chromium's. Firefox and Safari have none, and save by download.
+ */
+interface FilePickers {
+  showOpenFilePicker(): Promise<FileSystemFileHandle[]>;
+  showSaveFilePicker(options: {
+    suggestedName: string;
+    types: Array<{ description: string; accept: Record<string, string[]> }>;
+  }): Promise<FileSystemFileHandle>;
+}
+
+function filePickers(): FilePickers | null {
+  if (typeof window === "undefined" || bridge()) return null;
+  const found = window as unknown as Partial<FilePickers>;
+  return typeof found.showOpenFilePicker === "function" &&
+    typeof found.showSaveFilePicker === "function"
+    ? (found as FilePickers)
+    : null;
+}
+
+/**
+ * Whether Save writes the file in place: on the desktop, and in a
+ * browser with file pickers. Elsewhere it is a download.
+ */
+export function savesInPlace(): boolean {
+  return bridge() !== null || filePickers() !== null;
+}
+
+/**
+ * The file the browser's document was opened from or last saved to, for
+ * Save to write and Revert to read. Kept for the page's life only: after
+ * a reload, the first Save asks where again.
+ */
+let savedFile: FileSystemFileHandle | null = null;
+
+/** Forget the browser's file, for a test that starts the page over. */
+export function forgetSavedFile(): void {
+  savedFile = null;
+}
+
+/** Whether there is a file in the browser to save over and revert to. */
+export function hasSavedFile(): boolean {
+  return savedFile !== null;
+}
+
+/** Permission on a file handle, which the DOM's types do not yet carry. */
+interface PermissionHandle {
+  queryPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
+  requestPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
+}
+
+/**
+ * Write the file, asking for leave first where it has not been given: a
+ * file chosen in Open was given for reading. False when refused or failed.
+ */
+async function writeFile(file: FileSystemFileHandle, contents: string): Promise<boolean> {
+  try {
+    const asked = file as unknown as PermissionHandle;
+    if (
+      asked.queryPermission &&
+      (await asked.queryPermission({ mode: "readwrite" })) !== "granted"
+    ) {
+      if ((await asked.requestPermission?.({ mode: "readwrite" })) !== "granted") return false;
+    }
+    const writable = await file.createWritable();
+    await writable.write(contents);
+    await writable.close();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function downloadBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -83,7 +157,7 @@ export async function confirmDiscard(store: EditorStore): Promise<boolean> {
   const desktop = bridge();
   const choice = desktop
     ? await desktop.askToSave(fileName, filePath !== null)
-    : await askInBrowser(fileName);
+    : await askInBrowser(fileName, savesInPlace() ? "Save" : "Download");
   if (choice === "cancel") return false;
   if (choice === "discard") return true;
   await savePlate(store, false);
@@ -104,6 +178,7 @@ export async function newDocument(store: EditorStore): Promise<void> {
   if (!(await confirmDiscard(store))) return;
   const fresh = store.newPlate();
   store.openPlate(fresh, "Untitled", null);
+  savedFile = null;
   store.setMessage("New document");
 }
 
@@ -266,15 +341,31 @@ export function restoreRecovered(
 /**
  * Go back to the file as it is on disk.
  *
- * Only under the desktop, where there is a path to read: the browser
- * build never has one, and the menu item stays disabled there. Reading
- * is the host's, as every file operation is. It asks first, since the
- * history goes with the changes and there is no undoing it.
+ * On the desktop, from its path, read by the host; in a browser with
+ * file pickers, from the file it was opened from or saved to. A browser
+ * without them never has one, and does not offer it. It asks first,
+ * since the history goes with the changes and there is no undoing it.
  */
 export async function revertPlate(store: EditorStore): Promise<void> {
   const { filePath, fileName, dirty } = store.getState();
   const desktop = bridge();
-  if (!filePath || !desktop) return;
+  if (!desktop) {
+    const file = savedFile;
+    if (!file) return;
+    if (dirty && !(await askToRevertInBrowser(fileName))) return;
+    let contents: string;
+    try {
+      contents = await (await file.getFile()).text();
+    } catch {
+      store.setMessage(`Could not revert. ${file.name} is missing or cannot be read.`);
+      return;
+    }
+    if (loadPlateText(store, contents, file.name, null)) {
+      store.setMessage(`Reverted to the saved ${file.name}`);
+    }
+    return;
+  }
+  if (!filePath) return;
   if (dirty && !(await desktop.confirmRevert(fileName))) return;
   const file = await desktop.readPlate(filePath);
   if (!file) {
@@ -301,6 +392,20 @@ export async function openFile(store: EditorStore): Promise<void> {
   // document, and asking it once a file has been picked reads as being
   // about that one.
   if (!(await confirmDiscard(store))) return;
+
+  // The system's own dialog, which hands back the file itself, so Save
+  // can write it again.
+  const pickers = filePickers();
+  if (pickers) {
+    let picked: FileSystemFileHandle | undefined;
+    try {
+      [picked] = await pickers.showOpenFilePicker();
+    } catch {
+      return; // Cancelled.
+    }
+    if (picked) await readPickedFile(store, await picked.getFile(), false, picked);
+    return;
+  }
 
   const input = document.createElement("input");
   input.type = "file";
@@ -338,6 +443,8 @@ export async function openDroppedFile(
   store: EditorStore,
   file: File,
   replace = false,
+  /** The file itself, where the browser hands it over with the drop. */
+  dropped: Promise<FileSystemFileHandle | null> = Promise.resolve(null),
 ): Promise<void> {
   if (!opensAsDocument(file.name)) {
     store.setMessage(`Could not open ${file.name}`);
@@ -352,7 +459,7 @@ export async function openDroppedFile(
     await readPickedFile(store, file, !replace);
     return;
   }
-  await readPickedFile(store, file, true);
+  await readPickedFile(store, file, true, await dropped);
 }
 
 /**
@@ -382,7 +489,13 @@ export function dropKind(type: string): DropKind {
  * Read a file the browser handed over and open it. A drop asks about
  * unsaved changes here; Open has already asked, before its file chooser.
  */
-async function readPickedFile(store: EditorStore, file: File, dropped: boolean): Promise<void> {
+async function readPickedFile(
+  store: EditorStore,
+  file: File,
+  dropped: boolean,
+  /** Where the browser handed over the file itself, kept for Save. */
+  handle: FileSystemFileHandle | null = null,
+): Promise<void> {
   // Open is the drop's opposite: what is picked there by hand is read as
   // text whatever it is called, as the desktop's All Files does. Never an
   // image, which is the reference image's, not a document.
@@ -397,7 +510,7 @@ async function readPickedFile(store: EditorStore, file: File, dropped: boolean):
   const contents = await file.text();
   if (file.name.toLowerCase().endsWith(FILE_EXTENSION)) {
     if (dropped && !(await confirmDiscard(store))) return;
-    loadPlateText(store, contents, file.name, null);
+    if (loadPlateText(store, contents, file.name, null)) savedFile = handle;
     return;
   }
   const read = await readText(contents, file.name);
@@ -407,6 +520,8 @@ async function readPickedFile(store: EditorStore, file: File, dropped: boolean):
   }
   if (dropped && !(await confirmDiscard(store))) return;
   openText(store, read, file.name);
+  // Imported text is a new document: Save would write a plate over it.
+  savedFile = null;
 }
 
 export async function savePlate(store: EditorStore, forceDialog: boolean): Promise<void> {
@@ -427,6 +542,35 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
       return;
     }
     if (path) store.markSaved(baseName(path), path);
+    return;
+  }
+
+  // In place, through the system's own save dialog the first time and
+  // for Save As, as the desktop does.
+  const pickers = filePickers();
+  if (pickers) {
+    let file = forceDialog ? null : savedFile;
+    if (!file) {
+      try {
+        file = await pickers.showSaveFilePicker({
+          suggestedName: suggested,
+          types: [
+            {
+              description: "Ascii Plates document",
+              accept: { "application/json": [FILE_EXTENSION] },
+            },
+          ],
+        });
+      } catch {
+        return; // Cancelled.
+      }
+    }
+    if (!(await writeFile(file, contents))) {
+      store.setMessage(`Could not save ${file.name}. Use Save As to save it somewhere else.`);
+      return;
+    }
+    savedFile = file;
+    store.markSaved(file.name, null);
     return;
   }
 

@@ -69,6 +69,20 @@ pending, so nothing here needs reading before picking something up.
   the art. The status bar's size cell, shared by the selection and the
   crop area, is gone; the size is now where the eye already is, and the
   options bar still gives the crop area's in cols and rows.
+- **Save writes the file in place in Chromium, and is Download elsewhere.**
+  The browser build could only hand a document over as a download, so
+  every Save was a new file in Downloads and there was nothing to
+  revert to. Where the browser has the File System Access API's pickers
+  -- Chrome, Edge and the rest of Chromium -- Open and Save As use the
+  system's dialogs and keep the file handle, Save writes over it, asking
+  for write permission once for a file chosen in Open, and Revert to
+  Saved reads it back after asking in the native alert's words. A
+  dropped `.plate` brings its handle too, asked for during the drop. An
+  import or New lets the handle go, so Save never writes a plate over a
+  `.txt`. The handle lasts the page's life only. Firefox and Safari have
+  no pickers, and there Save and Save As did the same thing under two
+  names, so the File menu has one item, _Download_, and the
+  unsaved-changes dialog's button says Download too.
 - **Cmd+V pastes without the browser asking.** Paste read the clipboard
   through `navigator.clipboard`, which a browser guards: Chrome asked for
   permission the first time, Firefox and Safari put up a Paste button for

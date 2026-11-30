@@ -700,10 +700,17 @@ and some of it works differently. The desktop app is the full version.
 
 **Documents.** A tab holds one document. New, Open and dropping a file
 replace it, asking first when there are unsaved changes; there is no
-second window, so no Open in Current Window, and no Open Recent. Save and
-Save As download the `.plate` file, so a second save is a second
-download, which the browser may name `Untitled (1).plate`; there is no
-saving in place and no Revert to Saved. The exports download too.
+second window, so no Open in Current Window, and no Open Recent.
+
+**Saving** depends on the browser. Chrome, Edge and other Chromium
+browsers save as the desktop app does: Open and Save As use the system's
+own dialogs, and Save writes the same file again, asking once for leave
+to change it. Revert to Saved reads it back. The file is remembered only
+while the tab is open: after a reload, the first Save asks where again.
+Firefox and Safari cannot write to a file you have, so there the File
+menu has _Download_ in place of Save and Save As: it downloads the
+`.plate` file, and each download is a new file, which the browser may
+name `Untitled (1).plate`. The exports download in every browser.
 
 **No recovery copy.** The desktop app keeps a copy of unsaved changes and
 reopens it after a crash. The browser version keeps none: closing the

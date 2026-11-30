@@ -30,7 +30,8 @@ web menu bar drawn from the native menu's template, with submenus, H2
 Safari's default drawn in ui-monospace (SF Mono) rather than Courier,
 with the rest of H2 accepted: plates may differ between browsers, and a
 browser that will not list fonts is not worked around, L2 Cmd+V pasting
-from the browser's paste event with no prompt (image paste dropped), U2 the page
+from the browser's paste event with no prompt (image paste dropped), L1b
+saving in place in Chromium and Download elsewhere, U2 the page
 scrolls below 780 by 620 with the browser's own scrollbars (a
 too-small screen was mocked up at
 https://claude.ai/artifact/9mNTH2rzvWrXN275nHYEpC and passed over:
@@ -39,7 +40,6 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 
 ## Open
 
-- **L1b** Save downloads a new file each time; Chrome could save in place.
 - **H1b** Firefox and Safari cannot tell a missing glyph.
 - **L5** Safari slows Character Lookup's indexing in the background.
   Likely left.

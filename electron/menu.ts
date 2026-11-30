@@ -152,6 +152,12 @@ export interface MenuContext {
    * equivalent, so the clipboard items are commands of their own.
    */
   web?: boolean;
+  /**
+   * For the browser's bar: whether Save writes the file in place, as it
+   * does where the browser has file pickers. Without them the one way to
+   * keep the document is to download it, and the bar says so.
+   */
+  saveInPlace?: boolean;
   state?: MenuState;
 }
 
@@ -220,10 +226,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         submenu: [{ label: "Clear Recent Files", role: "clearRecentDocuments" }],
       }),
       separator,
-      { label: "Save", accelerator: "CmdOrCtrl+S", command: "save" },
-      { label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", command: "saveAs" },
-      // A browser's document is never a file on disk to go back to.
-      ...desktop({ label: "Revert to Saved", command: "revert", enabled: state.canRevert }),
+      // Where a browser can only download, Save and Save As would do the
+      // same thing under two names: one item, named for what it does.
+      ...(web && ctx.saveInPlace !== true
+        ? [{ label: "Download", accelerator: "CmdOrCtrl+S", command: "save" }]
+        : [
+            { label: "Save", accelerator: "CmdOrCtrl+S", command: "save" },
+            { label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", command: "saveAs" },
+            { label: "Revert to Saved", command: "revert", enabled: state.canRevert },
+          ]),
       separator,
       {
         label: "Export",

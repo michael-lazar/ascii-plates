@@ -74,6 +74,26 @@ function dropDetail(kind: DropKind, hasReference: boolean, replacing: boolean): 
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
 
+/**
+ * The file itself, where a browser with file pickers hands it over with a
+ * drop, so Save writes it again. Asked for during the drop, the only time
+ * it can be: the item is emptied once the event is over.
+ */
+function droppedFileHandle(
+  item: DataTransferItem | undefined,
+): Promise<FileSystemFileHandle | null> {
+  const ask = (
+    item as
+      | (DataTransferItem & { getAsFileSystemHandle?: () => Promise<FileSystemHandle | null> })
+      | undefined
+  )?.getAsFileSystemHandle;
+  if (!item || !ask) return Promise.resolve(null);
+  return ask
+    .call(item)
+    .then((handle) => (handle?.kind === "file" ? (handle as FileSystemFileHandle) : null))
+    .catch(() => null);
+}
+
 export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
@@ -261,7 +281,13 @@ export function App(): React.ReactElement {
         const file = event.dataTransfer.files[0];
         if (!file) return;
         if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
-        else void openDroppedFile(store, file, isDesktop() && event.altKey);
+        else
+          void openDroppedFile(
+            store,
+            file,
+            isDesktop() && event.altKey,
+            droppedFileHandle(event.dataTransfer.items?.[0]),
+          );
       }}
       data-dropping={dropping ?? undefined}
     >

@@ -77,7 +77,7 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "File" }));
     expect(shortcut("New")).toBe("Ctrl+Alt+N");
-    expect(shortcut("Save")).toBe("Ctrl+S");
+    expect(shortcut("Download")).toBe("Ctrl+S");
     await user.keyboard("{Escape}");
 
     await user.click(screen.getByRole("button", { name: "View" }));
@@ -144,13 +144,29 @@ describe("MenuBar", () => {
     for (const [label, action] of [
       ["New", actions.newDocument],
       ["Open…", actions.open],
-      ["Save", actions.save],
-      ["Save As…", actions.saveAs],
+      // Where the browser can only download: jsdom has no file pickers.
+      ["Download", actions.save],
     ] as const) {
       await user.click(screen.getByRole("button", { name: "File" }));
       await user.click(item(label));
       expect(action).toHaveBeenCalled();
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    }
+  });
+
+  it("offers Save, Save As and Revert where the browser can save in place", async () => {
+    Object.assign(window, { showOpenFilePicker: vi.fn(), showSaveFilePicker: vi.fn() });
+    try {
+      const { user, actions } = setup();
+
+      await user.click(screen.getByRole("button", { name: "File" }));
+      expect(screen.queryByRole("menuitem", { name: /^Download/ })).toBeNull();
+      expect(item("Revert to Saved")).toBeDisabled();
+      await user.click(item("Save As…"));
+      expect(actions.saveAs).toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(window, "showOpenFilePicker");
+      Reflect.deleteProperty(window, "showSaveFilePicker");
     }
   });
 
@@ -247,7 +263,7 @@ describe("MenuBar", () => {
     expect(item("Underline")).toHaveAttribute("aria-checked", "false");
   });
 
-  it("does not offer Revert to Saved, which needs a file on disk", async () => {
+  it("does not offer Revert to Saved where the browser can only download", async () => {
     const { user, store } = setup();
 
     store.set({ filePath: "/tmp/a.plate", dirty: true });
