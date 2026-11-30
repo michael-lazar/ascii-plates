@@ -1186,8 +1186,12 @@ legend {
   background: var(--chrome);
 }
 
-/* A group box in a panel, after the rows or the group box before it. */
-.panel-body > * + fieldset {
+/*
+ * A group box in a panel, after the rows or the group box before it, and
+ * the rows after one, kept the same distance off its bottom edge.
+ */
+.panel-body > * + fieldset,
+.panel-body > fieldset:not(.frame-settings) + * {
   margin-top: 4px;
 }
 
