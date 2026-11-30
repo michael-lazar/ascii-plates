@@ -49,6 +49,8 @@ export interface KeyboardActions {
   copyToSystem: () => void;
   cutToSystem: () => void;
   pasteFromSystem: () => void;
+  /** Paste this text from the clipboard, as a paste event carries it. */
+  pasteText: (text: string) => void;
   showSettings: () => void;
 }
 
@@ -225,9 +227,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             actions.cutToSystem();
             return;
+          // Left to the browser, which answers it with a paste event that
+          // carries the clipboard, handled below. Reading the clipboard
+          // instead would have the browser ask for permission first.
           case "v":
-            event.preventDefault();
-            actions.pasteFromSystem();
             return;
           case "s":
             event.preventDefault();
@@ -467,8 +470,17 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
     };
 
     window.addEventListener("keydown", handler);
+    // Cmd+V, and the system's own Paste, on the canvas. A field of its
+    // own, or one in a dialog, takes its paste as any field does.
+    const paste = (event: ClipboardEvent) => {
+      if (isTextEntry(event.target) || dialogOpen()) return;
+      event.preventDefault();
+      actions.pasteText(event.clipboardData?.getData("text/plain") ?? "");
+    };
+    window.addEventListener("paste", paste);
     return () => {
       window.removeEventListener("keydown", handler);
+      window.removeEventListener("paste", paste);
     };
   }, [store, actions]);
 

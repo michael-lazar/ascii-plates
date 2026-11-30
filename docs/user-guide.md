@@ -126,7 +126,7 @@ or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
 **Reference** lays a reference image over the canvas to trace from. Drop
-an image file anywhere on the window, paste one, or choose _Open…_ on
+an image file anywhere on the window, or choose _Open…_ on
 the Reference tool's options bar or _Open Reference Image…_ in the File
 menu, and it comes in fitted to the whole canvas at 40% opacity,
 with the Reference tool in hand. Drag the image to move it; drag a corner
@@ -716,8 +716,9 @@ picture cannot be found, and the plate opens without it.
 
 **The clipboard.** Copying between tabs carries the text alone; the
 colors and attributes stay in the tab they came from, where the desktop
-app's windows share them. Pasting from another app may ask for the
-browser's permission first, or show a Paste button.
+app's windows share them. `Cmd+V` pastes from another app without being
+asked, but Edit ▸ Paste in the menu has to ask the browser for the
+clipboard, which may put up a permission prompt or a Paste button.
 
 **Fonts.** The default face is the browser's own monospaced font, so a
 plate can look different from one browser to the next: Chrome and

@@ -100,28 +100,6 @@ export function chooseReferenceImage(store: EditorStore): void {
 }
 
 /**
- * Set a picture from the clipboard, if there is one on it.
- *
- * Returns false where there is no image to be had -- nothing there, only
- * text, or a host that will not let the clipboard be read -- so a paste
- * can carry on as a paste of text.
- */
-export async function pasteReferenceImage(store: EditorStore): Promise<boolean> {
-  if (typeof navigator === "undefined" || !navigator.clipboard?.read) return false;
-  try {
-    for (const item of await navigator.clipboard.read()) {
-      const type = item.types.find((t) => t.startsWith("image/"));
-      if (!type) continue;
-      await loadReferenceFile(store, await item.getType(type));
-      return true;
-    }
-  } catch {
-    // Refused, or empty. Either way there is no picture to set.
-  }
-  return false;
-}
-
-/**
  * Where a picture can be loaded from: a data URL as it is, a kept
  * picture through the desktop host as a blob URL. Null when it cannot be
  * had here -- a kept name with no host to ask, or no picture by that name

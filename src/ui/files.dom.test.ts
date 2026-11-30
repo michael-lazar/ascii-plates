@@ -25,6 +25,7 @@ import {
   openFile,
   openHostFile,
   openInCurrentWindow,
+  pasteClipboardText,
   pasteFromSystem,
   revertPlate,
   savePlate,
@@ -812,6 +813,41 @@ describe("copyToSystem", () => {
     expect(copied?.width).toBe(store.getState().plate.width);
     expect(copied?.height).toBe(store.getState().plate.height);
     expect(clipboard.text).toContain("AB");
+  });
+});
+
+describe("pasteClipboardText", () => {
+  // What Cmd+V's paste event carries. The colours never go through the
+  // system clipboard: they are in the internal copy, which windows share,
+  // and the text says whether that copy is the one being pasted.
+  it("keeps the colours of a copy made in the app", async () => {
+    store.setBrushColor("fg", 3);
+    store.setCursor(0, 0);
+    store.typeText("AB");
+    store.selectAll();
+    const clipboard = stubClipboard();
+    await copyToSystem(store, false);
+
+    store.setBrushColor("fg", 1);
+    pasteClipboardText(store, clipboard.text);
+
+    expect(store.getState().floating?.grid.fg[0]).toBe(3);
+  });
+
+  it("pastes another application's text in the brush's colours", async () => {
+    store.setBrushColor("fg", 1);
+    store.setCursor(0, 0);
+    store.typeText("AB");
+    store.selectAll();
+    stubClipboard();
+    await copyToSystem(store, false);
+
+    store.setBrushColor("fg", 5);
+    pasteClipboardText(store, "ZZ");
+
+    const floating = store.getState().floating!;
+    expect(floating.grid.chars[0]).toBe("Z");
+    expect(floating.grid.fg[0]).toBe(5);
   });
 });
 

@@ -26,6 +26,7 @@ function stubActions(): KeyboardActions {
     copyToSystem: vi.fn(),
     cutToSystem: vi.fn(),
     pasteFromSystem: vi.fn(),
+    pasteText: vi.fn(),
     showSettings: vi.fn(),
   };
 }
@@ -393,7 +394,6 @@ describe("useKeyboard", () => {
       ["e", { shiftKey: true }, "exportPng"],
       ["c", {}, "copyToSystem"],
       ["x", {}, "cutToSystem"],
-      ["v", {}, "pasteFromSystem"],
     ] as const)("Ctrl+%s runs %s", (key, modifiers, action) => {
       const { actions } = setup();
 
@@ -442,6 +442,38 @@ describe("useKeyboard", () => {
       expect(store.getState().tool).toBe(TOOLS[1]!.id);
     });
 
+    // Cmd+V is left to the browser, which answers with a paste event
+    // carrying the clipboard and asks no permission to read it.
+    it("leaves Ctrl+V to the browser, and pastes what its paste event carries", () => {
+      const { actions } = setup();
+
+      expect(press("v", { ctrlKey: true })).toBe(true);
+      expect(actions.pasteFromSystem).not.toHaveBeenCalled();
+
+      const delivered = fireEvent.paste(window, {
+        clipboardData: { getData: (type: string) => (type === "text/plain" ? "hello" : "") },
+      });
+      expect(delivered).toBe(false);
+      expect(actions.pasteText).toHaveBeenCalledWith("hello");
+    });
+
+    it("leaves a paste into a field of its own to the field", () => {
+      const { actions } = setup();
+      const field = screen.getByLabelText("Elsewhere");
+
+      const delivered = fireEvent.paste(field, {
+        clipboardData: { getData: () => "hello" },
+      });
+      expect(delivered).toBe(true);
+      expect(actions.pasteText).not.toHaveBeenCalled();
+
+      // The canvas's own entry field is the canvas, and its paste is the plate's.
+      fireEvent.paste(screen.getByLabelText("Canvas entry"), {
+        clipboardData: { getData: () => "hello" },
+      });
+      expect(actions.pasteText).toHaveBeenCalledWith("hello");
+    });
+
     it("accepts the Command key as the accelerator too", () => {
       const { actions } = setup();
 
@@ -466,12 +498,11 @@ describe("useKeyboard", () => {
       expect(actions.cutToSystem).toHaveBeenCalledOnce();
     });
 
-    it("puts Reverse on Shift+R, leaving Shift+V to paste", () => {
-      const { store, actions } = setup();
+    it("puts Reverse on Shift+R, leaving Shift+V to the browser's paste", () => {
+      const { store } = setup();
 
-      press("V", { metaKey: true, shiftKey: true });
+      expect(press("V", { metaKey: true, shiftKey: true })).toBe(true);
       expect(store.getState().brush.attrs & ATTR_REVERSE).toBe(0);
-      expect(actions.pasteFromSystem).toHaveBeenCalledOnce();
 
       press("R", { metaKey: true, shiftKey: true });
       expect(store.getState().brush.attrs & ATTR_REVERSE).toBe(ATTR_REVERSE);

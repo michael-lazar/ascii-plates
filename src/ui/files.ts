@@ -25,7 +25,6 @@ import type { FontSpec } from "@/render/metrics";
 import { plateBlinks, plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
 import { askToCutInBrowser } from "@/ui/CutDialog";
-import { pasteReferenceImage } from "@/ui/reference";
 import { askInBrowser } from "@/ui/UnsavedDialog";
 
 /**
@@ -538,9 +537,12 @@ export async function copyToSystem(store: EditorStore, cut: boolean): Promise<vo
 }
 
 /**
- * Paste from the OS clipboard, preferring the richer internal copy.
- * Text from another application comes in as a grid of graphemes, and a
- * picture with no text alongside it becomes the reference image.
+ * Paste from the OS clipboard, from Edit ▸ Paste.
+ *
+ * A menu item is not a paste the browser can see, so the clipboard is
+ * asked for, which in a browser may put up a prompt or a Paste button.
+ * Cmd+V is a paste the browser sees, and comes to `pasteClipboardText`
+ * from its paste event without either.
  */
 export async function pasteFromSystem(store: EditorStore): Promise<void> {
   let text = "";
@@ -549,11 +551,14 @@ export async function pasteFromSystem(store: EditorStore): Promise<void> {
   } catch {
     text = "";
   }
+  pasteClipboardText(store, text);
+}
 
-  // A picture is never cells, so it can only mean one thing here. Asked
-  // only when there is no text, which is what a copied image leaves.
-  if (text === "" && (await pasteReferenceImage(store))) return;
-
+/**
+ * Paste what the OS clipboard holds, preferring the richer internal copy.
+ * Text from another application comes in as a grid of graphemes.
+ */
+export function pasteClipboardText(store: EditorStore, text: string): void {
   const internal = store.getState().clipboard;
   // When the OS clipboard holds exactly what this editor last copied, use the
   // internal grid: it still carries the colours that plain text drops.

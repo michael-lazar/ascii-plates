@@ -18,6 +18,7 @@ import {
   openDroppedFile,
   openFile,
   openInCurrentWindow,
+  pasteClipboardText,
   pasteFromSystem,
   revertPlate,
   savePlate,
@@ -199,6 +200,7 @@ export function App(): React.ReactElement {
     copyToSystem: actions.copy,
     cutToSystem: actions.cut,
     pasteFromSystem: actions.paste,
+    pasteText: useCallback((text: string) => pasteClipboardText(store, text), [store]),
   });
 
   // In the browser the tab is the only place a document name can show. On

@@ -63,6 +63,21 @@ pending, so nothing here needs reading before picking something up.
   the art. The status bar's size cell, shared by the selection and the
   crop area, is gone; the size is now where the eye already is, and the
   options bar still gives the crop area's in cols and rows.
+- **Cmd+V pastes without the browser asking.** Paste read the clipboard
+  through `navigator.clipboard`, which a browser guards: Chrome asked for
+  permission the first time, Firefox and Safari put up a Paste button for
+  anything from another app, and a copied picture, read a second time to
+  become the reference image, could ask twice. Cmd+V is now left to the
+  browser, whose paste event carries the clipboard's text with no
+  question, since the press was the person's own; the canvas's hidden
+  entry field holds the focus, so the event comes in Safari too, and is
+  cancelled so the text is not typed into it as well. Edit ▸ Paste is
+  not a paste the browser can see, so it still asks the clipboard, and
+  may still prompt. Pasting a picture as the reference image is gone, in
+  both builds; dropping one or Open Reference Image does it. Colors still
+  survive a copy between windows: they never go through the system
+  clipboard, but sit in the internal copy the windows share, and the
+  pasted text says whether that copy is the one in hand.
 - **Safari draws the default in SF Mono.** A plate in the generic
   `monospace` is drawn in whatever face the browser gives it, and
   Safari's is Courier, a thin typewriter face, where Chrome and Firefox
