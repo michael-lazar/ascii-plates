@@ -38,10 +38,11 @@ export function hotkeyTitle(
 }
 
 /**
- * Clear space kept above and below a key's character, in pixels: the
- * cell is only seventeen inside its bevel.
+ * Clear space kept above and below a key's character, in pixels. None:
+ * the cell is only seventeen inside its bevel, and a margin made an emoji
+ * and a box-drawing rule smaller than they need to be.
  */
-const KEY_MARGIN = 1;
+const KEY_MARGIN = 0;
 
 /**
  * A key's character, seated in its cell as the status bar seats its own:

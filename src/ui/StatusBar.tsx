@@ -134,9 +134,9 @@ export function StatusBar({
         className="status-cell status-cursor mono"
         title="Cursor position"
         // The bottom-right cell of the plate is as long as this ever gets.
-        style={pinned(digits(plate.width - 1) + digits(plate.height - 1) + 2)}
+        style={pinned(digits(plate.width - 1) + digits(plate.height - 1) + 1)}
       >
-        {point.x}, {point.y}
+        {point.x},{point.y}
       </div>
       {/* A button, since the size is the one readout that can be changed from here. */}
       <button
@@ -213,7 +213,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 2px)", ...textAttrVars(brush.attrs) }}
+        style={{ minWidth: "calc(2ch + 4px)", ...textAttrVars(brush.attrs) }}
         onPointerEnter={() => setMagnified(true)}
         onPointerLeave={() => setMagnified(false)}
       >

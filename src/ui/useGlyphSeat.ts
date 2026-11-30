@@ -35,9 +35,14 @@ export function useGlyphSeat(
     const size = Number.parseFloat(style.fontSize);
     const face = `${style.fontStyle} ${style.fontWeight} `;
     const glyph = measureGlyph(char, size, style.fontFamily, face);
+    // The box's content, inside any padding, which is what the span is
+    // centred in.
     const box = element.parentElement;
-    const height = box?.clientHeight ?? 0;
-    const width = box?.clientWidth ?? 0;
+    const pad = box ? getComputedStyle(box) : null;
+    const inset = (a: string | undefined, b: string | undefined) =>
+      Number.parseFloat(a ?? "0") + Number.parseFloat(b ?? "0") || 0;
+    const height = (box?.clientHeight ?? 0) - inset(pad?.paddingTop, pad?.paddingBottom);
+    const width = (box?.clientWidth ?? 0) - inset(pad?.paddingLeft, pad?.paddingRight);
     setSeat(
       glyph && height > 0 && width > 0
         ? seatGlyph(glyph, size, height, margin, width)

@@ -2002,9 +2002,13 @@ legend {
   /*
    * Exactly the character's columns inside a thin sunken bevel, as a
    * hotkey's cell is, so the two places that show a character agree. The
-   * bevel parts a glyph that fills its cell from the bar's grey.
+   * bevel parts a glyph that fills its cell from the bar's grey. A pixel
+   * of the brush's background either side keeps a glyph that fills its
+   * column, as Menlo's ◉ does, off the edges. Either side, rather than
+   * the top and left as on a key, since the field is not always white.
    */
   box-sizing: content-box;
+  padding: 0 1px;
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
 }
@@ -2937,15 +2941,22 @@ input.color-number {
  * column wide, two for a wide character, so a half block shows which
  * half it fills and an emoji shows it takes two columns. The status
  * bar's character sits in the same window. The cell, its gap and the
- * key's name come to 32px, inside the 34 a key has within its bevel.
+ * key's name come to 33px, inside the 34 a key has within its bevel.
+ *
+ * The bevel's right and bottom edges are as white as the field, so the
+ * window shows a pixel more on those sides than the character's box
+ * has. A pixel of padding on the top and the left evens it out: a glyph
+ * that fills its column, as Menlo's ◉ does, would otherwise sit against
+ * the dark edge with white past it on the right.
  */
 .hotkey-glyph {
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: calc(1ch + 2px);
-  height: 19px;
+  width: calc(1ch + 3px);
+  height: 20px;
+  padding: 1px 0 0 1px;
   font-family: var(--mono-font);
   font-size: 15px;
   line-height: 17px;
@@ -2956,7 +2967,7 @@ input.color-number {
 }
 
 .hotkey-glyph.is-wide {
-  width: calc(2ch + 2px);
+  width: calc(2ch + 3px);
 }
 
 /* Set at a line height of one, which the seat it is given assumes. */
