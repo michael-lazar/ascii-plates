@@ -65,35 +65,6 @@ const ZOOM_WIDTH = 5;
 const CHAR_MARGIN = 2;
 
 /**
- * Whether the character's field is painted the colour of its bevel's
- * light edges, so that the right and bottom edges read as more of the
- * field.
- *
- * Read off the element, as the bevel's colour comes from the theme's
- * stylesheet and the field's from the brush, and rechecked when the
- * field's colour changes or the field comes back after there was no
- * character to show.
- */
-function useFlushField(
-  color: string,
-  shown: boolean,
-): {
-  ref: React.RefObject<HTMLSpanElement | null>;
-  flush: boolean;
-} {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [flush, setFlush] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the colour reaches the element through its style
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const style = getComputedStyle(element);
-    setFlush(style.backgroundColor === style.borderRightColor);
-  }, [color, shown]);
-  return { ref, flush };
-}
-
-/**
  * A brush colour as its tooltip gives it: the name the Colour panel uses,
  * and the colour it comes out as where the name does not already say.
  * Transparent comes out as whatever is under it, so it has no hex.
@@ -140,6 +111,7 @@ export function StatusBar({
   // to place a paste or make a crop, Esc to leave it. Otherwise a tool's
   // hint is said once, when the tool is taken up.
   const hint = state.floating?.pasted ? PASTE_HINT : state.crop ? tool?.hint : undefined;
+  const glyph = useGlyphSeat(brush.char, CHAR_MARGIN, brush.attrs);
   const styled = describeAttrs(brush.attrs);
   const charName = useCharacterName(brush.char);
   const fgName = describeColor(brush.fg, theme, "fg", plate.defaultColors);
@@ -154,9 +126,6 @@ export function StatusBar({
    */
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
-  const fieldColor = reversed ? fgColor : bgColor;
-  const field = useFlushField(fieldColor, brush.char !== "");
-  const glyph = useGlyphSeat(brush.char, CHAR_MARGIN, `${brush.attrs} ${field.flush}`);
   const [magnified, setMagnified] = useState(false);
 
   return (
@@ -244,7 +213,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 4px)", ...textAttrVars(brush.attrs) }}
+        style={{ minWidth: "calc(2ch + 2px)", ...textAttrVars(brush.attrs) }}
         onPointerEnter={() => setMagnified(true)}
         onPointerLeave={() => setMagnified(false)}
       >
@@ -255,12 +224,11 @@ export function StatusBar({
           <span className="muted">{EMPTY_READOUT}</span>
         ) : (
           <span
-            ref={field.ref}
-            className={field.flush ? "status-char-field is-flush" : "status-char-field"}
+            className="status-char-field"
             style={{
               width: `${graphemeWidth(brush.char)}ch`,
               color: reversed ? bgColor : fgColor,
-              background: fieldColor,
+              background: reversed ? fgColor : bgColor,
             }}
           >
             {drawsCell(brush.char, plate.font.blocks) ? (
