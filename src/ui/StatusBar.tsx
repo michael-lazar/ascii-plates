@@ -330,7 +330,7 @@ function CanvasViewControl(): React.ReactElement {
         ref={buttonRef}
         type="button"
         className={`status-cell status-button status-dropdown canvas-view-button${view === "standard" ? "" : " status-latched"}`}
-        title={`Choose how the canvas is shown. Press ${accelLabel("Shift+G")} for the next view.`}
+        title={`Canvas view: click to change (${accelLabel("Shift+G")})`}
         aria-label={`Canvas view: ${label}`}
         aria-haspopup="menu"
         aria-expanded={menu !== null}
