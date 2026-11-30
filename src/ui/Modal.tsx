@@ -18,8 +18,13 @@ import { focusCanvas } from "@/ui/dom";
 import { CLOSE_ICON } from "@/ui/icons";
 
 /** What the focus starts on in a dialog that has not chosen for itself. */
+/*
+ * A control the Tab key would reach. One at tabindex -1 is a member of a
+ * roving group that is not its tab stop, such as a list's other rows,
+ * and focusing it would choose it.
+ */
 const FIRST_CONTROL =
-  "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex='0']";
+  "input:not([disabled]):not([tabindex='-1']), select:not([disabled]):not([tabindex='-1']), textarea:not([disabled]):not([tabindex='-1']), button:not([disabled]):not([tabindex='-1']), [tabindex='0']";
 
 /**
  * Make everything in the body but this dialog inert, and return how to

@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HOTKEY_SETS } from "@/core/hotkeys";
-import { drawAnywhere, renderUI } from "@/test/utils";
+import { drawAnywhere, renderUI, store as sharedStore } from "@/test/utils";
 import { HotkeysWindow, typedBinding } from "@/ui/HotkeysWindow";
 
 function rowNamed(name: string | RegExp): HTMLElement {
@@ -48,10 +48,12 @@ describe("typedBinding", () => {
 
 describe("HotkeysWindow", () => {
   it("opens with the set in use selected, built-in sets before saved ones", () => {
-    const { store } = renderUI(<HotkeysWindow onClose={() => {}} />);
-    store.addHotkeySet("Shore");
-    store.setActiveHotkeySet("blocks");
+    sharedStore.addHotkeySet("Shore");
+    sharedStore.setActiveHotkeySet("blocks");
+    renderUI(<HotkeysWindow onClose={() => {}} />);
 
+    expect(legend()).toHaveTextContent("Hotkey Set: Blocks");
+    expect(rowNamed("Blocks, in use")).toHaveFocus();
     const options = within(screen.getByRole("listbox", { name: "Hotkey sets" })).getAllByRole(
       "option",
     );

@@ -51,6 +51,21 @@ describe("HotkeyBar", () => {
     expect(hotkey("F1").querySelector(".hotkey-glyph")).not.toHaveClass("is-wide");
   });
 
+  it("draws a block element as the canvas does when the document fills the cell", () => {
+    const { store } = renderUI(<HotkeyBar />);
+    store.setActiveHotkeySet("blocks");
+    expect(store.getState().plate.font.blocks).toBe("app");
+
+    // Full block: one rectangle over the whole cell. Light shade: a dot pattern.
+    expect(hotkey("F1").querySelector(".hotkey-glyph svg rect")).toHaveAttribute("height", "16");
+    expect(hotkey("F6").querySelector(".hotkey-glyph svg pattern")).not.toBeNull();
+    expect(hotkey("F1")).not.toHaveTextContent("█");
+
+    store.setFont({ blocks: "font" });
+    expect(hotkey("F1").querySelector("svg")).toBeNull();
+    expect(hotkey("F1")).toHaveTextContent("█");
+  });
+
   it("picks the character when a key is clicked, as the Characters panel does", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     const binding = HOTKEY_SETS[0]!.bindings[0]!;
@@ -140,7 +155,8 @@ describe("HotkeyBar", () => {
     await user.selectOptions(screen.getByLabelText("Hotkey set"), HOTKEY_SETS[1]!.id);
 
     expect(store.getState().prefs.activeHotkeySetId).toBe(HOTKEY_SETS[1]!.id);
-    expect(hotkey("F1")).toHaveTextContent(HOTKEY_SETS[1]!.bindings[0]!);
+    // Blocks' first key is a full block, drawn rather than written.
+    expect(hotkey("F1")).toHaveAccessibleName(`F1, ${HOTKEY_SETS[1]!.bindings[0]}`);
   });
 
   it("lists the built-in sets apart from your own", () => {

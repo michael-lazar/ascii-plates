@@ -9,6 +9,7 @@ import {
 } from "@/core/hotkeys";
 import { marked } from "@/core/marks";
 import { graphemeWidth } from "@/core/unicode";
+import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { useEditor, useStore } from "@/ui/hooks";
 import { useCharacterNames } from "@/ui/useCharacterNames";
@@ -61,12 +62,13 @@ export function hotkeyTitle(
  * marked edited in its own place, whether or not it is the one in use.
  */
 export function HotkeyBar(): React.ReactElement {
-  const { prefs, brush } = useEditor();
+  const { prefs, brush, plate } = useEditor();
   const store = useStore();
   const names = useCharacterNames();
   const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
 
   const saved = prefs.hotkeySets;
+  const blocks = plate.font.blocks;
   const active = store.activeHotkeySet();
 
   return (
@@ -152,7 +154,15 @@ export function HotkeyBar(): React.ReactElement {
                     setMenu({ index, x: box.left, y: box.top });
                   }}
                 >
-                  <span className={glyphClass}>{binding === "" ? UNBOUND : binding}</span>
+                  <span className={glyphClass}>
+                    {binding === "" ? (
+                      UNBOUND
+                    ) : drawsCell(binding, blocks) ? (
+                      <CellGlyph char={binding} className="cell-glyph" />
+                    ) : (
+                      binding
+                    )}
+                  </span>
                   <span className="hotkey-key">{key}</span>
                 </button>
               );

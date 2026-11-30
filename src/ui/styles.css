@@ -1942,12 +1942,28 @@ legend {
 }
 
 /*
- * The field is all the cell holds, so it needs little padding. The cell
- * always has room for a two-column field, so it does not shift as the
- * character's width does.
+ * The field is the cell: the status cell around it has no bevel and no
+ * padding of its own, so the character sits in one sunken window on the
+ * chrome, as a hotkey does. The cell always has room for a two-column
+ * field, so it does not shift as the character's width does.
  */
 .status-cell.status-char-cell {
-  padding: 0 2px;
+  padding: 0;
+  border-color: transparent;
+}
+
+/*
+ * A block element or a shade drawn as the canvas draws it, filling the
+ * cell it is in: a key's cell, a field's, or the status bar's.
+ */
+.cell-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.status-char-field > .cell-glyph {
+  align-self: stretch;
 }
 
 /* Each icon in the bar is its own flex item, so it centres like one. */
@@ -3579,6 +3595,25 @@ button:disabled .hotkey-key {
 .hotkeys-field::placeholder {
   color: var(--text-secondary);
   opacity: 1;
+}
+
+/* The field with a block drawn over it: the drawing shows, the text does not, the caret still does. */
+.hotkeys-cell {
+  position: relative;
+  display: inline-block;
+}
+
+.hotkeys-field.is-drawn {
+  color: transparent;
+  caret-color: var(--text);
+}
+
+.hotkeys-drawn {
+  position: absolute;
+  inset: 2px;
+  width: auto;
+  height: auto;
+  pointer-events: none;
 }
 
 .hotkeys-name {

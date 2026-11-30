@@ -28,6 +28,7 @@ import {
 } from "@/core/hotkeys";
 import { type Mark, marked, spoken } from "@/core/marks";
 import { toGraphemes } from "@/core/unicode";
+import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -55,10 +56,11 @@ interface HotkeysWindowProps {
 }
 
 export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactElement {
-  const { prefs } = useEditor();
+  const { prefs, plate } = useEditor();
   const store = useStore();
   const names = useCharacterNames();
   const fieldId = useId();
+  const blocks = plate.font.blocks;
 
   const { hotkeySets: saved, hotkeyEdits: edits, activeHotkeySetId: activeId } = prefs;
   const [selectedId, setSelectedId] = useState(activeId);
@@ -158,23 +160,33 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
         <label className="hotkeys-key" htmlFor={id}>
           {key}
         </label>
-        <input
-          id={id}
-          type="text"
-          className="hotkeys-field"
-          value={binding}
-          placeholder="–"
-          onChange={(event) => {
-            store.bindHotkey(index, typedBinding(binding, event.target.value), current.id);
-          }}
-          onFocus={(event) => {
-            event.currentTarget.select();
-          }}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            setMenu({ index, x: event.clientX, y: event.clientY });
-          }}
-        />
+        {/*
+         * A block element is drawn over its field as the canvas would draw
+         * it, with the field's own text made clear so the two do not show
+         * at once. The field still takes the focus, the caret and a paste.
+         */}
+        <span className="hotkeys-cell">
+          <input
+            id={id}
+            type="text"
+            className={drawsCell(binding, blocks) ? "hotkeys-field is-drawn" : "hotkeys-field"}
+            value={binding}
+            placeholder="–"
+            onChange={(event) => {
+              store.bindHotkey(index, typedBinding(binding, event.target.value), current.id);
+            }}
+            onFocus={(event) => {
+              event.currentTarget.select();
+            }}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              setMenu({ index, x: event.clientX, y: event.clientY });
+            }}
+          />
+          {drawsCell(binding, blocks) ? (
+            <CellGlyph char={binding} className="cell-glyph hotkeys-drawn" />
+          ) : null}
+        </span>
         <span className="hint hotkeys-name" title={description}>
           {description}
         </span>

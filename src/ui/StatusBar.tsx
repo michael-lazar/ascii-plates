@@ -14,6 +14,7 @@ import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import { PASTE_HINT, TOOLS } from "@/state/types";
+import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
@@ -231,13 +232,21 @@ export function StatusBar({
               background: reversed ? fgColor : bgColor,
             }}
           >
-            <span
-              ref={glyph.ref}
-              className="status-char"
-              style={{ ...seatStyle(glyph.seat), visibility: lit ? undefined : "hidden" }}
-            >
-              {brush.char}
-            </span>
+            {drawsCell(brush.char, plate.font.blocks) ? (
+              <CellGlyph
+                char={brush.char}
+                className="cell-glyph"
+                style={{ visibility: lit ? undefined : "hidden" }}
+              />
+            ) : (
+              <span
+                ref={glyph.ref}
+                className="status-char"
+                style={{ ...seatStyle(glyph.seat), visibility: lit ? undefined : "hidden" }}
+              >
+                {brush.char}
+              </span>
+            )}
           </span>
         )}
       </div>
