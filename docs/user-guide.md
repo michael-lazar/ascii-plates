@@ -586,7 +586,7 @@ every new window, starts with the sidebar collapsed.
 with the wheel — or a trackpad pinch — zooms about the pointer. View >
 _Zoom Level_ jumps to a level from 25% to 400%, and _Fit to Window_
 (`Cmd+9`) fits the canvas to the window and centres it; so does a
-click on the zoom in the status bar.
+click on the zoom in the status bar, or a double-click on the Pan tool.
 
 ## Settings
 

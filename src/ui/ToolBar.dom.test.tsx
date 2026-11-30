@@ -37,6 +37,18 @@ describe("ToolBar", () => {
     }
   });
 
+  it("fits the canvas to the window on a double-click of the Pan tool, and only that tool", async () => {
+    const { store, user } = renderUI(<ToolBar />);
+    const before = store.getState().viewRequest.id;
+
+    await user.dblClick(screen.getByRole("button", { name: "Select" }));
+    expect(store.getState().viewRequest.id).toBe(before);
+
+    await user.dblClick(screen.getByRole("button", { name: "Pan" }));
+    expect(store.getState().tool).toBe("pan");
+    expect(store.getState().viewRequest).toMatchObject({ kind: "fit", id: before + 1 });
+  });
+
   it("names each tool for a screen reader, since the icon says nothing", () => {
     renderUI(<ToolBar />);
 

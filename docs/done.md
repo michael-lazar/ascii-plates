@@ -6,6 +6,9 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A double-click on the Pan tool fits the canvas to the window**, as
+  one on Photoshop's Hand tool does. AutoCAD's double-click of the wheel
+  was considered and left out.
 - **About, tidied, and the same on the Mac.** The name under the icon
   goes without its fish, since the icon is the fish, and the brand guide
   now says to use one or the other. Each thing is on a line of its own, in

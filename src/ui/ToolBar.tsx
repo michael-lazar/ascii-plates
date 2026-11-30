@@ -94,6 +94,15 @@ export function ToolBar(): React.ReactElement {
             onClick={() => {
               store.chooseTool(def.id);
             }}
+            // A double-click on the Pan tool fits the canvas to the window,
+            // as one on Photoshop's Hand tool does.
+            onDoubleClick={
+              def.id === "pan"
+                ? () => {
+                    store.requestFit();
+                  }
+                : undefined
+            }
           >
             {TOOL_ICON[def.id]}
           </button>
