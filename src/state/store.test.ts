@@ -143,7 +143,7 @@ describe("the defaults in Settings", () => {
     expect(store.getState().plate.themeId).toBe(DEFAULT_THEME_ID);
   });
 
-  it("are what Reset in the Document panel goes back to", () => {
+  it("are what Reset in the Font panel goes back to", () => {
     const store = withDefaults((d) => {
       d.font = { ...d.font, family: "Iosevka", size: 20 };
     });

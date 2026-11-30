@@ -1,7 +1,7 @@
 /**
  * The machine's monospace families, where the browser will say.
  *
- * Lifted out of the View panel when the font moved to the Document panel,
+ * Lifted out of the View panel when the font moved to the Document panel (now Font),
  * so the panel is about the plate and this is about the machine.
  */
 

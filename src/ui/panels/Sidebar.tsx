@@ -17,7 +17,7 @@ import { PANEL_IDS, type PanelId } from "@/state/types";
 import { useEditor } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
-import { DocumentPanel } from "@/ui/panels/DocumentPanel";
+import { FontPanel } from "@/ui/panels/FontPanel";
 import { FramePanel } from "@/ui/panels/FramePanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 import { DOCK_TARGET_ATTR, SLOT_ATTR } from "@/ui/panels/Panel";
@@ -27,7 +27,7 @@ const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   colors: ColorPanel,
   characters: CharacterPanel,
   layers: LayerPanel,
-  document: DocumentPanel,
+  font: FontPanel,
   frame: FramePanel,
 };
 

@@ -211,7 +211,7 @@ export function LayerPanel(): React.ReactElement {
         {/*
          * The Background: the paper under every layer. Its eye hides the
          * paper and nothing else; the frame drawn on it has its own switch
-         * in the Document panel. It is last, at the foot under a divider. An eye and a
+         * in the Frame panel. It is last, at the foot under a divider. An eye and a
          * name and nothing else -- no lock, because there is nothing on it
          * to paint over; no position, because it cannot move; and clicking
          * the row does nothing, because its settings are elsewhere: its

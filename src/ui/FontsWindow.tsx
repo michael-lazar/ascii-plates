@@ -8,7 +8,7 @@
  * cell grid as the canvas draws, the characters it has by category, and
  * the open document in it. The sample and the document open fitted to the
  * window, and zoom and pan as the canvas does. Applying one changes the document's family
- * and nothing else; size, spacing and line height stay in the Document
+ * and nothing else; size, spacing and line height stay in the Font
  * panel.
  *
  * The fonts are the system's. The window saves none and loads none: it
@@ -138,7 +138,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // The system's face first, as the Document panel and Settings list it,
+  // The system's face first, as the Font panel and Settings list it,
   // then the installed families. Where the browser cannot name that face,
   // it is the keyword, and this row is the only way to it. A document can
   // name a font this machine does not have; it is listed last, so it can

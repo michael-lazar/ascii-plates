@@ -62,7 +62,7 @@ not _render_ (export), not _this build_ (this version).
 "Everything else" is panel buttons and labels, options-bar captions and
 buttons, tooltips, status messages and screen-reader names. The same
 command can appear in both: _Mask the Frame_ in the Document menu, _Mask
-the frame_ on the Document panel's checkbox.
+the frame_ on the Frame panel's checkbox.
 
 ## Tooltips
 

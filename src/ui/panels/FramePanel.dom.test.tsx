@@ -29,7 +29,7 @@ describe("FramePanel", () => {
     renderUI(<FramePanel />);
     const rowOf = (label: string) => screen.getByLabelText(label).closest(".row") as HTMLElement;
 
-    // A row per box, as the Document panel has the size, under the one Margin label.
+    // A row per box, as the Canvas Size dialog has the size, under the one Margin label.
     expect(rowOf("Margin columns")).toHaveTextContent(/^Margin\s*columns$/);
     expect(rowOf("Margin rows")).toHaveTextContent(/^rows$/);
   });

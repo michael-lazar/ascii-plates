@@ -2,7 +2,7 @@
  * The frame round the art: its border, the margin round it, and the
  * lettering centred on it.
  *
- * It belongs to the file, as the Document panel's size and font do, but
+ * It belongs to the file, as the size and the font do, but
  * is a separate thing to reach for: set once a drawing is under way,
  * where the size and the font are settled before it starts. All of it is
  * measured from the border line or drawn on it. The colours it is drawn

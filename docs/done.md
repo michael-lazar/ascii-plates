@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Document panel is the Font panel.** It had become the font and
+  two size fields, and the size is set three other ways already: a crop,
+  the size in the status bar, and Canvas Size in the Document menu. The
+  fields went, the panel is named for what is left, and the Font group
+  inside it lost its box and legend, which only repeated the title. The
+  Document menu keeps its name, since it still holds the size and the
+  frame.
 - **A crop keeps the frame's margin, as a resize does.** Room added on a
   side used to be added to the margin too, so the border stayed where it
   was over the art and the new ground sat outside it; a crop into the

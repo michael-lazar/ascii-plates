@@ -472,9 +472,12 @@ export interface Point {
  *
  * There was a View panel once; its font went to the Document panel as
  * part of the plate, its three switches went to the foot of the tool
- * column, and its zoom field went altogether.
+ * column, and its zoom field went altogether. The Document panel was
+ * then the font and two size fields; the size went, since crop, the
+ * size in the status bar and Canvas Size all set it, and what was left
+ * became the Font panel.
  */
-export const PANEL_IDS = ["colors", "characters", "layers", "document", "frame"] as const;
+export const PANEL_IDS = ["colors", "characters", "layers", "font", "frame"] as const;
 
 export type PanelId = (typeof PANEL_IDS)[number];
 

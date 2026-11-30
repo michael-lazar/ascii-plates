@@ -93,7 +93,7 @@ describe("FontsWindow", () => {
     expect(fonts()).toHaveTextContent("Font: Iosevka");
     await user.click(button("Apply Font"));
 
-    // The size and spacing are the Document panel's.
+    // The size and spacing are the Font panel's.
     expect(store.getState().plate.font).toEqual({ ...before, family: "Iosevka" });
     expect(row(/^Iosevka/)).toHaveAccessibleName("Iosevka, in use");
     expect(button("Apply Font")).toBeDisabled();

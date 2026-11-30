@@ -196,7 +196,7 @@ export function moveCropFrame(
  * The frame at a typed size, its top-left corner where it was.
  *
  * Typing a size has to grow from somewhere, and the top-left is what the
- * Document panel's size fields and the Canvas Size dialog anchor at too.
+ * Canvas Size dialog anchors at too.
  * The handles are there for anything else.
  */
 export function resizeCropFrame(rect: Rect, width: number, height: number): Rect {

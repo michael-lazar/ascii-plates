@@ -209,10 +209,10 @@ test.describe("the panels", () => {
     await clickCanvas();
     await window.keyboard.type("KEEP");
 
-    const width = window.getByLabel("Canvas width");
-    await width.fill("");
-    await width.fill("40");
-    await width.press("Enter");
+    await window.getByTitle(/^Canvas size/).click();
+    const dialog = window.getByRole("dialog", { name: "Canvas size" });
+    await dialog.getByLabel("Width").fill("40");
+    await dialog.getByRole("button", { name: "Resize" }).click();
 
     await expect(window.locator(".statusbar")).toContainText("40×16");
     expect(instance.errors).toEqual([]);

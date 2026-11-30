@@ -114,8 +114,7 @@ corners and the middle of each edge: drag a handle and that edge moves,
 drag inside and the area travels whole, drag outside it and a fresh one
 comes out of nothing. Inwards it trims the canvas; outwards it adds blank
 cells on that side, which is the only way to add room on the left or the
-top — the Document panel's size fields and the Canvas Size dialog anchor
-the art at the top-left. Holding Shift on a corner keeps the area's
+top — the Canvas Size dialog anchors the art at the top-left. Holding Shift on a corner keeps the area's
 proportions. Whatever the crop would cut away is washed over, so the
 framing is judged against the art rather than in the abstract. A tag
 on its top-left corner gives its size, such as 40×12, and the
@@ -482,7 +481,7 @@ the pointer. They are always shown.
 
 **The font** is part of the document and saved with it, because the
 drawing's proportions are the font's: the same grid at a different cell
-width is a different picture. It is set in the Document panel -- family,
+width is a different picture. It is set in the Font panel -- family,
 font size, letter spacing and line height -- where _Reset_ goes back to the
 default font. The family list starts with the face the system draws
 `monospace` in, marked _(system)_, followed by the installed monospaced
@@ -598,9 +597,9 @@ _Settings…_ (`Cmd+,`) is in the application menu on a Mac and at the
 foot of the Edit menu elsewhere. It has two tabs.
 
 **New Documents** holds what a new document starts with: its canvas
-size, its font, its theme and its frame, laid out as the Document and
-Frame panels lay them out. These never change a document that is already open; a
-document keeps its own, and the Document panel's font Reset brings its
+size, its font, its theme and its frame, with the font and the frame
+laid out as the Font and Frame panels lay them out. These never change a document that is already open; a
+document keeps its own, and the Font panel's Reset brings its
 font in line with the one here. The font list starts with the system's
 own monospaced font, which a new document then follows to whatever face
 that is on another computer.

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/render/metrics";
 import { fontPermission, renderUI } from "@/test/utils";
 import { installedFonts } from "@/ui/fonts";
-import { DocumentPanel } from "@/ui/panels/DocumentPanel";
+import { FontPanel } from "@/ui/panels/FontPanel";
 
 /** Stand in for the local font API, which jsdom does not have. */
 function installFontQuery(query: () => Promise<Array<{ family: string }>>): void {
@@ -18,78 +18,30 @@ afterEach(() => {
   Reflect.deleteProperty(window, "queryLocalFonts");
 });
 
-/**
- * Replace a number field's contents and commit, which is what a person does.
- * The fields hold a draft until blur or Enter, so typing alone changes nothing.
- */
-async function setNumber(
-  user: ReturnType<typeof renderUI>["user"],
-  field: HTMLElement,
-  value: string,
-): Promise<void> {
-  await user.clear(field);
-  await user.type(field, `${value}{Enter}`);
-}
+describe("FontPanel", () => {
+  it("is titled Font and holds the font, but not the size or the frame", () => {
+    renderUI(<FontPanel />);
 
-describe("DocumentPanel", () => {
-  it("labels the size boxes with what they hold", () => {
-    renderUI(<DocumentPanel />);
-    const rowOf = (label: string) => screen.getByLabelText(label).closest(".row") as HTMLElement;
-
-    expect(rowOf("Canvas width")).toHaveTextContent(/^Width\s*columns$/);
-    expect(rowOf("Canvas height")).toHaveTextContent(/^Height\s*rows$/);
-  });
-
-  it("is titled Document and holds the size and the font, but not the frame", () => {
-    renderUI(<DocumentPanel />);
-
-    expect(screen.getByRole("button", { name: /^Document/ })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Font" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Font/ })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Canvas width")).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: "Use frame" })).not.toBeInTheDocument();
   });
 
-  it("shows the plate's current size", () => {
-    const { store } = renderUI(<DocumentPanel />);
-    const { width, height } = store.getState().plate;
-
-    expect(screen.getByLabelText("Canvas width")).toHaveValue(width);
-    expect(screen.getByLabelText("Canvas height")).toHaveValue(height);
-  });
-
-  it("resizes the plate from the size fields", async () => {
-    const { store, user } = renderUI(<DocumentPanel />);
-
-    await setNumber(user, screen.getByLabelText("Canvas width"), "40");
-    expect(store.getState().plate.width).toBe(40);
-
-    await setNumber(user, screen.getByLabelText("Canvas height"), "12");
-    expect(store.getState().plate).toMatchObject({ width: 40, height: 12 });
-  });
-
-  it("keeps the size fields within the plate's limits", () => {
-    renderUI(<DocumentPanel />);
-    const width = screen.getByLabelText("Canvas width");
-
-    expect(width).toHaveAttribute("min", "1");
-    expect(width).toHaveAttribute("max", "1000");
-  });
-
   describe("the font", () => {
-    it("is the plate's, shown in a group of its own", () => {
-      const { store } = renderUI(<DocumentPanel />);
-      const group = within(screen.getByRole("group", { name: "Font" }));
+    it("is the plate's", () => {
+      const { store } = renderUI(<FontPanel />);
 
-      expect(group.getByLabelText("Font family")).toHaveValue(store.getState().plate.font.family);
-      expect(group.getByLabelText("Font size")).toBeInTheDocument();
-      expect(group.getByLabelText("Letter spacing")).toBeInTheDocument();
-      expect(group.getByLabelText("Line height")).toBeInTheDocument();
+      expect(screen.getByLabelText("Font family")).toHaveValue(store.getState().plate.font.family);
+      expect(screen.getByLabelText("Font size")).toBeInTheDocument();
+      expect(screen.getByLabelText("Letter spacing")).toBeInTheDocument();
+      expect(screen.getByLabelText("Line height")).toBeInTheDocument();
       // The zoom was never a font setting, and it is not here at all.
       expect(screen.queryByLabelText("Zoom")).not.toBeInTheDocument();
     });
 
     it("changes the plate's family, and leaves the default alone", async () => {
       installFontQuery(vi.fn().mockResolvedValue([{ family: "Courier New" }]));
-      const { store, user } = renderUI(<DocumentPanel />);
+      const { store, user } = renderUI(<FontPanel />);
       const before = store.getState().defaultFont;
 
       await screen.findByRole("option", { name: "Courier New" });
@@ -100,14 +52,14 @@ describe("DocumentPanel", () => {
     });
 
     it("always offers the current family, even when it is not in the list", () => {
-      const { store } = renderUI(<DocumentPanel />);
+      const { store } = renderUI(<FontPanel />);
       store.setFont({ family: "Some Installed Face" });
 
       expect(screen.getByLabelText("Font family")).toHaveValue("Some Installed Face");
     });
 
     it("sets the size, spacing and line height", async () => {
-      const { store, user } = renderUI(<DocumentPanel />);
+      const { store, user } = renderUI(<FontPanel />);
 
       const size = screen.getByLabelText("Font size");
       await user.clear(size);
@@ -126,7 +78,7 @@ describe("DocumentPanel", () => {
     });
 
     it("clamps the size to its limits", async () => {
-      const { store, user } = renderUI(<DocumentPanel />);
+      const { store, user } = renderUI(<FontPanel />);
       const size = screen.getByLabelText("Font size");
 
       await user.clear(size);
@@ -139,7 +91,7 @@ describe("DocumentPanel", () => {
     });
 
     it("resets to the font a new plate starts with", async () => {
-      const { store, user } = renderUI(<DocumentPanel />);
+      const { store, user } = renderUI(<FontPanel />);
       const preferred = store.getState().defaultFont;
       store.setFont({ family: "Courier New", size: 24, letterSpacing: 2, lineHeight: 1.8 });
 
@@ -149,7 +101,7 @@ describe("DocumentPanel", () => {
     });
 
     it("disables Reset while the plate is in the default font", () => {
-      const { store } = renderUI(<DocumentPanel />);
+      const { store } = renderUI(<FontPanel />);
       const reset = screen.getByRole("button", { name: "Reset" });
       expect(reset).toBeDisabled();
 
@@ -167,7 +119,7 @@ describe("DocumentPanel", () => {
 
       fontPermission("granted");
 
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
 
       // No press: once allowed the list simply answers, and being made to
       // ask for what the app can fetch by itself is a button for nothing.
@@ -180,7 +132,7 @@ describe("DocumentPanel", () => {
       const queryLocalFonts = vi.fn().mockResolvedValue([{ family: "Iosevka" }]);
       installFontQuery(queryLocalFonts);
       fontPermission("prompt");
-      const { user } = renderUI(<DocumentPanel />);
+      const { user } = renderUI(<FontPanel />);
 
       expect(
         await screen.findByRole("option", { name: "Permission needed: press Refresh" }),
@@ -195,7 +147,7 @@ describe("DocumentPanel", () => {
       const queryLocalFonts = vi.fn().mockResolvedValue([{ family: "Iosevka" }]);
       installFontQuery(queryLocalFonts);
 
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
       await screen.findByRole("option", { name: "Iosevka" });
 
       // The Font Browser's Refresh, or the app coming back to the front.
@@ -211,7 +163,7 @@ describe("DocumentPanel", () => {
       // What a browser does with no user gesture behind the call.
       installFontQuery(vi.fn().mockRejectedValue(new Error("gesture required")));
 
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
 
       expect(
         await screen.findByRole("option", { name: "Permission needed: press Refresh" }),
@@ -223,7 +175,7 @@ describe("DocumentPanel", () => {
       installFontQuery(vi.fn().mockResolvedValue([]));
       fontPermission("denied");
 
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
 
       expect(
         await screen.findByRole("option", {
@@ -233,7 +185,7 @@ describe("DocumentPanel", () => {
     });
 
     it("says so where the browser cannot list fonts at all", () => {
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
 
       expect(
         screen.getByRole("option", { name: "This browser does not allow font access" }),
@@ -242,7 +194,7 @@ describe("DocumentPanel", () => {
     });
 
     it("opens the Font Browser from the three dots", async () => {
-      const { user, store } = renderUI(<DocumentPanel />);
+      const { user, store } = renderUI(<FontPanel />);
 
       await user.click(screen.getByRole("button", { name: "Browse…" }));
 
@@ -251,7 +203,7 @@ describe("DocumentPanel", () => {
 
     it("says it is loading until the list arrives, and nothing else", () => {
       installFontQuery(() => new Promise(() => {}));
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
 
       const options = within(screen.getByLabelText("Font family"))
         .getAllByRole("option")
@@ -264,7 +216,7 @@ describe("DocumentPanel", () => {
       installFontQuery(
         vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
       );
-      const { store } = renderUI(<DocumentPanel />);
+      const { store } = renderUI(<FontPanel />);
       store.setFont({ family: "Iosevka" });
 
       await screen.findByRole("option", { name: "Iosevka" });
@@ -279,7 +231,7 @@ describe("DocumentPanel", () => {
       installFontQuery(
         vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
       );
-      const { store } = renderUI(<DocumentPanel />);
+      const { store } = renderUI(<FontPanel />);
       act(() => {
         store.resolveDefaultFont("Iosevka");
       });
@@ -296,7 +248,7 @@ describe("DocumentPanel", () => {
       installFontQuery(
         vi.fn().mockResolvedValue([{ family: "Iosevka" }, { family: "Berkeley Mono" }]),
       );
-      const { store } = renderUI(<DocumentPanel />);
+      const { store } = renderUI(<FontPanel />);
       act(() => {
         const { prefs } = store.getState();
         store.applySettings({
@@ -318,7 +270,7 @@ describe("DocumentPanel", () => {
 
     it("marks the plate's font when this machine does not have it", async () => {
       installFontQuery(vi.fn().mockResolvedValue([{ family: "Iosevka" }]));
-      const { store } = renderUI(<DocumentPanel />);
+      const { store } = renderUI(<FontPanel />);
       store.setFont({ family: "Iosevka Term" });
 
       expect(
@@ -333,7 +285,7 @@ describe("DocumentPanel", () => {
     });
 
     it("makes ambiguous characters wide straight away when nothing is in the way", async () => {
-      const { store, user } = renderUI(<DocumentPanel />);
+      const { store, user } = renderUI(<FontPanel />);
 
       await user.selectOptions(screen.getByLabelText("Ambiguous width"), "Wide (2 cells)");
 
@@ -342,7 +294,7 @@ describe("DocumentPanel", () => {
     });
 
     it("asks first when making them wide would overwrite something", async () => {
-      const { store, user } = renderUI(<DocumentPanel />);
+      const { store, user } = renderUI(<FontPanel />);
       store.setCursor(0, 0);
       store.typeText("─x");
 
@@ -360,7 +312,7 @@ describe("DocumentPanel", () => {
     });
 
     it("keeps the three dots where the browser cannot list fonts", () => {
-      renderUI(<DocumentPanel />);
+      renderUI(<FontPanel />);
 
       // The window still has the default font to show, and says why it has no more.
       expect(screen.getByRole("button", { name: "Browse…" })).toBeInTheDocument();
