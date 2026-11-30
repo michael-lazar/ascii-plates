@@ -1995,13 +1995,21 @@ legend {
    * hotkey's cell is, so the two places that show a character agree. The
    * bevel parts a glyph that fills its cell from the bar's grey. A pixel
    * of the brush's background either side keeps a glyph that fills its
-   * column, as Menlo's ◉ does, off the edges. Either side, rather than
-   * the top and left as on a key, since the field is not always white.
+   * column, as Menlo's ◉ does, off the edges.
    */
   box-sizing: content-box;
   padding: 0 1px;
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
+}
+
+/*
+ * Painted the colour of the bevel's light edges, the field runs on into
+ * its right and bottom edges, so it is padded on the top and the left
+ * instead, as a key's cell is, to centre the glyph in what shows.
+ */
+.status-char-field.is-flush {
+  padding: 1px 0 0 1px;
 }
 
 /*

@@ -19,9 +19,11 @@ pending, so nothing here needs reading before picking something up.
   cell's left edge. The sunken bevel's right and bottom edges are as
   white as a key's field, so the window showed a pixel more on that side
   than the glyph's box. A key's cell is padded a pixel on the top and the
-  left to even it out. The status bar's field is padded a pixel either
-  side instead, since it is painted in the brush's background, which is
-  not always white.
+  left to even it out. The status bar's field is painted in the brush's
+  background, so it checks, off its computed style, whether that is the
+  colour of the bevel's light edges: if it is, it is padded as a key is,
+  and if not, a pixel either side, which centres the glyph in a field
+  the edges frame.
 
 - **Canvas views, and the status bar reordered.** Reviewed in _Canvas
   Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
