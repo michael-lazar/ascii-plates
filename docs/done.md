@@ -47,10 +47,9 @@ pending, so nothing here needs reading before picking something up.
   between its two ends read as two bars. The two cells whose width
   changes, the attributes and the layer, sit last before the message, so
   only the message gives way. A wider gap between the groups was mocked
-  up and left out. The cursor
-  position has 12 pixels on its left, since the window's rounded corner
-  cuts into that end of the bar; a margin at both ends of the bar was
-  tried first and looked wrong. The pinned readouts are held by a width rather than
+  up and left out. Room for the window's rounded corner was tried twice, as a margin
+  at both ends of the bar and as padding before the cursor position, and
+  both were taken out. The pinned readouts are held by a width rather than
   a least width: the longest coordinates measured a sixty-fourth of a
   pixel over their count of `ch`, which grew the cell and made the
   border after the canvas size jump a pixel.

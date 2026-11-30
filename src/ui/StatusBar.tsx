@@ -131,7 +131,7 @@ export function StatusBar({
   return (
     <section className="statusbar" aria-label="Status bar">
       <div
-        className="status-cell status-cursor mono"
+        className="status-cell mono"
         title="Cursor position"
         // The bottom-right cell of the plate is as long as this ever gets.
         style={pinned(digits(plate.width - 1) + digits(plate.height - 1) + 3)}

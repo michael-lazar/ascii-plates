@@ -1945,15 +1945,6 @@ legend {
   padding: 1px 0 0 7px;
 }
 
-/*
- * The cursor position, first in the bar, with room on its left: a
- * window's rounded corner cuts into that end of the bar, and the digits
- * would sit under it.
- */
-.status-cell.status-cursor {
-  padding-left: 12px;
-}
-
 /* Readouts whose content is narrower than their pin sit in the middle. */
 .status-cell.center {
   justify-content: center;
