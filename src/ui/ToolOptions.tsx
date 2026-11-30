@@ -873,9 +873,15 @@ export function ToolOptions(): React.ReactElement {
           </span>
         </span>
 
-        {zones.map(([name, zone]) => (
+        {/*
+         * The rule the name ends against, there under every tool: Pan has
+         * no options, and without it the bar's left end would be the one
+         * thing that changed shape as tools went by.
+         */}
+        <Separator />
+        {zones.map(([name, zone], i) => (
           <Fragment key={name}>
-            <Separator />
+            {i > 0 && <Separator />}
             <span className="tool-options-zone">{zone}</span>
           </Fragment>
         ))}
