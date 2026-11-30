@@ -203,7 +203,7 @@ export function FontPanel(): React.ReactElement {
             }}
           >
             <option value="app">Fill the cell</option>
-            <option value="font">Use the font</option>
+            <option value="font">Use font glyphs</option>
           </select>
         </div>
       </fieldset>

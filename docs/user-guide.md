@@ -549,7 +549,7 @@ shade is a dither of square dots as a bitmap font has, the same height
 as the block beside it. The dots are whole pixels, about eight across a
 cell, on one grid for the whole document, so a pattern runs on from one
 cell into the next and no dot is cut. Cell edges go to that grid, which
-moves an edge by half a dot at most. _Use the font_ sets them as text like any
+moves an edge by half a dot at most. _Use font glyphs_ sets them as text like any
 other character, in the font's own design: about as tall as the font
 size, so a line height above 1 leaves a gap between rows. It is saved
 with the document, and Settings ▸ New Documents has the same choice for
