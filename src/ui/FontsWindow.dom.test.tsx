@@ -142,26 +142,20 @@ describe("FontsWindow", () => {
     installFonts(query);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(
-      await inFonts().findByText("Press Refresh to list the installed fonts"),
-    ).toBeInTheDocument();
+    expect(await inFonts().findByText("Permission needed: press Refresh")).toBeInTheDocument();
 
     await user.click(button("Refresh"));
     expect(await findRow(/^Iosevka/)).toBeInTheDocument();
-    expect(
-      inFonts().queryByText("Press Refresh to list the installed fonts"),
-    ).not.toBeInTheDocument();
+    expect(inFonts().queryByText("Permission needed: press Refresh")).not.toBeInTheDocument();
   });
 
-  it("takes an empty list for a refusal, and says how to undo a block", async () => {
+  it("takes an empty list for a refusal, and says permission was denied", async () => {
     // What a browser answers once it has been told no: no fonts, and no error.
     installFonts(async () => []);
     const query = fontPermission("denied");
     renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(
-      await inFonts().findByText("Allow fonts for this site in the browser, then press Refresh"),
-    ).toBeInTheDocument();
+    expect(await inFonts().findByText("Font permission denied")).toBeInTheDocument();
     expect(query).toHaveBeenCalledWith({ name: "local-fonts" });
   });
 
@@ -178,7 +172,7 @@ describe("FontsWindow", () => {
   it("says so where the browser cannot list fonts at all", () => {
     renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(fonts()).toHaveTextContent("This browser cannot list fonts");
+    expect(fonts()).toHaveTextContent("This browser does not allow font access");
     expect(button("Refresh")).toBeDisabled();
     expect(fonts()).not.toHaveTextContent("To add a font");
   });

@@ -47,13 +47,12 @@ export function fontListNote(
   canList: boolean,
   blocked: boolean,
 ): string | null {
-  if (!canList) return "This browser cannot list fonts";
+  if (!canList) return "This browser does not allow font access";
   if (status === "loading") return "Loading…";
   if (status !== "unavailable") return null;
-  // A browser that has been told no does not ask again, so Refresh alone would do nothing.
-  return blocked
-    ? "Allow fonts for this site in the browser, then press Refresh"
-    : "Press Refresh to list the installed fonts";
+  // Each says why the list is empty. A browser that has been told no does
+  // not ask again, so that one does not offer Refresh.
+  return blocked ? "Font permission denied" : "Permission needed: press Refresh";
 }
 
 /** Whether each family measured is fixed-pitch, kept so a family is measured once. */

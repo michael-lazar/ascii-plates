@@ -183,7 +183,7 @@ describe("DocumentPanel", () => {
       const { user } = renderUI(<DocumentPanel />);
 
       expect(
-        await screen.findByRole("option", { name: "Press Refresh to list the installed fonts" }),
+        await screen.findByRole("option", { name: "Permission needed: press Refresh" }),
       ).toBeDisabled();
       expect(queryLocalFonts).not.toHaveBeenCalled();
 
@@ -214,12 +214,12 @@ describe("DocumentPanel", () => {
       renderUI(<DocumentPanel />);
 
       expect(
-        await screen.findByRole("option", { name: "Press Refresh to list the installed fonts" }),
+        await screen.findByRole("option", { name: "Permission needed: press Refresh" }),
       ).toBeDisabled();
       expect(screen.getByRole("option", { name: "Monospace (system)" })).toBeInTheDocument();
     });
 
-    it("says how to undo a block, since Refresh alone would not", async () => {
+    it("says when the browser has been told not to list fonts", async () => {
       installFontQuery(vi.fn().mockResolvedValue([]));
       fontPermission("denied");
 
@@ -227,7 +227,7 @@ describe("DocumentPanel", () => {
 
       expect(
         await screen.findByRole("option", {
-          name: "Allow fonts for this site in the browser, then press Refresh",
+          name: "Font permission denied",
         }),
       ).toBeDisabled();
     });
@@ -235,7 +235,9 @@ describe("DocumentPanel", () => {
     it("says so where the browser cannot list fonts at all", () => {
       renderUI(<DocumentPanel />);
 
-      expect(screen.getByRole("option", { name: "This browser cannot list fonts" })).toBeDisabled();
+      expect(
+        screen.getByRole("option", { name: "This browser does not allow font access" }),
+      ).toBeDisabled();
       expect(screen.queryByRole("button", { name: "Refresh installed fonts" })).toBeNull();
     });
 
