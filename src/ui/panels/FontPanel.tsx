@@ -175,7 +175,7 @@ export function FontPanel(): React.ReactElement {
           <select
             id="font-ambiguous-width"
             className="grow"
-            title="How many cells to give characters of ambiguous width"
+            title="Treat ambiguous Unicode characters as 1 or 2 cells wide"
             value={font.ambiguousWidth}
             onChange={(event) => {
               const width = event.target.value === "2" ? 2 : 1;
