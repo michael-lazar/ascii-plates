@@ -102,7 +102,21 @@ export const HOTKEY_SETS: readonly HotkeySet[] = [
   {
     id: "scene",
     name: "Scene",
-    bindings: ["🌊", "⛰", "🌲", "🏛", "⚓", "🔥", "☁", "☀", "🌙", "⭐", "🕊", "🏺"],
+    // VS16 makes a text-default character an emoji, two columns wide.
+    bindings: [
+      "🌊",
+      "⛰\uFE0F",
+      "🌲",
+      "🏛\uFE0F",
+      "⚓",
+      "🔥",
+      "☁\uFE0F",
+      "☀\uFE0F",
+      "🌙",
+      "⭐",
+      "🕊\uFE0F",
+      "🏺",
+    ],
   },
 ];
 

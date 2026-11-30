@@ -11,6 +11,7 @@ import {
   normalizeBindings,
   setBinding,
 } from "@/core/hotkeys";
+import { graphemeWidth } from "@/core/unicode";
 
 describe("HOTKEY_KEYS", () => {
   it("covers F1 through F12", () => {
@@ -107,6 +108,11 @@ describe("HOTKEY_SETS", () => {
 
   it("binds the box drawing set to box drawing characters", () => {
     expect(HOTKEY_SETS[0]!.bindings[0]).toBe("─");
+  });
+
+  it("binds every key of the scene set to a two-column emoji", () => {
+    const scene = HOTKEY_SETS.find((set) => set.id === "scene")!;
+    for (const binding of scene.bindings) expect(graphemeWidth(binding)).toBe(2);
   });
 });
 
