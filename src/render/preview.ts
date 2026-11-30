@@ -819,8 +819,18 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
   const { metrics, viewport } = context;
   const { plate } = context.paint;
   const view = cropView(metrics, viewport);
-  const frame = cropFrameBox(rect, view);
-  const canvas = cropFrameBox(fullFrame(plate.width, plate.height), view);
+  // Snapped as the scene's own fills are, so the wash meets the paper
+  // edge for edge: unsnapped, it fell short of the canvas's right and
+  // bottom by up to half a dot, and its bands met on a fractional row
+  // where the two soft edges let a light seam through.
+  const geom = cellGeometry(metrics, viewport, context.pixelRatio);
+  const snapped = (r: Rect): CropBox => {
+    const [left, width] = snapX(geom, r.x, r.x + r.width);
+    const [top, height] = snapY(geom, r.y, r.y + r.height);
+    return { left, top, right: left + width, bottom: top + height };
+  };
+  const frame = snapped(rect);
+  const canvas = snapped(fullFrame(plate.width, plate.height));
 
   ctx.save();
   ctx.setLineDash([]);

@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The crop wash lands on whole pixels.** The shade over what a crop
+  cuts away was drawn at fractional positions while the paper and the
+  cells under it are snapped to device pixels, or to the dot grid where
+  the app draws the shades. Where the bands met, at the frame's top and
+  bottom, their two soft edges let a thin light seam through, and at the
+  canvas's right and bottom the wash fell short of the paper and left a
+  light strip. It is now snapped as the scene's own fills are.
 - **The selection and the crop area are sized on their corners.** Box
   and Ellipse drags already had a size tag on the top-left corner of
   their dashed frame. A marquee or a lasso now carries the same tag while

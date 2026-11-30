@@ -132,6 +132,25 @@ describe("CanvasView", () => {
       expect(handles).toHaveLength(8);
     });
 
+    it("washes what the crop cuts away on whole pixels, out to the paper's edge", () => {
+      const { store } = setup();
+      act(() => {
+        store.setTool("crop");
+        store.setCropSize(7, 5);
+      });
+
+      // The plate is 50 by 16 cells of 9.6 by 19.2, so its paper ends at
+      // 480 and, snapped, 307; the frame at 67.2 and 96, snapped to 67.
+      // Unsnapped, the bottom band stopped at 307.2 and the side band
+      // began at 67.2, a fraction off the cells drawn beside it.
+      const fills = canvasContexts
+        .at(-1)!
+        .recordedCalls.filter((c) => c.name === "fillRect")
+        .map((c) => c.args);
+      expect(fills).toContainEqual([0, 96, 480, 211]);
+      expect(fills).toContainEqual([67, 0, 413, 96]);
+    });
+
     it("tags the crop area with its size", () => {
       const { store } = setup();
       act(() => {
