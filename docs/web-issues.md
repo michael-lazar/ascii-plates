@@ -36,7 +36,9 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 - **L2** Paste reads the clipboard API, which can prompt; the `paste`
   event would not.
 - **H2** Safari draws plates in Courier, and Firefox and Safari cannot
-  change the font.
+  change the font. Measuring which installed face `monospace` is would
+  also let Chrome read the system font's characters, where the Font
+  Browser now says it could not.
 - **L1b** Save downloads a new file each time; Chrome could save in place.
 - **H1b** Firefox and Safari cannot tell a missing glyph.
 - **L5** Safari slows Character Lookup's indexing in the background.
