@@ -42,6 +42,17 @@ pending, so nothing here needs reading before picking something up.
   the art. The status bar's size cell, shared by the selection and the
   crop area, is gone; the size is now where the eye already is, and the
   options bar still gives the crop area's in cols and rows.
+- **Safari draws the default in SF Mono.** A plate in the generic
+  `monospace` is drawn in whatever face the browser gives it, and
+  Safari's is Courier, a thin typewriter face, where Chrome and Firefox
+  on a Mac give Menlo. The default is drawn as `ui-monospace, monospace`
+  now: Safari's `ui-monospace` is SF Mono, and Chromium (the desktop app
+  included) and Firefox pass over the keyword to their own `monospace`,
+  measured unchanged. The rest of H2 was settled as by design: plates
+  may look different from one system to another, as emoji already do,
+  and a browser that will not list fonts is not worked around, by
+  measuring a list of likely ones or otherwise; the desktop app is for
+  choosing a font.
 - **The browser's menu bar is the desktop's menu.** It was written by
   hand, apart from the native menu, with no submenus, so it flattened
   Paste Mode, Text Cursor, Zoom Level and the mask commands into long

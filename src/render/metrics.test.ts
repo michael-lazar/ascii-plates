@@ -33,17 +33,25 @@ const VIEWPORT: Viewport = { zoom: 1, offsetX: 0, offsetY: 0 };
 describe("fontString", () => {
   it("builds a canvas font string, with the default behind the family", () => {
     expect(fontString({ ...DEFAULT_FONT, size: 14, family: "Courier" })).toBe(
-      '14px "Courier", monospace',
+      '14px "Courier", ui-monospace, monospace',
     );
   });
 
-  it("leaves the generic default alone", () => {
-    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "monospace" })).toBe("12px monospace");
+  it("draws the generic default in ui-monospace where the browser has one", () => {
+    // Safari's monospace is Courier and its ui-monospace SF Mono; the
+    // others pass over the keyword they do not know.
+    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "monospace" })).toBe(
+      "12px ui-monospace, monospace",
+    );
+  });
+
+  it("leaves any other generic family alone", () => {
+    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "serif" })).toBe("12px serif");
   });
 
   it("treats a comma as part of a name rather than a stack", () => {
     expect(fontString({ ...DEFAULT_FONT, size: 12, family: "Menlo, Consolas" })).toBe(
-      '12px "Menlo, Consolas", monospace',
+      '12px "Menlo, Consolas", ui-monospace, monospace',
     );
   });
 });

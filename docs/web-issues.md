@@ -21,7 +21,10 @@ buttons, L1a no Revert to Saved on the web menu, L4 the 940 by 620
 minimum, L3 the generic face named Monospace wherever a family is shown,
 M3 no font prompt but from the Font Browser or Refresh, H3 the shortcuts
 browsers keep moved to Alt on the web (zoom left to the browser), U1 the
-web menu bar drawn from the native menu's template, with submenus, U2 the page
+web menu bar drawn from the native menu's template, with submenus, H2
+Safari's default drawn in ui-monospace (SF Mono) rather than Courier,
+with the rest of H2 accepted: plates may differ between browsers, and a
+browser that will not list fonts is not worked around, U2 the page
 scrolls below 780 by 620 with the browser's own scrollbars (a
 too-small screen was mocked up at
 https://claude.ai/artifact/9mNTH2rzvWrXN275nHYEpC and passed over:
@@ -32,10 +35,6 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 
 - **L2** Paste reads the clipboard API, which can prompt; the `paste`
   event would not.
-- **H2** Safari draws plates in Courier, and Firefox and Safari cannot
-  change the font. Measuring which installed face `monospace` is would
-  also let Chrome read the system font's characters, where the Font
-  Browser now says it could not.
 - **L1b** Save downloads a new file each time; Chrome could save in place.
 - **H1b** Firefox and Safari cannot tell a missing glyph.
 - **L5** Safari slows Character Lookup's indexing in the background.

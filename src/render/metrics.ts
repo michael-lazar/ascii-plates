@@ -118,6 +118,18 @@ export function isGenericFamily(family: string): boolean {
 }
 
 /**
+ * The default face as it is drawn.
+ *
+ * Safari's `monospace` is Courier, a thin typewriter face, where Chrome
+ * and Firefox on a Mac give Menlo; its `ui-monospace` is SF Mono, which
+ * is much nearer. Chromium -- the desktop app's included -- and Firefox
+ * do not know that keyword: in a list they pass over it to `monospace`,
+ * and on its own they would fall back to a proportional face, so it is
+ * never written alone.
+ */
+const DEFAULT_STACK = `ui-monospace, ${DEFAULT_FAMILY}`;
+
+/**
  * A plate's font as it is drawn: the family, then the default.
  *
  * The default stands behind it so that a plate opened on a machine
@@ -126,8 +138,10 @@ export function isGenericFamily(family: string): boolean {
  * question and uses `cssFamily` alone.
  */
 export function drawingFamily(family: string): string {
+  const name = family.trim().toLowerCase();
+  if (name === "" || name === DEFAULT_FAMILY) return DEFAULT_STACK;
   const css = cssFamily(family);
-  return isGenericFamily(family) || family.trim() === "" ? css : `${css}, ${DEFAULT_FAMILY}`;
+  return isGenericFamily(family) ? css : `${css}, ${DEFAULT_STACK}`;
 }
 
 export function fontString(font: FontSpec): string {
