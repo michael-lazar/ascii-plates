@@ -248,21 +248,6 @@ describe("MenuBar", () => {
     expect(item("Transparent")).toHaveAttribute("aria-checked", "false");
   });
 
-  it("marks the text cursor's style under View and switches it", async () => {
-    const { user, store } = setup();
-
-    await openSub(user, "View", "Text Cursor");
-    expect(item("Blinking Underline")).toHaveAttribute("aria-checked", "true");
-    expect(item("Blinking Block")).toHaveAttribute("aria-checked", "false");
-
-    await user.click(item("Blinking Block"));
-    expect(store.getState().prefs.cursorStyle).toBe("block");
-
-    await openSub(user, "View", "Text Cursor");
-    expect(item("Blinking Block")).toHaveAttribute("aria-checked", "true");
-    expect(item("Underline")).toHaveAttribute("aria-checked", "false");
-  });
-
   it("does not offer Revert to Saved where the browser can only download", async () => {
     const { user, store } = setup();
 
@@ -492,19 +477,6 @@ describe("MenuBar", () => {
     expect(store.getState().prefs.showMask).toBe(true);
   });
 
-  it("ticks Sidebar while the sidebar is expanded, and collapses it", async () => {
-    const { user, store } = setup();
-
-    await user.click(screen.getByRole("button", { name: "View" }));
-    expect(item("Sidebar")).toHaveAttribute("aria-checked", "true");
-
-    await user.click(item("Sidebar"));
-    expect(store.getState().sidebarCollapsed).toBe(true);
-
-    await user.click(screen.getByRole("button", { name: "View" }));
-    expect(item("Sidebar")).toHaveAttribute("aria-checked", "false");
-  });
-
   it("ends Help with About", async () => {
     const { user, actions } = setup();
 
@@ -619,10 +591,10 @@ describe("MenuBar", () => {
       const { user } = setup();
       title("View").focus();
       await user.keyboard("{ArrowDown}");
-      item("Text Cursor").focus();
+      item("Zoom Level").focus();
       await user.keyboard("{ArrowRight}{Escape}");
 
-      expect(item("Text Cursor")).toHaveFocus();
+      expect(item("Zoom Level")).toHaveFocus();
       expect(title("View")).toHaveAttribute("aria-expanded", "true");
     });
 

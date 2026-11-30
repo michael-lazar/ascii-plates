@@ -6,6 +6,31 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The View menu sorted.** It had grown to sixteen rows in four groups
+  that sorted by nothing: eight switches of three kinds in one run,
+  Sidebar alone, then two settings. Now three groups: zoom, as before;
+  what is drawn on the sheet, in the tool column's order first (Grid,
+  Guides, Reference Image) then Splines and Layer Mask, with Grayscale
+  last as the one that changes how all of it draws; and the two floating
+  windows, Preview and Character Lookup. _Text Cursor_ and _Animate
+  Blinking_ went: both are on the General tab of Settings, and a
+  preference reached from two places is one more place to keep in step.
+  _Sidebar_ went too, and its Cmd+. with it: the switch ends the options
+  bar, always on screen in the same place, and the sidebar is collapsed
+  once a session rather than flipped while drawing, so neither a row
+  nor a key earned its place. The Edit menu's _Emoji & Symbols_ is no
+  longer the template's: AppKit adds the same palette under the same key
+  to any menu named Edit when an app has not, so the row is the system's
+  now. It also adds Writing Tools and AutoFill there, which no setting
+  keeps out, and Start Dictation, which the
+  `NSDisabledDictationMenuItem` user default does; the main process sets
+  it before the menu is first built, since there is nothing here to
+  dictate into. Weighed in _View Menu Review_
+  (https://claude.ai/artifact/Exjx9D3zWsABWvExL7aiQH) against moving
+  the windows to a Window menu, which is the more Mac-native shape but
+  needs one built by hand on both builds and a rule for which windows
+  live there, and against a Photoshop-style Show submenu, which would
+  shorten the menu by hiding its most used rows.
 - **No rule before the sidebar's switch.** It was an ordinary zone rule,
   since the sidebar's seam moves with its width and a rule cannot stay
   on it, and so it stood just off the seam where the one on the left

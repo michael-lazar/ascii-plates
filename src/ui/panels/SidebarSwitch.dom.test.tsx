@@ -20,7 +20,7 @@ describe("SidebarSwitch", () => {
     renderUI(<ToolOptions />);
 
     expect(sidebarSwitch()).toHaveAttribute("aria-pressed", "true");
-    expect(sidebarSwitch().title).toMatch(/^Collapse the sidebar \(.+\+\.\)$/);
+    expect(sidebarSwitch().title).toBe("Collapse the sidebar");
   });
 
   it("collapses the sidebar and expands it again, under the one name", async () => {

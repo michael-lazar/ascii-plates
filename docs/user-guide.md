@@ -51,8 +51,7 @@ like any other.
 The painting tools outline the cell under the pointer and show the character
 they would leave there.
 
-The Text tool's cursor is chosen under _View > Text Cursor_, or on the
-General tab of Settings: a blinking
+The Text tool's cursor is chosen on the General tab of Settings: a blinking
 underline along the bottom of the cell (the default), the same underline
 held steady, the whole cell blinking with its character shown in
 reverse, or a steady dotted outline round the cell, like the one the
@@ -75,8 +74,9 @@ While typing would go somewhere else -- a field, a dialog, another
 window -- it is a still, dotted outline of its cell instead, whichever
 style is chosen, as a terminal's cursor is hollow when its window is not
 the one in front.
-_View > Animate Blinking_ stops both on screen, and so does the system's
-reduce-motion setting; blinking cells then hold lit.
+_Animate blinking_ on the General tab of Settings stops both on screen,
+and so does the system's reduce-motion setting; blinking cells then hold
+lit.
 
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
@@ -571,8 +571,8 @@ each new window, starts with every panel docked.
 
 **The sidebar collapses** to its slots, the panels' names turned on
 their side. The switch at the right end of the options bar, a button
-wearing a small drawing of the sidebar, does it, as do View > _Sidebar_
-and `Ctrl`/`Cmd+.`; the switch is down while the sidebar is expanded. The canvas gets the room; the drawing
+wearing a small drawing of the sidebar, does it; the switch is down while
+the sidebar is expanded. The canvas gets the room; the drawing
 stays where it was. Click a slot and that panel floats beside the
 sidebar, level with the slot, or drag the slot to carry the panel out
 under the pointer. The slot stays sunken while the panel is out. Press
@@ -742,8 +742,8 @@ line under the character grid names none.
 the foot of Edit and About at the foot of Help. A few shortcuts a
 browser keeps for itself take `Alt` there (see Drawing above), and the
 zoom keys zoom the page; the canvas zooms with the wheel or a pinch.
-Edit ▸ Emoji & Symbols is not in the menu, though the system's own
-shortcut for the palette may still work.
+Edit ▸ Emoji & Symbols is not in the menu, since it is macOS that puts
+it there, though the system's own shortcut for the palette may still work.
 
 **The window.** Below 780 by 620 the page scrolls, where the desktop
 window stops getting smaller.
@@ -765,9 +765,12 @@ Open Recent. Closing with unsaved work asks first, and so does quitting,
 once for each window that has some. Window geometry is remembered, and
 the documents open when you quit are opened again at the next launch,
 unless _Reopen documents from last session_ is turned off in Settings.
-Edit ▸ Emoji & Symbols opens the system character palette, which is how
-most emoji get picked. In the Text tool what you pick is typed; under any
-other tool it loads the brush.
+Edit ▸ Emoji & Symbols, which macOS adds to the menu, opens the system
+character palette, which is how most emoji get picked. In the Text tool
+what you pick is typed; under any other tool it loads the brush. macOS
+also adds Writing Tools and AutoFill to the Edit menu, and nothing an app
+can do keeps them out; they act on text fields and do nothing on the
+canvas. Start Dictation, which it would add too, is turned off.
 
 Each document opens in its own window. File ▸ New opens a new window,
 and File ▸ Close Window (`Cmd+W`) closes one.

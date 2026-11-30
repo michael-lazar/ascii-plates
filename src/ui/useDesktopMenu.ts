@@ -72,7 +72,7 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  * same switches.
  */
 export function menuStateOf(store: EditorStore): MenuState {
-  const { prefs, plate, filePath, dirty, sidebarCollapsed, selection } = store.getState();
+  const { prefs, plate, filePath, dirty, selection } = store.getState();
   const activeIndex = plate.layers.findIndex((layer) => layer.id === plate.activeLayerId);
   const active = plate.layers[activeIndex];
   // Labelled as the Colors panel's list labels them: the one in use marked
@@ -94,7 +94,6 @@ export function menuStateOf(store: EditorStore): MenuState {
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
-    showSidebar: !sidebarCollapsed,
     backgroundVisible: plate.backgroundVisible,
     layerVisible: active?.visible ?? true,
     layerHasMask: Boolean(active?.mask),
@@ -102,8 +101,6 @@ export function menuStateOf(store: EditorStore): MenuState {
     frameEnabled: plate.frame.enabled,
     frameMasked: plate.frame.masked,
     pasteMode: prefs.pasteMode,
-    cursorStyle: prefs.cursorStyle,
-    animateBlink: prefs.animateBlink,
     blinks: store.compositedBlinks(),
     // A path on the desktop, or the file a browser opened or saved.
     canRevert: (filePath !== null || hasSavedFile()) && dirty,
@@ -464,12 +461,6 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),
     toggleLookup: () => store.toggleLookup(),
-    toggleSidebar: () => store.toggleSidebar(),
-    cursorUnderline: () => store.setCursorStyle("underline"),
-    cursorBlinkingUnderline: () => store.setCursorStyle("blinking-underline"),
-    cursorBlock: () => store.setCursorStyle("block"),
-    cursorOutline: () => store.setCursorStyle("outline"),
-    toggleBlinkAnimation: () => store.toggleBlinkAnimation(),
 
     settings: actions.showSettings,
 

@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Organize the View menu, it's getting crowded/cluttered.
+- clicking a hotkey button should switch to the brush tool.
 - Revisit hotkey bar UI again. Reviewed in https://claude.ai/artifact/BgEaMbjcJAhY46HzmH85iE (_Hotkey Bar, Third Pass_): a Theme-row bar (caption, list, Edit…, then the keys), 19px glyphs, a right-click menu on the keys, a Keymap Editor window in place of the five dialogs, and the word Keymap. Still to be chosen there before building: the word, the key face, whether New… copies the current keymap, and a status bar hover hint.
 
 ## Parked Issues

@@ -46,8 +46,6 @@ export interface MenuState {
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
-  /** The sidebar at its full width, rather than collapsed to its slots. */
-  showSidebar: boolean;
   backgroundVisible: boolean;
   /** The active layer's eye, and its mask's switch when it has a mask. */
   layerVisible: boolean;
@@ -56,8 +54,6 @@ export interface MenuState {
   frameEnabled: boolean;
   frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
-  cursorStyle: "underline" | "blinking-underline" | "block" | "outline";
-  animateBlink: boolean;
   /** Something visible blinks, so a PNG export will be animated. */
   blinks: boolean;
   /** A file on disk, with changes since it was saved. */
@@ -113,7 +109,6 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showReference: true,
   showPreview: false,
   showLookup: false,
-  showSidebar: false,
   backgroundVisible: true,
   layerVisible: true,
   layerHasMask: false,
@@ -121,8 +116,6 @@ export const DEFAULT_MENU_STATE: MenuState = {
   frameEnabled: true,
   frameMasked: false,
   pasteMode: "transparent",
-  cursorStyle: "blinking-underline",
-  animateBlink: true,
   blinks: false,
   canRevert: false,
   hasReference: false,
@@ -311,11 +304,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Invert Selection", accelerator: "CmdOrCtrl+Shift+I", command: "invertSelection" },
       // Settings, at the foot of Edit where Windows and Linux apps keep it.
       // A Mac has it in the application menu instead.
+      //
+      // On a Mac, AppKit ends any menu named Edit with rows of its own:
+      // Writing Tools and AutoFill, which nothing an app does keeps out,
+      // and Start Dictation and Emoji & Symbols, which a user default each
+      // can keep out. The template adds no Emoji & Symbols of its own,
+      // since the system's is the same palette under the same key, and
+      // main.ts sets the default against Dictation, which has nothing
+      // here to dictate into.
       ...(isMac ? [] : [separator, SETTINGS]),
-      // The system character palette, which is how most emoji get picked.
-      ...(isMac
-        ? [separator, { label: "Emoji & Symbols", accelerator: "Ctrl+Cmd+Space", role: "emoji" }]
-        : []),
     ],
   };
 
@@ -431,37 +428,25 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         submenu: ZOOM_LEVELS.map((level) => ({ label: `${level}%`, command: `zoom${level}` })),
       },
       separator,
-      // The tool column's four switches, then Splines, which the Spline
-      // tool shows in any case. The preview cannot have F7, as other
-      // editors give it: the function keys are the character hotkeys.
+      // What is drawn on the sheet: the tool column's three overlay
+      // switches in its order, then Splines, which the Spline tool shows
+      // in any case, and the mask wash, then Grayscale last as the one
+      // that changes how all of it draws rather than adding to it.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Reference Image", state.showReference, "toggleReference"),
-      checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
-      checkbox("Character Lookup", state.showLookup, "toggleLookup"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
       checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
       checkbox("Grayscale", state.grayscale, "toggleGrayscale"),
       separator,
-      // The options bar's own switch, which is at the far end of it.
-      checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
-      separator,
-      // How the Text tool's cursor looks. Under View because it changes
-      // only what is seen, never the plate.
-      {
-        label: "Text Cursor",
-        submenu: [
-          radio("Underline", state.cursorStyle === "underline", "cursorUnderline"),
-          radio(
-            "Blinking Underline",
-            state.cursorStyle === "blinking-underline",
-            "cursorBlinkingUnderline",
-          ),
-          radio("Blinking Block", state.cursorStyle === "block", "cursorBlock"),
-          radio("Dotted Outline", state.cursorStyle === "outline", "cursorOutline"),
-        ],
-      },
-      checkbox("Animate Blinking", state.animateBlink, "toggleBlinkAnimation"),
+      // The two floating windows. The preview cannot have F7, as other
+      // editors give it: the function keys are the character hotkeys.
+      // The sidebar's switch is not here: it ends the options bar, is
+      // always on screen, and carries its key in its tooltip. The Text
+      // tool's cursor and Animate Blinking are not here either: they are
+      // settings, and Settings has them.
+      checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
+      checkbox("Character Lookup", state.showLookup, "toggleLookup"),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

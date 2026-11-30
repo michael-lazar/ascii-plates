@@ -122,12 +122,12 @@ describe("menuTemplate", () => {
     expect(window!.role).toBe("windowMenu");
   });
 
-  it("offers the system character palette on macOS", () => {
+  it("leaves the character palette to macOS, which adds its own to Edit", () => {
     const edit = menuTemplate({ appName: "x", isMac: true, isDev: false }).find(
       (m) => m.label === "Edit",
     );
-    const emoji = edit!.submenu!.find((item) => item.label === "Emoji & Symbols");
-    expect(emoji?.accelerator).toBe("Ctrl+Cmd+Space");
+    expect(edit!.submenu!.some((item) => item.role === "emoji")).toBe(false);
+    expect(edit!.submenu!.at(-1)!.label).toBe("Invert Selection");
   });
 
   it("keeps clipboard roles in Edit so text fields work", () => {
@@ -368,16 +368,24 @@ describe("menu state", () => {
     expect(find(on, "Show Background")).toMatchObject({ type: "checkbox", checked: true });
   });
 
-  it("ticks Sidebar while the sidebar is expanded, on the full stop", () => {
-    const collapsed = menuTemplate(ctx);
-    const expanded = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showSidebar: true } });
-    expect(find(collapsed, "Sidebar")).toMatchObject({
-      type: "checkbox",
-      checked: false,
-      command: "toggleSidebar",
-      accelerator: "CmdOrCtrl+.",
-    });
-    expect(find(expanded, "Sidebar")).toMatchObject({ checked: true });
+  it("sorts View into zoom, what is on the sheet, and the windows", () => {
+    const view = menuTemplate(ctx).find((m) => m.label === "View")!;
+    const groups: string[][] = [[]];
+    for (const item of view.submenu!) {
+      if (item.type === "separator") groups.push([]);
+      else groups.at(-1)!.push(item.label!);
+    }
+    expect(groups).toEqual([
+      ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
+      ["Grid", "Guides", "Reference Image", "Splines", "Layer Mask", "Grayscale"],
+      ["Preview", "Character Lookup"],
+    ]);
+  });
+
+  it("keeps the sidebar and the settings out of View", () => {
+    for (const gone of ["Sidebar", "Text Cursor", "Animate Blinking"]) {
+      expect(find(menuTemplate(ctx), gone)).toBeUndefined();
+    }
   });
 
   it("puts the preview on Cmd+Shift+P, since the function keys type characters", () => {
@@ -404,24 +412,6 @@ describe("menu state", () => {
     });
     expect(find(template, "Over")).toMatchObject({ accelerator: "O", registerAccelerator: false });
     expect(find(template, "Under")).toMatchObject({ accelerator: "U", registerAccelerator: false });
-  });
-
-  it("draws the text cursor as radios under View, the blinking underline chosen first", () => {
-    const template = menuTemplate(ctx);
-    expect(find(template, "Blinking Underline")).toMatchObject({ type: "radio", checked: true });
-    expect(find(template, "Underline")).toMatchObject({ type: "radio", checked: false });
-
-    const block = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, cursorStyle: "block" } });
-    expect(find(block, "Blinking Block")).toMatchObject({ checked: true, command: "cursorBlock" });
-
-    const outline = menuTemplate({
-      ...ctx,
-      state: { ...DEFAULT_MENU_STATE, cursorStyle: "outline" },
-    });
-    expect(find(outline, "Dotted Outline")).toMatchObject({
-      checked: true,
-      command: "cursorOutline",
-    });
   });
 
   it("enables Revert to Saved only when there is something to go back to", () => {

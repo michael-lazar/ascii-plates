@@ -25,6 +25,7 @@ import {
   Menu,
   type MenuItemConstructorOptions,
   shell,
+  systemPreferences,
 } from "electron";
 import {
   CUT_DETAIL,
@@ -1366,6 +1367,14 @@ if (!app.requestSingleInstanceLock()) {
     // focus from whatever the person running it was actually doing.
     if (headless) app.dock?.hide();
     app.setName(APP_NAME_PLAIN);
+
+    // AppKit ends the Edit menu with a Start Dictation of its own, and
+    // there is nothing here to dictate into; this default is its one off
+    // switch. Emoji & Symbols, which AppKit also adds, is kept: it is how
+    // most emoji reach the canvas. Writing Tools and AutoFill have no
+    // switch and stay. Set before the menu is first built, which is when
+    // AppKit looks.
+    if (isMac) systemPreferences.setUserDefault("NSDisabledDictationMenuItem", "boolean", true);
 
     buildMenu(DEFAULT_MENU_STATE);
     buildDockMenu();

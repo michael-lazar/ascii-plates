@@ -19,11 +19,14 @@
  * under the button -- expanded, the panels themselves; collapsed, a column
  * of slots that carry their own names. A screen reader still hears
  * Sidebar; the tooltip says which way a press would take it.
+ *
+ * No key and no menu row: the switch is always on screen in the same
+ * place, and the sidebar is collapsed once a session, not flipped while
+ * drawing. It had Cmd+. and a View > Sidebar row for a while.
  */
 
 import { useEditor, useStore } from "@/ui/hooks";
 import { SIDEBAR_ICON } from "@/ui/icons";
-import { accelChord, accelLabel } from "@/ui/webKeys";
 
 export function SidebarSwitch(): React.ReactElement {
   const { sidebarCollapsed } = useEditor();
@@ -35,8 +38,7 @@ export function SidebarSwitch(): React.ReactElement {
       className="tool-options-toggle sidebar-switch"
       aria-pressed={!sidebarCollapsed}
       aria-label="Sidebar"
-      title={`${sidebarCollapsed ? "Expand" : "Collapse"} the sidebar (${accelLabel(".")})`}
-      data-shortcut={accelChord(".")}
+      title={`${sidebarCollapsed ? "Expand" : "Collapse"} the sidebar`}
       onClick={() => {
         store.toggleSidebar();
       }}
