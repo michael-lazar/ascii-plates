@@ -12,6 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- Canvas views: Grayscale becomes one of three views, Color, Grayscale and Plain, and the status bar is reordered around them. Settled: no Value Bands; a _Canvas View_ submenu in the View menu; Plain draws every cell in the document's default colors with no attributes, as the Plain Text export reads; emoji stay in color in Plain and turn gray in Grayscale; the app always opens in Color, and the `grayscale` preference is dropped rather than replaced. Still to be chosen on the review page: the status bar order, the view control (a popup from a _View:_ cell is suggested), whether groups get a wider gap, hold-to-peek and its target, and the keys for Next View and peek (see https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK).
+
 ## Parked Issues
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
