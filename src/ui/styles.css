@@ -1991,13 +1991,16 @@ legend {
   align-items: center;
   justify-content: center;
   /*
-   * Exactly the character's columns inside a plain dark border, as the
-   * colour chips beside it have. The border parts a glyph that fills its
-   * cell from the bar's grey, and is the same on every side, so a glyph
-   * centred in the field reads as centred whatever colour the field is.
+   * Exactly the character's columns inside a thin sunken bevel, as a
+   * hotkey's cell is, so the two places that show a character agree. The
+   * bevel parts a glyph that fills its cell from the bar's grey. A pixel
+   * of the brush's background either side keeps a glyph that fills its
+   * column, as Menlo's ◉ does, off the edges.
    */
   box-sizing: content-box;
-  border: 1px solid var(--chrome-dark);
+  padding: 0 1px;
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
 }
 
 /*
@@ -2926,9 +2929,9 @@ input.color-number {
 /*
  * The character in a cell of its own: a thin sunken white window one
  * column wide, two for a wide character, so a half block shows which
- * half it fills and an emoji shows it takes two columns. The cell, its
- * gap and the key's name come to 33px, inside the 34 a key has within
- * its bevel.
+ * half it fills and an emoji shows it takes two columns. The status
+ * bar's character sits in the same window. The cell, its gap and the
+ * key's name come to 33px, inside the 34 a key has within its bevel.
  *
  * The bevel's right and bottom edges are as white as the field, so the
  * window shows a pixel more on those sides than the character's box

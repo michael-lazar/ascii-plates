@@ -213,7 +213,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 2px)", ...textAttrVars(brush.attrs) }}
+        style={{ minWidth: "calc(2ch + 4px)", ...textAttrVars(brush.attrs) }}
         onPointerEnter={() => setMagnified(true)}
         onPointerLeave={() => setMagnified(false)}
       >
