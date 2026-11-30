@@ -6,13 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The tool column goes in pairs.** Two buttons wide, it now pairs tools
+  that belong together: Text and Brush, Erase and Fill, Line and Spline,
+  Box and Ellipse, Select and Lasso, Dropper and Reference, Crop and Pan.
+  The first four rows are Ctrl+1 to Ctrl+8, so Spline takes the number
+  Stamp had and the selection tools stay unnumbered, as before.
 - **The Stamp tool is gone.** It put the clipboard down wherever it was
   clicked, but it had no way to pick up a source of its own: the block
   had to be selected and copied under another tool first, which made it
   a slower Paste rather than a stamp. Ctrl+V and a drag covers the same
   ground. Its icon, its ghost under the pointer and its place among the
-  numbered tools went with it; Select takes Ctrl+8, and the paste mode
-  shows on the two selection tools' bar.
+  numbered tools went with it, and the paste mode shows on the two
+  selection tools' bar.
 - **Web parity, worked through.** The `web-parity` branch had fallen
   319 commits behind; its fixes that still fit were carried to main and
   the rest of the first sweep's list taken up there, one item at a time,

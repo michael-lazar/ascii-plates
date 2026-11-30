@@ -59,6 +59,11 @@ export interface ToolDef {
  * so the order decides which ones have a number: the tools a drawing
  * session lives in. The rest are picked from the tool column.
  *
+ * The column is two buttons wide, so the tools go in pairs, and the
+ * pairs are kin: Line beside Spline, the straight path and the curved
+ * one, then Box beside Ellipse under them, and the two selection tools
+ * on a row of their own.
+ *
  * There are no single-letter shortcuts for tools. They used to be the
  * letters other editors teach, but a bare letter pressed while a drawing
  * tool was in hand changed tools when the hand meant to type it, and the
@@ -95,11 +100,19 @@ export const PASTE_HINT =
 export const TOOLS: readonly ToolDef[] = [
   { id: "type", name: "Text", hint: "Click a cell to place the cursor, then type" },
   { id: "brush", name: "Brush", hint: "Drag to paint. Right-drag to erase." },
+  { id: "erase", name: "Erase", hint: "Drag to erase cells" },
+  { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },
   {
     id: "line",
     name: "Line",
 
     hint: "Drag to draw a straight line. Right-drag to erase along it.",
+  },
+  {
+    id: "spline",
+    name: "Spline",
+
+    hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
   { id: "box", name: "Box", hint: "Drag to draw a box. Hold Shift for a square." },
   {
@@ -108,8 +121,6 @@ export const TOOLS: readonly ToolDef[] = [
 
     hint: "Drag from the center to draw an ellipse. Hold Shift for a circle.",
   },
-  { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },
-  { id: "erase", name: "Erase", hint: "Drag to erase cells" },
   {
     id: "select",
     name: "Select",
@@ -122,12 +133,6 @@ export const TOOLS: readonly ToolDef[] = [
     name: "Dropper",
 
     hint: "Click a cell to pick up its character and colors",
-  },
-  {
-    id: "spline",
-    name: "Spline",
-
-    hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
   {
     id: "reference",

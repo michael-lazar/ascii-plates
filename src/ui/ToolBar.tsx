@@ -60,7 +60,7 @@ function attrKeys(def: AttrDef): string {
  * canvas. This column used to carry the shape style and the nib as well,
  * which meant its contents shuffled as you worked: picking the Box pushed
  * the size control down by a group and a separator, and filling the shape
- * took it away altogether. A grid of thirteen buttons cannot do that.
+ * took it away altogether. A grid of fourteen buttons cannot do that.
  */
 export function ToolBar(): React.ReactElement {
   const { tool, prefs, brush } = useEditor();

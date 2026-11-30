@@ -40,7 +40,7 @@ zoom the browser's page, and the canvas zooms with the wheel or a
 pinch. The menus and tooltips show the keys that work where you are.
 
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
-tool column: text, brush, line, box, ellipse, fill, erase and select. The
+tool column: text, brush, erase, fill, line, spline, box and ellipse. The
 rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
