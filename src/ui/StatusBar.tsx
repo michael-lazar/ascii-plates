@@ -134,9 +134,9 @@ export function StatusBar({
         className="status-cell status-cursor mono"
         title="Cursor position"
         // The bottom-right cell of the plate is as long as this ever gets.
-        style={pinned(digits(plate.width - 1) + digits(plate.height - 1) + 1)}
+        style={pinned(digits(plate.width - 1) + digits(plate.height - 1) + 3)}
       >
-        {point.x},{point.y}
+        ({point.x},{point.y})
       </div>
       {/* A button, since the size is the one readout that can be changed from here. */}
       <button
