@@ -237,9 +237,7 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
               <fieldset className="themes-group hotkeys-group">
                 <legend className="themes-name">Hotkey Set: {current.name}</legend>
                 <div className="hotkeys-keys">{HOTKEY_KEYS.map((_, index) => keyRow(index))}</div>
-                <div className="hint">
-                  Type or paste a character into a key.
-                </div>
+                <div className="hint">Type or paste a character into a key.</div>
                 <div className="themes-actions">
                   <button
                     type="button"
