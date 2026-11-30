@@ -51,7 +51,7 @@ describe("menuTemplate", () => {
   it("carries the standard macOS application menu roles", () => {
     const app = menuTemplate({ appName: "x", isMac: true, isDev: false })[0]!;
     const roles = app.submenu!.map((item) => item.role).filter(Boolean);
-    expect(roles).toEqual(["about", "services", "hide", "hideOthers", "unhide", "quit"]);
+    expect(roles).toEqual(["services", "hide", "hideOthers", "unhide", "quit"]);
   });
 
   it("puts Settings in the application menu on a Mac and at the foot of Edit elsewhere", () => {
@@ -405,7 +405,8 @@ describe("menu state", () => {
 
   it("keeps About in the application menu on a Mac, and in Help elsewhere", () => {
     const mac = menuTemplate(ctx);
-    expect(mac[0]!.submenu!.some((item) => item.role === "about")).toBe(true);
+    // The app's own dialog, not the system's panel.
+    expect(mac[0]!.submenu![0]).toMatchObject({ label: "About x", command: "showAbout" });
     const macHelp = mac.find((m) => m.label === "Help")!.submenu!;
     expect(macHelp.map((item) => item.command ?? item.type)).toEqual([
       "reportIssue",

@@ -521,10 +521,10 @@ describe("App", () => {
 
       await user.click(screen.getByRole("button", { name: "Help" }));
       await user.click(screen.getByRole("menuitem", { name: "About Ascii Plates" }));
-      const dialog = screen.getByRole("dialog", {
-        name: "About [><((('>] Ascii Plates",
-      });
+      const dialog = screen.getByRole("dialog", { name: "About Ascii Plates" });
       expect(dialog).toHaveTextContent(`Version ${version}`);
+      // The icon is the fish; the name under it goes without.
+      expect(dialog).not.toHaveTextContent("[><((('>]");
 
       await user.click(screen.getByRole("button", { name: "OK" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

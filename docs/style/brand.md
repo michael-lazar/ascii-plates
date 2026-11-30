@@ -9,8 +9,8 @@ around them follow [copy.md](copy.md).
 
 | Form | Text | For |
 | --- | --- | --- |
-| Name | `[><((('>] Ascii Plates` | Everywhere a name is shown: window and tab titles, About, the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
-| Plain name | `Ascii Plates` | Where the system shows it, and in running text: the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), and the README header when it stands beside the icon |
+| Name | `[><((('>] Ascii Plates` | Everywhere a name is shown without the icon: window and tab titles, the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
+| Plain name | `Ascii Plates` | Where the system shows it, and in running text: the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), and beside the icon: About, and the README header |
 
 **Ascii**, in mixed case. It reads as the program's name rather than a
 claim about the character set, which the tagline would then contradict.
@@ -19,6 +19,10 @@ claim about the character set, which the tagline would then contradict.
 characters, so it prints the same in a proportional font, a terminal, a
 commit message and a plain-text email, with nothing to fall back. The emoji
 fish belongs to the icon, and the two never sit on one line.
+
+**The fish or the icon, never both.** The icon is the fish, so where the
+icon is shown the name goes without its own: About has the icon over the
+plain name, and its title bar says _About Ascii Plates_.
 
 **`productName` is the plain name.** It names the `.app` folder, the Start
 menu entry and the uninstaller, and macOS takes the menu bar's name from
@@ -30,7 +34,7 @@ without leaving settings behind.
 
 > A Unicode art editor for plain text and ANSI.
 
-Under the name in About, the README and the GitHub description, and as the
+Under the name and version in About, the README and the GitHub description, and as the
 package description. Unicode art is the craft's name throughout the copy,
 since the program draws emoji and CJK as well as ASCII.
 
@@ -60,3 +64,9 @@ version and the platform already filled in, and _Release Notes_, which
 opens the releases page on GitHub. What changed is also kept in
 [CHANGELOG.md](../../CHANGELOG.md). About links the repository and
 the license (Human Software License 1.0.0).
+
+About is the app's own dialog on every platform. On a Mac it is the first
+item in the application menu, as the system's About would be, but it opens
+the same dialog as Help ▸ About elsewhere: the system's panel set the few
+strings it was given in three sizes and two typefaces, and could not make
+the repository a link.

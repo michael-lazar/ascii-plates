@@ -432,8 +432,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         // For when something worked out from the machine has gone stale:
         // everything in src/ui/caches.ts, worked out again when next wanted.
         { label: "Clear Cached Data", command: "clearCachedData" },
-        // On a Mac, About lives in the application menu, as the system's
-        // own panel. Everywhere else it is here.
+        // On a Mac, About lives in the application menu. Everywhere else
+        // it is here.
         ...(isMac ? [] : [separator, { label: `About ${ctx.appName}`, command: "showAbout" }]),
       ],
     },
@@ -443,7 +443,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     template.unshift({
       label: ctx.appName,
       submenu: [
-        { role: "about" },
+        // The app's own About rather than the system's panel, which set
+        // the strings it was given in three sizes and two typefaces.
+        { label: `About ${ctx.appName}`, command: "showAbout" },
         separator,
         SETTINGS,
         separator,

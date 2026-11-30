@@ -1,17 +1,19 @@
 /**
- * About, from the Help menu.
+ * About: from the Help menu, and on a Mac from the application menu.
  *
- * The name, the version and one line on what the program is, under the
- * icon, then where it lives and its license. The browser build and the
- * desktop build on Windows and Linux show this; on macOS the application
- * menu has the system's own About panel, which is where a Mac user looks
- * for it, and says the same things.
+ * The name and the version under the icon, the program's one line, then
+ * where it lives, its license and its copyright, each on a line of its
+ * own. The name goes without its fish, since the icon above it is the
+ * fish already (see docs/style/brand.md).
+ *
+ * The Mac gets this too rather than the system's own About panel, which
+ * set the few strings it is given in three sizes and two typefaces.
  */
 
 import icon2x from "@/ui/assets/app-icon-large@2x.png";
 import icon from "@/ui/assets/app-icon-large.png";
 import {
-  APP_NAME,
+  APP_NAME_PLAIN,
   APP_TAGLINE,
   APP_VERSION,
   COPYRIGHT,
@@ -24,24 +26,27 @@ import { Modal } from "@/ui/Modal";
 
 export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   return (
-    <Modal title={`About ${APP_NAME}`} bodyClassName="about" onClose={onClose}>
+    <Modal title={`About ${APP_NAME_PLAIN}`} bodyClassName="about" onClose={onClose}>
       <img className="about-icon" src={icon} srcSet={`${icon} 1x, ${icon2x} 2x`} alt="" />
-      <div className="about-name">{APP_NAME}</div>
-      <div className="about-version">Version {APP_VERSION}</div>
-      <p className="muted about-tagline">{APP_TAGLINE}</p>
-      <a className="about-link" href={REPO_URL} target="_blank" rel="noreferrer">
-        {REPO_LABEL}
-      </a>
-      <div className="muted about-license">
-        {COPYRIGHT} ·{" "}
+      <div className="about-group">
+        <div className="about-name">{APP_NAME_PLAIN}</div>
+        <div className="muted">Version {APP_VERSION}</div>
+      </div>
+      <div className="about-group">{APP_TAGLINE}</div>
+      <div className="about-group">
+        <a href={REPO_URL} target="_blank" rel="noreferrer">
+          {REPO_LABEL}
+        </a>
+      </div>
+      <div className="about-group">
         <a href={LICENSE_URL} target="_blank" rel="noreferrer">
           {LICENSE_NAME}
         </a>
+        <div className="muted">{COPYRIGHT}</div>
       </div>
-      <div className="row modal-actions">
+      <div className="row modal-actions modal-actions-end">
         <button
           type="button"
-          className="grow"
           // biome-ignore lint/a11y/noAutofocus: the one thing to do in it is close it
           autoFocus
           onClick={onClose}

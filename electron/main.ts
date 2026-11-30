@@ -55,13 +55,8 @@ import { loadWindowState, trackWindowState } from "./windowState";
 const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
-/**
- * The plain name, which macOS shows in the menu bar and the Dock, and
- * the name with its fish, which About shows. The same as src/ui/brand.ts.
- */
+/** The plain name, which macOS shows in the menu bar and the Dock. The same as src/ui/brand.ts. */
 const APP_NAME_PLAIN = "Ascii Plates";
-const APP_NAME = "[><((('>] Ascii Plates";
-const APP_TAGLINE = "A Unicode art editor for plain text and ANSI.";
 
 /**
  * Run without putting a window on screen.
@@ -1371,14 +1366,6 @@ if (!app.requestSingleInstanceLock()) {
     // focus from whatever the person running it was actually doing.
     if (headless) app.dock?.hide();
     app.setName(APP_NAME_PLAIN);
-    app.setAboutPanelOptions({
-      applicationName: APP_NAME,
-      applicationVersion: app.getVersion(),
-      copyright: APP_TAGLINE,
-      credits:
-        "github.com/michael-lazar/ascii-plates\n© 2026 Michael Lazar · Human Software License 1.0.0",
-      website: "https://github.com/michael-lazar/ascii-plates",
-    });
 
     buildMenu(DEFAULT_MENU_STATE);
     buildDockMenu();

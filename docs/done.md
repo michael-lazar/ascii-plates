@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **About, tidied, and the same on the Mac.** The name under the icon
+  goes without its fish, since the icon is the fish, and the brand guide
+  now says to use one or the other. Each thing is on a line of its own, in
+  groups a blank line apart: the name and version, the tagline, the
+  repository, then the license over the copyright, where the copyright
+  and the license had shared a line with a dot between. On a Mac the
+  application menu's About now opens this dialog rather than the system's
+  panel, which set its strings in three sizes and two typefaces, put the
+  tagline in small grey under the copyright, and could not link the
+  repository.
 - **The Themes window is the Theme Editor.** In the Colors menu
   _Themes…_ sat under _Theme_, two labels a letter apart doing different
   things: one picks a theme, the other opens a window. The window and its
