@@ -490,7 +490,7 @@ starts in whatever font the system draws `monospace` in, under that font's
 real name. A document whose font this machine does not have says so in the
 list, and is drawn in the default until another is chosen.
 
-**The Font Browser** is for choosing a font by looking. _Browse…_
+**The Font Browser** is for choosing a font by looking. _Browse fonts…_
 under the family list opens it, as does _Font Browser…_ in the Document menu.
 It lists the system's monospaced face, named _(system)_ as in the
 family list, then the

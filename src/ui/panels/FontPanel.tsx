@@ -99,7 +99,7 @@ export function FontPanel(): React.ReactElement {
       {/*
        * The Font Browser, on a row of its own under the list as Reset is
        * under the box, so the list keeps the row for a long name.
-       * A word, since the three dots open a menu on the hotkey bar and
+       * Words, since the three dots open a menu on the hotkey bar and
        * a window here, and one mark should not do both.
        */}
       <div className="row">
@@ -111,7 +111,7 @@ export function FontPanel(): React.ReactElement {
             store.showFonts();
           }}
         >
-          Browse…
+          Browse fonts…
         </button>
       </div>
 

@@ -35,7 +35,7 @@ async function sampleColours(): Promise<number> {
 test("lists the installed fonts, draws the selected one, and applies it to the document", async () => {
   const { window } = instance;
 
-  await window.getByRole("button", { name: "Browse…" }).click();
+  await window.getByRole("button", { name: "Browse fonts…" }).click();
   const fonts = window.getByRole("dialog", { name: "Font Browser" });
   await expect(fonts).toBeVisible();
 
