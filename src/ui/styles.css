@@ -1942,14 +1942,12 @@ legend {
 }
 
 /*
- * The field is the cell: the status cell around it has no bevel and no
- * padding of its own, so the character sits in one sunken window on the
- * chrome, as a hotkey does. The cell always has room for a two-column
- * field, so it does not shift as the character's width does.
+ * The field is all the cell holds, so it needs little padding. The cell
+ * always has room for a two-column field, so it does not shift as the
+ * character's width does.
  */
 .status-cell.status-char-cell {
-  padding: 0;
-  border-color: transparent;
+  padding: 0 2px;
 }
 
 /*

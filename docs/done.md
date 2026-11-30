@@ -21,10 +21,9 @@ pending, so nothing here needs reading before picking something up.
   block shows which half it fills and an emoji shows it takes two; the
   glyph stayed at 15px, since 19px in a cell ran two pixels into the key's
   bevel. The status bar's character field takes the same bevel and is
-  exactly the character's columns, the status cell around it giving up
-  its own bevel and padding so the character sits in one window on the
-  chrome as a key does, with the cell always keeping room for two
-  columns so it does not shift. Where the document has the app fill the
+  exactly the character's columns, with no margin of its own either
+  side, inside its status cell, which always keeps room for two columns
+  so it does not shift. Where the document has the app fill the
   cell for block elements and shades, the key, the editor's field and
   the status bar draw the block as the canvas does (`CellGlyph`, the
   renderer's rectangles and shade dots as an SVG filling the cell), so a
