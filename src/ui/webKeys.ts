@@ -17,6 +17,11 @@
  *
  * A moved key the browser does pass on still works as on the desktop, so
  * Cmd+O in Chrome opens the app's Open rather than Chrome's.
+ *
+ * Every accelerator the chrome shows -- a menu item, a tooltip, the
+ * chord a button sinks on -- is written through `accelLabel` and
+ * `accelChord`, moved or not, so moving one more is a line here. The
+ * desktop's native menu has its own list, in electron/menu.ts.
  */
 
 import { ACCEL } from "@/ui/dom";

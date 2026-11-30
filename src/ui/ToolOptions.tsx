@@ -69,12 +69,12 @@ import {
   usesNib,
   writableChannels,
 } from "@/state/types";
-import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON, TOOL_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
+import { accelChord, accelLabel } from "@/ui/webKeys";
 
 /**
  * The two shape styles.
@@ -165,7 +165,7 @@ interface ToolCommand {
   /** The one Enter does, which wears the default-button outline. */
   primary?: boolean;
   /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
-  shortcut?: string;
+  shortcut?: string | undefined;
 }
 
 /** What a command is allowed to ask about in deciding whether it applies. */
@@ -203,16 +203,16 @@ const SELECTION_COMMANDS: CommandGroup = {
   commands: [
     {
       name: "Select all",
-      hint: `Select the whole canvas (${ACCEL}+A)`,
-      shortcut: "Accel+A",
+      hint: `Select the whole canvas (${accelLabel("A")})`,
+      shortcut: accelChord("A"),
       run: (store) => {
         store.selectAll();
       },
     },
     {
       name: "Deselect",
-      hint: `Deselect (${ACCEL}+D)`,
-      shortcut: "Accel+D",
+      hint: `Deselect (${accelLabel("D")})`,
+      shortcut: accelChord("D"),
       enabled: (state) => state.selection !== null,
       run: (store) => {
         store.clearSelection();
@@ -220,8 +220,8 @@ const SELECTION_COMMANDS: CommandGroup = {
     },
     {
       name: "Invert",
-      hint: `Select every cell outside the selection (${ACCEL}+Shift+I)`,
-      shortcut: "Accel+Shift+I",
+      hint: `Select every cell outside the selection (${accelLabel("Shift+I")})`,
+      shortcut: accelChord("Shift+I"),
       run: (store) => {
         store.invertSelection();
       },

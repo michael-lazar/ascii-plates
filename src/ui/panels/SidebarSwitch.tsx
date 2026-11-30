@@ -15,9 +15,9 @@
  * bar.
  */
 
-import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { SIDEBAR_ICON } from "@/ui/icons";
+import { accelChord, accelLabel } from "@/ui/webKeys";
 
 export function SidebarSwitch(): React.ReactElement {
   const { sidebarCollapsed } = useEditor();
@@ -28,8 +28,8 @@ export function SidebarSwitch(): React.ReactElement {
       type="button"
       className="tool-options-toggle"
       aria-pressed={!sidebarCollapsed}
-      title={`${sidebarCollapsed ? "Expand" : "Collapse"} the sidebar (${ACCEL}+.)`}
-      data-shortcut="Accel+."
+      title={`${sidebarCollapsed ? "Expand" : "Collapse"} the sidebar (${accelLabel(".")})`}
+      data-shortcut={accelChord(".")}
       onClick={() => {
         store.toggleSidebar();
       }}

@@ -27,13 +27,14 @@ import {
 import { measureCell } from "@/render/metrics";
 import { renderThumbnail } from "@/render/thumbnail";
 import { ColorDialog } from "@/ui/ColorDialog";
-import { ACCEL, isTextEntry } from "@/ui/dom";
+import { isTextEntry } from "@/ui/dom";
 import { exportTheme } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 import { importThemeText, MAX_THEME_FILE, type ThemeSource } from "@/ui/themeImport";
+import { accelLabel } from "@/ui/webKeys";
 
 /** A palette slot, or one of the two default colours. */
 type Well = number | "fg" | "bg";
@@ -539,7 +540,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                 Import…
               </button>
               <div className="hint themes-import-hint">
-                Or paste ({ACCEL}+V) or drop a file here
+                Or paste ({accelLabel("V")}) or drop a file here
               </div>
               <input
                 ref={fileInput}

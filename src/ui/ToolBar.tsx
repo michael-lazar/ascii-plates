@@ -1,5 +1,4 @@
 import { ATTRS, type AttrDef, NUMBERED_TOOLS, TOOLS, type ToolDef } from "@/state/types";
-import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -46,7 +45,7 @@ function accelHint(def: ToolDef, index: number): string {
 
 /** The tooltip for an attribute switch, with its accelerator. */
 function attrHint(def: AttrDef): string {
-  return `${def.name} (${ACCEL}+${attrKeys(def)}) — Turn ${def.name.toLowerCase()} on or off`;
+  return `${def.name} (${accelLabel(attrKeys(def))}) — Turn ${def.name.toLowerCase()} on or off`;
 }
 
 /** An attribute switch's keys after Accel. */
@@ -115,7 +114,7 @@ export function ToolBar(): React.ReactElement {
             aria-pressed={(brush.attrs & def.bit) !== 0}
             aria-label={def.name}
             title={attrHint(def)}
-            data-shortcut={`Accel+${attrKeys(def)}`}
+            data-shortcut={accelChord(attrKeys(def))}
             onClick={() => {
               store.toggleAttr(def);
             }}

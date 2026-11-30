@@ -3,7 +3,7 @@ import { PNG_SCALES } from "@/render/png";
 import { PASTE_MODE_KEYS } from "@/state/types";
 import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
-import { ACCEL, DELETE_KEY, focusCanvas } from "@/ui/dom";
+import { DELETE_KEY, focusCanvas } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { accelLabel } from "@/ui/webKeys";
 import { ZOOM_LEVELS } from "../../electron/menu";
@@ -232,11 +232,11 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
-        { label: "Save", shortcut: `${ACCEL}+S`, run: actions.save },
+        { label: "Save", shortcut: accelLabel("S"), run: actions.save },
         // No Revert to Saved: this bar is the browser's, and a document
         // there is never a file on disk to go back to. The native menu
         // has it.
-        { label: "Save As…", shortcut: `${ACCEL}+Shift+S`, run: actions.saveAs },
+        { label: "Save As…", shortcut: accelLabel("Shift+S"), run: actions.saveAs },
         { separator: true, label: "" },
         {
           label: "Export Text…",
@@ -260,7 +260,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         ...PNG_SCALES.map((scale) => ({
           label: `Export ${png} ${scale}×…`,
-          shortcut: scale === 2 ? `${ACCEL}+Shift+E` : undefined,
+          shortcut: scale === 2 ? accelLabel("Shift+E") : undefined,
           run: () => {
             actions.exportPng(scale);
           },
@@ -274,7 +274,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           // Named for the step, as a Mac menu does: the step to be taken
           // back may be nowhere on screen.
           label: store.undoLabel ? `Undo ${store.undoLabel}` : "Undo",
-          shortcut: `${ACCEL}+Z`,
+          shortcut: accelLabel("Z"),
           disabled: !store.canUndo,
           run: () => {
             store.undo();
@@ -282,16 +282,16 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: store.redoLabel ? `Redo ${store.redoLabel}` : "Redo",
-          shortcut: `${ACCEL}+Shift+Z`,
+          shortcut: accelLabel("Shift+Z"),
           disabled: !store.canRedo,
           run: () => {
             store.redo();
           },
         },
         { separator: true, label: "" },
-        { label: "Cut", shortcut: `${ACCEL}+X`, run: actions.cut },
-        { label: "Copy", shortcut: `${ACCEL}+C`, run: actions.copy },
-        { label: "Paste", shortcut: `${ACCEL}+V`, run: actions.paste },
+        { label: "Cut", shortcut: accelLabel("X"), run: actions.cut },
+        { label: "Copy", shortcut: accelLabel("C"), run: actions.copy },
+        { label: "Paste", shortcut: accelLabel("V"), run: actions.paste },
         ...PASTE_MODES.map((mode) => ({
           label: mode.label,
           shortcut: PASTE_MODE_KEYS[mode.id],
@@ -310,14 +310,14 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { separator: true, label: "" },
         {
           label: "Select All",
-          shortcut: `${ACCEL}+A`,
+          shortcut: accelLabel("A"),
           run: () => {
             store.selectAll();
           },
         },
         {
           label: "Deselect",
-          shortcut: `${ACCEL}+D`,
+          shortcut: accelLabel("D"),
           disabled: state.selection === null,
           run: () => {
             store.clearSelection();
@@ -325,7 +325,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Invert Selection",
-          shortcut: `${ACCEL}+Shift+I`,
+          shortcut: accelLabel("Shift+I"),
           run: () => {
             store.invertSelection();
           },
@@ -385,7 +385,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Duplicate Layer",
-          shortcut: `${ACCEL}+J`,
+          shortcut: accelLabel("J"),
           run: () => {
             store.duplicateLayer(plate.activeLayerId);
           },
@@ -401,7 +401,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { separator: true, label: "" },
         {
           label: "Move Layer Up",
-          shortcut: `${ACCEL}+]`,
+          shortcut: accelLabel("]"),
           disabled: activeIndex >= plate.layers.length - 1,
           run: () => {
             store.moveLayer(plate.activeLayerId, activeIndex + 1);
@@ -409,7 +409,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Move Layer Down",
-          shortcut: `${ACCEL}+[`,
+          shortcut: accelLabel("["),
           disabled: activeIndex <= 0,
           run: () => {
             store.moveLayer(plate.activeLayerId, activeIndex - 1);
@@ -541,7 +541,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         // tool shows in any case.
         {
           label: "Grid",
-          shortcut: `${ACCEL}+'`,
+          shortcut: accelLabel("'"),
           checked: state.prefs.showGrid,
           run: () => {
             store.toggleGrid();
@@ -549,7 +549,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Guides",
-          shortcut: `${ACCEL}+;`,
+          shortcut: accelLabel(";"),
           checked: state.prefs.showGuides,
           run: () => {
             store.toggleGuides();
@@ -586,7 +586,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Layer Mask",
-          shortcut: `${ACCEL}+\\`,
+          shortcut: accelLabel("\\"),
           checked: state.prefs.showMask,
           run: () => {
             store.toggleMask();
@@ -602,7 +602,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         { separator: true, label: "" },
         {
           label: "Sidebar",
-          shortcut: `${ACCEL}+.`,
+          shortcut: accelLabel("."),
           checked: !state.sidebarCollapsed,
           run: () => {
             store.toggleSidebar();
