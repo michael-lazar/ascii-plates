@@ -534,7 +534,7 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showPreview).toBe(false);
     });
 
-    it("steps through the canvas views on Shift+G, round to Color", () => {
+    it("steps through the canvas views on Shift+G, round to Standard", () => {
       const { store } = setup();
 
       expect(press("G", { ctrlKey: true, shiftKey: true })).toBe(false);
@@ -542,7 +542,7 @@ describe("useKeyboard", () => {
       press("G", { ctrlKey: true, shiftKey: true });
       expect(store.getState().prefs.canvasView).toBe("plaintext");
       press("G", { ctrlKey: true, shiftKey: true });
-      expect(store.getState().prefs.canvasView).toBe("color");
+      expect(store.getState().prefs.canvasView).toBe("standard");
     });
 
     it("leaves Cmd+P without Shift alone", () => {

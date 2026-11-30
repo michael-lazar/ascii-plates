@@ -36,10 +36,10 @@ describe("StatusBar", () => {
     expect(status).toHaveTextContent("Cleared cached data");
   });
 
-  it("shows the canvas view, latched outside Color, and picks one from its list", async () => {
+  it("shows the canvas view, latched outside Standard, and picks one from its list", async () => {
     const { store, user } = renderUI(<StatusBar />);
     const button = () => screen.getByRole("button", { name: /^Canvas view/ });
-    expect(button()).toHaveAccessibleName("Canvas view: Color");
+    expect(button()).toHaveAccessibleName("Canvas view: Standard");
     expect(button()).not.toHaveClass("status-latched");
     expect(button()).toHaveAttribute("aria-expanded", "false");
 
@@ -51,7 +51,7 @@ describe("StatusBar", () => {
         .getAllByRole("menuitemradio")
         .map((item) => [item.textContent, item.getAttribute("aria-checked")]),
     ).toEqual([
-      ["Color", "true"],
+      ["Standard", "true"],
       ["Grayscale", "false"],
       ["Plaintext", "false"],
     ]);

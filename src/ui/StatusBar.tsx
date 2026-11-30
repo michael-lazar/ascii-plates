@@ -165,7 +165,7 @@ export function StatusBar({
       {/*
        * How the canvas is shown, beside the zoom: the two are how the
        * canvas is looked at, not what is on it. A dropdown, as a choice of
-       * three; a readout in Color, and latched down in the other two, so a
+       * three; a readout in Standard, and latched down in the other two, so a
        * gray or uncolored canvas is explained at a glance.
        */}
       <CanvasViewControl />
@@ -329,7 +329,7 @@ function CanvasViewControl(): React.ReactElement {
       <button
         ref={buttonRef}
         type="button"
-        className={`status-cell status-button status-dropdown canvas-view-button${view === "color" ? "" : " status-latched"}`}
+        className={`status-cell status-button status-dropdown canvas-view-button${view === "standard" ? "" : " status-latched"}`}
         title={`Choose how the canvas is shown. Press ${accelLabel("Shift+G")} for the next view.`}
         aria-label={`Canvas view: ${label}`}
         aria-haspopup="menu"

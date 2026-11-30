@@ -43,7 +43,7 @@ describe("what a launch starts over", () => {
     expect(loaded.showSplines).toBe(true);
     expect(loaded.showReference).toBe(true);
     expect(loaded.pasteMode).toBe("transparent");
-    expect(loaded.canvasView).toBe("color");
+    expect(loaded.canvasView).toBe("standard");
     expect(loaded.previewFlipH).toBe(false);
     expect(loaded.previewFlipV).toBe(false);
   });

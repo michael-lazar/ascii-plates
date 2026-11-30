@@ -106,7 +106,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showGuides: false,
   showSplines: true,
   showMask: false,
-  canvasView: "color",
+  canvasView: "standard",
   showReference: true,
   showPreview: false,
   showLookup: false,
@@ -173,7 +173,7 @@ export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
  * as CANVAS_VIEWS in src/state/types.ts, which this file cannot import.
  */
 export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
-  { view: "color", label: "Color" },
+  { view: "standard", label: "Standard" },
   { view: "grayscale", label: "Grayscale" },
   { view: "plaintext", label: "Plaintext" },
 ];

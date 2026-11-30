@@ -75,7 +75,7 @@ function isLibraryPref(key: string): key is LibraryPref {
  * Never saved and never read back, so every launch and every new window
  * starts them from the defaults: the panels docked in their usual order,
  * the preview and the lookup closed, the splines and the reference image
- * shown, pasting transparent, and the canvas and the preview in Color and
+ * shown, pasting transparent, and the canvas and the preview in Standard and
  * unflipped. Each is a moment in a session rather than a choice, and kept,
  * it turned up later looking like a fault -- a panel left floating over
  * the canvas, a paste landing under the art, a document whose reference
@@ -104,7 +104,7 @@ export function defaultPreferences(): Preferences {
     showGrid: false,
     showGuides: false,
     showMask: false,
-    canvasView: "color",
+    canvasView: "standard",
     showSplines: true,
     showReference: true,
     showPreview: false,

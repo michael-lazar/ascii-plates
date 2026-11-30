@@ -526,19 +526,19 @@ export interface DockTarget {
 }
 
 /**
- * The ways the canvas can be looked at. Color is the art as drawn;
+ * The ways the canvas can be looked at. Standard is the art as drawn;
  * Grayscale is each colour as a grey as light as it, for checking values;
  * Plaintext is the art as a copy in plain text would show it, every cell in
  * the default colours with no attributes. Only the view: the document,
  * its export and the swatches are the same in all three.
  */
-export const CANVAS_VIEWS = ["color", "grayscale", "plaintext"] as const;
+export const CANVAS_VIEWS = ["standard", "grayscale", "plaintext"] as const;
 
 export type CanvasView = (typeof CANVAS_VIEWS)[number];
 
 /** Each view's name, as the View menu and the status bar give it. */
 export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
-  color: "Color",
+  standard: "Standard",
   grayscale: "Grayscale",
   plaintext: "Plaintext",
 };
