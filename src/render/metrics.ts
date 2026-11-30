@@ -118,16 +118,32 @@ export function isGenericFamily(family: string): boolean {
 }
 
 /**
+ * Whether the page is drawn by WebKit: Safari, and every browser on iOS.
+ * Chromium's user agent names WebKit and Safari too, for old sites' sake,
+ * but also itself; jsdom's names WebKit and not Safari.
+ */
+export function isWebKit(
+  userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
+): boolean {
+  return (
+    /AppleWebKit\//.test(userAgent) &&
+    /Safari\//.test(userAgent) &&
+    !/(Chrome|Chromium)\//.test(userAgent)
+  );
+}
+
+/**
  * The default face as it is drawn.
  *
  * Safari's `monospace` is Courier, a thin typewriter face, where Chrome
  * and Firefox on a Mac give Menlo; its `ui-monospace` is SF Mono, which
- * is much nearer. Chromium -- the desktop app's included -- and Firefox
- * do not know that keyword: in a list they pass over it to `monospace`,
- * and on its own they would fall back to a proportional face, so it is
- * never written alone.
+ * is much nearer. Only in WebKit: Chromium -- the desktop app's included
+ * -- and Firefox do not know the keyword today, and if they come to, the
+ * face they draw by default should not change under the plate unasked.
+ * Never written alone, since a browser without the keyword falls back
+ * from it to a proportional face.
  */
-const DEFAULT_STACK = `ui-monospace, ${DEFAULT_FAMILY}`;
+const DEFAULT_STACK = isWebKit() ? `ui-monospace, ${DEFAULT_FAMILY}` : DEFAULT_FAMILY;
 
 /**
  * A plate's font as it is drawn: the family, then the default.

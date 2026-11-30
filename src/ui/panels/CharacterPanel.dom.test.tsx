@@ -954,7 +954,7 @@ describe("CharacterPanel", () => {
     // Quoted, because a bare `IBM 3270` is not a name CSS will accept; and
     // with the default behind it, as the plate draws it.
     expect(document.querySelector(".char-grid")).toHaveStyle({
-      fontFamily: '"IBM 3270", ui-monospace, monospace',
+      fontFamily: '"IBM 3270", monospace',
     });
   });
 

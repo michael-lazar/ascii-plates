@@ -45,10 +45,13 @@ pending, so nothing here needs reading before picking something up.
 - **Safari draws the default in SF Mono.** A plate in the generic
   `monospace` is drawn in whatever face the browser gives it, and
   Safari's is Courier, a thin typewriter face, where Chrome and Firefox
-  on a Mac give Menlo. The default is drawn as `ui-monospace, monospace`
-  now: Safari's `ui-monospace` is SF Mono, and Chromium (the desktop app
-  included) and Firefox pass over the keyword to their own `monospace`,
-  measured unchanged. The rest of H2 was settled as by design: plates
+  on a Mac give Menlo. In WebKit -- Safari, and every browser on iOS --
+  the default is drawn as `ui-monospace, monospace` now, and Safari's
+  `ui-monospace` is SF Mono. Elsewhere it stays `monospace`: Chromium
+  (the desktop app included) and Firefox pass over the keyword today, but
+  if they come to know it, the face they draw should not change under the
+  plate unasked. WebKit is told by its user agent, which names WebKit and
+  Safari and, unlike Chromium's, not Chrome. The rest of H2 was settled as by design: plates
   may look different from one system to another, as emoji already do,
   and a browser that will not list fonts is not worked around, by
   measuring a list of likely ones or otherwise; the desktop app is for

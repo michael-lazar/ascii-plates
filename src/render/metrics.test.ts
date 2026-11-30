@@ -12,6 +12,7 @@ import {
   type GlyphBox,
   gridPixelSize,
   isMonospaced,
+  isWebKit,
   MAX_ZOOM,
   MIN_ZOOM,
   measureCell,
@@ -33,16 +34,12 @@ const VIEWPORT: Viewport = { zoom: 1, offsetX: 0, offsetY: 0 };
 describe("fontString", () => {
   it("builds a canvas font string, with the default behind the family", () => {
     expect(fontString({ ...DEFAULT_FONT, size: 14, family: "Courier" })).toBe(
-      '14px "Courier", ui-monospace, monospace',
+      '14px "Courier", monospace',
     );
   });
 
-  it("draws the generic default in ui-monospace where the browser has one", () => {
-    // Safari's monospace is Courier and its ui-monospace SF Mono; the
-    // others pass over the keyword they do not know.
-    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "monospace" })).toBe(
-      "12px ui-monospace, monospace",
-    );
+  it("leaves the generic default alone outside WebKit", () => {
+    expect(fontString({ ...DEFAULT_FONT, size: 12, family: "monospace" })).toBe("12px monospace");
   });
 
   it("leaves any other generic family alone", () => {
@@ -51,7 +48,7 @@ describe("fontString", () => {
 
   it("treats a comma as part of a name rather than a stack", () => {
     expect(fontString({ ...DEFAULT_FONT, size: 12, family: "Menlo, Consolas" })).toBe(
-      '12px "Menlo, Consolas", ui-monospace, monospace',
+      '12px "Menlo, Consolas", monospace',
     );
   });
 });
@@ -69,6 +66,32 @@ describe("cssFamily", () => {
 
   it("falls back to monospace when there is no name at all", () => {
     expect(cssFamily("  ")).toBe("monospace");
+  });
+});
+
+describe("isWebKit", () => {
+  it("knows Safari and the browsers on iOS, which are all WebKit", () => {
+    expect(
+      isWebKit(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+      ),
+    ).toBe(true);
+    expect(
+      isWebKit(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0 Mobile/15E148 Safari/604.1",
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves out Chromium, the desktop app, Firefox and jsdom", () => {
+    for (const ua of [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) ascii-plates/0.1.0 Chrome/150.0.0.0 Electron/40.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:143.0) Gecko/20100101 Firefox/143.0",
+      "Mozilla/5.0 (darwin) AppleWebKit/537.36 (KHTML, like Gecko) jsdom/26.1.0",
+    ]) {
+      expect(isWebKit(ua)).toBe(false);
+    }
   });
 });
 
