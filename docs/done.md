@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The sidebar's switch is icon only, a slot's width.** The word
+  Sidebar was a label for the thing standing directly under the button --
+  expanded, the panels; collapsed, slots carrying their own names -- as
+  the tool icon on the bar's other end had been. The button is 22px with
+  the slots' two pixels to the window's edge, so collapsed it stands
+  exactly over the slot column, the right end's answer to the name over
+  the toolbar. Not a mirror: the sidebar's seam moves with its width, so
+  the rule before the switch stays an ordinary zone rule. A screen
+  reader still hears Sidebar.
 - **The options bar's name stands against the first rule.** The tool's
   name is right-aligned in its fixed cell, and the icon that sat beside
   it is gone: it was a smaller copy of the toolbar button latched an inch

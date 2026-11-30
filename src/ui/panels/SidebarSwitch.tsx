@@ -13,6 +13,12 @@
  * at the other. That was the only show-or-hide in the window that was not
  * a latch, and the band was the options bar's height without being the
  * bar.
+ *
+ * Icon only, as the tool column's view switches are. It said Sidebar
+ * beside the drawing for a while, a label for the thing standing directly
+ * under the button -- expanded, the panels themselves; collapsed, a column
+ * of slots that carry their own names. A screen reader still hears
+ * Sidebar; the tooltip says which way a press would take it.
  */
 
 import { useEditor, useStore } from "@/ui/hooks";
@@ -26,8 +32,9 @@ export function SidebarSwitch(): React.ReactElement {
   return (
     <button
       type="button"
-      className="tool-options-toggle"
+      className="tool-options-toggle sidebar-switch"
       aria-pressed={!sidebarCollapsed}
+      aria-label="Sidebar"
       title={`${sidebarCollapsed ? "Expand" : "Collapse"} the sidebar (${accelLabel(".")})`}
       data-shortcut={accelChord(".")}
       onClick={() => {
@@ -35,7 +42,6 @@ export function SidebarSwitch(): React.ReactElement {
       }}
     >
       {SIDEBAR_ICON}
-      Sidebar
     </button>
   );
 }
