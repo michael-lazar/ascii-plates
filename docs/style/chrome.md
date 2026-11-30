@@ -215,7 +215,7 @@ floating. A dialog cannot be moved, so its bar has no grip.
 
 A dialog's buttons come in one of two rows. A question (Unsaved, Cut,
 a name, a delete) shares its width among them with `.grow`. A
-window-sized dialog (Settings, Canvas Size, Color, Theme Editor, Fonts) sets them at
+window-sized dialog (Settings, Canvas Size, Color, Theme Editor, Fonts, Hotkey Editor) sets them at
 the right with `.modal-actions-end`: at least 72px wide, 6 apart, 8 below
 what they act on, with no rule above. Buttons that act on one part of the
 window go inside that part's group box, whose foot then closes them off

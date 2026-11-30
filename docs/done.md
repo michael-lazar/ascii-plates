@@ -6,6 +6,41 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey bar, settled.** Reviewed in two pages, _Hotkey Bar, Third
+  Pass_ (https://claude.ai/artifact/BgEaMbjcJAhY46HzmH85iE) and _Hotkeys
+  in Detail_ (https://claude.ai/artifact/6QTFzZYwccenYzoSqt8LRb). The set
+  leads the bar as the Colors panel's Theme row does: a _Hotkeys_ caption,
+  the list and _Edit…_, then the keys past a rule, centred in the room
+  left to them. The set used to trail the keys at the right, where it sat
+  wherever the keys stopped. The three dots went with their menu: they
+  opened a menu here and a window from the Theme and Font rows, and a word
+  opens a window everywhere now. Each key's character sits in a thin
+  sunken white cell one column wide, two for a wide character, so a half
+  block shows which half it fills and an emoji shows it takes two; the
+  glyph stayed at 15px, since 19px in a cell ran two pixels into the key's
+  bevel. The status bar's character field takes the same bevel and always
+  keeps room for two columns, so it does not shift. An unbound key shows
+  the status bar's dash. A click on a key picks its character as a click
+  in the Characters panel does (`chooseBrushChar`); it used to type in
+  the Text tool and load the brush elsewhere, and so appeared to do
+  nothing with the eraser in hand. The F-key itself still types. A
+  right-click menu came back, _Bind “x”_ and _Clear F3_ with Shift-click
+  and Alt-click named beside them: it was taken out once for repeating
+  the modifiers, and that repetition is what makes them findable. The
+  tooltip is the panel's name and code point, then the instructions. A
+  key holds one character, never a run; the model's string bindings and
+  the ellipsis label went. New, Clone, Rename, Reset and Delete left their
+  five dialogs for the Hotkey Editor, in the Theme Editor's shape: names
+  alone in the list, the chosen set's keys as a table on the chrome, the
+  key's name, a field holding its character and the character's Unicode
+  name and code point, since most of these characters are not on a
+  keyboard and a field takes a paste. Keycaps in a well, fields in the
+  keys' arrangement and keycaps with a field inside were drawn and set
+  aside. Clone went, since New starts blank and the bar binds from the
+  panel. The word stayed _hotkey set_, after Keymap and Character set
+  were weighed: the ANSI editors' own word, kept in prose and dialog
+  titles and off the bar, where _Hotkeys_ names the keys.
+
 - **The View menu sorted.** It had grown to sixteen rows in four groups
   that sorted by nothing: eight switches of three kinds in one run,
   Sidebar alone, then two settings. Now three groups: zoom, as before;

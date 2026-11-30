@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  bindingGraphemes,
-  bindingLabel,
   createHotkeySet,
   findHotkeySet,
   getBinding,
@@ -83,33 +81,14 @@ describe("getBinding / setBinding", () => {
   });
 });
 
-describe("bindingGraphemes", () => {
-  it("splits a multi-character binding", () => {
-    expect(bindingGraphemes("ab")).toEqual(["a", "b"]);
-  });
-
-  it("keeps an emoji sequence as one grapheme", () => {
-    expect(bindingGraphemes("\u{1f468}‍\u{1f469}")).toHaveLength(1);
-  });
-
-  it("returns nothing for an unbound key", () => {
-    expect(bindingGraphemes("")).toEqual([]);
-  });
-});
-
-describe("bindingLabel", () => {
-  it("shows a short binding in full", () => {
-    expect(bindingLabel("ab")).toBe("ab");
-  });
-
-  it("elides a long binding", () => {
-    expect(bindingLabel("abcdef")).toBe("abc…");
-    expect(bindingLabel("abcdef", 2)).toBe("ab…");
-  });
-
-  it("counts graphemes, not code units", () => {
-    const wave = "\u{1f30a}";
-    expect(bindingLabel(wave.repeat(3))).toBe(wave.repeat(3));
+describe("one grapheme per key", () => {
+  it("keeps the first grapheme of a longer binding", () => {
+    expect(normalizeBindings(["ab", "\u{1f468}\u200d\u{1f469}x"])).toEqual([
+      "a",
+      "\u{1f468}\u200d\u{1f469}",
+      ...Array(10).fill(""),
+    ]);
+    expect(setBinding(createHotkeySet("t"), 0, "xyz").bindings[0]).toBe("x");
   });
 });
 

@@ -327,6 +327,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     submenu: [
       { label: "Canvas Size…", command: "canvasSize" },
       { label: "Font Browser…", command: "showFonts" },
+      { label: "Hotkey Editor…", command: "showHotkeys" },
       separator,
       { label: "Crop to Selection", command: "cropSelection", enabled: state.hasSelection },
       separator,

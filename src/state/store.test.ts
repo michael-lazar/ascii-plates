@@ -989,7 +989,7 @@ describe("hotkey sets", () => {
 
     const prefs = loadPreferences(fake);
 
-    expect(prefs.hotkeySets.map((set) => [set.name, set.bindings[0]])).toEqual([["Set 1", "q"]]);
+    expect(prefs.hotkeySets.map((set) => [set.name, set.bindings[0]])).toEqual([["Untitled", "q"]]);
     expect(prefs.activeHotkeySetId).toBe(prefs.hotkeySets[0]!.id);
     expect(prefs.hotkeyEdits[HOTKEY_SETS[0]!.id]?.[2]).toBe("§");
   });

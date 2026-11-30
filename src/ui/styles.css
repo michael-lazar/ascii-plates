@@ -1671,44 +1671,6 @@ legend {
   margin: 3px 1px;
 }
 
-/*
- * The three-dot button beside a list of saved things, and its menu of
- * commands: the hotkey sets and the themes. Square at control height, so
- * it reads as the list's companion rather than a command of its own.
- */
-.manage {
-  position: relative;
-  flex: none;
-}
-
-.manage-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height);
-  padding: 0;
-}
-
-.manage-button[aria-expanded="true"],
-.manage-button:active:not(:disabled) {
-  border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
-  padding: 1px 0 0 1px;
-}
-
-/* Right-aligned to its button, which sits at the end of its row. */
-.manage-menu {
-  left: auto;
-  right: 0;
-  min-width: 160px;
-}
-
-/* Up from a bar at the window's foot; down, the default, from a panel. */
-.manage-menu-up {
-  top: auto;
-  bottom: 100%;
-}
-
 /* --- canvas ------------------------------------------------------------ */
 
 /*
@@ -1971,10 +1933,14 @@ legend {
   justify-content: center;
   /*
    * A margin of the brush's background either side, outside the columns,
-   * so a glyph that fills its cell does not run into the bar's grey.
+   * so a glyph that fills its cell does not run into the bar's grey. The
+   * thin sunken bevel is the hotkeys' cell, so the two places that show
+   * a character agree.
    */
   box-sizing: content-box;
   padding-inline: 3px;
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
 }
 
 /* The field and its margin are all the cell holds, so it needs little padding. */
@@ -2763,30 +2729,9 @@ input.color-number {
 }
 
 /*
- * The keys in banks of four, as on a keyboard. A bank widens with the
- * window, up to a point; past that the room is left over at the bar's
- * end, rather than spreading the keys too wide to find one by eye.
- */
-.hotkey-banks {
-  --bank-max: calc(4 * 72px + 3 * 2px);
-
-  display: flex;
-  flex: 1 1 auto;
-  gap: 8px;
-  min-width: 0;
-  max-width: calc(3 * var(--bank-max) + 2 * 8px);
-}
-
-.hotkey-bank {
-  display: flex;
-  flex: 1 1 0;
-  gap: 2px;
-  max-width: var(--bank-max);
-}
-
-/*
- * The set the keys come from, after them: the list and its Manage
- * button. The rule before it is the options bar's.
+ * The set the keys come from, before them, as the Colors panel's Theme
+ * row: a caption, the list and Edit…, which opens the Hotkey Editor. The
+ * caption is the options bar's. The rule after it is too.
  */
 .hotkey-set {
   display: flex;
@@ -2802,12 +2747,35 @@ input.color-number {
   max-width: 180px;
 }
 
+/*
+ * The keys in banks of four, as on a keyboard. A bank widens with the
+ * window, up to a point; past that the keys centre in the room left to
+ * them, rather than spreading too wide to find one by eye.
+ */
+.hotkey-banks {
+  --bank-max: calc(4 * 72px + 3 * 2px);
+
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-width: 0;
+  max-width: calc(3 * var(--bank-max) + 2 * 8px);
+  margin-inline: auto;
+}
+
+.hotkey-bank {
+  display: flex;
+  flex: 1 1 0;
+  gap: 2px;
+  max-width: var(--bank-max);
+}
+
 .hotkey {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   flex: 1 1 0;
   min-width: 44px;
   height: 38px;
@@ -2815,10 +2783,8 @@ input.color-number {
 }
 
 /*
- * Pressed, and while the mouse is down: sunk a pixel, the same size. The
- * chrome's own pressed padding is far wider than this button's at rest,
- * and on a row of flexed keys that grew the one being clicked and squeezed
- * its neighbours, and back on release.
+ * A pressed key moves its face a pixel, as a button does, by shifting the
+ * padding rather than the content.
  */
 .hotkey[aria-pressed="true"],
 .hotkey:active:not(:disabled),
@@ -2826,12 +2792,34 @@ input.color-number {
   padding: 2px 0 0 2px;
 }
 
+/*
+ * The character in a cell of its own: a thin sunken white window one
+ * column wide, two for a wide character, so a half block shows which
+ * half it fills and an emoji shows it takes two columns. The status
+ * bar's character sits in the same window. The cell, its gap and the
+ * key's name come to 32px, inside the 34 a key has within its bevel.
+ */
 .hotkey-glyph {
+  box-sizing: border-box;
+  width: calc(1ch + 2px);
+  height: 19px;
   font-family: var(--mono-font);
   font-size: 15px;
-  line-height: 16px;
-  height: 17px;
-  overflow: hidden;
+  line-height: 17px;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+}
+
+.hotkey-glyph.is-wide {
+  width: calc(2ch + 2px);
+}
+
+/* An unbound key shows a dash, as the status bar reads out nothing. */
+.hotkey-glyph.is-empty {
+  color: var(--text-secondary);
 }
 
 .hotkey-key {
@@ -2842,6 +2830,19 @@ input.color-number {
 
 button:disabled .hotkey-key {
   color: inherit;
+}
+
+/*
+ * A key's menu, at the pointer: up from it, since the bar is at the
+ * window's foot and a field in the editor can be low in its window, and
+ * over a window's backdrop when opened from the editor.
+ */
+.hotkey-menu {
+  position: fixed;
+  top: auto;
+  left: auto;
+  z-index: 60;
+  min-width: 180px;
 }
 
 /* --- layer list -------------------------------------------------------- */
@@ -3512,6 +3513,76 @@ button:disabled .hotkey-key {
 /* The window's column spaces its rows, the buttons' row with the rest. */
 .themes > .modal-actions-end {
   margin-top: 0;
+}
+
+/* --- hotkey editor ----------------------------------------------------- */
+
+/*
+ * The Theme Editor's shape at a smaller size: names alone in the list,
+ * and the twelve keys as a form at the right, so the window needs
+ * neither the height nor the width the themes do.
+ */
+.modal-hotkeys {
+  width: min(640px, calc(100vw - 48px));
+}
+
+.hotkeys-main {
+  height: auto;
+  min-height: 0;
+}
+
+.hotkeys-side {
+  width: 200px;
+}
+
+/* A row is its name and its marks, with no strip under them. */
+.hotkeys-row {
+  display: block;
+}
+
+/*
+ * One row per key: its name, a field holding its character, and the
+ * character's Unicode name and code point. A form on the chrome, as the
+ * panels' rows are, rather than a list in a well.
+ */
+.hotkeys-keys {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 3px 8px;
+  align-items: center;
+}
+
+.hotkeys-key-row {
+  display: contents;
+}
+
+.hotkeys-key {
+  width: 24px;
+  font-size: var(--ui-size-caps);
+  letter-spacing: var(--caps-tracking);
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+/* Wide enough for a two-column character, and the same for a narrow one. */
+.hotkeys-field {
+  width: 40px;
+  padding: 1px 0;
+  text-align: center;
+  font-family: var(--mono-font);
+  font-size: 15px;
+}
+
+.hotkeys-field::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.hotkeys-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* --- fonts window ------------------------------------------------------ */

@@ -259,7 +259,7 @@ describe("StatusBar", () => {
     store.setBrushChar("漢");
     expect(field()?.style.width).toBe("2ch");
     // The cell keeps its pin either way, so the bar does not shift.
-    expect(cell().style.minWidth).toBe("calc(2ch + 6px)");
+    expect(cell().style.minWidth).toBe("calc(2ch + 8px)");
   });
 
   it("leaves the selection's size and the crop area's to the canvas", () => {

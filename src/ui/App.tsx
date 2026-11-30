@@ -25,6 +25,7 @@ import {
 } from "@/ui/files";
 import { resolveMonospace } from "@/ui/fonts";
 import { HotkeyBar } from "@/ui/HotkeyBar";
+import { HotkeysWindow } from "@/ui/HotkeysWindow";
 import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
 import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
@@ -359,6 +360,13 @@ export function App(): React.ReactElement {
         <FontsWindow
           onClose={() => {
             store.closeFonts();
+          }}
+        />
+      ) : null}
+      {state.hotkeysOpen ? (
+        <HotkeysWindow
+          onClose={() => {
+            store.closeHotkeys();
           }}
         />
       ) : null}

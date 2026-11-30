@@ -1308,28 +1308,6 @@ function stepMark(d: string): React.ReactElement {
 
 export const STEP_DOWN_ICON = stepMark("M0 3h8v2h-8z");
 export const STEP_UP_ICON = stepMark("M0 3h8v2h-8zM3 0h2v3h-2zM3 5h2v3h-2z");
-
-/**
- * More: three dots, two pixels square and two apart, for a button at the
- * end of a list of named sets that opens a menu of commands on the one
- * chosen: the hotkey sets. Only a menu; the buttons that open the Theme
- * Editor and the Font Browser say so in a word, so one mark never does two things.
- * Not the menu triangle, which next to a dropdown's own arrow read as a
- * second dropdown.
- */
-export const MORE_ICON = (
-  <svg
-    width={10}
-    height={2}
-    viewBox="0 0 10 2"
-    shapeRendering="crispEdges"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <path d="M0 0h2v2H0zM4 0h2v2H4zM8 0h2v2H8z" fill="currentColor" />
-  </svg>
-);
-
 /**
  * The label over a file held above the window, on a 32 grid of their own:
  * the label is twice a tool button's size, and the icon guide draws each

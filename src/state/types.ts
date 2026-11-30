@@ -734,6 +734,8 @@ export interface EditorState {
   themesOpen: boolean;
   /** Whether the Font Browser is open. Held here for the same reason. */
   fontsOpen: boolean;
+  /** Whether the Hotkey Editor is open. Held here for the same reason. */
+  hotkeysOpen: boolean;
   /**
    * The font a new plate starts in: the one in Settings, with a generic
    * family put under the real name of the face it draws in once the

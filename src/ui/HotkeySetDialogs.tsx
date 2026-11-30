@@ -1,8 +1,8 @@
 /**
- * The questions the hotkey set's Manage menu asks besides a name (which
- * `NameDialog` asks): whether a built-in one's edits are to be dropped,
- * and whether a saved one is really to go. As the Theme row's dialogs, so
- * the two lists are looked after alike.
+ * The questions the Hotkey Editor asks besides a name (which `NameDialog`
+ * asks): whether a built-in set's edits are to be dropped, and whether a
+ * saved one is really to go. As the Theme Editor's dialogs, so the two
+ * lists are looked after alike.
  */
 
 import { useStore } from "@/ui/hooks";
@@ -33,7 +33,7 @@ export function DeleteHotkeySetDialog({
       <p className="modal-note">
         Delete the hotkey set {"“"}
         {name}
-        {"”"}? This can’t be undone.
+        {"”"}? This cannot be undone.
       </p>
       <div className="row modal-actions">
         <button type="submit" className="grow">
@@ -72,9 +72,9 @@ export function ResetHotkeySetDialog({
       }}
     >
       <p className="modal-note">
-        Reset the hotkey set {"“"}
+        Reset {"“"}
         {name}
-        {"”"} back to its original state? Your changes will be lost.
+        {"”"} to its original keys? Your changes will be lost.
       </p>
       <div className="row modal-actions">
         <button type="submit" className="grow">

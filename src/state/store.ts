@@ -63,6 +63,7 @@ import {
   DEFAULT_HOTKEY_SET_ID,
   findHotkeySet,
   getBinding,
+  HOTKEY_KEYS,
   HOTKEY_SETS,
   type HotkeySet,
   isBuiltInHotkeySet,
@@ -250,6 +251,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     pickerRequest: { char: "", id: 0 },
     themesOpen: false,
     fontsOpen: false,
+    hotkeysOpen: false,
     defaultFont,
     monospaceFamily: monospace,
     prefs,
@@ -863,6 +865,15 @@ export class EditorStore {
 
   closeFonts(): void {
     this.set({ fontsOpen: false });
+  }
+
+  /** Open the Hotkey Editor, from the hotkey bar, a key's menu or the menu bar. */
+  showHotkeys(): void {
+    this.set({ hotkeysOpen: true });
+  }
+
+  closeHotkeys(): void {
+    this.set({ hotkeysOpen: false });
   }
 
   /** Ask the character picker to show a character where it lives. */
@@ -2487,25 +2498,34 @@ export class EditorStore {
     );
   }
 
-  /** Bind one key of the active set; "" unbinds it. */
-  bindHotkey(index: number, value: string): void {
-    const active = this.activeHotkeySet();
-    const next = setBinding(active, index, value);
+  /**
+   * Bind one key of a set, the active one unless another is named, to a
+   * character; "" unbinds it. The status bar says what was done, since
+   * the key is the only other place it shows.
+   */
+  bindHotkey(index: number, value: string, id = this.state.prefs.activeHotkeySetId): void {
+    const key = HOTKEY_KEYS[index];
+    if (key === undefined) return;
     const { hotkeySets, hotkeyEdits } = this.state.prefs;
-    if (isBuiltInHotkeySet(active.id)) {
-      const shipped = HOTKEY_SETS.find((set) => set.id === active.id)!;
-      const { [active.id]: _, ...rest } = hotkeyEdits;
+    const set = findHotkeySet(id, hotkeySets, hotkeyEdits);
+    if (!set) return;
+    const next = setBinding(set, index, value);
+    if (isBuiltInHotkeySet(set.id)) {
+      const shipped = HOTKEY_SETS.find((entry) => entry.id === set.id)!;
+      const { [set.id]: _, ...rest } = hotkeyEdits;
       // Rebinding a key back to how it ships can leave nothing edited.
       this.updatePrefs({
         hotkeyEdits: sameBindings(shipped.bindings, next.bindings)
           ? rest
-          : { ...rest, [active.id]: next.bindings },
+          : { ...rest, [set.id]: next.bindings },
       });
-      return;
+    } else {
+      this.updatePrefs({
+        hotkeySets: hotkeySets.map((entry) => (entry.id === set.id ? next : entry)),
+      });
     }
-    this.updatePrefs({
-      hotkeySets: hotkeySets.map((set) => (set.id === active.id ? next : set)),
-    });
+    const bound = next.bindings[index]!;
+    this.setMessage(bound === "" ? `Cleared ${key}` : `Bound ${bound} to ${key}`);
   }
 
   /** Put a built-in set's keys back as they ship. */
@@ -2514,16 +2534,17 @@ export class EditorStore {
     if (!builtIn) return;
     const { [id]: _, ...rest } = this.state.prefs.hotkeyEdits;
     this.updatePrefs({ hotkeyEdits: rest });
-    this.setMessage("Hotkey set reset");
+    this.setMessage(`Reset ${builtIn.name}`);
   }
 
-  /** The first "Set N" no set of your own is called yet. */
+  /** The first "Untitled" no set of your own is called yet: Untitled, Untitled 2, and so on. */
   nextHotkeySetName(): string {
     const { hotkeySets } = this.state.prefs;
     const taken = new Set(hotkeySets.map((set) => set.name.toLowerCase()));
-    let n = hotkeySets.length + 1;
-    while (taken.has(`set ${n}`)) n++;
-    return `Set ${n}`;
+    if (!taken.has("untitled")) return "Untitled";
+    let n = 2;
+    while (taken.has(`untitled ${n}`)) n++;
+    return `Untitled ${n}`;
   }
 
   /**

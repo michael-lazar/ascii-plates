@@ -1,13 +1,13 @@
 /**
  * Function-key hotkey sets.
  *
- * Each set binds F1-F12 to a character or a short sequence, and sets can be
- * switched so a different cast of characters is under the keys for each
- * scene. Bindings hold whole strings, not single graphemes, so a run like
- * a shoreline can go down in one key press.
+ * Each set binds F1-F12 to a character, and sets can be switched so a
+ * different cast of characters is under the keys for each scene. A key
+ * holds one grapheme: a binding read or written as a longer string keeps
+ * its first.
  */
 
-import { toGraphemes } from "@/core/unicode";
+import { firstGrapheme } from "@/core/unicode";
 
 export const HOTKEY_COUNT = 12;
 
@@ -40,12 +40,12 @@ export function createHotkeySet(name: string, bindings: readonly string[] = []):
   return { id: newHotkeySetId(), name, bindings: normalizeBindings(bindings) };
 }
 
-/** Pad or trim a binding list to exactly HOTKEY_COUNT entries. */
+/** Pad or trim a binding list to exactly HOTKEY_COUNT entries, each one grapheme at most. */
 export function normalizeBindings(bindings: readonly string[]): string[] {
   const out = new Array<string>(HOTKEY_COUNT).fill("");
   for (let i = 0; i < HOTKEY_COUNT; i++) {
     const value = bindings[i];
-    if (typeof value === "string") out[i] = value;
+    if (typeof value === "string") out[i] = firstGrapheme(value);
   }
   return out;
 }
@@ -63,23 +63,12 @@ export function getBinding(set: HotkeySet | undefined, index: number): string {
   return set.bindings[index] ?? "";
 }
 
+/** Bind one key to a character, its first grapheme if given more; "" unbinds it. */
 export function setBinding(set: HotkeySet, index: number, value: string): HotkeySet {
   if (index < 0 || index >= HOTKEY_COUNT) return set;
   const bindings = set.bindings.slice();
-  bindings[index] = value;
+  bindings[index] = firstGrapheme(value);
   return { ...set, bindings };
-}
-
-/** Graphemes a binding types, in order. */
-export function bindingGraphemes(binding: string): string[] {
-  return binding === "" ? [] : toGraphemes(binding);
-}
-
-/** A compact label for a binding, trimmed so the key cap stays readable. */
-export function bindingLabel(binding: string, maxGraphemes = 3): string {
-  const graphemes = bindingGraphemes(binding);
-  if (graphemes.length <= maxGraphemes) return binding;
-  return `${graphemes.slice(0, maxGraphemes).join("")}…`;
 }
 
 /**

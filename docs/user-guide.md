@@ -212,22 +212,31 @@ tool starts a selection, and clicking without dragging with Select or
 Lasso puts the cursor back where you clicked. To select a single cell,
 drag off it and back onto it before letting go.
 
-**Function keys** type whatever the active hotkey set binds them to — a
-single character or a whole run. Outside the Text tool they load the
-brush with it instead, as a click in the character panel does. Shift-click a key to bind it to the
-current character, Alt-click to clear it. The list to the right of the
-keys switches sets, so a different cast of characters can sit under the
-keys for each scene. The built-in sets are always there, as the themes
-are; rebinding one marks it _edited_ in the list. The menu
-under the three-dot button beside the list has _New Hotkey Set…_, which
-starts an empty set, _Clone Hotkey Set…_, which copies the current
-one, and _Reset Hotkey Set…_, which puts a built-in set's keys back.
-Sets of your own are listed under Saved, and can be renamed and deleted
-from the same menu. On a Mac the function keys need Fn held down, unless
-_Use F1, F2, etc. keys as standard function keys_ is on in the system's
-Keyboard settings. F11 is often the system's own (Show Desktop on a Mac,
-Full Screen elsewhere), so the built-in sets keep the character they can
-best spare there; any key can be clicked on the bar.
+**Function keys** type whatever the active hotkey set binds them to, one
+character each. Outside the Text tool they load the brush with it instead,
+as a click in the Characters panel does. Clicking a key on the bar picks
+its character the same way: the brush takes it, and the Brush tool comes
+up unless the tool in hand already draws with it. Shift-click a key to
+bind it to the current character, Alt-click to clear it, or right-click
+it for a menu that does both. An unbound key shows a dash. The list before
+the keys switches sets, so a different cast of characters can sit under
+the keys for each scene. The built-in sets are always there, as the themes
+are; rebinding one marks it _edited_ in the list. _Edit…_ beside the list,
+or _Hotkey Editor…_ in the Document menu, opens the Hotkey Editor. On a
+Mac the function keys need Fn held down, unless _Use F1, F2, etc. keys as
+standard function keys_ is on in the system's Keyboard settings. F11 is
+often the system's own (Show Desktop on a Mac, Full Screen elsewhere), so
+the built-in sets keep the character they can best spare there; any key
+can be clicked on the bar.
+
+**The Hotkey Editor** lists the built-in sets and your own, with the set
+in use marked, and shows the chosen set's twelve keys as fields with each
+character's Unicode name and code point beside it. Type or paste a
+character into a field to bind its key, or delete it to clear the key; a
+change takes at once, and a right-click on a field gives the bar's menu.
+_New…_ makes a blank set of your own, _Rename…_ and _Delete…_ act on a
+set of your own, and _Reset_ puts a built-in set's keys back as they ship.
+_Use_ puts the chosen set on the bar.
 
 **Characters** are browsed by category — Unicode blocks, grouped under
 Drawing, Symbols and Text — or searched by Unicode name, by alias, by

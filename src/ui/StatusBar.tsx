@@ -1,10 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  type CharacterCatalog,
-  characterNames,
-  codePointLabel,
-  loadCatalog,
-} from "@/core/characters";
+import { useLayoutEffect, useRef, useState } from "react";
+import { codePointLabel } from "@/core/characters";
 import {
   COLOR_INHERIT,
   type ColorRef,
@@ -22,6 +17,7 @@ import { PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
+import { useCharacterNames } from "@/ui/useCharacterNames";
 import { accelLabel } from "@/ui/webKeys";
 
 /**
@@ -116,23 +112,9 @@ function describeColor(
  * and for a character it has no name for, there is the code point.
  */
 function useCharacterName(char: string): string {
-  const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    loadCatalog().then(
-      (loaded) => {
-        if (!cancelled) setCatalog(loaded);
-      },
-      () => {
-        // No names to give; the code point stands in.
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const names = useCharacterNames();
   const label = codePointLabel(char);
-  const name = catalog ? characterNames(catalog).get(char) : undefined;
+  const name = names?.get(char);
   return name ? `${name} (${label})` : label;
 }
 
@@ -236,7 +218,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 6px)", ...textAttrVars(brush.attrs) }}
+        style={{ minWidth: "calc(2ch + 8px)", ...textAttrVars(brush.attrs) }}
       >
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>

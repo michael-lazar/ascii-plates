@@ -51,7 +51,7 @@ describe("a button's shortcut", () => {
   it("stays down long enough to be seen after a tap", () => {
     vi.useFakeTimers();
     renderUI(<App />);
-    const f1 = screen.getByTitle(/^F1:/);
+    const f1 = screen.getByRole("button", { name: /^F1, / });
 
     fireEvent.keyDown(window, { key: "F1" });
     fireEvent.keyUp(window, { key: "F1" });

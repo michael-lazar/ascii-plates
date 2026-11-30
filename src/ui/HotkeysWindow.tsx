@@ -1,0 +1,328 @@
+/**
+ * The Hotkey Editor: every hotkey set, to look through, choose, make,
+ * rename, reset and delete, and the keys of the chosen one to type into.
+ *
+ * The Theme Editor's shape: the list at the left, built-in sets then
+ * saved ones, opening with the set in use selected; the chosen set at
+ * the right in a group box named for it, with its twelve keys as fields
+ * and the commands that act on it; Use and Close at the foot. A change
+ * to a key takes at once, as a bind on the bar does, so there is nothing
+ * to save: Use only puts the chosen set on the bar.
+ *
+ * Most of the characters a key holds are not on a keyboard, which is the
+ * point of the keys. A field takes a paste as well as a keystroke, and
+ * the character's name beside it tells one box-drawing corner from
+ * another.
+ */
+
+import { useEffect, useId, useState } from "react";
+import { codePointLabel } from "@/core/characters";
+import {
+  findHotkeySet,
+  getBinding,
+  HOTKEY_KEYS,
+  HOTKEY_SETS,
+  isBuiltInHotkeySet,
+  isHotkeySetModified,
+} from "@/core/hotkeys";
+import { type Mark, marked, spoken } from "@/core/marks";
+import { toGraphemes } from "@/core/unicode";
+import { HotkeyMenu } from "@/ui/HotkeyMenu";
+import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
+import { useEditor, useStore } from "@/ui/hooks";
+import { Modal } from "@/ui/Modal";
+import { NameDialog } from "@/ui/NameDialog";
+import { useRoving } from "@/ui/roving";
+import { useCharacterNames } from "@/ui/useCharacterNames";
+
+type Asking = "new" | "rename" | "delete" | "reset";
+
+/**
+ * The character a key's field now holds, from what was typed or pasted
+ * into it: the first grapheme of what was added after what it held, or
+ * of a value that replaced it. Blanks do not count, so clearing the
+ * field or typing a space unbinds the key.
+ */
+export function typedBinding(previous: string, value: string): string {
+  const added =
+    previous !== "" && value.startsWith(previous) ? value.slice(previous.length) : value;
+  return toGraphemes(added).find((g) => g.trim() !== "") ?? "";
+}
+
+interface HotkeysWindowProps {
+  onClose: () => void;
+}
+
+export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactElement {
+  const { prefs } = useEditor();
+  const store = useStore();
+  const names = useCharacterNames();
+  const fieldId = useId();
+
+  const { hotkeySets: saved, hotkeyEdits: edits, activeHotkeySetId: activeId } = prefs;
+  const [selectedId, setSelectedId] = useState(activeId);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
+
+  // A set deleted from under the selection, or gone from another window's
+  // save, gives way to the one in use.
+  const selected = findHotkeySet(selectedId, saved, edits);
+  useEffect(() => {
+    if (!selected) setSelectedId(activeId);
+  }, [selected, activeId]);
+  const current = selected ?? store.activeHotkeySet();
+
+  const entries = [...HOTKEY_SETS, ...saved];
+  const list = useRoving(
+    entries.length,
+    Math.max(
+      0,
+      entries.findIndex((set) => set.id === current.id),
+    ),
+  );
+
+  const builtIn = isBuiltInHotkeySet(current.id);
+  const edited = isHotkeySetModified(current.id, edits);
+  const inUse = current.id === activeId;
+
+  const marksOf = (id: string): Mark[] => [
+    ...(isHotkeySetModified(id, edits) ? (["edited"] as const) : []),
+    ...(id === activeId ? (["in use"] as const) : []),
+  ];
+
+  const use = (id: string) => {
+    store.setActiveHotkeySet(id);
+  };
+  const closeDialog = () => {
+    setAsking(null);
+  };
+
+  const row = (set: { id: string; name: string }, index: number) => {
+    const on = set.id === current.id;
+    const marks = marksOf(set.id);
+    const own = !isBuiltInHotkeySet(set.id);
+    return (
+      <button
+        key={set.id}
+        type="button"
+        role="option"
+        aria-selected={on}
+        aria-label={spoken(set.name, marks)}
+        className="themes-row hotkeys-row"
+        {...list.item(index)}
+        onFocus={() => {
+          list.item(index).onFocus();
+          setSelectedId(set.id);
+        }}
+        onClick={(event) => {
+          setSelectedId(set.id);
+          if (event.detail === 2) use(set.id);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            use(set.id);
+          } else if (event.key === "F2" && own) {
+            event.preventDefault();
+            setAsking("rename");
+          } else if ((event.key === "Delete" || event.key === "Backspace") && own) {
+            event.preventDefault();
+            event.stopPropagation();
+            setAsking("delete");
+          }
+        }}
+      >
+        <span className="themes-row-name">
+          {set.name}
+          {marks.length > 0 ? (
+            <span className="hint themes-row-meta">{marked("", marks)}</span>
+          ) : null}
+        </span>
+      </button>
+    );
+  };
+
+  const keyRow = (index: number) => {
+    const key = HOTKEY_KEYS[index]!;
+    const binding = getBinding(current, index);
+    const id = `${fieldId}-${key}`;
+    let description = "unbound";
+    if (binding !== "") {
+      const label = codePointLabel(binding);
+      const name = names?.get(binding);
+      description = name && name !== label ? `${name} · ${label}` : label;
+    }
+    return (
+      <div key={key} className="hotkeys-key-row">
+        <label className="hotkeys-key" htmlFor={id}>
+          {key}
+        </label>
+        <input
+          id={id}
+          type="text"
+          className="hotkeys-field"
+          value={binding}
+          placeholder="–"
+          onChange={(event) => {
+            store.bindHotkey(index, typedBinding(binding, event.target.value), current.id);
+          }}
+          onFocus={(event) => {
+            event.currentTarget.select();
+          }}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            setMenu({ index, x: event.clientX, y: event.clientY });
+          }}
+        />
+        <span className="hint hotkeys-name" title={description}>
+          {description}
+        </span>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <Modal
+        title="Hotkey Editor"
+        className="modal-themes modal-hotkeys"
+        onClose={onClose}
+        onSubmit={() => {
+          if (!inUse) use(current.id);
+        }}
+      >
+        <div className="themes">
+          <div className="themes-main hotkeys-main">
+            <div className="themes-side hotkeys-side">
+              <div
+                className="themes-list well"
+                role="listbox"
+                aria-label="Hotkey sets"
+                {...list.group}
+              >
+                <div className="hint themes-heading">Built-in</div>
+                {HOTKEY_SETS.map((set, i) => row(set, i))}
+                <div className="hint themes-heading">Saved</div>
+                {saved.length > 0 ? (
+                  saved.map((set, i) => row(set, HOTKEY_SETS.length + i))
+                ) : (
+                  <div className="hint themes-empty">No saved hotkeys yet</div>
+                )}
+              </div>
+              <button
+                type="button"
+                title="Make a new hotkey set"
+                onClick={() => {
+                  setAsking("new");
+                }}
+              >
+                New…
+              </button>
+            </div>
+
+            <div className="themes-detail">
+              <fieldset className="themes-group hotkeys-group">
+                <legend className="themes-name">Hotkey Set: {current.name}</legend>
+                <div className="hotkeys-keys">{HOTKEY_KEYS.map((_, index) => keyRow(index))}</div>
+                <div className="hint">
+                  Type or paste a character into a key, or delete to clear it.
+                </div>
+                <div className="themes-actions">
+                  <button
+                    type="button"
+                    disabled={!edited}
+                    title={edited ? "Undo the changes to this hotkey set" : "No changes to undo"}
+                    onClick={() => {
+                      setAsking("reset");
+                    }}
+                  >
+                    Reset
+                  </button>
+                  <span className="grow" />
+                  <button
+                    type="button"
+                    disabled={builtIn}
+                    title={
+                      builtIn ? "Built-in hotkeys cannot be renamed" : "Rename this hotkey set (F2)"
+                    }
+                    onClick={() => {
+                      setAsking("rename");
+                    }}
+                  >
+                    Rename…
+                  </button>
+                  <button
+                    type="button"
+                    disabled={builtIn}
+                    title={
+                      builtIn ? "Built-in hotkeys cannot be deleted" : "Delete this hotkey set"
+                    }
+                    onClick={() => {
+                      setAsking("delete");
+                    }}
+                  >
+                    Delete…
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+
+          <div className="row modal-actions modal-actions-end">
+            <button
+              type="submit"
+              disabled={inUse}
+              title={inUse ? "This hotkey set is already in use" : "Use this hotkey set"}
+            >
+              Use
+            </button>
+            <button type="button" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {menu ? (
+        <HotkeyMenu
+          setId={current.id}
+          index={menu.index}
+          at={menu}
+          onClose={() => {
+            setMenu(null);
+          }}
+        />
+      ) : null}
+
+      {asking === "new" ? (
+        <NameDialog
+          title="New Hotkey Set"
+          action="Create"
+          initialName={store.nextHotkeySetName()}
+          note="A new blank hotkey set will be created."
+          onSubmit={(name) => {
+            const added = store.addHotkeySet(name);
+            if (added) setSelectedId(store.getState().prefs.activeHotkeySetId);
+            return added;
+          }}
+          onClose={closeDialog}
+        />
+      ) : null}
+      {asking === "rename" ? (
+        <NameDialog
+          title="Rename Hotkey Set"
+          action="Rename"
+          initialName={current.name}
+          onSubmit={(name) => store.renameHotkeySet(current.id, name)}
+          onClose={closeDialog}
+        />
+      ) : null}
+      {asking === "delete" ? (
+        <DeleteHotkeySetDialog setId={current.id} name={current.name} onClose={closeDialog} />
+      ) : null}
+      {asking === "reset" ? (
+        <ResetHotkeySetDialog setId={current.id} name={current.name} onClose={closeDialog} />
+      ) : null}
+    </>
+  );
+}

@@ -147,7 +147,7 @@ test.describe("drawing", () => {
     expect(instance.errors).toEqual([]);
   });
 
-  test("types a character from the hotkey bar", async () => {
+  test("picks a character from the hotkey bar", async () => {
     const { window } = instance;
     await clickCanvas();
 

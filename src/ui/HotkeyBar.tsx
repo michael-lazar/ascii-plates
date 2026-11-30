@@ -1,18 +1,17 @@
 import { useState } from "react";
+import { codePointLabel } from "@/core/characters";
 import {
-  bindingLabel,
   getBinding,
   HOTKEY_COUNT,
   HOTKEY_KEYS,
   HOTKEY_SETS,
-  isBuiltInHotkeySet,
   isHotkeySetModified,
 } from "@/core/hotkeys";
 import { marked } from "@/core/marks";
-import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
+import { graphemeWidth } from "@/core/unicode";
+import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { useEditor, useStore } from "@/ui/hooks";
-import { ManageMenu } from "@/ui/ManageMenu";
-import { NameDialog } from "@/ui/NameDialog";
+import { useCharacterNames } from "@/ui/useCharacterNames";
 
 /** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
 const BANK_SIZE = 4;
@@ -23,98 +22,57 @@ const BANKS: readonly (readonly number[])[] = Array.from(
   (_, bank) => Array.from({ length: BANK_SIZE }, (_, i) => bank * BANK_SIZE + i),
 );
 
-type Asking = "rename" | "new" | "clone" | "reset" | "delete";
+/** What a readout says when there is nothing to show: a dash, as the status bar's do. */
+const UNBOUND = "–";
+
+/**
+ * A key's tooltip: the character's name and code point, as the Characters
+ * panel gives them, then what a click and a right-click do. The character
+ * itself is on the key, so it is not repeated.
+ */
+export function hotkeyTitle(
+  key: string,
+  binding: string,
+  names: ReadonlyMap<string, string> | null,
+): string {
+  if (binding === "") return `${key} is unbound\nRight-click to bind the current character.`;
+  const label = codePointLabel(binding);
+  const name = names?.get(binding);
+  const head = name && name !== label ? `${name}\n${label}` : label;
+  return `${head}\nClick to select the character. Right-click to rebind or clear.`;
+}
 
 /**
  * The function-key row.
  *
- * The keys lead the bar, and the set follows them, unlabelled, after a
- * rule, beside them rather than across the window. The list picks a set
- * and is as wide as its longest name; the button after it, three dots,
- * opens Manage, what can be done to a set, each item asking first in a
- * dialog, as Theme does.
+ * The set leads the bar, as the Colors panel's Theme row leads with its
+ * list: a caption, the list of sets, and Edit…, which opens the Hotkey
+ * Editor. The keys follow past a rule, in banks of four as on a keyboard
+ * so one can be found by eye, and centre in the room left to them.
  *
- * Clicking a key types its binding. Shift-clicking binds it to the
- * current character instead, which is the fastest way to load a set
- * while working, and Alt-clicking clears it.
- *
- * The keys sit in banks of four, as on a keyboard, so one can be found by
- * eye.
+ * Clicking a key picks its character, as a click in the Characters panel
+ * does: the brush takes it and the Brush tool comes up unless the tool in
+ * hand already draws with it. The F-key itself still types in the Text
+ * tool. Shift-clicking binds the key to the current character, which is
+ * the fastest way to load a set while working, Alt-clicking clears it,
+ * and a right-click opens a menu that names both.
  *
  * A built-in set that has been rebound stays one entry in the list,
- * marked with an asterisk as an edited file is, whether or not it is the
- * one in use, and Manage has Reset to put its keys back.
+ * marked edited in its own place, whether or not it is the one in use.
  */
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush } = useEditor();
   const store = useStore();
-  const [asking, setAsking] = useState<Asking | null>(null);
+  const names = useCharacterNames();
+  const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
 
   const saved = prefs.hotkeySets;
   const active = store.activeHotkeySet();
-  const builtIn = isBuiltInHotkeySet(active.id);
-  const modified = isHotkeySetModified(active.id, prefs.hotkeyEdits);
-
-  const ask = (what: Asking) => () => {
-    setAsking(what);
-  };
-  const closeDialog = () => {
-    setAsking(null);
-  };
-
-  const manageMenu = (
-    <ManageMenu
-      label="Manage hotkey sets"
-      title="Manage hotkey sets"
-      opens="up"
-      items={[
-        { label: "New Hotkey Set…", onSelect: ask("new") },
-        { label: "Clone Hotkey Set…", onSelect: ask("clone") },
-        { label: "Rename Hotkey Set…", disabled: builtIn, onSelect: ask("rename") },
-        "separator",
-        { label: "Reset Hotkey Set…", disabled: !modified, onSelect: ask("reset") },
-        { label: "Delete Hotkey Set…", disabled: builtIn, onSelect: ask("delete") },
-      ]}
-    />
-  );
 
   return (
     <section className="hotkeybar" aria-label="Hotkeys">
-      <div className="hotkey-banks">
-        {BANKS.map((bank) => (
-          <div key={bank[0]} className="hotkey-bank">
-            {bank.map((index) => {
-              const key = HOTKEY_KEYS[index]!;
-              const binding = getBinding(active, index);
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className="hotkey"
-                  data-shortcut={key}
-                  title={
-                    binding === ""
-                      ? `${key}: unbound (Shift-click to bind the current character)`
-                      : `${key}: ${binding} (Shift-click to rebind, Alt-click to clear)`
-                  }
-                  onClick={(event) => {
-                    if (event.shiftKey) store.bindHotkey(index, brush.char);
-                    else if (event.altKey) store.bindHotkey(index, "");
-                    else store.pressHotkey(index);
-                  }}
-                >
-                  <span className="hotkey-glyph">{bindingLabel(binding, 2)}</span>
-                  <span className="hotkey-key">{key}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-
-      <span className="tool-options-rule" aria-hidden="true" />
-
       <div className="hotkey-set">
+        <span className="tool-options-label">Hotkeys</span>
         <select
           className="hotkey-set-select"
           aria-label="Hotkey set"
@@ -142,43 +100,76 @@ export function HotkeyBar(): React.ReactElement {
             </optgroup>
           ) : null}
         </select>
-        {manageMenu}
+        <button
+          type="button"
+          title="Browse, edit and delete hotkey sets"
+          onClick={() => {
+            store.showHotkeys();
+          }}
+        >
+          Edit…
+        </button>
       </div>
 
-      {asking === "rename" ? (
-        <NameDialog
-          title="Rename Hotkey Set"
-          action="Rename"
-          initialName={active.name}
-          onSubmit={(name) => store.renameHotkeySet(active.id, name)}
-          onClose={closeDialog}
+      <span className="tool-options-rule" aria-hidden="true" />
+
+      <div className="hotkey-banks">
+        {BANKS.map((bank) => (
+          <div key={bank[0]} className="hotkey-bank">
+            {bank.map((index) => {
+              const key = HOTKEY_KEYS[index]!;
+              const binding = getBinding(active, index);
+              const glyphClass = [
+                "hotkey-glyph",
+                binding === "" ? "is-empty" : "",
+                binding !== "" && graphemeWidth(binding) === 2 ? "is-wide" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className="hotkey"
+                  data-shortcut={key}
+                  aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
+                  title={hotkeyTitle(key, binding, names)}
+                  onClick={(event) => {
+                    if (event.shiftKey) store.bindHotkey(index, brush.char);
+                    else if (event.altKey) store.bindHotkey(index, "");
+                    else if (binding !== "") store.chooseBrushChar(binding);
+                  }}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    setMenu({ index, x: event.clientX, y: event.clientY });
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))
+                      return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const box = event.currentTarget.getBoundingClientRect();
+                    setMenu({ index, x: box.left, y: box.top });
+                  }}
+                >
+                  <span className={glyphClass}>{binding === "" ? UNBOUND : binding}</span>
+                  <span className="hotkey-key">{key}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {menu ? (
+        <HotkeyMenu
+          setId={active.id}
+          index={menu.index}
+          at={menu}
+          onClose={() => {
+            setMenu(null);
+          }}
         />
-      ) : null}
-      {asking === "new" ? (
-        <NameDialog
-          title="New Hotkey Set"
-          action="Create"
-          initialName={store.nextHotkeySetName()}
-          note="A new hotkey set will be created."
-          onSubmit={(name) => store.addHotkeySet(name)}
-          onClose={closeDialog}
-        />
-      ) : null}
-      {asking === "clone" ? (
-        <NameDialog
-          title="Clone Hotkey Set"
-          action="Clone"
-          initialName={`${active.name} copy`}
-          note="The current key bindings will be copied to a new hotkey set."
-          onSubmit={(name) => store.addHotkeySet(name, active.bindings)}
-          onClose={closeDialog}
-        />
-      ) : null}
-      {asking === "reset" ? (
-        <ResetHotkeySetDialog setId={active.id} name={active.name} onClose={closeDialog} />
-      ) : null}
-      {asking === "delete" ? (
-        <DeleteHotkeySetDialog setId={active.id} name={active.name} onClose={closeDialog} />
       ) : null}
     </section>
   );
