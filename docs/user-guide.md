@@ -303,8 +303,10 @@ carry them a cell at a time; Enter sets them down, as does anything else
 you do, and Esc puts them back. Delete or Backspace clears what is
 selected and deselects, as Cut does. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
-selection left out. The status bar counts the selection
-as it is dragged out, not only once it is released. A selection lasts until you pick a tool that has nothing to do
+selection left out. A tag on the selection's top-left corner gives its
+size in cells, such as 6×4, as Box and Ellipse do: while a marquee or a
+lasso is dragged out it gives the size of what is being drawn, and after
+that the size of the box the selection spans. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it.
 _Select All_, _Invert Selection_ and a mask's _To selection_ switch to
 Select when another tool is in hand. To mask a layer for longer than

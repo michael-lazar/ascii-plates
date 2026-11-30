@@ -834,6 +834,38 @@ describe("CanvasView", () => {
       expect(texts()).toContain(`${box.width}×${box.height}`);
     });
 
+    it("tags a marquee and a lasso with their size as they are dragged", () => {
+      const { store } = setup();
+      const texts = () => canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      store.setTool("select");
+
+      fireEvent.pointerDown(canvas(), { ...at(2, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(7, 4), button: 0, pointerId: 1 });
+      expect(texts()).toContain("6×4");
+      fireEvent.pointerUp(canvas(), { ...at(7, 4), button: 0, pointerId: 1 });
+
+      store.setTool("lasso");
+      // Clear of the selection, where a press would take hold of it.
+      fireEvent.pointerDown(canvas(), { ...at(10, 8), button: 0, pointerId: 2 });
+      fireEvent.pointerMove(canvas(), { ...at(12, 8), button: 0, pointerId: 2 });
+      fireEvent.pointerMove(canvas(), { ...at(12, 12), button: 0, pointerId: 2 });
+      expect(texts()).toContain("3×5");
+      // The marquee's selection stands until the lasso replaces it, but
+      // the gesture outranks it, so only the lasso's size is up.
+      expect(texts()).not.toContain("6×4");
+    });
+
+    it("tags a standing selection with its size, and nothing without one", () => {
+      const { store } = setup();
+      const texts = () => canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+
+      store.setSelection(rectSelection({ x: 8, y: 4, width: 4, height: 3 }, 50, 16));
+      expect(texts()).toContain("4×3");
+
+      store.clearSelection();
+      expect(texts()).not.toContain("4×3");
+    });
+
     it("squares a shift-drag against the real shape of a cell", () => {
       const { store } = setup();
       store.setTool("box");

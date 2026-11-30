@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The selection's size is tagged on its corner.** Box and Ellipse
+  drags already had a size tag on the top-left corner of their dashed
+  frame; the marquee, the lasso and a standing selection now carry the
+  same tag, with the box a lasso spans. A marquee or lasso being dragged
+  out tags its own size in place of the selection it is replacing. The
+  status bar's selection readout went with it, as the size is now where
+  the eye already is; the cell is left only while the crop tool is in
+  hand, for the crop area's size.
 - **Chrome asks about fonts only when asked to.** Settings mounts from a
   click, and Chrome lets anything a click set going put a prompt up, so
   opening Settings asked for permission to use local fonts; so did

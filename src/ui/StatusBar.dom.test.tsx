@@ -5,32 +5,9 @@ import { ATTR_BLINK, ATTR_BOLD, ATTR_REVERSE, ATTR_UNDERLINE } from "@/core/grid
 import { plateTheme } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
-import { type PointerInfo, pointerDown, pointerMove, pointerUp } from "@/state/interactions";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
 import { StatusBar } from "@/ui/StatusBar";
-
-/** A pointer event over one cell, as the interaction layer wants it. */
-function at(x: number, y: number): PointerInfo {
-  return {
-    cell: { x, y },
-    px: x * 10,
-    py: y * 10,
-    button: 0,
-    shiftKey: false,
-    altKey: false,
-    accelKey: false,
-    spaceKey: false,
-    metrics: {
-      cellWidth: 10,
-      cellHeight: 20,
-      baseline: 16,
-      fontSize: 20,
-      fontString: "20px monospace",
-      drawBlocks: false,
-    },
-  };
-}
 
 describe("StatusBar", () => {
   it("says how to place a paste until it is placed", () => {
@@ -285,57 +262,16 @@ describe("StatusBar", () => {
     expect(cell().style.minWidth).toBe("calc(2ch + 6px)");
   });
 
-  it("counts the marquee as it is dragged, before it is released", () => {
+  it("sizes the crop frame while the crop tool is in hand, and nothing else", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle("Selection");
-    store.setTool("select");
-
-    pointerDown(store, at(2, 1));
-    pointerMove(store, at(7, 4));
-
-    // The one dimension readout for a gesture that is entirely about a
-    // size, so it is worth most while the size is still being chosen.
-    expect(cell()).toHaveTextContent("6 × 4");
-
-    pointerUp(store, at(7, 4));
-    expect(cell()).toHaveTextContent("6 × 4");
-  });
-
-  it("counts nothing for a click that has not dragged", () => {
-    const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle("Selection");
-    store.setTool("select");
-    store.selectAll();
-
-    // The press clears the selection, and is not yet one of its own.
-    pointerDown(store, at(2, 1));
-    expect(cell()).not.toHaveTextContent("1 × 1");
-  });
-
-  it("counts the lasso's box as it is drawn", () => {
-    const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle("Selection");
-    store.setTool("lasso");
-
-    pointerDown(store, at(3, 2));
-    pointerMove(store, at(5, 2));
-    pointerMove(store, at(5, 6));
-
-    expect(cell()).toHaveTextContent("3 × 5");
-  });
-
-  it("shows the bare size, and a dash when nothing is selected", () => {
-    const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle("Selection");
-
-    expect(cell()).toHaveTextContent(/^–$/);
-
     const { width, height } = store.getState().plate;
+    // The selection's size is tagged on the canvas, not counted here.
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(cell()).toHaveTextContent("6 × 4");
+    expect(screen.queryByTitle("Crop area")).not.toBeInTheDocument();
+    expect(screen.queryByText("6 × 4")).not.toBeInTheDocument();
 
-    store.clearSelection();
-    expect(cell()).toHaveTextContent(/^–$/);
+    store.chooseTool("crop");
+    expect(screen.getByTitle("Crop area")).toHaveTextContent(`${width} × ${height}`);
   });
 
   it("shows the zoom as a percentage", () => {

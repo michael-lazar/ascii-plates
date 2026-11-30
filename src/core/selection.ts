@@ -104,6 +104,23 @@ export function rectFromPoints(ax: number, ay: number, bx: number, by: number): 
   return { x, y, width: Math.abs(ax - bx) + 1, height: Math.abs(ay - by) + 1 };
 }
 
+/** The box a run of points covers, such as a lasso's, or null before there are any. */
+export function pointBounds(points: readonly { x: number; y: number }[]): Rect | null {
+  const first = points[0];
+  if (!first) return null;
+  let minX = first.x;
+  let maxX = first.x;
+  let minY = first.y;
+  let maxY = first.y;
+  for (const point of points) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
+  return rectFromPoints(minX, minY, maxX, maxY);
+}
+
 /**
  * Fill a closed polygon using the even-odd rule, sampling at cell centres.
  * This is what the lasso commits when the stroke closes.

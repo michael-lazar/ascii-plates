@@ -35,6 +35,7 @@ import {
   stampLands,
 } from "@/core/paint";
 import { findLayer } from "@/core/plate";
+import { pointBounds, rectFromPoints } from "@/core/selection";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
 import {
   cellToView,
@@ -279,7 +280,8 @@ const SIZE_TAG_PAD = 3;
 const SIZE_TAG_HEIGHT = 15;
 
 /**
- * A shape's size, "5×7", tagged on its top-left corner as it is dragged.
+ * A box's size, "5×7", tagged on its top-left corner: a shape or a
+ * marquee as it is dragged, and a selection while it stands.
  *
  * Sat just above the box, where it covers nothing the shape is made of,
  * and tucked inside the top edge instead when the box runs too close to
@@ -306,6 +308,18 @@ function drawSizeTag(
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(text, left + SIZE_TAG_PAD, top + SIZE_TAG_HEIGHT / 2);
+}
+
+/**
+ * The selection's size, tagged on the top-left corner of the box it spans.
+ *
+ * Its own export because the selection stands between gestures, the way
+ * the crop frame does, so it is drawn from the state rather than a drag.
+ */
+export function drawSelectionTag(ctx: Canvas2D, bounds: Rect, context: PreviewContext): void {
+  ctx.save();
+  drawSizeTag(ctx, bounds, context.metrics, context.viewport);
+  ctx.restore();
 }
 
 /**
@@ -748,6 +762,12 @@ export function drawDragPreview(
       ctx.strokeStyle = CHROME.selection;
       ctx.setLineDash([4, 4]);
       strokeCellRect(ctx, drag.from, drag.to, metrics, viewport);
+      drawSizeTag(
+        ctx,
+        rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y),
+        metrics,
+        viewport,
+      );
       break;
     }
 
@@ -775,6 +795,8 @@ export function drawDragPreview(
         ctx.lineTo(box.x + box.w / 2, box.y + box.h / 2);
       }
       ctx.stroke();
+      const bounds = pointBounds(drag.points);
+      if (bounds) drawSizeTag(ctx, bounds, metrics, viewport);
       break;
     }
 

@@ -15,12 +15,10 @@ import {
 } from "@/core/colors";
 import { ATTR_BLINK, ATTR_REVERSE, type CellAttrs } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
-import { rectFromPoints, type Selection } from "@/core/selection";
 import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
-import type { DragState, Point } from "@/state/types";
-import { marqueeIsClick, PASTE_HINT, TOOLS } from "@/state/types";
+import { PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { ACCEL } from "@/ui/dom";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
@@ -45,12 +43,6 @@ const EMPTY_READOUT = "–";
 
 /** Widest the zoom readout gets: 1200% at the top of the range. */
 const ZOOM_WIDTH = 5;
-
-/** Just the two numbers a readout says, whatever they were measured off. */
-interface Size {
-  width: number;
-  height: number;
-}
 
 /**
  * Clear space kept above and below the current character, in pixels.
@@ -98,41 +90,6 @@ function useGlyphSeat(
   }, [char, cellStyle]);
 
   return { ref, seat };
-}
-
-/**
- * What the selection readout is counting, or null when it is counting
- * nothing.
- *
- * A marquee or a lasso under way outranks whatever is already selected:
- * the gesture is on its way to replacing it, and the size of the shape
- * being dragged out is the thing being decided. Every other drag -- a
- * move, a shape, a pan -- leaves the standing selection to report itself.
- */
-function selectionSize(drag: DragState | null, selection: Selection | null): Size | null {
-  if (drag?.kind === "marquee")
-    return marqueeIsClick(drag)
-      ? null
-      : rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y);
-  if (drag?.kind === "lasso") return boundsOf(drag.points);
-  return selection?.bounds ?? null;
-}
-
-/** The box a run of points covers, or null before there are any. */
-function boundsOf(points: readonly Point[]): Size | null {
-  const first = points[0];
-  if (!first) return null;
-  let minX = first.x;
-  let maxX = first.x;
-  let minY = first.y;
-  let maxY = first.y;
-  for (const point of points) {
-    minX = Math.min(minX, point.x);
-    maxX = Math.max(maxX, point.x);
-    minY = Math.min(minY, point.y);
-    maxY = Math.max(maxY, point.y);
-  }
-  return { width: maxX - minX + 1, height: maxY - minY + 1 };
 }
 
 /**
@@ -193,7 +150,7 @@ export function StatusBar({
 } = {}): React.ReactElement {
   const state = useEditor();
   const store = useStore();
-  const { plate, cursor, hover, selection, brush, viewport, message } = state;
+  const { plate, cursor, hover, brush, viewport, message } = state;
   const theme = plateTheme(plate);
   const layer = activeLayer(plate);
   const point = hover ?? cursor;
@@ -217,14 +174,7 @@ export function StatusBar({
    */
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
-  /*
-   * The crop frame outranks the selection in this cell, the way a marquee
-   * being dragged outranks the selection it is on its way to replacing:
-   * while the crop tool is in hand the size being decided is the frame's,
-   * and it is the one readout that gesture has.
-   */
   const frame = state.crop;
-  const size = frame ?? selectionSize(state.drag, selection);
 
   return (
     <section className="statusbar" aria-label="Status bar">
@@ -311,25 +261,21 @@ export function StatusBar({
         )}
       </div>
       {/*
-       * The selection's size, or the crop frame's while the crop tool is in
-       * hand, bare: the tooltip says which. A dash when there is none.
-       *
-       * The size is shown while the marquee is still being dragged, which
-       * is the moment it is worth most: it is the one dimension readout
-       * for a gesture that is all about a size.
+       * The crop frame's size, while the crop tool is in hand. The
+       * selection's is tagged on its corner on the canvas instead. A
+       * frame may reach past the plate's edges, so each of its numbers
+       * gets a column of headroom, and the cell does not breathe while
+       * the frame is dragged.
        */}
-      <div
-        className="status-cell mono"
-        title={frame ? "Crop area" : "Selection"}
-        // A selection as big as the plate it is on, or a crop frame, which
-        // may reach past the plate's edges -- a column of headroom on each
-        // of its numbers covers that, so the cell does not breathe while
-        // the frame is dragged. It changes width when the crop tool is
-        // picked up, and not after.
-        style={pinned(digits(plate.width) + digits(plate.height) + (frame ? 5 : 3))}
-      >
-        {size ? `${size.width} × ${size.height}` : <span className="muted">{EMPTY_READOUT}</span>}
-      </div>
+      {frame ? (
+        <div
+          className="status-cell mono"
+          title="Crop area"
+          style={pinned(digits(plate.width) + digits(plate.height) + 5)}
+        >
+          {frame.width} × {frame.height}
+        </div>
+      ) : null}
       {/*
        * A click for Fit to Window. A button, as the canvas size is, so it
        * is drawn pressed while it is held; the View menu and the key cover
