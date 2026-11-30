@@ -1820,16 +1820,12 @@ legend {
 
 /* --- status bar -------------------------------------------------------- */
 
-/*
- * Wider at the sides than above and below: a window's rounded corners
- * cut into the first and last cells otherwise.
- */
 .statusbar {
   display: flex;
   align-items: stretch;
   gap: 2px;
   height: 22px;
-  padding: 2px 10px;
+  padding: 2px;
   border-top: 1px solid var(--chrome-shadow);
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
@@ -1947,6 +1943,15 @@ legend {
 .status-cell.status-dropdown.status-latched,
 .status-cell.status-dropdown.status-latched:active:not(:disabled) {
   padding: 1px 0 0 7px;
+}
+
+/*
+ * The cursor position, first in the bar, with room on its left: a
+ * window's rounded corner cuts into that end of the bar, and the digits
+ * would sit under it.
+ */
+.status-cell.status-cursor {
+  padding-left: 12px;
 }
 
 /* Readouts whose content is narrower than their pin sit in the middle. */
