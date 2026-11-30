@@ -542,7 +542,7 @@ table comes from the Unicode Character Database; regenerate it with
 database; regenerate that with `npm run generate:wide`.
 
 _Block drawing_ sets who draws the block elements, `█ ▄ ▌ ░ ▒ ▓` and
-the rest of U+2580 to U+259F. _Override glyphs_, the default, has the app
+the rest of U+2580 to U+259F. _Fill the cell_, the default, has the app
 draw them with glyphs of its own, overriding the font's: a block is exactly its
 part of the cell, so a wall of them is solid on any line height, and a
 shade is a dither of square dots as a bitmap font has, the same height

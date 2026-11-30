@@ -411,7 +411,7 @@ function NewDocumentsTab({
                 updateFont({ blocks: event.target.value === "font" ? "font" : "app" });
               }}
             >
-              <option value="app">Override glyphs</option>
+              <option value="app">Fill the cell</option>
               <option value="font">Use the font</option>
             </select>
           </div>
