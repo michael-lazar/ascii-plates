@@ -13,14 +13,20 @@ import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import { THEMES, themeLabel, themeStatus } from "@/core/themes";
 import type { EditorStore } from "@/state/store";
-import { CANVAS_VIEW_LABELS, CANVAS_VIEWS, typesText } from "@/state/types";
+import { CANVAS_VIEWS, typesText } from "@/state/types";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
 import { dialogOpen, focusInTextEntry, runFieldCommand } from "@/ui/dom";
 import { hasSavedFile, openHostFile, restoreRecovered } from "@/ui/files";
 import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
-import { type MenuState, type MenuTheme, THEME_COMMAND, ZOOM_LEVELS } from "../../electron/menu";
+import {
+  canvasViewCommand,
+  type MenuState,
+  type MenuTheme,
+  THEME_COMMAND,
+  ZOOM_LEVELS,
+} from "../../electron/menu";
 
 /** True when the desktop bridge is present. */
 export function isDesktop(): boolean {
@@ -460,10 +466,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleMask: () => store.toggleMask(),
     nextCanvasView: () => store.nextCanvasView(),
     ...Object.fromEntries(
-      CANVAS_VIEWS.map((view) => [
-        `view${CANVAS_VIEW_LABELS[view]}`,
-        () => store.setCanvasView(view),
-      ]),
+      CANVAS_VIEWS.map((view) => [canvasViewCommand(view), () => store.setCanvasView(view)]),
     ),
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),

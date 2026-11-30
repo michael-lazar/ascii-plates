@@ -169,14 +169,19 @@ export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
 
 /**
  * View > Canvas View, in order: each view and the name it is listed
- * under. Each sends `view` and its name, as `viewPlaintext`. The same three
- * as CANVAS_VIEWS in src/state/types.ts, which this file cannot import.
+ * under. The same three as CANVAS_VIEWS in src/state/types.ts, which this
+ * file cannot import.
  */
 export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
   { view: "standard", label: "Standard" },
   { view: "grayscale", label: "Grayscale" },
-  { view: "plaintext", label: "Plaintext" },
+  { view: "plaintext", label: "Plain text" },
 ];
+
+/** The command a canvas view's item sends: `view` and the view, as `viewPlaintext`. */
+export function canvasViewCommand(view: string): string {
+  return `view${view.charAt(0).toUpperCase()}${view.slice(1)}`;
+}
 
 /** Settings, under the shortcut every platform gives it. */
 const SETTINGS: MenuNode = { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" };
@@ -457,7 +462,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         label: "Canvas View",
         submenu: [
           ...CANVAS_VIEWS.map(({ view, label }) =>
-            radio(label, state.canvasView === view, `view${label}`),
+            radio(label, state.canvasView === view, canvasViewCommand(view)),
           ),
           separator,
           { label: "Next View", accelerator: "CmdOrCtrl+Shift+G", command: "nextCanvasView" },

@@ -540,7 +540,7 @@ export type CanvasView = (typeof CANVAS_VIEWS)[number];
 export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
   standard: "Standard",
   grayscale: "Grayscale",
-  plaintext: "Plaintext",
+  plaintext: "Plain text",
 };
 
 export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;

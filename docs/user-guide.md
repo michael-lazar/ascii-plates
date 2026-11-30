@@ -480,7 +480,7 @@ again.
   the values without the colors. Two colors that look nothing alike can
   turn out to be the same gray: in the VGA theme, Red and Bright Black
   are. Emoji turn gray too.
-- _Plaintext_ shows the art as a copy in plain text would: the characters
+- _Plain text_ shows the art as a copy in plain text would: the characters
   only, every one in the document's default colors, with no attributes.
   Anything made of reversed spaces disappears, as it does in plain text.
   Emoji keep their colors, since they have them in plain text too.
@@ -491,7 +491,7 @@ swatches and the theme stay as they are. The view is also in the status
 bar, beside the zoom: it names the view, and a click
 opens the list to choose another. _Next View_, `Cmd+Shift+G`, steps
 through them in turn, round to Standard. The view is held down in Grayscale and
-Plaintext, so a gray or uncolored canvas is explained at a glance. The app
+Plain text, so a gray or uncolored canvas is explained at a glance. The app
 always opens in Standard.
 
 The preview shows the canvas in whichever view the canvas is in. Its menu, on a
