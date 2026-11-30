@@ -1944,9 +1944,10 @@ legend {
 /*
  * The field is all the cell holds, so it needs little padding. The cell
  * always has room for a two-column field, so it does not shift as the
- * character's width does.
+ * character's width does. Positioned, for the magnifier over it.
  */
 .status-cell.status-char-cell {
+  position: relative;
   padding: 0 2px;
 }
 
@@ -1962,6 +1963,60 @@ legend {
 
 .status-char-field > .cell-glyph {
   align-self: stretch;
+}
+
+/*
+ * The character magnified, over the bar while its cell is hovered: a
+ * raised card, as a floating window is, centred over the cell. It takes
+ * no pointer, so it never stands between the pointer and the cell and
+ * keeps itself open.
+ */
+.char-magnifier {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 184px;
+  padding: 6px 6px 8px;
+  transform: translateX(-50%);
+  font-family: var(--ui-font);
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  background: var(--chrome);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
+}
+
+.char-magnifier-well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3px;
+  padding: 12px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+}
+
+/*
+ * The cell itself, in the field's colours, which the drawing takes its
+ * own from. Dotted at its edges, so where the glyph meets them shows.
+ */
+.char-magnifier-cell {
+  display: block;
+  color: var(--text);
+  background: var(--field);
+  outline: 1px dotted var(--chrome-shadow);
+}
+
+.char-magnifier-code {
+  color: var(--text-secondary);
 }
 
 /* Each icon in the bar is its own flex item, so it centres like one. */

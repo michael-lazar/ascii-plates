@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
 import { ATTR_BLINK, ATTR_BOLD, ATTR_REVERSE, ATTR_UNDERLINE } from "@/core/grid";
@@ -82,9 +82,10 @@ describe("StatusBar", () => {
   it("pins every readout that changes, so nothing after it shifts", () => {
     renderUI(<StatusBar />);
 
-    for (const title of ["Cursor position", /^Canvas size/, /^Current character/, /^Zoom/]) {
+    for (const title of ["Cursor position", /^Canvas size/, /^Zoom/]) {
       expect(screen.getByTitle(title).style.minWidth).not.toBe("");
     }
+    expect(screen.getByLabelText(/^Current character/).style.minWidth).not.toBe("");
   });
 
   it("prefers the hovered cell over the cursor", () => {
@@ -156,29 +157,54 @@ describe("StatusBar", () => {
     expect(screen.getByTitle("Background: #f0783c")).toBeInTheDocument();
   });
 
-  it("names the current character on hover, once the catalogue is in", async () => {
+  it("names the current character, once the catalogue is in", async () => {
     const { store } = renderUI(<StatusBar />);
     store.setBrushChar("─");
 
     expect(
-      await screen.findByTitle("Current character: Box Drawings Light Horizontal (U+2500)"),
+      await screen.findByLabelText("Current character: Box Drawings Light Horizontal (U+2500)"),
     ).toBeInTheDocument();
+  });
+
+  it("magnifies the current character, named and numbered, while it is hovered", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("─");
+    const cell = screen.getByLabelText(/^Current character/);
+    expect(cell).not.toHaveAttribute("title");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    await user.hover(cell);
+    const magnifier = screen.getByRole("tooltip");
+    expect(magnifier.querySelector("canvas")).toBeInTheDocument();
+    expect(magnifier).toHaveTextContent("U+2500");
+    expect(await within(magnifier).findByText("Box Drawings Light Horizontal")).toBeInTheDocument();
+
+    await user.unhover(cell);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("magnifies nothing when there is no character", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("");
+
+    await user.hover(screen.getByLabelText("Current character: none"));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
   it("sets the current character in the brush's style, and names it", () => {
     const { store } = renderUI(<StatusBar />);
     store.setBrushAttrs(ATTR_BOLD | ATTR_UNDERLINE);
-    const cell = screen.getByTitle(/^Current character: .*, bold and underline$/);
+    const cell = screen.getByLabelText(/^Current character: .*, bold and underline$/);
     expect(cell.style.getPropertyValue("--glyph-weight")).toBe("bold");
     expect(cell.style.getPropertyValue("--glyph-line")).toBe("underline");
 
     store.setBrushAttrs(0);
-    expect(screen.getByTitle(/^Current character: [^,]*$/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Current character: [^,]*$/)).toBeInTheDocument();
   });
 
   it("shows the current character in the brush's colours, and says so when there is none", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle(/^Current character/);
+    const cell = () => screen.getByLabelText(/^Current character/);
     const field = () => cell().querySelector<HTMLElement>(".status-char-field");
     const palette = plateTheme(store.getState().plate).palette;
 
@@ -196,14 +222,14 @@ describe("StatusBar", () => {
     // A dash rather than a word, which would not fit the two columns.
     store.setBrushChar("");
     expect(cell()).toHaveTextContent("–");
-    expect(cell()).toHaveAttribute("title", "Current character: none");
+    expect(cell()).toHaveAttribute("aria-label", "Current character: none");
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
   it("exchanges the field's colours under reverse, as the canvas draws it", () => {
     const { store } = renderUI(<StatusBar />);
     const field = () =>
-      screen.getByTitle(/^Current character/).querySelector<HTMLElement>(".status-char-field");
+      screen.getByLabelText(/^Current character/).querySelector<HTMLElement>(".status-char-field");
     const palette = plateTheme(store.getState().plate).palette;
     store.setBrushChar("@");
     store.setBrushColor("fg", 1);
@@ -218,7 +244,7 @@ describe("StatusBar", () => {
       vi.setSystemTime(0);
       const { store } = renderUI(<StatusBar />);
       const glyph = () =>
-        screen.getByTitle(/^Current character/).querySelector<HTMLElement>(".status-char")!;
+        screen.getByLabelText(/^Current character/).querySelector<HTMLElement>(".status-char")!;
       store.setBrushChar("@");
       store.setBrushAttrs(ATTR_BLINK);
       expect(glyph().style.visibility).toBe("");
@@ -250,7 +276,7 @@ describe("StatusBar", () => {
 
   it("paints the character's field one column wide, or two for a wide character", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle(/^Current character/);
+    const cell = () => screen.getByLabelText(/^Current character/);
     const field = () => cell().querySelector<HTMLElement>(".status-char-field");
 
     store.setBrushChar("@");

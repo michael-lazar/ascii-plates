@@ -15,6 +15,7 @@ import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
+import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
@@ -157,6 +158,7 @@ export function StatusBar({
    */
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
+  const [magnified, setMagnified] = useState(false);
 
   return (
     <section className="statusbar" aria-label="Status bar">
@@ -211,16 +213,27 @@ export function StatusBar({
        * wide as the cells it would cover, one column or two, and sits in
        * the middle of the cell, pinned to the two columns of a wide one
        * and the white margin either side of them.
+       *
+       * Hovered, it shows the character magnified, named and numbered, at
+       * once and in place of a tooltip: the glyph here is too small to
+       * read, and a tooltip's delay was a wait every time to read it.
        */}
       <div
         className="status-cell status-char-cell center mono"
-        title={
+        // A picture of the character, named for anyone who cannot see it.
+        role="img"
+        aria-label={
           brush.char === ""
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
         style={{ minWidth: "calc(2ch + 2px)", ...textAttrVars(brush.attrs) }}
+        onPointerEnter={() => setMagnified(true)}
+        onPointerLeave={() => setMagnified(false)}
       >
+        {magnified && brush.char !== "" ? (
+          <CharacterMagnifier char={brush.char} attrs={brush.attrs} font={plate.font} />
+        ) : null}
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>
         ) : (

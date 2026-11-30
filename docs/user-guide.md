@@ -314,8 +314,9 @@ they are done, since both wait on Enter or Esc.
 character in those colors and attributes, and the attributes in words,
 such as _Bold and blink_, or a dash for none. The character blinks with
 the canvas and swaps its colors under reverse, as it would on the plate.
-Hover a chip for the color's name and the hex it comes out as, and the
-character for its Unicode name and code point.
+Hover a chip for the color's name and the hex it comes out as. Hover the
+character to see it magnified, black on white in its cell as the canvas
+draws it, with its Unicode name and code point under it.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so

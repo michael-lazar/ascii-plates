@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The character magnifier.** Mocked up in _Character Magnifier_
+  (https://claude.ai/artifact/UbXRCdaRWYowdCpcpxsJHn). Hovering the status
+  bar's character shows it large on a raised card over the bar, with its
+  Unicode name and code point, at once and in place of the tooltip, which
+  made a wait of every look. The cell is drawn by the canvas's own
+  metrics and routines (`CharacterMagnifier`), scaled to fill the well
+  and dotted at its edges, so where a rule meets the next cell or how far
+  a block reaches can be seen: the loupe's idea, on the card's layout. It
+  is always black on white, since the brush's colours can all but hide
+  the shape the magnifier is there to show. The block and column count
+  under the name were mocked up and left out.
 - **The hotkey bar, settled.** Reviewed in two pages, _Hotkey Bar, Third
   Pass_ (https://claude.ai/artifact/BgEaMbjcJAhY46HzmH85iE) and _Hotkeys
   in Detail_ (https://claude.ai/artifact/6QTFzZYwccenYzoSqt8LRb). The set
