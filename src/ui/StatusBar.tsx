@@ -174,7 +174,6 @@ export function StatusBar({
    */
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
-  const frame = state.crop;
 
   return (
     <section className="statusbar" aria-label="Status bar">
@@ -260,22 +259,6 @@ export function StatusBar({
           </span>
         )}
       </div>
-      {/*
-       * The crop frame's size, while the crop tool is in hand. The
-       * selection's is tagged on its corner on the canvas instead. A
-       * frame may reach past the plate's edges, so each of its numbers
-       * gets a column of headroom, and the cell does not breathe while
-       * the frame is dragged.
-       */}
-      {frame ? (
-        <div
-          className="status-cell mono"
-          title="Crop area"
-          style={pinned(digits(plate.width) + digits(plate.height) + 5)}
-        >
-          {frame.width} × {frame.height}
-        </div>
-      ) : null}
       {/*
        * A click for Fit to Window. A button, as the canvas size is, so it
        * is drawn pressed while it is held; the View menu and the key cover

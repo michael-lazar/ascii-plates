@@ -104,8 +104,9 @@ cells on that side, which is the only way to add room on the left or the
 top — the Document panel's size fields and the Canvas Size dialog anchor
 the art at the top-left. Holding Shift on a corner keeps the area's
 proportions. Whatever the crop would cut away is washed over, so the
-framing is judged against the art rather than in the abstract. The
-options bar shows its size in cols and rows; type a size there and the
+framing is judged against the art rather than in the abstract. A tag
+on its top-left corner gives its size, such as 40×12, and the
+options bar shows it in cols and rows; type a size there and the
 area grows or shrinks from its top-left corner. `Enter`,
 the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
@@ -303,10 +304,9 @@ carry them a cell at a time; Enter sets them down, as does anything else
 you do, and Esc puts them back. Delete or Backspace clears what is
 selected and deselects, as Cut does. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
-selection left out. A tag on the selection's top-left corner gives its
-size in cells, such as 6×4, as Box and Ellipse do: while a marquee or a
-lasso is dragged out it gives the size of what is being drawn, and after
-that the size of the box the selection spans. A selection lasts until you pick a tool that has nothing to do
+selection left out. While a marquee or a lasso is dragged out, a tag on
+its top-left corner gives its size in cells, such as 6×4, as Box and
+Ellipse do; for a lasso it is the size of the box it spans. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it.
 _Select All_, _Invert Selection_ and a mask's _To selection_ switch to
 Select when another tool is in hand. To mask a layer for longer than

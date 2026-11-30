@@ -29,7 +29,6 @@ import {
   drawFloating,
   drawHighlight,
   drawReferenceFrame,
-  drawSelectionTag,
   drawSplines,
   drawStampPreview,
   drawToolCursor,
@@ -389,11 +388,6 @@ export function CanvasView(): React.ReactElement {
     // only thing showing it.
     if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
-    // The selection's size, until a marquee or a lasso is on its way to
-    // replacing it and tags its own.
-    if (selection && drag?.kind !== "marquee" && drag?.kind !== "lasso") {
-      drawSelectionTag(ctx as unknown as Canvas2D, selection.bounds, preview);
-    }
     // The crop frame is drawn from the state rather than from a drag,
     // because it stands between gestures: that is the whole of what makes
     // it a frame rather than a rectangle you get one attempt at.

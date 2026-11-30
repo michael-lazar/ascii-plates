@@ -262,16 +262,12 @@ describe("StatusBar", () => {
     expect(cell().style.minWidth).toBe("calc(2ch + 6px)");
   });
 
-  it("sizes the crop frame while the crop tool is in hand, and nothing else", () => {
+  it("leaves the selection's size and the crop area's to the canvas", () => {
     const { store } = renderUI(<StatusBar />);
     const { width, height } = store.getState().plate;
-    // The selection's size is tagged on the canvas, not counted here.
     store.setSelection(rectSelection({ x: 0, y: 0, width: 6, height: 4 }, width, height));
-    expect(screen.queryByTitle("Crop area")).not.toBeInTheDocument();
-    expect(screen.queryByText("6 × 4")).not.toBeInTheDocument();
-
     store.chooseTool("crop");
-    expect(screen.getByTitle("Crop area")).toHaveTextContent(`${width} × ${height}`);
+    expect(screen.queryByText(/ × /)).not.toBeInTheDocument();
   });
 
   it("shows the zoom as a percentage", () => {

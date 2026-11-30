@@ -280,8 +280,8 @@ const SIZE_TAG_PAD = 3;
 const SIZE_TAG_HEIGHT = 15;
 
 /**
- * A box's size, "5×7", tagged on its top-left corner: a shape or a
- * marquee as it is dragged, and a selection while it stands.
+ * A box's size, "5×7", tagged on its top-left corner: a shape, a marquee
+ * or a lasso as it is dragged, and the crop area while the tool is in hand.
  *
  * Sat just above the box, where it covers nothing the shape is made of,
  * and tucked inside the top edge instead when the box runs too close to
@@ -293,14 +293,16 @@ function drawSizeTag(
   rect: { x: number; y: number; width: number; height: number },
   metrics: CellMetrics,
   viewport: Viewport,
+  /** Further room under the tag, to clear what sits on the corner: the crop's handle. */
+  clearance = 0,
 ): void {
   const text = `${rect.width}×${rect.height}`;
   const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
   ctx.font = SIZE_TAG_FONT;
   const width = Math.ceil(ctx.measureText(text).width) + SIZE_TAG_PAD * 2;
   const left = Math.round(origin.x);
-  const above = Math.round(origin.y) - SIZE_TAG_HEIGHT - 1;
-  const top = above >= 0 ? above : Math.round(origin.y) + 2;
+  const above = Math.round(origin.y) - SIZE_TAG_HEIGHT - 1 - clearance;
+  const top = above >= 0 ? above : Math.round(origin.y) + 2 + clearance;
 
   ctx.fillStyle = CHROME.sizeTag;
   ctx.fillRect(left, top, width, SIZE_TAG_HEIGHT);
@@ -308,18 +310,6 @@ function drawSizeTag(
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(text, left + SIZE_TAG_PAD, top + SIZE_TAG_HEIGHT / 2);
-}
-
-/**
- * The selection's size, tagged on the top-left corner of the box it spans.
- *
- * Its own export because the selection stands between gestures, the way
- * the crop frame does, so it is drawn from the state rather than a drag.
- */
-export function drawSelectionTag(ctx: Canvas2D, bounds: Rect, context: PreviewContext): void {
-  ctx.save();
-  drawSizeTag(ctx, bounds, context.metrics, context.viewport);
-  ctx.restore();
 }
 
 /**
@@ -841,6 +831,7 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
   }
 
   strokeFrame(ctx, rect, view);
+  drawSizeTag(ctx, rect, metrics, viewport, Math.ceil(CROP_HANDLE_SIZE / 2));
   ctx.restore();
 }
 

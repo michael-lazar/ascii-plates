@@ -132,6 +132,17 @@ describe("CanvasView", () => {
       expect(handles).toHaveLength(8);
     });
 
+    it("tags the crop area with its size", () => {
+      const { store } = setup();
+      act(() => {
+        store.setTool("crop");
+      });
+
+      const { width, height } = store.getState().plate;
+      const texts = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(texts).toContain(`${width}×${height}`);
+    });
+
     it("says what the pointer would take hold of", () => {
       const { store } = setup();
       act(() => {
@@ -855,15 +866,17 @@ describe("CanvasView", () => {
       expect(texts()).not.toContain("6×4");
     });
 
-    it("tags a standing selection with its size, and nothing without one", () => {
+    it("drops the selection's tag once the marquee is let go", () => {
       const { store } = setup();
       const texts = () => canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      store.setTool("select");
 
-      store.setSelection(rectSelection({ x: 8, y: 4, width: 4, height: 3 }, 50, 16));
-      expect(texts()).toContain("4×3");
+      fireEvent.pointerDown(canvas(), { ...at(2, 1), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(7, 4), button: 0, pointerId: 1 });
+      fireEvent.pointerUp(canvas(), { ...at(7, 4), button: 0, pointerId: 1 });
 
-      store.clearSelection();
-      expect(texts()).not.toContain("4×3");
+      expect(store.getState().selection).not.toBeNull();
+      expect(texts()).not.toContain("6×4");
     });
 
     it("squares a shift-drag against the real shape of a cell", () => {
