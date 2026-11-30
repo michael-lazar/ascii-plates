@@ -175,7 +175,7 @@ export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
 export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
   { view: "standard", label: "Standard" },
   { view: "grayscale", label: "Grayscale" },
-  { view: "plaintext", label: "Plain text" },
+  { view: "plaintext", label: "Plain Text" },
 ];
 
 /** The command a canvas view's item sends: `view` and the view, as `viewPlaintext`. */

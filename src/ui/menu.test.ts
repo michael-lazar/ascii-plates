@@ -392,7 +392,7 @@ describe("menu state", () => {
     expect(views.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
       ["Standard", "radio", false, "viewStandard"],
       ["Grayscale", "radio", false, "viewGrayscale"],
-      ["Plain text", "radio", true, "viewPlaintext"],
+      ["Plain Text", "radio", true, "viewPlaintext"],
       [undefined, "separator", undefined, undefined],
       ["Next View", undefined, undefined, "nextCanvasView"],
     ]);
