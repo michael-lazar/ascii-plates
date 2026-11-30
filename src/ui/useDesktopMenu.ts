@@ -458,6 +458,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),
     toggleMask: () => store.toggleMask(),
+    nextCanvasView: () => store.nextCanvasView(),
     ...Object.fromEntries(
       CANVAS_VIEWS.map((view) => [
         `view${CANVAS_VIEW_LABELS[view]}`,

@@ -302,6 +302,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.togglePreview();
             return;
+          // G for gray, the view it is mostly reached for.
+          case "g":
+            if (!event.shiftKey) return;
+            event.preventDefault();
+            store.nextCanvasView();
+            return;
           // Layer order, on the brackets every paint program uses for it.
           case "]":
           case "[": {

@@ -332,7 +332,8 @@ export function StatusBar({
 /**
  * The canvas view, as a dropdown: the view's name, and an arrow that says
  * there is a list. A press anywhere on it opens the list above it, since
- * the bar is at the foot of the window.
+ * the bar is at the foot of the window. Next View's key steps through the
+ * same list without opening it.
  */
 function CanvasViewControl(): React.ReactElement {
   const state = useEditor();
@@ -375,7 +376,7 @@ function CanvasViewControl(): React.ReactElement {
         ref={buttonRef}
         type="button"
         className={`status-cell status-button status-dropdown canvas-view-button${view === "color" ? "" : " status-latched"}`}
-        title="Choose how the canvas is shown"
+        title={`Choose how the canvas is shown. Press ${accelLabel("Shift+G")} for the next view.`}
         aria-label={`Canvas view: ${label}`}
         aria-haspopup="menu"
         aria-expanded={menu !== null}

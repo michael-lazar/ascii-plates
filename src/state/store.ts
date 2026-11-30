@@ -160,6 +160,7 @@ import { clampPreviewWidth } from "@/state/previewWindow";
 import {
   type ApplyFlags,
   type AttrDef,
+  CANVAS_VIEWS,
   type CanvasView,
   type DockTarget,
   type EditorState,
@@ -2000,6 +2001,12 @@ export class EditorStore {
 
   setCanvasView(canvasView: CanvasView): void {
     this.updatePrefs({ canvasView });
+  }
+
+  /** The view after the one shown, round from Plain to Color. */
+  nextCanvasView(): void {
+    const at = CANVAS_VIEWS.indexOf(this.state.prefs.canvasView);
+    this.setCanvasView(CANVAS_VIEWS[(at + 1) % CANVAS_VIEWS.length]!);
   }
 
   toggleSplines(): void {

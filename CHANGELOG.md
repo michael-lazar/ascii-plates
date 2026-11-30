@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Canvas View, in the View menu and the status bar: Color, Grayscale to check values without colors, and Plain to see the picture as plain text, with no colors or attributes.
+- Canvas View, in the View menu and the status bar: Color, Grayscale to check values without colors, and Plain to see the picture as plain text, with no colors or attributes. Next View (Cmd+Shift+G) steps through them.
 - Flip Horizontal and Flip Vertical in the preview's menu.
 - A Font Browser, from the three dots beside the font list or Font Browser… in the Document menu: the installed monospaced fonts, each shown as a sample on the grid, by the characters it has, and with the document drawn in it.
 

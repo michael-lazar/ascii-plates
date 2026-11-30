@@ -329,6 +329,9 @@ describe("commandMap", () => {
 
       run("viewColor");
       expect(store.getState().prefs.canvasView).toBe("color");
+
+      run("nextCanvasView");
+      expect(store.getState().prefs.canvasView).toBe("grayscale");
     });
   });
 

@@ -20,8 +20,8 @@ pending, so nothing here needs reading before picking something up.
   cut to three values), separate switches, a cycling cell, a row of
   buttons, and hold-to-peek were all mocked up and left out; the submenu
   won over radio items inline, and the dropdown over a popup from a
-  labelled _View:_ cell. The submenu has no Next View item, since no key
-  was chosen for it.
+  labelled _View:_ cell. _Next View_, on `Cmd+Shift+G` (G for gray),
+  steps through the three, round to Color.
 
   The bar was reordered on the same page: cursor and size, then the brush
   (colours, character, attributes) and its layer, the message, then the

@@ -455,9 +455,13 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // however many views there are.
       {
         label: "Canvas View",
-        submenu: CANVAS_VIEWS.map(({ view, label }) =>
-          radio(label, state.canvasView === view, `view${label}`),
-        ),
+        submenu: [
+          ...CANVAS_VIEWS.map(({ view, label }) =>
+            radio(label, state.canvasView === view, `view${label}`),
+          ),
+          separator,
+          { label: "Next View", accelerator: "CmdOrCtrl+Shift+G", command: "nextCanvasView" },
+        ],
       },
       separator,
       // The two floating windows. The preview cannot have F7, as other

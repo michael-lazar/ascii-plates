@@ -393,7 +393,10 @@ describe("menu state", () => {
       ["Color", "radio", false, "viewColor"],
       ["Grayscale", "radio", false, "viewGrayscale"],
       ["Plain", "radio", true, "viewPlain"],
+      [undefined, "separator", undefined, undefined],
+      ["Next View", undefined, undefined, "nextCanvasView"],
     ]);
+    expect(views.at(-1)!.accelerator).toBe("CmdOrCtrl+Shift+G");
   });
 
   it("keeps the sidebar and the settings out of View", () => {

@@ -489,7 +489,8 @@ The selection, the mask, the cursor and the guides keep their colors in
 every view. Only the view changes, never the document: export, the
 swatches and the theme stay as they are. The view is also at the right
 end of the status bar, beside the zoom: it names the view, and a click
-opens the list to choose another. It is held down in Grayscale and
+opens the list to choose another. _Next View_, `Cmd+Shift+G`, steps
+through them in turn, round to Color. The view is held down in Grayscale and
 Plain, so a gray or uncolored canvas is explained at a glance. The app
 always opens in Color.
 
