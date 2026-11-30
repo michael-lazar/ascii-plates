@@ -19,7 +19,8 @@ canvas, M1 Safari's ruler, M4 Safari's rounded dropdowns, M5 Lookup's
 horizontal scrollbar, M2 Firefox's scrollbar colours, M6 Firefox's spin
 buttons, L1a no Revert to Saved on the web menu, L4 the 940 by 620
 minimum, L3 the generic face named Monospace wherever a family is shown,
-M3 no font prompt but from the Font Browser or Refresh. L6, the shipped source maps, is kept on purpose.
+M3 no font prompt but from the Font Browser or Refresh. L6, the shipped source maps, is kept on purpose. U3, the radio dot off
+centre, happens only under browser zoom (seen at 110%) and is left.
 
 ## Open
 
@@ -29,9 +30,6 @@ M3 no font prompt but from the Font Browser or Refresh. L6, the shipped source m
 - **U2** Below 940 by 620 the page scrolls with the chrome's bevelled
   scrollbars. Decided: show a screen saying the window is too small
   instead.
-- **U3** The radio buttons' dot sits off centre in the browser. Centred in
-  Chrome at 8x; the radio lands on a half pixel, so likely rounding at 1x
-  or at a browser zoom.
 - **H3** Browsers take some of the app's shortcuts (Cmd+N everywhere,
   Cmd+Shift+N in Chrome, Cmd+Shift+P in Firefox, Cmd+1-9, Cmd+, and Cmd+O
   in Safari), and the menu keys and Cmd+Shift+I are new since.
