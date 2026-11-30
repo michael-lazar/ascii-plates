@@ -97,7 +97,7 @@ const SHAPE_STYLES: ReadonlyArray<{
  * How a block of cells lands on what is already there.
  *
  * The same three the Edit menu offers, named for the bar: the menu has
- * room to explain itself in a sentence, a twenty-five pixel strip does
+ * room to explain itself in a sentence, a twenty-eight pixel strip does
  * not, so the explanation is the tooltip.
  */
 const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> = [

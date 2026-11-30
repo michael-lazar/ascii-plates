@@ -449,13 +449,19 @@ body {
  * do, and the two columns stand under it. It stopped at the sidebar for a
  * while, so that the panels ran to the top of the window and not under a
  * stretch of bar with nothing on it. Then the sidebar needed somewhere
- * for its collapse button and took the same 25 pixels back as a band of
+ * for its collapse button and took the same pixels back as a band of
  * its own. The stretch now has the switch at its end.
+ *
+ * The height is the controls' 21 plus two clean pixels of face a side,
+ * the seam's dark line and the border: at 25 the controls sat on half
+ * pixels, their bottom bevel against the seam, and a bevel drawn on a
+ * half pixel is a bevel blurred. The line's inner space has to stay odd,
+ * as the control is, for the centring to land whole.
  */
 .tool-options {
   grid-area: options;
   display: flex;
-  height: 25px;
+  height: 28px;
   border-bottom: 1px solid var(--chrome-light);
   box-shadow: inset 0 -1px 0 var(--chrome-shadow);
   white-space: nowrap;
@@ -576,7 +582,7 @@ body {
  * A fieldset, flattened. The grouping is real -- three channel toggles are
  * one control, and a reader should hear them as one -- but the box, the
  * padding and the legend a fieldset brings with it are not wanted on a
- * strip twenty-five pixels tall.
+ * strip twenty-eight pixels tall.
  */
 .tool-options-group {
   display: flex;
