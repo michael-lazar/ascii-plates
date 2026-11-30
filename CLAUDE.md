@@ -12,7 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Web parity: work through [docs/web-issues.md](docs/web-issues.md) on main, one item at a time (tracker: https://claude.ai/artifact/T2nqjxAVRyVXRDgvyX2WPZ)
 - Organize the View menu, it's getting crowded/cluttered.
 - Revisit hotkey bar UI again
 

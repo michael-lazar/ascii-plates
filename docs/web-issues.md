@@ -13,9 +13,11 @@ is listed for users in the user guide, under
 [In a browser](user-guide.md#in-a-browser). An item settled as a known
 difference goes there.
 
-Whether to ship a web version at all is still open: it depends on how close
-these get to parity. The work is on main; the old `web-parity` branch fell
-behind and its fixes that still fit were carried over.
+The work is done (Nov 2026): every item below is fixed, settled as by
+design, or a known difference, and what remains is to try the by-hand
+checks at the foot. Whether to ship a web version at all is still open.
+The old `web-parity` branch fell behind; its fixes that still fit were
+carried to main.
 
 ## Done
 

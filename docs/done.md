@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Web parity, worked through.** The `web-parity` branch had fallen
+  319 commits behind; its fixes that still fit were carried to main and
+  the rest of the first sweep's list taken up there, one item at a time,
+  with what main had added since tried in Chrome, Firefox and WebKit.
+  Every item is fixed, settled as by design, or left as a known
+  difference: the record is [web-issues.md](web-issues.md), the tracker
+  https://claude.ai/artifact/T2nqjxAVRyVXRDgvyX2WPZ, and what the
+  browser version does differently is in the user guide under
+  [In a browser](user-guide.md#in-a-browser). Left to try by hand:
+  saving in Chrome, Safari's face, real drops and pastes, input
+  methods, the trackpad in Safari, and other platforms.
 - **The Document panel is the Font panel.** It had become the font and
   two size fields, and the size is set three other ways already: a crop,
   the size in the status bar, and Canvas Size in the Document menu. The
