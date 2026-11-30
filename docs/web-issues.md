@@ -20,7 +20,7 @@ horizontal scrollbar, M2 Firefox's scrollbar colours, M6 Firefox's spin
 buttons, L1a no Revert to Saved on the web menu, L4 the 940 by 620
 minimum, L3 the generic face named Monospace wherever a family is shown,
 M3 no font prompt but from the Font Browser or Refresh, U2 the page
-scrolls below 940 by 620 with the browser's own scrollbars (a
+scrolls below 780 by 620 with the browser's own scrollbars (a
 too-small screen was mocked up at
 https://claude.ai/artifact/9mNTH2rzvWrXN275nHYEpC and passed over:
 scrolling is more honest and already worked). L6, the shipped source maps, is kept on purpose. U3, the radio dot off

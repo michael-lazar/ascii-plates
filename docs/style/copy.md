@@ -226,5 +226,5 @@ Before adding a label, tooltip or message:
 4. Are keys written as printed, and do shortcuts use `ACCEL`?
 5. Does a problem say what to do next, without contractions?
 6. Does it fit? Options-bar labels have to fit in the narrowest window
-   (940px), and panel labels in the label column. Long text there is cut
+   (780px; the longest, Box and Ellipse, takes 629 of it), and panel labels in the label column. Long text there is cut
    off with an ellipsis rather than wrapped.

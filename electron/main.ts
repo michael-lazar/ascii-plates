@@ -282,7 +282,7 @@ function createDocumentWindow(
   const window = new BrowserWindow({
     ...bounds,
     show: !headless,
-    minWidth: 940,
+    minWidth: 780,
     minHeight: 620,
     backgroundColor: "#c0c0c0",
     title: name,

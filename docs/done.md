@@ -16,6 +16,14 @@ pending, so nothing here needs reading before picking something up.
   the art. The status bar's size cell, shared by the selection and the
   crop area, is gone; the size is now where the eye already is, and the
   options bar still gives the crop area's in cols and rows.
+- **The window can be 780 wide.** The minimum was 940, from when the
+  hotkey bar ran into the Hotkey Set box below it. Measured since, the
+  keys shrink to fit down to about 710, the longest tool's options line
+  (Box and Ellipse) needs about 720, and the largest dialogs, 720 wide
+  plus their margin, about 770, so both the desktop window and the
+  browser page now stop at 780. A browser tab narrower than that scrolls,
+  with the browser's own scrollbars: the chrome's bevelled bar is for
+  what scrolls inside the app, not the page.
 - **Chrome asks about fonts only when asked to.** Settings mounts from a
   click, and Chrome lets anything a click set going put a prompt up, so
   opening Settings asked for permission to use local fonts; so did
