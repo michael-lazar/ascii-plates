@@ -60,6 +60,20 @@ describe("MenuBar", () => {
     }
   });
 
+  it("shows the keys a browser leaves to the page, and none for zoom", async () => {
+    const { user } = setup();
+    const shortcut = (label: string) => item(label).querySelector(".menu-shortcut")?.textContent;
+
+    await user.click(screen.getByRole("button", { name: "File" }));
+    expect(shortcut("New")).toBe("Ctrl+Alt+N");
+    expect(shortcut("Save")).toBe("Ctrl+S");
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "View" }));
+    expect(shortcut("Zoom In")).toBeUndefined();
+    expect(shortcut("Fit to Window")).toBe("Ctrl+Alt+9");
+  });
+
   it("opens a menu and closes it again on a second click", async () => {
     const { user } = setup();
     const file = screen.getByRole("button", { name: "File" });

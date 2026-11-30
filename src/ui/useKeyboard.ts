@@ -37,6 +37,7 @@ import {
   isPressable,
   isTextEntry,
 } from "@/ui/dom";
+import { webPress } from "@/ui/webKeys";
 
 export interface KeyboardActions {
   save: () => void;
@@ -165,7 +166,13 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       const state = store.getState();
 
       if (accel) {
-        const key = event.key.toLowerCase();
+        // In a browser some keys are moved to Alt, and zoom is left to the
+        // browser (see webKeys.ts). A moved key reads as the one it stands
+        // for, with the Alt it was moved by spent.
+        const web = webPress(event);
+        if (web === "browser") return;
+        const key = web ? web.key : event.key.toLowerCase();
+        const alt = web ? false : event.altKey;
 
         // Tools are always reachable by number, because in the Type tool
         // every bare letter is a character rather than a shortcut.
@@ -231,7 +238,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // key into another letter, and the menu's shortcut takes it.
           case "o":
             event.preventDefault();
-            if (event.altKey) actions.openHere();
+            if (alt) actions.openHere();
             else actions.open();
             return;
           case ",":

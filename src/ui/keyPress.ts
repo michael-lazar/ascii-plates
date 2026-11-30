@@ -16,6 +16,7 @@
 
 import { useEffect } from "react";
 import { isTextEntry } from "@/ui/dom";
+import { keyOfEvent } from "@/ui/webKeys";
 
 /** Marks a button held down by its key. Styled as `:active` is. */
 export const KEY_PRESSED_ATTR = "data-key-pressed";
@@ -39,9 +40,7 @@ export function chordOfEvent(event: KeyboardEvent): string | null {
   if (event.metaKey || event.ctrlKey) parts.push("Accel");
   if (event.altKey) parts.push("Alt");
   if (event.shiftKey) parts.push("Shift");
-  // Shift turns = into + on most keyboards, and zoom in is either.
-  const key = event.key === "+" ? "=" : event.key;
-  parts.push(key.length === 1 ? key.toUpperCase() : key);
+  parts.push(keyOfEvent(event));
   return parts.join("+");
 }
 

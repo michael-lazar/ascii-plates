@@ -2,6 +2,7 @@ import { ATTRS, type AttrDef, NUMBERED_TOOLS, TOOLS, type ToolDef } from "@/stat
 import { ACCEL } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
+import { accelChord, accelLabel } from "@/ui/webKeys";
 
 /**
  * What can be drawn over the plate without being part of it, as the
@@ -40,7 +41,7 @@ const VIEW_TOGGLES: ReadonlyArray<{
  */
 function accelHint(def: ToolDef, index: number): string {
   if (index >= NUMBERED_TOOLS) return `${def.name} — ${def.hint}`;
-  return `${def.name} (${ACCEL}+${index + 1}) — ${def.hint}`;
+  return `${def.name} (${accelLabel(String(index + 1))}) — ${def.hint}`;
 }
 
 /** The tooltip for an attribute switch, with its accelerator. */
@@ -90,7 +91,7 @@ export function ToolBar(): React.ReactElement {
             aria-pressed={tool === def.id}
             aria-label={def.name}
             title={accelHint(def, index)}
-            data-shortcut={index < NUMBERED_TOOLS ? `Accel+${index + 1}` : undefined}
+            data-shortcut={index < NUMBERED_TOOLS ? accelChord(String(index + 1)) : undefined}
             onClick={() => {
               store.chooseTool(def.id);
             }}
@@ -135,10 +136,10 @@ export function ToolBar(): React.ReactElement {
             aria-label={def.name}
             title={
               def.keys
-                ? `${def.name} (${ACCEL}+${def.keys}) — ${def.hint}`
+                ? `${def.name} (${accelLabel(def.keys)}) — ${def.hint}`
                 : `${def.name} — ${def.hint}`
             }
-            data-shortcut={def.keys ? `Accel+${def.keys}` : undefined}
+            data-shortcut={def.keys ? accelChord(def.keys) : undefined}
             onClick={toggle[def.id]}
           >
             {VIEW_ICON[def.id]}

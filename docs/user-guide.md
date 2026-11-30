@@ -26,6 +26,15 @@ it, then Down or Enter opens a menu, Up and Down move through it, Left
 and Right go to the next menu, Enter chooses, and Esc closes it. The
 three-dot menus and the preview's menu go round on Up and Down.
 
+A browser keeps some keys for itself, so the browser version moves a few
+shortcuts to `Alt`/`Option` added: New (`Cmd+Alt+N`), Open
+(`Cmd+Alt+O`), Settings (`Cmd+Alt+,`), New Layer (`Cmd+Alt+Shift+N`),
+Merge Down (`Cmd+Alt+E`), Preview (`Cmd+Alt+Shift+P`), the tools
+(`Cmd+Alt+1`–`8`) and Fit to Window (`Cmd+Alt+9`). Zoom In, Zoom Out
+and Actual Size have no keys there: `Cmd+Plus`, `Cmd+Minus` and `Cmd+0`
+zoom the browser's page, and the canvas zooms with the wheel or a
+pinch. The menus and tooltips show the keys that work where you are.
+
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
 tool column: text, brush, line, box, ellipse, fill, erase and stamp. The
 rest are picked from the column. Only the first eight have a number —

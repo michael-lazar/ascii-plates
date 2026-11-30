@@ -20,9 +20,9 @@ import { graphemeWidth } from "@/core/unicode";
 import { GLYPH_SEAT_AS_IS, type GlyphSeat, measureGlyph, seatGlyph } from "@/render/metrics";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
-import { ACCEL } from "@/ui/dom";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
+import { accelLabel } from "@/ui/webKeys";
 
 /**
  * Hold a readout to the width of the longest thing it will ever say.
@@ -267,7 +267,7 @@ export function StatusBar({
       <button
         type="button"
         className="status-cell status-button mono"
-        title={`Zoom: click to fit the canvas in the window (${ACCEL}+9)`}
+        title={`Zoom: click to fit the canvas in the window (${accelLabel("9")})`}
         style={pinned(ZOOM_WIDTH)}
         onClick={() => store.requestFit()}
       >

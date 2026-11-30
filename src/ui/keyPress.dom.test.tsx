@@ -37,7 +37,8 @@ describe("a button's shortcut", () => {
     renderUI(<App />);
     const brush = screen.getByRole("button", { name: "Brush" });
 
-    fireEvent.keyDown(window, { key: "2", ctrlKey: true });
+    // The browser build's key for it, with Alt (see webKeys.ts).
+    fireEvent.keyDown(window, { key: "2", code: "Digit2", ctrlKey: true, altKey: true });
     expect(brush).toHaveAttribute(KEY_PRESSED_ATTR);
 
     act(() => {

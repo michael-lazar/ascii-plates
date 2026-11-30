@@ -39,6 +39,20 @@ pending, so nothing here needs reading before picking something up.
   the art. The status bar's size cell, shared by the selection and the
   crop area, is gone; the size is now where the eye already is, and the
   options bar still gives the crop area's in cols and rows.
+- **The browser version moves the shortcuts browsers keep.** Cmd+N and
+  Cmd+Shift+N open windows in every browser, Cmd+E one in Chromium,
+  Cmd+Shift+P a private window in Firefox, and Safari keeps Cmd+1 to
+  Cmd+9, Cmd+, and Cmd+O, so in a browser those never reached the app
+  and the menu showed keys that did nothing. Found with a test page
+  (https://claude.ai/artifact/ALCer1tS6Woab7qp7LPcrn) run in Brave, and
+  the first sweep's table. The web build now does what VS Code's does:
+  the desktop keys stay, and the browser gets one set for every browser,
+  the same keys with Alt added, shown in its menu and tooltips. A moved
+  key the browser does pass on still works. Zoom is left to the browser,
+  since the canvas zooms with the wheel and a pinch, and the page zoom
+  is the browser's to keep. The table is `src/ui/webKeys.ts`; with Alt
+  held, a key is read by its place, since a Mac's Option turns N into a
+  dead key and 1 into ¡.
 - **The window can be 780 wide.** The minimum was 940, from when the
   hotkey bar ran into the Hotkey Set box below it. Measured since, the
   keys shrink to fit down to about 710, the longest tool's options line

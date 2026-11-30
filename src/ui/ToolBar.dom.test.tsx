@@ -4,7 +4,7 @@ import { ATTR_BOLD, ATTR_ITALIC, setCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { ATTRS, NUMBERED_TOOLS, TOOLS } from "@/state/types";
-import { renderUI } from "@/test/utils";
+import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
 /** The view toggles under the tools, in the order they are shown. */
@@ -216,10 +216,21 @@ describe("ToolBar", () => {
       const title =
         screen.getByTitle(new RegExp(`^${tool.name}( \\(| —)`)).getAttribute("title") ?? "";
       expect(title).toContain(tool.hint);
-      // Only the first few have a number; Ctrl+9 is Fit to Window.
-      if (index < NUMBERED_TOOLS) expect(title).toContain(`(Ctrl+${index + 1})`);
+      // Only the first few have a number; Ctrl+9 is Fit to Window. In a
+      // browser it takes Alt as well, since Safari keeps Cmd+1 to Cmd+9.
+      if (index < NUMBERED_TOOLS) expect(title).toContain(`(Ctrl+Alt+${index + 1})`);
       else expect(title).toBe(`${tool.name} — ${tool.hint}`);
     });
+  });
+
+  it("names the desktop's number keys on the desktop", () => {
+    installDesktopBridge();
+    renderUI(<ToolBar />);
+
+    expect(screen.getByTitle(/^Brush \(/)).toHaveAttribute(
+      "title",
+      expect.stringContaining("(Ctrl+2)"),
+    );
   });
 
   it("offers a pan tool that claims no shortcut at all", () => {

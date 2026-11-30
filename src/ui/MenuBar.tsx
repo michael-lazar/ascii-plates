@@ -5,6 +5,7 @@ import { APP_NAME_PLAIN, newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand"
 import { clearCachedData } from "@/ui/caches";
 import { ACCEL, DELETE_KEY, focusCanvas } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
+import { accelLabel } from "@/ui/webKeys";
 import { ZOOM_LEVELS } from "../../electron/menu";
 
 export interface MenuActions {
@@ -220,8 +221,8 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     {
       name: "File",
       items: [
-        { label: "New", shortcut: `${ACCEL}+N`, run: actions.newDocument },
-        { label: "Open…", shortcut: `${ACCEL}+O`, run: actions.open },
+        { label: "New", shortcut: accelLabel("N"), run: actions.newDocument },
+        { label: "Open…", shortcut: accelLabel("O"), run: actions.open },
         { label: "Open Reference Image…", run: actions.openReference },
         {
           label: "Remove Reference Image",
@@ -330,7 +331,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           },
         },
         { separator: true, label: "" },
-        { label: "Settings…", shortcut: `${ACCEL}+,`, run: actions.showSettings },
+        { label: "Settings…", shortcut: accelLabel(","), run: actions.showSettings },
       ],
     },
     {
@@ -377,7 +378,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       items: [
         {
           label: "New Layer",
-          shortcut: `${ACCEL}+Shift+N`,
+          shortcut: accelLabel("Shift+N"),
           run: () => {
             store.addLayer();
           },
@@ -416,7 +417,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Merge Down",
-          shortcut: `${ACCEL}+E`,
+          shortcut: accelLabel("E"),
           disabled: activeIndex <= 0,
           run: () => {
             store.mergeLayerDown(plate.activeLayerId);
@@ -499,28 +500,28 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       items: [
         {
           label: "Zoom In",
-          shortcut: `${ACCEL}++`,
+          shortcut: accelLabel("="),
           run: () => {
             store.setViewport({ ...state.viewport, zoom: state.viewport.zoom * 1.25 });
           },
         },
         {
           label: "Zoom Out",
-          shortcut: `${ACCEL}+-`,
+          shortcut: accelLabel("-"),
           run: () => {
             store.setViewport({ ...state.viewport, zoom: state.viewport.zoom / 1.25 });
           },
         },
         {
           label: "Actual Size",
-          shortcut: `${ACCEL}+0`,
+          shortcut: accelLabel("0"),
           run: () => {
             store.setViewport({ ...state.viewport, zoom: 1 });
           },
         },
         {
           label: "Fit to Window",
-          shortcut: `${ACCEL}+9`,
+          shortcut: accelLabel("9"),
           run: () => {
             store.requestFit();
           },
@@ -563,7 +564,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         },
         {
           label: "Preview",
-          shortcut: `${ACCEL}+Shift+P`,
+          shortcut: accelLabel("Shift+P"),
           checked: state.prefs.showPreview,
           run: () => {
             store.togglePreview();

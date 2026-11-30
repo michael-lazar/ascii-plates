@@ -5,7 +5,13 @@ import { ATTR_BOLD, ATTR_ITALIC, ATTR_REVERSE, ATTR_STRIKE, ATTR_UNDERLINE } fro
 import { HOTKEY_SETS } from "@/core/hotkeys";
 import { rectSelection } from "@/core/selection";
 import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
-import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
+import {
+  drawAnywhere,
+  installDesktopBridge,
+  layerCharAt,
+  store as rawStore,
+  renderUI,
+} from "@/test/utils";
 import { CANVAS_ENTRY_ATTR, CLICK_FOCUS_ATTR } from "@/ui/dom";
 import { type KeyboardActions, useKeyboard } from "@/ui/useKeyboard";
 
@@ -383,7 +389,6 @@ describe("useKeyboard", () => {
       ["s", {}, "save"],
       ["s", { shiftKey: true }, "saveAs"],
       ["o", {}, "open"],
-      ["o", { altKey: true }, "openHere"],
       ["n", {}, "newDocument"],
       ["e", { shiftKey: true }, "exportPng"],
       ["c", {}, "copyToSystem"],
@@ -395,6 +400,46 @@ describe("useKeyboard", () => {
       press(key, { ctrlKey: true, ...modifiers });
 
       expect(actions[action]).toHaveBeenCalledOnce();
+    });
+
+    it("opens in the current window with Alt on the desktop", () => {
+      installDesktopBridge();
+      const { actions } = setup();
+
+      press("o", { ctrlKey: true, altKey: true, code: "KeyO" });
+
+      expect(actions.openHere).toHaveBeenCalledOnce();
+    });
+
+    // A browser keeps these for itself, so the web build adds Alt; the
+    // key reads by its place, since a Mac's Option changes the character.
+    it.each([
+      ["N", {}, "KeyN", "newDocument"],
+      ["O", {}, "KeyO", "open"],
+      [",", {}, "Comma", "showSettings"],
+    ] as const)("takes Ctrl+Alt+%s in the browser", (_key, modifiers, code, action) => {
+      const { actions } = setup();
+
+      press("Dead", { ctrlKey: true, altKey: true, code, ...modifiers });
+
+      expect(actions[action]).toHaveBeenCalledOnce();
+    });
+
+    it("takes the browser's moved layer keys with Alt", () => {
+      const { store } = setup();
+      const layers = store.getState().plate.layers.length;
+
+      press("Dead", { ctrlKey: true, altKey: true, shiftKey: true, code: "KeyN" });
+
+      expect(store.getState().plate.layers.length).toBe(layers + 1);
+    });
+
+    it("chooses a tool on Ctrl+Alt and its number in the browser", () => {
+      const { store } = setup();
+
+      press("¡", { ctrlKey: true, altKey: true, code: "Digit2" });
+
+      expect(store.getState().tool).toBe(TOOLS[1]!.id);
     });
 
     it("accepts the Command key as the accelerator too", () => {
@@ -733,7 +778,17 @@ describe("useKeyboard", () => {
   });
 
   describe("zoom", () => {
-    it("zooms in, out and back to actual size", () => {
+    it("leaves the zoom keys to the browser, which zooms the page", () => {
+      const { store } = setup();
+
+      expect(press("=", { ctrlKey: true })).toBe(true);
+      expect(press("-", { ctrlKey: true })).toBe(true);
+      expect(press("0", { ctrlKey: true })).toBe(true);
+      expect(store.getState().viewport.zoom).toBe(1);
+    });
+
+    it("zooms in, out and back to actual size on the desktop", () => {
+      installDesktopBridge();
       const { store } = setup();
 
       press("=", { ctrlKey: true });
