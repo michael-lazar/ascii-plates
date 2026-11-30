@@ -570,11 +570,17 @@ body {
 }
 
 /* The bar's far end: the sidebar's switch, after a rule, the slots' two pixels off the edge. */
+/*
+ * The margin is what is left of the rule that used to stand here: when
+ * the options run long and are clipped, it keeps the cut from running up
+ * against the switch.
+ */
 .tool-options-end {
   flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 8px;
   padding: 1px 2px 1px 0;
 }
 
@@ -662,8 +668,7 @@ body {
  * two pixels to the window's edge it stands exactly over the slot column
  * the collapsed sidebar keeps -- the right end's answer to the name over
  * the toolbar. Only an answer, not a mirror: the sidebar's seam moves
- * with its width, so the rule before the switch stays an ordinary zone
- * rule rather than the seam continued.
+ * with its width, so there is no rule before the switch to continue it.
  */
 .sidebar-switch {
   width: 22px;

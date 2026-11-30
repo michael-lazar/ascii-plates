@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **No rule before the sidebar's switch.** It was an ordinary zone rule,
+  since the sidebar's seam moves with its width and a rule cannot stay
+  on it, and so it stood just off the seam where the one on the left
+  stands on the toolbar's. Close to aligned read as a mistake. The
+  switch is set apart by its corner; eight pixels of margin keep clipped
+  options from running into it when the bar is crowded.
 - **The tool column goes in pairs.** Two buttons wide, it now pairs tools
   that belong together: Text and Brush, Erase and Fill, Line and Spline,
   Box and Ellipse, Select and Lasso, Dropper and Reference, Crop and Pan.

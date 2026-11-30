@@ -886,11 +886,12 @@ export function ToolOptions(): React.ReactElement {
       </section>
       {/*
        * The far end is the window's, not the tool's: the switch for the
-       * sidebar it stands over, ruled off as a zone is, and there
-       * whatever tool is in hand.
+       * sidebar it stands over, there whatever tool is in hand. No rule
+       * before it: one could not land on the sidebar's seam, which moves
+       * with the sidebar's width, and a rule just off the seam read as a
+       * mistake. The corner sets it apart well enough.
        */}
       <div className="tool-options-end">
-        <Separator />
         <SidebarSwitch />
       </div>
     </div>
