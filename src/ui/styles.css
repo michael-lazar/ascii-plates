@@ -1587,6 +1587,35 @@ legend {
   left: 5px;
 }
 
+/* One of a few, chosen: a dot, as the era's menus marked a radio item. */
+.menu-item[role="menuitemradio"][data-checked="true"]::before {
+  content: "●";
+  font-size: 7px;
+  left: 6px;
+}
+
+/*
+ * An item that opens a submenu, marked with a triangle at its right end
+ * where a shortcut would sit, as the native menu marks one. The submenu
+ * opens beside it, its top item level with this one.
+ */
+.menu-sub {
+  position: relative;
+}
+
+.menu-item[aria-haspopup="menu"]::after {
+  content: "";
+  border-style: solid;
+  border-width: 4px 0 4px 4px;
+  border-color: transparent;
+  border-left-color: currentColor;
+}
+
+.menu-submenu {
+  top: -3px;
+  left: calc(100% + 1px);
+}
+
 .menu-item:disabled:hover {
   background: none;
 }

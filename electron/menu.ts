@@ -64,6 +64,13 @@ export interface MenuState {
   canRevert: boolean;
   /** A reference image laid over the plate, for Remove Reference Image. */
   hasReference: boolean;
+  /** A selection, for the commands that act on one. */
+  hasSelection: boolean;
+  /** More than one layer, so the active one can go. */
+  canDeleteLayer: boolean;
+  /** Room above and below the active layer, to move it or merge it down. */
+  canMoveLayerUp: boolean;
+  canMoveLayerDown: boolean;
   /** The steps Undo and Redo would take, by their labels; null for none. */
   undoLabel: string | null;
   redoLabel: string | null;
@@ -113,6 +120,10 @@ export const DEFAULT_MENU_STATE: MenuState = {
   blinks: false,
   canRevert: false,
   hasReference: false,
+  hasSelection: false,
+  canDeleteLayer: false,
+  canMoveLayerUp: false,
+  canMoveLayerDown: false,
   undoLabel: null,
   redoLabel: null,
   builtInThemes: [],
@@ -126,6 +137,13 @@ export interface MenuContext {
   isMac: boolean;
   /** Show the reload and devtools items only when running against Vite. */
   isDev: boolean;
+  /**
+   * The browser's own menu bar, drawn by the page: without what a browser
+   * cannot do -- open a second window, revert to a file on disk, close or
+   * quit -- and without the system's roles, which have no browser
+   * equivalent, so the clipboard items are commands of their own.
+   */
+  web?: boolean;
   state?: MenuState;
 }
 
@@ -146,6 +164,9 @@ const SETTINGS: MenuNode = { label: "Settings…", accelerator: "CmdOrCtrl+,", c
 
 export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const { isMac, isDev } = ctx;
+  const web = ctx.web === true;
+  /** Only on the desktop, where there is a file system and windows. */
+  const desktop = (...nodes: MenuNode[]): MenuNode[] => (web ? [] : nodes);
   const state = ctx.state ?? DEFAULT_MENU_STATE;
   const checkbox = (label: string, checked: boolean, command: string, accelerator?: string) => {
     const node: MenuNode = { label, type: "checkbox", checked, command };
@@ -174,21 +195,27 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Open…", accelerator: "CmdOrCtrl+O", command: "open" },
       // In place of this window's document, for going through a folder of
       // art one file at a time. The page asks about unsaved changes first.
-      { label: "Open in Current Window…", accelerator: "CmdOrCtrl+Alt+O", command: "openHere" },
+      // A browser has the one window, so its Open already does this.
+      ...desktop({
+        label: "Open in Current Window…",
+        accelerator: "CmdOrCtrl+Alt+O",
+        command: "openHere",
+      }),
       // A picture to trace from, which Open does not take: it is not a
       // document. Named as the Reference tool's options bar names it.
       { label: "Open Reference Image…", command: "openReference" },
       // Also on the Reference tool's bar; here so it can be had under any tool.
       { label: "Remove Reference Image", command: "removeReference", enabled: state.hasReference },
-      {
+      ...desktop({
         label: "Open Recent",
         role: "recentDocuments",
         submenu: [{ label: "Clear Recent Files", role: "clearRecentDocuments" }],
-      },
+      }),
       separator,
       { label: "Save", accelerator: "CmdOrCtrl+S", command: "save" },
       { label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", command: "saveAs" },
-      { label: "Revert to Saved", command: "revert", enabled: state.canRevert },
+      // A browser's document is never a file on disk to go back to.
+      ...desktop({ label: "Revert to Saved", command: "revert", enabled: state.canRevert }),
       separator,
       {
         label: "Export",
@@ -203,10 +230,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           { label: `${png} 4×…`, command: "exportPng4" },
         ],
       },
-      separator,
       // A window is a document, so every platform can close one alone.
-      { role: "close" },
-      ...(isMac ? [] : [{ role: "quit" }]),
+      ...desktop(separator, { role: "close" }, ...(isMac ? [] : [{ role: "quit" }])),
     ],
   };
 
@@ -227,10 +252,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       },
       separator,
       // Standard roles, so clipboard shortcuts work inside the text fields.
-      // The canvas handles these keys itself and sees them first.
-      { role: "cut" },
-      { role: "copy" },
-      { role: "paste" },
+      // The canvas handles these keys itself and sees them first. A
+      // browser has no roles, and its text fields have the keys anyway.
+      ...(web
+        ? [
+            { label: "Cut", accelerator: "CmdOrCtrl+X", command: "cut" },
+            { label: "Copy", accelerator: "CmdOrCtrl+C", command: "copy" },
+            { label: "Paste", accelerator: "CmdOrCtrl+V", command: "paste" },
+          ]
+        : [{ role: "cut" }, { role: "copy" }, { role: "paste" }]),
       // A setting rather than an action, so it sits by Paste as the way
       // Paste and the stamp will land, and shows which way is chosen.
       {
@@ -249,7 +279,12 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         : { label: "Delete", accelerator: "Delete", registerAccelerator: false, command: "delete" },
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
-      { label: "Deselect", accelerator: "CmdOrCtrl+D", command: "deselect" },
+      {
+        label: "Deselect",
+        accelerator: "CmdOrCtrl+D",
+        command: "deselect",
+        enabled: state.hasSelection,
+      },
       { label: "Invert Selection", accelerator: "CmdOrCtrl+Shift+I", command: "invertSelection" },
       // Settings, at the foot of Edit where Windows and Linux apps keep it.
       // A Mac has it in the application menu instead.
@@ -273,7 +308,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Canvas Size…", command: "canvasSize" },
       { label: "Font Browser…", command: "showFonts" },
       separator,
-      { label: "Crop to Selection", command: "cropSelection" },
+      { label: "Crop to Selection", command: "cropSelection", enabled: state.hasSelection },
       separator,
       checkbox("Use Frame", state.frameEnabled, "toggleFrame"),
       {
@@ -288,24 +323,39 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     submenu: [
       { label: "New Layer", accelerator: "CmdOrCtrl+Shift+N", command: "newLayer" },
       { label: "Duplicate Layer", accelerator: "CmdOrCtrl+J", command: "duplicateLayer" },
-      { label: "Delete Layer", command: "deleteLayer" },
+      { label: "Delete Layer", command: "deleteLayer", enabled: state.canDeleteLayer },
       // A dialog rather than the panel's field, which a folded panel does
       // not have. Without F2: the function keys are the character hotkeys,
       // and F2 renames only from the layer's name in the panel.
       { label: "Rename Layer…", command: "renameLayer" },
       separator,
-      { label: "Move Layer Up", accelerator: "CmdOrCtrl+]", command: "moveLayerUp" },
-      { label: "Move Layer Down", accelerator: "CmdOrCtrl+[", command: "moveLayerDown" },
-      { label: "Merge Down", accelerator: "CmdOrCtrl+E", command: "mergeDown" },
+      {
+        label: "Move Layer Up",
+        accelerator: "CmdOrCtrl+]",
+        command: "moveLayerUp",
+        enabled: state.canMoveLayerUp,
+      },
+      {
+        label: "Move Layer Down",
+        accelerator: "CmdOrCtrl+[",
+        command: "moveLayerDown",
+        enabled: state.canMoveLayerDown,
+      },
+      {
+        label: "Merge Down",
+        accelerator: "CmdOrCtrl+E",
+        command: "mergeDown",
+        enabled: state.canMoveLayerDown,
+      },
       separator,
       {
         label: "Mask",
         submenu: [
-          { label: "From Selection", command: "maskFromSelection" },
-          { label: "To Selection", command: "maskToSelection" },
+          { label: "From Selection", command: "maskFromSelection", enabled: state.hasSelection },
+          { label: "To Selection", command: "maskToSelection", enabled: state.layerHasMask },
           separator,
-          { label: "Invert Mask", command: "invertMask" },
-          { label: "Clear Mask", command: "clearMask" },
+          { label: "Invert Mask", command: "invertMask", enabled: state.layerHasMask },
+          { label: "Clear Mask", command: "clearMask", enabled: state.layerHasMask },
           separator,
           // The mask button on the layer's row.
           {
@@ -402,7 +452,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // is the shortcut this version of macOS has settled on. So macOS
       // supplies the only one there, and the template supplies the only one
       // everywhere else, where nothing is inserted and F11 is the custom.
-      ...(isMac ? [] : [separator, { role: "togglefullscreen" }]),
+      // A browser has its own.
+      ...(isMac || web ? [] : [separator, { role: "togglefullscreen" }]),
       ...(isDev ? [separator, { role: "reload" }, { role: "toggleDevTools" }] : []),
     ],
   };
@@ -414,21 +465,23 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     layer,
     colors,
     view,
-    { label: "Window", role: "windowMenu" },
+    ...desktop({ label: "Window", role: "windowMenu" }),
     {
       label: "Help",
-      role: "help",
+      // The system's, which gives a Mac its search field. A page has none.
+      ...(web ? {} : { role: "help" }),
       submenu: [
         // Out to the project on GitHub, in the browser.
         { label: "Report an Issue", command: "reportIssue" },
         { label: "Release Notes", command: "releaseNotes" },
         separator,
         // Where the reference images are kept, so the folder can be looked
-        // at and tidied by hand: the app never deletes one itself.
-        {
+        // at and tidied by hand: the app never deletes one itself. A browser
+        // keeps them inside the plate.
+        ...desktop({
           label: isMac ? "Show Reference Images in Finder" : "Show Reference Images Folder",
           command: "showReferenceImages",
-        },
+        }),
         // For when something worked out from the machine has gone stale:
         // everything in src/ui/caches.ts, worked out again when next wanted.
         { label: "Clear Cached Data", command: "clearCachedData" },

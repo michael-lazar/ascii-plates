@@ -35,10 +35,23 @@ function allTemplates(): MenuNode[] {
   return [
     ...menuTemplate({ appName: "Ascii Plates", isMac: true, isDev: true }),
     ...menuTemplate({ appName: "Ascii Plates", isMac: false, isDev: false }),
+    ...menuTemplate({ appName: "Ascii Plates", isMac: false, isDev: false, web: true }),
   ];
 }
 
 describe("menuTemplate", () => {
+  it("leaves out of the browser's bar what a browser cannot do", () => {
+    const web = menuTemplate({ appName: "x", isMac: false, isDev: false, web: true });
+    const commands = menuCommands(web);
+    for (const desktopOnly of ["openHere", "revert", "showReferenceImages"]) {
+      expect(commands).not.toContain(desktopOnly);
+    }
+    const roles = (nodes: readonly MenuNode[]): string[] =>
+      nodes.flatMap((node) => [...(node.role ? [node.role] : []), ...roles(node.submenu ?? [])]);
+    expect(roles(web)).toEqual([]);
+    expect(commands).toEqual(expect.arrayContaining(["cut", "copy", "paste"]));
+  });
+
   it("puts the application menu first on macOS only", () => {
     expect(menuTemplate({ appName: "Ascii Plates", isMac: true, isDev: false })[0]!.label).toBe(
       "Ascii Plates",

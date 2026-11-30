@@ -72,8 +72,9 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  * same switches.
  */
 export function menuStateOf(store: EditorStore): MenuState {
-  const { prefs, plate, filePath, dirty, sidebarCollapsed } = store.getState();
-  const active = plate.layers.find((layer) => layer.id === plate.activeLayerId);
+  const { prefs, plate, filePath, dirty, sidebarCollapsed, selection } = store.getState();
+  const activeIndex = plate.layers.findIndex((layer) => layer.id === plate.activeLayerId);
+  const active = plate.layers[activeIndex];
   // Labelled as the Colors panel's list labels them: the one in use marked
   // edited, and a theme this machine lacks on its own at the top.
   const { themeId, palette, defaultColors } = plate;
@@ -106,6 +107,10 @@ export function menuStateOf(store: EditorStore): MenuState {
     blinks: store.compositedBlinks(),
     canRevert: filePath !== null && dirty,
     hasReference: plate.reference !== null,
+    hasSelection: selection !== null,
+    canDeleteLayer: plate.layers.length > 1,
+    canMoveLayerUp: activeIndex >= 0 && activeIndex < plate.layers.length - 1,
+    canMoveLayerDown: activeIndex > 0,
     undoLabel: store.undoLabel,
     redoLabel: store.redoLabel,
     builtInThemes: THEMES.map(entry),
@@ -359,6 +364,11 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     exportPng4: () => actions.exportPng(4),
 
     // edit
+    // The clipboard, as the browser's bar sends it; the native menu has
+    // the system's roles in their place.
+    cut: actions.cut,
+    copy: actions.copy,
+    paste: actions.paste,
     // Not under a dialog: the Theme Editor shows colours an undo would
     // change behind it, and no dialog promises its steps can be undone
     // while it is open. A field in it still undoes its own typing.

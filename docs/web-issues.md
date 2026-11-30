@@ -20,7 +20,8 @@ horizontal scrollbar, M2 Firefox's scrollbar colours, M6 Firefox's spin
 buttons, L1a no Revert to Saved on the web menu, L4 the 940 by 620
 minimum, L3 the generic face named Monospace wherever a family is shown,
 M3 no font prompt but from the Font Browser or Refresh, H3 the shortcuts
-browsers keep moved to Alt on the web (zoom left to the browser), U2 the page
+browsers keep moved to Alt on the web (zoom left to the browser), U1 the
+web menu bar drawn from the native menu's template, with submenus, U2 the page
 scrolls below 780 by 620 with the browser's own scrollbars (a
 too-small screen was mocked up at
 https://claude.ai/artifact/9mNTH2rzvWrXN275nHYEpC and passed over:
@@ -29,9 +30,6 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 
 ## Open
 
-- **U1** The web menu bar has no submenus, so it flattens the desktop's
-  Paste Mode, Text Cursor and Theme submenus and runs long. Give it
-  submenus, built from the desktop's menu tree in `electron/menu.ts`.
 - **L2** Paste reads the clipboard API, which can prompt; the `paste`
   event would not.
 - **H2** Safari draws plates in Courier, and Firefox and Safari cannot

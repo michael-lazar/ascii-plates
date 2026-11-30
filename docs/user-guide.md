@@ -23,7 +23,11 @@ selection.
 
 In the browser the menu bar answers the keys a system menu does: Tab to
 it, then Down or Enter opens a menu, Up and Down move through it, Left
-and Right go to the next menu, Enter chooses, and Esc closes it. The
+and Right go to the next menu, Enter chooses, and Esc closes it. On an
+item with a submenu, marked with a triangle, Right opens it and Left or
+Esc goes back. The browser's bar has the desktop's menus and submenus,
+less what a browser cannot do: Open in Current Window, Open Recent,
+Revert to Saved and the windows. The
 three-dot menus and the preview's menu go round on Up and Down.
 
 A browser keeps some keys for itself, so the browser version moves a few

@@ -42,6 +42,21 @@ pending, so nothing here needs reading before picking something up.
   the art. The status bar's size cell, shared by the selection and the
   crop area, is gone; the size is now where the eye already is, and the
   options bar still gives the crop area's in cols and rows.
+- **The browser's menu bar is the desktop's menu.** It was written by
+  hand, apart from the native menu, with no submenus, so it flattened
+  Paste Mode, Text Cursor, Zoom Level and the mask commands into long
+  groups and left the theme list out altogether. It now draws the same
+  template as the native menu (`electron/menu.ts`, with `web: true`
+  leaving out what a browser cannot do) and runs the same commands, with
+  submenus one level deep, opened by the pointer or by Right and closed
+  by Left or Esc. Radio choices take a dot, switches a tick. What the web
+  bar greyed out and the native menu did not -- Deselect and Crop with no
+  selection, Delete Layer with one layer, Move and Merge at the ends, the
+  mask's commands with no mask -- the native menu now greys out too.
+  Undo and Redo go the other way and are never greyed out on either, as
+  the native menu had it, so the footer says why nothing happened. The
+  Zoom Level items lost the tick the web bar gave them; the status bar
+  says the level.
 - **The browser version moves the shortcuts browsers keep.** Cmd+N and
   Cmd+Shift+N open windows in every browser, Cmd+E one in Chromium,
   Cmd+Shift+P a private window in Firefox, and Safari keeps Cmd+1 to

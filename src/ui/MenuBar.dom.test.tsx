@@ -43,13 +43,24 @@ const MENUS = ["File", "Edit", "Document", "Layer", "Colors", "View", "Help"];
  * be ambiguous with "Save As…" and would not match on its own.
  */
 function item(label: string): HTMLElement {
-  // Switches are checkbox items; everything else is a plain item.
+  // Switches are checkbox items, choices radio items; everything else is plain.
   const found = [
     ...screen.queryAllByRole("menuitem"),
     ...screen.queryAllByRole("menuitemcheckbox"),
+    ...screen.queryAllByRole("menuitemradio"),
   ].find((element) => element.querySelector("span")?.textContent === label);
   if (!found) throw new Error(`no menu item labelled ${label}`);
   return found;
+}
+
+/** Open a menu, then one of its submenus, as the pointer does. */
+async function openSub(
+  user: ReturnType<typeof setup>["user"],
+  menu: string,
+  submenu: string,
+): Promise<void> {
+  await user.click(screen.getByRole("button", { name: menu }));
+  await user.hover(item(submenu));
 }
 
 describe("MenuBar", () => {
@@ -146,20 +157,20 @@ describe("MenuBar", () => {
   it("passes the format through to the text exports", async () => {
     const { user, actions } = setup();
 
-    await user.click(screen.getByRole("button", { name: "File" }));
-    await user.click(item("Export Text…"));
+    await openSub(user, "File", "Export");
+    await user.click(item("Plain Text…"));
     expect(actions.exportText).toHaveBeenCalledWith("txt");
 
-    await user.click(screen.getByRole("button", { name: "File" }));
-    await user.click(item("Export ANSI…"));
+    await openSub(user, "File", "Export");
+    await user.click(item("ANSI…"));
     expect(actions.exportText).toHaveBeenCalledWith("ans");
   });
 
   it("passes the scale through to the PNG exports", async () => {
     const { user, actions } = setup();
 
-    await user.click(screen.getByRole("button", { name: "File" }));
-    await user.click(item("Export PNG 2×…"));
+    await openSub(user, "File", "Export");
+    await user.click(item("PNG 2×…"));
 
     expect(actions.exportPng).toHaveBeenCalledWith(2);
   });
@@ -171,17 +182,19 @@ describe("MenuBar", () => {
     store.toggleAttr(attrDef("blink"));
     store.typeGrapheme("x");
 
-    await user.click(screen.getByRole("button", { name: "File" }));
-    await user.click(item("Export Animated PNG 2×…"));
+    await openSub(user, "File", "Export");
+    await user.click(item("Animated PNG 2×…"));
     expect(actions.exportPng).toHaveBeenCalledWith(2);
   });
 
-  it("disables undo and redo until there is history", async () => {
+  it("never greys out Undo and Redo, which say there is nothing to take back", async () => {
+    // As the native menu: the key still reaches the editor, and the
+    // footer says why nothing happened.
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Undo")).toBeDisabled();
-    expect(item("Redo")).toBeDisabled();
+    expect(item("Undo")).toBeEnabled();
+    expect(item("Redo")).toBeEnabled();
 
     await user.keyboard("{Escape}");
     store.setCursor(0, 0);
@@ -201,7 +214,6 @@ describe("MenuBar", () => {
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Undo")).toBeDisabled();
     await user.click(item("Redo Type text"));
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("A");
   });
@@ -209,31 +221,31 @@ describe("MenuBar", () => {
   it("marks the active paste mode and switches it", async () => {
     const { user, store } = setup();
 
-    await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Paste Transparent")).toHaveAttribute("aria-checked", "true");
-    expect(item("Paste Over")).toHaveAttribute("aria-checked", "false");
+    await openSub(user, "Edit", "Paste Mode");
+    expect(item("Transparent")).toHaveAttribute("aria-checked", "true");
+    expect(item("Over")).toHaveAttribute("aria-checked", "false");
 
-    await user.click(item("Paste Over"));
+    await user.click(item("Over"));
     expect(store.getState().prefs.pasteMode).toBe("over");
 
-    await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Paste Over")).toHaveAttribute("aria-checked", "true");
-    expect(item("Paste Transparent")).toHaveAttribute("aria-checked", "false");
+    await openSub(user, "Edit", "Paste Mode");
+    expect(item("Over")).toHaveAttribute("aria-checked", "true");
+    expect(item("Transparent")).toHaveAttribute("aria-checked", "false");
   });
 
   it("marks the text cursor's style under View and switches it", async () => {
     const { user, store } = setup();
 
-    await user.click(screen.getByRole("button", { name: "View" }));
-    expect(item("Blinking Underline Cursor")).toHaveAttribute("aria-checked", "true");
-    expect(item("Blinking Block Cursor")).toHaveAttribute("aria-checked", "false");
+    await openSub(user, "View", "Text Cursor");
+    expect(item("Blinking Underline")).toHaveAttribute("aria-checked", "true");
+    expect(item("Blinking Block")).toHaveAttribute("aria-checked", "false");
 
-    await user.click(item("Blinking Block Cursor"));
+    await user.click(item("Blinking Block"));
     expect(store.getState().prefs.cursorStyle).toBe("block");
 
-    await user.click(screen.getByRole("button", { name: "View" }));
-    expect(item("Blinking Block Cursor")).toHaveAttribute("aria-checked", "true");
-    expect(item("Underline Cursor")).toHaveAttribute("aria-checked", "false");
+    await openSub(user, "View", "Text Cursor");
+    expect(item("Blinking Block")).toHaveAttribute("aria-checked", "true");
+    expect(item("Underline")).toHaveAttribute("aria-checked", "false");
   });
 
   it("does not offer Revert to Saved, which needs a file on disk", async () => {
@@ -323,18 +335,18 @@ describe("MenuBar", () => {
     const { user, store } = setup();
     const { width, height, activeLayerId } = store.getState().plate;
 
-    await user.click(screen.getByRole("button", { name: "Layer" }));
-    expect(item("Mask from Selection")).toBeDisabled();
+    await openSub(user, "Layer", "Mask");
+    expect(item("From Selection")).toBeDisabled();
     expect(item("Invert Mask")).toBeDisabled();
-    await user.keyboard("{Escape}");
+    await user.keyboard("{Escape}{Escape}");
 
     store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 2 }, width, height));
-    await user.click(screen.getByRole("button", { name: "Layer" }));
-    await user.click(item("Mask from Selection"));
+    await openSub(user, "Layer", "Mask");
+    await user.click(item("From Selection"));
     const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
     expect(layer().mask).not.toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await openSub(user, "Layer", "Mask");
     await user.click(item("Clear Mask"));
     expect(layer().mask).toBeNull();
   });
@@ -359,13 +371,13 @@ describe("MenuBar", () => {
     const { width, height, activeLayerId } = store.getState().plate;
     const layer = () => store.getState().plate.layers.find((l) => l.id === activeLayerId)!;
 
-    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await openSub(user, "Layer", "Mask");
     expect(item("Use Mask")).toBeDisabled();
-    await user.keyboard("{Escape}");
+    await user.keyboard("{Escape}{Escape}");
 
     store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 2 }, width, height));
     store.maskFromSelection(activeLayerId);
-    await user.click(screen.getByRole("button", { name: "Layer" }));
+    await openSub(user, "Layer", "Mask");
     expect(item("Use Mask")).toHaveAttribute("aria-checked", "true");
     await user.click(item("Use Mask"));
     expect(layer().maskEnabled).toBe(false);
@@ -552,17 +564,50 @@ describe("MenuBar", () => {
       title("Edit").focus();
       await user.keyboard("{ArrowDown}");
 
-      // Undo and Redo are disabled with no history, and are passed over.
       const first = document.activeElement as HTMLButtonElement;
-      expect(first).toHaveAttribute("role", "menuitem");
-      expect(first.disabled).toBe(false);
-      expect(screen.getAllByRole("menuitem")[0]).toBeDisabled();
+      expect(first).toHaveTextContent(/^Undo/);
       await user.keyboard("{ArrowUp}");
       expect(document.activeElement).not.toBe(first);
       await user.keyboard("{ArrowDown}");
       expect(document.activeElement).toBe(first);
       await user.keyboard("{End}{Home}");
       expect(document.activeElement).toBe(first);
+
+      // Deselect is disabled with nothing selected, and passed over.
+      item("Select All").focus();
+      await user.keyboard("{ArrowDown}");
+      expect(item("Deselect")).toBeDisabled();
+      expect(item("Invert Selection")).toHaveFocus();
+    });
+
+    it("opens a submenu on Right and goes back to its item on Left", async () => {
+      const { user, store } = setup();
+      title("Edit").focus();
+      await user.keyboard("{ArrowDown}");
+      item("Paste Mode").focus();
+
+      await user.keyboard("{ArrowRight}");
+      expect(item("Transparent")).toHaveFocus();
+      await user.keyboard("{ArrowDown}");
+      expect(item("Over")).toHaveFocus();
+
+      await user.keyboard("{ArrowLeft}");
+      expect(item("Paste Mode")).toHaveFocus();
+      expect(screen.queryByRole("menuitemradio", { name: /Over/ })).toBeNull();
+
+      await user.keyboard("{ArrowRight}{ArrowDown}{Enter}");
+      expect(store.getState().prefs.pasteMode).toBe("over");
+    });
+
+    it("closes a submenu on Escape, leaving its menu open", async () => {
+      const { user } = setup();
+      title("View").focus();
+      await user.keyboard("{ArrowDown}");
+      item("Text Cursor").focus();
+      await user.keyboard("{ArrowRight}{Escape}");
+
+      expect(item("Text Cursor")).toHaveFocus();
+      expect(title("View")).toHaveAttribute("aria-expanded", "true");
     });
 
     it("goes to the next menu on Right and the last on Left, from either end", async () => {
