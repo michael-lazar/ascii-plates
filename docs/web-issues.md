@@ -32,7 +32,8 @@ with the rest of H2 accepted: plates may differ between browsers, and a
 browser that will not list fonts is not worked around, L2 Cmd+V pasting
 from the browser's paste event with no prompt (image paste dropped), L1b
 saving in place in Chromium and Download elsewhere, H1b Firefox and
-Safari listing characters no font draws, left as a known difference, U2 the page
+Safari listing characters no font draws, and L5 Safari slowing Character
+Lookup's indexing in a background tab, both left as known differences, U2 the page
 scrolls below 780 by 620 with the browser's own scrollbars (a
 too-small screen was mocked up at
 https://claude.ai/artifact/9mNTH2rzvWrXN275nHYEpC and passed over:
@@ -41,8 +42,8 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 
 ## Open
 
-- **L5** Safari slows Character Lookup's indexing in the background.
-  Likely left.
+Nothing from the sweep. What is left is the by-hand checks below, and
+anything they turn up.
 
 ## The browser pass on main
 
@@ -62,3 +63,25 @@ browser.
 One gap it found, N13: the browser build keeps no recovery copy, where
 the desktop reopens unsaved changes after a crash. Left unsupported, as
 a known difference.
+
+## By hand
+
+What automation cannot reach, to try in Chrome, Firefox and Safari:
+
+- **Saving in Chrome.** Save asks where the first time, then writes the
+  same file; Save As asks again; Revert to Saved reads it back; a file
+  chosen in Open asks once for leave to change it.
+- **Safari's face.** A new plate is drawn in SF Mono, not Courier, and
+  characters no font has show Safari's missing-character symbols.
+- **Dropping a real file.** A .plate opens, a .txt or .ans imports, an
+  image becomes the reference image; with unsaved changes, the question
+  comes first.
+- **Pasting from another app** with Cmd+V, with no prompt or Paste
+  button, and from Edit ▸ Paste, which may show one.
+- **Typing beyond plain keys.** Dead keys (Option+E, then E), Option
+  characters (Option+8), an input method, and the system's emoji
+  palette.
+- **The trackpad in Safari.** A pinch zooms only the canvas, and a
+  sideways swipe never goes Back.
+- **Other platforms.** Windows and Linux, where the accelerator is Ctrl
+  and Ctrl+Alt can be AltGr; and a tablet, for touch.
