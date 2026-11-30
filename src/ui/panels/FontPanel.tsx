@@ -115,87 +115,98 @@ export function FontPanel(): React.ReactElement {
         </button>
       </div>
 
-      <div className="row">
-        <span className="row-label row-label-wide">Font size</span>
-        <NumberField
-          label="Font size"
-          min={MIN_FONT_SIZE}
-          max={MAX_FONT_SIZE}
-          value={font.size}
-          onCommit={(size) => {
-            store.setFont({ size });
-          }}
-        />
-      </div>
+      {/*
+       * Two groups under the choice of family: the metrics, which size
+       * the cell, and how the characters that do not fit one cell
+       * plainly -- ambiguous width and block elements -- are laid in it.
+       */}
+      <fieldset>
+        <legend>Metrics</legend>
+        <div className="row">
+          <span className="row-label row-label-wide">Font size</span>
+          <NumberField
+            label="Font size"
+            min={MIN_FONT_SIZE}
+            max={MAX_FONT_SIZE}
+            value={font.size}
+            onCommit={(size) => {
+              store.setFont({ size });
+            }}
+          />
+        </div>
 
-      <div className="row">
-        <span className="row-label row-label-wide">Letter spacing</span>
-        <NumberField
-          label="Letter spacing"
-          step={0.5}
-          min={MIN_LETTER_SPACING}
-          max={MAX_LETTER_SPACING}
-          value={font.letterSpacing}
-          title="Add width to every cell"
-          onCommit={(letterSpacing) => {
-            store.setFont({ letterSpacing });
-          }}
-        />
-      </div>
+        <div className="row">
+          <span className="row-label row-label-wide">Letter spacing</span>
+          <NumberField
+            label="Letter spacing"
+            step={0.5}
+            min={MIN_LETTER_SPACING}
+            max={MAX_LETTER_SPACING}
+            value={font.letterSpacing}
+            title="Add width to every cell"
+            onCommit={(letterSpacing) => {
+              store.setFont({ letterSpacing });
+            }}
+          />
+        </div>
 
-      <div className="row">
-        <span className="row-label row-label-wide">Line height</span>
-        <NumberField
-          label="Line height"
-          step={0.05}
-          min={MIN_LINE_HEIGHT}
-          max={MAX_LINE_HEIGHT}
-          value={font.lineHeight}
-          title="Set the cell height as a multiple of the font size"
-          onCommit={(lineHeight) => {
-            store.setFont({ lineHeight });
-          }}
-        />
-      </div>
+        <div className="row">
+          <span className="row-label row-label-wide">Line height</span>
+          <NumberField
+            label="Line height"
+            step={0.05}
+            min={MIN_LINE_HEIGHT}
+            max={MAX_LINE_HEIGHT}
+            value={font.lineHeight}
+            title="Set the cell height as a multiple of the font size"
+            onCommit={(lineHeight) => {
+              store.setFont({ lineHeight });
+            }}
+          />
+        </div>
+      </fieldset>
 
-      <div className="row">
-        <label className="row-label row-label-wide" htmlFor="font-ambiguous-width">
-          Ambiguous width
-        </label>
-        <select
-          id="font-ambiguous-width"
-          className="grow"
-          title="How many cells to give characters of ambiguous width"
-          value={font.ambiguousWidth}
-          onChange={(event) => {
-            const width = event.target.value === "2" ? 2 : 1;
-            // Asked first only when the change would cost something.
-            if (store.ambiguousWidthLosses(width) > 0) setPendingWidth(width);
-            else store.setAmbiguousWidth(width);
-          }}
-        >
-          <option value={1}>Narrow (1 cell)</option>
-          <option value={2}>Wide (2 cells)</option>
-        </select>
-      </div>
+      <fieldset>
+        <legend>Characters</legend>
+        <div className="row">
+          <label className="row-label row-label-wide" htmlFor="font-ambiguous-width">
+            Ambiguous width
+          </label>
+          <select
+            id="font-ambiguous-width"
+            className="grow"
+            title="How many cells to give characters of ambiguous width"
+            value={font.ambiguousWidth}
+            onChange={(event) => {
+              const width = event.target.value === "2" ? 2 : 1;
+              // Asked first only when the change would cost something.
+              if (store.ambiguousWidthLosses(width) > 0) setPendingWidth(width);
+              else store.setAmbiguousWidth(width);
+            }}
+          >
+            <option value={1}>Narrow (1 cell)</option>
+            <option value={2}>Wide (2 cells)</option>
+          </select>
+        </div>
 
-      <div className="row">
-        <label className="row-label row-label-wide" htmlFor="font-blocks">
-          Block drawing
-        </label>
-        <select
-          id="font-blocks"
-          className="grow"
-          title="Override the font's glyphs for block elements, so they fill the cell"
-          value={font.blocks}
-          onChange={(event) => {
-            store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
-          }}
-        >
-          <option value="app">Built-in</option>
-          <option value="font">Use font</option>
-        </select>
-      </div>
+        <div className="row">
+          <label className="row-label row-label-wide" htmlFor="font-blocks">
+            Block drawing
+          </label>
+          <select
+            id="font-blocks"
+            className="grow"
+            title="Override the font's glyphs for block elements, so they fill the cell"
+            value={font.blocks}
+            onChange={(event) => {
+              store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
+            }}
+          >
+            <option value="app">Built-in</option>
+            <option value="font">Use font</option>
+          </select>
+        </div>
+      </fieldset>
 
       {/*
        * Disabled when there is nothing to go back to, so that whether

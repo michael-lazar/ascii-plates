@@ -51,6 +51,18 @@ describe("FontPanel", () => {
       expect(store.getState().defaultFont).toEqual(before);
     });
 
+    it("groups the metrics apart from how characters are laid in the cell", () => {
+      renderUI(<FontPanel />);
+      const metrics = within(screen.getByRole("group", { name: "Metrics" }));
+      const characters = within(screen.getByRole("group", { name: "Characters" }));
+
+      expect(metrics.getByLabelText("Font size")).toBeInTheDocument();
+      expect(metrics.getByLabelText("Letter spacing")).toBeInTheDocument();
+      expect(metrics.getByLabelText("Line height")).toBeInTheDocument();
+      expect(characters.getByLabelText("Ambiguous width")).toBeInTheDocument();
+      expect(characters.getByLabelText("Block drawing")).toBeInTheDocument();
+    });
+
     it("always offers the current family, even when it is not in the list", () => {
       const { store } = renderUI(<FontPanel />);
       store.setFont({ family: "Some Installed Face" });
