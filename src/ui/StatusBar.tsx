@@ -280,8 +280,9 @@ export function StatusBar({
       {/*
        * Grayscale, as a switch that is always there: a gray canvas looks
        * like a broken theme, so the bar says whether it is on, and a click
-       * turns it on or off. Drawn as the tool column draws a view switch,
-       * raised while off and latched down while on.
+       * turns it on or off. A readout while off, which keeps out of the
+       * way; latched down while on, as the tool column draws a view switch
+       * that is on, so a gray canvas is explained at a glance.
        */}
       <button
         type="button"
@@ -292,7 +293,12 @@ export function StatusBar({
           store.toggleGrayscale();
         }}
       >
-        Grayscale
+        <span>Grayscale:</span>
+        {/* Both words laid over each other, so the cell is as wide as "off" either way. */}
+        <span className="status-switch-value">
+          <span>{state.prefs.grayscale ? "on" : "off"}</span>
+          <span aria-hidden="true">{state.prefs.grayscale ? "off" : "on"}</span>
+        </span>
       </button>
       {/*
        * The brush's attributes, in words. Last before the hint, because it

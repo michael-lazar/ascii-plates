@@ -1870,27 +1870,26 @@ legend {
 }
 
 /*
- * A view switch in the bar: Grayscale. Raised while off, as a button is,
- * so it reads as a switch rather than as one more readout. It sets its
- * own type back to the chrome's, which the readout buttons give up for
- * the monospace face.
+ * A view switch in the bar: Grayscale. A readout while off, pressed as
+ * the zoom is, and latched while on, as the tool column's switches are --
+ * sunken, with the checker on its face. It sets its own type back to the
+ * chrome's, which the readout buttons give up for the monospace face.
  */
 .status-cell.status-switch {
   font-family: var(--ui-font);
-  border-color: var(--bevel-raised-border);
-  box-shadow: var(--bevel-raised-inner);
-  background: var(--chrome);
 }
 
-/*
- * Pressed, it sinks; on, it stays down, latched as the tool column's
- * switches are, with the checker on its face.
- */
-.status-cell.status-switch:active:not(:disabled) {
-  padding: 1px 5px 0 7px;
-  border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
-  background: var(--chrome);
+/* The two words stacked in one grid cell, the one not said hidden. */
+.status-switch-value {
+  display: inline-grid;
+}
+
+.status-switch-value > * {
+  grid-area: 1 / 1;
+}
+
+.status-switch-value > [aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .status-cell.status-latched,

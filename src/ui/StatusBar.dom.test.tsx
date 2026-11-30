@@ -38,12 +38,14 @@ describe("StatusBar", () => {
 
   it("shows Grayscale always, held down while the canvas is gray, and toggles it", async () => {
     const { store, user } = renderUI(<StatusBar />);
-    const button = () => screen.getByRole("button", { name: "Grayscale" });
+    const button = () => screen.getByRole("button", { name: /^Grayscale/ });
+    expect(button()).toHaveAccessibleName("Grayscale: off");
     expect(button()).toHaveAttribute("aria-pressed", "false");
     expect(button()).toHaveAttribute("title", "Turn on grayscale");
 
     await user.click(button());
     expect(store.getState().prefs.grayscale).toBe(true);
+    expect(button()).toHaveAccessibleName("Grayscale: on");
     expect(button()).toHaveAttribute("aria-pressed", "true");
     expect(button()).toHaveAttribute("title", "Turn off grayscale");
 

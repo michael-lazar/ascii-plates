@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Grayscale always in the status bar.** Reviewed in _Grayscale Status
+  Switch_ (https://claude.ai/artifact/ASsrYnwaTmtK9MquSrr1Sr). It used to
+  show only while on; now it is always there and a click turns it on or
+  off. While off it is a readout, _Grayscale: off_, pressed as the zoom
+  is; while on it is latched down with the checker, _Grayscale: on_, so a
+  gray canvas is explained at a glance. A raised button while off was
+  built first and taken out: it stood out of a bar of sunken readouts for
+  a state that needs no attention. A caption in the quieter grey and a
+  checkbox were mocked up too. The two words are stacked in one grid
+  cell, so the readout is the same width either way.
 - **The character magnifier.** Mocked up in _Character Magnifier_
   (https://claude.ai/artifact/UbXRCdaRWYowdCpcpxsJHn). Hovering the status
   bar's character shows it large on a raised card over the bar, with its
