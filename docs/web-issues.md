@@ -47,7 +47,7 @@ centre, happens only under browser zoom (seen at 110%) and is left.
 
 ## Not yet tried in a browser
 
-New on main since the sweep: the Font Browser, the Themes window, built-in
+New on main since the sweep: the Font Browser, the Theme Editor, built-in
 block drawing, the collapsible sidebar, drop handling, Open Reference
 Image, animated PNG export, large canvases and the recovery copy, the
 keyboard audit's keys, the grayscale view and preview flips, the agent

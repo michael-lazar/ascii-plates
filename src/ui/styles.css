@@ -32,7 +32,7 @@
   /*
    * The chrome's type scale. Body, small (hints and help), caps (the
    * uppercase captions on title bars and field labels) and display (the
-   * name in About and the theme in the Themes window). Glyphs shown as
+   * name in About and the theme in the Theme Editor). Glyphs shown as
    * content are sized apart.
    */
   --ui-size: 12px;
@@ -1974,7 +1974,7 @@ legend {
 }
 
 /*
- * The one chosen, where one is: the selected well in the Themes window.
+ * The one chosen, where one is: the selected well in the Theme Editor.
  * The same while the mouse is down on it, so a double-click does not
  * flicker.
  */
@@ -3444,7 +3444,7 @@ button:disabled .hotkey-key {
 /* --- fonts window ------------------------------------------------------ */
 
 /*
- * The Themes window's frame, with a font where a theme was: the list, the
+ * The Theme Editor's frame, with a font where a theme was: the list, the
  * group box round the one selected, the tabs and their sheet are all its
  * rules. What follows is only what a font needs that a theme does not.
  */

@@ -359,7 +359,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     exportPng4: () => actions.exportPng(4),
 
     // edit
-    // Not under a dialog: the Themes window shows colours an undo would
+    // Not under a dialog: the Theme Editor shows colours an undo would
     // change behind it, and no dialog promises its steps can be undone
     // while it is open. A field in it still undoes its own typing.
     undo: () => {
@@ -467,7 +467,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
 /**
  * Put a theme in the document, from Colors > Theme.
  *
- * Not under a dialog, as Undo is not: the Themes window shows the
+ * Not under a dialog, as Undo is not: the Theme Editor shows the
  * document's colours, and would have them change behind it.
  */
 export function chooseTheme(store: EditorStore, themeId: string): void {

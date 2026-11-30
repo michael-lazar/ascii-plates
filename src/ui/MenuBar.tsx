@@ -487,7 +487,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
       name: "Colors",
       items: [
         {
-          label: "Themes…",
+          label: "Theme Editor…",
           run: () => {
             store.showThemes();
           },

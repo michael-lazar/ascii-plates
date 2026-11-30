@@ -170,7 +170,7 @@ asterisk.
 
 A tooltip does not repeat a word the control already shows: a menu whose
 value reads _Ink · edited_ has no tooltip saying so. Where there is no
-visible name, as on a color in the Themes window, the tooltip carries the
+visible name, as on a color in the Theme Editor, the tooltip carries the
 word in the same form: _Blue · edited_.
 
 A screen-reader name uses commas instead, since a middle dot is read as
@@ -187,11 +187,11 @@ built-in entry that has been edited stays where it is, marked _· edited_.
 - A native menu has no headings, so a rule parts the two groups, drawn
   only when there is something saved.
 - In a drop-down or a menu, Saved appears only once there is something
-  in it. The Themes window always shows it, with _No saved themes yet_
+  in it. The Theme Editor always shows it, with _No saved themes yet_
   while it is empty, since that is where an import lands.
 - A theme the document names but this machine does not have sits alone
   at the very top of a drop-down or menu, set apart from the themes
-  there are to pick. In the Themes window it is last among the saved,
+  there are to pick. In the Theme Editor it is last among the saved,
   since saving it is what the window offers.
 
 ## Screen-reader names

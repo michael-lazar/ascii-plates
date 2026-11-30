@@ -27,7 +27,7 @@ const RETRO = {
 };
 
 /** The window; its question on closing is a dialog of its own. */
-const themes = () => screen.getByRole("dialog", { name: "Themes" });
+const themes = () => screen.getByRole("dialog", { name: "Theme Editor" });
 const inThemes = () => within(themes());
 const row = (name: RegExp) => inThemes().getByRole("option", { name });
 const button = (name: string) => inThemes().getByRole("button", { name });

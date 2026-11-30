@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Themes window is the Theme Editor.** In the Colors menu
+  _Themes…_ sat under _Theme_, two labels a letter apart doing different
+  things: one picks a theme, the other opens a window. The window and its
+  menu item are now _Theme Editor_, which also agrees with the _Edit…_
+  button that opens it from the Colors panel and reads as the Font
+  Browser does.
 - **The crop wash lands on whole pixels.** The shade over what a crop
   cuts away was drawn at fractional positions while the paper and the
   cells under it are snapped to device pixels, or to the dot grid where

@@ -1,5 +1,5 @@
 /**
- * The Themes window: every theme, to choose, change, name, save, import
+ * The Theme Editor: every theme, to choose, change, name, save, import
  * and export.
  *
  * The list holds the built-in themes and the saved ones, and opens with
@@ -479,7 +479,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
   return (
     <>
       <Modal
-        title="Themes"
+        title="Theme Editor"
         className="modal-themes"
         onClose={requestClose}
         onSubmit={() => {

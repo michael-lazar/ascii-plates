@@ -147,7 +147,7 @@ export function themeName(id: string): string {
 
 /**
  * A theme's colours without the theme: the sixteen and the default pair.
- * What the Themes window holds while it changes a theme the document is
+ * What the Theme Editor holds while it changes a theme the document is
  * not using, and hands to the store to save or use.
  */
 export interface ThemeColors {

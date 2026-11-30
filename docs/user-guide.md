@@ -339,7 +339,7 @@ paper, half a cell per square, so a glyph with no background reads as ink
 on checker and a background with no glyph reads as a flat cell. The frame
 stays, standing on the checker too. Alt-click any eye to see that layer
 alone; Alt-click again to bring the others back. Its colors are Default's,
-set in the Themes window.
+set in the Theme Editor.
 
 **The frame** is the border, the margin around it, and the title above it
 and caption below, set in the Frame panel. _Use frame_
@@ -380,7 +380,7 @@ and Shift-click is the right button. Double-click a swatch to change it,
 or press Delete with it focused to remove it.
 
 **The Color dialog** opens from a chip, the plus in Swatches, a
-double-click on a swatch, or a color in the Themes window. _True Color_ picks any RGB value from a
+double-click on a swatch, or a color in the Theme Editor. _True Color_ picks any RGB value from a
 spectrum, by its R, G and B values or its hex, or from the system's own
 picker. _256 Color_ shows the 256-color table's fixed colors: the color
 cube seen down its gray axis, one lightness layer at a time, and the gray
@@ -392,12 +392,12 @@ show what is changing. Nothing changes until OK.
 pair of default colors loaded into it, and choosing one sets both. The
 list beside _Theme_ in the Colors panel switches theme, as does _Theme_
 in the Colors menu on the desktop; _Edit…_ beside the
-list, or _Themes…_ in the Colors menu, opens the Themes window, where
+list, or _Theme Editor…_ in the Colors menu, opens the Theme Editor, where
 themes are changed, named, saved, imported and exported. Every other document carries its
 own copy of the colors, so deleting or changing a theme never recolors
 it.
 
-**The Themes window** lists the built-in themes and your own, each with
+**The Theme Editor** lists the built-in themes and your own, each with
 its colors and its default pair, and opens on the one the document uses,
 marked _in use_. Select a theme to see it on the right, in a box headed
 with its name: a preview on three tabs (_Sample_, a color test showing

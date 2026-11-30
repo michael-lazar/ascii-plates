@@ -1,7 +1,7 @@
 /**
  * A strip of tabs over the sheet they open, one style and one set of keys
  * for every window that has them: Settings, the Color dialog, Character
- * Lookup and the Themes window.
+ * Lookup and the Theme Editor.
  *
  * Only the chosen tab is a tab stop, so Tab goes past the strip in one
  * press. Left and Right open the tab beside it, wrapping at the ends.

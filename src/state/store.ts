@@ -848,7 +848,7 @@ export class EditorStore {
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
   }
 
-  /** Open the Themes window, from the Colors panel or the menu bar. */
+  /** Open the Theme Editor, from the Colors panel or the menu bar. */
   showThemes(): void {
     this.set({ themesOpen: true });
   }
@@ -1684,7 +1684,7 @@ export class EditorStore {
 
   /**
    * Put a theme in the document, in the colours given or else its saved
-   * ones, as one undo step. The Themes window passes the colours it has
+   * ones, as one undo step. The Theme Editor passes the colours it has
    * been changing, so a theme can be tried out before it is saved.
    */
   applyTheme(themeId: string, colors?: ThemeColors): void {
@@ -1788,8 +1788,8 @@ export class EditorStore {
 
   /**
    * Add a theme read from a terminal's theme file, under its own name or
-   * the next free one, without putting it in the document: the Themes
-   * window shows it, selected, to be looked at, renamed or used. Returns
+   * the next free one, without putting it in the document: the Theme
+   * Editor shows it, selected, to be looked at, renamed or used. Returns
    * the new theme's id.
    */
   addTheme(scheme: ThemeScheme, stem: string): string {
@@ -1801,7 +1801,7 @@ export class EditorStore {
 
   /**
    * Save colours over a saved theme: Save Changes, for the theme the
-   * document uses or one the Themes window has been changing. Not for a
+   * document uses or one the Theme Editor has been changing. Not for a
    * built-in theme, nor one this machine does not have.
    */
   saveThemeColors(themeId: string, colors: ThemeColors): boolean {

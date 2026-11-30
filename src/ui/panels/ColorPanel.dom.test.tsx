@@ -585,7 +585,7 @@ describe("ColorPanel theme", () => {
     expect(saved.map((option) => option.textContent)).toEqual(["Dusk"]);
   });
 
-  it("opens the Themes window from Themes…", async () => {
+  it("opens the Theme Editor from Edit…", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
     await user.click(button("Edit…"));

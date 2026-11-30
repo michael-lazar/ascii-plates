@@ -345,7 +345,7 @@ describe("document", () => {
 });
 
 describe("colors", () => {
-  it("opens the Themes window", () => {
+  it("opens the Theme Editor", () => {
     run("showThemes");
     expect(store.getState().themesOpen).toBe(true);
   });

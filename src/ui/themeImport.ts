@@ -1,6 +1,6 @@
 /**
  * Reading a theme someone brings in: a Windows Terminal color scheme,
- * from a file, the clipboard or a drop. Shared by the Themes window,
+ * from a file, the clipboard or a drop. Shared by the Theme Editor,
  * which adds what it reads straight to the list, and the words for what
  * did not read.
  */

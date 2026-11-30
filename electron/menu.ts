@@ -325,7 +325,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
   /*
    * Named for the panel it pairs with, and only what can be done without
    * looking at it: choosing a theme and opening the window. Saving,
-   * importing and exporting a theme are done in the Themes window, on
+   * importing and exporting a theme are done in the Theme Editor, on
    * the theme in view, and the brush colours' Swap and Default are done
    * in the panel, where they are seen to change.
    */
@@ -342,7 +342,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           ...(state.savedThemes.length > 0 ? [separator, ...state.savedThemes.map(themeItem)] : []),
         ],
       },
-      { label: "Themes…", command: "showThemes" },
+      { label: "Theme Editor…", command: "showThemes" },
     ],
   };
 

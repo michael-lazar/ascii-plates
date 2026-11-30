@@ -268,7 +268,7 @@ export function ColorPanel(): React.ReactElement {
        * One grid for both channels, under one rule: left button for the
        * foreground, right button for the background. The sixteen, then
        * Default and Transparent in a column of their own. Nothing here
-       * changes the theme; the Themes window does that.
+       * changes the theme; the Theme Editor does that.
        */}
       <div className="panel-rule" />
       <div className="color-grid" {...paletteGroup.group}>
@@ -380,7 +380,7 @@ export function ColorPanel(): React.ReactElement {
           ) : null}
         </select>
         {/*
-         * The Themes window. A word rather than the hotkey bar's three dots,
+         * The Theme Editor. A word rather than the hotkey bar's three dots,
          * which open a menu there: one mark, one behaviour.
          */}
         <button
