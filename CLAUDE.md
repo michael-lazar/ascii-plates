@@ -13,7 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - clicking a hotkey button should switch to the brush tool.
-- Revisit hotkey bar UI again. Reviewed in https://claude.ai/artifact/BgEaMbjcJAhY46HzmH85iE (_Hotkey Bar, Third Pass_): a Theme-row bar (caption, list, Edit…, then the keys), 19px glyphs, a right-click menu on the keys, a Keymap Editor window in place of the five dialogs, and the word Keymap. Still to be chosen there before building: the word, the key face, whether New… copies the current keymap, and a status bar hover hint.
+- Revisit hotkey bar UI again. Reviewed in https://claude.ai/artifact/BgEaMbjcJAhY46HzmH85iE (_Hotkey Bar, Third Pass_). Settled: the word Keymap; the keymap list with Edit… before the keys, as the Theme row; the glyph at 19px in a sunken white cell one column wide (two for a wide character), and the same cell for the status bar's character; a right-click menu on each key (Bind, Clear, Edit Keymap…); a click on a key picks the character as the Characters panel does (`chooseBrushChar`), while the F-key still types; the tooltip is the panel's name and code point, then the instructions. Still open: whether the list gets ◀ ▶ arrows beside it, whether New… copies the current keymap and drops Clone, and a status bar hover hint. The Keymap Editor window (the five dialogs folded into one window, as the Theme Editor) is sketched there and needs a design pass of its own.
 
 ## Parked Issues
 
