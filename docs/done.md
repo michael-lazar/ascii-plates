@@ -52,9 +52,11 @@ pending, so nothing here needs reading before picking something up.
   by Left or Esc. Radio choices take a dot, switches a tick. What the web
   bar greyed out and the native menu did not -- Deselect and Crop with no
   selection, Delete Layer with one layer, Move and Merge at the ends, the
-  mask's commands with no mask -- the native menu now greys out too.
-  Undo and Redo go the other way and are never greyed out on either, as
-  the native menu had it, so the footer says why nothing happened. The
+  mask's commands with no mask -- the native menu now greys out too, and
+  Undo and Redo with nothing to take back, which it had left on so the
+  key would reach the editor. A text field with the focus keeps them on,
+  for its own typing: a greyed native item's key is never sent, so the
+  menu is told whenever the focus moves in or out of one. The
   Zoom Level items lost the tick the web bar gave them; the status bar
   says the level.
 - **The browser version moves the shortcuts browsers keep.** Cmd+N and

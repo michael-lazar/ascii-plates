@@ -86,6 +86,20 @@ describe("menuTemplate", () => {
     ).toBe("settings");
   });
 
+  it("greys out Undo and Redo with nothing to take back", () => {
+    const edit = (state: typeof DEFAULT_MENU_STATE) =>
+      menuTemplate({ appName: "x", isMac: false, isDev: false, state }).find(
+        (menu) => menu.label === "Edit",
+      )!.submenu!;
+    const undoRedo = (state: typeof DEFAULT_MENU_STATE) =>
+      edit(state)
+        .filter((node) => node.command === "undo" || node.command === "redo")
+        .map((node) => node.enabled);
+
+    expect(undoRedo(DEFAULT_MENU_STATE)).toEqual([false, false]);
+    expect(undoRedo({ ...DEFAULT_MENU_STATE, canUndo: true })).toEqual([true, false]);
+  });
+
   it("names the steps Undo and Redo would take", () => {
     const edit = (state = DEFAULT_MENU_STATE) =>
       menuTemplate({ appName: "x", isMac: true, isDev: false, state }).find(

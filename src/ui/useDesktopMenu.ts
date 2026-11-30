@@ -108,6 +108,8 @@ export function menuStateOf(store: EditorStore): MenuState {
     canRevert: filePath !== null && dirty,
     hasReference: plate.reference !== null,
     hasSelection: selection !== null,
+    canUndo: store.canUndo || focusInTextEntry(),
+    canRedo: store.canRedo || focusInTextEntry(),
     canDeleteLayer: plate.layers.length > 1,
     canMoveLayerUp: activeIndex >= 0 && activeIndex < plate.layers.length - 1,
     canMoveLayerDown: activeIndex > 0,
@@ -141,7 +143,16 @@ export function useMenuState(store: EditorStore): void {
       host.setMenuState(state);
     };
     push();
-    return store.subscribe(push);
+    // Undo and Redo stay on while a text field has the focus, so the
+    // menu is told when the focus moves as well.
+    document.addEventListener("focusin", push);
+    document.addEventListener("focusout", push);
+    const unsubscribe = store.subscribe(push);
+    return () => {
+      document.removeEventListener("focusin", push);
+      document.removeEventListener("focusout", push);
+      unsubscribe();
+    };
   }, [store]);
 }
 

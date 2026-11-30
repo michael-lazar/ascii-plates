@@ -187,14 +187,12 @@ describe("MenuBar", () => {
     expect(actions.exportPng).toHaveBeenCalledWith(2);
   });
 
-  it("never greys out Undo and Redo, which say there is nothing to take back", async () => {
-    // As the native menu: the key still reaches the editor, and the
-    // footer says why nothing happened.
+  it("disables undo and redo until there is history", async () => {
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Undo")).toBeEnabled();
-    expect(item("Redo")).toBeEnabled();
+    expect(item("Undo")).toBeDisabled();
+    expect(item("Redo")).toBeDisabled();
 
     await user.keyboard("{Escape}");
     store.setCursor(0, 0);
@@ -214,6 +212,7 @@ describe("MenuBar", () => {
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("");
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
+    expect(item("Undo")).toBeDisabled();
     await user.click(item("Redo Type text"));
     expect(store.getState().plate.layers[0]!.grid.chars[0]).toBe("A");
   });
@@ -564,8 +563,9 @@ describe("MenuBar", () => {
       title("Edit").focus();
       await user.keyboard("{ArrowDown}");
 
+      // Undo and Redo are disabled with no history, and are passed over.
       const first = document.activeElement as HTMLButtonElement;
-      expect(first).toHaveTextContent(/^Undo/);
+      expect(first).toHaveTextContent(/^Cut/);
       await user.keyboard("{ArrowUp}");
       expect(document.activeElement).not.toBe(first);
       await user.keyboard("{ArrowDown}");

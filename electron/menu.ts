@@ -71,6 +71,12 @@ export interface MenuState {
   /** Room above and below the active layer, to move it or merge it down. */
   canMoveLayerUp: boolean;
   canMoveLayerDown: boolean;
+  /**
+   * Whether Undo and Redo have anything to do: a step in the history, or
+   * a text field with the focus, which keeps its own.
+   */
+  canUndo: boolean;
+  canRedo: boolean;
   /** The steps Undo and Redo would take, by their labels; null for none. */
   undoLabel: string | null;
   redoLabel: string | null;
@@ -124,6 +130,8 @@ export const DEFAULT_MENU_STATE: MenuState = {
   canDeleteLayer: false,
   canMoveLayerUp: false,
   canMoveLayerDown: false,
+  canUndo: false,
+  canRedo: false,
   undoLabel: null,
   redoLabel: null,
   builtInThemes: [],
@@ -238,17 +246,21 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const edit: MenuNode = {
     label: "Edit",
     submenu: [
-      // Named for the step, and never disabled: Cmd+Z with nothing left
-      // still reaches the editor, which says so in the footer.
+      // Named for the step, and greyed out with none to take, as other
+      // programs do. A text field with the focus keeps them, for its own
+      // typing: a greyed item's key is never sent, and the field would
+      // lose its Cmd+Z.
       {
         label: state.undoLabel ? `Undo ${state.undoLabel}` : "Undo",
         accelerator: "CmdOrCtrl+Z",
         command: "undo",
+        enabled: state.canUndo,
       },
       {
         label: state.redoLabel ? `Redo ${state.redoLabel}` : "Redo",
         accelerator: "CmdOrCtrl+Shift+Z",
         command: "redo",
+        enabled: state.canRedo,
       },
       separator,
       // Standard roles, so clipboard shortcuts work inside the text fields.

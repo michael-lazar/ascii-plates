@@ -367,6 +367,25 @@ describe("colors", () => {
 });
 
 describe("useMenuState", () => {
+  it("keeps Undo and Redo on while a text field has the focus, for its own typing", () => {
+    const host = installDesktopBridge();
+    renderHook(() => useMenuState(store));
+    expect(host.menuStates.at(-1)).toMatchObject({ canUndo: false, canRedo: false });
+
+    const field = document.createElement("input");
+    document.body.appendChild(field);
+    act(() => {
+      field.focus();
+    });
+    expect(host.menuStates.at(-1)).toMatchObject({ canUndo: true, canRedo: true });
+
+    act(() => {
+      field.blur();
+    });
+    expect(host.menuStates.at(-1)).toMatchObject({ canUndo: false, canRedo: false });
+    field.remove();
+  });
+
   it("tells the host which switches are on, and again when one changes", () => {
     const host = installDesktopBridge();
     renderHook(() => useMenuState(store));
