@@ -196,7 +196,7 @@ export function FontPanel(): React.ReactElement {
           <select
             id="font-blocks"
             className="grow"
-            title="Draw custom block characters so they connect cleanly across cells"
+            title="Draw block characters so they connect cleanly across cells"
             value={font.blocks}
             onChange={(event) => {
               store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });

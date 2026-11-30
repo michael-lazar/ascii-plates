@@ -405,7 +405,7 @@ function NewDocumentsTab({
             <select
               className="grow"
               aria-label="Block drawing"
-              title="Draw custom block characters so they connect cleanly across cells"
+              title="Draw block characters so they connect cleanly across cells"
               value={font.blocks}
               onChange={(event) => {
                 updateFont({ blocks: event.target.value === "font" ? "font" : "app" });
