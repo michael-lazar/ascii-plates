@@ -25,6 +25,13 @@ pending, so nothing here needs reading before picking something up.
   again as more machinery than a pixel is worth, and so was the colour
   chips' plain dark border in place of the bevel.
 
+  Seated by the box the font reports at 15px, an emoji came out a fifth
+  smaller than its cell: at chrome sizes the colour emoji report a box of
+  1.4em around a picture of 1em. `measureGlyph` measures at 120px and
+  scales down, which gives the picture's own box. And a block or a shade
+  drawn by `CellGlyph` covers the key's padding, so it meets the dark
+  edges as it did before rather than showing a white line beside them.
+
 - **Canvas views, and the status bar reordered.** Reviewed in _Canvas
   Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
   became one of three views, Standard, Grayscale and Plaintext, chosen from a

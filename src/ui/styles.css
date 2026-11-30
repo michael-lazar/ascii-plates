@@ -2960,6 +2960,18 @@ input.color-number {
   width: calc(2ch + 3px);
 }
 
+/*
+ * A block or a shade drawn as the canvas draws it fills the window up to
+ * the dark edges, padding and all, as it fills its cell on the canvas,
+ * rather than showing a white line along the top and the left.
+ */
+.hotkey-glyph > .cell-glyph {
+  flex: none;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  margin: -1px 0 0 -1px;
+}
+
 /* Set at a line height of one, which the seat it is given assumes. */
 .hotkey-char {
   display: inline-block;

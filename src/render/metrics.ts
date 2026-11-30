@@ -210,6 +210,9 @@ function measuringContext(): CanvasRenderingContext2D | null {
   return inkContext;
 }
 
+/** The size a glyph is measured at, large enough that its box is its picture's. */
+const MEASURE_SIZE = 120;
+
 /** Where one glyph's ink falls, and where its face puts the baseline. */
 export interface GlyphBox {
   /** The glyph's own ink, above and below the baseline. */
@@ -244,14 +247,18 @@ export function measureGlyph(
 
   // `face` is whatever goes ahead of the size -- "italic bold " -- since a
   // slanted or heavier cut is not always the same height as the upright.
-  ctx.font = `${face}${fontSize}px ${fontFamily}`;
+  // Measured large and scaled down: at a chrome size the colour emoji
+  // report a box of 1.4em around a picture of 1em, and a glyph seated by
+  // that box comes out a fifth smaller than its cell.
+  ctx.font = `${face}${MEASURE_SIZE}px ${fontFamily}`;
   const m = ctx.measureText(char);
+  const k = fontSize / MEASURE_SIZE;
   const box = {
-    ascent: m.actualBoundingBoxAscent,
-    descent: m.actualBoundingBoxDescent,
-    width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
-    faceAscent: m.fontBoundingBoxAscent,
-    faceDescent: m.fontBoundingBoxDescent,
+    ascent: m.actualBoundingBoxAscent * k,
+    descent: m.actualBoundingBoxDescent * k,
+    width: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * k,
+    faceAscent: m.fontBoundingBoxAscent * k,
+    faceDescent: m.fontBoundingBoxDescent * k,
   };
   const usable = Object.values(box).every((v) => typeof v === "number" && Number.isFinite(v));
   if (!usable) return null;
