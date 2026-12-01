@@ -1986,8 +1986,16 @@ legend {
   height: 100%;
 }
 
+/*
+ * A block or a shade fills the field up to the bevel, padding and all, as
+ * it fills its cell on the canvas. The padding is for a glyph of the font.
+ */
 .status-char-field > .cell-glyph {
+  flex: none;
   align-self: stretch;
+  width: calc(100% + 2px);
+  height: auto;
+  margin: 0 -1px;
 }
 
 /*
