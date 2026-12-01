@@ -164,27 +164,80 @@ export function cursorBlinks(style: CursorStyle): boolean {
  * every corner the same way. The dots are collected first and filled as
  * one path, so a corner two lines share is filled once: drawn as an
  * inverse, a dot filled twice is no dot at all.
+ *
+ * Counted in device pixels, so a line sits on the same pixel edge the
+ * cell's fills end on. A dot is still about a CSS pixel across, `size`
+ * device pixels, on a checkerboard of that size counted from the
+ * canvas's corner; a line whose edge falls partway through a square of
+ * that board takes the part of the square inside it. Placed on whole CSS
+ * pixels instead, a line on a Retina screen could sit a device pixel off
+ * the cell it marks, each side on its own, and the outline looked shifted
+ * against a glyph whose ink runs to the cell's edges.
  */
 
-/** Add the dots of a dotted line along pixel row `y`, from `from` up to `to`. */
-export function dotsAcross(dots: Set<string>, y: number, from: number, to: number): void {
-  for (let x = from; x < to; x++) if (((x + y) & 1) === 0) dots.add(`${x},${y}`);
+/** The side of an outline's dot in device pixels: about one CSS pixel. */
+export function dotPitch(ratio: number): number {
+  return Math.max(1, Math.round(ratio));
 }
 
-/** Add the dots of a dotted line down pixel column `x`, from `from` up to `to`. */
-export function dotsDown(dots: Set<string>, x: number, from: number, to: number): void {
-  for (let y = from; y < to; y++) if (((x + y) & 1) === 0) dots.add(`${x},${y}`);
+/** Add the dots of a dotted line along the band from row `y`, from `from` up to `to`. */
+export function dotsAcross(dots: Set<string>, y: number, from: number, to: number, size = 1): void {
+  const row = Math.floor(y / size);
+  for (let k = Math.floor(from / size); k * size < to; k++) {
+    if (((k + row) & 1) !== 0) continue;
+    const x0 = Math.max(from, k * size);
+    dots.add(`${x0},${y},${Math.min(to, (k + 1) * size) - x0},${size}`);
+  }
 }
 
-/** Fill a set of dots, each a pixel square, as one path in the current fill. */
-export function fillDots(ctx: Canvas2D, dots: Set<string>): void {
+/** Add the dots of a dotted line down the band from column `x`, from `from` up to `to`. */
+export function dotsDown(dots: Set<string>, x: number, from: number, to: number, size = 1): void {
+  const column = Math.floor(x / size);
+  for (let k = Math.floor(from / size); k * size < to; k++) {
+    if (((k + column) & 1) !== 0) continue;
+    const y0 = Math.max(from, k * size);
+    dots.add(`${x},${y0},${size},${Math.min(to, (k + 1) * size) - y0}`);
+  }
+}
+
+/**
+ * Add the dots along the inside of a box's sides, the box given in the
+ * context's units and already snapped to device pixels.
+ */
+export function dotsInside(
+  dots: Set<string>,
+  box: { left: number; top: number; width: number; height: number },
+  ratio: number,
+  sides = { top: true, bottom: true, left: true, right: true },
+): void {
+  const size = dotPitch(ratio);
+  const x0 = Math.round(box.left * ratio);
+  const y0 = Math.round(box.top * ratio);
+  const x1 = Math.round((box.left + box.width) * ratio);
+  const y1 = Math.round((box.top + box.height) * ratio);
+  if (sides.top) dotsAcross(dots, y0, x0, x1, size);
+  if (sides.bottom) dotsAcross(dots, y1 - size, x0, x1, size);
+  if (sides.left) dotsDown(dots, x0, y0, y1, size);
+  if (sides.right) dotsDown(dots, x1 - size, y0, y1, size);
+}
+
+/**
+ * Fill a set of dots as one path in the current fill. The dots are in
+ * device pixels, and the context in units of `ratio` of them.
+ */
+export function fillDots(ctx: Canvas2D, dots: Set<string>, ratio = 1): void {
   ctx.beginPath();
   for (const key of dots) {
-    const [x, y] = key.split(",").map(Number) as [number, number];
+    const [x, y, w, h] = key.split(",").map((n) => Number(n) / ratio) as [
+      number,
+      number,
+      number,
+      number,
+    ];
     ctx.moveTo(x, y);
-    ctx.lineTo(x + 1, y);
-    ctx.lineTo(x + 1, y + 1);
-    ctx.lineTo(x, y + 1);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
     ctx.closePath();
   }
   ctx.fill();
@@ -1276,16 +1329,9 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
 
   // Along the pixels just inside the cell's edges, as the tool cursor is.
   if (scene.cursorStyle === "outline") {
-    const x0 = Math.round(left);
-    const y0 = Math.round(top);
-    const x1 = Math.round(left + width);
-    const y1 = Math.round(top + height);
     const dots = new Set<string>();
-    dotsAcross(dots, y0, x0, x1);
-    dotsAcross(dots, y1 - 1, x0, x1);
-    dotsDown(dots, x0, y0, y1);
-    dotsDown(dots, x1 - 1, y0, y1);
-    fillDots(ctx, dots);
+    dotsInside(dots, { left, top, width, height }, geom.ratio);
+    fillDots(ctx, dots, geom.ratio);
     return;
   }
 

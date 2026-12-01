@@ -685,6 +685,28 @@ describe("renderScene chrome", () => {
     expect(recorder.glyphs().filter((c) => c.text === "A")).toHaveLength(1);
   });
 
+  /**
+   * The fault this is here for: the dots were placed on whole CSS pixels,
+   * so on a Retina screen a cell edge on an odd device pixel had its
+   * outline a device pixel off it, and a glyph that runs to the cell's
+   * edges poked out past the box on one side.
+   */
+  it("keeps the outline on the device pixel the cell's edge is on", () => {
+    const grid = createGrid(4, 1);
+    const recorder = render(grid, {
+      cursor: { x: 1, y: 0 },
+      cursorStyle: "outline",
+      pixelRatio: 2,
+      viewport: { zoom: 1, offsetX: 0.5, offsetY: 0 },
+    });
+
+    // The cell runs from x 10.5 to 20.5: device pixels 21 to 41.
+    const xs = recorder.ops("moveTo").map((c) => (c.args as [number, number])[0]);
+    expect(Math.min(...xs)).toBe(10.5);
+    const rights = recorder.ops("lineTo").map((c) => (c.args as [number, number])[0]);
+    expect(Math.max(...rights)).toBe(20.5);
+  });
+
   it("hides the cursor on the dark half of a blink", () => {
     const shown = render(createGrid(4, 2), { cursor: { x: 1, y: 1 } });
     const hidden = render(createGrid(4, 2), { cursor: { x: 1, y: 1 }, cursorVisible: false });

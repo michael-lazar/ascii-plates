@@ -51,8 +51,7 @@ import {
   type Canvas2D,
   CHROME,
   cellGeometry,
-  dotsAcross,
-  dotsDown,
+  dotsInside,
   fillBlockGlyph,
   fillCheckerCell,
   fillDecorations,
@@ -500,25 +499,19 @@ function outlineCells(
   const dots = new Set<string>();
   for (const key of marked) {
     const [x, y] = key.split(",").map(Number) as [number, number];
-    const box = cellBox({ x: origin.x + x, y: origin.y + y }, metrics, viewport);
-    // The cell's edges on whole pixels, and the line the pixel just
-    // inside each, so it sits within the cell. Where the fills go to the
-    // dot grid, so does this, or the box would sit off the cell it marks.
-    const [left, width] =
-      geom.dot === 0 ? [box.x, box.w] : snapX(geom, origin.x + x, origin.x + x + 1);
-    const [top, height] =
-      geom.dot === 0 ? [box.y, box.h] : snapY(geom, origin.y + y, origin.y + y + 1);
-    const x0 = Math.round(left);
-    const y0 = Math.round(top);
-    const x1 = Math.round(left + width);
-    const y1 = Math.round(top + height);
-    if (!marked.has(`${x},${y - 1}`)) dotsAcross(dots, y0, x0, x1);
-    if (!marked.has(`${x},${y + 1}`)) dotsAcross(dots, y1 - 1, x0, x1);
-    if (!marked.has(`${x - 1},${y}`)) dotsDown(dots, x0, y0, y1);
-    if (!marked.has(`${x + 1},${y}`)) dotsDown(dots, x1 - 1, y0, y1);
+    // The cell's edges where its fills end, and the line just inside
+    // each, so it sits within the cell.
+    const [left, width] = snapX(geom, origin.x + x, origin.x + x + 1);
+    const [top, height] = snapY(geom, origin.y + y, origin.y + y + 1);
+    dotsInside(dots, { left, top, width, height }, geom.ratio, {
+      top: !marked.has(`${x},${y - 1}`),
+      bottom: !marked.has(`${x},${y + 1}`),
+      left: !marked.has(`${x - 1},${y}`),
+      right: !marked.has(`${x + 1},${y}`),
+    });
   }
   inverted(ctx, () => {
-    fillDots(ctx, dots);
+    fillDots(ctx, dots, geom.ratio);
   });
 }
 
