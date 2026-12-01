@@ -32,6 +32,12 @@ pending, so nothing here needs reading before picking something up.
   drawn by `CellGlyph` covers the key's padding, so it meets the dark
   edges as it did before rather than showing a white line beside them.
 
+  A shade in `CellGlyph` was stretched to eight dots by sixteen whatever
+  its box, which in a key's cell, wider than one by two, made the dots
+  squat, packed the rows and blurred them into grey. Its dots are now
+  sized as the canvas sizes them, square and a whole number of device
+  pixels, about eight across, with as many rows as fit.
+
 - **Canvas views, and the status bar reordered.** Reviewed in _Canvas
   Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
   became one of three views, Color, Grayscale and Plaintext, chosen from a
