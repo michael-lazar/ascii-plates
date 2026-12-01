@@ -716,6 +716,28 @@ describe("renderScene chrome", () => {
   });
 });
 
+/**
+ * The brush under the pointer, drawn as part of the art. Laid over it
+ * instead, the corners of a glyph that runs to its cell's edges, such as
+ * Menlo's ▲, showed past the one covering it.
+ */
+describe("overlay", () => {
+  it("draws its cells in place of the grid's", () => {
+    const grid = createGrid(4, 1);
+    setCell(grid, 1, 0, { char: "▲", fg: 15, bg: 1 });
+    const recorder = render(grid, {
+      overlay: new Map([[1, { char: "a", fg: 15, bg: 2 }]]),
+    });
+
+    const glyphs = recorder.glyphs().map((c) => c.text);
+    expect(glyphs).toContain("a");
+    expect(glyphs).not.toContain("▲");
+    const fills = recorder.ops("fillRect").map((c) => c.style);
+    expect(fills).toContain(THEME.palette[2]);
+    expect(fills).not.toContain(THEME.palette[1]);
+  });
+});
+
 describe("cursorColor", () => {
   it("sends each channel to the far end from the background's", () => {
     expect(cursorColor("#000000")).toBe("#ffffff");

@@ -128,6 +128,14 @@ export interface RenderScene {
    * Plaintext needs nothing here: it is a grid of its own (see `plainGrid`).
    */
   grayscale?: boolean;
+  /**
+   * Cells drawn in place of the grid's, keyed by `y * grid.width + x`:
+   * what the brush under the pointer would lay. Drawn as part of the art
+   * rather than over it, so the glyph a cell would lose is not drawn at
+   * all; laid on top, the edges of a glyph that runs to its cell's sides
+   * still showed past the one covering it. On screen only.
+   */
+  overlay?: ReadonlyMap<number, Cell> | null;
 }
 
 /** The reference image as the scene draws it: decoded, placed in cells, and faded. */
@@ -836,11 +844,9 @@ function drawBackgrounds(
   geom: CellGeometry,
   paper: string,
 ): void {
-  const { grid } = scene;
-
   for (let y = range.y0; y <= range.y1; y++) {
     let runStart = range.x0;
-    let runColor = runFill(getCell(grid, range.x0, y), scene, paper);
+    let runColor = runFill(sceneCell(scene, range.x0, y), scene, paper);
 
     const flush = (endExclusive: number) => {
       if (endExclusive <= runStart) return;
@@ -852,7 +858,7 @@ function drawBackgrounds(
     };
 
     for (let x = range.x0 + 1; x <= range.x1; x++) {
-      const color = runFill(getCell(grid, x, y), scene, paper);
+      const color = runFill(sceneCell(scene, x, y), scene, paper);
       if (color === runColor) continue;
       flush(x);
       runStart = x;
@@ -860,6 +866,11 @@ function drawBackgrounds(
     }
     flush(range.x1 + 1);
   }
+}
+
+/** A cell as the scene draws it: the overlay's where it has one, else the grid's. */
+function sceneCell(scene: RenderScene, x: number, y: number): Cell {
+  return scene.overlay?.get(y * scene.grid.width + x) ?? getCell(scene.grid, x, y);
 }
 
 /**
@@ -972,7 +983,7 @@ function drawGlyphs(
   range: { x0: number; y0: number; x1: number; y1: number },
   geom: CellGeometry,
 ): void {
-  const { grid, metrics, viewport } = scene;
+  const { metrics, viewport } = scene;
 
   const font = scaledFont(metrics.fontString, viewport.zoom);
   ctx.font = font;
@@ -988,7 +999,7 @@ function drawGlyphs(
 
   for (let y = range.y0; y <= range.y1; y++) {
     for (let x = from; x <= range.x1; x++) {
-      const cell = getCell(grid, x, y);
+      const cell = sceneCell(scene, x, y);
       if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
       const style = attrsOf(cell);
       if (scene.blinkLit === false && style & ATTR_BLINK) continue;

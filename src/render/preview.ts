@@ -448,22 +448,14 @@ export function drawToolCursor(
   context: PreviewContext,
 ): void {
   if (!cursor) return;
-  const { metrics, viewport } = context;
 
   ctx.save();
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
 
   const marked = new Set<string>();
-
-  // The glyphs themselves, so the outline is not an empty promise. Drawn
-  // solid, as they will land: a half-transparent preview of a character
-  // is a preview of something the plate will never show.
   if (cursor.cell) {
-    applyGlyphFont(ctx, metrics, viewport);
-    const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.nib, cursor.nibSpan);
-    for (const spot of runPositions(context.paint, covered, context.cellFor, cursor.phase)) {
-      drawCell(ctx, spot.cell, spot.x, spot.y, context);
+    for (const spot of toolCursorSpots(cursor, context)) {
       for (let column = 0; column < cellWidth(spot.cell.char); column++) {
         marked.add(`${spot.x - cursor.x + column},${spot.y - cursor.y}`);
       }
@@ -478,6 +470,71 @@ export function drawToolCursor(
 
   outlineCells(ctx, marked, cursor, context);
   ctx.restore();
+}
+
+/** The glyphs the tool cursor's brush would lay, and where. */
+function toolCursorSpots(
+  cursor: ToolCursor,
+  context: Pick<PreviewContext, "paint" | "cellFor">,
+): Array<{ x: number; y: number; cell: Cell }> {
+  const covered = expandToNib([{ x: cursor.x, y: cursor.y }], cursor.nib, cursor.nibSpan);
+  return runPositions(context.paint, covered, context.cellFor, cursor.phase);
+}
+
+/**
+ * The cells the tool cursor's brush would leave, as the scene would hold
+ * them, keyed by `y * width + x` for the renderer's overlay. Null when the
+ * tool lays nothing.
+ *
+ * The glyphs themselves, so the outline is not an empty promise. Drawn
+ * solid, as they will land: a half-transparent preview of a character is
+ * a preview of something the plate will never show. And drawn by the
+ * scene in place of the cells they cover rather than laid over them, so
+ * the glyph a cell would lose is gone, even where its ink ran past the
+ * cell's edges.
+ */
+export function toolCursorCells(
+  cursor: ToolCursor | null,
+  context: Pick<PreviewContext, "paint" | "cellFor" | "under" | "plain">,
+  width: number,
+): Map<number, Cell> | null {
+  if (!cursor?.cell) return null;
+  const cells = new Map<number, Cell>();
+  for (const spot of toolCursorSpots(cursor, context)) {
+    landCell(cells, spot.cell, spot.x, spot.y, context, width);
+  }
+  return cells;
+}
+
+/**
+ * Put one written cell into an overlay as the composited plate would show
+ * it, the way drawCell draws one: a transparent slot keeps what is
+ * underneath, and a wide glyph's second column becomes its tail.
+ */
+function landCell(
+  cells: Map<number, Cell>,
+  written: Cell,
+  x: number,
+  y: number,
+  context: Pick<PreviewContext, "under" | "plain">,
+  width: number,
+): void {
+  if (written.char === WIDE_CONT) return;
+  if (context.plain && written.char === EMPTY) return;
+  const cell: Cell = context.plain
+    ? { char: written.char, fg: COLOR_DEFAULT, bg: COLOR_INHERIT }
+    : written;
+  const under = context.under(x, y);
+  if (cell.char === EMPTY) {
+    if (cell.bg !== COLOR_INHERIT) cells.set(y * width + x, { ...under, bg: cell.bg });
+    return;
+  }
+  const fg = cell.fg === COLOR_INHERIT ? under.fg : cell.fg;
+  const span = cellWidth(cell.char);
+  for (let dx = 0; dx < span; dx++) {
+    const bg = cell.bg === COLOR_INHERIT ? context.under(x + dx, y).bg : cell.bg;
+    cells.set(y * width + x + dx, dx === 0 ? { ...cell, fg, bg } : { char: WIDE_CONT, fg, bg });
+  }
 }
 
 /**

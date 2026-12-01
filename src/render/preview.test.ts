@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_INHERIT, checkerTone, defaultHex } from "@/core/colors";
-import { ATTR_BOLD, ATTR_UNDERLINE, type Cell } from "@/core/grid";
+import { COLOR_INHERIT } from "@/core/colors";
+import { ATTR_BOLD, ATTR_UNDERLINE, type Cell, cellWidth, WIDE_CONT } from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
 import { createPlate } from "@/core/plate";
@@ -16,6 +16,7 @@ import {
   type PreviewContext,
   type SplineChrome,
   type ToolCursor,
+  toolCursorCells,
 } from "@/render/preview";
 import { type Canvas2D, CHROME } from "@/render/renderer";
 
@@ -273,69 +274,74 @@ describe("drawSplines", () => {
 });
 
 /**
- * What a ghosted cell stands on.
+ * What the brush under the pointer leaves in the scene.
  *
- * The preview repaints the cell's background before the glyph, so what it
- * paints has to be what the composite will leave there. Over a hidden
- * Background that is the checker, not the paper the checker stands in for.
+ * The scene draws these cells in place of the plate's, so each has to be
+ * what the composite will leave there: a transparent slot keeps what is
+ * underneath, and a background still transparent after the write stays
+ * so, for the scene to draw the checker under it.
  */
-describe("drawToolCursor backgrounds", () => {
-  function ghost(bg: number, underBg: number, x = 2, y = 1): Recorder {
-    const ctx = new Recorder();
-    const cell: Cell = { char: "a", fg: 1, bg };
-    const under: Cell = { char: "", fg: COLOR_INHERIT, bg: underBg };
+describe("toolCursorCells", () => {
+  const WIDTH = 20;
+
+  function landed(cell: Cell, under: Cell, x = 2, y = 1): Map<number, Cell> {
     const cursor: ToolCursor = {
       x,
       y,
-      span: 1,
+      span: cellWidth(cell.char),
       cell,
       nib: SINGLE_CELL,
-      nibSpan: 1,
+      nibSpan: cellWidth(cell.char) === 2 ? 2 : 1,
       phase: EMPTY_PHASE,
     };
-    drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
-    return ctx;
+    return toolCursorCells(
+      cursor,
+      { ...context(), cellFor: () => cell, under: () => under },
+      WIDTH,
+    )!;
   }
 
-  it("sets the ghost in the brush's style, rule and all", () => {
-    const ctx = new Recorder();
+  it("lays the brush in its own style, rule and all", () => {
     const cell: Cell = { char: "a", fg: 1, bg: 2, attrs: ATTR_BOLD | ATTR_UNDERLINE };
-    const under: Cell = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
+    const cells = landed(cell, { char: "▲", fg: 3, bg: COLOR_INHERIT });
+    expect([...cells]).toEqual([[1 * WIDTH + 2, cell]]);
+  });
+
+  it("keeps what is underneath where the brush is transparent", () => {
+    const cells = landed(
+      { char: "a", fg: COLOR_INHERIT, bg: COLOR_INHERIT },
+      {
+        char: "▲",
+        fg: 3,
+        bg: 4,
+      },
+    );
+    expect(cells.get(1 * WIDTH + 2)).toEqual({ char: "a", fg: 3, bg: 4 });
+  });
+
+  it("leaves a background that stays transparent for the checker", () => {
+    const blank: Cell = { char: "", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
+    const cells = landed({ char: "a", fg: 1, bg: COLOR_INHERIT }, blank);
+    expect(cells.get(1 * WIDTH + 2)!.bg).toBe(COLOR_INHERIT);
+  });
+
+  it("covers both columns of a wide glyph", () => {
+    const cells = landed({ char: "漢", fg: 1, bg: 2 }, { char: "▲", fg: 3, bg: 4 });
+    expect(cells.get(1 * WIDTH + 2)!.char).toBe("漢");
+    expect(cells.get(1 * WIDTH + 3)).toEqual({ char: WIDE_CONT, fg: 1, bg: 2 });
+  });
+
+  it("lays nothing for a tool that writes nothing", () => {
     const cursor: ToolCursor = {
       x: 2,
       y: 1,
       span: 1,
-      cell,
+      cell: null,
       nib: SINGLE_CELL,
       nibSpan: 1,
       phase: EMPTY_PHASE,
     };
-    drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell, under: () => under });
-    expect(ctx.fonts[0]).toMatch(/^bold /);
-    // The background, then the underline in the ink.
-    const fills = ctx.calls.filter((c) => c.op === "fillRect");
-    expect(fills.map((c) => c.style)).toEqual([
-      getTheme("ink").palette[2],
-      getTheme("ink").palette[1],
-    ]);
-  });
-
-  it("paints a cell's own background flat", () => {
-    const fills = ghost(2, COLOR_INHERIT).calls.filter((c) => c.op === "fillRect");
-    expect(fills).toHaveLength(1);
-    expect(fills[0]!.style).toBe(getTheme("ink").palette[2]);
-  });
-
-  it("draws the checker under a cell that stays transparent", () => {
-    const theme = getTheme("ink");
-    const paper = defaultHex(theme, "bg", theme.defaultColors);
-    const fills = (x: number, y: number) =>
-      ghost(COLOR_INHERIT, COLOR_INHERIT, x, y).calls.filter((c) => c.op === "fillRect");
-    // The paper tone across the cell, then the darker tone where the cell
-    // falls on a dark square: a row tall at this zoom, so the corner cell
-    // is all light and the one below it all dark.
-    expect(fills(0, 0).map((c) => c.style)).toEqual([paper]);
-    expect(fills(0, 1).map((c) => c.style)).toEqual([paper, checkerTone(paper)]);
+    expect(toolCursorCells(cursor, context(), WIDTH)).toBeNull();
   });
 });
 
@@ -349,7 +355,7 @@ describe("drawToolCursor backgrounds", () => {
  * column.
  */
 describe("drawToolCursor", () => {
-  function outline(nib: Nib, char: string): Recorder {
+  function outline(nib: Nib, char: string): Recorder & { laid: number } {
     const ctx = new Recorder();
     const cell: Cell = { char, fg: 1, bg: 2 };
     const cursor: ToolCursor = {
@@ -361,15 +367,20 @@ describe("drawToolCursor", () => {
       nibSpan: char === "a" ? 1 : 2,
       phase: EMPTY_PHASE,
     };
-    drawToolCursor(ctx, cursor, { ...context(), cellFor: () => cell });
-    return ctx;
+    const preview = { ...context(), cellFor: () => cell };
+    drawToolCursor(ctx, cursor, preview);
+    // The glyphs are laid by the scene, so they are counted there.
+    const laid = [...(toolCursorCells(cursor, preview, 20)?.values() ?? [])].filter(
+      (c) => c.char !== WIDE_CONT,
+    ).length;
+    return Object.assign(ctx, { laid });
   }
 
   it("traces the nib itself for a narrow brush", () => {
     const ctx = outline({ shape: "square", size: 4 }, "a");
     expect(ctx.columns()).toBe(7);
     expect(ctx.rows()).toBe(3);
-    expect(ctx.glyphs).toBe(21);
+    expect(ctx.laid).toBe(21);
   });
 
   /**
@@ -382,14 +393,14 @@ describe("drawToolCursor", () => {
     // Four glyphs across, covering eight columns exactly.
     expect(ctx.columns()).toBe(8);
     expect(ctx.rows()).toBe(4);
-    expect(ctx.glyphs).toBe(16);
+    expect(ctx.laid).toBe(16);
   });
 
   it("still reaches both columns of a single wide glyph", () => {
     const ctx = outline(SINGLE_CELL, "漢");
     expect(ctx.columns()).toBe(2);
     expect(ctx.rows()).toBe(1);
-    expect(ctx.glyphs).toBe(1);
+    expect(ctx.laid).toBe(1);
   });
 });
 

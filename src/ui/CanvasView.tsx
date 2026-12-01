@@ -33,6 +33,7 @@ import {
   drawToolCursor,
   type PreviewContext,
   type ToolCursor,
+  toolCursorCells,
 } from "@/render/preview";
 import {
   type Canvas2D,
@@ -308,6 +309,14 @@ export function CanvasView(): React.ReactElement {
     // In Plaintext, the plain grid: the scene and the preview under a gesture
     // both draw from it, so a write lands as Plaintext would show it.
     const composited = store.shown();
+    const paint = store.context();
+    const cellFor = (x: number, y: number) => store.brushCell(store.cellAt(x, y));
+    // The scene as drawn, which is what a preview cell with a transparent
+    // slot would end up showing through to.
+    const under = (x: number, y: number) => getCell(composited, x, y);
+    const plain = prefs.canvasView === "plaintext";
+    const plan = fillPlan();
+    const tool = plan ? null : toolCursor();
 
     const scene: RenderScene = {
       grid: composited,
@@ -340,6 +349,7 @@ export function CanvasView(): React.ReactElement {
               opacity: plate.reference.opacity,
             }
           : null,
+      overlay: toolCursorCells(tool, { paint, cellFor, under, plain }, composited.width),
     };
     renderScene(ctx as unknown as Canvas2D, scene, width, height);
     const preview: PreviewContext = {
@@ -348,11 +358,9 @@ export function CanvasView(): React.ReactElement {
       metrics,
       viewport,
       pixelRatio: ratio,
-      paint: store.context(),
-      cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
-      // The scene as drawn, which is what a preview cell with a
-      // transparent slot would end up showing through to.
-      under: (x, y) => getCell(composited, x, y),
+      paint,
+      cellFor,
+      under,
       shapeStyle: state.shapeStyle,
       // Measured for the glyph the write will lay, as the write is: an
       // emoji nib is counted in whole emoji.
@@ -361,7 +369,7 @@ export function CanvasView(): React.ReactElement {
       pasteMode: prefs.pasteMode,
       visible: visibleRange(scene, width, height),
       grayscale: prefs.canvasView === "grayscale",
-      plain: prefs.canvasView === "plaintext",
+      plain,
     };
     /*
      * The guides, over the art and under everything a gesture is doing.
@@ -399,9 +407,8 @@ export function CanvasView(): React.ReactElement {
       drawReferenceFrame(ctx as unknown as Canvas2D, referenceRect(plate.reference), preview);
     }
     if (state.highlight) drawHighlight(ctx as unknown as Canvas2D, state.highlight.rect, preview);
-    const plan = fillPlan();
     if (plan) drawFillPreview(ctx as unknown as Canvas2D, plan, preview);
-    else drawToolCursor(ctx as unknown as Canvas2D, toolCursor(), preview);
+    else drawToolCursor(ctx as unknown as Canvas2D, tool, preview);
     drawRulers();
   };
 
