@@ -8,7 +8,7 @@ import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
 /** The view toggles under the tools, in the order they are shown. */
-const VIEW_TOGGLES = ["Grid", "Guides", "Reference image", "Preview"];
+const VIEW_TOGGLES = ["Grid", "Guides", "Reference image", "Preview", "Sidebar"];
 
 describe("ToolBar", () => {
   it("offers a button for every tool, style and view toggle, and nothing else", () => {

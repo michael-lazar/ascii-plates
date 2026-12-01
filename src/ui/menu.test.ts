@@ -379,8 +379,19 @@ describe("menu state", () => {
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
       ["Grid", "Guides", "Reference Image", "Splines", "Layer Mask"],
       ["Canvas View"],
-      ["Preview", "Character Lookup"],
+      ["Preview", "Character Lookup", "Sidebar"],
     ]);
+  });
+
+  it("ticks Sidebar while the sidebar is expanded, on Cmd+.", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showSidebar: false } });
+    expect(find(template, "Sidebar")).toMatchObject({
+      type: "checkbox",
+      checked: false,
+      command: "toggleSidebar",
+      accelerator: "CmdOrCtrl+.",
+    });
+    expect(find(menuTemplate(ctx), "Sidebar")).toMatchObject({ checked: true });
   });
 
   it("lists the canvas views as radios, the one shown checked", () => {
@@ -399,8 +410,8 @@ describe("menu state", () => {
     expect(views.at(-1)!.accelerator).toBe("CmdOrCtrl+Shift+G");
   });
 
-  it("keeps the sidebar and the settings out of View", () => {
-    for (const gone of ["Sidebar", "Text Cursor", "Animate Blinking"]) {
+  it("keeps the settings out of View", () => {
+    for (const gone of ["Text Cursor", "Animate Blinking"]) {
       expect(find(menuTemplate(ctx), gone)).toBeUndefined();
     }
   });

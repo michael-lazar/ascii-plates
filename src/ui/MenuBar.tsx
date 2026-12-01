@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { APP_NAME_PLAIN } from "@/ui/brand";
+import { APP_NAME, APP_NAME_PLAIN } from "@/ui/brand";
 import { DELETE_KEY, focusCanvas } from "@/ui/dom";
 import { savesInPlace } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -53,17 +53,41 @@ function itemsIn(menu: Element | null | undefined): HTMLElement[] {
 }
 
 /**
+ * The program's own menu, first on the bar: About and Settings, under
+ * the name in bold, as the Mac's application menu has them. Settings
+ * stays at the foot of Edit and About at the foot of Help as well, where
+ * Windows and Linux keep them: the page is read on every desktop, and
+ * each kind of user finds the two where their own taught them to look.
+ * Both are dialogs with nothing to keep in step.
+ */
+const APP_MENU: MenuNode & { label: string; submenu: MenuNode[] } = {
+  label: APP_NAME,
+  submenu: [
+    { label: `About ${APP_NAME_PLAIN}`, command: "showAbout" },
+    { type: "separator" },
+    { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" },
+  ],
+};
+
+/**
  * The browser's menu bar.
  *
  * Drawn from the same template as the native menu (electron/menu.ts),
  * with what a browser cannot do left out, and running the same commands,
  * so the two cannot drift apart. Submenus go one level deep, as the
  * template's do: a menu item with one opens it to the right.
+ *
+ * The bar stands in for the two rows a desktop supplies and a page does
+ * not: the system's menu bar, which names the program, and the window's
+ * title bar, which names the document. So it opens with the program's
+ * name, as a menu, and carries the document's name in the middle of what
+ * the titles leave, with the asterisk the tab title gives unsaved
+ * changes. Under it the window is laid out as the desktop's is.
  */
 export function MenuBar({ actions }: { actions: MenuActions }): React.ReactElement {
   // Drawn again whenever the editor changes, so ticks and greyed items
   // follow it, as the native menu is rebuilt.
-  useEditor();
+  const { fileName, dirty } = useEditor();
   const store = useStore();
   const [open, setOpen] = useState<string | null>(null);
   /** The submenu open inside the open menu, by its item's label. */
@@ -88,18 +112,21 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
   /** Which item to focus once the menu or submenu just opened is drawn. */
   const focusOnOpen = useRef<"first" | "last" | null>(null);
 
-  const menus = menuTemplate({
-    appName: APP_NAME_PLAIN,
-    // A page has no application menu: Settings sits at the foot of Edit
-    // and About at the foot of Help, as on Windows and Linux.
-    isMac: false,
-    isDev: false,
-    web: true,
-    saveInPlace: savesInPlace(),
-    state: menuStateOf(store),
-  }).filter((menu): menu is MenuNode & { label: string; submenu: MenuNode[] } =>
-    Boolean(menu.label && menu.submenu),
-  );
+  const menus = [
+    APP_MENU,
+    ...menuTemplate({
+      appName: APP_NAME_PLAIN,
+      // The Windows and Linux shape: Settings at the foot of Edit and
+      // About at the foot of Help. The program's menu is this bar's own.
+      isMac: false,
+      isDev: false,
+      web: true,
+      saveInPlace: savesInPlace(),
+      state: menuStateOf(store),
+    }).filter((menu): menu is MenuNode & { label: string; submenu: MenuNode[] } =>
+      Boolean(menu.label && menu.submenu),
+    ),
+  ];
 
   const run = (command: string | undefined) => {
     if (!command) return;
@@ -359,7 +386,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
         <div key={menu.label} className="menubar-item">
           <button
             type="button"
-            className="menubar-button"
+            className={menu === APP_MENU ? "menubar-button menubar-name" : "menubar-button"}
             data-menu={menu.label}
             aria-expanded={open === menu.label}
             aria-haspopup="menu"
@@ -418,6 +445,12 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
           ) : null}
         </div>
       ))}
+      <div className="menubar-title">
+        <span>
+          {fileName}
+          {dirty ? "*" : ""}
+        </span>
+      </div>
     </div>
   );
 }

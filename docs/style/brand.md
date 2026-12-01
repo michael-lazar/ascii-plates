@@ -9,7 +9,7 @@ around them follow [copy.md](copy.md).
 
 | Form | Text | For |
 | --- | --- | --- |
-| Name | `[><((('>] Ascii Plates` | Everywhere a name is shown without the icon: window and tab titles, the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
+| Name | `[><((('>] Ascii Plates` | Everywhere a name is shown without the icon: window and tab titles, the first title of the browser's menu bar (a menu holding About and Settings, where the Mac's menu bar has the application menu), the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
 | Plain name | `Ascii Plates` | Where the system shows it, and in running text: the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), and beside the icon: About, and the README header |
 
 **Ascii**, in mixed case. It reads as the program's name rather than a

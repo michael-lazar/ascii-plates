@@ -605,9 +605,10 @@ them. Where every panel is lasts until the app quits: each launch, and
 each new window, starts with every panel docked.
 
 **The sidebar collapses** to its slots, the panels' names turned on
-their side. The switch at the right end of the options bar, a button
-wearing a small drawing of the sidebar, does it; the switch is down while
-the sidebar is expanded. The canvas gets the room; the drawing
+their side. The switch at the foot of the tool column, under the view
+switches, a button wearing a small drawing of the sidebar, does it, as
+does View ▸ Sidebar or `Ctrl`/`Cmd+.`; the switch is down while the
+sidebar is expanded. The canvas gets the room; the drawing
 stays where it was. Click a slot and that panel floats beside the
 sidebar, level with the slot, or drag the slot to carry the panel out
 under the pointer. The slot stays sunken while the panel is out. Press
@@ -776,8 +777,12 @@ no installed font draws, so the Characters panel lists them anyway, drawn
 as the browser's missing-character boxes. No browser can say which font drew a character, so the
 line under the character grid names none.
 
-**Keys and menus.** The menu bar is drawn in the page, with Settings at
-the foot of Edit and About at the foot of Help. A few shortcuts a
+**Keys and menus.** The menu bar is drawn in the page. It begins with
+the program's name, a menu holding About and Settings as the Mac's
+application menu does; Settings is at the foot of Edit and About at the
+foot of Help as well. A page has no title bar, so the document's name
+sits in the middle of the menu bar, with an asterisk while there are
+unsaved changes. A few shortcuts a
 browser keeps for itself take `Alt` there (see Drawing above), and the
 zoom keys zoom the page; the canvas zooms with the wheel or a pinch.
 Edit ▸ Emoji & Symbols is not in the menu, since it is macOS that puts

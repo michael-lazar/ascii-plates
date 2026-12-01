@@ -302,6 +302,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.togglePreview();
             return;
+          case ".":
+            event.preventDefault();
+            store.toggleSidebar();
+            return;
           // G for gray, the view it is mostly reached for.
           case "g":
             if (!event.shiftKey) return;

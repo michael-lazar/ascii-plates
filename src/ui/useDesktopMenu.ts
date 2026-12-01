@@ -78,7 +78,7 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  * same switches.
  */
 export function menuStateOf(store: EditorStore): MenuState {
-  const { prefs, plate, filePath, dirty, selection } = store.getState();
+  const { prefs, plate, filePath, dirty, selection, sidebarCollapsed } = store.getState();
   const activeIndex = plate.layers.findIndex((layer) => layer.id === plate.activeLayerId);
   const active = plate.layers[activeIndex];
   // Labelled as the Colors panel's list labels them: the one in use marked
@@ -100,6 +100,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
+    showSidebar: !sidebarCollapsed,
     backgroundVisible: plate.backgroundVisible,
     layerVisible: active?.visible ?? true,
     layerHasMask: Boolean(active?.mask),
@@ -471,6 +472,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),
     toggleLookup: () => store.toggleLookup(),
+    toggleSidebar: () => store.toggleSidebar(),
 
     settings: actions.showSettings,
 

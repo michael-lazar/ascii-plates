@@ -847,8 +847,12 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
 };
 
 /**
- * The sidebar, for the switch ending the options bar: the window, wider
- * than it is tall, with the column at its right in the chrome's grey.
+ * The sidebar, for the switch at the foot of the tool column: the window,
+ * wider than it is tall, with the column at its right in dark grey.
+ *
+ * In the view switches' greys, a light sheet with dark detail, since it
+ * stands among them. It was drawn white with a mid-grey column while it
+ * ended the options bar, and there read as a field beside the controls.
  *
  * One drawing for both states, since the switch's bevel says which it is
  * in. It replaced two pairs of chevrons, one pair pushing the sidebar out
@@ -860,16 +864,16 @@ export const SIDEBAR_ICON = pixelIcon([
   "................",
   "................",
   ".KKKKKKKKKKKKKK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
-  ".KWWWWWWWWKGGGK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
+  ".KLLLLLLLLKDDDK.",
   ".KKKKKKKKKKKKKK.",
   "................",
   "................",

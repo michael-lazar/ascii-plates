@@ -47,6 +47,8 @@ export interface MenuState {
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
+  /** The sidebar at its full width, rather than collapsed to its slots. */
+  showSidebar: boolean;
   backgroundVisible: boolean;
   /** The active layer's eye, and its mask's switch when it has a mask. */
   layerVisible: boolean;
@@ -110,6 +112,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showReference: true,
   showPreview: false,
   showLookup: false,
+  showSidebar: true,
   backgroundVisible: true,
   layerVisible: true,
   layerHasMask: false,
@@ -469,14 +472,16 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         ],
       },
       separator,
-      // The two floating windows. The preview cannot have F7, as other
+      // The two floating windows and the sidebar: what is shown beside
+      // the sheet rather than on it. The preview cannot have F7, as other
       // editors give it: the function keys are the character hotkeys.
-      // The sidebar's switch is not here: it ends the options bar, is
-      // always on screen, and carries its key in its tooltip. The Text
-      // tool's cursor and Animate Blinking are not here either: they are
-      // settings, and Settings has them.
+      // The sidebar's row went for a while, when its switch ended the
+      // options bar; the switch is in the tool column now, where every
+      // other switch has a row here. The Text tool's cursor and Animate
+      // Blinking are not here: they are settings, and Settings has them.
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       checkbox("Character Lookup", state.showLookup, "toggleLookup"),
+      checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

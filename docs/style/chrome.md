@@ -121,7 +121,10 @@ taller, and was the only one with the arrows.
 
 ### The options bar
 
-One line, one height always. The tool's name, then its settings in three
+One line, one height always. The tool's name in the title bars' type,
+`--ui-size-caps` bold uppercase with `--caps-tracking`, so it heads the
+tool column as a panel's title heads the panel and is not read as one
+more title of the menu bar above it on the web; then its settings in three
 zones, each opened by the etched rule: the cell (which parts it writes,
 clears or picks up), behavior (how it lays cells down or how far it
 reaches), and display (what you see). Commands come last, in a zone of
@@ -138,11 +141,12 @@ greyed in place, its caption with it, rather than hidden, so nothing on
 the line moves.
 
 The bar runs the whole width of the window, over the tool column, the
-canvas and the sidebar. It ends with the _Sidebar_ switch, after a rule:
-a toggle like the bar's others, down while the sidebar is expanded, the
-same size in the same place at both widths. The sidebar once had a band
-of its own at the bar's height with a _Collapse_ button on it, which was
-a second bar beside the first and a push button doing a latch's job.
+canvas and the sidebar, and ends with its options. The sidebar's switch
+ended it for a while, alone in the corner with nothing of its own to be
+the end of; before that the sidebar had a band of its own at the bar's
+height with a _Collapse_ button on it, which was a second bar beside the
+first and a push button doing a latch's job. The switch is in the tool
+column now (see below).
 
 ### The sidebar and its slots
 
@@ -155,8 +159,12 @@ them.
   bar of its own.
 - **A show or hide is a latch.** Anything that shows or hides part of
   the window is a toggle drawn down while the thing is shown, named for
-  the thing and not for the move: _Sidebar_, as _Grid_ and _Preview_ are
-  in the tool column. Its tooltip says what a press would do.
+  the thing and not for the move: _Sidebar_ stands with _Grid_, _Guides_,
+  _Reference Image_ and _Preview_ at the foot of the tool column, last,
+  and like them has a View row and a key (`Ctrl`/`Cmd+.`). The column
+  never moves with the sidebar's width, so the switch is in the same place
+  at both widths and a second press undoes the first. Its tooltip says
+  what a press would do.
 - **One move, one word, one mark.** The sidebar _collapses_ and
   _expands_, on the latch. A panel _floats_ and _docks_, on the arrow. A
   panel _folds_ and _opens_, on the chevron. No other words for these

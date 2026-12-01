@@ -450,7 +450,8 @@ body {
  * while, so that the panels ran to the top of the window and not under a
  * stretch of bar with nothing on it. Then the sidebar needed somewhere
  * for its collapse button and took the same pixels back as a band of
- * its own. The stretch now has the switch at its end.
+ * its own; then the switch ended the bar; now it is in the tool column,
+ * and the stretch is the end of the options.
  *
  * The height is the controls' 21 plus two clean pixels of face a side,
  * the seam's dark line and the border: at 25 the controls sat on half
@@ -470,11 +471,20 @@ body {
   cursor: default;
 }
 
-/* The tool, named. Bold, because it is the label the rest of the line hangs from. */
+/*
+ * The tool, named, in the title bars' type: small bold caps, tracked. It
+ * is the label the rest of the line hangs from, and the heading over the
+ * tool column, as a panel's title is over the panel. It was the body
+ * size in bold, which under the browser's menu bar read as an eighth
+ * menu title, heavier than the rest.
+ */
 .tool-options-name {
   display: flex;
   align-items: center;
   font-weight: 700;
+  font-size: var(--ui-size-caps);
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
 }
 
 /*
@@ -557,7 +567,7 @@ body {
 
 /*
  * The tool's line of controls. When the window is too narrow for it, it
- * is clipped where the bar's end begins, which keeps its place.
+ * is clipped at the bar's end.
  */
 .tool-options-line {
   flex: 1 1 auto;
@@ -567,21 +577,6 @@ body {
   min-width: 0;
   padding: 1px 4px;
   overflow: hidden;
-}
-
-/* The bar's far end: the sidebar's switch, after a rule, the slots' two pixels off the edge. */
-/*
- * The margin is what is left of the rule that used to stand here: when
- * the options run long and are clipped, it keeps the cut from running up
- * against the switch.
- */
-.tool-options-end {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 8px;
-  padding: 1px 2px 1px 0;
 }
 
 /*
@@ -660,25 +655,6 @@ body {
 
 .tool-options-toggle svg {
   display: block;
-}
-
-/*
- * The sidebar's switch, icon only: the word was a label for the thing
- * standing directly under the button. A slot's width, so with the end's
- * two pixels to the window's edge it stands exactly over the slot column
- * the collapsed sidebar keeps -- the right end's answer to the name over
- * the toolbar. Only an answer, not a mirror: the sidebar's seam moves
- * with its width, so there is no rule before the switch to continue it.
- */
-.sidebar-switch {
-  width: 22px;
-  padding: 0;
-}
-
-.sidebar-switch[aria-pressed="true"],
-.sidebar-switch:active:not(:disabled),
-.sidebar-switch[data-key-pressed]:not(:disabled) {
-  padding: 1px 0 0 1px;
 }
 
 /*
@@ -1552,6 +1528,37 @@ legend {
 
 .menubar-item {
   position: relative;
+}
+
+/*
+ * The program's name, bold, as the first title: where the Mac's menu bar
+ * has the application menu and Windows 95 had the icon. The one bold
+ * word on the bar, and a menu, as a bold title on a menu bar is.
+ */
+.menubar-name {
+  font-weight: 700;
+}
+
+/*
+ * The document's name, in the middle of what the titles leave, as a
+ * title bar carries it and as VS Code's custom title bar does. Centred in
+ * the free span rather than the whole bar, so it never runs into Help;
+ * cut with an ellipsis before it runs into the edge.
+ */
+.menubar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.menubar-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .menubar-button {

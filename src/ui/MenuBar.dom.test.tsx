@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { attrDef } from "@/state/types";
 import { drawAnywhere, renderUI } from "@/test/utils";
-import { APP_NAME_PLAIN } from "@/ui/brand";
+import { APP_NAME, APP_NAME_PLAIN } from "@/ui/brand";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { version } from "../../package.json";
 
@@ -69,6 +69,39 @@ describe("MenuBar", () => {
     for (const name of MENUS) {
       expect(screen.getByRole("button", { name, expanded: false })).toBeInTheDocument();
     }
+  });
+
+  it("opens with the program's name in bold, a menu holding About and Settings", async () => {
+    const { user, actions } = setup();
+    const name = screen.getByRole("button", { name: APP_NAME });
+    expect(name.className).toContain("menubar-name");
+    expect(name.parentElement).toBe(document.querySelector(".menubar")?.firstElementChild);
+
+    await user.click(name);
+    expect(
+      [...screen.getAllByRole("menuitem")].map(
+        (element) => element.querySelector("span")?.textContent,
+      ),
+    ).toEqual([`About ${APP_NAME_PLAIN}`, "Settings…"]);
+
+    await user.click(item("Settings…"));
+    expect(actions.showSettings).toHaveBeenCalled();
+
+    await user.click(name);
+    await user.click(item(`About ${APP_NAME_PLAIN}`));
+    expect(actions.showAbout).toHaveBeenCalled();
+  });
+
+  it("names the document after the titles, with an asterisk for unsaved changes", () => {
+    const { store } = setup();
+    const title = document.querySelector(".menubar-title") as HTMLElement;
+    expect(title.textContent).toBe("Untitled");
+
+    store.set({ dirty: true });
+    expect(title.textContent).toBe("Untitled*");
+
+    store.markSaved("harbor.plate", null);
+    expect(title.textContent).toBe("harbor.plate");
   });
 
   it("shows the keys a browser leaves to the page, and none for zoom", async () => {
@@ -605,7 +638,9 @@ describe("MenuBar", () => {
       expect(screen.getByRole("menu")).toBeInTheDocument();
       expect(title("Edit")).toHaveAttribute("aria-expanded", "true");
 
-      await user.keyboard("{ArrowLeft}{ArrowLeft}");
+      // Back past File and the program's menu, which is the bar's first
+      // title, and round to the end.
+      await user.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
       expect(title("Help")).toHaveAttribute("aria-expanded", "true");
       expect(item(`About ${APP_NAME_PLAIN}`)).not.toBeNull();
     });
@@ -639,6 +674,8 @@ describe("MenuBar", () => {
       await user.keyboard("{ArrowRight}");
       expect(title("Edit")).toHaveFocus();
       await user.keyboard("{ArrowLeft}{ArrowLeft}");
+      expect(title(APP_NAME)).toHaveFocus();
+      await user.keyboard("{ArrowLeft}");
       expect(title("Help")).toHaveFocus();
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });

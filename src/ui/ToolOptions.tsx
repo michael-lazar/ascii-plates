@@ -72,7 +72,6 @@ import {
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
-import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
@@ -837,9 +836,10 @@ export function ToolOptions(): React.ReactElement {
   return (
     <div className="tool-options">
       {/*
-       * The bar runs the window's width. The tool's line has all of it
-       * but the far end, and is clipped there when the window is too
-       * narrow for it.
+       * The bar runs the window's width. The tool's line has all of it,
+       * and is clipped at the far end when the window is too narrow for
+       * it. The sidebar's switch ended the bar for a while, alone in the
+       * corner; it is with the view switches in the tool column now.
        */}
       <section className="tool-options-line" aria-label="Tool options">
         {/*
@@ -847,7 +847,10 @@ export function ToolOptions(): React.ReactElement {
          * a longer thing and a different one; this is the label on the
          * controls to its right, and without it they belong to nothing.
          * It carried the tool's icon too, until that read as what it was:
-         * a smaller copy of the toolbar button latched an inch below.
+         * a smaller copy of the toolbar button latched an inch below. Set
+         * in the title bars' type, small bold caps, so it heads the tool
+         * column as a panel's title heads the panel, and so that under
+         * the browser's menu bar it is not read as one more menu title.
          */}
         <span className="tool-options-name">
           {/*
@@ -884,16 +887,6 @@ export function ToolOptions(): React.ReactElement {
           </Fragment>
         ))}
       </section>
-      {/*
-       * The far end is the window's, not the tool's: the switch for the
-       * sidebar it stands over, there whatever tool is in hand. No rule
-       * before it: one could not land on the sidebar's seam, which moves
-       * with the sidebar's width, and a rule just off the seam read as a
-       * mistake. The corner sets it apart well enough.
-       */}
-      <div className="tool-options-end">
-        <SidebarSwitch />
-      </div>
     </div>
   );
 }
