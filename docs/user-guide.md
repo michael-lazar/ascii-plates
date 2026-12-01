@@ -255,7 +255,12 @@ name, and a search's results are grouped the same way, under each
 category they were found in. Categories made of several blocks label each
 block. Characters no installed font can draw are left out. Emoji that
 take a skin tone are listed once, in the tone chosen beside the grid. The line under the grid names
-the selected character and the font that actually drew it. **Used** lists
+the selected character and the font that actually drew it. Click the
+character at the start of that line to show it in its category: the
+picker clears any search, opens the category and scrolls to the character
+under its block's label, ringing it for a moment, so its neighbours are in
+reach however it was picked -- from a search, Recent, Used, a hotkey or the
+Dropper. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor. From the

@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Clicking the selected character shows it in its category.** A
+  character picked from a search, Recent, Used, a hotkey or the Dropper
+  was out of sight of its relatives. The large glyph at the foot of the
+  Characters panel is now a button, flat as the well it was until
+  pointed at, that asks for the same reveal Character Lookup uses
+  (`revealInPicker`). The found cell is ringed at 2px for a second, so
+  the eye lands on it. An emoji in a skin tone is now found under its
+  untoned entry, and a character not in the catalog says so in the
+  status bar rather than doing nothing. Glyph only, not the whole line,
+  so the name and code point stay text. Other ways in (a menu command
+  and key, the status bar's character, right-click in the grid) were
+  weighed in https://claude.ai/artifact/HRmGeJKveBB7j4kUaUqbVg and left
+  for later.
 - **A window opens with the sidebar expanded, and Settings can say
   otherwise.** Starting collapsed hid the panels from anyone who had not
   found the switch. _Expand the sidebar_, under Startup on the General

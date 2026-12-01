@@ -12,6 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- Fill the cell - use sparser dots? Reverse course on showing the drawn version in the hotkeys/footer/preview
+
 ## Parked Issues
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))

@@ -437,6 +437,78 @@ describe("CharacterPanel", () => {
 
       expect(document.querySelector(".char-selection")).toHaveTextContent("No character selected");
     });
+
+    describe("clicking the character", () => {
+      const glyph = () => screen.getByRole("button", { name: "Show in its category" });
+
+      it("shows it in its category, out of a search, ringed for a moment", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        await user.type(screen.getByLabelText("Search characters"), "heart");
+        act(() => {
+          store.chooseBrushChar("─");
+        });
+
+        await user.click(glyph());
+
+        await waitFor(() => {
+          expect(screen.getByLabelText("Category")).toHaveValue("box");
+        });
+        expect(screen.getByLabelText("Search characters")).toHaveValue("");
+        const cell = document.querySelector('.char-cell[aria-pressed="true"]') as HTMLElement;
+        expect(cell).toHaveTextContent("─");
+        await waitFor(() => {
+          expect(cell).toHaveClass("char-found");
+        });
+        await waitFor(
+          () => {
+            expect(cell).not.toHaveClass("char-found");
+          },
+          { timeout: 2000 },
+        );
+      });
+
+      it("finds an emoji in a skin tone under its untoned self", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        act(() => {
+          store.setSkinTone(2);
+          store.chooseBrushChar("\u{1F44B}\u{1F3FD}");
+        });
+
+        await user.click(glyph());
+
+        await waitFor(() => {
+          expect(screen.getByLabelText("Category")).toHaveValue("emoji");
+        });
+        expect(store.getState().brush.char).toBe("\u{1F44B}\u{1F3FD}");
+      });
+
+      it("says so when the character is not in the list", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        act(() => {
+          store.chooseBrushChar("\u{E000}");
+        });
+
+        await user.click(glyph());
+
+        await waitFor(() => {
+          expect(store.getState().message).toBe("U+E000 is not in the character list");
+        });
+      });
+
+      it("cannot be clicked with no character", async () => {
+        const { store } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+
+        act(() => {
+          store.setBrushChar("");
+        });
+
+        expect(screen.getByRole("button", { name: "No character selected" })).toBeDisabled();
+      });
+    });
   });
 
   describe("the grid", () => {

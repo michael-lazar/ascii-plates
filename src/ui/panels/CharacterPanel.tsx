@@ -54,6 +54,9 @@ const RESULT_LIMIT = 100_000;
 
 /** The grid's height, and the height of one row of characters in it. Both in pixels. */
 const GRID_HEIGHT = 196;
+
+/** How long a cell shown by Show in its category stays ringed. */
+const FOUND_MS = 1000;
 const ROW_HEIGHT = 19;
 
 /** The heights of the lines between rows: a category heading, a block label, an empty notice. */
@@ -526,8 +529,14 @@ export function CharacterPanel(): React.ReactElement {
   useEffect(() => {
     if (!catalog || pickerRequest.id === lastRequest.current) return;
     lastRequest.current = pickerRequest.id;
-    const entry = catalog.entries.find((e) => e.char === pickerRequest.char);
-    if (!entry) return;
+    // An emoji in a skin tone is listed once, under its untoned self.
+    const entry = catalog.entries.find(
+      (e) => e.char === pickerRequest.char || e.tones?.includes(pickerRequest.char),
+    );
+    if (!entry) {
+      store.setMessage(`${codePointLabel(pickerRequest.char)} is not in the character list`);
+      return;
+    }
     // The brush takes the tone the picker shows the character in, so the
     // one shown is the one marked as chosen.
     const char = retone(catalog, entry.char, tone);
@@ -536,6 +545,14 @@ export function CharacterPanel(): React.ReactElement {
     setCategoryId(entry.categoryId);
     setReveal({ char, categoryId: entry.categoryId });
   }, [catalog, pickerRequest, tone, store]);
+
+  // The revealed cell is ringed heavier for a moment, so the eye lands on it.
+  const [found, setFound] = useState<string | null>(null);
+  useEffect(() => {
+    if (found === null) return;
+    const timer = setTimeout(() => setFound(null), FOUND_MS);
+    return () => clearTimeout(timer);
+  }, [found]);
 
   useEffect(() => {
     if (!reveal || searching) return;
@@ -551,6 +568,7 @@ export function CharacterPanel(): React.ReactElement {
     if (!at) return;
     setReveal(null);
     scrollTo(Math.max(0, at.top - (GRID_HEIGHT - at.height) / 2));
+    setFound(reveal.char);
   }, [reveal, searching, categoryId, lines, scrollTo]);
 
   const clear = () => {
@@ -830,11 +848,13 @@ export function CharacterPanel(): React.ReactElement {
                           onFocus={() => {
                             setFocusKey(cellKey(entry));
                           }}
-                          className={
-                            drawsBlocks && isBlockOrShade(entry.char)
-                              ? "char-cell char-block"
-                              : "char-cell"
-                          }
+                          className={[
+                            "char-cell",
+                            drawsBlocks && isBlockOrShade(entry.char) ? "char-block" : "",
+                            found === entry.char ? "char-found" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
                           aria-pressed={selected === entry.char}
                           title={describe(entry)}
                           onClick={() => {
@@ -906,16 +926,24 @@ export function CharacterPanel(): React.ReactElement {
       {/*
        * The selected character, large, with what it is and which font drew
        * it. The glyph is set in the plate's font so that the font named is
-       * the one the plate would draw it in.
+       * the one the plate would draw it in. Clicking it shows the character
+       * where it is filed, among its neighbours, wherever it was picked from.
        */}
       <div className="char-selection">
-        <span
+        <button
+          type="button"
           className="char-selection-glyph"
           data-selection-glyph=""
           style={{ fontFamily: drawingFamily(family) }}
+          title="Show in its category"
+          aria-label={selected === "" ? "No character selected" : "Show in its category"}
+          disabled={selected === ""}
+          onClick={() => {
+            store.revealInPicker(selected);
+          }}
         >
           {selected}
-        </span>
+        </button>
         <span className="char-selection-text">
           {selected === "" ? (
             <span className="muted">No character selected</span>

@@ -2725,6 +2725,8 @@ input.color-number {
   justify-content: center;
   width: 36px;
   height: 36px;
+  min-height: 0;
+  padding: 0;
   font-size: 24px;
   line-height: 1;
   overflow: hidden;
@@ -2733,6 +2735,26 @@ input.color-number {
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
+}
+
+/*
+ * A button that looks like the well it was, until pointed at: then it
+ * stands up, and goes back down while pressed. Clicking it shows the
+ * character in its category.
+ */
+.char-selection-glyph:hover:not(:disabled) {
+  border-color: var(--bevel-raised-border);
+  box-shadow: var(--bevel-raised-inner);
+}
+
+.char-selection-glyph:active:not(:disabled) {
+  padding: 0;
+  border-color: var(--bevel-sunken-border);
+  box-shadow: var(--bevel-sunken-inner);
+}
+
+.char-selection-glyph:disabled {
+  text-shadow: none;
 }
 
 .char-selection-text {
@@ -2819,6 +2841,12 @@ input.color-number {
 
 .char-cell[aria-pressed="true"]::after {
   outline-style: solid;
+}
+
+/* Just shown by Show in its category: the ring heavier, for a moment. */
+.char-cell.char-found::after {
+  outline: 2px solid var(--highlight-text);
+  outline-offset: -2px;
 }
 
 /* --- hotkey bar -------------------------------------------------------- */
