@@ -14,8 +14,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Add bold logo to top right, use icon instead of name. Explored with the web build's menu bar, the file name on the web and the sidebar switch in _Top of the Window_ (https://claude.ai/artifact/JeSorcVZbc9oyB6zN323CC); to be reviewed.
 - Add separator back to sidebar icon at to right (see the same review)
-- cursor with a char should replace char behind it, even if it extends beyond cursor.
-- black up triangle is offset.
+- cursor with a char should replace char behind it, even if it extends beyond cursor. Fixed for the brush under the pointer (e478045), to be checked by hand; a stroke in progress, a paste being moved and the fill preview are still laid over the art and can show the same corners.
+- black up triangle is offset. Menlo's `▲` is as wide as its cell, so its antialiased corners spill a pixel past the cell at some zooms, which cannot be helped without clipping glyphs. The dotted outline sat up to a device pixel off the cell on Retina, which made that look like a shift; fixed (6d8d9fc), to be checked by hand.
 - Just do a test plate with a ton of different unicode characters.
 
 ## Parked Issues

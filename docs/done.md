@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The cursor outline sits on its cell, and the brush hides what it
+  covers.** Menlo's `▲` (and `■`, `●`) is inked edge to edge of its
+  advance, so at a fractional cell edge its antialiased corners spill a
+  device pixel into the next cell, on one side or both depending on the
+  zoom. Two things made that show. The dotted outline was placed on
+  whole CSS pixels while the fills are on device pixels, so on Retina
+  each side could sit a pixel off the cell and the box looked shifted
+  against the triangle; the dots are now counted in device pixels
+  (`dotsInside`), still about a CSS pixel each. And the brush under the
+  pointer was laid over the finished scene, painting only its own
+  cell, so the corners showed past it; the scene now takes an `overlay`
+  of cells drawn in place of the plate's, and the tool cursor's glyphs
+  go there. Centring glyphs on the snapped cell was measured and did
+  not help; clipping glyphs to their cells would cure the spill but cut
+  italics and wide fallback glyphs, so it was left.
+
 - **Clicking the selected character shows it in its category.** A
   character picked from a search, Recent, Used, a hotkey or the Dropper
   was out of sight of its relatives. The large glyph at the foot of the
