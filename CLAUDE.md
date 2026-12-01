@@ -12,7 +12,11 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Fill the cell - use sparser dots? Reverse course on showing the drawn version in the hotkeys/footer/preview
+- Add bold logo to top right, use icon instead of name. Explored with the web build's menu bar, the file name on the web and the sidebar switch in _Top of the Window_ (https://claude.ai/artifact/JeSorcVZbc9oyB6zN323CC); to be reviewed.
+- Add separator back to sidebar icon at to right (see the same review)
+- cursor with a char should replace char behind it, even if it extends beyond cursor.
+- black up triangle is offset.
+- Just do a test plate with a ton of different unicode characters.
 
 ## Parked Issues
 
