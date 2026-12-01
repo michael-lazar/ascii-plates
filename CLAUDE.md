@@ -14,12 +14,12 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - Add bold logo to top right, use icon instead of name. Explored with the web build's menu bar, the file name on the web and the sidebar switch in _Top of the Window_ (https://claude.ai/artifact/JeSorcVZbc9oyB6zN323CC); to be reviewed.
 - Add separator back to sidebar icon at to right (see the same review)
-- cursor with a char should replace char behind it, even if it extends beyond cursor. Fixed for the brush under the pointer (e478045), to be checked by hand; a stroke in progress, a paste being moved and the fill preview are still laid over the art and can show the same corners.
-- black up triangle is offset. The main cause: with the app drawing the shades, cell edges snap to the dot grid (up to half a dot, several pixels at high zoom) and glyphs did not move with them; fixed (d71cf25), to be checked by hand. Also the dotted outline sat up to a device pixel off the cell on Retina (6d8d9fc). Menlo's `▲` is as wide as its cell, so its antialiased corners can still spill a pixel past the cell, which cannot be helped without clipping glyphs.
 - Just do a test plate with a ton of different unicode characters.
+- Add preview plus category plus "click to show in category" to footer char and character picker char
 
 ## Parked Issues
 
+- A stroke in progress, a paste being moved and the fill preview are still laid over the art, so the corners of a glyph that runs to its cell's edges can show past them. The brush under the pointer was fixed by drawing it through the scene's `overlay` (e478045); these could go the same way.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Add a splash screen / welcome dialogue of some sort
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.
