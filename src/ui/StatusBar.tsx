@@ -284,8 +284,8 @@ export function StatusBar({
 }
 
 /**
- * The canvas view, as a dropdown: the view's name, and an arrow that says
- * there is a list. A press anywhere on it opens the list above it, since
+ * The canvas view, as a dropdown: the view's name. A press anywhere on it
+ * opens the list above it, since
  * the bar is at the foot of the window. Next View's key steps through the
  * same list without opening it.
  */
@@ -347,7 +347,6 @@ function CanvasViewControl(): React.ReactElement {
             </span>
           ))}
         </span>
-        <span className="status-dropdown-arrow" aria-hidden="true" />
       </button>
       {menu && buttonRef.current ? (
         <CanvasViewMenu
