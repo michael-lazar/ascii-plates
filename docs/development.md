@@ -131,6 +131,23 @@ the wait when the host, the file paths or the window lifecycle are involved.
 CI runs the first two on Linux and the end-to-end suite on all three
 platforms.
 
+### The Unicode test plate
+
+Some things no test can judge: whether a glyph fits its cell in a given
+font, whether box lines meet, whether a ZWJ sequence falls apart.
+`test-plates/unicode.plate` is for checking those by eye. Open it after a
+change to fonts, widths, drawing or export and look it over. It has every
+assigned character in a hundred-odd blocks, the emoji with every skin tone,
+flags, keycaps and joined sequences, width traps, blanks, private use,
+colour ramps and every attribute. Each sample sits on its own alternating
+background, so ink that leaves its cell shows. Controls, lone surrogates
+and bidi overrides are on a layer of their own, Hazards, which can be
+hidden to tell a drawing problem from one they cause.
+
+The plate is written by `npm run generate:test-plate`, which lays it out
+with the app's own grid and width code. Change the script, not the plate,
+and run it again.
+
 ## Packaging
 
 ```sh

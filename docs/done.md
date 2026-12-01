@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A Unicode test plate.** `test-plates/unicode.plate`, written by
+  `npm run generate:test-plate`, is a 200 by 569 plate of awkward
+  characters to look over by eye: whole blocks from Latin to legacy
+  computing, the emoji with skin tones, flags, keycaps and real and
+  made-up ZWJ sequences, width traps with the app's width printed after
+  each, blanks between brackets, private use, colour ramps, attributes,
+  running text in three dozen languages and layers stacked over wide
+  glyphs. It is generated rather than drawn so it can grow, and laid out
+  with the app's own `setCell` and widths, so what it shows is what the
+  editor would do. Controls, lone surrogates and bidi overrides sit on a
+  Hazards layer so they can be hidden.
 - **The status bar's character no longer jumps, and a jump no longer
   rings the cell.** Clicking the status bar's character to show it in
   the Characters panel was too far from the panel it acted on, and
