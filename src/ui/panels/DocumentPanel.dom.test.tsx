@@ -38,11 +38,8 @@ describe("DocumentPanel", () => {
     renderUI(<DocumentPanel />);
 
     expect(screen.getByRole("button", { name: /^Document/ })).toBeInTheDocument();
-    const body = document.querySelector(".panel-body") as HTMLElement;
-    const groups = [...body.querySelectorAll(":scope > fieldset > legend")];
-    expect(groups.map((legend) => legend.textContent)).toEqual(["Font", "Frame"]);
-    // The size is loose rows above them, in no group of its own.
-    expect(body.firstElementChild).toContainElement(screen.getByLabelText("Canvas width"));
+    const groups = [...document.querySelectorAll(".panel-body > fieldset > legend")];
+    expect(groups.map((legend) => legend.textContent)).toEqual(["Canvas", "Font", "Frame"]);
   });
 
   describe("the size", () => {
