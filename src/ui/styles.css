@@ -1139,10 +1139,15 @@ input[type="radio"] {
   box-shadow: var(--bevel-sunken-inner);
 }
 
+/*
+ * Centred on the well as it is seen rather than on the box: the bevel is
+ * dark on the top and left and light on the bottom and right, so the
+ * white reads a pixel down and to the right of the box's middle.
+ */
 input[type="radio"]:checked::after {
   content: "";
   position: absolute;
-  inset: 3px;
+  inset: 4px 2px 2px 4px;
   border-radius: 50%;
   background: var(--text);
 }
