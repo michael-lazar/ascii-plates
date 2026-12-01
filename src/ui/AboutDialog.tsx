@@ -1,9 +1,9 @@
 /**
  * About: from the Help menu, and on a Mac from the application menu.
  *
- * The name and the version under the icon, the program's one line, then
- * where it lives, its license and its copyright, each on a line of its
- * own. The name goes without its fish, since the icon above it is the
+ * The name, the version and when it was built under the icon, the
+ * program's one line, then where it lives, its license and its copyright,
+ * each on a line of its own. The name goes without its fish, since the icon above it is the
  * fish already (see docs/style/brand.md).
  *
  * The Mac gets this too rather than the system's own About panel, which
@@ -13,6 +13,7 @@
 import icon2x from "@/ui/assets/app-icon-large@2x.png";
 import icon from "@/ui/assets/app-icon-large.png";
 import {
+  APP_BUILD,
   APP_NAME_PLAIN,
   APP_TAGLINE,
   APP_VERSION,
@@ -24,6 +25,17 @@ import {
 } from "@/ui/brand";
 import { Modal } from "@/ui/Modal";
 
+/** In the viewer's time zone, to the minute: 30 Nov 2026, 14:05. */
+function formatBuildTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   return (
     <Modal title={`About ${APP_NAME_PLAIN}`} bodyClassName="about" onClose={onClose}>
@@ -31,6 +43,11 @@ export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactEl
       <div className="about-group">
         <div className="about-name">{APP_NAME_PLAIN}</div>
         <div className="muted">Version {APP_VERSION}</div>
+        {APP_BUILD !== null && (
+          <div className="muted" title={APP_BUILD.time}>
+            Built {formatBuildTime(APP_BUILD.time)} · {APP_BUILD.commit}
+          </div>
+        )}
       </div>
       <div className="about-group">{APP_TAGLINE}</div>
       <div className="about-group">

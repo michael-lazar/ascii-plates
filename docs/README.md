@@ -13,7 +13,8 @@ is in [CLAUDE.md](../CLAUDE.md).
 ## Working on it
 
 - [development.md](development.md) -- where the code lives, the three
-  layers of tests and when to run each, and packaging and signing.
+  layers of tests and when to run each, packaging and signing, deploying
+  the web build, and cutting a release.
 - [roadmap.md](roadmap.md) -- abandoned. An early list of what was
   missing; what is still wanted moved to CLAUDE.md. Its section on what
   is deliberately out of scope, and why, still stands.

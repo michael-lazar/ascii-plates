@@ -16,6 +16,16 @@ export const APP_NAME_PLAIN = "Ascii Plates";
 export const APP_TAGLINE = "A Unicode art editor for plain text and ANSI.";
 export const APP_VERSION = version;
 
+// Set by vite.config.ts. The tests run under their own config, without them.
+declare const __BUILD_TIME__: string | undefined;
+declare const __BUILD_COMMIT__: string | undefined;
+
+/** When and from what commit this build was made, or null outside a build. */
+export const APP_BUILD =
+  typeof __BUILD_TIME__ === "undefined" || typeof __BUILD_COMMIT__ === "undefined"
+    ? null
+    : { time: __BUILD_TIME__, commit: __BUILD_COMMIT__ };
+
 export const REPO_URL = "https://github.com/michael-lazar/ascii-plates";
 /** The repository's address as shown, without the scheme. */
 export const REPO_LABEL = "github.com/michael-lazar/ascii-plates";

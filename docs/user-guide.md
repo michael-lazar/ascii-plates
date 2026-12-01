@@ -727,8 +727,8 @@ background, opens with those cells bold or blinking instead. Rapid blink,
 
 ## In a browser
 
-The browser version is the same editor, and a plate made in one opens in
-the other. What a browser does not allow a page to do, it does without,
+The browser version, at https://ascii-editor.mozz.us, is the same
+editor, and a plate made in one opens in the other. What a browser does not allow a page to do, it does without,
 and some of it works differently. The desktop app is the full version.
 
 **Documents.** A tab holds one document. New, Open and dropping a file

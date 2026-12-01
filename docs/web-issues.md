@@ -15,7 +15,8 @@ difference goes there.
 
 The work is done (Nov 2026): every item below is fixed, settled as by
 design, or a known difference, and what remains is to try the by-hand
-checks at the foot. Whether to ship a web version at all is still open.
+checks at the foot. The web version ships, at https://ascii-editor.mozz.us
+(see [development.md](development.md#the-web-build)).
 The old `web-parity` branch fell behind; its fixes that still fit were
 carried to main.
 
