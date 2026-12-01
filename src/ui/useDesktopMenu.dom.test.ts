@@ -327,8 +327,8 @@ describe("commandMap", () => {
       run("viewGrayscale");
       expect(store.getState().prefs.canvasView).toBe("grayscale");
 
-      run("viewStandard");
-      expect(store.getState().prefs.canvasView).toBe("standard");
+      run("viewColor");
+      expect(store.getState().prefs.canvasView).toBe("color");
 
       run("nextCanvasView");
       expect(store.getState().prefs.canvasView).toBe("grayscale");

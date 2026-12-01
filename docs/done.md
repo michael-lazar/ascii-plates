@@ -34,7 +34,7 @@ pending, so nothing here needs reading before picking something up.
 
 - **Canvas views, and the status bar reordered.** Reviewed in _Canvas
   Views_ (https://claude.ai/artifact/FyCDEmv2q1pm6okve4hnpK). Grayscale
-  became one of three views, Standard, Grayscale and Plaintext, chosen from a
+  became one of three views, Color, Grayscale and Plaintext, chosen from a
   _Canvas View_ submenu in the View menu and a dropdown in the status
   bar. Plaintext is the art as a plain-text copy shows it:
   `plainGrid` keeps the characters and gives every cell the default
@@ -42,12 +42,12 @@ pending, so nothing here needs reading before picking something up.
   preview that grid (`shown`), so the scene and the preview under a
   gesture both draw from it. Emoji keep their colour in Plaintext, since
   they have it in plain text. The view is a session preference, as
-  Grayscale was, so the app always opens in Standard. Value Bands (Grayscale
+  Grayscale was, so the app always opens in Color. Value Bands (Grayscale
   cut to three values), separate switches, a cycling cell, a row of
   buttons, and hold-to-peek were all mocked up and left out; the submenu
   won over radio items inline, and the dropdown over a popup from a
   labelled _View:_ cell. _Next View_, on `Cmd+Shift+G` (G for gray),
-  steps through the three, round to Standard.
+  steps through the three, round to Color.
 
   The bar was reordered on the same page: cursor and size, the zoom and
   the view, then the brush (colours, character, attributes) and its

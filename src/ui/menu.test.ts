@@ -390,7 +390,7 @@ describe("menu state", () => {
     });
     const views = find(template, "Canvas View")!.submenu!;
     expect(views.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
-      ["Standard", "radio", false, "viewStandard"],
+      ["Color", "radio", false, "viewColor"],
       ["Grayscale", "radio", false, "viewGrayscale"],
       ["Plain Text", "radio", true, "viewPlaintext"],
       [undefined, "separator", undefined, undefined],

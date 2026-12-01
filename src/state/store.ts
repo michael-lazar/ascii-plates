@@ -2003,7 +2003,7 @@ export class EditorStore {
     this.updatePrefs({ canvasView });
   }
 
-  /** The view after the one shown, round from Plaintext to Standard. */
+  /** The view after the one shown, round from Plaintext to Color. */
   nextCanvasView(): void {
     const at = CANVAS_VIEWS.indexOf(this.state.prefs.canvasView);
     this.setCanvasView(CANVAS_VIEWS[(at + 1) % CANVAS_VIEWS.length]!);
