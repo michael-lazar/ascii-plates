@@ -17,6 +17,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Parked Issues
 
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
+- Add a splash screen / welcome dialogue of some sort
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.
 - A gradient tool (see the feature survey). The roadmap rules out dithering and generated effects, so this needs a version that stays hand-placed, such as a character or colour ramp laid across a selection.
 - SAUCE metadata on ANSI export, and importing XBIN and CP437 binary text (see [docs/roadmap.md](docs/roadmap.md) §5)
