@@ -9,9 +9,10 @@ pending, so nothing here needs reading before picking something up.
 - **The Font and Frame panels are one Document panel again, with the
   size fields back.** Both hold settings that belong to the file, and two
   panels for them was a slot more in the sidebar than the settings
-  warranted. The panel has the three group boxes Settings' New Documents
-  tab has: Canvas (width and height, growing or shrinking from the
-  top-left as Canvas Size does), Font and Frame. Font's settings are one
+  warranted. The width and height head it as loose rows, growing or
+  shrinking from the top-left as Canvas Size does; a Canvas group box
+  round them only repeated the panel's title. Under them are the Font and
+  Frame groups, as Settings' New Documents tab has them. Font's settings are one
   group again, as in Settings, rather than Metrics and Characters, since
   a group box inside a group box was one frame too many in a sidebar
   panel.

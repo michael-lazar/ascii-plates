@@ -3,8 +3,8 @@
  * round the art.
  *
  * Everything here belongs to the file rather than to a layer or a tool,
- * in the three groups Settings' New Documents tab gives a plate not made
- * yet. The font is the whole document's because the plate's proportions
+ * laid out as Settings' New Documents tab lays out a plate not made
+ * yet, with the size as loose rows over the Font and Frame groups. The font is the whole document's because the plate's proportions
  * are the font's, so it is saved with the plate and the default is only
  * what a new plate starts with. The frame is measured from the border
  * line or drawn on it, in Default's colours, chosen in the Colors panel.
@@ -64,38 +64,36 @@ export function DocumentPanel(): React.ReactElement {
     <Panel id="document" title="Document">
       {/*
        * A row each, labelled and with its unit, as the Canvas Size dialog
-       * and Settings have them. Typing grows or shrinks the sheet from its
-       * top-left corner, as Canvas Size does.
+       * and Settings have them, but loose at the top: the panel's title
+       * already says whose size it is. Typing grows or shrinks the sheet
+       * from its top-left corner, as Canvas Size does.
        */}
-      <fieldset>
-        <legend>Canvas</legend>
-        <div className="row">
-          <span className="row-label">Width</span>
-          <NumberField
-            label="Canvas width"
-            min={MIN_DIMENSION}
-            max={maxWidthFor(plate.height)}
-            value={plate.width}
-            onCommit={(width) => {
-              store.resize(width, plate.height);
-            }}
-          />
-          <span className="muted">columns</span>
-        </div>
-        <div className="row">
-          <span className="row-label">Height</span>
-          <NumberField
-            label="Canvas height"
-            min={MIN_DIMENSION}
-            max={maxHeightFor(plate.width)}
-            value={plate.height}
-            onCommit={(height) => {
-              store.resize(plate.width, height);
-            }}
-          />
-          <span className="muted">rows</span>
-        </div>
-      </fieldset>
+      <div className="row">
+        <span className="row-label">Width</span>
+        <NumberField
+          label="Canvas width"
+          min={MIN_DIMENSION}
+          max={maxWidthFor(plate.height)}
+          value={plate.width}
+          onCommit={(width) => {
+            store.resize(width, plate.height);
+          }}
+        />
+        <span className="muted">columns</span>
+      </div>
+      <div className="row">
+        <span className="row-label">Height</span>
+        <NumberField
+          label="Canvas height"
+          min={MIN_DIMENSION}
+          max={maxHeightFor(plate.width)}
+          value={plate.height}
+          onCommit={(height) => {
+            store.resize(plate.width, height);
+          }}
+        />
+        <span className="muted">rows</span>
+      </div>
 
       <fieldset>
         <legend>Font</legend>
