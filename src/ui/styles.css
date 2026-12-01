@@ -1142,12 +1142,12 @@ input[type="radio"] {
 /*
  * Centred on the well as it is seen rather than on the box: the bevel is
  * dark on the top and left and light on the bottom and right, so the
- * white reads a pixel down and to the right of the box's middle.
+ * white reads half a pixel down and to the right of the box's middle.
  */
 input[type="radio"]:checked::after {
   content: "";
   position: absolute;
-  inset: 4px 2px 2px 4px;
+  inset: 3.5px 2.5px 2.5px 3.5px;
   border-radius: 50%;
   background: var(--text);
 }
