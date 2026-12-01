@@ -2765,14 +2765,17 @@ input.color-number {
 }
 
 /*
- * A button that keeps the look of the well it was, pressed or not:
- * raising it under the pointer was jarring. Clicking it shows the
- * character in its category.
+ * A button that keeps the look of the well it was: raising it under the
+ * pointer was jarring. Pressed, it sinks further, as a button does: the
+ * dark inner line doubles at the top and left, and the glyph moves a
+ * pixel down and right. Clicking it shows the character in its category.
  */
 .char-selection-glyph:active:not(:disabled) {
-  padding: 0;
+  padding: 1px 0 0 1px;
   border-color: var(--bevel-sunken-border);
-  box-shadow: var(--bevel-sunken-inner);
+  box-shadow:
+    inset 2px 2px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-face);
 }
 
 .char-selection-glyph:disabled {
