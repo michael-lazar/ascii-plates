@@ -6,6 +6,43 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The top of the window, on the Mac and on the web.** The options bar
+  read well under a Mac title bar and oddly under the web build's menu
+  bar, where the bold tool name sat directly under the menu titles as an
+  eighth, heavier one; the file name was only in the browser tab, cut
+  short; nothing in the page named the program; and the sidebar's switch
+  stood alone in the bar's corner. One rule settles it: the web's menu
+  bar stands in for the two rows the Mac supplies, the system menu bar
+  that names the program and the title bar that names the document, and
+  under it the window is the same on both. So the browser's menu bar
+  opens with _[><((('>] Ascii Plates_ in bold, a menu holding About and
+  Settings as the Mac's application menu does, while Help and Edit keep
+  theirs too, since the page is read on every desktop and each kind of
+  user looks where their own taught them; and it carries the document's
+  name centred in the span the titles leave, with the tab's asterisk.
+  The tool's name on the options bar is set in the title bars' type,
+  bold 10px caps with the caps tracking, so it heads the tool column as
+  the panels are headed and is a different class of text from a menu
+  title; every name fits the 65px cell, _REFERENCE_ with 3px over. The
+  sidebar's switch left the options bar's end for the foot of the tool
+  column, under Preview, as one more latch for what is shown, and its
+  View row and `Cmd+.` came back with it, as its siblings have them;
+  its icon is redrawn in the view switches' greys. Nothing is added on
+  the Mac, where the system already names the program and the file.
+  Weighed in _Top of the Window_
+  (https://claude.ai/artifact/JeSorcVZbc9oyB6zN323CC): for the name's
+  cell, bold, plain, the tool's icon flat, in a chip and over the second
+  column with the fish, a _Tool:_ pair and an empty cell; for the mark,
+  the fish alone, top right on either bar; for the file name, right
+  aligned, after the mark, and the status bar; for the switch, a rule in
+  the corner, the end of the web menu bar, no button, the slots
+  expanding the sidebar, and the seam as a handle; and for the name's
+  menu, moving About and Settings out of Help and Edit, and an inert
+  label. The survey behind it: Electron and web editors put menus in a
+  full row with File at the left, VS Code centres the title in that row,
+  web editors put a mark top-left, and drawing apps keep the panel
+  toggle on the panel or on a key.
+
 - **Glyphs stay centred in their cells at every zoom.** Where the app
   draws the shades, a cell's edges are snapped to the dot grid, about
   eight dots to a cell, so at 1167% an edge moves by up to half a dot,

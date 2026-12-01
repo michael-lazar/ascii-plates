@@ -12,10 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Add bold logo to top right, use icon instead of name. Explored with the web build's menu bar, the file name on the web and the sidebar switch in _Top of the Window_ (https://claude.ai/artifact/JeSorcVZbc9oyB6zN323CC); to be reviewed.
-- Add separator back to sidebar icon at to right (see the same review)
 - Just do a test plate with a ton of different unicode characters.
-- Add preview plus category plus "click to show in category" to footer char and character picker char
+- Add preview, show category name, and hint "click to show in category" to footer char and character picker char
 
 ## Parked Issues
 
