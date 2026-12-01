@@ -1020,13 +1020,8 @@ function drawGlyphs(
       }
 
       const span = cellWidth(cell.char);
-      fillGlyph(
-        ctx,
-        cell.char,
-        geom.offsetX + (x + span / 2) * geom.width,
-        geom.offsetY + y * geom.height + metrics.baseline * viewport.zoom,
-        scene.grayscale,
-      );
+      const [gx, gy] = glyphOrigin(geom, metrics, viewport.zoom, x, y, span);
+      fillGlyph(ctx, cell.char, gx, gy, scene.grayscale);
       fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
     }
   }
@@ -1065,6 +1060,31 @@ const DECORATION_WEIGHT = 1 / 14;
  * device pixel, and kept inside its own cell: at a short line height an
  * underline would otherwise land on the row below.
  */
+/**
+ * Where a glyph is set: the middle of the columns it covers and its
+ * baseline, both taken from the cell's edges as they are snapped.
+ *
+ * Where the app draws the shades, the edges go to the dot grid, which at a
+ * high zoom moves them by up to half a dot, several pixels. Everything
+ * that fills a cell moves with them, and so does the grid; a glyph set
+ * from the cell's exact edges stayed put, and stood several pixels off the
+ * cell drawn round it. Moved by the same amount as the cell's middle, the
+ * glyph stays centred in it, and its baseline as far from the row's middle
+ * as before.
+ */
+export function glyphOrigin(
+  geom: CellGeometry,
+  metrics: CellMetrics,
+  zoom: number,
+  x: number,
+  y: number,
+  span: number,
+): [number, number] {
+  const [left, width] = snapX(geom, x, x + span);
+  const [top, height] = snapY(geom, y, y + 1);
+  return [left + width / 2, top + (height - geom.height) / 2 + metrics.baseline * zoom];
+}
+
 export function fillDecorations(
   ctx: Canvas2D,
   style: CellAttrs,
@@ -1080,12 +1100,12 @@ export function fillDecorations(
   const snap = (value: number) => Math.round(value * geom.ratio) / geom.ratio;
   const em = metrics.fontSize * zoom;
   const weight = Math.max(1 / geom.ratio, snap(em * DECORATION_WEIGHT));
-  const top = geom.offsetY + y * geom.height;
-  const baseline = top + metrics.baseline * zoom;
+  const [top, height] = snapY(geom, y, y + 1);
   const [left, width] = snapX(geom, x, x + span);
+  const [, baseline] = glyphOrigin(geom, metrics, zoom, x, y, span);
 
   const rule = (at: number) => {
-    const clamped = Math.min(Math.max(at, top), top + geom.height - weight);
+    const clamped = Math.min(Math.max(at, top), top + height - weight);
     ctx.fillRect(left, snap(clamped), width, weight);
   };
   if (style & ATTR_UNDERLINE) rule(baseline + em * UNDERLINE_DROP);
@@ -1368,10 +1388,6 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style & FACE_BITS);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(
-    cell.char,
-    geom.offsetX + (x + span / 2) * geom.width,
-    geom.offsetY + y * geom.height + metrics.baseline * viewport.zoom,
-  );
+  ctx.fillText(cell.char, ...glyphOrigin(geom, metrics, viewport.zoom, x, y, span));
   fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
 }

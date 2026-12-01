@@ -57,6 +57,7 @@ import {
   fillDecorations,
   fillDots,
   fillGlyph,
+  glyphOrigin,
   isReversed,
   scaledFont,
   snapX,
@@ -201,7 +202,6 @@ function drawCell(
     return;
   }
   const { metrics, viewport } = context;
-  const box = cellBox({ x, y }, metrics, viewport);
   const geom = cellGeometry(metrics, viewport, context.pixelRatio);
   const span = cellWidth(cell.char);
   const fg = cell.fg === COLOR_INHERIT ? context.under(x, y).fg : cell.fg;
@@ -242,13 +242,8 @@ function drawCell(
   const style = attrsOf(cell);
   const font = ctx.font;
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style);
-  fillGlyph(
-    ctx,
-    cell.char,
-    box.x + (span / 2) * box.w,
-    box.y + metrics.baseline * viewport.zoom,
-    context.grayscale,
-  );
+  const [gx, gy] = glyphOrigin(geom, metrics, viewport.zoom, x, y, span);
+  fillGlyph(ctx, cell.char, gx, gy, context.grayscale);
   ctx.font = font;
   fillDecorations(ctx, style, x, y, span, geom, metrics, viewport.zoom);
 }

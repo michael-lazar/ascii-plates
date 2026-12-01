@@ -19,6 +19,7 @@ import {
   cellGeometry,
   fillBlockGlyph,
   fillDecorations,
+  glyphOrigin,
   scaledFont,
   styledFont,
 } from "@/render/renderer";
@@ -60,7 +61,7 @@ function drawCell(canvas: HTMLCanvasElement, char: string, attrs: CellAttrs, fon
   ctx.font = styledFont(scaledFont(metrics.fontString, zoom), attrs & (ATTR_BOLD | ATTR_ITALIC));
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(char, (span / 2) * geom.width, metrics.baseline * zoom);
+  ctx.fillText(char, ...glyphOrigin(geom, metrics, zoom, 0, 0, span));
   fillDecorations(ctx, attrs, 0, 0, span, geom, metrics, zoom);
 }
 

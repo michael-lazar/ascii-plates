@@ -18,10 +18,13 @@ import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
   type Canvas2D,
   CHROME,
+  cellGeometry,
   checkerSquare,
   cursorBlinks,
   type RenderScene,
   renderScene,
+  snapX,
+  snapY,
   visibleRange,
 } from "@/render/renderer";
 
@@ -713,6 +716,31 @@ describe("renderScene chrome", () => {
 
     expect(cursorFills(shown)).toHaveLength(1);
     expect(cursorFills(hidden)).toHaveLength(0);
+  });
+});
+
+/**
+ * The fault this is here for: where the app draws the shades, a cell's
+ * edges go to the dot grid, which at 1167% moved them several pixels, and
+ * the grid and the cursor went with them; the glyph was set from the
+ * cell's exact edges and stood off to one side of the cell drawn round it.
+ */
+describe("glyph placement on the dot grid", () => {
+  it("centres a glyph in its cell as the cell is snapped", () => {
+    const grid = createGrid(6, 2);
+    setCell(grid, 3, 1, { char: "▲", fg: 15, bg: -1 });
+    const viewport = { zoom: 11.67, offsetX: 0, offsetY: 0 };
+    const recorder = render(grid, { metrics: DRAWN, viewport }, 2000, 2000);
+
+    const [x, y] = recorder.glyphs()[0]!.args as [number, number];
+    const geom = cellGeometry(DRAWN, viewport);
+    const [left, width] = snapX(geom, 3, 4);
+    const [top, height] = snapY(geom, 1, 2);
+    expect(x).toBeCloseTo(left + width / 2);
+    // The exact middle is far enough from the snapped one to matter.
+    expect(Math.abs(x - 3.5 * geom.width)).toBeGreaterThan(1);
+    // The baseline keeps its distance from the row's middle.
+    expect(y - (top + height / 2)).toBeCloseTo(DRAWN.baseline * 11.67 - geom.height / 2);
   });
 });
 
