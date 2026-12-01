@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A window opens with the sidebar expanded, and Settings can say
+  otherwise.** Starting collapsed hid the panels from anyone who had not
+  found the switch. _Expand the sidebar_, under Startup on the General
+  tab, is on by default and shared by every window; the sidebar's own
+  state is still never saved. File > New in a window now leaves the
+  sidebar as it was rather than putting it back to the setting. The
+  General tab is laid out in two columns, as New Documents is: Text
+  cursor and Blinking on the left, Startup and Automation on the right.
 - **The Font and Frame panels are one Document panel again, with the
   size fields back.** Both hold settings that belong to the file, and two
   panels for them was a slot more in the sidebar than the settings

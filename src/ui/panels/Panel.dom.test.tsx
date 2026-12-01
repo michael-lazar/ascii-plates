@@ -437,11 +437,24 @@ describe("Collapsed sidebar", () => {
     expect(slot("colors")).toHaveFocus();
   });
 
-  it("is never saved, so every launch starts collapsed", () => {
-    renderUI(<Sidebar />);
+  it("is never saved, so every launch starts as Settings says", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
 
     expect(reloaded()).not.toHaveProperty("sidebarCollapsed");
     store.reset();
+    expect(store.getState().sidebarCollapsed).toBe(false);
+
+    const { prefs } = store.getState();
+    acting.applySettings({ ...prefs, sidebarExpanded: false });
+    store.reset();
+    expect(store.getState().sidebarCollapsed).toBe(true);
+  });
+
+  it("stays as it is through File > New", () => {
+    const { store: acting } = renderUI(<Sidebar />);
+    acting.setSidebarCollapsed(true);
+    acting.newDocument();
     expect(store.getState().sidebarCollapsed).toBe(true);
   });
 });

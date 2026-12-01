@@ -259,7 +259,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     monospaceFamily: monospace,
     prefs,
     docking: null,
-    sidebarCollapsed: true,
+    sidebarCollapsed: !prefs.sidebarExpanded,
     highlight: null,
     message: "",
   };
@@ -342,7 +342,9 @@ export class EditorStore {
    * reach no document already open: only the next new one starts with
    * them.
    */
-  applySettings(settings: Pick<Preferences, "newDocument" | "cursorStyle" | "animateBlink">): void {
+  applySettings(
+    settings: Pick<Preferences, "newDocument" | "cursorStyle" | "animateBlink" | "sidebarExpanded">,
+  ): void {
     this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });
   }
 
@@ -662,6 +664,7 @@ export class EditorStore {
     this.state = {
       ...initialState(this.state.prefs, this.state.monospaceFamily),
       viewport: this.state.viewport,
+      sidebarCollapsed: this.state.sidebarCollapsed,
       plate: this.newPlate(
         width !== undefined && height !== undefined ? { width, height } : undefined,
       ),

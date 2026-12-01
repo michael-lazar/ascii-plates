@@ -86,7 +86,12 @@ describe("the defaults in Settings", () => {
     const store = new EditorStore({ storage: null });
     const newDocument = cloneDefaults(BUILT_IN_DEFAULTS);
     edit(newDocument);
-    store.applySettings({ newDocument, cursorStyle: "block", animateBlink: false });
+    store.applySettings({
+      newDocument,
+      cursorStyle: "block",
+      animateBlink: false,
+      sidebarExpanded: true,
+    });
     return store;
   }
 
@@ -119,7 +124,12 @@ describe("the defaults in Settings", () => {
     const before = store.getState().plate;
     const newDocument = { ...cloneDefaults(BUILT_IN_DEFAULTS), width: 64 };
 
-    store.applySettings({ newDocument, cursorStyle: "block", animateBlink: false });
+    store.applySettings({
+      newDocument,
+      cursorStyle: "block",
+      animateBlink: false,
+      sidebarExpanded: true,
+    });
 
     expect(store.getState().plate).toBe(before);
     expect(store.getState().prefs).toMatchObject({ cursorStyle: "block", animateBlink: false });

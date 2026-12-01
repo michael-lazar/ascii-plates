@@ -88,6 +88,7 @@ interface Draft {
   newDocument: NewDocumentDefaults;
   cursorStyle: CursorStyle;
   animateBlink: boolean;
+  sidebarExpanded: boolean;
   /** Null in the browser, which has no session to reopen, and until the host has said. */
   reopen: boolean | null;
   /** Allow control from other programs. Null in the browser, and until the host has said. */
@@ -100,6 +101,7 @@ const BUILT_IN_GENERAL = (() => {
   return {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
+    sidebarExpanded: prefs.sidebarExpanded,
     reopen: true,
     agent: false,
   };
@@ -142,6 +144,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       newDocument,
       cursorStyle: prefs.cursorStyle,
       animateBlink: prefs.animateBlink,
+      sidebarExpanded: prefs.sidebarExpanded,
       reopen: null,
       agent: null,
     };
@@ -186,8 +189,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
   }, []);
 
   const submit = () => {
-    const { newDocument, cursorStyle, animateBlink, reopen, agent } = latest.current;
-    store.applySettings({ newDocument, cursorStyle, animateBlink });
+    const { newDocument, cursorStyle, animateBlink, sidebarExpanded, reopen, agent } =
+      latest.current;
+    store.applySettings({ newDocument, cursorStyle, animateBlink, sidebarExpanded });
     if (reopen !== null) setHostReopenDocuments(reopen);
     if (agent !== null) setHostAgentBridge(agent);
     onClose();
@@ -198,6 +202,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       ? sameDefaults(draft.newDocument, BUILT_IN_DEFAULTS)
       : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
         draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
+        draft.sidebarExpanded === BUILT_IN_GENERAL.sidebarExpanded &&
         (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen) &&
         (draft.agent === null || draft.agent === BUILT_IN_GENERAL.agent);
 
@@ -208,6 +213,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       update({
         cursorStyle: BUILT_IN_GENERAL.cursorStyle,
         animateBlink: BUILT_IN_GENERAL.animateBlink,
+        sidebarExpanded: BUILT_IN_GENERAL.sidebarExpanded,
         reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
         agent: latest.current.agent === null ? null : BUILT_IN_GENERAL.agent,
       });
@@ -542,80 +548,96 @@ function GeneralTab({
   update: (patch: Partial<Draft>) => void;
 }): React.ReactElement {
   return (
-    <>
-      <fieldset>
-        <legend>Text cursor</legend>
-        {CURSORS.map((cursor) => (
-          <div key={cursor.id} className="row">
-            <label title={cursor.title}>
+    <div className="settings-columns">
+      <div className="settings-column">
+        <fieldset>
+          <legend>Text cursor</legend>
+          {CURSORS.map((cursor) => (
+            <div key={cursor.id} className="row">
+              <label title={cursor.title}>
+                <input
+                  type="radio"
+                  name="settings-cursor"
+                  value={cursor.id}
+                  checked={draft.cursorStyle === cursor.id}
+                  onChange={() => {
+                    update({ cursorStyle: cursor.id });
+                  }}
+                />
+                {cursor.label}
+              </label>
+            </div>
+          ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Blinking</legend>
+          <div className="row">
+            <label title="Make blinking text blink on the canvas and in the preview">
               <input
-                type="radio"
-                name="settings-cursor"
-                value={cursor.id}
-                checked={draft.cursorStyle === cursor.id}
-                onChange={() => {
-                  update({ cursorStyle: cursor.id });
+                type="checkbox"
+                checked={draft.animateBlink}
+                onChange={(event) => {
+                  update({ animateBlink: event.target.checked });
                 }}
               />
-              {cursor.label}
+              Animate blinking
             </label>
           </div>
-        ))}
-      </fieldset>
+        </fieldset>
+      </div>
 
-      <fieldset>
-        <legend>Blinking</legend>
-        <div className="row">
-          <label title="Make blinking text blink on the canvas and in the preview">
-            <input
-              type="checkbox"
-              checked={draft.animateBlink}
-              onChange={(event) => {
-                update({ animateBlink: event.target.checked });
-              }}
-            />
-            Animate blinking
-          </label>
-        </div>
-      </fieldset>
-
-      {/* Desktop only: the browser has no session to reopen. */}
-      {draft.reopen !== null ? (
+      <div className="settings-column">
         <fieldset>
           <legend>Startup</legend>
           <div className="row">
-            <label title="Open the documents that were open when you last quit">
+            <label title="Open every new window with the sidebar expanded rather than collapsed">
               <input
                 type="checkbox"
-                checked={draft.reopen}
+                checked={draft.sidebarExpanded}
                 onChange={(event) => {
-                  update({ reopen: event.target.checked });
+                  update({ sidebarExpanded: event.target.checked });
                 }}
               />
-              Reopen documents from last session
+              Expand the sidebar
             </label>
           </div>
+          {/* Desktop only: the browser has no session to reopen. */}
+          {draft.reopen !== null ? (
+            <div className="row">
+              <label title="Open the documents that were open when you last quit">
+                <input
+                  type="checkbox"
+                  checked={draft.reopen}
+                  onChange={(event) => {
+                    update({ reopen: event.target.checked });
+                  }}
+                />
+                Reopen documents from last session
+              </label>
+            </div>
+          ) : null}
         </fieldset>
-      ) : null}
 
-      {/* Desktop only: the bridge is a socket the app listens on. */}
-      {draft.agent !== null ? (
-        <fieldset>
-          <legend>Automation</legend>
-          <div className="row">
-            <label title="Let the plates command read and change the open documents">
-              <input
-                type="checkbox"
-                checked={draft.agent}
-                onChange={(event) => {
-                  update({ agent: event.target.checked });
-                }}
-              />
-              Allow control from other programs
-            </label>
-          </div>
-        </fieldset>
-      ) : null}
-    </>
+        {/* Desktop only: the bridge is a socket the app listens on. */}
+        {draft.agent !== null ? (
+          <fieldset>
+            <legend>Automation</legend>
+            <div className="row">
+              <label title="Let the plates command read and change the open documents">
+                <input
+                  type="checkbox"
+                  checked={draft.agent}
+                  onChange={(event) => {
+                    update({ agent: event.target.checked });
+                  }}
+                />
+                Allow control from other programs
+              </label>
+            </div>
+          </fieldset>
+        ) : null}
+      </div>
+    </div>
   );
 }

@@ -637,6 +637,8 @@ export interface Preferences {
    * Off, both hold lit. Only what is seen: an export still animates.
    */
   animateBlink: boolean;
+  /** Whether a launch and every new window start with the sidebar expanded. */
+  sidebarExpanded: boolean;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
   /** What a new document starts with, from the New Documents tab of Settings. */
@@ -769,10 +771,10 @@ export interface EditorState {
   docking: DockTarget | null;
 
   /**
-   * The sidebar drawn as a strip of its panels' names instead. Starts
-   * collapsed every launch and in every new window, so it is never
-   * persisted. The options bar's Sidebar switch changes it, and View >
-   * Sidebar and its key.
+   * The sidebar drawn as a strip of its panels' names instead. Every
+   * launch and every new window start as the Startup setting says, so
+   * this itself is never persisted. The options bar's Sidebar switch
+   * changes it, and View > Sidebar and its key.
    */
   sidebarCollapsed: boolean;
 

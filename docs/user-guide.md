@@ -609,7 +609,8 @@ under the pointer. The slot stays sunken while the panel is out. Press
 it again, or dock the panel by its button or by dropping it on the
 sidebar, and it docks. Panels already floating are left where they are,
 their slots sunken. The arrow keys move between slots. Every launch, and
-every new window, starts with the sidebar collapsed.
+every new window, starts with the sidebar expanded, unless _Expand the
+sidebar_ is turned off under Startup on the General tab of Settings.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >
@@ -631,9 +632,11 @@ own monospaced font, which a new document then follows to whatever face
 that is on another computer.
 
 **General** holds the app's own settings, which every window takes at
-once: the text cursor, whether blinking text blinks on screen, and, in
-the desktop app, whether to reopen the documents that were open when
-you last quit and whether to allow control from other programs.
+once, in two columns as New Documents has them: the text cursor and
+whether blinking text blinks on screen on the left; on the right,
+whether a new window starts with the sidebar expanded and, in the
+desktop app, whether to reopen the documents that were open when you
+last quit and whether to allow control from other programs.
 
 _Allow control from other programs_ lets the `plates` command, and through
 it any program, such as Claude Code, read and change the documents you
