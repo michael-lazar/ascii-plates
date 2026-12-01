@@ -543,9 +543,14 @@ export function CharacterPanel(): React.ReactElement {
       store.setMessage(`${codePointLabel(pickerRequest.char)} is not in the character list`);
       return;
     }
-    // The brush takes the tone the picker shows the character in, so the
-    // one shown is the one marked as chosen.
-    const char = retone(catalog, entry.char, tone);
+    // An emoji asked for in a tone brings the picker round to that tone,
+    // so the brush keeps it. One asked for without a tone -- Character
+    // Lookup's, which lists each emoji once -- takes the picker's, as a
+    // pick from the picker would. Either way the one shown is the one
+    // marked as chosen.
+    const at = entry.tones?.indexOf(pickerRequest.char) ?? -1;
+    if (at >= 0 && at !== tone) store.setSkinTone(at);
+    const char = at >= 0 ? pickerRequest.char : retone(catalog, entry.char, tone);
     if (char !== pickerRequest.char) store.setBrushChar(char);
     setQuery("");
     setCategoryId(entry.categoryId);

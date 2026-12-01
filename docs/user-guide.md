@@ -260,7 +260,7 @@ character at the start of that line to show it in its category: the
 picker clears any search, opens the category and scrolls to the character
 under its block's label, so its neighbours are in
 reach however it was picked -- from a search, Recent, Used, a hotkey or the
-Dropper. Hover it to see it magnified, as the status bar's character is,
+Dropper. An emoji in a skin tone sets the skin tone to match. Hover it to see it magnified, as the status bar's character is,
 out to the left of the sidebar so the grid stays in view, with a line
 saying what a click does. **Used** lists
 every character the drawing already uses, in code point order, leaving out

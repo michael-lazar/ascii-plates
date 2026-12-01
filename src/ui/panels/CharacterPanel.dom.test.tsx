@@ -476,6 +476,22 @@ describe("CharacterPanel", () => {
         expect(store.getState().brush.char).toBe("\u{1F44B}\u{1F3FD}");
       });
 
+      it("takes the skin tone of the emoji it was asked to show", async () => {
+        const { store } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        act(() => {
+          store.setSkinTone(0);
+          store.chooseBrushChar("\u{1F44B}\u{1F3FF}");
+          store.revealInPicker("\u{1F44B}\u{1F3FF}");
+        });
+
+        await waitFor(() => {
+          expect(store.getState().prefs.skinTone).toBe(4);
+        });
+        expect(store.getState().brush.char).toBe("\u{1F44B}\u{1F3FF}");
+        expect(screen.getByLabelText("Skin tone")).toHaveValue("4");
+      });
+
       it("magnifies the character beside the sidebar while it is hovered", async () => {
         const { store, user } = renderUI(<CharacterPanel />);
         await whenLoaded();
