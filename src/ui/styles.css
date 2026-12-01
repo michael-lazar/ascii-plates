@@ -2738,15 +2738,10 @@ input.color-number {
 }
 
 /*
- * A button that looks like the well it was, until pointed at: then it
- * stands up, and goes back down while pressed. Clicking it shows the
+ * A button that keeps the look of the well it was, pressed or not:
+ * raising it under the pointer was jarring. Clicking it shows the
  * character in its category.
  */
-.char-selection-glyph:hover:not(:disabled) {
-  border-color: var(--bevel-raised-border);
-  box-shadow: var(--bevel-raised-inner);
-}
-
 .char-selection-glyph:active:not(:disabled) {
   padding: 0;
   border-color: var(--bevel-sunken-border);

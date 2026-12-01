@@ -9,8 +9,8 @@ pending, so nothing here needs reading before picking something up.
 - **Clicking the selected character shows it in its category.** A
   character picked from a search, Recent, Used, a hotkey or the Dropper
   was out of sight of its relatives. The large glyph at the foot of the
-  Characters panel is now a button, flat as the well it was until
-  pointed at, that asks for the same reveal Character Lookup uses
+  Characters panel is now a button, looking like the well it was (a
+  raise on hover was tried and was jarring), that asks for the same reveal Character Lookup uses
   (`revealInPicker`). The found cell is ringed at 2px for a second, so
   the eye lands on it. An emoji in a skin tone is now found under its
   untoned entry, and a character not in the catalog says so in the
