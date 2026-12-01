@@ -1978,9 +1978,15 @@ legend {
  * always has room for a two-column field, so it does not shift as the
  * character's width does. Positioned, for the magnifier over it.
  */
-.status-cell.status-char-cell {
+.status-cell.status-char-cell,
+.status-cell.status-char-cell:active:not(:disabled) {
   position: relative;
   padding: 0 2px;
+}
+
+/* A character the picker does not have: the click goes nowhere, so no press. */
+.status-cell.status-char-cell[aria-disabled="true"]:active {
+  background: none;
 }
 
 /*
@@ -2055,8 +2061,28 @@ legend {
   outline: 1px dotted var(--chrome-shadow);
 }
 
-.char-magnifier-code {
+.char-magnifier-code,
+.char-magnifier-place {
   color: var(--text-secondary);
+}
+
+/* The help line, set off from what the character is by an etched rule. */
+.char-magnifier-rule {
+  margin: 3px 0 1px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
+}
+
+/*
+ * Out beside the sidebar, for the Characters panel's glyph: fixed in the
+ * viewport, since the sidebar scrolls and would clip it, and placed by
+ * CharacterMagnifier, so the centring over a status cell is undone.
+ */
+.char-magnifier.char-magnifier-beside {
+  position: fixed;
+  /* Over any floating panel, and under the modal, which is 50. */
+  z-index: 49;
+  transform: none;
 }
 
 /* Each icon in the bar is its own flex item, so it centres like one. */

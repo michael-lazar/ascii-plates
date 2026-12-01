@@ -6,6 +6,29 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The character's magnifier says where it is filed, and both glyphs
+  jump there.** The status bar's magnifier was the only way to read the
+  current character at a size, and the Characters panel's glyph had only
+  a tooltip. Both now show the same card on hover, which also names the
+  category the picker files the character under, with the block where
+  the category has several, as the grid's labels do, and ends with a
+  line under an etched rule: _Click the character to show it in its
+  category_. The line names the character because the card takes no
+  pointer, and in the panel it opens away from the glyph, so a bare
+  _Click to…_ read as an offer the card itself made. The panel's card
+  opens to the left of the sidebar, or of the panel when it floats,
+  rather than above the glyph, so the grid it is about to scroll stays
+  in view; it is fixed in the viewport, because the sidebar scrolls and
+  would clip it. The status bar's character became a button that does
+  what the panel's does. Asked from there, the sidebar expands if the
+  panel is docked in a collapsed one, and the panel unfolds and is
+  scrolled into view, so the jump is never out of sight; the grid waits
+  to scroll until it has been measured, since rows laid out for a folded
+  panel are at the wrong offsets. A character the catalogue lacks is
+  _Uncategorized_, with no help line, and the status bar's click does
+  nothing; the panel's keeps its message that it is not in the list.
+  The layouts and wordings were chosen on a mockup
+  (https://claude.ai/artifact/T7Kpc79bJHCQm6dccRBRkr).
 - **The top of the window, on the Mac and on the web.** The options bar
   read well under a Mac title bar and oddly under the web build's menu
   bar, where the bold tool name sat directly under the menu titles as an

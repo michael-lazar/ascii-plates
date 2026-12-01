@@ -26,11 +26,12 @@ import { compositePlate, type Plate } from "@/core/plate";
 import { isBlockOrShade } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
 import { drawingFamily } from "@/render/metrics";
+import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { fontCoverage, installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { LOOKUP_ICON } from "@/ui/icons";
-import { Panel } from "@/ui/panels/Panel";
+import { DOCK_TARGET_ATTR, PANEL_ATTR, Panel } from "@/ui/panels/Panel";
 import { textAttrVars } from "@/ui/textAttrs";
 import { useDrawingFont } from "@/ui/useDrawingFont";
 
@@ -54,6 +55,9 @@ const RESULT_LIMIT = 100_000;
 
 /** The grid's height, and the height of one row of characters in it. Both in pixels. */
 const GRID_HEIGHT = 196;
+
+/** The gap between the sidebar, or a floating panel, and the magnifier out beside it. */
+const BESIDE_GAP = 8;
 
 /** How long a cell shown by Show in its category stays ringed. */
 const FOUND_MS = 1000;
@@ -212,6 +216,8 @@ function useGridFrame(cellWidth: number): {
   attach: (element: HTMLDivElement | null) => void;
   onScroll: () => void;
   columns: number;
+  /** The grid's width, 0 until it has been on screen to be measured. */
+  width: number;
   scrollTop: number;
   scrollTo: (top: number) => void;
 } {
@@ -257,6 +263,7 @@ function useGridFrame(cellWidth: number): {
     attach,
     onScroll,
     columns: Math.max(1, Math.floor(width / cellWidth)),
+    width,
     scrollTop,
     scrollTo,
   };
@@ -524,6 +531,7 @@ export function CharacterPanel(): React.ReactElement {
    * or it would land in the search's list and then be reset.
    */
   const { pickerRequest } = useEditor();
+  const [beside, setBeside] = useState<{ right: number; bottom: number } | null>(null);
   const [reveal, setReveal] = useState<{ char: string; categoryId: string } | null>(null);
   const lastRequest = useRef(pickerRequest.id);
   useEffect(() => {
@@ -556,6 +564,9 @@ export function CharacterPanel(): React.ReactElement {
 
   useEffect(() => {
     if (!reveal || searching) return;
+    // The panel folded, or tucked in the collapsed sidebar, when asked:
+    // the rows are laid out for a grid that is not there. Wait for it.
+    if (!frame.ref.current || frame.width === 0) return;
     // Another category chosen since: the ask is out of date.
     if (categoryId !== reveal.categoryId) {
       setReveal(null);
@@ -569,7 +580,7 @@ export function CharacterPanel(): React.ReactElement {
     setReveal(null);
     scrollTo(Math.max(0, at.top - (GRID_HEIGHT - at.height) / 2));
     setFound(reveal.char);
-  }, [reveal, searching, categoryId, lines, scrollTo]);
+  }, [reveal, searching, categoryId, lines, scrollTo, frame.ref, frame.width]);
 
   const clear = () => {
     setQuery("");
@@ -706,7 +717,7 @@ export function CharacterPanel(): React.ReactElement {
   } as React.CSSProperties;
 
   return (
-    <Panel id="characters" title="Characters">
+    <Panel id="characters" title="Characters" openOn={pickerRequest.id}>
       <div className="row">
         <input
           type="search"
@@ -928,6 +939,10 @@ export function CharacterPanel(): React.ReactElement {
        * it. The glyph is set in the plate's font so that the font named is
        * the one the plate would draw it in. Clicking it shows the character
        * where it is filed, among its neighbours, wherever it was picked from.
+       *
+       * Hovered, it shows the character magnified, as the status bar's
+       * does, out beside the sidebar -- or beside the panel, floating -- so
+       * the grid it is about to be shown in stays in view.
        */}
       <div className="char-selection">
         <button
@@ -935,15 +950,33 @@ export function CharacterPanel(): React.ReactElement {
           className="char-selection-glyph"
           data-selection-glyph=""
           style={{ fontFamily: drawingFamily(family) }}
-          title="Show in its category"
           aria-label={selected === "" ? "No character selected" : "Show in its category"}
           disabled={selected === ""}
+          onPointerEnter={(event) => {
+            const glyph = event.currentTarget;
+            const box = glyph.getBoundingClientRect();
+            const clear = (
+              glyph.closest(`[${DOCK_TARGET_ATTR}]`) ?? glyph.closest(`[${PANEL_ATTR}]`)
+            )?.getBoundingClientRect();
+            setBeside({ right: (clear?.left ?? box.left) - BESIDE_GAP, bottom: box.bottom });
+          }}
+          onPointerLeave={() => {
+            setBeside(null);
+          }}
           onClick={() => {
             store.revealInPicker(selected);
           }}
         >
           {selected}
         </button>
+        {beside && selected !== "" ? (
+          <CharacterMagnifier
+            char={selected}
+            attrs={brush.attrs}
+            font={plate.font}
+            beside={beside}
+          />
+        ) : null}
         <span className="char-selection-text">
           {selected === "" ? (
             <span className="muted">No character selected</span>

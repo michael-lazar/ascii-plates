@@ -114,10 +114,21 @@ interface PanelProps {
   children: React.ReactNode;
   /** Panels start open unless told otherwise. */
   defaultOpen?: boolean;
+  /**
+   * A count that opens the panel, folded or not, and scrolls the sidebar
+   * to it, each time it goes up: something elsewhere wants it seen.
+   */
+  openOn?: number;
 }
 
 /** A titled box that folds, and floats out of its slot in the sidebar. */
-export function Panel({ id, title, children, defaultOpen = true }: PanelProps): React.ReactElement {
+export function Panel({
+  id,
+  title,
+  children,
+  defaultOpen = true,
+  openOn,
+}: PanelProps): React.ReactElement {
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
   const titleId = useId();
@@ -148,6 +159,17 @@ export function Panel({ id, title, children, defaultOpen = true }: PanelProps): 
     },
     [id, store],
   );
+
+  const lastOpenOn = useRef(openOn);
+  useEffect(() => {
+    if (openOn === lastOpenOn.current) return;
+    lastOpenOn.current = openOn;
+    setOpen(true);
+    // After the body is in, so the scroll is to the panel at full height.
+    requestAnimationFrame(() => {
+      boxRef.current?.scrollIntoView?.({ block: "nearest" });
+    });
+  }, [openOn]);
 
   // Floated by the store, which is not this component's own doing, a
   // shut panel opens all the same.

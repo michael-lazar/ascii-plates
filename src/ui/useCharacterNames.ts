@@ -10,7 +10,8 @@
 import { useEffect, useState } from "react";
 import { type CharacterCatalog, characterNames, loadCatalog } from "@/core/characters";
 
-export function useCharacterNames(): ReadonlyMap<string, string> | null {
+/** The catalogue itself, or null until it is in or should it fail. */
+export function useCharacterCatalog(): CharacterCatalog | null {
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -26,5 +27,10 @@ export function useCharacterNames(): ReadonlyMap<string, string> | null {
       cancelled = true;
     };
   }, []);
+  return catalog;
+}
+
+export function useCharacterNames(): ReadonlyMap<string, string> | null {
+  const catalog = useCharacterCatalog();
   return catalog ? characterNames(catalog) : null;
 }

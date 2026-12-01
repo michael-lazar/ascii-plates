@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   type CharacterCatalog,
+  characterPlace,
   codePointLabel,
   loadCatalog,
   MAX_RECENT_CHARS,
@@ -267,6 +268,25 @@ describe("retone", () => {
   it("leaves a character that takes no tone alone", () => {
     expect(retone(catalog, "─", 2)).toBe("─");
     expect(retone(catalog, "🌊", 2)).toBe("🌊");
+  });
+});
+
+describe("characterPlace", () => {
+  it("names the category alone when it is one block", () => {
+    expect(characterPlace(catalog, "╔")).toBe("Box Drawing");
+  });
+
+  it("adds the block when the category has several", () => {
+    expect(characterPlace(catalog, "⇶")).toBe("Arrows › Arrows");
+    expect(characterPlace(catalog, "\u{1F8B0}")).toBe("Arrows › Supplemental Arrows-C");
+  });
+
+  it("files a toned emoji under its untoned self", () => {
+    expect(characterPlace(catalog, "👋🏽")).toBe(characterPlace(catalog, "👋"));
+  });
+
+  it("has nothing for a character the catalogue lacks", () => {
+    expect(characterPlace(catalog, "\uE0B0")).toBeNull();
   });
 });
 

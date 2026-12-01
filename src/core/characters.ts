@@ -152,6 +152,32 @@ export function retone(catalog: CharacterCatalog, char: string, tone: SkinTone):
 
 const tonedIndexes = new WeakMap<CharacterCatalog, Map<string, CharEntry>>();
 
+/**
+ * Where a character is filed in the picker, as the picker heads it: the
+ * category, and the block too where the category is made of several, as
+ * "Arrows › Supplemental Arrows-C". A toned emoji is filed under its
+ * untoned self. Null for a character the catalogue does not have.
+ */
+export function characterPlace(catalog: CharacterCatalog, char: string): string | null {
+  let places = placeIndexes.get(catalog);
+  if (!places) {
+    places = new Map();
+    const categories = new Map(catalog.categories.map((c) => [c.id, c]));
+    for (const entry of catalog.entries) {
+      const category = categories.get(entry.categoryId);
+      if (!category) continue;
+      const block = category.sections.length > 1 ? category.sections[entry.section] : undefined;
+      const place = block ? `${category.name} › ${block}` : category.name;
+      if (!places.has(entry.char)) places.set(entry.char, place);
+      for (const toned of entry.tones ?? []) places.set(toned, place);
+    }
+    placeIndexes.set(catalog, places);
+  }
+  return places.get(char) ?? null;
+}
+
+const placeIndexes = new WeakMap<CharacterCatalog, Map<string, string>>();
+
 /** Recognise a query that names a code point directly. */
 export function parseCodePointQuery(query: string): string | null {
   const match = /^(?:u\+|0x|\\u)?([0-9a-f]{2,6})$/i.exec(query.trim());

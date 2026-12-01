@@ -13,7 +13,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - Just do a test plate with a ton of different unicode characters.
-- Add preview, show category name, and hint "click to show in category" to footer char and character picker char
 
 ## Parked Issues
 

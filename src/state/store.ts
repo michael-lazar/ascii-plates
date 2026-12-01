@@ -882,9 +882,17 @@ export class EditorStore {
     this.set({ hotkeysOpen: false });
   }
 
-  /** Ask the character picker to show a character where it lives. */
+  /**
+   * Ask the character picker to show a character where it lives. The
+   * sidebar is expanded if the picker is docked in it, and the panel
+   * opens itself, so the character is not shown somewhere out of sight.
+   */
   revealInPicker(char: string): void {
-    this.set({ pickerRequest: { char, id: this.state.pickerRequest.id + 1 } });
+    const tucked = !this.state.prefs.panels.characters.floating && this.state.sidebarCollapsed;
+    this.set({
+      pickerRequest: { char, id: this.state.pickerRequest.id + 1 },
+      ...(tucked ? { sidebarCollapsed: false } : {}),
+    });
   }
 
   setBrushAttrs(attrs: CellAttrs): void {

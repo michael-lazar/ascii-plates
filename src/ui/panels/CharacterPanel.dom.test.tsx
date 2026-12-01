@@ -13,6 +13,7 @@ import {
   layerCharAt,
   renderUI,
 } from "@/test/utils";
+import { MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 
@@ -482,6 +483,40 @@ describe("CharacterPanel", () => {
           expect(screen.getByLabelText("Category")).toHaveValue("emoji");
         });
         expect(store.getState().brush.char).toBe("\u{1F44B}\u{1F3FD}");
+      });
+
+      it("magnifies the character beside the sidebar while it is hovered", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        act(() => {
+          store.chooseBrushChar("╔");
+        });
+
+        await user.hover(glyph());
+        const magnifier = screen.getByRole("tooltip");
+        expect(magnifier).toHaveClass("char-magnifier-beside");
+        expect(magnifier).toHaveTextContent("Box Drawing");
+        expect(magnifier).toHaveTextContent(MAGNIFIER_HELP);
+        expect(glyph()).not.toHaveAttribute("title");
+
+        await user.unhover(glyph());
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      });
+
+      it("opens the panel to show a character asked for while it is folded", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        await user.click(screen.getByRole("button", { name: "Characters" }));
+        expect(screen.queryByLabelText("Category")).not.toBeInTheDocument();
+
+        act(() => {
+          store.chooseBrushChar("─");
+          store.revealInPicker("─");
+        });
+
+        await waitFor(() => {
+          expect(screen.getByLabelText("Category")).toHaveValue("box");
+        });
       });
 
       it("says so when the character is not in the list", async () => {

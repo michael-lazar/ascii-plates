@@ -7,6 +7,7 @@ import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { renderUI } from "@/test/utils";
+import { MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
 import { StatusBar } from "@/ui/StatusBar";
 
 describe("StatusBar", () => {
@@ -230,6 +231,47 @@ describe("StatusBar", () => {
 
     await user.unhover(cell);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("says where the character is filed, and what a click does", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("\u{1F8B0}");
+
+    await user.hover(screen.getByLabelText(/^Current character/));
+    const magnifier = screen.getByRole("tooltip");
+    expect(
+      await within(magnifier).findByText("Arrows › Supplemental Arrows-C"),
+    ).toBeInTheDocument();
+    expect(magnifier).toHaveTextContent(MAGNIFIER_HELP);
+  });
+
+  it("shows the character in the picker when clicked, opening the sidebar", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("─");
+    store.setSidebarCollapsed(true);
+    const cell = await screen.findByLabelText(/^Current character: Box Drawings/);
+    await vi.waitFor(() => {
+      expect(cell).toHaveAttribute("aria-disabled", "false");
+    });
+
+    await user.click(cell);
+    expect(store.getState().pickerRequest.char).toBe("─");
+    expect(store.getState().sidebarCollapsed).toBe(false);
+  });
+
+  it("calls a character the picker lacks Uncategorized, and goes nowhere with it", async () => {
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("\u{E000}");
+    const cell = screen.getByLabelText(/^Current character/);
+
+    await user.hover(cell);
+    const magnifier = screen.getByRole("tooltip");
+    expect(await within(magnifier).findByText("Uncategorized")).toBeInTheDocument();
+    expect(magnifier).not.toHaveTextContent(MAGNIFIER_HELP);
+
+    const before = store.getState().pickerRequest.id;
+    await user.click(cell);
+    expect(store.getState().pickerRequest.id).toBe(before);
   });
 
   it("magnifies nothing when there is no character", async () => {

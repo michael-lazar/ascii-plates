@@ -260,7 +260,8 @@ character at the start of that line to show it in its category: the
 picker clears any search, opens the category and scrolls to the character
 under its block's label, ringing it for a moment, so its neighbours are in
 reach however it was picked -- from a search, Recent, Used, a hotkey or the
-Dropper. **Used** lists
+Dropper. Hover it to see it magnified, as the status bar's character is,
+out to the left of the sidebar so the grid stays in view. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor. From the
@@ -324,7 +325,12 @@ and blink_, or a dash for none. The character blinks with
 the canvas and swaps its colors under reverse, as it would on the plate.
 Hover a chip for the color's name and the hex it comes out as. Hover the
 character to see it magnified, black on white in its cell as the canvas
-draws it, with its Unicode name and code point under it.
+draws it, with its Unicode name, its code point and the category the
+character picker files it under, with the block where the category has
+several, such as _Arrows › Supplemental Arrows-C_. Click it to show it in
+its category in the Characters panel, which opens the sidebar first if it
+is collapsed. A character the picker does not list is _Uncategorized_, and
+clicking it does nothing.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so

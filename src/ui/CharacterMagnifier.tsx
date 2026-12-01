@@ -8,10 +8,18 @@
  * seen: whether a rule runs on into the next cell, how far a block
  * reaches. Always black on white, because the point is the shape, which
  * the brush's own colours can all but hide.
+ *
+ * Under the name, where the picker files it, and a line saying a click on
+ * the character shows it there. The line names the character rather than
+ * saying "click" alone: the card takes no pointer, and in the Characters
+ * panel it opens away from the glyph, so "click" by itself reads as an
+ * offer the card makes. A character the picker does not have is
+ * Uncategorized, with no line, since a click has nowhere to take it.
  */
 
 import { useLayoutEffect, useRef } from "react";
-import { codePointLabel } from "@/core/characters";
+import { createPortal } from "react-dom";
+import { characterNames, characterPlace, codePointLabel } from "@/core/characters";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, cellWidth } from "@/core/grid";
 import { type FontSpec, measureCell } from "@/render/metrics";
 import {
@@ -23,11 +31,17 @@ import {
   scaledFont,
   styledFont,
 } from "@/render/renderer";
-import { useCharacterNames } from "@/ui/useCharacterNames";
+import { useCharacterCatalog } from "@/ui/useCharacterNames";
 
 /** The most room the magnified cell takes, in CSS pixels: a wide one is square at the default font. */
 const MAX_WIDTH = 136;
 const MAX_HEIGHT = 112;
+
+/** The card's width, which `.char-magnifier` sets, for keeping it on screen. */
+export const MAGNIFIER_WIDTH = 184;
+
+/** What a click on a magnified character does, said on the card. */
+export const MAGNIFIER_HELP = "Click the character to show it in its category";
 
 /**
  * Draw one cell into the canvas, sizing the canvas to it.
@@ -69,13 +83,23 @@ export function CharacterMagnifier({
   char,
   attrs,
   font,
+  beside,
 }: {
   char: string;
   attrs: CellAttrs;
   font: FontSpec;
+  /**
+   * Out to the left of a point rather than over its parent, its foot
+   * level with the point's: a viewport position, the card's right edge
+   * and bottom. Drawn in the body then, since a scrolling parent, as the
+   * sidebar is, would clip it.
+   */
+  beside?: { right: number; bottom: number };
 }): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const name = useCharacterNames()?.get(char);
+  const catalog = useCharacterCatalog();
+  const name = catalog ? characterNames(catalog).get(char) : undefined;
+  const place = catalog ? characterPlace(catalog, char) : null;
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -91,13 +115,35 @@ export function CharacterMagnifier({
     };
   }, [char, attrs, font]);
 
-  return (
-    <div className="char-magnifier" role="tooltip">
+  const card = (
+    <div
+      className={beside ? "char-magnifier char-magnifier-beside" : "char-magnifier"}
+      role="tooltip"
+      style={
+        beside
+          ? {
+              // Kept on screen: a panel floated to the window's left edge
+              // has no room beside it, and the card overlaps it instead.
+              left: Math.max(beside.right, MAGNIFIER_WIDTH) - MAGNIFIER_WIDTH,
+              bottom: window.innerHeight - beside.bottom,
+            }
+          : undefined
+      }
+    >
       <div className="char-magnifier-well">
         <canvas ref={canvasRef} className="char-magnifier-cell" />
       </div>
       {name ? <div className="char-magnifier-name">{name}</div> : null}
       <div className="char-magnifier-code mono">{codePointLabel(char)}</div>
+      {/* Until the catalogue is in, nothing: it is not yet known. */}
+      {catalog ? <div className="char-magnifier-place">{place ?? "Uncategorized"}</div> : null}
+      {place ? (
+        <>
+          <div className="char-magnifier-rule" />
+          <div className="char-magnifier-help hint">{MAGNIFIER_HELP}</div>
+        </>
+      ) : null}
     </div>
   );
+  return beside ? createPortal(card, document.body) : card;
 }
