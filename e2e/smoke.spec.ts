@@ -114,7 +114,8 @@ test.describe("launching", () => {
       TOOLS.length,
     );
     await expect(window.locator(".attr-toggle")).toHaveCount(ATTRS.length);
-    await expect(window.locator(".view-toggle")).toHaveCount(4);
+    // Grid, Guides, Reference Image, Preview and the sidebar's switch.
+    await expect(window.locator(".view-toggle")).toHaveCount(5);
     await expect(window.locator(".hotkey")).toHaveCount(12);
   });
 });
