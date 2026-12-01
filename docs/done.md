@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Glyphs stay centred in their cells at every zoom.** Where the app
+  draws the shades, a cell's edges are snapped to the dot grid, about
+  eight dots to a cell, so at 1167% an edge moves by up to half a dot,
+  several pixels. The backgrounds, the grid and the cursor moved with
+  it; glyphs were set from the cell's exact edges and stood off to one
+  side, which is what made `▲` look offset. `glyphOrigin` sets a glyph,
+  and its underline and strike, from the snapped cell, moving it by as
+  much as the cell's middle moved, so it changes nothing where the
+  font draws the shades.
 - **The cursor outline sits on its cell, and the brush hides what it
   covers.** Menlo's `▲` (and `■`, `●`) is inked edge to edge of its
   advance, so at a fractional cell edge its antialiased corners spill a
