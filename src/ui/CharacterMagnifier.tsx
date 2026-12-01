@@ -41,7 +41,7 @@ const MAX_HEIGHT = 112;
 export const MAGNIFIER_WIDTH = 184;
 
 /** What a click on a magnified character does, said on the card. */
-export const MAGNIFIER_HELP = "Click the character to show it in its category";
+export const MAGNIFIER_HELP = "Click the character to jump to its category";
 
 /**
  * Draw one cell into the canvas, sizing the canvas to it.

@@ -12,7 +12,7 @@ pending, so nothing here needs reading before picking something up.
   a tooltip. Both now show the same card on hover, which also names the
   category the picker files the character under, with the block where
   the category has several, as the grid's labels do, and ends with a
-  line under an etched rule: _Click the character to show it in its
+  line under an etched rule: _Click the character to jump to its
   category_. The line names the character because the card takes no
   pointer, and in the panel it opens away from the glyph, so a bare
   _Click to…_ read as an offer the card itself made. The panel's card
