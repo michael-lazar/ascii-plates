@@ -25,7 +25,7 @@ describe("defaultPanelLayout", () => {
   it("gives each panel its own placement", () => {
     const panels = defaultPanelLayout();
     panels.colors.x = 40;
-    expect(panels.font.x).toBe(0);
+    expect(panels.document.x).toBe(0);
   });
 });
 
@@ -53,7 +53,7 @@ describe("restack", () => {
 
   it("leaves the order alone when asked to raise a docked panel", () => {
     const panels = floating("colors", "characters");
-    expect(order(restack(panels, "font"))).toEqual(["colors", "characters"]);
+    expect(order(restack(panels, "document"))).toEqual(["colors", "characters"]);
   });
 
   it("is a no-op on a panel already at the front", () => {

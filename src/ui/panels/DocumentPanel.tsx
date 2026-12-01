@@ -1,14 +1,18 @@
 /**
- * The font the document is drawn in.
+ * The document: the sheet's size, the font it is drawn in and the frame
+ * round the art.
  *
- * It belongs to the file rather than to a layer or a tool: the plate's
- * proportions are the font's, so it is saved with the plate and the
- * default is only what a new plate starts with. The sheet's size is the
- * file's too, but is set by a crop, by the size in the status bar and by
- * Canvas Size, so it has no fields here.
+ * Everything here belongs to the file rather than to a layer or a tool,
+ * in the three groups Settings' New Documents tab gives a plate not made
+ * yet. The font is the whole document's because the plate's proportions
+ * are the font's, so it is saved with the plate and the default is only
+ * what a new plate starts with. The frame is measured from the border
+ * line or drawn on it, in Default's colours, chosen in the Colors panel.
  */
 
 import { useState } from "react";
+import { BORDER_NONE_ID, BORDER_STYLES } from "@/core/border";
+import { MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
 import {
   DEFAULT_FONT,
   type FontSpec,
@@ -39,12 +43,12 @@ function sameFont(a: FontSpec, b: FontSpec): boolean {
   );
 }
 
-export function FontPanel(): React.ReactElement {
+export function DocumentPanel(): React.ReactElement {
   const { plate, defaultFont, monospaceFamily } = useEditor();
   const store = useStore();
   const { families, status, canList, blocked, refresh } = useSystemFonts();
   const note = fontListNote(status, canList, blocked);
-  const { font } = plate;
+  const { font, frame } = plate;
   // The plate's font heads the list whenever the list does not hold it:
   // before the list has arrived, and when this machine does not have it --
   // which is worth saying, since the plate is drawn in the system's face.
@@ -57,71 +61,101 @@ export function FontPanel(): React.ReactElement {
   const [pendingWidth, setPendingWidth] = useState<1 | 2 | null>(null);
 
   return (
-    <Panel id="font" title="Font">
-      <div className="row">
-        <select
-          className="grow"
-          aria-label="Font family"
-          value={font.family}
-          onChange={(event) => {
-            store.setFont({ family: event.target.value });
-          }}
-        >
-          {showOwn ? (
-            <option value={font.family}>
-              {missing ? `${font.family} (not installed)` : font.family}
-            </option>
-          ) : null}
-          <option value={systemFamily}>{familyLabel(systemFamily)} (system)</option>
-          {installed.map((family) => (
-            <option key={family} value={family}>
-              {family}
-            </option>
-          ))}
-          {note ? <option disabled>{note}</option> : null}
-        </select>
-        {/*
-         * Beside the list it refills. Left out where the browser cannot
-         * list fonts, since no press would change the list.
-         */}
-        {refresh ? (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Refresh installed fonts"
-            title="Reload the list of installed monospaced fonts"
-            onClick={refresh}
-          >
-            {REFRESH_ICON}
-          </button>
-        ) : null}
-      </div>
+    <Panel id="document" title="Document">
       {/*
-       * The Font Browser, on a row of its own under the list as Reset is
-       * under the box, so the list keeps the row for a long name.
-       * Words, since the three dots open a menu on the hotkey bar and
-       * a window here, and one mark should not do both.
-       */}
-      <div className="row">
-        <button
-          type="button"
-          className="grow"
-          title="Browse and preview fonts"
-          onClick={() => {
-            store.showFonts();
-          }}
-        >
-          Browse fonts…
-        </button>
-      </div>
-
-      {/*
-       * Two groups under the choice of family: the metrics, which size
-       * the cell, and how the characters that do not fit one cell
-       * plainly -- ambiguous width and block elements -- are laid in it.
+       * A row each, labelled and with its unit, as the Canvas Size dialog
+       * and Settings have them. Typing grows or shrinks the sheet from its
+       * top-left corner, as Canvas Size does.
        */}
       <fieldset>
-        <legend>Metrics</legend>
+        <legend>Canvas</legend>
+        <div className="row">
+          <span className="row-label">Width</span>
+          <NumberField
+            label="Canvas width"
+            min={MIN_DIMENSION}
+            max={maxWidthFor(plate.height)}
+            value={plate.width}
+            onCommit={(width) => {
+              store.resize(width, plate.height);
+            }}
+          />
+          <span className="muted">columns</span>
+        </div>
+        <div className="row">
+          <span className="row-label">Height</span>
+          <NumberField
+            label="Canvas height"
+            min={MIN_DIMENSION}
+            max={maxHeightFor(plate.width)}
+            value={plate.height}
+            onCommit={(height) => {
+              store.resize(plate.width, height);
+            }}
+          />
+          <span className="muted">rows</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Font</legend>
+        <div className="row">
+          <select
+            className="grow"
+            aria-label="Font family"
+            value={font.family}
+            onChange={(event) => {
+              store.setFont({ family: event.target.value });
+            }}
+          >
+            {showOwn ? (
+              <option value={font.family}>
+                {missing ? `${font.family} (not installed)` : font.family}
+              </option>
+            ) : null}
+            <option value={systemFamily}>{familyLabel(systemFamily)} (system)</option>
+            {installed.map((family) => (
+              <option key={family} value={family}>
+                {family}
+              </option>
+            ))}
+            {note ? <option disabled>{note}</option> : null}
+          </select>
+          {/*
+           * Beside the list it refills. Left out where the browser cannot
+           * list fonts, since no press would change the list.
+           */}
+          {refresh ? (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Refresh installed fonts"
+              title="Reload the list of installed monospaced fonts"
+              onClick={refresh}
+            >
+              {REFRESH_ICON}
+            </button>
+          ) : null}
+        </div>
+        {/*
+         * The Font Browser, on a row of its own under the list as Reset is
+         * under the box, so the list keeps the row for a long name.
+         * Words, since the three dots open a menu on the hotkey bar and
+         * a window here, and one mark should not do both.
+         */}
+        <div className="row">
+          <button
+            type="button"
+            className="grow"
+            title="Browse and preview fonts"
+            onClick={() => {
+              store.showFonts();
+            }}
+          >
+            Browse fonts…
+          </button>
+        </div>
+
         <div className="row">
           <span className="row-label row-label-wide">Font size</span>
           <NumberField
@@ -164,10 +198,7 @@ export function FontPanel(): React.ReactElement {
             }}
           />
         </div>
-      </fieldset>
 
-      <fieldset>
-        <legend>Characters</legend>
         <div className="row">
           <label className="row-label row-label-wide" htmlFor="font-ambiguous-width">
             Ambiguous width
@@ -206,25 +237,160 @@ export function FontPanel(): React.ReactElement {
             <option value="font">Use font glyphs</option>
           </select>
         </div>
+
+        {/*
+         * Disabled when there is nothing to go back to, so that whether
+         * the plate is in the default font can be read off the button.
+         */}
+        <div className="row">
+          <button
+            type="button"
+            className="grow"
+            title="Reset to the default font"
+            disabled={sameFont(font, defaultFont)}
+            onClick={() => {
+              store.resetFont();
+            }}
+          >
+            Reset
+          </button>
+        </div>
       </fieldset>
 
-      {/*
-       * Disabled when there is nothing to go back to, so that whether
-       * the plate is in the default font can be read off the button.
-       */}
-      <div className="row">
-        <button
-          type="button"
-          className="grow"
-          title="Reset to the default font"
-          disabled={sameFont(font, defaultFont)}
-          onClick={() => {
-            store.resetFont();
-          }}
-        >
-          Reset
-        </button>
-      </div>
+      <fieldset>
+        <legend>Frame</legend>
+        {/*
+         * The switch for the whole frame, first, worded as its menu item.
+         * Off, the settings under it grey out and keep their values for
+         * when it comes back.
+         */}
+        <div className="row">
+          <label title="Give the canvas a border and a margin">
+            <input
+              type="checkbox"
+              checked={frame.enabled}
+              onChange={(event) => {
+                store.setFrameEnabled(event.target.checked);
+              }}
+            />
+            Use frame
+          </label>
+        </div>
+
+        <fieldset className="frame-settings" disabled={!frame.enabled}>
+          {/*
+           * None is in the list rather than a checkbox beside it: a frame
+           * that wants a margin and a caption and no rule says so here.
+           */}
+          <div className="row">
+            <span className="row-label">Border</span>
+            <select
+              className="grow"
+              aria-label="Border style"
+              value={frame.border}
+              onChange={(event) => {
+                store.setBorderStyle(event.target.value);
+              }}
+            >
+              <option value={BORDER_NONE_ID}>None</option>
+              {BORDER_STYLES.map((style) => (
+                <option key={style.id} value={style.id}>
+                  {style.name} {style.topLeft}
+                  {style.top}
+                  {style.topRight}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/*
+           * The border is centered, so one margin per axis says everything.
+           * A row each, with the unit spelled out, as the canvas size has
+           * them; one label over the two holds them together.
+           * On one line, the unit after the first box read as the second
+           * box's label.
+           */}
+          <div className="row">
+            <span className="row-label">Margin</span>
+            <NumberField
+              min={0}
+              max={MAX_WIDTH}
+              value={frame.inset.x}
+              label="Margin columns"
+              title="Set the left and right margin, in columns"
+              onCommit={(x) => {
+                store.setMargin("x", x);
+              }}
+            />
+            <span className="muted">columns</span>
+          </div>
+          <div className="row">
+            <span className="row-label" />
+            <NumberField
+              min={0}
+              max={MAX_HEIGHT}
+              value={frame.inset.y}
+              label="Margin rows"
+              title="Set the top and bottom margin, in rows"
+              onCommit={(y) => {
+                store.setMargin("y", y);
+              }}
+            />
+            <span className="muted">rows</span>
+          </div>
+
+          {/*
+           * Text only. The lettering is centred on the border, in the
+           * default ink; the alignment buttons and the colour pickers that
+           * used to sit under each block were choices the reference
+           * material never makes.
+           */}
+          <div className="row row-top">
+            <span className="row-label">Title</span>
+            <textarea
+              className="grow"
+              rows={2}
+              value={plate.title.text}
+              aria-label="Title text"
+              onChange={(event) => {
+                store.setTextBlock("title", event.target.value);
+              }}
+            />
+          </div>
+          <div className="row row-top">
+            <span className="row-label">Caption</span>
+            <textarea
+              className="grow"
+              rows={2}
+              value={plate.caption.text}
+              aria-label="Caption text"
+              onChange={(event) => {
+                store.setTextBlock("caption", event.target.value);
+              }}
+            />
+          </div>
+
+          {/*
+           * Last, beside the margin it acts on, and where it cannot be
+           * taken for the switch that turns the whole group on. It hides
+           * rather than erases, so it can be turned off again to see what
+           * was drawn out there.
+           */}
+          <div className="row">
+            <span className="row-label" />
+            <label title="Hide art on the border and in the margin">
+              <input
+                type="checkbox"
+                checked={frame.masked}
+                onChange={(event) => {
+                  store.setFrameMasked(event.target.checked);
+                }}
+              />
+              Mask the frame
+            </label>
+          </div>
+        </fieldset>
+      </fieldset>
 
       {pendingWidth === null ? null : (
         <AmbiguousWidthDialog

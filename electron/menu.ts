@@ -335,7 +335,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
 
   /*
    * Named for the panel it pairs with: what is in here is what is in
-   * there and in the Frame panel, the whole sheet. Apply Crop is not: it was the crop tool's
+   * there and in the Document panel, the whole sheet. Apply Crop is not: it was the crop tool's
    * Enter, which is also its Apply button, and a tool's gesture is not a
    * command on the document.
    */

@@ -1,7 +1,8 @@
 /**
  * Canvas Size, from the Document menu and the size in the status bar.
  *
- * The plate's width and height, in a sheet of their own. The
+ * The same two numbers the Document panel shows, in a sheet of their own,
+ * so the size can be changed without the panel being open or in view. The
  * fields hold a draft until Resize is pressed, which is the one way a
  * dialog should behave: nothing happens to the plate until you say so.
  */

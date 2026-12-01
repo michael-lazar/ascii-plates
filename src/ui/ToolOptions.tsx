@@ -684,7 +684,7 @@ export function ToolOptions(): React.ReactElement {
   /*
    * The crop area's size, to set it to an exact one or to read what Apply
    * will leave. Typing grows or shrinks it from its top-left corner, the
-   * way the Canvas Size dialog does; the handles are for anything
+   * way the Document panel's size fields do; the handles are for anything
    * else, and the fields follow them while they are dragged.
    */
   if (tool === "crop" && crop) {

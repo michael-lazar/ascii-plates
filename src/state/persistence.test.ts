@@ -20,7 +20,7 @@ describe("what a launch starts over", () => {
   it("does not keep the session's panels, windows, switches or paste mode", () => {
     const storage = fakeStorage();
     const store = new EditorStore({ storage });
-    store.movePanel("font", 100, 100);
+    store.movePanel("document", 100, 100);
     store.toggleLookup();
     store.togglePreview();
     store.toggleSplines();

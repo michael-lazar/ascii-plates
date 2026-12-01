@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Font and Frame panels are one Document panel again, with the
+  size fields back.** Both hold settings that belong to the file, and two
+  panels for them was a slot more in the sidebar than the settings
+  warranted. The panel has the three group boxes Settings' New Documents
+  tab has: Canvas (width and height, growing or shrinking from the
+  top-left as Canvas Size does), Font and Frame. Font's settings are one
+  group again, as in Settings, rather than Metrics and Characters, since
+  a group box inside a group box was one frame too many in a sidebar
+  panel.
 - **Emoji fitted to the hotkeys' cells.** At the keys' 15px, an Apple
   emoji is drawn about 21px square, past the 18 by 17 inside a key's
   cell. A key's character is now seated as the status bar's is
