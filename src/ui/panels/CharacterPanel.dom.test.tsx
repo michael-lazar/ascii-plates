@@ -442,7 +442,7 @@ describe("CharacterPanel", () => {
     describe("clicking the character", () => {
       const glyph = () => screen.getByRole("button", { name: "Show in its category" });
 
-      it("shows it in its category, out of a search, ringed for a moment", async () => {
+      it("shows it in its category, out of a search", async () => {
         const { store, user } = renderUI(<CharacterPanel />);
         await whenLoaded();
         await user.type(screen.getByLabelText("Search characters"), "heart");
@@ -458,15 +458,6 @@ describe("CharacterPanel", () => {
         expect(screen.getByLabelText("Search characters")).toHaveValue("");
         const cell = document.querySelector('.char-cell[aria-pressed="true"]') as HTMLElement;
         expect(cell).toHaveTextContent("─");
-        await waitFor(() => {
-          expect(cell).toHaveClass("char-found");
-        });
-        await waitFor(
-          () => {
-            expect(cell).not.toHaveClass("char-found");
-          },
-          { timeout: 2000 },
-        );
       });
 
       it("finds an emoji in a skin tone under its untoned self", async () => {

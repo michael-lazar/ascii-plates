@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { characterPlace, codePointLabel } from "@/core/characters";
+import { codePointLabel } from "@/core/characters";
 import {
   COLOR_INHERIT,
   type ColorRef,
@@ -25,7 +25,7 @@ import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { useBlinkAllowed, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { menuArrows } from "@/ui/roving";
 import { describeAttrs, textAttrVars } from "@/ui/textAttrs";
-import { useCharacterCatalog, useCharacterNames } from "@/ui/useCharacterNames";
+import { useCharacterNames } from "@/ui/useCharacterNames";
 import { seatStyle, useGlyphSeat } from "@/ui/useGlyphSeat";
 import { accelLabel } from "@/ui/webKeys";
 
@@ -127,8 +127,6 @@ export function StatusBar({
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
   const [magnified, setMagnified] = useState(false);
-  const catalog = useCharacterCatalog();
-  const filed = catalog !== null && characterPlace(catalog, brush.char) !== null;
 
   return (
     <section className="statusbar" aria-label="Status bar">
@@ -205,26 +203,19 @@ export function StatusBar({
        * Hovered, it shows the character magnified, named and numbered, at
        * once and in place of a tooltip: the glyph here is too small to
        * read, and a tooltip's delay was a wait every time to read it.
-       *
-       * A button, as the panel's glyph is, that shows the character in
-       * its category. One the picker does not have goes nowhere.
        */}
-      <button
-        type="button"
-        className="status-cell status-button status-char-cell center mono"
-        // The character, named for anyone who cannot see it.
+      <div
+        className="status-cell status-char-cell center mono"
+        // A picture of the character, named for anyone who cannot see it.
+        role="img"
         aria-label={
           brush.char === ""
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        aria-disabled={!filed}
         style={{ minWidth: "calc(2ch + 4px)", ...textAttrVars(brush.attrs) }}
         onPointerEnter={() => setMagnified(true)}
         onPointerLeave={() => setMagnified(false)}
-        onClick={() => {
-          if (filed) store.revealInPicker(brush.char);
-        }}
       >
         {magnified && brush.char !== "" ? (
           <CharacterMagnifier char={brush.char} attrs={brush.attrs} font={plate.font} />
@@ -257,7 +248,7 @@ export function StatusBar({
             )}
           </span>
         )}
-      </button>
+      </div>
       {/*
        * The brush's attributes, in words. Last of the brush, and next to the
        * layer and the message, since it changes width as attributes are

@@ -9,12 +9,13 @@
  * reaches. Always black on white, because the point is the shape, which
  * the brush's own colours can all but hide.
  *
- * Under the name, where the picker files it, and a line saying a click on
- * the character shows it there. The line names the character rather than
- * saying "click" alone: the card takes no pointer, and in the Characters
- * panel it opens away from the glyph, so "click" by itself reads as an
- * offer the card makes. A character the picker does not have is
- * Uncategorized, with no line, since a click has nowhere to take it.
+ * Under the name, where the picker files it. A character the picker does
+ * not have is Uncategorized. Over the Characters panel's glyph, which a
+ * click shows in its category, a line says so. It names the character
+ * rather than saying "click" alone: the card takes no pointer and opens
+ * away from the glyph, so "click" by itself reads as an offer the card
+ * makes. There is no line for an uncategorized character, since a click
+ * has nowhere to take it.
  */
 
 import { useLayoutEffect, useRef } from "react";
@@ -84,6 +85,7 @@ export function CharacterMagnifier({
   attrs,
   font,
   beside,
+  help = false,
 }: {
   char: string;
   attrs: CellAttrs;
@@ -95,6 +97,8 @@ export function CharacterMagnifier({
    * sidebar is, would clip it.
    */
   beside?: { right: number; bottom: number };
+  /** Say that a click on the character shows it in its category. */
+  help?: boolean;
 }): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const catalog = useCharacterCatalog();
@@ -137,7 +141,7 @@ export function CharacterMagnifier({
       <div className="char-magnifier-code mono">{codePointLabel(char)}</div>
       {/* Until the catalogue is in, nothing: it is not yet known. */}
       {catalog ? <div className="char-magnifier-place">{place ?? "Uncategorized"}</div> : null}
-      {place ? (
+      {help && place ? (
         <>
           <div className="char-magnifier-rule" />
           <div className="char-magnifier-help hint">{MAGNIFIER_HELP}</div>

@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The status bar's character no longer jumps, and a jump no longer
+  rings the cell.** Clicking the status bar's character to show it in
+  the Characters panel was too far from the panel it acted on, and
+  awkward when the panel was folded or the sidebar collapsed, so it is a
+  picture again and its magnifier has no help line; the panel's glyph,
+  which sits under the grid it scrolls, keeps the click and the line.
+  The heavier ring a revealed cell wore for a second stood out more than
+  it helped and is gone: the cell is already marked as the chosen one.
+  Opening a folded panel and a collapsed sidebar for a jump stays, since
+  Character Lookup asks for one from outside the panel.
 - **The character's magnifier says where it is filed, and both glyphs
   jump there.** The status bar's magnifier was the only way to read the
   current character at a size, and the Characters panel's glyph had only

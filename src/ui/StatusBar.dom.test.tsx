@@ -233,7 +233,7 @@ describe("StatusBar", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("says where the character is filed, and what a click does", async () => {
+  it("says where the character is filed", async () => {
     const { store, user } = renderUI(<StatusBar />);
     store.setBrushChar("\u{1F8B0}");
 
@@ -242,24 +242,11 @@ describe("StatusBar", () => {
     expect(
       await within(magnifier).findByText("Arrows › Supplemental Arrows-C"),
     ).toBeInTheDocument();
-    expect(magnifier).toHaveTextContent(MAGNIFIER_HELP);
+    // Nothing to click here: the panel's glyph is the one that jumps.
+    expect(magnifier).not.toHaveTextContent(MAGNIFIER_HELP);
   });
 
-  it("shows the character in the picker when clicked, opening the sidebar", async () => {
-    const { store, user } = renderUI(<StatusBar />);
-    store.setBrushChar("─");
-    store.setSidebarCollapsed(true);
-    const cell = await screen.findByLabelText(/^Current character: Box Drawings/);
-    await vi.waitFor(() => {
-      expect(cell).toHaveAttribute("aria-disabled", "false");
-    });
-
-    await user.click(cell);
-    expect(store.getState().pickerRequest.char).toBe("─");
-    expect(store.getState().sidebarCollapsed).toBe(false);
-  });
-
-  it("calls a character the picker lacks Uncategorized, and goes nowhere with it", async () => {
+  it("calls a character the picker lacks Uncategorized", async () => {
     const { store, user } = renderUI(<StatusBar />);
     store.setBrushChar("\u{E000}");
     const cell = screen.getByLabelText(/^Current character/);
@@ -267,11 +254,6 @@ describe("StatusBar", () => {
     await user.hover(cell);
     const magnifier = screen.getByRole("tooltip");
     expect(await within(magnifier).findByText("Uncategorized")).toBeInTheDocument();
-    expect(magnifier).not.toHaveTextContent(MAGNIFIER_HELP);
-
-    const before = store.getState().pickerRequest.id;
-    await user.click(cell);
-    expect(store.getState().pickerRequest.id).toBe(before);
   });
 
   it("magnifies nothing when there is no character", async () => {

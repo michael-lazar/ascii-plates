@@ -1978,15 +1978,9 @@ legend {
  * always has room for a two-column field, so it does not shift as the
  * character's width does. Positioned, for the magnifier over it.
  */
-.status-cell.status-char-cell,
-.status-cell.status-char-cell:active:not(:disabled) {
+.status-cell.status-char-cell {
   position: relative;
   padding: 0 2px;
-}
-
-/* A character the picker does not have: the click goes nowhere, so no press. */
-.status-cell.status-char-cell[aria-disabled="true"]:active {
-  background: none;
 }
 
 /*
@@ -2869,12 +2863,6 @@ input.color-number {
 
 .char-cell[aria-pressed="true"]::after {
   outline-style: solid;
-}
-
-/* Just shown by Show in its category: the ring heavier, for a moment. */
-.char-cell.char-found::after {
-  outline: 2px solid var(--highlight-text);
-  outline-offset: -2px;
 }
 
 /* --- hotkey bar -------------------------------------------------------- */

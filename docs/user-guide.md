@@ -258,10 +258,11 @@ take a skin tone are listed once, in the tone chosen beside the grid. The line u
 the selected character and the font that actually drew it. Click the
 character at the start of that line to show it in its category: the
 picker clears any search, opens the category and scrolls to the character
-under its block's label, ringing it for a moment, so its neighbours are in
+under its block's label, so its neighbours are in
 reach however it was picked -- from a search, Recent, Used, a hotkey or the
 Dropper. Hover it to see it magnified, as the status bar's character is,
-out to the left of the sidebar so the grid stays in view. **Used** lists
+out to the left of the sidebar so the grid stays in view, with a line
+saying what a click does. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor. From the
@@ -327,10 +328,8 @@ Hover a chip for the color's name and the hex it comes out as. Hover the
 character to see it magnified, black on white in its cell as the canvas
 draws it, with its Unicode name, its code point and the category the
 character picker files it under, with the block where the category has
-several, such as _Arrows › Supplemental Arrows-C_. Click it to show it in
-its category in the Characters panel, which opens the sidebar first if it
-is collapsed. A character the picker does not list is _Uncategorized_, and
-clicking it does nothing.
+several, such as _Arrows › Supplemental Arrows-C_. A character the picker
+does not list is _Uncategorized_.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so

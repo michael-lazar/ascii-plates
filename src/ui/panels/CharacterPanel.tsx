@@ -59,8 +59,6 @@ const GRID_HEIGHT = 196;
 /** The gap between the sidebar, or a floating panel, and the magnifier out beside it. */
 const BESIDE_GAP = 8;
 
-/** How long a cell shown by Show in its category stays ringed. */
-const FOUND_MS = 1000;
 const ROW_HEIGHT = 19;
 
 /** The heights of the lines between rows: a category heading, a block label, an empty notice. */
@@ -554,14 +552,6 @@ export function CharacterPanel(): React.ReactElement {
     setReveal({ char, categoryId: entry.categoryId });
   }, [catalog, pickerRequest, tone, store]);
 
-  // The revealed cell is ringed heavier for a moment, so the eye lands on it.
-  const [found, setFound] = useState<string | null>(null);
-  useEffect(() => {
-    if (found === null) return;
-    const timer = setTimeout(() => setFound(null), FOUND_MS);
-    return () => clearTimeout(timer);
-  }, [found]);
-
   useEffect(() => {
     if (!reveal || searching) return;
     // The panel folded, or tucked in the collapsed sidebar, when asked:
@@ -579,7 +569,6 @@ export function CharacterPanel(): React.ReactElement {
     if (!at) return;
     setReveal(null);
     scrollTo(Math.max(0, at.top - (GRID_HEIGHT - at.height) / 2));
-    setFound(reveal.char);
   }, [reveal, searching, categoryId, lines, scrollTo, frame.ref, frame.width]);
 
   const clear = () => {
@@ -862,7 +851,6 @@ export function CharacterPanel(): React.ReactElement {
                           className={[
                             "char-cell",
                             drawsBlocks && isBlockOrShade(entry.char) ? "char-block" : "",
-                            found === entry.char ? "char-found" : "",
                           ]
                             .filter(Boolean)
                             .join(" ")}
@@ -975,6 +963,7 @@ export function CharacterPanel(): React.ReactElement {
             attrs={brush.attrs}
             font={plate.font}
             beside={beside}
+            help
           />
         ) : null}
         <span className="char-selection-text">
