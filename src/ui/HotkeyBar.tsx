@@ -5,6 +5,7 @@ import { graphemeWidth } from "@/core/unicode";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { useEditor, useStore } from "@/ui/hooks";
+import { MORE_ICON } from "@/ui/icons";
 import { useCharacterNames } from "@/ui/useCharacterNames";
 import { seatStyle, useGlyphSeat } from "@/ui/useGlyphSeat";
 
@@ -61,10 +62,11 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
 /**
  * The function-key row.
  *
- * The set leads the bar, as the Colors panel's Theme row leads with its
- * list: a caption, the list of sets, and Edit…, which opens the Hotkey
- * Editor. The keys follow past a rule, in banks of four as on a keyboard
- * so one can be found by eye, with any room left over at the bar's end.
+ * The set leads the bar: the list of sets, with no caption, since the
+ * F-keys under the keys say what the bar is, and a square button of three
+ * dots that opens the Hotkey Editor. The keys follow past a rule, in banks
+ * of four as on a keyboard so one can be found by eye, and the whole row
+ * is centred in the bar.
  *
  * Clicking a key picks its character, as a click in the Characters panel
  * does: the brush takes it and the Brush tool comes up unless the tool in
@@ -90,7 +92,6 @@ export function HotkeyBar(): React.ReactElement {
   return (
     <section className="hotkeybar" aria-label="Hotkeys">
       <div className="hotkey-set">
-        <span className="tool-options-label">Hotkeys</span>
         <select
           className="hotkey-set-select"
           aria-label="Hotkey set"
@@ -118,12 +119,14 @@ export function HotkeyBar(): React.ReactElement {
         </select>
         <button
           type="button"
-          title="Browse, edit and delete hotkey sets"
+          className="hotkey-set-edit"
+          aria-label="Hotkey Editor…"
+          title="Hotkey Editor: browse, edit and delete hotkey sets"
           onClick={() => {
             store.showHotkeys();
           }}
         >
-          Edit…
+          {MORE_ICON}
         </button>
       </div>
 

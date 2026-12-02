@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey bar is centred, with no caption and a dots button.** The
+  _Hotkeys_ caption went, since the F1 to F12 under the keys say what the
+  bar is and the list keeps its spoken name, and _Edit…_ is a square button
+  of three dots (`MORE_ICON`, brought back) named _Hotkey Editor…_ for a
+  screen reader. The set and the keys are centred together in the bar
+  once the keys reach their widest; centring the keys alone after the set
+  had read as off-centre. Chosen from seven versions in _Hotkey Bar Set
+  Picker_ (https://claude.ai/artifact/BxHKWzAwmGudyDS6GT1thU). The dots
+  open a window here while the Theme and Font rows say _Edit…_ and
+  _Browse…_, which the earlier rule (dots for a menu only) had avoided.
+
 - **The browser keeps the open document, and can rename it.** Firefox
   and Safari had Download alone: no way to keep work between visits, and
   no name but Untitled (https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS,

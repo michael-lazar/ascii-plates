@@ -2873,6 +2873,7 @@ input.color-number {
 .hotkeybar {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   padding: 2px;
   border-top: 1px solid var(--chrome-shadow);
@@ -2880,9 +2881,9 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them, as the Colors panel's Theme
- * row: a caption, the list and Edit…, which opens the Hotkey Editor. The
- * caption is the options bar's. The rule after it is too.
+ * The set the keys come from, before them: the list and a square button
+ * of three dots, which opens the Hotkey Editor. The rule after it is the
+ * options bar's.
  */
 .hotkey-set {
   display: flex;
@@ -2898,12 +2899,25 @@ input.color-number {
   max-width: 180px;
 }
 
+/* Square at control height, so it reads as the list's companion. */
+.hotkey-set-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
+}
+
+.hotkey-set-edit:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+}
+
 /*
  * The keys in banks of four, as on a keyboard. A bank widens with the
- * window, up to a point; past that the room is left over at the bar's
- * end, rather than spreading the keys too wide to find one by eye.
- * Centring them in that room was tried and read as off-centre, since the
- * set before them puts the middle of the room past the window's.
+ * window, up to a point; past that the room is shared either side of
+ * the set and the keys together, rather than spreading the keys too wide
+ * to find one by eye. Centring the keys alone in the room after the set
+ * read as off-centre, since the set put its middle past the window's.
  */
 .hotkey-banks {
   --bank-max: calc(4 * 72px + 3 * 2px);
