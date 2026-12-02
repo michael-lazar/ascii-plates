@@ -730,18 +730,6 @@ body {
   margin: 2px 1px 2px 0;
 }
 
-/* Icon only, so no room for a word beside it. */
-.sidebar-switch {
-  width: 22px;
-  padding: 0;
-}
-
-.sidebar-switch[aria-pressed="true"],
-.sidebar-switch:active:not(:disabled),
-.sidebar-switch[data-key-pressed]:not(:disabled) {
-  padding: 1px 0 0 1px;
-}
-
 /* A command: a button at the height every other control in the chrome is. */
 .tool-options-button {
   height: var(--control-height);
@@ -793,6 +781,18 @@ body {
 
 .tool-options-toggle svg {
   display: block;
+}
+
+/* The sidebar's switch: icon only, a slot wide, so no room for a word beside it. */
+.sidebar-switch {
+  width: 22px;
+  padding: 0;
+}
+
+.sidebar-switch[aria-pressed="true"],
+.sidebar-switch:active:not(:disabled),
+.sidebar-switch[data-key-pressed]:not(:disabled) {
+  padding: 1px 0 0 1px;
 }
 
 /*
