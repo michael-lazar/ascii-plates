@@ -27,7 +27,6 @@ import {
   type Cell,
   type CellAttrs,
   cellWidth,
-  cloneGrid,
   createGrid,
   type Grid,
   getCell,
@@ -1408,15 +1407,17 @@ export class EditorStore {
 
   // -------------------------------------------------------------- clipboard
 
-  /** Lift the selection, or the whole active layer when nothing is selected. */
+  /** Lift the selection. With nothing selected the clipboard is left alone. */
   copy(): Grid | null {
     // Of the plate as it will be, not as it is with a hole in it where a
     // block was lifted from.
     this.commitFloating();
     const { plate, selection } = this.state;
-    const grid = selection
-      ? copySelection(plate, plate.activeLayerId, selection)
-      : cloneGrid(activeLayer(plate).grid);
+    if (!selection) {
+      this.setMessage("Nothing selected");
+      return null;
+    }
+    const grid = copySelection(plate, plate.activeLayerId, selection);
     this.set({ clipboard: grid, message: "Copied" });
     return grid;
   }
@@ -1424,7 +1425,8 @@ export class EditorStore {
   cut(): Grid | null {
     if (!this.canWriteLayer()) return null;
     const grid = this.copy();
-    if (grid) this.deleteSelection();
+    if (!grid) return null;
+    this.deleteSelection();
     this.setMessage("Cut");
     return grid;
   }

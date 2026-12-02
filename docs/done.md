@@ -3954,3 +3954,8 @@ pending, so nothing here needs reading before picking something up.
   drawn — it is a slice of a much larger circle. `shapePoints` takes a clip
   and builds its stencil a row at a time, so a shape far bigger than the
   plate costs no more than the plate does.
+
+- **Copy and Cut with nothing selected do nothing.** They used to take the
+  whole active layer, which put a plate's worth of text on the system
+  clipboard from a stray Cmd+C. The clipboard is left as it was and the
+  status bar says _Nothing selected_.

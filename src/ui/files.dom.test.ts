@@ -945,17 +945,29 @@ describe("copyToSystem", () => {
     expect(store.getState().message).toContain("internal clipboard only");
   });
 
-  it("copies the whole layer when there is no selection", async () => {
-    const clipboard = stubClipboard();
+  it("copies nothing when there is no selection", async () => {
+    const clipboard = stubClipboard("before");
     store.clearSelection();
     store.setClipboard(null);
 
     await copyToSystem(store, false);
 
-    const copied = store.getState().clipboard;
-    expect(copied?.width).toBe(store.getState().plate.width);
-    expect(copied?.height).toBe(store.getState().plate.height);
-    expect(clipboard.text).toContain("AB");
+    expect(store.getState().clipboard).toBeNull();
+    expect(clipboard.text).toBe("before");
+    expect(store.getState().message).toBe("Nothing selected");
+  });
+
+  it("cuts nothing when there is no selection", async () => {
+    const clipboard = stubClipboard("before");
+    store.clearSelection();
+    store.setClipboard(null);
+    const before = store.getState().plate;
+
+    await copyToSystem(store, true);
+
+    expect(store.getState().clipboard).toBeNull();
+    expect(clipboard.text).toBe("before");
+    expect(store.getState().plate).toBe(before);
   });
 });
 
