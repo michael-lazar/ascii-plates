@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A narrow window collapses the sidebar.** On an iPad mini held
+  upright (744 wide) the page was cut 36 pixels short, F12 and the right
+  of every panel with it, and the open sidebar left the canvas about 400
+  wide. Below 900 pixels the sidebar now starts collapsed, as its strip of
+  names; the store decides that as it starts, so the first fit is made
+  for the wider canvas. `useNarrowWindow` collapses it when the window
+  narrows past 900 and, if that was what collapsed it, opens it again as
+  the window widens, without ever writing _Collapse the sidebar_.
+  Collapsing or expanding the sidebar, by hand or by width, and turning
+  the device fit the canvas again, since the space it was fitted to has
+  gone. `.app`'s minimum width goes from 780 to 744; every tool's options
+  end by 613 pixels and the hotkeys fit, so nothing else changed. The
+  desktop window still stops at 780. Mocked up first, on the touch review
+  page (https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b).
+
 - **A second finger always takes the stroke back.** It took back only a
   stroke under 250 ms old and finished an older one, so as not to lose a
   stroke drawn a while. Now it takes back the stroke under way however

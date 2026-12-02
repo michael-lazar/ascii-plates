@@ -299,7 +299,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-width: 780px;
+  min-width: 744px;
   min-height: 620px;
   background: var(--chrome);
 }
@@ -310,11 +310,13 @@ body {
 }
 
 /*
- * No smaller than the desktop window can be made, 780 by 620 (see
- * electron/main.ts). Narrower, the hotkeys run into the Hotkey Set box at
- * about 710, the longest tool's options line is cut at about 720, and the
- * largest dialogs, 720 wide with their margin, get cramped; shorter, the
- * tool column loses its bottom row. A browser tab can be smaller, so there
+ * 744 by 620: as wide as an iPad mini held upright. The desktop window
+ * stops at 780 (see electron/main.ts). Narrower than 744, the hotkeys run
+ * into the Hotkey Set box at about 710, the longest tool's options line
+ * is cut at about 720, and the largest dialogs, 720 wide with their
+ * margin, get cramped; shorter, the tool column loses its bottom row. At
+ * that width the sidebar is collapsed (see NARROW_WIDTH), or the canvas
+ * would be left about 400 wide. A browser tab can be smaller, so there
  * the window scrolls instead of the layout giving way.
  */
 #root {

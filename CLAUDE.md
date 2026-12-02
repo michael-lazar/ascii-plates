@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Touch and tablets (see https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b). Done but for trying on a device (the list is in docs/web-issues.md). To do: 192 and 512 pixel AA marks for Chrome on Android's install prompt (the sources stop at 180). Waiting on the mockups on that page: L2 portrait on a small iPad, M1 on-screen Shift, Alt and Cmd. Later: L1 bigger targets. Also asked: every double-click listed, to decide which to keep.
+- Touch and tablets (see https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b). Done but for trying on a device (the list is in docs/web-issues.md). To do: 192 and 512 pixel AA marks for Chrome on Android's install prompt (the sources stop at 180). Next: M1 on-screen Shift, Alt and Cmd, at the foot of the tool column (B on that page). Later: L1 bigger targets.
 - When opening a large file, it shows a blank canvas until the file is loaded. Measured: the first draw of a plate with many distinct characters holds the thread (1.4 s for the unicode test plate) while the empty document stays on screen. Waiting on a choice of fix and four questions (see https://claude.ai/artifact/CzRcPYUWGW4YshPsiSyPae).
 - Notes on unicode test plate
   - Some characters don't join, maybe we should draw them like we do with block characters?

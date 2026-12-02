@@ -11,6 +11,22 @@
 import { PANEL_IDS, type PanelId, type PanelLayout, type PanelPlacement } from "@/state/types";
 
 /**
+ * Below this width the sidebar starts collapsed.
+ *
+ * An iPad in portrait is 744 to 834 wide, and with the sidebar open it
+ * took two fifths of that, leaving the canvas about 400 pixels. Collapsed,
+ * the panels are a strip of names whose panels float over the canvas when
+ * pressed, and every tool's options and all twelve hotkeys still fit.
+ * `useNarrowWindow` keeps it so as the window changes.
+ */
+export const NARROW_WIDTH = 900;
+
+/** Whether the window is narrower than the sidebar is left open for. */
+export function isNarrowWindow(): boolean {
+  return typeof window !== "undefined" && window.innerWidth < NARROW_WIDTH;
+}
+
+/**
  * Where a panel sits before it has been anywhere.
  *
  * The corner, which is never where one is actually dropped: the first

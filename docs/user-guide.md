@@ -664,7 +664,11 @@ it again, or dock the panel by its button or by dropping it on the
 sidebar, and it docks. Panels already floating are left where they are,
 their slots sunken. The arrow keys move between slots. Every launch, and
 every new window, starts with the sidebar expanded, unless _Collapse the
-sidebar_ is turned on under Startup on the General tab of Settings.
+sidebar_ is turned on under Startup on the General tab of Settings, or
+the window is narrower than 900 pixels, as an iPad held upright is. The
+window narrowing past 900 collapses it too, and widening again puts it
+back as it was. Collapsing or expanding the sidebar, and turning a
+tablet round, fits the canvas to the window again.
 
 **Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >
@@ -858,8 +862,9 @@ zoom keys zoom the page; the canvas zooms with the wheel or a pinch.
 Edit ▸ Emoji & Symbols is not in the menu, since it is macOS that puts
 it there, though the system's own shortcut for the palette may still work.
 
-**The window.** Below 780 by 620 the page scrolls, where the desktop
-window stops getting smaller.
+**The window.** Below 744 by 620 the page scrolls, where the desktop
+window stops getting smaller at 780 wide. Narrower than 900, the sidebar
+is collapsed (see the sidebar, above).
 
 **Desktop only.** Automation, the `plates` command that lets Claude Code
 work on the open document; _Reopen documents from last session_; and

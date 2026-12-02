@@ -154,7 +154,7 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import type { CursorStyle } from "@/render/renderer";
-import { restack } from "@/state/panels";
+import { isNarrowWindow, restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewWidth } from "@/state/previewWindow";
 import {
@@ -260,7 +260,9 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     monospaceFamily: monospace,
     prefs,
     docking: null,
-    sidebarCollapsed: prefs.collapseSidebar,
+    // A narrow window starts with the panels as a strip of names, whatever
+    // Settings says, so the canvas has the width (see NARROW_WIDTH).
+    sidebarCollapsed: prefs.collapseSidebar || isNarrowWindow(),
     highlight: null,
     message: "",
   };
