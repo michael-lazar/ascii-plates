@@ -88,9 +88,11 @@ _Animate blinking_ on the General tab of Settings stops both on screen,
 and so does the system's reduce-motion setting; blinking cells then hold
 lit.
 
-Holding Shift while dragging a line snaps it to every 15 degrees, measured
-on screen, so the steps look even and 45 degrees is a true diagonal: two
-columns for each row, since a cell is about twice as tall as it is wide.
+Holding Shift while dragging a line snaps it straight down, straight
+across, or to a stair of whole cells: one cell along each row, two, three
+and so on up to eight, every step the same length. It takes whichever
+looks closest on screen. Since a cell is about twice as tall as it is
+wide, two cells a row is the 45-degree diagonal.
 
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the

@@ -24,6 +24,8 @@ export interface MenuActions {
   showCanvasSize: () => void;
   /** Rename Layer…, which asks for the active layer's new name. */
   renameLayer: () => void;
+  /** Rename…, which asks for the document's new name. Browser only. */
+  renameDocument: () => void;
   showSettings: () => void;
   showAbout: () => void;
 }

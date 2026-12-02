@@ -25,7 +25,7 @@ import {
   fullFrame,
 } from "@/core/crop";
 import { attrsOf, type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
-import { expandToNib, type Nib, nibOffsets, strokeCells } from "@/core/nib";
+import { expandToNib, lineCells, type Nib, nibOffsets } from "@/core/nib";
 import {
   type FillPlan,
   type PaintContext,
@@ -637,7 +637,7 @@ function dragCells(drag: DragState, context: PreviewContext): Point[] | null {
   // An erasing drag clears cells rather than laying glyphs, so it is
   // measured in columns whatever the brush is loaded with.
   if (drag.kind === "line") {
-    return strokeCells(drag.from, drag.to, context.nib, drag.erasing ? 1 : context.nibSpan);
+    return lineCells(drag.from, drag.to, drag.run, context.nib, drag.erasing ? 1 : context.nibSpan);
   }
   if (drag.kind !== "shape") return null;
   const { plate } = context.paint;

@@ -225,3 +225,36 @@ export function expandToNib(points: ReadonlyArray<Point>, nib: Nib, span: 1 | 2 
 export function strokeCells(from: Point, to: Point, nib: Nib, span: 1 | 2 = 1): Point[] {
   return expandToNib(linePoints(from.x, from.y, to.x, to.y), nib, span);
 }
+
+/**
+ * The cells of a stair: `run` cells along each row, then a row down,
+ * from `from` to `to`, which is the last cell of the last run.
+ *
+ * A line between the two ends would not do: its runs come out uneven,
+ * three along one row and two along the next, and the point of a stair
+ * is that every step is the same.
+ */
+export function stairPoints(from: Point, to: Point, run: number): Point[] {
+  const sx = to.x < from.x ? -1 : 1;
+  const sy = to.y < from.y ? -1 : 1;
+  const rows = Math.abs(to.y - from.y) + 1;
+  const points: Point[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let step = 0; step < run; step++) {
+      points.push({ x: from.x + sx * (row * run + step), y: from.y + sy * row });
+    }
+  }
+  return points;
+}
+
+/** The cells a line drag writes: a stair when it is snapped to one, a line otherwise. */
+export function lineCells(
+  from: Point,
+  to: Point,
+  run: number | undefined,
+  nib: Nib,
+  span: 1 | 2 = 1,
+): Point[] {
+  if (run === undefined) return strokeCells(from, to, nib, span);
+  return expandToNib(stairPoints(from, to, run), nib, span);
+}

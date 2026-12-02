@@ -9,7 +9,7 @@
 import { cropChangesCanvas, cropGripAt, cropView, fullFrame, moveCropFrame } from "@/core/crop";
 import { anchorX, attrsOf, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
-import { strokeCells } from "@/core/nib";
+import { lineCells } from "@/core/nib";
 import {
   EMPTY_PHASE,
   eraseCell,
@@ -338,7 +338,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     }
 
     case "line":
-      store.set({ drag: { ...drag, to: lineEnd(drag.from, reach, info) } });
+      store.set({ drag: { ...drag, ...lineEnd(drag.from, reach, info) } });
       return;
 
     case "crop": {
@@ -479,16 +479,9 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
 
     case "line": {
       store.set({ drag: null });
+      const end = lineEnd(drag.from, clampToReach(info.cell, plate.width, plate.height), info);
       const drawn = store.edit(drag.erasing ? "Erase line" : "Line", (tx, ctx) => {
-        strokeBetween(
-          store,
-          tx,
-          ctx,
-          drag.from,
-          lineEnd(drag.from, clampToReach(info.cell, plate.width, plate.height), info),
-          drag.erasing,
-          EMPTY_PHASE,
-        );
+        strokeBetween(store, tx, ctx, drag.from, end.to, drag.erasing, EMPTY_PHASE, end.run);
       });
       if (drawn && !drag.erasing) store.noteBrushPlaced();
       return;
@@ -799,10 +792,12 @@ function strokeBetween(
   to: Point,
   erasing: boolean,
   phase: RunPhase,
+  run?: number,
 ): RunPhase {
   // Erasing clears cells rather than laying glyphs, so it is measured in
   // columns whatever the brush is loaded with.
-  const points = strokeCells(from, to, store.getState().nib, erasing ? 1 : store.brushSpan());
+  const span = erasing ? 1 : store.brushSpan();
+  const points = lineCells(from, to, run, store.getState().nib, span);
   if (erasing) {
     // The Erase tool clears the parts its bar says to. A right-drag with
     // a drawing tool is a quick erase and has no bar of its own to ask,
@@ -854,38 +849,46 @@ export const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
   "fill",
 ]);
 
-/** The angles a Shift-dragged line snaps to: every 15 degrees on screen. */
-const LINE_SNAP = Math.PI / 12;
+/** The most cells along a row a Shift-dragged line steps by before it lies flat. */
+const MAX_RUN = 8;
 
 /**
- * Where a line ends: where the pointer is, or with Shift held, snapped to
- * the nearest multiple of 15 degrees.
+ * Where a line ends, and whether it is a stair: where the pointer is, or
+ * with Shift held, snapped to straight down, to a stair of one, two,
+ * three or more cells along each row, or to straight across.
  *
- * The angle is measured on screen, not in cells, so the steps are even to
- * the eye and 45 degrees is a true diagonal: about two columns for each
- * row, since a cell is about twice as tall as it is wide. The pointer is
- * carried onto that direction, and the longer leg is rounded to whole
- * cells with the shorter worked out from it, which keeps the end as near
- * the true angle as the grid allows.
+ * A stair of whole cells is what a grid draws cleanly: every step the same
+ * length, which no other slope gives. The nearest is chosen by its angle
+ * on screen, where a cell is about twice as tall as it is wide, and the
+ * number of rows by how far the pointer has gone along it. The end is the
+ * last cell of the last run.
  */
-function lineEnd(from: Point, to: Point, info: PointerInfo): Point {
-  if (!info.shiftKey) return to;
-  const { cellWidth, cellHeight } = info.metrics;
-  const sx = (to.x - from.x) * cellWidth;
-  const sy = (to.y - from.y) * cellHeight;
-  if (sx === 0 && sy === 0) return to;
-  const angle = Math.round(Math.atan2(sy, sx) / LINE_SNAP) * LINE_SNAP;
-  const ux = Math.cos(angle);
-  const uy = Math.sin(angle);
-  const length = sx * ux + sy * uy;
-  const across = (length * ux) / cellWidth;
-  const down = (length * uy) / cellHeight;
-  if (Math.abs(across) >= Math.abs(down)) {
-    const x = Math.round(across);
-    return { x: from.x + x, y: from.y + Math.round((down * x) / across || 0) };
+function lineEnd(
+  from: Point,
+  to: Point,
+  info: PointerInfo,
+): { to: Point; run: number | undefined } {
+  if (!info.shiftKey) return { to, run: undefined };
+  const { cellWidth: cw, cellHeight: ch } = info.metrics;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const sx = dx < 0 ? -1 : 1;
+  const sy = dy < 0 ? -1 : 1;
+  const angle = Math.atan2(Math.abs(dy) * ch, Math.abs(dx) * cw);
+  // Straight down, each stair, then straight across, by angle on screen.
+  let best = { run: 0, off: Math.abs(angle - Math.PI / 2) };
+  for (let run = 1; run <= MAX_RUN; run++) {
+    const off = Math.abs(angle - Math.atan2(ch, run * cw));
+    if (off < best.off) best = { run, off };
   }
-  const y = Math.round(down);
-  return { x: from.x + Math.round((across * y) / down || 0), y: from.y + y };
+  if (Math.abs(angle) < best.off) return { to: { x: to.x, y: from.y }, run: undefined };
+  if (best.run === 0) return { to: { x: from.x, y: to.y }, run: undefined };
+  const { run } = best;
+  // How many rows down the pointer has come, measured along the stair.
+  const along =
+    (Math.abs(dx) * cw * run * cw + Math.abs(dy) * ch * ch) / (run * run * cw * cw + ch * ch);
+  const rows = Math.max(0, Math.round(along));
+  return { to: { x: from.x + sx * (run * (rows + 1) - 1), y: from.y + sy * rows }, run };
 }
 
 function inPlate(point: Point, width: number, height: number): boolean {

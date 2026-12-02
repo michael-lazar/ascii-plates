@@ -373,6 +373,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     save: actions.save,
     saveAs: actions.saveAs,
     revert: actions.revert,
+    renameDocument: actions.renameDocument,
     exportTxt: () => actions.exportText("txt"),
     exportAns: () => actions.exportText("ans"),
     exportAns24: () => actions.exportText("ans24"),

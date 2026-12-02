@@ -79,7 +79,8 @@ export interface ToolDef {
  *   when there is one -- and F1–F12 type the active hotkey set's bindings.
  * - Brush and Erase: Shift-click strokes straight on from where the last
  *   stroke ended.
- * - Line: Shift snaps it to every 15 degrees on screen.
+ * - Line: Shift snaps it down, across, or to a stair of one, two, three
+ *   or more cells a row.
  * - Brush, Erase, Line, Box, Ellipse and Fill: Alt-click picks up the cell
  *   as the Dropper does, and keeps the tool.
  * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a
@@ -821,7 +822,17 @@ export type DragState =
        */
       phase: RunPhase;
     }
-  | { kind: "line"; from: Point; to: Point; erasing: boolean }
+  | {
+      kind: "line";
+      from: Point;
+      to: Point;
+      erasing: boolean;
+      /**
+       * Snapped with Shift to a stair of this many cells along each row,
+       * drawn as even runs rather than as a line between the two ends.
+       */
+      run?: number | undefined;
+    }
   | {
       kind: "shape";
       shape: ShapeKind;

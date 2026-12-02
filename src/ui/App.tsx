@@ -11,6 +11,7 @@ import { FontsWindow } from "@/ui/FontsWindow";
 import {
   copyToSystem,
   type DropKind,
+  documentNameOf,
   dropKind,
   exportPng,
   exportText,
@@ -20,6 +21,7 @@ import {
   openInCurrentWindow,
   pasteClipboardText,
   pasteFromSystem,
+  renameDocument,
   revertPlate,
   savePlate,
 } from "@/ui/files";
@@ -108,6 +110,7 @@ export function App(): React.ReactElement {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [renamingLayer, setRenamingLayer] = useState(false);
+  const [renamingDocument, setRenamingDocument] = useState(false);
   const unsavedDialog = useUnsavedDialog();
   const cutDialog = useCutDialog();
   const font = state.plate.font;
@@ -156,6 +159,9 @@ export function App(): React.ReactElement {
       },
       renameLayer: () => {
         setRenamingLayer(true);
+      },
+      renameDocument: () => {
+        setRenamingDocument(true);
       },
       showSettings: () => {
         setSettingsOpen(true);
@@ -346,6 +352,20 @@ export function App(): React.ReactElement {
           }}
           onClose={() => {
             setRenamingLayer(false);
+          }}
+        />
+      ) : null}
+      {renamingDocument ? (
+        <NameDialog
+          title="Rename Document"
+          action="Rename"
+          initialName={documentNameOf(state.fileName)}
+          onSubmit={(name) => {
+            renameDocument(store, name);
+            return true;
+          }}
+          onClose={() => {
+            setRenamingDocument(false);
           }}
         />
       ) : null}

@@ -21,10 +21,13 @@ pending, so nothing here needs reading before picking something up.
     tool and the selection tools still clamp, since a click beside the
     canvas meaning its nearest cell is what they want.
   - Shift-click with the brush or eraser strokes on from where the last
-    stroke ended. Shift on the Line tool snaps to every 15 degrees on
-    screen. It first snapped across, down or one cell a row, but one cell
-    a row is about 63 degrees on screen, and the steps should look even
-    and include a true 45, which is two columns a row. Alt-click with a painting tool picks up
+    stroke ended. Shift on the Line tool snaps down, across, or to a stair
+    of one to eight cells a row. It went through two other versions:
+    across, down or one cell a row, which had no 45; then every 15 degrees
+    on screen, which looked even but drew runs of uneven length, since few
+    of those angles fall on whole cells. A stair is drawn as its runs
+    (`stairPoints` in `core/nib.ts`), not as a line between its ends,
+    which would come out uneven too. Alt-click with a painting tool picks up
     the cell as the Dropper does.
   - The Text tool's entry field took and cleared its contents on every
     input, so a character still being composed landed half made, and the

@@ -53,8 +53,14 @@ export function baseName(path: string): string {
   return parts[parts.length - 1] || path;
 }
 
-function stripExtension(name: string): string {
-  return name.replace(/\.[^.]+$/, "");
+/**
+ * The document's name without the extension of a file it came from, the
+ * name Rename offers and the files it is saved or exported to are named
+ * after. Only an extension Open reads is taken off: a name given with
+ * Rename, as "harbor v1.2", keeps everything after its dot.
+ */
+export function documentNameOf(fileName: string): string {
+  return opensAsDocument(fileName) ? fileName.replace(/\.[^.]+$/, "") : fileName;
 }
 
 /**
@@ -180,6 +186,18 @@ export async function newDocument(store: EditorStore): Promise<void> {
   store.openPlate(fresh, "Untitled", null);
   savedFile = null;
   store.setMessage("New document");
+}
+
+/**
+ * Give the browser's document another name, the one a download or Save As
+ * suggests. A file it was opened from or saved to keeps its own name, so
+ * the document lets that file go, and the next Save asks where.
+ */
+export function renameDocument(store: EditorStore, name: string): void {
+  const trimmed = name.trim();
+  if (trimmed === "" || trimmed === documentNameOf(store.getState().fileName)) return;
+  savedFile = null;
+  store.set({ fileName: trimmed, message: `Renamed document to ${trimmed}` });
 }
 
 /** Read a .plate file's text into the editor, reporting a bad file plainly. */
@@ -532,7 +550,7 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
   const contents = serializePlate(state.plate);
   // Anything changed while the save is under way is not in the file.
   const point = store.savePoint();
-  const suggested = `${stripExtension(state.fileName)}${FILE_EXTENSION}`;
+  const suggested = `${documentNameOf(state.fileName)}${FILE_EXTENSION}`;
 
   const desktop = bridge();
   if (desktop) {
@@ -599,7 +617,7 @@ export async function exportText(
     format === "txt"
       ? plateToText(state.plate)
       : plateToAnsi(state.plate, { truecolor: format === "ans24" });
-  const suggested = `${stripExtension(state.fileName)}.${format === "txt" ? "txt" : "ans"}`;
+  const suggested = `${documentNameOf(state.fileName)}.${format === "txt" ? "txt" : "ans"}`;
 
   const desktop = bridge();
   if (desktop) {
@@ -617,7 +635,7 @@ export async function exportPng(store: EditorStore, font: FontSpec, scale: numbe
   // or what is written out has a hole where it was lifted from.
   store.commitFloating();
   const state = store.getState();
-  const suggested = `${stripExtension(state.fileName)}.png`;
+  const suggested = `${documentNameOf(state.fileName)}.png`;
 
   let blob: Blob;
   try {

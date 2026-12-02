@@ -262,35 +262,23 @@ describe("erase tool", () => {
 });
 
 describe("line tool", () => {
-  it("snaps to every 15 degrees on screen with Shift", () => {
+  it("snaps across, down, or to a stair of whole cells a row with Shift", () => {
     const shift = { shiftKey: true };
+    function line(from: [number, number], to: [number, number]): string[] {
+      const store = setup();
+      store.setTool("line");
+      drag(store, from, to, shift);
+      return [0, 1, 2, 3].map((y) => row(store, y));
+    }
     // Cells are 10 wide and 20 tall, as the helper measures them.
-    const across = setup();
-    across.setTool("line");
-    drag(across, [0, 1], [20, 2], shift);
-    expect(row(across, 1)).toBe("aaaaaaaa");
-    expect(row(across, 2)).toBe("........");
-
-    const down = setup();
-    down.setTool("line");
-    drag(down, [2, 0], [3, 9], shift);
-    expect([0, 1, 2, 3].map((y) => row(down, y))).toEqual([
-      "..a.....",
-      "..a.....",
-      "..a.....",
-      "..a.....",
-    ]);
-
-    // 45 degrees on screen is two columns a row.
-    const diagonal = setup();
-    diagonal.setTool("line");
-    drag(diagonal, [0, 0], [7, 4], shift);
-    expect([0, 1, 2, 3].map((y) => row(diagonal, y))).toEqual([
-      "a.......",
-      ".aa.....",
-      "...aa...",
-      ".....aa.",
-    ]);
+    expect(line([0, 1], [20, 2])[1]).toBe("aaaaaaaa");
+    expect(line([2, 0], [3, 9])).toEqual(["..a.....", "..a.....", "..a.....", "..a....."]);
+    expect(line([0, 0], [3, 3])).toEqual(["a.......", ".a......", "..a.....", "...a...."]);
+    // Two a row is 45 degrees on screen, and every run is the same.
+    expect(line([0, 0], [6, 3])).toEqual(["aa......", "..aa....", "....aa..", "......aa"]);
+    expect(line([0, 0], [6, 2])).toEqual(["aaa.....", "...aaa..", "......aa", "........"]);
+    // Leftwards and up, from the other corner.
+    expect(line([7, 3], [1, 0])).toEqual(["aa......", "..aa....", "....aa..", "......aa"]);
   });
 
   it("draws only on release, not while dragging", () => {
