@@ -97,9 +97,11 @@ describe("CanvasView", () => {
   it("draws the plate on mount", () => {
     setup();
 
-    const context = canvasContexts[0];
-    expect(context).toBeDefined();
-    expect(context!.recordedCalls.some((call) => call.name === "fillRect")).toBe(true);
+    // Every getContext hands out a fresh stub, and measuring takes some.
+    const drew = canvasContexts.some((context) =>
+      context.recordedCalls.some((call) => call.name === "fillRect"),
+    );
+    expect(drew).toBe(true);
   });
 
   it("draws the border glyphs the plate carries", () => {
@@ -374,11 +376,26 @@ describe("CanvasView", () => {
 
   it("scrolls the view on a plain wheel", () => {
     const { store } = setup();
+    // Started clear of the edge, so keeping the plate in view stays out of it.
+    act(() => {
+      store.setViewport({ zoom: 1, offsetX: 100, offsetY: 100 });
+    });
 
     fireEvent.wheel(canvas(), { deltaX: 15, deltaY: 25, clientX: 100, clientY: 100 });
 
-    expect(store.getState().viewport.offsetX).toBeCloseTo(-15);
-    expect(store.getState().viewport.offsetY).toBeCloseTo(-25);
+    expect(store.getState().viewport.offsetX).toBeCloseTo(85);
+    expect(store.getState().viewport.offsetY).toBeCloseTo(75);
+  });
+
+  it("stops scrolling with half the view still on the plate", () => {
+    const { store } = setup();
+
+    for (let i = 0; i < 50; i++) {
+      fireEvent.wheel(canvas(), { deltaX: 0, deltaY: -1000, clientX: 100, clientY: 100 });
+    }
+
+    // The 600px view keeps its top half on the plate.
+    expect(store.getState().viewport.offsetY).toBe(300);
   });
 
   it("zooms about the pointer on a pinch", () => {

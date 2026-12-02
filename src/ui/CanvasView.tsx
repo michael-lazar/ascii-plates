@@ -17,6 +17,7 @@ import { referenceRect } from "@/core/reference";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import {
   centerViewport,
+  clampViewport,
   fitZoom,
   measureCell,
   pixelToCell,
@@ -225,6 +226,26 @@ export function CanvasView(): React.ReactElement {
   syncRef.current = syncBacking;
 
   /*
+   * Keep some of the plate in view. Panning, zooming and the view changing
+   * size can each carry it off, so all of them come through here rather
+   * than the store, which does not know how big the view is.
+   */
+  const keepInView = () => {
+    const { width, height } = sizeRef.current;
+    if (width === 0) return;
+    const { plate, viewport } = store.getState();
+    const metrics = measureCell(plate.font, canvasRef.current?.getContext("2d") ?? null);
+    const next = clampViewport(viewport, plate.width, plate.height, metrics, width, height);
+    if (next !== viewport) store.setViewport(next);
+  };
+  const keepInViewRef = useRef(keepInView);
+  keepInViewRef.current = keepInView;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the view and the plate's size are what move it
+  useLayoutEffect(() => {
+    keepInViewRef.current();
+  }, [viewport, plate.width, plate.height, plate.font]);
+
+  /*
    * Resize the backing store when the element changes size, and when the
    * display does.
    *
@@ -245,6 +266,7 @@ export function CanvasView(): React.ReactElement {
 
     const resize = () => {
       syncRef.current();
+      keepInViewRef.current();
       drawRef.current();
     };
     const observer = new ResizeObserver(resize);

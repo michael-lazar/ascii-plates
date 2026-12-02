@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The canvas can no longer be scrolled off screen.** Panning had no
+  limit, so the plate could be carried thousands of screens away. It may
+  still go past the edge of the window, so its border can be worked on
+  out from under a panel, but a large plate stops with half the window
+  still on it and a small one stays whole, much as Photoshop and Krita
+  hold it. The store does not know how big the view is, so the canvas
+  view clamps (`clampViewport`) after every change of view and every
+  resize, rather than each of the ways in to panning and zooming.
 - **A Unicode test plate.** `test-plates/unicode.plate`, written by
   `npm run generate:test-plate`, is a 200 by 569 plate of awkward
   characters to look over by eye: whole blocks from Latin to legacy

@@ -3,6 +3,7 @@ import {
   cellToPixel,
   centerViewport,
   clampFont,
+  clampViewport,
   clampZoom,
   cssFamily,
   DEFAULT_FONT,
@@ -195,6 +196,33 @@ describe("clampZoom", () => {
     expect(clampZoom(0.01)).toBe(MIN_ZOOM);
     expect(clampZoom(999)).toBe(MAX_ZOOM);
     expect(clampZoom(2)).toBe(2);
+  });
+});
+
+describe("clampViewport", () => {
+  // Cells 10 across and 20 down, in a view 200 by 100.
+  const metrics = { ...measureCell(DEFAULT_FONT, measurer(10)), cellHeight: 20 };
+  const at = (offsetX: number, offsetY: number, zoom = 1) => ({ zoom, offsetX, offsetY });
+
+  it("leaves a viewport in bounds alone", () => {
+    const viewport = at(-50, 20);
+    expect(clampViewport(viewport, 40, 10, metrics, 200, 100)).toBe(viewport);
+  });
+
+  it("lets a large grid go until its edge reaches the middle of the view", () => {
+    // 400 by 200 in a 200 by 100 view: half the view, 100 and 50, stays covered.
+    expect(clampViewport(at(5000, 5000), 40, 10, metrics, 200, 100)).toEqual(at(100, 50));
+    expect(clampViewport(at(-5000, -5000), 40, 10, metrics, 200, 100)).toEqual(at(-300, -150));
+  });
+
+  it("keeps a grid smaller than half the view whole on screen", () => {
+    // 50 by 40: it may sit anywhere from flush left to flush right.
+    expect(clampViewport(at(-30, 900), 5, 2, metrics, 200, 100)).toEqual(at(0, 60));
+  });
+
+  it("measures at the zoom", () => {
+    // At 2x the grid is 800 wide, so it can go as far left as -700.
+    expect(clampViewport(at(-5000, 0, 2), 40, 10, metrics, 200, 100).offsetX).toBe(-700);
   });
 });
 

@@ -522,6 +522,36 @@ function revealAxis(offset: number, start: number, size: number, view: number, m
   return offset;
 }
 
+/**
+ * The viewport held to where some of the grid is still in view.
+ *
+ * Each axis is taken on its own. The grid may be pushed past the edge of
+ * the view, so its own edges can be worked on out from under a panel, but
+ * no further than leaves half the view or the whole grid on screen,
+ * whichever is less. A small plate stays whole wherever it is put; a large
+ * one can go until its edge reaches the middle. Already in bounds, the
+ * viewport comes back as it was, the same object.
+ */
+export function clampViewport(
+  viewport: Viewport,
+  gridWidth: number,
+  gridHeight: number,
+  metrics: CellMetrics,
+  viewWidth: number,
+  viewHeight: number,
+): Viewport {
+  const size = gridPixelSize(gridWidth, gridHeight, metrics, viewport);
+  const offsetX = clampAxis(viewport.offsetX, size.width, viewWidth);
+  const offsetY = clampAxis(viewport.offsetY, size.height, viewHeight);
+  if (offsetX === viewport.offsetX && offsetY === viewport.offsetY) return viewport;
+  return { ...viewport, offsetX, offsetY };
+}
+
+function clampAxis(offset: number, size: number, view: number) {
+  const keep = Math.min(size, view / 2);
+  return Math.round(clamp(offset, keep - size, view - keep));
+}
+
 /** Centre a grid of the given cell size inside a viewport of pixel size. */
 export function centerViewport(
   gridWidth: number,
