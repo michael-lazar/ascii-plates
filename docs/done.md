@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **_Expand the sidebar_ became _Collapse the sidebar_.** The Startup
+  setting reads the other way round, off by default, so the box is ticked
+  only to change what a new window does. The preference is now
+  `collapseSidebar`; an old `sidebarExpanded` is dropped.
+
 - **The magnifier names the font that drew the character.** It sits on a
   line of its own under the code point, found the way the Characters
   panel finds it: on the desktop Chromium is asked, so a character the

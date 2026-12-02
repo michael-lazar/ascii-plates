@@ -88,7 +88,7 @@ interface Draft {
   newDocument: NewDocumentDefaults;
   cursorStyle: CursorStyle;
   animateBlink: boolean;
-  sidebarExpanded: boolean;
+  collapseSidebar: boolean;
   /** Null until a pen has touched the canvas, shown unticked. */
   penOnly: boolean | null;
   /** Null in the browser, which has no session to reopen, and until the host has said. */
@@ -103,7 +103,7 @@ const BUILT_IN_GENERAL = (() => {
   return {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
-    sidebarExpanded: prefs.sidebarExpanded,
+    collapseSidebar: prefs.collapseSidebar,
     penOnly: prefs.penOnly,
     reopen: true,
     agent: false,
@@ -147,7 +147,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       newDocument,
       cursorStyle: prefs.cursorStyle,
       animateBlink: prefs.animateBlink,
-      sidebarExpanded: prefs.sidebarExpanded,
+      collapseSidebar: prefs.collapseSidebar,
       penOnly: prefs.penOnly,
       reopen: null,
       agent: null,
@@ -193,9 +193,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
   }, []);
 
   const submit = () => {
-    const { newDocument, cursorStyle, animateBlink, sidebarExpanded, penOnly, reopen, agent } =
+    const { newDocument, cursorStyle, animateBlink, collapseSidebar, penOnly, reopen, agent } =
       latest.current;
-    store.applySettings({ newDocument, cursorStyle, animateBlink, sidebarExpanded, penOnly });
+    store.applySettings({ newDocument, cursorStyle, animateBlink, collapseSidebar, penOnly });
     if (reopen !== null) setHostReopenDocuments(reopen);
     if (agent !== null) setHostAgentBridge(agent);
     onClose();
@@ -206,7 +206,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       ? sameDefaults(draft.newDocument, BUILT_IN_DEFAULTS)
       : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
         draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
-        draft.sidebarExpanded === BUILT_IN_GENERAL.sidebarExpanded &&
+        draft.collapseSidebar === BUILT_IN_GENERAL.collapseSidebar &&
         draft.penOnly === BUILT_IN_GENERAL.penOnly &&
         (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen) &&
         (draft.agent === null || draft.agent === BUILT_IN_GENERAL.agent);
@@ -218,7 +218,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       update({
         cursorStyle: BUILT_IN_GENERAL.cursorStyle,
         animateBlink: BUILT_IN_GENERAL.animateBlink,
-        sidebarExpanded: BUILT_IN_GENERAL.sidebarExpanded,
+        collapseSidebar: BUILT_IN_GENERAL.collapseSidebar,
         penOnly: BUILT_IN_GENERAL.penOnly,
         reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
         agent: latest.current.agent === null ? null : BUILT_IN_GENERAL.agent,
@@ -613,15 +613,15 @@ function GeneralTab({
         <fieldset>
           <legend>Startup</legend>
           <div className="row">
-            <label title="Open every new window with the sidebar expanded rather than collapsed">
+            <label title="Open every new window with the sidebar collapsed rather than expanded">
               <input
                 type="checkbox"
-                checked={draft.sidebarExpanded}
+                checked={draft.collapseSidebar}
                 onChange={(event) => {
-                  update({ sidebarExpanded: event.target.checked });
+                  update({ collapseSidebar: event.target.checked });
                 }}
               />
-              Expand the sidebar
+              Collapse the sidebar
             </label>
           </div>
           {/* Desktop only: the browser has no session to reopen. */}

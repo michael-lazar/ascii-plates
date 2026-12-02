@@ -446,7 +446,7 @@ describe("Collapsed sidebar", () => {
     expect(store.getState().sidebarCollapsed).toBe(false);
 
     const { prefs } = store.getState();
-    acting.applySettings({ ...prefs, sidebarExpanded: false });
+    acting.applySettings({ ...prefs, collapseSidebar: true });
     store.reset();
     expect(store.getState().sidebarCollapsed).toBe(true);
   });

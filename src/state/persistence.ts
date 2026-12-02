@@ -57,7 +57,7 @@ export const LIBRARY_PREFS = [
   "hotkeyEdits",
   "cursorStyle",
   "animateBlink",
-  "sidebarExpanded",
+  "collapseSidebar",
   "penOnly",
   "newDocument",
 ] as const satisfies readonly (keyof Preferences)[];
@@ -126,7 +126,7 @@ export function defaultPreferences(): Preferences {
     pasteMode: "transparent",
     cursorStyle: "blinking-underline",
     animateBlink: true,
-    sidebarExpanded: true,
+    collapseSidebar: false,
     penOnly: null,
     panels: defaultPanelLayout(),
     newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
@@ -331,8 +331,8 @@ export function loadPreferences(storage: Storage | null): Preferences {
     themes: readThemes(obj.themes),
     cursorStyle: asCursorStyle(obj.cursorStyle),
     animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
-    sidebarExpanded:
-      typeof obj.sidebarExpanded === "boolean" ? obj.sidebarExpanded : defaults.sidebarExpanded,
+    collapseSidebar:
+      typeof obj.collapseSidebar === "boolean" ? obj.collapseSidebar : defaults.collapseSidebar,
     penOnly: typeof obj.penOnly === "boolean" ? obj.penOnly : defaults.penOnly,
     newDocument: readNewDocument(obj.newDocument),
   };

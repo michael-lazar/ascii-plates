@@ -644,8 +644,8 @@ export interface Preferences {
    * Off, both hold lit. Only what is seen: an export still animates.
    */
   animateBlink: boolean;
-  /** Whether a launch and every new window start with the sidebar expanded. */
-  sidebarExpanded: boolean;
+  /** Whether a launch and every new window start with the sidebar collapsed. */
+  collapseSidebar: boolean;
   /**
    * Whether only a pen draws on the canvas, and one finger pans.
    *

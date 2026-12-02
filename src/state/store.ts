@@ -260,7 +260,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     monospaceFamily: monospace,
     prefs,
     docking: null,
-    sidebarCollapsed: !prefs.sidebarExpanded,
+    sidebarCollapsed: prefs.collapseSidebar,
     highlight: null,
     message: "",
   };
@@ -435,7 +435,7 @@ export class EditorStore {
   applySettings(
     settings: Pick<
       Preferences,
-      "newDocument" | "cursorStyle" | "animateBlink" | "sidebarExpanded" | "penOnly"
+      "newDocument" | "cursorStyle" | "animateBlink" | "collapseSidebar" | "penOnly"
     >,
   ): void {
     this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });

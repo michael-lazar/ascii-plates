@@ -91,7 +91,7 @@ describe("the defaults in Settings", () => {
       newDocument,
       cursorStyle: "block",
       animateBlink: false,
-      sidebarExpanded: true,
+      collapseSidebar: false,
       penOnly: null,
     });
     return store;
@@ -130,7 +130,7 @@ describe("the defaults in Settings", () => {
       newDocument,
       cursorStyle: "block",
       animateBlink: false,
-      sidebarExpanded: true,
+      collapseSidebar: false,
       penOnly: null,
     });
 
