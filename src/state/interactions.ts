@@ -128,6 +128,11 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
   }
 
   const cell = clampToPlate(info.cell, plate.width, plate.height);
+  // Where the pointer really is, which the painting tools go by: a press
+  // beside the plate paints nothing, rather than the nearest cell on its
+  // edge, and a stroke starts on the plate where the drag crosses onto it.
+  const reach = clampToReach(info.cell, plate.width, plate.height);
+  const onPlate = inPlate(info.cell, plate.width, plate.height);
   const erasing = info.button === 2;
 
   switch (state.tool) {
@@ -147,14 +152,14 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       const tx = store.beginStroke();
       const ctx = store.context();
 
-      const phase = strokeBetween(store, tx, ctx, cell, cell, eraseTool, EMPTY_PHASE);
-      store.strokeWrote({ drag: { kind: "paint", last: cell, erasing: eraseTool, phase } });
-      store.setCursor(cell.x, cell.y);
+      const phase = strokeBetween(store, tx, ctx, reach, reach, eraseTool, EMPTY_PHASE);
+      store.strokeWrote({ drag: { kind: "paint", last: reach, erasing: eraseTool, phase } });
+      if (onPlate) store.setCursor(cell.x, cell.y);
       return;
     }
 
     case "line":
-      store.set({ drag: { kind: "line", from: cell, to: cell, erasing } });
+      store.set({ drag: { kind: "line", from: reach, to: reach, erasing } });
       return;
 
     case "box":
@@ -178,6 +183,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     }
 
     case "fill": {
+      if (!onPlate) return;
       const filled = store.edit("Fill", (tx, ctx) => {
         floodFill(tx, ctx, cell.x, cell.y, (existing) => store.brushCell(existing), {
           contiguous: state.fillContiguous,
@@ -188,6 +194,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     }
 
     case "dropper": {
+      if (!onPlate) return;
       const picked = sampleCell(store.composited(), cell.x, cell.y);
       if (!picked) return;
       // Only the parts the bar says to pick up: matching a colour should
@@ -288,6 +295,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
   const drag = store.getState().drag;
   if (!drag) return;
   const cell = clampToPlate(info.cell, plate.width, plate.height);
+  const reach = clampToReach(info.cell, plate.width, plate.height);
 
   switch (drag.kind) {
     case "typePress": {
@@ -313,7 +321,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     }
 
     case "paint": {
-      if (cell.x === drag.last.x && cell.y === drag.last.y) return;
+      if (reach.x === drag.last.x && reach.y === drag.last.y) return;
       const tx = store.stroke();
       if (!tx) return;
       // Join to the previous cell so a fast drag leaves no gaps, carrying
@@ -324,16 +332,16 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
         tx,
         store.context(),
         drag.last,
-        cell,
+        reach,
         drag.erasing,
         drag.phase,
       );
-      store.strokeWrote({ drag: { ...drag, last: cell, phase } });
+      store.strokeWrote({ drag: { ...drag, last: reach, phase } });
       return;
     }
 
     case "line":
-      store.set({ drag: { ...drag, to: cell } });
+      store.set({ drag: { ...drag, to: reach } });
       return;
 
     case "crop": {
@@ -474,7 +482,15 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "line": {
       store.set({ drag: null });
       const drawn = store.edit(drag.erasing ? "Erase line" : "Line", (tx, ctx) => {
-        strokeBetween(store, tx, ctx, drag.from, cell, drag.erasing, EMPTY_PHASE);
+        strokeBetween(
+          store,
+          tx,
+          ctx,
+          drag.from,
+          clampToReach(info.cell, plate.width, plate.height),
+          drag.erasing,
+          EMPTY_PHASE,
+        );
       });
       if (drawn && !drag.erasing) store.noteBrushPlaced();
       return;

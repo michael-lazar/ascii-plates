@@ -107,6 +107,33 @@ describe("brush tool", () => {
     expect(row(store, 0)).toBe(".a......");
   });
 
+  it("paints nothing for a press beside the canvas", () => {
+    const store = setup();
+    store.setTool("brush");
+    pointerDown(store, at(-3, 1));
+    pointerUp(store, at(-3, 1));
+    expect(row(store, 1)).toBe("........");
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("starts a stroke from beside the canvas where it crosses onto it", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [-3, 1], [2, 1]);
+    expect(row(store, 1)).toBe("aaa.....");
+  });
+
+  it("leaves the edge alone when a stroke goes off the canvas", () => {
+    const store = setup();
+    store.setTool("brush");
+    pointerDown(store, at(6, 0));
+    pointerMove(store, at(12, 0));
+    pointerMove(store, at(12, 3));
+    pointerUp(store, at(12, 3));
+    expect(row(store, 0)).toBe("......aa");
+    expect(row(store, 3)).toBe("........");
+  });
+
   it("shows the stroke in the composited plate while it is still being drawn", () => {
     const store = setup();
     store.setTool("brush");
@@ -660,6 +687,13 @@ describe("fill tool", () => {
     pointerDown(store, at(0, 0));
     expect(row(store, 0)).toBe("aaaa");
     expect(row(store, 1)).toBe("aaaa");
+  });
+
+  it("fills nothing for a press beside the canvas", () => {
+    const store = setup(4, 2);
+    store.setTool("fill");
+    pointerDown(store, at(5, 0));
+    expect(row(store, 0)).toBe("....");
   });
 
   it("records one undo step", () => {
