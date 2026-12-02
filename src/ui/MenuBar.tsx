@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { APP_MARK, APP_NAME_PLAIN } from "@/ui/brand";
 import { DELETE_KEY, focusCanvas } from "@/ui/dom";
-import { plateFileNameOf, savesInPlace } from "@/ui/files";
+import { savesInPlace } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
 import { chooseTheme, commandMap, menuStateOf } from "@/ui/useDesktopMenu";
 import { accelLabel } from "@/ui/webKeys";
@@ -79,15 +79,12 @@ const APP_MENU: MenuNode & { label: string; submenu: MenuNode[] } = {
  * so the two cannot drift apart. Submenus go one level deep, as the
  * template's do: a menu item with one opens it to the right.
  *
- * A page has neither of the two rows a desktop supplies: the system's
- * menu bar, which names the program, and the window's title bar, which
- * names the document. The bar opens with the program's name, as a menu,
- * and a title band above it carries the document's name as Save names
- * its file, with the plate extension, and the asterisk the tab title gives
- * unsaved changes. Without the band the menu
- * bar was the window's top edge with nothing to frame it, and read as a
- * twin of the options bar under it. Under the two the window is laid out
- * as the desktop's is.
+ * The bar stands in for the two rows a desktop supplies and a page does
+ * not: the system's menu bar, which names the program, and the window's
+ * title bar, which names the document. So it opens with the program's
+ * name, as a menu, and carries the document's name in the middle of what
+ * the titles leave, with the asterisk the tab title gives unsaved
+ * changes. Under it the window is laid out as the desktop's is.
  */
 export function MenuBar({ actions }: { actions: MenuActions }): React.ReactElement {
   // Drawn again whenever the editor changes, so ticks and greyed items
@@ -386,79 +383,77 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     });
 
   return (
-    <>
-      <div className="titlebar">
+    <div className="menubar" ref={barRef}>
+      {menus.map((menu) => (
+        <div key={menu.label} className="menubar-item">
+          <button
+            type="button"
+            className={menu === APP_MENU ? "menubar-button menubar-name" : "menubar-button"}
+            data-menu={menu.label}
+            aria-label={menu === APP_MENU ? APP_NAME_PLAIN : undefined}
+            aria-expanded={open === menu.label}
+            aria-haspopup="menu"
+            onClick={(event) => {
+              if (openedByHover.current === menu.label) {
+                openedByHover.current = null;
+                return;
+              }
+              if (open === menu.label) {
+                close();
+                return;
+              }
+              // From Enter or Space, which give a click no count.
+              if (event.detail === 0) openWithKeys(menu.label);
+              else {
+                setSub(null);
+                setOpen(menu.label);
+              }
+            }}
+            onKeyDown={(event) => {
+              // With nothing open: Down and Up open the menu, Left and
+              // Right go along the bar. Once one is open the menu's own
+              // keys take over.
+              if (open !== null || event.altKey || event.metaKey || event.ctrlKey) return;
+              const names = menus.map((entry) => entry.label);
+              const at = names.indexOf(menu.label);
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                event.stopPropagation();
+                openWithKeys(menu.label, event.key === "ArrowDown" ? "first" : "last");
+              } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                event.stopPropagation();
+                const way = event.key === "ArrowRight" ? 1 : -1;
+                titleOf(names[(at + way + names.length) % names.length]!)?.focus();
+              }
+            }}
+            onPointerEnter={() => {
+              // Once a menu is open, hovering moves between them.
+              if (open === null || open === menu.label) return;
+              openedByHover.current = menu.label;
+              setSub(null);
+              setOpen(menu.label);
+            }}
+            onPointerLeave={() => {
+              if (openedByHover.current === menu.label) openedByHover.current = null;
+            }}
+          >
+            {menu.label}
+          </button>
+
+          {open === menu.label ? (
+            <div className="menu" role="menu" data-level="0">
+              {renderItems(menu.submenu, 0)}
+            </div>
+          ) : null}
+        </div>
+      ))}
+      <div className="menubar-title">
         <span>
-          {plateFileNameOf(fileName)}
+          {fileName}
           {dirty ? "*" : ""}
         </span>
       </div>
-      <div className="menubar" ref={barRef}>
-        {menus.map((menu) => (
-          <div key={menu.label} className="menubar-item">
-            <button
-              type="button"
-              className={menu === APP_MENU ? "menubar-button menubar-name" : "menubar-button"}
-              data-menu={menu.label}
-              aria-label={menu === APP_MENU ? APP_NAME_PLAIN : undefined}
-              aria-expanded={open === menu.label}
-              aria-haspopup="menu"
-              onClick={(event) => {
-                if (openedByHover.current === menu.label) {
-                  openedByHover.current = null;
-                  return;
-                }
-                if (open === menu.label) {
-                  close();
-                  return;
-                }
-                // From Enter or Space, which give a click no count.
-                if (event.detail === 0) openWithKeys(menu.label);
-                else {
-                  setSub(null);
-                  setOpen(menu.label);
-                }
-              }}
-              onKeyDown={(event) => {
-                // With nothing open: Down and Up open the menu, Left and
-                // Right go along the bar. Once one is open the menu's own
-                // keys take over.
-                if (open !== null || event.altKey || event.metaKey || event.ctrlKey) return;
-                const names = menus.map((entry) => entry.label);
-                const at = names.indexOf(menu.label);
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  openWithKeys(menu.label, event.key === "ArrowDown" ? "first" : "last");
-                } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  const way = event.key === "ArrowRight" ? 1 : -1;
-                  titleOf(names[(at + way + names.length) % names.length]!)?.focus();
-                }
-              }}
-              onPointerEnter={() => {
-                // Once a menu is open, hovering moves between them.
-                if (open === null || open === menu.label) return;
-                openedByHover.current = menu.label;
-                setSub(null);
-                setOpen(menu.label);
-              }}
-              onPointerLeave={() => {
-                if (openedByHover.current === menu.label) openedByHover.current = null;
-              }}
-            >
-              {menu.label}
-            </button>
-
-            {open === menu.label ? (
-              <div className="menu" role="menu" data-level="0">
-                {renderItems(menu.submenu, 0)}
-              </div>
-            ) : null}
-          </div>
-        ))}
-      </div>
-    </>
+    </div>
   );
 }

@@ -6,23 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **A title band over the browser's menu bar, and flat buttons that
-  hot-track.** The menu bar was the page's top edge with nothing to frame
-  it, and under it the options bar had the same grey, near enough the
-  same height and the same seam, so the two read as twins. A desktop
-  window has its title bar there. On the web a 19px band above the menu
-  bar now carries the document's name as Save names its file,
-  `Untitled.plate` or `harbor.plate`, centred in bold as it is spelt (the
-  title bars' caps were tried and dropped), with no grip since it cannot
-  be dragged; the menu bar holds only menus. The menu titles hot-track as Windows 98's did, a thin raised
-  bevel under the pointer and a sunken one while open, in place of the
-  navy fill, and the flat buttons at the end of panel and window title
-  bars do the same, so anything flat that can be pressed answers the
-  pointer alike. A dialog's close, raised already, and the grips are left
-  as they were. Chosen from eight treatments in _Menu Bar Emphasis_
-  (https://claude.ai/artifact/QaBsePvZEeJMTAyvLamZfR); a navy title band
-  was turned down because navy already marks an open menu, a selection and
-  a dialog.
+- **The browser's menu titles hot-track.** A thin raised bevel under the
+  pointer and a sunken one while the menu is open, as Windows 98's did,
+  in place of the navy fill, so the menu bar answers the pointer as
+  nothing else on the window does. The menu bar was the page's top edge
+  with nothing to frame it, and read as a twin of the options bar under
+  it. Weighed in _Menu Bar Emphasis_
+  (https://claude.ai/artifact/QaBsePvZEeJMTAyvLamZfR). A title band above
+  the menu bar carrying the document's name, in caps and then as spelt
+  with `.plate`, was built and taken out again, as was the same hover on
+  the buttons at the end of panel and window title bars; the name stays
+  in the middle of the menu bar.
 
 - **The browser warns before leaving only when it cannot keep the work.**
   With the document kept in the browser, a reload or a closed tab loses

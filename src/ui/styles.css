@@ -1269,20 +1269,12 @@ legend {
 /*
  * The buttons at the end of a title bar -- dock, float, close, the
  * preview's menu -- are flat at rest, as a toolbar's are, and ruled off
- * from the grip by the groove below. They hot-track as the menu titles
- * do: a thin raised bevel under the pointer, which also shows where the
- * button ends and the grip begins. They sink while pressed: a thin
+ * from the grip by the groove below. They sink while pressed: a thin
  * sunken bevel, drawn as shadows so the button keeps its size, and the
  * icon a pixel down and right. The menu button stays sunk while its menu
- * is open. Each is its own fixed width, so nothing beside it moves. A
- * dialog's close is raised already, and keeps its own bevel.
+ * is open. Each is its own fixed width, so nothing beside it moves. They
+ * do not hot-track as the menu titles do; that was tried and dropped.
  */
-.panel-dock:hover:not(:active, [aria-expanded="true"], .modal .panel-dock) {
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-light),
-    inset -1px -1px 0 var(--chrome-shadow);
-}
-
 .panel-dock:active:not(:disabled),
 .panel-dock[aria-expanded="true"] {
   border: 0;
@@ -1526,34 +1518,6 @@ legend {
 
 /* --- menu bar ---------------------------------------------------------- */
 
-/*
- * The browser's title band: the document's name, centred and bold, where
- * a desktop window's title bar carries it. It frames the menu bar from
- * above, as the title bar did. In the panels' bold but not their caps: a
- * file's name is shown as it is spelt. No grip: the ridges say a bar can
- * be taken hold of, and this one cannot. Cut with an ellipsis before it
- * runs into the edge.
- */
-.titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 19px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--chrome-light);
-  box-shadow: inset 0 -1px 0 var(--chrome-shadow);
-  font-weight: 700;
-  white-space: nowrap;
-  user-select: none;
-  cursor: default;
-}
-
-.titlebar > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .menubar {
   display: flex;
   align-items: stretch;
@@ -1577,12 +1541,35 @@ legend {
 }
 
 /*
+ * The document's name, in the middle of what the titles leave, as a
+ * title bar carries it and as VS Code's custom title bar does. Centred in
+ * the free span rather than the whole bar, so it never runs into Help;
+ * cut with an ellipsis before it runs into the edge. A title band above
+ * the menu bar was tried for it, and dropped.
+ */
+.menubar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.menubar-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
  * A menu title is flat at rest and hot-tracks, as Windows 98's did: a
  * thin raised bevel under the pointer, and sunken, the words a pixel down
  * and right, while its menu is open. The bevel is drawn as shadows so the
  * title keeps its size. It once turned navy when open, as Windows 95's
- * did; the bevel says the bar is a row of things to press, which the
- * options bar's grey face under it also has and navy did not answer.
+ * did. The hover sets the bar apart from the options bar under it, which
+ * has the same grey and seam, without changing how either looks at rest.
  */
 .menubar-button {
   height: 100%;

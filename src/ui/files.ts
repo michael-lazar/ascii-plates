@@ -63,11 +63,6 @@ export function documentNameOf(fileName: string): string {
   return opensAsDocument(fileName) ? fileName.replace(/\.[^.]+$/, "") : fileName;
 }
 
-/** The name the document is saved as: its name with the plate extension. */
-export function plateFileNameOf(fileName: string): string {
-  return `${documentNameOf(fileName)}${FILE_EXTENSION}`;
-}
-
 /**
  * The file pickers of the File System Access API, where the browser has
  * them: Chromium's. Firefox and Safari have none, and save by download.
@@ -565,7 +560,7 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
   const contents = serializePlate(state.plate);
   // Anything changed while the save is under way is not in the file.
   const point = store.savePoint();
-  const suggested = plateFileNameOf(state.fileName);
+  const suggested = `${documentNameOf(state.fileName)}${FILE_EXTENSION}`;
 
   const desktop = bridge();
   if (desktop) {

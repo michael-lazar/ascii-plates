@@ -81,20 +81,14 @@ in `--ui-size-small`. The Colors panel's Swap and Reset, the Theme
 Editor's Copy and Character Lookup's Undo and Clear are drawn with it.
 
 The buttons at the end of a title bar are flat at rest, ruled off from the
-grip by an upright etched groove, and from each other by another. They
-hot-track, as Windows 98's flat toolbar buttons did: a thin raised bevel
-under the pointer, and a thin sunken one while pressed, both drawn as
-shadows so they keep their size. A button that opens a menu stays sunk
-while the menu is open. The menu bar's titles do the same, so anything
-flat that can be pressed answers the pointer alike. A grip does not: it
-is taken hold of, not pressed. Nor does a dialog's close, which is raised
-already.
+grip by an upright etched groove, and from each other by another, and take
+a thin sunken bevel while pressed, drawn as shadows so they keep their
+size. A button that opens a menu stays sunk while the menu is open.
 
-On the web, a title band above the menu bar carries the document's name
-as Save names its file, with `.plate` on the end, in bold as it is spelt
-rather than in the title bars' caps, and without a grip, since it cannot
-be dragged. It is the desktop window's title bar, which framed the menu bar
-from above; without it the menu bar read as a twin of the options bar.
+The web menu bar's titles hot-track, as Windows 98's did: a thin raised
+bevel under the pointer, and a thin sunken one while the menu is open.
+Only they do; the same hover on the title bars' buttons was tried and
+dropped.
 
 The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it, and its focus ring drawn inside
