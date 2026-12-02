@@ -79,7 +79,7 @@ export interface ToolDef {
  *   when there is one -- and F1–F12 type the active hotkey set's bindings.
  * - Brush and Erase: Shift-click strokes straight on from where the last
  *   stroke ended.
- * - Line: Shift snaps it across, down, or one cell a row.
+ * - Line: Shift snaps it to every 15 degrees on screen.
  * - Brush, Erase, Line, Box, Ellipse and Fill: Alt-click picks up the cell
  *   as the Dropper does, and keeps the tool.
  * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a

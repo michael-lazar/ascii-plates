@@ -262,17 +262,18 @@ describe("erase tool", () => {
 });
 
 describe("line tool", () => {
-  it("snaps across, down or one cell a row with Shift", () => {
+  it("snaps to every 15 degrees on screen with Shift", () => {
     const shift = { shiftKey: true };
+    // Cells are 10 wide and 20 tall, as the helper measures them.
     const across = setup();
     across.setTool("line");
-    drag(across, [0, 1], [6, 2], shift);
-    expect(row(across, 1)).toBe("aaaaaaa.");
+    drag(across, [0, 1], [20, 2], shift);
+    expect(row(across, 1)).toBe("aaaaaaaa");
     expect(row(across, 2)).toBe("........");
 
     const down = setup();
     down.setTool("line");
-    drag(down, [2, 0], [3, 3], shift);
+    drag(down, [2, 0], [3, 9], shift);
     expect([0, 1, 2, 3].map((y) => row(down, y))).toEqual([
       "..a.....",
       "..a.....",
@@ -280,14 +281,15 @@ describe("line tool", () => {
       "..a.....",
     ]);
 
-    const slant = setup();
-    slant.setTool("line");
-    drag(slant, [0, 0], [4, 3], shift);
-    expect([0, 1, 2, 3].map((y) => row(slant, y))).toEqual([
+    // 45 degrees on screen is two columns a row.
+    const diagonal = setup();
+    diagonal.setTool("line");
+    drag(diagonal, [0, 0], [7, 4], shift);
+    expect([0, 1, 2, 3].map((y) => row(diagonal, y))).toEqual([
       "a.......",
-      ".a......",
-      "..a.....",
-      "...a....",
+      ".aa.....",
+      "...aa...",
+      ".....aa.",
     ]);
   });
 

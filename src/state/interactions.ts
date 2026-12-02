@@ -848,25 +848,38 @@ const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
   "fill",
 ]);
 
+/** The angles a Shift-dragged line snaps to: every 15 degrees on screen. */
+const LINE_SNAP = Math.PI / 12;
+
 /**
  * Where a line ends: where the pointer is, or with Shift held, snapped to
- * the nearest of the three straight lines a grid of cells can draw --
- * across, down, or one cell along for each row, which on screen is a
- * good deal steeper than 45 degrees, since a cell is about twice as tall
- * as it is wide. Judged by the angle on screen, so the snap goes the way
- * the line looks.
+ * the nearest multiple of 15 degrees.
+ *
+ * The angle is measured on screen, not in cells, so the steps are even to
+ * the eye and 45 degrees is a true diagonal: about two columns for each
+ * row, since a cell is about twice as tall as it is wide. The pointer is
+ * carried onto that direction, and the longer leg is rounded to whole
+ * cells with the shorter worked out from it, which keeps the end as near
+ * the true angle as the grid allows.
  */
 function lineEnd(from: Point, to: Point, info: PointerInfo): Point {
   if (!info.shiftKey) return to;
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
   const { cellWidth, cellHeight } = info.metrics;
-  const angle = Math.atan2(Math.abs(dy) * cellHeight, Math.abs(dx) * cellWidth);
-  const diagonal = Math.atan2(cellHeight, cellWidth);
-  if (angle < diagonal / 2) return { x: to.x, y: from.y };
-  if (angle > (diagonal + Math.PI / 2) / 2) return { x: from.x, y: to.y };
-  const run = Math.max(Math.abs(dx), Math.abs(dy));
-  return { x: from.x + Math.sign(dx) * run, y: from.y + Math.sign(dy) * run };
+  const sx = (to.x - from.x) * cellWidth;
+  const sy = (to.y - from.y) * cellHeight;
+  if (sx === 0 && sy === 0) return to;
+  const angle = Math.round(Math.atan2(sy, sx) / LINE_SNAP) * LINE_SNAP;
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  const length = sx * ux + sy * uy;
+  const across = (length * ux) / cellWidth;
+  const down = (length * uy) / cellHeight;
+  if (Math.abs(across) >= Math.abs(down)) {
+    const x = Math.round(across);
+    return { x: from.x + x, y: from.y + Math.round((down * x) / across || 0) };
+  }
+  const y = Math.round(down);
+  return { x: from.x + Math.round((across * y) / down || 0), y: from.y + y };
 }
 
 function inPlate(point: Point, width: number, height: number): boolean {
