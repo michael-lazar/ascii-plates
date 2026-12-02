@@ -2237,11 +2237,6 @@ export class EditorStore {
     this.restructure(() => ops.setAmbiguousWidth(this.state.history, this.state.plate, width));
   }
 
-  /** How many characters setAmbiguousWidth would lose, for the question before it. */
-  ambiguousWidthLosses(width: 1 | 2): number {
-    return ops.ambiguousWidthLosses(this.state.plate, width);
-  }
-
   /** Back to the font a new plate starts with. */
   resetFont(): void {
     this.setFont(this.state.defaultFont);

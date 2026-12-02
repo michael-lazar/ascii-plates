@@ -1317,7 +1317,6 @@ describe("ambiguous width", () => {
     const store = setup(4, 1);
     store.setCursor(0, 0);
     store.typeText("─x");
-    expect(store.ambiguousWidthLosses(2)).toBe(1);
 
     store.setAmbiguousWidth(2);
     expect(store.getState().plate.font.ambiguousWidth).toBe(2);

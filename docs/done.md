@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Ambiguous width changes without asking.** The Document panel's
+  _Ambiguous width_ used to ask first when the change would overwrite
+  characters or push them off the edge. It no longer does: the change and
+  the art laid out again are one undo step, so Undo is the way back. The
+  other confirmations were looked over and kept, since each guards
+  something Undo cannot reach: unsaved changes, Revert (which drops the
+  history), text cut down to fit on opening, and deleting or resetting a
+  theme or hotkey set (preferences, which are not on the history).
+
 - **Document ▸ Clear Canvas.** Empties the plate in place, in the same
   window and under the same name, which New could not do: on the desktop
   New opens another window, and in the browser it drops the undo history

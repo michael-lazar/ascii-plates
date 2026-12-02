@@ -6,7 +6,6 @@ import { commit, createHistory, type History, redo, Transaction, undo } from "@/
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   addLayer,
-  ambiguousWidthLosses,
   clampDimension,
   clampSize,
   clearPlate,
@@ -491,7 +490,6 @@ describe("ambiguous width", () => {
     const { plate, history } = setup(4, 1);
     setCell(activeLayer(plate).grid, 0, 0, { char: "─", fg: 1, bg: 2 });
     setCell(activeLayer(plate).grid, 1, 0, { char: "x", fg: 1, bg: 2 });
-    expect(ambiguousWidthLosses(plate, 2)).toBe(1);
 
     const wide = setAmbiguousWidth(history, plate, 2);
     expect(wide.font.ambiguousWidth).toBe(2);
@@ -505,7 +503,6 @@ describe("ambiguous width", () => {
   it("does nothing when the width is already the one asked for", () => {
     const { plate, history } = setup();
     expect(setAmbiguousWidth(history, plate, 1)).toBe(plate);
-    expect(ambiguousWidthLosses(plate, 1)).toBe(0);
   });
 });
 

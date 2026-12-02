@@ -385,12 +385,6 @@ export function relayAmbiguous(grid: Grid, width: 1 | 2): { grid: Grid; lost: nu
   });
 }
 
-/** How many characters on the plate's layers a change of ambiguous width would lose. */
-export function ambiguousWidthLosses(plate: Plate, width: 1 | 2): number {
-  if (width === plate.font.ambiguousWidth) return 0;
-  return plate.layers.reduce((total, layer) => total + relayAmbiguous(layer.grid, width).lost, 0);
-}
-
 /**
  * Change how many columns ambiguous characters take, and lay every layer
  * out again to match. One undo step puts the setting and the art back

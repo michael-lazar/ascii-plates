@@ -12,6 +12,14 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- Notes on unicode test plate
+  - This thing ﷽ isn't drawn in the footer cell when the character is selected   
+  - I want to also show the font in the character preview popup window
+  - Some characters don't join, maybe we should draw them like we do with block characters?
+    - _
+    - ‾
+    - etc...
+
 ## Parked Issues
 
 - Boxes and lines in box-drawing characters that join where they cross (`┼ ├ ┬`), as ASCIIFlow and Monodraw do. The Box tool stamps the brush character today (see https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL).

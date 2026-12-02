@@ -606,8 +606,8 @@ _Ambiguous width_ sets how many cells a character Unicode lists as
 ambiguous width takes -- most box drawing, the block elements, `○ ● → °`,
 Greek and Cyrillic letters. Narrow (one cell) matches a Western terminal;
 Wide (two) matches an East Asian one, or any terminal set to treat them as
-wide. Changing it lays the art out again, asks first if that would
-overwrite anything, and is one step to undo. Text export is unchanged: a
+wide. Changing it lays the art out again, without asking even when that
+overwrites something, and is one step to undo. Text export is unchanged: a
 document set to Wide only lines up in a terminal set the same way. The
 table comes from the Unicode Character Database; regenerate it with
 `npm run generate:ambiguous`. Which characters are always wide comes from the same
