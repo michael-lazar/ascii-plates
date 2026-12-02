@@ -71,6 +71,9 @@ Changing
       [--dry-run]                 Run against a copy and say what would change.
       [--if-revision N]           Refuse if the document changed since revision N.
       [--args JSON]               Handed to the script as \`args\`.
+  clear [--dry-run] [--if-revision N]
+                                  Document ▸ Clear Canvas: one empty layer, no guides,
+                                  title or caption. Keeps the sheet and reference image.
   undo [N] [--to CHECKPOINT]      Undo N steps, or back to a checkpoint.
   redo [N]
   checkpoint [NAME]               Mark the history, for \`undo --to\`.
@@ -511,6 +514,17 @@ function plan(args: Args): Plan {
         }),
       };
     }
+    case "clear":
+      // A script of one line, so it reports and undoes as a run does.
+      return {
+        request: compact({
+          cmd: "run",
+          code: "store.clearCanvas();",
+          label: "Clear canvas",
+          dryRun: has(args, "dry-run") ? true : undefined,
+          ifRevision: numberFlag(args, "if-revision"),
+        }),
+      };
     case "undo":
       return {
         request: compact({

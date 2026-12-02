@@ -19,7 +19,11 @@ pending, so nothing here needs reading before picking something up.
   says so in the status bar instead. In the Document menu rather than
   File, because File's commands act on the file and the window. Weighed
   in _Clear Canvas_ (https://claude.ai/artifact/QLyRBXtHF7JoRosE9jsi4k),
-  option B.
+  option B. The agent bridge has it as `plates clear`, which sends a run
+  of `store.clearCanvas()`, so it reports, dry-runs and undoes as any run
+  does and works on a file with no app. A run that changes the title or
+  caption no longer says its cells are outside the frame: the composite it
+  compares has the frame's lettering in it.
 
 - **The browser's menu titles hot-track.** A thin raised bevel under the
   pointer and a sunken one while the menu is open, as Windows 98's did,

@@ -181,6 +181,11 @@ function diffResized(before: Grid, after: Grid): { count: number; bounds: Rect |
 }
 
 /** How many changed cells lie outside a rectangle. */
+/** The frame's title and caption, as one string to compare. */
+function letteringOf(plate: Plate): string {
+  return `${plate.title.text}\n${plate.caption.text}`;
+}
+
 function changedOutside(before: Grid, after: Grid, area: Rect): number {
   let count = 0;
   for (let y = 0; y < after.height; y++) {
@@ -497,6 +502,7 @@ export class Agent {
     const script = compileScript(request.code);
 
     const before = cloneGrid(store.composited());
+    const lettering = letteringOf(store.getState().plate);
     const layersBefore = layerList(store.getState().plate);
     const prefsBefore = store.getState().prefs;
     const { scope, logs } = createScope(store, {
@@ -550,8 +556,9 @@ export class Agent {
     }
     // Art that ran out over the frame's rule or into its margin, which
     // nothing on the canvas stops and nothing in the output would say.
+    // Not where the title or caption changed: those cells are the frame's.
     const { plate } = store.getState();
-    if (!resized && plate.frame.enabled) {
+    if (!resized && plate.frame.enabled && letteringOf(plate) === lettering) {
       const inside = insideRect(plate);
       const over = changedOutside(before, after, inside);
       if (over > 0) {

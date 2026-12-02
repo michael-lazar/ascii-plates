@@ -49,6 +49,12 @@ it went right, `plates group --since NAME --label "Decorate the tree"`
 folds those runs into one step, so the person undoes it as one thing. It
 refuses if the person made a step of their own in between.
 
+To start the picture over, `plates clear` (Document ▸ Clear Canvas): every
+layer gives way to one empty one, and the guides, title and caption go.
+The size, font, palette, frame, swatches and reference image stay. It is
+one step on Undo, and `--dry-run` says what it would take away. Use it
+only when the person asks to start over, not to make room for a request.
+
 ## What a document is
 
 - The **canvas** is a grid of cells, `x` across from 0 and `y` down from 0.
@@ -125,7 +131,7 @@ and the state's shape in `src/state/types.ts`, in the repository. They are
 the source and never out of date. A few that come up: `addLayer`,
 `removeLayer`, `moveLayer`, `mergeLayerDown`, `renameLayer`,
 `setLayerVisible`, `setLayerLocked`, `selectLayer`, `setPaletteColor`,
-`setTheme`, `saveThemeAs`, `resize`, `crop`, `setTool`, `setBrushChar`,
+`setTheme`, `saveThemeAs`, `resize`, `crop`, `clearCanvas`, `setTool`, `setBrushChar`,
 `setBrushColor`, `bindHotkey`, `setFont`, `setFrameEnabled`, `setTextBlock`.
 
 Recipes to copy from or run as they are, each documented at its top:

@@ -383,6 +383,25 @@ return [hex(r.at(x + width * 0.25, y + height / 2)), hex(r.average(x, y, width, 
     expect(over.notes.join(" ")).toContain("outside the frame");
   });
 
+  it("clears the canvas as one step, without calling the title art outside the frame", async () => {
+    const { agent, store } = setup(12, 6);
+    store.setBorderStyle("single");
+    store.setTextBlock("title", "harbor");
+    await ask(agent, { cmd: "run", code: FILL });
+    store.addLayer();
+    const result = await ask<{ step: string; notes?: string[] }>(agent, {
+      cmd: "run",
+      code: "store.clearCanvas();",
+      label: "Clear canvas",
+    });
+    expect(result.step).toBe("Automation: Clear canvas");
+    expect(result.notes).toBeUndefined();
+    const { plate } = store.getState();
+    expect(plate.layers).toHaveLength(1);
+    expect(plate.title.text).toBe("");
+    expect(charAt(store, 0, 0)).toBe("");
+  });
+
   it("leaves the Recent characters alone when it types", async () => {
     const { agent, store } = setup();
     const before = store.getState().prefs.recentChars;
