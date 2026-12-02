@@ -288,7 +288,7 @@ function reopen(store: EditorStore, copy: KeptCopy, shelf: CopyShelf): void {
     );
     return;
   }
-  const message = `Reopened ${copy.fileName} from this browser`;
+  const message = `Reopened ${copy.fileName} from browser storage`;
   if (copy.dirty) {
     store.restorePlate(plate, copy.fileName, null, message);
   } else {

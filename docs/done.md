@@ -36,7 +36,7 @@ pending, so nothing here needs reading before picking something up.
   wording at https://claude.ai/artifact/6EQT1hxVYw1qh2TnwzKr4c). The page
   now keeps a copy in IndexedDB on autosave's schedule, which moved to
   `src/ui/autosave.ts` to serve the desktop's recovery copy and this one,
-  and reopens it on load with _Reopened harbor from this browser_. Unlike
+  and reopens it on load with _Reopened harbor from browser storage_. Unlike
   the desktop's copy it stays after a save and after the tab closes,
   since a page cannot tell Leave from a crash; a new document nothing has
   been done to lets it go. Each tab keeps its own under an id in

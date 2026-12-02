@@ -85,7 +85,7 @@ describe("reopenKeptCopy", () => {
     expect(state.fileName).toBe("harbor");
     expect(state.dirty).toBe(true);
     expect(state.plate.layers[0]!.grid.chars[0]).toBe("Q");
-    expect(state.message).toBe("Reopened harbor from this browser");
+    expect(state.message).toBe("Reopened harbor from browser storage");
   });
 
   it("reopens a saved copy as saved", async () => {
