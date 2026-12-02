@@ -62,9 +62,9 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
 /**
  * The function-key row.
  *
- * The set leads the bar: a caption in caps above the list of sets, as
- * the Color dialog labels its fields, and a square button of three dots
- * beside the list that opens the Hotkey Editor. The keys follow past a rule, in banks
+ * The set leads the bar: the list of sets, a square button of three dots
+ * beside it that opens the Hotkey Editor, and a caption in caps under the
+ * list, on the line of the keys' names. The keys follow past a rule, in banks
  * of four as on a keyboard so one can be found by eye, and the whole row
  * is centred in the bar.
  *

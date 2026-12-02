@@ -7,9 +7,12 @@ This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
 - **The hotkey bar is centred, with a caps caption and a dots button.**
-  The _Hotkeys_ caption is in caps above the list, as the Color dialog
-  labels Hex and Index, so it costs no width in a bar as tall as the keys
-  (tried first with no caption at all), and _Edit…_ is a square button
+  The _Hotkeys_ caption is in caps under the list, on the line of the
+  keys' names, with the list's top level with their character cells, so
+  the bar reads as controls over names and the caption costs no width.
+  No caption at all was tried first, then the caption above the list,
+  which sat on the opposite edge from every key's name and read as
+  unbalanced. _Edit…_ is a square button
   of three dots (`MORE_ICON`, brought back) named _Hotkey Editor…_ for a
   screen reader. The set and the keys are centred together in the bar
   once the keys reach their widest; centring the keys alone after the set

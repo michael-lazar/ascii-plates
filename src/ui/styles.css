@@ -2881,10 +2881,13 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: a caption over the list, and a
- * square button of three dots beside the list, which opens the Hotkey
- * Editor. The bar is as tall as the keys, so the caption sits above the
- * list at no cost in width. The rule after it is the options bar's.
+ * The set the keys come from, before them: the list, a square button of
+ * three dots beside it, which opens the Hotkey Editor, and a caption under
+ * the list. The caption mirrors the keys: the list's top lines up with
+ * their character cells and the caption with their names, so the bar reads
+ * as a row of controls over a row of names. Above the list it sat on the
+ * opposite edge from every key's name. The rule after it is the options
+ * bar's.
  */
 .hotkey-set {
   display: grid;
@@ -2895,8 +2898,9 @@ input.color-number {
   margin: 0 2px;
 }
 
-/* In the caps the Color dialog's field labels take, over the list. */
+/* In the caps and grey of the keys' names, on their line. */
 .hotkey-set-caption {
+  grid-row: 2;
   grid-column: 1 / -1;
   padding-left: 1px;
   font-size: var(--ui-size-caps);
