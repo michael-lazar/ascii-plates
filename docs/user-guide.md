@@ -373,6 +373,11 @@ panel folded, and _Show Layer_ and _Use Mask_ there are its eye and its
 mask switch. Click a layer's row and press Delete (or Backspace) to
 delete it; with the canvas in focus, Delete clears cells as usual.
 
+A hidden or locked layer takes nothing: the painting tools, typing,
+Delete, Cut, Paste and moving a selection all refuse, and the status bar
+says which, as in _Layer “Sky” is hidden. Show it to paint on it._ Alt-click
+still picks up a cell from it.
+
 **Masks** hide part of a layer without erasing anything: make a selection,
 then _From selection_ in the Layers panel. The mask takes the
 selection's place, so the selection goes. The mask can be inverted,

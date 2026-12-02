@@ -45,6 +45,11 @@ pending, so nothing here needs reading before picking something up.
   - Save wrote over the file in place. It writes beside it, flushes and
     renames, keeping the file's permissions and any symlink, the way the
     recovery copies already did; both use `electron/atomicWrite.ts`.
+  - A hidden layer took strokes nobody could see, and a locked one
+    refused them silently. Everything a person does that writes to the
+    layer now asks `canWriteLayer` first and the status bar says why. The
+    agent's own `store.edit` calls are left alone, since a script may mean
+    to work on a layer that is hidden.
   - Text and ANSI exports end in a newline. A copy to the clipboard does
     not, since it is pasted into a line.
 - **The canvas can no longer be scrolled off screen.** Panning had no
