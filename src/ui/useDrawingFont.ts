@@ -7,7 +7,25 @@
 
 import { useEffect, useState } from "react";
 import { type Coverage, covers } from "@/render/coverage";
-import { canAskRenderedFonts, renderedFonts } from "@/ui/fonts";
+import { canAskRenderedFonts, fontCoverage, renderedFonts } from "@/ui/fonts";
+
+/**
+ * What `family` has, read from its file: null while it is being read and
+ * where it cannot be.
+ */
+export function useFontCoverage(family: string): Coverage | null {
+  const [read, setRead] = useState<{ family: string; coverage: Coverage | null } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void fontCoverage(family).then((coverage) => {
+      if (!cancelled) setRead({ family, coverage });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [family]);
+  return read?.family === family ? read.coverage : null;
+}
 
 /**
  * The font that drew `char`, or "" where that cannot be said.

@@ -355,10 +355,15 @@ and blink_, or a dash for none. The character blinks with
 the canvas and swaps its colors under reverse, as it would on the plate.
 Hover a chip for the color's name and the hex it comes out as. Hover the
 character to see it magnified, black on white in its cell as the canvas
-draws it, with its Unicode name, its code point and the category the
-character picker files it under, with the block where the category has
+draws it, with its Unicode name, its code point, the font that drew it
+and the category the character picker files it under, with the block where the category has
 several, such as _Arrows › Supplemental Arrows-C_. A character the picker
-does not list is _Uncategorized_.
+does not list is _Uncategorized_. On the desktop the font is the one that
+actually drew the character, so one the plate's font lacks names the
+font that stood in for it. A browser can only tell whether the plate's
+font has the character, and names no font when it does not. A block or
+shade the app draws itself, under _Block drawing_'s _Built in_, says
+_Built-in block_.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so
@@ -616,14 +621,14 @@ table comes from the Unicode Character Database; regenerate it with
 database; regenerate that with `npm run generate:wide`.
 
 _Block drawing_ sets who draws the block elements, `█ ▄ ▌ ░ ▒ ▓` and
-the rest of U+2580 to U+259F. _Fill the cell_, the default, has the app
+the rest of U+2580 to U+259F. _Built in_, the default, has the app
 draw them with glyphs of its own, overriding the font's: a block is exactly its
 part of the cell, so a wall of them is solid on any line height, and a
 shade is a dither of square dots as a bitmap font has, the same height
 as the block beside it. The dots are whole pixels, about eight across a
 cell, on one grid for the whole document, so a pattern runs on from one
 cell into the next and no dot is cut. Cell edges go to that grid, which
-moves an edge by half a dot at most. _Use font glyphs_ sets them as text like any
+moves an edge by half a dot at most. _Font glyphs_ sets them as text like any
 other character, in the font's own design: about as tall as the font
 size, so a line height above 1 leaves a gap between rows. It is saved
 with the document, and Settings ▸ New Documents has the same choice for

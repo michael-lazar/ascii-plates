@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { COLOR_INHERIT, directColor } from "@/core/colors";
 import { ATTR_BLINK, ATTR_BOLD, ATTR_REVERSE, ATTR_UNDERLINE } from "@/core/grid";
@@ -6,8 +6,8 @@ import { plateTheme } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
 import { PASTE_HINT, TOOLS } from "@/state/types";
-import { renderUI } from "@/test/utils";
-import { MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
+import { installDesktopBridge, renderUI } from "@/test/utils";
+import { BUILT_IN_BLOCK, MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
 import { StatusBar } from "@/ui/StatusBar";
 
 describe("StatusBar", () => {
@@ -244,6 +244,32 @@ describe("StatusBar", () => {
     ).toBeInTheDocument();
     // Nothing to click here: the panel's glyph is the one that jumps.
     expect(magnifier).not.toHaveTextContent(MAGNIFIER_HELP);
+  });
+
+  it("names the font the desktop says drew the character", async () => {
+    installDesktopBridge({ renderedFonts: async () => ["Apple Symbols"] });
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("⌘");
+
+    await user.hover(screen.getByLabelText(/^Current character/));
+    const magnifier = screen.getByRole("tooltip");
+    expect(await within(magnifier).findByText("Apple Symbols")).toBeInTheDocument();
+  });
+
+  it("calls a block the app draws built in, and the font's own block the font's", async () => {
+    installDesktopBridge({ renderedFonts: async () => ["Menlo"] });
+    const { store, user } = renderUI(<StatusBar />);
+    store.setBrushChar("▓");
+
+    await user.hover(screen.getByLabelText(/^Current character/));
+    const magnifier = screen.getByRole("tooltip");
+    expect(within(magnifier).getByText(BUILT_IN_BLOCK)).toBeInTheDocument();
+
+    act(() => store.setFont({ blocks: "font" }));
+    await waitFor(() => {
+      expect(within(magnifier).getByText("Menlo")).toBeInTheDocument();
+    });
+    expect(magnifier).not.toHaveTextContent(BUILT_IN_BLOCK);
   });
 
   it("calls a character the picker lacks Uncategorized", async () => {

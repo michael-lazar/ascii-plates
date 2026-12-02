@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The magnifier names the font that drew the character.** It sits on a
+  line of its own under the code point, found the way the Characters
+  panel finds it: on the desktop Chromium is asked, so a character the
+  plate's font lacks names the fallback, and a browser names the plate's
+  font where its character map has the character and nothing otherwise.
+  The magnifier draws on a canvas, which cannot be asked, so the card
+  carries the character as text off to one side for the question. A
+  block or shade the app draws is no font's, and says _Built-in block_;
+  _Drawn by Ascii Plates_ was tried and put the app where a font goes.
+  _Block drawing_'s choices were renamed to match, _Fill the cell_ and
+  _Use font glyphs_ becoming _Built in_ and _Font glyphs_. The options
+  were mocked up in https://claude.ai/artifact/XNts7TZko4LjDpafrFXtBs.
+
 - **A touch spec in the end-to-end tests.** `e2e/touch.spec.ts` drives
   the packaged app with touch events through the DevTools protocol, since
   Playwright's own touchscreen only taps: a tap with the Brush paints and

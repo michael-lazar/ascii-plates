@@ -2148,8 +2148,19 @@ legend {
 }
 
 .char-magnifier-code,
+.char-magnifier-font,
 .char-magnifier-place {
   color: var(--text-secondary);
+}
+
+/*
+ * Off the card but laid out, since Chromium names no font for text it
+ * does not draw.
+ */
+.char-magnifier-probe {
+  position: absolute;
+  top: 0;
+  left: -9999px;
 }
 
 /* The help line, set off from what the character is by an etched rule. */

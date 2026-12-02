@@ -11,7 +11,14 @@
  * smaller to leave room for it. Always black on white, because the point
  * is the shape, which the brush's own colours can all but hide.
  *
- * Under the name, where the picker files it. A character the picker does
+ * Under the code point, the font that drew it, which on the desktop names
+ * the fallback for a character the plate's font lacks. A browser can only
+ * name the plate's font, where its character map has the character, and
+ * says nothing otherwise. A block or shade the app draws is no font's, and
+ * is called a built-in block, after the Block drawing choice that has the
+ * app draw it.
+ *
+ * Under that, where the picker files it. A character the picker does
  * not have is Uncategorized. Over the Characters panel's glyph, which a
  * click shows in its category, a line says so. It names the character
  * rather than saying "click" alone: the card takes no pointer and opens
@@ -20,12 +27,12 @@
  * has nowhere to take it.
  */
 
-import { useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { characterNames, characterPlace, codePointLabel } from "@/core/characters";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, cellWidth } from "@/core/grid";
 import { isBlockOrShade } from "@/render/blocks";
-import { type FontSpec, measureCell } from "@/render/metrics";
+import { drawingFamily, type FontSpec, measureCell } from "@/render/metrics";
 import {
   type Canvas2D,
   cellGeometry,
@@ -37,7 +44,9 @@ import {
   snapY,
   styledFont,
 } from "@/render/renderer";
+import { drawsCell } from "@/ui/CellGlyph";
 import { useCharacterCatalog } from "@/ui/useCharacterNames";
+import { useDrawingFont, useFontCoverage } from "@/ui/useDrawingFont";
 
 /**
  * The most room the magnified cell takes, in CSS pixels: a wide one is
@@ -51,6 +60,9 @@ export const MAGNIFIER_WIDTH = 184;
 
 /** What a click on a magnified character does, said on the card. */
 export const MAGNIFIER_HELP = "Click the character to jump to its category";
+
+/** What the card says drew a block or shade the app draws itself. */
+export const BUILT_IN_BLOCK = "Built-in block";
 
 /**
  * Draw one cell into the canvas, sizing the canvas to the cell and to any
@@ -169,6 +181,17 @@ export function CharacterMagnifier({
   const catalog = useCharacterCatalog();
   const name = catalog ? characterNames(catalog).get(char) : undefined;
   const place = catalog ? characterPlace(catalog, char) : null;
+  const probe = useId();
+  const builtIn = drawsCell(char, font.blocks);
+  const coverage = useFontCoverage(font.family);
+  // Nothing is asked about a block the app draws: no font draws it.
+  const drawingFont = useDrawingFont(
+    builtIn ? "" : char,
+    font.family,
+    coverage,
+    `[data-magnifier-probe="${probe}"]`,
+  );
+  const drawnBy = builtIn ? BUILT_IN_BLOCK : drawingFont;
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -208,6 +231,7 @@ export function CharacterMagnifier({
       </div>
       {name ? <div className="char-magnifier-name">{name}</div> : null}
       <div className="char-magnifier-code mono">{codePointLabel(char)}</div>
+      {drawnBy ? <div className="char-magnifier-font">{drawnBy}</div> : null}
       {/* Until the catalogue is in, nothing: it is not yet known. */}
       {catalog ? <div className="char-magnifier-place">{place ?? "Uncategorized"}</div> : null}
       {help && place ? (
@@ -216,6 +240,18 @@ export function CharacterMagnifier({
           <div className="char-magnifier-help hint">{MAGNIFIER_HELP}</div>
         </>
       ) : null}
+      {/*
+       * The character as text in the plate's font, for Chromium to say
+       * which font drew it: the canvas cannot be asked.
+       */}
+      <span
+        className="char-magnifier-probe"
+        data-magnifier-probe={probe}
+        style={{ fontFamily: drawingFamily(font.family) }}
+        aria-hidden="true"
+      >
+        {char}
+      </span>
     </div>
   );
   return beside ? createPortal(card, document.body) : card;
