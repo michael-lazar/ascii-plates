@@ -706,7 +706,7 @@ export async function copyToSystem(store: EditorStore, cut: boolean): Promise<vo
     await navigator.clipboard.writeText(gridToText(grid, { trimTrailing: true }));
   } catch {
     // The internal clipboard still holds it, which is the useful half.
-    store.setMessage(cut ? "Cut (internal clipboard only)" : "Copied (internal clipboard only)");
+    store.setMessage(`${store.getState().message} (internal clipboard only)`);
   }
 }
 

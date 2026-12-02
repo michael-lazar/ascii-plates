@@ -23,6 +23,7 @@ import { fullFrame, resizeCropFrame } from "@/core/crop";
 import {
   ATTR_BLINK,
   ATTR_NONE,
+  anchorX,
   attrsOf,
   type Cell,
   type CellAttrs,
@@ -1407,28 +1408,55 @@ export class EditorStore {
 
   // -------------------------------------------------------------- clipboard
 
+  /**
+   * What Copy and Cut take: the selection, or with the Text tool and
+   * nothing selected, the glyph under the cursor -- both cells of a wide one.
+   */
+  private clipSelection(): Selection | null {
+    const { plate, selection, tool, cursor } = this.state;
+    if (selection || tool !== "type") return selection;
+    const grid = activeLayer(plate).grid;
+    const x = anchorX(grid, cursor.x, cursor.y);
+    const width = cellWidth(getCell(grid, x, cursor.y).char);
+    return rectSelection({ x, y: cursor.y, width, height: 1 }, plate.width, plate.height);
+  }
+
   /** Lift the selection. With nothing selected the clipboard is left alone. */
   copy(): Grid | null {
     // Of the plate as it will be, not as it is with a hole in it where a
     // block was lifted from.
     this.commitFloating();
-    const { plate, selection } = this.state;
+    const { plate } = this.state;
+    const selection = this.clipSelection();
     if (!selection) {
       this.setMessage("Nothing selected");
       return null;
     }
     const grid = copySelection(plate, plate.activeLayerId, selection);
-    this.set({ clipboard: grid, message: "Copied" });
+    this.set({ clipboard: grid, message: `Copied ${this.clipSubject()}` });
     return grid;
   }
 
   cut(): Grid | null {
     if (!this.canWriteLayer()) return null;
+    const selection = this.clipSelection();
     const grid = this.copy();
-    if (!grid) return null;
-    this.deleteSelection();
-    this.setMessage("Cut");
+    if (!grid || !selection) return null;
+    const subject = this.clipSubject();
+    if (this.state.selection) {
+      this.deleteSelection();
+    } else {
+      this.edit("Cut", (tx, ctx) => {
+        eraseSelection(tx, ctx, selection.bounds);
+      });
+    }
+    this.setMessage(`Cut ${subject}`);
     return grid;
+  }
+
+  /** What Copy and Cut say they took. */
+  private clipSubject(): string {
+    return this.state.selection ? "selection" : "cell under cursor";
   }
 
   setClipboard(grid: Grid | null): void {

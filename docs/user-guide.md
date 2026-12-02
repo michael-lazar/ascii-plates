@@ -24,6 +24,10 @@ character being composed, such as a reading not yet converted or an
 accent waiting for its letter, is written when it is finished, and the
 list of candidates opens at the cursor.
 
+Copy and Cut take the selection. With nothing selected, the Text tool
+takes the character under its cursor, both cells of a wide one, and the
+other tools take nothing; the status bar says which it was.
+
 In the browser the menu bar answers the keys a system menu does: Tab to
 it, then Down or Enter opens a menu, Up and Down move through it, Left
 and Right go to the next menu, Enter chooses, and Esc closes it. On an

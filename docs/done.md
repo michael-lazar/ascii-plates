@@ -3959,3 +3959,8 @@ pending, so nothing here needs reading before picking something up.
   whole active layer, which put a plate's worth of text on the system
   clipboard from a stray Cmd+C. The clipboard is left as it was and the
   status bar says _Nothing selected_.
+
+- **The Text tool copies the character under its cursor.** With nothing
+  selected, Copy and Cut take that cell (both cells of a wide glyph), and
+  Cut erases it as one undo step. The status bar says _Copied selection_
+  or _Copied cell under cursor_, and _Cut_ likewise.

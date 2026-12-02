@@ -8,8 +8,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializePlate } from "@/core/format";
-import { createPlate } from "@/core/plate";
+import { activeLayer, createPlate } from "@/core/plate";
 import { getTheme } from "@/core/themes";
+import { gridToText } from "@/core/transfer";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
 import {
   baseName,
@@ -947,6 +948,7 @@ describe("copyToSystem", () => {
 
   it("copies nothing when there is no selection", async () => {
     const clipboard = stubClipboard("before");
+    store.setTool("brush");
     store.clearSelection();
     store.setClipboard(null);
 
@@ -959,6 +961,7 @@ describe("copyToSystem", () => {
 
   it("cuts nothing when there is no selection", async () => {
     const clipboard = stubClipboard("before");
+    store.setTool("brush");
     store.clearSelection();
     store.setClipboard(null);
     const before = store.getState().plate;
@@ -968,6 +971,52 @@ describe("copyToSystem", () => {
     expect(store.getState().clipboard).toBeNull();
     expect(clipboard.text).toBe("before");
     expect(store.getState().plate).toBe(before);
+  });
+
+  it("copies the cell under the cursor with the Text tool and no selection", async () => {
+    const clipboard = stubClipboard();
+    store.setTool("type");
+    store.clearSelection();
+    store.setCursor(1, 0);
+
+    await copyToSystem(store, false);
+
+    expect(clipboard.text).toBe("B");
+    expect(store.getState().clipboard?.width).toBe(1);
+    expect(store.getState().message).toBe("Copied cell under cursor");
+  });
+
+  it("copies both cells of a wide glyph under the cursor", async () => {
+    const clipboard = stubClipboard();
+    store.setTool("type");
+    store.clearSelection();
+    store.setCursor(4, 0);
+    store.typeText("日");
+    store.setCursor(5, 0);
+
+    await copyToSystem(store, false);
+
+    expect(clipboard.text).toBe("日");
+    expect(store.getState().clipboard?.width).toBe(2);
+  });
+
+  it("cuts the cell under the cursor with the Text tool, as one undo", async () => {
+    const clipboard = stubClipboard();
+    store.setTool("type");
+    store.clearSelection();
+    store.setCursor(0, 0);
+
+    await copyToSystem(store, true);
+
+    expect(clipboard.text).toBe("A");
+    expect(store.getState().message).toBe("Cut cell under cursor");
+    expect(gridToText(activeLayer(store.getState().plate).grid, { trimTrailing: true })).toMatch(
+      /^ B/,
+    );
+    store.undo();
+    expect(gridToText(activeLayer(store.getState().plate).grid, { trimTrailing: true })).toMatch(
+      /^AB/,
+    );
   });
 });
 
