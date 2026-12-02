@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The reference image's commands moved to Document, and its switch has
+  a key.** Open Reference Image… and Remove Reference Image sat in File
+  between Open… and Open Recent, where they read as document commands and
+  one was a row from the Open it is easily taken for. They are the last
+  section of the Document menu now, since the image is kept in the plate.
+  View ▸ Reference Image, the switch, stays with Grid and Guides and takes
+  `Cmd+/`, beside their `Cmd+'` and `Cmd+;`
+  (https://claude.ai/artifact/UAbqdCpWwSEnUVoGmpAb3s). Safari binds
+  `Cmd+/` to its status bar; untested there, and if it keeps the key it
+  moves to Alt in `webKeys.ts`.
+
 - **The fish heads the menu bar, the plain name the tab.** The browser's
   menu bar opened with `[><((('>] Ascii Plates` and the tab title ended
   with it, so the name was on screen twice. The bar's first title is the

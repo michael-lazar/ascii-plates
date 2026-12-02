@@ -301,6 +301,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.toggleGuides();
             return;
+          // Beside them on the keyboard, as it is in the tool column.
+          case "/":
+            event.preventDefault();
+            store.toggleReference();
+            return;
           // Photoshop's key for its mask overlay is a bare backslash, but a
           // bare key here is typed.
           case "\\":

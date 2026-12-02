@@ -31,7 +31,7 @@ const VIEW_TOGGLES: ReadonlyArray<{
 }> = [
   { id: "grid", name: "Grid", hint: "Show the cell grid", keys: "'" },
   { id: "guides", name: "Guides", hint: "Show composition guides", keys: ";" },
-  { id: "reference", name: "Reference image", hint: "Show the reference image" },
+  { id: "reference", name: "Reference image", hint: "Show the reference image", keys: "/" },
   { id: "preview", name: "Preview", hint: "Show a small preview of the canvas", keys: "Shift+P" },
 ];
 

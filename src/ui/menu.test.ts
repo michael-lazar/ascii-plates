@@ -315,6 +315,20 @@ describe("menu state", () => {
     expect(find(template, "Font Browser…")).toMatchObject({ command: "showFonts" });
   });
 
+  it("keeps the reference image's commands in Document and its switch in View, on Cmd+/", () => {
+    const template = menuTemplate(ctx);
+    const items = (label: string) => template.find((m) => m.label === label)!.submenu!;
+    const file = items("File").map((i) => i.command);
+    expect(file).not.toContain("openReference");
+    expect(file).not.toContain("removeReference");
+    const document = items("Document").map((i) => i.command);
+    expect(document.slice(-2)).toEqual(["openReference", "removeReference"]);
+    expect(find(template, "Reference Image")).toMatchObject({
+      command: "toggleReference",
+      accelerator: "CmdOrCtrl+/",
+    });
+  });
+
   it("lists the themes as radios, built-in then saved, with the one in use chosen", () => {
     const template = menuTemplate({
       ...ctx,

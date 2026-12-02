@@ -231,11 +231,6 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         accelerator: "CmdOrCtrl+Alt+O",
         command: "openHere",
       }),
-      // A picture to trace from, which Open does not take: it is not a
-      // document. Named as the Reference tool's options bar names it.
-      { label: "Open Reference Image…", command: "openReference" },
-      // Also on the Reference tool's bar; here so it can be had under any tool.
-      { label: "Remove Reference Image", command: "removeReference", enabled: state.hasReference },
       ...desktop({
         label: "Open Recent",
         role: "recentDocuments",
@@ -368,6 +363,14 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         ...checkbox("Mask the Frame", state.frameMasked, "toggleFrameMask"),
         enabled: state.frameEnabled,
       },
+      separator,
+      // A picture to trace from, kept in the plate, so with the rest of
+      // the sheet rather than in File beside Open, which it is not: a
+      // picture is not a document. Named as the Reference tool's options
+      // bar names it; Remove is also there, and here for any other tool.
+      // Showing it is a switch, and in View with the others.
+      { label: "Open Reference Image…", command: "openReference" },
+      { label: "Remove Reference Image", command: "removeReference", enabled: state.hasReference },
     ],
   };
 
@@ -466,7 +469,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // in any case, and the mask wash.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
-      checkbox("Reference Image", state.showReference, "toggleReference"),
+      checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
       checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
       separator,

@@ -138,16 +138,16 @@ tools drops it.
 
 **Reference** lays a reference image over the canvas to trace from. Drop
 an image file anywhere on the window, or choose _Open…_ on
-the Reference tool's options bar or _Open Reference Image…_ in the File
+the Reference tool's options bar or _Open Reference Image…_ in the Document
 menu, and it comes in fitted to the whole canvas at 40% opacity,
 with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner to keep its
 proportions, and hold Alt to resize it about its middle. The arrow keys
 nudge it a cell, or a tenth of one with Alt. The options bar has _Open…_ to
 replace it, its opacity, _Reset_ to put it back as it was loaded (fitted to the canvas
-at 40%), and _Remove_, which is also _Remove Reference Image_ in the File
+at 40%), and _Remove_, which is also _Remove Reference Image_ in the Document
 menu. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
-_View > Reference Image_, shows and hides it. It is drawn over the art and under
+_View > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the pasteboard.
 
 There is one reference image at a time; a second one replaces the first

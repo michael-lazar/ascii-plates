@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Open Reference Image… and Remove Reference Image are in the Document menu rather than File, and View ▸ Reference Image shows and hides the image on Cmd+/.
 - The status bar reads as the canvas, the zoom and the canvas view, the brush and its layer, then messages, all from the left.
 
 - Block elements are drawn by the font again, as the shades are, so a full block is no taller than the shades beside it. Set the line height to 1 to close them up.

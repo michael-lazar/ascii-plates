@@ -545,6 +545,15 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showGuides).toBe(true);
     });
 
+    it("hides and shows the reference image on the slash", () => {
+      const { store } = setup();
+
+      press("/", { ctrlKey: true });
+      expect(store.getState().prefs.showReference).toBe(false);
+      press("/", { ctrlKey: true });
+      expect(store.getState().prefs.showReference).toBe(true);
+    });
+
     it("shows the layer mask on the backslash", () => {
       const { store } = setup();
 
