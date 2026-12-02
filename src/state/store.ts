@@ -433,7 +433,10 @@ export class EditorStore {
    * them.
    */
   applySettings(
-    settings: Pick<Preferences, "newDocument" | "cursorStyle" | "animateBlink" | "sidebarExpanded">,
+    settings: Pick<
+      Preferences,
+      "newDocument" | "cursorStyle" | "animateBlink" | "sidebarExpanded" | "penOnly"
+    >,
   ): void {
     this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });
   }
@@ -2310,6 +2313,11 @@ export class EditorStore {
   /** Move the Character Lookup window, which is kept for next time. */
   moveLookup(x: number, y: number): void {
     this.updatePrefs({ lookupPosition: { x: Math.round(x), y: Math.round(y) } });
+  }
+
+  /** A pen has touched the canvas: from now on it draws and fingers pan, unless already settled. */
+  noticePen(): void {
+    if (this.state.prefs.penOnly === null) this.updatePrefs({ penOnly: true });
   }
 
   toggleBlinkAnimation(): void {

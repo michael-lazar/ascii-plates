@@ -861,6 +861,30 @@ Help ▸ Show Reference Images.
 **Safari** slows Character Lookup's indexing while its tab is in the
 background, so the first search can take longer there.
 
+## On a touch screen
+
+The editor works with fingers and a pen on a tablet, in the browser
+version or the desktop app on a touch screen.
+
+- **One finger** draws as the mouse does. A press is held back for a
+  moment before it draws, so a second finger can land first and make it
+  a pinch.
+- **Two fingers** pinch to zoom and drag to pan. A second finger that
+  lands just after the first has started takes that stroke back; one that
+  lands later, once the first has drawn a while, leaves the stroke as it
+  is.
+- **Tap with two fingers** to undo, and with **three** to redo.
+- **Press and hold** without moving, with the Brush, Erase, Line, Box,
+  Ellipse or Fill tool, to pick up the cell under your finger, as
+  `Alt`-click does.
+- **Double tap** ends a path with the Spline tool, and applies a crop
+  from inside its frame, as a double-click does.
+- **A pen** draws, and once one has touched the canvas a finger no longer
+  does: one finger pans and two pinch, so a hand can rest on the screen.
+  _Draw with a pen only_, under Touch on the General tab of Settings,
+  turns this off or back on.
+- The on-screen keyboard comes up only for the Text tool.
+
 ## On macOS
 
 It behaves as a document-based application: the window carries the

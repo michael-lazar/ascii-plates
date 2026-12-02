@@ -69,6 +69,7 @@ import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
 import { useReferenceImage } from "@/ui/reference";
+import { TouchGestures } from "@/ui/touchGestures";
 
 /** Wheel delta that corresponds to one doubling of zoom. */
 const ZOOM_SENSITIVITY = 0.0025;
@@ -786,12 +787,92 @@ export function CanvasView(): React.ReactElement {
     };
   }, []);
 
+  /**
+   * A double-click, or a finger's double tap: it ends the path being drawn
+   * with the Spline tool, and applies the crop from inside its frame.
+   */
+  const doubleClickAt = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const live = store.getState();
+    // Mid-path this ends the path, the gesture a pen tool has.
+    if (live.tool === "spline") {
+      splineDoubleClick(store);
+      return;
+    }
+    // Double-clicking inside the frame applies it, which is how a
+    // crop ends in every other editor and costs no reach for a key.
+    if (live.tool !== "crop" || !live.crop) return;
+    const info = describe(event);
+    const view = cropView(info.metrics, live.viewport);
+    if (cropGripAt(live.crop, info.px, info.py, view) === "move") commitCrop(store);
+  };
+
+  /** The latest of what the gestures call back into, which outlive a render. */
+  const latestRef = useRef({ describe, doubleClickAt });
+  latestRef.current = { describe, doubleClickAt };
+  /** Whether the last press on the canvas was a finger's. */
+  const byTouchRef = useRef(false);
+  /*
+   * Fingers go through here first, which sorts a stroke from a pinch, a
+   * pan or a tap of two fingers, and hands the tools only what is theirs.
+   * A pen and a mouse go straight to the tools.
+   */
+  const [gestures] = useState(
+    () =>
+      new TouchGestures<React.PointerEvent<HTMLCanvasElement>>({
+        down: (event) => {
+          pointerDown(store, latestRef.current.describe(event));
+        },
+        move: (event) => {
+          pointerMove(store, latestRef.current.describe(event));
+        },
+        up: (event) => {
+          pointerUp(store, latestRef.current.describe(event));
+        },
+        cancel: () => {
+          cancelDrag(store);
+        },
+        // What Alt-click does with a painting tool.
+        pick: (event) => {
+          const info = { ...latestRef.current.describe(event), altKey: true };
+          pointerDown(store, info);
+          pointerUp(store, info);
+        },
+        doubleTap: (event) => {
+          latestRef.current.doubleClickAt(event);
+        },
+        pan: (dx, dy) => {
+          store.panBy(dx, dy);
+        },
+        zoom: (factor, clientX, clientY) => {
+          const rect = canvasRef.current?.getBoundingClientRect();
+          if (!rect) return;
+          const zoom = store.getState().viewport.zoom * factor;
+          store.zoomAround(zoom, clientX - rect.left, clientY - rect.top);
+        },
+        undo: () => {
+          store.undo();
+        },
+        redo: () => {
+          store.redo();
+        },
+        holdPicks: () => PICKS_WITH_ALT.has(store.getState().tool),
+        fingersPan: () => store.getState().prefs.penOnly === true,
+      }),
+  );
+  useEffect(() => () => gestures.reset(), [gestures]);
+
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (event.button === 2 && event.ctrlKey) return; // leave the context menu alone
     event.currentTarget.setPointerCapture(event.pointerId);
     // The entry field, not the container: it is what the system character
     // palette inserts into, and it has to hold the focus to receive that.
     entryRef.current?.focus();
+    byTouchRef.current = event.pointerType === "touch";
+    if (event.pointerType === "touch") {
+      gestures.down(event);
+      return;
+    }
+    if (event.pointerType === "pen") store.noticePen();
     pointerDown(store, describe(event));
   };
 
@@ -801,6 +882,10 @@ export function CanvasView(): React.ReactElement {
     const info = describe(event);
     pointerRef.current = { px: info.px, py: info.py };
     drawRulersRef.current();
+    if (event.pointerType === "touch") {
+      gestures.move(event);
+      return;
+    }
     pointerMove(store, info);
     showPointerCursor(event.currentTarget, info);
   };
@@ -852,6 +937,10 @@ export function CanvasView(): React.ReactElement {
   const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (event.pointerType === "touch") {
+      gestures.up(event);
+      return;
     }
     const info = describe(event);
     pointerUp(store, info);
@@ -948,22 +1037,15 @@ export function CanvasView(): React.ReactElement {
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={() => {
-            cancelDrag(store);
+          onPointerCancel={(event) => {
+            if (event.pointerType === "touch") gestures.cancel(event);
+            else cancelDrag(store);
           }}
           onDoubleClick={(event) => {
-            const live = store.getState();
-            // Mid-path this ends the path, the gesture a pen tool has.
-            if (live.tool === "spline") {
-              splineDoubleClick(store);
-              return;
-            }
-            // Double-clicking inside the frame applies it, which is how a
-            // crop ends in every other editor and costs no reach for a key.
-            if (live.tool !== "crop" || !live.crop) return;
-            const info = describe(event);
-            const view = cropView(info.metrics, live.viewport);
-            if (cropGripAt(live.crop, info.px, info.py, view) === "move") commitCrop(store);
+            // A finger's double tap was counted as it happened, and a
+            // browser that sends its own dblclick as well would do it twice.
+            if (byTouchRef.current) return;
+            doubleClickAt(event);
           }}
           onPointerLeave={() => {
             pointerRef.current = null;

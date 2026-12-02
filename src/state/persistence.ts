@@ -58,6 +58,7 @@ export const LIBRARY_PREFS = [
   "cursorStyle",
   "animateBlink",
   "sidebarExpanded",
+  "penOnly",
   "newDocument",
 ] as const satisfies readonly (keyof Preferences)[];
 
@@ -126,6 +127,7 @@ export function defaultPreferences(): Preferences {
     cursorStyle: "blinking-underline",
     animateBlink: true,
     sidebarExpanded: true,
+    penOnly: null,
     panels: defaultPanelLayout(),
     newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
   };
@@ -331,6 +333,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
     sidebarExpanded:
       typeof obj.sidebarExpanded === "boolean" ? obj.sidebarExpanded : defaults.sidebarExpanded,
+    penOnly: typeof obj.penOnly === "boolean" ? obj.penOnly : defaults.penOnly,
     newDocument: readNewDocument(obj.newDocument),
   };
 }

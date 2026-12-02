@@ -89,6 +89,8 @@ interface Draft {
   cursorStyle: CursorStyle;
   animateBlink: boolean;
   sidebarExpanded: boolean;
+  /** Null until a pen has touched the canvas, shown unticked. */
+  penOnly: boolean | null;
   /** Null in the browser, which has no session to reopen, and until the host has said. */
   reopen: boolean | null;
   /** Allow control from other programs. Null in the browser, and until the host has said. */
@@ -102,6 +104,7 @@ const BUILT_IN_GENERAL = (() => {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
     sidebarExpanded: prefs.sidebarExpanded,
+    penOnly: prefs.penOnly,
     reopen: true,
     agent: false,
   };
@@ -145,6 +148,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       cursorStyle: prefs.cursorStyle,
       animateBlink: prefs.animateBlink,
       sidebarExpanded: prefs.sidebarExpanded,
+      penOnly: prefs.penOnly,
       reopen: null,
       agent: null,
     };
@@ -189,9 +193,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
   }, []);
 
   const submit = () => {
-    const { newDocument, cursorStyle, animateBlink, sidebarExpanded, reopen, agent } =
+    const { newDocument, cursorStyle, animateBlink, sidebarExpanded, penOnly, reopen, agent } =
       latest.current;
-    store.applySettings({ newDocument, cursorStyle, animateBlink, sidebarExpanded });
+    store.applySettings({ newDocument, cursorStyle, animateBlink, sidebarExpanded, penOnly });
     if (reopen !== null) setHostReopenDocuments(reopen);
     if (agent !== null) setHostAgentBridge(agent);
     onClose();
@@ -203,6 +207,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
         draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
         draft.sidebarExpanded === BUILT_IN_GENERAL.sidebarExpanded &&
+        draft.penOnly === BUILT_IN_GENERAL.penOnly &&
         (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen) &&
         (draft.agent === null || draft.agent === BUILT_IN_GENERAL.agent);
 
@@ -214,6 +219,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
         cursorStyle: BUILT_IN_GENERAL.cursorStyle,
         animateBlink: BUILT_IN_GENERAL.animateBlink,
         sidebarExpanded: BUILT_IN_GENERAL.sidebarExpanded,
+        penOnly: BUILT_IN_GENERAL.penOnly,
         reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
         agent: latest.current.agent === null ? null : BUILT_IN_GENERAL.agent,
       });
@@ -582,6 +588,22 @@ function GeneralTab({
                 }}
               />
               Animate blinking
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Touch</legend>
+          <div className="row">
+            <label title="With a pen, one finger pans the canvas and two pinch, rather than drawing">
+              <input
+                type="checkbox"
+                checked={draft.penOnly === true}
+                onChange={(event) => {
+                  update({ penOnly: event.target.checked });
+                }}
+              />
+              Draw with a pen only
             </label>
           </div>
         </fieldset>

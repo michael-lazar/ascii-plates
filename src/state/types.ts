@@ -646,6 +646,13 @@ export interface Preferences {
   animateBlink: boolean;
   /** Whether a launch and every new window start with the sidebar expanded. */
   sidebarExpanded: boolean;
+  /**
+   * Whether only a pen draws on the canvas, and one finger pans.
+   *
+   * Null until a pen first touches the canvas, which turns it on; after
+   * that it is what Settings says, so turning it off there stays off.
+   */
+  penOnly: boolean | null;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
   /** What a new document starts with, from the New Documents tab of Settings. */

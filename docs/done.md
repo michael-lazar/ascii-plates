@@ -6,6 +6,28 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fingers pinch, pan, undo and pick; a pen draws alone.** The canvas
+  took one pointer at a time, so a second finger started a second stroke
+  over the first's. Fingers now go through `src/ui/touchGestures.ts`
+  before the tools see them, and a pen and a mouse go straight on. A
+  finger's press is held back 120 ms: a second finger in that time makes
+  a pinch with nothing drawn and nothing to undo, and a finger that moves
+  first is handed on from where it landed. A second finger landing later
+  takes back a stroke under 250 ms old and finishes an older one, since a
+  stroke drawn a while was meant (Procreate takes it back either way,
+  which loses work). Two fingers zoom about their middle and pan by how
+  far it moves. A tap of two fingers undoes and of three redoes, the
+  convention of every iPad drawing app, if it is quick (350 ms) and
+  nothing moved. A still press of half a second with a tool that picks
+  with `Alt` picks instead; with those tools the press waits the half
+  second rather than 120 ms, so a pick never paints first and is then
+  taken back. Two taps within 300 ms and 24 px are the canvas's double
+  click, for the Spline tool's end and the crop, and the browser's own
+  dblclick after a touch is ignored so it does not happen twice. The
+  first pen on the canvas turns on _Draw with a pen only_ (a new
+  preference, shared by every window, null until then so turning it off
+  in Settings stays off), under which one finger pans and two pinch.
+
 - **A submenu opens with one tap.** A finger's tap is the pointer
   entering and the click at once: entering opened the submenu and the
   click, finding it open, shut it again, so Zoom Level or Canvas View

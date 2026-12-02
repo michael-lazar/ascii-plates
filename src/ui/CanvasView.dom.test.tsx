@@ -1083,6 +1083,89 @@ describe("CanvasView", () => {
     });
   });
 
+  describe("fingers", () => {
+    /** A finger at a cell, as a touch screen sends it. */
+    function finger(id: number, x: number, y: number) {
+      return { ...at(x, y), button: 0, pointerId: id, pointerType: "touch" };
+    }
+
+    it("paints with a tap", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+
+      fireEvent.pointerDown(canvas(), finger(1, 2, 1));
+      fireEvent.pointerUp(canvas(), finger(1, 2, 1));
+
+      expect(layerCharAt(2, 1)).toBe("#");
+    });
+
+    it("zooms with a pinch and draws nothing", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      const zoom = store.getState().viewport.zoom;
+
+      fireEvent.pointerDown(canvas(), finger(1, 10, 3));
+      fireEvent.pointerDown(canvas(), finger(2, 14, 3));
+      fireEvent.pointerMove(canvas(), finger(1, 6, 3));
+      fireEvent.pointerMove(canvas(), finger(2, 18, 3));
+      fireEvent.pointerUp(canvas(), finger(1, 6, 3));
+      fireEvent.pointerUp(canvas(), finger(2, 18, 3));
+
+      expect(store.getState().viewport.zoom).toBeGreaterThan(zoom);
+      for (const x of [6, 10, 14, 18]) expect(layerCharAt(x, 3)).toBe("");
+    });
+
+    it("undoes with a tap of two fingers", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("Q");
+
+      fireEvent.pointerDown(canvas(), finger(1, 10, 3));
+      fireEvent.pointerDown(canvas(), finger(2, 14, 3));
+      fireEvent.pointerUp(canvas(), finger(1, 10, 3));
+      fireEvent.pointerUp(canvas(), finger(2, 14, 3));
+
+      expect(layerCharAt(1, 1)).toBe("");
+    });
+
+    it("ends a path with a double tap", () => {
+      const { store } = setup();
+      store.setTool("spline");
+
+      for (const [x, y] of [
+        [2, 2],
+        [8, 4],
+        [8, 4],
+      ] as const) {
+        fireEvent.pointerDown(canvas(), finger(1, x, y));
+        fireEvent.pointerUp(canvas(), finger(1, x, y));
+      }
+
+      expect(store.getState().draft).toBeNull();
+    });
+
+    it("leaves drawing to a pen once one has touched the canvas", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      expect(store.getState().prefs.penOnly).toBeNull();
+
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 5, pointerType: "pen" });
+      fireEvent.pointerUp(canvas(), { ...at(1, 1), button: 0, pointerId: 5, pointerType: "pen" });
+      expect(store.getState().prefs.penOnly).toBe(true);
+      expect(layerCharAt(1, 1)).toBe("#");
+
+      const { offsetX } = store.getState().viewport;
+      fireEvent.pointerDown(canvas(), finger(1, 4, 2));
+      fireEvent.pointerMove(canvas(), finger(1, 9, 2));
+      fireEvent.pointerUp(canvas(), finger(1, 9, 2));
+      for (const x of [4, 9]) expect(layerCharAt(x, 2)).toBe("");
+      expect(store.getState().viewport.offsetX).not.toBe(offsetX);
+    });
+  });
+
   describe("the system character palette", () => {
     function entry(): HTMLInputElement {
       return document.querySelector("[data-canvas-entry]") as HTMLInputElement;

@@ -92,6 +92,7 @@ describe("the defaults in Settings", () => {
       cursorStyle: "block",
       animateBlink: false,
       sidebarExpanded: true,
+      penOnly: null,
     });
     return store;
   }
@@ -130,6 +131,7 @@ describe("the defaults in Settings", () => {
       cursorStyle: "block",
       animateBlink: false,
       sidebarExpanded: true,
+      penOnly: null,
     });
 
     expect(store.getState().plate).toBe(before);
