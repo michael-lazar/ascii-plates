@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The default canvas view is _As Drawn_, not _Color_.** Grayscale and
+  Plain Text each name what they leave of the art; _Color_ named the
+  unfiltered view as if it were a filter too, answered only Grayscale
+  (Plain Text also drops the attributes), and reused a word that means a
+  cell's colors everywhere else in the app. _As Drawn_ says it is the art
+  untouched. The id stays `color`.
+
 - **The reference image's commands moved to Document, and its switch has
   a key.** Open Reference Image… and Remove Reference Image sat in File
   between Open… and Open Recent, where they read as document commands and

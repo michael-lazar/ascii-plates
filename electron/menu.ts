@@ -179,7 +179,7 @@ export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
  * file cannot import.
  */
 export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
-  { view: "color", label: "Color" },
+  { view: "color", label: "As Drawn" },
   { view: "grayscale", label: "Grayscale" },
   { view: "plaintext", label: "Plain Text" },
 ];

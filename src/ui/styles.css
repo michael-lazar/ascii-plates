@@ -1877,7 +1877,7 @@ legend {
 }
 
 /*
- * The canvas view, as a dropdown. A readout in Color, pressed as the zoom
+ * The canvas view, as a dropdown. A readout in As Drawn, pressed as the zoom
  * is, and latched in the other views, as the tool column's switches are --
  * sunken, with the checker on its face. It sets its own type back to the
  * chrome's, which the readout buttons give up for the monospace face.

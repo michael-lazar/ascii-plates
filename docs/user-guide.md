@@ -510,7 +510,7 @@ again.
 
 **Canvas View** in the View menu chooses how the canvas is shown:
 
-- _Color_ is the art as drawn.
+- _As Drawn_ is the art as you drew it, colors, attributes and all.
 - _Grayscale_ shows each color as a gray as light as it, so you can check
   the values without the colors. Two colors that look nothing alike can
   turn out to be the same gray: in the VGA theme, Red and Bright Black
@@ -525,9 +525,9 @@ every view. Only the view changes, never the document: export, the
 swatches and the theme stay as they are. The view is also in the status
 bar, beside the zoom: it names the view, and a click
 opens the list to choose another. _Next View_, `Cmd+Shift+G`, steps
-through them in turn, round to Color. The view is held down in Grayscale and
+through them in turn, round to As Drawn. The view is held down in Grayscale and
 Plain Text, so a gray or uncolored canvas is explained at a glance. The app
-always opens in Color.
+always opens As Drawn.
 
 The preview shows the canvas in whichever view the canvas is in. Its menu, on a
 right-click or the button in its title, has _Flip Horizontal_ and _Flip
@@ -698,7 +698,7 @@ and guides switches, the hotkey set in use, recent characters and the
 skin tone. Others start over every launch, and in every new window: the
 panels are all docked, the preview and the character
 lookup are closed, splines and the reference image are shown, paste is
-Transparent, the canvas is in Color, and the preview's flips are off.
+Transparent, the canvas is shown As Drawn, and the preview's flips are off.
 
 ## Files
 
