@@ -886,6 +886,8 @@ version or the desktop app on a touch screen.
   does: one finger pans and two pinch, so a hand can rest on the screen.
   _Draw with a pen only_, under Touch on the General tab of Settings,
   turns this off or back on.
+- **Hold a finger** on the character in the status bar, or on the
+  Characters panel's chosen glyph, to see it magnified, as hovering does.
 - The on-screen keyboard comes up only for the Text tool.
 
 ## On macOS

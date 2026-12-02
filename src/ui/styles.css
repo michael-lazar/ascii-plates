@@ -2042,9 +2042,15 @@ legend {
  * always has room for a two-column field, so it does not shift as the
  * character's width does. Positioned, for the magnifier over it.
  */
+/*
+ * A finger has no hover, so the magnifier shows while one is held on the
+ * cell instead, from the press to the release. Nothing here scrolls, so a
+ * finger that wobbles is not taken for a scroll that would cancel it.
+ */
 .status-cell.status-char-cell {
   position: relative;
   padding: 0 2px;
+  touch-action: none;
 }
 
 /*
@@ -2809,7 +2815,9 @@ input.color-number {
   min-height: 36px;
 }
 
+/* Held by a finger, it shows the magnifier as a hover does; see the status bar's. */
 .char-selection-glyph {
+  touch-action: none;
   display: flex;
   flex: none;
   align-items: center;

@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The magnifiers show while a finger is held.** The status bar's
+  magnified character and the Characters panel's beside its chosen glyph
+  open on hover. A touch sends its pointer's enter on the press and its
+  leave on the release, so a finger held on either already showed it,
+  once a press and hold stopped bringing up Safari's callout (seen in
+  Chrome with touch events). Both now have `touch-action: none` as well,
+  so a finger that wobbles is not taken for a scroll that ends it.
+  Tooltips, which touch never shows, are left for now.
+
 - **Fill previews on press and fills on release.** The region a fill
   would reach was drawn under the pointer whenever the Fill tool was in
   hand, which flickered over the art as the pointer crossed it, and a
