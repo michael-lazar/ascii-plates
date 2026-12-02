@@ -228,13 +228,15 @@ export function CanvasView(): React.ReactElement {
   /*
    * Keep some of the plate in view. Panning, zooming and the view changing
    * size can each carry it off, so all of them come through here rather
-   * than the store, which does not know how big the view is.
+   * than the store, which does not know how big the view is until it is
+   * told here.
    */
   const keepInView = () => {
     const { width, height } = sizeRef.current;
     if (width === 0) return;
     const { plate, viewport } = store.getState();
     const metrics = measureCell(plate.font, canvasRef.current?.getContext("2d") ?? null);
+    store.setViewMetrics(width, height, metrics.cellWidth, metrics.cellHeight);
     const next = clampViewport(viewport, plate.width, plate.height, metrics, width, height);
     if (next !== viewport) store.setViewport(next);
   };

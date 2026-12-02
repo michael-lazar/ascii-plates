@@ -267,15 +267,15 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case "=":
           case "+":
             event.preventDefault();
-            store.setViewport({ ...state.viewport, zoom: state.viewport.zoom * 1.25 });
+            store.zoomBy(1.25);
             return;
           case "-":
             event.preventDefault();
-            store.setViewport({ ...state.viewport, zoom: state.viewport.zoom / 1.25 });
+            store.zoomBy(1 / 1.25);
             return;
           case "0":
             event.preventDefault();
-            store.setViewport({ ...state.viewport, zoom: 1 });
+            store.setZoom(1);
             return;
           case "9":
             event.preventDefault();

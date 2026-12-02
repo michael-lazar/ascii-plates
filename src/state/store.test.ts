@@ -1493,6 +1493,42 @@ describe("pasteText", () => {
   });
 });
 
+describe("the view", () => {
+  // A 200 by 100 view of cells 10 by 20 at 100%: 20 columns, 5 rows.
+  function viewed(): EditorStore {
+    const store = setup(100, 50);
+    store.setViewMetrics(200, 100, 10, 20);
+    store.setViewport({ zoom: 1, offsetX: 0, offsetY: 0 });
+    return store;
+  }
+
+  it("zooms about the middle of the view", () => {
+    const store = viewed();
+    store.zoomBy(2);
+    // The point at (100, 50) stays put: 100 - 100 * 2 = -100.
+    expect(store.getState().viewport).toEqual({ zoom: 2, offsetX: -100, offsetY: -50 });
+    store.setZoom(1);
+    expect(store.getState().viewport).toEqual({ zoom: 1, offsetX: 0, offsetY: 0 });
+  });
+
+  it("pastes at the cursor while the cursor is in view", () => {
+    const store = viewed();
+    store.setCursor(3, 2);
+    store.pasteText("ab");
+    expect(store.getState().floating!.at).toEqual({ x: 3, y: 2 });
+  });
+
+  it("pastes in the middle of the view when the cursor is out of it", () => {
+    const store = viewed();
+    store.setCursor(3, 2);
+    // Scrolled so columns 40 to 59 and rows 20 to 24 show.
+    store.setViewport({ zoom: 1, offsetX: -400, offsetY: -400 });
+    store.pasteText("abcd");
+    // Four columns centred on column 50, one row on row 22.5.
+    expect(store.getState().floating!.at).toEqual({ x: 48, y: 22 });
+  });
+});
+
 describe("groups of steps", () => {
   it("takes steps of different kinds back as one", () => {
     const store = setup();

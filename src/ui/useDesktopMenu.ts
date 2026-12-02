@@ -456,7 +456,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     // view
     zoomIn: () => store.zoomBy(1.25),
     zoomOut: () => store.zoomBy(1 / 1.25),
-    zoomReset: () => store.setViewport({ ...store.getState().viewport, zoom: 1 }),
+    zoomReset: () => store.setZoom(1),
     zoomFit: () => store.requestFit(),
     ...Object.fromEntries(
       ZOOM_LEVELS.map((level) => [`zoom${level}`, () => store.setZoom(level / 100)]),

@@ -290,6 +290,9 @@ export class EditorStore {
   private pending: Transaction | null = null;
   /** The guides as they stood when a gesture took hold of one. */
   private pendingSplines: Spline[] | null = null;
+  /** The canvas on screen, as `setViewMetrics` last gave it. */
+  private view: { width: number; height: number; cellWidth: number; cellHeight: number } | null =
+    null;
   /**
    * The undo step the document was saved at, null for none, so undoing
    * back to it leaves the document clean again.
@@ -1340,8 +1343,9 @@ export class EditorStore {
   }
 
   /**
-   * Put the clipboard down at the cursor, or at an explicit position, as a
-   * block held over the plate rather than written into it.
+   * Put the clipboard down at the cursor, or in the middle of the view when
+   * the cursor is out of it, or at an explicit position, as a block held
+   * over the plate rather than written into it.
    *
    * It can be dragged to where it belongs before it lands, the same way a
    * selection lifted off the layer is moved: Enter or a press elsewhere
@@ -1353,7 +1357,7 @@ export class EditorStore {
     const grid = this.state.clipboard;
     if (!grid) return;
     this.commitFloating();
-    const target = at ?? this.state.cursor;
+    const target = at ?? this.pasteTarget(grid.width, grid.height);
     const base = rectSelection(
       { x: target.x, y: target.y, width: grid.width, height: grid.height },
       this.state.plate.width,
@@ -1993,10 +1997,56 @@ export class EditorStore {
     this.set({ viewport: zoomAt(this.state.viewport, zoom, px, py) });
   }
 
-  /** Set the zoom outright, leaving the view where it is. */
+  /**
+   * Note how big the canvas is on screen and how big a cell is at 100%,
+   * which only the canvas view can measure. The keyboard's zoom turns
+   * about the middle of it, and a paste is put where it can be seen.
+   */
+  setViewMetrics(width: number, height: number, cellWidth: number, cellHeight: number): void {
+    this.view = width > 0 && height > 0 ? { width, height, cellWidth, cellHeight } : null;
+  }
+
+  /**
+   * Set the zoom outright, about the middle of the view, so what is in
+   * the middle stays there. Without a view to measure, about the corner.
+   */
   setZoom(zoom: number): void {
+    const { view } = this;
+    if (view) {
+      this.zoomAround(zoom, view.width / 2, view.height / 2);
+      return;
+    }
     const { viewport } = this.state;
     this.set({ viewport: { ...viewport, zoom: clampZoom(zoom) } });
+  }
+
+  /**
+   * Where a block of the given size is pasted: at the cursor when the
+   * cursor is in view, and otherwise in the middle of the view, so it is
+   * never set down somewhere it cannot be seen to be moved.
+   */
+  private pasteTarget(width: number, height: number): Point {
+    const { cursor, viewport, plate } = this.state;
+    const { view } = this;
+    if (!view) return cursor;
+    const cw = view.cellWidth * viewport.zoom;
+    const ch = view.cellHeight * viewport.zoom;
+    const left = -viewport.offsetX / cw;
+    const top = -viewport.offsetY / ch;
+    const across = view.width / cw;
+    const down = view.height / ch;
+    const seen =
+      cursor.x >= left &&
+      cursor.x + 1 <= left + across &&
+      cursor.y >= top &&
+      cursor.y + 1 <= top + down;
+    if (seen) return cursor;
+    const x = Math.round(left + (across - width) / 2);
+    const y = Math.round(top + (down - height) / 2);
+    return {
+      x: Math.max(0, Math.min(x, plate.width - width)),
+      y: Math.max(0, Math.min(y, plate.height - height)),
+    };
   }
 
   /** Ask the canvas to fit the whole plate in view. */
