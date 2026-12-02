@@ -14,7 +14,7 @@
 
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import {
   app,
@@ -39,6 +39,7 @@ import {
 } from "../src/core/formats";
 import { type AgentServer, startAgentServer } from "./agentServer";
 import { type AgentEnvelope, type AgentTarget, agentSocketPath, ENABLE_ENV } from "./agentSocket";
+import { writeFileAtomic } from "./atomicWrite";
 import { CHANNELS, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import {
@@ -975,7 +976,7 @@ ipcMain.handle(
       target = result.filePath;
     }
     try {
-      await writeFile(target, contents, "utf8");
+      await writeFileAtomic(target, contents);
     } catch (error) {
       // Left set, a close waiting on this save would close the window on
       // the next save that did work.
@@ -1028,7 +1029,7 @@ ipcMain.handle(CHANNELS.saveText, async (event, contents: string, suggestedName:
     filters: TEXT_FILTERS,
   });
   if (result.canceled || !result.filePath) return null;
-  await writeFile(result.filePath, contents, "utf8");
+  await writeFileAtomic(result.filePath, contents);
   return result.filePath;
 });
 
@@ -1038,7 +1039,7 @@ ipcMain.handle(CHANNELS.saveBinary, async (event, data: Uint8Array, suggestedNam
     filters: [{ name: "PNG Image", extensions: ["png"] }],
   });
   if (result.canceled || !result.filePath) return null;
-  await writeFile(result.filePath, Buffer.from(data));
+  await writeFileAtomic(result.filePath, data);
   return result.filePath;
 });
 
@@ -1067,7 +1068,7 @@ ipcMain.handle(CHANNELS.saveTheme, async (event, contents: string, suggestedName
     filters: [THEME_FILTER],
   });
   if (result.canceled || !result.filePath) return null;
-  await writeFile(result.filePath, contents, "utf8");
+  await writeFileAtomic(result.filePath, contents);
   return result.filePath;
 });
 

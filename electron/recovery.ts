@@ -12,8 +12,9 @@
  * documents. The plate inside is the text a Save would write.
  */
 
-import { mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import { writeFileAtomic } from "./atomicWrite";
 
 const FOLDER = "Recovery";
 const KIND = "ascii-plates-recovery";
@@ -46,25 +47,6 @@ function copyPath(folder: string, id: string): string {
 }
 
 /**
- * A rename that is retried a few times. On Windows another program --
- * antivirus, most often -- can hold a file that has just been written,
- * and the rename fails for a moment.
- */
-async function renameWithRetry(from: string, to: string): Promise<void> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      await rename(from, to);
-      return;
-    } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
-      const busy = code === "EPERM" || code === "EACCES" || code === "EBUSY";
-      if (!busy || attempt >= 4) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
-    }
-  }
-}
-
-/**
  * Write a copy whole or not at all.
  *
  * Written beside its name, flushed to the disk, then renamed over the old
@@ -72,8 +54,6 @@ async function renameWithRetry(from: string, to: string): Promise<void> {
  * was, never half of the new one.
  */
 async function writeCopy(folder: string, id: string, entry: RecoveryEntry): Promise<void> {
-  const target = copyPath(folder, id);
-  const temp = `${target}.${process.pid}.tmp`;
   const text = JSON.stringify({
     kind: KIND,
     version: VERSION,
@@ -83,19 +63,7 @@ async function writeCopy(folder: string, id: string, entry: RecoveryEntry): Prom
     plate: entry.plate,
   });
   await mkdir(folder, { recursive: true });
-  const handle = await open(temp, "w");
-  try {
-    await handle.writeFile(text, "utf8");
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
-  try {
-    await renameWithRetry(temp, target);
-  } catch (error) {
-    await rm(temp, { force: true });
-    throw error;
-  }
+  await writeFileAtomic(copyPath(folder, id), text);
 }
 
 type Operation = { kind: "write"; entry: RecoveryEntry } | { kind: "delete" };
