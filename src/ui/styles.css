@@ -1527,11 +1527,12 @@ legend {
 /* --- menu bar ---------------------------------------------------------- */
 
 /*
- * The browser's title band: the document's name, centred, in the panels'
- * title type, where a desktop window's title bar carries it. It frames the
- * menu bar from above, as the title bar did. No grip: the ridges say a bar
- * can be taken hold of, and this one cannot. Cut with an ellipsis before
- * it runs into the edge.
+ * The browser's title band: the document's name, centred and bold, where
+ * a desktop window's title bar carries it. It frames the menu bar from
+ * above, as the title bar did. In the panels' bold but not their caps: a
+ * file's name is shown as it is spelt. No grip: the ridges say a bar can
+ * be taken hold of, and this one cannot. Cut with an ellipsis before it
+ * runs into the edge.
  */
 .titlebar {
   display: flex;
@@ -1542,9 +1543,6 @@ legend {
   border-bottom: 1px solid var(--chrome-light);
   box-shadow: inset 0 -1px 0 var(--chrome-shadow);
   font-weight: 700;
-  font-size: var(--ui-size-caps);
-  letter-spacing: var(--caps-tracking);
-  text-transform: uppercase;
   white-space: nowrap;
   user-select: none;
   cursor: default;

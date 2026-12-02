@@ -11,9 +11,10 @@ pending, so nothing here needs reading before picking something up.
   it, and under it the options bar had the same grey, near enough the
   same height and the same seam, so the two read as twins. A desktop
   window has its title bar there. On the web a 19px band above the menu
-  bar now carries the document's name, centred in the title bars' bold
-  caps, with no grip since it cannot be dragged; the menu bar holds only
-  menus. The menu titles hot-track as Windows 98's did, a thin raised
+  bar now carries the document's name as Save names its file,
+  `Untitled.plate` or `harbor.plate`, centred in bold as it is spelt (the
+  title bars' caps were tried and dropped), with no grip since it cannot
+  be dragged; the menu bar holds only menus. The menu titles hot-track as Windows 98's did, a thin raised
   bevel under the pointer and a sunken one while open, in place of the
   navy fill, and the flat buttons at the end of panel and window title
   bars do the same, so anything flat that can be pressed answers the

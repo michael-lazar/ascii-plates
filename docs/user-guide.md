@@ -838,8 +838,8 @@ line under the character grid names none.
 the program's name, a menu holding About and Settings as the Mac's
 application menu does; Settings is at the foot of Edit and About at the
 foot of Help as well. A page has no title bar, so a band above the
-menu bar carries the document's name, with an asterisk while there are
-unsaved changes. A few shortcuts a
+menu bar carries the document's name as Save will name the file, with an
+asterisk while there are unsaved changes. A few shortcuts a
 browser keeps for itself take `Alt` there (see Drawing above), and the
 zoom keys zoom the page; the canvas zooms with the wheel or a pinch.
 Edit ▸ Emoji & Symbols is not in the menu, since it is macOS that puts

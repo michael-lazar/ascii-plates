@@ -90,9 +90,10 @@ flat that can be pressed answers the pointer alike. A grip does not: it
 is taken hold of, not pressed. Nor does a dialog's close, which is raised
 already.
 
-On the web, a title band above the menu bar carries the document's name,
-in the title bars' bold caps and without a grip, since it cannot be
-dragged. It is the desktop window's title bar, which framed the menu bar
+On the web, a title band above the menu bar carries the document's name
+as Save names its file, with `.plate` on the end, in bold as it is spelt
+rather than in the title bars' caps, and without a grip, since it cannot
+be dragged. It is the desktop window's title bar, which framed the menu bar
 from above; without it the menu bar read as a twin of the options bar.
 
 The default button, the one Enter presses, has a one-pixel black outline

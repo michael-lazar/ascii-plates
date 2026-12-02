@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { APP_MARK, APP_NAME_PLAIN } from "@/ui/brand";
 import { DELETE_KEY, focusCanvas } from "@/ui/dom";
-import { savesInPlace } from "@/ui/files";
+import { plateFileNameOf, savesInPlace } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
 import { chooseTheme, commandMap, menuStateOf } from "@/ui/useDesktopMenu";
 import { accelLabel } from "@/ui/webKeys";
@@ -82,8 +82,9 @@ const APP_MENU: MenuNode & { label: string; submenu: MenuNode[] } = {
  * A page has neither of the two rows a desktop supplies: the system's
  * menu bar, which names the program, and the window's title bar, which
  * names the document. The bar opens with the program's name, as a menu,
- * and a title band above it carries the document's name, with the
- * asterisk the tab title gives unsaved changes. Without the band the menu
+ * and a title band above it carries the document's name as Save names
+ * its file, with the plate extension, and the asterisk the tab title gives
+ * unsaved changes. Without the band the menu
  * bar was the window's top edge with nothing to frame it, and read as a
  * twin of the options bar under it. Under the two the window is laid out
  * as the desktop's is.
@@ -388,7 +389,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
     <>
       <div className="titlebar">
         <span>
-          {fileName}
+          {plateFileNameOf(fileName)}
           {dirty ? "*" : ""}
         </span>
       </div>

@@ -94,16 +94,22 @@ describe("MenuBar", () => {
     expect(actions.showAbout).toHaveBeenCalled();
   });
 
-  it("names the document in the title band, with an asterisk for unsaved changes", () => {
+  it("names the document in the title band as Save names its file, with an asterisk for unsaved changes", () => {
     const { store } = setup();
     const title = document.querySelector(".titlebar") as HTMLElement;
-    expect(title.textContent).toBe("Untitled");
+    expect(title.textContent).toBe("Untitled.plate");
 
     store.set({ dirty: true });
-    expect(title.textContent).toBe("Untitled*");
+    expect(title.textContent).toBe("Untitled.plate*");
 
     store.markSaved("harbor.plate", null);
     expect(title.textContent).toBe("harbor.plate");
+
+    store.set({ fileName: "art.txt" });
+    expect(title.textContent).toBe("art.plate");
+
+    store.set({ fileName: "harbor v1.2" });
+    expect(title.textContent).toBe("harbor v1.2.plate");
   });
 
   it("shows the keys a browser leaves to the page, and none for zoom", async () => {
