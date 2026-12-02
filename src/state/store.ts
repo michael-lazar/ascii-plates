@@ -296,6 +296,8 @@ export class EditorStore {
    * when another is opened.
    */
   strokeEnd: Point | null = null;
+  /** Where Shift and the arrows started the selection they are making. */
+  private keyAnchor: { anchor: Point; selection: Selection } | null = null;
   /** The canvas on screen, as `setViewMetrics` last gave it. */
   private view: { width: number; height: number; cellWidth: number; cellHeight: number } | null =
     null;
@@ -1284,6 +1286,35 @@ export class EditorStore {
     this.holdSelection();
     const { plate } = this.state;
     this.set({ selection: selectAllCells(plate.width, plate.height) });
+  }
+
+  /**
+   * Shift and an arrow: grow or shrink a selection from the cursor, as a
+   * text editor does. The corner the first press started from stays put
+   * while the cursor moves, for as long as the selection is the one these
+   * keys made; any other selection starts afresh from the cursor.
+   */
+  extendSelection(dx: number, dy: number): void {
+    this.commitFloating();
+    const { selection, cursor } = this.state;
+    const kept = this.keyAnchor && selection && this.keyAnchor.selection === selection;
+    const anchor = kept ? this.keyAnchor!.anchor : cursor;
+    this.holdSelection();
+    this.moveCursor(dx, dy);
+    const to = this.state.cursor;
+    const { plate } = this.state;
+    const next = rectSelection(
+      {
+        x: Math.min(anchor.x, to.x),
+        y: Math.min(anchor.y, to.y),
+        width: Math.abs(to.x - anchor.x) + 1,
+        height: Math.abs(to.y - anchor.y) + 1,
+      },
+      plate.width,
+      plate.height,
+    );
+    this.keyAnchor = next ? { anchor, selection: next } : null;
+    this.set({ selection: next });
   }
 
   clearSelection(): void {

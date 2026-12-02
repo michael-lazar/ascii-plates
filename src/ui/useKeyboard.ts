@@ -157,6 +157,9 @@ function jumpCursor(store: EditorStore, key: string): void {
   else store.moveCursorTo(plate.width - 1, plate.height - 1);
 }
 
+/** How far Shift and an arrow carry a held block. */
+const SHIFT_NUDGE = 10;
+
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -443,9 +446,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           event.preventDefault();
           const [dx, dy] = ARROWS[event.key]!;
           // A lifted block goes with them, a cell at a time, the way the
-          // move tool nudges in every other editor.
+          // move tool nudges in every other editor, or ten with Shift.
           if (state.floating) {
-            store.nudgeFloating(dx, dy);
+            const step = event.shiftKey ? SHIFT_NUDGE : 1;
+            store.nudgeFloating(dx * step, dy * step);
             return;
           }
           // Under the Reference tool the arrows carry the picture: a cell
@@ -454,6 +458,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           if (state.tool === "reference" && state.plate.reference) {
             const step = event.altKey ? REFERENCE_FINE_STEP : 1;
             store.nudgeReference(dx * step, dy * step);
+            return;
+          }
+          // With Shift they select from the cursor, as in a text editor.
+          if (event.shiftKey) {
+            store.extendSelection(dx, dy);
             return;
           }
           store.moveCursor(dx, dy);

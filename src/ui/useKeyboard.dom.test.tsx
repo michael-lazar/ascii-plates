@@ -145,6 +145,34 @@ describe("useKeyboard", () => {
       expect(store.getState().cursor).toMatchObject({ x: 6, y: 5 });
     });
 
+    it("selects from the cursor with Shift, keeping the corner it started from", () => {
+      const { store } = setup();
+      store.setCursor(5, 5);
+
+      press("ArrowRight", { shiftKey: true });
+      press("ArrowRight", { shiftKey: true });
+      press("ArrowDown", { shiftKey: true });
+      expect(store.getState().selection!.bounds).toEqual({ x: 5, y: 5, width: 3, height: 2 });
+      expect(store.getState().cursor).toMatchObject({ x: 7, y: 6 });
+
+      // Back past the corner, the selection turns round it.
+      for (let i = 0; i < 4; i++) press("ArrowLeft", { shiftKey: true });
+      expect(store.getState().selection!.bounds).toEqual({ x: 3, y: 5, width: 3, height: 2 });
+      expect(store.getState().tool).toBe("select");
+    });
+
+    it("carries a held block ten cells with Shift", () => {
+      const { store } = setup();
+      store.setTool("select");
+      store.setSelection(rectSelection({ x: 1, y: 1, width: 2, height: 1 }, 40, 20)!);
+      store.liftSelection(store.getState().selection!);
+
+      press("ArrowRight", { shiftKey: true });
+      expect(store.getState().floating!.at).toEqual({ x: 11, y: 1 });
+      press("ArrowDown");
+      expect(store.getState().floating!.at).toEqual({ x: 11, y: 2 });
+    });
+
     it("jumps to the start and end of the row", () => {
       const { store } = setup();
       store.setCursor(5, 2);
