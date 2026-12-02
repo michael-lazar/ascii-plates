@@ -6,9 +6,10 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The hotkey bar is centred, with no caption and a dots button.** The
-  _Hotkeys_ caption went, since the F1 to F12 under the keys say what the
-  bar is and the list keeps its spoken name, and _Edit…_ is a square button
+- **The hotkey bar is centred, with a caps caption and a dots button.**
+  The _Hotkeys_ caption is in caps above the list, as the Color dialog
+  labels Hex and Index, so it costs no width in a bar as tall as the keys
+  (tried first with no caption at all), and _Edit…_ is a square button
   of three dots (`MORE_ICON`, brought back) named _Hotkey Editor…_ for a
   screen reader. The set and the keys are centred together in the bar
   once the keys reach their widest; centring the keys alone after the set

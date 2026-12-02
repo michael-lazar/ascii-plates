@@ -2881,16 +2881,29 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list and a square button
- * of three dots, which opens the Hotkey Editor. The rule after it is the
- * options bar's.
+ * The set the keys come from, before them: a caption over the list, and a
+ * square button of three dots beside the list, which opens the Hotkey
+ * Editor. The bar is as tall as the keys, so the caption sits above the
+ * list at no cost in width. The rule after it is the options bar's.
  */
 .hotkey-set {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto;
   flex: none;
   align-items: center;
-  gap: 4px;
+  gap: 2px 4px;
   margin: 0 2px;
+}
+
+/* In the caps the Color dialog's field labels take, over the list. */
+.hotkey-set-caption {
+  grid-column: 1 / -1;
+  padding-left: 1px;
+  font-size: var(--ui-size-caps);
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
+  line-height: 11px;
+  color: var(--text-secondary);
 }
 
 /* As wide as the longest name, and no wider than a long one needs. */
