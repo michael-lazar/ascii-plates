@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **No on-screen keyboard but for the Text tool.** Every press on the
+  canvas focuses its hidden entry field, which is what macOS's Emoji &
+  Symbols window inserts into; on a phone or tablet a focused field
+  raises the on-screen keyboard, so any tap on the canvas brought it up,
+  with the brush as much as with Text. The field now has
+  `inputmode="none"` for every tool but Text. It still takes the focus,
+  so a hardware keyboard on an iPad still reaches the hotkeys and the
+  shortcuts. The first of a touch sweep
+  (https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b).
+
 - **Ambiguous width changes without asking.** The Document panel's
   _Ambiguous width_ used to ask first when the change would overwrite
   characters or push them off the edge. It no longer does: the change and

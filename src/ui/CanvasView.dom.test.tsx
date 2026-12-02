@@ -1098,6 +1098,17 @@ describe("CanvasView", () => {
       expect(document.activeElement).toBe(entry());
     });
 
+    it("asks for the on-screen keyboard only for the Text tool", () => {
+      const { store } = setup();
+
+      // A focused field raises a touch screen's keyboard, and the brush
+      // has no use for one.
+      act(() => store.setTool("brush"));
+      expect(entry()).toHaveAttribute("inputmode", "none");
+      act(() => store.setTool("type"));
+      expect(entry()).toHaveAttribute("inputmode", "text");
+    });
+
     it("writes what is inserted into it onto the plate", () => {
       const { store } = setup();
       store.setCursor(4, 1);

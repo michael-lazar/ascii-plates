@@ -996,6 +996,11 @@ export function CanvasView(): React.ReactElement {
           aria-label="Canvas"
           // The canvas's one stop for Tab, which goes on past it both ways.
           tabIndex={0}
+          // On a touch screen, a focused field raises the on-screen
+          // keyboard, and every press on the canvas focuses this one. Only
+          // the Text tool wants it; the rest still take the focus, so a
+          // hardware keyboard's keys and the character palette still land.
+          inputMode={state.tool === "type" ? "text" : "none"}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
