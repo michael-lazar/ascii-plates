@@ -94,9 +94,9 @@ describe("MenuBar", () => {
     expect(actions.showAbout).toHaveBeenCalled();
   });
 
-  it("names the document after the titles, with an asterisk for unsaved changes", () => {
+  it("names the document in the title band, with an asterisk for unsaved changes", () => {
     const { store } = setup();
-    const title = document.querySelector(".menubar-title") as HTMLElement;
+    const title = document.querySelector(".titlebar") as HTMLElement;
     expect(title.textContent).toBe("Untitled");
 
     store.set({ dirty: true });
