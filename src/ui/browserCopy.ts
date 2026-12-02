@@ -284,7 +284,7 @@ function reopen(store: EditorStore, copy: KeptCopy, shelf: CopyShelf): void {
   } catch {
     void shelf.remove(copy.id);
     store.setMessage(
-      `Could not reopen ${copy.fileName}. Its copy in this browser is damaged or from a newer version.`,
+      `Could not reopen ${copy.fileName}. Its copy in browser storage is damaged or from a newer version.`,
     );
     return;
   }

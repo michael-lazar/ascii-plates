@@ -134,7 +134,7 @@ describe("reopenKeptCopy", () => {
 
     expect(store.getState().fileName).toBe("Untitled");
     expect(store.getState().message).toBe(
-      "Could not reopen harbor. Its copy in this browser is damaged or from a newer version.",
+      "Could not reopen harbor. Its copy in browser storage is damaged or from a newer version.",
     );
     expect(kept.has("tab-1")).toBe(false);
   });
