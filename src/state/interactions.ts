@@ -38,7 +38,7 @@ import { shapeRect, shapeStrokePoints } from "@/core/shapes";
 import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/spline";
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
-import { type EditorState, marqueeIsClick, type Point, toolNib } from "@/state/types";
+import { type EditorState, marqueeIsClick, type Point, type ToolId, toolNib } from "@/state/types";
 
 export interface PointerInfo {
   /** Cell under the pointer; may be outside the canvas. */
@@ -135,6 +135,12 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
   const onPlate = inPlate(info.cell, plate.width, plate.height);
   const erasing = info.button === 2;
 
+  // Alt with a tool that paints picks up the cell instead, as the Dropper.
+  if (info.altKey && info.button === 0 && PICKS_WITH_ALT.has(state.tool)) {
+    if (onPlate) pickUp(store, cell);
+    return;
+  }
+
   switch (state.tool) {
     case "type": {
       // Clicking the tail of a wide glyph addresses the glyph itself.
@@ -152,7 +158,10 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       const tx = store.beginStroke();
       const ctx = store.context();
 
-      const phase = strokeBetween(store, tx, ctx, reach, reach, eraseTool, EMPTY_PHASE);
+      // Shift carries a straight stroke on from where the last one ended,
+      // as a click and a Shift-click do in every paint program.
+      const from = info.shiftKey && store.strokeEnd ? store.strokeEnd : reach;
+      const phase = strokeBetween(store, tx, ctx, from, reach, eraseTool, EMPTY_PHASE);
       store.strokeWrote({ drag: { kind: "paint", last: reach, erasing: eraseTool, phase } });
       if (onPlate) store.setCursor(cell.x, cell.y);
       return;
@@ -194,22 +203,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     }
 
     case "dropper": {
-      if (!onPlate) return;
-      const picked = sampleCell(store.composited(), cell.x, cell.y);
-      if (!picked) return;
-      // Only the parts the bar says to pick up: matching a colour should
-      // not cost the brush the character it is loaded with.
-      const picks = state.pickApply;
-      // An empty cell has no character and no attributes to give, so it
-      // leaves both as they were rather than clearing the brush's.
-      if (picks.char && picked.char !== EMPTY) store.setBrushChar(picked.char);
-      if (picks.attr && picked.char !== EMPTY) store.setBrushAttrs(attrsOf(picked));
-      if (picks.fg) store.setBrushColor("fg", picked.fg);
-      if (picks.bg) store.setBrushColor("bg", picked.bg);
-      // Foreground first, so it is the one that comes first when both
-      // are new.
-      if (picks.fg) store.addSwatch(picked.fg);
-      if (picks.bg) store.addSwatch(picked.bg);
+      if (onPlate) pickUp(store, cell);
       return;
     }
 
@@ -341,7 +335,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     }
 
     case "line":
-      store.set({ drag: { ...drag, to: reach } });
+      store.set({ drag: { ...drag, to: lineEnd(drag.from, reach, info) } });
       return;
 
     case "crop": {
@@ -451,6 +445,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
 
     case "paint": {
       store.set({ drag: null });
+      store.strokeEnd = drag.last;
       const painted = store.endStroke(drag.erasing ? "Erase" : "Paint");
       if (painted && !drag.erasing) store.noteBrushPlaced();
       return;
@@ -487,7 +482,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
           tx,
           ctx,
           drag.from,
-          clampToReach(info.cell, plate.width, plate.height),
+          lineEnd(drag.from, clampToReach(info.cell, plate.width, plate.height), info),
           drag.erasing,
           EMPTY_PHASE,
         );
@@ -817,6 +812,61 @@ function strokeBetween(
   const spots = runPositions(ctx, points, (x, y) => store.brushCell(store.cellAt(x, y)), phase);
   for (const spot of spots) paintCell(tx, ctx, spot.x, spot.y, spot.cell);
   return runPhase(spots, phase);
+}
+
+/**
+ * Load the brush from the cell under the pointer, the parts the Dropper's
+ * bar asks for: what the Dropper does, and what Alt does with any tool
+ * that paints, so a colour can be picked up without putting the tool down.
+ */
+function pickUp(store: EditorStore, cell: Point): void {
+  const state = store.getState();
+  const picked = sampleCell(store.composited(), cell.x, cell.y);
+  if (!picked) return;
+  // Only the parts the bar says to pick up: matching a colour should
+  // not cost the brush the character it is loaded with.
+  const picks = state.pickApply;
+  // An empty cell has no character and no attributes to give, so it
+  // leaves both as they were rather than clearing the brush's.
+  if (picks.char && picked.char !== EMPTY) store.setBrushChar(picked.char);
+  if (picks.attr && picked.char !== EMPTY) store.setBrushAttrs(attrsOf(picked));
+  if (picks.fg) store.setBrushColor("fg", picked.fg);
+  if (picks.bg) store.setBrushColor("bg", picked.bg);
+  // Foreground first, so it is the one that comes first when both
+  // are new.
+  if (picks.fg) store.addSwatch(picked.fg);
+  if (picks.bg) store.addSwatch(picked.bg);
+}
+
+/** The tools that paint, under which Alt picks up a cell. */
+const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
+  "brush",
+  "erase",
+  "line",
+  "box",
+  "ellipse",
+  "fill",
+]);
+
+/**
+ * Where a line ends: where the pointer is, or with Shift held, snapped to
+ * the nearest of the three straight lines a grid of cells can draw --
+ * across, down, or one cell along for each row, which on screen is a
+ * good deal steeper than 45 degrees, since a cell is about twice as tall
+ * as it is wide. Judged by the angle on screen, so the snap goes the way
+ * the line looks.
+ */
+function lineEnd(from: Point, to: Point, info: PointerInfo): Point {
+  if (!info.shiftKey) return to;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const { cellWidth, cellHeight } = info.metrics;
+  const angle = Math.atan2(Math.abs(dy) * cellHeight, Math.abs(dx) * cellWidth);
+  const diagonal = Math.atan2(cellHeight, cellWidth);
+  if (angle < diagonal / 2) return { x: to.x, y: from.y };
+  if (angle > (diagonal + Math.PI / 2) / 2) return { x: from.x, y: to.y };
+  const run = Math.max(Math.abs(dx), Math.abs(dy));
+  return { x: from.x + Math.sign(dx) * run, y: from.y + Math.sign(dy) * run };
 }
 
 function inPlate(point: Point, width: number, height: number): boolean {

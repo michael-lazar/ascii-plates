@@ -290,6 +290,12 @@ export class EditorStore {
   private pending: Transaction | null = null;
   /** The guides as they stood when a gesture took hold of one. */
   private pendingSplines: Spline[] | null = null;
+  /**
+   * Where the last brush or eraser stroke ended, for a Shift-press to draw
+   * a straight stroke on from. Not part of the document, and forgotten
+   * when another is opened.
+   */
+  strokeEnd: Point | null = null;
   /** The canvas on screen, as `setViewMetrics` last gave it. */
   private view: { width: number; height: number; cellWidth: number; cellHeight: number } | null =
     null;
@@ -748,6 +754,7 @@ export class EditorStore {
     // Whatever was in hand belonged to the document being replaced.
     this.pending = null;
     this.pendingSplines = null;
+    this.strokeEnd = null;
     this.savedStep = null;
     this.seenStep = null;
     this.savedUnrecorded = this.unrecorded;

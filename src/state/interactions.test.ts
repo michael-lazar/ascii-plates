@@ -230,6 +230,26 @@ describe("brush tool", () => {
   });
 });
 
+describe("a Shift-press with the brush", () => {
+  it("draws a straight stroke on from where the last one ended", () => {
+    const store = setup();
+    store.setTool("brush");
+    pointerDown(store, at(1, 0));
+    pointerUp(store, at(1, 0));
+    pointerDown(store, at(5, 0, { shiftKey: true }));
+    pointerUp(store, at(5, 0, { shiftKey: true }));
+    expect(row(store, 0)).toBe(".aaaaa..");
+  });
+
+  it("paints just the cell when there is no stroke to carry on from", () => {
+    const store = setup();
+    store.setTool("brush");
+    pointerDown(store, at(5, 0, { shiftKey: true }));
+    pointerUp(store, at(5, 0, { shiftKey: true }));
+    expect(row(store, 0)).toBe(".....a..");
+  });
+});
+
 describe("erase tool", () => {
   it("clears cells it crosses", () => {
     const store = setup();
@@ -242,6 +262,35 @@ describe("erase tool", () => {
 });
 
 describe("line tool", () => {
+  it("snaps across, down or one cell a row with Shift", () => {
+    const shift = { shiftKey: true };
+    const across = setup();
+    across.setTool("line");
+    drag(across, [0, 1], [6, 2], shift);
+    expect(row(across, 1)).toBe("aaaaaaa.");
+    expect(row(across, 2)).toBe("........");
+
+    const down = setup();
+    down.setTool("line");
+    drag(down, [2, 0], [3, 3], shift);
+    expect([0, 1, 2, 3].map((y) => row(down, y))).toEqual([
+      "..a.....",
+      "..a.....",
+      "..a.....",
+      "..a.....",
+    ]);
+
+    const slant = setup();
+    slant.setTool("line");
+    drag(slant, [0, 0], [4, 3], shift);
+    expect([0, 1, 2, 3].map((y) => row(slant, y))).toEqual([
+      "a.......",
+      ".a......",
+      "..a.....",
+      "...a....",
+    ]);
+  });
+
   it("draws only on release, not while dragging", () => {
     const store = setup();
     store.setTool("line");
@@ -711,6 +760,23 @@ describe("fill tool", () => {
     store.setFillContiguous(false);
     pointerDown(store, at(0, 0));
     expect(row(store, 0)).toBe("aa#aa");
+  });
+});
+
+describe("Alt with a painting tool", () => {
+  it("picks up the cell under the pointer and keeps the tool", () => {
+    const store = setup();
+    setCell(activeLayer(store.getState().plate).grid, 3, 1, { char: "#", fg: 5, bg: 6 });
+    for (const tool of ["brush", "line", "box", "fill"] as const) {
+      store.setTool(tool);
+      store.setBrushChar("a");
+      pointerDown(store, at(3, 1, { altKey: true }));
+      pointerUp(store, at(3, 1, { altKey: true }));
+      expect(store.getState().brush.char).toBe("#");
+      expect(store.getState().brush.fg).toBe(5);
+      expect(store.getState().tool).toBe(tool);
+      expect(store.canUndo).toBe(false);
+    }
   });
 });
 
