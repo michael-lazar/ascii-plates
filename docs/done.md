@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Touch screens keep their taps and drags.** Four things the browser
+  did with a finger before the editor could. Safari on iOS zoomed the
+  page in whenever a field under 16px took the focus, which is every
+  field here and the canvas's own entry field: the viewport now says
+  `maximum-scale=1`, which stops that and, on iOS, still lets the page
+  be pinched. A quick double tap zoomed the page rather than reaching
+  the Pan tool's button, a swatch or the crop frame: `touch-action:
+  manipulation` on the root. A press and hold selected the chrome's
+  words and brought up the Copy bubble: under `(pointer: coarse)` the
+  app is not selectable and has no callout, fields excepted, so with a
+  mouse labels still select as before. And a drag on a panel's grip or
+  slot, the Preview window's edges, the Color dialog's layers well or a
+  stepper could be taken for a scroll part way, cancelling the pointer:
+  each has `touch-action: none` now, as the canvas and the colour
+  strips already had. A docked panel's title therefore no longer
+  scrolls the sidebar under a finger; the rest of the panel does.
+
 - **No on-screen keyboard but for the Text tool.** Every press on the
   canvas focuses its hidden entry field, which is what macOS's Emoji &
   Symbols window inserts into; on a phone or tablet a focused field

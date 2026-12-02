@@ -100,6 +100,36 @@ body {
   overscroll-behavior: none;
 }
 
+/*
+ * A quick second tap is the editor's, not the browser's: left alone,
+ * Safari on a touch screen took it as a zoom of the page, on the Pan tool's
+ * button, a swatch or the crop frame alike. Pinching the page still zooms.
+ */
+html {
+  touch-action: manipulation;
+}
+
+/*
+ * On a touch screen a press and hold is a gesture of the editor's, so it
+ * does not select the chrome's words or bring up Safari's Copy bubble and
+ * loupe. With a mouse the labels can still be selected, as before; the
+ * fields can be either way.
+ */
+@media (pointer: coarse) {
+  .app {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .app input,
+  .app textarea,
+  .themes-json {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
 body {
   background: var(--chrome);
   color: var(--text);
@@ -357,6 +387,8 @@ body {
   font-size: var(--ui-size-caps);
   letter-spacing: var(--caps-tracking);
   text-transform: uppercase;
+  /* A drag on it floats the panel, as on a grip below. */
+  touch-action: none;
 }
 
 .panel-slot:active:not(:disabled),
@@ -1260,6 +1292,19 @@ legend {
 .panel-grip,
 .panel-grip:active:not(:disabled) {
   padding: 0 2px 0 4px;
+}
+
+/*
+ * What a drag is followed on. Left to the browser, a finger dragged on one
+ * was taken for a scroll or a zoom of the page part way, which cancels the
+ * pointer and drops the panel, the window edge or the held stepper where
+ * it was.
+ */
+.panel-grip,
+.preview-edge,
+.color-layers,
+.stepper-button {
+  touch-action: none;
 }
 
 .panel-dock {
