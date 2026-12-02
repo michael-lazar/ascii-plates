@@ -19,12 +19,17 @@ From the edge case review (https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL):
 - Reselect: bring back the last selection that was dropped. Its name, key and what counts as dropping a selection are waiting on a choice on the review page.
 - Painting on a hidden layer writes cells you cannot see. Refuse, and say why; the message, and whether a locked layer says the same, are waiting on a choice on the review page.
 
+From the web saving and naming review (https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS), recommendations approved:
+
+- In the browser, name a document: Download asks for a name while it is Untitled (N1), and File ▸ Rename… (N2, web only). Keep the open document in IndexedDB as you work, with Chromium's file handle, and reopen it on load (K1, closes N13); the asterisk stays until a download or save. The wording is waiting on approval at https://claude.ai/artifact/6EQT1hxVYw1qh2TnwzKr4c.
+
 ## Parked Issues
 
 - Boxes and lines in box-drawing characters that join where they cross (`┼ ├ ┬`), as ASCIIFlow and Monodraw do. The Box tool stamps the brush character today (see https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL).
 - Trim the canvas to the art: crop away the empty rows and columns round everything drawn, as Photoshop's Trim and Aseprite's Autocrop do.
 - Warn before saving over a .plate that changed on disk since it was opened.
 - A history list: a window of the undo steps' labels, click to jump back several.
+- Open Recent in the browser: keep the last dozen documents in IndexedDB, not one, and list them (K2 in https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS). After K1 has been used a while.
 
 - A stroke in progress, a paste being moved and the fill preview are still laid over the art, so the corners of a glyph that runs to its cell's edges can show past them. The brush under the pointer was fixed by drawing it through the scene's `overlay` (e478045); these could go the same way.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
