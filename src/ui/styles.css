@@ -439,6 +439,14 @@ body {
   padding: 3px;
   border-right: 1px solid var(--chrome-light);
   box-shadow: inset -1px 0 0 var(--chrome-shadow);
+  /*
+   * A column taller than its row scrolls under a finger, with no bar: it
+   * ran on over the hotkey bar when the modifier keys made it longer than
+   * the window's floor allows for.
+   */
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .toolbar-group {
@@ -463,18 +471,45 @@ body {
 }
 
 /*
+ * Over the modifier keys the toggles go two to a row, as the tools do,
+ * which gives the keys two rows of the column: an iPad on its side in
+ * Safari is too short for both at full length. The sidebar's switch, the
+ * odd one, keeps the middle.
+ */
+.toolbar:has(.toolbar-modifiers) .toolbar-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.toolbar:has(.toolbar-modifiers) .sidebar-switch {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/*
  * Shift, Alt and Cmd for a touch screen, at the foot of the column, under
  * the thumb of the hand holding the tablet. As wide as the column and
  * taller than a tool, since each is held down with a thumb.
+ *
+ * Where the column is still too long they stay at its foot, the tools
+ * scrolling under them: a thumb finds them by where they are. The margin
+ * and padding below cover the column's own padding, so nothing shows in
+ * a gap under the last key.
  */
 .toolbar-modifiers {
+  position: sticky;
+  bottom: -3px;
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  margin: auto 0 0;
-  padding: 0;
+  margin: auto 0 -3px;
+  padding: 0 0 3px;
   border: 0;
+  /* Not a fieldset's etched frame: its light line doubled the rule above the keys. */
+  box-shadow: none;
+  background: var(--chrome);
 }
 
 .toolbar-modifiers .modifier-key {

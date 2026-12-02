@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The modifier keys fit the tool column.** On an iPad on its side in
+  Safari (about 1024 by 698) the column with Shift, Alt and Cmd at its
+  foot was 29 pixels longer than its row, and the keys ran on over the
+  hotkey bar. Where the keys are shown the view toggles now go two to a
+  row, as the tools do, with the sidebar's switch centred under them,
+  which gives back two rows. A column still too long for its row (the
+  window's 620 floor is 46 short) scrolls under a finger with no bar, and
+  the keys stay at its foot over it, since a thumb finds them by where
+  they are. The second rule above the keys, a fieldset's frame, went too.
+
 - **Shift, Alt and Cmd on a touch screen.** What the modifier keys do on
   the canvas (a line on from the last point, a square, a shape from its
   centre, adding to or taking from a selection, picking up a cell), and
