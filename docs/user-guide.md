@@ -877,9 +877,7 @@ version or the desktop app on a touch screen.
   moment before it draws, so a second finger can land first and make it
   a pinch.
 - **Two fingers** pinch to zoom and drag to pan. A second finger that
-  lands just after the first has started takes that stroke back; one that
-  lands later, once the first has drawn a while, leaves the stroke as it
-  is.
+  lands while the first is drawing takes that stroke back.
 - **Tap with two fingers** to undo, and with **three** to redo.
 - **Press and hold** without moving, with the Brush, Erase, Line, Box,
   Ellipse or Fill tool, to pick up the cell under your finger, as

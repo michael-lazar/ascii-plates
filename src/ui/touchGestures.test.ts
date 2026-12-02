@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   HOLD_MS,
-  LATE_FINGER_MS,
   PRESS_DELAY_MS,
   TAP_MS,
   TouchGestures,
@@ -101,22 +100,15 @@ describe("TouchGestures", () => {
     expect(calls[1]).toMatch(/^zoom [\d.]+ at 160,115$/);
   });
 
-  it("takes back a stroke just begun when a second finger lands", () => {
-    const { gestures, calls, wait } = setup();
-    gestures.down(touch(1, 10, 10));
-    gestures.move(touch(1, 30, 10));
-    wait(LATE_FINGER_MS - 50);
-    gestures.down(touch(2, 100, 10));
-    expect(calls).toEqual(["down 10,10", "move 30,10", "cancel"]);
-  });
-
-  it("finishes a stroke drawn a while when a second finger lands", () => {
-    const { gestures, calls, wait } = setup();
-    gestures.down(touch(1, 10, 10));
-    gestures.move(touch(1, 30, 10));
-    wait(LATE_FINGER_MS + 50);
-    gestures.down(touch(2, 100, 10));
-    expect(calls).toEqual(["down 10,10", "move 30,10", "up 30,10"]);
+  it("takes back the stroke under way when a second finger lands, however old", () => {
+    for (const age of [50, 2000]) {
+      const { gestures, calls, wait } = setup();
+      gestures.down(touch(1, 10, 10));
+      gestures.move(touch(1, 30, 10));
+      wait(age);
+      gestures.down(touch(2, 100, 10));
+      expect(calls).toEqual(["down 10,10", "move 30,10", "cancel"]);
+    }
   });
 
   it("undoes on a two-finger tap and redoes on a three-finger one", () => {

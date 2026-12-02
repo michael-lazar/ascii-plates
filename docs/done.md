@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A second finger always takes the stroke back.** It took back only a
+  stroke under 250 ms old and finished an older one, so as not to lose a
+  stroke drawn a while. Now it takes back the stroke under way however
+  long it has been drawing, as Procreate does: one rule to learn, and a
+  pinch never leaves a mark behind.
+
 - **_Expand the sidebar_ became _Collapse the sidebar_.** The Startup
   setting reads the other way round, off by default, so the box is ticked
   only to change what a new window does. The preference is now

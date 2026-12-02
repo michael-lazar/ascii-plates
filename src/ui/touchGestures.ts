@@ -9,9 +9,9 @@
  *
  * A finger's press is held back a moment before the tools get it. A
  * second finger landing in that moment makes a pinch out of the pair with
- * nothing drawn and nothing to take back; one landing later, after the
- * first has been drawing a while, finishes that stroke rather than
- * throwing it away. A pen and a mouse do not come through here.
+ * nothing drawn and nothing to take back; one landing later takes back
+ * the stroke the first had begun, however long it has been drawing, as
+ * Procreate does. A pen and a mouse do not come through here.
  */
 
 /** What the gestures need of a pointer event. */
@@ -55,11 +55,6 @@ export const TAP_MS = 350;
 /** How soon a second tap makes a double tap, and how near the first. */
 export const DOUBLE_TAP_MS = 300;
 export const DOUBLE_TAP_SLOP = 24;
-/**
- * A stroke younger than this is taken back when a second finger lands;
- * an older one is finished where it is, since it was meant.
- */
-export const LATE_FINGER_MS = 250;
 
 type Phase<E> =
   | { kind: "idle" }
@@ -129,8 +124,7 @@ export class TouchGestures<E extends TouchPoint> {
       clearTimeout(phase.timer);
       others.push(phase.first);
     } else if (phase.kind === "drawing") {
-      if (at - phase.at < LATE_FINGER_MS) this.handlers.cancel();
-      else this.handlers.up(phase.last);
+      this.handlers.cancel();
       others.push(phase.last);
     }
     this.phase = this.gesture(phase.kind === "held" ? at : phase.at, [...others, event]);
