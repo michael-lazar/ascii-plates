@@ -1173,7 +1173,7 @@ export class EditorStore {
    * Newlines return to the column where typing began.
    */
   typeText(text: string): void {
-    if (text === "") return;
+    if (text === "" || !this.canWriteLayer()) return;
     const { plate } = this.state;
     const start = this.state.cursor;
     const startX = start.x;
@@ -1226,7 +1226,29 @@ export class EditorStore {
     this.typeText(g);
   }
 
+  /**
+   * Whether the active layer takes writes, saying why not when it does not.
+   *
+   * A hidden layer would take cells nobody can see, and a locked one
+   * refuses them cell by cell already, which looks like a tool that does
+   * nothing. So the things a person does that write to the layer -- the
+   * painting tools, typing, deleting, cutting, pasting, moving a
+   * selection -- ask here first. Hidden is said first, since it is what
+   * is in front of them.
+   */
+  canWriteLayer(): boolean {
+    const layer = activeLayer(this.state.plate);
+    if (layer.visible && !layer.locked) return true;
+    this.setMessage(
+      layer.visible
+        ? `Layer “${layer.name}” is locked. Unlock it to paint on it.`
+        : `Layer “${layer.name}” is hidden. Show it to paint on it.`,
+    );
+    return false;
+  }
+
   backspace(): void {
+    if (!this.canWriteLayer()) return;
     const { x, y } = this.state.cursor;
     if (x <= 0) return;
     // Step over both columns when the cell to the left is a wide glyph's tail.
@@ -1243,6 +1265,7 @@ export class EditorStore {
   }
 
   deleteAtCursor(): void {
+    if (!this.canWriteLayer()) return;
     const { x, y } = this.state.cursor;
     this.edit(
       "Delete",
@@ -1335,7 +1358,7 @@ export class EditorStore {
    */
   deleteSelection(): void {
     const { selection } = this.state;
-    if (!selection) return;
+    if (!selection || !this.canWriteLayer()) return;
     this.edit(
       "Delete selection",
       (tx, ctx) => {
@@ -1362,6 +1385,7 @@ export class EditorStore {
   }
 
   cut(): Grid | null {
+    if (!this.canWriteLayer()) return null;
     const grid = this.copy();
     if (grid) this.deleteSelection();
     this.setMessage("Cut");
@@ -1393,7 +1417,7 @@ export class EditorStore {
    */
   paste(at?: Point): void {
     const grid = this.state.clipboard;
-    if (!grid) return;
+    if (!grid || !this.canWriteLayer()) return;
     this.commitFloating();
     const target = at ?? this.pasteTarget(grid.width, grid.height);
     const base = rectSelection(

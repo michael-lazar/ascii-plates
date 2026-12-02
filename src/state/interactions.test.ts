@@ -765,6 +765,57 @@ describe("fill tool", () => {
   });
 });
 
+describe("a hidden or locked layer", () => {
+  function onLayer(state: "hidden" | "locked"): EditorStore {
+    const store = setup();
+    const id = store.getState().plate.activeLayerId;
+    store.renameLayer(id, "Sky");
+    if (state === "hidden") store.setLayerVisible(id, false);
+    else store.setLayerLocked(id, true);
+    return store;
+  }
+
+  it("refuses the painting tools, and says why", () => {
+    for (const tool of ["brush", "line", "box", "fill"] as const) {
+      const store = onLayer("hidden");
+      store.setTool(tool);
+      drag(store, [0, 0], [3, 2]);
+      expect(row(store, 0)).toBe("........");
+      expect(store.getState().message).toBe("Layer “Sky” is hidden. Show it to paint on it.");
+    }
+  });
+
+  it("refuses typing, deleting and pasting", () => {
+    const store = onLayer("locked");
+    store.setTool("type");
+    store.typeText("ab");
+    expect(row(store, 0)).toBe("........");
+    expect(store.getState().message).toBe("Layer “Sky” is locked. Unlock it to paint on it.");
+
+    store.setClipboard(activeLayer(store.getState().plate).grid);
+    store.paste();
+    expect(store.getState().floating).toBeNull();
+  });
+
+  it("refuses moving a selection off it", () => {
+    const store = setup();
+    setCell(activeLayer(store.getState().plate).grid, 1, 0, { char: "#", fg: 1, bg: 2 });
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+    store.setLayerVisible(store.getState().plate.activeLayerId, false);
+    drag(store, [1, 0], [4, 1]);
+    expect(row(store, 0)).toBe(".#......");
+    expect(store.getState().floating).toBeNull();
+  });
+
+  it("still lets Alt-click pick up a cell", () => {
+    const store = onLayer("hidden");
+    store.setTool("brush");
+    pointerDown(store, at(0, 0, { altKey: true }));
+    expect(store.getState().message).toBe("");
+  });
+});
+
 describe("Alt with a painting tool", () => {
   it("picks up the cell under the pointer and keeps the tool", () => {
     const store = setup();

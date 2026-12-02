@@ -141,6 +141,9 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     return;
   }
 
+  // A hidden or locked layer takes nothing, and the status bar says why.
+  if (PICKS_WITH_ALT.has(state.tool) && !store.canWriteLayer()) return;
+
   switch (state.tool) {
     case "type": {
       // Clicking the tail of a wide glyph addresses the glyph itself.
@@ -771,7 +774,10 @@ export function cancelDrag(store: EditorStore): void {
  */
 function beginMove(store: EditorStore, cell: Point): void {
   const state = store.getState();
-  if (!state.floating) store.liftSelection(state.selection!);
+  if (!state.floating) {
+    if (!store.canWriteLayer()) return;
+    store.liftSelection(state.selection!);
+  }
   const origin = store.getState().floating?.at ?? cell;
   store.set({ drag: { kind: "move", from: cell, origin } });
 }
@@ -838,7 +844,7 @@ function pickUp(store: EditorStore, cell: Point): void {
   if (picks.bg) store.addSwatch(picked.bg);
 }
 
-/** The tools that paint, under which Alt picks up a cell. */
+/** The tools that paint: Alt picks up a cell under them, and they write to the layer. */
 const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
   "brush",
   "erase",
