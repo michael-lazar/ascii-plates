@@ -357,6 +357,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Hotkey Editor…", command: "showHotkeys" },
       separator,
       { label: "Crop to Selection", command: "cropSelection", enabled: state.hasSelection },
+      { label: "Clear Canvas", command: "clearCanvas" },
       separator,
       checkbox("Use Frame", state.frameEnabled, "toggleFrame"),
       {

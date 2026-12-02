@@ -178,6 +178,43 @@ export function removeLayer(history: History, plate: Plate, id: LayerId): Plate 
   });
 }
 
+/**
+ * Take away everything drawn, and keep the sheet it was drawn on.
+ *
+ * The layers give way to one empty one, and the guides, title and caption
+ * go with them. The size, font, palette and frame stay, being the paper
+ * rather than what is on it, and so do the reference image and the
+ * swatches, which are kept to hand rather than drawn. A plate with nothing
+ * to take away comes back as it was, and nothing is recorded.
+ */
+export function clearPlate(history: History, plate: Plate): Plate {
+  if (isClear(plate)) return plate;
+  return commitSnapshot(history, plate, "Clear canvas", (draft) => {
+    const layer = createLayer(plate.width, plate.height, "Layer 1");
+    draft.layers = [layer];
+    draft.activeLayerId = layer.id;
+    draft.splines = [];
+    draft.title = { text: "" };
+    draft.caption = { text: "" };
+  });
+}
+
+function isClear(plate: Plate): boolean {
+  if (plate.layers.length !== 1) return false;
+  if (plate.splines.length > 0 || plate.title.text !== "" || plate.caption.text !== "") {
+    return false;
+  }
+  const layer = plate.layers[0]!;
+  if (layer.mask || !layer.visible || layer.locked) return false;
+  const { chars, fg, bg, attrs } = layer.grid;
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] !== EMPTY || fg[i] !== COLOR_INHERIT || bg[i] !== COLOR_INHERIT || attrs[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** Move a layer within the stack. Index 0 is the bottom. */
 export function moveLayer(history: History, plate: Plate, id: LayerId, toIndex: number): Plate {
   const from = layerIndex(plate, id);

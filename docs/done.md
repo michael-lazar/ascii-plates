@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Document ▸ Clear Canvas.** Empties the plate in place, in the same
+  window and under the same name, which New could not do: on the desktop
+  New opens another window, and in the browser it drops the undo history
+  and the file. Everything drawn goes (the layers fold to one empty
+  _Layer 1_, the guides, title and caption are cleared), and the sheet
+  stays: size, font, palette, frame, swatches and the reference image,
+  kept so the same picture can be traced again. One snapshot step and no
+  confirmation, since Undo reverses it. Locked and hidden layers are
+  cleared too. It is not greyed out when the plate is already clear,
+  since telling would mean scanning every cell on each menu update; it
+  says so in the status bar instead. In the Document menu rather than
+  File, because File's commands act on the file and the window. Weighed
+  in _Clear Canvas_ (https://claude.ai/artifact/QLyRBXtHF7JoRosE9jsi4k),
+  option B.
+
 - **The browser's menu titles hot-track.** A thin raised bevel under the
   pointer and a sunken one while the menu is open, as Windows 98's did,
   in place of the navy fill, so the menu bar answers the pointer as

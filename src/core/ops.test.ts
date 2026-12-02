@@ -9,6 +9,7 @@ import {
   ambiguousWidthLosses,
   clampDimension,
   clampSize,
+  clearPlate,
   cropPlate,
   duplicateLayer,
   invertLayerMask,
@@ -254,6 +255,47 @@ describe("removeLayer", () => {
   it("refuses to remove the last layer", () => {
     const { plate, history } = setup();
     expect(removeLayer(history, plate, plate.activeLayerId)).toBe(plate);
+  });
+});
+
+describe("clearPlate", () => {
+  it("leaves one empty layer and keeps the sheet", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: 3, bg: COLOR_INHERIT });
+    const two = addLayer(history, plate);
+    two.splines = [createSpline([splinePoint(0, 0), splinePoint(3, 2)])];
+    two.title = { text: "harbor" };
+    two.caption = { text: "dusk" };
+    const swatches = two.swatches;
+    const next = clearPlate(history, two);
+    expect(names(next)).toEqual(["Layer 1"]);
+    expect(next.activeLayerId).toBe(next.layers[0]!.id);
+    expect(getCell(activeLayer(next).grid, 1, 1).char).toBe(EMPTY);
+    expect(next.splines).toEqual([]);
+    expect([next.title.text, next.caption.text]).toEqual(["", ""]);
+    expect([next.width, next.height, next.font, next.palette]).toEqual([
+      two.width,
+      two.height,
+      two.font,
+      two.palette,
+    ]);
+    expect(next.swatches).toBe(swatches);
+  });
+
+  it("is one step that undo takes back", () => {
+    const { plate, history } = setup();
+    const two = addLayer(history, plate);
+    two.title = { text: "harbor" };
+    const next = clearPlate(history, two);
+    const back = undo(history, next);
+    expect(back!.layers).toHaveLength(2);
+    expect(back!.title.text).toBe("harbor");
+  });
+
+  it("records nothing when there is nothing to clear", () => {
+    const { plate, history } = setup();
+    expect(clearPlate(history, plate)).toBe(plate);
+    expect(history.entries).toHaveLength(0);
   });
 });
 

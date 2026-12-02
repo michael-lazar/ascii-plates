@@ -140,6 +140,12 @@ the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
+**Document ▸ Clear Canvas** starts the plate again on the same sheet:
+every layer gives way to one empty one, and the spline guides, the title
+and the caption go too. The canvas size, font, palette, swatches, frame
+and reference image stay. It is one step, so it does not ask first;
+Undo brings everything back.
+
 **Reference** lays a reference image over the canvas to trace from. Drop
 an image file anywhere on the window, or choose _Open…_ on
 the Reference tool's options bar or _Open Reference Image…_ in the Document

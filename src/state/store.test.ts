@@ -1369,6 +1369,38 @@ describe("cell parts", () => {
   });
 });
 
+describe("clear canvas", () => {
+  it("empties the plate as one step, keeping the reference image", () => {
+    const store = setup(8, 4);
+    store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
+    store.setCursor(2, 1);
+    store.typeText("ab");
+    store.addLayer();
+    store.selectAll();
+    store.clearCanvas();
+    const { plate, selection, cursor, message } = store.getState();
+    expect(plate.layers).toHaveLength(1);
+    expect(getCell(plate.layers[0]!.grid, 2, 1).char).toBe(EMPTY);
+    expect(plate.reference).not.toBeNull();
+    expect(selection).toBeNull();
+    expect(cursor).toEqual({ x: 0, y: 0 });
+    expect(message).toBe("Cleared the canvas");
+    expect(store.undoLabel).toBe("Clear canvas");
+
+    store.undo();
+    const back = store.getState().plate;
+    expect(back.layers).toHaveLength(2);
+    expect(getCell(back.layers[0]!.grid, 2, 1).char).toBe("a");
+  });
+
+  it("says so when there is nothing to clear", () => {
+    const store = setup();
+    store.clearCanvas();
+    expect(store.getState().message).toBe("The canvas is already clear");
+    expect(store.canUndo).toBe(false);
+  });
+});
+
 describe("the crop size", () => {
   it("resizes the frame from its top-left corner", () => {
     const store = setup(8, 4);

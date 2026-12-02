@@ -1683,6 +1683,23 @@ export class EditorStore {
     this.set({ selection: null });
   }
 
+  /** Document > Clear Canvas: back to an empty sheet, as one step. */
+  clearCanvas(): void {
+    const before = this.state.plate;
+    this.restructure(() => ops.clearPlate(this.state.history, this.state.plate));
+    if (this.state.plate === before) {
+      this.setMessage("The canvas is already clear");
+      return;
+    }
+    this.set({
+      selection: null,
+      draft: null,
+      activeSpline: null,
+      cursor: { x: 0, y: 0 },
+      message: "Cleared the canvas",
+    });
+  }
+
   /**
    * Put the crop frame back around the whole canvas.
    *
