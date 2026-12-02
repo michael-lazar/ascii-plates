@@ -6,8 +6,10 @@
  * the same metrics and the same routines, scaled up until it fills the
  * well, and outlined so where the glyph meets the cell's edges can be
  * seen: whether a rule runs on into the next cell, how far a block
- * reaches. Always black on white, because the point is the shape, which
- * the brush's own colours can all but hide.
+ * reaches. The whole glyph is drawn, past the cell where the font draws
+ * it past: ﷽ runs ten columns beyond its one, and the cell is made
+ * smaller to leave room for it. Always black on white, because the point
+ * is the shape, which the brush's own colours can all but hide.
  *
  * Under the name, where the picker files it. A character the picker does
  * not have is Uncategorized. Over the Characters panel's glyph, which a
@@ -22,6 +24,7 @@ import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { characterNames, characterPlace, codePointLabel } from "@/core/characters";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, cellWidth } from "@/core/grid";
+import { isBlockOrShade } from "@/render/blocks";
 import { type FontSpec, measureCell } from "@/render/metrics";
 import {
   type Canvas2D,
@@ -30,11 +33,16 @@ import {
   fillDecorations,
   glyphOrigin,
   scaledFont,
+  snapX,
+  snapY,
   styledFont,
 } from "@/render/renderer";
 import { useCharacterCatalog } from "@/ui/useCharacterNames";
 
-/** The most room the magnified cell takes, in CSS pixels: a wide one is square at the default font. */
+/**
+ * The most room the magnified cell takes, in CSS pixels: a wide one is
+ * square at the default font. A glyph drawn past its cell shares it.
+ */
 const MAX_WIDTH = 136;
 const MAX_HEIGHT = 112;
 
@@ -45,35 +53,91 @@ export const MAGNIFIER_WIDTH = 184;
 export const MAGNIFIER_HELP = "Click the character to jump to its category";
 
 /**
- * Draw one cell into the canvas, sizing the canvas to it.
+ * Draw one cell into the canvas, sizing the canvas to the cell and to any
+ * of the glyph that is drawn past it, and lay the outline over the cell.
  *
  * The colours are the element's own, `color` on its CSS `background`,
  * so they come from the stylesheet's tokens rather than being written out
  * here.
  */
-function drawCell(canvas: HTMLCanvasElement, char: string, attrs: CellAttrs, font: FontSpec): void {
+function drawCell(
+  canvas: HTMLCanvasElement,
+  outline: HTMLElement,
+  char: string,
+  attrs: CellAttrs,
+  font: FontSpec,
+): void {
   const context = canvas.getContext("2d");
   if (!context) return;
   const ctx = context as unknown as Canvas2D;
   const metrics = measureCell(font, ctx);
   const span = cellWidth(char);
-  const zoom = Math.min(MAX_WIDTH / (metrics.cellWidth * span), MAX_HEIGHT / metrics.cellHeight);
-  const width = metrics.cellWidth * span * zoom;
-  const height = metrics.cellHeight * zoom;
+  const face = attrs & (ATTR_BOLD | ATTR_ITALIC);
+
+  // The cell and the glyph's ink together, at the zoom that fills the
+  // well with the cell alone. A block the app draws fills its cell and
+  // no more, whatever the font's own would.
+  const fit = Math.min(MAX_WIDTH / (metrics.cellWidth * span), MAX_HEIGHT / metrics.cellHeight);
+  const box = {
+    left: 0,
+    top: 0,
+    right: metrics.cellWidth * span * fit,
+    bottom: metrics.cellHeight * fit,
+  };
+  if (!(metrics.drawBlocks && isBlockOrShade(char))) {
+    context.font = styledFont(scaledFont(metrics.fontString, fit), face);
+    context.textAlign = "center";
+    context.textBaseline = "alphabetic";
+    const ink = context.measureText(char);
+    const geom = cellGeometry(metrics, { zoom: fit, offsetX: 0, offsetY: 0 });
+    const [x, y] = glyphOrigin(geom, metrics, fit, 0, 0, span);
+    const left = x - ink.actualBoundingBoxLeft;
+    const top = y - ink.actualBoundingBoxAscent;
+    const right = x + ink.actualBoundingBoxRight;
+    const bottom = y + ink.actualBoundingBoxDescent;
+    // An engine that does not report the ink leaves the cell as it is.
+    if ([left, top, right, bottom].every(Number.isFinite)) {
+      box.left = Math.min(box.left, left);
+      box.top = Math.min(box.top, top);
+      box.right = Math.max(box.right, right);
+      box.bottom = Math.max(box.bottom, bottom);
+    }
+  }
+  const shrink = Math.min(
+    1,
+    MAX_WIDTH / (box.right - box.left),
+    MAX_HEIGHT / (box.bottom - box.top),
+  );
+  const zoom = fit * shrink;
+
   const ratio = window.devicePixelRatio || 1;
+  const snap = (value: number) => Math.round(value * ratio) / ratio;
+  const width = Math.ceil((box.right - box.left) * shrink * ratio) / ratio;
+  const height = Math.ceil((box.bottom - box.top) * shrink * ratio) / ratio;
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
 
+  const geom = cellGeometry(
+    metrics,
+    { zoom, offsetX: snap(-box.left * shrink), offsetY: snap(-box.top * shrink) },
+    ratio,
+  );
+  const [left, cellW] = snapX(geom, 0, span);
+  const [top, cellH] = snapY(geom, 0, 1);
+  outline.style.left = `${left}px`;
+  outline.style.top = `${top}px`;
+  outline.style.width = `${cellW}px`;
+  outline.style.height = `${cellH}px`;
+
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = getComputedStyle(canvas).color;
-  const geom = cellGeometry(metrics, { zoom, offsetX: 0, offsetY: 0 }, ratio);
   // A block is a filled shape, not a letter: no other style changes it.
   if (fillBlockGlyph(ctx, char, 0, 0, geom)) return;
 
-  ctx.font = styledFont(scaledFont(metrics.fontString, zoom), attrs & (ATTR_BOLD | ATTR_ITALIC));
+  ctx.font = styledFont(scaledFont(metrics.fontString, zoom), face);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(char, ...glyphOrigin(geom, metrics, zoom, 0, 0, span));
@@ -101,18 +165,20 @@ export function CharacterMagnifier({
   help?: boolean;
 }): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const outlineRef = useRef<HTMLDivElement>(null);
   const catalog = useCharacterCatalog();
   const name = catalog ? characterNames(catalog).get(char) : undefined;
   const place = catalog ? characterPlace(catalog, char) : null;
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    drawCell(canvas, char, attrs, font);
+    const outline = outlineRef.current;
+    if (!canvas || !outline) return;
+    drawCell(canvas, outline, char, attrs, font);
     // A face still loading draws in the fallback until it is in.
     let current = true;
     document.fonts?.ready.then(() => {
-      if (current) drawCell(canvas, char, attrs, font);
+      if (current) drawCell(canvas, outline, char, attrs, font);
     });
     return () => {
       current = false;
@@ -135,7 +201,10 @@ export function CharacterMagnifier({
       }
     >
       <div className="char-magnifier-well">
-        <canvas ref={canvasRef} className="char-magnifier-cell" />
+        <div className="char-magnifier-drawing">
+          <canvas ref={canvasRef} className="char-magnifier-cell" />
+          <div ref={outlineRef} className="char-magnifier-outline" />
+        </div>
       </div>
       {name ? <div className="char-magnifier-name">{name}</div> : null}
       <div className="char-magnifier-code mono">{codePointLabel(char)}</div>

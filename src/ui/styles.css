@@ -2039,10 +2039,12 @@ legend {
    * hotkey's cell is, so the two places that show a character agree. The
    * bevel parts a glyph that fills its cell from the bar's grey. A pixel
    * of the brush's background either side keeps a glyph that fills its
-   * column, as Menlo's ◉ does, off the edges.
+   * column, as Menlo's ◉ does, off the edges. Clipped, as a hotkey's
+   * cell is: a glyph drawn many columns wide is shrunk only by half.
    */
   box-sizing: content-box;
   padding: 0 1px;
+  overflow: hidden;
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
 }
@@ -2125,13 +2127,23 @@ legend {
 }
 
 /*
- * The cell itself, in the field's colours, which the drawing takes its
- * own from. Dotted at its edges, so where the glyph meets them shows.
+ * The cell and any of the glyph drawn past it, in the field's colours,
+ * which the drawing takes its own from. The cell is dotted at its edges,
+ * so where the glyph meets them, or runs on past them, shows; the
+ * outline is placed by CharacterMagnifier.
  */
+.char-magnifier-drawing {
+  position: relative;
+}
+
 .char-magnifier-cell {
   display: block;
   color: var(--text);
   background: var(--field);
+}
+
+.char-magnifier-outline {
+  position: absolute;
   outline: 1px dotted var(--chrome-shadow);
 }
 
@@ -3052,6 +3064,9 @@ input.color-number {
  * has. A pixel of padding on the top and the left evens it out: a glyph
  * that fills its column, as Menlo's ◉ does, would otherwise sit against
  * the dark edge with white past it on the right.
+ *
+ * Clipped: a glyph drawn many columns wide, as ﷽ is, is shrunk only by
+ * half (see seatGlyph), and the rest would run over the next key.
  */
 .hotkey-glyph {
   display: flex;
@@ -3065,6 +3080,7 @@ input.color-number {
   font-size: 15px;
   line-height: 17px;
   white-space: nowrap;
+  overflow: hidden;
   background: var(--field);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);

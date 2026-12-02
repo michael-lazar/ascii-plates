@@ -449,4 +449,15 @@ describe("seatGlyph", () => {
     expect(seatGlyph(emoji, 15, 17, 1, 18).scale).toBeCloseTo(15 / 21, 5);
     expect(seatGlyph({ ...emoji, width: 9 }, 15, 40, MARGIN, 18).scale).toBe(1);
   });
+
+  it("shrinks ink far wider than the width only by half", () => {
+    // ﷽ at 12px is drawn 77px wide in a field of one 7px column.
+    const bismillah = { ...FACE, ascent: 10, descent: 3.7, width: 77 };
+    expect(seatGlyph(bismillah, LINE, HEIGHT, MARGIN, 7).scale).toBe(0.5);
+    // Still shrunk further where the height asks for more.
+    expect(seatGlyph({ ...bismillah, ascent: 30 }, LINE, HEIGHT, MARGIN, 7).scale).toBeCloseTo(
+      11 / 33.7,
+      5,
+    );
+  });
 });

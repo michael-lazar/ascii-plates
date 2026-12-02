@@ -15,7 +15,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Touch and tablets (see https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b). Done but for trying on a device (the list is in docs/web-issues.md). To do: 192 and 512 pixel AA marks for Chrome on Android's install prompt (the sources stop at 180). Waiting on the mockups on that page: L2 portrait on a small iPad, M1 on-screen Shift, Alt and Cmd. Later: L1 bigger targets. Also asked: every double-click listed, to decide which to keep.
 - Change "expand the sidebar" to "collapse the sidebar"
 - Notes on unicode test plate
-  - This thing ﷽ isn't drawn in the footer cell when the character is selected   
   - I want to also show the font in the character preview popup window
   - Some characters don't join, maybe we should draw them like we do with block characters?
     - _

@@ -274,6 +274,9 @@ export interface GlyphSeat {
 
 export const GLYPH_SEAT_AS_IS: GlyphSeat = { scale: 1, shift: 0 };
 
+/** The furthest `seatGlyph` shrinks a glyph to fit a width. */
+const MIN_WIDE_SCALE = 0.5;
+
 /**
  * Seat a glyph in a box of its own with a clear margin around it.
  *
@@ -295,7 +298,10 @@ export const GLYPH_SEAT_AS_IS: GlyphSeat = { scale: 1, shift: 0 };
  *
  * Given a `width`, ink wider than it is scaled down to it too, with no
  * margin: an emoji is drawn wider than the two columns it takes, while a
- * letter's ink stays inside its advance and is left as it is.
+ * letter's ink stays inside its advance and is left as it is. Only by
+ * half, though: ﷽ is drawn eleven columns wide in its one, and fitted
+ * whole it came out a smudge a pixel tall. Past half, the box is to clip
+ * what is left over.
  */
 export function seatGlyph(
   glyph: GlyphBox,
@@ -307,7 +313,7 @@ export function seatGlyph(
   const ink = glyph.ascent + glyph.descent;
   const room = Math.max(0, height - margin * 2);
   const tall = ink > room && ink > 0 ? room / ink : 1;
-  const wide = glyph.width > width ? width / glyph.width : 1;
+  const wide = glyph.width > width ? Math.max(MIN_WIDE_SCALE, width / glyph.width) : 1;
   const scale = Math.min(tall, wide);
 
   // The line box is centred in the height, and the scale is taken about
