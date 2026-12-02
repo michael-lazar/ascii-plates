@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The browser version can be added to a home screen.** Safari's
+  address and tab bars take about a tenth of an iPad's height, which the
+  editor needs. `public/manifest.webmanifest` (`display: standalone`, the
+  chrome grey as its colours) and the `apple-mobile-web-app-capable`
+  metas make a home-screen copy open on its own, full height. Its icons
+  are the AA mark's 180 and 32 pixel files; Chrome on Android wants 192
+  and 512 before it offers to install, and the mark's sources stop at
+  180, so it is added from the menu there instead. The content is left
+  inside the safe area, so nothing goes under the status bar.
+
 - **The canvas ends where the on-screen keyboard begins.** With the Text
   tool on a tablet the keyboard came up over the bottom of the editor,
   and Safari on iOS does not make the page shorter for it, so a cursor

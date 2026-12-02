@@ -1,0 +1,14 @@
+{
+  "name": "Ascii Plates",
+  "short_name": "Ascii Plates",
+  "description": "A Unicode art editor for plain text and ANSI.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#c0c0c0",
+  "theme_color": "#c0c0c0",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" }
+  ]
+}

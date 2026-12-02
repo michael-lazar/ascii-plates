@@ -11,7 +11,7 @@ around them follow [copy.md](copy.md).
 | --- | --- | --- |
 | Fish | `[><((('>]` | Alone, as the first title of the browser's menu bar (a menu holding About and Settings, where the Mac's menu bar has the application menu); a screen reader reads it as the plain name |
 | Name | `[><((('>] Ascii Plates` | Outside the app, where a name is shown without the icon: the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
-| Plain name | `Ascii Plates` | Inside the app, where the system shows it, and in running text: window and tab titles, the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), and beside the icon: About, and the README header |
+| Plain name | `Ascii Plates` | Inside the app, where the system shows it, and in running text: window and tab titles, the name under the web build's home-screen icon, the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), and beside the icon: About, and the README header |
 
 **Ascii**, in mixed case. It reads as the program's name rather than a
 claim about the character set, which the tagline would then contradict.
@@ -45,7 +45,7 @@ since the program draws emoji and CJK as well as ASCII.
 | --- | --- | --- |
 | App | The fish emoji between two heavy black corner marks on a white tile, in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png`; `src/ui/assets/app-icon-large*.png` for About |
 | `.plate` document | A page with a folded corner carrying the same mark, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
-| Web favicon | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` |
+| Web favicon | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
 
 The corners stay at every size, down to 16 pixels: they are what make it a
 picture rather than an emoji. The fish is Noto Color Emoji, which may be

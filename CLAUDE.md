@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Touch and tablets (see https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b). To do: L4 home screen app, X1 a touch e2e spec. Waiting on the mockups on that page: L2 portrait on a small iPad, M1 on-screen Shift, Alt and Cmd. Later: L1 bigger targets. Also asked: every double-click listed, to decide which to keep.
+- Touch and tablets (see https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b). To do: X1 a touch e2e spec. Also: 192 and 512 pixel AA marks for Chrome on Android's install prompt (the sources stop at 180). Waiting on the mockups on that page: L2 portrait on a small iPad, M1 on-screen Shift, Alt and Cmd. Later: L1 bigger targets. Also asked: every double-click listed, to decide which to keep.
 - Change "expand the sidebar" to "collapse the sidebar"
 - Notes on unicode test plate
   - This thing ﷽ isn't drawn in the footer cell when the character is selected   
