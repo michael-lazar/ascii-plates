@@ -2881,33 +2881,16 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list, a square button of
- * three dots beside it, which opens the Hotkey Editor, and a caption under
- * the list. The caption mirrors the keys: the list's top lines up with
- * their character cells and the caption with their names, so the bar reads
- * as a row of controls over a row of names. Above the list it sat on the
- * opposite edge from every key's name. The rule after it is the options
- * bar's.
+ * The set the keys come from, before them: the list and a square button
+ * of three dots, which opens the Hotkey Editor. The rule after it is the
+ * options bar's.
  */
 .hotkey-set {
-  display: grid;
-  grid-template-columns: auto auto;
+  display: flex;
   flex: none;
   align-items: center;
-  gap: 2px 4px;
+  gap: 4px;
   margin: 0 2px;
-}
-
-/* In the caps and grey of the keys' names, on their line. */
-.hotkey-set-caption {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  padding-left: 1px;
-  font-size: var(--ui-size-caps);
-  letter-spacing: var(--caps-tracking);
-  text-transform: uppercase;
-  line-height: 11px;
-  color: var(--text-secondary);
 }
 
 /* As wide as the longest name, and no wider than a long one needs. */

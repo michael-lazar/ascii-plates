@@ -62,9 +62,9 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
 /**
  * The function-key row.
  *
- * The set leads the bar: the list of sets, a square button of three dots
- * beside it that opens the Hotkey Editor, and a caption in caps under the
- * list, on the line of the keys' names. The keys follow past a rule, in banks
+ * The set leads the bar: the list of sets, with no caption, since the
+ * F-keys under the keys say what the bar is, and a square button of three
+ * dots that opens the Hotkey Editor. The keys follow past a rule, in banks
  * of four as on a keyboard so one can be found by eye, and the whole row
  * is centred in the bar.
  *
@@ -92,9 +92,6 @@ export function HotkeyBar(): React.ReactElement {
   return (
     <section className="hotkeybar" aria-label="Hotkeys">
       <div className="hotkey-set">
-        <span className="hotkey-set-caption" aria-hidden="true">
-          Hotkeys
-        </span>
         <select
           className="hotkey-set-select"
           aria-label="Hotkey set"

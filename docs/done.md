@@ -16,13 +16,12 @@ pending, so nothing here needs reading before picking something up.
   the window's life and are not told apart. The Unsaved Changes dialog
   for New, Open and a drop stays, since those replace the copy.
 
-- **The hotkey bar is centred, with a caps caption and a dots button.**
-  The _Hotkeys_ caption is in caps under the list, on the line of the
-  keys' names, with the list's top level with their character cells, so
-  the bar reads as controls over names and the caption costs no width.
-  No caption at all was tried first, then the caption above the list,
-  which sat on the opposite edge from every key's name and read as
-  unbalanced. _Edit…_ is a square button
+- **The hotkey bar is centred, with no caption and a dots button.** The
+  _Hotkeys_ caption went, since the F1 to F12 under the keys say what the
+  bar is and the list keeps its spoken name. A caption in caps was tried
+  above the list, where it sat on the opposite edge from every key's name
+  and read as unbalanced, and under it, on the line of the keys' names,
+  which was worse. _Edit…_ is a square button
   of three dots (`MORE_ICON`, brought back) named _Hotkey Editor…_ for a
   screen reader. The set and the keys are centred together in the bar
   once the keys reach their widest; centring the keys alone after the set
