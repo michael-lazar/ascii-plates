@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A submenu opens with one tap.** A finger's tap is the pointer
+  entering and the click at once: entering opened the submenu and the
+  click, finding it open, shut it again, so Zoom Level or Canvas View
+  could not be opened by touch. A submenu's item now opens on hover only
+  for a mouse. Moving between the bar's menus was already one tap.
+
 - **Touch screens keep their taps and drags.** Four things the browser
   did with a finger before the editor could. Safari on iOS zoomed the
   page in whenever a field under 16px took the focus, which is every

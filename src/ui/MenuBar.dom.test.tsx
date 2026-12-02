@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { attrDef } from "@/state/types";
@@ -70,6 +70,18 @@ describe("MenuBar", () => {
     for (const name of MENUS) {
       expect(screen.getByRole("button", { name, expanded: false })).toBeInTheDocument();
     }
+  });
+
+  it("opens a submenu with one tap of a finger", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "View" }));
+
+    // A tap is the pointer entering and the click, together.
+    const zoom = item("Zoom Level");
+    fireEvent.pointerOver(zoom, { pointerType: "touch" });
+    fireEvent.click(zoom, { detail: 1 });
+
+    expect(zoom).toHaveAttribute("aria-expanded", "true");
   });
 
   it("opens with the fish in bold, a menu holding About and Settings", async () => {

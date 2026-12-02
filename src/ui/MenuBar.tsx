@@ -329,6 +329,9 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
                 setSub(expanded && event.detail !== 0 ? null : label);
               }}
               onPointerEnter={(event) => {
+                // A finger enters and clicks in the one tap, and the click
+                // would shut what the entering had just opened.
+                if (event.pointerType !== "mouse") return;
                 setSub(label);
                 if (barRef.current?.querySelector(".menu-item:focus")) {
                   event.currentTarget.focus();
