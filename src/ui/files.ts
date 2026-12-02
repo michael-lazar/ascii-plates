@@ -530,6 +530,8 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
   store.commitFloating();
   const state = store.getState();
   const contents = serializePlate(state.plate);
+  // Anything changed while the save is under way is not in the file.
+  const point = store.savePoint();
   const suggested = `${stripExtension(state.fileName)}${FILE_EXTENSION}`;
 
   const desktop = bridge();
@@ -541,7 +543,7 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
       store.setMessage(`Could not save ${suggested}. Use Save As to save it somewhere else.`);
       return;
     }
-    if (path) store.markSaved(baseName(path), path);
+    if (path) store.markSaved(baseName(path), path, point);
     return;
   }
 
@@ -570,12 +572,12 @@ export async function savePlate(store: EditorStore, forceDialog: boolean): Promi
       return;
     }
     savedFile = file;
-    store.markSaved(file.name, null);
+    store.markSaved(file.name, null, point);
     return;
   }
 
   downloadBlob(new Blob([contents], { type: "application/json" }), suggested);
-  store.markSaved(suggested, null);
+  store.markSaved(suggested, null, point);
 }
 
 /**

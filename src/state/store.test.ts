@@ -1104,6 +1104,83 @@ describe("brush colours", () => {
   });
 });
 
+describe("unsaved changes", () => {
+  function saved(): EditorStore {
+    const store = setup();
+    store.markSaved("a.plate", "/tmp/a.plate");
+    return store;
+  }
+
+  it("go when everything since the save is undone, and come back on redo", () => {
+    const store = saved();
+    store.typeText("ab");
+    store.typeText("c");
+    expect(store.getState().dirty).toBe(true);
+
+    store.undo();
+    expect(store.getState().dirty).toBe(true);
+    store.undo();
+    expect(store.getState().dirty).toBe(false);
+    store.redo();
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it("count a step undone past the save as a change", () => {
+    const store = setup();
+    store.typeText("a");
+    store.markSaved("a.plate", "/tmp/a.plate");
+    store.undo();
+    expect(store.getState().dirty).toBe(true);
+    store.redo();
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("stay once the saved step is replaced by a new branch", () => {
+    const store = saved();
+    store.typeText("a");
+    store.markSaved("a.plate", "/tmp/a.plate");
+    store.undo();
+    store.typeText("b");
+    store.undo();
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it("stay after a change that is not an undo step", () => {
+    const store = saved();
+    store.typeText("a");
+    store.setFont({ size: store.getState().plate.font.size + 2 });
+    store.undo();
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it("are not made by a stroke that is cancelled", () => {
+    const store = saved();
+    const tx = store.beginStroke();
+    store.strokeWrote();
+    expect(tx).toBeDefined();
+    store.cancelStroke();
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("stay for an edit made while a save was under way", () => {
+    const store = setup();
+    const point = store.savePoint();
+    store.typeText("a");
+    store.markSaved("a.plate", "/tmp/a.plate", point);
+    expect(store.getState().dirty).toBe(true);
+    store.undo();
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it("stay in a document brought back from a recovery copy", () => {
+    const store = setup();
+    store.restorePlate(store.getState().plate, "a.plate", "/tmp/a.plate", "Recovered");
+    store.typeText("a");
+    store.undo();
+    expect(store.getState().dirty).toBe(true);
+  });
+});
+
 describe("swatches", () => {
   it("keeps colours picked from outside the palette, in the order they came", () => {
     const store = setup();

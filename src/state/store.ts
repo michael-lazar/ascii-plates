@@ -265,6 +265,12 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
   };
 }
 
+/** Where a document stood when it was written out; see `savePoint`. */
+export interface SavePoint {
+  step: HistoryEntry | null;
+  unrecorded: number;
+}
+
 /** A group of steps under way, as `beginGroup` hands it out. */
 export interface StepGroup {
   history: History;
@@ -284,6 +290,22 @@ export class EditorStore {
   private pending: Transaction | null = null;
   /** The guides as they stood when a gesture took hold of one. */
   private pendingSplines: Spline[] | null = null;
+  /**
+   * The undo step the document was saved at, null for none, so undoing
+   * back to it leaves the document clean again.
+   */
+  private savedStep: HistoryEntry | null = null;
+  /**
+   * Changes made outside the history -- the font, the reference image, a
+   * swatch -- counted, since none of them can be undone back to the save.
+   */
+  private unrecorded = 0;
+  private savedUnrecorded = 0;
+  /** The step and revision `settleDirty` last saw. */
+  private seenStep: HistoryEntry | null = null;
+  private seenRevision = 0;
+  /** Set while a cancelled stroke puts back what it wrote. */
+  private reverting = false;
 
   constructor(options: EditorStoreOptions = {}) {
     this.storage = options.storage === undefined ? browserStorage() : options.storage;
@@ -299,7 +321,41 @@ export class EditorStore {
     };
   };
 
+  /** The undo step the document stands at, null at the start. */
+  private currentStep(): HistoryEntry | null {
+    const { history } = this.state;
+    return history.entries[history.position - 1] ?? null;
+  }
+
+  /**
+   * Work out whether the document differs from its file.
+   *
+   * A change that moved the history is clean when it lands back on the
+   * step the save was made at. A change that did not -- the font, the
+   * reference image, a swatch -- cannot be undone, so the document stays
+   * changed until the next save. A stroke or a held block in progress has
+   * not reached the history yet, and one cancelled puts the cells back, so
+   * neither counts.
+   */
+  private settleDirty(): void {
+    const step = this.currentStep();
+    const moved = step !== this.seenStep;
+    const changed = this.state.revision !== this.seenRevision;
+    this.seenStep = step;
+    this.seenRevision = this.state.revision;
+    if (!moved && !changed) return;
+    // A change that leaves the flag alone, such as the reference image
+    // taking the name it is kept by, is not counted; one made while the
+    // document was already changed is, which errs on the side of asking.
+    const quiet = this.pending || this.pendingSplines || this.reverting || !this.state.dirty;
+    if (!moved && !quiet) this.unrecorded++;
+    if (this.pending || this.pendingSplines) return;
+    const dirty = step !== this.savedStep || this.unrecorded !== this.savedUnrecorded;
+    if (dirty !== this.state.dirty) this.state = { ...this.state, dirty };
+  }
+
   private emit(): void {
+    this.settleDirty();
     this.forgetStaleHistoryMessage();
     // Before anyone looks: how wide an ambiguous character is belongs to
     // the plate on screen, and every width worked out from here on is
@@ -638,7 +694,12 @@ export class EditorStore {
     tx.revert();
     this.state = { ...this.state, revision: this.state.revision + 1, dirty: true };
     this.damaged(tx.writtenRows);
-    this.emit();
+    this.reverting = true;
+    try {
+      this.emit();
+    } finally {
+      this.reverting = false;
+    }
   }
 
   /**
@@ -684,6 +745,9 @@ export class EditorStore {
     // Whatever was in hand belonged to the document being replaced.
     this.pending = null;
     this.pendingSplines = null;
+    this.savedStep = null;
+    this.seenStep = null;
+    this.savedUnrecorded = this.unrecorded;
     // A file saved before the default had a name, or on a machine that
     // could not say, comes in under the name this one knows.
     const { monospaceFamily } = this.state;
@@ -706,6 +770,8 @@ export class EditorStore {
       activeSpline: null,
       message: `Opened ${fileName}`,
     };
+    // A new history, and nothing changed since the file.
+    this.seenRevision = this.state.revision;
     this.emit();
   }
 
@@ -715,11 +781,25 @@ export class EditorStore {
    */
   restorePlate(plate: Plate, fileName: string, filePath: string | null, message: string): void {
     this.openPlate(plate, fileName, filePath);
+    // Its changes are not in the history, so no undo makes it clean.
+    this.unrecorded++;
     this.set({ dirty: true, message });
   }
 
-  markSaved(fileName: string, filePath: string | null): void {
-    this.set({ dirty: false, fileName, filePath, message: `Saved ${fileName}` });
+  /**
+   * Where the document stands, taken when its contents are written out.
+   * A save finishes later, and anything changed meanwhile is not in it.
+   */
+  savePoint(): SavePoint {
+    return { step: this.currentStep(), unrecorded: this.unrecorded };
+  }
+
+  /** Mark the document saved as it stood at `point`, by default now. */
+  markSaved(fileName: string, filePath: string | null, point = this.savePoint()): void {
+    this.savedStep = point.step;
+    this.savedUnrecorded = point.unrecorded;
+    const dirty = this.currentStep() !== point.step || this.unrecorded !== point.unrecorded;
+    this.set({ dirty, fileName, filePath, message: `Saved ${fileName}` });
   }
 
   setMessage(message: string): void {
