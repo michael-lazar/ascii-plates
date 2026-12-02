@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The fish heads the menu bar, the plain name the tab.** The browser's
+  menu bar opened with `[><((('>] Ascii Plates` and the tab title ended
+  with it, so the name was on screen twice. The bar's first title is the
+  fish alone now, labelled _Ascii Plates_ for a screen reader, and the tab
+  title says _Ascii Plates_ without it.
+
 - **Edge cases from a review against other editors.** A review of what
   Photoshop, Krita, Aseprite, PabloDraw and text editors get right
   (https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL) turned up these,

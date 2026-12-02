@@ -125,13 +125,13 @@ describe("App", () => {
       const { store } = renderUI(<App />);
 
       await waitFor(() => {
-        expect(document.title).toBe("Untitled — [><((('>] Ascii Plates");
+        expect(document.title).toBe("Untitled — Ascii Plates");
       });
 
       store.setCursor(0, 0);
       store.typeText("A");
       await waitFor(() => {
-        expect(document.title).toBe("Untitled* — [><((('>] Ascii Plates");
+        expect(document.title).toBe("Untitled* — Ascii Plates");
       });
     });
 

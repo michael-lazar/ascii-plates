@@ -48,7 +48,7 @@ test.describe("launching", () => {
     await expect(window.locator(".sidebar")).toBeVisible();
     await expect(window.locator(".hotkeybar")).toBeVisible();
     await expect(window.locator(".statusbar")).toBeVisible();
-    expect(await window.title()).toBe("[><((('>] Ascii Plates");
+    expect(await window.title()).toBe("Ascii Plates");
   });
 
   test("names the default font by the face monospace draws in", async () => {
