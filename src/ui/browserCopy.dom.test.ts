@@ -15,6 +15,7 @@ import {
   type CopyShelf,
   type KeptCopy,
   keepInBrowser,
+  keptBeforeLeaving,
   reopenKeptCopy,
 } from "@/ui/browserCopy";
 import { hasSavedFile, newDocument, restoreSavedFile, savePlate } from "@/ui/files";
@@ -25,13 +26,17 @@ function fakePlace(copies: KeptCopy[] = [], held: string[] = [], own?: string) {
   const locks = new Set(held);
   const session = new Map<string, string>();
   if (own) session.set("ascii-plates.tab", own);
+  /** Whether the browser takes what is put, as it does unless storage is off or full. */
+  const takes = { later: true, now: true };
   const shelf: CopyShelf = {
     all: async () => [...kept.values()],
     put: async (copy) => {
-      kept.set(copy.id, copy);
+      if (takes.later) kept.set(copy.id, copy);
+      return takes.later;
     },
     putNow: (copy) => {
-      kept.set(copy.id, copy);
+      if (takes.now) kept.set(copy.id, copy);
+      return takes.now;
     },
     remove: async (id) => {
       kept.delete(id);
@@ -51,7 +56,7 @@ function fakePlace(copies: KeptCopy[] = [], held: string[] = [], own?: string) {
       },
     },
   };
-  return { place, kept, session };
+  return { place, kept, session, takes };
 }
 
 function copyOf(id: string, fileName: string, dirty: boolean, keptAt = 1): KeptCopy {
@@ -260,6 +265,67 @@ describe("keepInBrowser", () => {
 
     expect(putNow).not.toHaveBeenCalled();
     expect(kept.has("tab-1")).toBe(true);
+    stop();
+  });
+});
+
+describe("keptBeforeLeaving", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is false until the document is being kept", () => {
+    expect(keptBeforeLeaving()).toBe(false);
+  });
+
+  it("is true when the copy is up to date", async () => {
+    const { place } = fakePlace();
+    const stop = keepInBrowser(store, "tab-1", place.shelf);
+    edit();
+    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+    await settle();
+
+    expect(keptBeforeLeaving()).toBe(true);
+    stop();
+    expect(keptBeforeLeaving()).toBe(false);
+  });
+
+  it("keeps a change not yet copied, and is true once it has", () => {
+    const { place, kept } = fakePlace();
+    const stop = keepInBrowser(store, "tab-1", place.shelf);
+    edit();
+
+    expect(keptBeforeLeaving()).toBe(true);
+    expect(kept.get("tab-1")!.plate).toBe(serializePlate(store.getState().plate));
+    stop();
+  });
+
+  it("is false when a change not yet copied will not go into storage", () => {
+    const { place, takes } = fakePlace();
+    takes.now = false;
+    const stop = keepInBrowser(store, "tab-1", place.shelf);
+    edit();
+
+    expect(keptBeforeLeaving()).toBe(false);
+    // Staying on the page, the change is still due a copy.
+    takes.now = true;
+    expect(keptBeforeLeaving()).toBe(true);
+    stop();
+  });
+
+  it("is false when the last copy did not go into storage", async () => {
+    const { place, takes } = fakePlace();
+    takes.later = false;
+    const stop = keepInBrowser(store, "tab-1", place.shelf);
+    edit();
+    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+    await settle();
+
+    expect(keptBeforeLeaving()).toBe(false);
     stop();
   });
 });

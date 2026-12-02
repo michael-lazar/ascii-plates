@@ -267,7 +267,7 @@ export function useAutosave(store: EditorStore): void {
         host.writeRecovery({ fileName, filePath, plate });
       },
       clear: () => {},
-    });
+    }).stop;
   }, [store]);
 }
 

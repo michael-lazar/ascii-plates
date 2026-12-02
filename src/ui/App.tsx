@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
 import { AboutDialog } from "@/ui/AboutDialog";
 import { APP_NAME_PLAIN } from "@/ui/brand";
-import { useKeptCopy } from "@/ui/browserCopy";
+import { keptBeforeLeaving, useKeptCopy } from "@/ui/browserCopy";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
@@ -246,10 +246,13 @@ export function App(): React.ReactElement {
   // the window's close handler, and a renderer `beforeunload` that calls
   // preventDefault silently vetoes that close -- so with both in play the
   // alert appears, "Don't Save" is chosen, and the window stays open.
+  //
+  // Only when the browser cannot keep the changes: kept, they are there
+  // when the page is next opened, so there is nothing to warn about.
   useEffect(() => {
     if (isDesktop() || !state.dirty) return;
     const handler = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
+      if (!keptBeforeLeaving()) event.preventDefault();
     };
     window.addEventListener("beforeunload", handler);
     return () => {

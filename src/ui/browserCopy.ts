@@ -46,9 +46,10 @@ export interface KeptCopy {
 /** Where the copies are kept: IndexedDB in a browser, a map in a test. */
 export interface CopyShelf {
   all(): Promise<KeptCopy[]>;
-  put(copy: KeptCopy): Promise<void>;
-  /** Keep a copy before returning, for a page being left. */
-  putNow(copy: KeptCopy): void;
+  /** Keep a copy. False when the browser would not. */
+  put(copy: KeptCopy): Promise<boolean>;
+  /** Keep a copy before returning, for a page being left. False when the browser would not. */
+  putNow(copy: KeptCopy): boolean;
   remove(id: string): Promise<void>;
 }
 
@@ -129,11 +130,12 @@ function indexedShelf(local: Storage | null): CopyShelf {
     return open ? start(open) : ready.then(start);
   };
   const put = async (copy: KeptCopy) => {
+    if ((await request("readwrite", (store) => store.put(copy))) !== undefined) return true;
     // A file that will not go into storage leaves the rest of the copy.
-    const done = await request("readwrite", (store) => store.put(copy));
-    if (done === undefined && copy.file) {
-      await request("readwrite", (store) => store.put({ ...copy, file: null }));
-    }
+    if (!copy.file) return false;
+    return (
+      (await request("readwrite", (store) => store.put({ ...copy, file: null }))) !== undefined
+    );
   };
   return {
     all: async () => {
@@ -152,10 +154,13 @@ function indexedShelf(local: Storage | null): CopyShelf {
     putNow: (copy) => {
       const { file, ...rest } = copy;
       const leaving: LeavingCopy = { ...rest, hasFile: file !== null };
+      if (!local) return false;
       try {
-        local?.setItem(`${LEAVING_PREFIX}${copy.id}`, JSON.stringify(leaving));
+        local.setItem(`${LEAVING_PREFIX}${copy.id}`, JSON.stringify(leaving));
+        return true;
       } catch {
         // Too big, or storage is off.
+        return false;
       }
     },
     remove: async (id) => {
@@ -293,20 +298,54 @@ function reopen(store: EditorStore, copy: KeptCopy, shelf: CopyShelf): void {
   restoreSavedFile(copy.file);
 }
 
-/** Keep the document in the browser under `id` until the returned function is called. */
+/** Keep a copy now and say whether it is kept, while the document is being kept. */
+let leaveKept: (() => boolean) | null = null;
+
+/**
+ * Keep the document in the browser under `id` until the returned function
+ * is called.
+ */
 export function keepInBrowser(store: EditorStore, id: string, shelf: CopyShelf): () => void {
-  return keepCopies(store, {
+  // Whether the last copy written went into storage.
+  let stored = true;
+  const copyOf = (fileName: string, dirty: boolean, plate: string): KeptCopy => ({
+    id,
+    fileName,
+    plate,
+    dirty,
+    keptAt: Date.now(),
+    file: savedFileHandle(),
+  });
+  const copies = keepCopies(store, {
     keyOf: (state) => (blank(store) ? null : `${state.revision} ${state.dirty} ${state.fileName}`),
     write: ({ fileName, dirty, plate }) => {
-      void shelf.put({ id, fileName, plate, dirty, keptAt: Date.now(), file: savedFileHandle() });
+      void shelf.put(copyOf(fileName, dirty, plate)).then((kept) => {
+        stored = kept;
+      });
     },
     writeNow: ({ fileName, dirty, plate }) => {
-      shelf.putNow({ id, fileName, plate, dirty, keptAt: Date.now(), file: savedFileHandle() });
+      stored = shelf.putNow(copyOf(fileName, dirty, plate));
+      return stored;
     },
     clear: () => {
       void shelf.remove(id);
     },
   });
+  const leave = () => copies.leave() && stored;
+  leaveKept = leave;
+  return () => {
+    copies.stop();
+    if (leaveKept === leave) leaveKept = null;
+  };
+}
+
+/**
+ * Keep what is due of the document, for a page being left, and say whether
+ * the browser has all of it: false when the copy could not be written, or
+ * the document is not being kept yet.
+ */
+export function keptBeforeLeaving(): boolean {
+  return leaveKept?.() ?? false;
 }
 
 /** The page's copy, found once however many times the editor is mounted. */

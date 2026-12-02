@@ -41,12 +41,20 @@ export interface CopyKeeper {
   /**
    * Keep a copy that is due before this returns, when the page is being
    * left -- a reload, a closed tab -- since anything begun later is cut
-   * off with the page. Asked at `beforeunload` too, which comes first: a
-   * `pagehide` handler was seen stopped part-way in Firefox under
-   * automation. Not for the desktop,
-   * whose host deletes the copy as the window closes.
+   * off with the page. False when it could not be kept. Not for the
+   * desktop, whose host deletes the copy as the window closes.
    */
-  writeNow?(copy: DocumentCopy): void;
+  writeNow?(copy: DocumentCopy): boolean;
+}
+
+/** Copies being kept. */
+export interface KeptCopies {
+  stop(): void;
+  /**
+   * Keep a copy that is due now, for a page being left. False when one was
+   * due and could not be kept.
+   */
+  leave(): boolean;
 }
 
 /**
@@ -64,7 +72,7 @@ export interface CopyKeeper {
  * editing that never pauses would never let a sliced one finish, so that
  * one is written in one go.
  */
-export function keepCopies(store: EditorStore, keeper: CopyKeeper): () => void {
+export function keepCopies(store: EditorStore, keeper: CopyKeeper): KeptCopies {
   let written: string | null = null;
   let kept = keeper.keyOf(store.getState()) !== null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -144,29 +152,32 @@ export function keepCopies(store: EditorStore, keeper: CopyKeeper): () => void {
   // A change made before keeping began is due a copy as much as one after.
   if (kept) changed();
 
-  const leaving = () => {
-    if (timer === undefined && !job) return;
+  const leave = (): boolean => {
+    if (timer === undefined && !job) return true;
+    const state = store.getState();
+    const key = keeper.keyOf(state);
+    if (key === null || key === written) return true;
+    const { plate, fileName, filePath, dirty } = state;
+    if (!keeper.writeNow?.({ fileName, filePath, dirty, plate: serializePlate(plate) }))
+      return false;
     clearTimeout(timer);
     timer = undefined;
     job = null;
     behindSince = null;
-    const { plate, fileName, filePath, dirty } = store.getState();
-    const key = keeper.keyOf(store.getState());
-    if (key === null || key === written) return;
     written = key;
-    keeper.writeNow?.({ fileName, filePath, dirty, plate: serializePlate(plate) });
+    return true;
   };
-  if (keeper.writeNow) {
-    window.addEventListener("beforeunload", leaving);
-    window.addEventListener("pagehide", leaving);
-  }
+  const leaving = () => {
+    leave();
+  };
+  if (keeper.writeNow) window.addEventListener("pagehide", leaving);
 
-  return () => {
-    unsubscribe();
-    clearTimeout(timer);
-    if (keeper.writeNow) {
-      window.removeEventListener("beforeunload", leaving);
-      window.removeEventListener("pagehide", leaving);
-    }
+  return {
+    stop: () => {
+      unsubscribe();
+      clearTimeout(timer);
+      if (keeper.writeNow) window.removeEventListener("pagehide", leaving);
+    },
+    leave,
   };
 }

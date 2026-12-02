@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The browser warns before leaving only when it cannot keep the work.**
+  With the document kept in the browser, a reload or a closed tab loses
+  nothing, so the leave-page warning was noise. Its `beforeunload`
+  handler now keeps any change not yet copied, in localStorage, and warns
+  only when that fails or the last copy to IndexedDB did: storage turned
+  off or full, a plate too big for localStorage, or a page that has not
+  yet found its copy. Firefox's private windows keep the copy only for
+  the window's life and are not told apart. The Unsaved Changes dialog
+  for New, Open and a drop stays, since those replace the copy.
+
 - **The hotkey bar is centred, with a caps caption and a dots button.**
   The _Hotkeys_ caption is in caps under the list, on the line of the
   keys' names, with the list's top level with their character cells, so
