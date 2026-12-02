@@ -41,6 +41,17 @@ function allTemplates(): MenuNode[] {
 }
 
 describe("menuTemplate", () => {
+  it("offers Rename… in the browser's File menu, and not on the desktop", () => {
+    const fileCommands = (web: boolean) =>
+      menuCommands(
+        menuTemplate({ appName: "x", isMac: false, isDev: false, web }).filter(
+          (menu) => menu.label === "File",
+        ),
+      );
+    expect(fileCommands(true)).toContain("renameDocument");
+    expect(fileCommands(false)).not.toContain("renameDocument");
+  });
+
   it("leaves out of the browser's bar what a browser cannot do", () => {
     const web = menuTemplate({ appName: "x", isMac: false, isDev: false, web: true });
     const commands = menuCommands(web);

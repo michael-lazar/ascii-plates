@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { attrDef } from "@/state/types";
 import { drawAnywhere, renderUI } from "@/test/utils";
-import { APP_NAME, APP_NAME_PLAIN } from "@/ui/brand";
+import { APP_MARK, APP_NAME_PLAIN } from "@/ui/brand";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { version } from "../../package.json";
 
@@ -72,10 +72,11 @@ describe("MenuBar", () => {
     }
   });
 
-  it("opens with the program's name in bold, a menu holding About and Settings", async () => {
+  it("opens with the fish in bold, a menu holding About and Settings", async () => {
     const { user, actions } = setup();
-    const name = screen.getByRole("button", { name: APP_NAME });
+    const name = screen.getByRole("button", { name: APP_NAME_PLAIN });
     expect(name.className).toContain("menubar-name");
+    expect(name.textContent).toBe(APP_MARK);
     expect(name.parentElement).toBe(document.querySelector(".menubar")?.firstElementChild);
 
     await user.click(name);
@@ -675,7 +676,7 @@ describe("MenuBar", () => {
       await user.keyboard("{ArrowRight}");
       expect(title("Edit")).toHaveFocus();
       await user.keyboard("{ArrowLeft}{ArrowLeft}");
-      expect(title(APP_NAME)).toHaveFocus();
+      expect(title(APP_NAME_PLAIN)).toHaveFocus();
       await user.keyboard("{ArrowLeft}");
       expect(title("Help")).toHaveFocus();
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();

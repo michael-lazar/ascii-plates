@@ -74,6 +74,18 @@ describe("App", () => {
     expect(store.getState().plate.layers[0]!.name).toBe("Sky");
   });
 
+  it("renames the document from File > Rename…", async () => {
+    const { store, user } = renderUI(<App />);
+
+    await user.click(screen.getByRole("button", { name: "File" }));
+    await user.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    const dialog = screen.getByRole("dialog", { name: "Rename Document" });
+    await user.keyboard("harbor{Enter}");
+
+    expect(dialog).not.toBeInTheDocument();
+    expect(store.getState().fileName).toBe("harbor");
+  });
+
   it("opens the Theme Editor from the Colors menu", async () => {
     const { user } = renderUI(<App />);
 

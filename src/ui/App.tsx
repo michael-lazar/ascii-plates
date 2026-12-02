@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
 import { AboutDialog } from "@/ui/AboutDialog";
-import { APP_NAME } from "@/ui/brand";
+import { APP_NAME_PLAIN } from "@/ui/brand";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
@@ -235,7 +235,7 @@ export function App(): React.ReactElement {
   // after the name says there are unsaved changes.
   useEffect(() => {
     if (isDesktop()) return;
-    document.title = `${state.fileName}${state.dirty ? "*" : ""} — ${APP_NAME}`;
+    document.title = `${state.fileName}${state.dirty ? "*" : ""} — ${APP_NAME_PLAIN}`;
   }, [state.fileName, state.dirty]);
 
   // Warn before losing unsaved work.

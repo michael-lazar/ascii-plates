@@ -1,17 +1,17 @@
 /**
  * The program's names, its one line, and where it lives.
  *
- * Which name goes where is in docs/style/brand.md. In short: the name
- * with its fish wherever a name is shown, and the plain name only where
- * the system shows it (the macOS menu bar and Dock) and in menu items
- * that name the program. The fish is typed, never an emoji: the emoji
- * fish is the icon's, and the two never sit on one line.
+ * Which name goes where is in docs/style/brand.md. In short: the fish
+ * alone heads the browser's menu bar, and the plain name goes everywhere
+ * else in the app, the tab title among them. The fish is typed, never an
+ * emoji: the emoji fish is the icon's, and the two never sit on one line.
  */
 
 import { version } from "../../package.json";
 
-export const APP_NAME = "[><((('>] Ascii Plates";
-/** The name without its fish: the menu bar's, and a menu item's. */
+/** The fish, which stands for the name at the head of the browser's menu bar. */
+export const APP_MARK = "[><((('>]";
+/** The name without its fish: the tab title's, and a menu item's. */
 export const APP_NAME_PLAIN = "Ascii Plates";
 export const APP_TAGLINE = "A Unicode art editor for plain text and ANSI.";
 export const APP_VERSION = version;

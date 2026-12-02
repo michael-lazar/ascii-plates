@@ -788,7 +788,12 @@ while the tab is open: after a reload, the first Save asks where again.
 Firefox and Safari cannot write to a file you have, so there the File
 menu has _Download_ in place of Save and Save As: it downloads the
 `.plate` file, and each download is a new file, which the browser may
-name `Untitled (1).plate`. The exports download in every browser.
+name `harbor (1).plate`. The exports download in every browser.
+
+**Naming.** _File ▸ Rename…_ changes what the document is called, which
+is the name a download or Save As suggests. In Chrome, renaming a
+document opened from a file leaves the file as it is, and the next Save
+asks where to save.
 
 **No recovery copy.** The desktop app keeps a copy of unsaved changes and
 reopens it after a crash. The browser version keeps none: closing the

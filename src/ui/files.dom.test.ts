@@ -15,6 +15,7 @@ import {
   baseName,
   confirmDiscard,
   copyToSystem,
+  documentNameOf,
   exportPng,
   exportText,
   exportTheme,
@@ -27,6 +28,7 @@ import {
   openInCurrentWindow,
   pasteClipboardText,
   pasteFromSystem,
+  renameDocument,
   revertPlate,
   savePlate,
 } from "@/ui/files";
@@ -115,6 +117,39 @@ describe("baseName", () => {
     ["plate.plate", "plate.plate"],
   ])("takes the last segment of %s", (input, expected) => {
     expect(baseName(input)).toBe(expected);
+  });
+});
+
+describe("documentNameOf", () => {
+  it("takes off the extension of a file Open reads", () => {
+    expect(documentNameOf("harbor.plate")).toBe("harbor");
+    expect(documentNameOf("notes.TXT")).toBe("notes");
+  });
+
+  it("keeps the rest of a name after a dot", () => {
+    expect(documentNameOf("harbor v1.2")).toBe("harbor v1.2");
+    expect(documentNameOf("Untitled")).toBe("Untitled");
+  });
+});
+
+describe("renameDocument", () => {
+  it("names the document, which downloads under the new name", async () => {
+    const downloads = captureDownloads();
+
+    renameDocument(store, "  harbor v1.2 ");
+    expect(store.getState().fileName).toBe("harbor v1.2");
+    expect(store.getState().message).toBe("Renamed document to harbor v1.2");
+    await savePlate(store, false);
+
+    expect(downloads.map((d) => d.name)).toEqual(["harbor v1.2.plate"]);
+  });
+
+  it("leaves the document alone when the name is the same or empty", () => {
+    store.openPlate(createPlate(), "harbor.plate", null);
+    renameDocument(store, "harbor");
+    renameDocument(store, " ");
+    expect(store.getState().fileName).toBe("harbor.plate");
+    expect(store.getState().message).not.toMatch(/Renamed/);
   });
 });
 
@@ -698,6 +733,20 @@ describe("saving in place, where the browser has file pickers", () => {
 
     expect(store.getState().plate.width).toBe(width + 3);
     expect(store.getState().message).toBe("Reverted to the saved harbor.plate");
+  });
+
+  it("lets the file go on a rename, so the next Save asks where", async () => {
+    const file = fakeFile("harbor.plate", plateFile());
+    const { showSaveFilePicker } = installPickers(file);
+    await openFile(store);
+
+    renameDocument(store, "boats");
+    makeDirty();
+    await savePlate(store, false);
+
+    expect(showSaveFilePicker).toHaveBeenCalledWith(
+      expect.objectContaining({ suggestedName: "boats.plate" }),
+    );
   });
 });
 

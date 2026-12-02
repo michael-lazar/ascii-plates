@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { APP_NAME, APP_NAME_PLAIN } from "@/ui/brand";
+import { APP_MARK, APP_NAME_PLAIN } from "@/ui/brand";
 import { DELETE_KEY, focusCanvas } from "@/ui/dom";
 import { savesInPlace } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -56,14 +56,14 @@ function itemsIn(menu: Element | null | undefined): HTMLElement[] {
 
 /**
  * The program's own menu, first on the bar: About and Settings, under
- * the name in bold, as the Mac's application menu has them. Settings
+ * the fish in bold, which a screen reader reads as the name, as the Mac's application menu has them. Settings
  * stays at the foot of Edit and About at the foot of Help as well, where
  * Windows and Linux keep them: the page is read on every desktop, and
  * each kind of user finds the two where their own taught them to look.
  * Both are dialogs with nothing to keep in step.
  */
 const APP_MENU: MenuNode & { label: string; submenu: MenuNode[] } = {
-  label: APP_NAME,
+  label: APP_MARK,
   submenu: [
     { label: `About ${APP_NAME_PLAIN}`, command: "showAbout" },
     { type: "separator" },
@@ -390,6 +390,7 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
             type="button"
             className={menu === APP_MENU ? "menubar-button menubar-name" : "menubar-button"}
             data-menu={menu.label}
+            aria-label={menu === APP_MENU ? APP_NAME_PLAIN : undefined}
             aria-expanded={open === menu.label}
             aria-haspopup="menu"
             onClick={(event) => {

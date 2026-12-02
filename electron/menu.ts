@@ -251,6 +251,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
             { label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", command: "saveAs" },
             { label: "Revert to Saved", command: "revert", enabled: state.canRevert },
           ]),
+      // A browser's document has no file on disk to carry its name, so
+      // the name is changed here. On the desktop the file is the name.
+      ...(web ? [{ label: "Rename…", command: "renameDocument" }] : []),
       separator,
       {
         label: "Export",
