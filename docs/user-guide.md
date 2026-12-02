@@ -19,7 +19,10 @@ Shift+Tab move between the canvas and the controls, and Enter or Space
 presses the control that has the focus. A row of tabs is one stop for
 Tab, and Left and Right move between the tabs. Backspace erases and steps back, or clears
 the selection when there is one; outside the Text tool it only clears a
-selection.
+selection. Input methods and dead keys work as they do anywhere else: a
+character being composed, such as a reading not yet converted or an
+accent waiting for its letter, is written when it is finished, and the
+list of candidates opens at the cursor.
 
 In the browser the menu bar answers the keys a system menu does: Tab to
 it, then Down or Enter opens a menu, Up and Down move through it, Left
@@ -49,7 +52,13 @@ shows, `[` and `]` step it, and wherever _Paste_ shows, `T`, `O` and `U`
 pick Transparent, Over and Under; in the Text tool those keys are typed
 like any other.
 The painting tools outline the cell under the pointer and show the character
-they would leave there.
+they would leave there. They paint only on the canvas: a press beside it
+paints nothing, and a stroke that starts or wanders off the edge paints
+just the cells it crosses on the canvas, never the edge itself.
+Shift-click with the brush or the eraser strokes straight on from where
+the last stroke ended. Alt-click with the brush, eraser, line, box,
+ellipse or fill picks up the cell as the Dropper does, the parts its
+_Picks_ asks for, and leaves the tool in hand.
 
 The Text tool's cursor is chosen on the General tab of Settings: a blinking
 underline along the bottom of the cell (the default), the same underline
@@ -77,6 +86,9 @@ the one in front.
 _Animate blinking_ on the General tab of Settings stops both on screen,
 and so does the system's reduce-motion setting; blinking cells then hold
 lit.
+
+Holding Shift while dragging a line snaps it across, down, or to a
+slant of one cell for each row, whichever it looks closest to on screen.
 
 Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
@@ -336,11 +348,12 @@ afterwards. They are drawn as marching ants with no tint over the cells, so
 the artwork reads true inside one. Drag inside one to move its contents --
 the cells travel as a preview and stay held when you let go, so a drag
 never plows through what it crosses. While they are held, the arrow keys
-carry them a cell at a time; Enter sets them down, as does anything else
+carry them a cell at a time, or ten with Shift; Enter sets them down, as does anything else
 you do, and Esc puts them back. Delete or Backspace clears what is
 selected and deselects, as Cut does. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
-selection left out. While a marquee or a lasso is dragged out, a tag on
+selection left out. Shift with the arrow keys selects from the cursor, as
+in a text editor, picking up Select if another tool is in hand. While a marquee or a lasso is dragged out, a tag on
 its top-left corner gives its size in cells, such as 6×4, as Box and
 Ellipse do; for a lasso it is the size of the box it spans. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it.
@@ -630,7 +643,11 @@ _Zoom Level_ jumps to a level from 25% to 400%, and _Fit to Window_
 click on the zoom in the status bar, or a double-click on the Pan tool.
 Panning and zooming can carry the canvas past the edge of the window,
 but not off it: a large canvas stops with half the window still on it,
-and one smaller than that stays whole in view.
+and one smaller than that stays whole in view. The zoom keys and menu
+items zoom about the middle of the window.
+
+A paste lands at the text cursor when the cursor is in view, and in the
+middle of the view when it is not.
 
 ## Settings
 
@@ -676,7 +693,8 @@ Transparent, the canvas is in Color, and the preview's flips are off.
 A `.plate` file is versioned JSON on a single line, with the three cell
 channels run-length encoded, so an empty canvas is a single run.
 Documents also export to plain text, to ANSI, and to PNG at up to 4× for
-print; `Cmd+Shift+E` exports a PNG at 2×. A plate with anything blinking
+print; `Cmd+Shift+E` exports a PNG at 2×. Text and ANSI exports end in
+a newline, as text files do. A plate with anything blinking
 on it exports as an animated PNG of two frames, lit and dark, that loops
 at the canvas's rate, and the export items say so: _Export Animated PNG
 2×…_. The lit frame is also what a viewer without animated PNG support
@@ -704,7 +722,13 @@ In the browser, New, Open and dropping a file replace the open document,
 and its undo history goes with it, so when there are unsaved changes each
 asks first whether to save them. The desktop app gives each document a
 window of its own instead (see below). Revert to Saved, in the desktop
-app, asks before throwing away the changes it replaces.
+app, asks before throwing away the changes it replaces. Undoing back to
+where the document was saved leaves it unchanged again, with no asterisk,
+unless something that cannot be undone, such as the font, changed since.
+
+The desktop app saves by writing the new file beside the old one and then
+putting it in its place, so a crash or a full disk part way through a save
+leaves the old file as it was.
 
 Dropping a file on the window opens it. While one is held over the
 window, a label in the middle says what letting go will do: open it, or,

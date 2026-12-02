@@ -14,19 +14,10 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 From the edge case review (https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL):
 
-- Zooming from the keyboard or menu keeps the view offset, so it pivots on the plate's top-left corner instead of the middle of the window.
-- A press beside the canvas is clamped to the nearest edge cell, so Brush, Erase and Fill act there. Painting tools should ignore a press off the plate.
-- Shift-click with the brush draws a straight line from the last painted cell.
-- Shift on the Line tool snaps to horizontal, vertical or a one-cell-per-row diagonal.
-- Alt-click picks up a cell with any painting tool, as the Dropper would, without changing tools.
-- Input methods and dead keys: the Text tool's entry field clears itself on every input event and ignores composition (`CanvasView.tsx` `onInput`).
-- Shift with the arrow keys: grow a selection from the cursor, and move a held block 10 cells.
-- Paste lands at the text cursor even when it is out of view; paste in the middle of the view then. No Paste in Place.
-- Reselect: bring back the last selection that was dropped.
-- Painting on a hidden layer writes cells you cannot see. Refuse, and say why.
-- Undoing back to the saved state still shows unsaved changes.
-- Save writes over the file in place; write beside it and rename.
-- Text and ANSI exports have no final newline.
+- Input methods: composing now works, but the text being composed is not shown on the canvas. How to show it is waiting on a choice on the review page.
+- Tool hints for the new gestures (Shift-click, Shift on Line, Alt-click), and whether the pointer shows Alt-click will pick up a cell: wording and design waiting on a choice on the review page.
+- Reselect: bring back the last selection that was dropped. Its name, key and what counts as dropping a selection are waiting on a choice on the review page.
+- Painting on a hidden layer writes cells you cannot see. Refuse, and say why; the message, and whether a locked layer says the same, are waiting on a choice on the review page.
 
 ## Parked Issues
 

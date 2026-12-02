@@ -6,6 +6,46 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Edge cases from a review against other editors.** A review of what
+  Photoshop, Krita, Aseprite, PabloDraw and text editors get right
+  (https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL) turned up these,
+  each now fixed:
+  - The zoom keys and menu items kept the view's offset, so they zoomed
+    about the plate's top-left corner. They zoom about the middle of the
+    window now; the canvas view tells the store how big it is, which the
+    store had no way to know.
+  - A press beside the canvas was clamped to the nearest edge cell, so the
+    brush, the eraser and Fill acted there, and a stroke carried off the
+    side ran along the edge. Painting tools go by where the pointer really
+    is, and the cell helpers already skip cells off the plate. The Text
+    tool and the selection tools still clamp, since a click beside the
+    canvas meaning its nearest cell is what they want.
+  - Shift-click with the brush or eraser strokes on from where the last
+    stroke ended. Shift on the Line tool snaps across, down or one cell a
+    row, judged by the angle on screen, since one cell a row is far
+    steeper than 45 degrees there. Alt-click with a painting tool picks up
+    the cell as the Dropper does.
+  - The Text tool's entry field took and cleared its contents on every
+    input, so a character still being composed landed half made, and the
+    keyboard handler took Enter and the arrows from the input method. It
+    now waits for compositionend, the handler stands aside while
+    composing, and the field sits on the cursor so the candidates open
+    there.
+  - Shift and the arrows select from the cursor and carry a held block ten
+    cells.
+  - A paste landed at the text cursor even when it was scrolled out of
+    view. It goes to the middle of the view then. No Paste in Place: the
+    cursor is where a paste goes when it can be seen.
+  - Undoing back to where the document was saved left it marked changed.
+    The store now remembers the undo step it was saved at, and counts the
+    changes made outside the history, such as the font, which no undo can
+    take back. A save takes its point when it writes the contents, so an
+    edit made while the save is under way still counts.
+  - Save wrote over the file in place. It writes beside it, flushes and
+    renames, keeping the file's permissions and any symlink, the way the
+    recovery copies already did; both use `electron/atomicWrite.ts`.
+  - Text and ANSI exports end in a newline. A copy to the clipboard does
+    not, since it is pasted into a line.
 - **The canvas can no longer be scrolled off screen.** Panning had no
   limit, so the plate could be carried thousands of screens away. It may
   still go past the edge of the window, so its border can be worked on
