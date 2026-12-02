@@ -117,4 +117,9 @@ iPad in Safari and on an Android tablet in Chrome:
 - Dragging a panel by its title, the Preview window's edges, and holding a
   stepper all keep going to the end.
 - Add to Home Screen opens it without Safari's bars.
+- Held upright, an iPad mini opens with the sidebar collapsed and the
+  canvas fitted to the width; turning it round opens the sidebar and fits
+  again.
+- Shift, Alt and Cmd at the foot of the tool column: held with a thumb
+  while drawing, and tapped for one stroke (Shift then a box, a square).
 
