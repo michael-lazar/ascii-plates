@@ -96,3 +96,25 @@ What automation cannot reach, to try in Chrome, Firefox and Safari:
   sideways swipe never goes Back.
 - **Other platforms.** Windows and Linux, where the accelerator is Ctrl
   and Ctrl+Alt can be AltGr; and a tablet, for touch.
+
+## On a tablet
+
+What the touch work (Dec 2026) could only reason about, to try on an
+iPad in Safari and on an Android tablet in Chrome:
+
+- A tap on the canvas with any tool but Text brings up no keyboard, and
+  the page does not zoom in.
+- A double tap on the Pan tool's button fits the canvas, and does not
+  zoom the page.
+- Pinch and two-finger pan on the canvas; a two-finger tap undoes and a
+  three-finger tap redoes; a still press and hold with the Brush picks.
+- With an Apple Pencil, the pencil draws and a finger pans; a palm
+  resting on the screen draws nothing.
+- With the Text tool, the canvas ends above the keyboard and the cursor
+  stays in view.
+- A press and hold on the chrome brings up no Copy bubble, and holding the
+  status bar's character shows it magnified.
+- Dragging a panel by its title, the Preview window's edges, and holding a
+  stepper all keep going to the end.
+- Add to Home Screen opens it without Safari's bars.
+

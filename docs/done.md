@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A touch spec in the end-to-end tests.** `e2e/touch.spec.ts` drives
+  the packaged app with touch events through the DevTools protocol, since
+  Playwright's own touchscreen only taps: a tap with the Brush paints and
+  leaves the entry field focused with `inputmode="none"`, the Text tool
+  asks for `text`, a pinch changes the zoom and paints nothing, and a tap
+  of two fingers undoes. Everything else touch does is in the unit tests
+  of `touchGestures.ts`. Safari on an iPad is still to be tried by hand
+  (see web-issues.md).
+
 - **The browser version can be added to a home screen.** Safari's
   address and tab bars take about a tenth of an iPad's height, which the
   editor needs. `public/manifest.webmanifest` (`display: standalone`, the
