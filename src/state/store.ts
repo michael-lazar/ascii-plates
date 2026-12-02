@@ -164,7 +164,10 @@ import {
   type CanvasView,
   type DockTarget,
   type EditorState,
+  type HeldKeys,
   keepsSelection,
+  MODIFIER_KEYS,
+  type ModifierKey,
   type PanelId,
   type Point,
   type Preferences,
@@ -263,6 +266,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     // A narrow window starts with the panels as a strip of names, whatever
     // Settings says, so the canvas has the width (see NARROW_WIDTH).
     sidebarCollapsed: prefs.collapseSidebar || isNarrowWindow(),
+    heldKeys: { shift: null, alt: null, accel: null },
     highlight: null,
     message: "",
   };
@@ -2715,6 +2719,27 @@ export class EditorStore {
   setSidebarCollapsed(sidebarCollapsed: boolean): void {
     if (sidebarCollapsed === this.state.sidebarCollapsed) return;
     this.set({ sidebarCollapsed });
+  }
+
+  /** Put an on-screen modifier key down, held, latched for the next stroke, or up. */
+  setHeldKey(key: ModifierKey, held: HeldKeys[ModifierKey]): void {
+    if (this.state.heldKeys[key] === held) return;
+    this.set({ heldKeys: { ...this.state.heldKeys, [key]: held } });
+  }
+
+  /** Which on-screen modifier keys are down, held or latched. */
+  heldModifiers(): Record<ModifierKey, boolean> {
+    const { shift, alt, accel } = this.state.heldKeys;
+    return { shift: shift !== null, alt: alt !== null, accel: accel !== null };
+  }
+
+  /** A stroke or a click has used the latched keys: they come up. Held ones stay down. */
+  releaseLatchedKeys(): void {
+    const keys = this.state.heldKeys;
+    if (!MODIFIER_KEYS.some((key) => keys[key] === "latched")) return;
+    const next = { ...keys };
+    for (const key of MODIFIER_KEYS) if (next[key] === "latched") next[key] = null;
+    this.set({ heldKeys: next });
   }
 
   toggleSidebar(): void {

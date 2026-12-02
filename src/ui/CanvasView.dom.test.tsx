@@ -1146,6 +1146,22 @@ describe("CanvasView", () => {
       expect(store.getState().draft).toBeNull();
     });
 
+    it("reads a latched on-screen Shift as the key, for one stroke", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      fireEvent.pointerDown(canvas(), finger(1, 1, 1));
+      fireEvent.pointerUp(canvas(), finger(1, 1, 1));
+
+      // Shift carries the next stroke on from where the last ended.
+      store.setHeldKey("shift", "latched");
+      fireEvent.pointerDown(canvas(), finger(1, 5, 1));
+      fireEvent.pointerUp(canvas(), finger(1, 5, 1));
+
+      for (const x of [1, 2, 3, 4, 5]) expect(layerCharAt(x, 1)).toBe("#");
+      expect(store.getState().heldKeys.shift).toBeNull();
+    });
+
     it("leaves drawing to a pen once one has touched the canvas", () => {
       const { store } = setup();
       store.setTool("brush");

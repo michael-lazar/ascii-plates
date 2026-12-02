@@ -179,14 +179,16 @@ export function CanvasView(): React.ReactElement {
       const px = event.clientX - rect.left;
       const py = event.clientY - rect.top;
       const metrics = measureCell(plate.font, canvas.getContext("2d"));
+      // The on-screen keys count as the keyboard's, down or latched.
+      const held = store.heldModifiers();
       return {
         cell: pixelToCell(px, py, metrics, viewport),
         px,
         py,
         button: event.button,
-        shiftKey: event.shiftKey,
-        altKey: event.altKey,
-        accelKey: event.metaKey || event.ctrlKey,
+        shiftKey: event.shiftKey || held.shift,
+        altKey: event.altKey || held.alt,
+        accelKey: event.metaKey || event.ctrlKey || held.accel,
         spaceKey: spaceRef.current,
         metrics,
       };
@@ -776,6 +778,7 @@ export function CanvasView(): React.ReactElement {
         },
         up: (event) => {
           pointerUp(store, latestRef.current.describe(event));
+          store.releaseLatchedKeys();
         },
         cancel: () => {
           cancelDrag(store);
@@ -785,6 +788,7 @@ export function CanvasView(): React.ReactElement {
           const info = { ...latestRef.current.describe(event), altKey: true };
           pointerDown(store, info);
           pointerUp(store, info);
+          store.releaseLatchedKeys();
         },
         doubleTap: (event) => {
           latestRef.current.doubleClickAt(event);
@@ -893,6 +897,7 @@ export function CanvasView(): React.ReactElement {
     }
     const info = describe(event);
     pointerUp(store, info);
+    store.releaseLatchedKeys();
     // A marquee just let go of ends with the pointer inside it.
     showPointerCursor(event.currentTarget, info);
   };

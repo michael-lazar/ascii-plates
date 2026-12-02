@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Shift, Alt and Cmd on a touch screen.** What the modifier keys do on
+  the canvas (a line on from the last point, a square, a shape from its
+  centre, adding to or taking from a selection, picking up a cell), and
+  Shift on the swatches and the hotkey keys, was out of reach without a
+  keyboard. Three keys now sit at the foot of the tool column, under the
+  thumb of the hand holding a tablet, shown only where there is a touch
+  screen (`any-pointer: coarse`). Held, a key is down while the finger is
+  on it; tapped, it stays down for the next stroke and comes up after;
+  tapped again first, it comes up unused. A key held while something was
+  drawn comes up on release rather than latching. Down either way, it is
+  pressed in. They are store state (`heldKeys`), which the canvas's
+  `describe()` folds into the press as the keyboard's own keys, so no
+  tool changed. Cmd is `ACCEL`, so it reads Ctrl on Android. The foot of
+  the column was chosen over the right end of the options bar, mocked up
+  side by side on the touch review page
+  (https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b).
+
 - **A narrow window collapses the sidebar.** On an iPad mini held
   upright (744 wide) the page was cut 36 pixels short, F12 and the right
   of every panel with it, and the open sidebar left the canvas about 400

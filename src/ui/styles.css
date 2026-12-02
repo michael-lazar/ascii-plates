@@ -463,6 +463,33 @@ body {
 }
 
 /*
+ * Shift, Alt and Cmd for a touch screen, at the foot of the column, under
+ * the thumb of the hand holding the tablet. As wide as the column and
+ * taller than a tool, since each is held down with a thumb.
+ */
+.toolbar-modifiers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.toolbar-modifiers .modifier-key {
+  width: 100%;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  font-size: var(--ui-size-caps);
+  font-weight: 700;
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
+  touch-action: none;
+}
+
+/*
  * The etched rule, across: a shadow line over a light one. Every separator
  * is this, whatever it separates; each sets only its own margin.
  */

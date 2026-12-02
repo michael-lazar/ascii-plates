@@ -154,8 +154,10 @@ export function HotkeyBar(): React.ReactElement {
                   aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
                   title={hotkeyTitle(key, binding, names)}
                   onClick={(event) => {
-                    if (event.shiftKey) store.bindHotkey(index, brush.char);
-                    else if (event.altKey) store.bindHotkey(index, "");
+                    const held = store.heldModifiers();
+                    store.releaseLatchedKeys();
+                    if (event.shiftKey || held.shift) store.bindHotkey(index, brush.char);
+                    else if (event.altKey || held.alt) store.bindHotkey(index, "");
                     else if (binding !== "") store.chooseBrushChar(binding);
                   }}
                   onContextMenu={(event) => {

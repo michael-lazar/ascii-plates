@@ -890,6 +890,12 @@ version or the desktop app on a touch screen.
 - **Double tap** ends a path with the Spline tool, and applies a crop
   from inside its frame, as a double-click does. The Spline tool's
   _Finish_ button and the Crop tool's _Apply_ do the same.
+- **Shift, Alt and Cmd** sit at the foot of the tool column on a touch
+  screen. Hold one with a thumb while drawing with the other hand, or tap
+  it to have it down for the next stroke only; tap it again to let it up
+  unused. They do what the keyboard's keys do: Shift makes a box square
+  and adds to a selection, Alt picks up a cell, and so on. Shift with a
+  swatch sets the background, and with a hotkey binds it.
 - **A pen** draws, and once one has touched the canvas a finger no longer
   does: one finger pans and two pinch, so a hand can rest on the screen.
   _Draw with a pen only_, under Touch on the General tab of Settings,

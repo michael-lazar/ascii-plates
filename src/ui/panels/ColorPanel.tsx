@@ -89,7 +89,10 @@ export function ColorPanel(): React.ReactElement {
    */
   const press = (color: ColorRef) => ({
     onClick: (event: React.MouseEvent) => {
-      take(roleOf(event), color);
+      // The on-screen Shift, for a hand with no keyboard and no right button.
+      const shift = store.heldModifiers().shift;
+      store.releaseLatchedKeys();
+      take(shift ? "bg" : roleOf(event), color);
     },
     onContextMenu: (event: React.MouseEvent) => {
       event.preventDefault();

@@ -659,6 +659,16 @@ export interface Preferences {
   newDocument: NewDocumentDefaults;
 }
 
+/** The modifier keys a touch screen has buttons for, at the foot of the tool column. */
+export const MODIFIER_KEYS = ["shift", "alt", "accel"] as const;
+export type ModifierKey = (typeof MODIFIER_KEYS)[number];
+
+/**
+ * Each on-screen modifier key: held while a finger is on it, latched for
+ * the next stroke by a tap, or up.
+ */
+export type HeldKeys = Record<ModifierKey, "held" | "latched" | null>;
+
 export interface EditorState {
   plate: Plate;
   history: History;
@@ -796,6 +806,8 @@ export interface EditorState {
    * changes it, and View > Sidebar and its key.
    */
   sidebarCollapsed: boolean;
+  /** The on-screen modifier keys, which a press reads as if the keyboard's were down. */
+  heldKeys: HeldKeys;
 
   /**
    * A part of the canvas outlined for a moment, to show where something

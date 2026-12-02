@@ -1,6 +1,7 @@
 import { ATTRS, type AttrDef, NUMBERED_TOOLS, TOOLS, type ToolDef } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
+import { ModifierKeys } from "@/ui/ModifierKeys";
 import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
@@ -158,6 +159,7 @@ export function ToolBar(): React.ReactElement {
         ))}
         <SidebarSwitch />
       </div>
+      <ModifierKeys />
     </section>
   );
 }
