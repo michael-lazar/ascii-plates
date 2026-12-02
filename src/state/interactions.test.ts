@@ -720,25 +720,78 @@ describe("box and ellipse tools", () => {
 });
 
 describe("fill tool", () => {
-  it("fills the contiguous region on press", () => {
+  /** A press and a release in the one cell. */
+  function click(store: EditorStore, x: number, y: number): void {
+    pointerDown(store, at(x, y));
+    pointerUp(store, at(x, y));
+  }
+
+  it("shows the region on press and fills it on release", () => {
     const store = setup(4, 2);
     store.setTool("fill");
     pointerDown(store, at(0, 0));
+    const drag = store.getState().drag;
+    expect(drag?.kind === "fill" && drag.plan?.region).toHaveLength(8);
+    expect(row(store, 0)).toBe("....");
+
+    pointerUp(store, at(0, 0));
     expect(row(store, 0)).toBe("aaaa");
     expect(row(store, 1)).toBe("aaaa");
+  });
+
+  it("fills from where it was pressed when let go elsewhere in the region", () => {
+    const store = setup(4, 2);
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(3, 1));
+    pointerUp(store, at(3, 1));
+    expect(row(store, 0)).toBe("aaaa");
+  });
+
+  it("fills nothing when the press slides out of the region first", () => {
+    const store = setup(5, 1);
+    setCell(activeLayer(store.getState().plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(2, 0));
+    const drag = store.getState().drag;
+    expect(drag?.kind === "fill" && drag.inside).toBe(false);
+    pointerUp(store, at(2, 0));
+    expect(row(store, 0)).toBe("..#..");
+  });
+
+  it("fills after all when the press slides back in before release", () => {
+    const store = setup(5, 1);
+    setCell(activeLayer(store.getState().plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(2, 0));
+    pointerMove(store, at(1, 0));
+    pointerUp(store, at(1, 0));
+    expect(row(store, 0)).toBe("aa#..");
   });
 
   it("fills nothing for a press beside the canvas", () => {
     const store = setup(4, 2);
     store.setTool("fill");
-    pointerDown(store, at(5, 0));
+    click(store, 5, 0);
+    expect(row(store, 0)).toBe("....");
+  });
+
+  it("fills nothing when the press is cancelled", () => {
+    const store = setup(4, 2);
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    cancelDrag(store);
+    expect(store.getState().drag).toBeNull();
     expect(row(store, 0)).toBe("....");
   });
 
   it("records one undo step", () => {
     const store = setup(4, 2);
     store.setTool("fill");
-    pointerDown(store, at(0, 0));
+    click(store, 0, 0);
+    expect(row(store, 0)).toBe("aaaa");
     store.undo();
     expect(row(store, 0)).toBe("....");
   });
@@ -748,7 +801,7 @@ describe("fill tool", () => {
     setCell(activeLayer(store.getState().plate).grid, 2, 0, { char: "#", fg: 1, bg: 2 });
     store.setTool("fill");
     store.setFillContiguous(false);
-    pointerDown(store, at(0, 0));
+    click(store, 0, 0);
     expect(row(store, 0)).toBe("aa#aa");
   });
 });

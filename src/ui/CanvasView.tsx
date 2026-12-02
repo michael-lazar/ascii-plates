@@ -3,15 +3,7 @@ import { borderInterior } from "@/core/border";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
-import {
-  bareLattice,
-  canPaint,
-  canPlace,
-  EMPTY_PHASE,
-  type FillPlan,
-  fillPlanHolds,
-  planFill,
-} from "@/core/paint";
+import { bareLattice, canPaint, canPlace, EMPTY_PHASE, type FillPlan } from "@/core/paint";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
@@ -64,7 +56,7 @@ import {
   pointerUp,
   splineDoubleClick,
 } from "@/state/interactions";
-import { type Point, type ToolId, toolNib, usesNib } from "@/state/types";
+import { type ToolId, toolNib, usesNib } from "@/state/types";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
@@ -172,17 +164,6 @@ export function CanvasView(): React.ReactElement {
   const pointerRef = useRef<{ px: number; py: number } | null>(null);
   /** Always the current rulers draw, for the pointer handlers. */
   const drawRulersRef = useRef<() => void>(() => {});
-  /**
-   * The last fill preview worked out, and what it was worked out from.
-   * The scene redraws on every step of the marching ants and every blink,
-   * and a fill across the whole layer is not something to redo for those.
-   */
-  const fillPlanRef = useRef<{
-    key: readonly unknown[];
-    at: Point;
-    plan: FillPlan | null;
-  } | null>(null);
-
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
   /** The active layer's stencil, while it is doing anything. */
   const layer = activeLayer(plate);
@@ -559,47 +540,15 @@ export function CanvasView(): React.ReactElement {
     return { x, y: hover.y, span: Math.max(1, span), cell, nib, nibSpan, phase };
   };
 
-  /**
-   * What a fill from the cell under the pointer would do, or null when the
-   * Fill tool is not in hand or the cell would refuse it -- in which case
-   * nothing is outlined, as for the other tools over a cell they cannot
-   * write.
-   */
   /** Whether a press now would pick up the cell rather than paint: Alt with a painting tool. */
   const picking = () => altRef.current && !drag && PICKS_WITH_ALT.has(state.tool);
 
-  const fillPlan = (): FillPlan | null => {
-    if (state.tool !== "fill" || !hover || picking()) return null;
-    const key = [
-      plate,
-      state.revision,
-      state.brush,
-      state.apply,
-      state.fillContiguous,
-      selection,
-    ] as const;
-    // Kept while the pointer stays in the region it found: flooding again
-    // from every cell crossed costs a whole layer's worth on a large plate.
-    const cached = fillPlanRef.current;
-    if (
-      cached &&
-      cached.key.length === key.length &&
-      cached.key.every((v, i) => v === key[i]) &&
-      ((cached.at.x === hover.x && cached.at.y === hover.y) ||
-        (cached.plan !== null && fillPlanHolds(cached.plan, cached.at, hover.x, hover.y)))
-    ) {
-      return cached.plan;
-    }
-    const plan = planFill(
-      store.context(),
-      hover.x,
-      hover.y,
-      (existing) => store.brushCell(existing),
-      { contiguous: state.fillContiguous },
-    );
-    fillPlanRef.current = { key, at: { x: hover.x, y: hover.y }, plan };
-    return plan;
-  };
+  /**
+   * What the fill being pressed would do, while the press is still in the
+   * region it would reach. Nothing on a hover: the region is shown once
+   * the button is down, and the fill lands on release.
+   */
+  const fillPlan = (): FillPlan | null => (drag?.kind === "fill" && drag.inside ? drag.plan : null);
 
   // Redraw after every render. Renders only happen when state changes, and
   // tracking dependencies by hand would miss in-place writes to layer grids,

@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fill previews on press and fills on release.** The region a fill
+  would reach was drawn under the pointer whenever the Fill tool was in
+  hand, which flickered over the art as the pointer crossed it, and a
+  finger has no hover to show it before the tap anyway. Now a press shows
+  the region, as it would turn out, and the fill lands on release, for a
+  mouse and a finger alike. Moving out of the region before letting go
+  fills nothing, and moving back in fills after all, so a fill that would
+  leak through a gap can be seen and let go. The fill is planned once, on
+  the press, and carried on the drag (`kind: "fill"`); the hover's own
+  cache of plans went with the hover preview.
+
 - **The Spline tool has a Finish button.** A path ended only with a
   double-click or Enter, and a finger with no keyboard has only the first,
   which is easy to miss by a few pixels. _Finish_ sits at the right of

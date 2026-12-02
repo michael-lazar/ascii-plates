@@ -22,7 +22,7 @@ import {
 import type { History } from "@/core/history";
 import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
-import type { PasteMode, RunPhase } from "@/core/paint";
+import type { FillPlan, PasteMode, RunPhase } from "@/core/paint";
 import type { NewDocumentDefaults, Plate } from "@/core/plate";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
@@ -815,6 +815,12 @@ export type DragState =
    * it into a marquee and switches to Select, releasing on it does not.
    */
   | { kind: "typePress"; from: Point }
+  /**
+   * A press with the Fill tool, which fills on release. The region it
+   * would reach is shown while the button is down; moving out of it
+   * before letting go fills nothing.
+   */
+  | { kind: "fill"; from: Point; plan: FillPlan | null; inside: boolean }
   | {
       kind: "paint";
       last: Point;

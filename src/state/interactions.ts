@@ -14,10 +14,12 @@ import {
   EMPTY_PHASE,
   eraseCell,
   eraseCellParts,
+  fillPlanHolds,
   floodFill,
   type PaintContext,
   paintCell,
   paintRun,
+  planFill,
   type RunPhase,
   runPhase,
   runPositions,
@@ -195,13 +197,20 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     }
 
     case "fill": {
+      // Nothing yet: the region is shown while the press lasts, and the
+      // fill lands on release, so a fill that would reach further than
+      // meant can be slid off and let go.
       if (!onPlate) return;
-      const filled = store.edit("Fill", (tx, ctx) => {
-        floodFill(tx, ctx, cell.x, cell.y, (existing) => store.brushCell(existing), {
+      const plan = planFill(
+        store.context(),
+        cell.x,
+        cell.y,
+        (existing) => store.brushCell(existing),
+        {
           contiguous: state.fillContiguous,
-        });
-      });
-      if (filled) store.noteBrushPlaced();
+        },
+      );
+      store.set({ drag: { kind: "fill", from: cell, plan, inside: plan !== null } });
       return;
     }
 
@@ -295,6 +304,16 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
   const reach = clampToReach(info.cell, plate.width, plate.height);
 
   switch (drag.kind) {
+    case "fill": {
+      const inside =
+        drag.plan !== null &&
+        inPlate(info.cell, plate.width, plate.height) &&
+        ((info.cell.x === drag.from.x && info.cell.y === drag.from.y) ||
+          fillPlanHolds(drag.plan, drag.from, info.cell.x, info.cell.y));
+      if (inside !== drag.inside) store.set({ drag: { ...drag, inside } });
+      return;
+    }
+
     case "typePress": {
       // Moving off the pressed cell means a selection was wanted.
       if (cell.x === drag.from.x && cell.y === drag.from.y) return;
@@ -445,6 +464,19 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "pan":
       store.set({ drag: null });
       return;
+
+    case "fill": {
+      store.set({ drag: null });
+      if (!drag.inside) return;
+      const { from } = drag;
+      const filled = store.edit("Fill", (tx, ctx) => {
+        floodFill(tx, ctx, from.x, from.y, (existing) => store.brushCell(existing), {
+          contiguous: state.fillContiguous,
+        });
+      });
+      if (filled) store.noteBrushPlaced();
+      return;
+    }
 
     case "paint": {
       store.set({ drag: null });

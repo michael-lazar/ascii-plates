@@ -224,9 +224,11 @@ stepping, or type the number.
   cells touching the one clicked that are identical to it, or _Layer_,
   which fills every identical cell on the layer. Identical means the
   character and both colors: a fill that only writes the background still
-  stops at a box's lines. With the Fill tool in hand, the cells a click
-  would fill are drawn as they would turn out and traced round, so a fill
-  that would leak through a gap shows it before you click.
+  stops at a box's lines. The fill lands when the button is let go.
+  While it is held, the cells it would fill are drawn as they would turn
+  out and traced round, so a fill that would leak through a gap shows it
+  first: move out of the region before letting go, and nothing is
+  filled.
 - _Paste_ on Select and Lasso is the paste mode the Edit menu sets.
   `T`, `O` and `U` pick Transparent, Over and Under. A paste waiting to be
   placed lands in whichever mode is chosen when it is set down, and is
