@@ -78,7 +78,8 @@ export function useDocumentState(fileName: string, filePath: string | null, dirt
  * same switches.
  */
 export function menuStateOf(store: EditorStore): MenuState {
-  const { prefs, plate, filePath, dirty, selection, sidebarCollapsed } = store.getState();
+  const { prefs, plate, filePath, dirty, selection, lastSelection, sidebarCollapsed } =
+    store.getState();
   const activeIndex = plate.layers.findIndex((layer) => layer.id === plate.activeLayerId);
   const active = plate.layers[activeIndex];
   // Labelled as the Colors panel's list labels them: the one in use marked
@@ -113,6 +114,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     canRevert: (filePath !== null || hasSavedFile()) && dirty,
     hasReference: plate.reference !== null,
     hasSelection: selection !== null,
+    canReselect: lastSelection !== null,
     canUndo: store.canUndo || focusInTextEntry(),
     canRedo: store.canRedo || focusInTextEntry(),
     canDeleteLayer: plate.layers.length > 1,
@@ -404,6 +406,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
       if (!runFieldCommand("selectAll")) store.selectAll();
     },
     deselect: () => store.clearSelection(),
+    reselect: () => store.reselect(),
     invertSelection: () => store.invertSelection(),
     pasteTransparent: () => store.setPasteMode("transparent"),
     pasteOver: () => store.setPasteMode("over"),

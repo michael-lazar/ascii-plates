@@ -217,9 +217,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.selectAll();
             return;
+          // Shift+Cmd+D brings back what Cmd+D took, as in Photoshop.
           case "d":
             event.preventDefault();
-            store.clearSelection();
+            if (event.shiftKey) store.reselect();
+            else store.clearSelection();
             return;
           // Shift+Cmd+I, where Photoshop has it. Cmd+I alone is italic.
           case "i":

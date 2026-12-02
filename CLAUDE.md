@@ -16,7 +16,6 @@ From the edge case review (https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL):
 
 - Input methods: composing now works, but the text being composed is not shown on the canvas. How to show it is waiting on a choice on the review page.
 - Tool hints for the new gestures (Shift-click, Shift on Line, Alt-click), and whether the pointer shows Alt-click will pick up a cell: wording and design waiting on a choice on the review page.
-- Reselect: bring back the last selection that was dropped. Its name, key and what counts as dropping a selection are waiting on a choice on the review page.
 
 From the web saving and naming review (https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS), recommendations approved:
 

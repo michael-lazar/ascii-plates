@@ -354,7 +354,10 @@ you do, and Esc puts them back. Delete or Backspace clears what is
 selected and deselects, as Cut does. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
 selection left out. Shift with the arrow keys selects from the cursor, as
-in a text editor, picking up Select if another tool is in hand. While a marquee or a lasso is dragged out, a tag on
+in a text editor, picking up Select if another tool is in hand.
+_Reselect_ in the Edit menu, `Cmd+Shift+D`, brings back the last
+selection that went away, whether it was deselected, cleared with Esc,
+clicked away or dropped by picking up a tool that does not keep one. While a marquee or a lasso is dragged out, a tag on
 its top-left corner gives its size in cells, such as 6×4, as Box and
 Ellipse do; for a lasso it is the size of the box it spans. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it.

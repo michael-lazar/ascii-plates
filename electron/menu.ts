@@ -65,6 +65,8 @@ export interface MenuState {
   hasReference: boolean;
   /** A selection, for the commands that act on one. */
   hasSelection: boolean;
+  /** A selection that went away, for Reselect to bring back. */
+  canReselect: boolean;
   /** More than one layer, so the active one can go. */
   canDeleteLayer: boolean;
   /** Room above and below the active layer, to move it or merge it down. */
@@ -124,6 +126,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   canRevert: false,
   hasReference: false,
   hasSelection: false,
+  canReselect: false,
   canDeleteLayer: false,
   canMoveLayerUp: false,
   canMoveLayerDown: false,
@@ -320,6 +323,12 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         accelerator: "CmdOrCtrl+D",
         command: "deselect",
         enabled: state.hasSelection,
+      },
+      {
+        label: "Reselect",
+        accelerator: "CmdOrCtrl+Shift+D",
+        command: "reselect",
+        enabled: state.canReselect,
       },
       { label: "Invert Selection", accelerator: "CmdOrCtrl+Shift+I", command: "invertSelection" },
       // Settings, at the foot of Edit where Windows and Linux apps keep it.

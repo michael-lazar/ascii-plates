@@ -683,6 +683,11 @@ export interface EditorState {
   /** Whether Fill spreads only through touching cells, or across the layer. */
   fillContiguous: boolean;
   selection: Selection | null;
+  /**
+   * The last selection that went away -- deselected, cleared with Esc,
+   * clicked away or dropped by a tool -- for Reselect to bring back.
+   */
+  lastSelection: Selection | null;
   /** Cells lifted by a move and not yet set down, or null when none are. */
   floating: Floating | null;
   cursor: Point;

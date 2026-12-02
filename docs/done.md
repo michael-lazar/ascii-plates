@@ -45,6 +45,11 @@ pending, so nothing here needs reading before picking something up.
   - Save wrote over the file in place. It writes beside it, flushes and
     renames, keeping the file's permissions and any symlink, the way the
     recovery copies already did; both use `electron/atomicWrite.ts`.
+  - Reselect (`Cmd+Shift+D`) brings back the last selection that went
+    away, by any route: the store notes a selection going to nothing as
+    it notifies, so every way of dropping one is covered without each
+    remembering to say so. The outline round a held block is skipped,
+    since a paste thrown away was never a selection anyone made.
   - A hidden layer took strokes nobody could see, and a locked one
     refused them silently. Everything a person does that writes to the
     layer now asks `canWriteLayer` first and the status bar says why. The
