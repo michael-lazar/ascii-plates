@@ -12,15 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-From the edge case review (https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL):
-
-- Input methods: composing now works, but the text being composed is not shown on the canvas. How to show it is waiting on a choice on the review page.
-- Tool hints for the new gestures (Shift-click, Shift on Line, Alt-click), and whether the pointer shows Alt-click will pick up a cell: wording and design waiting on a choice on the review page.
-
-From the web saving and naming review (https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS), recommendations approved:
-
-- In the browser, name a document: Download asks for a name while it is Untitled (N1), and File ▸ Rename… (N2, web only). Keep the open document in IndexedDB as you work, with Chromium's file handle, and reopen it on load (K1, closes N13); the asterisk stays until a download or save. The wording is waiting on approval at https://claude.ai/artifact/6EQT1hxVYw1qh2TnwzKr4c.
-
 ## Parked Issues
 
 - Boxes and lines in box-drawing characters that join where they cross (`┼ ├ ┬`), as ASCIIFlow and Monodraw do. The Box tool stamps the brush character today (see https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL).

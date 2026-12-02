@@ -470,6 +470,22 @@ describe("CanvasView", () => {
       }
     });
 
+    it("shows the Dropper's outline while Alt is held", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setNib({ shape: "square", size: 3 });
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+      const brush = outlineBox().width;
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1, altKey: true });
+      const dropper = outlineBox().width;
+
+      // The nib is five cells across; the Dropper reads the one cell.
+      expect(brush).toBeGreaterThan(dropper * 3);
+      expect(dropper).toBeLessThanOrEqual(Math.round(CELL_WIDTH));
+    });
+
     it("dots every other pixel, unbroken across the joins between cells", () => {
       const { store } = setup();
       store.setTool("brush");

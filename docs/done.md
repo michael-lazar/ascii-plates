@@ -31,7 +31,9 @@ pending, so nothing here needs reading before picking something up.
     keyboard handler took Enter and the arrows from the input method. It
     now waits for compositionend, the handler stands aside while
     composing, and the field sits on the cursor so the candidates open
-    there.
+    there. The text being composed is shown only by the input method's
+    own window, not on the canvas: chosen over drawing it underlined at
+    the cursor, as text editors do.
   - Shift and the arrows select from the cursor and carry a held block ten
     cells.
   - A paste landed at the text cursor even when it was scrolled out of
@@ -45,6 +47,10 @@ pending, so nothing here needs reading before picking something up.
   - Save wrote over the file in place. It writes beside it, flushes and
     renames, keeping the file's permissions and any symlink, the way the
     recovery copies already did; both use `electron/atomicWrite.ts`.
+  - While Alt is held over the canvas, a painting tool shows the
+    Dropper's outline instead of its brush, since a click then picks up.
+    The tool hints were left as they were; the new gestures are in the
+    user guide and the comment above `TOOLS`.
   - Reselect (`Cmd+Shift+D`) brings back the last selection that went
     away, by any route: the store notes a selection going to nothing as
     it notifies, so every way of dropping one is covered without each

@@ -845,7 +845,7 @@ function pickUp(store: EditorStore, cell: Point): void {
 }
 
 /** The tools that paint: Alt picks up a cell under them, and they write to the layer. */
-const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
+export const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
   "brush",
   "erase",
   "line",

@@ -57,6 +57,7 @@ import {
   cancelDrag,
   commitCrop,
   grabsSelection,
+  PICKS_WITH_ALT,
   type PointerInfo,
   pointerDown,
   pointerMove,
@@ -143,6 +144,8 @@ export function CanvasView(): React.ReactElement {
     };
   }, []);
   const spaceRef = useRef(false);
+  /** Whether Alt is held, under which the painting tools pick up a cell. */
+  const altRef = useRef(false);
   const antPhaseRef = useRef(0);
   const cursorOnRef = useRef(true);
   /** Whether blinking cells are lit, by the shared clock. */
@@ -511,19 +514,22 @@ export function CanvasView(): React.ReactElement {
    * there, so they take their width from the plate rather than the brush.
    */
   const toolCursor = (): ToolCursor | null => {
-    if (!hover || !OUTLINED_TOOLS.has(state.tool)) return null;
+    // With Alt held a painting tool picks up the cell, so it shows what
+    // the Dropper shows rather than a brush it is not about to use.
+    const tool = picking() ? "dropper" : state.tool;
+    if (!hover || !OUTLINED_TOOLS.has(tool)) return null;
     // Erase and the dropper act on whatever is already there, and a drag
     // on the right button erases whatever the tool normally does; none of
     // them write the brush, so none of them should advertise it.
     const erasingDrag =
       (drag?.kind === "paint" || drag?.kind === "line" || drag?.kind === "shape") && drag.erasing;
-    const reads = state.tool === "erase" || state.tool === "dropper" || erasingDrag;
+    const reads = tool === "erase" || tool === "dropper" || erasingDrag;
     const cell = reads ? null : store.brushCell(store.cellAt(hover.x, hover.y));
 
     // The dropper only samples, so it works anywhere -- including over the
     // border. Everything else writes, and an outline over a cell that
     // refuses the write promises something that will not happen.
-    const writes = state.tool !== "dropper";
+    const writes = tool !== "dropper";
     if (writes) {
       const paint = store.context();
       const allowed = cell
@@ -535,9 +541,7 @@ export function CanvasView(): React.ReactElement {
     const span = reads
       ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
       : cellWidth(cell!.char);
-    const nib = usesNib(state.tool, state.shapeStyle)
-      ? toolNib(state.tool, state.nib)
-      : SINGLE_CELL;
+    const nib = usesNib(tool, state.shapeStyle) ? toolNib(tool, state.nib) : SINGLE_CELL;
     // Erase and the dropper do not write the brush, so they are not
     // counted in its glyphs either.
     const nibSpan = reads ? 1 : store.brushSpan();
@@ -560,8 +564,11 @@ export function CanvasView(): React.ReactElement {
    * nothing is outlined, as for the other tools over a cell they cannot
    * write.
    */
+  /** Whether a press now would pick up the cell rather than paint: Alt with a painting tool. */
+  const picking = () => altRef.current && !drag && PICKS_WITH_ALT.has(state.tool);
+
   const fillPlan = (): FillPlan | null => {
-    if (state.tool !== "fill" || !hover) return null;
+    if (state.tool !== "fill" || !hover || picking()) return null;
     const key = [
       plate,
       state.revision,
@@ -751,14 +758,23 @@ export function CanvasView(): React.ReactElement {
 
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
   useEffect(() => {
+    // Alt changes what the pointer shows, so a change of it redraws.
+    const holdAlt = (held: boolean) => {
+      if (altRef.current === held) return;
+      altRef.current = held;
+      drawRef.current();
+    };
     const down = (event: KeyboardEvent) => {
       if (event.code === "Space" && !isTextEntry(event.target)) spaceRef.current = true;
+      holdAlt(event.altKey);
     };
     const up = (event: KeyboardEvent) => {
       if (event.code === "Space") spaceRef.current = false;
+      holdAlt(event.altKey);
     };
     const blur = () => {
       spaceRef.current = false;
+      holdAlt(false);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -780,6 +796,8 @@ export function CanvasView(): React.ReactElement {
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    // Alt held down while the window was elsewhere says so here first.
+    altRef.current = event.altKey;
     const info = describe(event);
     pointerRef.current = { px: info.px, py: info.py };
     drawRulersRef.current();

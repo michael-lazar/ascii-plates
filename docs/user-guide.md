@@ -58,7 +58,8 @@ just the cells it crosses on the canvas, never the edge itself.
 Shift-click with the brush or the eraser strokes straight on from where
 the last stroke ended. Alt-click with the brush, eraser, line, box,
 ellipse or fill picks up the cell as the Dropper does, the parts its
-_Picks_ asks for, and leaves the tool in hand.
+_Picks_ asks for, and leaves the tool in hand; while Alt is held, the
+pointer shows the Dropper's outline instead of the brush.
 
 The Text tool's cursor is chosen on the General tab of Settings: a blinking
 underline along the bottom of the cell (the default), the same underline
