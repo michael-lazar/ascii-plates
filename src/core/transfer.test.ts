@@ -52,11 +52,20 @@ describe("gridToText", () => {
     expect(gridToText(grid)).toBe("漢x");
   });
 
+  it("ends a file in a newline, where a grid for the clipboard has none", () => {
+    const plate = createPlate(1, 1);
+    plate.frame.border = BORDER_NONE_ID;
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    expect(gridToText(activeLayer(plate).grid)).toBe("a");
+    expect(plateToText(plate)).toBe("a\n");
+    expect(plateToAnsi(plate).endsWith("\n")).toBe(true);
+  });
+
   it("includes the border and caption from a composited plate", () => {
     const plate = createPlate(8, 5);
     plate.frame.inset = { x: 1, y: 1 };
     plate.caption.text = "I";
-    expect(plateToText(plate)).toBe("\n ┌────┐\n │    │\n └────┘\n   I");
+    expect(plateToText(plate)).toBe("\n ┌────┐\n │    │\n └────┘\n   I\n");
   });
 });
 
@@ -229,7 +238,7 @@ describe("plate export", () => {
     const plate = createPlate(4, 1);
     plate.frame.border = BORDER_NONE_ID;
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
-    expect(plateToText(plate)).toBe("a");
+    expect(plateToText(plate)).toBe("a\n");
   });
 
   it("bakes the plate's own palette, not the theme it started as", () => {
@@ -238,9 +247,9 @@ describe("plate export", () => {
     plate.palette = plate.palette.map((color, slot) => (slot === 1 ? "#102030" : color));
     setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 1 });
     expect(plateToAnsi(plate, { truecolor: true })).toBe(
-      `${ESC}[38;2;16;32;48;48;2;16;32;48ma${ESC}[0m`,
+      `${ESC}[38;2;16;32;48;48;2;16;32;48ma${ESC}[0m\n`,
     );
-    expect(plateToAnsi(plate)).toBe(`${ESC}[31;41ma${ESC}[0m`);
+    expect(plateToAnsi(plate)).toBe(`${ESC}[31;41ma${ESC}[0m\n`);
   });
 });
 

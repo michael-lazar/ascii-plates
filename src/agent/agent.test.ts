@@ -553,7 +553,7 @@ describe("files", () => {
   it("exports the canvas as text", async () => {
     const { agent } = setup(4, 2);
     await ask(agent, { cmd: "run", code: FILL });
-    expect(await ask(agent, { cmd: "export", format: "txt" })).toEqual({ contents: "####\n" });
+    expect(await ask(agent, { cmd: "export", format: "txt" })).toEqual({ contents: "####\n\n" });
   });
 
   it("says a PNG needs the app when nothing here can draw one", async () => {

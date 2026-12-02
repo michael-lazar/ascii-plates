@@ -64,8 +64,13 @@ export function gridToText(grid: Grid, options: TextExportOptions = {}): string 
   return lines.join("\n");
 }
 
+/**
+ * The plate as a text file, which ends in a newline as text files do:
+ * without one, `cat` leaves the prompt on the art's last line. A grid
+ * copied to the clipboard has none, since it is pasted into a line.
+ */
 export function plateToText(plate: Plate, options?: TextExportOptions): string {
-  return gridToText(compositePlate(plate), options);
+  return `${gridToText(compositePlate(plate), options)}\n`;
 }
 
 /**
@@ -225,13 +230,14 @@ export function gridToAnsi(grid: Grid, options: AnsiExportOptions = {}): string 
   return lines.join("\n");
 }
 
+/** The plate as an ANSI file, ending in a newline like `plateToText`. */
 export function plateToAnsi(plate: Plate, options: { truecolor?: boolean } = {}): string {
-  return gridToAnsi(
+  return `${gridToAnsi(
     compositePlate(plate),
     options.truecolor
       ? { truecolor: { theme: plateTheme(plate), defaultColors: plate.defaultColors } }
       : {},
-  );
+  )}\n`;
 }
 
 /** True when the text carries escape sequences, whatever the file is called. */
