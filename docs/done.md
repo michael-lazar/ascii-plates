@@ -6,12 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The sidebar's switch ends the options bar again.** At the foot of
+  the tool column it was the window's width from the sidebar, and one
+  more row in a column the modifier keys had made too long. It is back
+  in the top-right corner, a slot wide, after a rule that stands on the
+  collapsed sidebar's seam: collapsed, the seam runs up into the rule and
+  the switch heads the slot column, as the tool's name heads the tool
+  column. Expanded, the rule is the end of the options. View ▸ Sidebar
+  and `Ctrl`/`Cmd+.` stay.
+
 - **The modifier keys fit the tool column.** On an iPad on its side in
   Safari (about 1024 by 698) the column with Shift, Alt and Cmd at its
   foot was 29 pixels longer than its row, and the keys ran on over the
   hotkey bar. Where the keys are shown the view toggles now go two to a
-  row, as the tools do, with the sidebar's switch centred under them,
-  which gives back two rows. A column still too long for its row (the
+  row, as the tools do, which gives back two rows (three since the
+  sidebar's switch left the column). A column still too long for its row (the
   window's 620 floor is 46 short) scrolls under a finger with no bar, and
   the keys stay at its foot over it, since a thumb finds them by where
   they are. The second rule above the keys, a fieldset's frame, went too.

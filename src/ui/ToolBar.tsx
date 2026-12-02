@@ -2,7 +2,6 @@ import { ATTRS, type AttrDef, NUMBERED_TOOLS, TOOLS, type ToolDef } from "@/stat
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 import { ModifierKeys } from "@/ui/ModifierKeys";
-import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
 /**
@@ -20,8 +19,8 @@ import { accelChord, accelLabel } from "@/ui/webKeys";
  * while drawing: hidden to see the lines alone, back to check them. The
  * preview is here for the same reason: opened to check how the plate
  * reads at a glance, and shut again when it is in the way. The sidebar's
- * switch stands last, after these, as one more thing shown or hidden; it
- * has a component of its own, since it is not a preference.
+ * switch stood last here for a while; it ends the options bar, over the
+ * sidebar it switches.
  */
 const VIEW_TOGGLES: ReadonlyArray<{
   id: ViewToggle;
@@ -157,7 +156,6 @@ export function ToolBar(): React.ReactElement {
             {VIEW_ICON[def.id]}
           </button>
         ))}
-        <SidebarSwitch />
       </div>
       <ModifierKeys />
     </section>

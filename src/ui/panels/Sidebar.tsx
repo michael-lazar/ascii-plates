@@ -9,7 +9,7 @@
  *
  * Collapsed, the sidebar is as wide as a slot, and every slot is the
  * button, with the name turned on its side. The switch that collapses it
- * ends the options bar; see `SidebarSwitch`.
+ * ends the options bar, over the slots; see `SidebarSwitch`.
  */
 
 import { createPortal } from "react-dom";

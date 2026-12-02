@@ -1,23 +1,23 @@
 /**
- * The switch at the foot of the tool column, which collapses the sidebar
- * to its slots and expands it again.
+ * The switch ending the options bar, which collapses the sidebar to its
+ * slots and expands it again.
  *
- * A latch, as the view switches above it are: down while the sidebar is
- * at its full width, and named for the sidebar rather than for what a
- * press would do, so its face is the same either way. The column never
- * moves with the sidebar's width, so the switch is in the same place at
- * both widths and a second press undoes the first without the pointer
- * moving. That was the reason it ended the options bar for a while; the
- * column keeps it and puts the switch with the window's other latches
- * for what is shown, Grid, Guides, Reference Image and Preview, where
- * the bar's end left it standing alone in the corner with nothing of its
- * own to be the end of. Before that it was a push button in a band of
- * its own heading the sidebar, the one show-or-hide that was not a latch.
+ * A latch, as the tool column's view switches are: down while the sidebar
+ * is at its full width, and named for the sidebar rather than for what a
+ * press would do, so its face is the same either way. It is the same size
+ * in the same place at both widths, the window's top-right corner, so a
+ * second press undoes the first without the pointer moving. A slot's
+ * width, after a rule on the collapsed sidebar's seam, so collapsed it
+ * heads the slot column.
  *
- * Icon only, as the view switches are. A screen reader hears Sidebar;
- * the tooltip says which way a press would take it. View > Sidebar and
- * Cmd+. do the same, as every switch in the column has a row and most a
- * key; both went while the switch was on the bar and came back with it.
+ * It has been round the window: a push button in a band of its own
+ * heading the sidebar, the one show-or-hide that was not a latch; then
+ * here, with no rule; then the foot of the tool column, last of the view
+ * switches, which was the window's width from the thing it moves and, on
+ * a touch screen, in the way of the modifier keys.
+ *
+ * Icon only. A screen reader hears Sidebar; the tooltip says which way a
+ * press would take it. View > Sidebar and Cmd+. do the same.
  */
 
 import { useEditor, useStore } from "@/ui/hooks";
@@ -31,7 +31,7 @@ export function SidebarSwitch(): React.ReactElement {
   return (
     <button
       type="button"
-      className="tool-button view-toggle sidebar-switch"
+      className="tool-options-toggle sidebar-switch"
       aria-pressed={!sidebarCollapsed}
       aria-label="Sidebar"
       title={`Sidebar (${accelLabel(".")}) — ${sidebarCollapsed ? "Expand" : "Collapse"} the sidebar`}

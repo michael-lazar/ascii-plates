@@ -473,17 +473,11 @@ body {
 /*
  * Over the modifier keys the toggles go two to a row, as the tools do,
  * which gives the keys two rows of the column: an iPad on its side in
- * Safari is too short for both at full length. The sidebar's switch, the
- * odd one, keeps the middle.
+ * Safari is too short for both at full length.
  */
 .toolbar:has(.toolbar-modifiers) .toolbar-toggles {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-}
-
-.toolbar:has(.toolbar-modifiers) .sidebar-switch {
-  grid-column: 1 / -1;
-  justify-self: center;
 }
 
 /*
@@ -556,8 +550,8 @@ body {
  * while, so that the panels ran to the top of the window and not under a
  * stretch of bar with nothing on it. Then the sidebar needed somewhere
  * for its collapse button and took the same pixels back as a band of
- * its own; then the switch ended the bar; now it is in the tool column,
- * and the stretch is the end of the options.
+ * its own; then the switch ended the bar, went to the tool column for a
+ * while, and ends the bar again.
  *
  * The height is the controls' 21 plus two clean pixels of face a side,
  * the seam's dark line and the border: at 25 the controls sat on half
@@ -673,7 +667,7 @@ body {
 
 /*
  * The tool's line of controls. When the window is too narrow for it, it
- * is clipped at the bar's end.
+ * is clipped where the bar's end begins, which keeps its place.
  */
 .tool-options-line {
   flex: 1 1 auto;
@@ -708,6 +702,44 @@ body {
   margin: 2px;
   border-left: 1px solid var(--chrome-shadow);
   border-right: 1px solid var(--chrome-light);
+}
+
+/*
+ * The bar's far end: a rule, then the sidebar's switch.
+ *
+ * The rule stands on the collapsed sidebar's seam. That column is 27
+ * pixels: the seam's shadow line and, as the first of its 2 of padding,
+ * the light one; a 22-pixel slot; 2 more of padding. So the rule's two
+ * lines, a pixel of face, the switch at a slot's width and 2 pixels to
+ * the window's edge: 2 + 1 + 22 + 2. Collapsed, the seam runs up into
+ * the rule and the switch stands exactly over the slots, the right end's
+ * answer to the name over the tool column. Expanded, the seam is off to
+ * the left and the rule is only the end of the options.
+ *
+ * The margin keeps options that run long, and are cut, off the rule.
+ */
+.tool-options-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 2px 1px 0;
+}
+
+.tool-options-end .tool-options-rule {
+  margin: 2px 1px 2px 0;
+}
+
+/* Icon only, so no room for a word beside it. */
+.sidebar-switch {
+  width: 22px;
+  padding: 0;
+}
+
+.sidebar-switch[aria-pressed="true"],
+.sidebar-switch:active:not(:disabled),
+.sidebar-switch[data-key-pressed]:not(:disabled) {
+  padding: 1px 0 0 1px;
 }
 
 /* A command: a button at the height every other control in the chrome is. */

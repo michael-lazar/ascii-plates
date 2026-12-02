@@ -72,6 +72,7 @@ import {
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
+import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
@@ -848,10 +849,9 @@ export function ToolOptions(): React.ReactElement {
   return (
     <div className="tool-options">
       {/*
-       * The bar runs the window's width. The tool's line has all of it,
-       * and is clipped at the far end when the window is too narrow for
-       * it. The sidebar's switch ended the bar for a while, alone in the
-       * corner; it is with the view switches in the tool column now.
+       * The bar runs the window's width. The tool's line has all of it
+       * but the far end, and is clipped there when the window is too
+       * narrow for it.
        */}
       <section className="tool-options-line" aria-label="Tool options">
         {/*
@@ -899,6 +899,18 @@ export function ToolOptions(): React.ReactElement {
           </Fragment>
         ))}
       </section>
+      {/*
+       * The far end is the window's, not the tool's: the switch for the
+       * sidebar it stands over, there whatever tool is in hand. The rule
+       * before it stands on the collapsed sidebar's seam, so the switch
+       * heads the slot column as the tool's name heads the tool column.
+       * The switch was at the foot of the tool column for a while, last
+       * of the view switches, the width of the window from what it moves.
+       */}
+      <div className="tool-options-end">
+        <Separator />
+        <SidebarSwitch />
+      </div>
     </div>
   );
 }

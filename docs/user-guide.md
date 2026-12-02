@@ -653,8 +653,8 @@ them. Where every panel is lasts until the app quits: each launch, and
 each new window, starts with every panel docked.
 
 **The sidebar collapses** to its slots, the panels' names turned on
-their side. The switch at the foot of the tool column, under the view
-switches, a button wearing a small drawing of the sidebar, does it, as
+their side. The switch at the right end of the options bar, a button
+wearing a small drawing of the sidebar, does it, as
 does View ▸ Sidebar or `Ctrl`/`Cmd+.`; the switch is down while the
 sidebar is expanded. The canvas gets the room; the drawing
 stays where it was. Click a slot and that panel floats beside the
