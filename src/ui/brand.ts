@@ -22,7 +22,8 @@ declare const __BUILD_COMMIT__: string | undefined;
 
 /** When and from what commit this build was made, or null outside a build. */
 export const APP_BUILD =
-  typeof __BUILD_TIME__ === "undefined" || typeof __BUILD_COMMIT__ === "undefined"
+  typeof __BUILD_TIME__ === "undefined" ||
+  typeof __BUILD_COMMIT__ === "undefined"
     ? null
     : { time: __BUILD_TIME__, commit: __BUILD_COMMIT__ };
 
@@ -35,15 +36,19 @@ export const LICENSE_NAME = "Human Software License 1.0.0";
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE.md`;
 
 /**
- * A new issue with the version and the platform already in it, below a
+ * A new issue with the version, the commit and the platform already in it, below a
  * gap for the report itself. Saves asking which version on every one.
  */
 export function newIssueUrl(): string {
   // The desktop bridge, asked directly: useDesktopMenu imports this module.
   const host =
-    typeof window !== "undefined" && window.asciiPlates !== undefined ? "desktop" : "browser";
-  const agent = typeof navigator === "undefined" ? "" : ` · ${navigator.userAgent}`;
-  const body = `\n\n---\n${APP_NAME_PLAIN} ${APP_VERSION} (${host})${agent}`;
+    typeof window !== "undefined" && window.asciiPlates !== undefined
+      ? "desktop"
+      : "browser";
+  const agent =
+    typeof navigator === "undefined" ? "" : ` · ${navigator.userAgent}`;
+  const commit = APP_BUILD === null ? "" : ` (commit ${APP_BUILD.commit})`;
+  const body = `\n\n---\n${APP_NAME_PLAIN} ${APP_VERSION}${commit} (${host})${agent}`;
   return `${REPO_URL}/issues/new?body=${encodeURIComponent(body)}`;
 }
 

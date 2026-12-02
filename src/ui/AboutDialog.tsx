@@ -26,26 +26,52 @@ import {
 import { Modal } from "@/ui/Modal";
 
 /** In the viewer's time zone, to the minute: 30 Nov 2026, 14:05. */
-function formatBuildTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", {
+/** "December 1st, 2026, 20:09 EST", in the reader's own time zone. */
+export function formatBuildTime(iso: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
     day: "numeric",
-    month: "short",
+    month: "long",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  });
+    hourCycle: "h23",
+    timeZoneName: "short",
+  }).formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  const day = Number(part("day"));
+  const tens = day % 100;
+  const suffix =
+    tens >= 11 && tens <= 13
+      ? "th"
+      : ["th", "st", "nd", "rd"][day % 10] ?? "th";
+  return `${part("month")} ${day}${suffix}, ${part("year")}, ${part("hour")}:${part("minute")} ${part("timeZoneName")}`;
 }
 
-export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactElement {
+export function AboutDialog({
+  onClose,
+}: {
+  onClose: () => void;
+}): React.ReactElement {
   return (
-    <Modal title={`About ${APP_NAME_PLAIN}`} bodyClassName="about" onClose={onClose}>
-      <img className="about-icon" src={icon} srcSet={`${icon} 1x, ${icon2x} 2x`} alt="" />
+    <Modal
+      title={`About ${APP_NAME_PLAIN}`}
+      bodyClassName="about"
+      onClose={onClose}
+    >
+      <img
+        className="about-icon"
+        src={icon}
+        srcSet={`${icon} 1x, ${icon2x} 2x`}
+        alt=""
+      />
       <div className="about-group">
         <div className="about-name">{APP_NAME_PLAIN}</div>
         <div className="muted">Version {APP_VERSION}</div>
         {APP_BUILD !== null && (
           <div className="muted" title={APP_BUILD.time}>
-            Built {formatBuildTime(APP_BUILD.time)} · {APP_BUILD.commit}
+            Deployed on {formatBuildTime(APP_BUILD.time)} (commit{" "}
+            {APP_BUILD.commit})
           </div>
         )}
       </div>
