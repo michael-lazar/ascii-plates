@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The canvas ends where the on-screen keyboard begins.** With the Text
+  tool on a tablet the keyboard came up over the bottom of the editor,
+  and Safari on iOS does not make the page shorter for it, so a cursor
+  low on the canvas was typed into blind. `useOnScreenKeyboard` reads the
+  visual viewport and takes the keyboard's height off `#root` through
+  `--keyboard-inset`, lifting `.app`'s 620 px minimum meanwhile (a
+  `data-keyboard` attribute on the root), puts back the scroll Safari adds
+  to show the focused field, and once the canvas has its new size scrolls
+  the cursor into what is left. A page pinched larger shrinks the visual
+  viewport too, so nothing is taken off while the scale is not 1. Chrome
+  on Android is told `interactive-widget=resizes-content` in the viewport
+  and makes the page shorter itself; the cursor is still brought into
+  view. Not yet tried on a device.
+
 - **The magnifiers show while a finger is held.** The status bar's
   magnified character and the Characters panel's beside its chosen glyph
   open on hover. A touch sends its pointer's enter on the press and its

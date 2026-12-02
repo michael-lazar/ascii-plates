@@ -91,6 +91,11 @@ body,
   margin: 0;
 }
 
+/* Short of an on-screen keyboard while one is up (see onScreenKeyboard.ts). */
+#root {
+  height: calc(100% - var(--keyboard-inset, 0px));
+}
+
 /*
  * A swipe that reaches the edge of something scrolled goes no further:
  * the browser would take a sideways one past the edge as Back.
@@ -297,6 +302,11 @@ body {
   min-width: 780px;
   min-height: 620px;
   background: var(--chrome);
+}
+
+/* Above an on-screen keyboard there may be less than that, and it is all there is. */
+:root[data-keyboard] .app {
+  min-height: 0;
 }
 
 /*

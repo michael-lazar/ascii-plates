@@ -34,6 +34,7 @@ import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { NameDialog } from "@/ui/NameDialog";
+import { useOnScreenKeyboard } from "@/ui/onScreenKeyboard";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
@@ -215,6 +216,7 @@ export function App(): React.ReactElement {
   useHostFileOpen(store);
   useSharedClipboard(store);
   useKeptReference(store);
+  useOnScreenKeyboard(store);
   useRecoveredDocument(store);
   useAutosave(store);
   useKeptCopy(store);
