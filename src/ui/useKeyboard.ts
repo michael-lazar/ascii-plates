@@ -161,6 +161,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (isTextEntry(event.target) || dialogOpen()) return;
+      // An input method or a dead key is composing a character: its keys
+      // -- Enter to choose, the arrows to move between candidates,
+      // Backspace -- are its own until it finishes. 229 is what a browser
+      // reports for a key the input method took.
+      if (event.isComposing || event.keyCode === 229) return;
       // Pressed by the control that has the focus, as in any window.
       if ((event.key === "Enter" || event.key === " ") && isPressable(event.target)) return;
 

@@ -1092,6 +1092,26 @@ describe("CanvasView", () => {
       expect(layerCharAt(4, 1)).toBe("🌊");
     });
 
+    it("waits for an input method to finish before writing", () => {
+      const { store } = setup();
+      store.setTool("type");
+      store.setCursor(2, 1);
+
+      // A dead key, Option+E then E: the accent first, then the letter.
+      fireEvent.compositionStart(entry());
+      fireEvent.input(entry(), { target: { value: "´" } });
+      expect(layerCharAt(2, 1)).not.toBe("´");
+      // Enter or an arrow while composing is the input method's.
+      fireEvent.keyDown(window, { key: "Enter", isComposing: true });
+      expect(store.getState().cursor).toEqual({ x: 2, y: 1 });
+
+      fireEvent.input(entry(), { target: { value: "é" } });
+      fireEvent.compositionEnd(entry());
+
+      expect(layerCharAt(2, 1)).toBe("é");
+      expect(entry().value).toBe("");
+    });
+
     it("empties itself, so the next insertion is not a repeat", () => {
       const { store } = setup();
       store.setCursor(0, 0);

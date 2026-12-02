@@ -16,6 +16,7 @@ import { activeLayer, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import {
+  cellToPixel,
   centerViewport,
   clampViewport,
   fitZoom,
@@ -109,6 +110,14 @@ export function CanvasView(): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const entryRef = useRef<HTMLInputElement>(null);
+  /** Whether an input method is composing in the entry field. */
+  const composingRef = useRef(false);
+  /** Hand what the entry field holds to the plate, and empty it. */
+  const takeEntry = (field: HTMLInputElement) => {
+    const text = field.value;
+    field.value = "";
+    if (text !== "") store.insertText(text);
+  };
   // Whether the keyboard brought the focus here, which is when it is ringed.
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   // Whether typing would land here. The cursor is solid and blinks only
@@ -710,6 +719,25 @@ export function CanvasView(): React.ReactElement {
     if (next !== viewport) store.setViewport(next);
   }, [state.viewRequest, fitToWindow, plate.font, store]);
 
+  // The entry field sits on the text cursor's cell, unseen, because an
+  // input method opens its list of candidates beside the field it is
+  // typing into, and the place for that is where the character will land.
+  useLayoutEffect(() => {
+    const entry = entryRef.current;
+    if (!entry) return;
+    const metrics = measureCell(plate.font, canvasRef.current?.getContext("2d") ?? null);
+    const at = cellToPixel(cursor.x, cursor.y, metrics, viewport);
+    const height = Math.round(metrics.cellHeight * viewport.zoom);
+    // Kept inside the view: a browser scrolls a focused field into sight,
+    // and would scroll the canvas's container to reach one off its edge.
+    const { width: viewWidth, height: viewHeight } = sizeRef.current;
+    const x = Math.max(0, Math.min(Math.round(at.x), viewWidth - 1));
+    const y = Math.max(0, Math.min(Math.round(at.y), viewHeight - height));
+    entry.style.left = `${x}px`;
+    entry.style.top = `${y}px`;
+    entry.style.height = `${height}px`;
+  }, [cursor.x, cursor.y, viewport, plate.font]);
+
   // The crop cursor is set on the element, so nothing else would take it
   // off again when the tool is put down.
   useEffect(() => {
@@ -955,9 +983,18 @@ export function CanvasView(): React.ReactElement {
           autoCapitalize="off"
           spellCheck={false}
           onInput={(event) => {
-            const text = event.currentTarget.value;
-            event.currentTarget.value = "";
-            if (text !== "") store.insertText(text);
+            // Mid-composition the field holds a character still being
+            // made -- a reading not yet converted, an accent waiting for
+            // its letter -- which is left alone until it is finished.
+            if ((event.nativeEvent as InputEvent).isComposing || composingRef.current) return;
+            takeEntry(event.currentTarget);
+          }}
+          onCompositionStart={() => {
+            composingRef.current = true;
+          }}
+          onCompositionEnd={(event) => {
+            composingRef.current = false;
+            takeEntry(event.currentTarget);
           }}
         />
       </div>
