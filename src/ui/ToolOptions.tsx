@@ -260,6 +260,18 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
           store.clearSplines();
         },
       },
+      {
+        // A double-click or Enter does it too, but neither is in reach
+        // with a finger and no keyboard.
+        name: "Finish",
+        hint: "Finish the path being drawn (Enter)",
+        shortcut: "Enter",
+        enabled: (state) => state.draft !== null,
+        primary: true,
+        run: (store) => {
+          store.finishDraft();
+        },
+      },
     ],
   },
   reference: {

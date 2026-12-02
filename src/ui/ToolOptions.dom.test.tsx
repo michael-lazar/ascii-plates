@@ -609,6 +609,21 @@ describe("the spline bar", () => {
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
+  it("finishes the path in hand, for a hand with no keyboard", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("spline");
+    const finish = screen.getByRole("button", { name: "Finish" });
+    expect(finish).toBeDisabled();
+    expect(finish).toHaveClass("default-button");
+
+    store.startDraft({ x: 1, y: 1 });
+    store.appendDraftPoint({ x: 5, y: 3 });
+    await user.click(screen.getByRole("button", { name: "Finish" }));
+
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(1);
+  });
+
   it("keeps its controls away from every other tool", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("brush");

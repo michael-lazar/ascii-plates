@@ -878,7 +878,8 @@ version or the desktop app on a touch screen.
   Ellipse or Fill tool, to pick up the cell under your finger, as
   `Alt`-click does.
 - **Double tap** ends a path with the Spline tool, and applies a crop
-  from inside its frame, as a double-click does.
+  from inside its frame, as a double-click does. The Spline tool's
+  _Finish_ button and the Crop tool's _Apply_ do the same.
 - **A pen** draws, and once one has touched the canvas a finger no longer
   does: one finger pans and two pinch, so a hand can rest on the screen.
   _Draw with a pen only_, under Touch on the General tab of Settings,

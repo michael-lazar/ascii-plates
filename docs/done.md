@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Spline tool has a Finish button.** A path ended only with a
+  double-click or Enter, and a finger with no keyboard has only the first,
+  which is easy to miss by a few pixels. _Finish_ sits at the right of
+  the Spline tool's options as the default button, as _Apply_ does for
+  the crop, and is greyed out with no path in hand.
+
 - **Fingers pinch, pan, undo and pick; a pen draws alone.** The canvas
   took one pointer at a time, so a second finger started a second stroke
   over the first's. Fingers now go through `src/ui/touchGestures.ts`
