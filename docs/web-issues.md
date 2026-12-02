@@ -110,8 +110,8 @@ iPad in Safari and on an Android tablet in Chrome:
   three-finger tap redoes; a still press and hold with the Brush picks.
 - With an Apple Pencil, the pencil draws and a finger pans; a palm
   resting on the screen draws nothing.
-- With the Text tool, the canvas ends above the keyboard and the cursor
-  stays in view.
+- With the Text tool, the keyboard comes up over the foot of the window
+  and nothing in the window moves or resizes.
 - A press and hold on the chrome brings up no Copy bubble, and holding the
   status bar's character shows it magnified.
 - Dragging a panel by its title, the Preview window's edges, and holding a

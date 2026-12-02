@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The window no longer resizes for the on-screen keyboard.** The app
+  was made shorter by the keyboard's height while it was up (see "The
+  canvas ends where the on-screen keyboard begins" below), and on a
+  tablet the whole layout jumped about as the keyboard came and went.
+  Taken out: `onScreenKeyboard.ts`, the height and minimum-height rules
+  that read it, and `interactive-widget=resizes-content` in the
+  viewport, which had Chrome on Android do the same. The keyboard lies
+  over the foot of the window, as the browser leaves it.
+
 - **The sidebar's switch ends the options bar again.** At the foot of
   the tool column it was the window's width from the sidebar, and one
   more row in a column the modifier keys had made too long. It is back

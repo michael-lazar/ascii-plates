@@ -902,8 +902,8 @@ version or the desktop app on a touch screen.
   turns this off or back on.
 - **Hold a finger** on the character in the status bar, or on the
   Characters panel's chosen glyph, to see it magnified, as hovering does.
-- The on-screen keyboard comes up only for the Text tool, and the canvas
-  ends where it begins.
+- The on-screen keyboard comes up only for the Text tool, and lies over
+  the foot of the window: pan the canvas to bring a low row above it.
 - **Add to Home Screen** from the browser's Share menu (Safari) or its
   menu (Chrome) to open the browser version on its own, without the
   address bar, with the whole height of the screen to draw in.
