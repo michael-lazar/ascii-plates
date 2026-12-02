@@ -77,6 +77,11 @@ export interface ToolDef {
  *   / Ctrl+End elsewhere) to the top and bottom rows, Enter goes to the
  *   next row, Backspace erases and steps back -- or clears the selection
  *   when there is one -- and F1–F12 type the active hotkey set's bindings.
+ * - Brush and Erase: Shift-click strokes straight on from where the last
+ *   stroke ended.
+ * - Line: Shift snaps it across, down, or one cell a row.
+ * - Brush, Erase, Line, Box, Ellipse and Fill: Alt-click picks up the cell
+ *   as the Dropper does, and keeps the tool.
  * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a
  *   point to the middle of a cell, Shift-drag holds to a row or column,
  *   double-click finishes the path (on a point, kinks the curve there),
@@ -86,8 +91,9 @@ export interface ToolDef {
  *   nudge a cell and Alt+arrows a tenth of one, and a picture dropped or
  *   pasted anywhere sets it.
  * - Anywhere: Space-drag or middle-drag pans, Ctrl/Cmd+wheel or a pinch zooms about the
- *   pointer, the arrows carry a lifted block a cell at a time, and Esc
- *   cancels a drag, resets a crop, or else deselects.
+ *   pointer, the arrows carry a lifted block a cell at a time (ten with
+ *   Shift), Shift+arrows select from the cursor, and Esc cancels a drag,
+ *   resets a crop, or else deselects.
  */
 /**
  * The footer's hint while a paste waits to be placed. It stands in for the
