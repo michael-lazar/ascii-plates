@@ -63,9 +63,10 @@ Drops were synthetic events, so a real drag is still to try by hand, and
 so are the keyboard's keys (H3), which Playwright cannot press past the
 browser.
 
-One gap it found, N13: the browser build keeps no recovery copy, where
-the desktop reopens unsaved changes after a crash. Left unsupported, as
-a known difference.
+One gap it found, N13: the browser build kept no recovery copy, where
+the desktop reopens unsaved changes after a crash. Since fixed: the
+browser keeps the open document in IndexedDB and reopens it on load
+(see done.md).
 
 ## By hand
 
@@ -73,7 +74,12 @@ What automation cannot reach, to try in Chrome, Firefox and Safari:
 
 - **Saving in Chrome.** Save asks where the first time, then writes the
   same file; Save As asks again; Revert to Saved reads it back; a file
-  chosen in Open asks once for leave to change it.
+  chosen in Open asks once for leave to change it. After a reload, Save
+  still writes the same file, asking once for leave.
+- **The kept copy.** Draw, then reload at once (Cmd+R or the toolbar's
+  button), and the change is there. Playwright's own reload loses it in
+  Firefox, where a reload started by the page keeps it. Close the tab and
+  open the site again; open a second tab, which starts empty.
 - **Safari's face.** A new plate is drawn in SF Mono, not Courier, and
   characters no font has show Safari's missing-character symbols.
 - **Dropping a real file.** A .plate opens, a .txt or .ans imports, an

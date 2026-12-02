@@ -1,0 +1,333 @@
+/**
+ * The browser's kept copy of the open document.
+ *
+ * The browser keeps a copy of the open document as it changes, in
+ * IndexedDB, and the page reopens it when it is next loaded: after a
+ * reload, a crash or a closed tab. Unlike the desktop's recovery copy it
+ * is kept once the document is saved, and once the tab is closed, since a
+ * page cannot tell Leave in the browser's warning from a crash, and coming
+ * back to the work is the point. New and Open replace it. A new document
+ * nothing has been done to is not kept.
+ *
+ * Each tab keeps its own copy, under an id held in sessionStorage, which
+ * survives a reload of that tab. A Web Lock held for the page's life says
+ * which copies are open in a tab now. A page with no copy of its own, or
+ * one whose copy another tab holds (a duplicated tab), takes the newest
+ * copy no tab holds, and starts empty when there is none.
+ *
+ * A change made in the moments before the page is left would be lost
+ * with the page if it waited for IndexedDB, so that one copy goes into
+ * localStorage, which is written at once, and the next load moves it
+ * across.
+ *
+ * In Chromium the copy holds the file the document was opened from or
+ * saved to as well, so Save still writes there after a reload.
+ */
+
+import { useEffect } from "react";
+import { deserializePlate } from "@/core/format";
+import type { Plate } from "@/core/plate";
+import type { EditorStore } from "@/state/store";
+import { keepCopies } from "@/ui/autosave";
+import { hasSavedFile, restoreSavedFile, savedFileHandle } from "@/ui/files";
+
+/** A copy as it is kept. */
+export interface KeptCopy {
+  /** The tab it belongs to. */
+  id: string;
+  fileName: string;
+  plate: string;
+  dirty: boolean;
+  keptAt: number;
+  /** The file in Chromium, or null. */
+  file: FileSystemFileHandle | null;
+}
+
+/** Where the copies are kept: IndexedDB in a browser, a map in a test. */
+export interface CopyShelf {
+  all(): Promise<KeptCopy[]>;
+  put(copy: KeptCopy): Promise<void>;
+  /** Keep a copy before returning, for a page being left. */
+  putNow(copy: KeptCopy): void;
+  remove(id: string): Promise<void>;
+}
+
+/** What the kept copy needs from the browser, given apart so a test can stand in. */
+export interface CopyPlace {
+  shelf: CopyShelf;
+  /** Hold a tab's copy for the page's life. False when another tab holds it. */
+  claim(id: string): Promise<boolean>;
+  session: Pick<Storage, "getItem" | "setItem"> | null;
+}
+
+const DB_NAME = "ascii-plates.documents";
+const DB_STORE = "copies";
+const TAB_KEY = "ascii-plates.tab";
+const LOCK_PREFIX = "ascii-plates.copy.";
+const LEAVING_PREFIX = "ascii-plates.leaving.";
+
+/** A copy written as the page was left: as kept, but with no file, which will not go into text. */
+type LeavingCopy = Omit<KeptCopy, "file"> & { hasFile: boolean };
+
+function openShelf(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(DB_STORE, { keyPath: "id" });
+      };
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        resolve(null);
+      };
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+/**
+ * The copies in IndexedDB. A browser that will not keep them -- storage
+ * turned off, or full -- loses only the copy, so every failure is quiet.
+ *
+ * Once the database is open, a request is made at once rather than a
+ * promise later: one made as the page goes is then under way before the
+ * page has gone. Made in order, they land in order, since IndexedDB runs
+ * a store's writes in the order they were begun.
+ */
+function indexedShelf(local: Storage | null): CopyShelf {
+  let open: IDBDatabase | null = null;
+  const ready = openShelf().then((db) => {
+    open = db;
+    return db;
+  });
+  const request = <T>(
+    mode: IDBTransactionMode,
+    use: (store: IDBObjectStore) => IDBRequest<T>,
+  ): Promise<T | undefined> => {
+    const start = (db: IDBDatabase | null) =>
+      new Promise<T | undefined>((resolve) => {
+        if (!db) {
+          resolve(undefined);
+          return;
+        }
+        try {
+          const made = use(db.transaction(DB_STORE, mode).objectStore(DB_STORE));
+          made.onsuccess = () => {
+            resolve(made.result);
+          };
+          made.onerror = () => {
+            resolve(undefined);
+          };
+        } catch {
+          resolve(undefined);
+        }
+      });
+    return open ? start(open) : ready.then(start);
+  };
+  const put = async (copy: KeptCopy) => {
+    // A file that will not go into storage leaves the rest of the copy.
+    const done = await request("readwrite", (store) => store.put(copy));
+    if (done === undefined && copy.file) {
+      await request("readwrite", (store) => store.put({ ...copy, file: null }));
+    }
+  };
+  return {
+    all: async () => {
+      const kept = ((await request("readonly", (store) => store.getAll())) ?? []) as KeptCopy[];
+      const byId = new Map(kept.map((copy) => [copy.id, copy]));
+      for (const copy of takeLeaving(local, kept)) {
+        await put(copy);
+        byId.set(copy.id, copy);
+      }
+      return [...byId.values()];
+    },
+    put,
+    // IndexedDB is cut off with the page, so a page being left keeps its
+    // copy in localStorage, which is written at once, for the next load to
+    // move across. A plate too big for it is left to the last copy.
+    putNow: (copy) => {
+      const { file, ...rest } = copy;
+      const leaving: LeavingCopy = { ...rest, hasFile: file !== null };
+      try {
+        local?.setItem(`${LEAVING_PREFIX}${copy.id}`, JSON.stringify(leaving));
+      } catch {
+        // Too big, or storage is off.
+      }
+    },
+    remove: async (id) => {
+      local?.removeItem(`${LEAVING_PREFIX}${id}`);
+      await request("readwrite", (store) => store.delete(id));
+    },
+  };
+}
+
+/**
+ * Take the copies written as pages were left out of localStorage: those
+ * newer than the copy they follow, each with that copy's file where it
+ * still had one.
+ */
+function takeLeaving(local: Storage | null, kept: readonly KeptCopy[]): KeptCopy[] {
+  if (!local) return [];
+  const keys: string[] = [];
+  for (let index = 0; index < local.length; index++) {
+    const key = local.key(index);
+    if (key?.startsWith(LEAVING_PREFIX)) keys.push(key);
+  }
+  const found: KeptCopy[] = [];
+  for (const key of keys) {
+    try {
+      const { hasFile, ...leaving } = JSON.parse(local.getItem(key) ?? "") as LeavingCopy;
+      const before = kept.find((copy) => copy.id === leaving.id);
+      if (!before || before.keptAt <= leaving.keptAt) {
+        found.push({ ...leaving, file: hasFile ? (before?.file ?? null) : null });
+      }
+    } catch {
+      // Damaged: the copy before it stands.
+    }
+    local.removeItem(key);
+  }
+  return found;
+}
+
+/** Hold a lock for the page's life, where the browser has Web Locks. */
+function claimLock(id: string): Promise<boolean> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    locks
+      .request(`${LOCK_PREFIX}${id}`, { ifAvailable: true }, (lock) => {
+        resolve(lock !== null);
+        // Never settled, so the lock is let go only when the page goes.
+        return lock ? new Promise<void>(() => {}) : undefined;
+      })
+      .catch(() => {
+        resolve(true);
+      });
+  });
+}
+
+function webStorage(kind: "localStorage" | "sessionStorage"): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window[kind];
+  } catch {
+    return null;
+  }
+}
+
+/** The browser's own places to keep the copy. */
+export function browserPlace(): CopyPlace {
+  return {
+    shelf: indexedShelf(webStorage("localStorage")),
+    claim: claimLock,
+    session: webStorage("sessionStorage"),
+  };
+}
+
+/**
+ * Whether there is nothing worth keeping: a new document, untouched, and
+ * never saved.
+ */
+function blank(store: EditorStore): boolean {
+  const { fileName, dirty } = store.getState();
+  return fileName === "Untitled" && !dirty && !store.canUndo && !hasSavedFile();
+}
+
+/**
+ * Find this tab's copy, hold it, and reopen it. Returns the id this tab
+ * keeps its copy under from now on.
+ */
+export async function reopenKeptCopy(store: EditorStore, place: CopyPlace): Promise<string> {
+  const copies = await place.shelf.all().catch(() => [] as KeptCopy[]);
+  const own = place.session?.getItem(TAB_KEY) ?? null;
+  let id: string | null = null;
+  let copy: KeptCopy | null = null;
+  if (own && (await place.claim(own))) {
+    id = own;
+    copy = copies.find((kept) => kept.id === own) ?? null;
+  } else {
+    const newestFirst = [...copies].sort((a, b) => b.keptAt - a.keptAt);
+    for (const kept of newestFirst) {
+      if (kept.id !== own && (await place.claim(kept.id))) {
+        id = kept.id;
+        copy = kept;
+        break;
+      }
+    }
+  }
+  if (!id) {
+    id = crypto.randomUUID();
+    await place.claim(id);
+  }
+  try {
+    place.session?.setItem(TAB_KEY, id);
+  } catch {
+    // Without it a reload takes the newest copy no tab holds, which is this one.
+  }
+  // Work begun while the copy was being found is not thrown away for it.
+  if (copy && blank(store)) reopen(store, copy, place.shelf);
+  return id;
+}
+
+function reopen(store: EditorStore, copy: KeptCopy, shelf: CopyShelf): void {
+  let plate: Plate;
+  try {
+    plate = deserializePlate(copy.plate);
+  } catch {
+    void shelf.remove(copy.id);
+    store.setMessage(
+      `Could not reopen ${copy.fileName}. Its copy in this browser is damaged or from a newer version.`,
+    );
+    return;
+  }
+  const message = `Reopened ${copy.fileName} from this browser`;
+  if (copy.dirty) {
+    store.restorePlate(plate, copy.fileName, null, message);
+  } else {
+    store.openPlate(plate, copy.fileName, null);
+    store.setMessage(message);
+  }
+  restoreSavedFile(copy.file);
+}
+
+/** Keep the document in the browser under `id` until the returned function is called. */
+export function keepInBrowser(store: EditorStore, id: string, shelf: CopyShelf): () => void {
+  return keepCopies(store, {
+    keyOf: (state) => (blank(store) ? null : `${state.revision} ${state.dirty} ${state.fileName}`),
+    write: ({ fileName, dirty, plate }) => {
+      void shelf.put({ id, fileName, plate, dirty, keptAt: Date.now(), file: savedFileHandle() });
+    },
+    writeNow: ({ fileName, dirty, plate }) => {
+      shelf.putNow({ id, fileName, plate, dirty, keptAt: Date.now(), file: savedFileHandle() });
+    },
+    clear: () => {
+      void shelf.remove(id);
+    },
+  });
+}
+
+/** The page's copy, found once however many times the editor is mounted. */
+let found: Promise<{ id: string; shelf: CopyShelf }> | null = null;
+
+/** Reopen the browser's kept copy on load, and keep the document from then on. */
+export function useKeptCopy(store: EditorStore): void {
+  useEffect(() => {
+    if (window.asciiPlates) return;
+    found ??= (async () => {
+      const place = browserPlace();
+      return { id: await reopenKeptCopy(store, place), shelf: place.shelf };
+    })();
+    let stop: (() => void) | null = null;
+    let unmounted = false;
+    void found.then(({ id, shelf }) => {
+      if (!unmounted) stop = keepInBrowser(store, id, shelf);
+    });
+    return () => {
+      unmounted = true;
+      stop?.();
+    };
+  }, [store]);
+}

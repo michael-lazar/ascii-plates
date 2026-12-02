@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
 import { AboutDialog } from "@/ui/AboutDialog";
 import { APP_NAME_PLAIN } from "@/ui/brand";
+import { useKeptCopy } from "@/ui/browserCopy";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
@@ -216,6 +217,7 @@ export function App(): React.ReactElement {
   useKeptReference(store);
   useRecoveredDocument(store);
   useAutosave(store);
+  useKeptCopy(store);
   useSharedLibrary();
   useDocumentState(state.fileName, state.filePath, state.dirty);
 

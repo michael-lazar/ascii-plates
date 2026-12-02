@@ -104,6 +104,16 @@ export function forgetSavedFile(): void {
   savedFile = null;
 }
 
+/** The browser's file, for the kept copy to remember across a reload. */
+export function savedFileHandle(): FileSystemFileHandle | null {
+  return savedFile;
+}
+
+/** Take back the file a kept copy remembered. */
+export function restoreSavedFile(file: FileSystemFileHandle | null): void {
+  savedFile = file;
+}
+
 /** Whether there is a file in the browser to save over and revert to. */
 export function hasSavedFile(): boolean {
   return savedFile !== null;

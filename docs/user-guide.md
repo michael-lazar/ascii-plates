@@ -783,9 +783,7 @@ second window, so no Open in Current Window, and no Open Recent.
 **Saving** depends on the browser. Chrome, Edge and other Chromium
 browsers save as the desktop app does: Open and Save As use the system's
 own dialogs, and Save writes the same file again, asking once for leave
-to change it. Revert to Saved reads it back. The file is remembered only
-while the tab is open: after a reload, the first Save asks where again.
-Firefox and Safari cannot write to a file you have, so there the File
+to change it. Revert to Saved reads it back. Firefox and Safari cannot write to a file you have, so there the File
 menu has _Download_ in place of Save and Save As: it downloads the
 `.plate` file, and each download is a new file, which the browser may
 name `harbor (1).plate`. The exports download in every browser.
@@ -795,9 +793,14 @@ is the name a download or Save As suggests. In Chrome, renaming a
 document opened from a file leaves the file as it is, and the next Save
 asks where to save.
 
-**No recovery copy.** The desktop app keeps a copy of unsaved changes and
-reopens it after a crash. The browser version keeps none: closing the
-tab, after the browser's warning, or a crash loses what was not saved.
+**Kept in this browser.** The browser keeps a copy of the open document
+as you work, and reopens it when you come back, after a reload, a crash
+or closing the tab. In Chrome it remembers the file too, so Save writes
+there without asking where again. New, Open and dropping a file replace
+the copy. Each tab keeps its own. The copy is not a file. Clearing the
+site's data or a private window removes it, and Safari deletes it after
+seven days without a visit. Download or save to keep your work. The
+asterisk after the name stays until you do.
 
 **Reference images** are kept inside the `.plate` file, which makes it
 larger, rather than in the desktop app's own folder. A plate saved by

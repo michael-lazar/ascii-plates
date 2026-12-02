@@ -6,6 +6,28 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The browser keeps the open document, and can rename it.** Firefox
+  and Safari had Download alone: no way to keep work between visits, and
+  no name but Untitled (https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS,
+  wording at https://claude.ai/artifact/6EQT1hxVYw1qh2TnwzKr4c). The page
+  now keeps a copy in IndexedDB on autosave's schedule, which moved to
+  `src/ui/autosave.ts` to serve the desktop's recovery copy and this one,
+  and reopens it on load with _Reopened harbor from this browser_. Unlike
+  the desktop's copy it stays after a save and after the tab closes,
+  since a page cannot tell Leave from a crash; a new document nothing has
+  been done to lets it go. Each tab keeps its own under an id in
+  sessionStorage, held with a Web Lock, and a tab without one takes the
+  newest copy no tab holds. A copy due as the page is left goes into
+  localStorage, written at once, since an IndexedDB write begun then is
+  cut off with the page; the next load moves it across. In Chromium the
+  file handle goes in the copy, so Save after a reload writes the same
+  file. File ▸ Rename… (web only, as the desktop's file is its name)
+  names the document and lets a Chromium file go. Asking for a name on
+  the first Download was dropped: it downloads under the name it has.
+  There is no message when the browser will not keep a copy. Only the
+  extension of a file Open reads is now taken off a name, so _harbor
+  v1.2_ downloads as `harbor v1.2.plate`.
+
 - **The default canvas view is _As Drawn_, not _Color_.** Grayscale and
   Plain Text each name what they leave of the art; _Color_ named the
   unfiltered view as if it were a filter too, answered only Grayscale

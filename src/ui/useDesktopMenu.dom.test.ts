@@ -14,10 +14,9 @@ import type { Grid } from "@/core/grid";
 import { createPlate } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { drawAnywhere, installDesktopBridge, store } from "@/test/utils";
+import { AUTOSAVE_IDLE_MS, AUTOSAVE_MAX_MS } from "@/ui/autosave";
 import type { MenuActions } from "@/ui/MenuBar";
 import {
-  AUTOSAVE_IDLE_MS,
-  AUTOSAVE_MAX_MS,
   chooseTheme,
   commandMap,
   isDesktop,
