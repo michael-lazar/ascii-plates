@@ -346,7 +346,13 @@ export function CanvasView(): React.ReactElement {
     // both draw from it, so a write lands as Plaintext would show it.
     const composited = store.shown();
     const paint = store.context();
-    const cellFor = (x: number, y: number) => store.brushCell(store.cellAt(x, y));
+    // A character carried out of a list stands in for the brush's own,
+    // which is what the drop will write.
+    const carried = state.charDrag?.cell ? state.charDrag.char : null;
+    const cellFor = (x: number, y: number) => {
+      const cell = store.brushCell(store.cellAt(x, y));
+      return carried === null ? cell : { ...cell, char: carried };
+    };
     // The scene as drawn, which is what a preview cell with a transparent
     // slot would end up showing through to.
     const under = (x: number, y: number) => getCell(composited, x, y);

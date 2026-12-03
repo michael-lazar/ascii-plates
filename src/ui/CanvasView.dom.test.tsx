@@ -1253,6 +1253,22 @@ describe("CanvasView", () => {
       expect(layerCharAt(4, 2)).toBe("");
     });
 
+    it("previews the character carried, not the brush's, under a brush with a wide nib", () => {
+      const { store, cell } = setupWithCell("@");
+      store.setTool("brush");
+      store.setBrushChar("#");
+      store.setNib({ shape: "square", size: 3 });
+
+      fireEvent.pointerDown(cell, { ...mouse, clientX: 1000, clientY: 1000 });
+      fireEvent.pointerMove(document, { ...mouse, ...at(4, 2) });
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      const drawn = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
+      expect(drawn.filter((t) => t === "@")).toHaveLength(1);
+      expect(drawn).not.toContain("#");
+      fireEvent.pointerUp(document, { ...mouse, ...at(4, 2) });
+    });
+
     it("drops nothing when let go off the canvas", () => {
       const { store, cell } = setupWithCell("@");
       fireEvent.pointerDown(cell, { ...mouse, clientX: 1000, clientY: 1000 });
