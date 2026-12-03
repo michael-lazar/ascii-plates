@@ -33,6 +33,7 @@ import {
   type Canvas2D,
   CHROME,
   cursorBlinks,
+  drawSelectionOver,
   type RenderScene,
   renderScene,
   visibleRange,
@@ -438,7 +439,11 @@ export function CanvasView(): React.ReactElement {
     // The block a move is holding, drawn whether or not a drag is on: it
     // is out of the layer until the move is committed, so this is the
     // only thing showing it.
-    if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
+    if (state.floating) {
+      drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
+      // The block's cells cover the ants' left and top edges; put them back.
+      drawSelectionOver(ctx as unknown as Canvas2D, scene);
+    }
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
     // The crop frame is drawn from the state rather than from a drag,
     // because it stands between gestures: that is the whole of what makes

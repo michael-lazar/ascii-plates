@@ -4264,3 +4264,9 @@ pending, so nothing here needs reading before picking something up.
   click until it travels four pixels. Mouse and pencil only: a finger
   scrolls the lists. `ui/charDrag.ts` holds it; the canvas answers which
   cell is under a point.
+
+- **A selection being moved keeps its ants on every side.** The block a
+  move carries is drawn over the scene, and its cells covered the ants'
+  left and top edges, which run just inside them; the right and bottom
+  run just outside and were left. The ants now go down again over the
+  block (`drawSelectionOver`).

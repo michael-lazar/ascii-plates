@@ -1384,6 +1384,18 @@ function selectionOutline(selection: Selection): number[][] {
   return loops;
 }
 
+/**
+ * Outline the scene's selection again, over whatever has been drawn on the
+ * scene since. A block being moved is drawn over the scene, and its cells
+ * cover the selection's left and top edges, which run just inside them.
+ */
+export function drawSelectionOver(ctx: Canvas2D, scene: RenderScene): void {
+  if (!scene.selection) return;
+  ctx.save();
+  drawSelection(ctx, scene, cellGeometry(scene.metrics, scene.viewport, scene.pixelRatio));
+  ctx.restore();
+}
+
 function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
   const selection = scene.selection!;
   const stride = selection.width + 1;

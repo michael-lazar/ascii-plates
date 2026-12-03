@@ -1206,6 +1206,31 @@ describe("CanvasView", () => {
     });
   });
 
+  it("draws the selection's ants over a block being moved", () => {
+    const { store } = setup();
+    store.setTool("brush");
+    store.setBrushChar("#");
+    fireEvent.pointerDown(canvas(), { ...at(4, 2), button: 0, pointerId: 1 });
+    fireEvent.pointerUp(canvas(), { ...at(4, 2), button: 0, pointerId: 1 });
+    store.setTool("select");
+    const selection = rectSelection({ x: 4, y: 2, width: 2, height: 1 }, 50, 16);
+    act(() => {
+      store.setSelection(selection);
+      store.liftSelection(selection);
+    });
+
+    // The block's cells cover the ants' left and top edges, which run just
+    // inside them, so the ants go down again after the block.
+    const calls = canvasContexts.at(-1)!.recordedCalls;
+    const texts = canvasContexts.at(-1)!.fillTexts;
+    expect(texts.at(-1)?.text).toBe("#");
+    const ants = calls.findLastIndex(
+      (call) => call.name === "setLineDash" && (call.args[0] as number[]).length > 0,
+    );
+    const block = calls.findLastIndex((call) => call.name === "fillText");
+    expect(ants).toBeGreaterThan(block);
+  });
+
   describe("a character dragged out of a list", () => {
     /** A cell of a list, as the Characters panel and Character Lookup draw them. */
     function setupWithCell(char: string) {
