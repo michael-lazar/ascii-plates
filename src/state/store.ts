@@ -256,6 +256,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
+    lookupBehind: false,
     themesOpen: false,
     fontsOpen: false,
     hotkeysOpen: false,
@@ -1013,15 +1014,11 @@ export class EditorStore {
 
   /**
    * Ask the character picker to show a character where it lives. The
-   * sidebar is expanded if the picker is docked in it, and the panel
-   * opens itself, so the character is not shown somewhere out of sight.
+   * panel opens itself if it is folded. A collapsed sidebar is left
+   * collapsed: the picker shows the character when it is next opened.
    */
   revealInPicker(char: string): void {
-    const tucked = !this.state.prefs.panels.characters.floating && this.state.sidebarCollapsed;
-    this.set({
-      pickerRequest: { char, id: this.state.pickerRequest.id + 1 },
-      ...(tucked ? { sidebarCollapsed: false } : {}),
-    });
+    this.set({ pickerRequest: { char, id: this.state.pickerRequest.id + 1 } });
   }
 
   setBrushAttrs(attrs: CellAttrs): void {
@@ -2313,7 +2310,13 @@ export class EditorStore {
   }
 
   toggleLookup(): void {
+    if (!this.state.prefs.showLookup) this.raiseLookup();
     this.updatePrefs({ showLookup: !this.state.prefs.showLookup });
+  }
+
+  /** Bring the Character Lookup window in front of the floating panels. */
+  raiseLookup(): void {
+    if (this.state.lookupBehind) this.set({ lookupBehind: false });
   }
 
   /** Move the Character Lookup window, which is kept for next time. */
@@ -2763,6 +2766,7 @@ export class EditorStore {
   raisePanel(id: PanelId): void {
     const { panels } = this.state.prefs;
     if (!panels[id].floating) return;
+    if (this.state.prefs.showLookup && !this.state.lookupBehind) this.set({ lookupBehind: true });
     const restacked = restack(panels, id);
     if (restacked[id].z === panels[id].z) return;
     this.updatePrefs({ panels: restacked });

@@ -948,6 +948,15 @@ describe("CharacterPanel", () => {
       expect(screen.getByLabelText("Category")).toHaveValue("box");
     });
 
+    it("leaves a collapsed sidebar collapsed", () => {
+      const { store } = renderUI(<CharacterPanel />);
+      act(() => {
+        store.setSidebarCollapsed(true);
+        store.revealInPicker("─");
+      });
+      expect(store.getState().sidebarCollapsed).toBe(true);
+    });
+
     it("gives the brush the skin tone the picker shows it in", async () => {
       const { store } = renderUI(<CharacterPanel />);
       await whenLoaded();

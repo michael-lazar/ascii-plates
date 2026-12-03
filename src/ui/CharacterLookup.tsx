@@ -72,8 +72,13 @@ const CELL_SHARE = (FIELD_HEIGHT * (CELL_COLUMNS / CELL_ROWS)) / FIELD_WIDTH;
 /** As many results as fill the grid a few times over. */
 const RESULT_LIMIT = 96;
 
-/** Over the floating panels, under the modal at 50. */
-const WINDOW_Z = 40 + PANEL_IDS.length;
+/**
+ * Over the floating panels, under the modal at 50, or under the panels
+ * once one of them has been pressed. Under the dock target at 39 too,
+ * which is only there while a panel is carried over the sidebar.
+ */
+const FRONT_Z = 40 + PANEL_IDS.length;
+const BEHIND_Z = 38;
 
 /** The title bar's height, which is what must stay on screen. */
 const TITLE_HEIGHT = 19;
@@ -152,7 +157,7 @@ export function CharacterLookup(): React.ReactElement | null {
 
 function LookupWindow(): React.ReactElement {
   const store = useStore();
-  const { prefs } = useEditor();
+  const { prefs, lookupBehind } = useEditor();
   const version = useSyncExternalStore(lookupIndex.subscribe, () => lookupIndex.version);
 
   const [mode, setMode] = useState<Mode>("shape");
@@ -321,7 +326,10 @@ function LookupWindow(): React.ReactElement {
       ref={boxRef}
       className="panel panel-floating lookup"
       aria-label="Character Lookup"
-      style={{ left: position.x, top: position.y, zIndex: WINDOW_Z }}
+      style={{ left: position.x, top: position.y, zIndex: lookupBehind ? BEHIND_Z : FRONT_Z }}
+      onPointerDownCapture={() => {
+        store.raiseLookup();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && mode === "shape" && strokes.length > 0) {
           event.preventDefault();

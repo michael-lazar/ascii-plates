@@ -4235,3 +4235,14 @@ pending, so nothing here needs reading before picking something up.
   selected, Copy and Cut take that cell (both cells of a wide glyph), and
   Cut erases it as one undo step. The status bar says _Copied selection_
   or _Copied cell under cursor_, and _Cut_ likewise.
+
+- **A pick in Character Lookup leaves a collapsed sidebar collapsed.** It
+  used to expand the sidebar so the Characters panel could show the
+  character in its category. The panel still makes the reveal, and shows
+  it when the sidebar is next opened.
+
+- **Character Lookup and the floating panels come to the front when
+  pressed.** The window sat over every panel, always. Pressing a floating
+  panel now puts the window behind the panels, and pressing the window,
+  or opening it, brings it back in front. Which one is in front is not
+  kept between sessions.

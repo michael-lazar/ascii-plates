@@ -771,6 +771,12 @@ export interface EditorState {
    */
   pickerRequest: PickerRequest;
   /**
+   * Whether the Character Lookup window is behind the floating panels.
+   * A press on either brings it in front of the other; opening the
+   * window brings it in front. Not kept between sessions.
+   */
+  lookupBehind: boolean;
+  /**
    * Whether the Theme Editor is open. Held here rather than by the Colors
    * panel, so the menu bar can open it too and folding the panel does not
    * close it.

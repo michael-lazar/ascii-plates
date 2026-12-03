@@ -4,11 +4,12 @@
  * sidebar, and the sidebar is also the thing dropped on.
  */
 
-import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { loadPreferences } from "@/state/persistence";
 import type { PanelId } from "@/state/types";
 import { renderUI, store } from "@/test/utils";
+import { CharacterLookup } from "@/ui/CharacterLookup";
 import { Sidebar } from "@/ui/panels/Sidebar";
 
 /** The box one panel draws, wherever it currently is. */
@@ -291,6 +292,31 @@ describe("Panel", () => {
     expect(Number(panel("colors").style.zIndex)).toBeGreaterThan(
       Number(panel("document").style.zIndex),
     );
+  });
+
+  it("trades places with the Character Lookup window on a press", async () => {
+    // The window's drawing is not what is tested, and jsdom cannot do it.
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const { user } = renderUI(
+      <>
+        <Sidebar />
+        <CharacterLookup />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
+    act(() => {
+      store.toggleLookup();
+    });
+    const lookup = () => screen.getByRole("region", { name: "Character Lookup" });
+    const z = (element: HTMLElement) => Number(element.style.zIndex);
+    expect(z(lookup())).toBeGreaterThan(z(panel("colors")));
+
+    fireEvent.pointerDown(grip("colors"), { button: 0, clientX: 5, clientY: 5 });
+    fireEvent.pointerUp(document, {});
+    expect(z(lookup())).toBeLessThan(z(panel("colors")));
+
+    fireEvent.pointerDown(lookup());
+    expect(z(lookup())).toBeGreaterThan(z(panel("colors")));
   });
 
   it("keeps a panel on screen", () => {
