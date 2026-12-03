@@ -49,6 +49,7 @@ import {
   type Stroke,
 } from "@/render/glyphTemplates";
 import { PANEL_IDS } from "@/state/types";
+import { beginCharDrag } from "@/ui/charDrag";
 import { installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON } from "@/ui/icons";
@@ -476,6 +477,9 @@ function LookupWindow(): React.ReactElement {
               title={describe(glyph)}
               onPointerEnter={() => {
                 setHovered(glyph);
+              }}
+              onPointerDown={(event) => {
+                beginCharDrag(event, glyph.char, store);
               }}
               onFocus={() => {
                 setHovered(glyph);

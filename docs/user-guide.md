@@ -294,7 +294,9 @@ out to the left of the sidebar so the grid stays in view, with a line
 saying what a click does. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
-with it, double-click to place it at the cursor. From the
+with it, double-click to place it at the cursor, or drag it onto the
+canvas: the cell under the pointer shows it, outlined, in the brush's
+colours, and letting go puts it there without changing the brush. From the
 keyboard the grid is one stop for Tab, which lands on the brush's
 character: the arrow keys, Page Up, Page Down, Home and End move through
 it, and Enter loads the brush. **Recent** holds the
@@ -314,8 +316,8 @@ colors of their own, such as emoji, by the color picked. _Wide
 characters_, under the pad, finds characters two cells wide instead of
 one; every character with colors of its own is two cells wide, so Color
 finds wide ones only and leaves the checkbox out. The closest matches come
-first. Click one to load the brush, double-click to place it, as in the
-picker; hover one for its name. A click also turns the picker to the
+first. Click one to load the brush, double-click to place it or drag it
+onto the canvas, as in the picker; hover one for its name. A click also turns the picker to the
 character's category and scrolls to it there, so its neighbours are in
 reach. The first time it opens, it draws every
 character to learn their shapes, which takes a few seconds; the line at the

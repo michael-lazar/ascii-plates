@@ -27,6 +27,7 @@ import { type Coverage, covers } from "@/render/coverage";
 import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily } from "@/render/metrics";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
+import { beginCharDrag } from "@/ui/charDrag";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { fontCoverage, installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -863,6 +864,9 @@ export function CharacterPanel(): React.ReactElement {
                           title={describe(entry)}
                           onClick={() => {
                             store.chooseBrushChar(entry.char);
+                          }}
+                          onPointerDown={(event) => {
+                            beginCharDrag(event, entry.char, store);
                           }}
                           onDoubleClick={() => {
                             // Double-click places it without binding it to a key first.

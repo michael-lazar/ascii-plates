@@ -162,6 +162,7 @@ import {
   type AttrDef,
   CANVAS_VIEWS,
   type CanvasView,
+  type CharDrag,
   type DockTarget,
   type EditorState,
   type HeldKeys,
@@ -257,6 +258,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
     lookupBehind: false,
+    charDrag: null,
     themesOpen: false,
     fontsOpen: false,
     hotkeysOpen: false,
@@ -1251,6 +1253,36 @@ export class EditorStore {
     // The brush keeps its character: typing is writing, not picking one.
     // Oldest first, so the newest ends up at the front of the recents.
     for (const g of written) this.notePlaced(g);
+  }
+
+  /** Show a character being dragged out of a list over the plate, or stop. */
+  setCharDrag(charDrag: CharDrag | null): void {
+    const current = this.state.charDrag;
+    if (charDrag === current) return;
+    if (
+      charDrag &&
+      current &&
+      charDrag.char === current.char &&
+      charDrag.cell?.x === current.cell?.x &&
+      charDrag.cell?.y === current.cell?.y
+    ) {
+      return;
+    }
+    this.set({ charDrag });
+  }
+
+  /**
+   * Write a character dropped on the plate, as the brush would write it
+   * with that character: in the brush's colours and attributes, each as
+   * far as Apply says. The brush keeps its own character.
+   */
+  dropChar(char: string, x: number, y: number): void {
+    if (!this.canWriteLayer()) return;
+    const tx = this.transaction();
+    const cell = { ...this.brushCell(this.cellAt(x, y)), char };
+    if (!paintCell(tx, this.context(), x, y, cell)) return;
+    this.commit(tx, "Place character");
+    this.notePlaced(char);
   }
 
   /** Type one grapheme at the cursor, then step past it. */

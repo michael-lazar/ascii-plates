@@ -466,6 +466,11 @@ export function attrDef(id: AttrId): AttrDef {
   return ATTRS.find((def) => def.id === id)!;
 }
 
+export interface CharDrag {
+  char: string;
+  cell: Point | null;
+}
+
 export interface Point {
   x: number;
   y: number;
@@ -776,6 +781,11 @@ export interface EditorState {
    * window brings it in front. Not kept between sessions.
    */
   lookupBehind: boolean;
+  /**
+   * A character being dragged out of a list, and the plate cell under the
+   * pointer, which the canvas shows it in; null for a cell off the canvas.
+   */
+  charDrag: CharDrag | null;
   /**
    * Whether the Theme Editor is open. Held here rather than by the Colors
    * panel, so the menu bar can open it too and folding the panel does not

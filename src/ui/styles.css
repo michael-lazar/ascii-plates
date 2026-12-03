@@ -4546,3 +4546,14 @@ button:disabled .hotkey-key {
 .row-icon svg {
   display: block;
 }
+
+/*
+ * A character carried out of a list: nothing is selected on the way, and
+ * the pointer says it carries something to put down wherever nothing has
+ * a cursor of its own. Over the canvas the outlined cell says it.
+ */
+:root.char-dragging {
+  cursor: copy;
+  user-select: none;
+  -webkit-user-select: none;
+}

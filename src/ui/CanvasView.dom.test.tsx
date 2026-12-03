@@ -1,11 +1,12 @@
 import { act, fireEvent, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CROP_HANDLE_SIZE } from "@/core/crop";
 import { rectSelection } from "@/core/selection";
 import { shapeRect } from "@/core/shapes";
 import { canvasContexts } from "@/test/setup";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
 import { CanvasView } from "@/ui/CanvasView";
+import { beginCharDrag } from "@/ui/charDrag";
 
 /**
  * Cell geometry under the stub context: the reference glyph measures
@@ -1202,6 +1203,75 @@ describe("CanvasView", () => {
       fireEvent.pointerUp(canvas(), finger(1, 9, 2));
       for (const x of [4, 9]) expect(layerCharAt(x, 2)).toBe("");
       expect(store.getState().viewport.offsetX).not.toBe(offsetX);
+    });
+  });
+
+  describe("a character dragged out of a list", () => {
+    /** A cell of a list, as the Characters panel and Character Lookup draw them. */
+    function setupWithCell(char: string) {
+      const result = renderUI(
+        <>
+          <CanvasView />
+          <button type="button" onPointerDown={(event) => beginCharDrag(event, char, rawStore)}>
+            {char}
+          </button>
+        </>,
+      );
+      act(() => {
+        rawStore.setViewport({ zoom: 1, offsetX: 0, offsetY: 0 });
+        drawAnywhere();
+      });
+      // jsdom lays nothing out: the canvas is under every point.
+      document.elementFromPoint = () => canvas();
+      return { ...result, cell: screen.getByRole("button", { name: char }) };
+    }
+
+    const mouse = { button: 0, pointerId: 7, pointerType: "mouse" };
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    });
+
+    it("shows it on the cell under the pointer, and drops it there in the brush's colours", () => {
+      const { store, cell } = setupWithCell("@");
+      store.setBrushChar("#");
+      store.setBrushColor("fg", 3);
+
+      fireEvent.pointerDown(cell, { ...mouse, clientX: 1000, clientY: 1000 });
+      fireEvent.pointerMove(document, { ...mouse, ...at(4, 2) });
+      expect(store.getState().charDrag).toEqual({ char: "@", cell: { x: 4, y: 2 } });
+      expect(layerCharAt(4, 2)).toBe("");
+
+      fireEvent.pointerUp(document, { ...mouse, ...at(4, 2) });
+      expect(layerCharAt(4, 2)).toBe("@");
+      expect(store.cellAt(4, 2).fg).toBe(3);
+      expect(store.getState().charDrag).toBeNull();
+      expect(store.getState().brush.char).toBe("#");
+      expect(store.getState().prefs.recentChars[0]).toBe("@");
+
+      store.undo();
+      expect(layerCharAt(4, 2)).toBe("");
+    });
+
+    it("drops nothing when let go off the canvas", () => {
+      const { store, cell } = setupWithCell("@");
+      fireEvent.pointerDown(cell, { ...mouse, clientX: 1000, clientY: 1000 });
+      fireEvent.pointerMove(document, { ...mouse, ...at(4, 2) });
+      document.elementFromPoint = () => cell;
+      fireEvent.pointerMove(document, { ...mouse, clientX: 1000, clientY: 1000 });
+      expect(store.getState().charDrag).toEqual({ char: "@", cell: null });
+      fireEvent.pointerUp(document, { ...mouse, clientX: 1000, clientY: 1000 });
+      expect(layerCharAt(4, 2)).toBe("");
+      expect(store.getState().charDrag).toBeNull();
+    });
+
+    it("is a click until the pointer travels", () => {
+      const { store, cell } = setupWithCell("@");
+      fireEvent.pointerDown(cell, { ...mouse, clientX: 1000, clientY: 1000 });
+      fireEvent.pointerMove(document, { ...mouse, clientX: 1002, clientY: 1001 });
+      expect(store.getState().charDrag).toBeNull();
+      fireEvent.pointerUp(document, { ...mouse, clientX: 1002, clientY: 1001 });
+      expect(store.getState().charDrag).toBeNull();
     });
   });
 

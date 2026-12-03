@@ -57,6 +57,7 @@ import {
   splineDoubleClick,
 } from "@/state/interactions";
 import { type ToolId, toolNib, usesNib } from "@/state/types";
+import { setCanvasHitTest } from "@/ui/charDrag";
 import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
@@ -195,6 +196,21 @@ export function CanvasView(): React.ReactElement {
     },
     [plate.font, viewport],
   );
+
+  // Where a character dragged out of a list would land: the plate cell
+  // under the point, when it is the canvas there and not a window over it.
+  useEffect(() => {
+    setCanvasHitTest((clientX, clientY) => {
+      const canvas = canvasRef.current;
+      if (!canvas || document.elementFromPoint(clientX, clientY) !== canvas) return null;
+      const { cell } = describe({ clientX, clientY, button: 0 } as MouseEvent);
+      const { width, height } = store.getState().plate;
+      return cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height ? cell : null;
+    });
+    return () => {
+      setCanvasHitTest(null);
+    };
+  }, [describe, store]);
 
   /**
    * Match the backing store to the element and the device pixel ratio.
@@ -336,7 +352,7 @@ export function CanvasView(): React.ReactElement {
     const under = (x: number, y: number) => getCell(composited, x, y);
     const plain = prefs.canvasView === "plaintext";
     const plan = fillPlan();
-    const tool = plan ? null : toolCursor();
+    const tool = plan ? null : (charDragCursor() ?? toolCursor());
 
     const scene: RenderScene = {
       grid: composited,
@@ -540,6 +556,28 @@ export function CanvasView(): React.ReactElement {
       nibSpan === 2 && phase.anchor !== null && Math.abs(hover.x - phase.anchor) % 2 !== 0;
     const x = offLattice ? hover.x - 1 : hover.x;
     return { x, y: hover.y, span: Math.max(1, span), cell, nib, nibSpan, phase };
+  };
+
+  /**
+   * A character dragged out of a list, shown where it would drop as a
+   * one-cell brush of it would show: written in the brush's colours, and
+   * outlined. Over a cell that would refuse it, nothing.
+   */
+  const charDragCursor = (): ToolCursor | null => {
+    const at = state.charDrag?.cell;
+    if (!state.charDrag || !at) return null;
+    const cell = { ...store.brushCell(store.cellAt(at.x, at.y)), char: state.charDrag.char };
+    if (!canPlace(store.context(), at.x, at.y, cell)) return null;
+    const span = cellWidth(cell.char);
+    return {
+      x: at.x,
+      y: at.y,
+      span: Math.max(1, span),
+      cell,
+      nib: SINGLE_CELL,
+      nibSpan: span === 2 ? 2 : 1,
+      phase: EMPTY_PHASE,
+    };
   };
 
   /** Whether a press now would pick up the cell rather than paint: Alt with a painting tool. */

@@ -4252,3 +4252,14 @@ pending, so nothing here needs reading before picking something up.
   characters, and iPadOS turned a pencil over a focused field into
   Scribble, so a stroke was read as writing. A pencil press now leaves
   the field read-only, which keys still reach, with every tool but Text.
+
+- **Characters drag onto the canvas again**, from the Characters panel
+  and from Character Lookup. It was dropped once as a third way of doing
+  what a click and a double-click do; it is back as the way to put a
+  character in a particular cell without moving the cursor or changing
+  the brush. While carried, the cell under the pointer shows the
+  character as a one-cell brush of it would, outlined, and letting go
+  writes it in the brush's colours as one step to undo. A press is a
+  click until it travels four pixels. Mouse and pencil only: a finger
+  scrolls the lists. `ui/charDrag.ts` holds it; the canvas answers which
+  cell is under a point.
