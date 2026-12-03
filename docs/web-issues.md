@@ -110,6 +110,8 @@ iPad in Safari and on an Android tablet in Chrome:
   three-finger tap redoes; a still press and hold with the Brush picks.
 - With an Apple Pencil, the pencil draws and a finger pans; a palm
   resting on the screen draws nothing.
+- With Scribble on, the pencil draws on the canvas and is not taken as
+  handwriting, with every tool but Text.
 - With the Text tool, the keyboard comes up over the foot of the window
   and nothing in the window moves or resizes.
 - Closing the keyboard opens no list: not Theme, not Hotkey Set.

@@ -4246,3 +4246,9 @@ pending, so nothing here needs reading before picking something up.
   panel now puts the window behind the panels, and pressing the window,
   or opening it, brings it back in front. Which one is in front is not
   kept between sessions.
+
+- **An Apple Pencil draws rather than handwriting.** Every press on the
+  canvas focuses the hidden field that takes typed and inserted
+  characters, and iPadOS turned a pencil over a focused field into
+  Scribble, so a stroke was read as writing. A pencil press now leaves
+  the field read-only, which keys still reach, with every tool but Text.

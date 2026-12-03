@@ -814,12 +814,25 @@ export function CanvasView(): React.ReactElement {
   );
   useEffect(() => () => gestures.reset(), [gestures]);
 
+  // A pencil left the entry field read-only; the Text tool types into it.
+  useEffect(() => {
+    if (state.tool === "type" && entryRef.current) entryRef.current.readOnly = false;
+  }, [state.tool]);
+
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (event.button === 2 && event.ctrlKey) return; // leave the context menu alone
     event.currentTarget.setPointerCapture(event.pointerId);
     // The entry field, not the container: it is what the system character
     // palette inserts into, and it has to hold the focus to receive that.
-    entryRef.current?.focus();
+    // Read-only under an Apple Pencil but for the Text tool: iPadOS turns a
+    // pencil over a focused field into Scribble, handwriting into the
+    // field, and the stroke meant for the plate is taken as writing. Keys
+    // still arrive at a read-only field; only insertions do not.
+    const entry = entryRef.current;
+    if (entry) {
+      entry.readOnly = event.pointerType === "pen" && store.getState().tool !== "type";
+      entry.focus();
+    }
     byTouchRef.current = event.pointerType === "touch";
     if (event.pointerType === "touch") {
       gestures.down(event);

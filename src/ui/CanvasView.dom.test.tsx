@@ -1166,6 +1166,25 @@ describe("CanvasView", () => {
       expect(store.getState().heldKeys.shift).toBeNull();
     });
 
+    it("gives a pen nothing to handwrite into but with the Text tool", () => {
+      const { store } = setup();
+      const entry = screen.getByRole("textbox", { name: "Canvas" }) as HTMLInputElement;
+      const pen = { ...at(1, 1), button: 0, pointerId: 5, pointerType: "pen" };
+      store.setTool("brush");
+      fireEvent.pointerDown(canvas(), pen);
+      fireEvent.pointerUp(canvas(), pen);
+      expect(entry.readOnly).toBe(true);
+      expect(entry).toHaveFocus();
+
+      act(() => {
+        store.setTool("type");
+      });
+      expect(entry.readOnly).toBe(false);
+      fireEvent.pointerDown(canvas(), pen);
+      fireEvent.pointerUp(canvas(), pen);
+      expect(entry.readOnly).toBe(false);
+    });
+
     it("leaves drawing to a pen once one has touched the canvas", () => {
       const { store } = setup();
       store.setTool("brush");
