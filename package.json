@@ -44,6 +44,7 @@
     "generate:ambiguous": "node scripts/generate-ambiguous.ts",
     "generate:wide": "node scripts/generate-wide.ts",
     "generate:test-plate": "node scripts/generate-test-plate.ts",
+    "generate:drawn-plate": "node scripts/generate-drawn-plate.ts",
     "generate:icon": "node scripts/generate-icon.mjs",
     "bench:lookup": "node scripts/lookup-bench/run.ts",
     "bench:lookup-frames": "node scripts/lookup-bench/frames.ts",
