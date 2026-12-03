@@ -1,8 +1,9 @@
 /**
- * A block element or a shade drawn as the canvas draws it when the
- * document has the app fill the cell (`FontSpec.blocks === "app"`): the
- * rectangles the character names, or the shade's dots, filling the box
- * it is given instead of the font's approximation of them. For the
+ * A character the app draws itself (see `drawn.ts`), drawn as the canvas
+ * draws it when the document has the app fill the cell
+ * (`FontSpec.blocks === "app"`): the rectangles the character names, the
+ * shade's dots, or the rule, wedge or braille it is, filling the box it
+ * is given instead of the font's approximation of it. For the
  * hotkey bar, the Hotkey Editor and the status bar, so a key shows what
  * it will draw.
  *
@@ -10,18 +11,22 @@
  * is behind it. A shade's dots are sized as the canvas sizes them, square
  * and a whole number of device pixels, about eight across the box, with
  * as many rows as fit; stretched to a fixed eight by sixteen, they came
- * out squat and blurred in a box that is not one by two.
+ * out squat and blurred in a box that is not one by two. The rules,
+ * wedges and braille are measured on a cell eight dots by sixteen and
+ * stretched to the box.
  */
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { blockRects, dotSize, isBlockOrShade, shadeTile } from "@/render/blocks";
+import { blockRects, dotSize, shadeTile } from "@/render/blocks";
+import { evenCell } from "@/render/cellShapes";
+import { cellShapes, isDrawnByApp } from "@/render/drawn";
 
 const ACROSS = 8;
 const DOWN = 16;
 
 /** Whether `CellGlyph` would draw this character, given that the document fills the cell. */
 export function drawsCell(char: string, blocks: "app" | "font"): boolean {
-  return blocks === "app" && isBlockOrShade(char);
+  return blocks === "app" && isDrawnByApp(char);
 }
 
 interface CellGlyphProps {
@@ -35,7 +40,8 @@ export function CellGlyph({ char, className, style }: CellGlyphProps): React.Rea
   const rects = blockRects(char);
   const tile = shadeTile(char);
   const dot = useDotSize(tile !== null);
-  if (!rects && !tile) return null;
+  const shapes = rects || tile ? null : cellShapes(char, evenCell(ACROSS, DOWN));
+  if (!rects && !tile && !shapes) return null;
 
   if (tile) {
     // In CSS pixels, with no viewBox, so the dots keep their own size.
@@ -91,6 +97,30 @@ export function CellGlyph({ char, className, style }: CellGlyphProps): React.Rea
             />
           ))
         : null}
+      {shapes?.map((shape, i) =>
+        "rect" in shape ? (
+          <rect
+            // biome-ignore lint/suspicious/noArrayIndexKey: the shapes are in a fixed order
+            key={i}
+            x={shape.rect[0]}
+            y={shape.rect[1]}
+            width={shape.rect[2]}
+            height={shape.rect[3]}
+            fill="currentColor"
+          />
+        ) : (
+          <path
+            // biome-ignore lint/suspicious/noArrayIndexKey: the shapes are in a fixed order
+            key={i}
+            d={shape.rings
+              .map((ring) => `M${ring.map(([x, y]) => `${x},${y}`).join("L")}Z`)
+              .join("")}
+            fillRule="evenodd"
+            shapeRendering="geometricPrecision"
+            fill="currentColor"
+          />
+        ),
+      )}
     </svg>
   );
 }

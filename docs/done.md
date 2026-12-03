@@ -6,6 +6,32 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The app draws the characters terminals draw.** `_` and `‾` do not
+  join from one cell into the next, which raised the question of drawing
+  them as the blocks are. A survey of twelve terminals' source (Ghostty,
+  iTerm2, kitty, WezTerm, Alacritty, Windows Terminal, foot, Konsole,
+  VTE, xterm, Contour, Rio; see
+  https://claude.ai/artifact/SsTc2qJDSiudX9mMCBnSzp) found that none
+  draws those or any other punctuation line, and that what they do draw
+  is a common set: box drawing, the block elements, the sextants, wedges
+  and eighths of Symbols for Legacy Computing, the octants, braille, and
+  in some the corner triangles. Under _Block drawing_'s _Built in_ the app
+  now draws all of those. The sextants, octants and eighths are more
+  rectangles in `blocks.ts`. The rules (`boxes.ts`) are on the shades'
+  grid of dots: light one dot, heavy two, double two lines of one with a
+  dot between, in three slots round the middle so a light rule runs
+  through the gap of a double; each character is four arms, and where an
+  arm stops short of the middle depends on what it meets there. The
+  wedges and triangles (`wedges.ts`) are polygons whose corners are
+  rounded as the sextants' edges are, and braille (`braille.ts`) is
+  square dots. A part of a cell that touches neither edge, the middle
+  row of a sextant, now has each edge counted from the nearer cell edge,
+  so it meets the rows beside it. The magnifier's _Built-in block_ became
+  _Built-in glyph_. `_` and `‾` stay with the font; the user guide points
+  to `▁ ▔ 🭻 🭶` instead. `npm run generate:drawn-plate` writes
+  `test-plates/drawn.plate` to look them all over, with the ones other
+  terminals draw that the app does not.
+
 - **Closing the on-screen keyboard opens no list.** On an iPad, putting
   the keyboard away brought up the Theme list's picker (the Hotkey Set
   list's while the app still resized for the keyboard). Both are the next

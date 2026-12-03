@@ -29,8 +29,8 @@ import { FONT_STRIP, previewGrid, sampleGrid } from "@/core/fontSample";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, type Grid } from "@/core/grid";
 import { type Mark, marked, spoken } from "@/core/marks";
 import { type Plate, plateTheme } from "@/core/plate";
-import { isBlockOrShade } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
+import { isDrawnByApp } from "@/render/drawn";
 import {
   centerViewport,
   DEFAULT_FONT,
@@ -563,7 +563,7 @@ function Picture({
     // A block or a shade the app draws itself is there in any font, so it is never missing.
     const drawn = font.blocks === "app";
     const lacks = missing
-      ? (char: string) => !(drawn && isBlockOrShade(char)) && !covers(missing, char)
+      ? (char: string) => !(drawn && isDrawnByApp(char)) && !covers(missing, char)
       : null;
     return previewGrid(base, attrs, lacks, MISSING);
   }, [which, sample, store, plate, attrs, missing, font.blocks]);

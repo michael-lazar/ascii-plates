@@ -52,10 +52,10 @@ import {
   CHROME,
   cellGeometry,
   dotsInside,
-  fillBlockGlyph,
   fillCheckerCell,
   fillDecorations,
   fillDots,
+  fillDrawnGlyph,
   fillGlyph,
   glyphOrigin,
   isReversed,
@@ -238,7 +238,7 @@ function drawCell(
   // paper's colour, which is what the glyph is cut out in.
   const bg = cell.bg === COLOR_INHERIT ? context.under(x, y).bg : cell.bg;
   ctx.fillStyle = reversed ? colorIn(context, bg, "bg") : colorIn(context, fg, "fg");
-  if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
+  if (fillDrawnGlyph(ctx, cell.char, x, y, geom)) return;
   const style = attrsOf(cell);
   const font = ctx.font;
   ctx.font = styledFont(scaledFont(metrics.fontString, viewport.zoom), style);

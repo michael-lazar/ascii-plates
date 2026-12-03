@@ -105,6 +105,10 @@ describe("CanvasView", () => {
   });
 
   it("draws the border glyphs the plate carries", () => {
+    // Left to the font, the rules are set as text.
+    act(() => {
+      rawStore.setFont({ blocks: "font" });
+    });
     setup();
 
     const drawn = canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));

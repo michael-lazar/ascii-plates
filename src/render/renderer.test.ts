@@ -1005,6 +1005,31 @@ describe("renderScene seams", () => {
     expect(fills[0]!.args[2]).toBeCloseTo(2 * ODD.cellWidth, 0);
   });
 
+  it("draws a box-drawing rule, a wedge and braille rather than setting them as text", () => {
+    const grid = createGrid(3, 1);
+    setCell(grid, 0, 0, { char: "┼", fg: 0, bg: -1 });
+    setCell(grid, 1, 0, { char: "🭇", fg: 0, bg: -1 });
+    setCell(grid, 2, 0, { char: "⣿", fg: 0, bg: -1 });
+    const recorder = render(grid, { metrics: ODD_DRAWN });
+
+    expect(recorder.glyphs()).toHaveLength(0);
+    expect(recorder.ops("fill")).toHaveLength(1);
+    // Two arms of the cross and eight dots.
+    expect(glyphFills(recorder).length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("joins a run of rules into one line, with no gap at the cell edges", () => {
+    const grid = createGrid(3, 1);
+    for (let x = 0; x < 3; x++) setCell(grid, x, 0, { char: "─", fg: 0, bg: -1 });
+    const fills = glyphFills(render(grid, { metrics: ODD_DRAWN }));
+    const spans = fills
+      .map(({ args: [x, , w] }) => [x!, x! + w!] as const)
+      .sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < spans.length; i++)
+      expect(spans[i]![0]).toBeLessThanOrEqual(spans[i - 1]![1]);
+    expect(new Set(fills.map((f) => f.args[1])).size).toBe(1);
+  });
+
   it("still sets an ordinary character as text", () => {
     const recorder = render(blocks(2, 1, "A"), { metrics: ODD_DRAWN });
 

@@ -98,17 +98,23 @@ describe("CharacterPanel", () => {
     ).toHaveAttribute("label", "Drawing");
   });
 
-  it("sets the catalogue in the brush's style, except the block elements", async () => {
+  it("sets the catalogue in the brush's style, except what the app draws itself", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
     await whenLoaded();
     store.setBrushAttrs(ATTR_ITALIC | ATTR_STRIKE);
 
-    await user.selectOptions(screen.getByLabelText("Category"), "box");
-    const rule = await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/);
-    const host = rule.closest(".char-grid") as HTMLElement;
+    await user.selectOptions(screen.getByLabelText("Category"), "shapes");
+    const circle = await screen.findByTitle(/^White Circle U\+25CB$/);
+    const host = circle.closest(".char-grid") as HTMLElement;
     expect(host.style.getPropertyValue("--glyph-slant")).toBe("italic");
     expect(host.style.getPropertyValue("--glyph-line")).toBe("line-through");
-    expect(rule).not.toHaveClass("char-block");
+    expect(circle).not.toHaveClass("char-block");
+    expect(screen.getByTitle(/^Black Lower Right Triangle U\+25E2$/)).toHaveClass("char-block");
+
+    await user.selectOptions(screen.getByLabelText("Category"), "box");
+    expect(await screen.findByTitle(/^Box Drawings Light Horizontal U\+2500$/)).toHaveClass(
+      "char-block",
+    );
 
     await user.selectOptions(screen.getByLabelText("Category"), "blocks");
     const block = await screen.findByTitle(/^Full Block U\+2588$/);

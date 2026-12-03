@@ -32,6 +32,8 @@ describe("HotkeyBar", () => {
 
   it("shows the active set's bindings, and a dash on an unbound key", () => {
     const { store } = renderUI(<HotkeyBar />);
+    // Set as text, so the binding reads as itself.
+    store.setFont({ blocks: "font" });
     const first = HOTKEY_SETS[0]!;
 
     expect(hotkey("F1")).toHaveTextContent(first.bindings[0]!);

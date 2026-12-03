@@ -31,13 +31,13 @@ import { useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { characterNames, characterPlace, codePointLabel } from "@/core/characters";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, cellWidth } from "@/core/grid";
-import { isBlockOrShade } from "@/render/blocks";
+import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily, type FontSpec, measureCell } from "@/render/metrics";
 import {
   type Canvas2D,
   cellGeometry,
-  fillBlockGlyph,
   fillDecorations,
+  fillDrawnGlyph,
   glyphOrigin,
   scaledFont,
   snapX,
@@ -62,7 +62,7 @@ export const MAGNIFIER_WIDTH = 184;
 export const MAGNIFIER_HELP = "Click the character to jump to its category";
 
 /** What the card says drew a block or shade the app draws itself. */
-export const BUILT_IN_BLOCK = "Built-in block";
+export const BUILT_IN_BLOCK = "Built-in glyph";
 
 /**
  * Draw one cell into the canvas, sizing the canvas to the cell and to any
@@ -96,7 +96,7 @@ function drawCell(
     right: metrics.cellWidth * span * fit,
     bottom: metrics.cellHeight * fit,
   };
-  if (!(metrics.drawBlocks && isBlockOrShade(char))) {
+  if (!(metrics.drawBlocks && isDrawnByApp(char))) {
     context.font = styledFont(scaledFont(metrics.fontString, fit), face);
     context.textAlign = "center";
     context.textBaseline = "alphabetic";
@@ -147,7 +147,7 @@ function drawCell(
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = getComputedStyle(canvas).color;
   // A block is a filled shape, not a letter: no other style changes it.
-  if (fillBlockGlyph(ctx, char, 0, 0, geom)) return;
+  if (fillDrawnGlyph(ctx, char, 0, 0, geom)) return;
 
   ctx.font = styledFont(scaledFont(metrics.fontString, zoom), face);
   ctx.textAlign = "center";

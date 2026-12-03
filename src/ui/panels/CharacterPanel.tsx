@@ -23,8 +23,8 @@ import {
 } from "@/core/characters";
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
-import { isBlockOrShade } from "@/render/blocks";
 import { type Coverage, covers } from "@/render/coverage";
+import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily } from "@/render/metrics";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
@@ -855,7 +855,7 @@ export function CharacterPanel(): React.ReactElement {
                           }}
                           className={[
                             "char-cell",
-                            drawsBlocks && isBlockOrShade(entry.char) ? "char-block" : "",
+                            drawsBlocks && isDrawnByApp(entry.char) ? "char-block" : "",
                           ]
                             .filter(Boolean)
                             .join(" ")}

@@ -38,6 +38,8 @@ import {
 } from "@/core/grid";
 import type { Selection } from "@/core/selection";
 import { blockRects, dotSize, type ShadeTile, shadeTile } from "@/render/blocks";
+import { partLine } from "@/render/cellShapes";
+import { cellShapes } from "@/render/drawn";
 import type { CellMetrics, Viewport } from "@/render/metrics";
 
 export interface RenderScene {
@@ -327,7 +329,7 @@ export interface Canvas2D {
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
   stroke(): void;
-  fill(): void;
+  fill(fillRule?: CanvasFillRule): void;
   setLineDash(segments: number[]): void;
   drawImage(image: CanvasImageSource, dx: number, dy: number, dw: number, dh: number): void;
   lineDashOffset: number;
@@ -564,6 +566,10 @@ export function hairlineY(geom: CellGeometry, y: number): number {
  * falls would be two dots in one row and three in the next. The middle is
  * the exception. Two halves have to meet, so it is always counted from
  * the near edge, whichever half is asking. Any part is at least a dot.
+ *
+ * A part that touches neither edge, the middle row of a sextant, has its
+ * edges counted from whichever cell edge each is nearer, as `partLine`
+ * counts them, so it meets the parts above and below it on their dot.
  */
 function partSpan(
   offset: number,
@@ -585,22 +591,23 @@ function partSpan(
     const dots = fromNear || at === 0.5 ? near + thick(at) : far - thick(1 - at);
     return Math.min(far, Math.max(near, dots));
   };
-  // Every part in the table touches one edge of its cell or the other.
-  const start = line(from, false);
-  const end = line(to, true);
+  const inside = from > 0 && to < 1;
+  const start = line(from, inside && from < 0.5);
+  const end = line(to, !inside || to <= 0.5);
   const origin = dotOrigin(offset, ratio);
   return [(origin + start * dot) / ratio, ((end - start) * dot) / ratio];
 }
 
 /**
- * Fill a block element as the rectangles it stands for, or a shade as its
- * dots, or report that the character has to be drawn by the font: it is
- * neither, or this document leaves them to the font.
+ * Fill a character the app draws itself (see `drawn.ts`): a block element
+ * as the rectangles it stands for, a shade as its dots, a rule or a wedge
+ * as its shape. Or report that the character has to be drawn by the font:
+ * it is none of those, or this document leaves them to the font.
  *
  * Shared with the previews, so a block put down under the pointer is the
  * same shape as the one that lands.
  */
-export function fillBlockGlyph(
+export function fillDrawnGlyph(
   ctx: Canvas2D,
   char: string,
   x: number,
@@ -618,12 +625,62 @@ export function fillBlockGlyph(
     return true;
   }
   const rects = blockRects(char);
-  if (!rects) return false;
+  if (!rects) return fillCellShapes(ctx, char, x, y, span, geom);
   const { ratio, dot } = geom;
   for (const [rx, ry, rw, rh] of rects) {
     const [left, width] = partSpan(geom.offsetX, x, span, rx, rx + rw, geom.width, ratio, dot);
     const [top, height] = partSpan(geom.offsetY, y, 1, ry, ry + rh, geom.height, ratio, dot);
     ctx.fillRect(left, top, width, height);
+  }
+  return true;
+}
+
+/**
+ * Fill a box-drawing rule, a wedge or a braille pattern, measured in dots
+ * from the cell's snapped corner, or report that the character is none of
+ * those.
+ */
+function fillCellShapes(
+  ctx: Canvas2D,
+  char: string,
+  x: number,
+  y: number,
+  span: number,
+  geom: CellGeometry,
+): boolean {
+  const { ratio, dot } = geom;
+  const left = dotsTo(x, geom.width, ratio, dot);
+  const top = dotsTo(y, geom.height, ratio, dot);
+  const across = dotsTo(x + span, geom.width, ratio, dot) - left;
+  const down = dotsTo(y + 1, geom.height, ratio, dot) - top;
+  const sizeX = (span * geom.width * ratio) / dot;
+  const sizeY = (geom.height * ratio) / dot;
+  const shapes = cellShapes(char, {
+    across,
+    down,
+    x: (at) => partLine(at, across, sizeX),
+    y: (at) => partLine(at, down, sizeY),
+  });
+  if (!shapes) return false;
+  const originX = dotOrigin(geom.offsetX, ratio) + left * dot;
+  const originY = dotOrigin(geom.offsetY, ratio) + top * dot;
+  const px = (dots: number) => (originX + dots * dot) / ratio;
+  const py = (dots: number) => (originY + dots * dot) / ratio;
+  for (const shape of shapes) {
+    if ("rect" in shape) {
+      const [rx, ry, rw, rh] = shape.rect;
+      ctx.fillRect(px(rx), py(ry), (rw * dot) / ratio, (rh * dot) / ratio);
+      continue;
+    }
+    ctx.beginPath();
+    for (const ring of shape.rings) {
+      ring.forEach(([rx, ry], i) => {
+        if (i === 0) ctx.moveTo(px(rx), py(ry));
+        else ctx.lineTo(px(rx), py(ry));
+      });
+      ctx.closePath();
+    }
+    ctx.fill("evenodd");
   }
   return true;
 }
@@ -1011,7 +1068,7 @@ function drawGlyphs(
       }
 
       // A block is a filled shape, not a letter: no other style changes it.
-      if (fillBlockGlyph(ctx, cell.char, x, y, geom)) continue;
+      if (fillDrawnGlyph(ctx, cell.char, x, y, geom)) continue;
 
       const face = style & FACE_BITS;
       if (face !== activeFace) {
@@ -1379,7 +1436,7 @@ function drawCursor(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void
   // Knocked out in the background's colour, the top of a `▀` would go
   // dark and the cursor read as a half-height block.
   ctx.fillStyle = cursorColor(glyphColor(cell, scene));
-  if (fillBlockGlyph(ctx, cell.char, x, y, geom)) return;
+  if (fillDrawnGlyph(ctx, cell.char, x, y, geom)) return;
   // Any other glyph in the background's colour, which the cursor's is as
   // far from as it can be.
   ctx.fillStyle = background;

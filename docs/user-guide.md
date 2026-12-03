@@ -247,9 +247,9 @@ its character the same way: the brush takes it, and the Brush tool comes
 up unless the tool in hand already draws with it. Shift-click a key to
 bind it to the current character, Alt-click to clear it, or right-click
 it for a menu that does both. An unbound key shows a dash. When the
-document has the app fill the cell for block elements and shades (the
-Document panel's _Block drawing_ setting), a key shows the block as the canvas
-draws it, filling its cell, and so do the Hotkey Editor and the status
+document has the app draw block elements, rules and the other characters
+it draws itself (the Document panel's _Block drawing_ setting), a key
+shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor and the status
 bar. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
 are, and can be rebound like any other. The button with three dots
@@ -361,9 +361,9 @@ several, such as _Arrows › Supplemental Arrows-C_. A character the picker
 does not list is _Uncategorized_. On the desktop the font is the one that
 actually drew the character, so one the plate's font lacks names the
 font that stood in for it. A browser can only tell whether the plate's
-font has the character, and names no font when it does not. A block or
-shade the app draws itself, under _Block drawing_'s _Built in_, says
-_Built-in block_.
+font has the character, and names no font when it does not. A character
+the app draws itself, under _Block drawing_'s _Built in_, says
+_Built-in glyph_.
 
 **Selections** come from the marquee or the lasso and behave the same way
 afterwards. They are drawn as marching ants with no tint over the cells, so
@@ -620,15 +620,40 @@ table comes from the Unicode Character Database; regenerate it with
 `npm run generate:ambiguous`. Which characters are always wide comes from the same
 database; regenerate that with `npm run generate:wide`.
 
-_Block drawing_ sets who draws the block elements, `█ ▄ ▌ ░ ▒ ▓` and
-the rest of U+2580 to U+259F. _Built in_, the default, has the app
-draw them with glyphs of its own, overriding the font's: a block is exactly its
-part of the cell, so a wall of them is solid on any line height, and a
-shade is a dither of square dots as a bitmap font has, the same height
-as the block beside it. The dots are whole pixels, about eight across a
-cell, on one grid for the whole document, so a pattern runs on from one
-cell into the next and no dot is cut. Cell edges go to that grid, which
-moves an edge by half a dot at most. _Font glyphs_ sets them as text like any
+_Block drawing_ sets who draws the characters that are meant to join
+from one cell into the next. They are the ones terminals such as Ghostty,
+kitty, WezTerm and Windows Terminal draw themselves:
+
+| Characters | Range |
+| --- | --- |
+| Box drawing, `─ │ ┌ ┼ ━ ═ ╔ ╭ ┄ ╱` | U+2500 to U+257F |
+| Block elements and shades, `█ ▄ ▌ ▁ ▔ ░ ▒ ▓` | U+2580 to U+259F |
+| Sextants, wedges and eighths, `🬀 🬻 🭇 🭨 🭰 🭻 🮂` | U+1FB00 to U+1FB8B |
+| Octants | U+1CD00 to U+1CDE5 |
+| Corner triangles, `◢ ◣ ◤ ◥ ◸ ◹ ◺ ◿` | |
+| Braille, `⠁ ⠿ ⣿` | U+2800 to U+28FF |
+
+_Built in_, the default, has the app draw them with glyphs of its own,
+overriding the font's: a block is exactly its part of the cell, so a
+wall of them is solid on any line height, and a shade is a dither of
+square dots as a bitmap font has, the same height as the block beside
+it. The dots are whole pixels, about eight across a cell, on one grid for
+the whole document, so a pattern runs on from one cell into the next and
+no dot is cut. Cell edges go to that grid, which moves an edge by half a
+dot at most. The rules are drawn on the same grid: a light rule is a dot
+thick, a heavy one two, and a double one two lines of a dot with a dot
+between, so every join meets exactly. Braille is square dots, two
+across and four down.
+
+Other characters are left to the font, even ones that look like lines.
+`_` and `‾` are letters to a font, and most fonts leave a little space at
+the ends so that a run of them shows gaps; no terminal draws them
+itself. Where a line has to join, use the character made for it:
+`▁` (U+2581) or `🭻` (U+1FB7B) for a low line, `▔` (U+2594) or `🭶`
+(U+1FB76) for a high one, `─` for a dash and `│` for a bar.
+`npm run generate:drawn-plate` writes `test-plates/drawn.plate`, a
+plate of every character the app draws and of the ones other terminals
+draw that it leaves to the font, for looking over. _Font glyphs_ sets them as text like any
 other character, in the font's own design: about as tall as the font
 size, so a line height above 1 leaves a gap between rows. It is saved
 with the document, and Settings ▸ New Documents has the same choice for

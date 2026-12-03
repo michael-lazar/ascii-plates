@@ -74,6 +74,61 @@ describe("blockRects", () => {
   });
 });
 
+describe("the mosaics", () => {
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i));
+
+  it("gives each sextant a sixth of the cell for every part it names", () => {
+    // U+1FB00 is BLOCK SEXTANT-1, U+1FB3B is BLOCK SEXTANT-23456.
+    expect(area("🬀")).toBeCloseTo(1 / 6);
+    expect(area("🬻")).toBeCloseTo(5 / 6);
+    expect(blockRects("🬀")).toEqual([[0, 0, 1 / 2, 1 / 3]]);
+  });
+
+  it("skips the sextant patterns that are already block elements", () => {
+    const shapes = range(0x1fb00, 0x1fb3b).map((char) => JSON.stringify(blockRects(char)));
+    expect(new Set(shapes).size).toBe(60);
+    expect(shapes).not.toContain(JSON.stringify(blockRects("▌")));
+  });
+
+  it("numbers the octants along each row, as their names do", () => {
+    // U+1CD00 is BLOCK OCTANT-3, the left of the second row down.
+    expect(blockRects(String.fromCodePoint(0x1cd00))).toEqual([[0, 1 / 4, 1 / 2, 1 / 4]]);
+    // U+1CDE5 is BLOCK OCTANT-2345678.
+    expect(area(String.fromCodePoint(0x1cde5))).toBeCloseTo(7 / 8);
+  });
+
+  it("draws every octant as a different pattern", () => {
+    const shapes = range(0x1cd00, 0x1cde5).map((char) => JSON.stringify(blockRects(char)));
+    expect(new Set(shapes).size).toBe(230);
+  });
+
+  it("puts the one-eighth lines between the edges, in order", () => {
+    expect(blockRects("🭰")).toEqual([[1 / 8, 0, 1 / 8, 1]]);
+    expect(blockRects("🭻")).toEqual([[0, 6 / 8, 1, 1 / 8]]);
+  });
+
+  it("fills the upper and right blocks from their own edge", () => {
+    expect(blockRects("🮂")).toEqual([[0, 0, 1, 2 / 8]]);
+    expect(blockRects("🮋")).toEqual([[1 / 8, 0, 7 / 8, 1]]);
+  });
+
+  it("keeps every rectangle inside its cell", () => {
+    for (const char of [
+      ...range(0x1fb00, 0x1fb3b),
+      ...range(0x1fb70, 0x1fb8b),
+      ...range(0x1cd00, 0x1cde5),
+    ]) {
+      const rects = blockRects(char);
+      expect(rects, char).not.toBeNull();
+      for (const [x, y, w, h] of rects!) {
+        expect(x + w).toBeLessThanOrEqual(1);
+        expect(y + h).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
+
 describe("shadeTile", () => {
   const share = (char: string) => {
     const tile = shadeTile(char)!;
