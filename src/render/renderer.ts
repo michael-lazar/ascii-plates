@@ -364,9 +364,8 @@ export interface CellGeometry {
    * The side of one dot of the shades, in device pixels, where the app
    * draws the block elements and the shades; 0 where the font does.
    *
-   * With a dot, edges are snapped to whole dots counted from the plate's
-   * corner rather than to whole device pixels, so everything that fills
-   * a cell ends where a shade's dots do.
+   * With a dot, edges are snapped to whole device pixels counted from the
+   * plate's corner, so panning leaves every cell the width it was.
    */
   dot: number;
 }
@@ -477,8 +476,7 @@ function drawReference(ctx: Canvas2D, ref: SceneReference, geom: CellGeometry): 
 }
 
 /**
- * Pixel edges of a span of cells, snapped to whole device pixels, or to
- * whole dots where the app draws the shades.
+ * Pixel edges of a span of cells, snapped to whole device pixels.
  *
  * Cell sizes are fractional, so filling `x * cw` to `(x + 1) * cw` leaves
  * an antialiased sliver between neighbours -- visible as pale seams once
@@ -495,14 +493,13 @@ function drawReference(ctx: Canvas2D, ref: SceneReference, geom: CellGeometry): 
  * `from` and `to` are in cells and may be fractional, since the block
  * elements fill a part of a cell as readily as the whole of it.
  *
- * Where the app draws the shades, the grid is coarser: whole dots, counted
- * from the plate's corner, which itself sits on a device pixel. A shade is
- * square dots of whole pixels and a cell is not a whole number of them
- * wide, so one of the two has to give, and a dot that gave would be cut
- * or uneven. The cell edge gives instead, by half a dot at most, and
- * because every fill goes through here they all give together: a
- * background, a block and a shade still end on the same line. Counted
- * from the plate's corner so that panning moves the dots with the art.
+ * Where the app draws the shades, the pixels are counted from the plate's
+ * corner, which itself sits on a device pixel, so that panning leaves
+ * every cell the width it was and the shades' dots move with the art.
+ * The cells are not put on the dots' grid: a cell is not a whole number
+ * of dots wide, and a grid of cells that were would come out a dot wider
+ * in some columns than in others, which reads as uneven spacing in a
+ * tiled pattern. A shade's dot is cut by the cell edge instead.
  */
 function snapSpan(
   offset: number,
@@ -517,22 +514,22 @@ function snapSpan(
     const start = snap(offset + from * size);
     return [start, snap(offset + to * size) - start];
   }
-  const start = dotEdge(offset, from, size, ratio, dot);
-  return [start, dotEdge(offset, to, size, ratio, dot) - start];
+  const start = pixelEdge(offset, from, size, ratio);
+  return [start, pixelEdge(offset, to, size, ratio) - start];
 }
 
 /** The plate's corner along one axis, in device pixels. */
-function dotOrigin(offset: number, ratio: number): number {
+function pixelOrigin(offset: number, ratio: number): number {
   return Math.round(offset * ratio);
 }
 
-/** How many whole dots from the plate's corner a position in cells is. */
-function dotsTo(cells: number, size: number, ratio: number, dot: number): number {
-  return Math.round((cells * size * ratio) / dot);
+/** How many whole device pixels from the plate's corner a position in cells is. */
+function pixelsTo(cells: number, size: number, ratio: number): number {
+  return Math.round(cells * size * ratio);
 }
 
-function dotEdge(offset: number, cells: number, size: number, ratio: number, dot: number): number {
-  return (dotOrigin(offset, ratio) + dotsTo(cells, size, ratio, dot) * dot) / ratio;
+function pixelEdge(offset: number, cells: number, size: number, ratio: number): number {
+  return (pixelOrigin(offset, ratio) + pixelsTo(cells, size, ratio)) / ratio;
 }
 
 /** The snapped left edge and width of a span of columns. */
@@ -547,7 +544,7 @@ export function snapY(geom: CellGeometry, from: number, to: number): [number, nu
 
 /**
  * Where a hairline along a cell edge goes: the middle of a pixel, at the
- * edge the fills are snapped to where that is the dot grid.
+ * edge the fills are snapped to.
  */
 export function hairlineX(geom: CellGeometry, x: number): number {
   return Math.round(geom.dot === 0 ? geom.offsetX + x * geom.width : snapX(geom, x, x)[0]) + 0.5;
@@ -559,7 +556,7 @@ export function hairlineY(geom: CellGeometry, y: number): number {
 
 /**
  * The edges of a part of a span of cells, the part given as fractions of
- * the span, in whole dots.
+ * the span, a whole number of dots from the cell's edges.
  *
  * A part is measured from the edge of the cell it touches, so that it is
  * the same number of dots thick in every cell: an eighth rounded where it
@@ -570,6 +567,10 @@ export function hairlineY(geom: CellGeometry, y: number): number {
  * A part that touches neither edge, the middle row of a sextant, has its
  * edges counted from whichever cell edge each is nearer, as `partLine`
  * counts them, so it meets the parts above and below it on their dot.
+ * Counted from two edges, a thin one could come out no width at all, as
+ * the eighth just past the middle did at most zooms; so it is never
+ * thinner than it would be measured on its own, and where that means it
+ * overlaps a neighbour, it overlaps.
  */
 function partSpan(
   offset: number,
@@ -581,21 +582,25 @@ function partSpan(
   ratio: number,
   dot: number,
 ): [number, number] {
-  const near = dotsTo(cell, size, ratio, dot);
-  const far = dotsTo(cell + cells, size, ratio, dot);
+  const near = pixelsTo(cell, size, ratio);
+  const far = pixelsTo(cell + cells, size, ratio);
   const across = (cells * size * ratio) / dot;
-  const thick = (part: number) => Math.max(1, Math.round(part * across));
+  const thick = (part: number) => Math.max(1, Math.round(part * across)) * dot;
   const line = (at: number, fromNear: boolean): number => {
     if (at <= 0) return near;
     if (at >= 1) return far;
-    const dots = fromNear || at === 0.5 ? near + thick(at) : far - thick(1 - at);
-    return Math.min(far, Math.max(near, dots));
+    const pixels = fromNear || at === 0.5 ? near + thick(at) : far - thick(1 - at);
+    return Math.min(far, Math.max(near, pixels));
   };
   const inside = from > 0 && to < 1;
-  const start = line(from, inside && from < 0.5);
-  const end = line(to, !inside || to <= 0.5);
-  const origin = dotOrigin(offset, ratio);
-  return [(origin + start * dot) / ratio, ((end - start) * dot) / ratio];
+  let start = line(from, inside && from < 0.5);
+  let end = line(to, !inside || to <= 0.5);
+  if (inside && end - start < thick(to - from)) {
+    end = Math.min(far, start + thick(to - from));
+    start = Math.max(near, end - thick(to - from));
+  }
+  const origin = pixelOrigin(offset, ratio);
+  return [(origin + start) / ratio, (end - start) / ratio];
 }
 
 /**
@@ -639,6 +644,11 @@ export function fillDrawnGlyph(
  * Fill a box-drawing rule, a wedge or a braille pattern, measured in dots
  * from the cell's snapped corner, or report that the character is none of
  * those.
+ *
+ * The cell's edges are on device pixels rather than on dots, so its far
+ * edges are not a whole number of dots away; what the shapes put there
+ * still lands on the far edge exactly. A rectangle's edges are rounded to
+ * whole pixels, so a part placed at a fraction of a dot stays sharp.
  */
 function fillCellShapes(
   ctx: Canvas2D,
@@ -649,27 +659,37 @@ function fillCellShapes(
   geom: CellGeometry,
 ): boolean {
   const { ratio, dot } = geom;
-  const left = dotsTo(x, geom.width, ratio, dot);
-  const top = dotsTo(y, geom.height, ratio, dot);
-  const across = dotsTo(x + span, geom.width, ratio, dot) - left;
-  const down = dotsTo(y + 1, geom.height, ratio, dot) - top;
-  const sizeX = (span * geom.width * ratio) / dot;
-  const sizeY = (geom.height * ratio) / dot;
+  const left = pixelsTo(x, geom.width, ratio);
+  const top = pixelsTo(y, geom.height, ratio);
+  const across = (pixelsTo(x + span, geom.width, ratio) - left) / dot;
+  const down = (pixelsTo(y + 1, geom.height, ratio) - top) / dot;
+  const width = (span * geom.width * ratio) / dot;
+  const height = (geom.height * ratio) / dot;
   const shapes = cellShapes(char, {
     across,
     down,
-    x: (at) => partLine(at, across, sizeX),
-    y: (at) => partLine(at, down, sizeY),
+    width,
+    height,
+    x: (at) => partLine(at, across, width),
+    y: (at) => partLine(at, down, height),
   });
   if (!shapes) return false;
-  const originX = dotOrigin(geom.offsetX, ratio) + left * dot;
-  const originY = dotOrigin(geom.offsetY, ratio) + top * dot;
+  const originX = pixelOrigin(geom.offsetX, ratio) + left;
+  const originY = pixelOrigin(geom.offsetY, ratio) + top;
   const px = (dots: number) => (originX + dots * dot) / ratio;
   const py = (dots: number) => (originY + dots * dot) / ratio;
+  const snap = (dots: number) => Math.round(dots * dot);
   for (const shape of shapes) {
     if ("rect" in shape) {
       const [rx, ry, rw, rh] = shape.rect;
-      ctx.fillRect(px(rx), py(ry), (rw * dot) / ratio, (rh * dot) / ratio);
+      const x0 = snap(rx);
+      const y0 = snap(ry);
+      ctx.fillRect(
+        (originX + x0) / ratio,
+        (originY + y0) / ratio,
+        (snap(rx + rw) - x0) / ratio,
+        (snap(ry + rh) - y0) / ratio,
+      );
       continue;
     }
     ctx.beginPath();
@@ -689,10 +709,11 @@ function fillCellShapes(
  * Fill the dots of a shade that fall in a cell, in the current fill.
  *
  * The dots are the document's, numbered from the plate's corner, and the
- * cell has the ones between its snapped edges, so the pattern runs on
- * unbroken into the next cell whatever shade that holds. Lit dots that
- * touch along a row go down as one rectangle. The unlit ones are left as
- * they are, which is the cell's background showing through.
+ * cell has the parts of them between its snapped edges, so the pattern
+ * runs on unbroken into the next cell whatever shade that holds: a dot
+ * the edge cuts is finished by the cell beside it. Lit dots that touch
+ * along a row go down as one rectangle. The unlit ones are left as they
+ * are, which is the cell's background showing through.
  */
 function fillShade(
   ctx: Canvas2D,
@@ -703,24 +724,32 @@ function fillShade(
   geom: CellGeometry,
 ): void {
   const { ratio, dot } = geom;
-  const originX = dotOrigin(geom.offsetX, ratio);
-  const originY = dotOrigin(geom.offsetY, ratio);
-  const left = dotsTo(x, geom.width, ratio, dot);
-  const right = dotsTo(x + span, geom.width, ratio, dot);
-  const bottom = dotsTo(y + 1, geom.height, ratio, dot);
-  const side = dot / ratio;
-  for (let row = dotsTo(y, geom.height, ratio, dot); row < bottom; row++) {
+  const originX = pixelOrigin(geom.offsetX, ratio);
+  const originY = pixelOrigin(geom.offsetY, ratio);
+  const left = pixelsTo(x, geom.width, ratio);
+  const right = pixelsTo(x + span, geom.width, ratio);
+  const top = pixelsTo(y, geom.height, ratio);
+  const bottom = pixelsTo(y + 1, geom.height, ratio);
+  for (let row = Math.floor(top / dot); row * dot < bottom; row++) {
     const lit = tile[row % 2]!;
-    const top = (originY + row * dot) / ratio;
-    let column = left;
-    while (column < right) {
+    const y0 = Math.max(top, row * dot);
+    const y1 = Math.min(bottom, (row + 1) * dot);
+    let column = Math.floor(left / dot);
+    while (column * dot < right) {
       if (!lit[column % 4]) {
         column++;
         continue;
       }
       const start = column;
-      while (column < right && lit[column % 4]) column++;
-      ctx.fillRect((originX + start * dot) / ratio, top, (column - start) * side, side);
+      while (column * dot < right && lit[column % 4]) column++;
+      const x0 = Math.max(left, start * dot);
+      const x1 = Math.min(right, column * dot);
+      ctx.fillRect(
+        (originX + x0) / ratio,
+        (originY + y0) / ratio,
+        (x1 - x0) / ratio,
+        (y1 - y0) / ratio,
+      );
     }
   }
 }
@@ -757,14 +786,14 @@ function fillShadeSprite(
   const color = ctx.fillStyle;
   if (typeof color !== "string") return false;
   const { ratio, dot } = geom;
-  const left = dotsTo(x, geom.width, ratio, dot);
-  const top = dotsTo(y, geom.height, ratio, dot);
-  const across = dotsTo(x + span, geom.width, ratio, dot) - left;
-  const down = dotsTo(y + 1, geom.height, ratio, dot) - top;
-  if (across <= 0 || down <= 0) return true;
+  const left = pixelsTo(x, geom.width, ratio);
+  const top = pixelsTo(y, geom.height, ratio);
+  const width = pixelsTo(x + span, geom.width, ratio) - left;
+  const height = pixelsTo(y + 1, geom.height, ratio) - top;
+  if (width <= 0 || height <= 0) return true;
   // Room for a cell that starts anywhere in the repeat, in whole repeats.
-  const columns = Math.ceil(across / 4 + 1) * 4;
-  const rows = Math.ceil(down / 2 + 1) * 2;
+  const columns = Math.ceil(width / (4 * dot) + 1) * 4;
+  const rows = Math.ceil(height / (2 * dot) + 1) * 2;
 
   const key = `${char}|${color}|${dot}|${columns}|${rows}`;
   let sprite = shadeSprites.get(key);
@@ -778,14 +807,14 @@ function fillShadeSprite(
   // The nine-argument form, which the recording contexts have no use for.
   (ctx as unknown as CanvasDrawImage).drawImage(
     sprite,
-    (left % 4) * dot,
-    (top % 2) * dot,
-    across * dot,
-    down * dot,
-    (dotOrigin(geom.offsetX, ratio) + left * dot) / ratio,
-    (dotOrigin(geom.offsetY, ratio) + top * dot) / ratio,
-    (across * dot) / ratio,
-    (down * dot) / ratio,
+    left % (4 * dot),
+    top % (2 * dot),
+    width,
+    height,
+    (pixelOrigin(geom.offsetX, ratio) + left) / ratio,
+    (pixelOrigin(geom.offsetY, ratio) + top) / ratio,
+    width / ratio,
+    height / ratio,
   );
   return true;
 }
@@ -1121,8 +1150,9 @@ const DECORATION_WEIGHT = 1 / 14;
  * Where a glyph is set: the middle of the columns it covers and its
  * baseline, both taken from the cell's edges as they are snapped.
  *
- * Where the app draws the shades, the edges go to the dot grid, which at a
- * high zoom moves them by up to half a dot, several pixels. Everything
+ * Where the app draws the shades, the edges are counted from the plate's
+ * corner, which moves them by up to a pixel. When they went to the dot
+ * grid, at a high zoom that was several pixels. Everything
  * that fills a cell moves with them, and so does the grid; a glyph set
  * from the cell's exact edges stayed put, and stood several pixels off the
  * cell drawn round it. Moved by the same amount as the cell's middle, the

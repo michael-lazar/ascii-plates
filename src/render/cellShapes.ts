@@ -4,11 +4,14 @@
  * triangles, and braille.
  *
  * Measured in dots, the squares the shades are drawn in, counted from
- * the cell's corner. The renderer snaps every cell edge to that grid, so
- * a cell is a whole number of dots each way, and a rule one dot thick is
- * one dot thick in every cell: a run of them joins with nothing between.
- * The same shapes measured on a fixed eight by sixteen draw the key caps
- * in the chrome (see `CellGlyph`).
+ * the cell's corner. A rule one dot thick is one dot thick in every cell,
+ * so a run of them joins with nothing between. The cell's edges are on
+ * device pixels, not on dots, so its far edges need not be a whole number
+ * of dots away; what is placed in the cell is placed by its size before
+ * that rounding, which is the same in every cell, so a rule sits the same
+ * distance from the cell's corner in every column. The same shapes
+ * measured on a fixed eight by sixteen draw the key caps in the chrome
+ * (see `CellGlyph`).
  */
 
 /** A point, in dots from the cell's corner. */
@@ -18,7 +21,7 @@ export type Point = readonly [number, number];
 export type Ring = readonly Point[];
 
 export type CellShape =
-  /** A rectangle of whole dots: x, y, w, h. */
+  /** A rectangle in dots, its edges rounded to pixels: x, y, w, h. */
   | { readonly rect: readonly [number, number, number, number] }
   /** A polygon, filled even-odd, so a second ring is a hole in the first. */
   | { readonly rings: readonly Ring[] };
@@ -26,14 +29,18 @@ export type CellShape =
 /**
  * The cell being drawn into.
  *
- * `across` and `down` are its size in whole dots. `x` and `y` give where
- * a line drawn at a fraction of the cell falls, rounded the way the block
- * elements round theirs, so that a wedge meets a sextant beside it on
- * the same dot.
+ * `across` and `down` are where its far edges are, in dots. `width` and
+ * `height` are its size before its edges were rounded, the same in every
+ * cell, which is what a part in the middle is placed by. `x` and `y` give
+ * where a line drawn at a fraction of the cell falls, rounded the way the
+ * block elements round theirs, so that a wedge meets a sextant beside it
+ * on the same dot.
  */
 export interface CellDots {
   across: number;
   down: number;
+  width: number;
+  height: number;
   x(at: number): number;
   y(at: number): number;
 }
@@ -59,7 +66,14 @@ export function partLine(at: number, across: number, size: number): number {
 
 /** A cell measured in exact fractions, for the chrome's fixed key caps. */
 export function evenCell(across: number, down: number): CellDots {
-  return { across, down, x: (at) => at * across, y: (at) => at * down };
+  return {
+    across,
+    down,
+    width: across,
+    height: down,
+    x: (at) => at * across,
+    y: (at) => at * down,
+  };
 }
 
 /**

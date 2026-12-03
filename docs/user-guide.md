@@ -638,12 +638,14 @@ overriding the font's: a block is exactly its part of the cell, so a
 wall of them is solid on any line height, and a shade is a dither of
 square dots as a bitmap font has, the same height as the block beside
 it. The dots are whole pixels, about eight across a cell, on one grid for
-the whole document, so a pattern runs on from one cell into the next and
-no dot is cut. Cell edges go to that grid, which moves an edge by half a
-dot at most. The rules are drawn on the same grid: a light rule is a dot
-thick, a heavy one two, and a double one two lines of a dot with a dot
-between, so every join meets exactly. Braille is square dots, two
-across and four down.
+the whole document, so a pattern runs on from one cell into the next.
+Cell edges stay on whole pixels, so a dot that straddles one is cut
+there, and every column is as wide as the next give or take a pixel.
+The rules are measured in the same dots: a light rule is a dot thick, a
+heavy one two, and a double one two lines of a dot with a dot between,
+so every join meets exactly, and a rule sits in the same place in every
+cell. Braille is square dots, two across and four down, in the same
+places in every cell.
 
 Other characters are left to the font, even ones that look like lines.
 `_` and `‾` are letters to a font, and most fonts leave a little space at

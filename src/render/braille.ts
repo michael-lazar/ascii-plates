@@ -4,7 +4,9 @@
  *
  * Two columns of four, each dot about a quarter of the cell wide, at the
  * middles of the quarters across and the eighths down, so the dots stay
- * evenly spaced from one cell into the next. Square, as Ghostty, kitty
+ * evenly spaced from one cell into the next. Placed by the cell's
+ * unrounded size and in whole dots from its corner, so every cell has its
+ * dots in the same places, whichever cells came out a pixel wider. Square, as Ghostty, kitty
  * and foot draw them, which suits a grid of square dots better than
  * rounding them would.
  */
@@ -36,12 +38,12 @@ export function isBraille(char: string): boolean {
 export function brailleShapes(char: string, cell: CellDots): CellShape[] | null {
   if (!isBraille(char)) return null;
   const pattern = char.codePointAt(0)! - FIRST;
-  const side = Math.max(1, Math.round(cell.across / 4));
+  const side = Math.max(1, Math.round(cell.width / 4));
   const out: CellShape[] = [];
   DOTS.forEach(([column, row], bit) => {
     if (!(pattern & (1 << bit))) return;
-    const x = Math.round(((column * 2 + 1) * cell.across) / 4 - side / 2);
-    const y = Math.round(((row * 2 + 1) * cell.down) / 8 - side / 2);
+    const x = Math.round(((column * 2 + 1) * cell.width) / 4 - side / 2);
+    const y = Math.round(((row * 2 + 1) * cell.height) / 8 - side / 2);
     out.push({ rect: [x, y, side, side] });
   });
   return out;

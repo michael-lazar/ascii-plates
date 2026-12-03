@@ -9,6 +9,8 @@ const range = (from: number, to: number) =>
 const CELL: CellDots = {
   across: 9,
   down: 19,
+  width: 9.2,
+  height: 19.4,
   x: (at) => partLine(at, 9, 9.2),
   y: (at) => partLine(at, 19, 19.4),
 };

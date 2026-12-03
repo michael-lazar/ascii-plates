@@ -721,11 +721,11 @@ describe("renderScene chrome", () => {
 
 /**
  * The fault this is here for: where the app draws the shades, a cell's
- * edges go to the dot grid, which at 1167% moved them several pixels, and
- * the grid and the cursor went with them; the glyph was set from the
+ * edges went to the dot grid, which at 1167% moved them several pixels,
+ * and the grid and the cursor went with them; the glyph was set from the
  * cell's exact edges and stood off to one side of the cell drawn round it.
  */
-describe("glyph placement on the dot grid", () => {
+describe("glyph placement in a snapped cell", () => {
   it("centres a glyph in its cell as the cell is snapped", () => {
     const grid = createGrid(6, 2);
     setCell(grid, 3, 1, { char: "▲", fg: 15, bg: -1 });
@@ -737,8 +737,6 @@ describe("glyph placement on the dot grid", () => {
     const [left, width] = snapX(geom, 3, 4);
     const [top, height] = snapY(geom, 1, 2);
     expect(x).toBeCloseTo(left + width / 2);
-    // The exact middle is far enough from the snapped one to matter.
-    expect(Math.abs(x - 3.5 * geom.width)).toBeGreaterThan(1);
     // The baseline keeps its distance from the row's middle.
     expect(y - (top + height / 2)).toBeCloseTo(DRAWN.baseline * 11.67 - geom.height / 2);
   });
@@ -1030,6 +1028,45 @@ describe("renderScene seams", () => {
     expect(new Set(fills.map((f) => f.args[1])).size).toBe(1);
   });
 
+  it("never loses an eighth between the edges, at any zoom", () => {
+    // The eighth just past the middle came out no width at all in some
+    // cells at most zooms, counted from one edge at its start and the
+    // other at its end.
+    const eighths = [...Array(12)].map((_, i) => String.fromCodePoint(0x1fb70 + i));
+    for (let zoom = 0.25; zoom <= 4; zoom += 0.05) {
+      const grid = createGrid(eighths.length, 3);
+      for (let y = 0; y < 3; y++) {
+        eighths.forEach((char, x) => {
+          setCell(grid, x, y, { char, fg: 0, bg: -1 });
+        });
+      }
+      const viewport = { zoom, offsetX: 0, offsetY: 0 };
+      const fills = glyphFills(render(grid, { metrics: ODD_DRAWN, viewport }, 4000, 4000));
+      expect(fills, `zoom ${zoom}`).toHaveLength(eighths.length * 3);
+      for (const [, , w, h] of fills.map((c) => c.args)) {
+        expect(w! > 0 && h! > 0, `zoom ${zoom}`).toBe(true);
+      }
+    }
+  });
+
+  it("puts a rule and braille in the same place in every column", () => {
+    for (const char of ["│", "⣿"]) {
+      const grid = createGrid(12, 1);
+      for (let x = 0; x < 12; x++) setCell(grid, x, 0, { char, fg: 0, bg: -1 });
+      const viewport = { zoom: 1.3, offsetX: 0, offsetY: 0 };
+      const geom = cellGeometry(ODD_DRAWN, viewport, 2);
+      const fills = glyphFills(render(grid, { metrics: ODD_DRAWN, viewport, pixelRatio: 2 }));
+      const offsets = new Set(
+        fills.map(({ args: [x] }) => {
+          const column = Math.floor((x! + 1e-9) / geom.width);
+          return x! - snapX(geom, column, column + 1)[0];
+        }),
+      );
+      // One offset for the rule, two for braille's columns of dots.
+      expect(offsets.size, char).toBe(char === "│" ? 1 : 2);
+    }
+  });
+
   it("still sets an ordinary character as text", () => {
     const recorder = render(blocks(2, 1, "A"), { metrics: ODD_DRAWN });
 
@@ -1113,11 +1150,19 @@ describe("renderScene seams", () => {
       return glyphFills(render(grid, { metrics: ODD_DRAWN, pixelRatio: RATIO, ...overrides }));
     }
 
-    /** The lit dots as "column,row" on the document's dot grid. */
-    function lit(fills: Call[]): Set<string> {
+    /**
+     * The lit dots as "column,row" on the document's dot grid, from the
+     * device pixels the fills cover, less the plate's corner.
+     */
+    function lit(fills: Call[], offsetX = 0, offsetY = 0): Set<string> {
       const set = new Set<string>();
-      for (const [x, y, w] of fills.map((c) => c.args)) {
-        for (let i = 0; i < w! / DOT; i++) set.add(`${x! / DOT + i},${y! / DOT}`);
+      const pixel = 1 / RATIO;
+      for (const [x, y, w, h] of fills.map((c) => c.args)) {
+        for (let i = x!; i < x! + w! - 1e-9; i += pixel) {
+          for (let j = y!; j < y! + h! - 1e-9; j += pixel) {
+            set.add(`${Math.floor((i - offsetX) / DOT)},${Math.floor((j - offsetY) / DOT)}`);
+          }
+        }
       }
       return set;
     }
@@ -1129,13 +1174,17 @@ describe("renderScene seams", () => {
       expect(glyphFills(recorder).length).toBeGreaterThan(0);
     });
 
-    it("makes every dot the same whole number of device pixels, never cut", () => {
+    it("puts every dot on the document's grid, cut only by a cell's edge", () => {
+      const geom = cellGeometry(ODD_DRAWN, { zoom: 1, offsetX: 0, offsetY: 0 }, RATIO);
+      const edgesX = Array.from({ length: 7 }, (_, i) => snapX(geom, i, i)[0]);
+      const edgesY = Array.from({ length: 4 }, (_, i) => snapY(geom, i, i)[0]);
+      const onGrid = (value: number, edges: number[]) =>
+        Number.isInteger(value / DOT) || edges.some((edge) => Math.abs(edge - value) < 1e-9);
       for (const [x, y, w, h] of dots(shades("░▒▓░▒▓", 3)).map((c) => c.args)) {
-        expect(h).toBe(DOT);
-        // A run of lit dots along a row: a whole number of them.
-        expect(Number.isInteger(w! / DOT)).toBe(true);
-        expect(Number.isInteger(x! / DOT)).toBe(true);
-        expect(Number.isInteger(y! / DOT)).toBe(true);
+        expect(whole(x!, RATIO) && whole(w!, RATIO)).toBe(true);
+        expect(h).toBeLessThanOrEqual(DOT);
+        expect(onGrid(x!, edgesX) && onGrid(x! + w!, edgesX)).toBe(true);
+        expect(onGrid(y!, edgesY) && onGrid(y! + h!, edgesY)).toBe(true);
       }
     });
 
@@ -1190,16 +1239,7 @@ describe("renderScene seams", () => {
     it("moves the dots with the plate when it is panned", () => {
       const still = lit(dots(shades("░░", 2)));
       const panned = dots(shades("░░", 2), { viewport: { zoom: 1, offsetX: 7.5, offsetY: 3.5 } });
-      const moved = new Set(
-        panned.flatMap((c) => {
-          const [x, y, w] = c.args;
-          return Array.from(
-            { length: w! / DOT },
-            (_, i) => `${(x! - 7.5) / DOT + i},${(y! - 3.5) / DOT}`,
-          );
-        }),
-      );
-      expect(moved).toEqual(still);
+      expect(lit(panned, 7.5, 3.5)).toEqual(still);
     });
 
     it("keeps an eighth the same thickness in every row", () => {

@@ -77,7 +77,10 @@ export function isBoxDrawing(char: string): boolean {
   return char.length === 1 && code >= FIRST && code <= LAST;
 }
 
-/** The three slots across a cell that many dots wide, as where each starts. */
+/**
+ * The three slots across a cell that many dots wide, as where each starts.
+ * Given the cell's unrounded size, so the slots are the same in every cell.
+ */
 function slots(size: number): { a: number; b: number; c: number } {
   const a = Math.max(0, Math.floor((size - 3) / 2));
   return { a, b: a + 1, c: a + 2 };
@@ -130,10 +133,11 @@ function armSpans(
   high: Weight,
   toFar: boolean,
   alongSize: number,
-  acrossSize: number,
+  alongSlots: number,
+  acrossSlots: number,
 ): [number, number, number, number][] {
-  const along = slots(alongSize);
-  const across = slots(acrossSize);
+  const along = slots(alongSlots);
+  const across = slots(acrossSlots);
   // The single rule this arm meets, if any: a heavy one is the wider.
   const bandEnd = low === "h" || high === "h" ? along.c + 1 : along.b + 1;
   const extent = (reach: Reach): [number, number] => {
@@ -162,7 +166,7 @@ function rect(x: number, y: number, w: number, h: number): CellShape {
 /** The four arms of a rule, as rectangles. */
 function armShapes(arms: string, cell: CellDots): CellShape[] {
   const [u, r, d, l] = [...arms] as [Weight, Weight, Weight, Weight];
-  const { across: w, down: h } = cell;
+  const { across: w, down: h, width, height } = cell;
   const out: CellShape[] = [];
   // Left and right run along x; their `low` side is up.
   for (const [weight, opposite, toFar] of [
@@ -170,7 +174,7 @@ function armShapes(arms: string, cell: CellDots): CellShape[] {
     [r, l, true],
   ] as const) {
     if (weight === "-") continue;
-    for (const [x0, x1, y0, y1] of armSpans(weight, opposite, u, d, toFar, w, h)) {
+    for (const [x0, x1, y0, y1] of armSpans(weight, opposite, u, d, toFar, w, width, height)) {
       out.push(rect(x0, y0, x1 - x0, y1 - y0));
     }
   }
@@ -180,7 +184,7 @@ function armShapes(arms: string, cell: CellDots): CellShape[] {
     [d, u, true],
   ] as const) {
     if (weight === "-") continue;
-    for (const [y0, y1, x0, x1] of armSpans(weight, opposite, l, r, toFar, h, w)) {
+    for (const [y0, y1, x0, x1] of armSpans(weight, opposite, l, r, toFar, h, height, width)) {
       out.push(rect(x0, y0, x1 - x0, y1 - y0));
     }
   }
@@ -194,7 +198,7 @@ function armShapes(arms: string, cell: CellDots): CellShape[] {
  */
 function dashShapes(count: number, vertical: boolean, heavy: boolean, cell: CellDots): CellShape[] {
   const length = vertical ? cell.down : cell.across;
-  const at = slots(vertical ? cell.across : cell.down).b;
+  const at = slots(vertical ? cell.width : cell.height).b;
   const thick = heavy ? 2 : 1;
   const gap = Math.max(1, Math.round(length / count / 3));
   const out: CellShape[] = [];
@@ -218,9 +222,9 @@ const ARC_STEPS = 12;
  */
 function arcShape(sideways: 1 | -1, vertically: 1 | -1, cell: CellDots): CellShape {
   const { across: w, down: h } = cell;
-  const cx = slots(w).b + 0.5;
-  const cy = slots(h).b + 0.5;
-  const radius = Math.max(0.5, Math.min(cx, w - cx, cy, h - cy));
+  const cx = slots(cell.width).b + 0.5;
+  const cy = slots(cell.height).b + 0.5;
+  const radius = Math.max(0.5, Math.min(cx, cell.width - cx, cy, cell.height - cy));
   // The middle of the circle, out along both arms.
   const ox = cx + sideways * radius;
   const oy = cy + vertically * radius;

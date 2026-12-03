@@ -20,9 +20,10 @@
  * throw away the dither that is the whole point of them. They are drawn
  * as the dither a bitmap font holds: square dots, every one the same
  * whole number of device pixels, on one grid the whole document shares.
- * A cell is not a whole number of those dots wide, so the cell edges go
- * to the dot grid rather than the dots to the cell (see `snapSpan` in
- * the renderer), and no dot is ever cut or stretched.
+ * A cell is not a whole number of those dots wide, and its edges stay on
+ * device pixels rather than going to the dots (see `snapSpan` in the
+ * renderer), so a dot that straddles a cell edge is cut there, and
+ * finished by the cell beside it where that is a shade too.
  *
  * The box-drawing rules are not here: they tile too, but along their own
  * joins rather than along the cell edge, and a table of rectangles is not

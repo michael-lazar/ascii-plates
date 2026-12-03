@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Drawn characters line up at every zoom.** Reviewing
+  `test-plates/drawn.plate` turned up two faults. The eighth just past
+  the middle (`🭳` `🭹`) vanished in some cells at most zooms, and the
+  others at some: a part between the edges had its start counted from
+  one cell edge and its end from the other, and the two could meet. Such
+  a part is now never thinner than it measures on its own. And tiled
+  rules and braille were spaced unevenly, because cell edges went to the
+  shades' dot grid and a cell is not a whole number of dots wide, so
+  some columns came out a dot (two to five pixels) wider than others.
+  Cell edges now go to device pixels, counted from the plate's corner,
+  so columns differ by a pixel at most; rules and braille are placed by
+  the cell's unrounded size (`CellDots.width`, `height`), so they sit in
+  the same place in every cell. A shade's dot that straddles a cell edge
+  is cut there, and the cell beside it finishes it if that is a shade.
+
 - **The app draws the characters terminals draw.** `_` and `‾` do not
   join from one cell into the next, which raised the question of drawing
   them as the blocks are. A survey of twelve terminals' source (Ghostty,
