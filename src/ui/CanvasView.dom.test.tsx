@@ -1246,7 +1246,7 @@ describe("CanvasView", () => {
       expect(layerCharAt(4, 2)).toBe("@");
       expect(store.cellAt(4, 2).fg).toBe(3);
       expect(store.getState().charDrag).toBeNull();
-      expect(store.getState().brush.char).toBe("#");
+      expect(store.getState().brush.char).toBe("@");
       expect(store.getState().prefs.recentChars[0]).toBe("@");
 
       store.undo();
@@ -1271,6 +1271,7 @@ describe("CanvasView", () => {
 
     it("drops nothing when let go off the canvas", () => {
       const { store, cell } = setupWithCell("@");
+      store.setBrushChar("#");
       fireEvent.pointerDown(cell, { ...mouse, clientX: 1000, clientY: 1000 });
       fireEvent.pointerMove(document, { ...mouse, ...at(4, 2) });
       document.elementFromPoint = () => cell;
@@ -1279,6 +1280,7 @@ describe("CanvasView", () => {
       fireEvent.pointerUp(document, { ...mouse, clientX: 1000, clientY: 1000 });
       expect(layerCharAt(4, 2)).toBe("");
       expect(store.getState().charDrag).toBeNull();
+      expect(store.getState().brush.char).toBe("#");
     });
 
     it("is a click until the pointer travels", () => {

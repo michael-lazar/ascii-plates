@@ -296,7 +296,7 @@ every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor, or drag it onto the
 canvas: the cell under the pointer shows it, outlined, in the brush's
-colours, and letting go puts it there without changing the brush. From the
+colours, and letting go puts it there and loads the brush with it. From the
 keyboard the grid is one stop for Tab, which lands on the brush's
 character: the arrow keys, Page Up, Page Down, Home and End move through
 it, and Enter loads the brush. **Recent** holds the

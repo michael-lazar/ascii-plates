@@ -1274,7 +1274,8 @@ export class EditorStore {
   /**
    * Write a character dropped on the plate, as the brush would write it
    * with that character: in the brush's colours and attributes, each as
-   * far as Apply says. The brush keeps its own character.
+   * far as Apply says. Then load the brush with it, as a click on it
+   * would, so the next stroke goes on with what was just put down.
    */
   dropChar(char: string, x: number, y: number): void {
     if (!this.canWriteLayer()) return;
@@ -1283,6 +1284,7 @@ export class EditorStore {
     if (!paintCell(tx, this.context(), x, y, cell)) return;
     this.commit(tx, "Place character");
     this.notePlaced(char);
+    this.chooseBrushChar(char);
   }
 
   /** Type one grapheme at the cursor, then step past it. */

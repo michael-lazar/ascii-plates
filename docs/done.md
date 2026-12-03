@@ -4256,8 +4256,9 @@ pending, so nothing here needs reading before picking something up.
 - **Characters drag onto the canvas again**, from the Characters panel
   and from Character Lookup. It was dropped once as a third way of doing
   what a click and a double-click do; it is back as the way to put a
-  character in a particular cell without moving the cursor or changing
-  the brush. While carried, the cell under the pointer shows the
+  character in a particular cell without moving the cursor, and then go
+  on drawing with it, since the drop loads the brush as a click does.
+  While carried, the cell under the pointer shows the
   character as a one-cell brush of it would, outlined, and letting go
   writes it in the brush's colours as one step to undo. A press is a
   click until it travels four pixels. Mouse and pencil only: a finger
