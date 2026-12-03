@@ -39,6 +39,7 @@ import { Sidebar } from "@/ui/panels/Sidebar";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
+import { useStrayFocus } from "@/ui/strayFocus";
 import { ThemesWindow } from "@/ui/ThemesWindow";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
@@ -217,6 +218,7 @@ export function App(): React.ReactElement {
   useSharedClipboard(store);
   useKeptReference(store);
   useNarrowWindow(store);
+  useStrayFocus();
   useRecoveredDocument(store);
   useAutosave(store);
   useKeptCopy(store);

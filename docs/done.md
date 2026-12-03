@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Closing the on-screen keyboard opens no list.** On an iPad, putting
+  the keyboard away brought up the Theme list's picker (the Hotkey Set
+  list's while the app still resized for the keyboard). Both are the next
+  field after the canvas's entry field in the page, so Safari is taken to
+  be passing the focus on as its next-field arrow does, and a list that
+  takes the focus there opens. On a touch screen, a field that takes the
+  focus straight from the canvas with no press, Tab or shortcut behind it
+  now gives it up again (`strayFocus.ts`). Not yet seen on a device.
+
 - **The window no longer resizes for the on-screen keyboard.** The app
   was made shorter by the keyboard's height while it was up (see "The
   canvas ends where the on-screen keyboard begins" below), and on a
