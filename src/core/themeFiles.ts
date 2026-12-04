@@ -61,6 +61,9 @@ const WINDOWS_TERMINAL_KEYS = [
  */
 function stripJsonExtras(text: string): string {
   let out = "";
+  // Where each comma outside a string landed, to be weighed once the
+  // comments are gone: one may stand before a comment and then a brace.
+  const commas: number[] = [];
   for (let i = 0; i < text.length; i++) {
     const c = text[i]!;
     if (c === '"') {
@@ -75,10 +78,31 @@ function stripJsonExtras(text: string): string {
       const end = text.indexOf("*/", i + 2);
       i = end < 0 ? text.length : end + 1;
     } else {
+      if (c === ",") commas.push(out.length);
       out += c;
     }
   }
-  return out.replace(/,(\s*[}\]])/g, "$1").replace(/,\s*$/, "");
+  // Last first, so the places of those before stay put.
+  const space = /\s*/y;
+  for (const at of commas.reverse()) {
+    space.lastIndex = at + 1;
+    space.exec(out);
+    const next = out[space.lastIndex];
+    if (next === undefined || next === "}" || next === "]") {
+      out = out.slice(0, at) + out.slice(at + 1);
+    }
+  }
+  return out;
+}
+
+/**
+ * "#rrggbb" for a colour as a scheme writes it, or null. Some write an
+ * alpha channel as well, "#rrggbbaa"; a plate's colours are opaque, so
+ * it is dropped.
+ */
+function schemeHex(value: string): string | null {
+  const alpha = /^\s*#?([0-9a-f]{6})[0-9a-f]{2}\s*$/i.exec(value);
+  return normalizeHex(alpha ? alpha[1]! : value);
 }
 
 /**
@@ -105,14 +129,14 @@ export function readThemeFile(text: string): ThemeRead {
     const key = WINDOWS_TERMINAL_KEYS[slot]!;
     const value = field(key);
     if (value === undefined) return { ok: false, problem: { kind: "missing", slot, key } };
-    const color = normalizeHex(value);
+    const color = schemeHex(value);
     if (color === null) return { ok: false, problem: { kind: "badColor", slot, value } };
     palette.push(color);
   }
   const color = (role: "foreground" | "background", fallback: string): string | ThemeRead => {
     const value = field(role);
     if (value === undefined) return fallback;
-    return normalizeHex(value) ?? { ok: false, problem: { kind: "badColor", slot: role, value } };
+    return schemeHex(value) ?? { ok: false, problem: { kind: "badColor", slot: role, value } };
   };
   const foreground = color("foreground", palette[7]!);
   if (typeof foreground !== "string") return foreground;

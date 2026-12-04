@@ -66,6 +66,22 @@ describe("readThemeFile", () => {
     });
   });
 
+  it("leaves a name that ends in a comma and a bracket as it is", () => {
+    const named = VGA_SCHEME.replace('"name": "VGA"', '"name": "VGA, }]"');
+    expect(scheme(readThemeFile(named)).name).toBe("VGA, }]");
+  });
+
+  it("reads a colour with an alpha channel as the colour, dropping the alpha", () => {
+    const alpha = VGA_SCHEME.replace('"red": "#AA0000"', '"red": "#AA0000FF"').replace(
+      '"background": "#000000"',
+      '"background": "#00000080"',
+    );
+    expect(scheme(readThemeFile(alpha))).toMatchObject({
+      palette: VGA.palette,
+      background: "#000000",
+    });
+  });
+
   it.each([
     ["an empty text", ""],
     ["prose", "The quick brown fox."],
