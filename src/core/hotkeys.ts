@@ -7,6 +7,7 @@
  * its first.
  */
 
+import { randomId } from "@/core/randomId";
 import { firstGrapheme } from "@/core/unicode";
 
 export const HOTKEY_COUNT = 12;
@@ -33,7 +34,7 @@ export interface HotkeySet {
  * choice of set still names it after another window has saved the list.
  */
 export function newHotkeySetId(): string {
-  return `set-${crypto.randomUUID()}`;
+  return `set-${randomId()}`;
 }
 
 export function createHotkeySet(name: string, bindings: readonly string[] = []): HotkeySet {

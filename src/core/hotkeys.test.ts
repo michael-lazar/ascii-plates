@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createHotkeySet,
   findHotkeySet,
@@ -59,6 +59,18 @@ describe("createHotkeySet", () => {
     expect(set.name).toBe("Scene");
     expect(set.bindings).toHaveLength(HOTKEY_COUNT);
     expect(createHotkeySet("Other").id).not.toBe(set.id);
+  });
+
+  it("issues ids outside a secure context, where randomUUID is missing", () => {
+    vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
+      throw new TypeError("crypto.randomUUID is not a function");
+    });
+    const ids = new Set(Array.from({ length: 50 }, () => createHotkeySet("Scene").id));
+    expect(ids.size).toBe(50);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 });
 
