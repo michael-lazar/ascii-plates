@@ -24,10 +24,16 @@ import type { EditorStore } from "@/state/store";
  * button on the options bar as readily as from the canvas.
  */
 export function cellAspect(font: FontSpec): number {
+  const { width, height } = cellSize(font);
+  return width / height;
+}
+
+/** A cell's size on screen at 100% zoom, which is what a reference image's scale is measured against. */
+export function cellSize(font: FontSpec): { width: number; height: number } {
   const context =
     typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
   const metrics = measureCell(font, context);
-  return metrics.cellWidth / metrics.cellHeight;
+  return { width: metrics.cellWidth, height: metrics.cellHeight };
 }
 
 export function isImageFile(file: Blob): boolean {

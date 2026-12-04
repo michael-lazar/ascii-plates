@@ -1,8 +1,10 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MAX_NIB_SIZE, NIB_SHAPES } from "@/core/nib";
+import { referenceScale } from "@/core/reference";
 import { TOOLS, type ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
+import { cellSize } from "@/ui/reference";
 import { ToolOptions } from "@/ui/ToolOptions";
 
 /**
@@ -685,6 +687,30 @@ describe("the reference bar", () => {
 
     fireEvent.change(slider, { target: { value: "65" } });
     expect(store.getState().plate.reference!.opacity).toBe(0.65);
+  });
+
+  it("shows the picture's scale, and steps it about its middle", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    const cell = cellSize(store.getState().plate.font);
+    store.setReferenceScale(53.4, cell.width);
+    const before = store.getState().plate.reference!;
+
+    const field = screen.getByRole("spinbutton", { name: /Reference scale/ });
+    expect(field).toHaveValue(53);
+
+    await user.click(screen.getByRole("button", { name: /Increase reference scale/ }));
+    const after = store.getState().plate.reference!;
+    expect(referenceScale(after, cell.width)).toBeCloseTo(54);
+    expect(after.x + after.width / 2).toBeCloseTo(before.x + before.width / 2);
+    expect(after.y + after.height / 2).toBeCloseTo(before.y + before.height / 2);
+    expect(field).toHaveValue(54);
+  });
+
+  it("greys the scale before there is a picture", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("reference");
+    expect(screen.getByRole("spinbutton", { name: /Reference scale/ })).toBeDisabled();
   });
 
   it("leaves showing and hiding the picture to the toolbar and the View menu", () => {

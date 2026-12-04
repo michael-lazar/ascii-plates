@@ -110,6 +110,7 @@ import {
   placeReference,
   type ReferenceImage,
   referenceRect,
+  scaleReference,
   translateReference,
 } from "@/core/reference";
 import {
@@ -2853,6 +2854,15 @@ export class EditorStore {
   nudgeReference(dx: number, dy: number): void {
     const ref = this.state.plate.reference;
     if (ref) this.writeReference(translateReference(ref, dx, dy));
+  }
+
+  /**
+   * Draw the picture at a percent of its own size, about its middle. Takes
+   * a cell's width on screen at 100% zoom, which only the canvas knows.
+   */
+  setReferenceScale(percent: number, cellWidth: number): void {
+    const ref = this.state.plate.reference;
+    if (ref) this.writeReference(scaleReference(ref, percent, cellWidth));
   }
 
   setReferenceOpacity(opacity: number): void {

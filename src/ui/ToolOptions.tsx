@@ -51,7 +51,12 @@ import {
 } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
-import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY } from "@/core/reference";
+import {
+  DEFAULT_REFERENCE_OPACITY,
+  MIN_REFERENCE_OPACITY,
+  referenceScale,
+  referenceScaleDown,
+} from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
@@ -73,7 +78,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
-import { cellAspect, chooseReferenceImage } from "@/ui/reference";
+import { cellAspect, cellSize, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
 /**
@@ -798,6 +803,44 @@ export function ToolOptions(): React.ReactElement {
           stepper
           onCommit={(value) => {
             store.setReferenceOpacity(value / 100);
+          }}
+        />
+        <Unit disabled={none}>%</Unit>
+      </Pair>,
+    );
+
+    /*
+     * How big the picture is drawn, as a percent of its own pixels at 100%
+     * zoom, for nudging it bigger or smaller without finding a handle. It
+     * grows about its middle. A frame stretched by an edge reads by its
+     * width, and the tooltip gives the height; a step keeps the stretch.
+     */
+    const ref = plate.reference;
+    const cell = cellSize(plate.font);
+    const across = ref ? referenceScale(ref, cell.width) : 100;
+    const down = ref ? referenceScaleDown(ref, cell.height) : 100;
+    const scale = Math.round(across);
+    const stretched = Math.round(down) !== scale;
+    displayZone.push(
+      <Pair key="scale">
+        <Caption id="scale-label" disabled={none}>
+          Scale
+        </Caption>
+        <NumberField
+          label="Reference scale, in percent"
+          title={
+            stretched
+              ? `Reference image scale: ${scale}% across, ${Math.round(down)}% down`
+              : "Reference image scale, against its own pixels at 100% zoom"
+          }
+          className="tool-options-number"
+          min={1}
+          value={scale}
+          disabled={none}
+          integer
+          stepper
+          onCommit={(value) => {
+            store.setReferenceScale(value, cellSize(store.getState().plate.font).width);
           }}
         />
         <Unit disabled={none}>%</Unit>

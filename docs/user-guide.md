@@ -54,7 +54,8 @@ rest are picked from the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
 swaps the brush colors and `D` resets them, and wherever the nib's _Size_
-shows, `[` and `]` step it, and wherever _Paste_ shows, `T`, `O` and `U`
+shows, `[` and `]` step it (under the Reference tool they step the image's
+_Scale_), and wherever _Paste_ shows, `T`, `O` and `U`
 pick Transparent, Over and Under; in the Text tool those keys are typed
 like any other.
 The painting tools outline the cell under the pointer and show the character
@@ -167,9 +168,13 @@ with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner or an edge to keep its
 proportions (from an edge the other side grows about its middle), and hold Alt to resize it about its middle. The arrow keys
 nudge it a cell, or a tenth of one with Alt. The options bar has _Open…_ to
-replace it, its opacity, _Reset_ to put it back as it was loaded (fitted to the canvas
+replace it, its opacity, its _Scale_, _Reset_ to put it back as it was loaded (fitted to the canvas
 at 40%), and _Remove_, which is also _Remove Reference Image_ in the Document
-menu. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
+menu. _Scale_ is the image's size as a percent of its own pixels at 100%
+zoom; type a number or step it with the arrows beside it, the wheel over
+it, or `[` and `]`, and the image grows or shrinks about its middle. An
+image stretched out of shape by an edge shows the scale across, with the
+scale down in the tooltip, and stepping keeps the stretch. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
 _View > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the pasteboard.
 

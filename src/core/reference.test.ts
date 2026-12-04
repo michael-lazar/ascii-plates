@@ -8,8 +8,12 @@ import {
   MIN_REFERENCE_OPACITY,
   MIN_REFERENCE_SIDE,
   naturalCellRatio,
+  REFERENCE_REACH,
   type ReferenceImage,
   readReference,
+  referenceScale,
+  referenceScaleDown,
+  scaleReference,
   translateReference,
 } from "@/core/reference";
 
@@ -149,6 +153,41 @@ describe("dragging the reference image", () => {
     const rect = dragReference(origin, "e", -50, 0, ROOMY);
     expect(rect.width).toBe(MIN_REFERENCE_SIDE);
     expect(rect.x).toBe(10);
+  });
+});
+
+describe("the reference image's scale", () => {
+  // A cell 5 pixels across and 10 down: the 200x100 picture is 40 by 10 cells at 100%.
+  const CELL_W = 5;
+  const CELL_H = 10;
+
+  it("is a percent of the picture's own pixels, taken across", () => {
+    expect(referenceScale(picture(), CELL_W)).toBe(100);
+    expect(referenceScale(picture({ width: 20, height: 5 }), CELL_W)).toBe(50);
+    expect(referenceScaleDown(picture({ height: 20 }), CELL_H)).toBe(200);
+  });
+
+  it("grows about the middle, keeping the shape", () => {
+    const scaled = scaleReference(picture({ x: 10, y: 10 }), 150, CELL_W);
+    expect([scaled.x, scaled.y, scaled.width, scaled.height]).toEqual([0, 7.5, 60, 15]);
+  });
+
+  it("keeps a stretched frame stretched", () => {
+    const scaled = scaleReference(picture({ height: 20 }), 50, CELL_W);
+    expect([scaled.width, scaled.height]).toEqual([20, 10]);
+  });
+
+  it("stops where a side would pass the smallest or the reach, without bending the shape", () => {
+    const small = scaleReference(picture(), 1, CELL_W);
+    expect([small.width, small.height]).toEqual([4, MIN_REFERENCE_SIDE]);
+    const big = scaleReference(picture(), 1e6, CELL_W);
+    expect([big.width, big.height]).toEqual([REFERENCE_REACH, REFERENCE_REACH / 4]);
+  });
+
+  it("ignores a scale that is not a size", () => {
+    const ref = picture();
+    expect(scaleReference(ref, 0, CELL_W)).toBe(ref);
+    expect(scaleReference(ref, Number.NaN, CELL_W)).toBe(ref);
   });
 });
 

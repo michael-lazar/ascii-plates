@@ -170,6 +170,51 @@ export function createReference(
   return placeReference(bare, fitRect(bare, box, aspect));
 }
 
+/**
+ * How big the picture is drawn, as a percent of its own size: 100 is one
+ * of its pixels to one screen pixel at 100% zoom. Taken across, so a frame
+ * stretched out of shape by an edge reads by its width. `cellWidth` and
+ * `cellHeight` are a cell's size on screen at 100% zoom.
+ *
+ * Worked out from the frame rather than kept, so it follows the font: the
+ * frame is in cells, and a bigger font makes the same frame bigger.
+ */
+export function referenceScale(ref: ReferenceImage, cellWidth: number): number {
+  return ((ref.width * cellWidth) / ref.naturalWidth) * 100;
+}
+
+/** The same, measured down, which differs from the width's only when the frame is stretched. */
+export function referenceScaleDown(ref: ReferenceImage, cellHeight: number): number {
+  return ((ref.height * cellHeight) / ref.naturalHeight) * 100;
+}
+
+/**
+ * The picture at another scale, grown or shrunk about its middle so what
+ * was lined up stays lined up. Both sides change by the one factor, so a
+ * stretched frame stays stretched. The factor is held to what keeps both
+ * sides between the smallest and the reach, rather than letting the clamp
+ * on each side bend the shape.
+ */
+export function scaleReference(
+  ref: ReferenceImage,
+  percent: number,
+  cellWidth: number,
+): ReferenceImage {
+  const current = referenceScale(ref, cellWidth);
+  if (!Number.isFinite(percent) || percent <= 0 || current <= 0) return ref;
+  const least = MIN_REFERENCE_SIDE / Math.min(ref.width, ref.height);
+  const most = REFERENCE_REACH / Math.max(ref.width, ref.height);
+  const factor = Math.min(most, Math.max(least, percent / current));
+  const width = ref.width * factor;
+  const height = ref.height * factor;
+  return placeReference(ref, {
+    x: ref.x + (ref.width - width) / 2,
+    y: ref.y + (ref.height - height) / 2,
+    width,
+    height,
+  });
+}
+
 /** Carry the picture by a distance in cells, which is what a crop does to it. */
 export function translateReference(ref: ReferenceImage, dx: number, dy: number): ReferenceImage {
   return placeReference(ref, { ...referenceRect(ref), x: ref.x + dx, y: ref.y + dy });

@@ -4405,3 +4405,17 @@ pending, so nothing here needs reading before picking something up.
   follows, growing about its middle so the picture stays centred across
   the drag; Alt still grows it about its centre both ways
   (`dragReference`).
+
+- **A scale field for the reference image.** The Reference tool's bar has
+  _Scale_ beside _Opacity_, with the same step buttons, so the picture can
+  be nudged bigger or smaller without finding a handle. 100% is one of the
+  picture's pixels to a screen pixel at 100% zoom, so the number does not
+  move when the canvas is resized or cropped, though it follows the font,
+  since the frame is kept in cells. It grows about the middle, so what was
+  lined up stays lined up. A frame stretched by an edge reads by its
+  width, the tooltip gives the height, and a step scales both sides by
+  one factor so the stretch is kept. `[` and `]` step it under the
+  Reference tool, as they step the nib elsewhere. Worked out from the
+  frame, not stored (`referenceScale`, `scaleReference`); like a drag, it
+  is not an undo step. The choices were made on
+  https://claude.ai/artifact/RKiH333eix53Wid5LkxzJF.
