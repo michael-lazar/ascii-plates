@@ -27,6 +27,13 @@ interface NumberFieldProps {
    * either commits at once, as `live` does.
    */
   stepper?: boolean;
+  /**
+   * Take whole numbers only: a fraction typed is rounded on its way in.
+   * For a count of something -- columns, rows, cells of margin -- where
+   * 80.5 has no meaning, and a plate made 80.5 wide has a grid that is
+   * not the length its sides say.
+   */
+  integer?: boolean;
 }
 
 /** How long a step button is held before it repeats, and how often it then does. */
@@ -55,6 +62,7 @@ export function NumberField({
   disabled = false,
   live: liveProp = false,
   stepper = false,
+  integer = false,
 }: NumberFieldProps): React.ReactElement {
   const live = liveProp || stepper;
   const [draft, setDraft] = useState(String(value));
@@ -71,7 +79,7 @@ export function NumberField({
 
   const stepBy = step ?? 1;
   const clamp = (n: number) => {
-    let next = n;
+    let next = integer ? Math.round(n) : n;
     if (min !== undefined) next = Math.max(min, next);
     if (max !== undefined) next = Math.min(max, next);
     return next;
@@ -188,7 +196,9 @@ export function NumberField({
         }
         if (live && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
           event.preventDefault();
-          commit(String(clamp(value + (event.key === "ArrowUp" ? stepBy : -stepBy))));
+          // From what the field shows, as the step buttons go, so a
+          // number typed and not yet committed is the one stepped from.
+          stepOnce(event.key === "ArrowUp" ? 1 : -1);
           return;
         }
         if (event.key === "Escape") {

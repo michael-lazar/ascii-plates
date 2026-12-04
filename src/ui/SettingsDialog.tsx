@@ -305,6 +305,7 @@ function NewDocumentsTab({
           <div className="row">
             <span className="row-label">Width</span>
             <NumberField
+              integer
               label="Width"
               min={MIN_DIMENSION}
               max={maxWidthFor(defaults.height)}
@@ -318,6 +319,7 @@ function NewDocumentsTab({
           <div className="row">
             <span className="row-label">Height</span>
             <NumberField
+              integer
               label="Height"
               min={MIN_DIMENSION}
               max={maxHeightFor(defaults.width)}
@@ -504,6 +506,7 @@ function NewDocumentsTab({
                 min={0}
                 max={MAX_WIDTH}
                 value={frame.inset.x}
+                integer
                 label="Margin columns"
                 title="Set the left and right margin, in columns"
                 onCommit={(x) => {
@@ -518,6 +521,7 @@ function NewDocumentsTab({
                 min={0}
                 max={MAX_HEIGHT}
                 value={frame.inset.y}
+                integer
                 label="Margin rows"
                 title="Set the top and bottom margin, in rows"
                 onCommit={(y) => {

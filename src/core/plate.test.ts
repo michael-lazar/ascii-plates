@@ -5,6 +5,7 @@ import { EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   activeLayer,
+  BUILT_IN_DEFAULTS,
   buildOverlay,
   clonePlate,
   compositePlate,
@@ -12,6 +13,7 @@ import {
   hasBorder,
   type Plate,
   plateBorderRect,
+  plateFromDefaults,
   textBlockWidth,
 } from "@/core/plate";
 import { createSpline, splinePoint } from "@/core/spline";
@@ -64,6 +66,23 @@ describe("createPlate", () => {
   it("takes its default colours from the theme", () => {
     const plate = createPlate();
     expect(plate.defaultColors).toMatchObject(getTheme(plate.themeId).defaultColors);
+  });
+
+  it("makes a fractional or out-of-range size whole and within the limits", () => {
+    const plate = createPlate(80.5, 16.4);
+    expect(plate.width).toBe(81);
+    expect(plate.height).toBe(16);
+    expect(plate.layers[0]!.grid.chars).toHaveLength(81 * 16);
+    expect(createPlate(0, Number.NaN)).toMatchObject({ width: 1, height: 1 });
+  });
+
+  it("makes a fractional margin from the defaults whole", () => {
+    const defaults = {
+      ...BUILT_IN_DEFAULTS,
+      frame: { ...BUILT_IN_DEFAULTS.frame, inset: { x: 2.6, y: -1 } },
+    };
+    const plate = plateFromDefaults(defaults, getTheme(BUILT_IN_DEFAULTS.themeId));
+    expect(plate.frame.inset).toEqual({ x: 3, y: 0 });
   });
 });
 

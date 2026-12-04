@@ -153,6 +153,26 @@ describe("NumberField", () => {
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(1.45);
   });
 
+  it("rounds a fraction to a whole number when it takes whole numbers", async () => {
+    const { field, user, onCommit } = setup({ integer: true });
+
+    await user.clear(field);
+    await user.type(field, "80.5{Enter}");
+
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith(81);
+    expect(field).toHaveValue(81);
+  });
+
+  it("steps with the arrow keys from a number typed and not yet committed", async () => {
+    const { field, user, onCommit } = setup({ live: true, min: 1, max: 9, value: 5 });
+
+    await user.clear(field);
+    await user.type(field, "7{ArrowUp}");
+
+    expect(onCommit).toHaveBeenLastCalledWith(8);
+    expect(field).toHaveValue(8);
+  });
+
   describe("with step buttons", () => {
     function stepper(props: Partial<React.ComponentProps<typeof NumberField>> = {}) {
       return setup({ stepper: true, min: 1, max: 9, value: 5, ...props });

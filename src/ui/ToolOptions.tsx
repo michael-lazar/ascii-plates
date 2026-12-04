@@ -704,6 +704,7 @@ export function ToolOptions(): React.ReactElement {
       <Pair key="size">
         <Caption id="size-label">Size</Caption>
         <NumberField
+          integer
           label="Crop width, in columns"
           className="tool-options-number"
           min={MIN_DIMENSION}
@@ -716,6 +717,7 @@ export function ToolOptions(): React.ReactElement {
         />
         <Unit>cols</Unit>
         <NumberField
+          integer
           label="Crop height, in rows"
           className="tool-options-number"
           min={MIN_DIMENSION}

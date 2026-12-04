@@ -27,34 +27,16 @@ import {
   newLayerId,
   resizeLayer,
 } from "@/core/layer";
-import {
-  BACKGROUND_LAYER_ID,
-  findLayer,
-  layerIndex,
-  MAX_WIDTH,
-  MIN_DIMENSION,
-  maxHeightFor,
-  type Plate,
-} from "@/core/plate";
+import { BACKGROUND_LAYER_ID, clampSize, findLayer, layerIndex, type Plate } from "@/core/plate";
 import { translateReference } from "@/core/reference";
 import { translateSpline } from "@/core/spline";
 import { withAmbiguousWidth } from "@/core/unicode";
 
-/** A whole number of columns or rows, kept between one and `max`. */
-export function clampDimension(value: number, max: number): number {
-  if (!Number.isFinite(value)) return MIN_DIMENSION;
-  return Math.min(max, Math.max(MIN_DIMENSION, Math.round(value)));
-}
-
-/**
- * A canvas size kept within the limits: each side between one and its
- * most, and the rows cut back until the whole is no more than
- * MAX_CELLS. The columns are kept, as the side a picture is read across.
+/*
+ * The size clamps live with the plate, since making one needs them too;
+ * they are passed on from here, where the resize and crop use them.
  */
-export function clampSize(width: number, height: number): { width: number; height: number } {
-  const w = clampDimension(width, MAX_WIDTH);
-  return { width: w, height: clampDimension(height, maxHeightFor(w)) };
-}
+export { clampDimension, clampSize } from "@/core/plate";
 
 /**
  * Keep the margin from collapsing the plate or escaping its edges.

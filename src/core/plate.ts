@@ -26,6 +26,7 @@ import {
   type DefaultColors,
   type Theme,
 } from "@/core/colors";
+import { MAX_WIDTH, maxHeightFor } from "@/core/formats";
 import {
   ATTR_NONE,
   cellIndex,
@@ -54,6 +55,28 @@ export const MIN_DIMENSION = 1;
  * main process can read them too.
  */
 export { MAX_CELLS, MAX_HEIGHT, MAX_WIDTH, maxHeightFor, maxWidthFor } from "@/core/formats";
+
+/** A whole number of columns or rows, kept between one and `max`. */
+export function clampDimension(value: number, max: number): number {
+  if (!Number.isFinite(value)) return MIN_DIMENSION;
+  return Math.min(max, Math.max(MIN_DIMENSION, Math.round(value)));
+}
+
+/**
+ * A canvas size kept within the limits: each side between one and its
+ * most, and the rows cut back until the whole is no more than
+ * MAX_CELLS. The columns are kept, as the side a picture is read across.
+ */
+export function clampSize(width: number, height: number): { width: number; height: number } {
+  const w = clampDimension(width, MAX_WIDTH);
+  return { width: w, height: clampDimension(height, maxHeightFor(w)) };
+}
+
+/** A margin as a whole number of cells, never less than none. */
+function wholeInset(inset: Inset): Inset {
+  const whole = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);
+  return { x: whole(inset.x), y: whole(inset.y) };
+}
 
 /**
  * The frame: the border, the margin around it, and the title and caption
@@ -217,7 +240,7 @@ export function plateFromDefaults(
   size: { width: number; height: number } = defaults,
 ): Plate {
   const plate = createPlate(size.width, size.height, defaults.font);
-  plate.frame = { ...defaults.frame, inset: { ...defaults.frame.inset } };
+  plate.frame = { ...defaults.frame, inset: wholeInset(defaults.frame.inset) };
   return withTheme(plate, theme);
 }
 
@@ -230,10 +253,15 @@ export function createPlate(
   height = DEFAULT_HEIGHT,
   font: FontSpec = DEFAULT_FONT,
 ): Plate {
-  const layer = createLayer(width, height, "Layer 1");
+  // A size from anywhere but the core's own operations -- a setting, a
+  // field, a file -- is made whole and brought within the limits here. A
+  // fractional side gives a grid whose length is not width times height,
+  // and the first row read past its end takes the whole window down.
+  const { width: w, height: h } = clampSize(width, height);
+  const layer = createLayer(w, h, "Layer 1");
   return {
-    width,
-    height,
+    width: w,
+    height: h,
     layers: [layer],
     activeLayerId: layer.id,
     defaultColors: { ...getTheme(DEFAULT_THEME_ID).defaultColors },

@@ -56,6 +56,20 @@ describe("SettingsDialog", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("keeps a canvas size and margin typed as a fraction as whole numbers", async () => {
+    const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.clear(screen.getByLabelText("Width"));
+    await user.type(screen.getByLabelText("Width"), "80.5");
+    await user.clear(screen.getByLabelText("Margin columns"));
+    await user.type(screen.getByLabelText("Margin columns"), "2.4");
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    const defaults = store.getState().prefs.newDocument;
+    expect(defaults.width).toBe(81);
+    expect(defaults.frame.inset.x).toBe(2);
+  });
+
   it("changes nothing on Cancel", async () => {
     const onClose = vi.fn();
     const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
