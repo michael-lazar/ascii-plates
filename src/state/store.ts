@@ -628,6 +628,7 @@ export class EditorStore {
    * lift and the landing are one undo step called Move.
    */
   liftSelection(selection: Selection): void {
+    this.finishStroke();
     this.commitFloating();
     const grid = copySelection(this.state.plate, this.state.plate.activeLayerId, selection);
     const tx = this.transaction();
@@ -731,6 +732,31 @@ export class EditorStore {
     const tx = this.pending;
     this.pending = null;
     return tx ? this.commit(tx, label) : false;
+  }
+
+  /**
+   * Close the stroke or the guide edit in hand as the hand coming off
+   * would, as an undo step of its own.
+   *
+   * Called by the release, and by everything that cuts across one -- a
+   * change of tool, a paste, another layer taken up. Left open, the stroke
+   * goes on writing into a transaction nothing will commit: the cells stay
+   * but are on no step, so Undo cannot take them back, and the next
+   * Escape on some other drag silently does.
+   */
+  finishStroke(): void {
+    const { drag } = this.state;
+    if (drag?.kind === "paint") {
+      this.set({ drag: null });
+      this.strokeEnd = drag.last;
+      const painted = this.endStroke(drag.erasing ? "Erase" : "Paint");
+      if (painted && !drag.erasing) this.noteBrushPlaced();
+    } else if (drag?.kind === "spline") {
+      this.set({ drag: null });
+      // A draft is not in the document, so there is nothing to commit for
+      // one; everything else closes the step it opened on the press.
+      if (drag.label !== "") this.endSplineEdit(drag.label);
+    }
   }
 
   /** Abandon the open stroke, putting back everything it wrote. */
@@ -910,6 +936,9 @@ export class EditorStore {
    * it from the other side, and take up Select first (`holdSelection`).
    */
   setTool(tool: ToolId): void {
+    // A stroke still under way lands as it stands: the hand is still
+    // down, but the tool it was drawing with has been put away.
+    this.finishStroke();
     // Reaching for a tool that cannot hold a selection sets down a block
     // held by one, which is as plain a statement as there is that the
     // move is finished with. The two selection tools and the pan keep it:
@@ -1525,6 +1554,9 @@ export class EditorStore {
   paste(at?: Point): void {
     const grid = this.state.clipboard;
     if (!grid || !this.canWriteLayer()) return;
+    // The paste holds a transaction open in the place a stroke keeps its
+    // own, so a stroke under way lands first.
+    this.finishStroke();
     this.commitFloating();
     const target = at ?? this.pasteTarget(grid.width, grid.height);
     const base = rectSelection(
@@ -1856,6 +1888,9 @@ export class EditorStore {
   }
 
   selectLayer(id: LayerId): void {
+    // A stroke ends where its layer does, rather than carrying on into
+    // another one, which may be hidden.
+    if (id !== this.state.plate.activeLayerId) this.finishStroke();
     this.restructureShallow(() => ({ ...this.state.plate, activeLayerId: id }));
   }
 

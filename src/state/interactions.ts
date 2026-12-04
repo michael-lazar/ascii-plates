@@ -478,13 +478,9 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
-    case "paint": {
-      store.set({ drag: null });
-      store.strokeEnd = drag.last;
-      const painted = store.endStroke(drag.erasing ? "Erase" : "Paint");
-      if (painted && !drag.erasing) store.noteBrushPlaced();
+    case "paint":
+      store.finishStroke();
       return;
-    }
 
     case "move": {
       store.set({ drag: null });
@@ -576,13 +572,9 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       return;
     }
 
-    case "spline": {
-      store.set({ drag: null });
-      // A draft is not in the document, so there is nothing to commit for
-      // one; everything else closes the step it opened on the press.
-      if (drag.label !== "") store.endSplineEdit(drag.label);
+    case "spline":
+      store.finishStroke();
       return;
-    }
 
     case "crop":
       // Nothing to settle: every crop grip has been moving the frame as it

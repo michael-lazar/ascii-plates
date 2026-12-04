@@ -1937,6 +1937,104 @@ describe("cancelDrag", () => {
   });
 });
 
+describe("a gesture cut across", () => {
+  /** A press in pixels, which is what a guide is hit in. */
+  function atPx(px: number, py: number): PointerInfo {
+    return at(Math.floor(px / 10), Math.floor(py / 20), { px, py });
+  }
+
+  /** A guide drawn and finished, as one step. */
+  function drawnSpline(store: EditorStore): void {
+    store.setTool("spline");
+    pointerDown(store, atPx(5, 5));
+    pointerUp(store, atPx(5, 5));
+    pointerDown(store, atPx(50, 5));
+    pointerUp(store, atPx(50, 5));
+    store.finishDraft();
+  }
+
+  describe("by a change of tool", () => {
+    it("lands a stroke under way as a step of its own", () => {
+      const store = setup();
+      store.markSaved("Plate", null);
+      store.setTool("brush");
+      pointerDown(store, at(0, 0));
+      pointerMove(store, at(3, 0));
+      store.chooseTool("line");
+      pointerMove(store, at(5, 0));
+      pointerUp(store, at(5, 0));
+
+      expect(row(store, 0)).toBe("aaaa....");
+      expect(store.undoLabel).toBe("Paint");
+      expect(store.getState().dirty).toBe(true);
+      // An Escape on a later drag has nothing of it left to take back.
+      pointerDown(store, at(0, 2));
+      pointerMove(store, at(3, 2));
+      cancelDrag(store);
+      expect(row(store, 0)).toBe("aaaa....");
+      store.undo();
+      expect(row(store, 0)).toBe("........");
+      expect(store.getState().dirty).toBe(false);
+    });
+
+    it("lands a point being dragged as a step of its own", () => {
+      const store = setup();
+      store.markSaved("Plate", null);
+      drawnSpline(store);
+      store.markSaved("Plate", null);
+      pointerDown(store, atPx(50, 5));
+      pointerMove(store, atPx(60, 40));
+      store.chooseTool("brush");
+      pointerUp(store, atPx(60, 40));
+
+      expect(store.undoLabel).toBe("Move point");
+      expect(store.getState().dirty).toBe(true);
+      store.undo();
+      expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 0.25 });
+      expect(store.getState().dirty).toBe(false);
+      // The flag still follows the history afterwards.
+      drag(store, [0, 3], [1, 3]);
+      expect(store.getState().dirty).toBe(true);
+    });
+  });
+
+  it("lands a stroke under way before a paste is taken up", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 3], [1, 3]);
+    store.copy();
+    store.setTool("brush");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(3, 0));
+    store.paste({ x: 5, y: 2 });
+    pointerMove(store, at(6, 0));
+    pointerUp(store, at(6, 0));
+
+    expect(row(store, 0)).toBe("aaaa....");
+    expect(store.undoLabel).toBe("Paint");
+    store.undo();
+    expect(row(store, 0)).toBe("........");
+  });
+
+  it("ends a stroke when another layer is taken up", () => {
+    const store = setup();
+    const first = store.getState().plate.activeLayerId;
+    store.addLayer();
+    const second = store.getState().plate.activeLayerId;
+    store.setTool("brush");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(2, 0));
+    store.selectLayer(first);
+    pointerMove(store, at(5, 0));
+    pointerUp(store, at(5, 0));
+
+    expect(row(store, 0)).toBe("........");
+    store.selectLayer(second);
+    expect(row(store, 0)).toBe("aaa.....");
+    expect(store.undoLabel).toBe("Paint");
+  });
+});
+
 describe("wide glyphs", () => {
   it("paints a wide brush across both columns", () => {
     const store = setup();
