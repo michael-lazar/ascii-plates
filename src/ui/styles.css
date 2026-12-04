@@ -3513,6 +3513,19 @@ button:disabled .hotkey-key {
 }
 
 /*
+ * The window when drawing it failed: the one dialog left, over the
+ * canvas's grey since there is no window behind it to dim.
+ */
+.crash {
+  background: var(--chrome-shadow);
+}
+
+.crash-detail {
+  font-family: var(--mono-font);
+  overflow-wrap: anywhere;
+}
+
+/*
  * Canvas Size: two short numbers. The fields are one width, sized for the
  * largest dimension, and the buttons sit at the right at one width.
  */

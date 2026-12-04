@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { store } from "@/state/store";
 import { App } from "@/ui/App";
+import { CrashBoundary } from "@/ui/CrashBoundary";
 import "@/ui/styles.css";
 
 // On the desktop each window's empty document has a name of its own --
@@ -24,6 +25,8 @@ const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <CrashBoundary>
+      <App />
+    </CrashBoundary>
   </StrictMode>,
 );
