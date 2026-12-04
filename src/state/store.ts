@@ -759,6 +759,18 @@ export class EditorStore {
     }
   }
 
+  /**
+   * Whether a pointer gesture is under way. A block held between drags
+   * keeps a transaction open too, but nothing is in hand.
+   */
+  private gestureOpen(): boolean {
+    return (
+      this.state.drag !== null ||
+      this.pendingSplines !== null ||
+      (this.pending !== null && !this.state.floating)
+    );
+  }
+
   /** Abandon the open stroke, putting back everything it wrote. */
   cancelStroke(): void {
     const tx = this.pending;
@@ -1619,6 +1631,10 @@ export class EditorStore {
    */
 
   undo(): void {
+    // Not with the hand down, as in any paint program: the stroke in hand
+    // was begun on the cells as they are, and taking a step back from
+    // under it leaves it writing over cells it never saw.
+    if (this.gestureOpen()) return;
     this.commitFloating();
     const label = undoLabel(this.state.history);
     const { history } = this.state;
@@ -1629,6 +1645,7 @@ export class EditorStore {
   }
 
   redo(): void {
+    if (this.gestureOpen()) return;
     this.commitFloating();
     const label = redoLabel(this.state.history);
     const { history } = this.state;
@@ -1736,12 +1753,16 @@ export class EditorStore {
     this.emit();
   }
 
+  /**
+   * Whether Undo would do anything now: not while a gesture is under way,
+   * which `undo` refuses, so the Edit menu greys it out for as long.
+   */
   get canUndo(): boolean {
-    return canUndo(this.state.history);
+    return canUndo(this.state.history) && !this.gestureOpen();
   }
 
   get canRedo(): boolean {
-    return canRedo(this.state.history);
+    return canRedo(this.state.history) && !this.gestureOpen();
   }
 
   // -------------------------------------------------------------- structure

@@ -1953,6 +1953,69 @@ describe("a gesture cut across", () => {
     store.finishDraft();
   }
 
+  describe("by Undo and Redo", () => {
+    it("leaves a stroke under way alone, and the steps before it", () => {
+      const store = setup();
+      store.markSaved("Plate", null);
+      store.setTool("brush");
+      drag(store, [0, 0], [3, 0]);
+      store.setBrushChar("b");
+      pointerDown(store, at(2, 0));
+      pointerMove(store, at(2, 1));
+
+      expect(store.canUndo).toBe(false);
+      store.undo();
+      expect(row(store, 0)).toBe("aaba....");
+
+      pointerUp(store, at(2, 1));
+      expect(store.undoLabel).toBe("Paint");
+      store.undo();
+      expect(row(store, 0)).toBe("aaaa....");
+      store.undo();
+      expect(row(store, 0)).toBe("........");
+      expect(store.getState().dirty).toBe(false);
+      store.redo();
+      store.redo();
+      expect(row(store, 0)).toBe("aaba....");
+      expect(row(store, 1)).toBe("..b.....");
+    });
+
+    it("leave a guide in hand alone", () => {
+      const store = setup();
+      drawnSpline(store);
+      pointerDown(store, atPx(50, 5));
+      pointerMove(store, atPx(60, 40));
+      pointerUp(store, atPx(60, 40));
+      store.undo();
+      pointerDown(store, atPx(50, 5));
+      pointerMove(store, atPx(30, 40));
+
+      expect(store.canRedo).toBe(false);
+      store.redo();
+      expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 3, y: 2 });
+      pointerUp(store, atPx(30, 40));
+      expect(store.undoLabel).toBe("Move point");
+      store.undo();
+      expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 0.25 });
+    });
+
+    it("leave a point being dragged alone", () => {
+      const store = setup();
+      drawnSpline(store);
+      pointerDown(store, atPx(50, 5));
+      pointerMove(store, atPx(60, 40));
+
+      store.undo();
+      expect(store.getState().plate.splines).toHaveLength(1);
+      pointerUp(store, atPx(60, 40));
+      expect(store.undoLabel).toBe("Move point");
+      store.undo();
+      expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 5, y: 0.25 });
+      store.undo();
+      expect(store.getState().plate.splines).toHaveLength(0);
+    });
+  });
+
   describe("by a change of tool", () => {
     it("lands a stroke under way as a step of its own", () => {
       const store = setup();
