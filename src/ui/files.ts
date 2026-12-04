@@ -119,25 +119,30 @@ export function hasSavedFile(): boolean {
   return savedFile !== null;
 }
 
+type PermissionMode = "read" | "readwrite";
+
 /** Permission on a file handle, which the DOM's types do not yet carry. */
 interface PermissionHandle {
-  queryPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
-  requestPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
+  queryPermission?: (options: { mode: PermissionMode }) => Promise<PermissionState>;
+  requestPermission?: (options: { mode: PermissionMode }) => Promise<PermissionState>;
 }
 
 /**
- * Write the file, asking for leave first where it has not been given: a
- * file chosen in Open was given for reading. False when refused or failed.
+ * Whether the file may be read or written, asking for leave where it has
+ * not been given. A file chosen in Open was given for reading only, and
+ * one taken back out of browser storage after a reload has lost even
+ * that. A browser without the question gives leave with the file.
  */
+async function permitted(file: FileSystemFileHandle, mode: PermissionMode): Promise<boolean> {
+  const asked = file as unknown as PermissionHandle;
+  if (!asked.queryPermission || (await asked.queryPermission({ mode })) === "granted") return true;
+  return (await asked.requestPermission?.({ mode })) === "granted";
+}
+
+/** Write the file, asking for leave first. False when refused or failed. */
 async function writeFile(file: FileSystemFileHandle, contents: string): Promise<boolean> {
   try {
-    const asked = file as unknown as PermissionHandle;
-    if (
-      asked.queryPermission &&
-      (await asked.queryPermission({ mode: "readwrite" })) !== "granted"
-    ) {
-      if ((await asked.requestPermission?.({ mode: "readwrite" })) !== "granted") return false;
-    }
+    if (!(await permitted(file, "readwrite"))) return false;
     const writable = await file.createWritable();
     await writable.write(contents);
     await writable.close();
@@ -381,10 +386,14 @@ export async function revertPlate(store: EditorStore): Promise<void> {
     const file = savedFile;
     if (!file) return;
     if (dirty && !(await askToRevertInBrowser(fileName))) return;
-    let contents: string;
+    let contents: string | null;
     try {
-      contents = await (await file.getFile()).text();
+      // After a reload the file has to be asked for again, as for Save.
+      contents = (await permitted(file, "read")) ? await (await file.getFile()).text() : null;
     } catch {
+      contents = null;
+    }
+    if (contents === null) {
       store.setMessage(`Could not revert. ${file.name} is missing or cannot be read.`);
       return;
     }
@@ -400,8 +409,9 @@ export async function revertPlate(store: EditorStore): Promise<void> {
     store.setMessage(`Could not revert. ${baseName(filePath)} is missing or cannot be read.`);
     return;
   }
-  loadPlateText(store, file.contents, baseName(file.path), file.path);
-  store.setMessage(`Reverted to the saved ${baseName(file.path)}`);
+  if (loadPlateText(store, file.contents, baseName(file.path), file.path)) {
+    store.setMessage(`Reverted to the saved ${baseName(file.path)}`);
+  }
 }
 
 /**

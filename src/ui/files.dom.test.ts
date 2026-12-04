@@ -30,6 +30,7 @@ import {
   pasteClipboardText,
   pasteFromSystem,
   renameDocument,
+  restoreSavedFile,
   revertPlate,
   savePlate,
 } from "@/ui/files";
@@ -675,6 +676,7 @@ describe("saving in place, where the browser has file pickers", () => {
   afterEach(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
     Reflect.deleteProperty(window, "showOpenFilePicker");
+    restoreSavedFile(null);
   });
 
   it("asks where the first time, then saves over the same file, and asks again for Save As", async () => {
@@ -736,6 +738,37 @@ describe("saving in place, where the browser has file pickers", () => {
     expect(store.getState().message).toBe("Reverted to the saved harbor.plate");
   });
 
+  it("asks leave to read a file kept from before a reload, then reverts to it", async () => {
+    // A file taken back out of browser storage has lost the leave it was given.
+    const file = fakeFile("harbor.plate", plateFile(), "prompt");
+    const getFile = file.getFile;
+    file.getFile = async () => {
+      if (file.requestPermission.mock.calls.length === 0)
+        throw new DOMException("", "NotAllowedError");
+      return getFile();
+    };
+    store.openPlate(createPlate(), "harbor.plate", null);
+    restoreSavedFile(file as unknown as FileSystemFileHandle);
+
+    await revertPlate(store);
+
+    expect(file.requestPermission).toHaveBeenCalledWith({ mode: "read" });
+    expect(store.getState().message).toBe("Reverted to the saved harbor.plate");
+  });
+
+  it("says so when the browser will not let the file be read back", async () => {
+    const file = fakeFile("harbor.plate", plateFile(), "prompt");
+    file.requestPermission.mockResolvedValue("denied");
+    store.openPlate(createPlate(), "harbor.plate", null);
+    restoreSavedFile(file as unknown as FileSystemFileHandle);
+
+    await revertPlate(store);
+
+    expect(store.getState().message).toBe(
+      "Could not revert. harbor.plate is missing or cannot be read.",
+    );
+  });
+
   it("lets the file go on a rename, so the next Save asks where", async () => {
     const file = fakeFile("harbor.plate", plateFile());
     const { showSaveFilePicker } = installPickers(file);
@@ -779,6 +812,18 @@ describe("revertPlate", () => {
 
     expect(readPlate).not.toHaveBeenCalled();
     expect(store.getState().dirty).toBe(true);
+  });
+
+  it("says the file would not open rather than that it was reverted, when it is damaged", async () => {
+    const { readPlate } = editedSavedDocument(true);
+    readPlate.mockResolvedValue({ path: "/tmp/harbor.plate", contents: "{ damaged" });
+
+    await revertPlate(store);
+
+    expect(store.getState().dirty).toBe(true);
+    expect(store.getState().message).toBe(
+      "Could not open harbor.plate. It is damaged or is not an Ascii Plates document.",
+    );
   });
 });
 
