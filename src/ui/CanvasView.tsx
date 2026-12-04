@@ -1002,9 +1002,13 @@ export function CanvasView(): React.ReactElement {
    * Every wheel event is the canvas's, so the browser is told to do
    * nothing with it: left alone, a pinch also zoomed the whole page and a
    * sideways swipe went Back. Electron turns both off for the desktop.
+   *
+   * A wheel held down to pan is easily tilted or rolled as it moves, so
+   * the wheel does nothing while a pan drag is under way.
    */
   const handleWheel = (event: WheelEvent) => {
     event.preventDefault();
+    if (store.getState().drag?.kind === "pan") return;
     const rect = (event.currentTarget as HTMLCanvasElement).getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;

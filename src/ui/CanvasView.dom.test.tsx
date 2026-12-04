@@ -349,6 +349,20 @@ describe("CanvasView", () => {
     expect(layerCharAt(10, 5)).toBe("");
   });
 
+  it("ignores the wheel while the middle button pans", () => {
+    const { store } = setup();
+    act(() => {
+      store.setViewport({ zoom: 1, offsetX: 100, offsetY: 100 });
+    });
+
+    fireEvent.pointerDown(canvas(), { clientX: 100, clientY: 100, button: 1, pointerId: 1 });
+    fireEvent.wheel(canvas(), { deltaX: 15, deltaY: 25, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(canvas(), { clientX: 100, clientY: 100, button: 1, pointerId: 1 });
+
+    expect(store.getState().viewport.offsetX).toBeCloseTo(100);
+    expect(store.getState().viewport.offsetY).toBeCloseTo(100);
+  });
+
   it("pans while the space bar is held", () => {
     const { store } = setup();
     store.setTool("brush");

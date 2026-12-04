@@ -721,7 +721,9 @@ window narrowing past 900 collapses it too, and widening again puts it
 back as it was. Collapsing or expanding the sidebar, and turning a
 tablet round, fits the canvas to the window again.
 
-**Space-drag** or the middle button pans, whatever the tool. `Ctrl`/`Cmd`
+**Space-drag** or the middle button pans, whatever the tool, and the
+wheel is ignored while it does, so a wheel held down to pan cannot be
+tilted or rolled into a scroll as well. `Ctrl`/`Cmd`
 with the wheel — or a trackpad pinch — zooms about the pointer. View >
 _Zoom Level_ jumps to a level from 25% to 400%, and _Fit to Window_
 (`Cmd+9`) fits the canvas to the window and centres it; so does a

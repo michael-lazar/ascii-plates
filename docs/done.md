@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The wheel is still while a pan drag is under way.** Holding the
+  wheel down to pan, it was easy to tilt it a little, and the sideways
+  scroll that sent moved the view as well. The wheel now does nothing
+  while `drag.kind` is `"pan"`, which covers the middle button,
+  Space-drag and the Pan tool, and rolling it as well as tilting it.
+
 - **E clears a selection.** As Delete and Backspace do, for the
   eraser's letter. Space was tried as well and dropped, since it is
   already held to pan.
