@@ -6,6 +6,53 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **An end-to-end sweep of the web build, and 37 of its findings
+  fixed.** Playwright drove the production web build in Chromium,
+  Firefox and WebKit, and four audits read the code the suite reaches
+  least; the 49 findings, with steps and a suggested fix each, are at
+  https://claude.ai/artifact/Qk5TiRi1g6ihwVunUNMwCB, and the ones
+  picked there were fixed.
+  - _Gestures and the history._ Undo and Redo do nothing while a stroke
+    or a guide is in hand. Changing tool, pasting, lifting a selection
+    or changing layer mid-stroke lands the stroke as its own step, where
+    it had been left outside the history (and a later Escape erased
+    it). Undoing an earlier structural step keeps the layers' eyes,
+    locks and names, which are off the history. A pasted block hanging
+    off the plate keeps its outline when moved; a move carried away and
+    back is not a click; Escape on a marquee puts the old selection
+    back; the crop frame's far edge stays still at the size limit; a
+    zoom taken mid-pan sticks; a pen's eraser end erases and Back and
+    Forward leave the canvas alone. Fill reuses the plan its press made.
+  - _Wide glyphs._ A wide glyph belongs to a selection or mask only
+    when both halves are inside it, as the left edge already had it:
+    one cut by the edge is not copied, cut, moved, erased or written
+    through. A lasso's block keeps its shape as holes, so moving or
+    pasting it in Over mode no longer clears the rest of its bounding
+    box. Fill clicked on either half fills from the glyph.
+  - _Import._ The ANSI reader skips whole every escape it does not
+    use (character sets, OSC titles and links, private CSIs), where
+    their text and raw ESC had landed in the art; a lone CR returns to
+    column 0; `ESC[s`/`ESC[u` and `ESC[K` work; a file with no line
+    breaks wraps at 80 columns. A file's final newline no longer adds a
+    row. Text opens at the new plate's ambiguous width, and the
+    clipboard and a held block are laid out again when it changes.
+  - _Files and the kept copy._ The browser copy counts as kept only once
+    IndexedDB commits it, so a full disk still warns before leaving.
+    Ids come from `getRandomValues`, which plain http has. Browser
+    Revert asks leave to read; desktop Revert checks the file it read.
+    A loaded frame inset is clamped to the plate, theme files keep
+    commas inside strings and read `#rrggbbaa`, and the desktop strips a
+    byte order mark.
+  - _The chrome._ Canvas sizes and margins are whole numbers everywhere,
+    and a plate is made whole whatever it is given: a width of 80.5 in
+    Settings had blanked the window. A render error now shows a message
+    with Save As and Reload. A click on a checkbox, slider or dropdown
+    hands the keys back to the canvas. Menus draw over floating windows;
+    the Preview's menu closes with it and a right-press no longer leaves
+    its title bar mid-gesture; Escape and Enter wait for an input method;
+    focus goes back where it came from when a menu closes. Canvas Size
+    reads `1e3` as a thousand.
+
 - **Drawn characters line up at every zoom.** Reviewing
   `test-plates/drawn.plate` turned up two faults. The eighth just past
   the middle (`🭳` `🭹`) vanished in some cells at most zooms, and the
