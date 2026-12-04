@@ -11,7 +11,11 @@ pending, so nothing here needs reading before picking something up.
   keeps the focus on its unseen entry field; a held Space repeats, so the
   pointer went on and off all through a pan. The field is read-only while
   Space is held outside the Text tool, as it already was under a pencil,
-  and a read-only field is not one being typed into.
+  and a read-only field is not one being typed into. The first press
+  still hides it, since the system decides before the page sees the key;
+  keeping the field read-only under every tool but Text would stop that,
+  at the cost of Emoji & Symbols and input methods loading the brush, so
+  it is left as a known issue (see the user guide, On macOS).
 
 - **The wheel is still while a pan drag is under way.** Holding the
   wheel down to pan, it was easy to tilt it a little, and the sideways

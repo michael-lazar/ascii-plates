@@ -163,8 +163,9 @@ export function CanvasView(): React.ReactElement {
    * handwriting into the field, and the stroke meant for the plate is
    * taken as writing. macOS hides the pointer at every key typed into a
    * field until the mouse moves, and a held Space repeats, so the pointer
-   * flickered all through a pan. Keys still arrive at a read-only field;
-   * only insertions do not.
+   * flickered all through a pan. The first press still hides it, since
+   * the system decides before this sees the key. Keys still arrive at a
+   * read-only field; only insertions do not.
    */
   const setEntryReadOnly = useCallback(() => {
     const entry = entryRef.current;

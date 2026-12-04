@@ -979,6 +979,16 @@ also adds Writing Tools and AutoFill to the Edit menu, and nothing an app
 can do keeps them out; they act on text fields and do nothing on the
 canvas. Start Dictation, which it would add too, is turned off.
 
+macOS hides the pointer while you type, until the mouse moves, and the
+canvas takes its keys the way a text field does. Pressing Space to pan
+can hide the pointer for that first press; it comes back as soon as the
+drag starts and stays up for the rest of the pan. The same goes for the
+single-key shortcuts outside the Text tool, such as `X` and `D`. This is
+a known issue, in the app and in a browser alike: the pointer is hidden
+before the app sees the key, and nothing an app can do brings it back
+without giving up the character palette and input methods under tools
+other than Text.
+
 Each document opens in its own window. File ▸ New opens a new window,
 and File ▸ Close Window (`Cmd+W`) closes one.
 File ▸ Open… opens one too, unless the current window holds an empty,
