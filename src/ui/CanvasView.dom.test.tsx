@@ -1213,7 +1213,7 @@ describe("CanvasView", () => {
     fireEvent.pointerDown(canvas(), { ...at(4, 2), button: 0, pointerId: 1 });
     fireEvent.pointerUp(canvas(), { ...at(4, 2), button: 0, pointerId: 1 });
     store.setTool("select");
-    const selection = rectSelection({ x: 4, y: 2, width: 2, height: 1 }, 50, 16);
+    const selection = rectSelection({ x: 4, y: 2, width: 2, height: 1 }, 50, 16)!;
     act(() => {
       store.setSelection(selection);
       store.liftSelection(selection);
