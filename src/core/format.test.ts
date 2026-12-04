@@ -461,6 +461,13 @@ describe("margin", () => {
 
     expect(plate.frame.inset).toEqual(createPlate().frame.inset);
   });
+
+  it("keeps a margin too wide for the plate within it, as a resize does", () => {
+    const plate = createPlate(20, 10);
+    plate.frame.inset = { x: 50, y: 50 };
+
+    expect(deserializePlate(serializePlate(plate)).frame.inset).toEqual({ x: 9, y: 4 });
+  });
 });
 
 describe("splines", () => {

@@ -21,7 +21,7 @@ import {
 } from "@/core/colors";
 import { ATTR_MASK, ATTR_NONE, createGrid, EMPTY, type Grid } from "@/core/grid";
 import { type Layer, newLayerId } from "@/core/layer";
-import { clampSize } from "@/core/ops";
+import { clampInset, clampSize } from "@/core/ops";
 import {
   createPlate,
   createTextBlock,
@@ -451,7 +451,7 @@ export function deserializePlate(text: string): Plate {
   const activeIndex = Math.max(0, Math.min(layers.length - 1, asInt(doc.activeLayer, 0)));
   const palette = readPalette(doc.palette) ?? [...getTheme(themeId).palette];
 
-  return {
+  const plate: Plate = {
     width,
     height,
     layers,
@@ -478,4 +478,8 @@ export function deserializePlate(text: string): Plate {
     // Absent before version 5, when there was no reference image.
     reference: readReference(doc.reference),
   };
+  // A margin written by hand, or before the plate it was on was resized
+  // down, would otherwise put the border off the plate or eat all of it.
+  clampInset(plate);
+  return plate;
 }

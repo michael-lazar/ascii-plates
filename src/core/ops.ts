@@ -59,9 +59,10 @@ export function clampSize(width: number, height: number): { width: number; heigh
 /**
  * Keep the margin from collapsing the plate or escaping its edges.
  * A centred border needs two columns and two rows to draw, so the margin can
- * never eat more than that leaves.
+ * never eat more than that leaves. Also how a plate read from a file is
+ * kept within its own size.
  */
-function clampInset(plate: Plate): void {
+export function clampInset(plate: Plate): void {
   const { inset } = plate.frame;
   inset.x = Math.max(0, Math.min(inset.x, Math.floor(Math.max(0, plate.width - 2) / 2)));
   inset.y = Math.max(0, Math.min(inset.y, Math.floor(Math.max(0, plate.height - 2) / 2)));
