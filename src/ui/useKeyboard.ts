@@ -31,9 +31,11 @@ import {
 } from "@/state/types";
 import {
   CLICK_FOCUS_ATTR,
+  controlTakesKey,
   dialogOpen,
   focusCanvas,
   isCanvasEntry,
+  isFormControl,
   isPressable,
   isTextEntry,
 } from "@/ui/dom";
@@ -171,6 +173,9 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       if (event.isComposing || event.keyCode === 229) return;
       // Pressed by the control that has the focus, as in any window.
       if ((event.key === "Enter" || event.key === " ") && isPressable(event.target)) return;
+      // A checkbox, slider or dropdown reached with Tab keeps its own
+      // keys; with Cmd or Ctrl a key is still the editor's.
+      if (controlTakesKey(event.target, event)) return;
 
       const accel = event.metaKey || event.ctrlKey;
       const state = store.getState();
@@ -515,9 +520,30 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
     // Whether the canvas had the keyboard when the press began. Asked on
     // the way down, before the press can move the focus.
     let fromCanvas = false;
+    // The same, kept for a checkbox, slider or dropdown until it changes,
+    // and dropped at the first key, which makes the change the keyboard's.
+    let controlFromCanvas = false;
     const down = () => {
       const active = document.activeElement;
       fromCanvas = active === null || active === document.body || isCanvasEntry(active);
+      controlFromCanvas = fromCanvas;
+    };
+    const key = () => {
+      controlFromCanvas = false;
+    };
+    // A checkbox, slider or dropdown set with the pointer gives the focus
+    // back as a button does. On its change rather than its click: a
+    // dropdown is clicked open and changes later, a slider changes when
+    // the drag ends, and a checkbox's label clicks it a second time. One
+    // reached with Tab and set from the keyboard keeps the focus, and its
+    // own keys with it.
+    const change = (event: Event) => {
+      if (!controlFromCanvas) return;
+      controlFromCanvas = false;
+      const control = event.target;
+      if (!isFormControl(control) || document.activeElement !== control) return;
+      if ((control as Element).closest(`[${CLICK_FOCUS_ATTR}]`)) return;
+      focusCanvas();
     };
     // After the click has done its work, a button that took the focus from
     // the canvas gives it back, as a Mac button never takes it: otherwise
@@ -533,10 +559,14 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       focusCanvas();
     };
     window.addEventListener("pointerdown", down, true);
+    window.addEventListener("keydown", key, true);
     window.addEventListener("click", click);
+    window.addEventListener("change", change);
     return () => {
       window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("keydown", key, true);
       window.removeEventListener("click", click);
+      window.removeEventListener("change", change);
     };
   }, []);
 }

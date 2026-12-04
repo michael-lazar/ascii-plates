@@ -59,7 +59,7 @@ import {
 } from "@/state/interactions";
 import { type ToolId, toolNib, usesNib } from "@/state/types";
 import { setCanvasHitTest } from "@/ui/charDrag";
-import { CANVAS_ENTRY_ATTR, isTextEntry } from "@/ui/dom";
+import { CANVAS_ENTRY_ATTR, controlTakesKey, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
 import { useReferenceImage } from "@/ui/reference";
@@ -782,7 +782,12 @@ export function CanvasView(): React.ReactElement {
       drawRef.current();
     };
     const down = (event: KeyboardEvent) => {
-      if (event.code === "Space" && !isTextEntry(event.target)) spaceRef.current = true;
+      if (
+        event.code === "Space" &&
+        !isTextEntry(event.target) &&
+        !controlTakesKey(event.target, event)
+      )
+        spaceRef.current = true;
       holdAlt(event.altKey);
     };
     const up = (event: KeyboardEvent) => {

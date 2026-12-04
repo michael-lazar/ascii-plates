@@ -7,6 +7,8 @@
 
 interface MaybeElement {
   tagName?: string;
+  /** An input's type, which says whether it takes text. */
+  type?: string;
   isContentEditable?: boolean;
   getAttribute?: (name: string) => string | null;
 }
@@ -38,6 +40,23 @@ function asElement(value: unknown): MaybeElement | null {
   return typeof candidate.tagName === "string" ? candidate : null;
 }
 
+/*
+ * The input types a person types into. Every key there is the field's:
+ * a letter is a letter, the arrows move the caret, Cmd+Z undoes the
+ * typing. An input of any other type -- a checkbox, a slider -- takes a
+ * few keys and no text, and is not on this list.
+ */
+const TEXT_INPUT_TYPES = new Set([
+  "",
+  "text",
+  "search",
+  "number",
+  "email",
+  "url",
+  "password",
+  "tel",
+]);
+
 /** True when the target is somewhere text is being typed. */
 export function isTextEntry(target: unknown): boolean {
   const element = asElement(target);
@@ -48,9 +67,36 @@ export function isTextEntry(target: unknown): boolean {
   )
     return false;
   if (element.isContentEditable === true) return true;
-  return (
-    element.tagName === "INPUT" || element.tagName === "TEXTAREA" || element.tagName === "SELECT"
-  );
+  if (element.tagName === "TEXTAREA") return true;
+  return element.tagName === "INPUT" && TEXT_INPUT_TYPES.has((element.type ?? "").toLowerCase());
+}
+
+/**
+ * True when the target is a control that sets a value without taking
+ * text: a checkbox, a radio button, a slider, a dropdown.
+ *
+ * These once counted as text fields, and a click on one left every
+ * editor key dead until the canvas was clicked again. They answer a few
+ * keys of their own, and the editor's accelerators are not among them.
+ */
+export function isFormControl(target: unknown): boolean {
+  const element = asElement(target);
+  if (!element || isCanvasEntry(element)) return false;
+  if (element.tagName === "SELECT") return true;
+  return element.tagName === "INPUT" && !isTextEntry(element);
+}
+
+/**
+ * True when the focused control answers this key itself, so the editor
+ * leaves it alone: Space ticks a checkbox, the arrows move a slider, a
+ * letter finds a dropdown's option. A key with Cmd or Ctrl is never the
+ * control's, so Select All and Undo still reach the plate from one.
+ */
+export function controlTakesKey(
+  target: unknown,
+  event: { ctrlKey: boolean; metaKey: boolean },
+): boolean {
+  return isFormControl(target) && !event.ctrlKey && !event.metaKey;
 }
 
 /**

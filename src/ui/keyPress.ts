@@ -15,7 +15,7 @@
  */
 
 import { useEffect } from "react";
-import { isTextEntry } from "@/ui/dom";
+import { controlTakesKey, isTextEntry } from "@/ui/dom";
 import { keyOfEvent } from "@/ui/webKeys";
 
 /** Marks a button held down by its key. Styled as `:active` is. */
@@ -107,7 +107,7 @@ export function flashShortcut(chord: string): void {
 export function useKeyPressedButtons(): void {
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (isTextEntry(event.target)) return;
+      if (isTextEntry(event.target) || controlTakesKey(event.target, event)) return;
       const chord = chordOfEvent(event);
       if (chord) pressShortcut(chord);
     };

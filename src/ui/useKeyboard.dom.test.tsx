@@ -43,6 +43,11 @@ function Host({ actions }: { actions: KeyboardActions }): React.ReactElement {
       <button type="button" {...{ [CLICK_FOCUS_ATTR]: "" }}>
         Keeps focus
       </button>
+      <input type="checkbox" aria-label="A checkbox" />
+      <select aria-label="A dropdown">
+        <option>One</option>
+        <option>Two</option>
+      </select>
     </>
   );
 }
@@ -977,6 +982,77 @@ describe("useKeyboard", () => {
       fireEvent.click(button, { detail: 0 });
 
       expect(document.activeElement).toBe(button);
+    });
+  });
+
+  describe("a focused checkbox or dropdown", () => {
+    it("leaves the editor's accelerators working", () => {
+      const { store } = setup();
+      screen.getByRole("checkbox", { name: "A checkbox" }).focus();
+
+      press("a", { ctrlKey: true });
+
+      expect(store.getState().selection).not.toBeNull();
+    });
+
+    it("keeps its own bare keys when reached from the keyboard", () => {
+      const { store } = setup();
+      store.setCursor(0, 0);
+      const checkbox = screen.getByRole("checkbox", { name: "A checkbox" });
+
+      fireEvent.keyDown(checkbox, { key: " " });
+      fireEvent.keyDown(checkbox, { key: "A" });
+      fireEvent.keyDown(screen.getByRole("combobox", { name: "A dropdown" }), {
+        key: "ArrowDown",
+      });
+
+      expect(layerCharAt(0, 0)).toBe("");
+      expect(store.getState().cursor).toMatchObject({ x: 0, y: 0 });
+    });
+
+    it("hands the focus back to the canvas after a click that ticked it", () => {
+      setup();
+      const entry = screen.getByLabelText("Canvas entry");
+      const checkbox = screen.getByRole("checkbox", { name: "A checkbox" });
+      entry.focus();
+
+      fireEvent.pointerDown(checkbox);
+      checkbox.focus();
+      fireEvent.click(checkbox, { detail: 1 });
+
+      expect(checkbox).toBeChecked();
+      expect(document.activeElement).toBe(entry);
+    });
+
+    it("hands the focus back once a dropdown opened with the pointer is changed", () => {
+      setup();
+      const entry = screen.getByLabelText("Canvas entry");
+      const dropdown = screen.getByRole("combobox", { name: "A dropdown" });
+      entry.focus();
+
+      fireEvent.pointerDown(dropdown);
+      dropdown.focus();
+      fireEvent.click(dropdown, { detail: 1 });
+      // Still open: the click that opens it is not the choice.
+      expect(document.activeElement).toBe(dropdown);
+      fireEvent.change(dropdown, { target: { value: "Two" } });
+
+      expect(document.activeElement).toBe(entry);
+    });
+
+    it("keeps the focus when it was changed from the keyboard", () => {
+      setup();
+      const entry = screen.getByLabelText("Canvas entry");
+      const checkbox = screen.getByRole("checkbox", { name: "A checkbox" });
+      entry.focus();
+      fireEvent.pointerDown(entry);
+      checkbox.focus();
+
+      fireEvent.keyDown(checkbox, { key: " " });
+      fireEvent.click(checkbox, { detail: 0 });
+
+      expect(checkbox).toBeChecked();
+      expect(document.activeElement).toBe(checkbox);
     });
   });
 
