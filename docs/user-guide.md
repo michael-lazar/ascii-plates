@@ -224,7 +224,9 @@ stepping, or type the number.
   cells touching the one clicked that are identical to it, or _Layer_,
   which fills every identical cell on the layer. Identical means the
   character and both colors: a fill that only writes the background still
-  stops at a box's lines. The fill lands when the button is let go.
+  stops at a box's lines. A wide character is one cell two columns
+  wide: clicking either half fills from it, and the fill reaches only
+  the same character. The fill lands when the button is let go.
   While it is held, the cells it would fill are drawn as they would turn
   out and traced round, so a fill that would leak through a gap shows it
   first: move out of the region before letting go, and nothing is
@@ -373,7 +375,12 @@ the artwork reads true inside one. Drag inside one to move its contents --
 the cells travel as a preview and stay held when you let go, so a drag
 never plows through what it crosses. While they are held, the arrow keys
 carry them a cell at a time, or ten with Shift; Enter sets them down, as does anything else
-you do, and Esc puts them back. Delete or Backspace clears what is
+you do, and Esc puts them back. A lasso's cells travel in its shape, so
+in Over mode they clear only the cells they land on, not the box round
+them; a paste of them does the same. A wide character is in a selection
+only when both its halves are: one the edge cuts through is not copied,
+cut, moved or cleared, and nothing done inside the selection writes over
+it, and the same goes for a layer's mask. Delete or Backspace clears what is
 selected and deselects, as Cut does. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
 selection left out. Shift with the arrow keys selects from the cursor, as

@@ -17,6 +17,7 @@ import {
   attrsOf,
   type Cell,
   type CellAttrs,
+  cellIndex,
   cellWidth,
   copyRegion,
   createGrid,
@@ -24,6 +25,7 @@ import {
   type Grid,
   getCell,
   inBounds,
+  isHole,
   WIDE_CONT,
 } from "@/core/grid";
 import type { Transaction } from "@/core/history";
@@ -80,10 +82,44 @@ export function canPaint(ctx: PaintContext, x: number, y: number): boolean {
 }
 
 /**
+ * Whether the grapheme anchored at (ax, y) may be changed: both of its
+ * columns when it is a wide one, since a wide grapheme belongs to a
+ * selection or a mask only when both of its halves are inside it.
+ */
+function canPaintGlyph(ctx: PaintContext, grid: Grid, ax: number, y: number): boolean {
+  if (!canPaint(ctx, ax, y)) return false;
+  return cellWidth(grid.chars[cellIndex(grid, ax, y)]!) !== 2 || canPaint(ctx, ax + 1, y);
+}
+
+/**
+ * Whether writing `width` columns from (x, y) would break a wide grapheme
+ * that is not wholly paintable.
+ *
+ * A write over one half of a wide grapheme clears the other, so where the
+ * edge of a selection or a mask runs between the two, the half outside
+ * would go with no one having touched it. A grapheme cut by the edge is
+ * not the selection's to change, so the write is refused instead -- as a
+ * wide brush whose second column falls outside is refused rather than
+ * half-written.
+ */
+function breaksGlyphOutside(ctx: PaintContext, x: number, y: number, width: number): boolean {
+  const layer = findLayer(ctx.plate, ctx.layerId);
+  if (!layer) return true;
+  const grid = layer.grid;
+  // Only the first column can be the tail of one to its left, and only the
+  // last the anchor of one to its right: anything between is overwritten whole.
+  const i = cellIndex(grid, x, y);
+  if (grid.chars[i] === WIDE_CONT && x > 0 && !canPaintGlyph(ctx, grid, x - 1, y)) return true;
+  const last = x + width - 1;
+  return cellWidth(grid.chars[i + width - 1]!) === 2 && !canPaintGlyph(ctx, grid, last, y);
+}
+
+/**
  * Write one cell.
  *
  * A double-width grapheme needs both of its columns to be paintable, so it
- * is refused rather than half-written when the selection clips it.
+ * is refused rather than half-written when the selection clips it, and so
+ * is any write that would break a wide grapheme the selection clips.
  */
 export function paintCell(
   tx: Transaction,
@@ -92,20 +128,20 @@ export function paintCell(
   y: number,
   cell: Cell,
 ): boolean {
-  if (!canPaint(ctx, x, y)) return false;
-  if (cellWidth(cell.char) === 2 && !canPaint(ctx, x + 1, y)) return false;
+  if (!canPlace(ctx, x, y, cell)) return false;
   return tx.setCell(ctx.layerId, x, y, cell);
 }
 
 /**
  * Erase the grapheme covering a cell, including its other half.
- * Returns false when there was nothing there to erase.
+ * Returns false when there was nothing there to erase, or when the
+ * grapheme is a wide one with a half outside the selection or the mask.
  */
 export function eraseCell(tx: Transaction, ctx: PaintContext, x: number, y: number): boolean {
   const layer = findLayer(ctx.plate, ctx.layerId);
   if (!layer) return false;
   const ax = anchorX(layer.grid, x, y);
-  if (!canPaint(ctx, ax, y)) return false;
+  if (!canPaintGlyph(ctx, layer.grid, ax, y)) return false;
 
   const current = getCell(layer.grid, ax, y);
   if (current.char === EMPTY && current.fg === COLOR_INHERIT && current.bg === COLOR_INHERIT) {
@@ -135,7 +171,7 @@ export function eraseCellParts(
   const layer = findLayer(ctx.plate, ctx.layerId);
   if (!layer) return false;
   const ax = anchorX(layer.grid, x, y);
-  if (!canPaint(ctx, ax, y)) return false;
+  if (!canPaintGlyph(ctx, layer.grid, ax, y)) return false;
 
   const current = getCell(layer.grid, ax, y);
   const next: Cell = {
@@ -178,7 +214,9 @@ export function paintRun(
 /** Whether a cell could be written here, which is what paintCell asks. */
 export function canPlace(ctx: PaintContext, x: number, y: number, cell: Cell): boolean {
   if (!canPaint(ctx, x, y)) return false;
-  return cellWidth(cell.char) !== 2 || canPaint(ctx, x + 1, y);
+  const width = cellWidth(cell.char);
+  if (width === 2 && !canPaint(ctx, x + 1, y)) return false;
+  return !breaksGlyphOutside(ctx, x, y, width);
 }
 
 /**
@@ -317,6 +355,12 @@ function sameCell(a: Cell, b: Cell): boolean {
  * The cells the same as the one at (x, y): the touching run of them, or
  * every one on the layer when the fill is not contiguous.
  * Returned as a list of positions in row-major order.
+ *
+ * The right half of a wide glyph is not a cell of its own: it is the
+ * glyph's, and is the same as the target when its anchor is. Compared
+ * as cells, every right half on the layer would match every other, and a
+ * fill from one would reach every wide glyph there is. A wide glyph is
+ * only reached whole, when both halves may be painted.
  */
 function fillRegion(
   ctx: PaintContext,
@@ -327,8 +371,10 @@ function fillRegion(
 ): Array<{ x: number; y: number }> {
   const target = getCell(grid, x, y);
   const found: number[] = [];
-  const wanted = (px: number, py: number) =>
-    canPaint(ctx, px, py) && sameCell(getCell(grid, px, py), target);
+  const wanted = (px: number, py: number) => {
+    const ax = anchorX(grid, px, py);
+    return sameCell(getCell(grid, ax, py), target) && canPaintGlyph(ctx, grid, ax, py);
+  };
 
   if (!options.contiguous) {
     for (let py = 0; py < grid.height; py++) {
@@ -422,16 +468,19 @@ export function planFill(
   options: FillOptions = DEFAULT_FILL,
 ): FillPlan | null {
   const layer = findLayer(ctx.plate, ctx.layerId);
-  if (!layer || !canPaint(ctx, x, y)) return null;
+  if (!layer) return null;
   const grid = layer.grid;
-  const target = getCell(grid, x, y);
+  // A click on a wide glyph's right half is a click on the glyph.
+  const ax = anchorX(grid, x, y);
+  if (!canPaintGlyph(ctx, grid, ax, y)) return null;
+  const target = getCell(grid, ax, y);
   const cell = typeof fill === "function" ? fill(target) : fill;
 
-  const region = fillRegion(ctx, grid, x, y, options);
+  const region = fillRegion(ctx, grid, ax, y, options);
   if (sameCell(target, cell)) return { region, spots: [] };
   const spots =
     cellWidth(cell.char) === 2
-      ? wideSpots(ctx, region, x, cell)
+      ? wideSpots(ctx, region, ax, cell)
       : runPositions(ctx, region, () => cell);
   return { region, spots };
 }
@@ -540,7 +589,8 @@ function showsNothing(cell: Cell): boolean {
  *
  * `over` writes every source cell including its blanks, so the stamp lands
  * as a solid rectangle. `transparent` skips blank source cells, plain spaces
- * included. `under` writes only where the destination is blank.
+ * included. `under` writes only where the destination is blank. A hole,
+ * where a lasso left a cell of its box out, is skipped in every mode.
  */
 export function stampGrid(
   tx: Transaction,
@@ -560,6 +610,7 @@ export function stampGrid(
       const dx = offsetX + x;
       const dy = offsetY + y;
 
+      if (isHole(source, x, y)) continue;
       if (!stampLands(cell, getCell(layer.grid, dx, dy), mode)) continue;
       if (paintCell(tx, ctx, dx, dy, cell)) written++;
     }
@@ -601,24 +652,47 @@ export function setSelectionAttr(
   return restyled;
 }
 
-/** Lift the selected cells of a layer into a standalone grid. */
+/**
+ * Lift the selected cells of a layer into a standalone grid.
+ *
+ * A wide grapheme comes with it only when both of its halves are
+ * selected, which is what `eraseSelection` takes away too, so a cut or a
+ * move never loses one it did not carry. The cells of the bounding box the
+ * selection leaves out are holes in the block, so that a lasso's shape is
+ * all that lands when it is set down, whatever the paste mode.
+ */
 export function copySelection(plate: Plate, layerId: LayerId, selection: Selection): Grid {
   const layer = findLayer(plate, layerId);
   if (!layer) return createGrid(0, 0);
 
   const bounds = selection.bounds;
   const out = copyRegion(layer.grid, bounds.x, bounds.y, bounds.width, bounds.height);
-  // Drop anything the stencil excludes, so a lasso copy is not a bounding box.
+  const taken = (x: number, y: number) => selectionContains(selection, bounds.x + x, bounds.y + y);
+  const drop = (i: number) => {
+    out.chars[i] = EMPTY;
+    out.fg[i] = COLOR_INHERIT;
+    out.bg[i] = COLOR_INHERIT;
+    out.attrs[i] = ATTR_NONE;
+  };
+
+  let holes: Uint8Array | null = null;
   for (let y = 0; y < out.height; y++) {
     for (let x = 0; x < out.width; x++) {
-      if (selectionContains(selection, bounds.x + x, bounds.y + y)) continue;
       const i = y * out.width + x;
-      out.chars[i] = EMPTY;
-      out.fg[i] = COLOR_INHERIT;
-      out.bg[i] = COLOR_INHERIT;
-      out.attrs[i] = ATTR_NONE;
+      // A wide grapheme half in and half out goes from both columns at
+      // once. Its tail is never the first column, as copyRegion leaves
+      // out one cut by either edge of the box.
+      if (cellWidth(out.chars[i]!) === 2 && !(taken(x, y) && taken(x + 1, y))) {
+        drop(i);
+        drop(i + 1);
+      }
+      if (taken(x, y)) continue;
+      drop(i);
+      holes ??= new Uint8Array(out.width * out.height);
+      holes[i] = 1;
     }
   }
+  if (holes) out.holes = holes;
   return out;
 }
 

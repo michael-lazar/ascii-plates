@@ -24,7 +24,16 @@ import {
   cropView,
   fullFrame,
 } from "@/core/crop";
-import { attrsOf, type Cell, cellWidth, EMPTY, type Grid, getCell, WIDE_CONT } from "@/core/grid";
+import {
+  attrsOf,
+  type Cell,
+  cellWidth,
+  EMPTY,
+  type Grid,
+  getCell,
+  isHole,
+  WIDE_CONT,
+} from "@/core/grid";
 import { expandToNib, lineCells, type Nib, nibOffsets } from "@/core/nib";
 import {
   type FillPlan,
@@ -360,6 +369,8 @@ function drawBlock(
       const dx = at.x + x;
       const dy = at.y + y;
       if (skip?.(dx, dy, cell)) continue;
+      // Outside a lasso's shape, which lands nowhere and so shows nothing.
+      if (isHole(source, x, y)) continue;
       const under = layerCellAt(context, dx, dy);
       if (!stampLands(cell, under, pasteMode)) continue;
 

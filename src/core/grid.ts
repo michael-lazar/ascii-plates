@@ -64,6 +64,24 @@ export interface Grid {
   fg: Int32Array;
   bg: Int32Array;
   attrs: Uint8Array;
+  /**
+   * Row-major, 1 where a block lifted or copied with a lasso has no cell at
+   * all, because the lasso left that cell of its bounding box out.
+   *
+   * A hole is not a blank. A blank the lasso took in is part of the block
+   * and lands, clearing what it covers when the paste mode is Over; a hole
+   * lands nowhere in any mode, so moving a lasso's shape does not cut its
+   * bounding box out of whatever it is set down on. Left out on a layer's
+   * grid and on any block that is the whole of its rectangle. Every cell
+   * that is a hole is also blank, so anything that does not know about
+   * holes, such as copying out as text, reads it as the gap it looks like.
+   */
+  holes?: Uint8Array;
+}
+
+/** Whether a block has no cell at (x, y), as the outside of a lasso has none. */
+export function isHole(grid: Grid, x: number, y: number): boolean {
+  return grid.holes !== undefined && grid.holes[cellIndex(grid, x, y)] !== 0;
 }
 
 export const TRANSPARENT_CELL: Cell = { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT };
@@ -91,7 +109,7 @@ export function createGrid(width: number, height: number): Grid {
 }
 
 export function cloneGrid(grid: Grid): Grid {
-  return {
+  const copy: Grid = {
     width: grid.width,
     height: grid.height,
     chars: grid.chars.slice(),
@@ -99,6 +117,8 @@ export function cloneGrid(grid: Grid): Grid {
     bg: grid.bg.slice(),
     attrs: grid.attrs.slice(),
   };
+  if (grid.holes) copy.holes = grid.holes.slice();
+  return copy;
 }
 
 /**
@@ -212,7 +232,13 @@ export function anchorX(grid: Grid, x: number, y: number): number {
   return grid.chars[cellIndex(grid, x, y)] === WIDE_CONT && x > 0 ? x - 1 : x;
 }
 
-/** Extract a sub-rectangle as a new grid; out-of-range cells come back empty. */
+/**
+ * Extract a sub-rectangle as a new grid; out-of-range cells come back empty.
+ *
+ * A wide grapheme the rectangle cuts through, at either edge, comes back as
+ * a blank: it belongs to the rectangle only when both halves are inside,
+ * which is the rule the paint layer holds a selection to as well.
+ */
 export function copyRegion(
   grid: Grid,
   originX: number,

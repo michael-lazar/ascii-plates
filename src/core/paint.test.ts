@@ -689,3 +689,166 @@ describe("layer isolation", () => {
     expect(getCell(upper.grid, 0, 0).char).toBe("a");
   });
 });
+
+/**
+ * A wide grapheme belongs to a selection or a mask only when both of its
+ * halves are inside it. One the edge cuts through is not copied, cut,
+ * moved, erased or written over by anything done inside the selection.
+ */
+describe("a wide grapheme cut by the edge of a selection", () => {
+  const WIDE: Cell = { char: "漢", fg: 1, bg: 2 };
+
+  /** "A漢B字C" across seven columns. */
+  function lettered(): ReturnType<typeof setup> {
+    const made = setup(7, 1);
+    const grid = activeLayer(made.plate).grid;
+    setCell(grid, 0, 0, { char: "A", fg: 1, bg: 2 });
+    setCell(grid, 1, 0, WIDE);
+    setCell(grid, 3, 0, { char: "B", fg: 1, bg: 2 });
+    setCell(grid, 4, 0, { char: "字", fg: 1, bg: 2 });
+    setCell(grid, 6, 0, { char: "C", fg: 1, bg: 2 });
+    return made;
+  }
+
+  it("is not erased by a selection that ends on its left half", () => {
+    const { plate, ctx, tx } = lettered();
+    ctx.selection = rectSelection({ x: 2, y: 0, width: 3, height: 1 }, 7, 1);
+    eraseSelection(tx, ctx, ctx.selection!.bounds);
+    expect(row(plate, 0)).toBe("A漢>.字>C");
+  });
+
+  it("is copied no more than it is erased", () => {
+    const { plate, ctx } = lettered();
+    ctx.selection = rectSelection({ x: 2, y: 0, width: 3, height: 1 }, 7, 1);
+    expect(gridRow(copySelection(plate, plate.activeLayerId, ctx.selection!), 0)).toBe(".B.");
+  });
+
+  it("is not erased from either half when the other is outside", () => {
+    for (const x of [0, 1]) {
+      const { plate, ctx, tx } = setup(4, 1);
+      setCell(activeLayer(plate).grid, 0, 0, WIDE);
+      ctx.selection = rectSelection({ x, y: 0, width: 1, height: 1 }, 4, 1);
+      expect(eraseCell(tx, ctx, x, 0)).toBe(false);
+      const recolor = { char: false, fg: true, bg: false, attr: false };
+      expect(eraseCellParts(tx, ctx, x, 0, recolor)).toBe(false);
+      expect(row(plate, 0)).toBe("漢>..");
+    }
+  });
+
+  it("is not written through from its half inside the selection", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    setCell(activeLayer(plate).grid, 0, 0, WIDE);
+    ctx.selection = rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 4, 1);
+    expect(paintCell(tx, ctx, 1, 0, INK)).toBe(false);
+    expect(row(plate, 0)).toBe("漢>..");
+  });
+
+  it("is not written through by a wide glyph laid beside it", () => {
+    const { plate, ctx, tx } = setup(5, 1);
+    setCell(activeLayer(plate).grid, 2, 0, WIDE);
+    ctx.selection = rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 5, 1);
+    expect(paintCell(tx, ctx, 1, 0, { char: "字", fg: 1, bg: 2 })).toBe(false);
+    expect(row(plate, 0)).toBe("..漢>.");
+  });
+
+  it("is not written through from the half a layer mask lets through", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    const layer = activeLayer(plate);
+    setCell(layer.grid, 0, 0, WIDE);
+    layer.mask = new Uint8Array([1, 0, 0, 0]);
+    layer.maskEnabled = true;
+    expect(paintCell(tx, ctx, 0, 0, INK)).toBe(false);
+    expect(eraseCell(tx, ctx, 0, 0)).toBe(false);
+    expect(row(plate, 0)).toBe("漢>..");
+  });
+
+  it("is still written over whole where both halves are inside", () => {
+    const { plate, ctx, tx } = setup(4, 1);
+    setCell(activeLayer(plate).grid, 0, 0, WIDE);
+    ctx.selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 1);
+    expect(paintCell(tx, ctx, 1, 0, INK)).toBe(true);
+    expect(row(plate, 0)).toBe(".a..");
+  });
+
+  it("is blanked whole in a lasso copy that takes only one half", () => {
+    const { plate } = setup(4, 2);
+    const grid = activeLayer(plate).grid;
+    for (const y of [0, 1]) {
+      setCell(grid, 0, y, { char: "a", fg: 1, bg: 2 });
+      setCell(grid, 1, y, WIDE);
+      setCell(grid, 3, y, { char: "b", fg: 1, bg: 2 });
+    }
+    // The first row takes the anchor and not the tail, the second the tail and not the anchor.
+    const mask = new Uint8Array(8);
+    mask[0] = 1;
+    mask[1] = 1;
+    mask[4 + 2] = 1;
+    mask[4 + 3] = 1;
+    const selection = { width: 4, height: 2, mask, bounds: { x: 0, y: 0, width: 4, height: 2 } };
+    const out = copySelection(plate, plate.activeLayerId, selection);
+    expect(gridRow(out, 0)).toBe("a...");
+    expect(gridRow(out, 1)).toBe("...b");
+  });
+});
+
+describe("a lasso's block", () => {
+  function lassoed(): { plate: Plate; ctx: PaintContext; tx: Transaction; block: Grid } {
+    const made = setup(4, 2);
+    paintLine(made.tx, made.ctx, { x: 0, y: 0 }, { x: 1, y: 0 }, INK);
+    // An L: the whole first row of two, and the left cell of the second.
+    const mask = new Uint8Array(8);
+    mask[0] = 1;
+    mask[1] = 1;
+    mask[4] = 1;
+    const selection = { width: 4, height: 2, mask, bounds: { x: 0, y: 0, width: 2, height: 2 } };
+    return { ...made, block: copySelection(made.plate, made.plate.activeLayerId, selection) };
+  }
+
+  it("lands only the cells the lasso took, even in over mode", () => {
+    const { plate, ctx, tx, block } = lassoed();
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 2, 1, { char: "#", fg: 1, bg: 2 });
+    setCell(grid, 3, 1, { char: "#", fg: 1, bg: 2 });
+    stampGrid(tx, ctx, block, 2, 0, "over");
+    expect(row(plate, 0)).toBe("aaaa");
+    // The second row's right cell was outside the lasso: a hole, not a blank.
+    expect(row(plate, 1)).toBe("...#");
+  });
+
+  it("still lands a blank the lasso took", () => {
+    const { plate, ctx, tx, block } = lassoed();
+    setCell(activeLayer(plate).grid, 2, 1, { char: "#", fg: 1, bg: 2 });
+    stampGrid(tx, ctx, block, 2, 0, "over");
+    expect(row(plate, 1)).toBe("....");
+  });
+});
+
+describe("filling a wide glyph", () => {
+  it("fills from either half, and only that glyph", () => {
+    const { plate, ctx, tx } = setup(6, 1);
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 0, 0, { char: "😀", fg: 1, bg: 2 });
+    setCell(grid, 4, 0, { char: "🐱", fg: 1, bg: 2 });
+    floodFill(tx, ctx, 1, 0, INK, { contiguous: false });
+    expect(row(plate, 0)).toBe("aa..🐱>");
+  });
+
+  it("does not run down a column of other glyphs' right halves", () => {
+    const { plate, ctx, tx } = setup(4, 2);
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 0, 0, { char: "😀", fg: 1, bg: 2 });
+    setCell(grid, 0, 1, { char: "🐱", fg: 1, bg: 2 });
+    floodFill(tx, ctx, 1, 0, INK);
+    expect(row(plate, 0)).toBe("aa..");
+    expect(row(plate, 1)).toBe("🐱>..");
+  });
+
+  it("finds every copy of the glyph from its right half", () => {
+    const { plate, ctx, tx } = setup(6, 1);
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 0, 0, { char: "😀", fg: 1, bg: 2 });
+    setCell(grid, 3, 0, { char: "😀", fg: 1, bg: 2 });
+    floodFill(tx, ctx, 4, 0, INK, { contiguous: false });
+    expect(row(plate, 0)).toBe("aa.aa.");
+  });
+});

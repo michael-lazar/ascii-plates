@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT, directColor, directFromHex } from "@/core/colors";
-import { ATTR_BOLD, ATTR_ITALIC, ATTR_UNDERLINE, EMPTY, getCell } from "@/core/grid";
+import { ATTR_BOLD, ATTR_ITALIC, ATTR_UNDERLINE, EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
 import {
   activeLayer,
@@ -13,7 +13,7 @@ import {
   plateTheme,
 } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY } from "@/core/reference";
-import { rectSelection } from "@/core/selection";
+import { polygonSelection, rectSelection } from "@/core/selection";
 import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { loadPreferences, savePreferences } from "@/state/persistence";
@@ -1709,5 +1709,92 @@ describe("showing where something happened", () => {
     expect(store.getState().highlight?.rect).toEqual({ x: 1, y: 1, width: 1, height: 1 });
     store.clearHighlight(second);
     expect(store.getState().highlight).toBeNull();
+  });
+});
+
+/** A row of the active layer, a dot for empty and `>` for a wide glyph's right half. */
+function layerRow(store: EditorStore, y: number): string {
+  const { plate } = store.getState();
+  let out = "";
+  for (let x = 0; x < plate.width; x++) {
+    const char = getCell(activeLayer(plate).grid, x, y).char;
+    out += char === EMPTY ? "." : char === WIDE_CONT ? ">" : char;
+  }
+  return out;
+}
+
+describe("a wide glyph at the edge of a selection", () => {
+  function lettered(): EditorStore {
+    const store = setup(8, 2);
+    store.moveCursorTo(0, 0);
+    store.typeText("A漢B字C");
+    return store;
+  }
+
+  it("is left whole by a cut that ends on its left half", () => {
+    const store = lettered();
+    store.setSelection(rectSelection({ x: 2, y: 0, width: 3, height: 1 }, 8, 2));
+    const clip = store.cut()!;
+    expect(clip.chars.filter((char) => char !== EMPTY)).toEqual(["B"]);
+    expect(layerRow(store, 0)).toBe("A漢>.字>C.");
+  });
+
+  it("is left behind by a move that ends on its left half", () => {
+    const store = lettered();
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 8, 2));
+    store.liftSelection(store.getState().selection!);
+    store.nudgeFloating(0, 1);
+    store.commitFloating();
+    expect(layerRow(store, 0)).toBe(".漢>B字>C.");
+    expect(layerRow(store, 1)).toBe("A.......");
+  });
+
+  it("is not typed over from the half inside the selection", () => {
+    const store = setup(8, 2);
+    store.moveCursorTo(0, 0);
+    store.typeText("中b");
+    store.setSelection(rectSelection({ x: 1, y: 0, width: 2, height: 1 }, 8, 2));
+    store.moveCursorTo(1, 0);
+    store.typeText("a");
+    expect(layerRow(store, 0)).toBe("中>b.....");
+  });
+});
+
+describe("moving a lasso's shape", () => {
+  /** Ink across columns 4 to 7, and an empty triangle at the left to lasso. */
+  function inked(): EditorStore {
+    const store = setup(8, 3);
+    for (let y = 0; y < 3; y++) {
+      store.moveCursorTo(4, y);
+      store.typeText("####");
+    }
+    store.setPasteMode("over");
+    // The triangle (0,0), (2,0), (0,2): a 3 by 3 box with its far corner left out.
+    const corners = [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 0, y: 2 },
+    ];
+    store.setSelection(polygonSelection(corners, 8, 3));
+    return store;
+  }
+
+  const LANDED = ["....#...", "....#..#", "....#.##"];
+
+  it("clears only the cells of the shape in Over mode, not its bounding box", () => {
+    const store = inked();
+    store.liftSelection(store.getState().selection!);
+    store.nudgeFloating(5, 0);
+    store.commitFloating();
+    expect([0, 1, 2].map((y) => layerRow(store, y))).toEqual(LANDED);
+  });
+
+  it("pastes a copy of the shape the same way", () => {
+    const store = inked();
+    store.copy();
+    store.clearSelection();
+    store.paste({ x: 5, y: 0 });
+    store.commitFloating();
+    expect([0, 1, 2].map((y) => layerRow(store, y))).toEqual(LANDED);
   });
 });
