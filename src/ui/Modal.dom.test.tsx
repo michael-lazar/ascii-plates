@@ -87,6 +87,22 @@ describe("Modal", () => {
     expect(container).not.toHaveAttribute("inert");
   });
 
+  it("leaves Escape to an input method that is composing", () => {
+    openDialog((close) => (
+      <Modal title="Test" onClose={close}>
+        <input aria-label="First" />
+      </Modal>
+    ));
+
+    fireEvent.keyDown(screen.getByLabelText("First"), {
+      key: "Escape",
+      isComposing: true,
+      keyCode: 229,
+    });
+
+    expect(screen.getByRole("dialog", { name: "Test" })).toBeInTheDocument();
+  });
+
   it("gives the focus back to what opened it when it closes", () => {
     const { opener } = openDialog((close) => (
       <Modal title="Test" onClose={close}>

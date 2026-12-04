@@ -28,6 +28,7 @@ import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily } from "@/render/metrics";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { beginCharDrag } from "@/ui/charDrag";
+import { isComposing } from "@/ui/dom";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { fontCoverage, installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -724,7 +725,8 @@ export function CharacterPanel(): React.ReactElement {
             setQuery(event.target.value);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && query !== "") {
+            // Escape gives up a composition first, and the query is left.
+            if (event.key === "Escape" && query !== "" && !isComposing(event.nativeEvent)) {
               event.preventDefault();
               clear();
             }

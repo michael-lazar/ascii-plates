@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { LayerId } from "@/core/layer";
 import { BACKGROUND_LAYER_ID, layerIndex } from "@/core/plate";
-import { CLICK_FOCUS_ATTR, isTextEntry } from "@/ui/dom";
+import { CLICK_FOCUS_ATTR, isComposing, isTextEntry } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import {
   DOWN_ICON,
@@ -140,6 +140,8 @@ export function LayerPanel(): React.ReactElement {
                   setRenaming(null);
                 }}
                 onKeyDown={(event) => {
+                  // Enter and Escape are the input method's while it composes.
+                  if (isComposing(event.nativeEvent)) return;
                   if (event.key === "Enter") {
                     event.currentTarget.blur();
                     focusName(layer.id);

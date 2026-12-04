@@ -14,7 +14,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { focusCanvas } from "@/ui/dom";
+import { focusCanvas, isComposing } from "@/ui/dom";
 import { CLOSE_ICON } from "@/ui/icons";
 
 /** What the focus starts on in a dialog that has not chosen for itself. */
@@ -90,7 +90,9 @@ export function Modal({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // Escape while an input method is composing gives the composition
+      // up, and is not the dialog's.
+      if (event.key !== "Escape" || isComposing(event)) return;
       // Only the dialog on top answers, and not while a menu in it is
       // open: that menu closes first, on the same key.
       const backdrop = backdropRef.current;

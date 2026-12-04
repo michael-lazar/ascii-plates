@@ -268,6 +268,17 @@ describe("CharacterPanel", () => {
       expect(search).toHaveValue("");
     });
 
+    it("leaves Escape to an input method that is composing", async () => {
+      const { user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      const search = screen.getByLabelText("Search characters");
+
+      await user.type(search, "star");
+      fireEvent.keyDown(search, { key: "Escape", isComposing: true, keyCode: 229 });
+
+      expect(search).toHaveValue("star");
+    });
+
     it("disables Clear while there is nothing to clear", async () => {
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();

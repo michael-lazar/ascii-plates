@@ -100,6 +100,16 @@ export function controlTakesKey(
 }
 
 /**
+ * True when a key belongs to an input method or a dead key composing a
+ * character: Enter chooses a candidate, Escape gives the composition up,
+ * and neither is the field's or the window's to act on. 229 is what a
+ * browser reports for a key the input method took.
+ */
+export function isComposing(event: { isComposing?: boolean; keyCode?: number }): boolean {
+  return event.isComposing === true || event.keyCode === 229;
+}
+
+/**
  * True while a dialog is open. A dialog holds the keyboard until it
  * closes, so nothing behind it answers a key, whichever of its controls
  * has the focus.

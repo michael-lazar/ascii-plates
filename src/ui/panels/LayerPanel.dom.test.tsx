@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { renderUI } from "@/test/utils";
@@ -246,6 +246,21 @@ describe("LayerPanel", () => {
     await user.clear(field);
     await user.type(field, "   {Enter}");
 
+    expect(store.getState().plate.layers[0]!.name).toBe(original);
+  });
+
+  it("leaves Enter and Escape to an input method that is composing", async () => {
+    const { store, user } = renderUI(<LayerPanel />);
+    const original = store.getState().plate.layers[0]!.name;
+
+    await user.dblClick(screen.getByText(original));
+    const field = screen.getByDisplayValue(original);
+    await user.type(field, "か");
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true, keyCode: 229 });
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true, keyCode: 229 });
+
+    expect(field).toBeInTheDocument();
+    expect(field).toHaveFocus();
     expect(store.getState().plate.layers[0]!.name).toBe(original);
   });
 
