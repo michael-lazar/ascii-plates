@@ -21,6 +21,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { getCell } from "@/core/grid";
 import { plateTheme } from "@/core/plate";
 import { measureCell } from "@/render/metrics";
@@ -38,6 +39,7 @@ import {
   type Size,
 } from "@/state/previewWindow";
 import { PREVIEW_CORNERS, type PreviewCorner, toolNib } from "@/state/types";
+import { focusAfterMenu } from "@/ui/dom";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
 import { menuArrows } from "@/ui/roving";
@@ -204,6 +206,13 @@ export function PreviewWindow(): React.ReactElement {
     lit,
   ]);
 
+  // Hiding the window closes its menu. Left open, it came back where it
+  // had been when the window was next shown, and meanwhile its listener
+  // below took the first Escape from the editor.
+  useEffect(() => {
+    if (!prefs.showPreview) setMenu(null);
+  }, [prefs.showPreview]);
+
   // A press anywhere else, or Escape, closes the menu. Escape is caught on
   // the way down, so it shuts the menu rather than also reaching the
   // editor's own handler and clearing the selection behind it.
@@ -219,11 +228,8 @@ export function PreviewWindow(): React.ReactElement {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
+      // Where the focus goes is the menu's own business, as it closes.
       setMenu(null);
-      // Back to the button, if the keyboard was in the menu.
-      if (document.activeElement?.closest(".preview-menu")) {
-        document.querySelector<HTMLElement>(".preview-menu-button")?.focus();
-      }
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKey, true);
@@ -263,7 +269,11 @@ export function PreviewWindow(): React.ReactElement {
     target.addEventListener("pointercancel", up);
   };
 
+  // Only the main button moves or resizes. Checked here and not only in
+  // track(): the gesture set first, a right-press hid the edges and left
+  // the corner's outline standing with no drag to end it.
   const beginMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
     let at = pinned;
     setGesture({ kind: "move", ...at });
     track(
@@ -284,6 +294,7 @@ export function PreviewWindow(): React.ReactElement {
   };
 
   const beginResize = (axis: ResizeAxis) => (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
     const start = size.width;
     let width = start;
     setGesture({ kind: "resize", axis, width });
@@ -466,6 +477,19 @@ function PreviewMenu({
 }: PreviewMenuProps): React.ReactElement {
   const menuRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState({ left: x, top: y });
+  // Taken while rendering, before the menu takes the focus.
+  const [opener] = useState(() => document.activeElement);
+
+  // Closed with the focus in it -- an item chosen, or Escape -- the focus
+  // goes back to the button the keyboard opened it from, and otherwise to
+  // the canvas, rather than falling to the body as the menu goes. A layout
+  // effect, so the menu is still in the page to be asked.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    return () => {
+      if (menu?.contains(document.activeElement)) focusAfterMenu(opener, byKeyboard);
+    };
+  }, [opener, byKeyboard]);
 
   // Kept on screen, and given the focus so the keyboard can reach it: on
   // its first item when the keyboard opened it, and on the menu itself
@@ -486,7 +510,10 @@ function PreviewMenu({
     run();
   };
 
-  return (
+  // Out in the body: the preview's layer is a stacking context of its
+  // own, low in the window, and every floating panel covered a menu left
+  // inside it.
+  return createPortal(
     <div
       ref={menuRef}
       className="menu preview-menu"
@@ -550,6 +577,7 @@ function PreviewMenu({
       <button type="button" className="menu-item" role="menuitem" onClick={choose(onHide)}>
         <span>Hide Preview</span>
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderThumbnail } from "@/render/thumbnail";
 import { canvasContexts } from "@/test/setup";
 import { renderUI } from "@/test/utils";
+import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
 import { PreviewWindow } from "@/ui/PreviewWindow";
 
 // Passed through, so the picture is drawn as ever and what it was asked for can be seen.
@@ -211,6 +212,45 @@ describe("PreviewWindow", () => {
       expect(store.getState().prefs.showPreview).toBe(false);
     });
 
+    it("sits in the body, out of the preview's own stacking layer", () => {
+      const { container } = open();
+      const opened = menu();
+      expect(container.querySelector(".preview-layer")).not.toContainElement(opened);
+      expect(opened.parentElement).toBe(document.body);
+    });
+
+    it("gives the focus back to the canvas once an item is chosen with the mouse", async () => {
+      const { store, user } = renderUI(
+        <>
+          <input aria-label="Canvas entry" {...{ [CANVAS_ENTRY_ATTR]: "" }} />
+          <PreviewWindow />
+        </>,
+      );
+      const entry = screen.getByLabelText("Canvas entry");
+      act(() => {
+        store.togglePreview();
+      });
+      entry.focus();
+      menu();
+      expect(screen.getByRole("menu")).toHaveFocus();
+
+      await user.click(screen.getByRole("menuitemcheckbox", { name: "Smooth Scaling" }));
+
+      expect(document.activeElement).toBe(entry);
+    });
+
+    it("closes when the window is hidden, and stays closed when it is shown again", () => {
+      const { store } = open();
+      menu();
+      act(() => {
+        store.togglePreview();
+      });
+      act(() => {
+        store.togglePreview();
+      });
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+
     it("shuts on Escape, without the editor seeing the key", () => {
       const { store } = open();
       act(() => {
@@ -221,6 +261,16 @@ describe("PreviewWindow", () => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
       expect(store.getState().selection).not.toBeNull();
     });
+  });
+
+  it("leaves the edges alone on a right-press of the title", () => {
+    const { container } = open();
+    const grip = container.querySelector(".preview-title .panel-grip")!;
+
+    fireEvent.pointerDown(grip, { button: 2 });
+
+    expect(container.querySelectorAll(".preview-edge")).toHaveLength(3);
+    expect(container.querySelector(".preview-target")).toBeNull();
   });
 
   it("offers only the two edges facing into the canvas to resize by", () => {
