@@ -81,6 +81,19 @@ describe("CanvasSizeDialog", () => {
     expect(store.getState().plate.height).toBe(height);
   });
 
+  it("reads a number as the field takes it, exponent and fraction included", async () => {
+    const { store, user } = renderUI(<CanvasSizeDialog onClose={vi.fn()} />);
+
+    // parseInt stopped at the "e" and resized to one column.
+    await user.clear(screen.getByLabelText("Width"));
+    await user.type(screen.getByLabelText("Width"), "1e2");
+    await user.clear(screen.getByLabelText("Height"));
+    await user.type(screen.getByLabelText("Height"), "9.6");
+    await user.click(screen.getByRole("button", { name: "Resize" }));
+
+    expect(store.getState().plate).toMatchObject({ width: 100, height: 10 });
+  });
+
   it("closes on Cancel, on the close button and on Escape, resizing nothing", async () => {
     const onClose = vi.fn();
     const { store, user } = renderUI(<CanvasSizeDialog onClose={onClose} />);

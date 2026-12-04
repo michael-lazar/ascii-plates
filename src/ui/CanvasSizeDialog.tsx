@@ -8,14 +8,19 @@
  */
 
 import { useId, useState } from "react";
-import { MAX_WIDTH, MIN_DIMENSION, maxHeightFor } from "@/core/plate";
+import { clampDimension, MAX_WIDTH, MIN_DIMENSION, maxHeightFor } from "@/core/plate";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 
+/*
+ * Read as the number field reads it, so "1e3" is a thousand and not the
+ * one parseInt stops at, then made whole. An empty or unreadable field
+ * keeps the size it had.
+ */
 function clampDraft(value: string, fallback: number, max: number): number {
-  const n = Number.parseInt(value, 10);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(MIN_DIMENSION, Math.min(max, n));
+  const n = Number(value);
+  if (value.trim() === "" || !Number.isFinite(n)) return fallback;
+  return clampDimension(n, max);
 }
 
 export function CanvasSizeDialog({ onClose }: { onClose: () => void }): React.ReactElement {
