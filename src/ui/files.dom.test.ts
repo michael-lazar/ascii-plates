@@ -299,6 +299,37 @@ describe("loadTextAsPlate", () => {
     expect(store.getState().message).toBe("Imported notes.txt as ANSI");
   });
 
+  it("lays the text out at the new plate's ambiguous width, not the open one's", async () => {
+    const { prefs } = store.getState();
+    store.applySettings({
+      ...prefs,
+      newDocument: { ...prefs.newDocument, font: { ...prefs.newDocument.font, ambiguousWidth: 2 } },
+    });
+    expect(store.getState().plate.font.ambiguousWidth).toBe(1);
+
+    await loadTextAsPlate(store, "┌─┐\n│x│\n└─┘", "box.txt");
+    const { plate } = store.getState();
+    expect(plate.font.ambiguousWidth).toBe(2);
+    expect(plate.width).toBe(6);
+    expect(plate.layers[0]!.grid.chars.slice(0, 6)).toEqual([
+      "┌",
+      "\u0000",
+      "─",
+      "\u0000",
+      "┐",
+      "\u0000",
+    ]);
+
+    await loadTextAsPlate(store, "\u001b[31m┌─┐\u001b[0m", "box.ans");
+    expect(store.getState().plate.width).toBe(6);
+  });
+
+  it("wraps an ANSI file with no newline at 80 columns", async () => {
+    await loadTextAsPlate(store, `\u001b[44m${"x".repeat(100)}`, "bbs.ans");
+    expect(store.getState().plate.width).toBe(80);
+    expect(store.getState().plate.height).toBe(2);
+  });
+
   it("asks before cutting text wider than a canvas, and opens it cut", async () => {
     const confirmCut = vi.fn(async () => true);
     installDesktopBridge({ confirmCut });

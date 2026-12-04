@@ -21,6 +21,7 @@ import {
   plateToText,
   textToGrid,
 } from "@/core/transfer";
+import { withAmbiguousWidth } from "@/core/unicode";
 import type { FontSpec } from "@/render/metrics";
 import { plateBlinks, plateToPngBlob } from "@/render/png";
 import type { EditorStore } from "@/state/store";
@@ -254,10 +255,22 @@ interface ReadText {
  * line tens of thousands of columns long -- is offered cut down to fit,
  * and null comes back when that is turned down. Asked before anything
  * about unsaved work, so declining leaves everything as it was.
+ *
+ * It is laid out for the plate it will open in, which takes its font
+ * from Settings, and not for the one on screen: a box drawn in ambiguous
+ * characters read at the other width comes in doubled, with gaps, or
+ * with half of it gone.
  */
-async function readText(contents: string, fileName: string): Promise<ReadText | null> {
+async function readText(
+  store: EditorStore,
+  contents: string,
+  fileName: string,
+): Promise<ReadText | null> {
+  const { ambiguousWidth } = store.newPlate().font;
   const ansi = looksLikeAnsi(contents);
-  const grid = ansi ? ansiToGrid(contents) : textToGrid(contents);
+  const grid = ansi
+    ? ansiToGrid(contents, { ambiguousWidth, file: true })
+    : withAmbiguousWidth(ambiguousWidth, () => textToGrid(contents));
   const cutWidth = Math.min(grid.width, MAX_WIDTH);
   const cutHeight = Math.min(grid.height, maxHeightFor(cutWidth));
   if (cutWidth === grid.width && cutHeight === grid.height) return { grid, ansi, cutFrom: null };
@@ -269,7 +282,9 @@ async function readText(contents: string, fileName: string): Promise<ReadText | 
     : await askToCutInBrowser(fileName, size);
   if (!cut) return null;
   return {
-    grid: resizeGrid(grid, size.cutWidth, size.cutHeight),
+    // Cut at the same width, since whether a wide character fits at the
+    // new edge depends on it.
+    grid: withAmbiguousWidth(ambiguousWidth, () => resizeGrid(grid, size.cutWidth, size.cutHeight)),
     ansi,
     cutFrom: { width: grid.width, height: grid.height },
   };
@@ -294,7 +309,7 @@ export async function loadTextAsPlate(
   contents: string,
   fileName: string,
 ): Promise<void> {
-  const read = await readText(contents, fileName);
+  const read = await readText(store, contents, fileName);
   if (!read) {
     declineText(store, fileName);
     return;
@@ -332,7 +347,7 @@ export async function openHostFile(
     loadPlateText(store, file.contents, name, file.path);
     return;
   }
-  const read = await readText(file.contents, name);
+  const read = await readText(store, file.contents, name);
   if (!read) {
     declineText(store, name);
     return;
@@ -551,7 +566,7 @@ async function readPickedFile(
     if (loadPlateText(store, contents, file.name, null)) savedFile = handle;
     return;
   }
-  const read = await readText(contents, file.name);
+  const read = await readText(store, contents, file.name);
   if (!read) {
     declineText(store, file.name);
     return;
