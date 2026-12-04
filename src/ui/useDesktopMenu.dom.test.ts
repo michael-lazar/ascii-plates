@@ -189,6 +189,13 @@ describe("commandMap", () => {
       expect(store.getState().plate).toMatchObject({ width: 5, height: 3 });
     });
 
+    it("crops to the content", () => {
+      store.setCursor(2, 1);
+      store.typeText("ab");
+      run("cropContent");
+      expect(store.getState().plate).toMatchObject({ width: 2, height: 1 });
+    });
+
     it("forwards Revert to Saved", () => {
       expect(run("revert").revert).toHaveBeenCalledOnce();
     });

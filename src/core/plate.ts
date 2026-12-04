@@ -29,6 +29,9 @@ import {
 import { MAX_WIDTH, maxHeightFor } from "@/core/formats";
 import {
   ATTR_NONE,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
   cellIndex,
   createGrid,
   EMPTY,
@@ -380,6 +383,45 @@ export function inFrame(plate: Plate, x: number, y: number): boolean {
 /** True when the frame is on and hides the art drawn on it. */
 export function masksArt(plate: Plate): boolean {
   return plate.frame.enabled && plate.frame.masked;
+}
+
+/** The styles that leave a mark on a space: a line through it, or its ink filling the cell. */
+const MARKS_A_SPACE = ATTR_UNDERLINE | ATTR_STRIKE | ATTR_REVERSE;
+
+/**
+ * The smallest rectangle round everything drawn, or null on a blank plate.
+ *
+ * What Crop to Content cuts to. A cell is drawn when it has a grapheme
+ * other than a plain space, or a background of its own; a space with
+ * neither shows nothing, so it is left out like a cell never touched.
+ * Every layer counts, hidden ones too: the crop cuts all of them, and
+ * measuring only what shows would cut away art that is merely switched
+ * off. The frame, title and caption do not: they are laid out from the
+ * plate's edges, so they follow the crop rather than hold it open.
+ */
+export function contentBounds(plate: Plate): Rect | null {
+  let left = plate.width;
+  let top = plate.height;
+  let right = -1;
+  let bottom = -1;
+  for (const { grid } of plate.layers) {
+    for (let y = 0; y < grid.height; y++) {
+      for (let x = 0; x < grid.width; x++) {
+        const i = cellIndex(grid, x, y);
+        const char = grid.chars[i];
+        const drawn =
+          grid.bg[i] !== COLOR_INHERIT ||
+          (char !== EMPTY && (char !== " " || ((grid.attrs[i] ?? 0) & MARKS_A_SPACE) !== 0));
+        if (!drawn) continue;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+  }
+  if (right < 0) return null;
+  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
 }
 
 /**

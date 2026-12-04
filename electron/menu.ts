@@ -357,6 +357,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Hotkey Editor…", command: "showHotkeys" },
       separator,
       { label: "Crop to Selection", command: "cropSelection", enabled: state.hasSelection },
+      // Always on, as Clear Canvas is: whether there is art to crop to
+      // would be a scan of every layer each time the menu state is sent,
+      // which is every pointer move. It says so on the status bar instead.
+      { label: "Crop to Content", command: "cropContent" },
       { label: "Clear Canvas", command: "clearCanvas" },
       separator,
       checkbox("Use Frame", state.frameEnabled, "toggleFrame"),

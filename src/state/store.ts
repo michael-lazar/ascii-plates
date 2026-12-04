@@ -19,7 +19,7 @@ import {
   type Theme,
   toDefaultColor,
 } from "@/core/colors";
-import { fullFrame, resizeCropFrame } from "@/core/crop";
+import { cropChangesCanvas, fullFrame, resizeCropFrame } from "@/core/crop";
 import {
   ATTR_BLINK,
   ATTR_NONE,
@@ -89,6 +89,7 @@ import {
   activeLayer,
   BACKGROUND_LAYER_ID,
   cloneDefaults,
+  contentBounds,
   findLayer,
   MAX_SWATCHES,
   MAX_WIDTH,
@@ -1856,6 +1857,24 @@ export class EditorStore {
   crop(rect: Rect): void {
     this.restructure(() => ops.cropPlate(this.state.history, this.state.plate, rect));
     this.set({ selection: null });
+  }
+
+  /**
+   * Document > Crop to Content: cut away the empty rows and columns round
+   * the art, as Photoshop's Trim and Aseprite's Autocrop do.
+   */
+  cropToContent(): void {
+    const { plate } = this.state;
+    const bounds = contentBounds(plate);
+    if (!bounds) {
+      this.setMessage("Nothing is drawn to crop to");
+      return;
+    }
+    if (!cropChangesCanvas(bounds, plate.width, plate.height)) {
+      this.setMessage("The art already fills the canvas");
+      return;
+    }
+    this.crop(bounds);
   }
 
   /** Document > Clear Canvas: back to an empty sheet, as one step. */

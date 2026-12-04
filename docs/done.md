@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Crop to Content.** Document ▸ Crop to Content cuts the canvas to
+  the rectangle round everything drawn (`contentBounds`), as Photoshop's
+  Trim and Aseprite's Autocrop do. A plain space with no background is
+  empty; a background, or an underlined, struck or reversed space, is
+  not. Hidden layers count, since the crop cuts them too. A menu item
+  rather than a button on the crop tool's bar: it acts on the document
+  without the tool in hand. It is always enabled, as Clear Canvas is,
+  since working out whether there is anything to crop means scanning
+  every layer, and the menu state is sent on every pointer move; with
+  nothing to do it says so on the status bar.
+
 - **The arrows go on carrying a block set down with Enter.** Enter
   lands a held block and keeps its selection, and the arrows then moved
   the text cursor instead, which is drawn only under the Text tool: the

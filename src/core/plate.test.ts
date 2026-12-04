@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
-import { EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
+import {
+  ATTR_BOLD,
+  ATTR_UNDERLINE,
+  EMPTY,
+  type Grid,
+  getCell,
+  setCell,
+  WIDE_CONT,
+} from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   activeLayer,
@@ -9,6 +17,7 @@ import {
   buildOverlay,
   clonePlate,
   compositePlate,
+  contentBounds,
   createPlate,
   hasBorder,
   type Plate,
@@ -460,5 +469,49 @@ describe("splines and the art", () => {
     const copy = clonePlate(plate);
     copy.splines[0]!.points[0]!.x = 99;
     expect(plate.splines[0]!.points[0]!.x).toBe(1);
+  });
+});
+
+describe("contentBounds", () => {
+  const ink = { fg: COLOR_INHERIT, bg: COLOR_INHERIT };
+
+  it("is null on a blank plate", () => {
+    expect(contentBounds(createPlate(8, 5))).toBeNull();
+  });
+
+  it("is the rectangle round every drawn cell", () => {
+    const plate = createPlate(10, 6);
+    const { grid } = activeLayer(plate);
+    setCell(grid, 2, 1, { char: "a", ...ink });
+    setCell(grid, 6, 4, { char: "b", ...ink });
+    expect(contentBounds(plate)).toEqual({ x: 2, y: 1, width: 5, height: 4 });
+  });
+
+  it("counts a background with no grapheme, and a marked space, but not a plain one", () => {
+    const plate = createPlate(10, 6);
+    const { grid } = activeLayer(plate);
+    setCell(grid, 0, 0, { char: " ", ...ink });
+    setCell(grid, 9, 5, { char: " ", ...ink, attrs: ATTR_BOLD });
+    expect(contentBounds(plate)).toBeNull();
+
+    setCell(grid, 3, 2, { char: EMPTY, fg: COLOR_INHERIT, bg: 2 });
+    setCell(grid, 5, 3, { char: " ", ...ink, attrs: ATTR_UNDERLINE });
+    expect(contentBounds(plate)).toEqual({ x: 3, y: 2, width: 3, height: 2 });
+  });
+
+  it("takes in both cells of a wide glyph", () => {
+    const plate = createPlate(10, 6);
+    setCell(activeLayer(plate).grid, 4, 2, { char: "\u{1F600}", ...ink });
+    expect(contentBounds(plate)).toEqual({ x: 4, y: 2, width: 2, height: 1 });
+  });
+
+  it("measures hidden layers too", () => {
+    const plate = createPlate(10, 6);
+    setCell(activeLayer(plate).grid, 1, 1, { char: "a", ...ink });
+    const hidden = createLayer(10, 6, "Hidden");
+    hidden.visible = false;
+    setCell(hidden.grid, 8, 4, { char: "b", ...ink });
+    plate.layers.push(hidden);
+    expect(contentBounds(plate)).toEqual({ x: 1, y: 1, width: 8, height: 4 });
   });
 });

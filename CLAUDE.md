@@ -22,12 +22,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Parked Issues
 
-- Boxes and lines in box-drawing characters that join where they cross (`┼ ├ ┬`), as ASCIIFlow and Monodraw do. The Box tool stamps the brush character today (see https://claude.ai/artifact/MwnJ37w4YsZzxsHMavwHaL).
-- Trim the canvas to the art: crop away the empty rows and columns round everything drawn, as Photoshop's Trim and Aseprite's Autocrop do.
 - Warn before saving over a .plate that changed on disk since it was opened.
 - A history list: a window of the undo steps' labels, click to jump back several.
-- Open Recent in the browser: keep the last dozen documents in IndexedDB, not one, and list them (K2 in https://claude.ai/artifact/XrUYG9UbZC17G1ukqmsKVS). After K1 has been used a while.
-
 - A stroke in progress, a paste being moved and the fill preview are still laid over the art, so the corners of a glyph that runs to its cell's edges can show past them. The brush under the pointer was fixed by drawing it through the scene's `overlay` (e478045); these could go the same way.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Add a splash screen / welcome dialogue of some sort

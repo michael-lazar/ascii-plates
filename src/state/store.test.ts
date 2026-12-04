@@ -1452,6 +1452,40 @@ describe("clear canvas", () => {
   });
 });
 
+describe("crop to content", () => {
+  it("crops to the art as one step", () => {
+    const store = setup(12, 6);
+    store.setCursor(3, 2);
+    store.typeText("ab");
+    store.setCursor(4, 4);
+    store.typeText("c");
+    store.cropToContent();
+    const { plate } = store.getState();
+    expect(plate).toMatchObject({ width: 2, height: 3 });
+    expect(getCell(plate.layers[0]!.grid, 0, 0).char).toBe("a");
+    expect(getCell(plate.layers[0]!.grid, 1, 2).char).toBe("c");
+
+    store.undo();
+    expect(store.getState().plate).toMatchObject({ width: 12, height: 6 });
+  });
+
+  it("says so when there is nothing drawn", () => {
+    const store = setup();
+    store.cropToContent();
+    expect(store.getState().message).toBe("Nothing is drawn to crop to");
+    expect(store.canUndo).toBe(false);
+  });
+
+  it("says so when the art already fills the canvas", () => {
+    const store = setup(2, 1);
+    store.typeText("ab");
+    const steps = store.undoLabel;
+    store.cropToContent();
+    expect(store.getState().message).toBe("The art already fills the canvas");
+    expect(store.undoLabel).toBe(steps);
+  });
+});
+
 describe("the crop size", () => {
   it("resizes the frame from its top-left corner", () => {
     const store = setup(8, 4);

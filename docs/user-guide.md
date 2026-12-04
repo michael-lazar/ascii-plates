@@ -144,6 +144,15 @@ the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
+**Document ▸ Crop to Content** cuts away the empty rows and columns
+round the art, as Photoshop's Trim does, in one step. A cell counts as
+art when it holds a character other than a plain space, or has a
+background color of its own. Every layer is measured, hidden ones too,
+since the crop cuts them all. The frame, title and caption are not:
+they are laid out from the canvas edges and follow the crop. To leave a
+margin, crop to the content and then let the edges back out with the
+Crop tool.
+
 **Document ▸ Clear Canvas** starts the plate again on the same sheet:
 every layer gives way to one empty one, and the spline guides, the title
 and the caption go too. The canvas size, font, palette, swatches, frame
