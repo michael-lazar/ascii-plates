@@ -183,13 +183,35 @@ export function moveCropFrame(
   if (grip.includes("n")) top += dy;
   if (grip.includes("s")) bottom += dy;
 
-  const rect = clampFrame({
+  const clamped = clampFrame({
     x: Math.min(left, right),
     y: Math.min(top, bottom),
     width: Math.abs(right - left),
     height: Math.abs(bottom - top),
   });
+  // A side cut short by the limits is cut on the edge in hand. The edge
+  // across from it was not touched, and pinning the frame's corner
+  // instead would have the west or north handle push the opposite edge
+  // out once the frame is as big as it may be.
+  const rect = {
+    ...clamped,
+    x: grip.includes("w")
+      ? fromFixedEdge(right, left, clamped.width)
+      : fromFixedEdge(left, right, clamped.width),
+    y: grip.includes("n")
+      ? fromFixedEdge(bottom, top, clamped.height)
+      : fromFixedEdge(top, bottom, clamped.height),
+  };
   return proportional && isCorner(grip) ? keepProportion(rect, origin, grip) : rect;
+}
+
+/**
+ * Where a side this long starts, given the edge that stays and the one
+ * being dragged: the dragged edge may have been carried past the other,
+ * flipping which end of the side it is.
+ */
+function fromFixedEdge(fixed: number, moving: number, size: number): number {
+  return moving < fixed ? fixed - size : fixed;
 }
 
 /**

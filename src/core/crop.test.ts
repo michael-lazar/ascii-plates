@@ -90,6 +90,22 @@ describe("moveCropFrame", () => {
     expect(moveCropFrame(FRAME, "e", 2000, 0).width).toBe(1000);
   });
 
+  it("leaves the opposite edge where it is when the edge in hand meets the limit", () => {
+    const widest = { x: 0, y: 0, width: 1000, height: 10 };
+    expect(moveCropFrame(widest, "w", -5, 0)).toEqual(widest);
+    expect(moveCropFrame(widest, "w", 5, 0)).toEqual({ x: 5, y: 0, width: 995, height: 10 });
+    // Flipped past the other edge, it is still the dragged edge that gives.
+    expect(moveCropFrame(widest, "e", -2005, 0)).toEqual({
+      x: -1000,
+      y: 0,
+      width: 1000,
+      height: 10,
+    });
+    const fullest = { x: 0, y: 0, width: 1000, height: 1000 };
+    expect(moveCropFrame(fullest, "n", 0, -5)).toEqual(fullest);
+    expect(moveCropFrame(fullest, "nw", -5, -5)).toEqual(fullest);
+  });
+
   it("gives up rows rather than hold more cells than a canvas may", () => {
     const wide = moveCropFrame(FRAME, "e", 2000, 0);
     expect(moveCropFrame(wide, "s", 0, 3000)).toMatchObject({ width: 1000, height: 1000 });
