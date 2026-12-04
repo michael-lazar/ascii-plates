@@ -183,11 +183,6 @@ export function referenceScale(ref: ReferenceImage, cellWidth: number): number {
   return ((ref.width * cellWidth) / ref.naturalWidth) * 100;
 }
 
-/** The same, measured down, which differs from the width's only when the frame is stretched. */
-export function referenceScaleDown(ref: ReferenceImage, cellHeight: number): number {
-  return ((ref.height * cellHeight) / ref.naturalHeight) * 100;
-}
-
 /**
  * The picture at another scale, grown or shrunk about its middle so what
  * was lined up stays lined up. Both sides change by the one factor, so a

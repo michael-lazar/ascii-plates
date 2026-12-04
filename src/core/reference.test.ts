@@ -12,7 +12,6 @@ import {
   type ReferenceImage,
   readReference,
   referenceScale,
-  referenceScaleDown,
   scaleReference,
   translateReference,
 } from "@/core/reference";
@@ -157,14 +156,12 @@ describe("dragging the reference image", () => {
 });
 
 describe("the reference image's scale", () => {
-  // A cell 5 pixels across and 10 down: the 200x100 picture is 40 by 10 cells at 100%.
+  // A cell 5 pixels across: the 200-pixel-wide picture is 40 cells across at 100%.
   const CELL_W = 5;
-  const CELL_H = 10;
 
   it("is a percent of the picture's own pixels, taken across", () => {
     expect(referenceScale(picture(), CELL_W)).toBe(100);
     expect(referenceScale(picture({ width: 20, height: 5 }), CELL_W)).toBe(50);
-    expect(referenceScaleDown(picture({ height: 20 }), CELL_H)).toBe(200);
   });
 
   it("grows about the middle, keeping the shape", () => {

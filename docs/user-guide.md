@@ -173,8 +173,8 @@ at 40%), and _Remove_, which is also _Remove Reference Image_ in the Document
 menu. _Scale_ is the image's size as a percent of its own pixels at 100%
 zoom; type a number or step it with the arrows beside it, the wheel over
 it, or `[` and `]`, and the image grows or shrinks about its middle. An
-image stretched out of shape by an edge shows the scale across, with the
-scale down in the tooltip, and stepping keeps the stretch. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
+image stretched out of shape by an edge shows the scale across, and
+stepping keeps the stretch. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
 _View > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the pasteboard.
 

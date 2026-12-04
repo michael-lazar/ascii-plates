@@ -55,7 +55,6 @@ import {
   DEFAULT_REFERENCE_OPACITY,
   MIN_REFERENCE_OPACITY,
   referenceScale,
-  referenceScaleDown,
 } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { commitCrop } from "@/state/interactions";
@@ -813,14 +812,11 @@ export function ToolOptions(): React.ReactElement {
      * How big the picture is drawn, as a percent of its own pixels at 100%
      * zoom, for nudging it bigger or smaller without finding a handle. It
      * grows about its middle. A frame stretched by an edge reads by its
-     * width, and the tooltip gives the height; a step keeps the stretch.
+     * width, and a step keeps the stretch.
      */
     const ref = plate.reference;
     const cell = cellSize(plate.font);
-    const across = ref ? referenceScale(ref, cell.width) : 100;
-    const down = ref ? referenceScaleDown(ref, cell.height) : 100;
-    const scale = Math.round(across);
-    const stretched = Math.round(down) !== scale;
+    const scale = ref ? Math.round(referenceScale(ref, cell.width)) : 100;
     displayZone.push(
       <Pair key="scale">
         <Caption id="scale-label" disabled={none}>
@@ -828,11 +824,7 @@ export function ToolOptions(): React.ReactElement {
         </Caption>
         <NumberField
           label="Reference scale, in percent"
-          title={
-            stretched
-              ? `Reference image scale: ${scale}% across, ${Math.round(down)}% down`
-              : "Reference image scale, against its own pixels at 100% zoom"
-          }
+          title="Reference image scale, relative to its true size."
           className="tool-options-number"
           min={1}
           value={scale}

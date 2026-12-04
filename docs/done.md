@@ -4413,8 +4413,8 @@ pending, so nothing here needs reading before picking something up.
   move when the canvas is resized or cropped, though it follows the font,
   since the frame is kept in cells. It grows about the middle, so what was
   lined up stays lined up. A frame stretched by an edge reads by its
-  width, the tooltip gives the height, and a step scales both sides by
-  one factor so the stretch is kept. `[` and `]` step it under the
+  width, and a step scales both sides by one factor so the stretch is
+  kept. `[` and `]` step it under the
   Reference tool, as they step the nib elsewhere. Worked out from the
   frame, not stored (`referenceScale`, `scaleReference`); like a drag, it
   is not an undo step. The choices were made on
