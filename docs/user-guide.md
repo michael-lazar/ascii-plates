@@ -384,7 +384,7 @@ does not list is _Uncategorized_. On the desktop the font is the one that
 actually drew the character, so one the plate's font lacks names the
 font that stood in for it. A browser can only tell whether the plate's
 font has the character, and names no font when it does not. A character
-the app draws itself, under _Block drawing_'s _Built in_, says
+the app draws itself, under _Block drawing_'s _Override Font_, says
 _Built-in glyph_.
 
 **Selections** come from the marquee or the lasso and behave the same way
@@ -663,7 +663,7 @@ kitty, WezTerm and Windows Terminal draw themselves:
 | Corner triangles, `◢ ◣ ◤ ◥ ◸ ◹ ◺ ◿` | |
 | Braille, `⠁ ⠿ ⣿` | U+2800 to U+28FF |
 
-_Built in_, the default, has the app draw them with glyphs of its own,
+_Override Font_, the default, has the app draw them with glyphs of its own,
 overriding the font's: a block is exactly its part of the cell, so a
 wall of them is solid on any line height, and a shade is a dither of
 square dots as a bitmap font has, the same height as the block beside
@@ -685,7 +685,7 @@ itself. Where a line has to join, use the character made for it:
 (U+1FB76) for a high one, `─` for a dash and `│` for a bar.
 `npm run generate:drawn-plate` writes `test-plates/drawn.plate`, a
 plate of every character the app draws and of the ones other terminals
-draw that it leaves to the font, for looking over. _Font glyphs_ sets them as text like any
+draw that it leaves to the font, for looking over. _Use Font Glyphs_ sets them as text like any
 other character, in the font's own design: about as tall as the font
 size, so a line height above 1 leaves a gap between rows. It is saved
 with the document, and Settings ▸ New Documents has the same choice for

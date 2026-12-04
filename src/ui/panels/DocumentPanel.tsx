@@ -230,8 +230,8 @@ export function DocumentPanel(): React.ReactElement {
               store.setFont({ blocks: event.target.value === "font" ? "font" : "app" });
             }}
           >
-            <option value="app">Built in</option>
-            <option value="font">Font glyphs</option>
+            <option value="app">Override Font</option>
+            <option value="font">Use Font Glyphs</option>
           </select>
         </div>
 

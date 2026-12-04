@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **_Block drawing_'s choices are _Override Font_ and _Use Font Glyphs_.**
+  _Built in_ and _Font glyphs_ did not say that the first one sets the
+  font's own glyphs aside. Only the labels changed; the saved values are
+  still `app` and `font`.
+
 - **Select and Lasso carry a Delete command.** It clears the selected
   cells, or a held block, and deselects, the way the Delete key does,
   for when there is no keyboard to hand. It sinks with Delete (Backspace
