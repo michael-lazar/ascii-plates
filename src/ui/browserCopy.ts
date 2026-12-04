@@ -27,6 +27,7 @@
 import { useEffect } from "react";
 import { deserializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
+import { randomId } from "@/core/randomId";
 import type { EditorStore } from "@/state/store";
 import { keepCopies } from "@/ui/autosave";
 import { hasSavedFile, restoreSavedFile, savedFileHandle } from "@/ui/files";
@@ -56,8 +57,11 @@ export interface CopyShelf {
 /** What the kept copy needs from the browser, given apart so a test can stand in. */
 export interface CopyPlace {
   shelf: CopyShelf;
-  /** Hold a tab's copy for the page's life. False when another tab holds it. */
-  claim(id: string): Promise<boolean>;
+  /**
+   * Hold a tab's copy for the page's life. False when another tab holds
+   * it, or, where the browser cannot tell, when it is not the tab's `own`.
+   */
+  claim(id: string, own: boolean): Promise<boolean>;
   session: Pick<Storage, "getItem" | "setItem"> | null;
 }
 
@@ -98,10 +102,20 @@ function openShelf(): Promise<IDBDatabase | null> {
  * promise later: one made as the page goes is then under way before the
  * page has gone. Made in order, they land in order, since IndexedDB runs
  * a store's writes in the order they were begun.
+ *
+ * A request counts once its transaction has committed, not when the
+ * request itself succeeds: a full disk refuses a write only at the
+ * commit, after the request has succeeded, and a copy counted as kept
+ * then would let the page be left without the warning.
+ *
+ * Exported, with the database given, for the tests.
  */
-function indexedShelf(local: Storage | null): CopyShelf {
+export function indexedShelf(
+  local: Storage | null,
+  openDatabase: () => Promise<IDBDatabase | null> = openShelf,
+): CopyShelf {
   let open: IDBDatabase | null = null;
-  const ready = openShelf().then((db) => {
+  const ready = openDatabase().then((db) => {
     open = db;
     return db;
   });
@@ -116,11 +130,17 @@ function indexedShelf(local: Storage | null): CopyShelf {
           return;
         }
         try {
-          const made = use(db.transaction(DB_STORE, mode).objectStore(DB_STORE));
-          made.onsuccess = () => {
+          const transaction = db.transaction(DB_STORE, mode);
+          const made = use(transaction.objectStore(DB_STORE));
+          transaction.oncomplete = () => {
             resolve(made.result);
           };
-          made.onerror = () => {
+          // A failed request aborts its transaction, and so does a failed
+          // commit: either way nothing was kept.
+          transaction.onabort = () => {
+            resolve(undefined);
+          };
+          transaction.onerror = () => {
             resolve(undefined);
           };
         } catch {
@@ -198,10 +218,18 @@ function takeLeaving(local: Storage | null, kept: readonly KeptCopy[]): KeptCopy
   return found;
 }
 
-/** Hold a lock for the page's life, where the browser has Web Locks. */
-function claimLock(id: string): Promise<boolean> {
+/**
+ * Hold a lock for the page's life, where the browser has Web Locks.
+ *
+ * Where it has none -- plain http, which is not a secure context -- there
+ * is no telling which copies are open in other tabs. The tab's own copy,
+ * named in its sessionStorage, is taken as its own, so a reload still
+ * comes back to it; any other might be open in a tab, and taking it would
+ * leave two tabs writing over one copy, so none is.
+ */
+function claimLock(id: string, own: boolean): Promise<boolean> {
   const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
-  if (!locks) return Promise.resolve(true);
+  if (!locks) return Promise.resolve(own);
   return new Promise((resolve) => {
     locks
       .request(`${LOCK_PREFIX}${id}`, { ifAvailable: true }, (lock) => {
@@ -210,7 +238,7 @@ function claimLock(id: string): Promise<boolean> {
         return lock ? new Promise<void>(() => {}) : undefined;
       })
       .catch(() => {
-        resolve(true);
+        resolve(own);
       });
   });
 }
@@ -250,13 +278,13 @@ export async function reopenKeptCopy(store: EditorStore, place: CopyPlace): Prom
   const own = place.session?.getItem(TAB_KEY) ?? null;
   let id: string | null = null;
   let copy: KeptCopy | null = null;
-  if (own && (await place.claim(own))) {
+  if (own && (await place.claim(own, true))) {
     id = own;
     copy = copies.find((kept) => kept.id === own) ?? null;
   } else {
     const newestFirst = [...copies].sort((a, b) => b.keptAt - a.keptAt);
     for (const kept of newestFirst) {
-      if (kept.id !== own && (await place.claim(kept.id))) {
+      if (kept.id !== own && (await place.claim(kept.id, false))) {
         id = kept.id;
         copy = kept;
         break;
@@ -264,8 +292,8 @@ export async function reopenKeptCopy(store: EditorStore, place: CopyPlace): Prom
     }
   }
   if (!id) {
-    id = crypto.randomUUID();
-    await place.claim(id);
+    id = randomId();
+    await place.claim(id, true);
   }
   try {
     place.session?.setItem(TAB_KEY, id);

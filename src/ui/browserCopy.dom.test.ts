@@ -13,6 +13,7 @@ import {
   browserPlace,
   type CopyPlace,
   type CopyShelf,
+  indexedShelf,
   type KeptCopy,
   keepInBrowser,
   keptBeforeLeaving,
@@ -123,6 +124,37 @@ describe("reopenKeptCopy", () => {
     expect(session.get("ascii-plates.tab")).toBe(id);
     expect(store.getState().fileName).toBe("Untitled");
     expect(store.getState().message).toBe("");
+  });
+
+  it("mints its id outside a secure context, where randomUUID is missing", async () => {
+    const randomUUID = vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
+      throw new TypeError("crypto.randomUUID is not a function");
+    });
+    const { place, session } = fakePlace();
+
+    const id = await reopenKeptCopy(store, place);
+
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(session.get("ascii-plates.tab")).toBe(id);
+    randomUUID.mockRestore();
+  });
+
+  // Plain http on a local network has no Web Locks, and nor has jsdom, so
+  // the browser's own claim is the one without them.
+  it("reopens its own copy without Web Locks", async () => {
+    const { place } = fakePlace([copyOf("tab-1", "harbor", true)], [], "tab-1");
+    place.claim = browserPlace().claim;
+
+    expect(await reopenKeptCopy(store, place)).toBe("tab-1");
+    expect(store.getState().fileName).toBe("harbor");
+  });
+
+  it("starts empty without Web Locks rather than take a copy another tab may have open", async () => {
+    const { place } = fakePlace([copyOf("tab-2", "moon", true)]);
+    place.claim = browserPlace().claim;
+
+    expect(await reopenKeptCopy(store, place)).not.toBe("tab-2");
+    expect(store.getState().fileName).toBe("Untitled");
   });
 
   it("says so and lets the copy go when it cannot be read", async () => {
@@ -348,5 +380,70 @@ describe("the browser's shelf", () => {
     await shelf.remove("tab-1");
 
     expect(await browserPlace().shelf.all()).toEqual([]);
+  });
+});
+
+describe("the shelf in IndexedDB", () => {
+  /**
+   * A database whose requests all succeed, and whose transactions then
+   * commit or not as `commits` says: a full disk refuses a write only
+   * when it is committed, after its request has succeeded.
+   */
+  function fakeDatabase() {
+    const rows = new Map<string, KeptCopy>();
+    const state = { commits: true };
+    const database = {
+      transaction: () => {
+        const transaction = {
+          oncomplete: null as (() => void) | null,
+          onabort: null as (() => void) | null,
+          onerror: null as (() => void) | null,
+          objectStore: () => objectStore,
+        };
+        const respond = (result: unknown, apply?: () => void) => {
+          const request = {
+            result,
+            onsuccess: null as (() => void) | null,
+            onerror: null as (() => void) | null,
+          };
+          setTimeout(() => {
+            request.onsuccess?.();
+            if (state.commits) {
+              apply?.();
+              transaction.oncomplete?.();
+            } else {
+              transaction.onabort?.();
+            }
+          });
+          return request;
+        };
+        const objectStore = {
+          put: (copy: KeptCopy) => respond(copy.id, () => rows.set(copy.id, copy)),
+          getAll: () => respond([...rows.values()]),
+          delete: (id: string) => respond(undefined, () => rows.delete(id)),
+        };
+        return transaction;
+      },
+    };
+    return { database: database as unknown as IDBDatabase, rows, state };
+  }
+
+  it("keeps a copy once its write is committed", async () => {
+    const { database, rows } = fakeDatabase();
+    const shelf = indexedShelf(null, async () => database);
+    const copy = copyOf("tab-1", "harbor", true);
+
+    expect(await shelf.put(copy)).toBe(true);
+    expect(rows.get("tab-1")).toEqual(copy);
+    expect(await shelf.all()).toEqual([copy]);
+  });
+
+  it("does not count a copy as kept when its write fails as it is committed", async () => {
+    const { database, rows, state } = fakeDatabase();
+    state.commits = false;
+    const shelf = indexedShelf(null, async () => database);
+
+    expect(await shelf.put(copyOf("tab-1", "harbor", true))).toBe(false);
+    expect(rows.size).toBe(0);
   });
 });
