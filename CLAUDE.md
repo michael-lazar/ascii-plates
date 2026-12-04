@@ -12,8 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Touch and tablets (see https://claude.ai/artifact/3AXc1jUKRibKuqSRZKXT3b). Done but for trying on a device (the list is in docs/web-issues.md). To do: 192 and 512 pixel AA marks for Chrome on Android's install prompt (the sources stop at 180). Later: L1 bigger targets.
-- Review the characters the app now draws itself (box drawing, sextants, octants, wedges, eighths, corner triangles, braille) on `test-plates/drawn.plate` (`npm run generate:drawn-plate`). `_` and `‾` stay with the font, as in every terminal (see https://claude.ai/artifact/SsTc2qJDSiudX9mMCBnSzp).
+- PNG export over the browser's canvas limits gives only a generic error - what does the canvas limit have to do with exporting scaled PNGs?
+- 
 
 ## Parked Issues
 
