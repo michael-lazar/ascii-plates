@@ -146,6 +146,11 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     return;
   }
 
+  // A press on the canvas puts the hand back in charge, so a text cursor
+  // the keys brought out under another tool goes away again. A pan is
+  // only looking, and leaves it.
+  if (state.cursorShown) store.set({ cursorShown: false });
+
   const cell = clampToPlate(info.cell, plate.width, plate.height);
   // Where the pointer really is, which the painting tools go by: a press
   // beside the plate paints nothing, rather than the nearest cell on its

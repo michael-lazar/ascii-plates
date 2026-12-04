@@ -8,7 +8,9 @@ to run it, see the [README](../README.md).
 
 With the Text tool, click a cell and type. Only the Text tool writes what
 you type; under every other tool a bare key writes nothing, and a few are
-that tool's own (see below). Arrow keys move the cursor; the character
+that tool's own (see below). Arrow keys move the cursor, which shows
+under the other tools too once the keys have moved it, until the next
+click or change of tool: it is where a paste lands. The character
 you last placed becomes the current one, so the brush is always loaded
 with it.
 Home and End go to the ends of the row, as `Cmd+Left` and `Cmd+Right` do
@@ -377,7 +379,9 @@ the artwork reads true inside one. Drag inside one to move its contents --
 the cells travel as a preview and stay held when you let go, so a drag
 never plows through what it crosses. While they are held, the arrow keys
 carry them a cell at a time, or ten with Shift; Enter sets them down, as does anything else
-you do, and Esc puts them back. A lasso's cells travel in its shape, so
+you do, and Esc puts them back. Set down, they stay selected, and under
+Select or Lasso the arrows pick them up and carry them again, so Enter
+lands a move without ending it. A lasso's cells travel in its shape, so
 in Over mode they clear only the cells they land on, not the box round
 them; a paste of them does the same. A wide character is in a selection
 only when both its halves are: one the edge cuts through is not copied,

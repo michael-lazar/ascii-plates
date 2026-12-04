@@ -387,7 +387,7 @@ export function CanvasView(): React.ReactElement {
       viewport,
       selection,
       antPhase: antPhaseRef.current,
-      cursor: state.tool === "type" ? cursor : null,
+      cursor: state.tool === "type" || state.cursorShown ? cursor : null,
       cursorStyle: hasKeys ? prefs.cursorStyle : "outline",
       cursorVisible: cursorOnRef.current,
       blinkLit: blinkLitRef.current,

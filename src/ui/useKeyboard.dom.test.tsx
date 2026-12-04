@@ -244,6 +244,61 @@ describe("useKeyboard", () => {
       expect(layerCharAt(1, 1)).toBe("A");
     });
 
+    it("picks a block set down with Enter up again on the next arrow", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("AB");
+      store.setTool("select");
+      store.setSelection(rectSelection({ x: 1, y: 1, width: 2, height: 1 }, 40, 20)!);
+      store.setCursor(9, 9);
+
+      press("ArrowRight");
+      press("Enter");
+      expect(store.getState().floating).toBeNull();
+      expect(store.getState().selection!.bounds).toMatchObject({ x: 2, y: 1 });
+
+      // The ants go on with the cells, and the unseen text cursor stays put.
+      press("ArrowDown");
+      expect(store.getState().floating?.at).toEqual({ x: 2, y: 2 });
+      expect(store.getState().selection!.bounds).toMatchObject({ x: 2, y: 2 });
+      expect(store.getState().cursor).toMatchObject({ x: 9, y: 9 });
+      press("Enter");
+      expect(layerCharAt(2, 2)).toBe("A");
+      expect(layerCharAt(3, 2)).toBe("B");
+      expect(layerCharAt(2, 1)).toBe("");
+    });
+
+    it("carries a selection ten cells with Shift, but grows one the keys are making", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("A");
+      store.setTool("select");
+      store.setSelection(rectSelection({ x: 1, y: 1, width: 1, height: 1 }, 40, 20)!);
+
+      press("ArrowRight", { shiftKey: true });
+      expect(store.getState().floating?.at).toEqual({ x: 11, y: 1 });
+      press("Enter");
+
+      store.clearSelection();
+      store.setCursor(5, 5);
+      press("ArrowRight", { shiftKey: true });
+      press("ArrowRight", { shiftKey: true });
+      expect(store.getState().floating).toBeNull();
+      expect(store.getState().selection!.bounds).toEqual({ x: 5, y: 5, width: 3, height: 1 });
+    });
+
+    it("shows the text cursor the keys move under another tool, until a tool is taken up", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      expect(store.getState().cursorShown).toBe(false);
+
+      press("ArrowRight");
+      expect(store.getState().cursorShown).toBe(true);
+
+      store.setTool("erase");
+      expect(store.getState().cursorShown).toBe(false);
+    });
+
     it("leaves Tab to move the focus, from the canvas as from anywhere", () => {
       const { store } = setup();
       store.setCursor(8, 0);

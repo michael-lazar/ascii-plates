@@ -472,6 +472,19 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             store.nudgeReference(dx * step, dy * step);
             return;
           }
+          // Under the selection tools, with a selection up, they carry its
+          // cells, lifting them first if Enter has set them down: a cell at
+          // a time, or ten with Shift, as when they are held. Shift goes
+          // on growing a selection it is making from the cursor.
+          if (
+            state.selection &&
+            (state.tool === "select" || state.tool === "lasso") &&
+            !(event.shiftKey && store.selectingByKeys())
+          ) {
+            const step = event.shiftKey ? SHIFT_NUDGE : 1;
+            store.carrySelection(dx * step, dy * step);
+            return;
+          }
           // With Shift they select from the cursor, as in a text editor.
           if (event.shiftKey) {
             store.extendSelection(dx, dy);

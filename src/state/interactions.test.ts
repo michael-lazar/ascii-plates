@@ -1894,6 +1894,29 @@ describe("panning", () => {
   });
 });
 
+describe("a text cursor the keys brought out", () => {
+  it("goes away at a press on the canvas", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.moveCursor(1, 0);
+    expect(store.getState().cursorShown).toBe(true);
+
+    pointerDown(store, at(3, 1));
+    pointerUp(store, at(3, 1));
+    expect(store.getState().cursorShown).toBe(false);
+  });
+
+  it("stays through a pan, which is only looking", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.moveCursor(1, 0);
+
+    pointerDown(store, at(0, 0, { button: 1 }));
+    pointerUp(store, at(0, 0, { button: 1 }));
+    expect(store.getState().cursorShown).toBe(true);
+  });
+});
+
 describe("the pan tool", () => {
   it("pans on a plain drag", () => {
     const store = setup();

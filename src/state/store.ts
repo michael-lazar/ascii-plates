@@ -249,6 +249,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     lastSelection: null,
     floating: null,
     cursor: { x: 0, y: 0 },
+    cursorShown: false,
     hover: null,
     drag: null,
     crop: null,
@@ -734,6 +735,25 @@ export class EditorStore {
   }
 
   /**
+   * Carry the selection's cells from the keyboard, lifting them first if
+   * they are not already in hand.
+   *
+   * Enter sets a held block down, but the selection stays round it, and
+   * the arrows went on to move the text cursor -- unseen under the
+   * selection tools -- while the ants sat still. Setting a block down is
+   * not the end of moving it, as it is not with Photoshop's Move tool or
+   * in Aseprite: the next arrow picks the cells up again.
+   */
+  carrySelection(dx: number, dy: number): void {
+    const { selection, floating } = this.state;
+    if (!floating) {
+      if (!selection || !this.canWriteLayer()) return;
+      this.liftSelection(selection);
+    }
+    this.nudgeFloating(dx, dy);
+  }
+
+  /**
    * Carry a held block to a new corner, its selection with it. What a drag
    * of it does at each move and a nudge does a few cells at a time.
    */
@@ -898,6 +918,7 @@ export class EditorStore {
       lastSelection: null,
       floating: null,
       cursor: { x: 0, y: 0 },
+      cursorShown: false,
       hover: null,
       drag: null,
       crop: armedCrop(this.state.tool, named),
@@ -1018,6 +1039,7 @@ export class EditorStore {
     this.set({
       tool,
       drag: null,
+      cursorShown: false,
       crop: armedCrop(tool, this.state.plate),
       ...(tool === "spline" ? {} : { activeSpline: null, splinePointer: null }),
       ...(keepsSelection(tool) ? {} : { selection: null }),
@@ -1269,7 +1291,7 @@ export class EditorStore {
    */
   moveCursorTo(x: number, y: number): void {
     const cursor = clampPoint({ x, y }, this.state.plate);
-    this.set({ cursor, viewRequest: this.revealRequest(cursorRect(cursor)) });
+    this.set({ cursor, cursorShown: true, viewRequest: this.revealRequest(cursorRect(cursor)) });
   }
 
   moveCursor(dx: number, dy: number): void {
@@ -1492,6 +1514,15 @@ export class EditorStore {
     );
     this.keyAnchor = next ? { anchor, selection: next } : null;
     this.set({ selection: next });
+  }
+
+  /**
+   * Whether the selection up is the one Shift and the arrows are making,
+   * which they go on growing rather than carrying.
+   */
+  selectingByKeys(): boolean {
+    const { selection } = this.state;
+    return selection !== null && this.keyAnchor?.selection === selection;
   }
 
   /** Bring back the last selection that went away, as Photoshop's Reselect does. */

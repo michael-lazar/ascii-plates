@@ -743,6 +743,13 @@ export interface EditorState {
   /** Cells lifted by a move and not yet set down, or null when none are. */
   floating: Floating | null;
   cursor: Point;
+  /**
+   * Whether the text cursor is shown under a tool other than Text: set
+   * when the keys move it, cleared by a press on the canvas or a change of
+   * tool. It is where a paste lands and Shift and the arrows select from,
+   * so a cursor the keys have moved is one worth seeing.
+   */
+  cursorShown: boolean;
   /** Cell under the pointer, or null when it is away from the canvas. */
   hover: Point | null;
 

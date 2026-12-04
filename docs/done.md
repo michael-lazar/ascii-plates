@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The arrows go on carrying a block set down with Enter.** Enter
+  lands a held block and keeps its selection, and the arrows then moved
+  the text cursor instead, which is drawn only under the Text tool: the
+  ants sat still while something unseen moved, and the next paste
+  landed wherever it had got to. Under Select or Lasso, with a selection
+  up, the arrows now lift its cells and carry them (ten with Shift), as
+  while they were held; Shift still grows a selection the keys are
+  making. Chosen over deselecting on Enter, which would have lost the
+  quick Cut or Delete after placing, and over moving only the outline.
+  And under any tool, a cursor the keys have moved is drawn
+  (`cursorShown`) until a press on the canvas or a change of tool, since
+  it is where a paste lands and Shift and the arrows select from.
+
 - **An end-to-end sweep of the web build, and 37 of its findings
   fixed.** Playwright drove the production web build in Chromium,
   Firefox and WebKit, and four audits read the code the suite reaches
