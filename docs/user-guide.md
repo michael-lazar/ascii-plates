@@ -826,7 +826,8 @@ and pasted text is read the same way. The reading is a modern terminal's:
 bold is weight, blink is blink, and a bright color is `90`–`97`. Art drawn
 for DOS, where bold meant a brighter foreground and blink a brighter
 background, opens with those cells bold or blinking instead. Rapid blink,
-`6`, is not read.
+`6`, is not read. An ANSI file with no line breaks at all is wrapped at
+80 columns, the width of the screen it was drawn for.
 
 ## In a browser
 
