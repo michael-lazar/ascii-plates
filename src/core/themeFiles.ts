@@ -20,6 +20,7 @@ import {
   PALETTE_SIZE,
   type Theme,
 } from "@/core/colors";
+import { withoutBom } from "@/core/formats";
 import { userThemeId } from "@/core/themes";
 
 /** A theme as a file has it, before it is a theme of the app's. */
@@ -114,7 +115,7 @@ function schemeHex(value: string): string | null {
 export function readThemeFile(text: string): ThemeRead {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(stripJsonExtras(text.replace(/^﻿/, "")));
+    parsed = JSON.parse(stripJsonExtras(withoutBom(text)));
   } catch {
     return UNREADABLE;
   }

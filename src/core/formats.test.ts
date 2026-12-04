@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { extensionOf, isImagePath, OPENABLE_EXTENSIONS, opensAsDocument } from "@/core/formats";
+import { serializePlate } from "@/core/format";
+import {
+  extensionOf,
+  isImagePath,
+  OPENABLE_EXTENSIONS,
+  opensAsDocument,
+  withoutBom,
+} from "@/core/formats";
+import { createPlate } from "@/core/plate";
 
 describe("extensionOf", () => {
   it("reads the last extension of the file's own name, lowercased", () => {
@@ -33,6 +41,20 @@ describe("isImagePath", () => {
     expect(isImagePath("sketch.PNG")).toBe(true);
     expect(isImagePath("photo.jpeg")).toBe(true);
     expect(isImagePath("harbor.plate")).toBe(false);
+  });
+});
+
+describe("withoutBom", () => {
+  it("drops a byte order mark at the start, so a document still parses", () => {
+    const plate = serializePlate(createPlate());
+    expect(JSON.parse(withoutBom(`﻿${plate}`))).toEqual(JSON.parse(plate));
+    expect(withoutBom("﻿harbor")).toBe("harbor");
+  });
+
+  it("leaves text without one, and one further in, as it is", () => {
+    expect(withoutBom("harbor")).toBe("harbor");
+    expect(withoutBom("har﻿bor")).toBe("har﻿bor");
+    expect(withoutBom("")).toBe("");
   });
 });
 

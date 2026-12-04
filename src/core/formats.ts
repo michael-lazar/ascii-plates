@@ -39,6 +39,16 @@ export function isImagePath(path: string): boolean {
 }
 
 /**
+ * A file's text without the byte order mark some editors on Windows put
+ * at its start. Node reads it in as U+FEFF, which JSON will not parse and
+ * a text file would open as a character in its first cell; a browser's
+ * File.text() drops it already.
+ */
+export function withoutBom(text: string): string {
+  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+}
+
+/**
  * The largest canvas, in columns and rows, and in cells all told. Here
  * rather than beside the plate so the main process can say them; plate.ts
  * takes them from here.

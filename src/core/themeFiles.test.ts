@@ -66,6 +66,10 @@ describe("readThemeFile", () => {
     });
   });
 
+  it("reads a scheme saved with a byte order mark", () => {
+    expect(scheme(readThemeFile(`﻿${VGA_SCHEME}`)).name).toBe("VGA");
+  });
+
   it("leaves a name that ends in a comma and a bracket as it is", () => {
     const named = VGA_SCHEME.replace('"name": "VGA"', '"name": "VGA, }]"');
     expect(scheme(readThemeFile(named)).name).toBe("VGA, }]");

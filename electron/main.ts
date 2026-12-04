@@ -36,6 +36,7 @@ import {
   isImagePath,
   opensAsDocument,
   TEXT_EXTENSIONS,
+  withoutBom,
 } from "../src/core/formats";
 import { type AgentServer, startAgentServer } from "./agentServer";
 import { type AgentEnvelope, type AgentTarget, agentSocketPath, ENABLE_ENV } from "./agentSocket";
@@ -56,6 +57,14 @@ import { loadWindowState, trackWindowState } from "./windowState";
 
 const isMac = process.platform === "darwin";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+
+/**
+ * A file the page will read as text: a document, a text file or a theme.
+ * Every such read goes through here, so none keeps a byte order mark.
+ */
+async function readTextFile(filePath: string): Promise<string> {
+  return withoutBom(await readFile(filePath, "utf8"));
+}
 
 /** The plain name, which macOS shows in the menu bar and the Dock. The same as src/ui/brand.ts. */
 const APP_NAME_PLAIN = "Ascii Plates";
@@ -425,7 +434,7 @@ async function recoverCrashedPage(record: DocumentWindow): Promise<void> {
     record.keepCopyUntilDirty = true;
   } else if (filePath) {
     try {
-      record.pending = { path: filePath, contents: await readFile(filePath, "utf8") };
+      record.pending = { path: filePath, contents: await readTextFile(filePath) };
     } catch {
       // Gone from the disk: the window comes back empty.
     }
@@ -604,7 +613,7 @@ async function openDocument(
 
   let file: OpenedFile;
   try {
-    file = { path: filePath, contents: await readFile(filePath, "utf8") };
+    file = { path: filePath, contents: await readTextFile(filePath) };
   } catch (error) {
     const options: Electron.MessageBoxOptions = {
       type: "error",
@@ -826,7 +835,7 @@ ipcMain.on(CHANNELS.setReopenDocuments, (_event, on: unknown) => {
 /** Read a plate back from disk, for Revert to Saved. Null when it cannot. */
 ipcMain.handle(CHANNELS.readPlate, async (_event, filePath: string) => {
   try {
-    return { path: filePath, contents: await readFile(filePath, "utf8") };
+    return { path: filePath, contents: await readTextFile(filePath) };
   } catch {
     return null;
   }
@@ -1059,7 +1068,7 @@ ipcMain.handle(CHANNELS.chooseTheme, async (event) => {
   if (result.canceled || !filePath) return null;
   const name = path.basename(filePath);
   if ((await stat(filePath)).size > MAX_THEME_FILE) return { name, contents: null };
-  return { name, contents: await readFile(filePath, "utf8") };
+  return { name, contents: await readTextFile(filePath) };
 });
 
 ipcMain.handle(CHANNELS.saveTheme, async (event, contents: string, suggestedName: string) => {
