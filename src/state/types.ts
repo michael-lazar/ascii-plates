@@ -923,6 +923,12 @@ export type DragState =
       from: Point;
       /** Where the block sat when the grab started. */
       origin: Point;
+      /**
+       * The pointer has been off the cell the grab began on, as a
+       * marquee's can: a block carried away and brought back was moved,
+       * not clicked.
+       */
+      strayed: boolean;
     }
   /**
    * A handle of the crop frame in hand. The frame itself is on the state,

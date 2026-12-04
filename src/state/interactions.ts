@@ -431,6 +431,9 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     case "move": {
       const floating = state.floating;
       if (!floating) return;
+      if (!drag.strayed && (cell.x !== drag.from.x || cell.y !== drag.from.y)) {
+        store.set({ drag: { ...drag, strayed: true } });
+      }
       // Only the held block moves. Nothing is written to the layer until
       // the move is committed, however far it is carried first.
       store.carryFloating({
@@ -478,12 +481,12 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
 
       // A first press that never moved is a click, not a drag: put the
       // cells straight back and go back to typing. Both halves matter --
-      // this grab moved nothing, and the block is still where it was
-      // lifted from -- or carrying a block home and letting go would
-      // throw the whole move away.
+      // this grab never left its cell, and the block is still where it
+      // was lifted from -- or carrying a block home and letting go would
+      // throw the whole move away. Never left, rather than ended where it
+      // began: a block carried off and brought back was dragged.
       const stillHome = floating.at.x === floating.home.x && floating.at.y === floating.home.y;
-      const grabMovedNothing = drag.origin.x === floating.at.x && drag.origin.y === floating.at.y;
-      if (stillHome && grabMovedNothing) {
+      if (stillHome && !drag.strayed) {
         // A pasted block has no home to go back to, so a click on it sets
         // it down where it is instead of throwing it away.
         if (floating.pasted) store.commitFloating();
@@ -784,7 +787,7 @@ function beginMove(store: EditorStore, cell: Point): void {
     store.liftSelection(state.selection!);
   }
   const origin = store.getState().floating?.at ?? cell;
-  store.set({ drag: { kind: "move", from: cell, origin } });
+  store.set({ drag: { kind: "move", from: cell, origin, strayed: false } });
 }
 
 /**

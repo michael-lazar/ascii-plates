@@ -1589,6 +1589,37 @@ describe("switching between typing and selecting", () => {
     expect(row(store, 0)).toBe("aaa.....");
   });
 
+  it("keeps the selection when a move is carried away and brought back", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+
+    pointerDown(store, at(1, 0));
+    pointerMove(store, at(4, 2));
+    pointerMove(store, at(1, 0));
+    pointerUp(store, at(1, 0));
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().selection!.bounds).toEqual({ x: 0, y: 0, width: 3, height: 1 });
+  });
+
+  it("keeps a pasted block in hand when it is carried away and brought back", () => {
+    const store = setup();
+    store.setTool("select");
+    store.setCursor(1, 1);
+    store.pasteText("bb");
+
+    pointerDown(store, at(1, 1));
+    pointerMove(store, at(4, 2));
+    pointerMove(store, at(1, 1));
+    pointerUp(store, at(1, 1));
+
+    expect(store.getState().tool).toBe("select");
+    expect(store.getState().floating).toMatchObject({ at: { x: 1, y: 1 }, pasted: true });
+  });
+
   it("goes back to typing from the Lasso tool too", () => {
     const store = setup();
     store.setTool("lasso");
