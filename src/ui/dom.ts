@@ -154,6 +154,29 @@ export function focusCanvas(): void {
   document.querySelector<HTMLElement>(`[${CANVAS_ENTRY_ATTR}]`)?.focus({ preventScroll: true });
 }
 
+/**
+ * Where the focus goes when a menu that held it closes. Left in the menu,
+ * it falls to the page's body as the menu goes, where a dead key, an
+ * input method or the character palette has nothing to type into.
+ *
+ * Back to what opened the menu, if it is still there: a field, or a
+ * button the keyboard was on. A button pressed with the pointer gives
+ * the focus to the canvas instead, as it does after a click.
+ */
+export function focusAfterMenu(opener: Element | null, byKeyboard: boolean): void {
+  if (typeof document === "undefined") return;
+  const back =
+    opener instanceof HTMLElement &&
+    opener.isConnected &&
+    opener !== document.body &&
+    (byKeyboard ||
+      dialogOpen() ||
+      !isPressable(opener) ||
+      opener.closest(`[${CLICK_FOCUS_ATTR}]`) !== null);
+  if (back) opener.focus({ preventScroll: true });
+  else focusCanvas();
+}
+
 /** True when focus is currently in a text field. */
 export function focusInTextEntry(): boolean {
   if (typeof document === "undefined") return false;

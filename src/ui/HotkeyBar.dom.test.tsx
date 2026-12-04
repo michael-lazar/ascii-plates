@@ -1,7 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
 import { drawAnywhere, renderUI } from "@/test/utils";
+import { CANVAS_ENTRY_ATTR } from "@/ui/dom";
 import { HotkeyBar } from "@/ui/HotkeyBar";
 
 /** The F-key button, named for its key. */
@@ -214,6 +215,41 @@ describe("HotkeyBar", () => {
     await rightClick(user, hotkey("F5"));
     await user.click(hotkey("F1"));
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("keeps the focus on the item it is on when the store changes", async () => {
+    const { store, user } = renderUI(<HotkeyBar />);
+
+    await rightClick(user, hotkey("F1"));
+    const items = screen.getAllByRole("menuitem").filter((item) => !item.hasAttribute("disabled"));
+    const last = items[items.length - 1]!;
+    last.focus();
+    act(() => {
+      store.setMessage("Something else changed");
+    });
+
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("gives the focus to the canvas when the menu closes with it, and to the key from the keyboard", async () => {
+    const { user } = renderUI(
+      <>
+        <input aria-label="Canvas entry" {...{ [CANVAS_ENTRY_ATTR]: "" }} />
+        <HotkeyBar />
+      </>,
+    );
+    const entry = screen.getByLabelText("Canvas entry");
+    entry.focus();
+
+    await rightClick(user, hotkey("F2"));
+    expect(screen.getByRole("menu")).toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(entry);
+
+    hotkey("F2").focus();
+    fireEvent.keyDown(hotkey("F2"), { key: "ContextMenu" });
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(hotkey("F2"));
   });
 
   it("opens the Hotkey Editor from the dots and from a key's menu", async () => {

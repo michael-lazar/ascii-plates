@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { findHotkeySet, getBinding, HOTKEY_KEYS } from "@/core/hotkeys";
+import { focusAfterMenu } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { menuArrows } from "@/ui/roving";
 
@@ -9,6 +10,8 @@ interface HotkeyMenuProps {
   index: number;
   /** Where it was asked for, in viewport pixels: the pointer, or a key's corner from the keyboard. */
   at: { x: number; y: number };
+  /** Opened from the keyboard, so the focus goes back to the key when it closes. */
+  byKeyboard?: boolean;
   onClose: () => void;
 }
 
@@ -25,10 +28,23 @@ const MENU_WIDTH = 200;
  * closes on a press anywhere else or on Escape, which is caught on the
  * way down so it does not also reach the editor or close a window.
  */
-export function HotkeyMenu({ setId, index, at, onClose }: HotkeyMenuProps): React.ReactElement {
+export function HotkeyMenu({
+  setId,
+  index,
+  at,
+  byKeyboard = false,
+  onClose,
+}: HotkeyMenuProps): React.ReactElement {
   const { prefs, brush } = useEditor();
   const store = useStore();
   const menuRef = useRef<HTMLDivElement>(null);
+  // Taken while rendering, before the menu takes the focus.
+  const [opener] = useState(() => document.activeElement);
+  // Read through a ref: the owner passes a new arrow on every render, and
+  // the effect below, run again for each, put the focus back on the first
+  // item whenever anything in the store changed.
+  const close = useRef(onClose);
+  close.current = onClose;
 
   const key = HOTKEY_KEYS[index] ?? "";
   const set = findHotkeySet(setId, prefs.hotkeySets, prefs.hotkeyEdits);
@@ -38,13 +54,13 @@ export function HotkeyMenu({ setId, index, at, onClose }: HotkeyMenuProps): Reac
     menuRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
     const onPointerDown = (event: PointerEvent) => {
       if (menuRef.current?.contains(event.target as Node)) return;
-      onClose();
+      close.current();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      onClose();
+      close.current();
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKey, true);
@@ -52,7 +68,18 @@ export function HotkeyMenu({ setId, index, at, onClose }: HotkeyMenuProps): Reac
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKey, true);
     };
-  }, [onClose]);
+  }, []);
+
+  // Closed with the focus in it -- an item chosen, or Escape -- the focus
+  // goes back rather than falling to the body with the menu. A layout
+  // effect, so the menu is still in the page to be asked. Closed by a
+  // press elsewhere, the press has the focus and keeps it.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    return () => {
+      if (menu?.contains(document.activeElement)) focusAfterMenu(opener, byKeyboard);
+    };
+  }, [opener, byKeyboard]);
 
   const items = [
     {

@@ -83,7 +83,12 @@ export function HotkeyBar(): React.ReactElement {
   const { prefs, brush, plate } = useEditor();
   const store = useStore();
   const names = useCharacterNames();
-  const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
+  const [menu, setMenu] = useState<{
+    index: number;
+    x: number;
+    y: number;
+    byKeyboard: boolean;
+  } | null>(null);
 
   const saved = prefs.hotkeySets;
   const blocks = plate.font.blocks;
@@ -162,7 +167,7 @@ export function HotkeyBar(): React.ReactElement {
                   }}
                   onContextMenu={(event) => {
                     event.preventDefault();
-                    setMenu({ index, x: event.clientX, y: event.clientY });
+                    setMenu({ index, x: event.clientX, y: event.clientY, byKeyboard: false });
                   }}
                   onKeyDown={(event) => {
                     if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))
@@ -170,7 +175,7 @@ export function HotkeyBar(): React.ReactElement {
                     event.preventDefault();
                     event.stopPropagation();
                     const box = event.currentTarget.getBoundingClientRect();
-                    setMenu({ index, x: box.left, y: box.top });
+                    setMenu({ index, x: box.left, y: box.top, byKeyboard: true });
                   }}
                 >
                   <span className={glyphClass}>
@@ -195,6 +200,7 @@ export function HotkeyBar(): React.ReactElement {
           setId={active.id}
           index={menu.index}
           at={menu}
+          byKeyboard={menu.byKeyboard}
           onClose={() => {
             setMenu(null);
           }}
