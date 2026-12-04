@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Text Styles.** A floating window, opened from View or the Text
+  tool's options bar, that shows typed text in 90 Unicode styles and
+  holds the one chosen over the canvas as a paste (`placeText`, which
+  leaves the clipboard alone) or copies it. The styles, their names, the
+  strings and seven points of behavior were chosen on a review page
+  (https://claude.ai/artifact/P7NDqm47gsQbWaX5KPoxYH) from 219 surveyed
+  in five web converters, three libraries, a launcher extension and the
+  Unicode data. What was settled there: one flat list, familiar first,
+  with the styles that add characters (brackets, joiners, ornaments)
+  after the one-for-one letterforms rather than on a tab; each row
+  plain-named until something is typed; a one-case style borrows the
+  other case; a style's digits are only its own, so bold script leaves
+  them plain rather than borrowing bold's; styles a machine cannot draw
+  are shown as they are. The window frame Character Lookup had is now
+  `FloatingWindow`, shared by both, and the two trade places on a press.
+  The tables are in `src/core/textStyles.ts`.
+
 - **_Block drawing_'s choices are _Override Font_ and _Use Font Glyphs_.**
   _Built in_ and _Font glyphs_ did not say that the first one sets the
   font's own glyphs aside. Only the labels changed; the saved values are

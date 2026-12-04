@@ -40,6 +40,7 @@ import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/refer
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { useStrayFocus } from "@/ui/strayFocus";
+import { TextStylesWindow } from "@/ui/TextStylesWindow";
 import { ThemesWindow } from "@/ui/ThemesWindow";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
@@ -339,6 +340,7 @@ export function App(): React.ReactElement {
         <Sidebar />
       </div>
       <CharacterLookup />
+      <TextStylesWindow />
 
       <HotkeyBar />
       <StatusBar onCanvasSize={actions.showCanvasSize} />

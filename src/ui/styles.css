@@ -785,6 +785,17 @@ body {
   padding: 1px 0 0 1px;
 }
 
+/* The Text Styles switch: a word and no icon, so even padding either side. */
+.text-styles-switch {
+  padding: 0 7px;
+}
+
+.text-styles-switch[aria-pressed="true"],
+.text-styles-switch:active:not(:disabled),
+.text-styles-switch[data-key-pressed]:not(:disabled) {
+  padding: 1px 6px 0 8px;
+}
+
 /*
  * Segmented buttons: one of a few. Raised buttons set edge to edge, the
  * chosen one sunk and latched with the checker, as a toggle latches.
@@ -4536,6 +4547,50 @@ button:disabled .hotkey-key {
   text-overflow: ellipsis;
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
+}
+
+/*
+ * Text Styles: a field, a list of the styles, and a row of what to do
+ * with the one chosen. Fixed in size, so typing never reshapes the
+ * window; a line longer than the list is wide is cut at its right edge.
+ */
+.text-styles-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 300px;
+  padding: 6px;
+}
+
+.text-styles-body .row + .row {
+  margin-top: 0;
+}
+
+.text-styles-list {
+  height: 320px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--field);
+}
+
+.text-styles-option {
+  height: 26px;
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: pre;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--text);
+  cursor: default;
+}
+
+.text-styles-option[aria-selected="true"] {
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+.text-styles-spaced {
+  margin-right: auto;
 }
 
 /*

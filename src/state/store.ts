@@ -264,6 +264,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
     lookupBehind: false,
+    textStylesBehind: false,
     charDrag: null,
     themesOpen: false,
     fontsOpen: false,
@@ -1681,8 +1682,7 @@ export class EditorStore {
    * hold of a block, so pasting under any other tool picks up Select,
    * which is what Paint has always done.
    */
-  paste(at?: Point): void {
-    const grid = this.state.clipboard;
+  paste(at?: Point, grid: Grid | null = this.state.clipboard): void {
     if (!grid || !this.canWriteLayer()) return;
     // The paste holds a transaction open in the place a stroke keeps its
     // own, so a stroke under way lands first.
@@ -1730,16 +1730,40 @@ export class EditorStore {
     const read = looksLikeAnsi(text)
       ? ansiToGrid(text)
       : textToGrid(text, this.state.brush.fg, this.state.brush.bg);
-    // Cut to the largest canvas without asking, as it could never land
-    // any bigger: a paste is held over the canvas and set down inside it.
-    const width = Math.min(read.width, MAX_WIDTH);
-    const height = Math.min(read.height, maxHeightFor(width));
-    const cut = width < read.width || height < read.height;
-    const grid = cut ? resizeGrid(read, width, height) : read;
+    const grid = this.cutToCanvas(read);
     this.set({ clipboard: grid });
     this.paste();
-    if (cut)
-      this.setMessage(`Pasted, cut to ${width} × ${height} from ${read.width} × ${read.height}`);
+    this.sayIfCut(read, grid);
+  }
+
+  /**
+   * Hold text over the canvas as a paste, in the brush's colors, without
+   * putting it on the clipboard: what Text Styles' Place does. What was
+   * copied last is still there to paste afterwards.
+   */
+  placeText(text: string): void {
+    if (text === "") return;
+    const read = textToGrid(text, this.state.brush.fg, this.state.brush.bg);
+    const grid = this.cutToCanvas(read);
+    this.paste(undefined, grid);
+    this.sayIfCut(read, grid);
+  }
+
+  /**
+   * A grid cut to the largest canvas, without asking, as it could never
+   * land any bigger: a paste is held over the canvas and set down inside it.
+   */
+  private cutToCanvas(read: Grid): Grid {
+    const width = Math.min(read.width, MAX_WIDTH);
+    const height = Math.min(read.height, maxHeightFor(width));
+    return width < read.width || height < read.height ? resizeGrid(read, width, height) : read;
+  }
+
+  private sayIfCut(read: Grid, grid: Grid): void {
+    if (grid !== read)
+      this.setMessage(
+        `Pasted, cut to ${grid.width} × ${grid.height} from ${read.width} × ${read.height}`,
+      );
   }
 
   // ---------------------------------------------------------------- history
@@ -2546,9 +2570,28 @@ export class EditorStore {
     this.updatePrefs({ showLookup: !this.state.prefs.showLookup });
   }
 
-  /** Bring the Character Lookup window in front of the floating panels. */
+  /** Bring the Character Lookup window in front of the floating panels and Text Styles. */
   raiseLookup(): void {
-    if (this.state.lookupBehind) this.set({ lookupBehind: false });
+    const textStylesBehind = this.state.prefs.showTextStyles;
+    if (this.state.lookupBehind || textStylesBehind !== this.state.textStylesBehind)
+      this.set({ lookupBehind: false, textStylesBehind });
+  }
+
+  toggleTextStyles(): void {
+    if (!this.state.prefs.showTextStyles) this.raiseTextStyles();
+    this.updatePrefs({ showTextStyles: !this.state.prefs.showTextStyles });
+  }
+
+  /** Bring the Text Styles window in front of the floating panels and Character Lookup. */
+  raiseTextStyles(): void {
+    const lookupBehind = this.state.prefs.showLookup;
+    if (this.state.textStylesBehind || lookupBehind !== this.state.lookupBehind)
+      this.set({ textStylesBehind: false, lookupBehind });
+  }
+
+  /** Move the Text Styles window, which is kept for next time. */
+  moveTextStyles(x: number, y: number): void {
+    this.updatePrefs({ textStylesPosition: { x: Math.round(x), y: Math.round(y) } });
   }
 
   /** Move the Character Lookup window, which is kept for next time. */
@@ -3008,6 +3051,8 @@ export class EditorStore {
     const { panels } = this.state.prefs;
     if (!panels[id].floating) return;
     if (this.state.prefs.showLookup && !this.state.lookupBehind) this.set({ lookupBehind: true });
+    if (this.state.prefs.showTextStyles && !this.state.textStylesBehind)
+      this.set({ textStylesBehind: true });
     const restacked = restack(panels, id);
     if (restacked[id].z === panels[id].z) return;
     this.updatePrefs({ panels: restacked });

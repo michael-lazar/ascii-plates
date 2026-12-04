@@ -1,0 +1,116 @@
+/**
+ * The frame of a window that floats over the canvas: Character Lookup and
+ * Text Styles. A title bar to move it by and a close button, over whatever
+ * the window holds.
+ *
+ * It sits over the floating panels, under the modal at 50, or under the
+ * panels once one of them has been pressed; a press anywhere on it brings
+ * it back in front. Where it was left is the caller's to keep, and a
+ * window that shrinks pulls it back on screen.
+ */
+
+import { useEffect, useRef } from "react";
+import { PANEL_IDS } from "@/state/types";
+import { CLOSE_ICON } from "@/ui/icons";
+
+/** Under the dock target at 39 too, which is only there while a panel is carried over the sidebar. */
+const FRONT_Z = 40 + PANEL_IDS.length;
+const BEHIND_Z = 38;
+
+/** The title bar's height, which is what must stay on screen. */
+const TITLE_HEIGHT = 19;
+
+function clamp(value: number, low: number, high: number): number {
+  return Math.max(low, Math.min(high, value));
+}
+
+export interface FloatingWindowProps {
+  title: string;
+  className: string;
+  position: { x: number; y: number };
+  behind: boolean;
+  onMove: (x: number, y: number) => void;
+  onRaise: () => void;
+  onClose: () => void;
+  onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
+  children: React.ReactNode;
+}
+
+export function FloatingWindow({
+  title,
+  className,
+  position,
+  behind,
+  onMove,
+  onRaise,
+  onClose,
+  onKeyDown,
+  children,
+}: FloatingWindowProps): React.ReactElement {
+  const boxRef = useRef<HTMLElement>(null);
+  const onScreen = (x: number, y: number) => {
+    const w = boxRef.current?.offsetWidth ?? 0;
+    return {
+      x: clamp(x, 0, Math.max(0, window.innerWidth - w)),
+      y: clamp(y, 0, Math.max(0, window.innerHeight - TITLE_HEIGHT)),
+    };
+  };
+
+  const beginMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    const grabX = event.clientX - position.x;
+    const grabY = event.clientY - position.y;
+    const move = (e: PointerEvent) => {
+      const at = onScreen(e.clientX - grabX, e.clientY - grabY);
+      onMove(at.x, at.y);
+    };
+    const end = () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", end);
+      document.removeEventListener("pointercancel", end);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+  };
+
+  // A window that shrinks can strand it off the edge.
+  useEffect(() => {
+    const settle = () => {
+      const at = onScreen(position.x, position.y);
+      if (at.x !== position.x || at.y !== position.y) onMove(at.x, at.y);
+    };
+    window.addEventListener("resize", settle);
+    return () => {
+      window.removeEventListener("resize", settle);
+    };
+  });
+
+  return (
+    <section
+      ref={boxRef}
+      className={`panel panel-floating ${className}`}
+      aria-label={title}
+      style={{ left: position.x, top: position.y, zIndex: behind ? BEHIND_Z : FRONT_Z }}
+      onPointerDownCapture={onRaise}
+      onKeyDown={onKeyDown}
+    >
+      <div className="panel-title">
+        <div className="panel-grip" onPointerDown={beginMove}>
+          <span>{title}</span>
+          <span className="title-grip" aria-hidden="true" />
+        </div>
+        <button
+          type="button"
+          className="panel-dock"
+          aria-label="Close"
+          title="Close the window"
+          onClick={onClose}
+        >
+          {CLOSE_ICON}
+        </button>
+      </div>
+      {children}
+    </section>
+  );
+}

@@ -47,6 +47,7 @@ export interface MenuState {
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
+  showTextStyles: boolean;
   /** The sidebar at its full width, rather than collapsed to its slots. */
   showSidebar: boolean;
   backgroundVisible: boolean;
@@ -114,6 +115,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showReference: true,
   showPreview: false,
   showLookup: false,
+  showTextStyles: false,
   showSidebar: true,
   backgroundVisible: true,
   layerVisible: true,
@@ -492,7 +494,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         ],
       },
       separator,
-      // The two floating windows and the sidebar: what is shown beside
+      // The three floating windows and the sidebar: what is shown beside
       // the sheet rather than on it. The preview cannot have F7, as other
       // editors give it: the function keys are the character hotkeys.
       // The sidebar's row went for a while, when its switch ended the
@@ -501,6 +503,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // Blinking are not here: they are settings, and Settings has them.
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       checkbox("Character Lookup", state.showLookup, "toggleLookup"),
+      checkbox("Text Styles", state.showTextStyles, "toggleTextStyles"),
       checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       // Full screen, from whoever is going to supply it anyway.
       //

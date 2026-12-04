@@ -16,7 +16,8 @@
  * because it sets the cell drawn in as well as the results. Color leaves it
  * out, since every character with colors of its own is two cells wide.
  *
- * It floats over the canvas like a floating panel and is moved by its title.
+ * It floats over the canvas like a floating panel and is moved by its title
+ * (see FloatingWindow).
  * Opening it is what asks for the index it searches (see lookupIndex):
  * read back in a moment when it was kept, built otherwise, which takes
  * seconds the first time. The line at the foot says how far along that is,
@@ -48,11 +49,10 @@ import {
   paintStrokes,
   type Stroke,
 } from "@/render/glyphTemplates";
-import { PANEL_IDS } from "@/state/types";
 import { beginCharDrag } from "@/ui/charDrag";
+import { FloatingWindow } from "@/ui/FloatingWindow";
 import { installedFontsKey } from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CLOSE_ICON } from "@/ui/icons";
 import { type IndexPhase, lookupIndex } from "@/ui/lookupIndex";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 
@@ -72,17 +72,6 @@ const CELL_SHARE = (FIELD_HEIGHT * (CELL_COLUMNS / CELL_ROWS)) / FIELD_WIDTH;
 
 /** As many results as fill the grid a few times over. */
 const RESULT_LIMIT = 96;
-
-/**
- * Over the floating panels, under the modal at 50, or under the panels
- * once one of them has been pressed. Under the dock target at 39 too,
- * which is only there while a panel is carried over the sidebar.
- */
-const FRONT_Z = 40 + PANEL_IDS.length;
-const BEHIND_Z = 38;
-
-/** The title bar's height, which is what must stay on screen. */
-const TITLE_HEIGHT = 19;
 
 /** Where the window opens the first time: left of the sidebar, under the bars. */
 const FIRST_TOP = 64;
@@ -222,50 +211,10 @@ function LookupWindow(): React.ReactElement {
     return rankByColor(glyphs, oklab(color[0], color[1], color[2]), RESULT_LIMIT);
   }, [version, mode, width, sketch, hex, sketcher]);
 
-  // --- the window
-
-  const boxRef = useRef<HTMLElement>(null);
   const position = prefs.lookupPosition ?? {
     x: Math.max(0, window.innerWidth - 268 - 304 - FIRST_GAP),
     y: FIRST_TOP,
   };
-  const onScreen = (x: number, y: number) => {
-    const w = boxRef.current?.offsetWidth ?? 0;
-    return {
-      x: clamp(x, 0, Math.max(0, window.innerWidth - w)),
-      y: clamp(y, 0, Math.max(0, window.innerHeight - TITLE_HEIGHT)),
-    };
-  };
-
-  const beginMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
-    const grabX = event.clientX - position.x;
-    const grabY = event.clientY - position.y;
-    const move = (e: PointerEvent) => {
-      const at = onScreen(e.clientX - grabX, e.clientY - grabY);
-      store.moveLookup(at.x, at.y);
-    };
-    const end = () => {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", end);
-      document.removeEventListener("pointercancel", end);
-    };
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", end);
-    document.addEventListener("pointercancel", end);
-  };
-
-  // A window that shrinks can strand it off the edge.
-  useEffect(() => {
-    const settle = () => {
-      const at = onScreen(position.x, position.y);
-      if (at.x !== position.x || at.y !== position.y) store.moveLookup(at.x, at.y);
-    };
-    window.addEventListener("resize", settle);
-    return () => {
-      window.removeEventListener("resize", settle);
-    };
-  });
 
   // --- the two fields
 
@@ -323,13 +272,19 @@ function LookupWindow(): React.ReactElement {
   };
 
   return (
-    <section
-      ref={boxRef}
-      className="panel panel-floating lookup"
-      aria-label="Character Lookup"
-      style={{ left: position.x, top: position.y, zIndex: lookupBehind ? BEHIND_Z : FRONT_Z }}
-      onPointerDownCapture={() => {
+    <FloatingWindow
+      title="Character Lookup"
+      className="lookup"
+      position={position}
+      behind={lookupBehind}
+      onMove={(x, y) => {
+        store.moveLookup(x, y);
+      }}
+      onRaise={() => {
         store.raiseLookup();
+      }}
+      onClose={() => {
+        store.toggleLookup();
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && mode === "shape" && strokes.length > 0) {
@@ -339,24 +294,6 @@ function LookupWindow(): React.ReactElement {
         }
       }}
     >
-      <div className="panel-title">
-        <div className="panel-grip" onPointerDown={beginMove}>
-          <span>Character Lookup</span>
-          <span className="title-grip" aria-hidden="true" />
-        </div>
-        <button
-          type="button"
-          className="panel-dock"
-          aria-label="Close"
-          title="Close the window"
-          onClick={() => {
-            store.toggleLookup();
-          }}
-        >
-          {CLOSE_ICON}
-        </button>
-      </div>
-
       <div className="lookup-body">
         <div>
           <TabStrip
@@ -501,7 +438,7 @@ function LookupWindow(): React.ReactElement {
             (hovered ? (names?.get(hovered.char) ?? codePointLabel(hovered.char)) : null)}
         </div>
       </div>
-    </section>
+    </FloatingWindow>
   );
 }
 

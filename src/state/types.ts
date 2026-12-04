@@ -649,6 +649,10 @@ export interface Preferences {
    * in viewport pixels, or null until it has been anywhere.
    */
   lookupPosition: { x: number; y: number } | null;
+  /** Whether the Text Styles window is open. */
+  showTextStyles: boolean;
+  /** Where the Text Styles window was last left, as `lookupPosition` is. */
+  textStylesPosition: { x: number; y: number } | null;
   /** The sets of your own; the built-in ones are in HOTKEY_SETS. */
   hotkeySets: HotkeySet[];
   /** A built-in set's id or a saved one's. */
@@ -817,6 +821,8 @@ export interface EditorState {
    * window brings it in front. Not kept between sessions.
    */
   lookupBehind: boolean;
+  /** Whether the Text Styles window is behind, as `lookupBehind` is for its window. */
+  textStylesBehind: boolean;
   /**
    * A character being dragged out of a list, and the plate cell under the
    * pointer, which the canvas shows it in; null for a cell off the canvas.
