@@ -4348,3 +4348,10 @@ pending, so nothing here needs reading before picking something up.
   left and top edges, which run just inside them; the right and bottom
   run just outside and were left. The ants now go down again over the
   block (`drawSelectionOver`).
+
+- **Shift on a reference image's edge keeps its proportions.** Only the
+  corners held the shape; an edge stretched one way whatever Shift said.
+  Now Shift on an edge scales by that edge's axis and the other axis
+  follows, growing about its middle so the picture stays centred across
+  the drag; Alt still grows it about its centre both ways
+  (`dragReference`).

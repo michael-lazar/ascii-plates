@@ -164,8 +164,8 @@ an image file anywhere on the window, or choose _Open…_ on
 the Reference tool's options bar or _Open Reference Image…_ in the Document
 menu, and it comes in fitted to the whole canvas at 40% opacity,
 with the Reference tool in hand. Drag the image to move it; drag a corner
-or an edge to resize it freely, hold Shift on a corner to keep its
-proportions, and hold Alt to resize it about its middle. The arrow keys
+or an edge to resize it freely, hold Shift on a corner or an edge to keep its
+proportions (from an edge the other side grows about its middle), and hold Alt to resize it about its middle. The arrow keys
 nudge it a cell, or a tenth of one with Alt. The options bar has _Open…_ to
 replace it, its opacity, _Reset_ to put it back as it was loaded (fitted to the canvas
 at 40%), and _Remove_, which is also _Remove Reference Image_ in the Document

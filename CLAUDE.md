@@ -12,7 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- I should be able to shift drag on the side anchors for a reference to resize it and keep aspect ratio, like the corners.
 - Unbound hotkeys should be empty instead of showing a "-"
 - If I have a selection, pressing space or "e" should clear it just like backspace and delete do
 - I should have a zoom percent input for the reference image, with left and right buttons to bump it in increments. The idea is to allow nudging the size without needing to find an anchor point to drag.

@@ -108,15 +108,15 @@ describe("dragging the reference image", () => {
       height: 15,
     });
     expect(dragReference(origin, "n", 0, -5, { keepRatio: true, fromCentre: false })).toEqual({
-      x: 0,
+      x: 5,
       y: 5,
-      width: 40,
+      width: 30,
       height: 15,
     });
-    expect(dragReference(origin, "w", 10, 0, { keepRatio: true, fromCentre: true })).toEqual({
-      x: 20,
+    expect(dragReference(origin, "w", 5, 0, { keepRatio: true, fromCentre: true })).toEqual({
+      x: 15,
       y: 12.5,
-      width: 0 + 0,
+      width: 10,
       height: 5,
     });
   });
