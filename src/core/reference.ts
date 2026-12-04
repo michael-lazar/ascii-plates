@@ -176,7 +176,7 @@ export function translateReference(ref: ReferenceImage, dx: number, dy: number):
 }
 
 export interface ReferenceDragOptions {
-  /** Shift: a corner keeps the shape the picture had when it was grabbed. */
+  /** Shift: a corner or an edge keeps the shape the picture had when it was grabbed. */
   keepRatio: boolean;
   /** Alt: the opposite side moves too, so the picture grows about its middle. */
   fromCentre: boolean;
@@ -190,7 +190,9 @@ export interface ReferenceDragOptions {
  * carries an origin.
  *
  * Free by default: an edge stretches one way, a corner two, and the shape
- * goes wherever the hand takes it. Shift on a corner holds the shape.
+ * goes wherever the hand takes it. Shift holds the shape: on a corner the
+ * axis dragged furthest governs, on an edge that edge's axis does, and the
+ * other axis grows about its middle.
  * Unlike the crop frame, an edge dragged past its opposite stops at the
  * smallest size rather than flipping, because a flipped frame would be a
  * picture drawn the wrong way round.
@@ -229,12 +231,17 @@ export function dragReference(
   let width = Math.max(MIN_REFERENCE_SIDE, right - left);
   let height = Math.max(MIN_REFERENCE_SIDE, bottom - top);
 
-  if (options.keepRatio && grip.length === 2) {
-    // Whichever axis was dragged furthest out of true governs, and the
-    // other follows it.
-    const across = width / origin.width;
-    const down = height / origin.height;
-    const scale = Math.abs(across - 1) > Math.abs(down - 1) ? across : down;
+  const across = width / origin.width;
+  const down = height / origin.height;
+  const sideways = grip === "e" || grip === "w";
+  const upright = grip === "n" || grip === "s";
+  if (options.keepRatio) {
+    // On a corner whichever axis was dragged furthest out of true governs;
+    // on an edge, the edge's own. The other axis follows it.
+    let scale: number;
+    if (sideways) scale = across;
+    else if (upright) scale = down;
+    else scale = Math.abs(across - 1) > Math.abs(down - 1) ? across : down;
     const least = MIN_REFERENCE_SIDE / Math.min(origin.width, origin.height);
     width = origin.width * Math.max(scale, least);
     height = origin.height * Math.max(scale, least);
@@ -251,14 +258,21 @@ export function dragReference(
     x = grip.includes("w") ? origin.x + origin.width - width : origin.x;
     y = grip.includes("n") ? origin.y + origin.height - height : origin.y;
   }
-  // An edge leaves the other axis alone.
-  if (grip === "n" || grip === "s") {
-    x = origin.x;
-    width = origin.width;
+  // An edge leaves the other axis alone, unless Shift has it follow, in
+  // which case it grows about its middle.
+  if (upright) {
+    if (options.keepRatio) x = origin.x + (origin.width - width) / 2;
+    else {
+      x = origin.x;
+      width = origin.width;
+    }
   }
-  if (grip === "e" || grip === "w") {
-    y = origin.y;
-    height = origin.height;
+  if (sideways) {
+    if (options.keepRatio) y = origin.y + (origin.height - height) / 2;
+    else {
+      y = origin.y;
+      height = origin.height;
+    }
   }
   return { x, y, width, height };
 }

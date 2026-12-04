@@ -100,8 +100,29 @@ describe("dragging the reference image", () => {
     expect(rect).toEqual({ x: 10, y: 10, width: 30, height: 15 });
   });
 
-  it("stretches one way from an edge, whatever Shift says", () => {
-    expect(dragReference(origin, "e", 5, 7, { keepRatio: true, fromCentre: false })).toEqual({
+  it("keeps the shape from an edge while Shift is held, growing the other axis about its middle", () => {
+    expect(dragReference(origin, "e", 10, 7, { keepRatio: true, fromCentre: false })).toEqual({
+      x: 10,
+      y: 7.5,
+      width: 30,
+      height: 15,
+    });
+    expect(dragReference(origin, "n", 0, -5, { keepRatio: true, fromCentre: false })).toEqual({
+      x: 0,
+      y: 5,
+      width: 40,
+      height: 15,
+    });
+    expect(dragReference(origin, "w", 10, 0, { keepRatio: true, fromCentre: true })).toEqual({
+      x: 20,
+      y: 12.5,
+      width: 0 + 0,
+      height: 5,
+    });
+  });
+
+  it("stretches one way from an edge", () => {
+    expect(dragReference(origin, "e", 5, 7, ROOMY)).toEqual({
       x: 10,
       y: 10,
       width: 25,

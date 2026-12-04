@@ -385,7 +385,12 @@ export function CanvasView(): React.ReactElement {
       checker: true,
       metrics,
       viewport,
-      selection,
+      // A held block is outlined from its own shape, which runs on past
+      // the plate's edges where the block hangs over them. The selection
+      // is cut to the plate, so the ants would stop at the edge, or go
+      // altogether with the block carried wholly off it.
+      selection: state.floating ? state.floating.shape : selection,
+      selectionAt: state.floating?.at,
       antPhase: antPhaseRef.current,
       cursor: state.tool === "type" || state.cursorShown ? cursor : null,
       cursorStyle: hasKeys ? prefs.cursorStyle : "outline",
@@ -629,8 +634,9 @@ export function CanvasView(): React.ReactElement {
   // Crawl the selection's marching ants. Only while there is a selection to
   // crawl, and only when they have moved a pixel -- the whole scene redraws
   // each step, and nothing between the steps would look any different.
+  const holding = state.floating !== null;
   useEffect(() => {
-    if (!selection) {
+    if (!selection && !holding) {
       antPhaseRef.current = 0;
       return;
     }
@@ -647,7 +653,7 @@ export function CanvasView(): React.ReactElement {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [selection]);
+  }, [selection, holding]);
 
   // Turn the blinking cells with the shared clock, so they keep step with
   // the preview window and every other view of the plate. Only while

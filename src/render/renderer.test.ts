@@ -862,6 +862,21 @@ describe("renderScene selection", () => {
     expect(recorder.ops("closePath").filter((c) => c.style === CHROME.selection)).toHaveLength(1);
   });
 
+  it("outlines a stencil of its own at its corner, off the plate's edges too", () => {
+    // A held block's shape, two by one, hanging a column off the left.
+    const shape = selectionFromMask(new Uint8Array([1, 1]), 2, 1)!;
+    const at = render(createGrid(4, 2), { selection: shape, selectionAt: { x: -1, y: 1 } });
+    const home = render(createGrid(4, 2), { selection: shape });
+    const [moved] = loops(at);
+    const [still] = loops(home);
+    const cell = { x: moved![0]![0]! - still![0]![0]!, y: moved![0]![1]! - still![0]![1]! };
+    expect(cell.x).toBeLessThan(0);
+    expect(cell.y).toBeGreaterThan(0);
+    // The whole outline is drawn, the part off the plate included.
+    expect(moved).toHaveLength(4);
+    expect(moved!.map(([x, y]) => [x! - cell.x, y! - cell.y])).toEqual(still);
+  });
+
   it("puts a corner only where the outline turns", () => {
     // An L: three cells down the left, one more along the bottom.
     const mask = new Uint8Array([1, 0, 1, 0, 1, 1]);

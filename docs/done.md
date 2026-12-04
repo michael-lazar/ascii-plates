@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The ants follow a held block off the canvas.** A block being moved
+  or pasted is outlined from its own shape (`floating.shape`, placed at
+  `floating.at` through the scene's `selectionAt`) rather than from the
+  selection, which is a stencil the size of the plate: the ants stopped
+  at the edge, and went altogether with the block carried wholly off it.
+  The selection itself is still cut to the plate, as what is selected.
+
 - **Crop to Content.** Document ▸ Crop to Content cuts the canvas to
   the rectangle round everything drawn (`contentBounds`), as Photoshop's
   Trim and Aseprite's Autocrop do. A plain space with no background is

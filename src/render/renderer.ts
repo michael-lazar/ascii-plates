@@ -67,6 +67,13 @@ export interface RenderScene {
   viewport: Viewport;
   selection: Selection | null;
   /**
+   * Where the selection's top-left corner sits, when it is a stencil of
+   * its own rather than one the size of the plate: a held block's outline,
+   * which goes on past the plate's edges where the block hangs over them.
+   * Left out, the selection is the plate's own.
+   */
+  selectionAt?: { x: number; y: number } | undefined;
+  /**
    * Dash offset for the selection's marching ants, in pixels. The canvas
    * advances it over time; anything drawing a still frame can leave it out.
    */
@@ -1399,8 +1406,9 @@ export function drawSelectionOver(ctx: Canvas2D, scene: RenderScene): void {
 function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
   const selection = scene.selection!;
   const stride = selection.width + 1;
-  const px = (point: number): number => hairlineX(geom, point % stride);
-  const py = (point: number): number => hairlineY(geom, Math.floor(point / stride));
+  const at = scene.selectionAt ?? { x: 0, y: 0 };
+  const px = (point: number): number => hairlineX(geom, at.x + (point % stride));
+  const py = (point: number): number => hairlineY(geom, at.y + Math.floor(point / stride));
 
   // Each loop is one subpath, so the dashes run on unbroken round it. Drawn
   // edge by edge, the pattern started over at every cell, and the seams
