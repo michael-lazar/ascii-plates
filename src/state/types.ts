@@ -911,8 +911,10 @@ export type DragState =
        * went anywhere is a click.
        */
       strayed: boolean;
+      /** The selection it replaces, which Escape puts back. */
+      before: Selection | null;
     }
-  | { kind: "lasso"; points: Point[]; mode: SelectionMode }
+  | { kind: "lasso"; points: Point[]; mode: SelectionMode; before: Selection | null }
   /**
    * A grab on the floating block. The block itself is on the state, not
    * on the drag: it outlives this gesture and may be grabbed again.

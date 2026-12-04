@@ -366,6 +366,7 @@ describe("useKeyboard", () => {
           to: { x: 2, y: 2 },
           mode: "replace",
           strayed: true,
+          before: store.getState().selection,
         },
       });
 

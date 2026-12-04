@@ -470,7 +470,12 @@ describe("drawDragGlyphs", () => {
   });
 
   it("draws no marquee for a press that has not left its cell", () => {
-    const press = { kind: "marquee", from: { x: 2, y: 1 }, to: { x: 2, y: 1 } } as const;
+    const press = {
+      kind: "marquee",
+      from: { x: 2, y: 1 },
+      to: { x: 2, y: 1 },
+      before: null,
+    } as const;
 
     // A click away from a selection would otherwise flash a one-cell box.
     const click = new Recorder();
@@ -516,7 +521,14 @@ describe("drawDragGlyphs", () => {
     const marquee = new Recorder();
     drawDragGlyphs(
       marquee,
-      { kind: "marquee", from: { x: 0, y: 0 }, to: { x: 3, y: 3 }, mode: "replace", strayed: true },
+      {
+        kind: "marquee",
+        from: { x: 0, y: 0 },
+        to: { x: 3, y: 3 },
+        mode: "replace",
+        strayed: true,
+        before: null,
+      },
       inked(),
     );
     expect(marquee.calls).toEqual([]);

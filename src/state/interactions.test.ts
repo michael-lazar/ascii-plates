@@ -1996,6 +1996,34 @@ describe("cancelDrag", () => {
     cancelDrag(store);
     expect(store.getState().drag).toBeNull();
   });
+
+  it("puts back the selection a marquee was replacing", () => {
+    const store = setup();
+    store.setTool("select");
+    drag(store, [0, 0], [2, 1]);
+    pointerDown(store, at(5, 2));
+    pointerMove(store, at(6, 3));
+    expect(store.getState().selection).toBeNull();
+
+    cancelDrag(store);
+    expect(store.getState().selection?.bounds).toEqual({ x: 0, y: 0, width: 3, height: 2 });
+  });
+
+  it("puts back the selection a lasso was replacing", () => {
+    const store = setup();
+    store.setTool("lasso");
+    pointerDown(store, at(0, 0));
+    pointerMove(store, at(3, 0));
+    pointerMove(store, at(0, 2));
+    pointerUp(store, at(0, 2));
+    const before = store.getState().selection;
+    expect(before).not.toBeNull();
+    pointerDown(store, at(5, 2));
+    pointerMove(store, at(6, 3));
+
+    cancelDrag(store);
+    expect(store.getState().selection).toBe(before);
+  });
 });
 
 describe("a gesture cut across", () => {

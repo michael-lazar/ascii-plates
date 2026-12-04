@@ -227,6 +227,9 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
         return;
       }
       const mode = selectionMode(info);
+      // Kept on the drag, so a marquee abandoned with Escape can put back
+      // the selection that dropped out from under it.
+      const before = state.selection;
       store.set({
         // A replacing gesture has already decided the old selection is
         // gone, so it goes now rather than on release: leaving its ants
@@ -234,8 +237,8 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
         selection: mode === "replace" ? null : state.selection,
         drag:
           state.tool === "select"
-            ? { kind: "marquee", from: cell, to: cell, mode, strayed: false }
-            : { kind: "lasso", points: [cell], mode },
+            ? { kind: "marquee", from: cell, to: cell, mode, strayed: false, before }
+            : { kind: "lasso", points: [cell], mode, before },
       });
       return;
     }
@@ -319,7 +322,14 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       store.set({
         tool: "select",
         selection: null,
-        drag: { kind: "marquee", from: drag.from, to: cell, mode: "replace", strayed: true },
+        drag: {
+          kind: "marquee",
+          from: drag.from,
+          to: cell,
+          mode: "replace",
+          strayed: true,
+          before: null,
+        },
       });
       return;
     }
@@ -761,7 +771,15 @@ export function cancelDrag(store: EditorStore): void {
   if (drag.kind === "spline") store.cancelSplineEdit();
   // The picture has been moving too, so it goes back where it was taken.
   if (drag.kind === "reference") store.moveReference(drag.origin);
-  store.set({ drag: null, ...(drag.kind === "crop" ? { crop: drag.before } : {}) });
+  // A replacing marquee or lasso let the old selection go on the press,
+  // and backing out of the drag is backing out of that too.
+  const undone =
+    drag.kind === "crop"
+      ? { crop: drag.before }
+      : drag.kind === "marquee" || drag.kind === "lasso"
+        ? { selection: drag.before }
+        : {};
+  store.set({ drag: null, ...undone });
 }
 
 /**
