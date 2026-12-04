@@ -210,6 +210,26 @@ describe("brush tool", () => {
     expect(row(store, 0)).toBe("a..a....");
   });
 
+  it("leaves the plate alone for the Back and Forward buttons", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [3, 0], { button: 3 });
+    drag(store, [0, 1], [3, 1], { button: 4 });
+    expect(row(store, 0)).toBe("........");
+    expect(row(store, 1)).toBe("........");
+    expect(store.getState().history.entries).toHaveLength(0);
+  });
+
+  it("leaves a block in hand for the Back and Forward buttons", () => {
+    const store = setup();
+    store.setCursor(1, 1);
+    store.pasteText("bb");
+    pointerDown(store, at(6, 3, { button: 3 }));
+    pointerUp(store, at(6, 3, { button: 3 }));
+    expect(store.getState().floating).not.toBeNull();
+    expect(store.getState().tool).toBe("select");
+  });
+
   it("respects the selection", () => {
     const store = setup();
     store.setTool("brush");

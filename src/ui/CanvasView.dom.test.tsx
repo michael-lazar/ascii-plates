@@ -1186,6 +1186,27 @@ describe("CanvasView", () => {
       expect(entry.readOnly).toBe(false);
     });
 
+    it("erases with a pen's eraser end, as the right button does", () => {
+      const { store } = setup();
+      store.setTool("brush");
+      store.setBrushChar("#");
+      const tip = { button: 0, buttons: 1, pointerId: 5, pointerType: "pen" };
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), ...tip });
+      fireEvent.pointerMove(canvas(), { ...at(5, 1), ...tip });
+      fireEvent.pointerUp(canvas(), { ...at(5, 1), ...tip });
+
+      // Reported as button 5, or by the eraser bit alone.
+      const eraser = { button: 5, buttons: 32, pointerId: 5, pointerType: "pen" };
+      fireEvent.pointerDown(canvas(), { ...at(1, 1), ...eraser });
+      fireEvent.pointerUp(canvas(), { ...at(1, 1), ...eraser });
+      const bit = { button: 0, buttons: 32, pointerId: 5, pointerType: "pen" };
+      fireEvent.pointerDown(canvas(), { ...at(3, 1), ...bit });
+      fireEvent.pointerMove(canvas(), { ...at(4, 1), ...bit });
+      fireEvent.pointerUp(canvas(), { ...at(4, 1), ...bit });
+
+      expect([1, 2, 3, 4, 5].map((x) => layerCharAt(x, 1))).toEqual(["", "#", "", "", "#"]);
+    });
+
     it("leaves drawing to a pen once one has touched the canvas", () => {
       const { store } = setup();
       store.setTool("brush");

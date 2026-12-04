@@ -102,7 +102,9 @@ Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
 Erase tool it is the other way round, and right-drag paints. A right-drag
 erase always clears the whole cell; the Erase tool clears whichever parts
-its _Affects_ asks for.
+its _Affects_ asks for. A pen turned over to its eraser end counts as the
+right button. The mouse's Back and Forward buttons do nothing on the
+canvas.
 
 **Box and ellipse** are dragged out the way each shape is described. A box
 runs corner to corner. An ellipse runs from its center outwards: the press

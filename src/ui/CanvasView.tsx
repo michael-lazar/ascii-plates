@@ -100,6 +100,22 @@ const ANT_PERIOD = 8;
  */
 const ANT_SPEED = 16;
 
+/** The bit `buttons` sets while a pen's eraser end is on the surface. */
+const PEN_ERASER = 32;
+
+/**
+ * Which button a press is, as the gestures count them.
+ *
+ * A pen turned over to its eraser end is the right button, so it erases
+ * the way a right-drag does. Browsers report it as button 5, or with some
+ * pens only by the eraser bit in `buttons`; either way, taken as the left
+ * button it drew with the end meant for rubbing out.
+ */
+function gestureButton(event: React.MouseEvent | MouseEvent): number {
+  if (event.button === 5 || (event.buttons & PEN_ERASER) !== 0) return 2;
+  return event.button;
+}
+
 export function CanvasView(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
@@ -187,7 +203,7 @@ export function CanvasView(): React.ReactElement {
         cell: pixelToCell(px, py, metrics, viewport),
         px,
         py,
-        button: event.button,
+        button: gestureButton(event),
         shiftKey: event.shiftKey || held.shift,
         altKey: event.altKey || held.alt,
         accelKey: event.metaKey || event.ctrlKey || held.accel,

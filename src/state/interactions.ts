@@ -47,6 +47,12 @@ export interface PointerInfo {
   /** Pixel position within the canvas element, for panning. */
   px: number;
   py: number;
+  /**
+   * The button pressed, numbered as the DOM numbers them: 0 the left, 1
+   * the middle, 2 the right -- or a pen turned over to its eraser end,
+   * which erases as the right button does -- and 3 and 4 Back and
+   * Forward, which the canvas leaves alone.
+   */
   button: number;
   shiftKey: boolean;
   altKey: boolean;
@@ -116,6 +122,10 @@ function settleFloating(store: EditorStore, info: PointerInfo): void {
 }
 
 export function pointerDown(store: EditorStore, info: PointerInfo): void {
+  // Back and Forward are for going somewhere else. Taken as the left
+  // button, as they once were, a thumb reaching for one painted a cell or
+  // set down a block in hand.
+  if (info.button === 3 || info.button === 4) return;
   settleFloating(store, info);
   const state = store.getState();
   const { plate } = state;
