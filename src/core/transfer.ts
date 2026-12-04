@@ -40,7 +40,12 @@ import {
   WIDE_CONT,
 } from "@/core/grid";
 import { compositePlate, type Plate, plateTheme } from "@/core/plate";
-import { graphemeWidth, toGraphemes } from "@/core/unicode";
+import {
+  graphemeWidth,
+  isZeroWidthCodePoint,
+  toGraphemes,
+  withAmbiguousWidth,
+} from "@/core/unicode";
 
 export interface TextExportOptions {
   /** Drop trailing blanks on each line. On by default. */
@@ -76,6 +81,10 @@ export function plateToText(plate: Plate, options?: TextExportOptions): string {
 /**
  * Parse text into a grid, laying graphemes out by their column width.
  * Spaces advance the cursor without painting, so they stay transparent.
+ *
+ * A newline ends a line rather than starting one, as POSIX has it, so the
+ * one a text file ends in -- `plateToText` writes one -- makes no blank
+ * row below the art. A second one does: that line is there.
  */
 export function textToGrid(
   text: string,
@@ -84,6 +93,7 @@ export function textToGrid(
 ): Grid {
   const rows = text
     .replace(/\r\n?/g, "\n")
+    .replace(/\n$/, "")
     .split("\n")
     .map((line) => toGraphemes(line));
 
@@ -240,9 +250,14 @@ export function plateToAnsi(plate: Plate, options: { truecolor?: boolean } = {})
   )}\n`;
 }
 
-/** True when the text carries escape sequences, whatever the file is called. */
+/**
+ * True when the text carries escape sequences, whatever the file is called.
+ * Any escape at all counts, not only the CSI ones: a window title or a
+ * character set alone is still terminal output, and the text reader would
+ * put its ESC in a cell.
+ */
 export function looksLikeAnsi(contents: string): boolean {
-  return contents.includes(`${ESC}[`);
+  return contents.includes(ESC);
 }
 
 /** DOS end-of-file marker; SAUCE metadata follows it and is not art. */
@@ -339,126 +354,280 @@ function applySgr(state: AnsiState, groups: ReadonlyArray<readonly number[]>): v
   }
 }
 
+export interface AnsiImportOptions {
+  /**
+   * How many columns an ambiguous character takes, for a grid going onto
+   * a plate other than the one on screen. The open plate's width otherwise.
+   */
+  ambiguousWidth?: 1 | 2;
+  /**
+   * Read as a whole file rather than a paste. A file with no newline at
+   * all is then wrapped at 80 columns: it is a BBS file drawn for an
+   * 80-column screen, which wrapped it, and read without wrapping it is
+   * one row thousands of columns long. A paste is not wrapped, since a
+   * long coloured line copied from a terminal is one line.
+   */
+  file?: boolean;
+}
+
+/** The width of the screen a BBS file was drawn on. */
+const SCREEN_COLUMNS = 80;
+const TAB_STOP = 8;
+const BEL = "\u0007";
+/** The 8-bit string terminator, which ends a string sequence as ESC \ does. */
+const ST = "\u009c";
+
+/** What the reader lays down, in order: a character, or an erased span of a row. */
+type Mark =
+  | { kind: "cell"; x: number; y: number; cell: Cell }
+  | { kind: "erase"; y: number; from: number; to: number | null; fg: ColorRef; bg: ColorRef };
+
+/**
+ * True for a grapheme with nothing in it to draw: a combining mark or a
+ * joiner with no base before it, which a terminal puts on the cell before
+ * and which here would take a cell of its own -- a lone joiner two.
+ */
+function zeroWidthOnly(grapheme: string): boolean {
+  for (const char of grapheme) {
+    if (!isZeroWidthCodePoint(char.codePointAt(0)!)) return false;
+  }
+  return true;
+}
+
+/** True for a C0 or C1 control, or DEL: none of them is a character to draw. */
+function isControl(code: number): boolean {
+  return code < 0x20 || (code >= 0x7f && code <= 0x9f);
+}
+
 /**
  * Parse ANSI art into a grid.
  *
  * Covers what art files actually use: SGR colour and style, cursor
- * movement, and the line-erase that often ends a row. Sequences outside
- * that set are skipped rather than drawn, so an unrecognised one never
- * lands as literal text.
+ * movement and its save and restore, tabs, and the line-erase that often
+ * ends a row. Every other escape is read whole and skipped rather than
+ * drawn, so an unrecognised one never lands as literal text, and neither
+ * does a stray control.
+ *
+ * Escapes are found before the text is split into graphemes. A combining
+ * mark or a joiner right after one would otherwise be joined to its final
+ * byte, and the sequence lost into a cell.
  */
-export function ansiToGrid(text: string): Grid {
-  const source = text.split(SUB)[0]!.replace(/\r\n?/g, "\n");
+export function ansiToGrid(text: string, options: AnsiImportOptions = {}): Grid {
+  if (options.ambiguousWidth !== undefined) {
+    const { ambiguousWidth, ...rest } = options;
+    return withAmbiguousWidth(ambiguousWidth, () => ansiToGrid(text, rest));
+  }
+
+  const source = text.split(SUB)[0]!;
+  const wrap = options.file === true && !source.includes("\n");
   const state = initialAnsiState();
 
-  // Collect cells first, since the extent is not known until the end.
-  const placed: Array<{ x: number; y: number; cell: Cell }> = [];
+  // Collect marks first, since the extent is not known until the end.
+  const marks: Mark[] = [];
   let x = 0;
   let y = 0;
+  let saved = { x: 0, y: 0 };
   let maxX = 0;
   let maxY = 0;
 
-  const graphemes = toGraphemes(source);
-  for (let i = 0; i < graphemes.length; i++) {
-    const g = graphemes[i]!;
+  const draw = (g: string) => {
+    if (zeroWidthOnly(g)) return;
+    const width = graphemeWidth(g);
+    if (wrap && x + width > SCREEN_COLUMNS) {
+      x = 0;
+      y += 1;
+    }
+    const { fg, bg, attrs } = state;
+    // Spaces still carry their background, which is how ANSI art fills
+    // areas. A space that draws something of its own -- the foreground of
+    // a reversed one, the line through or under a struck or underlined
+    // one -- is kept as a space, since an empty cell cannot carry
+    // attributes.
+    const drawn = (attrs & (ATTR_REVERSE | ATTR_UNDERLINE | ATTR_STRIKE)) !== 0;
+    if (g !== " " || bg !== COLOR_DEFAULT || drawn) {
+      const char = g === " " && !drawn ? EMPTY : g;
+      marks.push({ kind: "cell", x, y, cell: { char, fg, bg, attrs } });
+    }
+    x += width;
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y + 1);
+  };
 
-    if (g === ESC) {
-      const consumed = readEscape(graphemes, i);
-      if (consumed === null) continue;
-      const { next, final, groups } = consumed;
+  // Text between escapes and controls is gathered as a run and split into
+  // graphemes whole, so a cluster is never cut at a run's edge.
+  let runStart = 0;
+  const drawRun = (end: number) => {
+    if (end > runStart) for (const g of toGraphemes(source.slice(runStart, end))) draw(g);
+  };
+
+  let i = 0;
+  while (i < source.length) {
+    const code = source.charCodeAt(i);
+    if (!isControl(code)) {
+      i++;
+      continue;
+    }
+    drawRun(i);
+
+    if (code === 0x1b) {
+      const { end, command, groups } = readEscape(source, i);
+      i = end;
+      runStart = i;
       const params = groups.map((group) => group[0]!);
-      i = next;
+      const count = Math.max(1, params[0] ?? 1);
 
-      switch (final) {
-        case "m":
+      switch (command) {
+        case "[m":
           // A bare ESC[m is a reset, the same as ESC[0m.
           applySgr(state, groups.length > 0 ? groups : [[0]]);
           break;
-        case "C":
-          x += Math.max(1, params[0] ?? 1);
+        case "[C":
+          // A screen's cursor stops at its right edge.
+          x = wrap ? Math.min(x + count, SCREEN_COLUMNS - 1) : x + count;
           break;
-        case "D":
-          x = Math.max(0, x - Math.max(1, params[0] ?? 1));
+        case "[D":
+          x = Math.max(0, x - count);
           break;
-        case "A":
-          y = Math.max(0, y - Math.max(1, params[0] ?? 1));
+        case "[A":
+          y = Math.max(0, y - count);
           break;
-        case "B":
-          y += Math.max(1, params[0] ?? 1);
+        case "[B":
+          y += count;
           break;
-        case "H":
-        case "f":
+        case "[H":
+        case "[f":
           y = Math.max(0, (params[0] ?? 1) - 1);
           x = Math.max(0, (params[1] ?? 1) - 1);
           break;
+        case "[s":
+        case "7":
+          saved = { x, y };
+          break;
+        case "[u":
+        case "8":
+          ({ x, y } = saved);
+          break;
+        case "[K": {
+          // 0 erases from the cursor to the end of the line, 1 from its
+          // start to the cursor, 2 the whole line. Where the line ends is
+          // not known until the widest row has been read, so null stands
+          // for it until then.
+          const mode = params[0] ?? 0;
+          const from = mode === 0 ? x : 0;
+          const to = mode === 1 ? x : wrap ? SCREEN_COLUMNS - 1 : null;
+          marks.push({ kind: "erase", y, from, to, fg: state.fg, bg: state.bg });
+          // Painted, the erased span is part of the art; left empty, it
+          // adds nothing to it.
+          if (state.bg !== COLOR_DEFAULT) {
+            if (to !== null) maxX = Math.max(maxX, to + 1);
+            maxY = Math.max(maxY, y + 1);
+          }
+          break;
+        }
         default:
-          // Erase and everything else: nothing to draw.
+          // Anything else: nothing to draw.
           break;
       }
       continue;
     }
 
-    if (g === "\n") {
+    i++;
+    runStart = i;
+    if (code === 0x0a) {
+      // A newline ends its line, which is part of the art even when it is
+      // blank. It starts nothing, so the one a file ends in makes no row
+      // below the art.
+      maxY = Math.max(maxY, y + 1);
       x = 0;
       y += 1;
-      continue;
-    }
-    if (g === "\r") {
+    } else if (code === 0x0d) {
+      // Alone, a carriage return goes back over the line it is on.
       x = 0;
-      continue;
+    } else if (code === 0x09) {
+      x = (Math.floor(x / TAB_STOP) + 1) * TAB_STOP;
+      if (wrap) x = Math.min(x, SCREEN_COLUMNS - 1);
+    } else if (code === 0x08) {
+      x = Math.max(0, x - 1);
     }
-
-    const { fg, bg, attrs } = state;
-    // Spaces still carry their background, which is how ANSI art fills
-    // areas. A reversed space is filled with its foreground instead, so it
-    // is kept as a space: an empty cell cannot carry attributes.
-    const reversed = (attrs & ATTR_REVERSE) !== 0;
-    if (g !== " " || bg !== COLOR_DEFAULT || reversed) {
-      const char = g === " " && !reversed ? EMPTY : g;
-      placed.push({ x, y, cell: { char, fg, bg, attrs } });
-    }
-    x += graphemeWidth(g);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y + 1);
+    // Any other control is dropped: it draws nothing a cell could hold.
   }
+  drawRun(source.length);
 
   const grid = createGrid(Math.max(1, maxX), Math.max(1, maxY));
-  for (const { x: cx, y: cy, cell } of placed) setCell(grid, cx, cy, cell);
+  for (const mark of marks) {
+    if (mark.kind === "cell") {
+      setCell(grid, mark.x, mark.y, mark.cell);
+      continue;
+    }
+    // Erased to the default background, a cell is left empty; to a
+    // colour, it is painted in it, as the terminal would show it.
+    const blank: Cell =
+      mark.bg === COLOR_DEFAULT
+        ? { char: EMPTY, fg: COLOR_INHERIT, bg: COLOR_INHERIT }
+        : { char: EMPTY, fg: mark.fg, bg: mark.bg };
+    const to = Math.min(mark.to ?? grid.width - 1, grid.width - 1);
+    for (let cx = mark.from; cx <= to; cx++) setCell(grid, cx, mark.y, blank);
+  }
   return grid;
 }
 
 /**
- * Read one escape sequence starting at `index`.
- * Returns the index of its final byte, that byte, and its parameters, each
- * split at its colons.
+ * Read the escape sequence that starts with the ESC at `index`, whole.
+ *
+ * Returns where it ends and, for one this reader can act on, what it is:
+ * a CSI's final byte after a `[` (`[m`, `[H`), or the one byte of a short
+ * escape (`7`). Its parameters come with it, each split at its colons.
+ *
+ * Every shape a terminal knows is read to its end, whether or not it
+ * means anything here: a CSI through its private markers and intermediate
+ * bytes to its final; a string -- OSC, DCS, APC, PM, SOS -- to BEL or the
+ * string terminator; any other escape through its intermediates to its
+ * final. One cut short by a byte that cannot be part of it ends there,
+ * and that byte is read as whatever it is. One cut short by the end of
+ * the text is dropped.
  */
 function readEscape(
-  graphemes: readonly string[],
+  source: string,
   index: number,
-): { next: number; final: string; groups: number[][] } | null {
-  if (graphemes[index + 1] !== "[") {
-    // A two-character escape; skip the one that follows.
-    return { next: index + 1, final: "", groups: [] };
+): { end: number; command: string | null; groups: number[][] } {
+  const { length } = source;
+  const codeAt = (at: number) => source.charCodeAt(at);
+  const skipped = (end: number) => ({ end, command: null, groups: [] });
+  const intro = source[index + 1];
+
+  if (intro === "[") {
+    let i = index + 2;
+    const paramsStart = i;
+    while (i < length && codeAt(i) >= 0x30 && codeAt(i) <= 0x3f) i++;
+    const raw = source.slice(paramsStart, i);
+    const intermediatesStart = i;
+    while (i < length && codeAt(i) >= 0x20 && codeAt(i) <= 0x2f) i++;
+    if (i >= length) return skipped(length);
+    if (codeAt(i) < 0x40 || codeAt(i) > 0x7e) return skipped(i);
+    // A private marker or an intermediate byte makes it another command
+    // than the one its final names: ESC[?1m is not bold.
+    if (i > intermediatesStart || !/^[0-9;:]*$/.test(raw)) return skipped(i + 1);
+    return { end: i + 1, command: `[${source[i]}`, groups: parseParams(raw) };
   }
 
-  let i = index + 2;
-  let raw = "";
-  while (i < graphemes.length) {
-    const g = graphemes[i]!;
-    if ((g >= "0" && g <= "9") || g === ";" || g === ":" || g === "?") {
-      raw += g;
-    } else {
-      return { next: i, final: g, groups: parseParams(raw) };
+  if (intro === "]" || intro === "P" || intro === "_" || intro === "^" || intro === "X") {
+    for (let i = index + 2; i < length; i++) {
+      if (source[i] === BEL || source[i] === ST) return skipped(i + 1);
+      if (source[i] === ESC && source[i + 1] === "\\") return skipped(i + 2);
     }
-    i++;
+    return skipped(length);
   }
-  return null;
+
+  let i = index + 1;
+  while (i < length && codeAt(i) >= 0x20 && codeAt(i) <= 0x2f) i++;
+  if (i >= length) return skipped(length);
+  if (codeAt(i) < 0x30 || codeAt(i) > 0x7e) return skipped(i);
+  return { end: i + 1, command: i === index + 1 ? source[i]! : null, groups: [] };
 }
 
 function parseParams(raw: string): number[][] {
   if (raw === "") return [];
   return raw
-    .replace(/\?/g, "")
     .split(";")
     .map((part) => part.split(":").map((n) => (n === "" ? 0 : Number.parseInt(n, 10))));
 }

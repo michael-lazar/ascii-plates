@@ -104,6 +104,12 @@ describe("textToGrid", () => {
     expect(textToGrid("a\rb").height).toBe(2);
   });
 
+  it("reads a final newline as the end of the last line, not a line of its own", () => {
+    expect(textToGrid("a\nb\n").height).toBe(2);
+    expect(textToGrid("a\r\nb\r\n").height).toBe(2);
+    expect(textToGrid("a\n\n").height).toBe(2);
+  });
+
   it("never produces a zero-sized grid", () => {
     const grid = textToGrid("");
     expect(grid.width).toBe(1);
@@ -113,6 +119,17 @@ describe("textToGrid", () => {
   it("round trips through text export", () => {
     const source = "┌──┐\n│漢│\n└──┘";
     expect(gridToText(textToGrid(source))).toBe(source);
+  });
+
+  it("round trips a text file, final newline and all, without growing a row", () => {
+    const plate = createPlate(4, 3);
+    plate.frame.enabled = false;
+    activeLayer(plate).grid = textToGrid("┌──┐\n│漢│\n└──┘");
+    const file = plateToText(plate);
+    expect(file).toBe("┌──┐\n│漢│\n└──┘\n");
+    const back = textToGrid(file);
+    expect(back.height).toBe(3);
+    expect(gridToText(back)).toBe("┌──┐\n│漢│\n└──┘");
   });
 });
 
@@ -375,7 +392,125 @@ describe("ansiToGrid", () => {
   });
 
   it("ignores sequences it does not handle rather than drawing them", () => {
-    expect(gridToText(ansiToGrid(`A${E}[2KB`))).toBe("AB");
+    expect(gridToText(ansiToGrid(`A${E}[2JB`))).toBe("AB");
+  });
+
+  it("skips a whole escape of any shape, so no part of one lands as text", () => {
+    const cases = [
+      `${E}(B`, // a character set, as tput sgr0 writes
+      `${E}]0;My Title\u0007`, // a window title, ended by BEL
+      `${E}]0;My Title${E}\\`, // and by ST
+      `${E}P+q544e${E}\\`, // a device control string
+      `${E}_payload${E}\\`, // an application program command
+      `${E}[>0c`, // private markers
+      `${E}[=7h`,
+      `${E}[?25l`,
+      `${E}[<1;2;3M`,
+      `${E}[0 q`, // an intermediate byte before the final
+      `${E}7`,
+      `${E}=`,
+    ];
+    for (const sequence of cases) {
+      expect(gridToText(ansiToGrid(`A${sequence}B`)), JSON.stringify(sequence)).toBe("AB");
+    }
+  });
+
+  it("keeps the text of a hyperlink and drops the link", () => {
+    const link = `${E}]8;;https://example.com${E}\\here${E}]8;;${E}\\`;
+    expect(gridToText(ansiToGrid(`see ${link}.`))).toBe("see here.");
+  });
+
+  it("does not read a private sequence as the public one with its final", () => {
+    expect(getCell(ansiToGrid(`${E}[?1mX`), 0, 0).attrs).toBeUndefined();
+    expect(gridToText(ansiToGrid(`${E}[>5CX`))).toBe("X");
+  });
+
+  it("drops an escape left unfinished at the end", () => {
+    expect(gridToText(ansiToGrid(`AB${E}[31;4`))).toBe("AB");
+    expect(gridToText(ansiToGrid(`AB${E}]0;title`))).toBe("AB");
+    expect(gridToText(ansiToGrid(`AB${E}`))).toBe("AB");
+  });
+
+  it("drops stray control characters", () => {
+    expect(gridToText(ansiToGrid(`${E}[31mA\u0007\u0000B\u000cC\u007f`))).toBe("ABC");
+  });
+
+  it("moves to the next tab stop on a tab, and back one on a backspace", () => {
+    expect(gridToText(ansiToGrid(`${E}[31mA\tB`))).toBe("A       B");
+    expect(gridToText(ansiToGrid(`${E}[31mAB\bC`))).toBe("AC");
+  });
+
+  it("reads the escape whole when a combining mark or joiner follows it", () => {
+    expect(getCell(ansiToGrid(`${E}[31m\u0301ab`), 0, 0)).toEqual({
+      char: "a",
+      fg: 1,
+      bg: COLOR_DEFAULT,
+    });
+    const fire = ansiToGrid(`${E}[31m\u200d🔥`);
+    expect(getCell(fire, 0, 0)).toEqual({ char: "🔥", fg: 1, bg: COLOR_DEFAULT });
+    expect(fire.width).toBe(2);
+  });
+
+  it("returns to the start of the line on a bare carriage return", () => {
+    expect(gridToText(ansiToGrid(`${E}[31mabc\rX`))).toBe("Xbc");
+  });
+
+  it("reads a final newline as the end of the last line, not a line of its own", () => {
+    expect(ansiToGrid("a\nb\n").height).toBe(2);
+    expect(ansiToGrid(`${E}[31ma\r\nb\r\n${E}[0m`).height).toBe(2);
+    expect(ansiToGrid("a\n\n").height).toBe(2);
+  });
+
+  it("goes back to a saved cursor position", () => {
+    expect(gridToText(ansiToGrid(`ab${E}[s${E}[5Ccd${E}[uX`))).toBe("abX    cd");
+    expect(gridToText(ansiToGrid(`ab${E}7\ncd${E}8X`))).toBe("abX\ncd");
+  });
+
+  it("erases to the end of the line in the current background", () => {
+    const grid = ansiToGrid(`abcd\nxy${E}[44m${E}[K\n${E}[0mab${E}[Kcd`);
+    expect(grid.width).toBe(4);
+    expect(getCell(grid, 1, 1).char).toBe("y");
+    for (const x of [2, 3]) {
+      expect(getCell(grid, x, 1)).toEqual({ char: EMPTY, fg: COLOR_DEFAULT, bg: 4 });
+    }
+    expect(gridToText(grid)).toBe("abcd\nxy\nabcd");
+  });
+
+  it("erases over what was drawn before, and not what comes after", () => {
+    expect(gridToText(ansiToGrid(`abcd${E}[2D${E}[K`))).toBe("ab");
+    expect(gridToText(ansiToGrid(`abcd${E}[2D${E}[1K`))).toBe("   d");
+    expect(gridToText(ansiToGrid(`abcd${E}[2KX`))).toBe("    X");
+  });
+
+  it("keeps an underlined or struck space, which draws its line", () => {
+    const grid = ansiToGrid(`${E}[4ma b${E}[24;9m ${E}[0m `);
+    expect(getCell(grid, 1, 0)).toEqual({
+      char: " ",
+      fg: COLOR_DEFAULT,
+      bg: COLOR_DEFAULT,
+      attrs: ATTR_UNDERLINE,
+    });
+    expect(getCell(grid, 3, 0).attrs).toBe(ATTR_STRIKE);
+    expect(getCell(grid, 4, 0).char).toBe(EMPTY);
+  });
+
+  it("wraps a file with no newline at 80 columns, as the screen it was drawn for", () => {
+    const grid = ansiToGrid(`${E}[44m${"x".repeat(160)}`, { file: true });
+    expect(grid.width).toBe(80);
+    expect(grid.height).toBe(2);
+    expect(ansiToGrid(`${E}[44m${"x".repeat(160)}\n`, { file: true }).width).toBe(160);
+    expect(ansiToGrid(`${E}[44m${"x".repeat(160)}`).width).toBe(160);
+  });
+
+  it("wraps a wide character whole, and stops a cursor move at the edge", () => {
+    const grid = ansiToGrid(`${E}[0m${"x".repeat(79)}漢${E}[200CY`, { file: true });
+    expect(getCell(grid, 0, 1).char).toBe("漢");
+    expect(getCell(grid, 79, 1).char).toBe("Y");
+  });
+
+  it("lays ambiguous characters out at the width asked for", () => {
+    expect(ansiToGrid("─x─", { ambiguousWidth: 2 }).width).toBe(5);
+    expect(ansiToGrid("─x─", { ambiguousWidth: 1 }).width).toBe(3);
   });
 
   it("stops at the DOS end-of-file marker, dropping SAUCE metadata", () => {
@@ -384,6 +519,16 @@ describe("ansiToGrid", () => {
 
   it("handles CRLF line endings", () => {
     expect(gridToText(ansiToGrid("a\r\nb"))).toBe("a\nb");
+  });
+
+  it("round trips an ANSI file, final newline and all, without growing a row", () => {
+    const plate = createPlate(2, 2);
+    plate.frame.enabled = false;
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    setCell(activeLayer(plate).grid, 1, 1, { char: "b", fg: 3, bg: 4 });
+    const back = ansiToGrid(plateToAnsi(plate), { file: true });
+    expect(back.height).toBe(2);
+    expect(getCell(back, 1, 1)).toEqual({ char: "b", fg: 3, bg: 4 });
   });
 
   it("sizes the grid to the widest row reached", () => {
