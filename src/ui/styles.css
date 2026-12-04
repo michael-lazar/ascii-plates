@@ -1736,11 +1736,17 @@ legend {
   padding: 1px 7px 0 9px;
 }
 
+/*
+ * Over the floating panels (40 and up) and Character Lookup (38 behind,
+ * 45 in front), since a menu is opened to be used at once and a window
+ * left over it hides it; under the magnifier beside the sidebar (49) and
+ * the modal (50).
+ */
 .menu {
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 20;
+  z-index: 48;
   min-width: 190px;
   padding: 2px;
   background: var(--chrome);
@@ -2049,7 +2055,6 @@ legend {
 }
 
 .canvas-view-menu {
-  z-index: 45;
   min-width: 0;
 }
 
@@ -4376,11 +4381,6 @@ button:disabled .hotkey-key {
   outline: 1px solid var(--chrome-light);
   box-shadow: inset 0 0 0 1px var(--chrome-light);
   pointer-events: none;
-}
-
-.preview-menu {
-  z-index: 45;
-  pointer-events: auto;
 }
 
 /* --- character lookup -------------------------------------------------- */
