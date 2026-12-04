@@ -51,11 +51,7 @@ import {
 } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
-import {
-  DEFAULT_REFERENCE_OPACITY,
-  MIN_REFERENCE_OPACITY,
-  referenceScale,
-} from "@/core/reference";
+import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY, referenceScale } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
@@ -73,6 +69,7 @@ import {
   usesNib,
   writableChannels,
 } from "@/state/types";
+import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
@@ -175,7 +172,7 @@ interface ToolCommand {
 /** What a command is allowed to ask about in deciding whether it applies. */
 type CommandState = Pick<
   EditorState,
-  "selection" | "drag" | "crop" | "plate" | "draft" | "activeSpline"
+  "selection" | "floating" | "drag" | "crop" | "plate" | "draft" | "activeSpline"
 >;
 
 /** Whether there is a reference image for a command to act on. */
@@ -228,6 +225,17 @@ const SELECTION_COMMANDS: CommandGroup = {
       shortcut: accelChord("Shift+I"),
       run: (store) => {
         store.invertSelection();
+      },
+    },
+    {
+      // What the Delete key does: the cells are cleared and the selection
+      // goes with them, so there is no Esc to press after.
+      name: "Delete",
+      hint: `Clear the selected cells and deselect (${DELETE_KEY})`,
+      shortcut: DELETE_CHORD,
+      enabled: (state) => state.selection !== null || state.floating !== null,
+      run: (store) => {
+        store.deleteSelection();
       },
     },
   ],
@@ -501,6 +509,7 @@ export function ToolOptions(): React.ReactElement {
     nib: liveNib,
     prefs,
     selection,
+    floating,
     drag,
     crop,
     plate,
@@ -856,6 +865,7 @@ export function ToolOptions(): React.ReactElement {
             disabled={
               command.enabled?.({
                 selection,
+                floating,
                 drag,
                 crop,
                 plate,

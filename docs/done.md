@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Select and Lasso carry a Delete command.** It clears the selected
+  cells, or a held block, and deselects, the way the Delete key does,
+  for when there is no keyboard to hand. It sinks with Delete (Backspace
+  on a Mac) and is off with nothing selected.
+
 - **`plates chars` lists and draws whole blocks; `plates glyphs` says
   where the ink is.** An agent picked shapes from memory, and a
   character's name says nothing of how it sits in a cell. `chars` takes

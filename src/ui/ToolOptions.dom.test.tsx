@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { EMPTY, getCell } from "@/core/grid";
 import { MAX_NIB_SIZE, NIB_SHAPES } from "@/core/nib";
 import { referenceScale } from "@/core/reference";
 import { TOOLS, type ToolId } from "@/state/types";
@@ -401,6 +402,19 @@ describe("ToolOptions", () => {
 
       await user.click(screen.getByRole("button", { name: "Deselect" }));
       expect(store.getState().selection).toBeNull();
+    });
+
+    it("clears the selected cells and deselects on Delete, as the key does", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.typeText("a");
+      expect(getCell(store.composited(), 0, 0).char).toBe("a");
+      store.setTool("lasso");
+      expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+
+      await user.click(screen.getByRole("button", { name: "Select all" }));
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+      expect(store.getState().selection).toBeNull();
+      expect(getCell(store.composited(), 0, 0).char).toBe(EMPTY);
     });
 
     it("offers Apply and Reset only while the crop frame says something", () => {

@@ -34,6 +34,9 @@ export const ACCEL = IS_MAC ? "Cmd" : "Ctrl";
  */
 export const DELETE_KEY = IS_MAC ? "Delete" : "Del";
 
+/** That key as `data-shortcut` takes it, so a button can sink with it. */
+export const DELETE_CHORD = IS_MAC ? "Backspace" : "Delete";
+
 function asElement(value: unknown): MaybeElement | null {
   if (typeof value !== "object" || value === null) return null;
   const candidate = value as MaybeElement;
