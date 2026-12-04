@@ -170,9 +170,6 @@ const SHIFT_NUDGE = 10;
 
 export function useKeyboard(store: EditorStore, actions: KeyboardActions): void {
   useEffect(() => {
-    // Space held and dragged pans the canvas, so a selection is cleared
-    // when it comes up again, and only if no press came in between.
-    let spaceTap = false;
     const handler = (event: KeyboardEvent) => {
       if (isTextEntry(event.target) || dialogOpen()) return;
       // An input method or a dead key is composing a character: its keys
@@ -520,24 +517,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
       // entry field and arrive as an insertion.
       event.preventDefault();
       if (typesText(state.tool)) store.typeGrapheme(event.key);
-      else if (event.key === " ") {
-        if (!event.repeat) spaceTap = state.selection !== null;
-      } else toolKey(store, event.key);
-    };
-    const keyUp = (event: KeyboardEvent) => {
-      if (event.key !== " " || !spaceTap) return;
-      spaceTap = false;
-      const state = store.getState();
-      if (state.selection && !typesText(state.tool)) store.deleteSelection();
-    };
-    const cancelTap = () => {
-      spaceTap = false;
+      else toolKey(store, event.key);
     };
 
     window.addEventListener("keydown", handler);
-    window.addEventListener("keyup", keyUp);
-    window.addEventListener("pointerdown", cancelTap, true);
-    window.addEventListener("blur", cancelTap);
     // Cmd+V, and the system's own Paste, on the canvas. A field of its
     // own, or one in a dialog, takes its paste as any field does.
     const paste = (event: ClipboardEvent) => {
@@ -548,9 +531,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
     window.addEventListener("paste", paste);
     return () => {
       window.removeEventListener("keydown", handler);
-      window.removeEventListener("keyup", keyUp);
-      window.removeEventListener("pointerdown", cancelTap, true);
-      window.removeEventListener("blur", cancelTap);
       window.removeEventListener("paste", paste);
     };
   }, [store, actions]);

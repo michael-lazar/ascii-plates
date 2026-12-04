@@ -396,8 +396,7 @@ them; a paste of them does the same. A wide character is in a selection
 only when both its halves are: one the edge cuts through is not copied,
 cut, moved or cleared, and nothing done inside the selection writes over
 it, and the same goes for a layer's mask. Delete or Backspace clears what is
-selected and deselects, as Cut does, and so do `E` and a tap of Space
-outside the Text tool (Space held and dragged still pans). Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
+selected and deselects, as Cut does, and so does `E`. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
 selection left out. Shift with the arrow keys selects from the cursor, as
 in a text editor, picking up Select if another tool is in hand.

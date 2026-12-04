@@ -6,10 +6,9 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **E and Space clear a selection.** Outside the Text tool, where they
-  type, both clear the selected cells as Delete does. Space is also held
-  to pan, so it acts when it comes up, and only if no pointer was pressed
-  while it was down: a pan never erases what it was looking at.
+- **E clears a selection.** As Delete and Backspace do, for the
+  eraser's letter. Space was tried as well and dropped, since it is
+  already held to pan.
 
 - **Unbound hotkeys are blank.** A key with nothing bound showed a
   dash, on the bar and as the Hotkey Editor field's placeholder, which
