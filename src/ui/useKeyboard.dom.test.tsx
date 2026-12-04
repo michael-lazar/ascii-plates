@@ -717,6 +717,52 @@ describe("useKeyboard", () => {
       expect(store.getState().cursor).toMatchObject({ x: 2, y: 0 });
     });
 
+    it("clears the selection on E", () => {
+      const { store } = setup();
+      store.setCursor(1, 0);
+      store.typeText("AB");
+      store.setTool("brush");
+      store.selectAll();
+
+      press("e");
+
+      expect(layerCharAt(1, 0)).toBe("");
+      expect(layerCharAt(2, 0)).toBe("");
+      expect(store.getState().selection).toBeNull();
+    });
+
+    it("clears the selection when Space is tapped", () => {
+      const { store } = setup();
+      store.setCursor(1, 0);
+      store.typeText("AB");
+      store.setTool("brush");
+      store.selectAll();
+
+      press(" ");
+      // Not until the key comes up, since it may yet be held to pan.
+      expect(layerCharAt(1, 0)).toBe("A");
+      fireEvent.keyUp(window, { key: " " });
+
+      expect(layerCharAt(1, 0)).toBe("");
+      expect(store.getState().selection).toBeNull();
+    });
+
+    it("keeps the selection when Space is held to pan", () => {
+      const { store } = setup();
+      store.setCursor(1, 0);
+      store.typeText("AB");
+      store.setTool("brush");
+      store.selectAll();
+
+      press(" ");
+      press(" ", { repeat: true });
+      fireEvent.pointerDown(window);
+      fireEvent.keyUp(window, { key: " " });
+
+      expect(layerCharAt(1, 0)).toBe("A");
+      expect(store.getState().selection).not.toBeNull();
+    });
+
     it("loads a function key's binding into the brush instead of typing it", () => {
       const { store } = setup();
       store.setTool("line");
