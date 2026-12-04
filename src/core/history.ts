@@ -469,11 +469,24 @@ export function commitSnapshot(
  * The plate restored keeps the picture it has now instead, carried by
  * whatever the step moved the origin -- a crop moves it with the art, and
  * undoing the crop has to move it back.
+ *
+ * A layer's eye, lock and name are off the history as well (see
+ * `setLayerVisible` in ops.ts), so a layer here now as well as in the
+ * snapshot keeps the ones it has now: undoing a layer added an hour ago
+ * must not also show, unlock and rename every layer since.
  */
 function restoreSnapshot(saved: Plate, current: Plate, dx: number, dy: number): Plate {
   const plate = shareLayers(saved);
   // The swatches are kept as they are too, for the same reason.
   plate.swatches = current.swatches;
+  plate.backgroundVisible = current.backgroundVisible;
+  plate.layers = plate.layers.map((layer) => {
+    const now = findLayer(current, layer.id);
+    if (!now) return layer;
+    const { visible, locked, name } = now;
+    if (visible === layer.visible && locked === layer.locked && name === layer.name) return layer;
+    return { ...layer, visible, locked, name };
+  });
   const ref = current.reference;
   plate.reference = ref && (dx !== 0 || dy !== 0) ? translateReference(ref, dx, dy) : ref;
   return plate;

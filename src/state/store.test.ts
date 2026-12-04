@@ -291,6 +291,27 @@ describe("undo and redo", () => {
 
     expect(store.getState().message).toBe("");
   });
+
+  it("leaves the eyes, locks and names alone, which are not on it", () => {
+    const store = setup();
+    const first = store.getState().plate.layers[0]!.id;
+    store.addLayer();
+    store.setLayerVisible(first, false);
+    store.setLayerLocked(first, true);
+    store.renameLayer(first, "Sky");
+    store.setBackgroundVisible(false);
+    const layers = () =>
+      store.getState().plate.layers.map(({ name, visible, locked }) => ({ name, visible, locked }));
+
+    store.undo();
+    expect(store.undoLabel).toBeNull();
+    expect(layers()).toEqual([{ name: "Sky", visible: false, locked: true }]);
+    expect(store.getState().plate.backgroundVisible).toBe(false);
+    store.setLayerVisible(first, true);
+    store.redo();
+    expect(layers()[0]).toEqual({ name: "Sky", visible: true, locked: true });
+    expect(layers()).toHaveLength(2);
+  });
 });
 
 describe("the composited plate", () => {
