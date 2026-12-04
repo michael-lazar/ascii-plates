@@ -1357,6 +1357,35 @@ describe("ambiguous width", () => {
     expect(store.getState().plate.font.ambiguousWidth).toBe(2);
   });
 
+  it("lays the clipboard out again with the art", () => {
+    const store = setup(4, 1);
+    store.setAmbiguousWidth(2);
+    store.setCursor(0, 0);
+    store.typeText("─x");
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 3, height: 1 }, 4, 1));
+    store.copy();
+    expect(store.getState().clipboard!.chars).toEqual(["─", WIDE_CONT, "x"]);
+
+    store.setAmbiguousWidth(1);
+    expect(store.getState().clipboard!.chars).toEqual(["─", EMPTY, "x"]);
+    store.undo();
+    expect(store.getState().clipboard!.chars).toEqual(["─", WIDE_CONT, "x"]);
+  });
+
+  it("pastes what was copied at the other width as the art would have moved", () => {
+    const store = setup(4, 1);
+    store.setCursor(0, 0);
+    store.typeText("─x─");
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 3, height: 1 }, 4, 1));
+    store.copy();
+
+    store.setAmbiguousWidth(2);
+    expect(layerRow(store)).toBe("─\u0000─\u0000");
+    store.paste({ x: 0, y: 0 });
+    store.commitFloating();
+    expect(layerRow(store)).toBe("─\u0000─\u0000");
+  });
+
   it("goes back to the preference with the rest of the font on Reset", () => {
     const store = setup();
     store.setAmbiguousWidth(2);

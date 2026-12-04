@@ -47,7 +47,10 @@ const SAMPLE_LINES = [
  * has them as: the boxes are set by hand, a column to a character.
  */
 export function sampleGrid(): Grid {
-  const text = ["", ...SAMPLE_LINES.map((line) => ` ${line} `), ""].join("\n");
+  // Every line ends in a newline, the blank one under the sample too.
+  const text = ["", ...SAMPLE_LINES.map((line) => ` ${line} `), ""]
+    .map((line) => `${line}\n`)
+    .join("");
   return withAmbiguousWidth(1, () => textToGrid(text));
 }
 

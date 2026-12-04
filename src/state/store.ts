@@ -330,10 +330,13 @@ export class EditorStore {
   private seenRevision = 0;
   /** Set while a cancelled stroke puts back what it wrote. */
   private reverting = false;
+  /** The ambiguous width the clipboard and a held block are laid out at. */
+  private heldAmbiguousWidth: 1 | 2;
 
   constructor(options: EditorStoreOptions = {}) {
     this.storage = options.storage === undefined ? browserStorage() : options.storage;
     this.state = initialState(loadPreferences(this.storage));
+    this.heldAmbiguousWidth = this.state.plate.font.ambiguousWidth;
   }
 
   getState = (): EditorState => this.state;
@@ -400,11 +403,35 @@ export class EditorStore {
     this.noteDroppedSelection();
     this.settleDirty();
     this.forgetStaleHistoryMessage();
+    this.relayHeld();
     // Before anyone looks: how wide an ambiguous character is belongs to
     // the plate on screen, and every width worked out from here on is
     // worked out for it.
     setAmbiguousWidth(this.state.plate.font.ambiguousWidth);
     for (const listener of this.listeners) listener();
+  }
+
+  /**
+   * Lay the clipboard and a held block out again when the plate's
+   * ambiguous width has changed under them, as its layers were.
+   *
+   * Both are grids laid out at the width they were taken at. Set down at
+   * the other one, a character that has become wide lands on the cell
+   * beside it and one that has become narrow leaves a continuation with
+   * no anchor. Done here rather than where the width is set, so a change
+   * by undo, or a plate opened at the other width, is caught as well.
+   */
+  private relayHeld(): void {
+    const width = this.state.plate.font.ambiguousWidth;
+    if (width === this.heldAmbiguousWidth) return;
+    this.heldAmbiguousWidth = width;
+    const { clipboard, floating } = this.state;
+    if (!clipboard && !floating) return;
+    this.state = {
+      ...this.state,
+      clipboard: clipboard && ops.relayAmbiguous(clipboard, width).grid,
+      floating: floating && { ...floating, grid: ops.relayAmbiguous(floating.grid, width).grid },
+    };
   }
 
   /** Replace part of the state and notify. */
