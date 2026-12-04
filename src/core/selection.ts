@@ -218,16 +218,43 @@ export function combineSelection(
   return selectionFromMask(mask, current.width, current.height);
 }
 
-export function translateSelection(selection: Selection, dx: number, dy: number): Selection | null {
-  const { width, height } = selection;
+/**
+ * A selection cut down to its bounding box, as a stencil of its own whose
+ * top-left is the corner of that box.
+ *
+ * What a held block keeps of its outline. A stencil the size of the plate
+ * cannot hold the part of a block that hangs over the edge, so one carried
+ * off and back would come back with that part gone.
+ */
+export function selectionShape(selection: Selection): Selection {
+  const { x, y, width, height } = selection.bounds;
   const mask = new Uint8Array(width * height);
-  for (let y = 0; y < height; y++) {
-    const sy = y - dy;
-    if (sy < 0 || sy >= height) continue;
-    for (let x = 0; x < width; x++) {
-      const sx = x - dx;
-      if (sx < 0 || sx >= width) continue;
-      mask[y * width + x] = selection.mask[sy * width + sx]!;
+  for (let row = 0; row < height; row++) {
+    const from = (y + row) * selection.width + x;
+    mask.set(selection.mask.subarray(from, from + width), row * width);
+  }
+  return { width, height, mask, bounds: { x: 0, y: 0, width, height } };
+}
+
+/**
+ * A shape set down with its top-left corner at (x, y) on a plate of this
+ * size, leaving out whatever lands off it; null when none of it lands.
+ */
+export function placeSelection(
+  shape: Selection,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): Selection | null {
+  const mask = new Uint8Array(width * height);
+  for (let sy = 0; sy < shape.height; sy++) {
+    const py = y + sy;
+    if (py < 0 || py >= height) continue;
+    for (let sx = 0; sx < shape.width; sx++) {
+      const px = x + sx;
+      if (px < 0 || px >= width) continue;
+      mask[py * width + px] = shape.mask[sy * shape.width + sx]!;
     }
   }
   return selectionFromMask(mask, width, height);

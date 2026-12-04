@@ -4,6 +4,7 @@ import {
   computeBounds,
   invertSelection,
   linePoints,
+  placeSelection,
   polygonSelection,
   rectFromPoints,
   rectSelection,
@@ -11,7 +12,7 @@ import {
   selectAll,
   selectionContains,
   selectionFromMask,
-  translateSelection,
+  selectionShape,
 } from "@/core/selection";
 
 /** Render a selection as rows of "#" and "." for readable assertions. */
@@ -217,20 +218,39 @@ describe("combineSelection", () => {
   });
 });
 
-describe("translateSelection", () => {
-  it("shifts the stencil", () => {
-    const selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 2);
-    expect(dump(translateSelection(selection!, 1, 1))).toEqual(["....", ".##."]);
+describe("selectionShape", () => {
+  it("cuts the stencil down to its bounds", () => {
+    const selection = polygonSelection(
+      [
+        { x: 1, y: 1 },
+        { x: 3, y: 1 },
+        { x: 1, y: 3 },
+      ],
+      5,
+      5,
+    );
+    const shape = selectionShape(selection!);
+    expect(shape.bounds).toEqual({ x: 0, y: 0, width: 3, height: 3 });
+    expect(dump(shape)).toEqual(
+      dump(selection)
+        .slice(1, 4)
+        .map((line) => line.slice(1, 4)),
+    );
+  });
+});
+
+describe("placeSelection", () => {
+  it("sets the shape down at a corner", () => {
+    expect(dump(placeSelection(selectAll(2, 1), 1, 1, 4, 2))).toEqual(["....", ".##."]);
   });
 
-  it("clips what moves off the canvas", () => {
-    const selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 1);
-    expect(dump(translateSelection(selection!, 3, 0))).toEqual(["...#"]);
+  it("clips what lands off the canvas, on either side", () => {
+    expect(dump(placeSelection(selectAll(2, 1), 3, 0, 4, 1))).toEqual(["...#"]);
+    expect(dump(placeSelection(selectAll(3, 1), -2, 0, 4, 1))).toEqual(["#..."]);
   });
 
-  it("returns null when everything moves off", () => {
-    const selection = rectSelection({ x: 0, y: 0, width: 2, height: 1 }, 4, 1);
-    expect(translateSelection(selection!, 9, 0)).toBeNull();
+  it("returns null when none of it lands", () => {
+    expect(placeSelection(selectAll(2, 1), 9, 0, 4, 1)).toBeNull();
   });
 });
 

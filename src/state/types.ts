@@ -335,8 +335,17 @@ export interface Floating {
   grid: Grid;
   /** Where the block's top-left corner sits now. */
   at: Point;
-  /** The selection it was lifted with, where it was lifted from. */
-  base: Selection;
+  /**
+   * Its outline, as a stencil the size of the block rather than of the
+   * plate, so the part of it hanging off an edge is kept: a block pasted
+   * over the edge and carried back on is selected all the way across.
+   */
+  shape: Selection;
+  /**
+   * Where its top-left corner started: where it was lifted from, or where
+   * it was pasted. A block that is still there has not been moved.
+   */
+  home: Point;
   /**
    * The selection before the block was taken up, which undoing its
    * landing puts back: the one it was lifted with, or for a paste

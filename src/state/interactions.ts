@@ -34,7 +34,6 @@ import {
   rectSelection,
   type SelectionMode,
   selectionContains,
-  translateSelection,
 } from "@/core/selection";
 import { shapeRect, shapeStrokePoints } from "@/core/shapes";
 import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/spline";
@@ -432,21 +431,11 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     case "move": {
       const floating = state.floating;
       if (!floating) return;
-      const target = {
-        x: drag.origin.x + (cell.x - drag.from.x),
-        y: drag.origin.y + (cell.y - drag.from.y),
-      };
-      if (target.x === floating.at.x && target.y === floating.at.y) return;
-
       // Only the held block moves. Nothing is written to the layer until
       // the move is committed, however far it is carried first.
-      store.set({
-        floating: { ...floating, at: target },
-        selection: translateSelection(
-          floating.base,
-          target.x - floating.base.bounds.x,
-          target.y - floating.base.bounds.y,
-        ),
+      store.carryFloating({
+        x: drag.origin.x + (cell.x - drag.from.x),
+        y: drag.origin.y + (cell.y - drag.from.y),
       });
       return;
     }
@@ -492,8 +481,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       // this grab moved nothing, and the block is still where it was
       // lifted from -- or carrying a block home and letting go would
       // throw the whole move away.
-      const stillHome =
-        floating.at.x === floating.base.bounds.x && floating.at.y === floating.base.bounds.y;
+      const stillHome = floating.at.x === floating.home.x && floating.at.y === floating.home.y;
       const grabMovedNothing = drag.origin.x === floating.at.x && drag.origin.y === floating.at.y;
       if (stillHome && grabMovedNothing) {
         // A pasted block has no home to go back to, so a click on it sets

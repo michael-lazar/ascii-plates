@@ -112,12 +112,13 @@ import {
 } from "@/core/reference";
 import {
   invertSelection as invertCells,
+  placeSelection,
   rectSelection,
   resizeSelection,
   type Selection,
   selectAll as selectAllCells,
   selectionFromMask,
-  translateSelection,
+  selectionShape,
 } from "@/core/selection";
 import type { ShapeStyle } from "@/core/shapes";
 import {
@@ -165,6 +166,7 @@ import {
   type CharDrag,
   type DockTarget,
   type EditorState,
+  type Floating,
   type HeldKeys,
   keepsSelection,
   MODIFIER_KEYS,
@@ -665,7 +667,8 @@ export class EditorStore {
       floating: {
         grid,
         at: { x: selection.bounds.x, y: selection.bounds.y },
-        base: selection,
+        shape: selectionShape(selection),
+        home: { x: selection.bounds.x, y: selection.bounds.y },
         before: selection,
       },
     });
@@ -710,7 +713,10 @@ export class EditorStore {
     // selection goes back round where they came from, which is where they
     // now are again.
     // Set before the block goes, so both are seen in the one change.
-    this.state = { ...this.state, selection: floating.pasted ? null : floating.base };
+    this.state = {
+      ...this.state,
+      selection: floating.pasted ? null : this.floatingSelection(floating, floating.home),
+    };
     this.cancelStroke();
     this.emit();
   }
@@ -724,15 +730,27 @@ export class EditorStore {
   nudgeFloating(dx: number, dy: number): void {
     const floating = this.state.floating;
     if (!floating) return;
-    const at = { x: floating.at.x + dx, y: floating.at.y + dy };
-    this.set({
-      floating: { ...floating, at },
-      selection: translateSelection(
-        floating.base,
-        at.x - floating.base.bounds.x,
-        at.y - floating.base.bounds.y,
-      ),
-    });
+    this.carryFloating({ x: floating.at.x + dx, y: floating.at.y + dy });
+  }
+
+  /**
+   * Carry a held block to a new corner, its selection with it. What a drag
+   * of it does at each move and a nudge does a few cells at a time.
+   */
+  carryFloating(at: Point): void {
+    const floating = this.state.floating;
+    if (!floating || (at.x === floating.at.x && at.y === floating.at.y)) return;
+    this.set({ floating: { ...floating, at }, selection: this.floatingSelection(floating, at) });
+  }
+
+  /**
+   * The selection round a held block with its corner at `at`: its whole
+   * outline, cut only by the plate's edges where it now sits, so the part
+   * that was over an edge comes back as soon as it is carried back on.
+   */
+  private floatingSelection(floating: Floating, at: Point): Selection | null {
+    const { width, height } = this.state.plate;
+    return placeSelection(floating.shape, at.x, at.y, width, height);
   }
 
   /** The open stroke transaction, or null between strokes. */
@@ -1598,13 +1616,18 @@ export class EditorStore {
     this.finishStroke();
     this.commitFloating();
     const target = at ?? this.pasteTarget(grid.width, grid.height);
-    const base = rectSelection(
-      { x: target.x, y: target.y, width: grid.width, height: grid.height },
+    // The whole block is its outline, kept whole even where it hangs over
+    // the edge; only the selection drawn round it is cut to the plate.
+    const shape = selectAllCells(grid.width, grid.height);
+    const selection = placeSelection(
+      shape,
+      target.x,
+      target.y,
       this.state.plate.width,
       this.state.plate.height,
     );
     // Nowhere on the plate for it to go: wholly off its edge.
-    if (!base) return;
+    if (!selection) return;
     if (this.state.tool !== "select" && this.state.tool !== "lasso") this.setTool("select");
     // An empty stroke, held open for as long as the block is, which the
     // landing writes into: the same arrangement a lifted block has, minus
@@ -1614,11 +1637,12 @@ export class EditorStore {
       floating: {
         grid,
         at: { x: target.x, y: target.y },
-        base,
+        shape,
+        home: { x: target.x, y: target.y },
         pasted: true,
         before: this.state.selection,
       },
-      selection: base,
+      selection,
       // The footer's hint says how to place it, from under whatever was
       // said last.
       message: "",

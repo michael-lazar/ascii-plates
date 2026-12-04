@@ -1397,6 +1397,36 @@ describe("pasting", () => {
     expect(store.getState().floating).toBeNull();
     expect(row(store, 1)).toBe("..bb....");
   });
+
+  it("keeps the part that hung off the edge selected once it is carried back on", () => {
+    const store = setup();
+    store.setTool("select");
+    store.setCursor(0, 0);
+    store.pasteText("abcdefghijkl");
+    expect(store.getState().selection?.bounds).toEqual({ x: 0, y: 0, width: 8, height: 1 });
+
+    drag(store, [5, 0], [1, 0]);
+    expect(store.getState().selection?.bounds).toEqual({ x: 0, y: 0, width: 8, height: 1 });
+
+    // The half that came on from past the edge is part of the block, so a
+    // press on it takes hold of the block rather than opening a marquee.
+    drag(store, [6, 0], [6, 1]);
+    expect(store.getState().floating).toMatchObject({ at: { x: -4, y: 1 } });
+    store.commitFloating();
+    expect(row(store, 1)).toBe("efghijkl");
+  });
+
+  it("is still set down by a click when it was pasted hanging off the edge", () => {
+    const store = setup();
+    store.setTool("select");
+    store.pasteText("bbbb");
+    store.cancelFloating();
+    store.paste({ x: -2, y: 1 });
+    drag(store, [0, 1], [0, 1]);
+
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 1)).toBe("bb......");
+  });
 });
 
 describe("undo and the selection", () => {
