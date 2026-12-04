@@ -12,9 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- `plates chars` should list a whole Unicode block or picker category and render it as a picture in the document's font (say `plates chars --block "Halfwidth Katakana" sheet.png`), so an agent picks shapes from what it sees instead of from memory. It searches by name only today.
-- `plates glyphs` should say where the ink sits in the cell: a bounding box as fractions of the cell, or a small bitmap, measured in the page. It gives the width and whether the font has the character, which does not show that `ﾟ` is small and high in the left of its cell, or that full-width kana like `ヨ` and `メ` leave gaps at both sides.
-
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.

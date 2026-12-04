@@ -329,3 +329,93 @@ export function pushRecent(
   if (char === "") return [...recents];
   return [char, ...recents.filter((c) => c !== char)].slice(0, limit);
 }
+
+/** A shelf of the catalogue, chosen whole: its characters and what it is called. */
+export interface Shelf {
+  /** The blocks the characters came from, as the picker heads them. */
+  names: string[];
+  entries: CharEntry[];
+}
+
+function words(text: string): string[] {
+  return text
+    .trim()
+    .toLowerCase()
+    .split(/[\s,&-]+/)
+    .filter(Boolean);
+}
+
+/**
+ * The characters of a Unicode block (or emoji group), by its name.
+ *
+ * A name is matched as forgivingly as it can be without guessing: the
+ * block of that name, else every block whose name holds all its words.
+ * Failing both, the words may be shared between the block's name and the
+ * characters' own, so "Halfwidth Katakana" is the katakana of Halfwidth
+ * and Fullwidth Forms. Null when nothing answers.
+ */
+export function blockShelf(catalog: CharacterCatalog, name: string): Shelf | null {
+  const wanted = words(name);
+  if (wanted.length === 0) return null;
+  const sections: { categoryId: string; section: number; name: string }[] = [];
+  for (const category of catalog.categories) {
+    category.sections.forEach((section, i) => {
+      sections.push({ categoryId: category.id, section: i, name: section });
+    });
+  }
+  const key = (categoryId: string, section: number) => `${categoryId}:${section}`;
+  const pick = (chosen: typeof sections): Shelf => {
+    const keys = new Set(chosen.map((s) => key(s.categoryId, s.section)));
+    return {
+      names: chosen.map((s) => s.name),
+      entries: catalog.entries.filter((e) => keys.has(key(e.categoryId, e.section))),
+    };
+  };
+
+  const exact = sections.filter((s) => s.name.toLowerCase() === name.trim().toLowerCase());
+  if (exact.length > 0) return pick(exact);
+  const all = sections.filter((s) => {
+    const have = words(s.name);
+    return wanted.every((w) => have.some((h) => h.startsWith(w)));
+  });
+  if (all.length > 0) return pick(all);
+
+  // Some words name the block, the rest the characters in it.
+  const index = new Map(sections.map((s) => [key(s.categoryId, s.section), words(s.name)]));
+  const named: string[] = [];
+  const entries = catalog.entries.filter((entry, i) => {
+    const block = index.get(key(entry.categoryId, entry.section)) ?? [];
+    const own = catalog.haystack[i]!;
+    let inBlock = false;
+    for (const w of wanted) {
+      if (block.some((h) => h.startsWith(w))) inBlock = true;
+      else if (!own.includes(w)) return false;
+    }
+    return inBlock;
+  });
+  if (entries.length === 0) return null;
+  for (const entry of entries) {
+    const category = catalog.categories.find((c) => c.id === entry.categoryId);
+    const section = category?.sections[entry.section];
+    if (section && !named.includes(section)) named.push(section);
+  }
+  return { names: named, entries };
+}
+
+/** The characters of a picker category, by its id or its name. Null when there is none. */
+export function categoryShelf(catalog: CharacterCatalog, name: string): Shelf | null {
+  const wanted = name.trim().toLowerCase();
+  const category =
+    catalog.categories.find((c) => c.id === wanted || c.name.toLowerCase() === wanted) ??
+    catalog.categories.find((c) => c.name.toLowerCase().includes(wanted));
+  if (!category || wanted === "") return null;
+  return {
+    names: [category.name],
+    entries: catalog.entries.filter((e) => e.categoryId === category.id),
+  };
+}
+
+/** Every block the catalogue has, for saying what could have been meant. */
+export function blockNames(catalog: CharacterCatalog): string[] {
+  return catalog.categories.flatMap((c) => c.sections);
+}

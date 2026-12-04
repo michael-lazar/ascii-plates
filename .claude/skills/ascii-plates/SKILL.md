@@ -62,8 +62,20 @@ only when the person asks to start over, not to make room for a request.
   for nothing there.
 - A **wide character** (emoji, CJK) takes two cells. Put it at the left
   one and the right one is taken for you. `plates glyphs "漢⣿"` gives each
-  character's width and whether the document's font can draw it. Ask
-  before you fill an area with characters outside ASCII.
+  character's width, whether the document's font can draw it, and where
+  its ink sits: `ink.box` as fractions of its cell (`0,0` top left, `1,1`
+  bottom right), so `ﾟ` reads small and high on the left and a full-width
+  `ヨ` leaves a fifth clear at each side. `--bitmap` adds the cell drawn
+  as rows of `#` and `.`. Ask before you fill an area with characters
+  outside ASCII.
+- **Choosing shapes.** Pick characters from what they look like, not from
+  memory: `plates chars --block "Block Elements" /tmp/sheet.png` lists a
+  Unicode block and draws it in the document's font, each character in
+  its outlined cell under its code point, and you look at the picture.
+  `--category kana` takes a picker category, a query narrows either
+  (`--block "Halfwidth and Fullwidth Forms" katakana`), and a name made
+  of a block's words and the characters' works too
+  (`--block "Halfwidth Katakana"`). A sheet holds 256; page with `--skip`.
 - **Colors** are numbers: `0`-`15` a palette slot, `-1` the document's
   default color, `-2` transparent (what is under shows through), `16`-`255`
   the fixed xterm colors, and `color("#rrggbb")` for any other. Slots 0-7

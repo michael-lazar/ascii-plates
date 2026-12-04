@@ -19,7 +19,11 @@
 
 import type { Rect } from "@/core/border";
 import {
+  blockNames,
+  blockShelf,
   type CharacterCatalog,
+  type CharEntry,
+  categoryShelf,
   codePointLabel,
   loadCatalog,
   searchCatalog,
@@ -34,9 +38,11 @@ import { referenceRect } from "@/core/reference";
 import { isClosed } from "@/core/spline";
 import { plateToAnsi, plateToText } from "@/core/transfer";
 import { toGraphemes } from "@/core/unicode";
+import type { FontSpec } from "@/render/metrics";
 import { EditorStore } from "@/state/store";
 import { ATTRS, type Preferences } from "@/state/types";
 import { toHexString } from "./colorMath";
+import type { Ink } from "./ink";
 import {
   AgentError,
   type AgentReply,
@@ -59,11 +65,22 @@ export interface AgentHost {
   reference?(store: EditorStore): Promise<{ base64: string; type: string } | null>;
   /** The reference image decoded to pixels, for a script to read colours from. */
   referencePixels?(store: EditorStore): Promise<Pixels | null>;
-  /** Whether the plate's font has each character, and whether any font draws it. Null for not known. */
+  /**
+   * Whether the plate's font has each character, whether any font draws
+   * it, and where its ink falls in its cell as the canvas draws it. Null
+   * for not known.
+   */
   glyphs?(
     chars: readonly string[],
-    family: string,
-  ): Promise<Record<string, { inFont: boolean | null; drawn: boolean | null }>>;
+    font: FontSpec,
+    options: { bitmap: boolean },
+  ): Promise<Record<string, { inFont: boolean | null; drawn: boolean | null; ink: Ink | null }>>;
+  /** Characters drawn in their cells as a picture, in the plate's font, labelled and headed. */
+  charSheet?(
+    entries: readonly { char: string; label: string }[],
+    font: FontSpec,
+    heading: string,
+  ): Promise<{ base64: string; width: number; height: number }>;
   /** Write a plate to a path. */
   write(path: string, contents: string): Promise<void>;
   /** Keep the preferences as they were, somewhere that outlasts the page. */
@@ -89,6 +106,9 @@ const REMEMBERED = 12;
 
 /** The most cells `cells` hands back in one answer. */
 const MAX_CELLS_READ = 6000;
+
+/** The most characters `chars` draws on one sheet. */
+const MAX_SHEET = 256;
 
 /** The most rows of a dry run's result shown back. */
 const MAX_PREVIEW_ROWS = 60;
@@ -393,9 +413,9 @@ export class Agent {
       case "prefs":
         return this.prefs(request.action);
       case "glyphs":
-        return this.glyphs(request.chars);
+        return this.glyphs(request.chars, request.bitmap === true);
       case "chars":
-        return this.chars(request.query, request.limit ?? 40);
+        return this.chars(request);
       case "png":
         return this.png(request.scale ?? 2, request.editor === true);
       case "reference":
@@ -772,10 +792,10 @@ export class Agent {
     return { restored };
   }
 
-  private async glyphs(text: string): Promise<unknown> {
+  private async glyphs(text: string, bitmap: boolean): Promise<unknown> {
     const chars = [...new Set(toGraphemes(text))].filter((char) => char.trim() !== "");
     const { font } = this.store.getState().plate;
-    const known = (await this.host.glyphs?.(chars, font.family)) ?? {};
+    const known = (await this.host.glyphs?.(chars, font, { bitmap })) ?? {};
     return {
       font: font.family,
       glyphs: chars.map((char) => ({
@@ -787,19 +807,85 @@ export class Agent {
         // any font on the machine draws it. Null where that is not known.
         inFont: known[char]?.inFont ?? null,
         drawn: known[char]?.drawn ?? null,
+        // Where the ink falls, as fractions of the cell the character
+        // takes, measured from the canvas's own drawing. Null without a page.
+        ink: known[char]?.ink ?? null,
       })),
     };
   }
 
-  private async chars(query: string, limit: number): Promise<unknown> {
+  private async chars(request: Extract<AgentRequest, { cmd: "chars" }>): Promise<unknown> {
     this.catalog ??= loadCatalog();
     const catalog = await this.catalog;
-    return searchCatalog(catalog, query, { limit }).map((entry) => ({
-      char: entry.char,
-      name: entry.name,
-      codePoint: codePointLabel(entry.char),
-      width: entry.width,
-    }));
+    const query = request.query?.trim() ?? "";
+    let entries: CharEntry[];
+    let blocks: string[] | undefined;
+    if (request.block !== undefined || request.category !== undefined) {
+      const shelf =
+        request.block !== undefined
+          ? blockShelf(catalog, request.block)
+          : categoryShelf(catalog, request.category!);
+      if (!shelf) {
+        const names =
+          request.block !== undefined
+            ? blockNames(catalog)
+            : catalog.categories.map((c) => `${c.name} (${c.id})`);
+        throw new AgentError(
+          "bad-request",
+          request.block !== undefined
+            ? `There is no block "${request.block}". The blocks are: ${names.join(", ")}.`
+            : `There is no category "${request.category}". The categories are: ${names.join(", ")}.`,
+        );
+      }
+      blocks = shelf.names;
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      entries = shelf.entries.filter((entry) =>
+        terms.every((term) => entry.name.toLowerCase().includes(term)),
+      );
+    } else if (query) {
+      entries = searchCatalog(catalog, query, { limit: Number.MAX_SAFE_INTEGER });
+    } else {
+      throw new AgentError("bad-request", "Give something to search for, a block or a category.");
+    }
+
+    const total = entries.length;
+    const skip = Math.max(0, Math.floor(request.skip ?? 0));
+    // A whole shelf is listed whole unless a limit says otherwise; a
+    // search, which ranks, stops at its best few.
+    let limit = request.limit ?? (blocks ? total : 40);
+    if (request.sheet) limit = Math.min(limit, MAX_SHEET);
+    const shown = entries.slice(skip, skip + Math.max(0, limit));
+    const result: Record<string, unknown> = {
+      ...(blocks ? { blocks } : {}),
+      total,
+      ...(shown.length < total ? { from: skip, to: skip + shown.length } : {}),
+      chars: shown.map((entry) => ({
+        char: entry.char,
+        name: entry.name,
+        codePoint: codePointLabel(entry.char),
+        width: entry.width,
+      })),
+    };
+    if (request.sheet) {
+      if (!this.host.charSheet) {
+        throw new AgentError(
+          "unsupported",
+          "A picture needs the app: open the document in Ascii Plates and ask again without --file.",
+        );
+      }
+      const { font } = this.store.getState().plate;
+      const what = blocks ? blocks.join(", ") : `"${query}"`;
+      const range = shown.length < total ? ` (${skip + 1}-${skip + shown.length} of ${total})` : "";
+      result.sheet = await this.host.charSheet(
+        shown.map((entry) => ({
+          char: entry.char,
+          label: codePointLabel(entry.char).replace(/U\+/g, ""),
+        })),
+        font,
+        `${what}${query && blocks ? ` matching "${query}"` : ""}${range} in ${font.family} ${font.size}px`,
+      );
+    }
+    return result;
   }
 
   private async png(scale: number, editor: boolean): Promise<unknown> {

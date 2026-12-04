@@ -254,11 +254,48 @@ return [hex(r.at(x + width * 0.25, y + height / 2)), hex(r.at(x + width * 0.75, 
       .toBe(" \n");
   });
 
+  test("measures where a glyph's ink sits in its cell", async () => {
+    const result = await ask<{
+      glyphs: {
+        char: string;
+        ink: {
+          box: { left: number; top: number; right: number; bottom: number } | null;
+          bitmap?: string[];
+        };
+      }[];
+    }>("glyphs", "ﾟ█ ", "--bitmap");
+    const [mark, block] = result.glyphs;
+    // The halfwidth sound mark is small, high and to the left.
+    expect(mark!.ink.box!.bottom).toBeLessThan(0.5);
+    expect(mark!.ink.box!.right - mark!.ink.box!.left).toBeLessThan(0.8);
+    // The full block, which the app draws, fills its cell edge to edge.
+    expect(block!.ink.box).toEqual({ left: 0, top: 0, right: 1, bottom: 1 });
+    expect(block!.ink.bitmap!.every((row) => /^#{8}$/.test(row))).toBe(true);
+  });
+
+  test("draws a block of characters as a sheet", async () => {
+    const out = path.join(instance.tempDir, "sheet.png");
+    const sheet = await ask<{ wrote: string; width: number; blocks: string[]; chars: unknown[] }>(
+      "chars",
+      "--block",
+      "Halfwidth Katakana",
+      out,
+    );
+    expect(sheet.wrote).toBe(out);
+    expect(sheet.blocks).toEqual(["Halfwidth and Fullwidth Forms"]);
+    expect(sheet.chars.length).toBeGreaterThan(50);
+    const png = readFileSync(out);
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(sheet.width);
+  });
+
   test("reports no page errors along the way", async () => {
     await plates("run", "-e", RULE);
     await plates("view", "--colors");
     await plates("glyphs", "#░漢");
     await plates("chars", "light", "shade");
+    await plates("glyphs", "ヨメ", "--bitmap");
+    await plates("chars", "--category", "box", path.join(instance.tempDir, "box.png"));
     expect(instance.errors).toEqual([]);
   });
 });

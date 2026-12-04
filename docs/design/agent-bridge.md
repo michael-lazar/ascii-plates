@@ -326,10 +326,11 @@ code that exists.
 - **What changed since.** Given a revision number, the rows and
   rectangle that differ now, so Claude re-reads only what was touched.
 - **What the font can draw.** Whether the plate's font has a glyph for a
-  character, and how many cells it takes. The app already works this out
-  and caches it.
+  character, how many cells it takes, and where its ink sits in them,
+  measured from the canvas's own drawing (`plates glyphs`, `--bitmap`).
 - **Character search.** Character Lookup's index from the terminal: find
-  characters by name or by shape.
+  characters by name, or list a whole block or picker category and draw
+  it as a labelled sheet in the plate's font (`plates chars --block`).
 
 ### Acting
 

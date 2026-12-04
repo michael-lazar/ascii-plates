@@ -58,10 +58,22 @@ export type AgentRequest =
   | { cmd: "group"; since: string; label?: string }
   /** The preferences as they were before a script last changed them. */
   | { cmd: "prefs"; action: "status" | "restore" }
-  /** How wide each character is, and whether it can be drawn. */
-  | { cmd: "glyphs"; chars: string }
-  /** Characters by name. */
-  | { cmd: "chars"; query: string; limit?: number }
+  /** How wide each character is, whether it can be drawn, and where its ink sits. */
+  | { cmd: "glyphs"; chars: string; bitmap?: boolean }
+  /**
+   * Characters by name, or a whole Unicode block or picker category,
+   * narrowed by name when a query comes with it. With `sheet`, drawn as
+   * a picture in the document's font too.
+   */
+  | {
+      cmd: "chars";
+      query?: string;
+      block?: string;
+      category?: string;
+      limit?: number;
+      skip?: number;
+      sheet?: boolean;
+    }
   /** The canvas as a picture. */
   | { cmd: "png"; scale?: number; editor?: boolean }
   /** The reference image and where it sits. */

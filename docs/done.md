@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **`plates chars` lists and draws whole blocks; `plates glyphs` says
+  where the ink is.** An agent picked shapes from memory, and a
+  character's name says nothing of how it sits in a cell. `chars` takes
+  `--block NAME` (a Unicode block or emoji group: by its name, by words
+  every matching block's name holds, or by words shared between the
+  block's name and the characters', so "Halfwidth Katakana" works) or
+  `--category NAME`, narrowed by a query, paged with `--skip` and
+  `--limit`. A last argument ending `.png` draws them through
+  `renderScene`, dark on white in the plate's font, each in its outlined
+  cell under its code point, sixteen to a row and at most 256 to a sheet.
+  `glyphs` draws each character the same way with a clear cell all round
+  and reads the pixels back (`src/agent/ink.ts`): a box as fractions of
+  the cell, how much of it is inked, whether ink spills past it, and with
+  `--bitmap` the cell at eight samples a column. The `chars` reply is now
+  an object (`chars`, `total`, `blocks`, `from`/`to`) rather than a bare
+  list.
+
 - **The pointer stays up through a Space pan.** macOS hides the pointer
   at each key typed into a field until the mouse moves, and the canvas
   keeps the focus on its unseen entry field; a held Space repeats, so the

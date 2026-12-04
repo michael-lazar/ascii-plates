@@ -592,16 +592,52 @@ describe("characters", () => {
       ["a", 1],
       ["漢", 2],
     ]);
+    // Where the ink falls needs a page to draw it.
+    expect(result.glyphs[0]).toMatchObject({ ink: null });
   });
 
   it("finds characters by name", async () => {
     vi.useRealTimers();
     const { agent } = setup();
-    const found = await ask<{ char: string }[]>(agent, {
+    const found = await ask<{ chars: { char: string }[] }>(agent, {
       cmd: "chars",
       query: "light shade",
       limit: 5,
     });
-    expect(found.map((entry) => entry.char)).toContain("░");
+    expect(found.chars.map((entry) => entry.char)).toContain("░");
+  });
+
+  it("lists a whole block, narrowed by name, a page at a time", async () => {
+    vi.useRealTimers();
+    const { agent } = setup();
+    const all = await ask<{ blocks: string[]; total: number; chars: unknown[] }>(agent, {
+      cmd: "chars",
+      block: "Box Drawing",
+    });
+    expect(all.blocks).toEqual(["Box Drawing"]);
+    expect(all.chars).toHaveLength(all.total);
+
+    const page = await ask<{ total: number; from: number; to: number; chars: { char: string }[] }>(
+      agent,
+      { cmd: "chars", block: "Box Drawing", query: "double", skip: 2, limit: 3 },
+    );
+    expect(page.chars).toHaveLength(3);
+    expect([page.from, page.to]).toEqual([2, 5]);
+    expect(page.total).toBeGreaterThan(5);
+  });
+
+  it("names the blocks there are when the one asked for is not", async () => {
+    vi.useRealTimers();
+    const { agent } = setup();
+    const refusal = await refused(agent, { cmd: "chars", block: "Klingon" });
+    expect(refusal.error).toContain("Box Drawing");
+  });
+
+  it("says a sheet needs the app when nothing here can draw one", async () => {
+    vi.useRealTimers();
+    const { agent } = setup();
+    expect((await refused(agent, { cmd: "chars", category: "kana", sheet: true })).code).toBe(
+      "unsupported",
+    );
   });
 });

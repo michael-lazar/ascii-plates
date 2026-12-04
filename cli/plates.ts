@@ -62,8 +62,14 @@ Reading
                                   numbered margins, splines, selection and reference image.
   screenshot OUT.png              The window as it is on screen.
   reference [OUT]                 Where the reference image sits, and the image itself.
-  glyphs TEXT                     How wide each character is, and whether it can be drawn.
-  chars QUERY [--limit N]         Find characters by name.
+  glyphs TEXT [--bitmap]          How wide each character is, whether it can be drawn,
+                                  and where its ink sits: a box as fractions of its cell
+                                  (0,0 top left), how much it covers, and whether it spills
+                                  out. --bitmap adds the cell as rows of # and ., 8 a column.
+  chars [QUERY] [--block NAME | --category NAME] [--limit N] [--skip N] [OUT.png]
+                                  Find characters by name, or list a whole Unicode block or
+                                  picker category (narrowed by QUERY). OUT.png draws them,
+                                  each in its cell and labelled, in the document's font.
 
 Changing
   run SCRIPT.js | -e CODE | -     Run a script as one undo step.
@@ -111,6 +117,7 @@ const SWITCHES = new Set([
   "no-reveal",
   "truecolor",
   "allow-destructive",
+  "bitmap",
   "help",
 ]);
 
@@ -551,16 +558,52 @@ function plan(args: Args): Plan {
       return { request: { cmd: "prefs", action: first } };
     case "glyphs":
       if (!first) throw new UsageError("glyphs needs some characters.");
-      return { request: { cmd: "glyphs", chars: args.positional.slice(1).join("") } };
-    case "chars":
-      if (!first) throw new UsageError("chars needs something to search for.");
       return {
         request: compact({
-          cmd: "chars",
-          query: args.positional.slice(1).join(" "),
-          limit: numberFlag(args, "limit"),
+          cmd: "glyphs",
+          chars: args.positional.slice(1).join(""),
+          bitmap: has(args, "bitmap") ? true : undefined,
         }),
       };
+    case "chars": {
+      const words = args.positional.slice(1);
+      // A last word that names a picture is where the sheet goes.
+      const picture = words.at(-1)?.toLowerCase().endsWith(".png") ? words.pop() : undefined;
+      const block = flag(args, "block");
+      const category = flag(args, "category");
+      if (block !== undefined && category !== undefined) {
+        throw new UsageError("chars takes --block or --category, not both.");
+      }
+      if (words.length === 0 && block === undefined && category === undefined) {
+        throw new UsageError("chars needs something to search for, --block or --category.");
+      }
+      let target: string | undefined;
+      if (picture) {
+        const resolved = path.resolve(picture);
+        if (!isTemporary(resolved)) refuseOverwrite(resolved, args);
+        target = resolved;
+      }
+      const request = compact({
+        cmd: "chars",
+        query: words.length > 0 ? words.join(" ") : undefined,
+        block,
+        category,
+        limit: numberFlag(args, "limit"),
+        skip: numberFlag(args, "skip"),
+        sheet: target ? true : undefined,
+      });
+      if (!target) return { request };
+      const sheetPath = target;
+      return {
+        request,
+        finish: (result) => {
+          const { sheet, ...rest } = result as { sheet: { base64: string } };
+          const { base64, ...size } = sheet;
+          writeFileSync(sheetPath, Buffer.from(base64, "base64"));
+          return { wrote: sheetPath, ...size, ...rest };
+        },
+      };
+    }
     case "png": {
       const target = outputPath(args, "png");
       return {

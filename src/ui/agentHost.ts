@@ -9,8 +9,8 @@
  * asking.
  *
  * What is here is what only a page can do for the agent: draw the
- * canvas to a PNG, read and decode the reference image, and ask about
- * fonts.
+ * canvas to a PNG, read and decode the reference image, ask about
+ * fonts, and draw characters to look at or to measure.
  * Everything else is `Agent`, which the `plates` command runs without a
  * page too.
  */
@@ -21,6 +21,7 @@ import { compositePlate, plateTheme } from "@/core/plate";
 import { isEmbeddedReference, referenceRect } from "@/core/reference";
 import { cellToView, splinePolyline } from "@/core/spline";
 import { covers } from "@/render/coverage";
+import { inkOf, renderCharSheet } from "@/render/glyphSheet";
 import { gridView, measureCell } from "@/render/metrics";
 import { plateToPngBlob } from "@/render/png";
 import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
@@ -251,17 +252,27 @@ const host: AgentHost = {
     return { width: canvas.width, height: canvas.height, data };
   },
 
-  async glyphs(chars, family) {
-    const coverage = await fontCoverage(family);
+  async glyphs(chars, font, { bitmap }) {
+    const coverage = await fontCoverage(font.family);
     return Object.fromEntries(
       chars.map((char) => [
         char,
         {
           inFont: coverage ? covers(coverage, char) : null,
           drawn: drawableGlyphs.draws(char),
+          ink: inkOf(char, font, { bitmap }),
         },
       ]),
     );
+  },
+
+  async charSheet(entries, font, heading) {
+    const canvas = renderCharSheet(entries, font, heading);
+    return {
+      base64: await toBase64(await canvasBlob(canvas)),
+      width: canvas.width,
+      height: canvas.height,
+    };
   },
 
   async write(path, contents) {

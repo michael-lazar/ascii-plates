@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  blockShelf,
   type CharacterCatalog,
+  categoryShelf,
   characterPlace,
   codePointLabel,
   loadCatalog,
@@ -323,5 +325,43 @@ describe("pushRecent", () => {
     const input = ["a"];
     pushRecent(input, "b");
     expect(input).toEqual(["a"]);
+  });
+});
+
+describe("blockShelf", () => {
+  it("takes a block by its name, whole and in order", () => {
+    const shelf = blockShelf(catalog, "box drawing")!;
+    expect(shelf.names).toEqual(["Box Drawing"]);
+    expect(shelf.entries).toHaveLength(128);
+    expect(shelf.entries[0]!.char).toBe("─");
+  });
+
+  it("takes every block whose name holds all the words", () => {
+    expect(blockShelf(catalog, "supplemental arrows")!.names).toEqual([
+      "Supplemental Arrows-A",
+      "Supplemental Arrows-B",
+      "Supplemental Arrows-C",
+    ]);
+  });
+
+  it("shares the words between the block's name and the characters'", () => {
+    const shelf = blockShelf(catalog, "Halfwidth Katakana")!;
+    expect(shelf.names).toEqual(["Halfwidth and Fullwidth Forms"]);
+    const found = shelf.entries.map((e) => e.char);
+    expect(found).toContain("ｱ");
+    expect(found).toContain("ﾟ");
+    expect(found).not.toContain("Ａ");
+  });
+
+  it("is null for a block there is not", () => {
+    expect(blockShelf(catalog, "Klingon")).toBeNull();
+  });
+});
+
+describe("categoryShelf", () => {
+  it("takes a picker category by its id or its name", () => {
+    expect(categoryShelf(catalog, "kana")!.names).toEqual(["Kana"]);
+    expect(categoryShelf(catalog, "Block Elements")!.entries.map((e) => e.char)).toContain("▀");
+    expect(categoryShelf(catalog, "nothing like it")).toBeNull();
   });
 });
