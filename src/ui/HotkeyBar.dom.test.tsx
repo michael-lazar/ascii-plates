@@ -41,7 +41,7 @@ describe("HotkeyBar", () => {
     expect(hotkey("F2")).toHaveTextContent(first.bindings[1]!);
 
     store.bindHotkey(0, "");
-    expect(hotkey("F1")).toHaveTextContent("–");
+    expect(hotkey("F1").querySelector(".hotkey-glyph")).toBeEmptyDOMElement();
     expect(hotkey("F1").querySelector(".hotkey-glyph")).toHaveClass("is-empty");
   });
 

@@ -12,10 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- Unbound hotkeys should be empty instead of showing a "-"
 - If I have a selection, pressing space or "e" should clear it just like backspace and delete do
 - I should have a zoom percent input for the reference image, with left and right buttons to bump it in increments. The idea is to allow nudging the size without needing to find an anchor point to drag.
-- For text cursor in settings, drop the radio button and switch to a dropdown list
 - `plates chars` should list a whole Unicode block or picker category and render it as a picture in the document's font (say `plates chars --block "Halfwidth Katakana" sheet.png`), so an agent picks shapes from what it sees instead of from memory. It searches by name only today.
 - `plates glyphs` should say where the ink sits in the cell: a bounding box as fractions of the cell, or a small bitmap, measured in the page. It gives the width and whether the font has the character, which does not show that `ﾟ` is small and high in the left of its cell, or that full-width kana like `ヨ` and `メ` leave gaps at both sides.
 

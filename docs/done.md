@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Unbound hotkeys are blank.** A key with nothing bound showed a
+  dash, on the bar and as the Hotkey Editor field's placeholder, which
+  read as a binding to `–`. Now the key's cell is empty.
+
+- **The text cursor setting is a list.** Settings ▸ General chooses the
+  text cursor from a dropdown rather than four radio buttons, as the
+  other settings with several choices (border, font) do.
+
 - **The ants follow a held block off the canvas.** A block being moved
   or pasted is outlined from its own shape (`floating.shape`, placed at
   `floating.at` through the scene's `selectionAt`) rather than from the

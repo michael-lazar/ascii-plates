@@ -77,7 +77,7 @@ describe("SettingsDialog", () => {
 
     await user.selectOptions(screen.getByLabelText("Theme"), "vga");
     await user.click(screen.getByRole("tab", { name: "General" }));
-    await user.click(screen.getByLabelText("Blinking block"));
+    await user.selectOptions(screen.getByLabelText("Text cursor"), "Blinking block");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(store.getState().prefs).toBe(before);
@@ -88,7 +88,7 @@ describe("SettingsDialog", () => {
     const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    await user.click(screen.getByLabelText("Blinking block"));
+    await user.selectOptions(screen.getByLabelText("Text cursor"), "Blinking block");
     await user.click(screen.getByLabelText("Animate blinking"));
     await user.click(screen.getByRole("button", { name: "OK" }));
 
@@ -112,7 +112,7 @@ describe("SettingsDialog", () => {
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
     await user.selectOptions(screen.getByLabelText("Theme"), "vga");
     await user.click(screen.getByRole("tab", { name: "General" }));
-    await user.click(screen.getByLabelText("Blinking block"));
+    await user.selectOptions(screen.getByLabelText("Text cursor"), "Blinking block");
 
     await user.click(screen.getByRole("button", { name: "Restore defaults" }));
     await user.click(screen.getByRole("tab", { name: "New Documents" }));

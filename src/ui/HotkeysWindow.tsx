@@ -171,7 +171,6 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
             type="text"
             className={drawsCell(binding, blocks) ? "hotkeys-field is-drawn" : "hotkeys-field"}
             value={binding}
-            placeholder="–"
             onChange={(event) => {
               store.bindHotkey(index, typedBinding(binding, event.target.value), current.id);
             }}

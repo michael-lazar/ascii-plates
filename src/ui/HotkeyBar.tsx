@@ -18,9 +18,6 @@ const BANKS: readonly (readonly number[])[] = Array.from(
   (_, bank) => Array.from({ length: BANK_SIZE }, (_, i) => bank * BANK_SIZE + i),
 );
 
-/** What a readout says when there is nothing to show: a dash, as the status bar's do. */
-const UNBOUND = "–";
-
 /**
  * A key's tooltip: the character's name and code point, as the Characters
  * panel gives them, then what a click and a right-click do. The character
@@ -179,9 +176,7 @@ export function HotkeyBar(): React.ReactElement {
                   }}
                 >
                   <span className={glyphClass}>
-                    {binding === "" ? (
-                      UNBOUND
-                    ) : drawsCell(binding, blocks) ? (
+                    {binding === "" ? null : drawsCell(binding, blocks) ? (
                       <CellGlyph char={binding} className="cell-glyph" />
                     ) : (
                       <KeyChar char={binding} />

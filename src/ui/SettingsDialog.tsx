@@ -562,22 +562,23 @@ function GeneralTab({
       <div className="settings-column">
         <fieldset>
           <legend>Text cursor</legend>
-          {CURSORS.map((cursor) => (
-            <div key={cursor.id} className="row">
-              <label title={cursor.title}>
-                <input
-                  type="radio"
-                  name="settings-cursor"
-                  value={cursor.id}
-                  checked={draft.cursorStyle === cursor.id}
-                  onChange={() => {
-                    update({ cursorStyle: cursor.id });
-                  }}
-                />
-                {cursor.label}
-              </label>
-            </div>
-          ))}
+          <div className="row">
+            <select
+              className="grow"
+              aria-label="Text cursor"
+              title={CURSORS.find((cursor) => cursor.id === draft.cursorStyle)?.title}
+              value={draft.cursorStyle}
+              onChange={(event) => {
+                update({ cursorStyle: event.target.value as CursorStyle });
+              }}
+            >
+              {CURSORS.map((cursor) => (
+                <option key={cursor.id} value={cursor.id} title={cursor.title}>
+                  {cursor.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </fieldset>
 
         <fieldset>
