@@ -1200,6 +1200,30 @@ describe("CanvasView", () => {
       expect(entry.readOnly).toBe(false);
     });
 
+    it("gives a held Space no field to type into, so the pointer is not hidden", () => {
+      const { store } = setup();
+      const entry = screen.getByRole("textbox", { name: "Canvas" }) as HTMLInputElement;
+      const mouse = { ...at(1, 1), button: 0, pointerId: 1 };
+      store.setTool("brush");
+
+      fireEvent.keyDown(window, { code: "Space", key: " " });
+      expect(entry.readOnly).toBe(true);
+      // Still while the drag that pans begins.
+      fireEvent.pointerDown(canvas(), mouse);
+      fireEvent.pointerUp(canvas(), mouse);
+      expect(entry.readOnly).toBe(true);
+      fireEvent.keyUp(window, { code: "Space", key: " " });
+      expect(entry.readOnly).toBe(false);
+
+      // The Text tool types a space into it.
+      act(() => {
+        store.setTool("type");
+      });
+      fireEvent.keyDown(window, { code: "Space", key: " " });
+      expect(entry.readOnly).toBe(false);
+      fireEvent.keyUp(window, { code: "Space", key: " " });
+    });
+
     it("erases with a pen's eraser end, as the right button does", () => {
       const { store } = setup();
       store.setTool("brush");

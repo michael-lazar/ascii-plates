@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The pointer stays up through a Space pan.** macOS hides the pointer
+  at each key typed into a field until the mouse moves, and the canvas
+  keeps the focus on its unseen entry field; a held Space repeats, so the
+  pointer went on and off all through a pan. The field is read-only while
+  Space is held outside the Text tool, as it already was under a pencil,
+  and a read-only field is not one being typed into.
+
 - **The wheel is still while a pan drag is under way.** Holding the
   wheel down to pan, it was easy to tilt it a little, and the sideways
   scroll that sent moved the view as well. The wheel now does nothing

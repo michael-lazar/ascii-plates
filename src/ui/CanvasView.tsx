@@ -155,6 +155,22 @@ export function CanvasView(): React.ReactElement {
     };
   }, []);
   const spaceRef = useRef(false);
+  /** Whether the last press on the canvas was a pen's. */
+  const byPenRef = useRef(false);
+  /**
+   * Read-only but for the Text tool under an Apple Pencil, or while Space
+   * is held. iPadOS turns a pencil over a focused field into Scribble,
+   * handwriting into the field, and the stroke meant for the plate is
+   * taken as writing. macOS hides the pointer at every key typed into a
+   * field until the mouse moves, and a held Space repeats, so the pointer
+   * flickered all through a pan. Keys still arrive at a read-only field;
+   * only insertions do not.
+   */
+  const setEntryReadOnly = useCallback(() => {
+    const entry = entryRef.current;
+    if (!entry) return;
+    entry.readOnly = (byPenRef.current || spaceRef.current) && store.getState().tool !== "type";
+  }, [store]);
   /** Whether Alt is held, under which the painting tools pick up a cell. */
   const altRef = useRef(false);
   const antPhaseRef = useRef(0);
@@ -792,16 +808,22 @@ export function CanvasView(): React.ReactElement {
         event.code === "Space" &&
         !isTextEntry(event.target) &&
         !controlTakesKey(event.target, event)
-      )
+      ) {
         spaceRef.current = true;
+        setEntryReadOnly();
+      }
       holdAlt(event.altKey);
     };
     const up = (event: KeyboardEvent) => {
-      if (event.code === "Space") spaceRef.current = false;
+      if (event.code === "Space") {
+        spaceRef.current = false;
+        setEntryReadOnly();
+      }
       holdAlt(event.altKey);
     };
     const blur = () => {
       spaceRef.current = false;
+      setEntryReadOnly();
       holdAlt(false);
     };
     window.addEventListener("keydown", down);
@@ -812,7 +834,7 @@ export function CanvasView(): React.ReactElement {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, []);
+  }, [setEntryReadOnly]);
 
   /**
    * A double-click, or a finger's double tap: it ends the path being drawn
@@ -900,15 +922,9 @@ export function CanvasView(): React.ReactElement {
     event.currentTarget.setPointerCapture(event.pointerId);
     // The entry field, not the container: it is what the system character
     // palette inserts into, and it has to hold the focus to receive that.
-    // Read-only under an Apple Pencil but for the Text tool: iPadOS turns a
-    // pencil over a focused field into Scribble, handwriting into the
-    // field, and the stroke meant for the plate is taken as writing. Keys
-    // still arrive at a read-only field; only insertions do not.
-    const entry = entryRef.current;
-    if (entry) {
-      entry.readOnly = event.pointerType === "pen" && store.getState().tool !== "type";
-      entry.focus();
-    }
+    byPenRef.current = event.pointerType === "pen";
+    setEntryReadOnly();
+    entryRef.current?.focus();
     byTouchRef.current = event.pointerType === "touch";
     if (event.pointerType === "touch") {
       gestures.down(event);
