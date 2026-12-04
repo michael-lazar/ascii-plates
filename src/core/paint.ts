@@ -424,12 +424,16 @@ function wideSpots(
   anchorColumn: number,
   cell: Cell,
 ): Array<{ x: number; y: number; cell: Cell }> {
-  const inRegion = new Set(region.map((p) => `${p.x},${p.y}`));
   const out: Array<{ x: number; y: number; cell: Cell }> = [];
 
-  for (const p of region) {
+  for (let i = 0; i < region.length; i++) {
+    const p = region[i]!;
     if (Math.abs((p.x - anchorColumn) % 2) !== 0) continue;
-    if (!inRegion.has(`${p.x + 1},${p.y}`)) continue;
+    // The region is in row-major order, so the cell to the right is in it
+    // only if it is the next one along. Looking it up by a string key
+    // instead was the slowest part of a wide fill on a full-size plate.
+    const next = region[i + 1];
+    if (next?.y !== p.y || next.x !== p.x + 1) continue;
     if (canPlace(ctx, p.x, p.y, cell)) out.push({ x: p.x, y: p.y, cell });
   }
   return out;
@@ -528,7 +532,16 @@ export function floodFill(
   options: FillOptions = DEFAULT_FILL,
 ): number {
   const plan = planFill(ctx, x, y, fill, options);
-  if (!plan) return 0;
+  return plan ? applyFill(tx, ctx, plan) : 0;
+}
+
+/**
+ * Make a fill already planned. Returns how many cells were written.
+ *
+ * For a plan held from the press to the release, so a fill on a big plate
+ * is worked out once rather than once to show and again to make.
+ */
+export function applyFill(tx: Transaction, ctx: PaintContext, plan: FillPlan): number {
   let painted = 0;
   for (const spot of plan.spots) {
     if (paintCell(tx, ctx, spot.x, spot.y, spot.cell)) painted++;

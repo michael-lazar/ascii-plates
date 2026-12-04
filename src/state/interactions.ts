@@ -11,11 +11,11 @@ import { anchorX, attrsOf, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
 import { lineCells } from "@/core/nib";
 import {
+  applyFill,
   EMPTY_PHASE,
   eraseCell,
   eraseCellParts,
   fillPlanHolds,
-  floodFill,
   type PaintContext,
   paintCell,
   paintRun,
@@ -39,7 +39,15 @@ import { shapeRect, shapeStrokePoints } from "@/core/shapes";
 import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/spline";
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
-import { type EditorState, marqueeIsClick, type Point, type ToolId, toolNib } from "@/state/types";
+import {
+  type EditorState,
+  fillBasis,
+  marqueeIsClick,
+  type Point,
+  sameFillBasis,
+  type ToolId,
+  toolNib,
+} from "@/state/types";
 
 export interface PointerInfo {
   /** Cell under the pointer; may be outside the canvas. */
@@ -219,7 +227,9 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
           contiguous: state.fillContiguous,
         },
       );
-      store.set({ drag: { kind: "fill", from: cell, plan, inside: plan !== null } });
+      store.set({
+        drag: { kind: "fill", from: cell, plan, inside: plan !== null, basis: fillBasis(state) },
+      });
       return;
     }
 
@@ -487,9 +497,17 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       if (!drag.inside) return;
       const { from } = drag;
       const filled = store.edit("Fill", (tx, ctx) => {
-        floodFill(tx, ctx, from.x, from.y, (existing) => store.brushCell(existing), {
-          contiguous: state.fillContiguous,
-        });
+        // The plan the press made, unless something it was made from has
+        // changed since: working it out again doubled the wait for a fill
+        // on a big plate.
+        const now = store.getState();
+        const plan =
+          drag.plan && sameFillBasis(drag.basis, fillBasis(now))
+            ? drag.plan
+            : planFill(ctx, from.x, from.y, (existing) => store.brushCell(existing), {
+                contiguous: now.fillContiguous,
+              });
+        if (plan) applyFill(tx, ctx, plan);
       });
       if (filled) store.noteBrushPlaced();
       return;

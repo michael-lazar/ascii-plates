@@ -759,6 +759,29 @@ describe("fill tool", () => {
     expect(row(store, 1)).toBe("aaaa");
   });
 
+  it("makes the fill the press planned rather than working it out again", () => {
+    const store = setup(4, 1);
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    const drag = store.getState().drag!;
+    if (drag.kind !== "fill" || !drag.plan) throw new Error("no plan");
+    // A plan that only the press could have made, to tell the two apart.
+    const plan = { ...drag.plan, spots: drag.plan.spots.slice(0, 2) };
+    store.set({ drag: { ...drag, plan } });
+
+    pointerUp(store, at(0, 0));
+    expect(row(store, 0)).toBe("aa..");
+  });
+
+  it("works the fill out again when the brush changed during the press", () => {
+    const store = setup(4, 1);
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    store.setBrushChar("b");
+    pointerUp(store, at(0, 0));
+    expect(row(store, 0)).toBe("bbbb");
+  });
+
   it("fills from where it was pressed when let go elsewhere in the region", () => {
     const store = setup(4, 2);
     store.setTool("fill");

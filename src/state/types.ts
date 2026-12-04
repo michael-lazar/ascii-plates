@@ -318,6 +318,26 @@ export function keepsSelection(tool: ToolId): boolean {
 }
 
 /**
+ * Everything a fill's plan depends on. While none of it has changed, a
+ * plan made on the press is the fill the release would work out again.
+ */
+export type FillBasis = Pick<
+  EditorState,
+  "revision" | "plate" | "selection" | "brush" | "apply" | "fillContiguous"
+>;
+
+/** The basis a fill planned now would be made from. */
+export function fillBasis(state: EditorState): FillBasis {
+  const { revision, plate, selection, brush, apply, fillContiguous } = state;
+  return { revision, plate, selection, brush, apply, fillContiguous };
+}
+
+/** Whether a fill planned on one basis still holds on another. */
+export function sameFillBasis(a: FillBasis, b: FillBasis): boolean {
+  return (Object.keys(a) as Array<keyof FillBasis>).every((key) => a[key] === b[key]);
+}
+
+/**
  * A block of cells lifted off the layer and not yet set down.
  *
  * A move is not finished when the mouse comes up. The cells are held
@@ -857,7 +877,14 @@ export type DragState =
    * would reach is shown while the button is down; moving out of it
    * before letting go fills nothing.
    */
-  | { kind: "fill"; from: Point; plan: FillPlan | null; inside: boolean }
+  | {
+      kind: "fill";
+      from: Point;
+      plan: FillPlan | null;
+      inside: boolean;
+      /** What the plan was worked out from, so the release can tell it still holds. */
+      basis: FillBasis;
+    }
   | {
       kind: "paint";
       last: Point;
