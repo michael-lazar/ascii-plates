@@ -600,7 +600,7 @@ function GeneralTab({
         <fieldset>
           <legend>Touch</legend>
           <div className="row">
-            <label title="With a pen, one finger pans the canvas and two pinch, rather than drawing">
+            <label title="Move the canvas with one finger instead of drawing. Draw with a pen.">
               <input
                 type="checkbox"
                 checked={draft.penOnly === true}
@@ -608,7 +608,7 @@ function GeneralTab({
                   update({ penOnly: event.target.checked });
                 }}
               />
-              Draw with a pen only
+              Pan with one finger
             </label>
           </div>
         </fieldset>

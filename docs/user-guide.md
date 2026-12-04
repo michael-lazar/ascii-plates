@@ -950,7 +950,7 @@ version or the desktop app on a touch screen.
   swatch sets the background, and with a hotkey binds it.
 - **A pen** draws, and once one has touched the canvas a finger no longer
   does: one finger pans and two pinch, so a hand can rest on the screen.
-  _Draw with a pen only_, under Touch on the General tab of Settings,
+  _Pan with one finger_, under Touch on the General tab of Settings,
   turns this off or back on.
 - **Hold a finger** on the character in the status bar, or on the
   Characters panel's chosen glyph, to see it magnified, as hovering does.
