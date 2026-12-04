@@ -1117,6 +1117,48 @@ describe("moving a selection", () => {
     expect(row(store, 0)).toBe("....aaa.");
   });
 
+  it("copies a held block as it is held, and keeps it in hand", () => {
+    // Setting it down to copy it cut away the cells hanging off the plate.
+    const store = withSelection();
+    drag(store, [0, 0], [-2, 0]);
+    const grid = store.copy();
+    expect(grid?.width).toBe(3);
+    expect(grid?.chars.slice(0, 3)).toEqual(["a", "a", "a"]);
+    expect(store.getState().floating).toMatchObject({ at: { x: -2, y: 0 } });
+  });
+
+  it("deletes a block carried wholly off, as one step", () => {
+    const store = withSelection();
+    drag(store, [0, 0], [-6, 0]);
+    expect(store.getState().selection).toBeNull();
+
+    store.deleteSelection();
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 0)).toBe("........");
+    store.undo();
+    expect(row(store, 0)).toBe("aaa.....");
+  });
+
+  it("cuts a held block, copying all of it, as one step", () => {
+    const store = withSelection();
+    drag(store, [0, 0], [-6, 0]);
+    const grid = store.cut();
+    expect(grid?.width).toBe(3);
+    expect(store.getState().floating).toBeNull();
+    expect(store.undoLabel).toBe("Delete selection");
+    store.undo();
+    expect(row(store, 0)).toBe("aaa.....");
+  });
+
+  it("is not taken hold of from beside the plate", () => {
+    // The selection runs along the left edge; a press out past it is not
+    // inside it, though the nearest cell on the plate is.
+    const store = withSelection();
+    drag(store, [-4, 0], [2, 0]);
+    expect(store.getState().floating).toBeNull();
+    expect(row(store, 0)).toBe("aaa.....");
+  });
+
   it("carries the block wholly off, and loses it there in a step that undoes", () => {
     const store = withSelection();
     drag(store, [2, 0], [-5, 0]);
@@ -1214,14 +1256,6 @@ describe("moving a selection", () => {
       const store = held();
       store.deleteAtCursor();
       expect(store.getState().floating).toBeNull();
-      expect(row(store, 0)).toBe("...aaa..");
-    });
-
-    it("by a copy, so the clipboard is not a hole", () => {
-      const store = held();
-      const grid = store.copy();
-      expect(store.getState().floating).toBeNull();
-      expect(grid).not.toBeNull();
       expect(row(store, 0)).toBe("...aaa..");
     });
 

@@ -35,6 +35,17 @@ pending, so nothing here needs reading before picking something up.
   text cursor from a dropdown rather than four radio buttons, as the
   other settings with several choices (border, font) do.
 
+- **A held block is copied, cut and deleted as it is held.** Copy set
+  the block down first and copied off the plate, which cut away whatever
+  hung over the edge and dropped a block carried wholly off; Delete and
+  Backspace went by the selection, which such a block no longer has, so
+  they did nothing. Copy now takes the block's own cells and leaves it in
+  hand; Delete, Backspace and Cut throw it away in one step
+  (`deleteFloating`), where Delete had been a landing and a clearing.
+  And a press beside the canvas no longer takes hold of a selection
+  running along that edge: `grabsSelection` held the press to the plate
+  before asking whether it was inside.
+
 - **A dragged block goes wholly off the canvas.** The move went by the
   pointer held to the plate, so the block stopped when the pointer
   reached the edge, and how far it went off depended on where it was

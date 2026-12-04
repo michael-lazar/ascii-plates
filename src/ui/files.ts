@@ -722,9 +722,7 @@ export async function exportTheme(
 
 /** Copy the selection to the OS clipboard as text, and keep a grid copy. */
 export async function copyToSystem(store: EditorStore, cut: boolean): Promise<void> {
-  // A block still in hand is part of the drawing: set it down first,
-  // or what is written out has a hole where it was lifted from.
-  store.commitFloating();
+  // A block still in hand is copied as it is held, by the store.
   const grid = cut ? store.cut() : store.copy();
   if (!grid) return;
   try {

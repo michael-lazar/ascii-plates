@@ -28,6 +28,7 @@ import {
   type Cell,
   type CellAttrs,
   cellWidth,
+  cloneGrid,
   createGrid,
   type Grid,
   getCell,
@@ -702,6 +703,30 @@ export class EditorStore {
     return this.commit(tx, floating.pasted ? "Paste" : "Move selection", {
       selection: { before: floating.before, after: this.state.selection },
     });
+  }
+
+  /**
+   * Throw a held block away rather than set it down, which is what Delete
+   * and Cut do to one.
+   *
+   * Setting it down and then clearing it would cost two steps, and would
+   * find nothing to clear where the block hangs off the plate: one carried
+   * wholly off has no selection at all. A lifted block lands as a hole
+   * where it came from, in the step the lift opened; a pasted one was
+   * never on the plate, so it simply goes. Returns false with none held.
+   */
+  deleteFloating(): boolean {
+    const floating = this.state.floating;
+    if (!floating) return false;
+    if (floating.pasted) {
+      this.cancelFloating();
+      return true;
+    }
+    const tx = this.pending ?? this.transaction();
+    this.pending = null;
+    this.set({ floating: null, selection: null });
+    this.commit(tx, "Delete selection", { selection: { before: floating.before, after: null } });
+    return true;
   }
 
   /**
@@ -1552,6 +1577,7 @@ export class EditorStore {
    * editor does. Cut comes through here, so it deselects too.
    */
   deleteSelection(): void {
+    if (this.deleteFloating()) return;
     const { selection } = this.state;
     if (!selection || !this.canWriteLayer()) return;
     this.edit(
@@ -1581,9 +1607,15 @@ export class EditorStore {
 
   /** Lift the selection. With nothing selected the clipboard is left alone. */
   copy(): Grid | null {
-    // Of the plate as it will be, not as it is with a hole in it where a
-    // block was lifted from.
-    this.commitFloating();
+    // A block in hand is copied as it is held, and stays in hand. Setting
+    // it down first, to copy off the plate, cut away whatever hung over
+    // the edge, and dropped a block carried wholly off without copying it.
+    const { floating } = this.state;
+    if (floating) {
+      const grid = cloneGrid(floating.grid);
+      this.set({ clipboard: grid, message: "Copied selection" });
+      return grid;
+    }
     const { plate } = this.state;
     const selection = this.clipSelection();
     if (!selection) {
@@ -1597,6 +1629,14 @@ export class EditorStore {
 
   cut(): Grid | null {
     if (!this.canWriteLayer()) return null;
+    // A block in hand is copied as it is held and then thrown away, which
+    // is one step however much of it hangs off the plate.
+    if (this.state.floating) {
+      const grid = this.copy();
+      this.deleteFloating();
+      this.setMessage("Cut selection");
+      return grid;
+    }
     const selection = this.clipSelection();
     const grid = this.copy();
     if (!grid || !selection) return null;

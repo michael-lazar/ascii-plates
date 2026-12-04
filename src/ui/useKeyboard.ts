@@ -440,7 +440,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // Otherwise, in the Text tool, it is still the key that erases a
           // cell and steps back.
           if (state.tool === "spline") removeFromSpline(store);
-          else if (state.selection) store.deleteSelection();
+          else if (state.selection || state.floating) store.deleteSelection();
           else if (typesText(state.tool)) store.backspace();
           return;
 
@@ -453,7 +453,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             removeFromSpline(store);
             return;
           }
-          if (state.selection) store.deleteSelection();
+          if (state.selection || state.floating) store.deleteSelection();
           else if (typesText(state.tool)) store.deleteAtCursor();
           return;
 

@@ -119,9 +119,10 @@ export function grabsSelection(state: EditorState, info: PointerInfo): boolean {
       info.cell.y - floating.at.y,
     );
   }
+  // Where the pointer really is: held to the plate, a press out beside it
+  // took hold of a selection running along that edge.
   if (state.selection === null) return false;
-  const cell = clampToPlate(info.cell, state.plate.width, state.plate.height);
-  return selectionContains(state.selection, cell.x, cell.y);
+  return selectionContains(state.selection, info.cell.x, info.cell.y);
 }
 
 /**

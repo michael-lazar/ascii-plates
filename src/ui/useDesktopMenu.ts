@@ -316,8 +316,8 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     },
     delete: () => {
       if (focusInTextEntry()) return;
-      const { selection, tool } = store.getState();
-      if (selection) store.deleteSelection();
+      const { selection, floating, tool } = store.getState();
+      if (selection || floating) store.deleteSelection();
       else if (typesText(tool)) store.deleteAtCursor();
     },
     selectAll: () => {
