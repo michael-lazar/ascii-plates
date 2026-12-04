@@ -1104,6 +1104,31 @@ describe("moving a selection", () => {
     expect(row(store, 0)).toBe("...aaa..");
   });
 
+  it("carries the block off the plate however it was grabbed", () => {
+    // Grabbed by its left end and carried left: with the pointer held to
+    // the plate this went nowhere, since the pointer was at the edge.
+    const store = withSelection();
+    drag(store, [0, 0], [-2, 0]);
+    expect(store.getState().floating).toMatchObject({ at: { x: -2, y: 0 } });
+
+    // And the part hanging off is there to take hold of again.
+    drag(store, [-1, 0], [5, 0]);
+    clickAway(store);
+    expect(row(store, 0)).toBe("....aaa.");
+  });
+
+  it("carries the block wholly off, and loses it there in a step that undoes", () => {
+    const store = withSelection();
+    drag(store, [2, 0], [-5, 0]);
+    expect(store.getState().floating).toMatchObject({ at: { x: -7, y: 0 } });
+    expect(store.getState().selection).toBeNull();
+
+    clickAway(store);
+    expect(row(store, 0)).toBe("........");
+    store.undo();
+    expect(row(store, 0)).toBe("aaa.....");
+  });
+
   it("holds the cells until something commits them", () => {
     const store = withSelection();
     drag(store, [1, 0], [4, 0]);

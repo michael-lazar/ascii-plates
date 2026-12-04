@@ -107,7 +107,19 @@ function selectionMode(info: PointerInfo): SelectionMode {
 export function grabsSelection(state: EditorState, info: PointerInfo): boolean {
   if (info.spaceKey || info.button === 1) return false;
   if (state.tool !== "select" && state.tool !== "lasso") return false;
-  if (state.selection === null || selectionMode(info) !== "replace") return false;
+  if (selectionMode(info) !== "replace") return false;
+  // A block in hand is taken hold of by its own outline, which goes on
+  // past the plate's edges: the part hanging off is drawn, so it can be
+  // grabbed, and so can a block carried wholly off.
+  const { floating } = state;
+  if (floating) {
+    return selectionContains(
+      floating.shape,
+      info.cell.x - floating.at.x,
+      info.cell.y - floating.at.y,
+    );
+  }
+  if (state.selection === null) return false;
   const cell = clampToPlate(info.cell, state.plate.width, state.plate.height);
   return selectionContains(state.selection, cell.x, cell.y);
 }
@@ -248,7 +260,8 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // Dragging from inside the selection moves its contents -- or moves
       // them again, where a block is already in hand.
       if (grabsSelection(state, info)) {
-        beginMove(store, cell);
+        // Where the pointer really is, as the drag goes by.
+        beginMove(store, info.cell);
         return;
       }
       const mode = selectionMode(info);
@@ -471,14 +484,20 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     case "move": {
       const floating = state.floating;
       if (!floating) return;
-      if (!drag.strayed && (cell.x !== drag.from.x || cell.y !== drag.from.y)) {
+      // The pointer as it is, not held to the plate: the block goes
+      // wherever it is carried, wholly off the plate too. Held to the
+      // plate, the block stopped when the pointer reached the edge, so
+      // how far it would go off depended on where it had been grabbed.
+      const at = info.cell;
+      if (!drag.strayed && (at.x !== drag.from.x || at.y !== drag.from.y)) {
         store.set({ drag: { ...drag, strayed: true } });
       }
       // Only the held block moves. Nothing is written to the layer until
-      // the move is committed, however far it is carried first.
+      // the move is committed, however far it is carried first; what is
+      // off the plate then is lost, in a step that undoes.
       store.carryFloating({
-        x: drag.origin.x + (cell.x - drag.from.x),
-        y: drag.origin.y + (cell.y - drag.from.y),
+        x: drag.origin.x + (at.x - drag.from.x),
+        y: drag.origin.y + (at.y - drag.from.y),
       });
       return;
     }

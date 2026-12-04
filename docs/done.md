@@ -14,6 +14,16 @@ pending, so nothing here needs reading before picking something up.
   text cursor from a dropdown rather than four radio buttons, as the
   other settings with several choices (border, font) do.
 
+- **A dragged block goes wholly off the canvas.** The move went by the
+  pointer held to the plate, so the block stopped when the pointer
+  reached the edge, and how far it went off depended on where it was
+  grabbed. It now follows the pointer anywhere, as the arrow keys already
+  let it and as Photoshop and Aseprite do; what is off the plate when it
+  lands is lost, in a step that undoes. A held block is grabbed by its
+  own outline, so the part hanging off, or a block parked wholly off,
+  can be taken hold of again. Chosen over keeping a row or column on the
+  canvas, which would have left no way to drag something off.
+
 - **The ants follow a held block off the canvas.** A block being moved
   or pasted is outlined from its own shape (`floating.shape`, placed at
   `floating.at` through the scene's `selectionAt`) rather than from the
