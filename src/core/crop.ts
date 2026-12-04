@@ -159,7 +159,7 @@ export function cropChangesCanvas(rect: Rect, width: number, height: number): bo
  *
  * From the frame as it stood when the press landed rather than from the
  * frame as it stands now, so a drag that doubles back lands exactly where
- * it started -- the same reason a pan carries the viewport it began with.
+ * it started.
  *
  * An edge dragged past its opposite flips the frame rather than collapsing
  * it, which is what the normalising does: the two edges are a pair of

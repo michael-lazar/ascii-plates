@@ -1857,6 +1857,18 @@ describe("panning", () => {
     pointerMove(store, at(1, 0, { button: 1 }));
     expect(store.getState().viewport.offsetX).toBe(10);
   });
+
+  it("keeps a zoom taken mid-pan, and goes on panning from it", () => {
+    const store = setup();
+    pointerDown(store, at(0, 0, { button: 1 }));
+    pointerMove(store, at(1, 0, { button: 1 }));
+    store.zoomAround(2, 0, 0);
+    const zoomed = store.getState().viewport;
+    expect(zoomed.zoom).toBe(2);
+
+    pointerMove(store, at(3, 0, { button: 1 }));
+    expect(store.getState().viewport).toEqual({ ...zoomed, offsetX: zoomed.offsetX + 20 });
+  });
 });
 
 describe("the pan tool", () => {

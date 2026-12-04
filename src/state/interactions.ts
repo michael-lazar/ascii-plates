@@ -133,7 +133,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
   // Space or the middle button pans, whatever tool is selected.
   if (info.spaceKey || info.button === 1) {
     store.set({
-      drag: { kind: "pan", from: { x: info.px, y: info.py }, origin: state.viewport },
+      drag: { kind: "pan", last: { x: info.px, y: info.py } },
     });
     return;
   }
@@ -294,7 +294,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
 
     case "pan":
       store.set({
-        drag: { kind: "pan", from: { x: info.px, y: info.py }, origin: state.viewport },
+        drag: { kind: "pan", last: { x: info.px, y: info.py } },
       });
       return;
   }
@@ -345,12 +345,17 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
     }
 
     case "pan": {
+      // By how far the pointer went since the last event, on the view as
+      // it now stands: a wheel or pinch zoom taken mid-pan is kept, where
+      // a pan measured from the view at the press would undo it.
+      const { viewport } = store.getState();
       store.set({
         viewport: {
-          ...drag.origin,
-          offsetX: drag.origin.offsetX + (info.px - drag.from.x),
-          offsetY: drag.origin.offsetY + (info.py - drag.from.y),
+          ...viewport,
+          offsetX: viewport.offsetX + (info.px - drag.last.x),
+          offsetY: viewport.offsetY + (info.py - drag.last.y),
         },
+        drag: { ...drag, last: { x: info.px, y: info.py } },
       });
       return;
     }
@@ -716,7 +721,7 @@ function pointGrip(spline: Spline, info: PointerInfo, view: GridView): number | 
  *
  * From the points the press found rather than from the ones in front of
  * it at each move, so a drag that doubles back lands exactly where it
- * started -- the same reason the crop frame and the pan carry an origin.
+ * started -- the same reason the crop frame carries an origin.
  */
 function beginSplineDrag(
   store: EditorStore,

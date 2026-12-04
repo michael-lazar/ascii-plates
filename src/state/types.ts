@@ -981,7 +981,11 @@ export type DragState =
       /** Where the pointer was then, in fractional cells. */
       from: Point;
     }
-  | { kind: "pan"; from: Point; origin: Viewport };
+  | {
+      kind: "pan";
+      /** Where the pointer was at the last event, in pixels. */
+      last: Point;
+    };
 
 /**
  * True while a marquee is still only a click: a plain press that has not
