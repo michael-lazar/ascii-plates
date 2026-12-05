@@ -270,7 +270,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     themesOpen: false,
     fontsOpen: false,
     textStylesOpen: false,
-    textStylesDraft: { text: "", styleId: TEXT_STYLES[0]!.id },
+    textStylesDraft: { text: "Ascii Plates 1996", styleId: TEXT_STYLES[0]!.id },
     hotkeysOpen: false,
     defaultFont,
     monospaceFamily: monospace,
