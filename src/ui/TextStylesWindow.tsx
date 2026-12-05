@@ -20,6 +20,7 @@
 
 import { useId, useState } from "react";
 import { styleText, TEXT_STYLES } from "@/core/textStyles";
+import { graphemeWidth, toGraphemes } from "@/core/unicode";
 import { drawingFamily } from "@/render/metrics";
 import { focusCanvas, isComposing } from "@/ui/dom";
 import { FloatingWindow } from "@/ui/FloatingWindow";
@@ -161,7 +162,7 @@ function StylesWindow(): React.ReactElement {
             >
               <span className="text-styles-name">{entry.name}</span>
               <span className="text-styles-sample" style={{ fontFamily: family }}>
-                {text === "" ? "" : styleText(entry, text, spaced)}
+                {text === "" ? null : <Cells text={styleText(entry, text, spaced)} />}
               </span>
             </div>
           ))}
@@ -198,5 +199,30 @@ function StylesWindow(): React.ReactElement {
         </div>
       </div>
     </FloatingWindow>
+  );
+}
+
+/**
+ * Text laid out as the canvas lays it out: each character in a cell of
+ * its own, one or two wide, with its glyph centred there. A character
+ * the document's font lacks is drawn by another, often wider than the
+ * cell or narrower, and set as a run of text those would close up or
+ * spread out; in cells, what overlaps here overlaps on the canvas.
+ */
+function Cells({ text }: { text: string }): React.ReactElement {
+  return (
+    <>
+      {toGraphemes(text).map((g, i) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: the cells are only ever redrawn whole
+          key={i}
+          className={
+            graphemeWidth(g) === 2 ? "text-styles-cell text-styles-cell-wide" : "text-styles-cell"
+          }
+        >
+          {g}
+        </span>
+      ))}
+    </>
   );
 }

@@ -4562,7 +4562,7 @@ button:disabled .hotkey-key {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 340px;
+  width: 440px;
   padding: 6px;
 }
 
@@ -4570,41 +4570,60 @@ button:disabled .hotkey-key {
   margin-top: 0;
 }
 
+/*
+ * Two columns: the names, as wide as the longest of them, and the text in
+ * each style in what is left. Every row shares the one grid, so the
+ * column is sized once for all of them.
+ */
 .text-styles-list {
-  height: 300px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-auto-rows: 20px;
+  align-content: start;
+  height: 320px;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--field);
 }
 
-/* The name in a column of its own at the left, the text in the style beside it. */
 .text-styles-option {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  height: 20px;
-  padding: 1px 4px;
-  line-height: 18px;
-  white-space: nowrap;
-  overflow: hidden;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: 10px;
+  padding: 0 4px;
   color: var(--text);
   cursor: default;
 }
 
 .text-styles-name {
-  flex: 0 0 104px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-secondary);
 }
 
+/*
+ * One line, cut short with an ellipsis where it runs past the list:
+ * the cells are atomic, so the cut falls between two of them.
+ */
 .text-styles-sample {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
-  white-space: pre;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 13px;
   line-height: 18px;
+}
+
+.text-styles-cell {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  white-space: pre;
+}
+
+.text-styles-cell-wide {
+  width: 2ch;
 }
 
 .text-styles-option[aria-selected="true"],

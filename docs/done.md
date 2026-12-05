@@ -8,7 +8,12 @@ pending, so nothing here needs reading before picking something up.
 
 - **Text Styles' list is two columns, as the mockup has it.** Each row
   is the style's name in the chrome's type at the left and the text in
-  that style beside it, small and in the document's font. Every style is
+  that style beside it, small and laid out cell by cell as the canvas
+  lays it out: set as a run of text, characters the document's font
+  lacks were drawn proportionally by the fonts that have them, and
+  looked nothing like what lands. The name column is as wide as the
+  longest name, and a line past the list's edge ends in an ellipsis
+  between two cells. Every style is
   named in words: the brackets and ornaments had been named by their
   symbols. The options bar's switch is _Styles_, without an ellipsis: it
   shows and hides a window, which the chrome guide makes a latch, and

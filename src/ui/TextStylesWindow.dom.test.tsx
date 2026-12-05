@@ -9,6 +9,9 @@ const styles = () => screen.getByRole("region", { name: "Text Styles" });
 const field = () => within(styles()).getByRole("combobox", { name: "Text to style" });
 const list = () => within(styles()).getByRole("listbox", { name: "Styles" });
 const chosen = () => within(list()).getByRole("option", { selected: true });
+/** What each row shows in its style. */
+const samples = () =>
+  Array.from(list().querySelectorAll(".text-styles-sample"), (sample) => sample.textContent);
 
 /** The characters of the block held over the canvas, row by row. */
 function heldRows(grid: ReturnType<typeof createGrid>): string[] {
@@ -37,10 +40,12 @@ describe("TextStylesWindow", () => {
     const { store, user } = renderUI(<TextStylesWindow />);
     store.toggleTextStyles();
     await user.type(field(), "Hi");
-    expect(within(list()).getByText("𝐇𝐢")).toBeInTheDocument();
-    expect(within(list()).getByText("ℌ𝔦")).toBeInTheDocument();
+    expect(samples()).toContain("𝐇𝐢");
+    expect(samples()).toContain("ℌ𝔦");
     await user.click(within(styles()).getByRole("checkbox", { name: "Spaced" }));
-    expect(within(list()).getByText("𝐇 𝐢")).toBeInTheDocument();
+    expect(samples()).toContain("𝐇 𝐢");
+    // Each character in a cell of its own, as the canvas lays it out.
+    expect(list().querySelector(".text-styles-sample")?.children).toHaveLength(3);
   });
 
   it("chooses with the arrows, and places with Enter without touching the clipboard", async () => {
