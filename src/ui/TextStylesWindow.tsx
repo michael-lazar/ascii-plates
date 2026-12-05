@@ -1,47 +1,45 @@
 /**
- * Text Styles: a window that restyles typed text in other Unicode
+ * Text Styles: a dialog that restyles typed text in other Unicode
  * letterforms (see core/textStyles) and puts it on the canvas.
  *
  * A field over one list: each row is a style's name, and beside it the
- * typed text in that style, small and in the document's font, so every
- * style can be compared at once and how each sits in a cell judged
- * before it is placed. With nothing typed the names stand alone. There are
- * no headings and no word on how well a style fits: the list is in a
- * familiar-first order, and the rows show the fit for themselves.
+ * typed text in that style, small and laid out cell by cell in the
+ * document's font, so every style can be compared at once and how each
+ * sits in a cell judged before it is placed. With nothing typed the names
+ * stand alone. There are no headings and no word on how well a style
+ * fits: the list is in a familiar-first order, and the rows show the fit
+ * for themselves.
  *
  * The list is driven from the field, as a combo box's is, so the focus
  * never leaves it: Up and Down pick a style, Enter places it. Place holds
- * the text over the canvas as a paste in the brush's colors, and gives the
- * canvas the keys, so a second Enter sets it down. Copy puts it on the
- * clipboard instead, for use elsewhere.
+ * the text over the canvas as a paste in the brush's colors and closes
+ * the dialog, so a second Enter sets it down. Copy puts it on the
+ * clipboard instead, for use elsewhere, and leaves the dialog open.
  *
- * It floats over the canvas as Character Lookup does (see FloatingWindow).
+ * A dialog rather than a window kept open beside the canvas: Place is
+ * the end of the job, and what is left to do is on the canvas. What was
+ * typed, the style and Spaced are kept in the store, so the next line is
+ * a click away.
  */
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import { styleText, TEXT_STYLES } from "@/core/textStyles";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
 import { drawingFamily } from "@/render/metrics";
-import { focusCanvas, isComposing } from "@/ui/dom";
-import { FloatingWindow } from "@/ui/FloatingWindow";
+import { isComposing } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
+import { Modal } from "@/ui/Modal";
 
-/** Where the window opens the first time: left of the sidebar, under the bars. */
-const FIRST_TOP = 64;
-const FIRST_RIGHT = 304 + 24;
-const WIDTH = 300;
-
-export function TextStylesWindow(): React.ReactElement | null {
-  const { prefs } = useEditor();
-  return prefs.showTextStyles ? <StylesWindow /> : null;
+interface TextStylesWindowProps {
+  onClose: () => void;
 }
 
-function StylesWindow(): React.ReactElement {
+export function TextStylesWindow({ onClose }: TextStylesWindowProps): React.ReactElement {
   const store = useStore();
-  const { prefs, textStylesBehind, plate } = useEditor();
-  const [text, setText] = useState("");
-  const [spaced, setSpaced] = useState(false);
-  const [chosen, setChosen] = useState(0);
+  const { plate, textStylesDraft } = useEditor();
+  const { text, spaced } = textStylesDraft;
+  const found = TEXT_STYLES.findIndex((entry) => entry.id === textStylesDraft.styleId);
+  const chosen = Math.max(0, found);
   const ids = useId();
   const optionId = (index: number) => `${ids}-style-${index}`;
 
@@ -49,9 +47,8 @@ function StylesWindow(): React.ReactElement {
   const style = TEXT_STYLES[chosen]!;
   const result = text === "" ? "" : styleText(style, text, spaced);
 
-  const position = prefs.textStylesPosition ?? {
-    x: Math.max(0, window.innerWidth - WIDTH - FIRST_RIGHT),
-    y: FIRST_TOP,
+  const setChosen = (index: number) => {
+    store.setTextStylesDraft({ styleId: TEXT_STYLES[index]!.id });
   };
 
   const choose = (index: number) => {
@@ -60,10 +57,10 @@ function StylesWindow(): React.ReactElement {
     document.getElementById(optionId(to))?.scrollIntoView?.({ block: "nearest" });
   };
 
-  const place = () => {
-    if (result === "") return;
-    store.placeText(result);
-    focusCanvas();
+  const place = (styled = result) => {
+    if (styled === "") return;
+    onClose();
+    store.placeText(styled);
   };
 
   const copy = () => {
@@ -79,19 +76,12 @@ function StylesWindow(): React.ReactElement {
   };
 
   return (
-    <FloatingWindow
+    <Modal
       title="Text Styles"
-      className="text-styles"
-      position={position}
-      behind={textStylesBehind}
-      onMove={(x, y) => {
-        store.moveTextStyles(x, y);
-      }}
-      onRaise={() => {
-        store.raiseTextStyles();
-      }}
-      onClose={() => {
-        store.toggleTextStyles();
+      className="modal-text-styles"
+      onClose={onClose}
+      onSubmit={() => {
+        place();
       }}
     >
       <div className="text-styles-body">
@@ -108,24 +98,21 @@ function StylesWindow(): React.ReactElement {
             aria-activedescendant={optionId(chosen)}
             spellCheck={false}
             autoComplete="off"
-            // biome-ignore lint/a11y/noAutofocus: the field is what the window is opened for
+            // biome-ignore lint/a11y/noAutofocus: the field is what the dialog is opened for
             autoFocus
             value={text}
+            onFocus={(event) => {
+              event.currentTarget.select();
+            }}
             onChange={(event) => {
-              setText(event.target.value);
+              store.setTextStylesDraft({ text: event.target.value });
             }}
             onKeyDown={(event) => {
               if (isComposing(event.nativeEvent)) return;
               const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[event.key];
-              if (step !== undefined) {
-                event.preventDefault();
-                choose(chosen + step);
-              } else if (event.key === "Enter") {
-                event.preventDefault();
-                place();
-              } else return;
-              // The canvas's keys are not to be had from here.
-              event.stopPropagation();
+              if (step === undefined) return;
+              event.preventDefault();
+              choose(chosen + step);
             }}
           />
         </div>
@@ -154,10 +141,7 @@ function StylesWindow(): React.ReactElement {
               }}
               onDoubleClick={() => {
                 setChosen(index);
-                if (text !== "") {
-                  store.placeText(styleText(entry, text, spaced));
-                  focusCanvas();
-                }
+                if (text !== "") place(styleText(entry, text, spaced));
               }}
             >
               <span className="text-styles-name">{entry.name}</span>
@@ -174,7 +158,7 @@ function StylesWindow(): React.ReactElement {
               type="checkbox"
               checked={spaced}
               onChange={(event) => {
-                setSpaced(event.target.checked);
+                store.setTextStylesDraft({ spaced: event.target.checked });
               }}
             />
             Spaced
@@ -188,17 +172,15 @@ function StylesWindow(): React.ReactElement {
             Copy
           </button>
           <button
-            type="button"
-            className="default-button"
+            type="submit"
             title="Paste the styled text onto the canvas (Enter)"
             disabled={result === ""}
-            onClick={place}
           >
             Place
           </button>
         </div>
       </div>
-    </FloatingWindow>
+    </Modal>
   );
 }
 

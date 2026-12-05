@@ -649,10 +649,6 @@ export interface Preferences {
    * in viewport pixels, or null until it has been anywhere.
    */
   lookupPosition: { x: number; y: number } | null;
-  /** Whether the Text Styles window is open. */
-  showTextStyles: boolean;
-  /** Where the Text Styles window was last left, as `lookupPosition` is. */
-  textStylesPosition: { x: number; y: number } | null;
   /** The sets of your own; the built-in ones are in HOTKEY_SETS. */
   hotkeySets: HotkeySet[];
   /** A built-in set's id or a saved one's. */
@@ -706,6 +702,13 @@ export type ModifierKey = (typeof MODIFIER_KEYS)[number];
  * the next stroke by a tap, or up.
  */
 export type HeldKeys = Record<ModifierKey, "held" | "latched" | null>;
+
+/** The Text Styles dialog's text, the style chosen by its id, and whether it is spaced. */
+export interface TextStylesDraft {
+  text: string;
+  styleId: string;
+  spaced: boolean;
+}
 
 export interface EditorState {
   plate: Plate;
@@ -821,8 +824,6 @@ export interface EditorState {
    * window brings it in front. Not kept between sessions.
    */
   lookupBehind: boolean;
-  /** Whether the Text Styles window is behind, as `lookupBehind` is for its window. */
-  textStylesBehind: boolean;
   /**
    * A character being dragged out of a list, and the plate cell under the
    * pointer, which the canvas shows it in; null for a cell off the canvas.
@@ -836,6 +837,13 @@ export interface EditorState {
   themesOpen: boolean;
   /** Whether the Font Browser is open. Held here for the same reason. */
   fontsOpen: boolean;
+  /** Whether the Text Styles dialog is open. Held here for the same reason. */
+  textStylesOpen: boolean;
+  /**
+   * What Text Styles was left holding, so reopening it after a Place is
+   * one click from the next. Not kept between sessions.
+   */
+  textStylesDraft: TextStylesDraft;
   /** Whether the Hotkey Editor is open. Held here for the same reason. */
   hotkeysOpen: boolean;
   /**

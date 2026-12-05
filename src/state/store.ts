@@ -137,6 +137,7 @@ import {
   type SplineId,
   splinePoint,
 } from "@/core/spline";
+import { TEXT_STYLES } from "@/core/textStyles";
 import { schemeToTheme, type ThemeScheme } from "@/core/themeFiles";
 import {
   DEFAULT_THEME_ID,
@@ -178,6 +179,7 @@ import {
   type Point,
   type Preferences,
   type PreviewCorner,
+  type TextStylesDraft,
   TOOLS,
   type ToolId,
   typesText,
@@ -264,10 +266,11 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
     lookupBehind: false,
-    textStylesBehind: false,
     charDrag: null,
     themesOpen: false,
     fontsOpen: false,
+    textStylesOpen: false,
+    textStylesDraft: { text: "", styleId: TEXT_STYLES[0]!.id, spaced: false },
     hotkeysOpen: false,
     defaultFont,
     monospaceFamily: monospace,
@@ -1139,6 +1142,19 @@ export class EditorStore {
 
   closeFonts(): void {
     this.set({ fontsOpen: false });
+  }
+
+  /** Open Text Styles, from the Text tool's options bar or the menu bar. */
+  showTextStyles(): void {
+    this.set({ textStylesOpen: true });
+  }
+
+  closeTextStyles(): void {
+    this.set({ textStylesOpen: false });
+  }
+
+  setTextStylesDraft(patch: Partial<TextStylesDraft>): void {
+    this.set({ textStylesDraft: { ...this.state.textStylesDraft, ...patch } });
   }
 
   /** Open the Hotkey Editor, from the hotkey bar, a key's menu or the menu bar. */
@@ -2570,28 +2586,9 @@ export class EditorStore {
     this.updatePrefs({ showLookup: !this.state.prefs.showLookup });
   }
 
-  /** Bring the Character Lookup window in front of the floating panels and Text Styles. */
+  /** Bring the Character Lookup window in front of the floating panels. */
   raiseLookup(): void {
-    const textStylesBehind = this.state.prefs.showTextStyles;
-    if (this.state.lookupBehind || textStylesBehind !== this.state.textStylesBehind)
-      this.set({ lookupBehind: false, textStylesBehind });
-  }
-
-  toggleTextStyles(): void {
-    if (!this.state.prefs.showTextStyles) this.raiseTextStyles();
-    this.updatePrefs({ showTextStyles: !this.state.prefs.showTextStyles });
-  }
-
-  /** Bring the Text Styles window in front of the floating panels and Character Lookup. */
-  raiseTextStyles(): void {
-    const lookupBehind = this.state.prefs.showLookup;
-    if (this.state.textStylesBehind || lookupBehind !== this.state.lookupBehind)
-      this.set({ textStylesBehind: false, lookupBehind });
-  }
-
-  /** Move the Text Styles window, which is kept for next time. */
-  moveTextStyles(x: number, y: number): void {
-    this.updatePrefs({ textStylesPosition: { x: Math.round(x), y: Math.round(y) } });
+    if (this.state.lookupBehind) this.set({ lookupBehind: false });
   }
 
   /** Move the Character Lookup window, which is kept for next time. */
@@ -3051,8 +3048,6 @@ export class EditorStore {
     const { panels } = this.state.prefs;
     if (!panels[id].floating) return;
     if (this.state.prefs.showLookup && !this.state.lookupBehind) this.set({ lookupBehind: true });
-    if (this.state.prefs.showTextStyles && !this.state.textStylesBehind)
-      this.set({ textStylesBehind: true });
     const restacked = restack(panels, id);
     if (restacked[id].z === panels[id].z) return;
     this.updatePrefs({ panels: restacked });

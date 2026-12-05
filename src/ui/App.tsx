@@ -340,7 +340,6 @@ export function App(): React.ReactElement {
         <Sidebar />
       </div>
       <CharacterLookup />
-      <TextStylesWindow />
 
       <HotkeyBar />
       <StatusBar onCanvasSize={actions.showCanvasSize} />
@@ -384,6 +383,13 @@ export function App(): React.ReactElement {
         <ThemesWindow
           onClose={() => {
             store.closeThemes();
+          }}
+        />
+      ) : null}
+      {state.textStylesOpen ? (
+        <TextStylesWindow
+          onClose={() => {
+            store.closeTextStyles();
           }}
         />
       ) : null}

@@ -346,14 +346,17 @@ It keeps what it learned until the installed fonts change.
 
 **Text Styles** restyles text with Unicode letterforms: script, fraktur,
 circled, upside down and others, then brackets, joiners and ornaments
-that add characters of their own. Open it with _Styles_ on the Text
-tool's options bar, or from View ▸ Text Styles; drag it by its title to
-move it. Type in the field and every style shows your text, in the
-document's font. Pick one with a click or the arrow keys. _Place_ (or
-Enter, or a double-click on the style) holds it over the canvas as a
-paste in the brush's colors, and a second Enter sets it down. Placing
-leaves the clipboard as it was; _Copy_ puts the text there instead, for
-use in another app. _Spaced_ adds a blank space between each character,
+that add characters of their own. Open it with _Styles…_ on the Text
+tool's options bar, or from View ▸ Text Styles…. Type in the field and
+every style shows your text, in the document's font and laid out cell
+by cell as the canvas will draw it. Pick one with a click or the arrow
+keys. _Place_ (or Enter, or a double-click on the style) closes the
+dialog and holds the text over the canvas as a paste in the brush's
+colors, and a second Enter sets it down. Placing leaves the clipboard
+as it was; _Copy_ puts the text there instead, for use in another app,
+and leaves the dialog open. Esc closes it. It remembers the text, the
+style and _Spaced_ until you quit, so the next line is a click away.
+_Spaced_ adds a blank space between each character,
 for styles whose characters are wider than a cell. A style with only
 capitals styles small letters as capitals too, and digits are left
 plain in a style that has none of its own.

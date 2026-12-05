@@ -773,25 +773,24 @@ export function ToolOptions(): React.ReactElement {
   }
 
   /*
-   * The Text Styles window, which shows the text typed into it in script,
+   * Text Styles, the dialog that shows the text typed into it in script,
    * circled and other letterforms. On the Text tool's bar because that is
-   * where you are when you are about to type; down while the window is
-   * open, as the Sidebar switch is down while the sidebar is. View has it
-   * too, for any other tool.
+   * where you are when you are about to type. It opens a dialog, so it is
+   * a push button with an ellipsis, as Browse fonts… is. View has it too,
+   * for any other tool.
    */
   if (tool === "type") {
     displayZone.push(
       <fieldset key="text-styles" className="tool-options-group" aria-label="Text styles">
         <button
           type="button"
-          className="tool-options-toggle text-styles-switch"
-          aria-pressed={prefs.showTextStyles}
+          className="tool-options-button"
           title="Compose text with Unicode letterforms"
           onClick={() => {
-            store.toggleTextStyles();
+            store.showTextStyles();
           }}
         >
-          Styles
+          Styles…
         </button>
       </fieldset>,
     );

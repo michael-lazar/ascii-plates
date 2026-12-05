@@ -1,11 +1,11 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { createGrid } from "@/core/grid";
 import { renderUI } from "@/test/utils";
-import { CharacterLookup } from "@/ui/CharacterLookup";
+import { useEditor, useStore } from "@/ui/hooks";
 import { TextStylesWindow } from "@/ui/TextStylesWindow";
 
-const styles = () => screen.getByRole("region", { name: "Text Styles" });
+const styles = () => screen.getByRole("dialog", { name: "Text Styles" });
 const field = () => within(styles()).getByRole("combobox", { name: "Text to style" });
 const list = () => within(styles()).getByRole("listbox", { name: "Styles" });
 const chosen = () => within(list()).getByRole("option", { selected: true });
@@ -24,10 +24,23 @@ function heldRows(grid: ReturnType<typeof createGrid>): string[] {
   return rows;
 }
 
+/** The dialog as the app shows it: there while the store says it is open. */
+function Opened(): React.ReactElement | null {
+  const { textStylesOpen } = useEditor();
+  const store = useStore();
+  return textStylesOpen ? (
+    <TextStylesWindow
+      onClose={() => {
+        store.closeTextStyles();
+      }}
+    />
+  ) : null;
+}
+
 describe("TextStylesWindow", () => {
   it("opens with the field focused and each style named plainly", () => {
-    const { store } = renderUI(<TextStylesWindow />);
-    store.toggleTextStyles();
+    const { store } = renderUI(<Opened />);
+    store.showTextStyles();
     expect(field()).toHaveFocus();
     const names = within(list())
       .getAllByRole("option")
@@ -37,8 +50,8 @@ describe("TextStylesWindow", () => {
   });
 
   it("shows the typed text in every style, and spaces it", async () => {
-    const { store, user } = renderUI(<TextStylesWindow />);
-    store.toggleTextStyles();
+    const { store, user } = renderUI(<Opened />);
+    store.showTextStyles();
     await user.type(field(), "Hi");
     expect(samples()).toContain("𝐇𝐢");
     expect(samples()).toContain("ℌ𝔦");
@@ -49,10 +62,10 @@ describe("TextStylesWindow", () => {
   });
 
   it("chooses with the arrows, and places with Enter without touching the clipboard", async () => {
-    const { store, user } = renderUI(<TextStylesWindow />);
+    const { store, user } = renderUI(<Opened />);
     const copied = createGrid(1, 1);
     store.setClipboard(copied);
-    store.toggleTextStyles();
+    store.showTextStyles();
     await user.type(field(), "ab");
     await user.keyboard("{ArrowDown}");
     expect(chosen()).toHaveTextContent("𝑎𝑏");
@@ -61,14 +74,17 @@ describe("TextStylesWindow", () => {
     expect(held).not.toBeNull();
     expect(heldRows(held!.grid)).toEqual(["𝑎𝑏"]);
     expect(store.getState().clipboard).toBe(copied);
-    act(() => {
-      store.commitFloating();
-    });
+    // Placing closes the dialog, and the next opening starts where it left off.
+    expect(screen.queryByRole("dialog")).toBeNull();
+    store.commitFloating();
+    store.showTextStyles();
+    expect(field()).toHaveValue("ab");
+    expect(chosen()).toHaveTextContent("Italic");
   });
 
   it("copies the styled text to the clipboard", async () => {
-    const { store, user } = renderUI(<TextStylesWindow />);
-    store.toggleTextStyles();
+    const { store, user } = renderUI(<Opened />);
+    store.showTextStyles();
     const copy = within(styles()).getByRole("button", { name: "Copy" });
     expect(copy).toBeDisabled();
     await user.type(field(), "ok");
@@ -79,22 +95,10 @@ describe("TextStylesWindow", () => {
     expect(await navigator.clipboard.readText()).toBe("𝐨𝐤");
   });
 
-  it("trades places with Character Lookup on a press", () => {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-    const { store } = renderUI(
-      <>
-        <CharacterLookup />
-        <TextStylesWindow />
-      </>,
-    );
-    store.toggleLookup();
-    store.toggleTextStyles();
-    const lookup = () => screen.getByRole("region", { name: "Character Lookup" });
-    const z = (element: HTMLElement) => Number(element.style.zIndex);
-    expect(z(styles())).toBeGreaterThan(z(lookup()));
-    fireEvent.pointerDown(lookup());
-    expect(z(lookup())).toBeGreaterThan(z(styles()));
-    fireEvent.pointerDown(styles());
-    expect(z(styles())).toBeGreaterThan(z(lookup()));
+  it("closes on Esc", async () => {
+    const { store, user } = renderUI(<Opened />);
+    store.showTextStyles();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

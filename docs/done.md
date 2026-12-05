@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Text Styles is a modal dialog.** It had floated beside the canvas
+  like Character Lookup, but Place ends the job: what is left to do is
+  on the canvas. As a dialog it matches the Font Browser and the Theme
+  Editor, opens from _Styles…_ on the Text tool's bar and _Text
+  Styles…_ in View, closes on Esc and on Place, and needs no stacking
+  against the floating panels. The text, the style and _Spaced_ are kept
+  in the store (`textStylesDraft`) for the session, so reopening it
+  picks up where it was left. It is as wide as the Theme Editor, and its
+  rows are taller so the styles do not run together.
+
 - **Text Styles' list is two columns, as the mockup has it.** Each row
   is the style's name in the chrome's type at the left and the text in
   that style beside it, small and laid out cell by cell as the canvas

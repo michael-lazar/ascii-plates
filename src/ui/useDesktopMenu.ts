@@ -101,7 +101,6 @@ export function menuStateOf(store: EditorStore): MenuState {
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
-    showTextStyles: prefs.showTextStyles,
     showSidebar: !sidebarCollapsed,
     backgroundVisible: plate.backgroundVisible,
     layerVisible: active?.visible ?? true,
@@ -396,7 +395,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleReference: () => store.toggleReference(),
     togglePreview: () => store.togglePreview(),
     toggleLookup: () => store.toggleLookup(),
-    toggleTextStyles: () => store.toggleTextStyles(),
+    showTextStyles: () => store.showTextStyles(),
     toggleSidebar: () => store.toggleSidebar(),
 
     settings: actions.showSettings,

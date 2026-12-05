@@ -785,17 +785,6 @@ body {
   padding: 1px 0 0 1px;
 }
 
-/* The Text Styles switch: a word and no icon, so even padding either side. */
-.text-styles-switch {
-  padding: 0 7px;
-}
-
-.text-styles-switch[aria-pressed="true"],
-.text-styles-switch:active:not(:disabled),
-.text-styles-switch[data-key-pressed]:not(:disabled) {
-  padding: 1px 6px 0 8px;
-}
-
 /*
  * Segmented buttons: one of a few. Raised buttons set edge to edge, the
  * chosen one sunk and latched with the checker, as a toggle latches.
@@ -4551,19 +4540,17 @@ button:disabled .hotkey-key {
 
 /*
  * Text Styles: a field, a list of the styles, and a row of what to do
- * with the one chosen. Fixed in size, so typing never reshapes the
- * window; a line longer than the list is wide is cut at its right edge.
+ * with the one chosen. As wide as the Theme Editor, so most lines fit,
+ * and fixed in size, so typing never reshapes the dialog.
  */
-.panel-floating.text-styles {
-  width: auto;
+.modal-text-styles {
+  width: min(720px, calc(100vw - 48px));
 }
 
 .text-styles-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 440px;
-  padding: 6px;
 }
 
 .text-styles-body .row + .row {
@@ -4578,9 +4565,9 @@ button:disabled .hotkey-key {
 .text-styles-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  grid-auto-rows: 20px;
+  grid-auto-rows: 26px;
   align-content: start;
-  height: 320px;
+  height: min(416px, calc(100vh - 160px));
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--field);
