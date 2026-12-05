@@ -8,8 +8,9 @@ pending, so nothing here needs reading before picking something up.
 
 - **Fancy Text is in the Edit menu, and only there.** It had a row in
   View, among the windows shown beside the canvas with a tick each,
-  where a dialog was out of place. Its end is a paste, so it follows
-  Paste and Paste Mode in Edit. The _Fancy text…_ button on the Text
+  where a dialog was out of place. Its end is a paste, so it is in Edit,
+  in a group of its own after Cut, Copy, Paste, Paste Mode and Delete,
+  rather than between Paste Mode and Delete, which split that group. The _Fancy text…_ button on the Text
   tool's options bar went with the move, for now.
 
 - **Text Styles is called Fancy Text.** The button is _Fancy text…_, the

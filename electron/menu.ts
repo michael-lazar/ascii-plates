@@ -308,15 +308,17 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           radio("Under", state.pasteMode === "under", "pasteUnder", "U"),
         ],
       },
-      // A dialog whose end is a paste, held over the canvas as Paste's is,
-      // so it sits with Paste rather than with the windows in View.
-      { label: "Fancy Text…", command: "showTextStyles" },
       // The key is the page's own: Backspace on a Mac, where it is the
       // one labelled Delete, and Delete elsewhere. Shown where a menu can
       // show a key it does not bind.
       isMac
         ? { label: "Delete", command: "delete" }
         : { label: "Delete", accelerator: "Delete", registerAccelerator: false, command: "delete" },
+      separator,
+      // A dialog whose end is a paste, held over the canvas as Paste's is:
+      // next to the clipboard's commands, in a group of its own so it does
+      // not come between Paste and Delete.
+      { label: "Fancy Text…", command: "showTextStyles" },
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       {

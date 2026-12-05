@@ -394,11 +394,14 @@ describe("menu state", () => {
     expect(find(on, "Show Background")).toMatchObject({ type: "checkbox", checked: true });
   });
 
-  it("puts Fancy Text with Paste, in Edit", () => {
+  it("gives Fancy Text a group of its own in Edit, after the clipboard's", () => {
     const edit = menuTemplate(ctx).find((m) => m.label === "Edit")!.submenu!;
-    const labels = edit.map((item) => item.label);
-    expect(labels.indexOf("Fancy Text…")).toBe(labels.indexOf("Paste Mode") + 1);
-    expect(find(edit, "Fancy Text…")).toMatchObject({ command: "showTextStyles" });
+    const at = edit.findIndex((item) => item.label === "Fancy Text…");
+    expect(edit[at]).toMatchObject({ command: "showTextStyles" });
+    expect(edit[at - 1]?.type).toBe("separator");
+    expect(edit[at - 2]?.label).toBe("Delete");
+    expect(edit[at + 1]?.type).toBe("separator");
+    expect(edit[at + 2]?.label).toBe("Select All");
   });
 
   it("sorts View into zoom, what is on the sheet, and the windows", () => {
