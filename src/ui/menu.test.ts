@@ -396,7 +396,7 @@ describe("menu state", () => {
 
   it("gives Fancy Text a group of its own in Edit, after the clipboard's", () => {
     const edit = menuTemplate(ctx).find((m) => m.label === "Edit")!.submenu!;
-    const at = edit.findIndex((item) => item.label === "Fancy Text…");
+    const at = edit.findIndex((item) => item.label === "Insert Fancy Text…");
     expect(edit[at]).toMatchObject({ command: "showTextStyles" });
     expect(edit[at - 1]?.type).toBe("separator");
     expect(edit[at - 2]?.label).toBe("Delete");

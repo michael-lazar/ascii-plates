@@ -1144,7 +1144,7 @@ export class EditorStore {
     this.set({ fontsOpen: false });
   }
 
-  /** Open Fancy Text, from Edit ▸ Fancy Text…. */
+  /** Open Fancy Text, from Edit ▸ Insert Fancy Text…. */
   showTextStyles(): void {
     this.set({ textStylesOpen: true });
   }

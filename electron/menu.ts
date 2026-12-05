@@ -318,7 +318,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // A dialog whose end is a paste, held over the canvas as Paste's is:
       // next to the clipboard's commands, in a group of its own so it does
       // not come between Paste and Delete.
-      { label: "Fancy Text…", command: "showTextStyles" },
+      { label: "Insert Fancy Text…", command: "showTextStyles" },
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       {
