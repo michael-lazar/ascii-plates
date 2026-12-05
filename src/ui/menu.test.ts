@@ -394,6 +394,13 @@ describe("menu state", () => {
     expect(find(on, "Show Background")).toMatchObject({ type: "checkbox", checked: true });
   });
 
+  it("puts Fancy Text with Paste, in Edit", () => {
+    const edit = menuTemplate(ctx).find((m) => m.label === "Edit")!.submenu!;
+    const labels = edit.map((item) => item.label);
+    expect(labels.indexOf("Fancy Text…")).toBe(labels.indexOf("Paste Mode") + 1);
+    expect(find(edit, "Fancy Text…")).toMatchObject({ command: "showTextStyles" });
+  });
+
   it("sorts View into zoom, what is on the sheet, and the windows", () => {
     const view = menuTemplate(ctx).find((m) => m.label === "View")!;
     const groups: string[][] = [[]];
@@ -405,7 +412,7 @@ describe("menu state", () => {
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
       ["Grid", "Guides", "Reference Image", "Splines", "Layer Mask"],
       ["Canvas View"],
-      ["Preview", "Character Lookup", "Fancy Text…", "Sidebar"],
+      ["Preview", "Character Lookup", "Sidebar"],
     ]);
   });
 

@@ -308,6 +308,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           radio("Under", state.pasteMode === "under", "pasteUnder", "U"),
         ],
       },
+      // A dialog whose end is a paste, held over the canvas as Paste's is,
+      // so it sits with Paste rather than with the windows in View.
+      { label: "Fancy Text…", command: "showTextStyles" },
       // The key is the page's own: Backspace on a Mac, where it is the
       // one labelled Delete, and Delete elsewhere. Shown where a menu can
       // show a key it does not bind.
@@ -492,7 +495,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         ],
       },
       separator,
-      // The floating windows and the sidebar: what is shown beside
+      // The two floating windows and the sidebar: what is shown beside
       // the sheet rather than on it. The preview cannot have F7, as other
       // editors give it: the function keys are the character hotkeys.
       // The sidebar's row went for a while, when its switch ended the
@@ -501,8 +504,6 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // Blinking are not here: they are settings, and Settings has them.
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       checkbox("Character Lookup", state.showLookup, "toggleLookup"),
-      // A dialog rather than a window kept open, so no tick.
-      { label: "Fancy Text…", command: "showTextStyles" },
       checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       // Full screen, from whoever is going to supply it anyway.
       //

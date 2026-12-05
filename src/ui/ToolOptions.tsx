@@ -773,30 +773,6 @@ export function ToolOptions(): React.ReactElement {
   }
 
   /*
-   * Fancy Text, the dialog that shows the text typed into it in script,
-   * circled and other letterforms. On the Text tool's bar because that is
-   * where you are when you are about to type. It opens a dialog, so it is
-   * a push button with an ellipsis, as Browse fonts… is. View has it too,
-   * for any other tool.
-   */
-  if (tool === "type") {
-    displayZone.push(
-      <fieldset key="text-styles" className="tool-options-group" aria-label="Fancy text">
-        <button
-          type="button"
-          className="tool-options-button"
-          title="Compose text with Unicode letterforms"
-          onClick={() => {
-            store.showTextStyles();
-          }}
-        >
-          Fancy text…
-        </button>
-      </fieldset>,
-    );
-  }
-
-  /*
    * How much of the picture shows. A slider for judging it by eye and a
    * field for setting it to the number; both are the one setting. With no
    * picture they stay, greyed, so nothing on the bar moves when one

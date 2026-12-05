@@ -346,24 +346,23 @@ It keeps what it learned until the installed fonts change.
 
 **Fancy Text** restyles text with Unicode letterforms: script, fraktur,
 circled, upside down and others, then brackets, joiners and ornaments
-that add characters of their own. Open it with _Fancy text…_ on the Text
-tool's options bar, or from View ▸ Fancy Text…. It opens with a
-sample, _Ascii Plates 1996_, selected so the first key typed replaces
-it. Type in the field and every style shows your text, in the document's font and laid out cell
-by cell as the canvas will draw it. Pick one with a click or the arrow
-keys. _Place_ (or Enter, or a double-click on the style) closes the
-dialog and holds the text over the canvas as a paste in the brush's
-colors, and a second Enter sets it down. Placing leaves the clipboard
-as it was; to copy the text for another app, press Cmd+C (Ctrl+C) while
-it is held. Esc or _Cancel_ closes the dialog without placing anything.
-It remembers the text and the style until you quit, so the next line is
-a click away. Styles whose characters are nearly all wider than a cell
-in the document's font, such as Circled and Squared, get a blank cell
-after each character so they do not cover one another; a style with
-only a few wide letters, like the _m_ of Bold, is left as drawn.
-A style with only
-capitals styles small letters as capitals too, and digits are left
-plain in a style that has none of its own.
+that add characters of their own. Open it from Edit ▸ Fancy Text…. It
+opens with a sample, _Ascii Plates 1996_, selected so the first key
+typed replaces it. Type in the field and every style shows your text, in
+the document's font and laid out cell by cell as the canvas will draw
+it. Pick one with a click or the arrow keys. _Place_ (or Enter, or a
+double-click on the style) closes the dialog and holds the text over the
+canvas as a paste in the brush's colors, and a second Enter sets it
+down. Placing leaves the clipboard as it was; to copy the text for
+another app, press Cmd+C (Ctrl+C) while it is held. Esc or _Cancel_
+closes the dialog without placing anything. It remembers the text and
+the style until you quit, so the next line is a click away. Styles whose
+characters are nearly all wider than a cell in the document's font, such
+as Circled and Squared, get a blank cell after each character so they do
+not cover one another; a style with only a few wide letters, like the
+_m_ of Bold, is left as drawn. A style with only capitals styles small
+letters as capitals too, and digits are left plain in a style that has
+none of its own.
 
 **Help ▸ Report an Issue** opens a new issue on GitHub in the browser,
 with the version and the platform already filled in; **Help ▸ Release

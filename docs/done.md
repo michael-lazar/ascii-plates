@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fancy Text is in the Edit menu, and only there.** It had a row in
+  View, among the windows shown beside the canvas with a tick each,
+  where a dialog was out of place. Its end is a paste, so it follows
+  Paste and Paste Mode in Edit. The _Fancy text…_ button on the Text
+  tool's options bar went with the move, for now.
+
 - **Text Styles is called Fancy Text.** The button is _Fancy text…_, the
   dialog _Fancy Text_ and the View menu item _Fancy Text…_. _Text
   styles_ sat beside the attribute switches on the Text tool's bar and

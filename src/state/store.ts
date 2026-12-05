@@ -1144,7 +1144,7 @@ export class EditorStore {
     this.set({ fontsOpen: false });
   }
 
-  /** Open Fancy Text, from the Text tool's options bar or the menu bar. */
+  /** Open Fancy Text, from Edit ▸ Fancy Text…. */
   showTextStyles(): void {
     this.set({ textStylesOpen: true });
   }
