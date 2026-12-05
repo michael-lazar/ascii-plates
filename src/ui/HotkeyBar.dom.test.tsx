@@ -31,7 +31,7 @@ describe("HotkeyBar", () => {
     expect(banks.map((bank) => bank.querySelectorAll(".hotkey").length)).toEqual([4, 4, 4]);
   });
 
-  it("shows the active set's bindings, and a dash on an unbound key", () => {
+  it("shows the active set's bindings, and no cell on an unbound key", () => {
     const { store } = renderUI(<HotkeyBar />);
     // Set as text, so the binding reads as itself.
     store.setFont({ blocks: "font" });

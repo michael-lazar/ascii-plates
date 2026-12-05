@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **An unbound hotkey has no cell.** The key's sunken white cell is
+  hidden when nothing is bound, its room kept so F1 to F12 stay on one
+  line. An empty cell looked exactly like a key bound to a space, which
+  is a real brush. Chosen from six versions in _Unbound Hotkey Keys_
+  (https://claude.ai/artifact/2s79JRvoWG1tgSouAu6Gsw): an empty cell, a
+  hidden one with the name centred (the names jumped along the row), a
+  grey cell (read as disabled), a dotted slot (read as focused) and a
+  marked space (the key no longer showed what it draws).
 - **Monokai is the original Monokai.** The built-in was the base16
   port, whose shape is eight greys and eight accents: it had base16's
   own yellow (`#f4bf75`) for Monokai's (`#e6db74`) and no slot for the

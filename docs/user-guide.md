@@ -266,7 +266,8 @@ as a click in the Characters panel does. Clicking a key on the bar picks
 its character the same way: the brush takes it, and the Brush tool comes
 up unless the tool in hand already draws with it. Shift-click a key to
 bind it to the current character, Alt-click to clear it, or right-click
-it for a menu that does both. An unbound key is left blank. When the
+it for a menu that does both. An unbound key shows only its name, with no
+cell, so it is not mistaken for a key bound to a space. When the
 document has the app draw block elements, rules and the other characters
 it draws itself (the Document panel's _Block drawing_ setting), a key
 shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor and the status
