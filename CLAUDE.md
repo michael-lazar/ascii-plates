@@ -12,10 +12,15 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- consider switching to .hex palettes
+- consider default hotkeys
+- consider default character sets
 
 ## Parked Issues
 
+- Import Lospec `.hex` and `.json` palettes as themes, in the file's
+  order, with the darkest colour as paper and the lightest as ink (see
+  https://claude.ai/artifact/QffhQWeohjvfRtrfCD3QF8, first draft). Five
+  Lospec palettes are built in instead.
 - Warn before saving over a .plate that changed on disk since it was opened.
 - A history list: a window of the undo steps' labels, click to jump back several.
 - A stroke in progress, a paste being moved and the fill preview are still laid over the art, so the corners of a glyph that runs to its cell's edges can show past them. The brush under the pointer was fixed by drawing it through the scene's `overlay` (e478045); these could go the same way.

@@ -6,6 +6,26 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Five themes from Lospec.** Commodore 64, Macintosh II, PICO-8,
+  Sweetie 16 and Island Joy 16 join the built-ins, chosen from Lospec's
+  542 sixteen-colour palettes by downloads and by how well each fills
+  the ANSI slots (proposal: https://claude.ai/artifact/QffhQWeohjvfRtrfCD3QF8).
+  A Lospec palette orders its colours as the artist did and names no
+  paper or ink, so each was arranged into ANSI order by hand, every
+  colour placed once: the darkest in Black, the lightest in Bright
+  White, the rest by the hue nearest the slot's, and the comment on each
+  says which colour stands in where the palette has none (no cyan in
+  PICO-8 or the Mac's; Sweetie's navy grey in Yellow). Keeping the file
+  order was weighed and dropped: the slot names describe the SGR codes a
+  slot exports as, and a built-in should let a plain `.ans` degrade
+  sensibly in a stock terminal. The default pairs are the machines'
+  where there was one, light blue on blue for the C64 and black on white
+  for the Mac, and the lightest on the darkest otherwise. Ink stays as
+  it is: it was written for the app in the first commit, not taken from
+  anywhere, but it is the light default and no Lospec palette has light
+  paper. Importing `.hex` files, the issue's original wording, was
+  proposed in the same artifact's first draft and is not needed for
+  this; it stays parked with the Swatches import.
 - **Fancy Text is in the Edit menu, and only there.** It had a row in
   View, among the windows shown beside the canvas with a tick each,
   where a dialog was out of place. Its end is a paste, so it is in Edit,

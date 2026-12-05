@@ -519,6 +519,9 @@ show what is changing. Nothing changes until OK.
 
 **The palette** is the document's own. A theme is sixteen colors and a
 pair of default colors loaded into it, and choosing one sets both. The
+built-in themes are two terminals' (VGA, XTerm), two machines' (Commodore
+64, Macintosh II), three pixel-art palettes from Lospec (PICO-8, Sweetie
+16, Island Joy 16) arranged into ANSI order, Monokai, Ink and Grayscale. The
 list beside _Theme_ in the Colors panel switches theme, as does _Theme_
 in the Colors menu on the desktop; _Edit…_ beside the
 list, or _Theme Editor…_ in the Colors menu, opens the Theme Editor, where

@@ -87,6 +87,78 @@ const BUILT_IN_THEMES: readonly Theme[] = [
     ],
     defaultColors: { fg: 7, bg: 0 },
   },
+  // The five below are pixel-art and hardware palettes from Lospec
+  // (https://lospec.com/palette-list), which order their colours as the
+  // artist did and name no paper or ink. Each is arranged into ANSI
+  // order by hand, every colour placed once: the darkest in Black, the
+  // lightest in Bright White, the rest by the hue nearest the slot's.
+  // Where a palette has no colour for a slot, the comment says what
+  // stands in.
+  {
+    id: "c64",
+    name: "Commodore 64",
+    // The VIC-II's sixteen, as Lospec's "Commodore 64" has them. Orange
+    // stands in for Bright Magenta and the light grey for Bright Cyan.
+    // Light blue on blue, as the machine booted.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#000000", "#9f4e44", "#5cab5e", "#6d5412", "#50459b", "#a057a3", "#6abfc6", "#898989",
+      "#626262", "#cb7e75", "#9ae29b", "#c9d487", "#887ecb", "#a1683c", "#adadad", "#ffffff",
+    ],
+    defaultColors: { fg: 12, bg: 4 },
+  },
+  {
+    id: "mac2",
+    name: "Macintosh II",
+    // Apple's sixteen from 1987, as Lospec's "Macintosh II". No cyan: the
+    // dark grey and the tan stand in. Black on white, as the Mac was.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#000000", "#dc0000", "#006500", "#653600", "#0000ca", "#360097", "#454545", "#b9b9b9",
+      "#868686", "#ff6500", "#00a800", "#ffff00", "#0097ff", "#ff0097", "#976536", "#ffffff",
+    ],
+    defaultColors: { fg: 0, bg: 15 },
+  },
+  {
+    id: "pico8",
+    name: "PICO-8",
+    // Lexaloffle's fantasy console, from https://lospec.com/palette-list/pico-8.
+    // Its own order is eight darks then eight brights. No cyan: the
+    // lavender and the peach stand in.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#000000", "#ab5236", "#008751", "#ffa300", "#1d2b53", "#7e2553", "#83769c", "#c2c3c7",
+      "#5f574f", "#ff004d", "#00e436", "#ffec27", "#29adff", "#ff77a8", "#ffccaa", "#fff1e8",
+    ],
+    defaultColors: { fg: 15, bg: 0 },
+  },
+  {
+    id: "sweetie16",
+    name: "Sweetie 16",
+    // GrafxKid's, the most downloaded sixteen on Lospec
+    // (https://lospec.com/palette-list/sweetie-16). Five greys and
+    // eleven colours: the navy grey stands in for Yellow, the sky blue
+    // for Bright Magenta.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#1a1c2c", "#b13e53", "#38b764", "#333c57", "#29366f", "#5d275d", "#257179", "#94b0c2",
+      "#566c86", "#ef7d57", "#a7f070", "#ffcd75", "#3b5dc9", "#41a6f6", "#73eff7", "#f4f4f4",
+    ],
+    defaultColors: { fg: 15, bg: 0 },
+  },
+  {
+    id: "islandjoy16",
+    name: "Island Joy 16",
+    // Kerrie Lake's, from https://lospec.com/palette-list/island-joy-16.
+    // No black: the paper is its violet. The peach stands in for White
+    // and the khaki for Bright Black.
+    // biome-ignore format: palette rows read better 8-up
+    palette: [
+      "#393457", "#cb4d68", "#5bb361", "#f99252", "#606c81", "#6a3771", "#1e8875", "#f7b69e",
+      "#9b9c82", "#c92464", "#a1e55a", "#f7e476", "#11adc1", "#f48cb6", "#6df7c1", "#ffffff",
+    ],
+    defaultColors: { fg: 15, bg: 0 },
+  },
   {
     id: "grayscale",
     name: "Grayscale",
