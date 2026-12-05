@@ -14,7 +14,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 - consider default hotkeys
 - consider default character sets
-- iphone switched to landscape has a bunch of margin on the sides, expected?
 
 ## Parked Issues
 
