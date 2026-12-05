@@ -241,27 +241,29 @@ style("yi", "Yi", each(table(null, "ꍏꌃꉓꀸꍟꎇꁅꃅꀤꀭꀘ꒒ꂵꈤ�
 style("faux-cjk", "Faux CJK", each(table(null, "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙")));
 style("faux-kana", "Faux kana", each(table(null, "ﾑ乃ᄃり乇ｷムんﾉﾌズﾚﾶ刀のｱゐ尺丂ｲひ√Wﾒﾘ乙")));
 
-// --- A bracket round every character but a space
+// --- A bracket round every character but a space. Those a cell wide
+// first, then the CJK brackets, which are two cells each, so the list does
+// not lurch between the two as it is read. Like shapes sit together.
 for (const [id, name, open, close] of [
-  ["bag", "Bag brackets", "⟅", "⟆"],
-  ["boxed", "Boxed", "[\u0332\u0305", "\u0332\u0305]"],
   ["square", "Square brackets", "[", "]"],
-  ["corner", "Corner brackets", "「", "」"],
-  ["white-corner", "White corners", "『", "』"],
+  ["boxed", "Boxed", "[\u0332\u0305", "\u0332\u0305]"],
+  ["bag", "Bag brackets", "⟅", "⟆"],
   ["wiggly", "Wiggly fences", "⧘", "⧙"],
-  ["tortoise", "Tortoise shells", "〔", "〕"],
-  ["white-tortoise", "White tortoise shells", "〘", "〙"],
-  ["white-lenticular", "White lenticular", "〖", "〗"],
-  ["lenticular", "Lenticular", "【", "】"],
   ["double-parentheses", "Double parentheses", "⸨", "⸩"],
-  ["light-tortoise", "Light tortoise shells", "❲", "❳"],
   ["flat-parentheses", "Flat parentheses", "❪", "❫"],
+  ["light-tortoise", "Light tortoise shells", "❲", "❳"],
+  ["light-angles", "Light angles", "❬", "❭"],
   ["heavy-angles", "Heavy angles", "❰", "❱"],
   ["heavy-chevrons", "Heavy chevrons", "❮", "❯"],
-  ["light-angles", "Light angles", "❬", "❭"],
-  ["double-angles", "Double angles", "《", "》"],
-  ["precedes", "Precedes", "≺", "≻"],
   ["guillemets", "Guillemets", "‹", "›"],
+  ["precedes", "Precedes", "≺", "≻"],
+  ["corner", "Corner brackets", "「", "」"],
+  ["white-corner", "White corners", "『", "』"],
+  ["tortoise", "Tortoise shells", "〔", "〕"],
+  ["white-tortoise", "White tortoise shells", "〘", "〙"],
+  ["lenticular", "Lenticular", "【", "】"],
+  ["white-lenticular", "White lenticular", "〖", "〗"],
+  ["double-angles", "Double angles", "《", "》"],
 ] as const) {
   style(
     `bracket-${id}`,
