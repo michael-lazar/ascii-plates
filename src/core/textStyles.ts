@@ -295,23 +295,8 @@ style("sparkles-between", "Sparkles between", joined("✧", false));
 
 // --- An ornament before and after the line
 for (const [id, name, before, after] of [
-  ["stars-and-waves", "Stars and waves", "★·.·´¯`·.·★", "★·.·´¯`·.·★"],
-  ["rising-bars", "Rising bars", "▁ ▂ ▄ ▅ ▆ ▇ █", "█ ▇ ▆ ▅ ▄ ▂ ▁"],
-  ["dotted-wave", "Dotted wave", "°°°·.°·..·°¯°·._.·", "·._.·°¯°·.·° .·°°°"],
-  ["long-ripple", "Long ripple", "¸,ø¤º°`°º¤ø,¸¸,ø¤º°", "°º¤ø,¸¸,ø¤º°`°º¤ø,¸"],
-  ["crosses", "Crosses", "×º°”˜`”°º×", "×º°”˜`”°º×"],
-  ["sparks", "Sparks", "¸„.-•~¹°”ˆ˜¨", "¨˜ˆ”°¹~•-.„¸"],
   ["shade-ramp", "Shade ramp", "░▒▓█", "█▓▒░"],
   ["shooting-stars", "Shooting stars", "★彡", "彡★"],
-  ["beads", "Beads", "•._.••´¯``•.¸¸.•`", "`•.¸¸.•´´¯`••._.•"],
-  ["ripple", "Ripple", "¸,ø¤º°`°º¤ø,¸", "¸,ø¤º°`°º¤ø,¸"],
-  ["notes", "Notes", "·.¸¸.·♩♪♫", "♫♪♩·.¸¸.·"],
-  ["sleepy-faces", "Sleepy faces", "【｡_｡】", "【｡_｡】"],
-  ["melody", "Melody", "¸¸♬·¯·♩¸¸♪·¯·♫¸¸", "¸¸♫·¯·♪¸¸♩·¯·♬¸¸"],
-  ["singing-faces", "Singing faces", "ღ(¯`◕‿◕´¯) ♫ ♪ ♫", "♫ ♪ ♫ (¯`◕‿◕´¯)ღ"],
-  ["hearts-and-arrows", "Hearts and arrows", "«-(¯`v´¯)-«", "»-(¯`v´¯)-»"],
-  ["kirby-hug", "Kirby hug", "(っ◔◡◔)っ ♥", "♥"],
-  ["little-sparkles", "Little sparkles", "˜”*°•.˜”*°•", "•°*”˜.•°*”˜"],
 ] as const) {
   style(
     `ornament-${id}`,
@@ -319,12 +304,6 @@ for (const [id, name, before, after] of [
     perLine((line) => `${before} ${line} ${after}`),
   );
 }
-
-style(
-  "clap",
-  "Clap between words",
-  perLine((line) => line.split(" ").join(" 👏 ")),
-);
 
 export const TEXT_STYLES: readonly TextStyle[] = styles;
 

@@ -6,6 +6,10 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fifteen of Text Styles' ornaments and _Clap between words_ are gone.**
+  Of the ornaments round a line, only _Shade ramp_ and _Shooting stars_
+  are left.
+
 - **Text Styles is a modal dialog.** It had floated beside the canvas
   like Character Lookup, but Place ends the job: what is left to do is
   on the canvas. As a dialog it matches the Font Browser and the Theme
@@ -30,7 +34,7 @@ pending, so nothing here needs reading before picking something up.
   the ellipsis is for a button that opens a dialog before acting.
 
 - **Text Styles.** A floating window, opened from View or the Text
-  tool's options bar, that shows typed text in 90 Unicode styles and
+  tool's options bar, that shows typed text in 90 Unicode styles (74 after later trims) and
   holds the one chosen over the canvas as a paste (`placeText`, which
   leaves the clipboard alone) or copies it. The styles, their names, the
   strings and seven points of behavior were chosen on a review page
