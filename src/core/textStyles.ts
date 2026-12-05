@@ -307,6 +307,44 @@ for (const [id, name, before, after] of [
 
 export const TEXT_STYLES: readonly TextStyle[] = styles;
 
+/** Wider than its cells by more than this, and a character covers part of the next. */
+const SPILL = 1.1;
+
+/** The share of a style's characters that must spill for the style to be spaced. */
+const SPACED_SHARE = 0.9;
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+/**
+ * Whether a style needs a blank cell after each character to keep its
+ * characters from covering one another, given how wide each is drawn in
+ * the document's font, in its own cells.
+ *
+ * Decided for the style, over the characters it draws for every letter
+ * and digit, and never for what is typed: a row that changed shape as a
+ * word was typed would be hard to read. Only a style whose characters are
+ * nearly all too wide is spaced, which on a Mac in Menlo is the circled,
+ * squared and parenthesized ones, every one of whose characters is about
+ * one and two-thirds cells wide. A style with a few wide letters, as the
+ * math alphabets' m and w are, is left as drawn: spaced for those, Bold
+ * came out twice as wide for a letter that might not be in the text. The
+ * nearest of those, Bold script, has two in three of its characters
+ * spill, well short of the line.
+ *
+ * Measured, not listed, so a document in a font that draws these
+ * characters at cell width, or with ambiguous characters two cells wide,
+ * spaces nothing it does not need to.
+ */
+export function needsRoom(textStyle: TextStyle, cellsWide: (grapheme: string) => number): boolean {
+  const drawn = Array.from(ALPHABET).flatMap((ch) => {
+    const out = textStyle.apply(ch);
+    return out === ch ? [] : toGraphemes(out);
+  });
+  if (drawn.length === 0) return false;
+  const spilling = drawn.filter((g) => cellsWide(g) > SPILL).length;
+  return spilling / drawn.length >= SPACED_SHARE;
+}
+
 /**
  * The text in a style, with a space between every two characters when
  * spaced: room for a character drawn wider than its cell to sit in

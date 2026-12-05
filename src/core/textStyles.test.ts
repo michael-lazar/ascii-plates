@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { styleText, TEXT_STYLES, type TextStyle } from "@/core/textStyles";
+import { needsRoom, styleText, TEXT_STYLES, type TextStyle } from "@/core/textStyles";
 
 function byId(id: string): TextStyle {
   const found = TEXT_STYLES.find((s) => s.id === id);
@@ -82,5 +82,17 @@ describe("TEXT_STYLES", () => {
   it("spaces each line's characters, keeping marks with their letters", () => {
     expect(styled("bold", "ab\nc", true)).toBe("𝐚 𝐛\n𝐜");
     expect(styled("underline", "ab", true)).toBe("a̲ b̲");
+  });
+
+  it("spaces a style only when nearly all of its characters are too wide", () => {
+    // As Menlo's fallbacks draw them: enclosed letters wide throughout,
+    // and a math alphabet wide only at m and w.
+    const enclosed = (g: string) => (/[\u2460-\u24ff\u{1f100}-\u{1f1ff}]/u.test(g) ? 1.66 : 1);
+    const math = (g: string) => (["𝐦", "𝐰", "𝐌", "𝐖"].includes(g) ? 1.6 : 0.9);
+    expect(needsRoom(byId("circled"), enclosed)).toBe(true);
+    expect(needsRoom(byId("squared"), enclosed)).toBe(true);
+    expect(needsRoom(byId("bold"), math)).toBe(false);
+    // Nothing measured, as where there is no canvas: nothing spaced.
+    expect(needsRoom(byId("circled"), () => 0)).toBe(false);
   });
 });

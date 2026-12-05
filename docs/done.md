@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Text Styles spaces only the styles that need it, and has no Spaced
+  or Copy.** The _Spaced_ checkbox spaced every style alike: it fixed
+  the circled and squared letters and doubled every style that already
+  fit, reshaping the whole list as it was toggled. Now a style is spaced
+  when nine in ten or more of the characters it draws are wider than
+  their cells in the document's font (`needsRoom`, measured on a canvas
+  once per font). In Menlo that is the five enclosed styles, every
+  character of which is about 1.66 cells; the nearest below are Bold
+  script and Tacks at two in three, and Bold at under a third. Spacing
+  the math alphabets for their wide _m_ and _w_ was tried and dropped:
+  Bold came out twice as wide for a letter that might not be typed.
+  Those letters still touch their neighbours; drawing over-wide glyphs
+  smaller on the canvas would fix that, and is a decision of its own.
+  _Copy_ went too: Cmd+C on the held paste does the same. The footer is
+  _Place_ and _Cancel_, as Canvas Size's is. The options were compared
+  on https://claude.ai/artifact/Px7PC6KPh4Wzpg95a9kJRz.
+
 - **Text Styles' list scrolls sideways rather than cutting a line
   short.** The whole list scrolls as one, so the rows stay in step, and
   the names are pinned at the left so each still says which style it is.

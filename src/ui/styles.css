@@ -4624,10 +4624,6 @@ button:disabled .hotkey-key {
   color: var(--highlight-text);
 }
 
-.text-styles-spaced {
-  margin-right: auto;
-}
-
 /*
  * The lookup button at the end of the picker's search row: just its glyph,
  * at the width of the Layers panel's icon buttons.

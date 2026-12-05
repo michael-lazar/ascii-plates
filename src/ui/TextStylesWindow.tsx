@@ -13,17 +13,23 @@
  * The list is driven from the field, as a combo box's is, so the focus
  * never leaves it: Up and Down pick a style, Enter places it. Place holds
  * the text over the canvas as a paste in the brush's colors and closes
- * the dialog, so a second Enter sets it down. Copy puts it on the
- * clipboard instead, for use elsewhere, and leaves the dialog open.
+ * the dialog, so a second Enter sets it down. There is no Copy: Cmd+C on
+ * the held text copies it, with the result already in view.
+ *
+ * Styles whose characters are nearly all wider than a cell, the circled
+ * and squared ones, are given a blank cell after each character, so they
+ * do not cover one another. That is measured in the document's font (see
+ * `needsRoom`), and nothing on the dialog turns it off: a checkbox for it
+ * spaced every style alike, and toggling it reshaped the whole list.
  *
  * A dialog rather than a window kept open beside the canvas: Place is
  * the end of the job, and what is left to do is on the canvas. What was
- * typed, the style and Spaced are kept in the store, so the next line is
- * a click away.
+ * typed and the style are kept in the store, so the next line is a click
+ * away.
  */
 
-import { useId } from "react";
-import { styleText, TEXT_STYLES } from "@/core/textStyles";
+import { useId, useMemo } from "react";
+import { needsRoom, styleText, TEXT_STYLES } from "@/core/textStyles";
 import { graphemeWidth, toGraphemes } from "@/core/unicode";
 import { drawingFamily } from "@/render/metrics";
 import { isComposing } from "@/ui/dom";
@@ -37,15 +43,20 @@ interface TextStylesWindowProps {
 export function TextStylesWindow({ onClose }: TextStylesWindowProps): React.ReactElement {
   const store = useStore();
   const { plate, textStylesDraft } = useEditor();
-  const { text, spaced } = textStylesDraft;
+  const { text } = textStylesDraft;
   const found = TEXT_STYLES.findIndex((entry) => entry.id === textStylesDraft.styleId);
   const chosen = Math.max(0, found);
   const ids = useId();
   const optionId = (index: number) => `${ids}-style-${index}`;
 
   const family = drawingFamily(plate.font.family);
+  const { ambiguousWidth } = plate.font;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: graphemeWidth reads the document's ambiguous width
+  const spacedIds = useMemo(() => roomyStyles(family), [family, ambiguousWidth]);
+  const styled = (entry: (typeof TEXT_STYLES)[number]) =>
+    styleText(entry, text, spacedIds.has(entry.id));
   const style = TEXT_STYLES[chosen]!;
-  const result = text === "" ? "" : styleText(style, text, spaced);
+  const result = text === "" ? "" : styled(style);
 
   const setChosen = (index: number) => {
     store.setTextStylesDraft({ styleId: TEXT_STYLES[index]!.id });
@@ -61,18 +72,6 @@ export function TextStylesWindow({ onClose }: TextStylesWindowProps): React.Reac
     if (styled === "") return;
     onClose();
     store.placeText(styled);
-  };
-
-  const copy = () => {
-    if (result === "") return;
-    navigator.clipboard.writeText(result).then(
-      () => {
-        store.setMessage("Copied");
-      },
-      () => {
-        store.setMessage("Could not copy to the clipboard");
-      },
-    );
   };
 
   return (
@@ -141,42 +140,27 @@ export function TextStylesWindow({ onClose }: TextStylesWindowProps): React.Reac
               }}
               onDoubleClick={() => {
                 setChosen(index);
-                if (text !== "") place(styleText(entry, text, spaced));
+                if (text !== "") place(styled(entry));
               }}
             >
               <span className="text-styles-name">{entry.name}</span>
               <span className="text-styles-sample" style={{ fontFamily: family }}>
-                {text === "" ? null : <Cells text={styleText(entry, text, spaced)} />}
+                {text === "" ? null : <Cells text={styled(entry)} />}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="row text-styles-row">
-          <label className="text-styles-spaced" title="Add a blank space between each character">
-            <input
-              type="checkbox"
-              checked={spaced}
-              onChange={(event) => {
-                store.setTextStylesDraft({ spaced: event.target.checked });
-              }}
-            />
-            Spaced
-          </label>
-          <button
-            type="button"
-            title="Copy the styled text"
-            disabled={result === ""}
-            onClick={copy}
-          >
-            Copy
-          </button>
+        <div className="row modal-actions modal-actions-end">
           <button
             type="submit"
             title="Paste the styled text onto the canvas (Enter)"
             disabled={result === ""}
           >
             Place
+          </button>
+          <button type="button" onClick={onClose}>
+            Cancel
           </button>
         </div>
       </div>
@@ -207,4 +191,19 @@ function Cells({ text }: { text: string }): React.ReactElement {
       ))}
     </>
   );
+}
+
+/**
+ * The styles to space in this font: those whose characters are nearly all
+ * drawn wider than their cells. Measured once per font on a canvas, as
+ * the canvas will draw them; with no canvas to measure on, none.
+ */
+function roomyStyles(family: string): Set<string> {
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return new Set();
+  ctx.font = `20px ${family}`;
+  const cell = ctx.measureText("0").width;
+  if (!(cell > 0)) return new Set();
+  const cellsWide = (g: string) => ctx.measureText(g).width / (cell * graphemeWidth(g));
+  return new Set(TEXT_STYLES.filter((entry) => needsRoom(entry, cellsWide)).map((e) => e.id));
 }

@@ -1,5 +1,5 @@
-import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { createGrid } from "@/core/grid";
 import { renderUI } from "@/test/utils";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -49,16 +49,30 @@ describe("TextStylesWindow", () => {
     expect(chosen()).toHaveTextContent("Bold");
   });
 
-  it("shows the typed text in every style, and spaces it", async () => {
+  it("shows the typed text in every style, a cell to each character", async () => {
     const { store, user } = renderUI(<Opened />);
     store.showTextStyles();
     await user.type(field(), "Hi");
     expect(samples()).toContain("𝐇𝐢");
     expect(samples()).toContain("ℌ𝔦");
-    await user.click(within(styles()).getByRole("checkbox", { name: "Spaced" }));
-    expect(samples()).toContain("𝐇 𝐢");
-    // Each character in a cell of its own, as the canvas lays it out.
-    expect(list().querySelector(".text-styles-sample")?.children).toHaveLength(3);
+    expect(list().querySelector(".text-styles-sample")?.children).toHaveLength(2);
+  });
+
+  it("spaces the styles whose characters are all too wide, and no others", async () => {
+    // A canvas that draws the enclosed letters at two-thirds again a
+    // cell's width, and everything else at one.
+    const measure = {
+      font: "",
+      measureText: (g: string) => ({ width: /[\u2460-\u24ff]/u.test(g) ? 16.6 : 10 }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      measure as unknown as CanvasRenderingContext2D,
+    );
+    const { store, user } = renderUI(<Opened />);
+    store.showTextStyles();
+    await user.type(field(), "ab");
+    expect(samples()).toContain("ⓐ ⓑ");
+    expect(samples()).toContain("𝐚𝐛");
   });
 
   it("chooses with the arrows, and places with Enter without touching the clipboard", async () => {
@@ -82,23 +96,15 @@ describe("TextStylesWindow", () => {
     expect(chosen()).toHaveTextContent("Italic");
   });
 
-  it("copies the styled text to the clipboard", async () => {
+  it("closes on Esc and on Cancel, placing nothing", async () => {
     const { store, user } = renderUI(<Opened />);
     store.showTextStyles();
-    const copy = within(styles()).getByRole("button", { name: "Copy" });
-    expect(copy).toBeDisabled();
-    await user.type(field(), "ok");
-    await user.click(copy);
-    await waitFor(() => {
-      expect(store.getState().message).toBe("Copied");
-    });
-    expect(await navigator.clipboard.readText()).toBe("𝐨𝐤");
-  });
-
-  it("closes on Esc", async () => {
-    const { store, user } = renderUI(<Opened />);
-    store.showTextStyles();
+    await user.type(field(), "ab");
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
+    store.showTextStyles();
+    await user.click(within(styles()).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(store.getState().floating).toBeNull();
   });
 });

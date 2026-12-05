@@ -353,11 +353,14 @@ by cell as the canvas will draw it. Pick one with a click or the arrow
 keys. _Place_ (or Enter, or a double-click on the style) closes the
 dialog and holds the text over the canvas as a paste in the brush's
 colors, and a second Enter sets it down. Placing leaves the clipboard
-as it was; _Copy_ puts the text there instead, for use in another app,
-and leaves the dialog open. Esc closes it. It remembers the text, the
-style and _Spaced_ until you quit, so the next line is a click away.
-_Spaced_ adds a blank space between each character,
-for styles whose characters are wider than a cell. A style with only
+as it was; to copy the text for another app, press Cmd+C (Ctrl+C) while
+it is held. Esc or _Cancel_ closes the dialog without placing anything.
+It remembers the text and the style until you quit, so the next line is
+a click away. Styles whose characters are nearly all wider than a cell
+in the document's font, such as Circled and Squared, get a blank cell
+after each character so they do not cover one another; a style with
+only a few wide letters, like the _m_ of Bold, is left as drawn.
+A style with only
 capitals styles small letters as capitals too, and digits are left
 plain in a style that has none of its own.
 

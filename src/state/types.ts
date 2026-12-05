@@ -703,11 +703,10 @@ export type ModifierKey = (typeof MODIFIER_KEYS)[number];
  */
 export type HeldKeys = Record<ModifierKey, "held" | "latched" | null>;
 
-/** The Text Styles dialog's text, the style chosen by its id, and whether it is spaced. */
+/** The Text Styles dialog's text, and the style chosen, by its id. */
 export interface TextStylesDraft {
   text: string;
   styleId: string;
-  spaced: boolean;
 }
 
 export interface EditorState {
