@@ -1,5 +1,5 @@
 /**
- * Text Styles: a dialog that restyles typed text in other Unicode
+ * Fancy Text: a dialog that restyles typed text in other Unicode
  * letterforms (see core/textStyles) and puts it on the canvas.
  *
  * A field over one list: each row is a style's name, and beside it the
@@ -76,7 +76,7 @@ export function TextStylesWindow({ onClose }: TextStylesWindowProps): React.Reac
 
   return (
     <Modal
-      title="Text Styles"
+      title="Fancy Text"
       className="modal-text-styles"
       onClose={onClose}
       onSubmit={() => {

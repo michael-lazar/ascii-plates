@@ -703,7 +703,7 @@ export type ModifierKey = (typeof MODIFIER_KEYS)[number];
  */
 export type HeldKeys = Record<ModifierKey, "held" | "latched" | null>;
 
-/** The Text Styles dialog's text, and the style chosen, by its id. */
+/** The Fancy Text dialog's text, and the style chosen, by its id. */
 export interface TextStylesDraft {
   text: string;
   styleId: string;
@@ -836,10 +836,10 @@ export interface EditorState {
   themesOpen: boolean;
   /** Whether the Font Browser is open. Held here for the same reason. */
   fontsOpen: boolean;
-  /** Whether the Text Styles dialog is open. Held here for the same reason. */
+  /** Whether the Fancy Text dialog is open. Held here for the same reason. */
   textStylesOpen: boolean;
   /**
-   * What Text Styles was left holding, so reopening it after a Place is
+   * What Fancy Text was left holding, so reopening it after a Place is
    * one click from the next. Not kept between sessions.
    */
   textStylesDraft: TextStylesDraft;

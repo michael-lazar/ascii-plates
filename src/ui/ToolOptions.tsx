@@ -773,7 +773,7 @@ export function ToolOptions(): React.ReactElement {
   }
 
   /*
-   * Text Styles, the dialog that shows the text typed into it in script,
+   * Fancy Text, the dialog that shows the text typed into it in script,
    * circled and other letterforms. On the Text tool's bar because that is
    * where you are when you are about to type. It opens a dialog, so it is
    * a push button with an ellipsis, as Browse fonts… is. View has it too,
@@ -781,7 +781,7 @@ export function ToolOptions(): React.ReactElement {
    */
   if (tool === "type") {
     displayZone.push(
-      <fieldset key="text-styles" className="tool-options-group" aria-label="Text styles">
+      <fieldset key="text-styles" className="tool-options-group" aria-label="Fancy text">
         <button
           type="button"
           className="tool-options-button"
@@ -790,7 +790,7 @@ export function ToolOptions(): React.ReactElement {
             store.showTextStyles();
           }}
         >
-          Text styles…
+          Fancy text…
         </button>
       </fieldset>,
     );

@@ -5,7 +5,7 @@ import { renderUI } from "@/test/utils";
 import { useEditor, useStore } from "@/ui/hooks";
 import { TextStylesWindow } from "@/ui/TextStylesWindow";
 
-const styles = () => screen.getByRole("dialog", { name: "Text Styles" });
+const styles = () => screen.getByRole("dialog", { name: "Fancy Text" });
 const field = () => within(styles()).getByRole("combobox", { name: "Text to style" });
 const list = () => within(styles()).getByRole("listbox", { name: "Styles" });
 const chosen = () => within(list()).getByRole("option", { selected: true });

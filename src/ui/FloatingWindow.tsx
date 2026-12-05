@@ -1,7 +1,7 @@
 /**
- * The frame of a window that floats over the canvas: Character Lookup and
- * Text Styles. A title bar to move it by and a close button, over whatever
- * the window holds.
+ * The frame of a window that floats over the canvas, as Character Lookup
+ * does. A title bar to move it by and a close button, over whatever the
+ * window holds.
  *
  * It sits over the floating panels, under the modal at 50, or under the
  * panels once one of them has been pressed; a press anywhere on it brings

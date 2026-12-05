@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Text Styles is called Fancy Text.** The button is _Fancy text…_, the
+  dialog _Fancy Text_ and the View menu item _Fancy Text…_. _Text
+  styles_ sat beside the attribute switches on the Text tool's bar and
+  read as more of them; _Fancy text_ is the name the web converters use
+  for the same thing. The code still says `textStyles`.
+
 - **Thirteen more Text Styles are gone,** leaving 61: Double underline,
   and the Tacks, Quill, Curly, Image, Half circles, Dotted angles,
   Binding, Angle, Stroked arrows, Wave arrows, Loop arrows and Fish

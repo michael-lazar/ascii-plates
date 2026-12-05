@@ -502,7 +502,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       checkbox("Character Lookup", state.showLookup, "toggleLookup"),
       // A dialog rather than a window kept open, so no tick.
-      { label: "Text Styles…", command: "showTextStyles" },
+      { label: "Fancy Text…", command: "showTextStyles" },
       checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       // Full screen, from whoever is going to supply it anyway.
       //

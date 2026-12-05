@@ -1144,7 +1144,7 @@ export class EditorStore {
     this.set({ fontsOpen: false });
   }
 
-  /** Open Text Styles, from the Text tool's options bar or the menu bar. */
+  /** Open Fancy Text, from the Text tool's options bar or the menu bar. */
   showTextStyles(): void {
     this.set({ textStylesOpen: true });
   }
@@ -1754,7 +1754,7 @@ export class EditorStore {
 
   /**
    * Hold text over the canvas as a paste, in the brush's colors, without
-   * putting it on the clipboard: what Text Styles' Place does. What was
+   * putting it on the clipboard: what Fancy Text's Place does. What was
    * copied last is still there to paste afterwards.
    */
   placeText(text: string): void {
