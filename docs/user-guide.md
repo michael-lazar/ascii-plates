@@ -346,7 +346,7 @@ It keeps what it learned until the installed fonts change.
 
 **Text Styles** restyles text with Unicode letterforms: script, fraktur,
 circled, upside down and others, then brackets, joiners and ornaments
-that add characters of their own. Open it with _Text styles_ on the Text
+that add characters of their own. Open it with _Styles_ on the Text
 tool's options bar, or from View ▸ Text Styles; drag it by its title to
 move it. Type in the field and every style shows your text, in the
 document's font. Pick one with a click or the arrow keys. _Place_ (or

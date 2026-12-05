@@ -61,12 +61,13 @@ describe("TEXT_STYLES", () => {
     expect(styled("fullwidth", "A b")).toBe("Ａ　ｂ");
   });
 
-  it("brackets every character, and names the style by its bracket", () => {
-    const corner = TEXT_STYLES.find((s) => s.name === "『 』")!;
-    expect(styleText(corner, "ab c", false)).toBe("『a』『b』 『c』");
-    const lined = TEXT_STYLES.find((s) => s.name === "[̲̅ ̲̅]")!;
-    expect(styleText(lined, "a", false)).toBe("[̲̅a̲̅]");
-    expect(TEXT_STYLES.find((s) => s.name === "[ ]")).toBeDefined();
+  it("brackets every character but a space", () => {
+    expect(styled("bracket-white-corner", "ab c")).toBe("『a』『b』 『c』");
+    expect(styled("bracket-boxed", "a")).toBe("[\u0332\u0305a\u0332\u0305]");
+  });
+
+  it("names every style in words, not by its symbols", () => {
+    for (const { name } of TEXT_STYLES) expect(name).toMatch(/^[A-Z][a-z-]*( [a-z-]+)*$/i);
   });
 
   it("joins characters, line by line", () => {
@@ -75,8 +76,7 @@ describe("TEXT_STYLES", () => {
   });
 
   it("puts an ornament round each line", () => {
-    const ornament = TEXT_STYLES.find((s) => s.name === "░▒▓█ … █▓▒░")!;
-    expect(styleText(ornament, "hi", false)).toBe("░▒▓█ hi █▓▒░");
+    expect(styled("ornament-shade-ramp", "hi")).toBe("░▒▓█ hi █▓▒░");
   });
 
   it("spaces each line's characters, keeping marks with their letters", () => {

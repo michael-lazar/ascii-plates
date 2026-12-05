@@ -4554,11 +4554,15 @@ button:disabled .hotkey-key {
  * with the one chosen. Fixed in size, so typing never reshapes the
  * window; a line longer than the list is wide is cut at its right edge.
  */
+.panel-floating.text-styles {
+  width: auto;
+}
+
 .text-styles-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 300px;
+  width: 340px;
   padding: 6px;
 }
 
@@ -4567,24 +4571,44 @@ button:disabled .hotkey-key {
 }
 
 .text-styles-list {
-  height: 320px;
+  height: 300px;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--field);
 }
 
+/* The name in a column of its own at the left, the text in the style beside it. */
 .text-styles-option {
-  height: 26px;
-  padding: 0 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 20px;
+  padding: 1px 4px;
+  line-height: 18px;
+  white-space: nowrap;
   overflow: hidden;
-  white-space: pre;
-  font-size: 16px;
-  line-height: 26px;
   color: var(--text);
   cursor: default;
 }
 
-.text-styles-option[aria-selected="true"] {
+.text-styles-name {
+  flex: 0 0 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+.text-styles-sample {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.text-styles-option[aria-selected="true"],
+.text-styles-option[aria-selected="true"] .text-styles-name {
   background: var(--highlight);
   color: var(--highlight-text);
 }

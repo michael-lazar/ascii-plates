@@ -12,6 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
+- consider switching to .hex palettes
+
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.

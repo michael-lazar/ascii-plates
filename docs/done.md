@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Text Styles' list is two columns, as the mockup has it.** Each row
+  is the style's name in the chrome's type at the left and the text in
+  that style beside it, small and in the document's font. Every style is
+  named in words: the brackets and ornaments had been named by their
+  symbols. The options bar's switch is _Styles_, without an ellipsis: it
+  shows and hides a window, which the chrome guide makes a latch, and
+  the ellipsis is for a button that opens a dialog before acting.
+
 - **Text Styles.** A floating window, opened from View or the Text
   tool's options bar, that shows typed text in 90 Unicode styles and
   holds the one chosen over the canvas as a paste (`placeText`, which

@@ -2,9 +2,10 @@
  * Text Styles: a window that restyles typed text in other Unicode
  * letterforms (see core/textStyles) and puts it on the canvas.
  *
- * A field over one list. With nothing typed each row is the style's name,
- * plain; typed text shows in every style at once, in the document's font,
- * so how each one sits in a cell is judged before it is placed. There are
+ * A field over one list: each row is a style's name, and beside it the
+ * typed text in that style, small and in the document's font, so every
+ * style can be compared at once and how each sits in a cell judged
+ * before it is placed. With nothing typed the names stand alone. There are
  * no headings and no word on how well a style fits: the list is in a
  * familiar-first order, and the rows show the fit for themselves.
  *
@@ -43,6 +44,7 @@ function StylesWindow(): React.ReactElement {
   const ids = useId();
   const optionId = (index: number) => `${ids}-style-${index}`;
 
+  const family = drawingFamily(plate.font.family);
   const style = TEXT_STYLES[chosen]!;
   const result = text === "" ? "" : styleText(style, text, spaced);
 
@@ -132,7 +134,6 @@ function StylesWindow(): React.ReactElement {
           className="well text-styles-list"
           role="listbox"
           aria-label="Styles"
-          style={{ fontFamily: drawingFamily(plate.font.family) }}
         >
           {TEXT_STYLES.map((entry, index) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: the field takes the keys for the list
@@ -158,7 +159,10 @@ function StylesWindow(): React.ReactElement {
                 }
               }}
             >
-              {text === "" ? entry.name : styleText(entry, text, spaced)}
+              <span className="text-styles-name">{entry.name}</span>
+              <span className="text-styles-sample" style={{ fontFamily: family }}>
+                {text === "" ? "" : styleText(entry, text, spaced)}
+              </span>
             </div>
           ))}
         </div>

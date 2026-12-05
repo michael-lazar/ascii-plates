@@ -791,7 +791,7 @@ export function ToolOptions(): React.ReactElement {
             store.toggleTextStyles();
           }}
         >
-          Text styles
+          Styles
         </button>
       </fieldset>,
     );

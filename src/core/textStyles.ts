@@ -242,44 +242,43 @@ style("yi", "Yi", each(table(null, "ꍏꌃꉓꀸꍟꎇꁅꃅꀤꀭꀘ꒒ꂵꈤ�
 style("faux-cjk", "Faux CJK", each(table(null, "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙")));
 style("faux-kana", "Faux kana", each(table(null, "ﾑ乃ᄃり乇ｷムんﾉﾌズﾚﾶ刀のｱゐ尺丂ｲひ√Wﾒﾘ乙")));
 
-// --- A bracket round every character but a space, named by the bracket
-for (const [open, close] of [
-  "⟅⟆",
-  "[̲̅|̲̅]",
-  "[]",
-  "「」",
-  "『』",
-  "⊣⊢",
-  "⁅⁆",
-  "❴❵",
-  "⧘⧙",
-  "〔〕",
-  "〘〙",
-  "〖〗",
-  "【】",
-  "⸨⸩",
-  "❲❳",
-  "⦇⦈",
-  "❪❫",
-  "◖◗",
-  "⦑⦒",
-  "⦉⦊",
-  "❰❱",
-  "❮❯",
-  "〈〉",
-  "❬❭",
-  "《》",
-  "≺≻",
-  "‹›",
-  "⇷⇸",
-  "↜↝",
-  "↫↬",
-  "⥽⥼",
-].map((pair) => (pair.includes("|") ? pair.split("|") : Array.from(pair)))) {
-  const id = `bracket-${[...open!].map((ch) => ch.codePointAt(0)!.toString(16)).join("-")}`;
+// --- A bracket round every character but a space
+for (const [id, name, open, close] of [
+  ["bag", "Bag brackets", "⟅", "⟆"],
+  ["boxed", "Boxed", "[\u0332\u0305", "\u0332\u0305]"],
+  ["square", "Square brackets", "[", "]"],
+  ["corner", "Corner brackets", "「", "」"],
+  ["white-corner", "White corners", "『", "』"],
+  ["tacks", "Tacks", "⊣", "⊢"],
+  ["quill", "Quill brackets", "⁅", "⁆"],
+  ["curly", "Curly brackets", "❴", "❵"],
+  ["wiggly", "Wiggly fences", "⧘", "⧙"],
+  ["tortoise", "Tortoise shells", "〔", "〕"],
+  ["white-tortoise", "White tortoise shells", "〘", "〙"],
+  ["white-lenticular", "White lenticular", "〖", "〗"],
+  ["lenticular", "Lenticular", "【", "】"],
+  ["double-parentheses", "Double parentheses", "⸨", "⸩"],
+  ["light-tortoise", "Light tortoise shells", "❲", "❳"],
+  ["image", "Image brackets", "⦇", "⦈"],
+  ["flat-parentheses", "Flat parentheses", "❪", "❫"],
+  ["half-circles", "Half circles", "◖", "◗"],
+  ["dotted-angles", "Dotted angles", "⦑", "⦒"],
+  ["binding", "Binding brackets", "⦉", "⦊"],
+  ["heavy-angles", "Heavy angles", "❰", "❱"],
+  ["heavy-chevrons", "Heavy chevrons", "❮", "❯"],
+  ["angle", "Angle brackets", "〈", "〉"],
+  ["light-angles", "Light angles", "❬", "❭"],
+  ["double-angles", "Double angles", "《", "》"],
+  ["precedes", "Precedes", "≺", "≻"],
+  ["guillemets", "Guillemets", "‹", "›"],
+  ["stroked-arrows", "Stroked arrows", "⇷", "⇸"],
+  ["wave-arrows", "Wave arrows", "↜", "↝"],
+  ["loop-arrows", "Loop arrows", "↫", "↬"],
+  ["fish-tails", "Fish tails", "⥽", "⥼"],
+] as const) {
   style(
-    id,
-    `${open} ${close}`,
+    `bracket-${id}`,
+    name,
     each((ch) => (ch === " " ? ch : open + ch + close)),
   );
 }
@@ -294,29 +293,29 @@ style("waves-between", "Waves between", joined("≋", true));
 style("shade-between", "Shade between", joined("░", true));
 style("sparkles-between", "Sparkles between", joined("✧", false));
 
-// --- An ornament before and after the line, named by the ornament
-for (const [before, after] of [
-  ["★·.·´¯`·.·★", "★·.·´¯`·.·★"],
-  ["▁ ▂ ▄ ▅ ▆ ▇ █", "█ ▇ ▆ ▅ ▄ ▂ ▁"],
-  ["°°°·.°·..·°¯°·._.·", "·._.·°¯°·.·° .·°°°"],
-  ["¸,ø¤º°`°º¤ø,¸¸,ø¤º°", "°º¤ø,¸¸,ø¤º°`°º¤ø,¸"],
-  ["×º°”˜`”°º×", "×º°”˜`”°º×"],
-  ["¸„.-•~¹°”ˆ˜¨", "¨˜ˆ”°¹~•-.„¸"],
-  ["░▒▓█", "█▓▒░"],
-  ["★彡", "彡★"],
-  ["•._.••´¯``•.¸¸.•`", "`•.¸¸.•´´¯`••._.•"],
-  ["¸,ø¤º°`°º¤ø,¸", "¸,ø¤º°`°º¤ø,¸"],
-  ["·.¸¸.·♩♪♫", "♫♪♩·.¸¸.·"],
-  ["【｡_｡】", "【｡_｡】"],
-  ["¸¸♬·¯·♩¸¸♪·¯·♫¸¸", "¸¸♫·¯·♪¸¸♩·¯·♬¸¸"],
-  ["ღ(¯`◕‿◕´¯) ♫ ♪ ♫", "♫ ♪ ♫ (¯`◕‿◕´¯)ღ"],
-  ["«-(¯`v´¯)-«", "»-(¯`v´¯)-»"],
-  ["(っ◔◡◔)っ ♥", "♥"],
-  ["˜”*°•.˜”*°•", "•°*”˜.•°*”˜"],
+// --- An ornament before and after the line
+for (const [id, name, before, after] of [
+  ["stars-and-waves", "Stars and waves", "★·.·´¯`·.·★", "★·.·´¯`·.·★"],
+  ["rising-bars", "Rising bars", "▁ ▂ ▄ ▅ ▆ ▇ █", "█ ▇ ▆ ▅ ▄ ▂ ▁"],
+  ["dotted-wave", "Dotted wave", "°°°·.°·..·°¯°·._.·", "·._.·°¯°·.·° .·°°°"],
+  ["long-ripple", "Long ripple", "¸,ø¤º°`°º¤ø,¸¸,ø¤º°", "°º¤ø,¸¸,ø¤º°`°º¤ø,¸"],
+  ["crosses", "Crosses", "×º°”˜`”°º×", "×º°”˜`”°º×"],
+  ["sparks", "Sparks", "¸„.-•~¹°”ˆ˜¨", "¨˜ˆ”°¹~•-.„¸"],
+  ["shade-ramp", "Shade ramp", "░▒▓█", "█▓▒░"],
+  ["shooting-stars", "Shooting stars", "★彡", "彡★"],
+  ["beads", "Beads", "•._.••´¯``•.¸¸.•`", "`•.¸¸.•´´¯`••._.•"],
+  ["ripple", "Ripple", "¸,ø¤º°`°º¤ø,¸", "¸,ø¤º°`°º¤ø,¸"],
+  ["notes", "Notes", "·.¸¸.·♩♪♫", "♫♪♩·.¸¸.·"],
+  ["sleepy-faces", "Sleepy faces", "【｡_｡】", "【｡_｡】"],
+  ["melody", "Melody", "¸¸♬·¯·♩¸¸♪·¯·♫¸¸", "¸¸♫·¯·♪¸¸♩·¯·♬¸¸"],
+  ["singing-faces", "Singing faces", "ღ(¯`◕‿◕´¯) ♫ ♪ ♫", "♫ ♪ ♫ (¯`◕‿◕´¯)ღ"],
+  ["hearts-and-arrows", "Hearts and arrows", "«-(¯`v´¯)-«", "»-(¯`v´¯)-»"],
+  ["kirby-hug", "Kirby hug", "(っ◔◡◔)っ ♥", "♥"],
+  ["little-sparkles", "Little sparkles", "˜”*°•.˜”*°•", "•°*”˜.•°*”˜"],
 ] as const) {
   style(
-    `ornament-${styles.length}`,
-    `${before} … ${after}`,
+    `ornament-${id}`,
+    name,
     perLine((line) => `${before} ${line} ${after}`),
   );
 }
