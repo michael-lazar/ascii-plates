@@ -6,17 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **A phone held sideways has no bands down the sides.** Safari fitted
-  the page inside the safe area, so in landscape it left a strip the
-  notch's width down each side, the plain side too, since iOS reports
-  both insets alike. `viewport-fit=cover` lets the page fill the screen,
-  and the controls at each edge (the menu, options, hotkey and status
-  bars, the tool column, the sidebar) run under the insets and keep
-  their contents clear of them, through `--safe-left` and its kin in
-  `styles.css`. The canvas gains no width, since a column of controls
-  stands at each side either way; the bands are chrome now rather than
-  blank. The 744 pixel floor counts the insets, so the controls keep
-  the room they had.
+- **A phone held sideways keeps Safari's bands down the sides.** In
+  landscape Safari fits the page inside the safe area, leaving a strip
+  the notch's width down each side, the plain side too, since iOS
+  reports both insets alike. Filling the screen with `viewport-fit=cover`
+  and padding the edge controls by the insets was tried (`351f825`,
+  reverted): a column of controls stands at each side either way, so
+  the canvas gained nothing and the strips only became wider grey
+  columns, while the 744 pixel floor plus the insets pushed the window
+  past the screen and cut off the sidebar's button. The bands are
+  expected and stay.
 - **An unbound hotkey has no cell.** The key's sunken white cell is
   hidden when nothing is bound, its room kept so F1 to F12 stay on one
   line. An empty cell looked exactly like a key bound to a space, which
