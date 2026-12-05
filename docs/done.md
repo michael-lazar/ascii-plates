@@ -6,15 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Monokai is Monokai Pro's.** The built-in was the base16 port, whose
-  shape is eight greys and eight accents, so its bright row repeated its
-  normal row and three of its colours had no slot. It is now the sixteen
-  from Monokai Pro's iTerm2 scheme, pasted in as a plist and converted:
-  a warmer paper (`#2d2a2e`), a lighter ink, and the orange in the Blue
-  slot, which is how that scheme is arranged. The bright row still
-  repeats the normal one but for the grey: that is what the scheme
-  does, and the name and id stay `monokai` so plates that name it keep
-  resolving.
+- **Monokai is the original Monokai.** The built-in was the base16
+  port, whose shape is eight greys and eight accents: it had base16's
+  own yellow (`#f4bf75`) for Monokai's (`#e6db74`) and no slot for the
+  orange. Monokai Pro's sixteen were tried first (`b101484`), then the
+  2006 colours as Monokai Pro's Classic iTerm2 scheme has them, both
+  pasted in as plists and converted. The bright row repeats the normal
+  one but for the grey, and the orange holds the Blue slot: that is how
+  the scheme is arranged, and it is kept as given. The name and id stay
+  `monokai` so plates that name it keep resolving.
 - **Five themes from Lospec.** Commodore 64, Macintosh II, PICO-8,
   Sweetie 16 and Island Joy 16 join the built-ins, chosen from Lospec's
   542 sixteen-colour palettes by downloads and by how well each fills

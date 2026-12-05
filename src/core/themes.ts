@@ -79,13 +79,13 @@ const BUILT_IN_THEMES: readonly Theme[] = [
     id: "monokai",
     name: "Monokai",
     // Monokai was an editor theme with no sixteen of its own. These are
-    // Monokai Pro's, from its iTerm2 scheme: the bright row repeats the
-    // normal one but for the grey, as the base16 port it replaced did,
+    // the original 2006 colours as Monokai Pro's Classic iTerm2 scheme
+    // has them: the bright row repeats the normal one but for the grey,
     // and orange holds the Blue slot, as the scheme has it.
     // biome-ignore format: palette rows read better 8-up
     palette: [
-      "#2d2a2e", "#ff6188", "#a9dc76", "#ffd866", "#fc9867", "#ab9df2", "#78dce8", "#fcfcfa",
-      "#727072", "#ff6188", "#a9dc76", "#ffd866", "#fc9867", "#ab9df2", "#78dce8", "#fcfcfa",
+      "#272822", "#f92672", "#a6e22e", "#e6db74", "#fd971f", "#ae81ff", "#66d9ef", "#fdfff1",
+      "#6e7066", "#f92672", "#a6e22e", "#e6db74", "#fd971f", "#ae81ff", "#66d9ef", "#fdfff1",
     ],
     defaultColors: { fg: 7, bg: 0 },
   },
