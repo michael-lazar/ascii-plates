@@ -221,7 +221,6 @@ style("strikethrough", "Strikethrough", each(mark("̶")));
 style("tilde-strikethrough", "Tilde strikethrough", each(mark("̴")));
 style("slash", "Slash", each(mark("̸")));
 style("underline", "Underline", each(mark("̲")));
-style("double-underline", "Double underline", each(mark("̳")));
 
 // --- Look-alikes
 style(
@@ -249,9 +248,6 @@ for (const [id, name, open, close] of [
   ["square", "Square brackets", "[", "]"],
   ["corner", "Corner brackets", "「", "」"],
   ["white-corner", "White corners", "『", "』"],
-  ["tacks", "Tacks", "⊣", "⊢"],
-  ["quill", "Quill brackets", "⁅", "⁆"],
-  ["curly", "Curly brackets", "❴", "❵"],
   ["wiggly", "Wiggly fences", "⧘", "⧙"],
   ["tortoise", "Tortoise shells", "〔", "〕"],
   ["white-tortoise", "White tortoise shells", "〘", "〙"],
@@ -259,22 +255,13 @@ for (const [id, name, open, close] of [
   ["lenticular", "Lenticular", "【", "】"],
   ["double-parentheses", "Double parentheses", "⸨", "⸩"],
   ["light-tortoise", "Light tortoise shells", "❲", "❳"],
-  ["image", "Image brackets", "⦇", "⦈"],
   ["flat-parentheses", "Flat parentheses", "❪", "❫"],
-  ["half-circles", "Half circles", "◖", "◗"],
-  ["dotted-angles", "Dotted angles", "⦑", "⦒"],
-  ["binding", "Binding brackets", "⦉", "⦊"],
   ["heavy-angles", "Heavy angles", "❰", "❱"],
   ["heavy-chevrons", "Heavy chevrons", "❮", "❯"],
-  ["angle", "Angle brackets", "〈", "〉"],
   ["light-angles", "Light angles", "❬", "❭"],
   ["double-angles", "Double angles", "《", "》"],
   ["precedes", "Precedes", "≺", "≻"],
   ["guillemets", "Guillemets", "‹", "›"],
-  ["stroked-arrows", "Stroked arrows", "⇷", "⇸"],
-  ["wave-arrows", "Wave arrows", "↜", "↝"],
-  ["loop-arrows", "Loop arrows", "↫", "↬"],
-  ["fish-tails", "Fish tails", "⥽", "⥼"],
 ] as const) {
   style(
     `bracket-${id}`,

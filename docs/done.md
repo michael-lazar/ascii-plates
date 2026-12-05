@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Thirteen more Text Styles are gone,** leaving 61: Double underline,
+  and the Tacks, Quill, Curly, Image, Half circles, Dotted angles,
+  Binding, Angle, Stroked arrows, Wave arrows, Loop arrows and Fish
+  tails brackets.
+
 - **Text Styles spaces only the styles that need it, and has no Spaced
   or Copy.** The _Spaced_ checkbox spaced every style alike: it fixed
   the circled and squared letters and doubled every style that already
