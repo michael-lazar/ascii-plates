@@ -790,7 +790,7 @@ export function ToolOptions(): React.ReactElement {
             store.showTextStyles();
           }}
         >
-          Styles…
+          Text styles…
         </button>
       </fieldset>,
     );
