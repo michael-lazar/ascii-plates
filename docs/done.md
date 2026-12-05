@@ -6,6 +6,10 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Text Styles' list scrolls sideways rather than cutting a line
+  short.** The whole list scrolls as one, so the rows stay in step, and
+  the names are pinned at the left so each still says which style it is.
+
 - **Fifteen of Text Styles' ornaments and _Clap between words_ are gone.**
   Of the ornaments round a line, only _Shade ramp_ and _Shooting stars_
   are left.

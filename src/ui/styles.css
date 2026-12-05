@@ -4564,12 +4564,11 @@ button:disabled .hotkey-key {
  */
 .text-styles-list {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: max-content minmax(max-content, 1fr);
   grid-auto-rows: 32px;
   align-content: start;
   height: min(448px, calc(100vh - 160px));
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: auto;
   background: var(--field);
 }
 
@@ -4584,20 +4583,26 @@ button:disabled .hotkey-key {
   cursor: default;
 }
 
+/*
+ * Pinned at the left while the list scrolls sideways, with the row's own
+ * background behind it, so the name stays with the text it names.
+ */
 .text-styles-name {
+  position: sticky;
+  left: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin-left: -4px;
+  padding: 0 6px 0 4px;
   white-space: nowrap;
   color: var(--text-secondary);
+  background: var(--field);
 }
 
-/*
- * One line, cut short with an ellipsis where it runs past the list:
- * the cells are atomic, so the cut falls between two of them.
- */
+/* One line, as long as it is: a line wider than the list scrolls it sideways. */
 .text-styles-sample {
-  min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 20px;
   line-height: 28px;
 }
