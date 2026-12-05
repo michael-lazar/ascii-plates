@@ -4598,8 +4598,8 @@ button:disabled .hotkey-key {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 16px;
+  line-height: 22px;
 }
 
 .text-styles-cell {
