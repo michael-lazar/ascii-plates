@@ -6,6 +6,34 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Built-in Glyphs and CP437 in the picker, and what the app draws is
+  always listed.** An audit of the character sets
+  (https://claude.ai/artifact/7aXThC8C5y6Tw2egsCPbYA) found the picker's
+  categories to be 51 whole Unicode blocks plus the emoji groups, complete
+  under the generator's standalone rule, with the 794 characters the app
+  draws itself scattered over four categories and no way to see them as a
+  set; and that the picker's filter for what no font draws never asked
+  `isDrawnByApp`, so the octants went missing on a machine without a
+  Unicode 16 font. Now a catalogue category can be a _view_
+  (`CharCategory.view`): a second filing of characters that have a block
+  of their own, listed in another order. Two ship. _Built-in Glyphs_,
+  first under Drawing, lists the drawn set by the renderer's kinds; the
+  generator checks every section against `drawn.ts` and fails if the two
+  differ. _CP437_, under a new Code Pages group, is the code page in its
+  own order with a row of the chart per section; 254 of its 256 codes,
+  NUL and the no-break space being no characters for a cell. A view's
+  entries come after every block's, so a character's first filing stays
+  its block: `characterPlace` says the block, `blockShelf` and
+  `blockNames` do not look in a view, and a search passes over a view's
+  entries unless a term named it or the search is of it alone, so "full
+  block" answers once and "cp437" answers with the code page. Revealing a
+  character stays in the open category when the character is there, and
+  goes to its block from anywhere else. The picker now keeps a character
+  the app can draw whatever the fonts have and whatever the document's
+  _Block drawing_ setting is: the list of what there is to pick from
+  should not change with a document setting. Code pages are not laid out
+  at the chart's width; the grid wraps as it always has. User palettes,
+  the audit's option D, are parked.
 - **Crop to Content and Crop to Selection lay the frame round the art.**
   With the frame on, the area they crop to becomes the frame's inside
   (`framedCanvas`): the canvas reaches past it by the margin, plus the

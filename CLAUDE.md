@@ -13,11 +13,11 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - consider default hotkeys
-- consider default character sets (audit: https://claude.ai/artifact/7aXThC8C5y6Tw2egsCPbYA). Findings: the sets are 51 whole Unicode blocks plus the emoji groups, complete under the standalone rule; the 794 app-drawn glyphs are scattered over four picker categories with no grouping; the picker's drawability filter (`CharacterPanel.tsx` `shown`) never asks `isDrawnByApp`, so drawn octants likely vanish without a Unicode 16 font (verify); CP437 is 254/255 present already. Proposed in order: fix the filter, a Built-in Glyphs category, CP437 as an ordered category, then user palettes on the hotkey-set model.
 
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.
+- User character palettes: a named, ordered list of characters with a column count and blanks for arranging, kept with the hotkey sets and themes, shown in the picker under a _Palettes_ heading; filled by right-click from the grid, Used, Recent or the hotkey bar, by drag, or from a selection's characters; the first twelve cells can go on F1–F12, which is where this meets the default-hotkeys question. Option D of the character set audit (https://claude.ai/artifact/7aXThC8C5y6Tw2egsCPbYA). A fixed-column grid with blanks, not a free 2-D board.
 - A history list: a window of the undo steps' labels, click to jump back several.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Add a splash screen / welcome dialogue of some sort

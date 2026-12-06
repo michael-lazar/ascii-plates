@@ -92,10 +92,14 @@ describe("CharacterPanel", () => {
     );
     expect(top.map((o) => o.textContent)).toEqual(["Recent", "Used"]);
     const groups = [...select.querySelectorAll("optgroup")].map((g) => g.label);
-    expect(groups).toEqual(["Drawing", "Symbols", "Text"]);
+    expect(groups).toEqual(["Drawing", "Symbols", "Text", "Code Pages"]);
     expect(
       within(select).getByRole("option", { name: "Box Drawing" }).parentElement,
     ).toHaveAttribute("label", "Drawing");
+    expect(within(select).getByRole("option", { name: "CP437" }).parentElement).toHaveAttribute(
+      "label",
+      "Code Pages",
+    );
   });
 
   it("sets the catalogue in the brush's style, except what the app draws itself", async () => {
@@ -171,37 +175,55 @@ describe("CharacterPanel", () => {
     });
 
     it("leaves out what no font can draw", async () => {
-      installGlyphCanvas({ missing: ["\u2501"] });
+      installGlyphCanvas({ missing: ["\u25C9"] });
       const { store, user } = renderUI(<CharacterPanel />);
       await whenLoaded();
       plateFont(store, [BASIC_LATIN]);
 
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
+      await user.selectOptions(screen.getByLabelText("Category"), "shapes");
 
       await waitFor(() => {
-        expect(cells()).toContain("─");
-        expect(cells()).not.toContain("━");
+        expect(cells()).toContain("●");
+        expect(cells()).not.toContain("◉");
       });
     });
     it("leaves out what no font can draw where the font cannot be read, as in the browser", async () => {
       // A panel from an earlier test can finish measuring after the reset,
       // with the canvas that drew everything; forget it.
       drawableGlyphs.reset();
-      installGlyphCanvas({ missing: ["\u2501"] });
+      installGlyphCanvas({ missing: ["\u25C9"] });
       const { user } = renderUI(<CharacterPanel />);
       await whenLoaded();
 
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
+      await user.selectOptions(screen.getByLabelText("Category"), "shapes");
 
       // Which characters those are is measured across the whole catalogue in
       // the background, and the panel waits on that alone here.
       await waitFor(
         () => {
-          expect(cells()).toContain("─");
-          expect(cells()).not.toContain("━");
+          expect(cells()).toContain("●");
+          expect(cells()).not.toContain("◉");
         },
         { timeout: 5000 },
       );
+    });
+
+    it("keeps what the app draws itself, whether or not a font can draw it", async () => {
+      // The whole of Box Drawing is drawn by the app, so no font needs it;
+      // and the document's own setting does not change what is listed.
+      drawableGlyphs.reset();
+      installGlyphCanvas({ missing: ["\u2501"] });
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      plateFont(store, [BASIC_LATIN]);
+      store.setFont({ blocks: "font" });
+
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      await waitFor(() => {
+        expect(cells()).toContain("─");
+        expect(cells()).toContain("━");
+      });
     });
   });
 
@@ -525,6 +547,30 @@ describe("CharacterPanel", () => {
 
         await user.unhover(glyph());
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      });
+
+      it("stays in the open category when the character is listed there too", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        await user.selectOptions(screen.getByLabelText("Category"), "cp437");
+
+        act(() => {
+          store.chooseBrushChar("─");
+          store.revealInPicker("─");
+        });
+
+        await waitFor(() => {
+          expect(screen.getByLabelText("Category")).toHaveValue("cp437");
+        });
+
+        // From anywhere else it goes to its block, not to a view.
+        await user.selectOptions(screen.getByLabelText("Category"), "arrows");
+        act(() => {
+          store.revealInPicker("─");
+        });
+        await waitFor(() => {
+          expect(screen.getByLabelText("Category")).toHaveValue("box");
+        });
       });
 
       it("opens the panel to show a character asked for while it is folded", async () => {

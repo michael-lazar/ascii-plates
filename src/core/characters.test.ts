@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  blockNames,
   blockShelf,
   type CharacterCatalog,
   categoryShelf,
@@ -52,7 +53,7 @@ describe("loadCatalog", () => {
 
   it("gives every category a group and at least one section", () => {
     for (const category of catalog.categories) {
-      expect(["Drawing", "Symbols", "Text"]).toContain(category.group);
+      expect(["Drawing", "Symbols", "Text", "Code Pages"]).toContain(category.group);
       expect(category.sections.length).toBeGreaterThan(0);
     }
   });
@@ -152,6 +153,26 @@ describe("searchCatalog", () => {
       haystack: ["black square", "leftwards arrow"],
     };
     expect(searchCatalog(synthetic, "arrow").map((e) => e.char)).toEqual(["2", "1"]);
+  });
+
+  it("leaves a view's second filing out unless the view is named", () => {
+    const full = searchCatalog(catalog, "full block", { limit: 500 }).filter((e) => e.char === "█");
+    expect(full.map((e) => e.categoryId)).toEqual(["blocks"]);
+
+    const cp437 = searchCatalog(catalog, "cp437", { limit: 500 });
+    expect(cp437).toHaveLength(254);
+    expect(cp437.every((e) => e.categoryId === "cp437")).toBe(true);
+    expect(cp437[0]!.char).toBe("☺");
+
+    // A term met by the name and one by the view: the view's own filing.
+    const named = searchCatalog(catalog, "cp437 full block", { limit: 500 });
+    expect(named.map((e) => [e.char, e.categoryId])).toEqual([["█", "cp437"]]);
+  });
+
+  it("searches within a view when asked for it alone", () => {
+    const found = searchCatalog(catalog, "block", { categoryId: "builtin", limit: 500 });
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((e) => e.categoryId === "builtin")).toBe(true);
   });
 
   it("narrows a shelf by name", () => {
@@ -290,6 +311,67 @@ describe("characterPlace", () => {
   it("has nothing for a character the catalogue lacks", () => {
     expect(characterPlace(catalog, "\uE0B0")).toBeNull();
   });
+
+  it("files a character a view lists again under its block", () => {
+    expect(characterPlace(catalog, "█")).toBe("Block Elements");
+    expect(characterPlace(catalog, "☺")).toBe("Miscellaneous Symbols");
+  });
+});
+
+describe("views", () => {
+  it("lists every character the app draws itself, once, as the renderer's kinds", () => {
+    const builtin = catalog.categories.find((c) => c.id === "builtin")!;
+    expect(builtin.view).toBe(true);
+    expect(builtin.group).toBe("Drawing");
+    expect(builtin.sections).toEqual([
+      "Rules",
+      "Blocks and shades",
+      "Sextants",
+      "Octants",
+      "Eighths and quarters",
+      "Wedges and triangles",
+      "Braille",
+    ]);
+    const entries = catalog.entries.filter((e) => e.categoryId === "builtin");
+    expect(entries).toHaveLength(794);
+    expect(new Set(entries.map((e) => e.char)).size).toBe(794);
+  });
+
+  it("lists CP437 in its own order, a row of the chart per section", () => {
+    const cp437 = catalog.categories.find((c) => c.id === "cp437")!;
+    expect(cp437.view).toBe(true);
+    expect(cp437.group).toBe("Code Pages");
+    expect(cp437.sections[0]).toBe("00–1F");
+    expect(cp437.sections[7]).toBe("E0–FF");
+    const entries = catalog.entries.filter((e) => e.categoryId === "cp437");
+    // 256 less NUL and the no-break space, neither a character for a cell.
+    expect(entries).toHaveLength(254);
+    expect(entries[0]!.char).toBe("☺");
+    expect(entries.at(-1)!.char).toBe("■");
+    expect(
+      entries
+        .filter((e) => e.section === 5)
+        .map((e) => e.char)
+        .join(""),
+    ).toBe("áíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐");
+  });
+
+  it("lists Built-in Glyphs first among the Drawing categories and the code pages last", () => {
+    const ids = catalog.categories.map((c) => c.id);
+    expect(ids[0]).toBe("builtin");
+    expect(ids.at(-1)).toBe("cp437");
+    const groups = [...new Set(catalog.categories.map((c) => c.group))];
+    expect(groups).toEqual(["Drawing", "Symbols", "Text", "Code Pages"]);
+  });
+
+  it("files a view's entries after every block's", () => {
+    const first = catalog.entries.findIndex((e) => e.categoryId === "builtin");
+    expect(
+      catalog.entries
+        .slice(first)
+        .every((e) => catalog.categories.find((c) => c.id === e.categoryId)!.view),
+    ).toBe(true);
+  });
 });
 
 describe("codePointLabel", () => {
@@ -356,6 +438,14 @@ describe("blockShelf", () => {
   it("is null for a block there is not", () => {
     expect(blockShelf(catalog, "Klingon")).toBeNull();
   });
+
+  it("does not look in a view's sections, which are not blocks", () => {
+    // "Braille" is a block and a section of Built-in Glyphs; "Rules" only the latter.
+    expect(blockShelf(catalog, "Braille")!.names).toEqual(["Braille Patterns"]);
+    expect(blockShelf(catalog, "Rules")).toBeNull();
+    expect(blockNames(catalog)).not.toContain("Rules");
+    expect(blockNames(catalog)).not.toContain("00–1F");
+  });
 });
 
 describe("categoryShelf", () => {
@@ -363,5 +453,10 @@ describe("categoryShelf", () => {
     expect(categoryShelf(catalog, "kana")!.names).toEqual(["Kana"]);
     expect(categoryShelf(catalog, "Block Elements")!.entries.map((e) => e.char)).toContain("▀");
     expect(categoryShelf(catalog, "nothing like it")).toBeNull();
+  });
+
+  it("takes a view whole", () => {
+    expect(categoryShelf(catalog, "cp437")!.entries).toHaveLength(254);
+    expect(categoryShelf(catalog, "Built-in Glyphs")!.entries).toHaveLength(794);
   });
 });

@@ -12,27 +12,40 @@
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 
 const UCD = "https://www.unicode.org/Public/UCD/latest/ucd";
 const EMOJI = "https://unicode.org/Public/emoji/latest/emoji-test.txt";
 
-type Range = [number, number];
-
-interface Block {
-  /** The block's Unicode name, shown as a section label when a category has several. */
+/** A section of a category: a Unicode block, or a list in an order of its own. */
+interface Section {
+  /** Shown as a section label when a category has several. */
   name: string;
-  range: Range;
+  codePoints: number[];
 }
 
 interface CategoryDef {
   id: string;
   name: string;
   /** The heading this category sits under in the picker's list. */
-  group: "Drawing" | "Symbols" | "Text";
-  blocks: Block[];
+  group: "Drawing" | "Symbols" | "Text" | "Code Pages";
+  sections: Section[];
+  /**
+   * A second filing of characters that have a block of their own: a code
+   * page, or the set the app draws. Its entries come after every block's,
+   * so a character's first filing stays its block; see `CharCategory.view`
+   * for what the app does with the flag.
+   */
+  view?: true;
 }
 
-const block = (name: string, start: number, end: number): Block => ({ name, range: [start, end] });
+const range = (start: number, end: number): number[] =>
+  Array.from({ length: end - start + 1 }, (_, i) => start + i);
+
+const block = (name: string, start: number, end: number): Section => ({
+  name,
+  codePoints: range(start, end),
+});
 
 /**
  * What the picker browses.
@@ -41,26 +54,27 @@ const block = (name: string, start: number, end: number): Block => ({ name, rang
  * one block takes that block's own name; one of several takes a plain name,
  * and its blocks become the sections it is laid out in. Only blocks worth
  * drawing or writing with in a grid are here -- search, and a code point
- * typed in full, still reach everything else.
+ * typed in full, still reach everything else. The views below file some
+ * of the same characters a second time, in another order.
  */
 const CATEGORIES: CategoryDef[] = [
   {
     id: "box",
     name: "Box Drawing",
     group: "Drawing",
-    blocks: [block("Box Drawing", 0x2500, 0x257f)],
+    sections: [block("Box Drawing", 0x2500, 0x257f)],
   },
   {
     id: "blocks",
     name: "Block Elements",
     group: "Drawing",
-    blocks: [block("Block Elements", 0x2580, 0x259f)],
+    sections: [block("Block Elements", 0x2580, 0x259f)],
   },
   {
     id: "legacy",
     name: "Legacy Computing",
     group: "Drawing",
-    blocks: [
+    sections: [
       block("Symbols for Legacy Computing", 0x1fb00, 0x1fbff),
       block("Symbols for Legacy Computing Supplement", 0x1cc00, 0x1cebf),
     ],
@@ -69,13 +83,13 @@ const CATEGORIES: CategoryDef[] = [
     id: "braille",
     name: "Braille Patterns",
     group: "Drawing",
-    blocks: [block("Braille Patterns", 0x2800, 0x28ff)],
+    sections: [block("Braille Patterns", 0x2800, 0x28ff)],
   },
   {
     id: "shapes",
     name: "Geometric Shapes",
     group: "Drawing",
-    blocks: [
+    sections: [
       block("Geometric Shapes", 0x25a0, 0x25ff),
       block("Geometric Shapes Extended", 0x1f780, 0x1f7ff),
     ],
@@ -84,7 +98,7 @@ const CATEGORIES: CategoryDef[] = [
     id: "arrows",
     name: "Arrows",
     group: "Symbols",
-    blocks: [
+    sections: [
       block("Arrows", 0x2190, 0x21ff),
       block("Supplemental Arrows-A", 0x27f0, 0x27ff),
       block("Supplemental Arrows-B", 0x2900, 0x297f),
@@ -96,19 +110,19 @@ const CATEGORIES: CategoryDef[] = [
     id: "misc",
     name: "Miscellaneous Symbols",
     group: "Symbols",
-    blocks: [block("Miscellaneous Symbols", 0x2600, 0x26ff)],
+    sections: [block("Miscellaneous Symbols", 0x2600, 0x26ff)],
   },
   {
     id: "dingbats",
     name: "Dingbats",
     group: "Symbols",
-    blocks: [block("Dingbats", 0x2700, 0x27bf), block("Ornamental Dingbats", 0x1f650, 0x1f67f)],
+    sections: [block("Dingbats", 0x2700, 0x27bf), block("Ornamental Dingbats", 0x1f650, 0x1f67f)],
   },
   {
     id: "technical",
     name: "Technical",
     group: "Symbols",
-    blocks: [
+    sections: [
       block("Miscellaneous Technical", 0x2300, 0x23ff),
       block("Control Pictures", 0x2400, 0x243f),
       block("Optical Character Recognition", 0x2440, 0x245f),
@@ -118,7 +132,7 @@ const CATEGORIES: CategoryDef[] = [
     id: "math",
     name: "Math",
     group: "Symbols",
-    blocks: [
+    sections: [
       block("Mathematical Operators", 0x2200, 0x22ff),
       block("Supplemental Mathematical Operators", 0x2a00, 0x2aff),
       block("Miscellaneous Mathematical Symbols-A", 0x27c0, 0x27ef),
@@ -129,19 +143,19 @@ const CATEGORIES: CategoryDef[] = [
     id: "letterlike",
     name: "Letterlike & Number Forms",
     group: "Symbols",
-    blocks: [block("Letterlike Symbols", 0x2100, 0x214f), block("Number Forms", 0x2150, 0x218f)],
+    sections: [block("Letterlike Symbols", 0x2100, 0x214f), block("Number Forms", 0x2150, 0x218f)],
   },
   {
     id: "math-alpha",
     name: "Mathematical Alphanumeric Symbols",
     group: "Symbols",
-    blocks: [block("Mathematical Alphanumeric Symbols", 0x1d400, 0x1d7ff)],
+    sections: [block("Mathematical Alphanumeric Symbols", 0x1d400, 0x1d7ff)],
   },
   {
     id: "enclosed",
     name: "Enclosed Alphanumerics",
     group: "Symbols",
-    blocks: [
+    sections: [
       block("Enclosed Alphanumerics", 0x2460, 0x24ff),
       block("Enclosed Alphanumeric Supplement", 0x1f100, 0x1f1ff),
     ],
@@ -150,13 +164,13 @@ const CATEGORIES: CategoryDef[] = [
     id: "currency",
     name: "Currency Symbols",
     group: "Symbols",
-    blocks: [block("Currency Symbols", 0x20a0, 0x20cf)],
+    sections: [block("Currency Symbols", 0x20a0, 0x20cf)],
   },
   {
     id: "games",
     name: "Games",
     group: "Symbols",
-    blocks: [
+    sections: [
       block("Playing Cards", 0x1f0a0, 0x1f0ff),
       block("Chess Symbols", 0x1fa00, 0x1fa6f),
       block("Mahjong Tiles", 0x1f000, 0x1f02f),
@@ -167,7 +181,7 @@ const CATEGORIES: CategoryDef[] = [
     id: "esoteric",
     name: "Runes, Hexagrams & Alchemy",
     group: "Symbols",
-    blocks: [
+    sections: [
       block("Yijing Hexagram Symbols", 0x4dc0, 0x4dff),
       block("Tai Xuan Jing Symbols", 0x1d300, 0x1d35f),
       block("Alchemical Symbols", 0x1f700, 0x1f77f),
@@ -179,7 +193,7 @@ const CATEGORIES: CategoryDef[] = [
     id: "latin",
     name: "Latin",
     group: "Text",
-    blocks: [
+    sections: [
       block("Basic Latin", 0x0020, 0x007e),
       block("Latin-1 Supplement", 0x00a0, 0x00ff),
       block("Latin Extended-A", 0x0100, 0x017f),
@@ -190,7 +204,7 @@ const CATEGORIES: CategoryDef[] = [
     id: "punctuation",
     name: "Punctuation",
     group: "Text",
-    blocks: [
+    sections: [
       block("General Punctuation", 0x2000, 0x206f),
       block("Superscripts and Subscripts", 0x2070, 0x209f),
       block("Supplemental Punctuation", 0x2e00, 0x2e7f),
@@ -201,14 +215,19 @@ const CATEGORIES: CategoryDef[] = [
     id: "greek",
     name: "Greek and Coptic",
     group: "Text",
-    blocks: [block("Greek and Coptic", 0x0370, 0x03ff)],
+    sections: [block("Greek and Coptic", 0x0370, 0x03ff)],
   },
-  { id: "cyrillic", name: "Cyrillic", group: "Text", blocks: [block("Cyrillic", 0x0400, 0x04ff)] },
+  {
+    id: "cyrillic",
+    name: "Cyrillic",
+    group: "Text",
+    sections: [block("Cyrillic", 0x0400, 0x04ff)],
+  },
   {
     id: "kana",
     name: "Kana",
     group: "Text",
-    blocks: [
+    sections: [
       block("Hiragana", 0x3040, 0x309f),
       block("Katakana", 0x30a0, 0x30ff),
       block("CJK Symbols and Punctuation", 0x3000, 0x303f),
@@ -218,9 +237,72 @@ const CATEGORIES: CategoryDef[] = [
     id: "fullwidth",
     name: "Halfwidth and Fullwidth Forms",
     group: "Text",
-    blocks: [block("Halfwidth and Fullwidth Forms", 0xff00, 0xffef)],
+    sections: [block("Halfwidth and Fullwidth Forms", 0xff00, 0xffef)],
   },
 ];
+
+/**
+ * Every character the app draws itself (see src/render/drawn.ts), as the
+ * renderer's own kinds, so what is drawn can be seen as one set. Checked
+ * against the renderer when generated, so the two cannot drift.
+ */
+const BUILT_IN: CategoryDef = {
+  id: "builtin",
+  name: "Built-in Glyphs",
+  group: "Drawing",
+  view: true,
+  sections: [
+    block("Rules", 0x2500, 0x257f),
+    block("Blocks and shades", 0x2580, 0x259f),
+    block("Sextants", 0x1fb00, 0x1fb3b),
+    block("Octants", 0x1cd00, 0x1cde5),
+    block("Eighths and quarters", 0x1fb70, 0x1fb8b),
+    {
+      name: "Wedges and triangles",
+      codePoints: [
+        ...range(0x1fb3c, 0x1fb6f),
+        ...range(0x25e2, 0x25e5),
+        ...range(0x25f8, 0x25fa),
+        0x25ff,
+      ],
+    },
+    block("Braille", 0x2800, 0x28ff),
+  ],
+};
+
+/**
+ * Code page 437, the IBM PC's, in its own order: the character set of
+ * ANSI art. A row of the chart per section. 0x00 is NUL and 0xFF a
+ * no-break space, neither a character that stands in a cell, so those
+ * two are passed over when the entries are made.
+ */
+// biome-ignore format: a row of the code chart per line
+const CP437_ROWS = [
+  "\0☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼",
+  " !\"#$%&'()*+,-./0123456789:;<=>?",
+  "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_",
+  "`abcdefghijklmnopqrstuvwxyz{|}~⌂",
+  "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒ",
+  "áíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐",
+  "└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀",
+  "αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0",
+];
+
+const CP437: CategoryDef = {
+  id: "cp437",
+  name: "CP437",
+  group: "Code Pages",
+  view: true,
+  sections: CP437_ROWS.map((row, i) => {
+    const codePoints = Array.from(row, (c) => c.codePointAt(0)!);
+    if (codePoints.length !== 32) throw new Error(`CP437 row ${i} has ${codePoints.length} cells`);
+    const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, "0");
+    return { name: `${hex(i * 32)}–${hex(i * 32 + 31)}`, codePoints };
+  }),
+};
+
+/** The second filings, listed after every block's entries. */
+const VIEWS: CategoryDef[] = [BUILT_IN, CP437];
 
 /** Where the single Emoji category sits among the Symbols. */
 const EMOJI_AFTER = "esoteric";
@@ -370,7 +452,49 @@ function titleCase(name: string): string {
     .join(" ");
 }
 
+/**
+ * Every character BUILT_IN lists is one the app draws, and every one the
+ * app draws is listed once. The renderer is loaded through Vite, which
+ * resolves the `@/` imports node cannot.
+ */
+async function checkBuiltIn(): Promise<void> {
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    logLevel: "error",
+    server: { middlewareMode: true },
+    appType: "custom",
+  });
+  try {
+    const drawn = (await server.ssrLoadModule(
+      "/src/render/drawn.ts",
+    )) as typeof import("../src/render/drawn.ts");
+    const listed = new Map<number, string>();
+    for (const section of BUILT_IN.sections) {
+      for (const cp of section.codePoints) {
+        const char = String.fromCodePoint(cp);
+        const hex = `U+${cp.toString(16).toUpperCase()}`;
+        if (!drawn.isDrawnByApp(char))
+          throw new Error(`${hex} in "${section.name}" is not drawn by the app`);
+        const before = listed.get(cp);
+        if (before) throw new Error(`${hex} is in "${before}" and "${section.name}"`);
+        listed.set(cp, section.name);
+      }
+    }
+    for (let cp = 0; cp <= 0x10ffff; cp++) {
+      if (cp >= 0xd800 && cp <= 0xdfff) continue;
+      if (drawn.isDrawnByApp(String.fromCodePoint(cp)) && !listed.has(cp)) {
+        throw new Error(
+          `The app draws U+${cp.toString(16).toUpperCase()} but Built-in Glyphs leaves it out`,
+        );
+      }
+    }
+  } finally {
+    await server.close();
+  }
+}
+
 async function main(): Promise<void> {
+  await checkBuiltIn();
   const [unicodeData, namesList, emojiTest] = await Promise.all([
     fetchText(`${UCD}/UnicodeData.txt`),
     fetchText(`${UCD}/NamesList.txt`),
@@ -389,7 +513,13 @@ async function main(): Promise<void> {
     | [string, string, string, number, string]
     | [string, string, string, number, string, string[]];
   const entries: Row[] = [];
-  const categories: Array<{ id: string; name: string; group: string; sections: string[] }> = [];
+  const categories: Array<{
+    id: string;
+    name: string;
+    group: string;
+    sections: string[];
+    view?: true;
+  }> = [];
 
   const pushEmoji = (): void => {
     categories.push({ id: "emoji", name: "Emoji", group: "Symbols", sections: emoji.groups });
@@ -403,16 +533,9 @@ async function main(): Promise<void> {
     }
   };
 
-  for (const category of CATEGORIES) {
-    categories.push({
-      id: category.id,
-      name: category.name,
-      group: category.group,
-      sections: category.blocks.map((b) => b.name),
-    });
-    category.blocks.forEach((b, section) => {
-      const [start, end] = b.range;
-      for (let cp = start; cp <= end; cp++) {
+  const addEntries = (category: CategoryDef): void => {
+    category.sections.forEach((s, section) => {
+      for (const cp of s.codePoints) {
         const name = names.get(cp);
         if (!name) continue;
         const extra = aliases.get(cp) ?? [];
@@ -425,8 +548,27 @@ async function main(): Promise<void> {
         ]);
       }
     });
+  };
+  const describe = (category: CategoryDef): void => {
+    categories.push({
+      id: category.id,
+      name: category.name,
+      group: category.group,
+      sections: category.sections.map((s) => s.name),
+      ...(category.view ? { view: true } : {}),
+    });
+  };
+
+  // The picker lists Built-in Glyphs first among the Drawing categories
+  // and the code pages last, but their entries go after every block's.
+  describe(BUILT_IN);
+  for (const category of CATEGORIES) {
+    describe(category);
+    addEntries(category);
     if (category.id === EMOJI_AFTER) pushEmoji();
   }
+  describe(CP437);
+  for (const view of VIEWS) addEntries(view);
 
   const payload = {
     unicodeVersion,

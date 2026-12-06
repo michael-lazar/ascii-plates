@@ -416,14 +416,17 @@ export function CharacterPanel(): React.ReactElement {
     };
   }, [catalog]);
 
-  // The parts the current view is made of, with what no font draws left
+  // The parts the current view is made of, with what nothing draws left
   // out. The plate's grids are written in place, so `revision` is the only
   // thing that says they changed underneath us; `drawable` is not read,
   // but it changing is what says its answers did.
   const tone: SkinTone = prefs.skinTone;
   // With no coverage -- always so in the browser, which cannot read a font
   // file -- nothing counts as the font's own, and only what something can
-  // draw is shown. `covers` says yes to everything there.
+  // draw is shown. `covers` says yes to everything there. A character the
+  // app can draw itself is always shown, whether or not this document has
+  // it drawn: the list of what there is to pick from should not change
+  // with a document setting, and a font is not needed for it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   const parts = useMemo((): Part[] => {
     if (!catalog) return [];
@@ -431,6 +434,7 @@ export function CharacterPanel(): React.ReactElement {
       entries
         .filter(
           (entry) =>
+            isDrawnByApp(entry.char) ||
             (fontCover !== null && covers(fontCover, entry.char)) ||
             drawableGlyphs.draws(entry.char),
         )
@@ -537,10 +541,15 @@ export function CharacterPanel(): React.ReactElement {
   useEffect(() => {
     if (!catalog || pickerRequest.id === lastRequest.current) return;
     lastRequest.current = pickerRequest.id;
-    // An emoji in a skin tone is listed once, under its untoned self.
-    const entry = catalog.entries.find(
+    // An emoji in a skin tone is listed once, under its untoned self. A
+    // character listed again by a view is shown where the picker already
+    // is when that is one of its places, so a pick from CP437 or from
+    // Built-in Glyphs comes round to its neighbours there; from anywhere
+    // else it goes to its first filing, which is its block.
+    const listed = catalog.entries.filter(
       (e) => e.char === pickerRequest.char || e.tones?.includes(pickerRequest.char),
     );
+    const entry = listed.find((e) => e.categoryId === categoryId) ?? listed[0];
     if (!entry) {
       store.setMessage(`${codePointLabel(pickerRequest.char)} is not in the character list`);
       return;
@@ -557,7 +566,7 @@ export function CharacterPanel(): React.ReactElement {
     setQuery("");
     setCategoryId(entry.categoryId);
     setReveal({ char, categoryId: entry.categoryId });
-  }, [catalog, pickerRequest, tone, store]);
+  }, [catalog, pickerRequest, tone, store, categoryId]);
 
   useEffect(() => {
     if (!reveal || searching) return;

@@ -18,6 +18,13 @@ export interface CharCategory {
    * points into this by index; a category of one block has one section.
    */
   sections: string[];
+  /**
+   * A second filing of characters that have a block of their own: a code
+   * page in its own order, or the set the app draws. Its entries are left
+   * out of a search unless the category is named or asked for, and a
+   * character is never said to be filed in one.
+   */
+  view?: boolean;
 }
 
 export interface CharEntry {
@@ -152,20 +159,34 @@ export function retone(catalog: CharacterCatalog, char: string, tone: SkinTone):
 
 const tonedIndexes = new WeakMap<CharacterCatalog, Map<string, CharEntry>>();
 
+/** The ids of the catalogue's views, built once per catalogue. */
+function viewIds(catalog: CharacterCatalog): Set<string> {
+  let ids = viewIndexes.get(catalog);
+  if (!ids) {
+    ids = new Set(catalog.categories.filter((c) => c.view).map((c) => c.id));
+    viewIndexes.set(catalog, ids);
+  }
+  return ids;
+}
+
+const viewIndexes = new WeakMap<CharacterCatalog, Set<string>>();
+
 /**
  * Where a character is filed in the picker, as the picker heads it: the
  * category, and the block too where the category is made of several, as
  * "Arrows › Supplemental Arrows-C". A toned emoji is filed under its
- * untoned self. Null for a character the catalogue does not have.
+ * untoned self; a character a view lists again is filed under its block.
+ * Null for a character the catalogue does not have.
  */
 export function characterPlace(catalog: CharacterCatalog, char: string): string | null {
   let places = placeIndexes.get(catalog);
   if (!places) {
     places = new Map();
     const categories = new Map(catalog.categories.map((c) => [c.id, c]));
+    const views = viewIds(catalog);
     for (const entry of catalog.entries) {
       const category = categories.get(entry.categoryId);
-      if (!category) continue;
+      if (!category || views.has(category.id)) continue;
       const block = category.sections.length > 1 ? category.sections[entry.section] : undefined;
       const place = block ? `${category.name} › ${block}` : category.name;
       if (!places.has(entry.char)) places.set(entry.char, place);
@@ -231,6 +252,11 @@ function shelfOf(catalog: CharacterCatalog, entry: CharEntry): string {
  * or its section, so "emoji" finds every emoji and "people" the People &
  * Body ones. Those come after every match on the name alone, since a
  * shelf holds hundreds and a name match is the more particular answer.
+ *
+ * A view lists characters that are already found under their block, so
+ * its entries are passed over unless a term named the view ("cp437") or
+ * the search is of the view alone; otherwise "full block" would answer
+ * three times over.
  */
 export function searchCatalog(
   catalog: CharacterCatalog,
@@ -240,6 +266,7 @@ export function searchCatalog(
   const limit = options.limit ?? DEFAULT_SEARCH_LIMIT;
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const { entries, haystack } = catalog;
+  const views = viewIds(catalog);
 
   if (terms.length === 0) {
     const out: CharEntry[] = [];
@@ -281,6 +308,8 @@ export function searchCatalog(
       break;
     }
     if (!matchesAll) continue;
+    if (views.has(entry.categoryId) && !byShelf && options.categoryId !== entry.categoryId)
+      continue;
 
     if (direct !== null && entry.char === direct) exact.push(entry);
     else if (byShelf) shelved.push(entry);
@@ -352,13 +381,17 @@ function words(text: string): string[] {
  * block of that name, else every block whose name holds all its words.
  * Failing both, the words may be shared between the block's name and the
  * characters' own, so "Halfwidth Katakana" is the katakana of Halfwidth
- * and Fullwidth Forms. Null when nothing answers.
+ * and Fullwidth Forms. A view's sections are not blocks and are not
+ * looked in; a view is asked for whole, by `categoryShelf`. Null when
+ * nothing answers.
  */
 export function blockShelf(catalog: CharacterCatalog, name: string): Shelf | null {
   const wanted = words(name);
   if (wanted.length === 0) return null;
   const sections: { categoryId: string; section: number; name: string }[] = [];
+  const views = viewIds(catalog);
   for (const category of catalog.categories) {
+    if (views.has(category.id)) continue;
     category.sections.forEach((section, i) => {
       sections.push({ categoryId: category.id, section: i, name: section });
     });
@@ -417,5 +450,6 @@ export function categoryShelf(catalog: CharacterCatalog, name: string): Shelf | 
 
 /** Every block the catalogue has, for saying what could have been meant. */
 export function blockNames(catalog: CharacterCatalog): string[] {
-  return catalog.categories.flatMap((c) => c.sections);
+  const views = viewIds(catalog);
+  return catalog.categories.filter((c) => !views.has(c.id)).flatMap((c) => c.sections);
 }
