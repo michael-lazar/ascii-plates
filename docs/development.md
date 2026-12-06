@@ -152,7 +152,7 @@ and run it again.
 
 `node scripts/screenshots.ts`, after `npm run build:all`, drives the
 desktop app on a blank canvas and writes PNGs to `screenshots/`, which git
-ignores: whole windows at several sizes, with each theme and with each of
+ignores: whole windows at several sizes, in a few themes and with each of
 the app's own windows open (`windows/`), and those windows and the sidebar
 panels cut out alone (`dialogs/`, `panels/`). macOS takes the whole-window
 shots itself, so they carry its rounded corners and shadow; the cut-outs
