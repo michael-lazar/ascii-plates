@@ -13,6 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - consider default hotkeys
+- show the layer mask by default
 
 ## Parked Issues
 

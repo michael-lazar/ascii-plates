@@ -12,8 +12,8 @@
  *
  * Most of the characters a key holds are not on a keyboard, which is the
  * point of the keys. A field takes a paste as well as a keystroke, and
- * the character's name beside it tells one box-drawing corner from
- * another.
+ * the character's name beside it, over its code point, tells one
+ * box-drawing corner from another.
  */
 
 import { useEffect, useId, useState } from "react";
@@ -148,11 +148,13 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
     const key = HOTKEY_KEYS[index]!;
     const binding = getBinding(current, index);
     const id = `${fieldId}-${key}`;
-    let description = "unbound";
+    // The name over the code point, or the code point alone when the
+    // character has no name of its own.
+    let lines = ["unbound"];
     if (binding !== "") {
       const label = codePointLabel(binding);
       const name = names?.get(binding);
-      description = name && name !== label ? `${name} · ${label}` : label;
+      lines = name && name !== label ? [name, label] : [label];
     }
     return (
       <div key={key} className="hotkeys-key-row">
@@ -186,8 +188,10 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
             <CellGlyph char={binding} className="cell-glyph hotkeys-drawn" />
           ) : null}
         </span>
-        <span className="hint hotkeys-name" title={description}>
-          {description}
+        <span className="hint hotkeys-name" title={lines.join(" · ")}>
+          {lines.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
         </span>
       </div>
     );

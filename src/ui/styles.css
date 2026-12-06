@@ -4014,7 +4014,9 @@ button:disabled .hotkey-key {
  * field's own font so a column is the field's, and as tall as the field
  * inside its bevel; stretched to the field it was a block three cells
  * wide. The wrapper is a flex box so the field sits in it with no
- * baseline gap under it for the drawing to fill.
+ * baseline gap under it for the drawing to fill. The height is given,
+ * not left to the insets: an SVG's auto height is its own, and a
+ * shade's, with no viewBox, is 150px, which ran down over the keys below.
  */
 .hotkeys-cell {
   position: relative;
@@ -4031,16 +4033,22 @@ button:disabled .hotkey-key {
 .hotkeys-drawn {
   position: absolute;
   top: 2px;
-  bottom: 2px;
   left: 50%;
   width: 1ch;
-  height: auto;
+  height: calc(100% - 4px);
   margin-left: -0.5ch;
   pointer-events: none;
 }
 
+/* The character's name, with its code point on the line under it. */
 .hotkeys-name {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  line-height: 1.2;
+}
+
+.hotkeys-name > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
