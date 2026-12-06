@@ -338,7 +338,7 @@ describe("commandMap", () => {
       expect(store.getState().prefs.showGuides).toBe(true);
 
       run("toggleMask");
-      expect(store.getState().prefs.showMask).toBe(true);
+      expect(store.getState().prefs.showMask).toBe(false);
     });
 
     it("switches the canvas view", () => {

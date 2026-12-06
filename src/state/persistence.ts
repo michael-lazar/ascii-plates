@@ -105,7 +105,7 @@ export function defaultPreferences(): Preferences {
   return {
     showGrid: false,
     showGuides: false,
-    showMask: false,
+    showMask: true,
     canvasView: "color",
     showSplines: true,
     showReference: true,

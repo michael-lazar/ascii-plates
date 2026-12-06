@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The layer mask shows by default.** With the wash off, a mask over
+  empty cells could not be seen, and a brush over a hidden cell did
+  nothing with no sign why: the very problem the wash was made for, left
+  in place until _Layer Mask_ was found. A plate with no mask shows
+  nothing, so the wash costs nothing until there is a mask to see. The
+  setting is still kept between sessions, so turning it off stays off.
 - **The hotkey bar opens the Hotkey Editor from Edit… again.** The
   square button of three dots goes back to the word, and `MORE_ICON`
   with it.

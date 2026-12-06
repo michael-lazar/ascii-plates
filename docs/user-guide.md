@@ -470,8 +470,8 @@ then _From selection_ in the Layers panel. The mask takes the
 selection's place, so the selection goes. The mask can be inverted,
 turned off and on, or turned back into a selection with _To selection_.
 A mask also stops painting: a cell it hides can't be drawn into until the
-mask is off. _Layer Mask_ in the View menu (`Cmd+\`) washes the cells
-the active layer's mask hides in red.
+mask is off. The cells the active layer's mask hides are washed in red;
+_Layer Mask_ in the View menu (`Cmd+\`) turns the wash off and on.
 
 **The Background** is the last row in the Layers panel, under a divider:
 the paper, as a layer that cannot be painted on, moved or deleted. Its eye

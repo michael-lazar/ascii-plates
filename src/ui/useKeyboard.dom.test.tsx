@@ -617,12 +617,12 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showReference).toBe(true);
     });
 
-    it("shows the layer mask on the backslash", () => {
+    it("hides the layer mask on the backslash", () => {
       const { store } = setup();
 
       press("\\", { ctrlKey: true });
 
-      expect(store.getState().prefs.showMask).toBe(true);
+      expect(store.getState().prefs.showMask).toBe(false);
     });
 
     it("opens and shuts the preview on Shift+P", () => {
