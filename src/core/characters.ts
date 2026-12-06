@@ -19,10 +19,10 @@ export interface CharCategory {
    */
   sections: string[];
   /**
-   * A second filing of characters that have a block of their own: a code
-   * page in its own order, or the set the app draws. Its entries are left
-   * out of a search unless the category is named or asked for, and a
-   * character is never said to be filed in one.
+   * A second filing of characters that have a block of their own, as a
+   * code page in its own order. Its entries are left out of a search
+   * unless the category is named or asked for, and a character is never
+   * said to be filed in one.
    */
   view?: boolean;
 }

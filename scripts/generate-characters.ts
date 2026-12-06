@@ -12,7 +12,6 @@
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 
 const UCD = "https://www.unicode.org/Public/UCD/latest/ucd";
 const EMOJI = "https://unicode.org/Public/emoji/latest/emoji-test.txt";
@@ -31,10 +30,10 @@ interface CategoryDef {
   group: "Drawing" | "Symbols" | "Text" | "Code Pages";
   sections: Section[];
   /**
-   * A second filing of characters that have a block of their own: a code
-   * page, or the set the app draws. Its entries come after every block's,
-   * so a character's first filing stays its block; see `CharCategory.view`
-   * for what the app does with the flag.
+   * A second filing of characters that have a block of their own, as a
+   * code page is. Its entries come after every block's, so a character's
+   * first filing stays its block; see `CharCategory.view` for what the
+   * app does with the flag.
    */
   view?: true;
 }
@@ -242,35 +241,6 @@ const CATEGORIES: CategoryDef[] = [
 ];
 
 /**
- * Every character the app draws itself (see src/render/drawn.ts), as the
- * renderer's own kinds, so what is drawn can be seen as one set. Checked
- * against the renderer when generated, so the two cannot drift.
- */
-const BUILT_IN: CategoryDef = {
-  id: "builtin",
-  name: "Built-in Glyphs",
-  group: "Drawing",
-  view: true,
-  sections: [
-    block("Rules", 0x2500, 0x257f),
-    block("Blocks and shades", 0x2580, 0x259f),
-    block("Sextants", 0x1fb00, 0x1fb3b),
-    block("Octants", 0x1cd00, 0x1cde5),
-    block("Eighths and quarters", 0x1fb70, 0x1fb8b),
-    {
-      name: "Wedges and triangles",
-      codePoints: [
-        ...range(0x1fb3c, 0x1fb6f),
-        ...range(0x25e2, 0x25e5),
-        ...range(0x25f8, 0x25fa),
-        0x25ff,
-      ],
-    },
-    block("Braille", 0x2800, 0x28ff),
-  ],
-};
-
-/**
  * Code page 437, the IBM PC's, in its own order: the character set of
  * ANSI art. Written a row of the chart per line, but one section. 0x00
  * is NUL and 0xFF a no-break space, neither a character that stands in
@@ -307,7 +277,7 @@ const CP437: CategoryDef = {
 };
 
 /** The second filings, listed after every block's entries. */
-const VIEWS: CategoryDef[] = [BUILT_IN, CP437];
+const VIEWS: CategoryDef[] = [CP437];
 
 /** Where the single Emoji category sits among the Symbols. */
 const EMOJI_AFTER = "esoteric";
@@ -457,49 +427,7 @@ function titleCase(name: string): string {
     .join(" ");
 }
 
-/**
- * Every character BUILT_IN lists is one the app draws, and every one the
- * app draws is listed once. The renderer is loaded through Vite, which
- * resolves the `@/` imports node cannot.
- */
-async function checkBuiltIn(): Promise<void> {
-  const server = await createServer({
-    root: fileURLToPath(new URL("..", import.meta.url)),
-    logLevel: "error",
-    server: { middlewareMode: true },
-    appType: "custom",
-  });
-  try {
-    const drawn = (await server.ssrLoadModule(
-      "/src/render/drawn.ts",
-    )) as typeof import("../src/render/drawn.ts");
-    const listed = new Map<number, string>();
-    for (const section of BUILT_IN.sections) {
-      for (const cp of section.codePoints) {
-        const char = String.fromCodePoint(cp);
-        const hex = `U+${cp.toString(16).toUpperCase()}`;
-        if (!drawn.isDrawnByApp(char))
-          throw new Error(`${hex} in "${section.name}" is not drawn by the app`);
-        const before = listed.get(cp);
-        if (before) throw new Error(`${hex} is in "${before}" and "${section.name}"`);
-        listed.set(cp, section.name);
-      }
-    }
-    for (let cp = 0; cp <= 0x10ffff; cp++) {
-      if (cp >= 0xd800 && cp <= 0xdfff) continue;
-      if (drawn.isDrawnByApp(String.fromCodePoint(cp)) && !listed.has(cp)) {
-        throw new Error(
-          `The app draws U+${cp.toString(16).toUpperCase()} but Built-in Glyphs leaves it out`,
-        );
-      }
-    }
-  } finally {
-    await server.close();
-  }
-}
-
 async function main(): Promise<void> {
-  await checkBuiltIn();
   const [unicodeData, namesList, emojiTest] = await Promise.all([
     fetchText(`${UCD}/UnicodeData.txt`),
     fetchText(`${UCD}/NamesList.txt`),
@@ -564,9 +492,8 @@ async function main(): Promise<void> {
     });
   };
 
-  // The picker lists Built-in Glyphs first among the Drawing categories
-  // and the code pages last, but their entries go after every block's.
-  describe(BUILT_IN);
+  // The picker lists the code pages last, and their entries go after
+  // every block's.
   for (const category of CATEGORIES) {
     describe(category);
     addEntries(category);

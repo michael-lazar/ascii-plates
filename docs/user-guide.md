@@ -305,14 +305,10 @@ Drawing, Symbols and Text — or searched by Unicode name, by alias, by
 code point (`U+2500`, `2500`), or by category and section: `emoji` finds
 every emoji, `people` the People & Body ones, and `people hand` narrows
 those to hands. Characters found by name come before ones found only by
-where they are filed. Two categories list characters a second time, in
-another order: _Built-in Glyphs_, first under Drawing, is every character
-the app draws itself (see _Block drawing_), laid out by kind — rules,
-blocks and shades, sextants, octants, eighths and quarters, wedges and
-triangles, braille — and _CP437_, under Code Pages, is the IBM PC's
-character set in its own order. A search
-passes over those second listings unless it names the category (`cp437`
-finds the whole code page, `cp437 block` its blocks). A search always
+where they are filed. _CP437_, under Code Pages, lists the IBM PC's
+character set a second time, in its own order; a search passes over that
+second listing unless it names the category (`cp437` finds the whole
+code page, `cp437 block` its blocks). A search always
 looks through everything; the category select reads "All categories"
 while it is on, and comes back when the search is cleared. The grid heads the list with the category's
 name, and a search's results are grouped the same way, under each

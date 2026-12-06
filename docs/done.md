@@ -6,8 +6,8 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Built-in Glyphs and CP437 in the picker, and what the app draws is
-  always listed.** An audit of the character sets
+- **CP437 in the picker, and what the app draws is listed and drawn
+  there.** An audit of the character sets
   (https://claude.ai/artifact/7aXThC8C5y6Tw2egsCPbYA) found the picker's
   categories to be 51 whole Unicode blocks plus the emoji groups, complete
   under the generator's standalone rule, with the 794 characters the app
@@ -16,11 +16,8 @@ pending, so nothing here needs reading before picking something up.
   `isDrawnByApp`, so the octants went missing on a machine without a
   Unicode 16 font. Now a catalogue category can be a _view_
   (`CharCategory.view`): a second filing of characters that have a block
-  of their own, listed in another order. Two ship. _Built-in Glyphs_,
-  first under Drawing, lists the drawn set by the renderer's kinds; the
-  generator checks every section against `drawn.ts` and fails if the two
-  differ. _CP437_, under a new Code Pages group, is the code page in its
-  own order; 254 of its 256 codes,
+  of their own, listed in another order. One ships: _CP437_, under a new
+  Code Pages group, the code page in its own order; 254 of its 256 codes,
   NUL and the no-break space being no characters for a cell. A view's
   entries come after every block's, so a character's first filing stays
   its block: `characterPlace` says the block, `blockShelf` and
@@ -39,9 +36,12 @@ pending, so nothing here needs reading before picking something up.
   a box there while the canvas drew it; the grid now draws such a cell
   with `CellGlyph`, as the keys and the status bar do, at about the
   font's glyph size, with the character kept as clipped text for
-  whatever reads the cell. Code pages are not laid out
-  at the chart's width; the grid wraps as it always has. User palettes,
-  the audit's option D, are parked.
+  whatever reads the cell. A _Built-in Glyphs_ view, the drawn set laid
+  out by the renderer's kinds and checked against `drawn.ts` when
+  generated, shipped for an hour and was dropped as redundant: once the
+  grid draws those cells, they stand out in their own blocks. Code pages
+  are not laid out at the chart's width; the grid wraps as it always
+  has. User palettes, the audit's option D, are parked.
 - **Crop to Content and Crop to Selection lay the frame round the art.**
   With the frame on, the area they crop to becomes the frame's inside
   (`framedCanvas`): the canvas reaches past it by the margin, plus the
