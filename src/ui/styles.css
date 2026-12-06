@@ -4026,7 +4026,11 @@ button:disabled .hotkey-key {
   pointer-events: none;
 }
 
-/* The character's name, with its code point on the line under it. */
+/*
+ * The character's name in the text colour, with its code point and the
+ * font that draws it in grey on the line under it, as the Characters
+ * panel shows the selected character.
+ */
 .hotkeys-name {
   display: flex;
   flex-direction: column;
@@ -4038,6 +4042,17 @@ button:disabled .hotkey-key {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.hotkeys-name.is-unbound {
+  color: var(--text-secondary);
+}
+
+/* Off screen: there only to be asked which font drew it. */
+.hotkeys-probe {
+  position: absolute;
+  top: 0;
+  left: -9999px;
 }
 
 /* --- fonts window ------------------------------------------------------ */

@@ -28,7 +28,10 @@ import {
 } from "@/core/hotkeys";
 import { type Mark, marked, spoken } from "@/core/marks";
 import { toGraphemes } from "@/core/unicode";
+import type { Coverage } from "@/render/coverage";
+import { drawingFamily, type FontSpec } from "@/render/metrics";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
+import { BUILT_IN_BLOCK } from "@/ui/CharacterMagnifier";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -36,6 +39,7 @@ import { Modal } from "@/ui/Modal";
 import { NameDialog } from "@/ui/NameDialog";
 import { useRoving } from "@/ui/roving";
 import { useCharacterNames } from "@/ui/useCharacterNames";
+import { useDrawingFont, useFontCoverage } from "@/ui/useDrawingFont";
 
 type Asking = "new" | "saveAs" | "rename" | "delete" | "reset";
 
@@ -60,7 +64,7 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
   const store = useStore();
   const names = useCharacterNames();
   const fieldId = useId();
-  const blocks = plate.font.blocks;
+  const coverage = useFontCoverage(plate.font.family);
 
   const { hotkeySets: saved, hotkeyEdits: edits, activeHotkeySetId: activeId } = prefs;
   const [selectedId, setSelectedId] = useState(activeId);
@@ -144,59 +148,6 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
     );
   };
 
-  const keyRow = (index: number) => {
-    const key = HOTKEY_KEYS[index]!;
-    const binding = getBinding(current, index);
-    const id = `${fieldId}-${key}`;
-    // The name over the code point, or the code point alone when the
-    // character has no name of its own.
-    let lines = ["unbound"];
-    if (binding !== "") {
-      const label = codePointLabel(binding);
-      const name = names?.get(binding);
-      lines = name && name !== label ? [name, label] : [label];
-    }
-    return (
-      <div key={key} className="hotkeys-key-row">
-        <label className="hotkeys-key" htmlFor={id}>
-          {key}
-        </label>
-        {/*
-         * A block element is drawn over its field as the canvas would draw
-         * it, in one cell's width in the middle of the field, with the
-         * field's own text made clear so the two do not show at once. The
-         * field still takes the focus, the caret and a paste.
-         */}
-        <span className="hotkeys-cell">
-          <input
-            id={id}
-            type="text"
-            className={drawsCell(binding, blocks) ? "hotkeys-field is-drawn" : "hotkeys-field"}
-            value={binding}
-            onChange={(event) => {
-              store.bindHotkey(index, typedBinding(binding, event.target.value), current.id);
-            }}
-            onFocus={(event) => {
-              event.currentTarget.select();
-            }}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              setMenu({ index, x: event.clientX, y: event.clientY });
-            }}
-          />
-          {drawsCell(binding, blocks) ? (
-            <CellGlyph char={binding} className="cell-glyph hotkeys-drawn" />
-          ) : null}
-        </span>
-        <span className="hint hotkeys-name" title={lines.join(" · ")}>
-          {lines.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </span>
-      </div>
-    );
-  };
-
   return (
     <>
       <Modal
@@ -239,7 +190,25 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
             <div className="themes-detail">
               <fieldset className="themes-group hotkeys-group">
                 <legend className="themes-name">Hotkey Set: {current.name}</legend>
-                <div className="hotkeys-keys">{HOTKEY_KEYS.map((_, index) => keyRow(index))}</div>
+                <div className="hotkeys-keys">
+                  {HOTKEY_KEYS.map((key, index) => (
+                    <KeyRow
+                      key={key}
+                      keyName={key}
+                      id={`${fieldId}-${key}`}
+                      binding={getBinding(current, index)}
+                      name={names?.get(getBinding(current, index))}
+                      font={plate.font}
+                      coverage={coverage}
+                      onBind={(value) => {
+                        store.bindHotkey(index, value, current.id);
+                      }}
+                      onMenu={(x, y) => {
+                        setMenu({ index, x, y });
+                      }}
+                    />
+                  ))}
+                </div>
                 <div className="hint">Type or paste a character into a key.</div>
                 <div className="themes-actions">
                   <button
@@ -360,5 +329,98 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
         <ResetHotkeySetDialog setId={current.id} name={current.name} onClose={closeDialog} />
       ) : null}
     </>
+  );
+}
+
+interface KeyRowProps {
+  keyName: string;
+  id: string;
+  binding: string;
+  name: string | undefined;
+  font: FontSpec;
+  coverage: Coverage | null;
+  onBind: (value: string) => void;
+  onMenu: (x: number, y: number) => void;
+}
+
+/**
+ * One key: its name, a field holding its character, and the character's
+ * name over its code point and the font that draws it, as the Characters
+ * panel shows the selected character. The field is set in the plate's
+ * font, so the font named is the one the plate would draw it in; a block
+ * the app draws itself says so instead, as the magnifier does.
+ */
+function KeyRow({
+  keyName,
+  id,
+  binding,
+  name,
+  font,
+  coverage,
+  onBind,
+  onMenu,
+}: KeyRowProps): React.ReactElement {
+  const drawn = drawsCell(binding, font.blocks);
+  const family = drawingFamily(font.family);
+  // Asked of a probe rather than the field: a field's text is in its
+  // shadow tree, which the question cannot reach.
+  const probe = `${id}-probe`;
+  const drawingFont = useDrawingFont(
+    drawn ? "" : binding,
+    font.family,
+    coverage,
+    `[data-hotkey-probe="${probe}"]`,
+  );
+  const drawnBy = drawn ? BUILT_IN_BLOCK : drawingFont;
+
+  const label = binding === "" ? "" : codePointLabel(binding);
+  const title = binding === "" ? "unbound" : name && name !== label ? name : label;
+  const meta = binding === "" || title === label ? "" : label;
+  const details = [meta, drawnBy].filter((part) => part !== "").join(" · ");
+
+  return (
+    <div className="hotkeys-key-row">
+      <label className="hotkeys-key" htmlFor={id}>
+        {keyName}
+      </label>
+      {/*
+       * A block element is drawn over its field as the canvas would draw
+       * it, in one cell's width in the middle of the field, with the
+       * field's own text made clear so the two do not show at once. The
+       * field still takes the focus, the caret and a paste.
+       */}
+      <span className="hotkeys-cell" style={{ fontFamily: family }}>
+        <input
+          id={id}
+          type="text"
+          className={drawn ? "hotkeys-field is-drawn" : "hotkeys-field"}
+          style={{ fontFamily: family }}
+          value={binding}
+          onChange={(event) => {
+            onBind(typedBinding(binding, event.target.value));
+          }}
+          onFocus={(event) => {
+            event.currentTarget.select();
+          }}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            onMenu(event.clientX, event.clientY);
+          }}
+        />
+        {drawn ? <CellGlyph char={binding} className="cell-glyph hotkeys-drawn" /> : null}
+        {binding !== "" && !drawn ? (
+          <span className="hotkeys-probe" data-hotkey-probe={probe} aria-hidden="true">
+            {binding}
+          </span>
+        ) : null}
+      </span>
+      <span
+        className={binding === "" ? "hotkeys-name is-unbound" : "hotkeys-name"}
+        title={[title, details].filter((part) => part !== "").join("\n")}
+      >
+        <span>{title}</span>
+        {details !== "" ? <span className="hint">{details}</span> : null}
+      </span>
+    </div>
   );
 }

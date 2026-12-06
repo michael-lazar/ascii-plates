@@ -66,13 +66,13 @@ describe("HotkeysWindow", () => {
     ]);
   });
 
-  it("shows the chosen set's keys as fields, with each character's code point beside it", async () => {
+  it("shows the chosen set's keys as fields, with each character's name, code point and font beside it", async () => {
     const { user } = renderUI(<HotkeysWindow onClose={() => {}} />);
     const first = HOTKEY_SETS[0]!;
 
     expect(legend()).toHaveTextContent(`Hotkey Set: ${first.name}`);
     expect(field("F1")).toHaveValue(first.bindings[0]);
-    expect(screen.getByTitle(/U\+2500$/)).toBeInTheDocument();
+    expect(screen.getByTitle(/U\+2500/)).toBeInTheDocument();
 
     await user.click(rowNamed("Blocks"));
     expect(legend()).toHaveTextContent("Hotkey Set: Blocks");
