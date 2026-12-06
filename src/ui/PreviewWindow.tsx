@@ -23,9 +23,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getCell } from "@/core/grid";
-import { plateTheme } from "@/core/plate";
 import { measureCell } from "@/render/metrics";
-import { drawDragGlyphs, drawFloating, type PreviewContext } from "@/render/preview";
+import { previewCells } from "@/render/preview";
 import { renderThumbnail } from "@/render/thumbnail";
 import {
   cornerOffset,
@@ -160,12 +159,9 @@ export function PreviewWindow(): React.ReactElement {
         blinkLit: lit,
         // What is on its way into the plate but not in it yet: the block a
         // move is holding, and the glyphs of a line or shape in flight.
-        overlay: (sourceCtx, viewport) => {
-          const context: PreviewContext = {
-            theme: plateTheme(live.plate),
-            defaultColors: live.plate.defaultColors,
-            metrics,
-            viewport,
+        overlay: previewCells(
+          { floating: live.floating, drag: live.drag },
+          {
             paint: store.context(),
             cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
             under: (x, y) => getCell(grid, x, y),
@@ -173,12 +169,9 @@ export function PreviewWindow(): React.ReactElement {
             nib: toolNib(live.tool, live.nib),
             nibSpan: store.brushSpan(),
             pasteMode: live.prefs.pasteMode,
-            grayscale: live.prefs.canvasView === "grayscale",
             plain: live.prefs.canvasView === "plaintext",
-          };
-          if (live.floating) drawFloating(sourceCtx, live.floating, context);
-          drawDragGlyphs(sourceCtx, live.drag, context);
-        },
+          },
+        ),
       });
     });
     return () => {

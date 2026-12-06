@@ -26,14 +26,13 @@ import {
   drawSplines,
   drawToolCursor,
   type PreviewContext,
+  previewCells,
   type ToolCursor,
-  toolCursorCells,
 } from "@/render/preview";
 import {
   type Canvas2D,
   CHROME,
   cursorBlinks,
-  drawSelectionOver,
   type RenderScene,
   renderScene,
   visibleRange,
@@ -430,9 +429,7 @@ export function CanvasView(): React.ReactElement {
               opacity: plate.reference.opacity,
             }
           : null,
-      overlay: toolCursorCells(tool, { paint, cellFor, under, plain }, composited.width),
     };
-    renderScene(ctx as unknown as Canvas2D, scene, width, height);
     const preview: PreviewContext = {
       theme,
       defaultColors: plate.defaultColors,
@@ -452,6 +449,17 @@ export function CanvasView(): React.ReactElement {
       grayscale: prefs.canvasView === "grayscale",
       plain,
     };
+    // Everything on its way into the plate, drawn by the scene in place of
+    // the cells it covers, so none of what it covers shows past it.
+    renderScene(
+      ctx as unknown as Canvas2D,
+      {
+        ...scene,
+        overlay: previewCells({ floating: state.floating, drag, plan, cursor: tool }, preview),
+      },
+      width,
+      height,
+    );
     /*
      * The guides, over the art and under everything a gesture is doing.
      *
@@ -474,14 +482,9 @@ export function CanvasView(): React.ReactElement {
         preview,
       );
     }
-    // The block a move is holding, drawn whether or not a drag is on: it
-    // is out of the layer until the move is committed, so this is the
-    // only thing showing it.
-    if (state.floating) {
-      drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
-      // The block's cells cover the ants' left and top edges; put them back.
-      drawSelectionOver(ctx as unknown as Canvas2D, scene);
-    }
+    // The part of a held block the scene cannot draw: whatever hangs off
+    // the plate, and the wash on blanks that will clear what they cover.
+    if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
     // The crop frame is drawn from the state rather than from a drag,
     // because it stands between gestures: that is the whole of what makes

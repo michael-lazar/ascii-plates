@@ -13,7 +13,7 @@
  * the canvas does.
  */
 
-import type { Grid } from "@/core/grid";
+import type { Cell, Grid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { plateTheme } from "@/core/plate";
 import type { CellMetrics, Viewport } from "@/render/metrics";
@@ -52,9 +52,9 @@ export interface ThumbnailInput {
   /**
    * Anything that belongs in the picture but is not in the layers yet --
    * a block held by a move, the glyphs of a line still being dragged --
-   * drawn over the full-size picture at the zoom it was drawn at.
+   * drawn in place of the grid's cells (see the scene's `overlay`).
    */
-  overlay?: (ctx: Canvas2D, viewport: Viewport) => void;
+  overlay?: ReadonlyMap<number, Cell> | null;
 }
 
 /**
@@ -119,11 +119,11 @@ export function renderThumbnail(
       showCanvasEdge: false,
       backdrop: null,
       grayscale: input.grayscale ?? false,
+      overlay: input.overlay ?? null,
     },
     sourceWidth,
     sourceHeight,
   );
-  input.overlay?.(ctx as unknown as Canvas2D, viewport);
 
   const width = target.canvas.width;
   const height = target.canvas.height;

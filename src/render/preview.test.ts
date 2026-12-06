@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
-import { ATTR_BOLD, ATTR_UNDERLINE, type Cell, cellWidth, WIDE_CONT } from "@/core/grid";
+import {
+  ATTR_BOLD,
+  ATTR_UNDERLINE,
+  type Cell,
+  cellWidth,
+  createGrid,
+  setCell,
+  WIDE_CONT,
+} from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
 import { createPlate } from "@/core/plate";
@@ -8,17 +16,18 @@ import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
 import { measureCell } from "@/render/metrics";
 import {
-  drawDragGlyphs,
   drawDragPreview,
   drawFillPreview,
+  drawFloating,
   drawSplines,
   drawToolCursor,
   type PreviewContext,
+  previewCells,
   type SplineChrome,
   type ToolCursor,
-  toolCursorCells,
 } from "@/render/preview";
 import { type Canvas2D, CHROME } from "@/render/renderer";
+import type { Floating } from "@/state/types";
 
 const METRICS = measureCell({
   family: "monospace",
@@ -281,7 +290,7 @@ describe("drawSplines", () => {
  * underneath, and a background still transparent after the write stays
  * so, for the scene to draw the checker under it.
  */
-describe("toolCursorCells", () => {
+describe("previewCells under the brush", () => {
   const WIDTH = 20;
 
   function landed(cell: Cell, under: Cell, x = 2, y = 1): Map<number, Cell> {
@@ -294,11 +303,7 @@ describe("toolCursorCells", () => {
       nibSpan: cellWidth(cell.char) === 2 ? 2 : 1,
       phase: EMPTY_PHASE,
     };
-    return toolCursorCells(
-      cursor,
-      { ...context(), cellFor: () => cell, under: () => under },
-      WIDTH,
-    )!;
+    return previewCells({ cursor }, { ...context(), cellFor: () => cell, under: () => under })!;
   }
 
   it("lays the brush in its own style, rule and all", () => {
@@ -341,7 +346,7 @@ describe("toolCursorCells", () => {
       nibSpan: 1,
       phase: EMPTY_PHASE,
     };
-    expect(toolCursorCells(cursor, context(), WIDTH)).toBeNull();
+    expect(previewCells({ cursor }, context())).toBeNull();
   });
 });
 
@@ -370,7 +375,7 @@ describe("drawToolCursor", () => {
     const preview = { ...context(), cellFor: () => cell };
     drawToolCursor(ctx, cursor, preview);
     // The glyphs are laid by the scene, so they are counted there.
-    const laid = [...(toolCursorCells(cursor, preview, 20)?.values() ?? [])].filter(
+    const laid = [...(previewCells({ cursor }, preview)?.values() ?? [])].filter(
       (c) => c.char !== WIDE_CONT,
     ).length;
     return Object.assign(ctx, { laid });
@@ -408,7 +413,7 @@ describe("drawFillPreview", () => {
   const ink: Cell = { char: "#", fg: 1, bg: 2 };
   const region = (cells: Array<[number, number]>) => cells.map(([x, y]) => ({ x, y }));
 
-  it("draws the cells it would write and traces round the region", () => {
+  it("traces round the region and leaves the glyphs to the scene", () => {
     const ctx = new Recorder();
     const cells = region([
       [2, 1],
@@ -421,7 +426,7 @@ describe("drawFillPreview", () => {
       { region: cells, spots: cells.map((p) => ({ ...p, cell: ink })) },
       context(),
     );
-    expect(ctx.glyphs).toBe(4);
+    expect(ctx.glyphs).toBe(0);
     expect(ctx.columns()).toBe(3);
     expect(ctx.rows()).toBe(2);
   });
@@ -429,44 +434,139 @@ describe("drawFillPreview", () => {
   it("still traces the region when the fill would change nothing", () => {
     const ctx = new Recorder();
     drawFillPreview(ctx, { region: region([[5, 5]]), spots: [] }, context());
-    expect(ctx.glyphs).toBe(0);
     expect(ctx.columns()).toBe(1);
-  });
-
-  it("draws only what is on screen", () => {
-    const ctx = new Recorder();
-    const cells: Array<{ x: number; y: number }> = [];
-    for (let y = 0; y < 10; y++) for (let x = 0; x < 20; x++) cells.push({ x, y });
-    drawFillPreview(
-      ctx,
-      { region: cells, spots: cells.map((p) => ({ ...p, cell: ink })) },
-      { ...context(), visible: { x0: 4, y0: 4, x1: 5, y1: 5 } },
-    );
-    // The two by two on screen, and a cell beyond it on each side.
-    expect(ctx.glyphs).toBe(5 * 4);
   });
 });
 
-describe("drawDragGlyphs", () => {
+/**
+ * Everything on its way into the plate, as the scene will draw it in
+ * place of the plate's own cells. Laid over the scene instead, a glyph
+ * that ran past its cell's edges showed its corners beside the cell
+ * covering it.
+ */
+describe("previewCells", () => {
+  const WIDTH = 20;
+  const ink: Cell = { char: "#", fg: 1, bg: 2 };
+  const inked = (): PreviewContext => ({ ...context(), cellFor: () => ink });
+  const line = { kind: "line", from: { x: 1, y: 1 }, to: { x: 5, y: 1 } } as const;
+  const keys = (cells: Map<number, Cell> | null) =>
+    [...(cells?.keys() ?? [])].sort((a, b) => a - b);
+
+  function holding(rows: string[], at: { x: number; y: number }): Floating {
+    const across = (row: string) => [...row].reduce((n, char) => n + cellWidth(char), 0);
+    const grid = createGrid(Math.max(...rows.map(across)), rows.length);
+    rows.forEach((row, y) => {
+      [...row].forEach((char, x) => {
+        if (char !== " ") setCell(grid, x, y, { char, fg: 1, bg: 2 });
+      });
+    });
+    return { grid, at } as Floating;
+  }
+
+  it("lays the glyphs a line in flight will set down", () => {
+    const cells = previewCells({ drag: { ...line, erasing: false } }, inked());
+    expect(keys(cells)).toEqual([21, 22, 23, 24, 25]);
+  });
+
+  it("lays the cells of a shape in flight", () => {
+    const cells = previewCells(
+      {
+        drag: {
+          kind: "shape",
+          shape: "box",
+          from: { x: 1, y: 1 },
+          to: { x: 4, y: 3 },
+          square: false,
+          aspect: 1,
+          erasing: false,
+        },
+      },
+      inked(),
+    );
+    // A 4x3 outline: everything but the two cells in the middle.
+    expect(cells?.size).toBe(10);
+  });
+
+  it("lays nothing for an erasing drag, or any other kind", () => {
+    expect(previewCells({ drag: { ...line, erasing: true } }, inked())).toBeNull();
+    expect(
+      previewCells(
+        {
+          drag: {
+            kind: "marquee",
+            from: { x: 0, y: 0 },
+            to: { x: 3, y: 3 },
+            mode: "replace",
+            strayed: true,
+            before: null,
+          },
+        },
+        inked(),
+      ),
+    ).toBeNull();
+  });
+
+  it("lays the cells of a held block where it is", () => {
+    const cells = previewCells({ floating: holding(["ab", "c "], { x: 3, y: 2 }) }, context());
+    expect(keys(cells)).toEqual([2 * WIDTH + 3, 2 * WIDTH + 4, 3 * WIDTH + 3]);
+    expect(cells!.get(2 * WIDTH + 4)!.char).toBe("b");
+  });
+
+  it("leaves out the part of a held block that hangs off the plate", () => {
+    // Keyed from out there, a cell left of the plate would wrap round onto
+    // the end of the row above, and one past the right onto the next.
+    const left = previewCells({ floating: holding(["abc"], { x: -2, y: 1 }) }, context());
+    expect(keys(left)).toEqual([1 * WIDTH + 0]);
+    const right = previewCells({ floating: holding(["abc"], { x: WIDTH - 1, y: 1 }) }, context());
+    expect(keys(right)).toEqual([1 * WIDTH + WIDTH - 1]);
+  });
+
+  it("does not wrap a wide glyph's tail past the right edge", () => {
+    const cells = previewCells({ floating: holding(["漢"], { x: WIDTH - 1, y: 1 }) }, context());
+    expect(keys(cells)).toEqual([1 * WIDTH + WIDTH - 1]);
+  });
+
+  it("lays a fill's cells only near the screen", () => {
+    const cells: Array<{ x: number; y: number }> = [];
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 20; x++) cells.push({ x, y });
+    const laid = previewCells(
+      { plan: { region: cells, spots: cells.map((p) => ({ ...p, cell: ink })) } },
+      { ...context(), visible: { x0: 4, y0: 4, x1: 5, y1: 5 } },
+    );
+    // The two by two on screen, a cell beyond it on each side, and two to
+    // the left, where a wide glyph reaching onto the screen could start.
+    expect(laid?.size).toBe(5 * 4);
+  });
+
+  it("lays later sources over earlier ones", () => {
+    const cells = previewCells(
+      { floating: holding(["zzzzz"], { x: 1, y: 1 }), drag: { ...line, erasing: false } },
+      inked(),
+    );
+    expect(cells!.get(1 * WIDTH + 3)!.char).toBe("#");
+  });
+});
+
+describe("drawFloating", () => {
+  it("draws only the part of a held block that hangs off the plate", () => {
+    const grid = createGrid(3, 1);
+    for (let x = 0; x < 3; x++) setCell(grid, x, 0, { char: "a", fg: 1, bg: 2 });
+    const ctx = new Recorder();
+    drawFloating(ctx, { grid, at: { x: -2, y: 1 } } as Floating, context());
+    expect(ctx.glyphs).toBe(2);
+  });
+});
+
+describe("drawDragPreview", () => {
   const ink = { char: "#", fg: COLOR_INHERIT, bg: COLOR_INHERIT };
   const inked = (): PreviewContext => ({ ...context(), cellFor: () => ink });
   const line = { kind: "line", from: { x: 1, y: 1 }, to: { x: 5, y: 1 } } as const;
 
-  it("draws the glyphs a line in flight will set down", () => {
-    const ctx = new Recorder();
-    drawDragGlyphs(ctx, { ...line, erasing: false }, inked());
-    expect(ctx.glyphs).toBe(5);
-  });
-
-  it("draws none of the chrome the canvas shows round it", () => {
-    const ctx = new Recorder();
-    drawDragGlyphs(ctx, { ...line, erasing: false }, inked());
-    // The canvas's own preview strokes a dashed run through the cells.
-    expect(ctx.calls.filter((c) => c.op === "stroke")).toEqual([]);
-
+  it("draws the chrome round a line and leaves its glyphs to the scene", () => {
     const canvas = new Recorder();
     drawDragPreview(canvas, { ...line, erasing: false }, inked());
     expect(canvas.calls.some((c) => c.op === "stroke")).toBe(true);
+    expect(canvas.glyphs).toBe(0);
   });
 
   it("draws no marquee for a press that has not left its cell", () => {
@@ -491,46 +591,5 @@ describe("drawDragGlyphs", () => {
     const adding = new Recorder();
     drawDragPreview(adding, { ...press, mode: "add", strayed: false }, inked());
     expect(adding.calls.some((c) => c.op === "strokeRect" || c.op === "stroke")).toBe(true);
-  });
-
-  it("draws the cells of a shape in flight", () => {
-    const ctx = new Recorder();
-    drawDragGlyphs(
-      ctx,
-      {
-        kind: "shape",
-        shape: "box",
-        from: { x: 1, y: 1 },
-        to: { x: 4, y: 3 },
-        square: false,
-        aspect: 1,
-        erasing: false,
-      },
-      inked(),
-    );
-    // A 4x3 outline: everything but the two cells in the middle.
-    expect(ctx.glyphs).toBe(10);
-  });
-
-  it("draws nothing for an erasing drag, or any other kind", () => {
-    const erasing = new Recorder();
-    drawDragGlyphs(erasing, { ...line, erasing: true }, inked());
-    expect(erasing.calls).toEqual([]);
-    expect(erasing.glyphs).toBe(0);
-
-    const marquee = new Recorder();
-    drawDragGlyphs(
-      marquee,
-      {
-        kind: "marquee",
-        from: { x: 0, y: 0 },
-        to: { x: 3, y: 3 },
-        mode: "replace",
-        strayed: true,
-        before: null,
-      },
-      inked(),
-    );
-    expect(marquee.calls).toEqual([]);
   });
 });

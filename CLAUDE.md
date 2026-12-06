@@ -17,13 +17,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Parked Issues
 
-- Import Lospec `.hex` and `.json` palettes as themes, in the file's
-  order, with the darkest colour as paper and the lightest as ink (see
-  https://claude.ai/artifact/QffhQWeohjvfRtrfCD3QF8, first draft). Five
-  Lospec palettes are built in instead.
 - Warn before saving over a .plate that changed on disk since it was opened.
 - A history list: a window of the undo steps' labels, click to jump back several.
-- A stroke in progress, a paste being moved and the fill preview are still laid over the art, so the corners of a glyph that runs to its cell's edges can show past them. The brush under the pointer was fixed by drawing it through the scene's `overlay` (e478045); these could go the same way.
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md))
 - Add a splash screen / welcome dialogue of some sort
 - Flip and rotate a selection with a mirror map (`┌`↔`┐`, `/`↔`\`, `◀`↔`▶`), then symmetry drawing built on the same map (see [docs/roadmap.md](docs/roadmap.md) §3). Rotating by 90° is its own question, since a cell is about 1:2.

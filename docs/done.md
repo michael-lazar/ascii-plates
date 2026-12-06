@@ -6,6 +6,27 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Every preview is drawn as part of the art.** A line or shape in
+  flight, a block being moved and the fill preview were laid over the
+  finished scene, each cell repainting its own rectangle, so a glyph
+  whose ink runs past its cell (Menlo's `▲`) left its corners beside
+  the cell covering it, and a neighbour's ink that runs into a covered
+  cell was painted out. Inside a straight run the next cell hid the
+  corner; at a run's ends, down a diagonal's steps and round a fill's
+  edge it showed. They now go the way the brush went (`e478045`):
+  `previewCells` gathers all of them into the scene's `overlay`, later
+  sources over earlier, and the preview window passes the same map to
+  its scene. Only chrome is still laid over: the dashed path and box,
+  the outlines, the erasing wash and the wash on blanks a paste will
+  clear, which would need the other layers composited without this one
+  to show truly. The part of a held block hanging off the plate is
+  drawn laid over too, since the scene draws nothing out there; the
+  overlay's keys stop at the plate's edges, where `y * width + x` would
+  wrap onto another row. A fill's cells are cut to the screen as its
+  glyphs were. The ants no longer need putting back over a held block.
+  A blinking cell in a preview now blinks with the scene instead of
+  showing lit. Weighed in _Ghost Corners_
+  (https://claude.ai/artifact/BnqAcMfpdRbk69m7HJ6XjA).
 - **A phone held sideways keeps Safari's bands down the sides.** In
   landscape Safari fits the page inside the safe area, leaving a strip
   the notch's width down each side, the plain side too, since iOS

@@ -139,10 +139,11 @@ export interface RenderScene {
   grayscale?: boolean;
   /**
    * Cells drawn in place of the grid's, keyed by `y * grid.width + x`:
-   * what the brush under the pointer would lay. Drawn as part of the art
-   * rather than over it, so the glyph a cell would lose is not drawn at
-   * all; laid on top, the edges of a glyph that runs to its cell's sides
-   * still showed past the one covering it. On screen only.
+   * what is on its way into the plate but not in it yet -- the brush
+   * under the pointer, a line or shape in flight, a held block, a fill's
+   * preview. Drawn as part of the art rather than over it, so the glyph a
+   * cell would lose is not drawn at all; laid on top, the edges of a glyph
+   * that runs to its cell's sides still showed past the one covering it.
    */
   overlay?: ReadonlyMap<number, Cell> | null;
 }
@@ -1389,18 +1390,6 @@ function selectionOutline(selection: Selection): number[][] {
   }
   outlines.set(selection, loops);
   return loops;
-}
-
-/**
- * Outline the scene's selection again, over whatever has been drawn on the
- * scene since. A block being moved is drawn over the scene, and its cells
- * cover the selection's left and top edges, which run just inside them.
- */
-export function drawSelectionOver(ctx: Canvas2D, scene: RenderScene): void {
-  if (!scene.selection) return;
-  ctx.save();
-  drawSelection(ctx, scene, cellGeometry(scene.metrics, scene.viewport, scene.pixelRatio));
-  ctx.restore();
 }
 
 function drawSelection(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {

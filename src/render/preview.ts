@@ -1,8 +1,10 @@
 /**
  * Drag previews.
  *
- * Drawn after the scene, in editor chrome colours, showing what a gesture
- * will do before it commits. Previews never touch the plate.
+ * Showing what a gesture will do before it commits. The cells it would
+ * write are handed to the scene to draw in place of the plate's (see
+ * `previewCells`); the chrome round them is drawn after the scene, in
+ * editor chrome colours. Previews never touch the plate.
  */
 
 import type { Rect } from "@/core/border";
@@ -339,7 +341,7 @@ function drawSizeTag(
  * layer it is writing to, so a cell with artwork on a layer below it is
  * still empty as far as "under" is concerned.
  */
-function layerCellAt(context: PreviewContext, x: number, y: number): Cell {
+function layerCellAt(context: Pick<PreviewContext, "paint">, x: number, y: number): Cell {
   const layer = findLayer(context.paint.plate, context.paint.layerId);
   return layer ? getCell(layer.grid, x, y) : BLANK_CELL;
 }
@@ -391,19 +393,31 @@ function drawBlock(
 }
 
 /**
- * Draw the block a move is holding.
+ * Draw what the scene cannot of the block a move is holding.
  *
  * It was lifted off the layer when the move began and is not written back
- * until the move is committed, so this is the only thing showing it --
- * between drags as well as during one. Drawing it rather than stamping it
- * is what stops a move from ploughing a furrow through whatever it is
- * carried over.
+ * until the move is committed, so the preview is the only thing showing
+ * it -- between drags as well as during one. Drawing it rather than
+ * stamping it is what stops a move from ploughing a furrow through
+ * whatever it is carried over.
+ *
+ * Its glyphs on the plate are drawn by the scene (see `previewCells`).
+ * This draws the rest: the part hanging off the plate, where the scene
+ * draws nothing and there is no art for stray ink to show against, and
+ * the wash on blanks that will clear what they cover.
  */
 export function drawFloating(ctx: Canvas2D, floating: Floating, context: PreviewContext): void {
   const { metrics, viewport } = context;
+  const { width, height } = context.paint.plate;
   ctx.save();
   applyGlyphFont(ctx, metrics, viewport);
-  drawBlock(ctx, floating.grid, floating.at, context);
+  drawBlock(
+    ctx,
+    floating.grid,
+    floating.at,
+    context,
+    (x, y, cell) => cell.char !== EMPTY && x >= 0 && x < width && y >= 0 && y < height,
+  );
   ctx.restore();
 }
 
@@ -488,43 +502,118 @@ function toolCursorSpots(
 }
 
 /**
- * The cells the tool cursor's brush would leave, as the scene would hold
- * them, keyed by `y * width + x` for the renderer's overlay. Null when the
- * tool lays nothing.
- *
- * The glyphs themselves, so the outline is not an empty promise. Drawn
- * solid, as they will land: a half-transparent preview of a character is
- * a preview of something the plate will never show. And drawn by the
- * scene in place of the cells they cover rather than laid over them, so
- * the glyph a cell would lose is gone, even where its ink ran past the
- * cell's edges.
+ * What working out the cells a preview would leave reads. The rest of a
+ * PreviewContext is for drawing, which the scene does for these.
  */
-export function toolCursorCells(
-  cursor: ToolCursor | null,
-  context: Pick<PreviewContext, "paint" | "cellFor" | "under" | "plain">,
-  width: number,
+export type PreviewCellContext = Pick<
+  PreviewContext,
+  | "paint"
+  | "cellFor"
+  | "under"
+  | "plain"
+  | "pasteMode"
+  | "nib"
+  | "nibSpan"
+  | "shapeStyle"
+  | "visible"
+>;
+
+/** Everything on its way into the plate but not in it yet. */
+export interface PreviewSources {
+  /** The block a move is holding. */
+  floating?: Floating | null;
+  /** A line or shape in flight. Any other drag lays nothing. */
+  drag?: DragState | null;
+  /** What a fill from the cell under the pointer would write. */
+  plan?: FillPlan | null;
+  /** The brush under the pointer. */
+  cursor?: ToolCursor | null;
+}
+
+/**
+ * The cells everything on its way into the plate would leave, as the
+ * scene would hold them, keyed by `y * width + x` for the renderer's
+ * overlay. Null when nothing would be laid.
+ *
+ * The glyphs themselves, drawn solid, as they will land: a
+ * half-transparent preview of a character is a preview of something the
+ * plate will never show. And drawn by the scene in place of the cells
+ * they cover rather than laid over them, so the glyph a cell would lose
+ * is gone, even where its ink ran past the cell's edges, and a
+ * neighbour's ink that runs into the cell still shows, as it will once
+ * the edit lands.
+ *
+ * Where they meet, the later sources win: a line, a fill or the brush is
+ * written on top of a held block.
+ */
+export function previewCells(
+  sources: PreviewSources,
+  context: PreviewCellContext,
 ): Map<number, Cell> | null {
-  if (!cursor?.cell) return null;
   const cells = new Map<number, Cell>();
-  for (const spot of toolCursorSpots(cursor, context)) {
-    landCell(cells, spot.cell, spot.x, spot.y, context, width);
+  const land = (spot: { x: number; y: number; cell: Cell }) =>
+    landCell(cells, spot.cell, spot.x, spot.y, context);
+
+  if (sources.floating) floatingCells(cells, sources.floating, context);
+  const { drag } = sources;
+  // An erasing drag clears cells rather than laying glyphs, which the
+  // preview washes instead.
+  if (drag && (drag.kind === "line" || drag.kind === "shape") && !drag.erasing) {
+    for (const spot of runPositions(context.paint, dragCells(drag, context)!, context.cellFor)) {
+      land(spot);
+    }
   }
-  return cells;
+  if (sources.plan) {
+    for (const spot of rowsNear(sources.plan.spots, context.visible)) {
+      if (nearScreen(spot, context.visible)) land(spot);
+    }
+  }
+  if (sources.cursor?.cell) {
+    for (const spot of toolCursorSpots(sources.cursor, context)) land(spot);
+  }
+  return cells.size > 0 ? cells : null;
+}
+
+/**
+ * Put the cells of a held block into an overlay, each run past the rule
+ * that will write it, as drawBlock runs them. A blank that lands clears
+ * what it covers and has no glyph to show, so drawFloating washes it.
+ */
+function floatingCells(
+  cells: Map<number, Cell>,
+  floating: Floating,
+  context: PreviewCellContext,
+): void {
+  const { grid, at } = floating;
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
+      const cell = getCell(grid, x, y);
+      if (cell.char === EMPTY || isHole(grid, x, y)) continue;
+      const dx = at.x + x;
+      const dy = at.y + y;
+      if (!stampLands(cell, layerCellAt(context, dx, dy), context.pasteMode)) continue;
+      landCell(cells, cell, dx, dy, context);
+    }
+  }
 }
 
 /**
  * Put one written cell into an overlay as the composited plate would show
  * it, the way drawCell draws one: a transparent slot keeps what is
  * underneath, and a wide glyph's second column becomes its tail.
+ *
+ * Only the plate's cells: the scene draws nothing past its edges, and a
+ * key worked out from out there would wrap round onto another row.
  */
 function landCell(
   cells: Map<number, Cell>,
   written: Cell,
   x: number,
   y: number,
-  context: Pick<PreviewContext, "under" | "plain">,
-  width: number,
+  context: Pick<PreviewContext, "paint" | "under" | "plain">,
 ): void {
+  const { width, height } = context.paint.plate;
+  if (x < 0 || x >= width || y < 0 || y >= height) return;
   if (written.char === WIDE_CONT) return;
   if (context.plain && written.char === EMPTY) return;
   const cell: Cell = context.plain
@@ -536,7 +625,7 @@ function landCell(
     return;
   }
   const fg = cell.fg === COLOR_INHERIT ? under.fg : cell.fg;
-  const span = cellWidth(cell.char);
+  const span = Math.min(cellWidth(cell.char), width - x);
   for (let dx = 0; dx < span; dx++) {
     const bg = cell.bg === COLOR_INHERIT ? context.under(x + dx, y).bg : cell.bg;
     cells.set(y * width + x + dx, dx === 0 ? { ...cell, fg, bg } : { char: WIDE_CONT, fg, bg });
@@ -601,9 +690,21 @@ function rowsNear<T extends Point>(
 }
 
 /**
- * Show what a fill from the cell under the pointer would do: the cells it
- * would write, drawn as they would land, and the edge of the region it
- * reaches traced round them as the painting tools trace their nib.
+ * Whether a cell is on screen or just past it: a cell past each edge, and
+ * two past the left, where a wide glyph can start that reaches onto the
+ * screen. A preview that can reach the whole plate keeps to these, so it
+ * is cut to the window without being cut at the window's edge.
+ */
+function nearScreen(p: Point, view: PreviewContext["visible"]): boolean {
+  return (
+    !view || (p.x >= view.x0 - 2 && p.x <= view.x1 + 1 && p.y >= view.y0 - 1 && p.y <= view.y1 + 1)
+  );
+}
+
+/**
+ * Show how far a fill from the cell under the pointer would reach: the
+ * edge of its region, traced as the painting tools trace their nib. The
+ * cells it would write are drawn by the scene (see `previewCells`).
  *
  * Whether a fill leaks through a gap, or stops short at a cell that only
  * looks the same, is otherwise found out by filling and undoing.
@@ -613,23 +714,16 @@ function rowsNear<T extends Point>(
  * still shows how far it reaches.
  */
 export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewContext): void {
-  const { metrics, viewport } = context;
   ctx.save();
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
-  applyGlyphFont(ctx, metrics, viewport);
-  // A cell past the edge of the screen on every side, so the region's
-  // outline is not traced along the screen's edge where it runs on.
+  // Past the edge of the screen too, so the region's outline is not
+  // traced along the screen's edge where it runs on.
   const view = context.visible;
-  const near = (p: Point) =>
-    !view || (p.x >= view.x0 - 2 && p.x <= view.x1 + 1 && p.y >= view.y0 - 1 && p.y <= view.y1 + 1);
-  for (const spot of rowsNear(plan.spots, view)) {
-    if (near(spot)) drawCell(ctx, spot.cell, spot.x, spot.y, context);
-  }
   // A wide glyph is one cell of the region but covers two columns.
   const marked = new Set<string>();
   for (const p of rowsNear(plan.region, view)) {
-    if (!near(p)) continue;
+    if (!nearScreen(p, view)) continue;
     for (let column = 0; column < cellWidth(layerCellAt(context, p.x, p.y).char); column++) {
       marked.add(`${p.x + column},${p.y}`);
     }
@@ -644,7 +738,10 @@ export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewC
  * Only what lands on the plate: the rest of a shape this big is off the
  * sheet, and the dashed outline is what shows where it runs.
  */
-function dragCells(drag: DragState, context: PreviewContext): Point[] | null {
+function dragCells(
+  drag: DragState,
+  context: Pick<PreviewContext, "paint" | "nib" | "nibSpan" | "shapeStyle">,
+): Point[] | null {
   // An erasing drag clears cells rather than laying glyphs, so it is
   // measured in columns whatever the brush is loaded with.
   if (drag.kind === "line") {
@@ -663,41 +760,18 @@ function dragCells(drag: DragState, context: PreviewContext): Point[] | null {
 }
 
 /** The box a shape drag fills, in whole glyphs of the brush it lays. */
-function shapeDragRect(drag: Extract<DragState, { kind: "shape" }>, context: PreviewContext): Rect {
+function shapeDragRect(
+  drag: Extract<DragState, { kind: "shape" }>,
+  context: Pick<PreviewContext, "nibSpan">,
+): Rect {
   const span = drag.erasing ? 1 : context.nibSpan;
   return shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect, span);
 }
 
-/** The glyphs a run of cells would be written with, where they will land. */
-function drawRunGlyphs(ctx: Canvas2D, points: Point[], context: PreviewContext): void {
-  applyGlyphFont(ctx, context.metrics, context.viewport);
-  for (const spot of runPositions(context.paint, points, context.cellFor)) {
-    drawCell(ctx, spot.cell, spot.x, spot.y, context);
-  }
-}
-
 /**
- * What a line or shape drag will set down, and none of the chrome round it.
- *
- * For the preview window, which shows the plate as it will be rather
- * than the gesture making it: the glyphs a drag in flight would write,
- * but no dashed outline and no wash. An erasing drag draws nothing, since
- * what it leaves is the absence the scene under it already shows once
- * the drag is let go -- and a wash of where it will be is editor chrome.
+ * The chrome round a drag in flight. The glyphs a line or shape will set
+ * down are drawn by the scene (see `previewCells`).
  */
-export function drawDragGlyphs(
-  ctx: Canvas2D,
-  drag: DragState | null,
-  context: PreviewContext,
-): void {
-  if (!drag || (drag.kind !== "line" && drag.kind !== "shape") || drag.erasing) return;
-  const points = dragCells(drag, context);
-  if (!points) return;
-  ctx.save();
-  drawRunGlyphs(ctx, points, context);
-  ctx.restore();
-}
-
 export function drawDragPreview(
   ctx: Canvas2D,
   drag: DragState | null,
@@ -716,19 +790,13 @@ export function drawDragPreview(
       break;
 
     case "line": {
-      const points = dragCells(drag, context)!;
-
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
         ctx.fillStyle = CHROME.previewFill;
-        for (const p of points) {
+        for (const p of dragCells(drag, context)!) {
           const box = cellBox(p, metrics, viewport);
           ctx.fillRect(box.x, box.y, box.w, box.h);
         }
-      } else {
-        // The glyphs themselves, in the positions they will land, so the
-        // stroke is judged on how it reads rather than on a wash.
-        drawRunGlyphs(ctx, points, context);
       }
 
       // A dashed run through the cell centres, so the true path of a
@@ -747,17 +815,14 @@ export function drawDragPreview(
 
     case "shape": {
       const rect = shapeDragRect(drag, context);
-      const points = dragCells(drag, context)!;
 
       if (drag.erasing) {
         // Nothing to show but which cells go, so wash them.
         ctx.fillStyle = CHROME.previewFill;
-        for (const p of points) {
+        for (const p of dragCells(drag, context)!) {
           const box = cellBox(p, metrics, viewport);
           ctx.fillRect(box.x, box.y, box.w, box.h);
         }
-      } else {
-        drawRunGlyphs(ctx, points, context);
       }
 
       // The box the shape fills, dashed round the outside of its cells --
