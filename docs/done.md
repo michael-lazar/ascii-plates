@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The built-in hotkey sets, recast.** Workshopped in _Hotkey Sets,
+  Recast_ (https://claude.ai/artifact/3XzyXGkH9tiipCZNJenxb9), which read
+  the twenty sets TheDraw, PabloDraw and Moebius share and surveyed the
+  other scenes (PETSCII, semigraphics, Teletext, Braille, roguelikes).
+  Each set now comes from one tradition: _Latin-1_ first and the default
+  (the JavE Karabiner keys `¯ · ² ³ ¹ ¬ ° ¢`, then `´ ¿` and `¡` on F12,
+  F11 unbound), _Blocks_ as the ANSI editors' set 6 with F11 and F12
+  blank, _Box Drawing_ in TheDraw's order with ┼ on F12 and F11 unbound,
+  then _PETSCII_, _Dingbats_ (CP437 1-15, after Pablo's set 7) and
+  _Roguelike_ (CP437 map characters). Shapes and the emoji Scene went:
+  emoji are two columns and take no palette colour, and ★ ☆ are of
+  ambiguous width. Quadrants and Double Lines were left out. The Topaz
+  DEL hatch was tried on Latin-1's F11 and dropped, since its nearest
+  character, 🮙, is in few fonts and the app does not draw it.
 - **A character is described the same way everywhere.** An audit
   (https://claude.ai/artifact/2kepPrKZrEsgakKiAnwfir) found ten places
   naming a character in four formats. `describeCharacter` now gives

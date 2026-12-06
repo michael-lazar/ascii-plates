@@ -280,13 +280,20 @@ it draws itself (the Document panel's _Block drawing_ setting), a key
 shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor, the status
 bar and the Characters panel's grid. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
-are, and can be rebound like any other. _Edit…_ beside the list, or _Hotkey Editor…_ in the Document menu, opens the
+are, and can be rebound like any other. Each comes from one text-art
+tradition: _Latin-1_, the default, has the marks Amiga ASCII builds edges
+from (¯ · ² ³ ¹ ¬ ° ¢ ´ ¿ ¡); _Blocks_ is the ANSI editors' set of shades
+and half blocks, on F1 to F10 where TheDraw, PabloDraw and Moebius put
+them; _Box Drawing_ has the single lines in TheDraw's order; _PETSCII_
+the Commodore's wedges, edge lines and diagonals; _Dingbats_ the IBM PC's
+faces, suits and notes; and _Roguelike_ the CP437 map characters, from
+sun and mountains down to water and houses. _Edit…_ beside the list, or _Hotkey Editor…_ in the Document menu, opens the
 Hotkey Editor. On a
 Mac the function keys need Fn held down, unless _Use F1, F2, etc. keys as
 standard function keys_ is on in the system's Keyboard settings. F11 is
 often the system's own (Show Desktop on a Mac, Full Screen elsewhere), so
-the built-in sets keep the character they can best spare there; any key
-can be clicked on the bar.
+the built-in sets keep the character they can best spare there, or leave
+it unbound; any key can be clicked on the bar.
 
 **The Hotkey Editor** lists the built-in sets and your own, with the set
 in use marked, and shows the chosen set's twelve keys as fields with each

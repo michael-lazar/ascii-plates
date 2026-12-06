@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createHotkeySet,
+  DEFAULT_HOTKEY_SET_ID,
   findHotkeySet,
   getBinding,
   HOTKEY_COUNT,
@@ -118,13 +119,15 @@ describe("HOTKEY_SETS", () => {
     expect(new Set(HOTKEY_SETS.map((s) => s.id)).size).toBe(HOTKEY_SETS.length);
   });
 
-  it("binds the box drawing set to box drawing characters", () => {
-    expect(HOTKEY_SETS[0]!.bindings[0]).toBe("─");
+  it("starts with the Latin-1 set, the default", () => {
+    expect(HOTKEY_SETS[0]!.id).toBe(DEFAULT_HOTKEY_SET_ID);
+    expect(HOTKEY_SETS[0]!.bindings[0]).toBe("¯");
   });
 
-  it("binds every key of the scene set to a two-column emoji", () => {
-    const scene = HOTKEY_SETS.find((set) => set.id === "scene")!;
-    for (const binding of scene.bindings) expect(graphemeWidth(binding)).toBe(2);
+  it("binds only one-column characters", () => {
+    for (const set of HOTKEY_SETS) {
+      for (const binding of set.bindings) if (binding) expect(graphemeWidth(binding)).toBe(1);
+    }
   });
 });
 

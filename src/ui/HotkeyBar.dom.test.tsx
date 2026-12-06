@@ -47,7 +47,7 @@ describe("HotkeyBar", () => {
 
   it("marks a wide character's cell as two columns", () => {
     const { store } = renderUI(<HotkeyBar />);
-    store.setActiveHotkeySet("scene");
+    store.bindHotkey(0, "🌊");
 
     expect(hotkey("F1").querySelector(".hotkey-glyph")).toHaveClass("is-wide");
     store.setActiveHotkeySet("box-drawing");
@@ -60,13 +60,13 @@ describe("HotkeyBar", () => {
     expect(store.getState().plate.font.blocks).toBe("app");
 
     // Full block: one rectangle over the whole cell. Light shade: a dot pattern.
-    expect(hotkey("F1").querySelector(".hotkey-glyph svg rect")).toHaveAttribute("height", "16");
-    expect(hotkey("F6").querySelector(".hotkey-glyph svg pattern")).not.toBeNull();
-    expect(hotkey("F1")).not.toHaveTextContent("█");
+    expect(hotkey("F4").querySelector(".hotkey-glyph svg rect")).toHaveAttribute("height", "16");
+    expect(hotkey("F1").querySelector(".hotkey-glyph svg pattern")).not.toBeNull();
+    expect(hotkey("F4")).not.toHaveTextContent("█");
 
     store.setFont({ blocks: "font" });
-    expect(hotkey("F1").querySelector("svg")).toBeNull();
-    expect(hotkey("F1")).toHaveTextContent("█");
+    expect(hotkey("F4").querySelector("svg")).toBeNull();
+    expect(hotkey("F4")).toHaveTextContent("█");
   });
 
   it("picks the character when a key is clicked, as the Characters panel does", async () => {
@@ -141,7 +141,7 @@ describe("HotkeyBar", () => {
 
     // The catalogue's names may not have arrived; the code point always has.
     expect(hotkey("F1").getAttribute("title")).toMatch(
-      /U\+2500(\n.+| · .+)?\n\nClick to select the character\. Right-click to edit\.$/,
+      /U\+00AF(\n.+| · .+)?\n\nClick to select the character\. Right-click to edit\.$/,
     );
 
     store.bindHotkey(0, "");
@@ -156,7 +156,7 @@ describe("HotkeyBar", () => {
     await user.selectOptions(screen.getByLabelText("Hotkey set"), HOTKEY_SETS[1]!.id);
 
     expect(store.getState().prefs.activeHotkeySetId).toBe(HOTKEY_SETS[1]!.id);
-    // Blocks' first key is a full block, drawn rather than written.
+    // Blocks' first key is a light shade, drawn rather than written.
     expect(hotkey("F1")).toHaveAccessibleName(`F1, ${HOTKEY_SETS[1]!.bindings[0]}`);
   });
 

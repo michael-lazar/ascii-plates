@@ -58,10 +58,12 @@ describe("HotkeysWindow", () => {
       "option",
     );
     expect(options.map((o) => o.textContent)).toEqual([
-      "Box Drawing",
+      "Latin-1",
       "Blocks · in use",
-      "Shapes",
-      "Scene",
+      "Box Drawing",
+      "PETSCII",
+      "Dingbats",
+      "Roguelike",
       "Shore",
     ]);
   });
@@ -72,11 +74,11 @@ describe("HotkeysWindow", () => {
 
     expect(legend()).toHaveTextContent(`Hotkey Set: ${first.name}`);
     expect(field("F1")).toHaveValue(first.bindings[0]);
-    expect(screen.getByTitle(/U\+2500/)).toBeInTheDocument();
+    expect(screen.getByTitle(/U\+00AF/)).toBeInTheDocument();
 
     await user.click(rowNamed("Blocks"));
     expect(legend()).toHaveTextContent("Hotkey Set: Blocks");
-    expect(field("F1")).toHaveValue("█");
+    expect(field("F1")).toHaveValue("░");
   });
 
   it("binds a key to what is typed or pasted into its field, and clears it on delete", async () => {
@@ -93,7 +95,8 @@ describe("HotkeysWindow", () => {
     await user.clear(field("F1"));
     expect(store.activeHotkeySet().bindings[0]).toBe("");
     expect(field("F1")).toHaveValue("");
-    expect(screen.getByText("Unbound")).toBeInTheDocument();
+    // Latin-1 leaves F11 unbound as it ships.
+    expect(screen.getAllByText("Unbound")).toHaveLength(2);
   });
 
   it("edits the chosen set, not the one in use", async () => {
@@ -119,12 +122,12 @@ describe("HotkeysWindow", () => {
     expect(reset()).toBeEnabled();
     await user.click(reset());
     const dialog = screen.getByRole("dialog", { name: "Reset Hotkey Set" });
-    expect(dialog).toHaveTextContent("Reset “Box Drawing” to its original keys?");
+    expect(dialog).toHaveTextContent("Reset “Latin-1” to its original keys?");
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Reset" }));
 
     expect(store.activeHotkeySet().bindings).toEqual(HOTKEY_SETS[0]!.bindings);
-    expect(store.getState().message).toBe("Reset Box Drawing");
+    expect(store.getState().message).toBe("Reset Latin-1");
   });
 
   it("makes a new blank set under the name given, chosen and in use", async () => {
@@ -209,11 +212,11 @@ describe("HotkeysWindow", () => {
     expect(use()).toBeDisabled();
     expect(use()).toHaveAttribute("title", "This hotkey set is already in use");
 
-    await user.click(rowNamed("Shapes"));
+    await user.click(rowNamed("Dingbats"));
     expect(use()).toBeEnabled();
     await user.click(use());
 
-    expect(store.getState().prefs.activeHotkeySetId).toBe("shapes");
+    expect(store.getState().prefs.activeHotkeySetId).toBe("dingbats");
     expect(use()).toBeDisabled();
   });
 

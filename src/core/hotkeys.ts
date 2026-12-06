@@ -76,9 +76,12 @@ export function setBinding(set: HotkeySet, index: number, value: string): Hotkey
  * The built-in sets, as the themes are built in: always there, never
  * stored, with fixed ids so a choice of one survives a restart.
  *
- * F11 holds the character each set can best spare, since the system
- * often has that key first: Show Desktop on a Mac, Full Screen on
- * Windows and Linux. It can still be clicked on the bar.
+ * Each comes from one text-art tradition. Where a set has a source, its
+ * keys are where that source has them: the DOS editors (TheDraw,
+ * PabloDraw, Moebius) had only F1-F10, so their sets leave F11 and F12
+ * blank or hold extras there. F11 is often the system's (Show Desktop
+ * on a Mac, Full Screen on Windows and Linux), so it holds what a set can
+ * best spare, or nothing. It can still be clicked on the bar.
  *
  * They can be rebound all the same. What is stored then is only the
  * edited bindings, by the set's id (see `HotkeyEdits`), and the set reads
@@ -86,42 +89,44 @@ export function setBinding(set: HotkeySet, index: number, value: string): Hotkey
  */
 export const HOTKEY_SETS: readonly HotkeySet[] = [
   {
-    id: "box-drawing",
-    name: "Box Drawing",
-    bindings: ["─", "│", "┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "╌", "┼"],
+    // The Latin-1 marks Amiga ASCII builds edges from, as JavE was set up.
+    id: "latin-1",
+    name: "Latin-1",
+    bindings: ["¯", "·", "²", "³", "¹", "¬", "°", "¢", "´", "¿", "", "¡"],
   },
   {
+    // The ANSI editors' default set, PabloDraw's and Moebius's set 6.
     id: "blocks",
     name: "Blocks",
-    bindings: ["█", "▀", "▄", "▌", "▐", "░", "▒", "▓", "▖", "▗", "▘", "▝"],
+    bindings: ["░", "▒", "▓", "█", "▀", "▄", "▌", "▐", "■", "·", "", ""],
   },
   {
-    id: "shapes",
-    name: "Shapes",
-    bindings: ["●", "○", "◆", "◇", "■", "□", "▲", "△", "▼", "▽", "★", "☆"],
+    // PabloDraw's set 1, in TheDraw's order.
+    id: "box-drawing",
+    name: "Box Drawing",
+    bindings: ["┌", "┐", "└", "┘", "─", "│", "├", "┤", "┴", "┬", "", "┼"],
   },
   {
-    id: "scene",
-    name: "Scene",
-    // VS16 makes a text-default character an emoji, two columns wide.
-    bindings: [
-      "🌊",
-      "⛰\uFE0F",
-      "🌲",
-      "🏛\uFE0F",
-      "⚓",
-      "🔥",
-      "☁\uFE0F",
-      "☀\uFE0F",
-      "🌙",
-      "⭐",
-      "🕊\uFE0F",
-      "🏺",
-    ],
+    // What the Commodore and Atari 8-bit machines had that the PC lacked.
+    id: "petscii",
+    name: "PETSCII",
+    bindings: ["◢", "◣", "◤", "◥", "▁", "▔", "▏", "▕", "╱", "╲", "╳", "●"],
+  },
+  {
+    // CP437's codes 1-15, PabloDraw's set 7 filled out.
+    id: "dingbats",
+    name: "Dingbats",
+    bindings: ["☺", "☻", "♥", "♦", "♣", "♠", "•", "○", "♪", "♫", "≡", "☼"],
+  },
+  {
+    // The CP437 map characters, sky to ground.
+    id: "roguelike",
+    name: "Roguelike",
+    bindings: ["☼", "°", "▲", "∩", "♠", "♣", "τ", "↑", "≈", "⌂", "Ω", "≡"],
   },
 ];
 
-export const DEFAULT_HOTKEY_SET_ID = "box-drawing";
+export const DEFAULT_HOTKEY_SET_ID = "latin-1";
 
 const HOTKEY_SET_BY_ID = new Map(HOTKEY_SETS.map((set) => [set.id, set]));
 
