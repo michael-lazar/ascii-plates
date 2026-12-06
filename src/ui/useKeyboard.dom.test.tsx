@@ -441,6 +441,7 @@ describe("useKeyboard", () => {
 
     it("puts the crop frame back around the canvas on Escape", () => {
       const { store } = setup();
+      store.setFrameEnabled(false);
       store.setTool("crop");
       store.set({ crop: { x: 2, y: 1, width: 3, height: 2 } });
 

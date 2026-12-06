@@ -1895,6 +1895,7 @@ describe("the crop tool", () => {
 
   it("puts the frame back around the canvas once a crop is applied", () => {
     const store = setup();
+    store.setFrameEnabled(false);
     store.setTool("crop");
     store.set({ crop: { x: 1, y: 1, width: 4, height: 2 } });
 
@@ -1914,6 +1915,25 @@ describe("the crop tool", () => {
     store.undo();
 
     expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 8, height: 4 });
+  });
+
+  it("treats the plate's frame as the canvas edge", () => {
+    const store = setup(20, 10);
+    store.setBorderStyle("single");
+    store.setMargin("x", 2);
+    store.setMargin("y", 1);
+    store.setTool("crop");
+    // The frame's inside: two of margin and one of line on each side, one
+    // and one top and bottom.
+    expect(store.getState().crop).toEqual({ x: 3, y: 2, width: 14, height: 6 });
+    expect(commitCrop(store)).toBe(false);
+
+    // Dragged out past the frame, the canvas grows to keep the frame round it.
+    dragFrame(store, corner(17, 8), corner(19, 9));
+    expect(store.getState().crop).toEqual({ x: 3, y: 2, width: 16, height: 7 });
+    expect(commitCrop(store)).toBe(true);
+    expect(store.getState().plate).toMatchObject({ width: 22, height: 11 });
+    expect(store.getState().crop).toEqual({ x: 3, y: 2, width: 16, height: 7 });
   });
 
   it("reports nothing to confirm when no frame is armed", () => {

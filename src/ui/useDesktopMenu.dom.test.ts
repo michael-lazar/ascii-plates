@@ -179,6 +179,7 @@ describe("commandMap", () => {
 
   describe("document", () => {
     it("crops to the selection, and does nothing without one", () => {
+      store.setFrameEnabled(false);
       const before = store.getState().plate.width;
       run("cropSelection");
       expect(store.getState().plate.width).toBe(before);
@@ -190,6 +191,7 @@ describe("commandMap", () => {
     });
 
     it("crops to the content", () => {
+      store.setFrameEnabled(false);
       store.setCursor(2, 1);
       store.typeText("ab");
       run("cropContent");

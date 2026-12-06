@@ -1,15 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { BORDER_NONE_ID } from "@/core/border";
 import {
   CROP_HANDLES,
   type CropView,
+  cropCanvas,
   cropChangesCanvas,
   cropCursor,
   cropGripAt,
   cropHandlePoints,
+  cropPad,
   cropView,
   fullFrame,
   moveCropFrame,
+  resizeCropFrame,
+  restingCrop,
 } from "@/core/crop";
+import { createPlate, MAX_WIDTH, type Plate } from "@/core/plate";
 
 /** A cell ten wide and twenty deep, with the grid at the origin. */
 const VIEW: CropView = { cellWidth: 10, cellHeight: 20, offsetX: 0, offsetY: 0 };
@@ -146,15 +152,88 @@ describe("moveCropFrame", () => {
   });
 });
 
+/** A plate with its frame on, at this margin, with or without a rule. */
+function framed(width: number, height: number, rule = true): Plate {
+  const plate = createPlate(width, height);
+  plate.frame = {
+    ...plate.frame,
+    enabled: true,
+    border: rule ? "single" : BORDER_NONE_ID,
+    inset: { x: 2, y: 1 },
+  };
+  return plate;
+}
+
+/** The same plate with its frame off. */
+function unframed(width: number, height: number): Plate {
+  const plate = framed(width, height);
+  plate.frame.enabled = false;
+  return plate;
+}
+
+describe("cropPad", () => {
+  it("is the margin and the line, with a rule drawn", () => {
+    expect(cropPad(framed(20, 10))).toEqual({ x: 3, y: 2 });
+  });
+
+  it("is the margin alone with no rule, whose line is the art's", () => {
+    expect(cropPad(framed(20, 10, false))).toEqual({ x: 2, y: 1 });
+  });
+
+  it("is nothing with the frame off", () => {
+    expect(cropPad(unframed(20, 10))).toEqual({ x: 0, y: 0 });
+  });
+
+  it("is nothing when the frame leaves the canvas no inside", () => {
+    expect(cropPad(framed(6, 4))).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("restingCrop", () => {
+  it("is the frame's inside", () => {
+    expect(restingCrop(framed(20, 10))).toEqual({ x: 3, y: 2, width: 14, height: 6 });
+  });
+
+  it("is the whole canvas with the frame off", () => {
+    expect(restingCrop(unframed(20, 10))).toEqual(fullFrame(20, 10));
+  });
+});
+
+describe("cropCanvas", () => {
+  it("lays the frame's room round the area", () => {
+    expect(cropCanvas({ x: 1, y: 1, width: 4, height: 2 }, { x: 3, y: 2 })).toEqual({
+      x: -2,
+      y: -1,
+      width: 10,
+      height: 6,
+    });
+  });
+});
+
 describe("cropChangesCanvas", () => {
   it("is false for a frame sitting exactly on the canvas", () => {
-    expect(cropChangesCanvas(fullFrame(8, 4), 8, 4)).toBe(false);
+    expect(cropChangesCanvas(fullFrame(8, 4), unframed(8, 4))).toBe(false);
   });
 
   it("is true for one that has been moved, trimmed or let out", () => {
-    expect(cropChangesCanvas({ x: 1, y: 0, width: 8, height: 4 }, 8, 4)).toBe(true);
-    expect(cropChangesCanvas({ x: 0, y: 0, width: 7, height: 4 }, 8, 4)).toBe(true);
-    expect(cropChangesCanvas({ x: 0, y: 0, width: 8, height: 9 }, 8, 4)).toBe(true);
+    const plate = unframed(8, 4);
+    expect(cropChangesCanvas({ x: 1, y: 0, width: 8, height: 4 }, plate)).toBe(true);
+    expect(cropChangesCanvas({ x: 0, y: 0, width: 7, height: 4 }, plate)).toBe(true);
+    expect(cropChangesCanvas({ x: 0, y: 0, width: 8, height: 9 }, plate)).toBe(true);
+  });
+
+  it("measures a framed plate from the frame's inside", () => {
+    const plate = framed(20, 10);
+    expect(cropChangesCanvas(restingCrop(plate), plate)).toBe(false);
+    expect(cropChangesCanvas(fullFrame(20, 10), plate)).toBe(true);
+  });
+});
+
+describe("the canvas limits", () => {
+  it("leave room for the frame round the area", () => {
+    const pad = { x: 3, y: 2 };
+    expect(resizeCropFrame(fullFrame(8, 4), MAX_WIDTH + 10, 4, pad).width).toBe(MAX_WIDTH - 6);
+    expect(moveCropFrame(fullFrame(8, 4), "e", MAX_WIDTH, 0, false, pad).width).toBe(MAX_WIDTH - 6);
   });
 });
 

@@ -40,7 +40,7 @@
  */
 
 import { Fragment } from "react";
-import { cropChangesCanvas } from "@/core/crop";
+import { cropCanvas, cropChangesCanvas, cropPad } from "@/core/crop";
 import {
   MAX_NIB_SIZE,
   MIN_NIB_SIZE,
@@ -182,9 +182,7 @@ function hasReference(state: CommandState): boolean {
 
 /** Whether the crop frame would leave a canvas different from this one. */
 function cropIsLive(state: CommandState): boolean {
-  return (
-    state.crop !== null && cropChangesCanvas(state.crop, state.plate.width, state.plate.height)
-  );
+  return state.crop !== null && cropChangesCanvas(state.crop, state.plate);
 }
 
 /**
@@ -710,9 +708,14 @@ export function ToolOptions(): React.ReactElement {
    * The crop area's size, to set it to an exact one or to read what Apply
    * will leave. Typing grows or shrinks it from its top-left corner, the
    * way the Document panel's size fields do; the handles are for anything
-   * else, and the fields follow them while they are dragged.
+   * else, and the fields follow them while they are dragged. With the
+   * frame on the area is the frame's inside, and the canvas it leaves,
+   * frame and all, follows it.
    */
   if (tool === "crop" && crop) {
+    const pad = cropPad(plate);
+    const canvas = cropCanvas(crop, pad);
+    const framed = pad.x > 0 || pad.y > 0;
     behaviourZone.push(
       <Pair key="size">
         <Caption id="size-label">Size</Caption>
@@ -721,7 +724,7 @@ export function ToolOptions(): React.ReactElement {
           label="Crop width, in columns"
           className="tool-options-number"
           min={MIN_DIMENSION}
-          max={maxWidthFor(crop.height)}
+          max={maxWidthFor(canvas.height) - pad.x * 2}
           value={crop.width}
           stepper
           onCommit={(width) => {
@@ -734,7 +737,7 @@ export function ToolOptions(): React.ReactElement {
           label="Crop height, in rows"
           className="tool-options-number"
           min={MIN_DIMENSION}
-          max={maxHeightFor(crop.width)}
+          max={maxHeightFor(canvas.width) - pad.y * 2}
           value={crop.height}
           stepper
           onCommit={(height) => {
@@ -742,6 +745,7 @@ export function ToolOptions(): React.ReactElement {
           }}
         />
         <Unit>rows</Unit>
+        {framed && <Unit>{`→ ${canvas.width}×${canvas.height}`}</Unit>}
       </Pair>,
     );
   }

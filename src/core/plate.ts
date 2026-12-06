@@ -396,15 +396,25 @@ const MARKS_A_SPACE = ATTR_UNDERLINE | ATTR_STRIKE | ATTR_REVERSE;
  * neither shows nothing, so it is left out like a cell never touched.
  * Every layer counts, hidden ones too: the crop cuts all of them, and
  * measuring only what shows would cut away art that is merely switched
- * off. The frame, title and caption do not: they are laid out from the
- * plate's edges, so they follow the crop rather than hold it open.
+ * off. Art a masking frame hides does not: that art has been put out of
+ * the picture on purpose, and the frame is laid round what is left. The
+ * frame, title and caption do not count either: they are laid out from
+ * the plate's edges, so they follow the crop rather than hold it open.
  */
 export function contentBounds(plate: Plate): Rect | null {
   let left = plate.width;
   let top = plate.height;
   let right = -1;
   let bottom = -1;
+  const onFrame = masksArt(plate) ? frameTest(plate) : null;
   for (const { grid } of plate.layers) {
+    // A wide glyph that reaches the frame with either half is hidden whole.
+    const hidden = (x: number, y: number, i: number): boolean => {
+      if (!onFrame) return false;
+      if (onFrame(x, y)) return true;
+      if (grid.chars[i] === WIDE_CONT) return onFrame(x - 1, y);
+      return x + 1 < grid.width && grid.chars[i + 1] === WIDE_CONT && onFrame(x + 1, y);
+    };
     for (let y = 0; y < grid.height; y++) {
       for (let x = 0; x < grid.width; x++) {
         const i = cellIndex(grid, x, y);
@@ -412,7 +422,7 @@ export function contentBounds(plate: Plate): Rect | null {
         const drawn =
           grid.bg[i] !== COLOR_INHERIT ||
           (char !== EMPTY && (char !== " " || ((grid.attrs[i] ?? 0) & MARKS_A_SPACE) !== 0));
-        if (!drawn) continue;
+        if (!drawn || hidden(x, y, i)) continue;
         if (x < left) left = x;
         if (x > right) right = x;
         if (y < top) top = y;

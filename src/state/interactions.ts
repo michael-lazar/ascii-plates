@@ -6,7 +6,14 @@
  * store, and can be tested without a DOM.
  */
 
-import { cropChangesCanvas, cropGripAt, cropView, fullFrame, moveCropFrame } from "@/core/crop";
+import {
+  cropChangesCanvas,
+  cropGripAt,
+  cropPad,
+  cropView,
+  moveCropFrame,
+  restingCrop,
+} from "@/core/crop";
 import { anchorX, attrsOf, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
 import { lineCells } from "@/core/nib";
@@ -291,7 +298,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // The frame is taken hold of in pixels rather than in cells: a
       // handle is chrome, the same size at every zoom, so the cell it
       // happens to sit on says nothing about whether it was hit.
-      const before = state.crop ?? fullFrame(plate.width, plate.height);
+      const before = state.crop ?? restingCrop(plate);
       const grip = cropGripAt(before, info.px, info.py, cropView(info.metrics, state.viewport));
       // Out past the frame there is nothing to take hold of, and the press
       // does not land. It used to throw the frame away and drag a fresh
@@ -425,6 +432,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
           corner.x - drag.from.x,
           corner.y - drag.from.y,
           info.shiftKey,
+          cropPad(plate),
         ),
       });
       return;
@@ -808,13 +816,13 @@ function returnToTyping(store: EditorStore, cell: Point): void {
  * Cut the canvas to the crop frame.
  *
  * Reports whether there was anything to do, so Enter can fall through to
- * what it otherwise means. A frame sitting exactly on the plate's edges is
+ * what it otherwise means. A frame sitting exactly where it rests is
  * nothing to do: letting it through would push an undo step that changed
  * nothing.
  */
 export function commitCrop(store: EditorStore): boolean {
   const { crop, plate } = store.getState();
-  if (!crop || !cropChangesCanvas(crop, plate.width, plate.height)) return false;
+  if (!crop || !cropChangesCanvas(crop, plate)) return false;
   store.set({ drag: null });
   store.crop(crop);
   return true;

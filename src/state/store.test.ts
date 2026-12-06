@@ -544,6 +544,7 @@ describe("the reference image", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const placed = store.getState().plate.reference!;
+    store.setFrameEnabled(false);
 
     store.crop({ x: 2, y: 1, width: 20, height: 10 });
     const cropped = store.getState().plate.reference!;
@@ -1455,6 +1456,7 @@ describe("clear canvas", () => {
 describe("crop to content", () => {
   it("crops to the art as one step", () => {
     const store = setup(12, 6);
+    store.setFrameEnabled(false);
     store.setCursor(3, 2);
     store.typeText("ab");
     store.setCursor(4, 4);
@@ -1469,6 +1471,40 @@ describe("crop to content", () => {
     expect(store.getState().plate).toMatchObject({ width: 12, height: 6 });
   });
 
+  it("lays the frame round the art, growing the canvas for art on the frame", () => {
+    const store = setup(20, 10);
+    store.setBorderStyle("single");
+    store.setMargin("x", 2);
+    store.setMargin("y", 1);
+    // One cell on the margin, one well inside.
+    store.setCursor(1, 0);
+    store.typeText("a");
+    store.setCursor(10, 5);
+    store.typeText("b");
+    store.cropToContent();
+    const { plate } = store.getState();
+    // The art is 10 by 6; the frame takes 3 a side across and 2 down.
+    expect(plate).toMatchObject({ width: 16, height: 10 });
+    expect(getCell(plate.layers[0]!.grid, 3, 2).char).toBe("a");
+    expect(getCell(plate.layers[0]!.grid, 12, 7).char).toBe("b");
+  });
+
+  it("leaves out art the frame masks", () => {
+    const store = setup(20, 10);
+    store.setBorderStyle("single");
+    store.setMargin("x", 2);
+    store.setMargin("y", 1);
+    store.setFrameMasked(true);
+    store.setCursor(1, 0);
+    store.typeText("a");
+    store.setCursor(10, 5);
+    store.typeText("b");
+    store.cropToContent();
+    const { plate } = store.getState();
+    expect(plate).toMatchObject({ width: 7, height: 5 });
+    expect(getCell(plate.layers[0]!.grid, 3, 2).char).toBe("b");
+  });
+
   it("says so when there is nothing drawn", () => {
     const store = setup();
     store.cropToContent();
@@ -1478,6 +1514,7 @@ describe("crop to content", () => {
 
   it("says so when the art already fills the canvas", () => {
     const store = setup(2, 1);
+    store.setFrameEnabled(false);
     store.typeText("ab");
     const steps = store.undoLabel;
     store.cropToContent();

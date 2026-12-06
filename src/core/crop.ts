@@ -11,14 +11,26 @@
  * canvas with room added on that side, which `cropPlate` already produces
  * without being asked: a cell with no source is simply blank.
  *
+ * With the plate's own frame on, the rectangle is the inside of that
+ * frame rather than the canvas, as if the frame were the canvas edge: the
+ * crop leaves the frame's margin and border laid round it (`cropPad`).
+ *
  * Handles are hit-tested in pixels rather than in cells. A handle is
  * chrome -- the same size at 25% zoom as at 1200%, where one cell is forty
  * pixels across -- so the cell it happens to sit on says nothing about
  * whether the pointer is on it.
  */
 
-import type { Rect } from "@/core/border";
-import { MAX_CELLS, MAX_HEIGHT, MAX_WIDTH, MIN_DIMENSION, maxHeightFor } from "@/core/plate";
+import { hasRule, type Inset, type Rect } from "@/core/border";
+import {
+  MAX_CELLS,
+  MAX_HEIGHT,
+  MAX_WIDTH,
+  MIN_DIMENSION,
+  maxHeightFor,
+  type Plate,
+  plateBorderRect,
+} from "@/core/plate";
 import { type GridView, gridView } from "@/render/metrics";
 
 interface Point {
@@ -137,21 +149,76 @@ export function cropGripAt(
   return inside ? "move" : null;
 }
 
-/** The frame that is the whole canvas, which is where every frame starts. */
+/** The frame that is the whole canvas, which is where every frame starts with the plate's frame off. */
 export function fullFrame(width: number, height: number): Rect {
   return { x: 0, y: 0, width, height };
+}
+
+/** No room round the crop area: the plate's frame is off. */
+export const NO_PAD: Inset = { x: 0, y: 0 };
+
+/**
+ * How far the canvas reaches past the crop area on each side.
+ *
+ * With the plate's frame on, the crop area is the inside of the frame
+ * rather than the canvas: the art is framed and the frame is laid round
+ * it, so applying a crop leaves this much on every side for the margin
+ * and the border. The line's cells count only when a rule is drawn on
+ * them, as the mask has it; with no rule they are the art's.
+ *
+ * Nothing with the frame off, or one too big for the canvas to have an
+ * inside, which is a frame that draws nothing.
+ */
+export function cropPad(plate: Plate): Inset {
+  if (!plate.frame.enabled || !plateBorderRect(plate)) return NO_PAD;
+  const line = hasRule(plate.frame.border) ? 1 : 0;
+  const pad = { x: plate.frame.inset.x + line, y: plate.frame.inset.y + line };
+  const roomy =
+    plate.width - pad.x * 2 >= MIN_DIMENSION && plate.height - pad.y * 2 >= MIN_DIMENSION;
+  return roomy ? pad : NO_PAD;
+}
+
+/**
+ * The crop area that leaves the canvas as it is: the inside of the frame,
+ * or the whole canvas with the frame off. Where the tool starts and what
+ * Reset puts it back to.
+ */
+export function restingCrop(plate: Plate): Rect {
+  const pad = cropPad(plate);
+  return {
+    x: pad.x,
+    y: pad.y,
+    width: plate.width - pad.x * 2,
+    height: plate.height - pad.y * 2,
+  };
+}
+
+/** The canvas a crop area would leave, the frame's room laid round it. */
+export function cropCanvas(rect: Rect, pad: Inset): Rect {
+  return {
+    x: rect.x - pad.x,
+    y: rect.y - pad.y,
+    width: rect.width + pad.x * 2,
+    height: rect.height + pad.y * 2,
+  };
 }
 
 /**
  * Whether applying this frame would leave a different canvas.
  *
- * What Apply is enabled by. A frame sitting exactly on the plate's edges
- * has nothing to do, and letting it through would push an undo step that
+ * What Apply is enabled by. A frame sitting exactly where it rests has
+ * nothing to do, and letting it through would push an undo step that
  * changes nothing -- which is worse than a disabled button, because it is
  * a disabled button you cannot see.
  */
-export function cropChangesCanvas(rect: Rect, width: number, height: number): boolean {
-  return rect.x !== 0 || rect.y !== 0 || rect.width !== width || rect.height !== height;
+export function cropChangesCanvas(rect: Rect, plate: Plate): boolean {
+  const canvas = cropCanvas(rect, cropPad(plate));
+  return (
+    canvas.x !== 0 ||
+    canvas.y !== 0 ||
+    canvas.width !== plate.width ||
+    canvas.height !== plate.height
+  );
 }
 
 /**
@@ -171,6 +238,7 @@ export function moveCropFrame(
   dx: number,
   dy: number,
   proportional = false,
+  pad: Inset = NO_PAD,
 ): Rect {
   if (grip === "move") return { ...origin, x: origin.x + dx, y: origin.y + dy };
 
@@ -183,12 +251,15 @@ export function moveCropFrame(
   if (grip.includes("n")) top += dy;
   if (grip.includes("s")) bottom += dy;
 
-  const clamped = clampFrame({
-    x: Math.min(left, right),
-    y: Math.min(top, bottom),
-    width: Math.abs(right - left),
-    height: Math.abs(bottom - top),
-  });
+  const clamped = clampFrame(
+    {
+      x: Math.min(left, right),
+      y: Math.min(top, bottom),
+      width: Math.abs(right - left),
+      height: Math.abs(bottom - top),
+    },
+    pad,
+  );
   // A side cut short by the limits is cut on the edge in hand. The edge
   // across from it was not touched, and pinning the frame's corner
   // instead would have the west or north handle push the opposite edge
@@ -202,7 +273,7 @@ export function moveCropFrame(
       ? fromFixedEdge(bottom, top, clamped.height)
       : fromFixedEdge(top, bottom, clamped.height),
   };
-  return proportional && isCorner(grip) ? keepProportion(rect, origin, grip) : rect;
+  return proportional && isCorner(grip) ? keepProportion(rect, origin, grip, pad) : rect;
 }
 
 /**
@@ -221,8 +292,13 @@ function fromFixedEdge(fixed: number, moving: number, size: number): number {
  * Document panel's size fields and the Canvas Size dialog anchor at too.
  * The handles are there for anything else.
  */
-export function resizeCropFrame(rect: Rect, width: number, height: number): Rect {
-  return clampFrame({ x: rect.x, y: rect.y, width, height });
+export function resizeCropFrame(
+  rect: Rect,
+  width: number,
+  height: number,
+  pad: Inset = NO_PAD,
+): Rect {
+  return clampFrame({ x: rect.x, y: rect.y, width, height }, pad);
 }
 
 /** The four two-letter grips, which are the ones that move both axes. */
@@ -230,9 +306,14 @@ function isCorner(grip: CropGrip): grip is CropHandle {
   return grip.length === 2;
 }
 
-function clampFrame(rect: Rect): Rect {
-  const width = clampSide(rect.width, MAX_WIDTH);
-  return { x: rect.x, y: rect.y, width, height: clampSide(rect.height, maxHeightFor(width)) };
+/**
+ * The frame kept within the canvas limits. The limits are on the canvas
+ * the crop leaves, so the frame's room comes off them first.
+ */
+function clampFrame(rect: Rect, pad: Inset): Rect {
+  const width = clampSide(rect.width, MAX_WIDTH - pad.x * 2);
+  const height = clampSide(rect.height, maxHeightFor(width + pad.x * 2) - pad.y * 2);
+  return { x: rect.x, y: rect.y, width, height };
 }
 
 function clampSide(value: number, max: number): number {
@@ -248,16 +329,18 @@ function clampSide(value: number, max: number): number {
  * held on screen too. Whichever axis was dragged furthest out of true
  * governs, and the corner opposite the one in hand stays where it is.
  */
-function keepProportion(rect: Rect, origin: Rect, grip: CropHandle): Rect {
+function keepProportion(rect: Rect, origin: Rect, grip: CropHandle, pad: Inset): Rect {
   const ratio = origin.width / origin.height;
   const wide = rect.width / rect.height > ratio;
-  let width = clampSide(wide ? rect.width : rect.height * ratio, MAX_WIDTH);
-  let height = clampSide(wide ? rect.width / ratio : rect.height, MAX_HEIGHT);
+  const maxWidth = MAX_WIDTH - pad.x * 2;
+  let width = clampSide(wide ? rect.width : rect.height * ratio, maxWidth);
+  let height = clampSide(wide ? rect.width / ratio : rect.height, MAX_HEIGHT - pad.y * 2);
   // Too many cells: shrink both sides together, so the shape still holds.
-  if (width * height > MAX_CELLS) {
-    const scale = Math.sqrt(MAX_CELLS / (width * height));
-    width = clampSide(Math.floor(width * scale), MAX_WIDTH);
-    height = clampSide(Math.floor(height * scale), maxHeightFor(width));
+  const cells = (width + pad.x * 2) * (height + pad.y * 2);
+  if (cells > MAX_CELLS) {
+    const scale = Math.sqrt(MAX_CELLS / cells);
+    width = clampSide(Math.floor(width * scale), maxWidth);
+    height = clampSide(Math.floor(height * scale), maxHeightFor(width + pad.x * 2) - pad.y * 2);
   }
 
   // The fixed corner is the one diagonally across from the handle, which

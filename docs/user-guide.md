@@ -132,8 +132,7 @@ column.
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the
 tool puts the crop area around the whole canvas, with handles at the
 corners and the middle of each edge: drag a handle and that edge moves,
-drag inside and the area travels whole, drag outside it and a fresh one
-comes out of nothing. Inwards it trims the canvas; outwards it adds blank
+and drag inside and the area travels whole. Inwards it trims the canvas; outwards it adds blank
 cells on that side, which is the only way to add room on the left or the
 top — the Canvas Size dialog and the Document panel's size fields anchor the art at the top-left. Holding Shift on a corner keeps the area's
 proportions. Whatever the crop would cut away is washed over, so the
@@ -142,17 +141,30 @@ on its top-left corner gives its size, such as 40×12, and the
 options bar shows it in cols and rows; type a size there and the
 area grows or shrinks from its top-left corner. `Enter`,
 the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
-or _Reset_ puts the crop area back around the whole canvas, and changing
+or _Reset_ puts the crop area back where it started, and changing
 tools drops it.
+
+With the frame on, the crop treats the frame as the edge of the canvas.
+The crop area starts on the cells just inside the border (inside the
+margin, with the border set to None), and the canvas the crop leaves is
+the area with the frame's margin and border laid round it: drag an edge
+out past the frame and the canvas grows to keep the frame round the
+area. A fainter outline shows where that canvas will reach, and the tag
+gives both sizes, such as 40×10 → 50×16, as the options bar does beside
+the size fields. Crop to Selection frames the selection the same way.
+With the frame off, the crop area is the canvas itself.
 
 **Document ▸ Crop to Content** cuts away the empty rows and columns
 round the art, as Photoshop's Trim does, in one step. A cell counts as
 art when it holds a character other than a plain space, or has a
 background color of its own. Every layer is measured, hidden ones too,
-since the crop cuts them all. The frame, title and caption are not:
-they are laid out from the canvas edges and follow the crop. To leave a
-margin, crop to the content and then let the edges back out with the
-Crop tool.
+since the crop cuts them all. With the frame on, the frame is laid
+round the art, so the art ends up just inside the border; art drawn on
+the frame or outside it is brought inside, and the canvas grows to make
+room. Art that _Mask the frame_ hides does not count. The title and
+caption are laid out on the frame and go with it. To leave more room
+round the art, crop to the content and then let the edges back out with
+the Crop tool.
 
 **Document ▸ Clear Canvas** starts the plate again on the same sheet:
 every layer gives way to one empty one, and the spline guides, the title
