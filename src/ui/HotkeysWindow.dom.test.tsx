@@ -49,18 +49,17 @@ describe("typedBinding", () => {
 describe("HotkeysWindow", () => {
   it("opens with the set in use selected, built-in sets before saved ones", () => {
     sharedStore.addHotkeySet("Shore");
-    sharedStore.setActiveHotkeySet("blocks");
+    sharedStore.setActiveHotkeySet("cp437");
     renderUI(<HotkeysWindow onClose={() => {}} />);
 
-    expect(legend()).toHaveTextContent("Hotkey Set: Blocks");
-    expect(rowNamed("Blocks, in use")).toHaveFocus();
+    expect(legend()).toHaveTextContent("Hotkey Set: CP437");
+    expect(rowNamed("CP437, in use")).toHaveFocus();
     const options = within(screen.getByRole("listbox", { name: "Hotkey sets" })).getAllByRole(
       "option",
     );
     expect(options.map((o) => o.textContent)).toEqual([
-      "Latin-1",
-      "Blocks · in use",
-      "Box Drawing",
+      "Amiga",
+      "CP437 · in use",
       "PETSCII",
       "Dingbats",
       "Roguelike",
@@ -76,8 +75,8 @@ describe("HotkeysWindow", () => {
     expect(field("F1")).toHaveValue(first.bindings[0]);
     expect(screen.getByTitle(/U\+00AF/)).toBeInTheDocument();
 
-    await user.click(rowNamed("Blocks"));
-    expect(legend()).toHaveTextContent("Hotkey Set: Blocks");
+    await user.click(rowNamed("CP437"));
+    expect(legend()).toHaveTextContent("Hotkey Set: CP437");
     expect(field("F1")).toHaveValue("░");
   });
 
@@ -95,21 +94,21 @@ describe("HotkeysWindow", () => {
     await user.clear(field("F1"));
     expect(store.activeHotkeySet().bindings[0]).toBe("");
     expect(field("F1")).toHaveValue("");
-    // Latin-1 leaves F11 unbound as it ships.
+    // Amiga leaves F11 unbound as it ships.
     expect(screen.getAllByText("Unbound")).toHaveLength(2);
   });
 
   it("edits the chosen set, not the one in use", async () => {
     const { store, user } = renderUI(<HotkeysWindow onClose={() => {}} />);
 
-    await user.click(rowNamed("Blocks"));
+    await user.click(rowNamed("CP437"));
     await user.click(field("F1"));
     await user.keyboard("§");
 
-    expect(store.getState().prefs.hotkeyEdits.blocks?.[0]).toBe("§");
+    expect(store.getState().prefs.hotkeyEdits.cp437?.[0]).toBe("§");
     expect(store.activeHotkeySet().bindings[0]).toBe(HOTKEY_SETS[0]!.bindings[0]);
     // Not marked in the list; Reset is how the window says a built-in set differs.
-    expect(rowNamed("Blocks")).toBeInTheDocument();
+    expect(rowNamed("CP437")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reset" })).toBeEnabled();
   });
 
@@ -122,12 +121,12 @@ describe("HotkeysWindow", () => {
     expect(reset()).toBeEnabled();
     await user.click(reset());
     const dialog = screen.getByRole("dialog", { name: "Reset Hotkey Set" });
-    expect(dialog).toHaveTextContent("Reset “Latin-1” to its original keys?");
+    expect(dialog).toHaveTextContent("Reset “Amiga” to its original keys?");
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Reset" }));
 
     expect(store.activeHotkeySet().bindings).toEqual(HOTKEY_SETS[0]!.bindings);
-    expect(store.getState().message).toBe("Reset Latin-1");
+    expect(store.getState().message).toBe("Reset Amiga");
   });
 
   it("makes a new blank set under the name given, chosen and in use", async () => {
@@ -223,12 +222,12 @@ describe("HotkeysWindow", () => {
   it("binds the current character from a field's right-click menu", async () => {
     const { store, user } = renderUI(<HotkeysWindow onClose={() => {}} />);
     store.setBrushChar("§");
-    await user.click(rowNamed("Blocks"));
+    await user.click(rowNamed("CP437"));
 
     await user.pointer({ keys: "[MouseRight]", target: field("F2") });
     await user.click(screen.getByRole("menuitem", { name: /^Bind “§”/ }));
 
-    expect(store.getState().prefs.hotkeyEdits.blocks?.[1]).toBe("§");
+    expect(store.getState().prefs.hotkeyEdits.cp437?.[1]).toBe("§");
     expect(field("F2")).toHaveValue("§");
   });
 

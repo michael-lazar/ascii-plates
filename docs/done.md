@@ -20,6 +20,8 @@ pending, so nothing here needs reading before picking something up.
   ambiguous width. Quadrants and Double Lines were left out. The Topaz
   DEL hatch was tried on Latin-1's F11 and dropped, since its nearest
   character, 🮙, is in few fonts and the app does not draw it.
+  Then Latin-1 was renamed _Amiga_ and Blocks _CP437_, and Box Drawing
+  was dropped.
 - **A character is described the same way everywhere.** An audit
   (https://claude.ai/artifact/2kepPrKZrEsgakKiAnwfir) found ten places
   naming a character in four formats. `describeCharacter` now gives

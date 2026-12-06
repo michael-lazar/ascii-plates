@@ -281,13 +281,12 @@ shows the character as the canvas draws it, filling its cell, and so do the Hotk
 bar and the Characters panel's grid. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
 are, and can be rebound like any other. Each comes from one text-art
-tradition: _Latin-1_, the default, has the marks Amiga ASCII builds edges
-from (¯ · ² ³ ¹ ¬ ° ¢ ´ ¿ ¡); _Blocks_ is the ANSI editors' set of shades
-and half blocks, on F1 to F10 where TheDraw, PabloDraw and Moebius put
-them; _Box Drawing_ has the single lines in TheDraw's order; _PETSCII_
-the Commodore's wedges, edge lines and diagonals; _Dingbats_ the IBM PC's
-faces, suits and notes; and _Roguelike_ the CP437 map characters, from
-sun and mountains down to water and houses. _Edit…_ beside the list, or _Hotkey Editor…_ in the Document menu, opens the
+tradition: _Amiga_, the default, has the Latin-1 marks Amiga ASCII builds
+edges from (¯ · ² ³ ¹ ¬ ° ¢ ´ ¿ ¡); _CP437_ is the ANSI editors' set of
+shades and half blocks, on F1 to F10 where TheDraw, PabloDraw and Moebius
+put them; _PETSCII_ has the Commodore's wedges, edge lines and diagonals;
+_Dingbats_ the IBM PC's faces, suits and notes; and _Roguelike_ the CP437
+map characters, from sun and mountains down to water and houses. _Edit…_ beside the list, or _Hotkey Editor…_ in the Document menu, opens the
 Hotkey Editor. On a
 Mac the function keys need Fn held down, unless _Use F1, F2, etc. keys as
 standard function keys_ is on in the system's Keyboard settings. F11 is

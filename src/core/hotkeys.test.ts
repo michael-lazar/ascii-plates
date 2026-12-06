@@ -119,7 +119,7 @@ describe("HOTKEY_SETS", () => {
     expect(new Set(HOTKEY_SETS.map((s) => s.id)).size).toBe(HOTKEY_SETS.length);
   });
 
-  it("starts with the Latin-1 set, the default", () => {
+  it("starts with the Amiga set, the default", () => {
     expect(HOTKEY_SETS[0]!.id).toBe(DEFAULT_HOTKEY_SET_ID);
     expect(HOTKEY_SETS[0]!.bindings[0]).toBe("¯");
   });

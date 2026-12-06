@@ -90,21 +90,15 @@ export function setBinding(set: HotkeySet, index: number, value: string): Hotkey
 export const HOTKEY_SETS: readonly HotkeySet[] = [
   {
     // The Latin-1 marks Amiga ASCII builds edges from, as JavE was set up.
-    id: "latin-1",
-    name: "Latin-1",
+    id: "amiga",
+    name: "Amiga",
     bindings: ["¯", "·", "²", "³", "¹", "¬", "°", "¢", "´", "¿", "", "¡"],
   },
   {
     // The ANSI editors' default set, PabloDraw's and Moebius's set 6.
-    id: "blocks",
-    name: "Blocks",
+    id: "cp437",
+    name: "CP437",
     bindings: ["░", "▒", "▓", "█", "▀", "▄", "▌", "▐", "■", "·", "", ""],
-  },
-  {
-    // PabloDraw's set 1, in TheDraw's order.
-    id: "box-drawing",
-    name: "Box Drawing",
-    bindings: ["┌", "┐", "└", "┘", "─", "│", "├", "┤", "┴", "┬", "", "┼"],
   },
   {
     // What the Commodore and Atari 8-bit machines had that the PC lacked.
@@ -126,7 +120,7 @@ export const HOTKEY_SETS: readonly HotkeySet[] = [
   },
 ];
 
-export const DEFAULT_HOTKEY_SET_ID = "latin-1";
+export const DEFAULT_HOTKEY_SET_ID = "amiga";
 
 const HOTKEY_SET_BY_ID = new Map(HOTKEY_SETS.map((set) => [set.id, set]));
 

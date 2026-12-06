@@ -50,13 +50,13 @@ describe("HotkeyBar", () => {
     store.bindHotkey(0, "🌊");
 
     expect(hotkey("F1").querySelector(".hotkey-glyph")).toHaveClass("is-wide");
-    store.setActiveHotkeySet("box-drawing");
+    store.setActiveHotkeySet("cp437");
     expect(hotkey("F1").querySelector(".hotkey-glyph")).not.toHaveClass("is-wide");
   });
 
   it("draws a block element as the canvas does when the document fills the cell", () => {
     const { store } = renderUI(<HotkeyBar />);
-    store.setActiveHotkeySet("blocks");
+    store.setActiveHotkeySet("cp437");
     expect(store.getState().plate.font.blocks).toBe("app");
 
     // Full block: one rectangle over the whole cell. Light shade: a dot pattern.
@@ -156,7 +156,7 @@ describe("HotkeyBar", () => {
     await user.selectOptions(screen.getByLabelText("Hotkey set"), HOTKEY_SETS[1]!.id);
 
     expect(store.getState().prefs.activeHotkeySetId).toBe(HOTKEY_SETS[1]!.id);
-    // Blocks' first key is a light shade, drawn rather than written.
+    // CP437's first key is a light shade, drawn rather than written.
     expect(hotkey("F1")).toHaveAccessibleName(`F1, ${HOTKEY_SETS[1]!.bindings[0]}`);
   });
 
