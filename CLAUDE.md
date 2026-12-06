@@ -13,7 +13,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 ## Open Issues
 
 - consider default hotkeys
-- consider default character sets
+- consider default character sets (audit: https://claude.ai/artifact/7aXThC8C5y6Tw2egsCPbYA). Findings: the sets are 51 whole Unicode blocks plus the emoji groups, complete under the standalone rule; the 794 app-drawn glyphs are scattered over four picker categories with no grouping; the picker's drawability filter (`CharacterPanel.tsx` `shown`) never asks `isDrawnByApp`, so drawn octants likely vanish without a Unicode 16 font (verify); CP437 is 254/255 present already. Proposed in order: fix the filter, a Built-in Glyphs category, CP437 as an ordered category, then user palettes on the hotkey-set model.
 
 ## Parked Issues
 
