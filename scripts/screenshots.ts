@@ -23,6 +23,26 @@ rmSync(OUT, { recursive: true, force: true });
 for (const dir of ["windows", "dialogs", "panels"])
   mkdirSync(path.join(OUT, dir), { recursive: true });
 
+/** The built-in themes and hotkey sets, as their editors list them. */
+const THEME_NAMES = [
+  "Ink",
+  "VGA",
+  "XTerm",
+  "Monokai",
+  "Commodore 64",
+  "Macintosh II",
+  "PICO-8",
+  "Sweetie 16",
+  "Island Joy 16",
+  "Grayscale",
+];
+const HOTKEY_SET_NAMES = ["Amiga", "CP437", "PETSCII", "Dingbats", "Roguelike"];
+
+/** A row in the Theme or Hotkey Editor's list, whose label may go on to say it is in use. */
+const listRow = (name: string) => dialog().locator(`.themes-row[aria-label^="${name}"]`).first();
+
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
 const SIZES: [number, number][] = [
   [780, 620],
   [1024, 768],
@@ -139,12 +159,214 @@ async function drag(locator: Locator, points: [number, number][]): Promise<void>
   await page.mouse.up();
 }
 
-/** Points around an ellipse, as fractions of a box. */
-function ring(cx: number, cy: number, rx: number, ry: number, from = 0, to = 2 * Math.PI) {
+type Stroke = [number, number][];
+
+/** Points around part of an ellipse. */
+function arc(cx: number, cy: number, rx: number, ry: number, from = 0, to = 2 * Math.PI): Stroke {
   return Array.from({ length: 25 }, (_, i): [number, number] => {
     const angle = from + ((to - from) * i) / 24;
     return [cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)];
   });
+}
+
+const PI = Math.PI;
+
+/**
+ * Drawings for Character Lookup, in the cell's own terms: u across the
+ * cell (both cells, for a wide one) and v down it. Each was tried among
+ * many and kept for finding what it looks like; a spiral, a house, a fish,
+ * a cloud or a face found nothing much.
+ */
+const LOOKUP_SHAPES: { name: string; wide: boolean; strokes: Stroke[] }[] = [
+  {
+    name: "plus",
+    wide: false,
+    strokes: [
+      [
+        [0.5, 0.2],
+        [0.5, 0.8],
+      ],
+      [
+        [0.1, 0.5],
+        [0.9, 0.5],
+      ],
+    ],
+  },
+  {
+    name: "backslash",
+    wide: false,
+    strokes: [
+      [
+        [0.1, 0.1],
+        [0.9, 0.9],
+      ],
+    ],
+  },
+  {
+    name: "tilde",
+    wide: false,
+    strokes: [
+      Array.from({ length: 41 }, (_, i): [number, number] => [
+        0.05 + (0.9 * i) / 40,
+        0.5 - 0.08 * Math.sin((2 * PI * i) / 40),
+      ]),
+    ],
+  },
+  {
+    name: "omega",
+    wide: false,
+    strokes: [
+      [
+        [0.1, 0.8],
+        [0.3, 0.8],
+        ...arc(0.5, 0.5, 0.35, 0.28, 0.65 * PI, 2.35 * PI),
+        [0.7, 0.8],
+        [0.9, 0.8],
+      ],
+    ],
+  },
+  {
+    name: "triangle",
+    wide: false,
+    strokes: [
+      [
+        [0.15, 0.25],
+        [0.9, 0.5],
+        [0.15, 0.75],
+        [0.15, 0.25],
+      ],
+    ],
+  },
+  {
+    name: "diamond",
+    wide: false,
+    strokes: [
+      [
+        [0.5, 0.2],
+        [0.9, 0.5],
+        [0.5, 0.8],
+        [0.1, 0.5],
+        [0.5, 0.2],
+      ],
+    ],
+  },
+  {
+    name: "check",
+    wide: false,
+    strokes: [
+      [
+        [0.1, 0.5],
+        [0.4, 0.75],
+        [0.9, 0.2],
+      ],
+    ],
+  },
+  {
+    name: "arrow",
+    wide: false,
+    strokes: [
+      [
+        [0.05, 0.5],
+        [0.95, 0.5],
+      ],
+      [
+        [0.6, 0.35],
+        [0.95, 0.5],
+        [0.6, 0.65],
+      ],
+    ],
+  },
+  { name: "circle", wide: false, strokes: [arc(0.5, 0.5, 0.35, 0.18)] },
+  {
+    name: "tee",
+    wide: false,
+    strokes: [
+      [
+        [0, 0.5],
+        [1, 0.5],
+      ],
+      [
+        [0.5, 0.5],
+        [0.5, 1],
+      ],
+    ],
+  },
+  {
+    name: "s",
+    wide: false,
+    strokes: [
+      [
+        ...arc(0.5, 0.33, 0.3, 0.17, -0.1 * PI, -1.5 * PI),
+        ...arc(0.5, 0.67, 0.3, 0.17, -0.5 * PI, 0.9 * PI),
+      ],
+    ],
+  },
+  {
+    name: "crescent",
+    wide: true,
+    strokes: [
+      [
+        ...arc(0.5, 0.5, 0.35, 0.4, -0.5 * PI, -1.5 * PI),
+        ...arc(0.62, 0.5, 0.22, 0.4, 0.5 * PI, 1.5 * PI).slice(1),
+      ],
+    ],
+  },
+  {
+    name: "heart",
+    wide: true,
+    strokes: [
+      Array.from({ length: 49 }, (_, i): [number, number] => {
+        const t = (i / 48) * 2 * PI;
+        const x = 16 * Math.sin(t) ** 3;
+        const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        return [0.5 + (0.4 * x) / 17, 0.5 - (0.42 * y) / 17];
+      }),
+    ],
+  },
+  {
+    name: "star",
+    wide: true,
+    strokes: [
+      Array.from({ length: 11 }, (_, i): [number, number] => {
+        const angle = -PI / 2 + (i * 4 * PI) / 5;
+        return [0.5 + 0.42 * Math.cos(angle), 0.53 + 0.42 * Math.sin(angle)];
+      }),
+    ],
+  },
+  {
+    name: "lightning",
+    wide: true,
+    strokes: [
+      [
+        [0.65, 0.08],
+        [0.3, 0.52],
+        [0.62, 0.48],
+        [0.35, 0.92],
+      ],
+    ],
+  },
+  {
+    name: "umbrella",
+    wide: true,
+    strokes: [
+      [...arc(0.5, 0.45, 0.4, 0.3, PI, 2 * PI), [0.1, 0.45]],
+      [[0.5, 0.15], [0.5, 0.82], ...arc(0.44, 0.82, 0.06, 0.06, 0, PI)],
+    ],
+  },
+];
+
+/** Draw a shape on the Lookup pad, inside the cell it is sized for. */
+async function drawOnPad(pad: Locator, strokes: Stroke[], wide: boolean): Promise<void> {
+  const box = (await pad.boundingBox())!;
+  // A cell is half as wide as the pad is tall.
+  const share = ((box.height / 2) * (wide ? 2 : 1)) / box.width;
+  const left = (1 - share) / 2;
+  for (const stroke of strokes) {
+    await drag(
+      pad,
+      stroke.map(([u, v]): [number, number] => [left + u * share, v]),
+    );
+  }
 }
 
 /** Load a colour into the open Color dialog by its hex. */
@@ -193,9 +415,11 @@ try {
 
   await menu("showThemes");
   await dialogShot("theme-editor");
-  await dialog().getByText("PICO-8", { exact: true }).click();
-  await settle();
-  await dialogShot("theme-editor-pico8");
+  for (const theme of THEME_NAMES) {
+    await listRow(theme).click();
+    await settle(400);
+    await elementShot("dialogs", `theme-editor-${slug(theme)}`, dialog());
+  }
   await closeDialogs();
 
   await menu("showFonts");
@@ -215,7 +439,15 @@ try {
   await dialogShot("font-browser-characters");
   await closeDialogs();
 
-  await appWindow("hotkey-editor", () => menu("showHotkeys"));
+  await menu("showHotkeys");
+  await settle();
+  await dialogShot("hotkey-editor");
+  for (const set of HOTKEY_SET_NAMES) {
+    await listRow(set).click();
+    await settle(400);
+    await elementShot("dialogs", `hotkey-editor-${slug(set)}`, dialog());
+  }
+  await closeDialogs();
 
   await menu("showTextStyles");
   await settle();
@@ -248,30 +480,18 @@ try {
       await lookup.locator(".lookup-hit").first().hover();
       await settle(300);
     };
-    // A plus, one cell wide.
-    await drag(pad, [
-      [0.5, 0.22],
-      [0.5, 0.78],
-    ]);
-    await drag(pad, [
-      [0.36, 0.5],
-      [0.64, 0.5],
-    ]);
-    await settle(800);
-    await hoverFirst();
-    await dialogShot("character-lookup-narrow", lookup);
-
-    // A crescent, two cells wide: an outer arc and an inner one, joined at the tips.
-    await lookup.getByLabel("Clear drawing").click();
-    await lookup.getByLabel("Wide characters").check();
-    await settle(300);
-    await drag(pad, [
-      ...ring(0.5, 0.5, 0.26, 0.36, -0.5 * Math.PI, -1.5 * Math.PI),
-      ...ring(0.58, 0.5, 0.16, 0.36, 0.5 * Math.PI, 1.5 * Math.PI).slice(1),
-    ]);
-    await settle(800);
-    await hoverFirst();
-    await dialogShot("character-lookup-wide", lookup);
+    for (const shape of LOOKUP_SHAPES) {
+      const clear = lookup.getByLabel("Clear drawing");
+      if (await clear.isEnabled()) await clear.click();
+      await lookup.getByLabel("Wide characters").setChecked(shape.wide);
+      await drawOnPad(pad, shape.strokes, shape.wide);
+      await settle(800);
+      await hoverFirst();
+      const name = `character-lookup-${shape.name}`;
+      // The whole window for the first of each width; the rest alone.
+      if (shape.name === "plus" || shape.name === "crescent") await dialogShot(name, lookup);
+      else await elementShot("dialogs", name, lookup);
+    }
 
     // Found by colour.
     await lookup.getByRole("tab", { name: "Color" }).click();
@@ -317,6 +537,7 @@ try {
   for (const title of ["Colors", "Characters", "Layers"]) {
     await elementShot("panels", title.toLowerCase(), panel(title), 6);
   }
+  await elementShot("panels", "document", panel("Document"), 6);
   await elementShot("panels", "toolbar", page.locator(".toolbar"), 6);
   await elementShot("panels", "tool-options", page.locator(".tool-options-line"), 6);
   await elementShot("panels", "hotkey-bar", page.locator(".hotkeybar"), 6);
@@ -362,6 +583,19 @@ try {
   await page.locator("#char-skin-tone").selectOption("");
   await category.selectOption("blocks");
   await resize(1280, 800);
+
+  // Layers with names of their own. They mark the document unsaved, so late.
+  for (const [i, name] of ["Sketch", "Sky", "Mountains", "Trees", "Lettering"].entries()) {
+    // The first renames the layer a new document starts with.
+    if (i > 0) await menu("newLayer");
+    await menu("renameLayer");
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type(name);
+    await page.keyboard.press("Enter");
+    await settle(300);
+  }
+  await elementShot("panels", "layers-named", panel("Layers"), 6);
+  await windowShot("layers-named-1280x800");
 
   // Colors with swatches kept. They mark the document unsaved, so late.
   for (const hex of [
