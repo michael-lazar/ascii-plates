@@ -29,7 +29,8 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import {
   type CharacterCatalog,
   characterNames,
-  codePointLabel,
+  characterTooltip,
+  describeCharacter,
   loadCatalog,
 } from "@/core/characters";
 import {
@@ -265,11 +266,7 @@ function LookupWindow(): React.ReactElement {
     setSketch([]);
   };
 
-  const describe = (glyph: LookupGlyph) => {
-    const label = codePointLabel(glyph.char);
-    const name = names?.get(glyph.char);
-    return name && name !== label ? `${name}\n${label}` : label;
-  };
+  const describe = (char: string) => describeCharacter(char, names?.get(char));
 
   return (
     <FloatingWindow
@@ -411,7 +408,7 @@ function LookupWindow(): React.ReactElement {
               className={
                 glyph.width === 2 || mode === "color" ? "lookup-hit lookup-hit-wide" : "lookup-hit"
               }
-              title={describe(glyph)}
+              title={characterTooltip(describe(glyph.char))}
               onPointerEnter={() => {
                 setHovered(glyph);
               }}
@@ -435,7 +432,11 @@ function LookupWindow(): React.ReactElement {
         </fieldset>
         <div className="lookup-status" data-index={phase.kind}>
           {progress(phase) ??
-            (hovered ? (names?.get(hovered.char) ?? codePointLabel(hovered.char)) : null)}
+            (hovered
+              ? [describe(hovered.char).name, describe(hovered.char).details]
+                  .filter((part) => part !== "")
+                  .join(" · ")
+              : null)}
         </div>
       </div>
     </FloatingWindow>

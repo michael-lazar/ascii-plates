@@ -290,7 +290,8 @@ can be clicked on the bar.
 
 **The Hotkey Editor** lists the built-in sets and your own, with the set
 in use marked, and shows the chosen set's twelve keys as fields with each
-character's Unicode name and code point beside it. Type or paste a
+character's Unicode name beside it, over its code point and the font
+that draws it, as the line under the character grid gives them. Type or paste a
 character into a field to bind its key, or delete it to clear the key; a
 change takes at once, and a right-click on a field gives the bar's menu.
 _New…_ makes a blank set of your own, _Rename…_ and _Delete…_ act on a
@@ -316,7 +317,8 @@ block. Characters no installed font can draw are left out, except the
 ones the app draws itself for this document (_Block drawing_ set to
 _Built-in_), which need no font. Emoji that
 take a skin tone are listed once, in the tone chosen beside the grid. The line under the grid names
-the selected character and the font that actually drew it. Click the
+the selected character, then its code point and the font that actually
+drew it, or _Built-in glyph_ for one the app draws. Click the
 character at the start of that line to show it in its category: the
 picker clears any search, opens the category and scrolls to the character
 under its block's label, so its neighbours are in

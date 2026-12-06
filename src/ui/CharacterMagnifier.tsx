@@ -29,7 +29,7 @@
 
 import { useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { characterNames, characterPlace, codePointLabel } from "@/core/characters";
+import { characterNames, characterPlace, describeCharacter } from "@/core/characters";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, cellWidth } from "@/core/grid";
 import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily, type FontSpec, measureCell } from "@/render/metrics";
@@ -44,9 +44,8 @@ import {
   snapY,
   styledFont,
 } from "@/render/renderer";
-import { drawsCell } from "@/ui/CellGlyph";
 import { useCharacterCatalog } from "@/ui/useCharacterNames";
-import { useDrawingFont, useFontCoverage } from "@/ui/useDrawingFont";
+import { useDrawnBy, useFontCoverage } from "@/ui/useDrawingFont";
 
 /**
  * The most room the magnified cell takes, in CSS pixels: a wide one is
@@ -60,9 +59,6 @@ export const MAGNIFIER_WIDTH = 184;
 
 /** What a click on a magnified character does, said on the card. */
 export const MAGNIFIER_HELP = "Click the character to jump to its category";
-
-/** What the card says drew a block or shade the app draws itself. */
-export const BUILT_IN_BLOCK = "Built-in glyph";
 
 /**
  * Draw one cell into the canvas, sizing the canvas to the cell and to any
@@ -182,16 +178,9 @@ export function CharacterMagnifier({
   const name = catalog ? characterNames(catalog).get(char) : undefined;
   const place = catalog ? characterPlace(catalog, char) : null;
   const probe = useId();
-  const builtIn = drawsCell(char, font.blocks);
   const coverage = useFontCoverage(font.family);
-  // Nothing is asked about a block the app draws: no font draws it.
-  const drawingFont = useDrawingFont(
-    builtIn ? "" : char,
-    font.family,
-    coverage,
-    `[data-magnifier-probe="${probe}"]`,
-  );
-  const drawnBy = builtIn ? BUILT_IN_BLOCK : drawingFont;
+  const drawnBy = useDrawnBy(char, font, coverage, `[data-magnifier-probe="${probe}"]`);
+  const description = describeCharacter(char, name, drawnBy);
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -229,9 +218,10 @@ export function CharacterMagnifier({
           <div ref={outlineRef} className="char-magnifier-outline" />
         </div>
       </div>
-      {name ? <div className="char-magnifier-name">{name}</div> : null}
-      <div className="char-magnifier-code mono">{codePointLabel(char)}</div>
-      {drawnBy ? <div className="char-magnifier-font">{drawnBy}</div> : null}
+      <div className="char-magnifier-name">{description.name}</div>
+      {description.details ? (
+        <div className="char-magnifier-details">{description.details}</div>
+      ) : null}
       {/* Until the catalogue is in, nothing: it is not yet known. */}
       {catalog ? <div className="char-magnifier-place">{place ?? "Uncategorized"}</div> : null}
       {help && place ? (

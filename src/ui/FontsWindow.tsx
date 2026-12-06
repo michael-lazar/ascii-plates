@@ -20,7 +20,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   type CharacterCatalog,
   type CharEntry,
-  codePointLabel,
+  characterTooltip,
+  describeCharacter,
   loadCatalog,
 } from "@/core/characters";
 import { directFromHex } from "@/core/colors";
@@ -736,7 +737,11 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
     [entries, coverage],
   );
   const chosen = selected && selected.categoryId === categoryId ? selected : null;
+  // The font alone, not Built-in glyph: this window is about the font.
   const drawingFont = useDrawingFont(chosen?.char ?? "", family, coverage, "[data-fonts-glyph]");
+  const chosenDescription = chosen
+    ? describeCharacter(chosen.char, chosen.name, drawingFont)
+    : null;
   const cells = useRoving(entries.length, Math.max(0, chosen ? entries.indexOf(chosen) : 0));
   const glyphStyle: React.CSSProperties = { fontFamily: drawingFamily(family) };
 
@@ -784,7 +789,7 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
               className={`fonts-char${entry.width === 2 ? " is-wide" : ""}${missing ? " is-missing" : ""}`}
               aria-pressed={entry === chosen}
               aria-label={missing ? `${entry.name}, not in ${familyLabel(family)}` : entry.name}
-              title={`${entry.name}\n${codePointLabel(entry.char)}`}
+              title={characterTooltip(describeCharacter(entry.char, entry.name))}
               {...cells.item(index)}
               onFocus={() => {
                 cells.item(index).onFocus();
@@ -804,15 +809,14 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
           {chosen?.char ?? ""}
         </span>
         <span className="char-selection-text">
-          {chosen ? (
+          {chosenDescription ? (
             <>
-              <span className="char-selection-name" title={chosen.name}>
-                {chosen.name}
+              <span className="char-selection-name" title={chosenDescription.name}>
+                {chosenDescription.name}
               </span>
-              <span className="muted char-selection-meta">
-                {codePointLabel(chosen.char)}
-                {drawingFont ? ` · ${drawingFont}` : ""}
-              </span>
+              {chosenDescription.details ? (
+                <span className="muted char-selection-meta">{chosenDescription.details}</span>
+              ) : null}
             </>
           ) : (
             <span className="muted">No character selected</span>

@@ -93,7 +93,7 @@ describe("HotkeysWindow", () => {
     await user.clear(field("F1"));
     expect(store.activeHotkeySet().bindings[0]).toBe("");
     expect(field("F1")).toHaveValue("");
-    expect(screen.getByText("unbound")).toBeInTheDocument();
+    expect(screen.getByText("Unbound")).toBeInTheDocument();
   });
 
   it("edits the chosen set, not the one in use", async () => {

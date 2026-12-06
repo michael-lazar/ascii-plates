@@ -104,7 +104,7 @@ export function withSkinTone(entry: CharEntry, tone: SkinTone): CharEntry {
   return {
     ...entry,
     char,
-    name: `${entry.name}: ${SKIN_TONES[tone]!.toLowerCase()} skin tone`,
+    name: `${entry.name}: ${SKIN_TONES[tone]!} Skin Tone`,
     width: graphemeWidth(char),
   };
 }
@@ -333,6 +333,38 @@ export function codePointLabel(char: string): string {
   return Array.from(char)
     .map((c) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`)
     .join(" ");
+}
+
+/** A character as the chrome names it: see `describeCharacter`. */
+export interface CharacterDescription {
+  /** Its Unicode name, or its code point where it has none. */
+  name: string;
+  /** Its code point, unless that is the name, then what draws it, joined by a middle dot. */
+  details: string;
+}
+
+/**
+ * One description of a character for everywhere the chrome names one:
+ * the name, then a line under it with the code point and what draws it,
+ * the code point first since it is always there and the font is not.
+ * `drawnBy` is the font, Built-in glyph, or "" where it is not shown or
+ * not known. A character with no name is named by its code point, and
+ * saying it twice is not a description.
+ */
+export function describeCharacter(
+  char: string,
+  name: string | undefined,
+  drawnBy = "",
+): CharacterDescription {
+  const label = codePointLabel(char);
+  const named = name && name !== label ? name : label;
+  const details = [named === label ? "" : label, drawnBy].filter((part) => part !== "").join(" · ");
+  return { name: named, details };
+}
+
+/** A description as a tooltip: the name over its details. */
+export function characterTooltip(description: CharacterDescription): string {
+  return [description.name, description.details].filter((part) => part !== "").join("\n");
 }
 
 /**

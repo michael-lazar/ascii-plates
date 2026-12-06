@@ -5,7 +5,9 @@ import {
   type CharacterCatalog,
   categoryShelf,
   characterPlace,
+  characterTooltip,
   codePointLabel,
+  describeCharacter,
   loadCatalog,
   MAX_RECENT_CHARS,
   parseCodePointQuery,
@@ -84,7 +86,7 @@ describe("loadCatalog", () => {
   });
 
   it("lists an emoji once, with its skin tones as variants", () => {
-    const waves = catalog.entries.filter((e) => e.name === "waving hand");
+    const waves = catalog.entries.filter((e) => e.name === "Waving Hand");
     expect(waves).toHaveLength(1);
     expect(waves[0]!.tones).toEqual(["👋🏻", "👋🏼", "👋🏽", "👋🏾", "👋🏿"]);
     expect(catalog.entries.some((e) => /[\u{1f3fb}-\u{1f3ff}]/u.test(e.char))).toBe(false);
@@ -242,7 +244,7 @@ describe("parseCodePointQuery", () => {
 describe("withSkinTone", () => {
   const wave = {
     char: "👋",
-    name: "waving hand",
+    name: "Waving Hand",
     categoryId: "emoji",
     section: 1,
     width: 2 as const,
@@ -256,7 +258,7 @@ describe("withSkinTone", () => {
   it("swaps in the variant and names its tone", () => {
     const toned = withSkinTone(wave, 2);
     expect(toned.char).toBe("👋🏽");
-    expect(toned.name).toBe("waving hand: medium skin tone");
+    expect(toned.name).toBe("Waving Hand: Medium Skin Tone");
   });
 
   it("leaves an entry with no tones alone", () => {
@@ -435,5 +437,28 @@ describe("categoryShelf", () => {
 
   it("takes a view whole", () => {
     expect(categoryShelf(catalog, "cp437")!.entries).toHaveLength(254);
+  });
+});
+
+describe("describeCharacter", () => {
+  it("puts the code point before what draws the character", () => {
+    expect(describeCharacter("─", "Box Drawings Light Horizontal", "Menlo")).toEqual({
+      name: "Box Drawings Light Horizontal",
+      details: "U+2500 · Menlo",
+    });
+  });
+
+  it("names a character with no name by its code point, and does not repeat it", () => {
+    expect(describeCharacter("\u{e000}", undefined, "Menlo")).toEqual({
+      name: "U+E000",
+      details: "Menlo",
+    });
+    expect(describeCharacter("\u{e000}", undefined)).toEqual({ name: "U+E000", details: "" });
+  });
+
+  it("gives a tooltip as the name over its details", () => {
+    expect(characterTooltip(describeCharacter("─", "Box Drawings Light Horizontal"))).toBe(
+      "Box Drawings Light Horizontal\nU+2500",
+    );
   });
 });

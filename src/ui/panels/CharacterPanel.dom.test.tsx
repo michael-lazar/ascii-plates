@@ -380,7 +380,7 @@ describe("CharacterPanel", () => {
       await waitFor(() => {
         expect(cells()).toEqual(["👋🏽"]);
       });
-      expect(screen.getByTitle(/^waving hand: medium skin tone/)).toBeInTheDocument();
+      expect(screen.getByTitle(/^Waving Hand: Medium Skin Tone/)).toBeInTheDocument();
       expect(store.getState().prefs.skinTone).toBe(2);
     });
 
@@ -478,12 +478,25 @@ describe("CharacterPanel", () => {
       await whenLoaded();
       await plateFont(store, [BASIC_LATIN]);
 
-      store.setBrushChar("─");
+      store.setBrushChar("⌘");
 
       await waitFor(() => {
-        expect(document.querySelector(".char-selection")).toHaveTextContent("U+2500");
+        expect(document.querySelector(".char-selection")).toHaveTextContent("U+2318");
       });
       expect(document.querySelector(".char-selection")).not.toHaveTextContent("·");
+    });
+
+    it("calls a block the app draws built in, as the magnifier does", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      store.setBrushChar("█");
+
+      await waitFor(() => {
+        expect(document.querySelector(".char-selection")).toHaveTextContent(
+          "U+2588 · Built-in glyph",
+        );
+      });
     });
 
     it("asks the desktop which font drew it, where it can", async () => {

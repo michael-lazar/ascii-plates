@@ -413,7 +413,7 @@ function parseEmoji(text: string): { entries: EmojiEntry[]; groups: string[] } {
       toned.push({ char });
       continue;
     }
-    const entry: EmojiEntry = { char, name: match[2]!.trim(), group };
+    const entry: EmojiEntry = { char, name: titleCase(match[2]!.trim()), group };
     entries.push(entry);
     byChar.set(char, entry);
   }
@@ -445,11 +445,58 @@ function parseEmoji(text: string): { entries: EmojiEntry[]; groups: string[] } {
   return { entries, groups };
 }
 
-function titleCase(name: string): string {
+/** Joining words, lowercase after the first word of a name. */
+const MINOR_WORDS = new Set(["and", "of", "with", "for", "to", "the"]);
+
+/** Abbreviations in Unicode names, kept in capitals. */
+const ACRONYMS = new Set([
+  "cjk",
+  "ocr",
+  "ipa",
+  "apl",
+  "sos",
+  "ok",
+  "id",
+  "ng",
+  "vs",
+  "tv",
+  "atm",
+  "wc",
+]);
+
+/** One word or hyphenated part with its first letter raised. */
+function capitalise(word: string): string {
+  return word
+    .split("-")
+    .map((part) =>
+      part.replace(/^([^\p{L}]*)(\p{L})/u, (_, lead, first) => lead + first.toUpperCase()),
+    )
+    .join("-");
+}
+
+/**
+ * A Unicode name in title case: every word raised but the joining words
+ * after the first, abbreviations in capitals, and a single letter in the
+ * case the name gives it, so LATIN SMALL LETTER A is "Latin Small Letter
+ * a" and LATIN CAPITAL LETTER A is "Latin Capital Letter A". Emoji names
+ * arrive in lowercase with their proper nouns raised, and go through the
+ * same rule, which leaves those as they are.
+ */
+export function titleCase(name: string): string {
+  let small = false;
   return name
-    .toLowerCase()
     .split(" ")
-    .map((word) => (word.length > 2 ? word[0]!.toUpperCase() + word.slice(1) : word))
+    .map((raw, index) => {
+      const word = raw.toLowerCase();
+      const isUpper = raw === raw.toUpperCase();
+      if (word === "small") small = true;
+      if (word === "capital") small = false;
+      if (/^[a-z]$/.test(word) && index > 0 && isUpper) return small ? word : word.toUpperCase();
+      if (ACRONYMS.has(word)) return word.toUpperCase();
+      if (index > 0 && MINOR_WORDS.has(word)) return word;
+      // An emoji name's own capitals (ATM, United States) are kept.
+      return capitalise(isUpper ? word : raw);
+    })
     .join(" ");
 }
 

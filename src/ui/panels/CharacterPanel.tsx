@@ -12,8 +12,10 @@ import {
   type CharacterCatalog,
   type CharEntry,
   characterNames,
+  characterTooltip,
   codePointLabel,
   compareByCodePoint,
+  describeCharacter,
   loadCatalog,
   retone,
   SKIN_TONES,
@@ -36,7 +38,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { LOOKUP_ICON } from "@/ui/icons";
 import { DOCK_TARGET_ATTR, PANEL_ATTR, Panel } from "@/ui/panels/Panel";
 import { textAttrVars } from "@/ui/textAttrs";
-import { useDrawingFont } from "@/ui/useDrawingFont";
+import { useDrawnBy } from "@/ui/useDrawingFont";
 
 const RECENT_ID = "recent";
 const USED_ID = "used";
@@ -342,15 +344,9 @@ function partsByCategory(catalog: CharacterCatalog, entries: CharEntry[]): Part[
   return [...parts.values()].map(({ heading, sections }) => ({ heading, sections }));
 }
 
-/**
- * The tooltip for one cell: its name, then its code point.
- *
- * A character the catalogue has no name for is named by its code point
- * already, and saying that twice is not a description.
- */
+/** The tooltip for one cell: its name over its code point, as everywhere. */
 function describe(entry: CharEntry): string {
-  const label = codePointLabel(entry.char);
-  return entry.name === label ? label : `${entry.name}\n${label}`;
+  return characterTooltip(describeCharacter(entry.char, entry.name));
 }
 
 export function CharacterPanel(): React.ReactElement {
@@ -710,8 +706,10 @@ export function CharacterPanel(): React.ReactElement {
     event.stopPropagation();
     focusCell(rows[to[0]]!, to[1]);
   };
-  const selectedName = selected === "" ? "" : (names.get(selected) ?? codePointLabel(selected));
-  const drawingFont = useDrawingFont(selected, family, fontCover, "[data-selection-glyph]");
+  // What draws it on the plate: Built-in glyph for a block the app draws,
+  // as the magnifier over it says.
+  const drawnBy = useDrawnBy(selected, plate.font, fontCover, "[data-selection-glyph]");
+  const description = describeCharacter(selected, names.get(selected), drawnBy);
 
   const cellStyle = {
     "--char-cell": `${rowHeight}px`,
@@ -999,13 +997,12 @@ export function CharacterPanel(): React.ReactElement {
             <span className="muted">No character selected</span>
           ) : (
             <>
-              <span className="char-selection-name" title={selectedName}>
-                {selectedName}
+              <span className="char-selection-name" title={description.name}>
+                {description.name}
               </span>
-              <span className="muted char-selection-meta">
-                {codePointLabel(selected)}
-                {drawingFont ? ` · ${drawingFont}` : ""}
-              </span>
+              {description.details ? (
+                <span className="muted char-selection-meta">{description.details}</span>
+              ) : null}
             </>
           )}
         </span>

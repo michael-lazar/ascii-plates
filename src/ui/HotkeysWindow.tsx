@@ -17,7 +17,7 @@
  */
 
 import { useEffect, useId, useState } from "react";
-import { codePointLabel } from "@/core/characters";
+import { characterTooltip, describeCharacter } from "@/core/characters";
 import {
   findHotkeySet,
   getBinding,
@@ -31,7 +31,6 @@ import { toGraphemes } from "@/core/unicode";
 import type { Coverage } from "@/render/coverage";
 import { drawingFamily, type FontSpec } from "@/render/metrics";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
-import { BUILT_IN_BLOCK } from "@/ui/CharacterMagnifier";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { DeleteHotkeySetDialog, ResetHotkeySetDialog } from "@/ui/HotkeySetDialogs";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -39,7 +38,7 @@ import { Modal } from "@/ui/Modal";
 import { NameDialog } from "@/ui/NameDialog";
 import { useRoving } from "@/ui/roving";
 import { useCharacterNames } from "@/ui/useCharacterNames";
-import { useDrawingFont, useFontCoverage } from "@/ui/useDrawingFont";
+import { useDrawnBy, useFontCoverage } from "@/ui/useDrawingFont";
 
 type Asking = "new" | "saveAs" | "rename" | "delete" | "reset";
 
@@ -365,18 +364,9 @@ function KeyRow({
   // Asked of a probe rather than the field: a field's text is in its
   // shadow tree, which the question cannot reach.
   const probe = `${id}-probe`;
-  const drawingFont = useDrawingFont(
-    drawn ? "" : binding,
-    font.family,
-    coverage,
-    `[data-hotkey-probe="${probe}"]`,
-  );
-  const drawnBy = drawn ? BUILT_IN_BLOCK : drawingFont;
-
-  const label = binding === "" ? "" : codePointLabel(binding);
-  const title = binding === "" ? "unbound" : name && name !== label ? name : label;
-  const meta = binding === "" || title === label ? "" : label;
-  const details = [meta, drawnBy].filter((part) => part !== "").join(" · ");
+  const drawnBy = useDrawnBy(binding, font, coverage, `[data-hotkey-probe="${probe}"]`);
+  const description =
+    binding === "" ? { name: "Unbound", details: "" } : describeCharacter(binding, name, drawnBy);
 
   return (
     <div className="hotkeys-key-row">
@@ -416,10 +406,10 @@ function KeyRow({
       </span>
       <span
         className={binding === "" ? "hotkeys-name is-unbound" : "hotkeys-name"}
-        title={[title, details].filter((part) => part !== "").join("\n")}
+        title={characterTooltip(description)}
       >
-        <span>{title}</span>
-        {details !== "" ? <span className="hint">{details}</span> : null}
+        <span>{description.name}</span>
+        {description.details !== "" ? <span className="hint">{description.details}</span> : null}
       </span>
     </div>
   );

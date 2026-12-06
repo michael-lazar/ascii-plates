@@ -7,8 +7,9 @@ import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { installDesktopBridge, renderUI } from "@/test/utils";
-import { BUILT_IN_BLOCK, MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
+import { MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
 import { StatusBar } from "@/ui/StatusBar";
+import { BUILT_IN_GLYPH } from "@/ui/useDrawingFont";
 
 describe("StatusBar", () => {
   it("says how to place a paste until it is placed", () => {
@@ -212,7 +213,7 @@ describe("StatusBar", () => {
     store.setBrushChar("─");
 
     expect(
-      await screen.findByLabelText("Current character: Box Drawings Light Horizontal (U+2500)"),
+      await screen.findByLabelText("Current character: Box Drawings Light Horizontal, U+2500"),
     ).toBeInTheDocument();
   });
 
@@ -253,7 +254,7 @@ describe("StatusBar", () => {
 
     await user.hover(screen.getByLabelText(/^Current character/));
     const magnifier = screen.getByRole("tooltip");
-    expect(await within(magnifier).findByText("Apple Symbols")).toBeInTheDocument();
+    expect(await within(magnifier).findByText(/Apple Symbols$/)).toBeInTheDocument();
   });
 
   it("calls a block the app draws built in, and the font's own block the font's", async () => {
@@ -263,13 +264,13 @@ describe("StatusBar", () => {
 
     await user.hover(screen.getByLabelText(/^Current character/));
     const magnifier = screen.getByRole("tooltip");
-    expect(within(magnifier).getByText(BUILT_IN_BLOCK)).toBeInTheDocument();
+    expect(within(magnifier).getByText(new RegExp(`${BUILT_IN_GLYPH}$`))).toBeInTheDocument();
 
     act(() => store.setFont({ blocks: "font" }));
     await waitFor(() => {
-      expect(within(magnifier).getByText("Menlo")).toBeInTheDocument();
+      expect(within(magnifier).getByText(/Menlo$/)).toBeInTheDocument();
     });
-    expect(magnifier).not.toHaveTextContent(BUILT_IN_BLOCK);
+    expect(magnifier).not.toHaveTextContent(BUILT_IN_GLYPH);
   });
 
   it("calls a character the picker lacks Uncategorized", async () => {

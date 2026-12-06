@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { codePointLabel } from "@/core/characters";
+import { characterTooltip, describeCharacter } from "@/core/characters";
 import { getBinding, HOTKEY_COUNT, HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
 import { graphemeWidth } from "@/core/unicode";
+import { drawingFamily } from "@/render/metrics";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { HotkeyMenu } from "@/ui/HotkeyMenu";
 import { useEditor, useStore } from "@/ui/hooks";
 import { useCharacterNames } from "@/ui/useCharacterNames";
+import { useDrawnByEach, useFontCoverage } from "@/ui/useDrawingFont";
 import { seatStyle, useGlyphSeat } from "@/ui/useGlyphSeat";
 
 /** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
@@ -18,20 +20,20 @@ const BANKS: readonly (readonly number[])[] = Array.from(
 );
 
 /**
- * A key's tooltip: the character's name and code point, as the Characters
- * panel gives them, then what a click and a right-click do. The character
- * itself is on the key, so it is not repeated.
+ * A key's tooltip: the character described as its row in the Hotkey
+ * Editor describes it, name over code point and font, then after a blank
+ * line what a click and a right-click do. The character itself is on the
+ * key, so it is not repeated.
  */
 export function hotkeyTitle(
   key: string,
   binding: string,
   names: ReadonlyMap<string, string> | null,
+  drawnBy = "",
 ): string {
-  if (binding === "") return `${key} is unbound\nRight-click to bind the current character.`;
-  const label = codePointLabel(binding);
-  const name = names?.get(binding);
-  const head = name && name !== label ? `${name}\n${label}` : label;
-  return `${head}\nClick to select the character. Right-click to edit.`;
+  if (binding === "") return `${key} is unbound\n\nRight-click to bind the current character.`;
+  const head = characterTooltip(describeCharacter(binding, names?.get(binding), drawnBy));
+  return `${head}\n\nClick to select the character. Right-click to edit.`;
 }
 
 /**
@@ -89,6 +91,14 @@ export function HotkeyBar(): React.ReactElement {
   const saved = prefs.hotkeySets;
   const blocks = plate.font.blocks;
   const active = store.activeHotkeySet();
+  const coverage = useFontCoverage(plate.font.family);
+  const bindings = HOTKEY_KEYS.map((_, index) => getBinding(active, index));
+  const drawnBy = useDrawnByEach(
+    bindings,
+    plate.font,
+    coverage,
+    (index) => `[data-hotkeybar-probe="${HOTKEY_KEYS[index]}"]`,
+  );
 
   return (
     <section className="hotkeybar" aria-label="Hotkeys">
@@ -151,7 +161,7 @@ export function HotkeyBar(): React.ReactElement {
                   className="hotkey"
                   data-shortcut={key}
                   aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
-                  title={hotkeyTitle(key, binding, names)}
+                  title={hotkeyTitle(key, binding, names, drawnBy[index])}
                   onClick={(event) => {
                     const held = store.heldModifiers();
                     store.releaseLatchedKeys();
@@ -186,6 +196,24 @@ export function HotkeyBar(): React.ReactElement {
           </div>
         ))}
       </div>
+
+      {/*
+       * Each key's character as text in the plate's font, for Chromium to
+       * say which font draws it on the plate, for the key's tooltip.
+       */}
+      <span
+        className="hotkey-probes"
+        aria-hidden="true"
+        style={{ fontFamily: drawingFamily(plate.font.family) }}
+      >
+        {bindings.map((binding, index) =>
+          binding === "" || drawsCell(binding, blocks) ? null : (
+            <span key={HOTKEY_KEYS[index]} data-hotkeybar-probe={HOTKEY_KEYS[index]}>
+              {binding}
+            </span>
+          ),
+        )}
+      </span>
 
       {menu ? (
         <HotkeyMenu

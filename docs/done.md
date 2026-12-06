@@ -6,6 +6,26 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A character is described the same way everywhere.** An audit
+  (https://claude.ai/artifact/2kepPrKZrEsgakKiAnwfir) found ten places
+  naming a character in four formats. `describeCharacter` now gives
+  them all the name, then the code point and what draws it after a
+  middle dot, the code point first since it is always there and the font
+  is not. Lines (the Characters panel's and Font Browser's selection,
+  the Hotkey Editor) and the magnifier name the font; tooltips over grids
+  do not, since that would ask about every cell; the hotkey bar's do,
+  so a key's tooltip matches its row in the editor. `useDrawnBy` says
+  _Built-in glyph_ for a block the app draws, which the Characters
+  panel's line had named the font for while the magnifier over it said
+  built in. The magnifier's code point is in the UI font like the rest,
+  the status bar's label reads "Name, U+2500" instead of brackets, and
+  the Lookup's status line gives the code point too. The generator's
+  title case had left every word of two letters or fewer in lowercase
+  ("Box Drawings Light up And Right", "Latin Capital Letter a") and
+  acronyms as "Ocr" and "Cjk"; it now raises every word but the joining
+  ones, keeps acronyms in capitals and gives a lone letter the case its
+  name says, and emoji names go through the same rule. 6,633 names
+  changed; the Unicode version and the entries did not.
 - **The layer mask shows by default.** With the wash off, a mask over
   empty cells could not be seen, and a brush over a hidden cell did
   nothing with no sign why: the very problem the wash was made for, left

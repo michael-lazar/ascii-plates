@@ -2258,8 +2258,7 @@ legend {
   outline: 1px dotted var(--chrome-shadow);
 }
 
-.char-magnifier-code,
-.char-magnifier-font,
+.char-magnifier-details,
 .char-magnifier-place {
   color: var(--text-secondary);
 }
@@ -4049,7 +4048,8 @@ button:disabled .hotkey-key {
 }
 
 /* Off screen: there only to be asked which font drew it. */
-.hotkeys-probe {
+.hotkeys-probe,
+.hotkey-probes {
   position: absolute;
   top: 0;
   left: -9999px;

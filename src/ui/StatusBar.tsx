@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { codePointLabel } from "@/core/characters";
+import { describeCharacter } from "@/core/characters";
 import {
   COLOR_INHERIT,
   type ColorRef,
@@ -89,9 +89,8 @@ function describeColor(
  */
 function useCharacterName(char: string): string {
   const names = useCharacterNames();
-  const label = codePointLabel(char);
-  const name = names?.get(char);
-  return name ? `${name} (${label})` : label;
+  const { name, details } = describeCharacter(char, names?.get(char));
+  return details ? `${name}, ${details}` : name;
 }
 
 export function StatusBar({
