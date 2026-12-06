@@ -514,18 +514,13 @@ describe("ToolOptions", () => {
       store.set({ crop: { x: 1, y: 1, width: 4, height: 3 } });
       expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(4);
       expect(screen.getByRole("spinbutton", { name: /Crop height/ })).toHaveValue(3);
-      expect(screen.queryByText(/→/)).toBeNull();
     });
 
-    it("shows the canvas a framed crop leaves beside the area's size", () => {
+    it("shows the frame's inside as the size of a framed crop", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("crop");
       expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(40);
       expect(screen.getByRole("spinbutton", { name: /Crop height/ })).toHaveValue(10);
-      expect(screen.getByText("→ 50×16")).toBeInTheDocument();
-
-      store.set({ crop: { x: 1, y: 1, width: 4, height: 3 } });
-      expect(screen.getByText("→ 14×9")).toBeInTheDocument();
     });
 
     it("resizes the area from its top-left corner when a size is typed", async () => {

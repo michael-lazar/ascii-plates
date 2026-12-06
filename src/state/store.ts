@@ -1961,7 +1961,7 @@ export class EditorStore {
       return;
     }
     if (!cropChangesCanvas(bounds, plate)) {
-      this.setMessage("The art already fills the canvas");
+      this.setMessage("The canvas is already cropped to the art");
       return;
     }
     this.crop(bounds);

@@ -1512,13 +1512,13 @@ describe("crop to content", () => {
     expect(store.canUndo).toBe(false);
   });
 
-  it("says so when the art already fills the canvas", () => {
+  it("says so when the canvas is already cropped to the art", () => {
     const store = setup(2, 1);
     store.setFrameEnabled(false);
     store.typeText("ab");
     const steps = store.undoLabel;
     store.cropToContent();
-    expect(store.getState().message).toBe("The art already fills the canvas");
+    expect(store.getState().message).toBe("The canvas is already cropped to the art");
     expect(store.undoLabel).toBe(steps);
   });
 });

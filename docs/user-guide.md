@@ -150,8 +150,7 @@ margin, with the border set to None), and the canvas the crop leaves is
 the area with the frame's margin and border laid round it: drag an edge
 out past the frame and the canvas grows to keep the frame round the
 area. A fainter outline shows where that canvas will reach, and the tag
-gives both sizes, such as 40×10 → 50×16, as the options bar does beside
-the size fields. Crop to Selection frames the selection the same way.
+gives both sizes, such as 40×10 → 50×16. Crop to Selection frames the selection the same way.
 With the frame off, the crop area is the canvas itself.
 
 **Document ▸ Crop to Content** cuts away the empty rows and columns

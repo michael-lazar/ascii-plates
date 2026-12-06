@@ -318,7 +318,7 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     commands: [
       {
         name: "Reset",
-        hint: "Reset the crop area to the whole canvas (Esc)",
+        hint: "Reset the crop area (Esc)",
         shortcut: "Escape",
         enabled: cropIsLive,
         run: (store) => {
@@ -709,13 +709,12 @@ export function ToolOptions(): React.ReactElement {
    * will leave. Typing grows or shrinks it from its top-left corner, the
    * way the Document panel's size fields do; the handles are for anything
    * else, and the fields follow them while they are dragged. With the
-   * frame on the area is the frame's inside, and the canvas it leaves,
-   * frame and all, follows it.
+   * frame on the area is the frame's inside, and the limits are the
+   * canvas's less the frame's room.
    */
   if (tool === "crop" && crop) {
     const pad = cropPad(plate);
     const canvas = cropCanvas(crop, pad);
-    const framed = pad.x > 0 || pad.y > 0;
     behaviourZone.push(
       <Pair key="size">
         <Caption id="size-label">Size</Caption>
@@ -745,7 +744,6 @@ export function ToolOptions(): React.ReactElement {
           }}
         />
         <Unit>rows</Unit>
-        {framed && <Unit>{`→ ${canvas.width}×${canvas.height}`}</Unit>}
       </Pair>,
     );
   }
