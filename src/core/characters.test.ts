@@ -337,20 +337,20 @@ describe("views", () => {
     expect(new Set(entries.map((e) => e.char)).size).toBe(794);
   });
 
-  it("lists CP437 in its own order, a row of the chart per section", () => {
+  it("lists CP437 in its own order, as one section", () => {
     const cp437 = catalog.categories.find((c) => c.id === "cp437")!;
     expect(cp437.view).toBe(true);
     expect(cp437.group).toBe("Code Pages");
-    expect(cp437.sections[0]).toBe("00–1F");
-    expect(cp437.sections[7]).toBe("E0–FF");
+    expect(cp437.sections).toEqual(["CP437"]);
     const entries = catalog.entries.filter((e) => e.categoryId === "cp437");
     // 256 less NUL and the no-break space, neither a character for a cell.
     expect(entries).toHaveLength(254);
     expect(entries[0]!.char).toBe("☺");
     expect(entries.at(-1)!.char).toBe("■");
+    // Row 0xA0 of the chart, at its place less the NUL before it.
     expect(
       entries
-        .filter((e) => e.section === 5)
+        .slice(0xa0 - 1, 0xc0 - 1)
         .map((e) => e.char)
         .join(""),
     ).toBe("áíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐");
@@ -444,7 +444,7 @@ describe("blockShelf", () => {
     expect(blockShelf(catalog, "Braille")!.names).toEqual(["Braille Patterns"]);
     expect(blockShelf(catalog, "Rules")).toBeNull();
     expect(blockNames(catalog)).not.toContain("Rules");
-    expect(blockNames(catalog)).not.toContain("00–1F");
+    expect(blockNames(catalog)).not.toContain("CP437");
   });
 });
 

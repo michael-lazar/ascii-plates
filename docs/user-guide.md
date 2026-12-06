@@ -310,7 +310,7 @@ another order: _Built-in Glyphs_, first under Drawing, is every character
 the app draws itself (see _Block drawing_), laid out by kind — rules,
 blocks and shades, sextants, octants, eighths and quarters, wedges and
 triangles, braille — and _CP437_, under Code Pages, is the IBM PC's
-character set in its own order, a row of the chart per section. A search
+character set in its own order. A search
 passes over those second listings unless it names the category (`cp437`
 finds the whole code page, `cp437 block` its blocks). A search always
 looks through everything; the category select reads "All categories"
@@ -318,17 +318,16 @@ while it is on, and comes back when the search is cleared. The grid heads the li
 name, and a search's results are grouped the same way, under each
 category they were found in. Categories made of several blocks label each
 block. Characters no installed font can draw are left out, except the
-ones the app can draw itself, which are always listed whatever the
-document's _Block drawing_ setting. Emoji that
+ones the app draws itself for this document (_Block drawing_ set to
+_Built-in_), which need no font. Emoji that
 take a skin tone are listed once, in the tone chosen beside the grid. The line under the grid names
 the selected character and the font that actually drew it. Click the
 character at the start of that line to show it in its category: the
 picker clears any search, opens the category and scrolls to the character
 under its block's label, so its neighbours are in
 reach however it was picked -- from a search, Recent, Used, a hotkey or the
-Dropper. A character listed in more than one category is shown where the
-picker already is when that is one of them, and otherwise in its Unicode
-block. An emoji in a skin tone sets the skin tone to match. Hover it to see it magnified, as the status bar's character is,
+Dropper. A character listed in more than one category is shown in its
+Unicode block, the one the magnifier names. An emoji in a skin tone sets the skin tone to match. Hover it to see it magnified, as the status bar's character is,
 out to the left of the sidebar so the grid stays in view, with a line
 saying what a click does. **Used** lists
 every character the drawing already uses, in code point order, leaving out

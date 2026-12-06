@@ -272,9 +272,9 @@ const BUILT_IN: CategoryDef = {
 
 /**
  * Code page 437, the IBM PC's, in its own order: the character set of
- * ANSI art. A row of the chart per section. 0x00 is NUL and 0xFF a
- * no-break space, neither a character that stands in a cell, so those
- * two are passed over when the entries are made.
+ * ANSI art. Written a row of the chart per line, but one section. 0x00
+ * is NUL and 0xFF a no-break space, neither a character that stands in
+ * a cell, so those two are passed over when the entries are made.
  */
 // biome-ignore format: a row of the code chart per line
 const CP437_ROWS = [
@@ -293,12 +293,17 @@ const CP437: CategoryDef = {
   name: "CP437",
   group: "Code Pages",
   view: true,
-  sections: CP437_ROWS.map((row, i) => {
-    const codePoints = Array.from(row, (c) => c.codePointAt(0)!);
-    if (codePoints.length !== 32) throw new Error(`CP437 row ${i} has ${codePoints.length} cells`);
-    const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, "0");
-    return { name: `${hex(i * 32)}–${hex(i * 32 + 31)}`, codePoints };
-  }),
+  sections: [
+    {
+      name: "CP437",
+      codePoints: CP437_ROWS.flatMap((row, i) => {
+        const codePoints = Array.from(row, (c) => c.codePointAt(0)!);
+        if (codePoints.length !== 32)
+          throw new Error(`CP437 row ${i} has ${codePoints.length} cells`);
+        return codePoints;
+      }),
+    },
+  ],
 };
 
 /** The second filings, listed after every block's entries. */

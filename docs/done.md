@@ -20,18 +20,21 @@ pending, so nothing here needs reading before picking something up.
   first under Drawing, lists the drawn set by the renderer's kinds; the
   generator checks every section against `drawn.ts` and fails if the two
   differ. _CP437_, under a new Code Pages group, is the code page in its
-  own order with a row of the chart per section; 254 of its 256 codes,
+  own order; 254 of its 256 codes,
   NUL and the no-break space being no characters for a cell. A view's
   entries come after every block's, so a character's first filing stays
   its block: `characterPlace` says the block, `blockShelf` and
   `blockNames` do not look in a view, and a search passes over a view's
   entries unless a term named it or the search is of it alone, so "full
   block" answers once and "cp437" answers with the code page. Revealing a
-  character stays in the open category when the character is there, and
-  goes to its block from anywhere else. The picker now keeps a character
-  the app can draw whatever the fonts have and whatever the document's
-  _Block drawing_ setting is: the list of what there is to pick from
-  should not change with a document setting. Code pages are not laid out
+  character goes to its block, the place the magnifier names, never to a
+  view: staying in the open view when the character was there was tried
+  and dropped, so that the click always does what the help text says. The
+  picker now keeps a character
+  the app draws for the document whatever the fonts have. Keeping it
+  whatever the document's _Block drawing_ setting was tried first and
+  dropped: with the setting on the font, the canvas would draw the
+  box the picker had hidden. Code pages are not laid out
   at the chart's width; the grid wraps as it always has. User palettes,
   the audit's option D, are parked.
 - **Crop to Content and Crop to Selection lay the frame round the art.**

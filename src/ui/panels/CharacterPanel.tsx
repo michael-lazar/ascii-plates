@@ -424,9 +424,9 @@ export function CharacterPanel(): React.ReactElement {
   // With no coverage -- always so in the browser, which cannot read a font
   // file -- nothing counts as the font's own, and only what something can
   // draw is shown. `covers` says yes to everything there. A character the
-  // app can draw itself is always shown, whether or not this document has
-  // it drawn: the list of what there is to pick from should not change
-  // with a document setting, and a font is not needed for it.
+  // app draws itself for this document needs no font and is shown
+  // whatever the fonts have; one this document takes from the font is
+  // shown only when a font has it, since the canvas would draw a box.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   const parts = useMemo((): Part[] => {
     if (!catalog) return [];
@@ -434,7 +434,7 @@ export function CharacterPanel(): React.ReactElement {
       entries
         .filter(
           (entry) =>
-            isDrawnByApp(entry.char) ||
+            (drawsBlocks && isDrawnByApp(entry.char)) ||
             (fontCover !== null && covers(fontCover, entry.char)) ||
             drawableGlyphs.draws(entry.char),
         )
@@ -542,14 +542,11 @@ export function CharacterPanel(): React.ReactElement {
     if (!catalog || pickerRequest.id === lastRequest.current) return;
     lastRequest.current = pickerRequest.id;
     // An emoji in a skin tone is listed once, under its untoned self. A
-    // character listed again by a view is shown where the picker already
-    // is when that is one of its places, so a pick from CP437 or from
-    // Built-in Glyphs comes round to its neighbours there; from anywhere
-    // else it goes to its first filing, which is its block.
-    const listed = catalog.entries.filter(
+    // character a view lists again is shown in its first filing, which is
+    // its block: the one the magnifier names.
+    const entry = catalog.entries.find(
       (e) => e.char === pickerRequest.char || e.tones?.includes(pickerRequest.char),
     );
-    const entry = listed.find((e) => e.categoryId === categoryId) ?? listed[0];
     if (!entry) {
       store.setMessage(`${codePointLabel(pickerRequest.char)} is not in the character list`);
       return;
@@ -566,7 +563,7 @@ export function CharacterPanel(): React.ReactElement {
     setQuery("");
     setCategoryId(entry.categoryId);
     setReveal({ char, categoryId: entry.categoryId });
-  }, [catalog, pickerRequest, tone, store, categoryId]);
+  }, [catalog, pickerRequest, tone, store]);
 
   useEffect(() => {
     if (!reveal || searching) return;

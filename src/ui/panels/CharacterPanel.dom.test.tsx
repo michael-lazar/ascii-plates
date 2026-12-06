@@ -208,21 +208,29 @@ describe("CharacterPanel", () => {
       );
     });
 
-    it("keeps what the app draws itself, whether or not a font can draw it", async () => {
-      // The whole of Box Drawing is drawn by the app, so no font needs it;
-      // and the document's own setting does not change what is listed.
+    it("keeps what the app draws for the document, whether or not a font can draw it", async () => {
+      // The whole of Box Drawing is drawn by the app, so no font needs it
+      // while the document has the app draw it; left to the font, the
+      // canvas would show a box, and so would the picker.
       drawableGlyphs.reset();
       installGlyphCanvas({ missing: ["\u2501"] });
       const { store, user } = renderUI(<CharacterPanel />);
       await whenLoaded();
       plateFont(store, [BASIC_LATIN]);
-      store.setFont({ blocks: "font" });
 
       await user.selectOptions(screen.getByLabelText("Category"), "box");
 
       await waitFor(() => {
         expect(cells()).toContain("─");
         expect(cells()).toContain("━");
+      });
+
+      act(() => {
+        store.setFont({ blocks: "font" });
+      });
+      await waitFor(() => {
+        expect(cells()).toContain("─");
+        expect(cells()).not.toContain("━");
       });
     });
   });
@@ -549,7 +557,7 @@ describe("CharacterPanel", () => {
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
       });
 
-      it("stays in the open category when the character is listed there too", async () => {
+      it("goes to the character's block, not to a view that lists it again", async () => {
         const { store, user } = renderUI(<CharacterPanel />);
         await whenLoaded();
         await user.selectOptions(screen.getByLabelText("Category"), "cp437");
@@ -559,15 +567,6 @@ describe("CharacterPanel", () => {
           store.revealInPicker("─");
         });
 
-        await waitFor(() => {
-          expect(screen.getByLabelText("Category")).toHaveValue("cp437");
-        });
-
-        // From anywhere else it goes to its block, not to a view.
-        await user.selectOptions(screen.getByLabelText("Category"), "arrows");
-        act(() => {
-          store.revealInPicker("─");
-        });
         await waitFor(() => {
           expect(screen.getByLabelText("Category")).toHaveValue("box");
         });
