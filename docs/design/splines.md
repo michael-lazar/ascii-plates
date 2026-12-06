@@ -427,7 +427,7 @@ than two points.
 | `src/ui/MenuBar.tsx`                            | `View ▸ Show Splines`.                                                                                                                       |
 | `src/ui/useKeyboard.ts`                         | Guards on `Delete`, `Enter`, `Escape`.                                                                                                       |
 | `src/ui/ShortcutsDialog.tsx`                    | The new keys.                                                                                                                                |
-| `README.md`, `TODO.md`, `docs/roadmap.md`, `docs/done.md` | The usual.                                                                                                                                   |
+| `README.md`, `TODO.md`, `docs/roadmap-deprecated.md`, `docs/done.md` | The usual.                                                                                                                                   |
 
 Nothing above is a rewrite of anything. The largest single piece is
 `core/spline.ts`, which is self-contained maths with no dependencies on

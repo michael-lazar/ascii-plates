@@ -15,9 +15,9 @@ is in [CLAUDE.md](../CLAUDE.md).
 - [development.md](development.md) -- where the code lives, the three
   layers of tests and when to run each, packaging and signing, deploying
   the web build, and cutting a release.
-- [roadmap.md](roadmap.md) -- abandoned. An early list of what was
-  missing; what is still wanted moved to CLAUDE.md. Its section on what
-  is deliberately out of scope, and why, still stands.
+- [roadmap-deprecated.md](roadmap-deprecated.md) -- deprecated, a record
+  only. An early list of what was missing; do not work from it. What is
+  wanted is in the issues in CLAUDE.md.
 - [web-issues.md](web-issues.md) -- where the browser build differs from
   the desktop app, and what is left to make them match.
 - [done.md](done.md) -- what has been finished, newest first, and why it

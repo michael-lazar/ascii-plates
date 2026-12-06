@@ -69,8 +69,9 @@ the window against the editor's own store.
 
 - **Not a feature of the app's UI.** Nothing here gets a button, apart
   from a switch in Settings and a mark in the status bar.
-- **Not a way round the roadmap.** Dithering and generated effects stay
-  out of the app ([roadmap.md](../roadmap.md) §"out of scope"). The
+- **Not a way to add effects to the app.** Dithering and generated
+  effects stay out of the app (the reasons are in
+  [roadmap-deprecated.md](../roadmap-deprecated.md) §"out of scope"). The
   bridge is how to have them without the app taking them on, and it
   keeps what it makes on its own layers (section 6).
 - **Not a stable interface.** Scripts call store methods by name. That

@@ -1,13 +1,11 @@
-# Next steps
+# Next steps (deprecated)
 
-**Status: abandoned.** Kept as a record, not as a list to work from.
-What is wanted from it was moved to [CLAUDE.md](../CLAUDE.md), as open or
-parked issues: flip, rotate and symmetry, SAUCE and XBIN, signing and
-notarization, and an accessibility audit. Everything else here is
-dropped; some of it was never the owner's idea. Some of it has since been
-built anyway (the font in the document, a window per document, the
-reference image, crash recovery on the desktop, CI). Section 6 still says
-why things are out of scope.
+> **Deprecated. Do not work from this file.** It is an early list, kept
+> only as a record. Nothing here is planned: what is wanted is in the
+> issues in [CLAUDE.md](../CLAUDE.md), and anything not there is dropped,
+> whatever this file says. Some of it was never the owner's idea, and
+> some has since been built anyway (the font in the document, a window
+> per document, the reference image, crash recovery on the desktop, CI).
 
 Written after building the editor, so it reflects what the code actually
 does and where it strains. Ordered by what I would reach for first, not by
