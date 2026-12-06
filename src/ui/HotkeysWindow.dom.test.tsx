@@ -97,9 +97,7 @@ describe("HotkeysWindow", () => {
     // Amiga leaves F11 unbound as it ships.
     expect(screen.getAllByText("Unbound")).toHaveLength(2);
     // A strut of two empty lines keeps the row's height, Unbound centred in it.
-    expect(screen.getAllByText("Unbound")[0]!.nextElementSibling).toHaveClass(
-      "hotkeys-name-strut",
-    );
+    expect(screen.getAllByText("Unbound")[0]!.nextElementSibling).toHaveClass("hotkeys-name-strut");
   });
 
   it("edits the chosen set, not the one in use", async () => {
