@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey bar opens the Hotkey Editor from Edit… again.** The
+  square button of three dots goes back to the word, and `MORE_ICON`
+  with it.
+- **The Hotkey Editor keeps its shades in their fields, and a key's code
+  point goes under its name.** A shade is drawn on an SVG with no
+  viewBox, whose auto height is 150px, so it ran down over the keys
+  below; the drawing is now given the field's height.
 - **CJK Pieces, Phonetic, and the Latin, Greek and Cyrillic extensions
   in the picker.** The audit's list of blocks left out was measured
   against the fonts on one machine (833 files, 466 families, read by

@@ -139,8 +139,6 @@ export function DocumentPanel(): React.ReactElement {
         {/*
          * The Font Browser, on a row of its own under the list as Reset is
          * under the box, so the list keeps the row for a long name.
-         * Words, since the three dots open a menu on the hotkey bar and
-         * a window here, and one mark should not do both.
          */}
         <div className="row">
           <button

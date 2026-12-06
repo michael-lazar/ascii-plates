@@ -382,10 +382,7 @@ export function ColorPanel(): React.ReactElement {
             </optgroup>
           ) : null}
         </select>
-        {/*
-         * The Theme Editor. A word rather than the hotkey bar's three dots,
-         * which open a menu there: one mark, one behaviour.
-         */}
+        {/* The Theme Editor. */}
         <button
           type="button"
           title="Browse, edit and import themes"

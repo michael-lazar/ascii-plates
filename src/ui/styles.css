@@ -3097,9 +3097,8 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list and a square button
- * of three dots, which opens the Hotkey Editor. The rule after it is the
- * options bar's.
+ * The set the keys come from, before them: the list and Edit…, which
+ * opens the Hotkey Editor. The rule after it is the options bar's.
  */
 .hotkey-set {
   display: flex;
@@ -3113,19 +3112,6 @@ input.color-number {
 .hotkey-set-select {
   width: auto;
   max-width: 180px;
-}
-
-/* Square at control height, so it reads as the list's companion. */
-.hotkey-set-edit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height);
-  padding: 0;
-}
-
-.hotkey-set-edit:active:not(:disabled) {
-  padding: 1px 0 0 1px;
 }
 
 /*
