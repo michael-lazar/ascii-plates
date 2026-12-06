@@ -252,7 +252,7 @@ test.describe("the panels", () => {
 
   test("crops the canvas by dragging a corner in and applying it", async () => {
     const { window } = instance;
-    const size = status("Canvas size: click to resize");
+    const size = status("Canvas size (click to resize)");
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();
@@ -274,7 +274,7 @@ test.describe("the panels", () => {
 
   test("leaves the frame alone when the press lands out on the backdrop", async () => {
     const { window } = instance;
-    const size = status("Canvas size: click to resize");
+    const size = status("Canvas size (click to resize)");
     const before = (await size.textContent())!;
 
     await window.getByRole("button", { name: "Crop" }).click();

@@ -141,7 +141,7 @@ export function StatusBar({
       <button
         type="button"
         className="status-cell status-button mono"
-        title="Canvas size: click to resize"
+        title="Canvas size (click to resize)"
         style={pinned(digits(plate.width) + digits(plate.height) + 1)}
         onClick={onCanvasSize}
       >
@@ -155,7 +155,7 @@ export function StatusBar({
       <button
         type="button"
         className="status-cell status-button mono"
-        title={`Zoom: click to fit the canvas in the window (${accelLabel("9")})`}
+        title={`Zoom to fit (${accelLabel("9")})`}
         style={pinned(ZOOM_WIDTH)}
         onClick={() => store.requestFit()}
       >
@@ -329,7 +329,7 @@ function CanvasViewControl(): React.ReactElement {
         ref={buttonRef}
         type="button"
         className={`status-cell status-button status-dropdown canvas-view-button${view === "color" ? "" : " status-latched"}`}
-        title={`Canvas view: click to change (${accelLabel("Shift+G")})`}
+        title={`Canvas view (${accelLabel("Shift+G")})`}
         aria-label={`Canvas view: ${label}`}
         aria-haspopup="menu"
         aria-expanded={menu !== null}

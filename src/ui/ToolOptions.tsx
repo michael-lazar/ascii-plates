@@ -105,10 +105,10 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
   {
     id: "transparent",
     name: "Transparent",
-    hint: "Skip blank cells, so what is underneath shows through",
+    hint: "Paste only non-blank cells",
   },
-  { id: "over", name: "Over", hint: "Paste every cell, blanks included, over what is there" },
-  { id: "under", name: "Under", hint: "Fill only empty cells, leaving existing art alone" },
+  { id: "over", name: "Over", hint: "Paste every cell" },
+  { id: "under", name: "Under", hint: "Paste only into empty cells" },
 ];
 
 /**
@@ -138,12 +138,12 @@ const FILL_REACHES: ReadonlyArray<{
   {
     contiguous: true,
     name: "Touching",
-    hint: "Fill the cells touching the one clicked that are identical to it",
+    hint: "Fill matching cells that touch the clicked cell",
   },
   {
     contiguous: false,
     name: "Layer",
-    hint: "Fill every cell on the layer identical to the one clicked",
+    hint: "Fill all matching cells on the layer",
   },
 ];
 
@@ -292,14 +292,14 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     commands: [
       {
         name: "Open…",
-        hint: "Open a reference image, replacing the one shown (or drop or paste one onto the window)",
+        hint: "Open a new reference image",
         run: (store) => {
           chooseReferenceImage(store);
         },
       },
       {
         name: "Reset",
-        hint: "Fit the reference image to the canvas and put its opacity back to the default",
+        hint: "Reset the reference image",
         enabled: hasReference,
         run: (store) => {
           store.resetReference(cellAspect(store.getState().plate.font));
@@ -425,7 +425,7 @@ const NIB_SHAPE_NAMES: Record<NibShape, string> = {
 function nibFootprint(nib: Nib, span: 1 | 2): string {
   const { across, down } = nibSlots(nib, span);
   const noun = span === 2 ? "glyph" : "cell";
-  return `${across} by ${down} ${across * down === 1 ? noun : `${noun}s`}`;
+  return `${across} × ${down} ${across * down === 1 ? noun : `${noun}s`}`;
 }
 
 /** A rule between two zones, in the chrome's own groove. */
@@ -627,8 +627,8 @@ export function ToolOptions(): React.ReactElement {
           label="Nib size"
           title={
             nibbed
-              ? `${nibFootprint(toolNib(tool, liveNib), store.brushSpan())}. Press [ or ] to step the size.`
-              : "A filled shape covers the box you drag, so it has no size"
+              ? `${nibFootprint(toolNib(tool, liveNib), store.brushSpan())} ([ and ] to resize)`
+              : "Filled shapes have no nib size"
           }
           className="tool-options-number"
           min={MIN_NIB_SIZE}
@@ -718,7 +718,7 @@ export function ToolOptions(): React.ReactElement {
         <Caption id="size-label">Size</Caption>
         <NumberField
           integer
-          label="Crop width, in columns"
+          label="Crop width (columns)"
           className="tool-options-number"
           min={MIN_DIMENSION}
           max={maxWidthFor(crop.height)}
@@ -731,7 +731,7 @@ export function ToolOptions(): React.ReactElement {
         <Unit>cols</Unit>
         <NumberField
           integer
-          label="Crop height, in rows"
+          label="Crop height (rows)"
           className="tool-options-number"
           min={MIN_DIMENSION}
           max={maxHeightFor(crop.width)}
@@ -802,7 +802,7 @@ export function ToolOptions(): React.ReactElement {
           }}
         />
         <NumberField
-          label="Reference opacity, in percent"
+          label="Reference opacity (%)"
           className="tool-options-number"
           min={Math.round(MIN_REFERENCE_OPACITY * 100)}
           max={100}
@@ -832,8 +832,8 @@ export function ToolOptions(): React.ReactElement {
           Scale
         </Caption>
         <NumberField
-          label="Reference scale, in percent"
-          title="Reference image scale, relative to its true size."
+          label="Reference scale (%)"
+          title="Reference image scale"
           className="tool-options-number"
           min={1}
           value={scale}

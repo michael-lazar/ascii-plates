@@ -327,7 +327,7 @@ function openText(store: EditorStore, { grid, ansi, cutFrom }: ReadText, fileNam
 
   store.openPlate(plate, fileName, null);
   const cut = cutFrom
-    ? `, cut to ${grid.width} × ${grid.height} from ${cutFrom.width} × ${cutFrom.height}`
+    ? `. Cut to ${grid.width} × ${grid.height} from ${cutFrom.width} × ${cutFrom.height}.`
     : "";
   store.setMessage(`Imported ${fileName}${ansi ? " as ANSI" : ""}${cut}`);
 }

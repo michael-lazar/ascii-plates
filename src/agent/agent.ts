@@ -694,7 +694,7 @@ export class Agent {
         "stale",
         `Since "${since}" the window has taken steps of its own (${theirs
           .map((entry) => entry.label)
-          .join(", ")}), which are not automation's to fold.`,
+          .join(", ")}). Automation cannot fold them.`,
       );
     }
     const name = stepLabel(label ?? since);
@@ -782,7 +782,7 @@ export class Agent {
     if (!backup) {
       throw new AgentError(
         "bad-request",
-        "No script has changed the preferences, so there is nothing to put back.",
+        "No script has changed the preferences. There is nothing to reset.",
       );
     }
     const restored = changedPrefs(this.store.getState().prefs, backup);
@@ -930,7 +930,7 @@ export class Agent {
     if (!target) {
       throw new AgentError(
         "bad-request",
-        `"${state.fileName}" has never been saved, so it has no file. Give a path to save it to.`,
+        `"${state.fileName}" has never been saved and has no file. Give a path to save it to.`,
       );
     }
     await this.host.write(target, serializePlate(state.plate));

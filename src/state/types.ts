@@ -101,11 +101,10 @@ export interface ToolDef {
  * tool's own hint rather than being a message, since a message goes at the
  * first click and placing a paste takes a drag or two.
  */
-export const PASTE_HINT =
-  "Drag to position the paste, then press Enter to place it or Esc to cancel.";
+export const PASTE_HINT = "Drag to move the selection. Press Enter to place it or Esc to cancel.";
 
 export const TOOLS: readonly ToolDef[] = [
-  { id: "type", name: "Text", hint: "Click a cell to place the cursor, then type" },
+  { id: "type", name: "Text", hint: "Click a cell and type" },
   { id: "brush", name: "Brush", hint: "Drag to paint. Right-drag to erase." },
   { id: "erase", name: "Erase", hint: "Drag to erase cells" },
   { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },

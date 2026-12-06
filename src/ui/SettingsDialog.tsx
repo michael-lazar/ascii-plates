@@ -64,22 +64,22 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
   {
     id: "underline",
     label: "Underline",
-    title: "Mark the text cursor with a line under its cell",
+    title: "Draw a line under the cursor cell",
   },
   {
     id: "blinking-underline",
     label: "Blinking underline",
-    title: "Mark the text cursor with a blinking line under its cell",
+    title: "Draw a blinking line under the cursor cell",
   },
   {
     id: "block",
     label: "Blinking block",
-    title: "Mark the text cursor by blinking its whole cell",
+    title: "Blink the whole cursor cell",
   },
   {
     id: "outline",
     label: "Dotted outline",
-    title: "Mark the text cursor with a dotted outline round its cell",
+    title: "Draw a dotted outline around the cursor cell",
   },
 ];
 
@@ -250,7 +250,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
         <div className="settings-foot">
           <button
             type="button"
-            title="Put everything on this tab back the way the app came"
+            title="Reset this tab to the default settings"
             disabled={isBuiltIn}
             onClick={restore}
           >
@@ -508,7 +508,7 @@ function NewDocumentsTab({
                 value={frame.inset.x}
                 integer
                 label="Margin columns"
-                title="Set the left and right margin, in columns"
+                title="Set the left and right margin (columns)"
                 onCommit={(x) => {
                   updateFrame({ inset: { ...frame.inset, x } });
                 }}
@@ -523,7 +523,7 @@ function NewDocumentsTab({
                 value={frame.inset.y}
                 integer
                 label="Margin rows"
-                title="Set the top and bottom margin, in rows"
+                title="Set the top and bottom margin (rows)"
                 onCommit={(y) => {
                   updateFrame({ inset: { ...frame.inset, y } });
                 }}
@@ -600,7 +600,7 @@ function GeneralTab({
         <fieldset>
           <legend>Touch</legend>
           <div className="row">
-            <label title="Move the canvas with one finger instead of drawing. Draw with a pen.">
+            <label title="Draw with a stylus and use fingers for panning">
               <input
                 type="checkbox"
                 checked={draft.penOnly === true}
@@ -618,7 +618,7 @@ function GeneralTab({
         <fieldset>
           <legend>Startup</legend>
           <div className="row">
-            <label title="Open every new window with the sidebar collapsed rather than expanded">
+            <label title="Open new windows with the sidebar collapsed">
               <input
                 type="checkbox"
                 checked={draft.collapseSidebar}

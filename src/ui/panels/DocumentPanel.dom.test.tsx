@@ -199,7 +199,7 @@ describe("DocumentPanel", () => {
       const { user } = renderUI(<DocumentPanel />);
 
       expect(
-        await screen.findByRole("option", { name: "Permission needed: press Refresh" }),
+        await screen.findByRole("option", { name: "Press Refresh to allow font access" }),
       ).toBeDisabled();
       expect(queryLocalFonts).not.toHaveBeenCalled();
 
@@ -230,7 +230,7 @@ describe("DocumentPanel", () => {
       renderUI(<DocumentPanel />);
 
       expect(
-        await screen.findByRole("option", { name: "Permission needed: press Refresh" }),
+        await screen.findByRole("option", { name: "Press Refresh to allow font access" }),
       ).toBeDisabled();
       expect(screen.getByRole("option", { name: "Monospace (system)" })).toBeInTheDocument();
     });

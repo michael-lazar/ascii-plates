@@ -439,7 +439,7 @@ describe("ColorPanel colour window", () => {
     await user.click(within(colorWindow()).getByRole("tab", { name: "256 Color" }));
 
     expect(within(colorWindow()).getByLabelText("Index")).toHaveAccessibleDescription(
-      /from 16\s+to\s+255/,
+      "ANSI 256 color index (16-255)",
     );
   });
 

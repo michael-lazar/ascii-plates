@@ -106,7 +106,7 @@ function toolKey(store: EditorStore, key: string): void {
     // Said, because the key cannot be greyed out the way the Colors
     // panel's Swap is.
     if (state.brush.bg === COLOR_INHERIT) {
-      store.setMessage("Cannot swap, because the foreground cannot be transparent");
+      store.setMessage("Cannot swap. The foreground cannot be transparent.");
     } else store.swapBrushColors();
     return;
   }

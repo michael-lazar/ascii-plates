@@ -142,11 +142,11 @@ describe("FontsWindow", () => {
     installFonts(query);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(await inFonts().findByText("Permission needed: press Refresh")).toBeInTheDocument();
+    expect(await inFonts().findByText("Press Refresh to allow font access")).toBeInTheDocument();
 
     await user.click(button("Refresh"));
     expect(await findRow(/^Iosevka/)).toBeInTheDocument();
-    expect(inFonts().queryByText("Permission needed: press Refresh")).not.toBeInTheDocument();
+    expect(inFonts().queryByText("Press Refresh to allow font access")).not.toBeInTheDocument();
   });
 
   it("takes an empty list for a refusal, and says permission was denied", async () => {
@@ -248,7 +248,7 @@ describe("FontsWindow", () => {
       await grid.findByRole("button", { name: "Box Drawings Light Horizontal" }),
     ).not.toHaveClass("is-missing");
     expect(
-      grid.getByRole("button", { name: "Box Drawings Light Vertical, not in Iosevka" }),
+      grid.getByRole("button", { name: "Box Drawings Light Vertical (not in Iosevka)" }),
     ).toHaveClass("is-missing");
     expect(fonts()).toHaveTextContent("2 of 128");
 

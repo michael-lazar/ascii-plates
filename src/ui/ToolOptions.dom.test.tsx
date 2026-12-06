@@ -322,10 +322,10 @@ describe("ToolOptions", () => {
       store.setTool("brush");
       store.setBrushChar("#");
       store.setNibSize(3);
-      expect(sizeField()).toHaveAttribute("title", "5 by 3 cells. Press [ or ] to step the size.");
+      expect(sizeField()).toHaveAttribute("title", "5 × 3 cells ([ and ] to resize)");
 
       store.setBrushChar("漢");
-      expect(sizeField()).toHaveAttribute("title", "3 by 3 glyphs. Press [ or ] to step the size.");
+      expect(sizeField()).toHaveAttribute("title", "3 × 3 glyphs ([ and ] to resize)");
     });
 
     it("draws each shape as itself, and no two alike", () => {

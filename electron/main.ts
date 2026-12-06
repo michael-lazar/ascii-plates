@@ -1283,7 +1283,7 @@ async function answerAgent(input: unknown): Promise<string> {
       if (record.document.dirty && request.allowDestructive !== true) {
         return agentFailure(
           "destructive",
-          `"${record.document.fileName}" has unsaved changes, which closing it would lose. ` +
+          `"${record.document.fileName}" has unsaved changes. Closing it would lose them. ` +
             "Save it, or ask first and close it with --allow-destructive.",
         );
       }

@@ -1644,7 +1644,7 @@ describe("pasteText", () => {
     const store = new EditorStore({ storage: null });
     store.pasteText("z".repeat(1500));
     expect(store.getState().clipboard!.width).toBe(1000);
-    expect(store.getState().message).toBe("Pasted, cut to 1000 × 1 from 1500 × 1");
+    expect(store.getState().message).toBe("Pasted. Cut to 1000 × 1 from 1500 × 1.");
   });
 });
 

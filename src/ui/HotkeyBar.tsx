@@ -130,7 +130,7 @@ export function HotkeyBar(): React.ReactElement {
         </select>
         <button
           type="button"
-          title="Hotkey Editor: browse, edit and delete hotkey sets"
+          title="Browse, edit and delete hotkey sets"
           onClick={() => {
             store.showHotkeys();
           }}

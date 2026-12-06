@@ -344,7 +344,7 @@ describe("loadTextAsPlate", () => {
     });
     const { plate, message } = store.getState();
     expect(plate.width).toBe(1000);
-    expect(message).toBe("Imported page.md, cut to 1000 × 2 from 1200 × 2");
+    expect(message).toBe("Imported page.md. Cut to 1000 × 2 from 1200 × 2.");
   });
 
   it("asks about rows past the limit too", async () => {

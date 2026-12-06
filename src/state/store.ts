@@ -1778,7 +1778,7 @@ export class EditorStore {
   private sayIfCut(read: Grid, grid: Grid): void {
     if (grid !== read)
       this.setMessage(
-        `Pasted, cut to ${grid.width} × ${grid.height} from ${read.width} × ${read.height}`,
+        `Pasted. Cut to ${grid.width} × ${grid.height} from ${read.width} × ${read.height}.`,
       );
   }
 

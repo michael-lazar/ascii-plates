@@ -788,7 +788,7 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
               type="button"
               className={`fonts-char${entry.width === 2 ? " is-wide" : ""}${missing ? " is-missing" : ""}`}
               aria-pressed={entry === chosen}
-              aria-label={missing ? `${entry.name}, not in ${familyLabel(family)}` : entry.name}
+              aria-label={missing ? `${entry.name} (not in ${familyLabel(family)})` : entry.name}
               title={characterTooltip(describeCharacter(entry.char, entry.name))}
               {...cells.item(index)}
               onFocus={() => {

@@ -211,7 +211,7 @@ export function guardStore(store: EditorStore, allowDestructive: boolean): Edito
         return () => {
           throw new AgentError(
             "destructive",
-            `store.${String(key)} replaces the document and its undo history, which cannot be undone. ` +
+            `store.${String(key)} replaces the document and its undo history. This cannot be undone. ` +
               "Ask first, then run it again with --allow-destructive.",
           );
         };

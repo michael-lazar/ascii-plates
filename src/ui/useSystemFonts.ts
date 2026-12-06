@@ -52,7 +52,7 @@ export function fontListNote(
   if (status !== "unavailable") return null;
   // Each says why the list is empty. A browser that has been told no does
   // not ask again, so that one does not offer Refresh.
-  return blocked ? "Font permission denied" : "Permission needed: press Refresh";
+  return blocked ? "Font permission denied" : "Press Refresh to allow font access";
 }
 
 /** Whether each family measured is fixed-pitch, kept so a family is measured once. */

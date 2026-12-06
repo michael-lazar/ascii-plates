@@ -25,12 +25,6 @@ export function useTouchScreen(): boolean {
 
 const NAMES: Record<ModifierKey, string> = { shift: "Shift", alt: "Alt", accel: ACCEL };
 
-const HINTS: Record<ModifierKey, string> = {
-  shift: "Hold, or tap for the next stroke: a line on from the last, a square, add to a selection",
-  alt: "Hold, or tap for the next stroke: pick up a cell, draw from the centre, take from a selection",
-  accel: `Hold, or tap for the next stroke: what ${ACCEL} does with a press on the canvas`,
-};
-
 /**
  * Shift, Alt and Cmd for a hand with no keyboard, at the foot of the tool
  * column, under the thumb of the hand holding a tablet.
@@ -74,7 +68,7 @@ export function ModifierKeys(): React.ReactElement | null {
           type="button"
           className="tool-button modifier-key"
           aria-pressed={heldKeys[key] !== null}
-          title={`${NAMES[key]} — ${HINTS[key]}`}
+          title={`${NAMES[key]} key`}
           onPointerDown={(event) => {
             // The focus stays where typing goes, as a stepper's press leaves it.
             event.preventDefault();

@@ -110,7 +110,7 @@ export function ColorPanel(): React.ReactElement {
       type="button"
       className={`color-chip-${role}`}
       aria-label={`${ROLE_NAME[role]} color`}
-      title={`${ROLE_NAME[role]}: click for any color`}
+      title={`${ROLE_NAME[role]} (click to pick any color)`}
       style={{ background: paint(brush[role], role) }}
       onClick={() => {
         setPicking({ kind: "brush", role });
@@ -244,7 +244,7 @@ export function ColorPanel(): React.ReactElement {
             disabled={brush.bg === COLOR_INHERIT}
             title={
               brush.bg === COLOR_INHERIT
-                ? "Cannot swap, because the foreground cannot be transparent"
+                ? "Cannot swap. The foreground cannot be transparent."
                 : "Swap foreground and background (X)"
             }
             onClick={() => {

@@ -313,7 +313,7 @@ export function DocumentPanel(): React.ReactElement {
               value={frame.inset.x}
               integer
               label="Margin columns"
-              title="Set the left and right margin, in columns"
+              title="Set the left and right margin (columns)"
               onCommit={(x) => {
                 store.setMargin("x", x);
               }}
@@ -328,7 +328,7 @@ export function DocumentPanel(): React.ReactElement {
               value={frame.inset.y}
               integer
               label="Margin rows"
-              title="Set the top and bottom margin, in rows"
+              title="Set the top and bottom margin (rows)"
               onCommit={(y) => {
                 store.setMargin("y", y);
               }}

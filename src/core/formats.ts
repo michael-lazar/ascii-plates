@@ -86,4 +86,4 @@ export function cutQuestion(fileName: string, size: CutSize): string {
   return `Open “${fileName}” cut to ${size.cutWidth} × ${size.cutHeight}? It is ${size.width} × ${size.height}.`;
 }
 
-export const CUT_DETAIL = `A canvas holds at most ${MAX_WIDTH} columns, ${MAX_HEIGHT} rows and ${MAX_CELLS.toLocaleString("en-US")} cells. The rest is left out.`;
+export const CUT_DETAIL = `The canvas limit is ${MAX_WIDTH} columns, ${MAX_HEIGHT} rows, and ${MAX_CELLS.toLocaleString("en-US")} cells.`;

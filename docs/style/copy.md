@@ -69,9 +69,19 @@ the frame_ on the Document panel's checkbox.
 A tooltip says what the control does.
 
 - **Start with a verb.** _Show the reference image_, _Delete all
-  splines_. A tooltip on an option describes what choosing it does: _Skip
-  blank cells, so what is underneath shows through_, not _Skip the
-  blanks: what is under them shows_.
+  splines_. A tooltip on an option describes what choosing it does:
+  _Paste only non-blank cells_, not _Skip blank cells, so what is
+  underneath shows through_.
+- **A readout names itself.** A control that shows a value, such as the
+  status bar's canvas size, zoom and view or the Colors panel's chips,
+  gives its name, then what a click does or its shortcut in parentheses:
+  _Canvas size (click to resize)_, _Zoom to fit (Cmd+9)_, _Foreground
+  (click to pick any color)_.
+- **Say what it does, not why.** Leave out an explanation the control
+  already makes plain: _Paste every cell_, not _Paste every cell, blanks
+  included, over what is there_; _Reset the reference image_, not _Fit
+  the reference image to the canvas and put its opacity back to the
+  default_.
 - **Describe the result, not the mechanism.** _Turn the mask into a
   selection_, not _Select the cells the mask lets through_.
 - **One idea per sentence.** Split with a period, never a semicolon.
@@ -83,6 +93,9 @@ A tooltip says what the control does.
   Shift for a square._
 - **Keep it short.** If the control's own label already says it, the
   tooltip can be the label made specific: _Reference image opacity_.
+- **Use the standard verb** over a turn of phrase: _Reset this tab to the
+  default settings_, not _Put everything on this tab back the way the app
+  came_.
 
 ### Tool hints
 
@@ -94,9 +107,38 @@ own sentence:
 
 > Drag to select an area. Drag inside the selection to move it.
 
+Steps in order, or two ways to act on the same thing, may share a
+sentence with _, then_ or _, or_: _Drag the edges of the crop area, then
+press Enter to crop_; _Drag a point to move it, or Alt-click to remove
+it_.
+
 A tool's hint must stay true: when a gesture is added or removed, change
 the hint in the same commit. The comment above `TOOLS` lists the gestures
 no hint mentions.
+
+## Commas and parentheses
+
+Copy is technical, not spoken. A comma that adds a pause, as in speech, is
+the sign to rewrite. This holds for tooltips, hints, labels, status
+messages and screen-reader names. Dialog text, which is read as a
+paragraph, may keep a clause where splitting it reads worse.
+
+- **No explaining clause after a comma.** Not _, so_, _, because_,
+  _, which_, _, leaving_ or _, rather than_. Split it into two sentences
+  or cut it: _Cannot swap. The foreground cannot be transparent._, not
+  _Cannot swap, because the foreground cannot be transparent_. Steps and
+  alternatives are the exception (_, then_, _, or_), as in the tool hints
+  above.
+- **No asides between commas.** Not _Paste every cell, blanks included,
+  over what is there_.
+- **Units, ranges and qualifiers go in parentheses** after the name,
+  never after a comma: _Crop width (columns)_, _Reference opacity (%)_,
+  _ANSI 256 color index (16-255)_, _Box Drawings Light Vertical (not in
+  Iosevka)_. Use the symbol where there is one (_%_). A range takes a
+  hyphen: _16-255_. A key hint that is not a shortcut goes in them too:
+  _3 × 3 cells ([ and ] to resize)_.
+- **Dimensions take ×**, with spaces: _3 × 3 cells_, _80 × 24_. Never
+  _3 by 3_.
 
 ## Keys and gestures
 
@@ -222,10 +264,13 @@ Before adding a label, tooltip or message:
 1. Does it use the names in the table above, and the name its own
    control shows?
 2. Is it the right case for where it appears?
-3. Does a tooltip start with a verb, and does each sentence hold one idea,
-   with no semicolons or colon-then-explanation?
-4. Are keys written as printed, and do shortcuts use `ACCEL`?
-5. Does a problem say what to do next, without contractions?
-6. Does it fit? Options-bar labels have to fit in the narrowest window
+3. Does a tooltip start with a verb (or, on a readout, its name), and
+   does each sentence hold one idea, with no semicolons or
+   colon-then-explanation?
+4. Is there a comma that only adds a pause: an explaining clause, an
+   aside, or a unit or range that belongs in parentheses?
+5. Are keys written as printed, and do shortcuts use `ACCEL`?
+6. Does a problem say what to do next, without contractions?
+7. Does it fit? Options-bar labels have to fit in the narrowest window
    (780px; the longest, Box and Ellipse, takes 629 of it), and panel labels in the label column. Long text there is cut
    off with an ellipsis rather than wrapped.
