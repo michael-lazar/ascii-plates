@@ -111,7 +111,13 @@ async function closeDialogs(): Promise<void> {
   }
 }
 
-/** Open a window of the app's own, shoot it alone and with the whole window, and close it. */
+/** One of the app's own windows, alone and over the whole window. */
+async function dialogShot(name: string, target: Locator = dialog()): Promise<void> {
+  await elementShot("dialogs", name, target);
+  await windowShot(`with-${name}`);
+}
+
+/** Open a window of the app's own, shoot it, and close it. */
 async function appWindow(
   name: string,
   open: () => Promise<void>,
@@ -119,14 +125,41 @@ async function appWindow(
 ): Promise<void> {
   await open();
   await settle(wait);
-  await elementShot("dialogs", name, target());
-  await windowShot(`with-${name}`);
+  await dialogShot(name, target());
   await close();
+}
+
+/** Drag through points given as fractions of an element's box. */
+async function drag(locator: Locator, points: [number, number][]): Promise<void> {
+  const box = (await locator.boundingBox())!;
+  const at = ([x, y]: [number, number]) => [box.x + x * box.width, box.y + y * box.height] as const;
+  await page.mouse.move(...at(points[0]!));
+  await page.mouse.down();
+  for (const point of points.slice(1)) await page.mouse.move(...at(point), { steps: 8 });
+  await page.mouse.up();
+}
+
+/** Points around an ellipse, as fractions of a box. */
+function ring(cx: number, cy: number, rx: number, ry: number, from = 0, to = 2 * Math.PI) {
+  return Array.from({ length: 25 }, (_, i): [number, number] => {
+    const angle = from + ((to - from) * i) / 24;
+    return [cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)];
+  });
+}
+
+/** Load a colour into the open Color dialog by its hex. */
+async function typeHex(hex: string): Promise<void> {
+  const field = dialog().getByLabel("Hex");
+  await field.fill(hex);
+  // Enter would press OK and close the dialog.
+  await field.press("Tab");
+  await settle(200);
 }
 
 try {
   // A category with something in it, rather than an empty Recent.
-  await page.getByLabel("Category", { exact: true }).selectOption("blocks");
+  const category = page.getByLabel("Category", { exact: true });
+  await category.selectOption("blocks");
   await settle();
 
   // The main window at each size.
@@ -141,19 +174,117 @@ try {
   await windowShot("sidebar-collapsed-1280x800");
   await menu("toggleSidebar");
 
+  // Other tools in hand, each with its own options bar.
+  for (const tool of ["Brush", "Line", "Spline", "Box", "Fill", "Select", "Crop"]) {
+    await page.locator(".toolbar").getByLabel(tool, { exact: true }).click();
+    await settle(300);
+    await windowShot(`tool-${tool.toLowerCase()}-1280x800`);
+    await elementShot(
+      "panels",
+      `tool-options-${tool.toLowerCase()}`,
+      page.locator(".tool-options-line"),
+      6,
+    );
+  }
+  await page.locator(".toolbar").getByLabel("Text", { exact: true }).click();
+
   // The app's own windows.
   await resize(1440, 900);
-  await appWindow("theme-editor", () => menu("showThemes"));
-  await appWindow("font-browser", () => menu("showFonts"), { wait: 1500 });
+
+  await menu("showThemes");
+  await dialogShot("theme-editor");
+  await dialog().getByText("PICO-8", { exact: true }).click();
+  await settle();
+  await dialogShot("theme-editor-pico8");
+  await closeDialogs();
+
+  await menu("showFonts");
+  await settle(1500);
+  await dialogShot("font-browser");
+  await dialog().getByLabel("Mark missing").check();
+  await settle(1000);
+  await dialogShot("font-browser-mark-missing");
+  await dialog().getByRole("tab", { name: "Characters" }).click();
+  await settle(1000);
+  await dialogShot("font-browser-characters-mark-missing");
+  // The switch is on the other tabs only.
+  await dialog().getByRole("tab", { name: "Sample" }).click();
+  await dialog().getByLabel("Mark missing").uncheck();
+  await dialog().getByRole("tab", { name: "Characters" }).click();
+  await settle(1000);
+  await dialogShot("font-browser-characters");
+  await closeDialogs();
+
   await appWindow("hotkey-editor", () => menu("showHotkeys"));
-  await appWindow("fancy-text", () => menu("showTextStyles"));
-  await appWindow("character-lookup", async () => {
-    await menu("toggleLookup");
+
+  await menu("showTextStyles");
+  await settle();
+  await dialogShot("fancy-text");
+  const styles = dialog().getByLabel("Styles");
+  for (const [name, at] of [
+    ["fancy-text-middle", 0.4],
+    ["fancy-text-more", 0.7],
+    ["fancy-text-end", 1],
+  ] as const) {
+    await styles.evaluate((list, f) => {
+      list.scrollTop = (list.scrollHeight - list.clientHeight) * f;
+    }, at);
+    await settle(300);
+    await dialogShot(name);
+  }
+  await closeDialogs();
+
+  await menu("toggleLookup");
+  {
+    const lookup = dialog();
     // Until it has indexed every character, it says so in its footer.
     const indexing = page.getByText(/^Indexing characters/);
     await indexing.waitFor({ timeout: 5_000 }).catch(() => {});
     await indexing.waitFor({ state: "detached", timeout: 180_000 });
-  });
+    await dialogShot("character-lookup", lookup);
+
+    const pad = lookup.getByLabel("Drawing pad");
+    const hoverFirst = async () => {
+      await lookup.locator(".lookup-hit").first().hover();
+      await settle(300);
+    };
+    // A plus, one cell wide.
+    await drag(pad, [
+      [0.5, 0.22],
+      [0.5, 0.78],
+    ]);
+    await drag(pad, [
+      [0.36, 0.5],
+      [0.64, 0.5],
+    ]);
+    await settle(800);
+    await hoverFirst();
+    await dialogShot("character-lookup-narrow", lookup);
+
+    // A crescent, two cells wide: an outer arc and an inner one, joined at the tips.
+    await lookup.getByLabel("Clear drawing").click();
+    await lookup.getByLabel("Wide characters").check();
+    await settle(300);
+    await drag(pad, [
+      ...ring(0.5, 0.5, 0.26, 0.36, -0.5 * Math.PI, -1.5 * Math.PI),
+      ...ring(0.58, 0.5, 0.16, 0.36, 0.5 * Math.PI, 1.5 * Math.PI).slice(1),
+    ]);
+    await settle(800);
+    await hoverFirst();
+    await dialogShot("character-lookup-wide", lookup);
+
+    // Found by colour.
+    await lookup.getByRole("tab", { name: "Color" }).click();
+    await settle(300);
+    await drag(lookup.getByLabel("Color", { exact: true }).and(page.locator("canvas")), [
+      [0.12, 0.3],
+    ]);
+    await settle(800);
+    await hoverFirst();
+    await dialogShot("character-lookup-color", lookup);
+  }
+  await closeDialogs();
+
   await appWindow("preview", () => menu("togglePreview"), {
     target: () => page.locator(".preview-window"),
     close: () => menu("togglePreview"),
@@ -161,9 +292,15 @@ try {
   await appWindow("settings", () => menu("settings"));
   await appWindow("about", () => menu("showAbout"));
   await appWindow("canvas-size", () => menu("canvasSize"));
-  await appWindow("color-dialog", () =>
-    page.getByLabel("Foreground color", { exact: true }).click(),
-  );
+
+  await page.getByLabel("Foreground color", { exact: true }).click();
+  await settle();
+  await typeHex("#3fa7d6");
+  await dialogShot("color-dialog-true-color");
+  await dialog().getByRole("tab", { name: "256 Color" }).click();
+  await settle();
+  await dialogShot("color-dialog-256-color");
+  await closeDialogs();
 
   // The character picker floated out beside the canvas.
   await page.getByLabel("Float the Characters panel").click();
@@ -175,20 +312,78 @@ try {
 
   // The pieces of the main window, alone.
   await resize(1280, 800);
+  const panel = (title: string) =>
+    page.locator(".panel").filter({ has: page.getByLabel(`Float the ${title} panel`) });
   for (const title of ["Colors", "Characters", "Layers"]) {
-    await elementShot(
-      "panels",
-      title.toLowerCase(),
-      page.locator(".panel").filter({ has: page.getByLabel(`Float the ${title} panel`) }),
-      6,
-    );
+    await elementShot("panels", title.toLowerCase(), panel(title), 6);
   }
   await elementShot("panels", "toolbar", page.locator(".toolbar"), 6);
   await elementShot("panels", "tool-options", page.locator(".tool-options-line"), 6);
   await elementShot("panels", "hotkey-bar", page.locator(".hotkeybar"), 6);
   await elementShot("panels", "status-bar", page.locator(".statusbar"), 6);
 
-  // A few built-in themes. Last, because a theme marks the document unsaved.
+  // The character picker on more of the catalogue, in a taller window.
+  await resize(1680, 1050);
+  await category.selectOption("emoji");
+  await settle();
+  await page.locator("#char-skin-tone").selectOption("2");
+  await settle();
+  // The grid draws only the rows in view, so page down until the section is drawn.
+  const grid = panel("Characters").locator(".char-grid");
+  const people = grid.getByText("People & Body", { exact: true });
+  for (let i = 0; i < 100 && (await people.count()) === 0; i++) {
+    await grid.evaluate((element) => {
+      element.scrollTop += element.clientHeight;
+    });
+    await settle(100);
+  }
+  await people.evaluate((header) => {
+    header.scrollIntoView({ block: "start" });
+  });
+  await settle(500);
+  await elementShot("panels", "characters-emoji-skin-tone", panel("Characters"), 6);
+  await windowShot("characters-emoji-skin-tone-1680x1050");
+  const large = panel("Characters").getByRole("button", { name: "2×" });
+  await large.click();
+  await settle(500);
+  await people.evaluate((header) => {
+    header.scrollIntoView({ block: "start" });
+  });
+  await settle(500);
+  await elementShot("panels", "characters-emoji-skin-tone-2x", panel("Characters"), 6);
+  await large.click();
+  for (const query of ["star", "heart", "arrow"]) {
+    await page.getByLabel("Search characters").fill(query);
+    await settle(800);
+    await elementShot("panels", `characters-search-${query}`, panel("Characters"), 6);
+  }
+  await windowShot("characters-search-1680x1050");
+  await page.getByLabel("Search characters").fill("");
+  await page.locator("#char-skin-tone").selectOption("");
+  await category.selectOption("blocks");
+  await resize(1280, 800);
+
+  // Colors with swatches kept. They mark the document unsaved, so late.
+  for (const hex of [
+    "#ff6b6b",
+    "#ffa94d",
+    "#ffd43b",
+    "#69db7c",
+    "#38d9a9",
+    "#4dabf7",
+    "#9775fa",
+    "#f783ac",
+  ]) {
+    await page.getByLabel("Add a color").click();
+    await settle(300);
+    await typeHex(hex);
+    await dialog().getByRole("button", { name: "OK" }).click();
+    await settle(300);
+  }
+  await elementShot("panels", "colors-swatches", panel("Colors"), 6);
+  await windowShot("swatches-1280x800");
+
+  // A few built-in themes.
   for (const theme of ["vga", "monokai", "c64", "pico8", "mac2"]) {
     await menu(`theme:${theme}`);
     await windowShot(`theme-${theme}-1280x800`);
