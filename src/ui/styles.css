@@ -4044,7 +4044,20 @@ button:disabled .hotkey-key {
 }
 
 .hotkeys-name.is-unbound {
+  display: grid;
+  align-items: center;
   color: var(--text-secondary);
+}
+
+/* Unbound and the strut share one cell: the strut sets the height. */
+.hotkeys-name.is-unbound > span {
+  grid-area: 1 / 1;
+}
+
+.hotkeys-name-strut {
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
 }
 
 /* Off screen: there only to be asked which font drew it. */

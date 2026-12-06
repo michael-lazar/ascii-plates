@@ -409,8 +409,16 @@ function KeyRow({
         title={characterTooltip(description)}
       >
         <span>{description.name}</span>
-        {/* Kept when empty, so an unbound key's row is as tall as a bound one's. */}
-        <span className="hint">{description.details || " "}</span>
+        {binding === "" ? (
+          // Two empty lines under the name, so an unbound key's row is as
+          // tall as a bound one's, with Unbound centred in it.
+          <span className="hotkeys-name-strut" aria-hidden="true">
+            <span>{"\u00a0"}</span>
+            <span className="hint">{"\u00a0"}</span>
+          </span>
+        ) : (
+          <span className="hint">{description.details}</span>
+        )}
       </span>
     </div>
   );

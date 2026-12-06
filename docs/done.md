@@ -8,8 +8,9 @@ pending, so nothing here needs reading before picking something up.
 
 - **The Hotkey Editor keeps its height between sets.** An unbound key
   had no line under its name, so a set with blanks was shorter than one
-  without and the window jumped when switching; the line is now kept,
-  empty.
+  without and the window jumped when switching. Unbound now sits centred
+  over a hidden strut of two empty lines, as tall as a name and its code
+  point.
 - **The built-in hotkey sets, recast.** Workshopped in _Hotkey Sets,
   Recast_ (https://claude.ai/artifact/3XzyXGkH9tiipCZNJenxb9), which read
   the twenty sets TheDraw, PabloDraw and Moebius share and surveyed the
