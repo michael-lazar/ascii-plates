@@ -409,7 +409,8 @@ function KeyRow({
         title={characterTooltip(description)}
       >
         <span>{description.name}</span>
-        {description.details !== "" ? <span className="hint">{description.details}</span> : null}
+        {/* Kept when empty, so an unbound key's row is as tall as a bound one's. */}
+        <span className="hint">{description.details || " "}</span>
       </span>
     </div>
   );

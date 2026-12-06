@@ -96,6 +96,8 @@ describe("HotkeysWindow", () => {
     expect(field("F1")).toHaveValue("");
     // Amiga leaves F11 unbound as it ships.
     expect(screen.getAllByText("Unbound")).toHaveLength(2);
+    // The line under the name stays, empty, so the row keeps its height.
+    expect(screen.getAllByText("Unbound")[0]!.nextElementSibling).toHaveClass("hint");
   });
 
   it("edits the chosen set, not the one in use", async () => {
