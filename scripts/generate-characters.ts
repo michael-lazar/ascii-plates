@@ -197,6 +197,17 @@ const CATEGORIES: CategoryDef[] = [
       block("Latin-1 Supplement", 0x00a0, 0x00ff),
       block("Latin Extended-A", 0x0100, 0x017f),
       block("Latin Extended-B", 0x0180, 0x024f),
+      block("Latin Extended Additional", 0x1e00, 0x1eff),
+    ],
+  },
+  {
+    id: "phonetic",
+    name: "Phonetic",
+    group: "Text",
+    sections: [
+      block("IPA Extensions", 0x0250, 0x02af),
+      block("Phonetic Extensions", 0x1d00, 0x1d7f),
+      block("Phonetic Extensions Supplement", 0x1d80, 0x1dbf),
     ],
   },
   {
@@ -212,15 +223,19 @@ const CATEGORIES: CategoryDef[] = [
   },
   {
     id: "greek",
-    name: "Greek and Coptic",
+    name: "Greek",
     group: "Text",
-    sections: [block("Greek and Coptic", 0x0370, 0x03ff)],
+    sections: [block("Greek and Coptic", 0x0370, 0x03ff), block("Greek Extended", 0x1f00, 0x1fff)],
   },
   {
     id: "cyrillic",
     name: "Cyrillic",
     group: "Text",
-    sections: [block("Cyrillic", 0x0400, 0x04ff)],
+    sections: [
+      block("Cyrillic", 0x0400, 0x04ff),
+      block("Cyrillic Supplement", 0x0500, 0x052f),
+      block("Cyrillic Extended-B", 0xa640, 0xa69f),
+    ],
   },
   {
     id: "kana",
@@ -230,6 +245,17 @@ const CATEGORIES: CategoryDef[] = [
       block("Hiragana", 0x3040, 0x309f),
       block("Katakana", 0x30a0, 0x30ff),
       block("CJK Symbols and Punctuation", 0x3000, 0x303f),
+    ],
+  },
+  {
+    id: "cjk",
+    name: "CJK Pieces",
+    group: "Text",
+    sections: [
+      block("Kangxi Radicals", 0x2f00, 0x2fdf),
+      block("CJK Radicals Supplement", 0x2e80, 0x2eff),
+      block("Enclosed CJK Letters and Months", 0x3200, 0x32ff),
+      block("CJK Compatibility", 0x3300, 0x33ff),
     ],
   },
   {

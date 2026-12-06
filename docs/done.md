@@ -6,6 +6,24 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **CJK Pieces, Phonetic, and the Latin, Greek and Cyrillic extensions
+  in the picker.** The audit's list of blocks left out was measured
+  against the fonts on one machine (833 files, 466 families, read by
+  `cmap` with `coverage.ts`): what is worth shelving is what something
+  draws. The CJK pieces draw whole from Apple's CJK fonts and are the
+  texture characters of Unicode art, so _CJK Pieces_ under Text holds
+  Kangxi Radicals, CJK Radicals Supplement, Enclosed CJK Letters and
+  Months and CJK Compatibility. The phonetic and extended letters draw
+  whole too, Menlo included, so _Phonetic_ (IPA Extensions, Phonetic
+  Extensions and its Supplement) joins Text, Latin gains Latin Extended
+  Additional, Greek and Coptic becomes _Greek_ with Greek Extended, and
+  Cyrillic gains its Supplement and Extended-B. Left out after the same
+  measure: Musical Symbols (14%, barlines and clefs only), the
+  pictographs the Emoji category does not reach (4%), Latin Extended-C
+  to G (partial, user fonts only, or nothing), the notation and numeral
+  blocks (0%). Three listed blocks draw nothing on that machine, Chess
+  Symbols, Ornamental Dingbats and Supplemental Arrows-C, and were left
+  as they are for machines that have them.
 - **CP437 in the picker, and what the app draws is listed and drawn
   there.** An audit of the character sets
   (https://claude.ai/artifact/7aXThC8C5y6Tw2egsCPbYA) found the picker's
