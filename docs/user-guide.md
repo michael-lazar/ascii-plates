@@ -277,8 +277,8 @@ it for a menu that does both. An unbound key shows only its name, with no
 cell, so it is not mistaken for a key bound to a space. When the
 document has the app draw block elements, rules and the other characters
 it draws itself (the Document panel's _Block drawing_ setting), a key
-shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor and the status
-bar. The list before the keys switches sets, so a different cast of characters can sit under
+shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor, the status
+bar and the Characters panel's grid. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
 are, and can be rebound like any other. The button with three dots
 beside the list, or _Hotkey Editor…_ in the Document menu, opens the

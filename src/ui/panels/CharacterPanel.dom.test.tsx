@@ -235,6 +235,29 @@ describe("CharacterPanel", () => {
     });
   });
 
+  describe("drawn cells", () => {
+    it("draws a cell as the canvas draws it while the document has the app draw blocks", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      await user.selectOptions(screen.getByLabelText("Category"), "box");
+
+      const cell = () => screen.getByTitle(/^Box Drawings Light Horizontal U\+2500$/);
+      await waitFor(() => {
+        expect(cell().querySelector("svg")).not.toBeNull();
+      });
+      expect(cell()).toHaveTextContent("─");
+
+      act(() => {
+        store.setFont({ blocks: "font" });
+      });
+      await waitFor(() => {
+        expect(cell().querySelector("svg")).toBeNull();
+      });
+      expect(cell()).toHaveTextContent("─");
+    });
+  });
+
   describe("block labels", () => {
     it("labels each block of a category made of several", async () => {
       const { user } = renderUI(<CharacterPanel />);

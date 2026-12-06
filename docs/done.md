@@ -34,7 +34,12 @@ pending, so nothing here needs reading before picking something up.
   the app draws for the document whatever the fonts have. Keeping it
   whatever the document's _Block drawing_ setting was tried first and
   dropped: with the setting on the font, the canvas would draw the
-  box the picker had hidden. Code pages are not laid out
+  box the picker had hidden. Showing them turned up that the grid set
+  every cell as text in the panel's font, so a sextant no font has was
+  a box there while the canvas drew it; the grid now draws such a cell
+  with `CellGlyph`, as the keys and the status bar do, at about the
+  font's glyph size, with the character kept as clipped text for
+  whatever reads the cell. Code pages are not laid out
   at the chart's width; the grid wraps as it always has. User palettes,
   the audit's option D, are parked.
 - **Crop to Content and Crop to Selection lay the frame round the art.**

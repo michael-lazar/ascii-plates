@@ -26,6 +26,7 @@ import { compositePlate, type Plate } from "@/core/plate";
 import { type Coverage, covers } from "@/render/coverage";
 import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily } from "@/render/metrics";
+import { CellGlyph } from "@/ui/CellGlyph";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { beginCharDrag } from "@/ui/charDrag";
 import { isComposing } from "@/ui/dom";
@@ -881,7 +882,17 @@ export function CharacterPanel(): React.ReactElement {
                             store.typeText(entry.char);
                           }}
                         >
-                          {entry.char}
+                          {drawsBlocks && isDrawnByApp(entry.char) ? (
+                            // As the canvas draws it, since no font need have
+                            // it; the character itself stays, out of sight,
+                            // for whatever reads the cell as text.
+                            <>
+                              <CellGlyph char={entry.char} className="cell-glyph" />
+                              <span className="char-cell-text">{entry.char}</span>
+                            </>
+                          ) : (
+                            entry.char
+                          )}
                         </button>
                       ))
                     : null}

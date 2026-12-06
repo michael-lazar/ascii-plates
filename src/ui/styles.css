@@ -2179,6 +2179,26 @@ legend {
 }
 
 /*
+ * A cell the app draws itself, drawn in the grid as the canvas draws it,
+ * at about the size of the font's glyph beside it, so a drawn █ and one
+ * the font has read the same. The character is kept in the cell as text
+ * for anything that reads it, clipped away.
+ */
+.char-cell > .cell-glyph {
+  width: calc(var(--char-size, 15px) * 0.6);
+  height: calc(var(--char-size, 15px) * 1.2);
+}
+
+.char-cell-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
  * The character magnified, over the bar while its cell is hovered: a
  * raised card, as a floating window is, centred over the cell. It takes
  * no pointer, so it never stands between the pointer and the cell and
