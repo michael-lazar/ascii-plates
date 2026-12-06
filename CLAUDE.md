@@ -19,6 +19,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 - Brushes (see [docs/design/brushes.md](docs/design/brushes.md)).
 - A splash screen or welcome dialog.
 - A hand-placed gradient tool: a character or colour ramp laid across a selection.
-- SAUCE metadata on ANSI import and export.
+- Document Info (title, author, group, date, comments) stored in the .plate, written as SAUCE on ANSI and text chunks on PNG (see https://claude.ai/artifact/CcFUCBpURWZiBGFvTfkdPn).
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
 - An `install.sh` one-liner for macOS that downloads the release zip into `/Applications`, avoiding the Gatekeeper dialog.
