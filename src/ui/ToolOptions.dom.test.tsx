@@ -431,7 +431,6 @@ describe("ToolOptions", () => {
 
     it("puts the frame back around the canvas on Reset", async () => {
       const { store, user } = renderUI(<ToolOptions />);
-      store.setFrameEnabled(false);
       store.setTool("crop");
       store.set({ crop: { x: 1, y: 1, width: 4, height: 4 } });
 
@@ -439,17 +438,6 @@ describe("ToolOptions", () => {
 
       const { plate, crop } = store.getState();
       expect(crop).toEqual({ x: 0, y: 0, width: plate.width, height: plate.height });
-    });
-
-    it("puts the frame back inside the plate's frame on Reset", async () => {
-      const { store, user } = renderUI(<ToolOptions />);
-      store.setTool("crop");
-      store.set({ crop: { x: 1, y: 1, width: 4, height: 4 } });
-
-      await user.click(screen.getByRole("button", { name: "Reset" }));
-
-      // 50 by 16, with a margin of 4 by 2 and a single rule.
-      expect(store.getState().crop).toEqual({ x: 5, y: 3, width: 40, height: 10 });
     });
 
     it("leaves the drawing tools without any", () => {
@@ -505,7 +493,6 @@ describe("ToolOptions", () => {
   describe("crop size", () => {
     it("shows the crop area's size, and follows it", () => {
       const { store } = renderUI(<ToolOptions />);
-      store.setFrameEnabled(false);
       store.setTool("crop");
       const { plate } = store.getState();
       expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(plate.width);
@@ -514,13 +501,6 @@ describe("ToolOptions", () => {
       store.set({ crop: { x: 1, y: 1, width: 4, height: 3 } });
       expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(4);
       expect(screen.getByRole("spinbutton", { name: /Crop height/ })).toHaveValue(3);
-    });
-
-    it("shows the frame's inside as the size of a framed crop", () => {
-      const { store } = renderUI(<ToolOptions />);
-      store.setTool("crop");
-      expect(screen.getByRole("spinbutton", { name: /Crop width/ })).toHaveValue(40);
-      expect(screen.getByRole("spinbutton", { name: /Crop height/ })).toHaveValue(10);
     });
 
     it("resizes the area from its top-left corner when a size is typed", async () => {

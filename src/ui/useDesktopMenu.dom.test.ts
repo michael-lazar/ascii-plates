@@ -190,6 +190,18 @@ describe("commandMap", () => {
       expect(store.getState().plate).toMatchObject({ width: 5, height: 3 });
     });
 
+    it("lays the frame round the selection it crops to", () => {
+      store.setBorderStyle("single");
+      const { width, height } = store.getState().plate;
+      const { x, y } = store.getState().plate.frame.inset;
+      store.setSelection(rectSelection({ x: 10, y: 5, width: 5, height: 3 }, width, height));
+      run("cropSelection");
+      expect(store.getState().plate).toMatchObject({
+        width: 5 + (x + 1) * 2,
+        height: 3 + (y + 1) * 2,
+      });
+    });
+
     it("crops to the content", () => {
       store.setFrameEnabled(false);
       store.setCursor(2, 1);

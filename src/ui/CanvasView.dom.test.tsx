@@ -140,7 +140,6 @@ describe("CanvasView", () => {
     it("washes what the crop cuts away on whole pixels, out to the paper's edge", () => {
       const { store } = setup();
       act(() => {
-        store.setFrameEnabled(false);
         store.setTool("crop");
         store.setCropSize(7, 5);
       });
@@ -157,10 +156,33 @@ describe("CanvasView", () => {
       expect(fills).toContainEqual([67, 0, 413, 96]);
     });
 
+    it("outlines where the frame's inside will fall", () => {
+      const { store } = setup();
+      act(() => {
+        store.setTool("crop");
+      });
+
+      // 50 by 16 cells of 9.6 by 19.2, with a margin of 4 by 2 and no
+      // rule: the inside starts at 38.4 down and across, 42 by 12 cells.
+      const outlines = canvasContexts
+        .at(-1)!
+        .recordedCalls.filter((c) => c.name === "strokeRect")
+        .map((c) => c.args);
+      expect(outlines).toContainEqual([38.5, 38.5, 403, 230]);
+
+      act(() => {
+        store.setFrameEnabled(false);
+      });
+      const unframed = canvasContexts
+        .at(-1)!
+        .recordedCalls.filter((c) => c.name === "strokeRect")
+        .map((c) => c.args);
+      expect(unframed).not.toContainEqual([38.5, 38.5, 403, 230]);
+    });
+
     it("tags the crop area with its size", () => {
       const { store } = setup();
       act(() => {
-        store.setFrameEnabled(false);
         store.setTool("crop");
       });
 
@@ -169,21 +191,9 @@ describe("CanvasView", () => {
       expect(texts).toContain(`${width}×${height}`);
     });
 
-    it("tags a framed crop with the frame's inside and the canvas it leaves", () => {
-      const { store } = setup();
-      act(() => {
-        store.setTool("crop");
-      });
-
-      // 50 by 16, with a margin of 4 by 2 and no rule.
-      const texts = canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(texts).toContain("42×12 → 50×16");
-    });
-
     it("says what the pointer would take hold of", () => {
       const { store } = setup();
       act(() => {
-        store.setFrameEnabled(false);
         store.setTool("crop");
       });
 
@@ -199,7 +209,6 @@ describe("CanvasView", () => {
     it("applies the frame on a double-click inside it", () => {
       const { store } = setup();
       act(() => {
-        store.setFrameEnabled(false);
         store.setTool("crop");
         store.set({ crop: { x: 1, y: 1, width: 4, height: 3 } });
       });

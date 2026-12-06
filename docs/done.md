@@ -6,22 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The crop treats the frame as the canvas edge.** With the frame on,
-  the crop area is the frame's inside (`restingCrop`), and applying it
-  lays the frame's room round it (`cropPad`, `cropCanvas`): the margin
-  plus the line when a rule is drawn, the margin alone with none, since
-  the line's cells are then the art's. So the crop rests and resets on
-  the cells just inside the border, an edge dragged past the frame grows
-  the canvas, and Crop to Content and Crop to Selection frame the art,
-  growing the canvas for art on or past the frame (`a3ddeb3`). The
-  canvas limits are on the padded size, so the area's limits shrink by
-  the frame. Art a masking frame hides is left out of `contentBounds`,
-  a wide glyph reaching the frame with either half included. The crop
-  area goes back to rest whenever the frame's room changes, not only
-  the canvas size. A faint outline marks the canvas the crop will leave,
-  and the tag and the options bar read `40×10 → 50×16`. A frame too big
-  for its canvas to have an inside counts as no frame. Turned off, the
-  crop is as it was.
+- **Crop to Content and Crop to Selection lay the frame round the art.**
+  With the frame on, the area they crop to becomes the frame's inside
+  (`framedCanvas`): the canvas reaches past it by the margin, plus the
+  line when a rule is drawn (with none, the line's cells are the art's),
+  and grows for art on or past the frame. Art a masking frame hides is
+  left out of `contentBounds`, a wide glyph reaching the frame with
+  either half included. The Crop tool first went the same way, its area
+  the frame's inside with the canvas laid round it (`a3ddeb3`), but
+  dragging from inside the frame felt backwards, so it went back to
+  dragging the canvas edge. What it had lacked was seeing the frame: a
+  faint outline now marks where the frame's inside will fall on the
+  cropped canvas (`framedInside`), the margin cut back as the crop would
+  cut it.
 - **Every preview is drawn as part of the art.** A line or shape in
   flight, a block being moved and the fill preview were laid over the
   finished scene, each cell repainting its own rectangle, so a glyph

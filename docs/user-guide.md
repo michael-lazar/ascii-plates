@@ -141,17 +141,12 @@ on its top-left corner gives its size, such as 40×12, and the
 options bar shows it in cols and rows; type a size there and the
 area grows or shrinks from its top-left corner. `Enter`,
 the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
-or _Reset_ puts the crop area back where it started, and changing
+or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
-With the frame on, the crop treats the frame as the edge of the canvas.
-The crop area starts on the cells just inside the border (inside the
-margin, with the border set to None), and the canvas the crop leaves is
-the area with the frame's margin and border laid round it: drag an edge
-out past the frame and the canvas grows to keep the frame round the
-area. A fainter outline shows where that canvas will reach, and the tag
-gives both sizes, such as 40×10 → 50×16. Crop to Selection frames the selection the same way.
-With the frame off, the crop area is the canvas itself.
+With the frame on, a fainter outline inside the crop area shows where the
+frame's inside will fall on the cropped canvas, since the margin keeps
+its distance from the new edges.
 
 **Document ▸ Crop to Content** cuts away the empty rows and columns
 round the art, as Photoshop's Trim does, in one step. A cell counts as
@@ -160,7 +155,8 @@ background color of its own. Every layer is measured, hidden ones too,
 since the crop cuts them all. With the frame on, the frame is laid
 round the art, so the art ends up just inside the border; art drawn on
 the frame or outside it is brought inside, and the canvas grows to make
-room. Art that _Mask the frame_ hides does not count. The title and
+room. Art that _Mask the frame_ hides does not count. **Document ▸ Crop
+to Selection** lays the frame round the selection the same way. The title and
 caption are laid out on the frame and go with it. To leave more room
 round the art, crop to the content and then let the edges back out with
 the Crop tool.

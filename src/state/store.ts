@@ -19,7 +19,7 @@ import {
   type Theme,
   toDefaultColor,
 } from "@/core/colors";
-import { cropCanvas, cropChangesCanvas, cropPad, resizeCropFrame, restingCrop } from "@/core/crop";
+import { cropChangesCanvas, framedCanvas, fullFrame, resizeCropFrame } from "@/core/crop";
 import {
   ATTR_BLINK,
   ATTR_NONE,
@@ -196,14 +196,13 @@ export const DEFAULT_BRUSH_CHAR = "\u2588";
  * The frame the crop tool holds over a plate, and nothing under any other
  * tool.
  *
- * Choosing Crop arms a frame around the whole canvas, or the inside of the
- * plate's frame when it has one, which is what puts the handles on the
- * canvas the moment the tool is picked up. Every
+ * Choosing Crop arms a frame around the whole canvas, which is what puts
+ * the handles on the canvas edge the moment the tool is picked up. Every
  * other tool has no frame at all, so nothing else has to ask whether the
  * one on the state is live.
  */
 function armedCrop(tool: ToolId, plate: Plate): Rect | null {
-  return tool === "crop" ? restingCrop(plate) : null;
+  return tool === "crop" ? fullFrame(plate.width, plate.height) : null;
 }
 
 /** The plate with a generic font named as `family`; any other font is kept. */
@@ -1936,22 +1935,25 @@ export class EditorStore {
     this.restructure(() => ops.resizePlate(this.state.history, this.state.plate, width, height));
   }
 
-  /**
-   * Crop to an area, which becomes the new canvas -- or, with the frame
-   * on, the inside of the frame, the canvas reaching past it on every side
-   * for the frame's margin and border.
-   */
   crop(rect: Rect): void {
-    const canvas = cropCanvas(rect, cropPad(this.state.plate));
-    this.restructure(() => ops.cropPlate(this.state.history, this.state.plate, canvas));
+    this.restructure(() => ops.cropPlate(this.state.history, this.state.plate, rect));
     this.set({ selection: null });
   }
 
   /**
+   * Crop so that an area comes out as the frame's inside: the frame's
+   * margin and border are laid round it, and the canvas grows where the
+   * area reaches onto the frame or past it. With the frame off, a crop to
+   * the area. What Crop to Content and Crop to Selection do.
+   */
+  cropFramed(area: Rect): void {
+    this.crop(framedCanvas(area, this.state.plate));
+  }
+
+  /**
    * Document > Crop to Content: cut away the empty rows and columns round
-   * the art, as Photoshop's Trim and Aseprite's Autocrop do. With the
-   * frame on, the frame goes round the art, and the canvas grows where the
-   * art reaches onto the frame or past it.
+   * the art, as Photoshop's Trim and Aseprite's Autocrop do, and lay the
+   * frame round what is left.
    */
   cropToContent(): void {
     const { plate } = this.state;
@@ -1960,11 +1962,12 @@ export class EditorStore {
       this.setMessage("Nothing is drawn to crop to");
       return;
     }
-    if (!cropChangesCanvas(bounds, plate)) {
+    const canvas = framedCanvas(bounds, plate);
+    if (!cropChangesCanvas(canvas, plate.width, plate.height)) {
       this.setMessage("The canvas is already cropped to the art");
       return;
     }
-    this.crop(bounds);
+    this.crop(canvas);
   }
 
   /** Document > Clear Canvas: back to an empty sheet, as one step. */
@@ -1985,15 +1988,14 @@ export class EditorStore {
   }
 
   /**
-   * Put the crop frame back where it leaves the canvas as it is: around
-   * the whole canvas, or the inside of the plate's frame.
+   * Put the crop frame back around the whole canvas.
    *
    * The way out of a framing that has gone wrong, and the only one that
    * does not involve another drag: Escape, or Reset on the options bar.
    */
   resetCrop(): void {
     if (!this.state.crop) return;
-    this.set({ crop: restingCrop(this.state.plate) });
+    this.set({ crop: fullFrame(this.state.plate.width, this.state.plate.height) });
   }
 
   /**
@@ -2003,7 +2005,7 @@ export class EditorStore {
   setCropSize(width: number, height: number): void {
     const { crop } = this.state;
     if (!crop) return;
-    this.set({ crop: resizeCropFrame(crop, width, height, cropPad(this.state.plate)) });
+    this.set({ crop: resizeCropFrame(crop, width, height) });
   }
 
   /** Swap in a plate that may be a different size. */
@@ -2030,24 +2032,17 @@ export class EditorStore {
   /**
    * The crop frame after the plate has been rebuilt.
    *
-   * Kept where the canvas came out the same size, with the same frame
-   * round its inside, because the rebuild was about something else -- a
-   * layer added, a mask set -- and the framing still means what it meant.
-   * Put back to rest where either changed, which is what a frame is
-   * measured against: an undone crop leaves a frame describing a plate
-   * that is no longer there.
+   * Kept where the canvas came out the same size, because the rebuild was
+   * about something else -- a layer added, a mask set -- and the framing
+   * still means what it meant. Put back around the canvas where the size
+   * changed, which is the one thing a frame is measured against: an undone
+   * crop leaves a frame describing a plate that is no longer there.
    */
   private nextCrop(plate: Plate): Rect | null {
     if (!this.state.crop) return null;
-    const before = this.state.plate;
-    const padBefore = cropPad(before);
-    const pad = cropPad(plate);
-    const same =
-      plate.width === before.width &&
-      plate.height === before.height &&
-      pad.x === padBefore.x &&
-      pad.y === padBefore.y;
-    return same ? this.state.crop : restingCrop(plate);
+    const sameSize =
+      plate.width === this.state.plate.width && plate.height === this.state.plate.height;
+    return sameSize ? this.state.crop : fullFrame(plate.width, plate.height);
   }
 
   private replacePlate(plate: Plate): void {
@@ -2070,7 +2065,7 @@ export class EditorStore {
   /** Swap in a plate of the same size, leaving cursor and selection alone. */
   private replacePlateShallow(plate: Plate): void {
     if (plate === this.state.plate) return;
-    this.touch({ plate, crop: this.nextCrop(plate) });
+    this.touch({ plate });
   }
 
   // ----------------------------------------------------------------- layers

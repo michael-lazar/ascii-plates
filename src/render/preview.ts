@@ -21,11 +21,10 @@ import {
 import {
   CROP_HANDLE_SIZE,
   type CropBox,
-  cropCanvas,
   cropFrameBox,
   cropHandlePoints,
-  cropPad,
   cropView,
+  framedInside,
   fullFrame,
 } from "@/core/crop";
 import {
@@ -318,8 +317,8 @@ function drawSizeTag(
   viewport: Viewport,
   /** Further room under the tag, to clear what sits on the corner: the crop's handle. */
   clearance = 0,
-  text = `${rect.width}×${rect.height}`,
 ): void {
+  const text = `${rect.width}×${rect.height}`;
   const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
   ctx.font = SIZE_TAG_FONT;
   const width = Math.ceil(ctx.measureText(text).width) + SIZE_TAG_PAD * 2;
@@ -917,10 +916,10 @@ export function drawDragPreview(
  * is backdrop already -- the outline around it is what says the canvas
  * will reach that far.
  *
- * With the plate's frame on, the crop frame is the frame's inside and the
- * canvas reaches past it by the frame's room. That reach is a second,
- * fainter outline with no handles, it is the edge of what the wash spares,
- * and the size tag gives both sizes: the area in hand, then the canvas.
+ * With the plate's frame on, a fainter outline inside marks where the
+ * frame's inside will fall on the cropped canvas, the margin keeping its
+ * distance from the new edges. It has no handles: it is not taken hold
+ * of, only judged by.
  */
 export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext): void {
   const { metrics, viewport } = context;
@@ -936,10 +935,7 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
     const [top, height] = snapY(geom, r.y, r.y + r.height);
     return { left, top, right: left + width, bottom: top + height };
   };
-  const pad = cropPad(plate);
-  const framed = pad.x > 0 || pad.y > 0;
-  const kept = cropCanvas(rect, pad);
-  const frame = snapped(kept);
+  const frame = snapped(rect);
   const canvas = snapped(fullFrame(plate.width, plate.height));
 
   ctx.save();
@@ -950,18 +946,15 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
     if (band.w > 0 && band.h > 0) ctx.fillRect(band.x, band.y, band.w, band.h);
   }
 
-  if (framed) strokeReach(ctx, kept, view);
+  const inside = framedInside(rect, plate);
+  if (inside) strokeInside(ctx, inside, view);
   strokeFrame(ctx, rect, view);
-  const size = framed ? `${rect.width}×${rect.height} → ${kept.width}×${kept.height}` : undefined;
-  drawSizeTag(ctx, rect, metrics, viewport, Math.ceil(CROP_HANDLE_SIZE / 2), size);
+  drawSizeTag(ctx, rect, metrics, viewport, Math.ceil(CROP_HANDLE_SIZE / 2));
   ctx.restore();
 }
 
-/**
- * Where the canvas a framed crop leaves will reach: an outline alone, in
- * the frame's blue but faint, since there is nothing here to take hold of.
- */
-function strokeReach(ctx: Canvas2D, rect: Rect, view: GridView): void {
+/** Where the frame's inside will fall: an outline alone, in the frame's blue but faint. */
+function strokeInside(ctx: Canvas2D, rect: Rect, view: GridView): void {
   const box = cropFrameBox(rect, view);
   ctx.save();
   ctx.globalAlpha = 0.5;
