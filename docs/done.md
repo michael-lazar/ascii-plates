@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Mac app is Ascii Plates.app, About's build stamp is the web's,
+  and the tagline is shorter.** electron-builder names the `.app` after
+  `executableName`, not `productName`, so the lowercase `ascii-plates`
+  kept for Windows and Linux executables made Finder show
+  _ascii-plates_; `mac.executableName` is now the plain name. About's
+  _Deployed on …_ line shows only in the browser, since a desktop build is
+  installed rather than deployed. The tagline is _A modern Unicode art
+  editor._ Packaging also empties `release/` first, so an old build can't
+  sit beside a new one under the same bundle id and lend it its icon.
+
 - **A narrow window no longer collapses the sidebar.** The sidebar
   stays as it was left whatever the window's width: a window narrower
   than 900 pixels no longer starts collapsed, and narrowing or widening

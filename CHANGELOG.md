@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Open Reference Image… and Remove Reference Image are in the Document menu rather than File, and View ▸ Reference Image shows and hides the image on Cmd+/.
 - The status bar reads as the canvas, the zoom and the canvas view, the brush and its layer, then messages, all from the left.
+- On a Mac the app is named Ascii Plates in Finder, rather than ascii-plates.
+- About in the desktop app no longer shows when the build was deployed; the browser's still does.
 - A window narrower than 900 pixels no longer collapses the sidebar; it stays as you left it. Collapsing or expanding the sidebar, or turning a tablet, no longer refits the canvas.
 
 - Block elements are drawn by the font again, as the shades are, so a full block is no taller than the shades beside it. Set the line height to 1 to close them up.

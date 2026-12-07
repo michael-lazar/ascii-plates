@@ -11,7 +11,8 @@ productName: Ascii Plates
 # bar's, so it has to sort and type like any other. The name with its fish
 # is the app's own to show (src/ui/brand.ts). Executables and release
 # files keep a lowercase ASCII name, so they can be typed in a shell and
-# survive any download link or filesystem.
+# survive any download link or filesystem. The Mac's is overridden below,
+# since there the executable names the .app.
 executableName: ascii-plates
 artifactName: ${name}-${version}-${arch}.${ext}
 copyright: © 2026 Michael Lazar
@@ -46,6 +47,9 @@ fileAssociations:
 
 mac:
   category: public.app-category.graphics-design
+  # Ascii Plates.app, as Finder, Spotlight and Launchpad show it. Nothing
+  # types the binary inside it.
+  executableName: Ascii Plates
   icon: build/icon.icns
   # Universal, so one build runs on both Apple silicon and Intel.
   target:
@@ -99,7 +103,7 @@ linux:
   # Required for .deb. Change this with the author field in package.json.
   maintainer: Michael Lazar <michael.lazar@endearhealth.com>
   category: Graphics
-  synopsis: A Unicode art editor for plain text and ANSI
+  synopsis: A modern Unicode art editor
   desktop:
     entry:
       MimeType: application/x-ascii-plate;text/plain;

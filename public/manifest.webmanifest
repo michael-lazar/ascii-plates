@@ -1,7 +1,7 @@
 {
   "name": "Ascii Plates",
   "short_name": "Ascii Plates",
-  "description": "A Unicode art editor for plain text and ANSI.",
+  "description": "A modern Unicode art editor.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

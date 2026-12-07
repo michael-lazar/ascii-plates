@@ -13,7 +13,7 @@ import { version } from "../../package.json";
 export const APP_MARK = "[><((('>]";
 /** The name without its fish: the tab title's, and a menu item's. */
 export const APP_NAME_PLAIN = "Ascii Plates";
-export const APP_TAGLINE = "A Unicode art editor for plain text and ANSI.";
+export const APP_TAGLINE = "A modern Unicode art editor.";
 export const APP_VERSION = version;
 
 // Set by vite.config.ts. The tests run under their own config, without them.

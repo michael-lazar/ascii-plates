@@ -1,7 +1,7 @@
 /**
  * About: from the Help menu, and on a Mac from the application menu.
  *
- * The name, the version and when it was built under the icon, the
+ * The name, the version and, in the browser, when it was deployed under the icon, the
  * program's one line, then where it lives, its license and its copyright,
  * each on a line of its own. The name goes without its fish, since the icon above it is the
  * fish already (see docs/style/brand.md).
@@ -24,6 +24,7 @@ import {
   REPO_URL,
 } from "@/ui/brand";
 import { Modal } from "@/ui/Modal";
+import { isDesktop } from "@/ui/useDesktopMenu";
 
 /** In the viewer's time zone, to the minute: 30 Nov 2026, 14:05. */
 /** "December 1st, 2026, 20:09 EST", in the reader's own time zone. */
@@ -52,7 +53,8 @@ export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactEl
       <div className="about-group">
         <div className="about-name">{APP_NAME_PLAIN}</div>
         <div className="muted">Version {APP_VERSION}</div>
-        {APP_BUILD !== null && (
+        {/* A desktop build is installed rather than deployed: its version says enough. */}
+        {APP_BUILD !== null && !isDesktop() && (
           <div className="muted" title={APP_BUILD.time}>
             Deployed on {formatBuildTime(APP_BUILD.time)} (commit {APP_BUILD.commit})
           </div>
