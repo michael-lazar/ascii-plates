@@ -4218,47 +4218,6 @@ button:disabled .hotkey-key {
   gap: 2px;
 }
 
-/* Five across: a name, a thin sunken bar, a count. */
-.fonts-bars {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-
-/* Said where the counts would be, in the line they leave empty. */
-.fonts-bars-note {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-}
-
-.fonts-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.fonts-bar-track {
-  display: block;
-  height: 8px;
-  background: var(--field);
-  border: 1px solid;
-  border-color: var(--bevel-sunken-border);
-}
-
-.fonts-bar-track > span {
-  display: block;
-  height: 100%;
-  background: var(--highlight);
-}
-
-.fonts-bar-count {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .fonts-facts {
   display: flex;
   flex-direction: column;

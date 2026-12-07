@@ -25,11 +25,12 @@ import {
 } from "@/core/characters";
 import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
-import { type Coverage, covers } from "@/render/coverage";
+import { covers } from "@/render/coverage";
 import { isDrawnByApp } from "@/render/drawn";
 import { drawingFamily, isGenericFamily } from "@/render/metrics";
 import { CellGlyph } from "@/ui/CellGlyph";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
+import { charactersInFont, groupCategories, looseEntry } from "@/ui/characterShelves";
 import { beginCharDrag } from "@/ui/charDrag";
 import { isComposing } from "@/ui/dom";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
@@ -53,12 +54,6 @@ const FONT_ID = "font";
 
 /** The heading over a font's characters that no category holds. */
 const UNCATEGORIZED = "Uncategorized";
-
-/**
- * What is never listed from a font on its own: spaces, controls, format
- * characters such as the soft hyphen, combining marks, and surrogates.
- */
-const UNSHOWABLE = /^[\p{Z}\p{Cc}\p{Cf}\p{M}\p{Cs}]$/u;
 
 /** The emoji each skin tone is shown on in its select. */
 const SKIN_TONE_SAMPLE = "\u{1F44B}";
@@ -307,16 +302,6 @@ function cellKey(entry: CharEntry): string {
   return `${entry.char}\u0000${entry.name}`;
 }
 
-function looseEntry(char: string, names: Map<string, string>, categoryId: string): CharEntry {
-  return {
-    char,
-    name: names.get(char) ?? codePointLabel(char),
-    categoryId,
-    section: 0,
-    width: 1,
-  };
-}
-
 /**
  * Every distinct grapheme drawn on the plate, in code point order.
  *
@@ -337,40 +322,6 @@ function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[
     }
   }
   return [...seen].sort(compareByCodePoint).map((char) => looseEntry(char, names, USED_ID));
-}
-
-/**
- * Every character the font has, as the picker files them: each under its
- * block, or under a view such as CP437 where that is its only filing. The
- * ones no category holds -- a retro font's Private Use glyphs, a script
- * the catalogue leaves out -- come back apart, by code point.
- */
-function charactersInFont(
-  catalog: CharacterCatalog,
-  coverage: Coverage,
-  names: Map<string, string>,
-): { filed: CharEntry[]; unfiled: CharEntry[] } {
-  const views = new Set(catalog.categories.filter((c) => c.view).map((c) => c.id));
-  const listed = new Set<string>();
-  const filed: CharEntry[] = [];
-  const take = (inView: boolean) => {
-    for (const entry of catalog.entries) {
-      if (views.has(entry.categoryId) !== inView || listed.has(entry.char)) continue;
-      if (!covers(coverage, entry.char)) continue;
-      listed.add(entry.char);
-      filed.push(entry);
-    }
-  };
-  take(false);
-  take(true);
-  const known = new Set(catalog.entries.map((entry) => entry.char));
-  const unfiled: CharEntry[] = [];
-  for (const cp of coverage.codePoints()) {
-    const char = String.fromCodePoint(cp);
-    if (known.has(char) || UNSHOWABLE.test(char)) continue;
-    unfiled.push(looseEntry(char, names, FONT_ID));
-  }
-  return { filed, unfiled };
 }
 
 /**
@@ -526,7 +477,7 @@ export function CharacterPanel(): React.ReactElement {
       // In the picker's order, under the categories' own headings, as a
       // search is: the font's name is already in the select above.
       if (!fontCover) return [];
-      const { filed, unfiled } = charactersInFont(catalog, fontCover, names);
+      const { filed, unfiled } = charactersInFont(catalog, fontCover, names, FONT_ID);
       const found = partsByCategory(catalog, shown(filed));
       const others = shown(unfiled);
       if (others.length) {
@@ -1134,17 +1085,4 @@ export function CharacterPanel(): React.ReactElement {
       </div>
     </Panel>
   );
-}
-
-/** The catalogue's categories under their groups, in the order they come. */
-function groupCategories(
-  catalog: CharacterCatalog | null,
-): Array<[string, CharacterCatalog["categories"]]> {
-  const groups = new Map<string, CharacterCatalog["categories"]>();
-  for (const category of catalog?.categories ?? []) {
-    const list = groups.get(category.group) ?? [];
-    list.push(category);
-    groups.set(category.group, list);
-  }
-  return [...groups];
 }

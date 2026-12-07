@@ -664,15 +664,16 @@ fitted to the window, and are zoomed and moved as the canvas is:
 pointer, and the wheel or a drag pans. _Fit to Window_, under the
 picture, puts it back, and _Bold_ and _Italic_ beside it turn the whole
 picture. _Cell grid_ shows the edges of each cell, and _Mark missing_
-colors the characters the font does not have. _Characters_ shows one
-category of the character picker, with the characters the font does not
-have grayed; another font draws those, and the line under the grid names
-the font that drew the one selected. _2×_ in its corner shows the
-characters at twice the size, as in the Characters panel.
+colors the characters the font does not have. _Characters_ opens on
+_All_, every character the font has, in the order the Characters panel
+lists them under the font's name. The categories under it are the
+character picker's, less _Recent_ and _Used_; one of those shows the
+whole category, with the characters the font does not have grayed;
+another font draws those, and the line under the grid names the font
+that drew the one selected. _2×_ in its corner shows the characters at
+twice the size, as in the Characters panel.
 
-Under the tabs, five bars count how much the font has
-of Box Drawing, Block Elements, Geometric Shapes, Arrows and
-Miscellaneous Symbols, and _Faces_ lists the faces it really has: bold or
+Under the tabs, _Faces_ lists the faces the font really has: bold or
 italic text in a font without that face is drawn from the regular one.
 _Apply Font_, a double-click or Enter changes the document's family and
 nothing else.

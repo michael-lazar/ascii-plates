@@ -20,6 +20,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   type CharacterCatalog,
   type CharEntry,
+  characterNames,
   characterTooltip,
   describeCharacter,
   loadCatalog,
@@ -44,6 +45,7 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
+import { charactersInFont, groupCategories } from "@/ui/characterShelves";
 import {
   canOpenFontManager,
   familyFaces,
@@ -75,19 +77,8 @@ const ZOOM_SENSITIVITY = 0.01;
 /** How much larger the Characters tab's 2× shows a character. */
 const LARGE_SCALE = 2;
 
-/**
- * The categories with a bar of their own, under the name the bar has room
- * for. The ones a drawing leans on and that fonts differ in: nearly no
- * monospaced font has any braille or legacy computing characters, so a
- * bar for either would sit empty beside every font.
- */
-const BARS: readonly { id: string; name: string }[] = [
-  { id: "box", name: "Box" },
-  { id: "blocks", name: "Blocks" },
-  { id: "shapes", name: "Shapes" },
-  { id: "arrows", name: "Arrows" },
-  { id: "misc", name: "Symbols" },
-];
+/** The Characters tab's list of everything the font has. */
+const ALL_ID = "all";
 
 /** What Mark missing colours a character the font does not have. */
 const MISSING = directFromHex("#c23b3b")!;
@@ -339,7 +330,12 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 />
                 <div className="tab-body themes-preview-sheet" {...tabSheetProps(tabIds, tab)}>
                   {tab === "characters" ? (
-                    <Characters catalog={catalog} family={family} coverage={coverage} />
+                    <Characters
+                      catalog={catalog}
+                      family={family}
+                      coverage={coverage}
+                      reading={reading}
+                    />
                   ) : (
                     <>
                       <Picture
@@ -424,8 +420,6 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 </div>
               </div>
 
-              <Bars coverage={coverage} catalog={catalog} reading={reading} />
-
               {/*
                * Two lines always. A font's file takes a moment to read the
                * first time, and a line that came and went with it moved
@@ -457,64 +451,6 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
         </div>
       </div>
     </Modal>
-  );
-}
-
-interface BarsProps {
-  catalog: CharacterCatalog | null;
-  coverage: Coverage | null;
-  /** Whether the font's file is still being read. */
-  reading: boolean;
-}
-
-/**
- * How much of each drawing category the font has, as a bar and a count.
- * Each counts its whole category in the picker, so a bar and the
- * Characters tab never disagree.
- *
- * The bars are there before there is anything to count -- while the
- * font's file is read, and for a font with no file to read -- empty and
- * without a number, so nothing moves when the counts arrive. A font that
- * cannot be read says so where the counts would have been.
- */
-function Bars({ catalog, coverage, reading }: BarsProps): React.ReactElement {
-  const counts = useMemo(() => {
-    if (!catalog || !coverage) return null;
-    return BARS.map((bar) => {
-      let have = 0;
-      let of = 0;
-      for (const entry of catalog.entries) {
-        if (entry.categoryId !== bar.id) continue;
-        of += 1;
-        if (covers(coverage, entry.char)) have += 1;
-      }
-      return { have, of };
-    });
-  }, [catalog, coverage]);
-
-  return (
-    <div className="fonts-bars">
-      {BARS.map((bar, index) => {
-        const count = counts?.[index];
-        return (
-          <div key={bar.id} className="fonts-bar">
-            <span className="hint">{bar.name}</span>
-            <span className="fonts-bar-track" aria-hidden="true">
-              <span
-                style={{ width: `${count && count.of > 0 ? (100 * count.have) / count.of : 0}%` }}
-              />
-            </span>
-            <span className="hint fonts-bar-count">
-              {count ? `${count.have} of ${count.of}` : "\u00a0"}
-            </span>
-          </div>
-        );
-      })}
-      {/* The default where it is only a keyword, or a file that could not be read. */}
-      {catalog && !coverage && !reading ? (
-        <span className="hint fonts-bars-note">Could not read this font's characters</span>
-      ) : null}
-    </div>
   );
 }
 
@@ -716,28 +652,38 @@ interface CharactersProps {
   catalog: CharacterCatalog | null;
   family: string;
   coverage: Coverage | null;
+  /** Whether the font's file is still being read. */
+  reading: boolean;
 }
 
 /**
- * The Characters tab: one category of the picker's catalogue, set in the
- * selected font, with the characters it lacks greyed. Another font draws
- * those, and the line under the grid names it, as the picker's does.
+ * The Characters tab: everything the selected font has, or one category
+ * of the picker's catalogue with the characters it lacks greyed. Another
+ * font draws those, and the line under the grid names it, as the
+ * picker's does. The categories are the picker's, less Recent and Used,
+ * which are about the document rather than the font.
  */
-function Characters({ catalog, family, coverage }: CharactersProps): React.ReactElement {
-  const [categoryId, setCategoryId] = useState(BARS[0]!.id);
+function Characters({ catalog, family, coverage, reading }: CharactersProps): React.ReactElement {
+  const [categoryId, setCategoryId] = useState(ALL_ID);
   const [selected, setSelected] = useState<CharEntry | null>(null);
   const [large, setLarge] = useState(false);
   const scale = large ? LARGE_SCALE : 1;
 
-  const entries = useMemo(
-    () => catalog?.entries.filter((entry) => entry.categoryId === categoryId) ?? [],
-    [catalog, categoryId],
-  );
-  const have = useMemo(
-    () => (coverage ? entries.filter((entry) => covers(coverage, entry.char)).length : null),
-    [entries, coverage],
-  );
-  const chosen = selected && selected.categoryId === categoryId ? selected : null;
+  const entries = useMemo(() => {
+    if (!catalog) return [];
+    if (categoryId !== ALL_ID) {
+      return catalog.entries.filter((entry) => entry.categoryId === categoryId);
+    }
+    // As the picker lists a font under its name, the characters no
+    // category holds last.
+    if (!coverage) return [];
+    const { filed, unfiled } = charactersInFont(catalog, coverage, characterNames(catalog), ALL_ID);
+    return [...filed, ...unfiled];
+  }, [catalog, categoryId, coverage]);
+  const chosen = selected && entries.includes(selected) ? selected : null;
+  // Said in place of an empty grid. All is empty only for a font whose
+  // characters are not known.
+  const empty = !catalog || reading ? "Loading…" : "Could not read this font's characters";
   // The font alone, not Built-in glyph: this window is about the font.
   const drawingFont = useDrawingFont(chosen?.char ?? "", family, coverage, "[data-fonts-glyph]");
   const chosenDescription = chosen
@@ -757,15 +703,17 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
             setCategoryId(event.target.value);
           }}
         >
-          {catalog?.categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
+          <option value={ALL_ID}>All</option>
+          {groupCategories(catalog).map(([group, categories]) => (
+            <optgroup key={group} label={group}>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
-        <span className="hint fonts-bar-count">
-          {have === null ? entries.length : `${have} of ${entries.length}`}
-        </span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring a group box with it */}
       <div
@@ -781,6 +729,7 @@ function Characters({ catalog, family, coverage }: CharactersProps): React.React
         }
         {...cells.group}
       >
+        {entries.length === 0 ? <div className="hint themes-empty">{empty}</div> : null}
         {entries.map((entry, index) => {
           const missing = coverage !== null && !covers(coverage, entry.char);
           return (

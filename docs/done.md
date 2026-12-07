@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Font Browser's Characters tab lists the font, not counts.** The
+  five bars under the tabs (Box, Blocks, Shapes, Arrows, Symbols) and the
+  _11 of 128_ beside the category are gone: fluff beside the grid that
+  shows the same thing. The category list is now the Characters panel's,
+  under the same group headings, less _Recent_ and _Used_, which are
+  about the document. At its head is _All_, the default: every character
+  the font has, as the panel lists a font under its name, the ones no
+  category holds last. A font whose file cannot be read says so in the
+  empty grid, where the bars' row used to. The panel's helpers for this
+  moved to `src/ui/characterShelves.ts` so the two list alike.
+
 - **The font lists say what to press.** Where the browser had not yet
   been allowed to list fonts, the lists read _Font access not allowed_,
   which says what is wrong and not that a press fixes it; the Document

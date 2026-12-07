@@ -184,39 +184,47 @@ describe("FontsWindow", () => {
     expect(fonts()).not.toHaveTextContent("To add a font");
   });
 
-  it("counts what the font has of each drawing category", async () => {
-    installFonts(async () => [face("Iosevka", "Regular", [BOX])]);
+  it("lists everything the font has under All", async () => {
+    // The box drawing block, and a Private Use glyph no category holds.
+    installFonts(async () => [face("Iosevka", "Regular", [BOX, [0xe0a0, 0xe0a0]])]);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
-
     await user.click(await findRow(/^Iosevka/));
 
-    await waitFor(() => {
-      expect(fonts()).toHaveTextContent("128 of 128");
-    });
-    expect(fonts()).toHaveTextContent("0 of 32");
+    await user.click(inFonts().getByRole("tab", { name: "Characters" }));
+
+    expect(inFonts().getByLabelText("Category")).toHaveValue("all");
+    const grid = within(await inFonts().findByRole("group", { name: "Characters" }));
+    expect(
+      await grid.findByRole("button", { name: "Box Drawings Light Horizontal" }),
+    ).not.toHaveClass("is-missing");
+    expect(grid.getByRole("button", { name: /U\+E0A0/ })).toBeInTheDocument();
+    expect(grid.queryByRole("button", { name: /^Full Block/ })).not.toBeInTheDocument();
   });
 
   it("says when a font's characters are not known", async () => {
-    renderUI(<FontsWindow onClose={() => {}} />);
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
     // The default is only a keyword here, with no file to read.
+    await waitFor(() => {
+      expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
+    });
+    await user.click(inFonts().getByRole("tab", { name: "Characters" }));
     expect(await inFonts().findByText("Could not read this font's characters")).toBeInTheDocument();
-    expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
   });
 
-  it("keeps its bars and both lines of facts in place while a font's file is read", async () => {
+  it("keeps both lines of facts in place while a font's file is read", async () => {
     // A file that never arrives: the window as it is in the moment after a font is selected.
     const slow = { ...face("Iosevka"), blob: () => new Promise<Blob>(() => {}) };
     installFonts(async () => [slow]);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
-    await inFonts().findByText("Could not read this font's characters");
+    await waitFor(() => {
+      expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
+    });
 
     await user.click(await findRow(/^Iosevka/));
 
     // Nothing has come and gone that would move the picture above.
-    expect(fonts().querySelectorAll(".fonts-bar")).toHaveLength(5);
     expect(fonts().querySelector(".fonts-facts")!.children).toHaveLength(2);
-    expect(fonts()).not.toHaveTextContent("Could not read this font's characters");
     expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeEnabled();
   });
 
@@ -227,9 +235,10 @@ describe("FontsWindow", () => {
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
     await user.click(await findRow(/^Iosevka/));
+    await user.click(inFonts().getByRole("tab", { name: "Characters" }));
 
     expect(await inFonts().findByText("Faces: Regular")).toBeInTheDocument();
-    expect(inFonts().getByText("Could not read this font's characters")).toBeInTheDocument();
+    expect(await inFonts().findByText("Could not read this font's characters")).toBeInTheDocument();
   });
 
   it("names the faces a family really has", async () => {
@@ -249,6 +258,7 @@ describe("FontsWindow", () => {
     await user.click(await findRow(/^Iosevka/));
 
     await user.click(inFonts().getByRole("tab", { name: "Characters" }));
+    await user.selectOptions(inFonts().getByLabelText("Category"), "Box Drawing");
 
     const grid = within(await inFonts().findByRole("group", { name: "Characters" }));
     expect(
@@ -257,10 +267,23 @@ describe("FontsWindow", () => {
     expect(
       grid.getByRole("button", { name: "Box Drawings Light Vertical (not in Iosevka)" }),
     ).toHaveClass("is-missing");
-    expect(fonts()).toHaveTextContent("2 of 128");
+  });
 
-    await user.selectOptions(inFonts().getByLabelText("Category"), "Block Elements");
-    expect(fonts()).toHaveTextContent("0 of 32");
+  it("offers the picker's categories under their groups, less Recent and Used", async () => {
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+    await user.click(inFonts().getByRole("tab", { name: "Characters" }));
+
+    const select = inFonts().getByLabelText("Category");
+    await waitFor(() => {
+      expect(select.querySelectorAll("optgroup").length).toBeGreaterThan(0);
+    });
+    const options = within(select)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    expect(options[0]).toBe("All");
+    expect(options).toContain("Block Elements");
+    expect(options).not.toContain("Recent");
+    expect(options).not.toContain("Used");
   });
 
   it("names the selected character and the font that has it", async () => {
