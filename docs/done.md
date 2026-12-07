@@ -13,7 +13,7 @@ pending, so nothing here needs reading before picking something up.
   _ascii-plates_; `mac.executableName` is now the plain name. About's
   _Deployed on …_ line shows only in the browser, since a desktop build is
   installed rather than deployed. The tagline is _A modern Unicode art
-  editor._ Packaging also empties `release/` first, so an old build can't
+  editor_. Packaging also empties `release/` first, so an old build can't
   sit beside a new one under the same bundle id and lend it its icon.
 
 - **A narrow window no longer collapses the sidebar.** The sidebar

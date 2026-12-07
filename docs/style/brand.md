@@ -33,7 +33,7 @@ without leaving settings behind.
 
 ## The tagline
 
-> A modern Unicode art editor.
+> A modern Unicode art editor
 
 Under the name and version in About, the README and the GitHub description, and as the
 package description. Unicode art is the craft's name throughout the copy,
