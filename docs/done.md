@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A narrow window no longer collapses the sidebar.** The sidebar
+  stays as it was left whatever the window's width: a window narrower
+  than 900 pixels no longer starts collapsed, and narrowing or widening
+  past 900 no longer collapses or opens it. Only _Collapse the sidebar_
+  in Settings and the user collapse it. `useNarrowWindow` became
+  `useRefit`, which keeps the canvas fitted again when the sidebar
+  changes or a tablet is turned.
+
 - **The Characters panel lists the document font's own characters.**
   Explored in _In-Font Characters_
   (https://claude.ai/artifact/8woLpGz2SP47pFRdTdJQyb), worded in _In-Font

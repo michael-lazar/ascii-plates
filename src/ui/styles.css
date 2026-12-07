@@ -305,8 +305,8 @@ body {
  * into the Hotkey Set box at about 710, the longest tool's options line
  * is cut at about 720, and the largest dialogs, 720 wide with their
  * margin, get cramped; shorter, the tool column loses its bottom row. At
- * that width the sidebar is collapsed (see NARROW_WIDTH), or the canvas
- * would be left about 400 wide. A browser tab can be smaller, so there
+ * that width an open sidebar leaves the canvas about 400 wide, so
+ * collapsing it is left to the user. A browser tab can be smaller, so there
  * the window scrolls instead of the layout giving way.
  */
 #root {

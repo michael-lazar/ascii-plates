@@ -772,11 +772,10 @@ it again, or dock the panel by its button or by dropping it on the
 sidebar, and it docks. Panels already floating are left where they are,
 their slots sunken. The arrow keys move between slots. Every launch, and
 every new window, starts with the sidebar expanded, unless _Collapse the
-sidebar_ is turned on under Startup on the General tab of Settings, or
-the window is narrower than 900 pixels, as an iPad held upright is. The
-window narrowing past 900 collapses it too, and widening again puts it
-back as it was. Collapsing or expanding the sidebar, and turning a
-tablet round, fits the canvas to the window again.
+sidebar_ is turned on under Startup on the General tab of Settings. The
+window's width never collapses or expands it. Collapsing or expanding
+the sidebar, and turning a tablet round, fits the canvas to the window
+again.
 
 **Space-drag** or the middle button pans, whatever the tool, and the
 wheel is ignored while it does, so a wheel held down to pan cannot be
