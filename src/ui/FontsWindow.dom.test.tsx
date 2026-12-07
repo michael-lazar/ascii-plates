@@ -286,6 +286,32 @@ describe("FontsWindow", () => {
     expect(options).not.toContain("Used");
   });
 
+  it("draws only the rows in view, and the arrows reach the rest", async () => {
+    // Box drawing, blocks and shapes, and ASCII: over twenty rows of twenty.
+    installFonts(async () => [face("Iosevka", "Regular", [[0x2500, 0x25ff]])]);
+    const { user } = renderUI(<FontsWindow onClose={() => {}} />);
+    await user.click(await findRow(/^Iosevka/));
+    await user.click(inFonts().getByRole("tab", { name: "Characters" }));
+
+    const group = await inFonts().findByRole("group", { name: "Characters" });
+    const grid = within(group);
+    await grid.findByRole("button", { name: "Box Drawings Light Horizontal" });
+    const cells = () => [...group.querySelectorAll<HTMLElement>("[data-index]")];
+    const total = 256 + 95;
+    expect(cells().length).toBeLessThan(total);
+    expect(group.querySelector(`[data-index="${total - 1}"]`)).toBeNull();
+
+    cells()[0]!.focus();
+    await user.keyboard("{End}");
+    const last = group.querySelector<HTMLElement>(`[data-index="${total - 1}"]`);
+    expect(last).toHaveFocus();
+    expect(last).toHaveAttribute("aria-pressed", "true");
+    expect(group.querySelector('[data-index="0"]')).toBeNull();
+
+    await user.keyboard("{Home}");
+    expect(group.querySelector('[data-index="0"]')).toHaveFocus();
+  });
+
   it("names the selected character and the font that has it", async () => {
     installFonts(async () => [face("Iosevka", "Regular", [BOX])]);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);

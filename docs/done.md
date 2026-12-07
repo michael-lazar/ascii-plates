@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Font Browser's character grid draws only the rows in view.**
+  _All_ lists every character a font has, ten thousand buttons for a
+  large one. The grid now lays its rows out from its measured width, a
+  wide character taking two cells, and draws only those in view and
+  80px past each edge, as the Characters panel does. It is one tab stop,
+  and the arrows, Page Up and Down, Home and End move by place in the
+  list, scrolling a row not drawn into view before the focus follows.
+
 - **The Font Browser's Characters tab lists the font, not counts.** The
   five bars under the tabs (Box, Blocks, Shapes, Arrows, Symbols) and the
   _11 of 128_ beside the category are gone: fluff beside the grid that

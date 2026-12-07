@@ -4125,12 +4125,22 @@ button:disabled .hotkey-key {
 }
 
 .fonts-char-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
   overflow-y: auto;
   padding: 2px;
   background: var(--field);
+}
+
+/* As tall as every row, so the scrollbar is the whole list's. */
+.fonts-char-sizer {
+  position: relative;
+}
+
+/* Only the rows in view are drawn, each placed where it falls. */
+.fonts-char-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
 }
 
 .fonts-char,

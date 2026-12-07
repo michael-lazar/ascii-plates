@@ -16,7 +16,7 @@
  * desktop, and reads the list again.
  */
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   type CharacterCatalog,
   type CharEntry,
@@ -86,6 +86,12 @@ const MISSING = directFromHex("#c23b3b")!;
 /** The character grid's cell and glyph at 100%, in pixels. */
 const CHAR_CELL = 22;
 const CHAR_SIZE = 15;
+
+/** Pixels of rows kept drawn past each edge of the grid, so a scroll does not flicker. */
+const OVERSCAN = 80;
+
+/** The character grid's padding, inside which its rows are laid out. */
+const GRID_PADDING = 2;
 
 /** A row of the list. */
 interface Entry {
@@ -648,6 +654,89 @@ function Picture({
   );
 }
 
+/** A row of the character grid: where in the list it starts and ends. */
+interface GridRow {
+  start: number;
+  end: number;
+}
+
+/**
+ * The list in rows of `columns` cells, a wide character taking two. One
+ * never shares a row it would overrun, so a row can end a cell short.
+ */
+function packRows(entries: CharEntry[], columns: number): GridRow[] {
+  const rows: GridRow[] = [];
+  let start = 0;
+  let used = 0;
+  entries.forEach((entry, index) => {
+    if (used > 0 && used + entry.width > columns) {
+      rows.push({ start, end: index });
+      start = index;
+      used = 0;
+    }
+    used += entry.width;
+  });
+  if (entries.length > start) rows.push({ start, end: entries.length });
+  return rows;
+}
+
+/** The row holding the character at `index`. */
+function rowOf(rows: GridRow[], index: number): number {
+  let lo = 0;
+  let hi = rows.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (rows[mid]!.end <= index) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/**
+ * The size of a scrolled frame and how far it is scrolled, followed
+ * through whichever element is on screen, as the Characters panel's grid
+ * does: switching tabs unmounts it and builds a fresh one.
+ */
+function useScrollFrame(): {
+  ref: React.RefObject<HTMLDivElement | null>;
+  attach: (element: HTMLDivElement | null) => void;
+  onScroll: () => void;
+  width: number;
+  height: number;
+  scrollTop: number;
+  scrollTo: (top: number) => void;
+} {
+  const ref = useRef<HTMLDivElement>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [scrollTop, setScrollTop] = useState(0);
+
+  const attach = useCallback((element: HTMLDivElement | null) => {
+    ref.current = element;
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!element) return;
+    const measure = () => {
+      setSize({ width: element.clientWidth, height: element.clientHeight });
+    };
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(element);
+    measure();
+    setScrollTop(element.scrollTop);
+  }, []);
+
+  const onScroll = useCallback(() => {
+    setScrollTop(ref.current?.scrollTop ?? 0);
+  }, []);
+
+  const scrollTo = useCallback((top: number) => {
+    if (ref.current) ref.current.scrollTop = top;
+    setScrollTop(top);
+  }, []);
+
+  return { ref, attach, onScroll, ...size, scrollTop, scrollTo };
+}
+
 interface CharactersProps {
   catalog: CharacterCatalog | null;
   family: string;
@@ -689,8 +778,115 @@ function Characters({ catalog, family, coverage, reading }: CharactersProps): Re
   const chosenDescription = chosen
     ? describeCharacter(chosen.char, chosen.name, drawingFont)
     : null;
-  const cells = useRoving(entries.length, Math.max(0, chosen ? entries.indexOf(chosen) : 0));
   const glyphStyle: React.CSSProperties = { fontFamily: drawingFamily(family) };
+
+  /*
+   * Only the rows in view are drawn: All runs to every character a font
+   * has, which for a large one is ten thousand buttons.
+   */
+  const cell = CHAR_CELL * scale;
+  const frame = useScrollFrame();
+  const columns = Math.max(2, Math.floor((frame.width - 2 * GRID_PADDING) / cell));
+  const rows = useMemo(() => packRows(entries, columns), [entries, columns]);
+  const first = Math.max(0, Math.floor((frame.scrollTop - OVERSCAN) / cell));
+  const last = Math.min(rows.length, Math.ceil((frame.scrollTop + frame.height + OVERSCAN) / cell));
+
+  // A different list starts at its top.
+  const { ref: frameRef, scrollTo } = frame;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: entries changing is the cause, not an input
+  useEffect(() => {
+    if (frameRef.current && frameRef.current.scrollTop !== 0) scrollTo(0);
+  }, [entries, frameRef, scrollTo]);
+
+  /*
+   * The grid is one tab stop, and the arrows move inside it, by place in
+   * the list rather than among the buttons drawn, which are only a few
+   * rows of it. The stop is the chosen character, or the first. A move to
+   * a row not drawn scrolls to it, and the focus follows once it is.
+   */
+  const stop = chosen ? entries.indexOf(chosen) : 0;
+  const stopRow = rows.length ? rowOf(rows, stop) : 0;
+  const stopDrawn = stopRow >= first && stopRow < last;
+  const pendingFocus = useRef<number | null>(null);
+  const cellAt = (index: number) =>
+    frame.ref.current?.querySelector<HTMLElement>(`[data-index="${index}"]`) ?? null;
+
+  const focusIndex = (index: number) => {
+    const entry = entries[index];
+    if (!entry) return;
+    setSelected(entry);
+    const top = rowOf(rows, index) * cell;
+    if (top < frame.scrollTop) frame.scrollTo(top);
+    else if (top + cell > frame.scrollTop + frame.height - 2 * GRID_PADDING) {
+      frame.scrollTo(top + cell - frame.height + 2 * GRID_PADDING);
+    }
+    const drawn = cellAt(index);
+    if (drawn) drawn.focus({ preventScroll: true });
+    else pendingFocus.current = index;
+  };
+
+  useLayoutEffect(() => {
+    if (pendingFocus.current === null) return;
+    const drawn = cellAt(pendingFocus.current);
+    if (!drawn) return;
+    pendingFocus.current = null;
+    drawn.focus({ preventScroll: true });
+  });
+
+  const onGridKey = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const at = (event.target as HTMLElement).dataset.index;
+    if (at === undefined) return;
+    const index = Number(at);
+    const row = rowOf(rows, index);
+    // How many cells into its row the character starts, for Up and Down.
+    const offset = (index: number, row: number) => {
+      let cells = 0;
+      for (let i = rows[row]!.start; i < index; i++) cells += entries[i]!.width;
+      return cells;
+    };
+    const into = (row: number, column: number) => {
+      const { start, end } = rows[row]!;
+      let cells = 0;
+      for (let i = start; i < end; i++) {
+        cells += entries[i]!.width;
+        if (cells > column) return i;
+      }
+      return end - 1;
+    };
+    const page = Math.max(1, Math.floor(frame.height / cell) - 1);
+    let to: number;
+    switch (event.key) {
+      case "ArrowLeft":
+        to = Math.max(0, index - 1);
+        break;
+      case "ArrowRight":
+        to = Math.min(entries.length - 1, index + 1);
+        break;
+      case "ArrowUp":
+      case "ArrowDown":
+      case "PageUp":
+      case "PageDown": {
+        const step = event.key.startsWith("Page") ? page : 1;
+        const way = event.key === "ArrowUp" || event.key === "PageUp" ? -1 : 1;
+        const next = Math.max(0, Math.min(rows.length - 1, row + way * step));
+        to = into(next, offset(index, row));
+        break;
+      }
+      case "Home":
+        to = 0;
+        break;
+      case "End":
+        to = entries.length - 1;
+        break;
+      default:
+        return;
+    }
+    // Taken even at an edge, so the key never reaches the window.
+    event.preventDefault();
+    event.stopPropagation();
+    focusIndex(to);
+  };
 
   return (
     <div className="fonts-characters">
@@ -717,42 +913,59 @@ function Characters({ catalog, family, coverage, reading }: CharactersProps): Re
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring a group box with it */}
       <div
+        ref={frame.attach}
         className="themes-preview fonts-char-grid"
         role="group"
         aria-label="Characters"
+        // The stop itself while its row is not drawn: Tab lands here and
+        // is passed on to the character.
+        tabIndex={stopDrawn || entries.length === 0 ? -1 : 0}
         style={
           {
             ...glyphStyle,
-            "--fonts-char-cell": `${CHAR_CELL * scale}px`,
+            "--fonts-char-cell": `${cell}px`,
             fontSize: CHAR_SIZE * scale,
           } as React.CSSProperties
         }
-        {...cells.group}
+        onScroll={frame.onScroll}
+        onFocus={(event) => {
+          if (event.target === event.currentTarget) focusIndex(stop);
+        }}
+        onKeyDown={onGridKey}
       >
         {entries.length === 0 ? <div className="hint themes-empty">{empty}</div> : null}
-        {entries.map((entry, index) => {
-          const missing = coverage !== null && !covers(coverage, entry.char);
-          return (
-            <button
-              key={entry.char}
-              type="button"
-              className={`fonts-char${entry.width === 2 ? " is-wide" : ""}${missing ? " is-missing" : ""}`}
-              aria-pressed={entry === chosen}
-              aria-label={missing ? `${entry.name} (not in ${familyLabel(family)})` : entry.name}
-              title={characterTooltip(describeCharacter(entry.char, entry.name))}
-              {...cells.item(index)}
-              onFocus={() => {
-                cells.item(index).onFocus();
-                setSelected(entry);
-              }}
-              onClick={() => {
-                setSelected(entry);
-              }}
-            >
-              {entry.char}
-            </button>
-          );
-        })}
+        <div className="fonts-char-sizer" style={{ height: rows.length * cell }}>
+          {rows.slice(first, last).map(({ start, end }, i) => (
+            <div key={start} className="fonts-char-row" style={{ top: (first + i) * cell }}>
+              {entries.slice(start, end).map((entry, j) => {
+                const index = start + j;
+                const missing = coverage !== null && !covers(coverage, entry.char);
+                return (
+                  <button
+                    key={entry.char}
+                    type="button"
+                    className={`fonts-char${entry.width === 2 ? " is-wide" : ""}${missing ? " is-missing" : ""}`}
+                    aria-pressed={entry === chosen}
+                    aria-label={
+                      missing ? `${entry.name} (not in ${familyLabel(family)})` : entry.name
+                    }
+                    title={characterTooltip(describeCharacter(entry.char, entry.name))}
+                    tabIndex={index === stop ? 0 : -1}
+                    data-index={index}
+                    onFocus={() => {
+                      setSelected(entry);
+                    }}
+                    onClick={() => {
+                      setSelected(entry);
+                    }}
+                  >
+                    {entry.char}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
       <div className="char-selection fonts-char-selection">
         <span className="char-selection-glyph" data-fonts-glyph="" style={glyphStyle}>

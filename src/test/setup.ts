@@ -245,6 +245,8 @@ const STUB_BOX: Record<string, { width: number; height: number }> = {
   // own width: that runs through four nested paddings and a scrollbar
   // gutter, and a fixture that tracks all of them is a second stylesheet.
   "char-grid": { width: 264, height: 196 },
+  // The Font Browser's: twenty columns and ten rows of 22px cells.
+  "fonts-char-grid": { width: 444, height: 220 },
 };
 
 function stubBox(element: HTMLElement): { width: number; height: number } {
