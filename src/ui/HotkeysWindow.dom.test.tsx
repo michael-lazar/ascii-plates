@@ -209,7 +209,7 @@ describe("HotkeysWindow", () => {
 
   it("puts the chosen set on the bar with Use, which is greyed for the one in use", async () => {
     const { store, user } = renderUI(<HotkeysWindow onClose={() => {}} />);
-    const use = () => screen.getByRole("button", { name: "Apply Set" });
+    const use = () => screen.getByRole("button", { name: "Apply" });
     expect(use()).toBeDisabled();
     expect(use()).toHaveAttribute("title", "This hotkey set is already in use");
 

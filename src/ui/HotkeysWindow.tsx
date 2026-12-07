@@ -265,7 +265,7 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
               disabled={inUse}
               title={inUse ? "This hotkey set is already in use" : "Apply this hotkey set"}
             >
-              Apply Set
+              Apply
             </button>
             <button type="button" onClick={onClose}>
               Close

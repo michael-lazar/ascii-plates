@@ -14,7 +14,8 @@ pending, so nothing here needs reading before picking something up.
   _Edit…_ buttons beside the theme and hotkey lists that open them are
   _Browse…_, short of the Font Browser's _Browse fonts…_ since the hotkey
   bar and the Colors panel have no room for more. The Hotkey Browser's
-  _Use_ is _Apply Set_, as the others have _Apply Theme_ and _Apply Font_.
+  _Use_ is _Apply_, as the others apply; not _Apply Set_, where _Set_
+  reads as a verb.
 
 - **About shows the typed fish, and the browser shows its build without a
   version.** Mocked up in _Ascii Plates About Dialog_
