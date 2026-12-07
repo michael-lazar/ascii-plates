@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The font lists say what to press.** Where the browser had not yet
+  been allowed to list fonts, the lists read _Font access not allowed_,
+  which says what is wrong and not that a press fixes it; the Document
+  panel's button beside its list is only an icon. The notes now name the
+  button: _Press ↻ to list installed fonts_ in the Document panel, _Press
+  Allow Font Access to list installed fonts_ in the Font Browser. Once
+  the site has been blocked from fonts the browser does not ask again, so
+  _Font permission denied_ became _Allow fonts in site settings, then
+  press ↻_ (or _Refresh_), and in the Characters panel, which has no
+  button there, _then reload the page_.
+
 - **The Theme and Hotkey Editors are Browsers.** Both are mostly for
   looking through themes or sets and choosing one, with editing done
   along the way, and they share the Font Browser's frame: a list, the

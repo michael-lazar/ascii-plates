@@ -198,7 +198,9 @@ describe("DocumentPanel", () => {
       fontPermission("prompt");
       const { user } = renderUI(<DocumentPanel />);
 
-      expect(await screen.findByRole("option", { name: "Font access not allowed" })).toBeDisabled();
+      expect(
+        await screen.findByRole("option", { name: "Press ↻ to list installed fonts" }),
+      ).toBeDisabled();
       expect(queryLocalFonts).not.toHaveBeenCalled();
 
       await user.click(screen.getByRole("button", { name: "Allow font access" }));
@@ -228,7 +230,9 @@ describe("DocumentPanel", () => {
 
       renderUI(<DocumentPanel />);
 
-      expect(await screen.findByRole("option", { name: "Font access not allowed" })).toBeDisabled();
+      expect(
+        await screen.findByRole("option", { name: "Press ↻ to list installed fonts" }),
+      ).toBeDisabled();
       expect(screen.getByRole("option", { name: "Monospace (system)" })).toBeInTheDocument();
     });
 
@@ -240,7 +244,7 @@ describe("DocumentPanel", () => {
 
       expect(
         await screen.findByRole("option", {
-          name: "Font permission denied",
+          name: "Allow fonts in site settings, then press ↻",
         }),
       ).toBeDisabled();
     });

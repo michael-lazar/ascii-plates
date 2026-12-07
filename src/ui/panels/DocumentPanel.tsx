@@ -45,7 +45,8 @@ export function DocumentPanel(): React.ReactElement {
   const { plate, defaultFont, monospaceFamily } = useEditor();
   const store = useStore();
   const { families, status, canList, blocked, refresh } = useSystemFonts();
-  const note = fontListNote(status, canList, blocked);
+  // The refresh beside the list is an icon, so the note names it by its glyph.
+  const note = fontListNote(status, canList, blocked, "↻");
   const asks = asksForFontAccess(status, canList, blocked);
   const { font, frame } = plate;
   // The plate's font heads the list whenever the list does not hold it:

@@ -40,18 +40,24 @@ export interface SystemFonts {
 
 /**
  * What a list says in place of the installed fonts while it has none to
- * show, beside a Refresh that would fill it. Null once it has them.
+ * show, beside the button that would fill it, named as `button` so the
+ * note can say to press it. Null once it has them.
  */
 export function fontListNote(
   status: FontListStatus,
   canList: boolean,
   blocked: boolean,
+  button: string,
 ): string | null {
   if (!canList) return "This browser does not allow font access";
   if (status === "loading") return "Loading…";
   if (status !== "unavailable") return null;
-  // Each says why the list is empty. The button beside it says what to do.
-  return blocked ? "Font permission denied" : "Font access not allowed";
+  // An empty list on its own reads as a fault, so each says what to do.
+  // Once blocked the browser will not ask again: it has to be undone in
+  // the site's settings first.
+  return blocked
+    ? `Allow fonts in site settings, then press ${button}`
+    : `Press ${button} to list installed fonts`;
 }
 
 /**

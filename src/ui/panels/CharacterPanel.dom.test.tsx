@@ -1172,7 +1172,7 @@ describe("CharacterPanel", () => {
       await chooseFont(user, "Test Mono");
 
       await waitFor(() => {
-        expect(lines()).toEqual(["empty:Font permission denied"]);
+        expect(lines()).toEqual(["empty:Allow fonts in site settings, then reload the page"]);
       });
       expect(grid().queryByRole("button")).toBeNull();
     });

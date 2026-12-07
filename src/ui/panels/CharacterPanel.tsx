@@ -578,7 +578,7 @@ export function CharacterPanel(): React.ReactElement {
       case "ask":
         return { text: "", allow: true };
       case "denied":
-        return { text: "Font permission denied" };
+        return { text: "Allow fonts in site settings, then reload the page" };
       case "missing":
         return { text: `${family} is not installed` };
       case "unreadable":

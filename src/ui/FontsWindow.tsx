@@ -264,8 +264,8 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
   };
 
   const attrs: CellAttrs = (bold ? ATTR_BOLD : 0) | (italic ? ATTR_ITALIC : 0);
-  const note = fontListNote(status, canList, blocked);
   const asks = asksForFontAccess(status, canList, blocked);
+  const note = fontListNote(status, canList, blocked, asks ? "Allow Font Access" : "Refresh");
   const metrics = measureCell(font, document.createElement("canvas").getContext("2d"));
   const applied = family === inUse;
 

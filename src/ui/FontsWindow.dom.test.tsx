@@ -142,11 +142,15 @@ describe("FontsWindow", () => {
     installFonts(query);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(await inFonts().findByText("Font access not allowed")).toBeInTheDocument();
+    expect(
+      await inFonts().findByText("Press Allow Font Access to list installed fonts"),
+    ).toBeInTheDocument();
 
     await user.click(button("Allow Font Access"));
     expect(await findRow(/^Iosevka/)).toBeInTheDocument();
-    expect(inFonts().queryByText("Font access not allowed")).not.toBeInTheDocument();
+    expect(
+      inFonts().queryByText("Press Allow Font Access to list installed fonts"),
+    ).not.toBeInTheDocument();
     expect(button("Refresh")).toBeEnabled();
   });
 
@@ -156,7 +160,9 @@ describe("FontsWindow", () => {
     const query = fontPermission("denied");
     renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(await inFonts().findByText("Font permission denied")).toBeInTheDocument();
+    expect(
+      await inFonts().findByText("Allow fonts in site settings, then press Refresh"),
+    ).toBeInTheDocument();
     expect(query).toHaveBeenCalledWith({ name: "local-fonts" });
   });
 
