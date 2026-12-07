@@ -343,7 +343,14 @@ character: the arrow keys, Page Up, Page Down, Home and End move through
 it, and Enter loads the brush. **Recent** holds the
 characters that have actually been placed — browsing the catalog does not
 fill it — and is shown in code point order, so a palette you have learned
-the shape of does not reshuffle every time you use something from it. The
+the shape of does not reshuffle every time you use something from it.
+Under them is a list named after the document's font, holding every
+character that font has, under the same category headings a search uses,
+so a font of a few hundred characters can be seen on one scroll.
+Characters the font has that no category holds, such as a retro font's
+Private Use glyphs, come last, under _Uncategorized_. A font this machine
+does not have is listed as _(not installed)_, as in the Document panel,
+and says so in place of its characters. The
 catalog is generated from the Unicode Character Database; regenerate it
 with `npm run generate:characters`.
 
@@ -945,7 +952,8 @@ Firefox on a Mac usually draw it in Menlo, Safari in SF Mono. It is listed as
 _Monospace (system)_, since a page cannot learn the font's name, and the
 Font Browser cannot read its characters. Chrome, Edge and other
 Chromium browsers list the installed fonts once you allow it, which the
-Font Browser or the refresh button beside the family list asks for.
+Font Browser, the _Allow font access_ button beside the family list, or the
+one in the Characters panel's font list asks for.
 Firefox and Safari do not let a page list fonts, so there the system's
 face is the only one on offer. There is no button to open the system's
 font manager.
@@ -953,7 +961,10 @@ font manager.
 **Characters.** Firefox and Safari cannot tell the app which characters
 no installed font draws, so the Characters panel lists them anyway, drawn
 as the browser's missing-character boxes. No browser can say which font drew a character, so the
-line under the character grid names none.
+line under the character grid names none. The list named after the document's font needs
+the font's file: Chrome and Edge read it once font access is allowed,
+while Firefox and Safari cannot, and say so in its place. The browser's
+own _Monospace (system)_ has no name to list under, so it has no list.
 
 **Keys and menus.** The menu bar is drawn in the page. It begins with
 the program's name, a menu holding About and Settings as the Mac's

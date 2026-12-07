@@ -27,13 +27,19 @@ import { EMPTY, getCell, WIDE_CONT } from "@/core/grid";
 import { compositePlate, type Plate } from "@/core/plate";
 import { type Coverage, covers } from "@/render/coverage";
 import { isDrawnByApp } from "@/render/drawn";
-import { drawingFamily } from "@/render/metrics";
+import { drawingFamily, isGenericFamily } from "@/render/metrics";
 import { CellGlyph } from "@/ui/CellGlyph";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { beginCharDrag } from "@/ui/charDrag";
 import { isComposing } from "@/ui/dom";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
-import { fontCoverage, installedFontsKey } from "@/ui/fonts";
+import {
+  type FontCharacters,
+  fontCharacters,
+  installedFonts,
+  installedFontsKey,
+  onFontsRead,
+} from "@/ui/fonts";
 import { useEditor, useStore } from "@/ui/hooks";
 import { LOOKUP_ICON } from "@/ui/icons";
 import { DOCK_TARGET_ATTR, PANEL_ATTR, Panel } from "@/ui/panels/Panel";
@@ -42,6 +48,17 @@ import { useDrawnBy } from "@/ui/useDrawingFont";
 
 const RECENT_ID = "recent";
 const USED_ID = "used";
+/** The characters the plate's font has, listed under the font's name. */
+const FONT_ID = "font";
+
+/** The heading over a font's characters that no category holds. */
+const UNCATEGORIZED = "Uncategorized";
+
+/**
+ * What is never listed from a font on its own: spaces, controls, format
+ * characters such as the soft hyphen, combining marks, and surrogates.
+ */
+const UNSHOWABLE = /^[\p{Z}\p{Cc}\p{Cf}\p{M}\p{Cs}]$/u;
 
 /** The emoji each skin tone is shown on in its select. */
 const SKIN_TONE_SAMPLE = "\u{1F44B}";
@@ -121,7 +138,7 @@ const OVERSCAN = 80;
 type Line =
   | { kind: "head"; text: string }
   | { kind: "section"; text: string; above: number; below: number }
-  | { kind: "empty" }
+  | { kind: "empty"; text: string; allow?: boolean }
   | { kind: "cells"; entries: CharEntry[] };
 
 interface PlacedLine {
@@ -137,16 +154,23 @@ interface Part {
   sections: Array<{ label: string; entries: CharEntry[] }>;
 }
 
+/** What the grid says in place of characters, and whether it offers to allow font access. */
+interface Notice {
+  text: string;
+  allow?: boolean;
+}
+
 /**
  * The grid's lines, top to bottom, with where each one sits.
  *
  * A category is one part and a search one per category it found
  * something in. A part with nothing in it shows its heading over the
  * empty notice; a search that found nothing has no part, and shows the
- * notice alone.
+ * notice alone, as does a font whose characters cannot be listed.
  */
 function layoutLines(
   parts: Part[],
+  notice: Notice,
   columns: number,
   rowHeight: number,
   labelScale: number,
@@ -158,12 +182,12 @@ function layoutLines(
     top += height;
   };
 
-  if (parts.length === 0) add({ kind: "empty" }, EMPTY_HEIGHT * labelScale, "e");
+  if (parts.length === 0) add({ kind: "empty", ...notice }, EMPTY_HEIGHT * labelScale, "e");
   parts.forEach((part, p) => {
     add({ kind: "head", text: part.heading }, HEAD_HEIGHT * labelScale, `h${p}`);
     const sections = part.sections.filter((s) => s.entries.length > 0);
     if (sections.length === 0) {
-      add({ kind: "empty" }, EMPTY_HEIGHT * labelScale, `e${p}`);
+      add({ kind: "empty", ...notice }, EMPTY_HEIGHT * labelScale, `e${p}`);
       return;
     }
     sections.forEach((section, s) => {
@@ -316,6 +340,40 @@ function charactersInPlate(plate: Plate, names: Map<string, string>): CharEntry[
 }
 
 /**
+ * Every character the font has, as the picker files them: each under its
+ * block, or under a view such as CP437 where that is its only filing. The
+ * ones no category holds -- a retro font's Private Use glyphs, a script
+ * the catalogue leaves out -- come back apart, by code point.
+ */
+function charactersInFont(
+  catalog: CharacterCatalog,
+  coverage: Coverage,
+  names: Map<string, string>,
+): { filed: CharEntry[]; unfiled: CharEntry[] } {
+  const views = new Set(catalog.categories.filter((c) => c.view).map((c) => c.id));
+  const listed = new Set<string>();
+  const filed: CharEntry[] = [];
+  const take = (inView: boolean) => {
+    for (const entry of catalog.entries) {
+      if (views.has(entry.categoryId) !== inView || listed.has(entry.char)) continue;
+      if (!covers(coverage, entry.char)) continue;
+      listed.add(entry.char);
+      filed.push(entry);
+    }
+  };
+  take(false);
+  take(true);
+  const known = new Set(catalog.entries.map((entry) => entry.char));
+  const unfiled: CharEntry[] = [];
+  for (const cp of coverage.codePoints()) {
+    const char = String.fromCodePoint(cp);
+    if (known.has(char) || UNSHOWABLE.test(char)) continue;
+    unfiled.push(looseEntry(char, names, FONT_ID));
+  }
+  return { filed, unfiled };
+}
+
+/**
  * A list of characters as parts, one per category, labelled by block.
  *
  * In the order the categories and blocks are first met, so a search's
@@ -383,21 +441,43 @@ export function CharacterPanel(): React.ReactElement {
     };
   }, []);
 
-  // What the plate's font has, read from its file. Undefined while it is
-  // being read, null where it cannot be.
-  const [coverage, setCoverage] = useState<{ family: string; coverage: Coverage | null } | null>(
-    null,
+  // What the plate's font has, read from its file, or why it cannot be.
+  // Null while it is being read. Read again whenever the fonts are, which
+  // is also what follows the browser being allowed to list them.
+  const [fontRead, setFontRead] = useState<{ family: string; read: FontCharacters } | null>(null);
+  const [fontsRead, setFontsRead] = useState(0);
+  useEffect(
+    () =>
+      onFontsRead(() => {
+        setFontsRead((n) => n + 1);
+      }),
+    [],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new reading is the trigger
   useEffect(() => {
     let cancelled = false;
-    void fontCoverage(family).then((found) => {
-      if (!cancelled) setCoverage({ family, coverage: found });
+    void fontCharacters(family).then((read) => {
+      if (!cancelled) setFontRead({ family, read });
     });
     return () => {
       cancelled = true;
     };
-  }, [family]);
-  const fontCover = coverage?.family === family ? coverage.coverage : null;
+  }, [family, fontsRead]);
+  const read = fontRead?.family === family ? fontRead.read : null;
+  const fontCover = read?.state === "ready" ? read.coverage : null;
+
+  // The font's own list is offered for any font with a name. The browser's
+  // generic face has none, and nothing could be read of it.
+  const fontListed = !isGenericFamily(family);
+  const shelf = categoryId === FONT_ID && !fontListed ? RECENT_ID : categoryId;
+
+  const allowFontAccess = () => {
+    // Straight from the press, which is what lets the browser ask. A
+    // refusal is read again too, to say it was refused.
+    installedFonts(true).catch(() => {
+      setFontsRead((n) => n + 1);
+    });
+  };
 
   // What the rest of the machine can draw: measured once, in the background.
   const drawable = useSyncExternalStore(drawableGlyphs.subscribe, () => drawableGlyphs.version);
@@ -442,7 +522,19 @@ export function CharacterPanel(): React.ReactElement {
         shown(searchCatalog(catalog, deferredQuery, { limit: RESULT_LIMIT })),
       );
     }
-    if (categoryId === RECENT_ID) {
+    if (shelf === FONT_ID) {
+      // In the picker's order, under the categories' own headings, as a
+      // search is: the font's name is already in the select above.
+      if (!fontCover) return [];
+      const { filed, unfiled } = charactersInFont(catalog, fontCover, names);
+      const found = partsByCategory(catalog, shown(filed));
+      const others = shown(unfiled);
+      if (others.length) {
+        found.push({ heading: UNCATEGORIZED, sections: [{ label: "", entries: others }] });
+      }
+      return found;
+    }
+    if (shelf === RECENT_ID) {
       // Sorted rather than most-recent-first: the list is a palette to reach
       // into, and one that reshuffles every time a character is used is one
       // you have to read again each time you look at it. The stored order is
@@ -451,14 +543,14 @@ export function CharacterPanel(): React.ReactElement {
       const entries = shown(recent.map((char) => looseEntry(char, names, RECENT_ID)));
       return [{ heading: "Recent", sections: [{ label: "", entries }] }];
     }
-    if (categoryId === USED_ID) {
+    if (shelf === USED_ID) {
       const entries = shown(charactersInPlate(plate, names));
       return [{ heading: "Used", sections: [{ label: "", entries }] }];
     }
-    const category = catalog.categories.find((c) => c.id === categoryId);
+    const category = catalog.categories.find((c) => c.id === shelf);
     const found = partsByCategory(
       catalog,
-      shown(catalog.entries.filter((entry) => entry.categoryId === categoryId)),
+      shown(catalog.entries.filter((entry) => entry.categoryId === shelf)),
     );
     return found.length ? found : [{ heading: category?.name ?? "", sections: [] }];
   }, [
@@ -466,7 +558,7 @@ export function CharacterPanel(): React.ReactElement {
     names,
     searching,
     deferredQuery,
-    categoryId,
+    shelf,
     prefs.recentChars,
     plate,
     revision,
@@ -475,13 +567,36 @@ export function CharacterPanel(): React.ReactElement {
     drawable,
   ]);
 
+  // What the grid says when there is nothing to list: for the font's own
+  // list, why its characters cannot be read.
+  const notice = useMemo((): Notice => {
+    if (searching) return { text: "No matches" };
+    if (shelf !== FONT_ID) return { text: "No glyphs found" };
+    switch (read?.state) {
+      case undefined:
+        return { text: "Loading…" };
+      case "ask":
+        return { text: "", allow: true };
+      case "denied":
+        return { text: "Font permission denied" };
+      case "missing":
+        return { text: `${family} is not installed` };
+      case "unreadable":
+        return { text: `${family} could not be read` };
+      case "unsupported":
+        return { text: "This browser does not allow font access" };
+      default:
+        return { text: "No glyphs found" };
+    }
+  }, [searching, shelf, read, family]);
+
   const scale = large ? LARGE_SCALE : 1;
   const labelScale = large ? LARGE_LABEL_SCALE : 1;
   const rowHeight = ROW_HEIGHT * scale;
   const frame = useGridFrame(MIN_CELL_WIDTH * scale);
   const lines = useMemo(
-    () => layoutLines(parts, frame.columns, rowHeight, labelScale),
-    [parts, frame.columns, rowHeight, labelScale],
+    () => layoutLines(parts, notice, frame.columns, rowHeight, labelScale),
+    [parts, notice, frame.columns, rowHeight, labelScale],
   );
   const last = lines[lines.length - 1];
   const height = last ? last.top + last.height : 0;
@@ -516,7 +631,7 @@ export function CharacterPanel(): React.ReactElement {
   // category to a short one leaves the grid scrolled past the end of it.
   // Keyed on which list is shown rather than on its contents: drawing on
   // the canvas refreshes Recent and Used, and that is not a new list.
-  const view = searching ? `search:${deferredQuery}` : categoryId;
+  const view = searching ? `search:${deferredQuery}` : shelf;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the view is the trigger
   useEffect(() => {
     if (frame.ref.current && frame.ref.current.scrollTop !== 0) scrollTo(0);
@@ -768,7 +883,7 @@ export function CharacterPanel(): React.ReactElement {
         <select
           className="grow"
           aria-label="Category"
-          value={query.trim() !== "" ? SEARCH_ID : categoryId}
+          value={query.trim() !== "" ? SEARCH_ID : shelf}
           disabled={query.trim() !== ""}
           onChange={(event) => {
             setCategoryId(event.target.value);
@@ -779,6 +894,11 @@ export function CharacterPanel(): React.ReactElement {
           </option>
           <option value={RECENT_ID}>Recent</option>
           <option value={USED_ID}>Used</option>
+          {fontListed ? (
+            <option value={FONT_ID}>
+              {read?.state === "missing" ? `${family} (not installed)` : family}
+            </option>
+          ) : null}
           {groupCategories(catalog).map(([group, categories]) => (
             <optgroup key={group} label={group}>
               {categories.map((category) => (
@@ -848,7 +968,12 @@ export function CharacterPanel(): React.ReactElement {
                   }}
                 >
                   {line.kind === "head" || line.kind === "section" ? line.text : null}
-                  {line.kind === "empty" ? (searching ? "No matches" : "No glyphs found") : null}
+                  {line.kind === "empty" ? line.text : null}
+                  {line.kind === "empty" && line.allow ? (
+                    <button type="button" onClick={allowFontAccess}>
+                      Allow font access
+                    </button>
+                  ) : null}
                   {line.kind === "cells"
                     ? line.entries.map((entry) => (
                         <button

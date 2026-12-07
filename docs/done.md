@@ -6,6 +6,29 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Characters panel lists the document font's own characters.**
+  Explored in _In-Font Characters_
+  (https://claude.ai/artifact/8woLpGz2SP47pFRdTdJQyb), worded in _In-Font
+  Copy Review_ (https://claude.ai/artifact/9LUfejSW9tHWu49ueSXKQL) and
+  traced through each browser in _Font List Flows_
+  (https://claude.ai/artifact/L6D9ZR1Rk1KehqjsVc6d8V). A third list under
+  Recent and Used, named after the family, holds every character the
+  font's character map has: jgs_Font's 433 on one scroll, where they were
+  spread over twelve categories. It has the categories' headings and no
+  heading of its own, as a search does. A character filed only in a view
+  (CP437) is listed there; one no category holds is listed last under
+  _Uncategorized_, the magnifier's word for it. There is no size limit,
+  so Menlo's 2,638 are listed too, rather than an entry that comes and
+  goes. In place of the list: _Loading…_, an _Allow font access_ button
+  alone, _Font permission denied_, _jgs_Font is not installed_ (the
+  entry then reads _(not installed)_, as the Document panel does),
+  _jgs_Font could not be read_, or in Firefox and Safari _This browser
+  does not allow font access_. The browser's generic face gets no entry.
+  At the same time the button that asks for font access is named for it
+  everywhere: the Document panel's refresh button and the Font Browser's
+  Refresh read _Allow font access_ until it is allowed, and the lists'
+  note says _Font access not allowed_ rather than _Press Refresh to allow
+  font access_.
 - **The Hotkey Editor keeps its height between sets.** An unbound key
   had no line under its name, so a set with blanks was shorter than one
   without and the window jumped when switching. Unbound now sits centred

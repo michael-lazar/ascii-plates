@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { loadCatalog } from "@/core/characters";
 import { ATTR_ITALIC, ATTR_STRIKE } from "@/core/grid";
@@ -8,6 +8,7 @@ import { installFontFile } from "@/test/fontFile";
 import { resizeObserved } from "@/test/setup";
 import {
   drawAnywhere,
+  fontPermission,
   installDesktopBridge,
   installGlyphCanvas,
   layerCharAt,
@@ -1060,6 +1061,145 @@ describe("CharacterPanel", () => {
 
       await waitFor(() => {
         expect(store.getState().brush.char).toBe("\u{1F44B}\u{1F3FD}");
+      });
+    });
+  });
+
+  describe("the font's own list", () => {
+    const permissions = Object.getOwnPropertyDescriptor(navigator, "permissions");
+    afterEach(() => {
+      Reflect.deleteProperty(window, "queryLocalFonts");
+      if (permissions) Object.defineProperty(navigator, "permissions", permissions);
+      else Reflect.deleteProperty(navigator, "permissions");
+    });
+
+    /** A local font API reporting one face of `family`, whose file holds `bytes`. */
+    function installFace(family: string, bytes: ArrayBuffer): void {
+      const face = {
+        family,
+        style: "Regular",
+        postscriptName: family.replace(/\s/g, ""),
+        blob: async () => ({ arrayBuffer: async () => bytes }) as unknown as Blob,
+      };
+      Object.defineProperty(window, "queryLocalFonts", {
+        configurable: true,
+        writable: true,
+        value: async () => [face],
+      });
+    }
+
+    async function chooseFont(user: ReturnType<typeof renderUI>["user"], name: string) {
+      const option = await screen.findByRole("option", { name });
+      await user.selectOptions(screen.getByLabelText("Category"), option);
+    }
+
+    it("lists every character the font has, under the categories' headings", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      plateFont(store, [[0x20, 0x21], LIGHT_LINES, [0xe000, 0xe000]]);
+
+      await chooseFont(user, "Test Mono");
+
+      await waitFor(() => {
+        expect(lines()[0]).toBe("head:Box Drawing");
+      });
+      // No heading for the font itself: its name is in the select.
+      expect(lines()).not.toContain("head:Test Mono");
+      expect(lines()[lines().length - 1]).toBe("head:Uncategorized");
+      expect(cells()).toEqual(["─", "━", "│", "┃", " ", "!", "\uE000"]);
+    });
+
+    it("has no entry for the browser's generic face, which has no file to read", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.setFont({ family: "monospace" });
+
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).not.toContain("monospace");
+    });
+
+    it("says so when the font is not installed", async () => {
+      installFontFile("Other Mono", [BASIC_LATIN]);
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.setFont({ family: "Test Mono" });
+
+      await chooseFont(user, "Test Mono (not installed)");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["empty:Test Mono is not installed"]);
+      });
+    });
+
+    it("says so when the font's file cannot be read", async () => {
+      installFace("Test Mono", new ArrayBuffer(4));
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.setFont({ family: "Test Mono" });
+
+      await chooseFont(user, "Test Mono");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["empty:Test Mono could not be read"]);
+      });
+    });
+
+    it("offers to allow font access, and lists the font once it is allowed", async () => {
+      installFontFile("Test Mono", [LIGHT_LINES]);
+      fontPermission("prompt");
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.setFont({ family: "Test Mono" });
+
+      await chooseFont(user, "Test Mono");
+      await user.click(await grid().findByRole("button", { name: "Allow font access" }));
+
+      await waitFor(() => {
+        expect(cells()).toEqual(["─", "━", "│", "┃"]);
+      });
+    });
+
+    it("says when the browser was told not to allow font access", async () => {
+      Object.defineProperty(window, "queryLocalFonts", {
+        configurable: true,
+        writable: true,
+        value: async () => [],
+      });
+      fontPermission("denied");
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.setFont({ family: "Test Mono" });
+
+      await chooseFont(user, "Test Mono");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["empty:Font permission denied"]);
+      });
+      expect(grid().queryByRole("button")).toBeNull();
+    });
+
+    it("says so where the browser cannot read fonts at all", async () => {
+      Reflect.deleteProperty(window, "queryLocalFonts");
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      store.setFont({ family: "Test Mono" });
+
+      await chooseFont(user, "Test Mono");
+
+      await waitFor(() => {
+        expect(lines()).toEqual(["empty:This browser does not allow font access"]);
+      });
+    });
+
+    it("goes back to Recent when the font changes to one with no list", async () => {
+      const { store, user } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+      plateFont(store, [LIGHT_LINES]);
+      await chooseFont(user, "Test Mono");
+
+      store.setFont({ family: "monospace" });
+
+      await waitFor(() => {
+        expect(screen.getByLabelText("Category")).toHaveValue("recent");
       });
     });
   });
