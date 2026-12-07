@@ -439,11 +439,11 @@ describe("MenuBar", () => {
     expect(store.getState().fontsOpen).toBe(true);
   });
 
-  it("opens the Theme Editor from the Colors menu", async () => {
+  it("opens the Theme Browser from the Colors menu", async () => {
     const { user, store } = setup();
 
     await user.click(screen.getByRole("button", { name: "Colors" }));
-    await user.click(item("Theme Editor…"));
+    await user.click(item("Theme Browser…"));
 
     expect(store.getState().themesOpen).toBe(true);
   });

@@ -1,9 +1,9 @@
 /**
- * The Hotkey Editor: every hotkey set, to look through, choose, make,
+ * The Hotkey Browser: every hotkey set, to look through, choose, make,
  * save as your own, rename, reset and delete, and the keys of the chosen
  * one to type into.
  *
- * The Theme Editor's shape: the list at the left, built-in sets then
+ * The Theme Browser's shape: the list at the left, built-in sets then
  * saved ones, opening with the set in use selected; the chosen set at
  * the right in a group box named for it, with its twelve keys as fields
  * and the commands that act on it; Use and Close at the foot. A change
@@ -150,7 +150,7 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
   return (
     <>
       <Modal
-        title="Hotkey Editor"
+        title="Hotkey Browser"
         className="modal-themes modal-hotkeys"
         onClose={onClose}
         onSubmit={() => {
@@ -263,9 +263,9 @@ export function HotkeysWindow({ onClose }: HotkeysWindowProps): React.ReactEleme
             <button
               type="submit"
               disabled={inUse}
-              title={inUse ? "This hotkey set is already in use" : "Use this hotkey set"}
+              title={inUse ? "This hotkey set is already in use" : "Apply this hotkey set"}
             >
-              Use
+              Apply Set
             </button>
             <button type="button" onClick={onClose}>
               Close

@@ -359,7 +359,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
     submenu: [
       { label: "Canvas Size…", command: "canvasSize" },
       { label: "Font Browser…", command: "showFonts" },
-      { label: "Hotkey Editor…", command: "showHotkeys" },
+      { label: "Hotkey Browser…", command: "showHotkeys" },
       separator,
       { label: "Crop to Selection", command: "cropSelection", enabled: state.hasSelection },
       // Always on, as Clear Canvas is: whether there is art to crop to
@@ -441,7 +441,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
   /*
    * Named for the panel it pairs with, and only what can be done without
    * looking at it: choosing a theme and opening the window. Saving,
-   * importing and exporting a theme are done in the Theme Editor, on
+   * importing and exporting a theme are done in the Theme Browser, on
    * the theme in view, and the brush colours' Swap and Default are done
    * in the panel, where they are seen to change.
    */
@@ -458,7 +458,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
           ...(state.savedThemes.length > 0 ? [separator, ...state.savedThemes.map(themeItem)] : []),
         ],
       },
-      { label: "Theme Editor…", command: "showThemes" },
+      { label: "Theme Browser…", command: "showThemes" },
     ],
   };
 

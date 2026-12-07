@@ -585,10 +585,10 @@ describe("ColorPanel theme", () => {
     expect(saved.map((option) => option.textContent)).toEqual(["Dusk"]);
   });
 
-  it("opens the Theme Editor from Edit…", async () => {
+  it("opens the Theme Browser from Browse…", async () => {
     const { store, user } = renderUI(<ColorPanel />);
 
-    await user.click(button("Edit…"));
+    await user.click(button("Browse…"));
 
     // The app draws the window, so the menu bar can open it too.
     expect(store.getState().themesOpen).toBe(true);

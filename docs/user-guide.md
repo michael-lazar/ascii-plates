@@ -277,7 +277,7 @@ it for a menu that does both. An unbound key shows only its name, with no
 cell, so it is not mistaken for a key bound to a space. When the
 document has the app draw block elements, rules and the other characters
 it draws itself (the Document panel's _Block drawing_ setting), a key
-shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor, the status
+shows the character as the canvas draws it, filling its cell, and so do the Hotkey Browser, the status
 bar and the Characters panel's grid. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
 are, and can be rebound like any other. Each comes from one text-art
@@ -286,22 +286,22 @@ edges from (¯ · ² ³ ¹ ¬ ° ¢ ´ ¿ ¡); _CP437_ is the ANSI editors' set 
 shades and half blocks, on F1 to F10 where TheDraw, PabloDraw and Moebius
 put them; _PETSCII_ has the Commodore's wedges, edge lines and diagonals;
 _Dingbats_ the IBM PC's faces, suits and notes; and _Roguelike_ the CP437
-map characters, from sun and mountains down to water and houses. _Edit…_ beside the list, or _Hotkey Editor…_ in the Document menu, opens the
-Hotkey Editor. On a
+map characters, from sun and mountains down to water and houses. _Browse…_ beside the list, or _Hotkey Browser…_ in the Document menu, opens the
+Hotkey Browser. On a
 Mac the function keys need Fn held down, unless _Use F1, F2, etc. keys as
 standard function keys_ is on in the system's Keyboard settings. F11 is
 often the system's own (Show Desktop on a Mac, Full Screen elsewhere), so
 the built-in sets keep the character they can best spare there, or leave
 it unbound; any key can be clicked on the bar.
 
-**The Hotkey Editor** lists the built-in sets and your own, with the set
+**The Hotkey Browser** lists the built-in sets and your own, with the set
 in use marked, and shows the chosen set's twelve keys as fields with each
 character's Unicode name beside it, over its code point and the font
 that draws it, as the line under the character grid gives them. Type or paste a
 character into a field to bind its key, or delete it to clear the key; a
 change takes at once, and a right-click on a field gives the bar's menu.
 _New…_ makes a blank set of your own, _Rename…_ and _Delete…_ act on a
-set of your own, and _Use_ puts the chosen set on the bar. A built-in set
+set of your own, and _Apply Set_ puts the chosen set on the bar. A built-in set
 can be changed in place: the changes are kept until _Reset_ puts its keys
 back as they ship, or _Save As…_ moves them into a set of your own under
 a name of yours and leaves the built-in set as it was.
@@ -496,7 +496,7 @@ paper, half a cell per square, so a glyph with no background reads as ink
 on checker and a background with no glyph reads as a flat cell. The frame
 stays, standing on the checker too. Alt-click any eye to see that layer
 alone; Alt-click again to bring the others back. Its colors are Default's,
-set in the Theme Editor.
+set in the Theme Browser.
 
 **The frame** is the border, the margin around it, and the title above it
 and caption below, set in the Document panel's Frame group. _Use frame_
@@ -537,7 +537,7 @@ and Shift-click is the right button. Double-click a swatch to change it,
 or press Delete with it focused to remove it.
 
 **The Color dialog** opens from a chip, the plus in Swatches, a
-double-click on a swatch, or a color in the Theme Editor. _True Color_ picks any RGB value from a
+double-click on a swatch, or a color in the Theme Browser. _True Color_ picks any RGB value from a
 spectrum, by its R, G and B values or its hex, or from the system's own
 picker. _256 Color_ shows the 256-color table's fixed colors: the color
 cube seen down its gray axis, one lightness layer at a time, and the gray
@@ -551,13 +551,13 @@ built-in themes are two terminals' (VGA, XTerm), two machines' (Commodore
 64, Macintosh II), three pixel-art palettes from Lospec (PICO-8, Sweetie
 16, Island Joy 16) arranged into ANSI order, Monokai, Ink and Grayscale. The
 list beside _Theme_ in the Colors panel switches theme, as does _Theme_
-in the Colors menu on the desktop; _Edit…_ beside the
-list, or _Theme Editor…_ in the Colors menu, opens the Theme Editor, where
+in the Colors menu on the desktop; _Browse…_ beside the
+list, or _Theme Browser…_ in the Colors menu, opens the Theme Browser, where
 themes are changed, named, saved, imported and exported. Every other document carries its
 own copy of the colors, so deleting or changing a theme never recolors
 it.
 
-**The Theme Editor** lists the built-in themes and your own, each with
+**The Theme Browser** lists the built-in themes and your own, each with
 its colors and its default pair, and opens on the one the document uses,
 marked _in use_. Select a theme to see it on the right, in a box headed
 with its name: a preview on three tabs (_Sample_, a color test showing

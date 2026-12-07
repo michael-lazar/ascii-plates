@@ -1,5 +1,5 @@
 /**
- * The Theme Editor, driven through the real app.
+ * The Theme Browser, driven through the real app.
  *
  * A theme file comes in through the system's Open dialog, which only the
  * desktop app has, and a theme that is used recolours the canvas, which
@@ -58,8 +58,8 @@ test("imports a theme from a file, changes a colour, and uses it on the canvas",
   await instance.planDialogs({ openPaths: [file] });
   const before = await canvasMiddle();
 
-  await window.locator('[data-panel="colors"]').getByRole("button", { name: "Edit…" }).click();
-  const themes = window.getByRole("dialog", { name: "Theme Editor" });
+  await window.locator('[data-panel="colors"]').getByRole("button", { name: "Browse…" }).click();
+  const themes = window.getByRole("dialog", { name: "Theme Browser" });
   await themes.getByRole("button", { name: "Import…" }).click();
 
   // In the list, selected, not yet in the document.

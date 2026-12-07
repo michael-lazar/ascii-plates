@@ -32,7 +32,7 @@
   /*
    * The chrome's type scale. Body, small (hints and help), caps (the
    * uppercase captions on title bars and field labels) and display (the
-   * name in About and the theme in the Theme Editor). Glyphs shown as
+   * name in About and the theme in the Theme Browser). Glyphs shown as
    * content are sized apart.
    */
   --ui-size: 12px;
@@ -2347,7 +2347,7 @@ legend {
 }
 
 /*
- * The one chosen, where one is: the selected well in the Theme Editor.
+ * The one chosen, where one is: the selected well in the Theme Browser.
  * The same while the mouse is down on it, so a double-click does not
  * flicker.
  */
@@ -3096,8 +3096,8 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list and Edit…, which
- * opens the Hotkey Editor. The rule after it is the options bar's.
+ * The set the keys come from, before them: the list and Browse…, which
+ * opens the Hotkey Browser. The rule after it is the options bar's.
  */
 .hotkey-set {
   display: flex;
@@ -3924,10 +3924,10 @@ button:disabled .hotkey-key {
   margin-top: 0;
 }
 
-/* --- hotkey editor ----------------------------------------------------- */
+/* --- hotkey browser ---------------------------------------------------- */
 
 /*
- * The Theme Editor's shape at a smaller size: names alone in the list,
+ * The Theme Browser's shape at a smaller size: names alone in the list,
  * and the twelve keys as a form at the right, so the window needs
  * neither the height nor the width the themes do.
  */
@@ -4065,7 +4065,7 @@ button:disabled .hotkey-key {
 /* --- fonts window ------------------------------------------------------ */
 
 /*
- * The Theme Editor's frame, with a font where a theme was: the list, the
+ * The Theme Browser's frame, with a font where a theme was: the list, the
  * group box round the one selected, the tabs and their sheet are all its
  * rules. What follows is only what a font needs that a theme does not.
  */
@@ -4580,7 +4580,7 @@ button:disabled .hotkey-key {
 
 /*
  * Fancy Text: a field, a list of the styles, and a row of what to do
- * with the one chosen. As wide as the Theme Editor, so most lines fit,
+ * with the one chosen. As wide as the Theme Browser, so most lines fit,
  * and fixed in size, so typing never reshapes the dialog.
  */
 .modal-text-styles {

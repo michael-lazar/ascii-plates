@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Theme and Hotkey Editors are Browsers.** Both are mostly for
+  looking through themes or sets and choosing one, with editing done
+  along the way, and they share the Font Browser's frame: a list, the
+  chosen one beside it, and a button that applies it. The windows and
+  their menu items are now _Theme Browser_ and _Hotkey Browser_. The
+  _Edit…_ buttons beside the theme and hotkey lists that open them are
+  _Browse…_, short of the Font Browser's _Browse fonts…_ since the hotkey
+  bar and the Colors panel have no room for more. The Hotkey Browser's
+  _Use_ is _Apply Set_, as the others have _Apply Theme_ and _Apply Font_.
+
 - **About shows the typed fish, and the browser shows its build without a
   version.** Mocked up in _Ascii Plates About Dialog_
   (https://claude.ai/artifact/XjiAwdZmq5eRgb4nde1vbd). The icon over the

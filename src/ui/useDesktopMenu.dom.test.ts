@@ -369,7 +369,7 @@ describe("document", () => {
 });
 
 describe("colors", () => {
-  it("opens the Theme Editor", () => {
+  it("opens the Theme Browser", () => {
     run("showThemes");
     expect(store.getState().themesOpen).toBe(true);
   });

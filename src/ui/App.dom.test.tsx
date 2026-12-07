@@ -50,15 +50,15 @@ describe("App", () => {
     }
   });
 
-  it("keeps Escape inside the Theme Editor", async () => {
+  it("keeps Escape inside the Theme Browser", async () => {
     const { store, user } = renderUI(<App />);
     store.selectAll();
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
 
-    await user.click(sidebar.getByRole("button", { name: "Edit…" }));
-    expect(screen.getByRole("dialog", { name: "Theme Editor" })).toBeInTheDocument();
+    await user.click(sidebar.getByRole("button", { name: "Browse…" }));
+    expect(screen.getByRole("dialog", { name: "Theme Browser" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog", { name: "Theme Editor" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Theme Browser" })).toBeNull();
     // The selection Escape would otherwise clear stands.
     expect(store.getState().selection).not.toBeNull();
   });
@@ -87,15 +87,15 @@ describe("App", () => {
     expect(store.getState().fileName).toBe("harbor");
   });
 
-  it("opens the Theme Editor from the Colors menu", async () => {
+  it("opens the Theme Browser from the Colors menu", async () => {
     const { user } = renderUI(<App />);
 
     // The menu bar's, not the Colors panel's title, which has the same name.
     const bar = within(document.querySelector(".menubar") as HTMLElement);
     await user.click(bar.getByRole("button", { name: "Colors" }));
-    await user.click(screen.getByRole("menuitem", { name: "Theme Editor…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Theme Browser…" }));
 
-    expect(screen.getByRole("dialog", { name: "Theme Editor" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Theme Browser" })).toBeInTheDocument();
   });
 
   it("puts the hotkey bar and the status bar below the workspace", () => {

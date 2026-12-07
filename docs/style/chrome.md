@@ -55,7 +55,7 @@ sized apart from this.
 | `--ui-size` | 12px | Everything, mono included |
 | `--ui-size-small` | 11px | Hints, help text, the character grid's headings, compact buttons |
 | `--ui-size-caps` | 10px | Uppercase captions: title bars, field labels, hotkey keys, ruler numbers. `--caps-tracking` |
-| `--ui-size-display` | 13px | The name in About, and the theme heading the Theme Editor's group box |
+| `--ui-size-display` | 13px | The name in About, and the theme heading the Theme Browser's group box |
 
 Hint text -- help under a field, a heading inside a list, the captions on
 a row of wells, a note beside a row -- is `.hint`: `--ui-size-small` in
@@ -78,7 +78,7 @@ the key is handled, whatever the handler then does.
 
 A button for a tight spot is `.button-compact`: `--control-compact` tall,
 in `--ui-size-small`. The Colors panel's Swap and Reset, the Theme
-Editor's Copy and Character Lookup's Undo and Clear are drawn with it.
+Browser's Copy and Character Lookup's Undo and Clear are drawn with it.
 
 The buttons at the end of a title bar are flat at rest, ruled off from the
 grip by an upright etched groove, and from each other by another, and take
@@ -113,7 +113,7 @@ first word boxed. Every choice needs its own edge to look pressable.
 
 ### Tabs
 
-Settings, the Color dialog, Character Lookup, the Theme Editor and the
+Settings, the Color dialog, Character Lookup, the Theme Browser and the
 Font Browser draw their tabs one way, through `TabStrip` (`src/ui/TabStrip.tsx`) and the
 `.tabs` and `.tab-body` rules: buttons with their foot taken off over a
 raised sheet, the chosen one standing three pixels taller and open into
@@ -231,11 +231,11 @@ floating. A dialog cannot be moved, so its bar has no grip.
 
 A dialog's buttons come in one of two rows. A question (Unsaved, Cut,
 a name, a delete) shares its width among them with `.grow`. A
-window-sized dialog (Settings, Canvas Size, Color, Theme Editor, Fonts, Hotkey Editor) sets them at
+window-sized dialog (Settings, Canvas Size, Color, Theme Browser, Fonts, Hotkey Browser) sets them at
 the right with `.modal-actions-end`: at least 72px wide, 6 apart, 8 below
 what they act on, with no rule above. Buttons that act on one part of the
 window go inside that part's group box, whose foot then closes them off
-from OK and Cancel, as the Theme Editor's Save and Rename do.
+from OK and Cancel, as the Theme Browser's Save and Rename do.
 
 Dialogs and the preview have three pixels of frame inside the bevel; a
 floating panel has one, as it did in the sidebar, so nothing inside it
