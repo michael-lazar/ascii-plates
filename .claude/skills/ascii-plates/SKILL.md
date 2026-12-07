@@ -1,6 +1,6 @@
 ---
 name: ascii-plates
-description: Read and change the document open in the Ascii Plates app (a Unicode art editor) from the terminal - draw, dither, fill, recolor, manage layers, palettes, themes, hotkeys and settings. Use when the user asks for something to be done to "this picture", "the canvas", "my plate", a layer, the selection, a spline, the palette or a .plate file.
+description: Read and change the document open in the Ascii Plates app (a unicode art editor) from the terminal - draw, dither, fill, recolor, manage layers, palettes, themes, hotkeys and settings. Use when the user asks for something to be done to "this picture", "the canvas", "my plate", a layer, the selection, a spline, the palette or a .plate file.
 ---
 
 # Ascii Plates

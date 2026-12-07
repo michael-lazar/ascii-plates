@@ -33,10 +33,12 @@ document that is open.
 | The border, the margin and the title and caption, as one feature | frame | border |
 | The ruled line around the art | border | frame, rule |
 | The space between the canvas edge and the border | margin | outside the border |
-| The craft | Unicode art | ASCII art, unicode art |
+| The craft | unicode art | ASCII art, Unicode art |
 
-Unicode, capitalized, since the app draws emoji and CJK as well as ASCII.
-The program's own name keeps _Ascii_, and where each form of it goes is in
+Unicode rather than ASCII, since the app draws emoji and CJK as well as
+ASCII, and lowercase, since it names a craft rather than the standard.
+The standard keeps its capital (_Unicode characters_). The program's own
+name keeps _Ascii_, and where each form of it goes is in
 [brand.md](brand.md).
 
 Use the name the control itself shows. If a button says _Reference

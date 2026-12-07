@@ -103,7 +103,7 @@ linux:
   # Required for .deb. Change this with the author field in package.json.
   maintainer: Michael Lazar <michael.lazar@endearhealth.com>
   category: Graphics
-  synopsis: A modern Unicode art editor
+  synopsis: A modern unicode art editor
   desktop:
     entry:
       MimeType: application/x-ascii-plate;text/plain;

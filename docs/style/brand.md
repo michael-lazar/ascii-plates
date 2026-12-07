@@ -33,10 +33,10 @@ without leaving settings behind.
 
 ## The tagline
 
-> A modern Unicode art editor
+> A modern unicode art editor
 
 Under the name and version in About, the README and the GitHub description, and as the
-package description. Unicode art is the craft's name throughout the copy,
+package description. The craft is unicode art throughout the copy,
 since the program draws emoji and CJK as well as ASCII.
 
 ## The icons
