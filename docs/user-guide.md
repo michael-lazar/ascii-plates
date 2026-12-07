@@ -664,10 +664,12 @@ fitted to the window, and are zoomed and moved as the canvas is:
 pointer, and the wheel or a drag pans. _Fit to Window_, under the
 picture, puts it back, and _Bold_ and _Italic_ beside it turn the whole
 picture. _Cell grid_ shows the edges of each cell, and _Mark missing_
-colors the characters the font does not have. _Characters_ opens on
-_All_, every character the font has, in the order the Characters panel
-lists them under the font's name. The categories under it are the
-character picker's, less _Recent_ and _Used_; one of those shows the
+colors the characters the font does not have. _Characters_ opens on the
+font's own list, named after it: every character the font has, in the
+order the Characters panel lists them under the same name. The browser's
+_Monospace (system)_ has no name to list under, so it opens on the first
+category instead. The categories are the character picker's, less
+_Recent_ and _Used_; one of those shows the
 whole category, with the characters the font does not have grayed;
 another font draws those, and the line under the grid names the font
 that drew the one selected. _2×_ in its corner shows the characters at

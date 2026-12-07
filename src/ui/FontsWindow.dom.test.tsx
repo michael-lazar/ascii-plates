@@ -184,7 +184,7 @@ describe("FontsWindow", () => {
     expect(fonts()).not.toHaveTextContent("To add a font");
   });
 
-  it("lists everything the font has under All", async () => {
+  it("lists everything the font has under its name", async () => {
     // The box drawing block, and a Private Use glyph no category holds.
     installFonts(async () => [face("Iosevka", "Regular", [BOX, [0xe0a0, 0xe0a0]])]);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
@@ -192,7 +192,9 @@ describe("FontsWindow", () => {
 
     await user.click(inFonts().getByRole("tab", { name: "Characters" }));
 
-    expect(inFonts().getByLabelText("Category")).toHaveValue("all");
+    const category = inFonts().getByLabelText("Category");
+    expect(category).toHaveValue("font");
+    expect(within(category).getByRole("option", { name: "Iosevka" })).toBeInTheDocument();
     const grid = within(await inFonts().findByRole("group", { name: "Characters" }));
     expect(
       await grid.findByRole("button", { name: "Box Drawings Light Horizontal" }),
@@ -208,8 +210,12 @@ describe("FontsWindow", () => {
     await waitFor(() => {
       expect(inFonts().getByRole("checkbox", { name: "Mark missing" })).toBeDisabled();
     });
+    // With nothing to list under its name, the tab shows a category instead.
     await user.click(inFonts().getByRole("tab", { name: "Characters" }));
-    expect(await inFonts().findByText("Could not read this font's characters")).toBeInTheDocument();
+    expect(
+      await within(inFonts().getByRole("group", { name: "Characters" })).findAllByRole("button"),
+    ).not.toHaveLength(0);
+    expect(inFonts().queryByText("Could not read this font's characters")).toBeNull();
   });
 
   it("keeps both lines of facts in place while a font's file is read", async () => {
@@ -270,6 +276,7 @@ describe("FontsWindow", () => {
   });
 
   it("offers the picker's categories under their groups, less Recent and Used", async () => {
+    // The default is only a keyword here: no list of its own, so the first category.
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
     await user.click(inFonts().getByRole("tab", { name: "Characters" }));
 
@@ -280,7 +287,8 @@ describe("FontsWindow", () => {
     const options = within(select)
       .getAllByRole("option")
       .map((option) => option.textContent);
-    expect(options[0]).toBe("All");
+    expect(options[0]).toBe(select.querySelector("optgroup option")!.textContent);
+    expect(select).not.toHaveValue("font");
     expect(options).toContain("Block Elements");
     expect(options).not.toContain("Recent");
     expect(options).not.toContain("Used");

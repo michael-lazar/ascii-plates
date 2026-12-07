@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Font Browser lists a font's characters under its name.** _All_
+  at the head of the Characters tab's categories is now the font's name,
+  as the Characters panel lists the plate's font, with _(not installed)_
+  after a document's font this machine lacks. The browser's generic
+  _Monospace (system)_ has no name and no file to read, so it has no such
+  entry, and the tab opens on the first category instead.
+
 - **The Theme and Hotkey Editors are Editors again.** Renamed back from
   _Theme Browser_ and _Hotkey Browser_, and the buttons beside the theme
   and hotkey lists that open them read _Edit…_ again rather than

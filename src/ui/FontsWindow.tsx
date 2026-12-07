@@ -40,6 +40,7 @@ import {
   type FontSpec,
   familyLabel,
   fitZoom,
+  isGenericFamily,
   measureCell,
   type Viewport,
   zoomAt,
@@ -77,8 +78,8 @@ const ZOOM_SENSITIVITY = 0.01;
 /** How much larger the Characters tab's 2× shows a character. */
 const LARGE_SCALE = 2;
 
-/** The Characters tab's list of everything the font has. */
-const ALL_ID = "all";
+/** The Characters tab's list of everything the font has, under the font's name. */
+const FONT_ID = "font";
 
 /** What Mark missing colours a character the font does not have. */
 const MISSING = directFromHex("#c23b3b")!;
@@ -339,6 +340,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                     <Characters
                       catalog={catalog}
                       family={family}
+                      missing={current.missing}
                       coverage={coverage}
                       reading={reading}
                     />
@@ -740,37 +742,58 @@ function useScrollFrame(): {
 interface CharactersProps {
   catalog: CharacterCatalog | null;
   family: string;
+  /** Whether the family is the document's and not on this machine. */
+  missing: boolean;
   coverage: Coverage | null;
   /** Whether the font's file is still being read. */
   reading: boolean;
 }
 
 /**
- * The Characters tab: everything the selected font has, or one category
- * of the picker's catalogue with the characters it lacks greyed. Another
- * font draws those, and the line under the grid names it, as the
- * picker's does. The categories are the picker's, less Recent and Used,
- * which are about the document rather than the font.
+ * The Characters tab: everything the selected font has, under its name
+ * as the picker lists it, or one category of the picker's catalogue with
+ * the characters it lacks greyed. Another font draws those, and the line
+ * under the grid names it, as the picker's does. The categories are the
+ * picker's, less Recent and Used, which are about the document rather
+ * than the font.
  */
-function Characters({ catalog, family, coverage, reading }: CharactersProps): React.ReactElement {
-  const [categoryId, setCategoryId] = useState(ALL_ID);
+function Characters({
+  catalog,
+  family,
+  missing: notInstalled,
+  coverage,
+  reading,
+}: CharactersProps): React.ReactElement {
+  const [categoryId, setCategoryId] = useState(FONT_ID);
   const [selected, setSelected] = useState<CharEntry | null>(null);
   const [large, setLarge] = useState(false);
   const scale = large ? LARGE_SCALE : 1;
 
+  // The font's own list is offered for any font with a name, as the
+  // picker's is. The browser's generic face has none, and nothing could be
+  // read of it, so it opens on the first category instead.
+  const fontListed = !isGenericFamily(family);
+  const shelf =
+    categoryId === FONT_ID && !fontListed ? (catalog?.categories[0]?.id ?? "") : categoryId;
+
   const entries = useMemo(() => {
     if (!catalog) return [];
-    if (categoryId !== ALL_ID) {
-      return catalog.entries.filter((entry) => entry.categoryId === categoryId);
+    if (shelf !== FONT_ID) {
+      return catalog.entries.filter((entry) => entry.categoryId === shelf);
     }
     // As the picker lists a font under its name, the characters no
     // category holds last.
     if (!coverage) return [];
-    const { filed, unfiled } = charactersInFont(catalog, coverage, characterNames(catalog), ALL_ID);
+    const { filed, unfiled } = charactersInFont(
+      catalog,
+      coverage,
+      characterNames(catalog),
+      FONT_ID,
+    );
     return [...filed, ...unfiled];
-  }, [catalog, categoryId, coverage]);
+  }, [catalog, shelf, coverage]);
   const chosen = selected && entries.includes(selected) ? selected : null;
-  // Said in place of an empty grid. All is empty only for a font whose
+  // Said in place of an empty grid. The font's list is empty only for one whose
   // characters are not known.
   const empty = !catalog || reading ? "Loading…" : "Could not read this font's characters";
   // The font alone, not Built-in glyph: this window is about the font.
@@ -781,8 +804,8 @@ function Characters({ catalog, family, coverage, reading }: CharactersProps): Re
   const glyphStyle: React.CSSProperties = { fontFamily: drawingFamily(family) };
 
   /*
-   * Only the rows in view are drawn: All runs to every character a font
-   * has, which for a large one is ten thousand buttons.
+   * Only the rows in view are drawn: the font's list runs to every
+   * character a font has, which for a large one is ten thousand buttons.
    */
   const cell = CHAR_CELL * scale;
   const frame = useScrollFrame();
@@ -894,12 +917,14 @@ function Characters({ catalog, family, coverage, reading }: CharactersProps): Re
         <select
           className="grow"
           aria-label="Category"
-          value={categoryId}
+          value={shelf}
           onChange={(event) => {
             setCategoryId(event.target.value);
           }}
         >
-          <option value={ALL_ID}>All</option>
+          {fontListed ? (
+            <option value={FONT_ID}>{notInstalled ? `${family} (not installed)` : family}</option>
+          ) : null}
           {groupCategories(catalog).map(([group, categories]) => (
             <optgroup key={group} label={group}>
               {categories.map((category) => (
