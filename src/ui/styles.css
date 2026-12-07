@@ -3615,9 +3615,9 @@ button:disabled .hotkey-key {
 
 /*
  * About: one centred column, one thing to a line, the lines in groups
- * with a blank line between: the name and version, the tagline, the
- * repository, the license and copyright. One size throughout but the
- * name's, over one OK.
+ * with a blank line between: the fish, the name and version or build, the
+ * tagline, the repository, the license and copyright. One size throughout
+ * but the fish's and the name's, over one OK.
  */
 .about {
   display: flex;
@@ -3628,13 +3628,6 @@ button:disabled .hotkey-key {
   text-align: center;
 }
 
-.about-icon {
-  display: block;
-  width: 48px;
-  height: 48px;
-  margin-bottom: -4px;
-}
-
 .about-group {
   display: flex;
   flex-direction: column;
@@ -3642,6 +3635,7 @@ button:disabled .hotkey-key {
   gap: 2px;
 }
 
+.about-fish,
 .about-name {
   font-weight: 700;
   font-size: var(--ui-size-display);

@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **About shows the typed fish, and the browser shows its build without a
+  version.** Mocked up in _Ascii Plates About Dialog_
+  (https://claude.ai/artifact/XjiAwdZmq5eRgb4nde1vbd). The icon over the
+  name is gone; `[><((('>]` sits there in the dialog's own font, hidden
+  from a screen reader, which reads the name under it. The browser's build
+  is deployed rather than installed, so it shows _Deployed 2026-12-06
+  22:24 EST_ and _Commit 99961a0_ on two lines in place of the version;
+  the desktop app shows only its version. The tagline has its period back.
+  The generator no longer writes `app-icon-large.png`, which only About
+  used.
+
 - **The app icon is the canvas in its frame.** Explored in _Ascii Plates
   Icon Studio_ (https://claude.ai/artifact/Fcayd1uqrXEaJCJiYy4JaL). The
   emoji fish between corners on a white tile read as a placeholder beside

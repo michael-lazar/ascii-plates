@@ -182,8 +182,9 @@ notarization, a DMG that has been downloaded will be blocked by Gatekeeper
 even though a locally built one opens fine.
 
 Every build is stamped with the time it was made and its commit, from
-`vite.config.ts`. In the browser, About shows them under the version (_Deployed on November 30th, 2026,
-14:05 EST (commit ad1189e)_), in the reader's time zone; _Report an Issue_
+`vite.config.ts`. In the browser, About shows them under the name in
+place of a version (_Deployed 2026-11-30 14:05 EST_, _Commit ad1189e_), in
+the reader's time zone; _Report an Issue_
 puts the commit in the issue; and the web build carries them in
 `version.json`.
 

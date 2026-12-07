@@ -9,9 +9,9 @@ around them follow [copy.md](copy.md).
 
 | Form | Text | For |
 | --- | --- | --- |
-| Fish | `[><((('>]` | Alone, as the first title of the browser's menu bar (a menu holding About and Settings, where the Mac's menu bar has the application menu); a screen reader reads it as the plain name |
+| Fish | `[><((('>]` | Alone, as the first title of the browser's menu bar (a menu holding About and Settings, where the Mac's menu bar has the application menu), where a screen reader reads it as the plain name; and over the plain name in About, hidden from a screen reader |
 | Name | `[><((('>] Ascii Plates` | Outside the app, where a name is shown without the icon: the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
-| Plain name | `Ascii Plates` | Inside the app, where the system shows it, and in running text: window and tab titles, the name under the web build's home-screen icon, the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), and beside the icon: About, and the README header |
+| Plain name | `Ascii Plates` | Inside the app, where the system shows it, and in running text: window and tab titles, the name under the web build's home-screen icon, the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), under the fish in About, and beside the icon in the README header |
 
 **Ascii**, in mixed case. It reads as the program's name rather than a
 claim about the character set, which the tagline would then contradict.
@@ -22,8 +22,9 @@ commit message and a plain-text email, with nothing to fall back. The icons
 follow the same rule: no emoji anywhere.
 
 **The fish or the icon, never both.** The icon carries a fish, so where
-the icon is shown the name goes without its own: About has the icon over
-the plain name, and its title bar says _About Ascii Plates_.
+the icon is shown the name goes without its own. About shows no icon: the
+typed fish, in the dialog's own font, sits over the plain name, and its
+title bar says _About Ascii Plates_.
 
 **`productName` is the plain name.** It names the `.app` folder, the Start
 menu entry and the uninstaller, and macOS takes the menu bar's name from
@@ -33,9 +34,9 @@ without leaving settings behind.
 
 ## The tagline
 
-> A modern unicode art editor
+> A modern unicode art editor.
 
-Under the name and version in About, the README and the GitHub description, and as the
+Under the name in About, the README and the GitHub description, and as the
 package description. The craft is unicode art throughout the copy,
 since the program draws emoji and CJK as well as ASCII.
 
@@ -43,7 +44,7 @@ since the program draws emoji and CJK as well as ASCII.
 
 | Icon | Drawing | Files |
 | --- | --- | --- |
-| App | The canvas in its frame: a white plate with a black ruled border and the typed fish `><>` on it, on deep water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png`; `src/ui/assets/app-icon-large*.png` for About |
+| App | The canvas in its frame: a white plate with a black ruled border and the typed fish `><>` on it, on deep water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png` |
 | `.plate` document | A page with a folded corner carrying the same plate on a block of the water, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
 | Web favicon | The app icon's plate and fish filling the square, with a small rounding and a narrower margin; the home-screen icon is square, since iOS rounds it | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
 

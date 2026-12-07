@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On a Mac the app is named Ascii Plates in Finder, rather than ascii-plates.
 - A new app icon and .plate icon: the typed fish on a framed white plate, on deep water, in place of the fish emoji on white. The web build's favicon is the same picture, in place of the AA mark.
 - About in the desktop app no longer shows when the build was deployed; the browser's still does.
+- About shows the typed fish over the name in place of the icon. In the browser it shows when the build was deployed and its commit, each on its own line, in place of the version.
 - A window narrower than 900 pixels no longer collapses the sidebar; it stays as you left it. Collapsing or expanding the sidebar, or turning a tablet, no longer refits the canvas.
 
 - Block elements are drawn by the font again, as the shades are, so a full block is no taller than the shades beside it. Set the line height to 1 to close them up.

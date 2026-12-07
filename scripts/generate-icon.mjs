@@ -2,9 +2,8 @@
  * Renders the application icon and the .plate document icon at every size
  * macOS, Windows and Linux ask for, then assembles build/icon.icns,
  * icon.ico and icon.png, and build/plate.icns and plate.ico. Also renders
- * the small copy of the app icon the window shows itself, into
- * src/ui/assets, and the web build's favicons into public/: the same
- * picture filling its square.
+ * the web build's favicons into public/: the same picture filling its
+ * square.
  *
  * Run with: npm run generate:icon
  *
@@ -25,12 +24,6 @@ const CHROME_CANDIDATES = [
   "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
   "/usr/bin/google-chrome",
   "/usr/bin/chromium",
-];
-
-/** The copy About shows, at 1x and 2x, as [file, pixels]. */
-const IN_APP = [
-  ["app-icon-large.png", 48],
-  ["app-icon-large@2x.png", 96],
 ];
 
 /** The web build's favicons, as [file, pixels, rounded]. iOS rounds the home-screen icon itself. */
@@ -93,7 +86,6 @@ function buildIco(frames) {
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const buildDir = `${root}build`;
-const assetsDir = `${root}src/ui/assets`;
 const publicDir = `${root}public`;
 const page = `file://${root}scripts/icon.html`;
 const port = 9444;
@@ -205,7 +197,6 @@ async function main() {
     await iconFiles("plate", doc);
     // The square master, which electron-builder derives Linux icons from.
     writeFileSync(`${buildDir}/icon.png`, await app(1024));
-    for (const [file, px] of IN_APP) writeFileSync(`${assetsDir}/${file}`, await app(px));
 
     mkdirSync(publicDir, { recursive: true });
     for (const [file, px, rounded] of FAVICONS) {
@@ -227,7 +218,7 @@ async function main() {
   }
 
   console.log(
-    `Wrote ${buildDir}/icon.icns, icon.ico, icon.png, plate.icns and plate.ico, the in-app copy, and the favicons`,
+    `Wrote ${buildDir}/icon.icns, icon.ico, icon.png, plate.icns and plate.ico, and the favicons`,
   );
 }
 

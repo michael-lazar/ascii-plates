@@ -4,6 +4,7 @@ import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
 import { drawAnywhere, installDesktopBridge, layerCharAt, renderUI } from "@/test/utils";
+import { AboutDialog, formatBuildTime } from "@/ui/AboutDialog";
 import { App } from "@/ui/App";
 import { version } from "../../package.json";
 
@@ -529,18 +530,32 @@ describe("App", () => {
   });
 
   describe("About", () => {
-    it("opens from the Help menu with the name and version, and closes on OK", async () => {
+    it("opens from the Help menu with the fish over the name, and closes on OK", async () => {
       const { user } = renderUI(<App />);
 
       await user.click(screen.getByRole("button", { name: "Help" }));
       await user.click(screen.getByRole("menuitem", { name: "About Ascii Plates" }));
       const dialog = screen.getByRole("dialog", { name: "About Ascii Plates" });
-      expect(dialog).toHaveTextContent(`Version ${version}`);
-      // The icon is the fish; the name under it goes without.
-      expect(dialog).not.toHaveTextContent("[><((('>]");
+      expect(dialog).toHaveTextContent("[><((('>]Ascii Plates");
+      expect(dialog).toHaveTextContent("A modern unicode art editor.");
+      // The browser's build is deployed, not installed: it has no version.
+      expect(dialog).not.toHaveTextContent("Version");
 
       await user.click(screen.getByRole("button", { name: "OK" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("writes the deploy time as a date and a time, in the reader's zone", () => {
+      expect(formatBuildTime("2026-12-07T03:24:00Z")).toMatch(/^2026-12-0[67] \d\d:\d\d \S+$/);
+    });
+
+    it("shows the version on the desktop", () => {
+      installDesktopBridge();
+      renderUI(<AboutDialog onClose={() => {}} />);
+
+      expect(screen.getByRole("dialog", { name: "About Ascii Plates" })).toHaveTextContent(
+        `Version ${version}`,
+      );
     });
   });
 
