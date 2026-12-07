@@ -50,9 +50,20 @@ export function fontListNote(
   if (!canList) return "This browser does not allow font access";
   if (status === "loading") return "Loading…";
   if (status !== "unavailable") return null;
-  // Each says why the list is empty. A browser that has been told no does
-  // not ask again, so that one does not offer Refresh.
-  return blocked ? "Font permission denied" : "Press Refresh to allow font access";
+  // Each says why the list is empty. The button beside it says what to do.
+  return blocked ? "Font permission denied" : "Font access not allowed";
+}
+
+/**
+ * Whether the button that reads the fonts would ask the browser for them,
+ * and so is named for that rather than for refreshing a list.
+ */
+export function asksForFontAccess(
+  status: FontListStatus,
+  canList: boolean,
+  blocked: boolean,
+): boolean {
+  return canList && status === "unavailable" && !blocked;
 }
 
 /** Whether each family measured is fixed-pitch, kept so a family is measured once. */

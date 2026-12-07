@@ -159,6 +159,31 @@ describe("parseCoverage", () => {
     expect(coverage.has(0x1fb3c)).toBe(false);
   });
 
+  it("lists every code point it maps, lowest first", () => {
+    const font = face(
+      [
+        [
+          "cmap",
+          cmapTable([
+            [
+              3,
+              10,
+              format12([
+                [0x41, 0x43, 1],
+                [0x44, 0x44, 4],
+                [0x2500, 0x2501, 5],
+              ]),
+            ],
+          ]),
+        ],
+      ],
+      0,
+    );
+    expect([...parseCoverage(buffer(font)).codePoints()]).toEqual([
+      0x41, 0x42, 0x43, 0x44, 0x2500, 0x2501,
+    ]);
+  });
+
   it("does not count a code point mapped to the missing glyph", () => {
     const font = face([["cmap", cmapTable([[3, 10, format12([[0x40, 0x42, 0]])]])]], 0);
     const coverage = parseCoverage(buffer(font));

@@ -198,13 +198,12 @@ describe("DocumentPanel", () => {
       fontPermission("prompt");
       const { user } = renderUI(<DocumentPanel />);
 
-      expect(
-        await screen.findByRole("option", { name: "Press Refresh to allow font access" }),
-      ).toBeDisabled();
+      expect(await screen.findByRole("option", { name: "Font access not allowed" })).toBeDisabled();
       expect(queryLocalFonts).not.toHaveBeenCalled();
 
-      await user.click(screen.getByRole("button", { name: "Refresh installed fonts" }));
+      await user.click(screen.getByRole("button", { name: "Allow font access" }));
       expect(await screen.findByRole("option", { name: "Iosevka" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Refresh installed fonts" })).toBeInTheDocument();
     });
 
     it("refills the list when the fonts are read again anywhere", async () => {
@@ -223,15 +222,13 @@ describe("DocumentPanel", () => {
       expect(await screen.findByRole("option", { name: "Berkeley Mono" })).toBeInTheDocument();
     });
 
-    it("asks for a Refresh when the browser turns the list down", async () => {
+    it("offers to allow font access when the browser turns the list down", async () => {
       // What a browser does with no user gesture behind the call.
       installFontQuery(vi.fn().mockRejectedValue(new Error("gesture required")));
 
       renderUI(<DocumentPanel />);
 
-      expect(
-        await screen.findByRole("option", { name: "Press Refresh to allow font access" }),
-      ).toBeDisabled();
+      expect(await screen.findByRole("option", { name: "Font access not allowed" })).toBeDisabled();
       expect(screen.getByRole("option", { name: "Monospace (system)" })).toBeInTheDocument();
     });
 

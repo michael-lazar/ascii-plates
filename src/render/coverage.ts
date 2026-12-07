@@ -18,6 +18,8 @@ export interface Coverage {
   has(cp: number): boolean;
   /** How many code points it maps. */
   readonly size: number;
+  /** Every code point it maps, lowest first. */
+  codePoints(): Iterable<number>;
 }
 
 /**
@@ -197,6 +199,11 @@ function coverageOf(ranges: Ranges): Coverage {
         else return true;
       }
       return false;
+    },
+    *codePoints(): Iterable<number> {
+      for (const [start, end] of merged) {
+        for (let cp = start; cp <= end; cp++) yield cp;
+      }
     },
   };
 }

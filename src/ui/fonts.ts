@@ -35,7 +35,7 @@ let installed: Promise<LocalFont[]> | null = null;
 /** The API the cached answers came from, so a different one is asked afresh. */
 let answeredBy: unknown = null;
 
-const coverages = new Map<string, Promise<Coverage | null>>();
+const coverages = new Map<string, Promise<FontCharacters>>();
 
 /** Who is told when the installed fonts have been read again. */
 const readers = new Set<(fonts: LocalFont[]) => void>();
@@ -158,28 +158,58 @@ function regularFace(faces: LocalFont[], family: string): LocalFont | undefined 
 }
 
 /**
+ * What can be learned of a family's characters, and if nothing, why not.
+ *
+ * - `ready`: read from its file.
+ * - `unsupported`: the browser has no way to read fonts at all.
+ * - `ask`: the browser would, once the site is allowed, which a press asks.
+ * - `denied`: the site was told no, and the browser will not ask again.
+ * - `missing`: the fonts were read, and the family is not among them.
+ * - `unreadable`: its file is not one the parser understands.
+ */
+export type FontCharacters =
+  | { state: "ready"; coverage: Coverage }
+  | { state: "unsupported" | "ask" | "denied" | "missing" | "unreadable" };
+
+/**
+ * The characters a family has glyphs for, and what stood in the way where
+ * they cannot be read. Kept per family until the fonts are read again,
+ * which is also what follows the browser being allowed.
+ */
+export function fontCharacters(family: string): Promise<FontCharacters> {
+  checkSource();
+  if (!fontQuery()) return Promise.resolve({ state: "unsupported" });
+  let pending = coverages.get(family);
+  if (!pending) {
+    pending = (async (): Promise<FontCharacters> => {
+      let faces: LocalFont[];
+      try {
+        faces = await installedFonts();
+      } catch {
+        return { state: (await fontsBlocked()) ? "denied" : "ask" };
+      }
+      const face = regularFace(faces, family);
+      if (!face) return { state: "missing" };
+      try {
+        const bytes = await (await face.blob()).arrayBuffer();
+        return { state: "ready", coverage: parseCoverage(bytes, face.postscriptName) };
+      } catch {
+        return { state: "unreadable" };
+      }
+    })();
+    coverages.set(family, pending);
+  }
+  return pending;
+}
+
+/**
  * The characters a family has glyphs for, or null where that cannot be
  * read -- no font API, a family that is not installed, or a file the
  * parser does not understand. Callers treat null as "do not know" and
  * show everything rather than guess.
  */
 export function fontCoverage(family: string): Promise<Coverage | null> {
-  checkSource();
-  let pending = coverages.get(family);
-  if (!pending) {
-    pending = (async () => {
-      try {
-        const face = regularFace(await installedFonts(), family);
-        if (!face) return null;
-        const bytes = await (await face.blob()).arrayBuffer();
-        return parseCoverage(bytes, face.postscriptName);
-      } catch {
-        return null;
-      }
-    })();
-    coverages.set(family, pending);
-  }
-  return pending;
+  return fontCharacters(family).then((read) => (read.state === "ready" ? read.coverage : null));
 }
 
 /**

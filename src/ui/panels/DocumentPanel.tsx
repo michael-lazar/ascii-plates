@@ -27,7 +27,7 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { REFRESH_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { Panel } from "@/ui/panels/Panel";
-import { fontListNote, useSystemFonts } from "@/ui/useSystemFonts";
+import { asksForFontAccess, fontListNote, useSystemFonts } from "@/ui/useSystemFonts";
 
 /** Whether two fonts draw a plate the same way. */
 function sameFont(a: FontSpec, b: FontSpec): boolean {
@@ -46,6 +46,7 @@ export function DocumentPanel(): React.ReactElement {
   const store = useStore();
   const { families, status, canList, blocked, refresh } = useSystemFonts();
   const note = fontListNote(status, canList, blocked);
+  const asks = asksForFontAccess(status, canList, blocked);
   const { font, frame } = plate;
   // The plate's font heads the list whenever the list does not hold it:
   // before the list has arrived, and when this machine does not have it --
@@ -128,8 +129,8 @@ export function DocumentPanel(): React.ReactElement {
             <button
               type="button"
               className="icon-button"
-              aria-label="Refresh installed fonts"
-              title="Reload the list of installed monospaced fonts"
+              aria-label={asks ? "Allow font access" : "Refresh installed fonts"}
+              title={asks ? "Allow font access" : "Reload the list of installed monospaced fonts"}
               onClick={refresh}
             >
               {REFRESH_ICON}

@@ -56,7 +56,7 @@ import { Modal } from "@/ui/Modal";
 import { useRoving } from "@/ui/roving";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 import { useDrawingFont } from "@/ui/useDrawingFont";
-import { fontListNote, useSystemFonts } from "@/ui/useSystemFonts";
+import { asksForFontAccess, fontListNote, useSystemFonts } from "@/ui/useSystemFonts";
 
 type Tab = "sample" | "characters" | "canvas";
 
@@ -265,6 +265,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
 
   const attrs: CellAttrs = (bold ? ATTR_BOLD : 0) | (italic ? ATTR_ITALIC : 0);
   const note = fontListNote(status, canList, blocked);
+  const asks = asksForFontAccess(status, canList, blocked);
   const metrics = measureCell(font, document.createElement("canvas").getContext("2d"));
   const applied = family === inUse;
 
@@ -299,12 +300,12 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                 type="button"
                 className="grow"
                 disabled={!refresh}
-                title="Reload the list of installed monospaced fonts"
+                title={asks ? "Allow font access" : "Reload the list of installed monospaced fonts"}
                 onClick={() => {
                   refresh?.();
                 }}
               >
-                Refresh
+                {asks ? "Allow Font Access" : "Refresh"}
               </button>
               {canOpenFontManager() ? (
                 <button

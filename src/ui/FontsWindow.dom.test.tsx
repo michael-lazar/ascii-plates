@@ -135,18 +135,19 @@ describe("FontsWindow", () => {
     expect(await findRow(/^Berkeley Mono/)).toBeInTheDocument();
   });
 
-  it("asks for a Refresh when the browser turned the list down", async () => {
+  it("offers to allow font access when the browser turned the list down", async () => {
     // What a browser does until it has been allowed to list fonts.
     const query = vi.fn().mockRejectedValueOnce(new Error("gesture required"));
     query.mockResolvedValue([face("Iosevka")]);
     installFonts(query);
     const { user } = renderUI(<FontsWindow onClose={() => {}} />);
 
-    expect(await inFonts().findByText("Press Refresh to allow font access")).toBeInTheDocument();
+    expect(await inFonts().findByText("Font access not allowed")).toBeInTheDocument();
 
-    await user.click(button("Refresh"));
+    await user.click(button("Allow Font Access"));
     expect(await findRow(/^Iosevka/)).toBeInTheDocument();
-    expect(inFonts().queryByText("Press Refresh to allow font access")).not.toBeInTheDocument();
+    expect(inFonts().queryByText("Font access not allowed")).not.toBeInTheDocument();
+    expect(button("Refresh")).toBeEnabled();
   });
 
   it("takes an empty list for a refusal, and says permission was denied", async () => {
