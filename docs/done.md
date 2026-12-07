@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The app icon is the canvas in its frame.** Explored in _Ascii Plates
+  Icon Studio_ (https://claude.ai/artifact/Fcayd1uqrXEaJCJiYy4JaL). The
+  emoji fish between corners on a white tile read as a placeholder beside
+  other Mac apps, and as an emoji rather than an editor. The icon is now a
+  white plate with a ruled black border, the frame being what sets this
+  editor apart from a text editor, with the typed fish `><>` in JetBrains
+  Mono Bold on it, laid on a deep-water gradient. The `.plate` icon carries
+  the same plate on a block of the water. No icon uses an emoji, so Noto
+  Color Emoji is no longer fetched.
+
 - **The Mac app is Ascii Plates.app, About's build stamp is the web's,
   and the tagline is shorter.** electron-builder names the `.app` after
   `executableName`, not `productName`, so the lowercase `ascii-plates`

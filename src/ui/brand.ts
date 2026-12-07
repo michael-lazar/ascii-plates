@@ -4,7 +4,7 @@
  * Which name goes where is in docs/style/brand.md. In short: the fish
  * alone heads the browser's menu bar, and the plain name goes everywhere
  * else in the app, the tab title among them. The fish is typed, never an
- * emoji: the emoji fish is the icon's, and the two never sit on one line.
+ * emoji, here and in the icons alike.
  */
 
 import { version } from "../../package.json";

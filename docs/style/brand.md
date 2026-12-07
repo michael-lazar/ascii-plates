@@ -16,14 +16,14 @@ around them follow [copy.md](copy.md).
 **Ascii**, in mixed case. It reads as the program's name rather than a
 claim about the character set, which the tagline would then contradict.
 
-**The fish is typed, never an emoji.** `[><((('>]` is seven ASCII
+**The fish is typed, never an emoji.** `[><((('>]` is nine ASCII
 characters, so it prints the same in a proportional font, a terminal, a
-commit message and a plain-text email, with nothing to fall back. The emoji
-fish belongs to the icon, and the two never sit on one line.
+commit message and a plain-text email, with nothing to fall back. The icons
+follow the same rule: no emoji anywhere.
 
-**The fish or the icon, never both.** The icon is the fish, so where the
-icon is shown the name goes without its own: About has the icon over the
-plain name, and its title bar says _About Ascii Plates_.
+**The fish or the icon, never both.** The icon carries a fish, so where
+the icon is shown the name goes without its own: About has the icon over
+the plain name, and its title bar says _About Ascii Plates_.
 
 **`productName` is the plain name.** It names the `.app` folder, the Start
 menu entry and the uninstaller, and macOS takes the menu bar's name from
@@ -43,14 +43,17 @@ since the program draws emoji and CJK as well as ASCII.
 
 | Icon | Drawing | Files |
 | --- | --- | --- |
-| App | The fish emoji between two heavy black corner marks on a white tile, in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png`; `src/ui/assets/app-icon-large*.png` for About |
-| `.plate` document | A page with a folded corner carrying the same mark, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
+| App | The canvas in its frame: a white plate with a black ruled border and the typed fish `><>` on it, on deep water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png`; `src/ui/assets/app-icon-large*.png` for About |
+| `.plate` document | A page with a folded corner carrying the same plate on a block of the water, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
 | Web favicon | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
 
-The corners stay at every size, down to 16 pixels: they are what make it a
-picture rather than an emoji. The fish is Noto Color Emoji, which may be
-shipped under the SIL Open Font License; Apple's emoji may not be used in
-an icon. The web build lives on ascii.mozz.us, so it carries that site's
+The plate and its border are the canvas and its frame, which no text
+editor shows, so they are what make it read as an art editor; the border
+stays at every size, down to 16 pixels, where the fish has gone. The water
+is a blue gradient, `#1a6b8f` to `#062338`, so the icon sits with the other
+apps in the Dock rather than reading as a white placeholder. The fish is
+JetBrains Mono Bold, under the SIL Open Font License, whose ligature joins
+`<>` into a diamond body. The web build lives on ascii.mozz.us, so it carries that site's
 mark rather than one of its own, recoloured so its tab tells apart from the
 site's.
 

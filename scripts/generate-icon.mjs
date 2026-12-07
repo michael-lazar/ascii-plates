@@ -10,8 +10,9 @@
  *
  * Needs a Mac with a local Chrome, because the icons are drawn on a canvas
  * per size rather than scaled from one master, and the .icns files come
- * from iconutil. It also needs the network, for the fish, which is Noto
- * Color Emoji. The outputs are committed, so packaging never needs this.
+ * from iconutil. It also needs the network, for the fish's font, which
+ * is JetBrains Mono. The outputs are committed, so packaging never needs
+ * this.
  */
 
 import { execFileSync, spawn } from "node:child_process";

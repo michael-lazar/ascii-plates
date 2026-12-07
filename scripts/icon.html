@@ -1,10 +1,10 @@
 <!doctype html>
 <meta charset="utf-8" />
 <title>[&gt;&lt;(((&#39;&gt;] Ascii Plates icons</title>
-<!-- Only the fish is needed, so only its part of the font is fetched. -->
+<!-- Only the mark's characters are needed, so only that part of the font is fetched. -->
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=block"
+  href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&text=%3E%3C&display=block"
 />
 <body style="margin:0;background:#888">
 <canvas id="c"></canvas>
@@ -13,14 +13,13 @@
  * The application icon, the .plate document icon, and the web build's
  * favicon.
  *
- * The app icon is a picture in a frame: the fish emoji between two heavy
- * corner marks, black on a white tile. The corners stay at every size,
- * down to 16, since they are what make it a picture rather than an
- * emoji. The fish is Noto Color Emoji, which may be shipped (SIL Open
- * Font License); Apple's emoji may not.
+ * The app icon is the canvas in its frame: a white plate with a ruled
+ * border, the typed fish ><> on it, laid on deep water in Apple's rounded
+ * square. Every part of it is a flat shape or a typed character; no
+ * emoji. The fish is JetBrains Mono Bold (SIL Open Font License).
  *
  * The document icon is a page with a folded corner carrying the same
- * mark, and the extension under it at the sizes that can read it.
+ * picture, and the extension under it at the sizes that can read it.
  *
  * The favicon is not drawn here. The web build lives on ascii.mozz.us
  * and takes that site's AA mark, recoloured from the site's red to navy.
@@ -29,13 +28,18 @@
  * the mark was designed.
  */
 const PAPER = "#ffffff";
-const INK = "#111111";
-const EMOJI_FONT = '"Noto Color Emoji"';
-const FISH = "🐟";
+const INK = "#000000";
+const WATER = ["#1a6b8f", "#062338"];
+const MARK_FONT = '"JetBrains Mono"';
+const MARK_WEIGHT = 700;
+const FISH = "><>";
 
-/** The mark in a 100-unit box: two corners, and the fish between them. */
-const CORNER = { left: 15, top: 17, width: 20, height: 30, weight: 7 };
-const FISH_SIZE = 42;
+/** The plate, its border inside the margin, and how much of the space inside the fish fills. */
+const PLATE = { left: 12, top: 22, right: 88, bottom: 78 };
+const MARGIN = 6.5;
+const RULE = 2.5;
+const PADDING = 5;
+const FISH_FILL = 0.85;
 
 /** Apple's icon grid: the art occupies the middle ~82% of the canvas. */
 function squirclePath(ctx, x, y, size) {
@@ -50,51 +54,74 @@ function squirclePath(ctx, x, y, size) {
 }
 
 /**
- * A length in pixels. Small icons snap to whole pixels, so a corner is
- * one crisp line rather than two grey ones; large ones keep the exact
- * size.
+ * A length in pixels. Small icons snap to whole pixels, so a rule is one
+ * crisp line rather than two grey ones; large ones keep the exact size.
  */
 function snapper(px) {
   return px <= 64 ? (v) => Math.round(v) : (v) => v;
 }
 
-/** Draw the mark into the square (x, y, size). */
+/** The water, top to bottom across the square (y, size). */
+function water(ctx, y, size) {
+  const g = ctx.createLinearGradient(0, y, 0, y + size);
+  g.addColorStop(0, WATER[0]);
+  g.addColorStop(1, WATER[1]);
+  return g;
+}
+
+/** Draw the mark into the square (x, y, size): the plate, its border, and the fish. */
 function drawMark(ctx, x, y, size, canvasPx) {
   const u = size / 100;
   const snap = snapper(canvasPx);
-  const w = Math.max(1, snap(CORNER.weight * u));
-  const left = snap(x + CORNER.left * u);
-  const top = snap(y + CORNER.top * u);
-  const right = snap(x + size - CORNER.left * u);
-  const bottom = snap(y + size - CORNER.top * u);
-  const cw = snap(CORNER.width * u);
-  const ch = snap(CORNER.height * u);
+  const at = (v, origin) => snap(origin + v * u);
 
+  const left = at(PLATE.left, x);
+  const top = at(PLATE.top, y);
+  const right = at(PLATE.right, x);
+  const bottom = at(PLATE.bottom, y);
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(left, top, right - left, bottom - top);
+
+  // The border, drawn as four filled strips so it lands on whole pixels.
+  const w = Math.max(1, snap(RULE * u));
+  const bl = at(PLATE.left + MARGIN, x);
+  const bt = at(PLATE.top + MARGIN, y);
+  const br = at(PLATE.right - MARGIN, x);
+  const bb = at(PLATE.bottom - MARGIN, y);
   ctx.fillStyle = INK;
-  // Top left: down the left side, then along the top.
-  ctx.fillRect(left, top, w, ch);
-  ctx.fillRect(left, top, cw, w);
-  // Bottom right: up the right side, then along the bottom.
-  ctx.fillRect(right - w, bottom - ch, w, ch);
-  ctx.fillRect(right - cw, bottom - w, cw, w);
+  ctx.fillRect(bl, bt, br - bl, w);
+  ctx.fillRect(bl, bb - w, br - bl, w);
+  ctx.fillRect(bl, bt, w, bb - bt);
+  ctx.fillRect(br - w, bt, w, bb - bt);
 
-  // The fish, centred by its ink rather than its advance box. Drawn at the
-  // real size rather than scaled, so the font picks its nearest drawing.
-  ctx.font = `${FISH_SIZE * u}px ${EMOJI_FONT}`;
+  // The fish, as large as the space inside the border allows, centred by
+  // its ink rather than its advance box.
+  const pad = PADDING * u;
+  const boxW = br - bl - 2 * (w + pad);
+  const boxH = bb - bt - 2 * (w + pad);
+  ctx.font = `${MARK_WEIGHT} 100px ${MARK_FONT}`;
+  let m = ctx.measureText(FISH);
+  const fit = Math.min(
+    boxW / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
+    boxH / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent),
+  );
+  ctx.font = `${MARK_WEIGHT} ${100 * fit * FISH_FILL}px ${MARK_FONT}`;
+  m = ctx.measureText(FISH);
   ctx.textBaseline = "alphabetic";
-  const m = ctx.measureText(FISH);
-  const inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-  const inkH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-  const fx = x + size / 2 - inkW / 2 + m.actualBoundingBoxLeft;
-  const fy = y + size / 2 - inkH / 2 + m.actualBoundingBoxAscent;
-  ctx.fillText(FISH, fx, fy);
+  const cx = (bl + br) / 2;
+  const cy = (bt + bb) / 2;
+  ctx.fillText(
+    FISH,
+    cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+    cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+  );
 }
 
 let ready = null;
 function fontsReady() {
-  ready ??= document.fonts.load(`100px ${EMOJI_FONT}`, FISH).then(() => {
-    if (!document.fonts.check(`100px ${EMOJI_FONT}`, FISH)) {
-      throw new Error("Noto Color Emoji did not load; the fish would fall back to the system's emoji");
+  ready ??= document.fonts.load(`${MARK_WEIGHT} 100px ${MARK_FONT}`, FISH).then(() => {
+    if (!document.fonts.check(`${MARK_WEIGHT} 100px ${MARK_FONT}`, FISH)) {
+      throw new Error("JetBrains Mono did not load; the fish would fall back to another font");
     }
   });
   return ready;
@@ -114,13 +141,17 @@ function drawApp(px) {
   const inset = Math.round(px * 0.09);
   const body = px - inset * 2;
 
-  // Paper, with a hairline edge so it reads against a light background.
+  // The water, with the soft drop a Mac icon carries where there is room for it.
+  ctx.save();
+  if (px >= 64) {
+    ctx.shadowColor = "rgba(0,0,0,0.3)";
+    ctx.shadowBlur = px * 0.022;
+    ctx.shadowOffsetY = px * 0.01;
+  }
   squirclePath(ctx, inset, inset, body);
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = water(ctx, inset, body);
   ctx.fill();
-  ctx.lineWidth = Math.max(1, px * 0.006);
-  ctx.strokeStyle = "rgba(0,0,0,0.28)";
-  ctx.stroke();
+  ctx.restore();
 
   drawMark(ctx, inset, inset, body, px);
   return canvas.toDataURL("image/png");
@@ -172,9 +203,19 @@ function drawDocument(px) {
   ctx.fill();
   ctx.stroke();
 
-  // The mark, two thirds of the icon wide, above the page's middle.
+  // The mark, two thirds of the icon wide, above the page's middle, on a
+  // block of the app icon's water a little larger than the plate.
   const size = px * 0.66;
-  drawMark(ctx, px / 2 - size / 2, px * 0.42 - size / 2, size, px);
+  const x = px / 2 - size / 2;
+  const y = px * 0.42 - size / 2;
+  const u = size / 100;
+  const wl = snap(x + (PLATE.left - 6) * u);
+  const wt = snap(y + (PLATE.top - 6) * u);
+  const wr = snap(x + (PLATE.right + 6) * u);
+  const wb = snap(y + (PLATE.bottom + 6) * u);
+  ctx.fillStyle = water(ctx, wt, wb - wt);
+  ctx.fillRect(wl, wt, wr - wl, wb - wt);
+  drawMark(ctx, x, y, size, px);
 
   // The extension, where there is room to read it.
   if (px >= 48) {
