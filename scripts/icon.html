@@ -221,11 +221,11 @@ function drawDocument(px) {
   ctx.fill();
   ctx.stroke();
 
-  // The mark, two thirds of the icon wide, above the page's middle, on a
-  // block of the app icon's water a little larger than the plate.
-  const size = px * 0.66;
+  // The mark, under the fold and above the extension, on a block of the
+  // app icon's water a little larger than the plate.
+  const size = px * 0.62;
   const x = px / 2 - size / 2;
-  const y = px * 0.42 - size / 2;
+  const y = px * 0.49 - size / 2;
   const u = size / 100;
   const { plate } = APP_LAYOUT;
   const wl = snap(x + (plate.left - 6) * u);
