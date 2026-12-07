@@ -168,7 +168,9 @@ npm run package:linux       # AppImage and .deb
 npm run package:all         # all three
 ```
 
-Artifacts land in `release/`. The macOS build is universal, so one binary
+Artifacts land in `release/`, which each of these empties first
+(`npm run clean:release`), so it only ever holds the latest build. Run
+`package:all` to keep every platform's together. The macOS build is universal, so one binary
 runs on Apple silicon and Intel.
 
 Signing is configured but inert without a certificate. With none present,
