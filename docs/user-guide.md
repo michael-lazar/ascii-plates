@@ -773,9 +773,7 @@ sidebar, and it docks. Panels already floating are left where they are,
 their slots sunken. The arrow keys move between slots. Every launch, and
 every new window, starts with the sidebar expanded, unless _Collapse the
 sidebar_ is turned on under Startup on the General tab of Settings. The
-window's width never collapses or expands it. Collapsing or expanding
-the sidebar, and turning a tablet round, fits the canvas to the window
-again.
+window's width never collapses or expands it.
 
 **Space-drag** or the middle button pans, whatever the tool, and the
 wheel is ignored while it does, so a wheel held down to pan cannot be

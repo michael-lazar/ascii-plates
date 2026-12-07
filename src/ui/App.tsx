@@ -36,7 +36,6 @@ import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { NameDialog } from "@/ui/NameDialog";
 import { Sidebar } from "@/ui/panels/Sidebar";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
-import { useRefit } from "@/ui/refit";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
 import { useStrayFocus } from "@/ui/strayFocus";
@@ -218,7 +217,6 @@ export function App(): React.ReactElement {
   useHostFileOpen(store);
   useSharedClipboard(store);
   useKeptReference(store);
-  useRefit(store);
   useStrayFocus();
   useRecoveredDocument(store);
   useAutosave(store);

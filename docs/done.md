@@ -10,9 +10,9 @@ pending, so nothing here needs reading before picking something up.
   stays as it was left whatever the window's width: a window narrower
   than 900 pixels no longer starts collapsed, and narrowing or widening
   past 900 no longer collapses or opens it. Only _Collapse the sidebar_
-  in Settings and the user collapse it. `useNarrowWindow` became
-  `useRefit`, which keeps the canvas fitted again when the sidebar
-  changes or a tablet is turned.
+  in Settings and the user collapse it. Collapsing or expanding the
+  sidebar, or turning a tablet, no longer fits the canvas again either:
+  the view stays where it was.
 
 - **The Characters panel lists the document font's own characters.**
   Explored in _In-Font Characters_
