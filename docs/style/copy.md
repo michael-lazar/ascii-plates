@@ -195,7 +195,7 @@ never a synonym:
 
 | State | Word | Means |
 | --- | --- | --- |
-| Edited | edited | A theme or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_. A rebound built-in hotkey set is not marked: its edits are kept as they are, and the Hotkey Browser's Reset is enabled while they differ |
+| Edited | edited | A theme or one color differs from its saved or shipped version. Save or Reset settles it. Not _modified_, not _changed_. A rebound built-in hotkey set is not marked: its edits are kept as they are, and the Hotkey Editor's Reset is enabled while they differ |
 | Not saved | not saved | The document names a theme this machine does not have |
 | Not installed | not installed | The document names a font this machine does not have, in the Font Browser's list. Not _missing_ |
 | In use | in use | The theme the document uses, in a list of others. A menu shows it as its value and needs no word. Not _active_ |
@@ -214,7 +214,7 @@ asterisk.
 
 A tooltip does not repeat a word the control already shows: a menu whose
 value reads _Ink · edited_ has no tooltip saying so. Where there is no
-visible name, as on a color in the Theme Browser, the tooltip carries the
+visible name, as on a color in the Theme Editor, the tooltip carries the
 word in the same form: _Blue · edited_.
 
 A screen-reader name uses commas instead, since a middle dot is read as
@@ -232,11 +232,11 @@ a built-in hotkey set stays where it is, unmarked.
 - A native menu has no headings, so a rule parts the two groups, drawn
   only when there is something saved.
 - In a drop-down or a menu, Saved appears only once there is something
-  in it. The Theme Browser always shows it, with _No saved themes yet_
+  in it. The Theme Editor always shows it, with _No saved themes yet_
   while it is empty, since that is where an import lands.
 - A theme the document names but this machine does not have sits alone
   at the very top of a drop-down or menu, set apart from the themes
-  there are to pick. In the Theme Browser it is last among the saved,
+  there are to pick. In the Theme Editor it is last among the saved,
   since saving it is what the window offers.
 
 ## Screen-reader names

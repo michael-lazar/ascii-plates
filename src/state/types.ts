@@ -828,7 +828,7 @@ export interface EditorState {
    */
   charDrag: CharDrag | null;
   /**
-   * Whether the Theme Browser is open. Held here rather than by the Colors
+   * Whether the Theme Editor is open. Held here rather than by the Colors
    * panel, so the menu bar can open it too and folding the panel does not
    * close it.
    */
@@ -842,7 +842,7 @@ export interface EditorState {
    * one click from the next. Not kept between sessions.
    */
   textStylesDraft: TextStylesDraft;
-  /** Whether the Hotkey Browser is open. Held here for the same reason. */
+  /** Whether the Hotkey Editor is open. Held here for the same reason. */
   hotkeysOpen: boolean;
   /**
    * The font a new plate starts in: the one in Settings, with a generic

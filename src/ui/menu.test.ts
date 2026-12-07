@@ -298,14 +298,14 @@ describe("menu state", () => {
     expect(labels).not.toContain("Plate");
   });
 
-  it("puts a Colors menu between Layer and View, with only Theme and Theme Browser…", () => {
+  it("puts a Colors menu between Layer and View, with only Theme and Theme Editor…", () => {
     const template = menuTemplate(ctx);
     const labels = template.map((m) => m.label);
     expect(labels.indexOf("Colors")).toBe(labels.indexOf("Layer") + 1);
     expect(labels.indexOf("View")).toBe(labels.indexOf("Colors") + 1);
     const colors = template.find((m) => m.label === "Colors")!;
-    expect(colors.submenu!.map((item) => item.label)).toEqual(["Theme", "Theme Browser…"]);
-    expect(find(template, "Theme Browser…")).toMatchObject({ command: "showThemes" });
+    expect(colors.submenu!.map((item) => item.label)).toEqual(["Theme", "Theme Editor…"]);
+    expect(find(template, "Theme Editor…")).toMatchObject({ command: "showThemes" });
   });
 
   it("puts Font Browser… in the Document menu, after Canvas Size…", () => {

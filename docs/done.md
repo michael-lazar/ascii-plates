@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Theme and Hotkey Editors are Editors again.** Renamed back from
+  _Theme Browser_ and _Hotkey Browser_, and the buttons beside the theme
+  and hotkey lists that open them read _Edit…_ again rather than
+  _Browse…_. The Hotkey Editor keeps _Apply_ in place of _Use_.
+
 - **The Font Browser's character grid draws only the rows in view.**
   _All_ lists every character a font has, ten thousand buttons for a
   large one. The grid now lays its rows out from its measured width, a

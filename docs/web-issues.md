@@ -53,7 +53,7 @@ anything they turn up.
 Driven with Playwright over the production build in Chrome 157, Firefox
 and WebKit (Playwright's, which is not Safari and lacks Safari's fonts),
 on 29 Nov 2026. Everything new on main since the sweep works in all
-three: the Font Browser, the Theme Browser (import, JSON copy, export),
+three: the Font Browser, the Theme Editor (import, JSON copy, export),
 built-in block drawing, the collapsible sidebar, drops (.md opens, a zip
 is refused, an image sets the reference), Open Reference Image, animated
 PNG export, a 1000 by 1000 canvas, grayscale and the preview, the zoom

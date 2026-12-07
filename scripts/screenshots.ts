@@ -38,7 +38,7 @@ const THEME_NAMES = [
 ];
 const HOTKEY_SET_NAMES = ["Amiga", "CP437", "PETSCII", "Dingbats", "Roguelike"];
 
-/** A row in the Theme or Hotkey Browser's list, whose label may go on to say it is in use. */
+/** A row in the Theme or Hotkey Editor's list, whose label may go on to say it is in use. */
 const listRow = (name: string) => dialog().locator(`.themes-row[aria-label^="${name}"]`).first();
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");

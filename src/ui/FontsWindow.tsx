@@ -275,7 +275,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
         apply(family);
       }}
     >
-      {/* The Theme Browser's frame: a list, and the one selected beside it. */}
+      {/* The Theme Editor's frame: a list, and the one selected beside it. */}
       <div className="themes">
         <div className="themes-main fonts-main">
           <div className="themes-side">

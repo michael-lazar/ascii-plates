@@ -1124,7 +1124,7 @@ export class EditorStore {
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
   }
 
-  /** Open the Theme Browser, from the Colors panel or the menu bar. */
+  /** Open the Theme Editor, from the Colors panel or the menu bar. */
   showThemes(): void {
     this.set({ themesOpen: true });
   }
@@ -1155,7 +1155,7 @@ export class EditorStore {
     this.set({ textStylesDraft: { ...this.state.textStylesDraft, ...patch } });
   }
 
-  /** Open the Hotkey Browser, from the hotkey bar, a key's menu or the menu bar. */
+  /** Open the Hotkey Editor, from the hotkey bar, a key's menu or the menu bar. */
   showHotkeys(): void {
     this.set({ hotkeysOpen: true });
   }
@@ -2204,7 +2204,7 @@ export class EditorStore {
 
   /**
    * Put a theme in the document, in the colours given or else its saved
-   * ones, as one undo step. The Theme Browser passes the colours it has
+   * ones, as one undo step. The Theme Editor passes the colours it has
    * been changing, so a theme can be tried out before it is saved.
    */
   applyTheme(themeId: string, colors?: ThemeColors): void {
@@ -2321,7 +2321,7 @@ export class EditorStore {
 
   /**
    * Save colours over a saved theme: Save Changes, for the theme the
-   * document uses or one the Theme Browser has been changing. Not for a
+   * document uses or one the Theme Editor has been changing. Not for a
    * built-in theme, nor one this machine does not have.
    */
   saveThemeColors(themeId: string, colors: ThemeColors): boolean {

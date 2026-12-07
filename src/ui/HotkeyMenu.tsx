@@ -19,7 +19,7 @@ interface HotkeyMenuProps {
 const MENU_WIDTH = 200;
 
 /**
- * A key's menu, from a right-click on the bar or in the Hotkey Browser:
+ * A key's menu, from a right-click on the bar or in the Hotkey Editor:
  * bind the current character to it, clear it, or open the editor. The
  * first two name the modifier that does the same without the menu, so
  * the fast way is taught by the discoverable one.
@@ -95,7 +95,7 @@ export function HotkeyMenu({
       onSelect: () => store.bindHotkey(index, "", setId),
     },
     "separator" as const,
-    { label: "Hotkey Browser…", onSelect: () => store.showHotkeys() },
+    { label: "Hotkey Editor…", onSelect: () => store.showHotkeys() },
   ];
 
   // Up from the point asked at, which is a bar at the window's foot or a

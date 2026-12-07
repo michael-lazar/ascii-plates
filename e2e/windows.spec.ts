@@ -202,14 +202,14 @@ test.describe("between windows", () => {
     const second = await secondWindow();
     const before = await second.getByRole("combobox", { name: "Hotkey set" }).inputValue();
 
-    await window.locator(".hotkeybar").getByRole("button", { name: "Browse…" }).click();
+    await window.locator(".hotkeybar").getByRole("button", { name: "Edit…" }).click();
     await window.getByRole("button", { name: "New…" }).click();
     const dialog = window.getByRole("dialog", { name: "New Hotkey Set" });
     await dialog.getByRole("textbox").fill("Mine");
     await dialog.getByRole("button", { name: "Create" }).click();
     // The title bar's close and the button at the foot are both named Close.
     await window
-      .getByRole("dialog", { name: "Hotkey Browser" })
+      .getByRole("dialog", { name: "Hotkey Editor" })
       .getByRole("button", { name: "Close" })
       .last()
       .click();

@@ -4,7 +4,7 @@
  * (`FontSpec.blocks === "app"`): the rectangles the character names, the
  * shade's dots, or the rule, wedge or braille it is, filling the box it
  * is given instead of the font's approximation of it. For the
- * hotkey bar, the Hotkey Browser and the status bar, so a key shows what
+ * hotkey bar, the Hotkey Editor and the status bar, so a key shows what
  * it will draw.
  *
  * The box is taken as a cell and filled in the text colour over whatever

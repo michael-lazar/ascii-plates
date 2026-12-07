@@ -768,7 +768,7 @@ describe("the plate's palette", () => {
   });
 });
 
-describe("the Theme Browser's theme operations", () => {
+describe("the Theme Editor's theme operations", () => {
   const vga = getTheme("vga");
   const scheme = {
     name: "VGA",

@@ -1,7 +1,7 @@
 /**
- * The questions the Hotkey Browser asks besides a name (which `NameDialog`
+ * The questions the Hotkey Editor asks besides a name (which `NameDialog`
  * asks): whether a built-in set's edits are to be dropped, and whether a
- * saved one is really to go. As the Theme Browser's dialogs, so the two
+ * saved one is really to go. As the Theme Editor's dialogs, so the two
  * lists are looked after alike.
  */
 

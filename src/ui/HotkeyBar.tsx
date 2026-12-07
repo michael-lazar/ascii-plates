@@ -61,8 +61,8 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
  * The function-key row.
  *
  * The set leads the bar: the list of sets, with no caption, since the
- * F-keys under the keys say what the bar is, and Browse…, which opens the
- * Hotkey Browser. The keys follow past a rule, in banks
+ * F-keys under the keys say what the bar is, and Edit…, which opens the
+ * Hotkey Editor. The keys follow past a rule, in banks
  * of four as on a keyboard so one can be found by eye, and the whole row
  * is centred in the bar.
  *
@@ -74,7 +74,7 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
  * and a right-click opens a menu that names both.
  *
  * A built-in set can be rebound like any other and stays one entry in
- * the list, unmarked: its edits are kept until the Hotkey Browser's Reset
+ * the list, unmarked: its edits are kept until the Hotkey Editor's Reset
  * puts the shipped keys back.
  */
 export function HotkeyBar(): React.ReactElement {
@@ -135,7 +135,7 @@ export function HotkeyBar(): React.ReactElement {
             store.showHotkeys();
           }}
         >
-          Browse…
+          Edit…
         </button>
       </div>
 
