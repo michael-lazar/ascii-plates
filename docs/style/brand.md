@@ -45,7 +45,7 @@ since the program draws emoji and CJK as well as ASCII.
 | --- | --- | --- |
 | App | The canvas in its frame: a white plate with a black ruled border and the typed fish `><>` on it, on deep water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png`; `src/ui/assets/app-icon-large*.png` for About |
 | `.plate` document | A page with a folded corner carrying the same plate on a block of the water, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
-| Web favicon | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
+| Web favicon | The app icon's plate and fish filling the square, with a small rounding and a narrower margin; the home-screen icon is square, since iOS rounds it | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
 
 The plate and its border are the canvas and its frame, which no text
 editor shows, so they are what make it read as an art editor; the border
@@ -53,13 +53,13 @@ stays at every size, down to 16 pixels, where the fish has gone. The water
 is a blue gradient, `#1a6b8f` to `#062338`, so the icon sits with the other
 apps in the Dock rather than reading as a white placeholder. The fish is
 JetBrains Mono Bold, under the SIL Open Font License, whose ligature joins
-`<>` into a diamond body. The web build lives on ascii.mozz.us, so it carries that site's
-mark rather than one of its own, recoloured so its tab tells apart from the
-site's.
+`<>` into a diamond body. The web build carries the same picture as the
+app, so a tab and a Dock read as one program; at 16 pixels the fish is a
+smudge, and the framed plate is what is left.
 
 All of them come from `npm run generate:icon`, which draws each size on a
 canvas in Chrome rather than scaling one master; the drawing is
-`scripts/icon.html`, and the AA mark's sources are in `scripts/aa-mark`.
+`scripts/icon.html`.
 
 ## Links
 

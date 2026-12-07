@@ -14,7 +14,10 @@ pending, so nothing here needs reading before picking something up.
   editor apart from a text editor, with the typed fish `><>` in JetBrains
   Mono Bold on it, laid on a deep-water gradient. The `.plate` icon carries
   the same plate on a block of the water. No icon uses an emoji, so Noto
-  Color Emoji is no longer fetched.
+  Color Emoji is no longer fetched. The web favicon, which was the
+  ascii.mozz.us AA mark in navy, is now the same plate and fish filling
+  the square, so the tab matches the app; the home-screen icon is square,
+  since iOS rounds it and paints clear corners black.
 
 - **The Mac app is Ascii Plates.app, About's build stamp is the web's,
   and the tagline is shorter.** electron-builder names the `.app` after
