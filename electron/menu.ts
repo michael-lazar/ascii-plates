@@ -25,6 +25,8 @@ export interface MenuNode {
   registerAccelerator?: false;
   /** A command sent to the renderer when the item is chosen. */
   command?: string;
+  /** A page the item opens in a new tab. The browser's bar only. */
+  href?: string;
   submenu?: MenuNode[];
 }
 

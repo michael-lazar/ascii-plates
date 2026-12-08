@@ -70,6 +70,13 @@ opens the releases page on GitHub. What changed is also kept in
 [CHANGELOG.md](../../CHANGELOG.md). About links the repository and
 the license (Human Software License 1.0.0).
 
+In the browser, the fish menu ends with _ascii.mozz.us_, a link home to
+the site the web build lives on. It is the one item drawn in another's
+style: that site's title, Permanent Marker in red (`#ff0000`) with a
+yellow (`#ffff55`) shadow, lit in its DOS blue (`#0000aa`), in every
+theme. The face is cut down to the address's letters, in `src/ui/fonts`
+under Apache 2.0.
+
 About is the app's own dialog on every platform. On a Mac it is the first
 item in the application menu, as the system's About would be, but it opens
 the same dialog as Help ▸ About elsewhere: the system's panel set the few

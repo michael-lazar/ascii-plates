@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { APP_MARK, APP_NAME_PLAIN } from "@/ui/brand";
+import { APP_MARK, APP_NAME_PLAIN, HOMEPAGE_LABEL, HOMEPAGE_URL } from "@/ui/brand";
 import { DELETE_KEY, focusCanvas } from "@/ui/dom";
 import { savesInPlace } from "@/ui/files";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -60,7 +60,9 @@ function itemsIn(menu: Element | null | undefined): HTMLElement[] {
  * stays at the foot of Edit and About at the foot of Help as well, where
  * Windows and Linux keep them: the page is read on every desktop, and
  * each kind of user finds the two where their own taught them to look.
- * Both are dialogs with nothing to keep in step.
+ * Both are dialogs with nothing to keep in step. At its foot, a link home
+ * to ascii.mozz.us, which the web build lives on, in that site's title
+ * type.
  */
 const APP_MENU: MenuNode & { label: string; submenu: MenuNode[] } = {
   label: APP_MARK,
@@ -68,6 +70,8 @@ const APP_MENU: MenuNode & { label: string; submenu: MenuNode[] } = {
     { label: `About ${APP_NAME_PLAIN}`, command: "showAbout" },
     { type: "separator" },
     { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" },
+    { type: "separator" },
+    { label: HOMEPAGE_LABEL, href: HOMEPAGE_URL },
   ],
 };
 
@@ -346,6 +350,30 @@ export function MenuBar({ actions }: { actions: MenuActions }): React.ReactEleme
               </div>
             ) : null}
           </div>
+        );
+      }
+      if (node.href) {
+        // A link, opened in a new tab so the plate stays open here. Enter
+        // on it follows it as a click does.
+        return (
+          <a
+            key={node.href}
+            className="menu-item menu-link"
+            role="menuitem"
+            href={node.href}
+            target="_blank"
+            rel="noopener"
+            onClick={() => close()}
+            onPointerEnter={(event) => {
+              if (level === 0) setSub(null);
+              if (barRef.current?.querySelector(".menu-item:focus")) {
+                event.currentTarget.focus();
+              }
+            }}
+          >
+            <span>{label}</span>
+            <span className="menu-shortcut">↗</span>
+          </a>
         );
       }
       const shortcut = shortcutOf(node);

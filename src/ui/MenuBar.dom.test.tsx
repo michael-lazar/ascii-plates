@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { rectSelection } from "@/core/selection";
 import { attrDef } from "@/state/types";
 import { drawAnywhere, renderUI } from "@/test/utils";
-import { APP_MARK, APP_NAME_PLAIN } from "@/ui/brand";
+import { APP_MARK, APP_NAME_PLAIN, HOMEPAGE_LABEL, HOMEPAGE_URL } from "@/ui/brand";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { version } from "../../package.json";
 
@@ -84,7 +84,7 @@ describe("MenuBar", () => {
     expect(zoom).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("opens with the fish in bold, a menu holding About and Settings", async () => {
+  it("opens with the fish in bold, a menu holding About, Settings and the homepage", async () => {
     const { user, actions } = setup();
     const name = screen.getByRole("button", { name: APP_NAME_PLAIN });
     expect(name.className).toContain("menubar-name");
@@ -96,7 +96,7 @@ describe("MenuBar", () => {
       [...screen.getAllByRole("menuitem")].map(
         (element) => element.querySelector("span")?.textContent,
       ),
-    ).toEqual([`About ${APP_NAME_PLAIN}`, "Settings…"]);
+    ).toEqual([`About ${APP_NAME_PLAIN}`, "Settings…", HOMEPAGE_LABEL]);
 
     await user.click(item("Settings…"));
     expect(actions.showSettings).toHaveBeenCalled();
@@ -104,6 +104,21 @@ describe("MenuBar", () => {
     await user.click(name);
     await user.click(item(`About ${APP_NAME_PLAIN}`));
     expect(actions.showAbout).toHaveBeenCalled();
+  });
+
+  it("links home to ascii.mozz.us in a new tab, and closes the menu", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: APP_NAME_PLAIN }));
+    const link = item(HOMEPAGE_LABEL);
+    expect(link.tagName).toBe("A");
+    expect(link).toHaveAttribute("href", HOMEPAGE_URL);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener");
+
+    // jsdom does not navigate; the click only has to close the menu.
+    link.addEventListener("click", (event) => event.preventDefault());
+    await user.click(link);
+    expect(document.querySelector(".menu")).toBeNull();
   });
 
   it("names the document after the titles, with an asterisk for unsaved changes", () => {

@@ -30,6 +30,10 @@ export const REPO_URL = "https://github.com/michael-lazar/ascii-plates";
 /** The repository's address as shown, without the scheme. */
 export const REPO_LABEL = "github.com/michael-lazar/ascii-plates";
 export const RELEASES_URL = `${REPO_URL}/releases`;
+/** The ascii.mozz.us homepage, which the web build lives on and links home to. */
+export const HOMEPAGE_URL = "https://ascii.mozz.us";
+/** The homepage's address as shown, without the scheme. */
+export const HOMEPAGE_LABEL = "ascii.mozz.us";
 export const COPYRIGHT = "© 2026 Michael Lazar";
 export const LICENSE_NAME = "Human Software License 1.0.0";
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE.md`;

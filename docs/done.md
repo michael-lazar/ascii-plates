@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The fish menu links home to ascii.mozz.us.** In the browser, under a
+  separator at the foot of the fish menu, _ascii.mozz.us_ opens the site
+  in a new tab, so the plate stays open. It is set in the site's title
+  type, Permanent Marker in red with a yellow shadow, at the menu's own
+  row height, and lit in the site's DOS blue rather than the menu's navy;
+  it keeps those colours in every theme, as a sign for somewhere else.
+  Five treatments were mocked up (the AA mark in the gutter, this one, a
+  Start-menu banner, a balloon cat, and the birds flying through the row);
+  a blue row at rest and the `https://` were tried and dropped. The face
+  is cut down to the address's letters, about 3 KB, in `src/ui/fonts`
+  with its Apache 2.0 license. The item is an `href` on a `MenuNode`,
+  drawn as an anchor, and only the browser's own fish menu has one.
+
 - **The Font Browser lists a font's characters under its name.** _All_
   at the head of the Characters tab's categories is now the font's name,
   as the Characters panel lists the plate's font, with _(not installed)_

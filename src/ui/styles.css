@@ -1844,6 +1844,49 @@ legend {
   margin: 3px 1px;
 }
 
+/*
+ * The link home to ascii.mozz.us, at the foot of the fish menu, in that
+ * site's title type: Permanent Marker, red with a yellow shadow, and lit
+ * in its DOS blue rather than the menu's navy. The one item that keeps
+ * its own colours in every theme, since it is a sign for somewhere else.
+ * The face is cut down to the letters of the address; its license is
+ * beside it.
+ */
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("./fonts/permanent-marker-homepage.woff") format("woff");
+  font-display: block;
+}
+
+.menu-link {
+  color: #ff0000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The glyphs, with their shadow, sit low in the line box: a pixel up centres them. */
+.menu-link > span:first-child {
+  position: relative;
+  top: -1px;
+  height: 12px;
+  font:
+    12px / 12px "Permanent Marker",
+    var(--ui-font);
+  letter-spacing: 0.08em;
+  text-shadow: 1px 1px 0 #ffff55;
+}
+
+.menu-item.menu-link:hover,
+.menu-item.menu-link:focus {
+  background: #0000aa;
+  color: #ff0000;
+}
+
+.menu-item.menu-link:hover .menu-shortcut,
+.menu-item.menu-link:focus .menu-shortcut {
+  color: #ffff55;
+}
+
 /* --- canvas ------------------------------------------------------------ */
 
 /*
