@@ -13,33 +13,25 @@
  * The application icon, the .plate document icon, and the web build's
  * favicon.
  *
- * The app icon is the canvas in its frame: a white plate with a ruled
- * border, the typed fish ><> on it, laid on deep water in Apple's rounded
- * square. Every part of it is a flat shape or a typed character; no
- * emoji. The fish is JetBrains Mono Bold (SIL Open Font License).
+ * The app icon is the typed fish ><> alone, white on ANSI blue water in
+ * Apple's rounded square. The tile is the canvas; nothing is framed
+ * inside it. Every part is a flat shape or a typed character; no emoji.
+ * The fish is JetBrains Mono Bold (SIL Open Font License).
  *
- * The document icon is a page with a folded corner carrying the same
- * picture, and the extension under it at the sizes that can read it.
+ * The document icon is a page with a folded corner carrying the app
+ * icon's tile, and the extension under it at the sizes that can read it.
  *
  * The favicon is not drawn here. The web build lives on ascii.mozz.us
  * and takes that site's AA mark, recoloured from the site's red to navy.
- *
- * Every position below is in hundredths of the box it sits in, the way
- * the mark was designed.
  */
 const PAPER = "#ffffff";
-const INK = "#000000";
-const WATER = ["#1a6b8f", "#062338"];
+/** ANSI blue (#0000aa), lit from above. */
+const WATER = ["#3030ee", "#00007c"];
 const MARK_FONT = '"JetBrains Mono"';
 const MARK_WEIGHT = 700;
 const FISH = "><>";
-
-/** The plate, its border inside the margin, and how much of the space inside the fish fills. */
-const PLATE = { left: 12, top: 22, right: 88, bottom: 78 };
-const MARGIN = 6.5;
-const RULE = 2.5;
-const PADDING = 5;
-const FISH_FILL = 0.85;
+/** How much of the tile's width the fish's ink fills. */
+const FISH_WIDTH = 0.7;
 
 /** Apple's icon grid: the art occupies the middle ~82% of the canvas. */
 function squirclePath(ctx, x, y, size) {
@@ -54,7 +46,7 @@ function squirclePath(ctx, x, y, size) {
 }
 
 /**
- * A length in pixels. Small icons snap to whole pixels, so a rule is one
+ * A length in pixels. Small icons snap to whole pixels, so an edge is one
  * crisp line rather than two grey ones; large ones keep the exact size.
  */
 function snapper(px) {
@@ -69,51 +61,37 @@ function water(ctx, y, size) {
   return g;
 }
 
-/** Draw the mark into the square (x, y, size): the plate, its border, and the fish. */
-function drawMark(ctx, x, y, size, canvasPx) {
-  const u = size / 100;
-  const snap = snapper(canvasPx);
-  const at = (v, origin) => snap(origin + v * u);
+/** Draw the tile into the square (x, y, size): the water, the light on it, and the fish. */
+function drawTile(ctx, x, y, size) {
+  ctx.save();
+  squirclePath(ctx, x, y, size);
+  ctx.clip();
+  ctx.fillStyle = water(ctx, y, size);
+  ctx.fillRect(x, y, size, size);
+  // Light from the top left, where the tile is large enough to show it.
+  if (size >= 40) {
+    const lx = x + size * 0.28;
+    const ly = y + size * 0.02;
+    const light = ctx.createRadialGradient(lx, ly, 0, lx, ly, size * 0.95);
+    light.addColorStop(0, "rgba(255,255,255,0.24)");
+    light.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = light;
+    ctx.fillRect(x, y, size, size);
+  }
+  ctx.restore();
 
-  const left = at(PLATE.left, x);
-  const top = at(PLATE.top, y);
-  const right = at(PLATE.right, x);
-  const bottom = at(PLATE.bottom, y);
-  ctx.fillStyle = PAPER;
-  ctx.fillRect(left, top, right - left, bottom - top);
-
-  // The border, drawn as four filled strips so it lands on whole pixels.
-  const w = Math.max(1, snap(RULE * u));
-  const bl = at(PLATE.left + MARGIN, x);
-  const bt = at(PLATE.top + MARGIN, y);
-  const br = at(PLATE.right - MARGIN, x);
-  const bb = at(PLATE.bottom - MARGIN, y);
-  ctx.fillStyle = INK;
-  ctx.fillRect(bl, bt, br - bl, w);
-  ctx.fillRect(bl, bb - w, br - bl, w);
-  ctx.fillRect(bl, bt, w, bb - bt);
-  ctx.fillRect(br - w, bt, w, bb - bt);
-
-  // The fish, as large as the space inside the border allows, centred by
-  // its ink rather than its advance box.
-  const pad = PADDING * u;
-  const boxW = br - bl - 2 * (w + pad);
-  const boxH = bb - bt - 2 * (w + pad);
+  // The fish, centred by its ink rather than its advance box.
   ctx.font = `${MARK_WEIGHT} 100px ${MARK_FONT}`;
   let m = ctx.measureText(FISH);
-  const fit = Math.min(
-    boxW / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
-    boxH / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent),
-  );
-  ctx.font = `${MARK_WEIGHT} ${100 * fit * FISH_FILL}px ${MARK_FONT}`;
+  const fit = (size * FISH_WIDTH) / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+  ctx.font = `${MARK_WEIGHT} ${100 * fit}px ${MARK_FONT}`;
   m = ctx.measureText(FISH);
   ctx.textBaseline = "alphabetic";
-  const cx = (bl + br) / 2;
-  const cy = (bt + bb) / 2;
+  ctx.fillStyle = PAPER;
   ctx.fillText(
     FISH,
-    cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
-    cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+    x + size / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+    y + size / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
   );
 }
 
@@ -141,19 +119,19 @@ function drawApp(px) {
   const inset = Math.round(px * 0.09);
   const body = px - inset * 2;
 
-  // The water, with the soft drop a Mac icon carries where there is room for it.
-  ctx.save();
+  // The soft drop a Mac icon carries, where there is room for it.
   if (px >= 64) {
+    ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.3)";
     ctx.shadowBlur = px * 0.022;
     ctx.shadowOffsetY = px * 0.01;
+    squirclePath(ctx, inset, inset, body);
+    ctx.fillStyle = WATER[1];
+    ctx.fill();
+    ctx.restore();
   }
-  squirclePath(ctx, inset, inset, body);
-  ctx.fillStyle = water(ctx, inset, body);
-  ctx.fill();
-  ctx.restore();
 
-  drawMark(ctx, inset, inset, body, px);
+  drawTile(ctx, inset, inset, body);
   return canvas.toDataURL("image/png");
 }
 
@@ -203,19 +181,12 @@ function drawDocument(px) {
   ctx.fill();
   ctx.stroke();
 
-  // The mark, under the fold and above the extension, on a block of the
-  // app icon's water a little larger than the plate.
-  const size = px * 0.62;
-  const x = px / 2 - size / 2;
-  const y = px * 0.49 - size / 2;
-  const u = size / 100;
-  const wl = snap(x + (PLATE.left - 6) * u);
-  const wt = snap(y + (PLATE.top - 6) * u);
-  const wr = snap(x + (PLATE.right + 6) * u);
-  const wb = snap(y + (PLATE.bottom + 6) * u);
-  ctx.fillStyle = water(ctx, wt, wb - wt);
-  ctx.fillRect(wl, wt, wr - wl, wb - wt);
-  drawMark(ctx, x, y, size, px);
+  // The app icon's tile, under the fold and above the extension; lower
+  // where there is no extension under it.
+  const size = snap(px * 0.44);
+  const x = snap(px / 2 - size / 2);
+  const y = snap(px * (px >= 48 ? 0.5 : 0.56) - size / 2);
+  drawTile(ctx, x, y, size);
 
   // The extension, where there is room to read it.
   if (px >= 48) {

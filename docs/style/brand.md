@@ -44,15 +44,17 @@ since the program draws emoji and CJK as well as ASCII.
 
 | Icon | Drawing | Files |
 | --- | --- | --- |
-| App | The canvas in its frame: a white plate with a black ruled border and the typed fish `><>` on it, on deep water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png` |
-| `.plate` document | A page with a folded corner carrying the same plate on a block of the water, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
+| App | The typed fish `><>` alone, white on ANSI blue water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png` |
+| `.plate` document | A page with a folded corner carrying the app icon's tile, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
 | Web favicon | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
 
-The plate and its border are the canvas and its frame, which no text
-editor shows, so they are what make it read as an art editor; the border
-stays at every size, down to 16 pixels, where the fish has gone. The water
-is a blue gradient, `#1a6b8f` to `#062338`, so the icon sits with the other
-apps in the Dock rather than reading as a white placeholder. The fish is
+The tile is the canvas: one mark, straight on it, with nothing framed
+inside. A plate with a ruled border was tried there, and read as a
+placeholder at full size and as clutter at 16 pixels. The water is ANSI
+blue (`#0000aa`) as a gradient, `#3030ee` to `#00007c`, with a soft light
+from the top left where the tile is large enough to show it; the gradient
+and the light give the depth the border was there for. The fish fills
+seven tenths of the tile's width. The fish is
 JetBrains Mono Bold, under the SIL Open Font License, whose ligature joins
 `<>` into a diamond body. The web build lives on ascii.mozz.us, so it carries that site's
 mark rather than one of its own, recoloured so its tab tells apart from the

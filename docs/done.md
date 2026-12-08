@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The app icon is the fish alone, on ANSI blue.** The white plate and
+  its ruled border are gone: they read as a placeholder in the Dock and
+  as clutter at small sizes, and the icon leaned too hard on looking like
+  a plate in the app. Fifteen app sketches and six document sketches were
+  compared at every size, and in a Dock among other art programs' icons
+  (https://claude.ai/artifact/W6X3SCRs4ZQ3DUgj5tz7Wj). The fish with a
+  block cursor after it came second: it shrank the fish and sat too close
+  to a terminal's icon. The `.plate` icon is a page carrying the app
+  icon's tile, as macOS draws one for an app that supplies none; it is
+  still drawn here, since Windows needs the `.ico` anyway and the drawn
+  one carries _PLATE_ and looks the same on both. The bare fish on the
+  page was too abstract without the blue, and a square outline brought
+  the clutter back.
+
 - **The fish menu links home to ascii.mozz.us.** In the browser, under a
   separator at the foot of the fish menu, _ascii.mozz.us_ opens the site
   in a new tab, so the plate stays open. It is set in the site's title
