@@ -916,10 +916,12 @@ export function drawDragPreview(
  * is backdrop already -- the outline around it is what says the canvas
  * will reach that far.
  *
- * With the plate's frame on, a fainter outline inside marks where the
- * frame's inside will fall on the cropped canvas, the margin keeping its
- * distance from the new edges. It has no handles: it is not taken hold
- * of, only judged by.
+ * With the plate's frame on, a mat inside marks where the frame will
+ * fall on the cropped canvas, the margin keeping its distance from the
+ * new edges: the margin and rule tinted, and the frame's inside closed
+ * by the outline's own line. The tint is what makes the two lines one
+ * object with a thickness; the inner line alone read as a second crop
+ * edge. It has no handles: it is not taken hold of, only judged by.
  */
 export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext): void {
   const { metrics, viewport } = context;
@@ -947,30 +949,23 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
   }
 
   const inside = framedInside(rect, plate);
-  if (inside) strokeInside(ctx, inside, view);
+  if (inside) {
+    ctx.fillStyle = CHROME.cropMat;
+    for (const band of shadeBands(frame, snapped(inside))) {
+      if (band.w > 0 && band.h > 0) ctx.fillRect(band.x, band.y, band.w, band.h);
+    }
+    strokeOutline(ctx, inside, view);
+  }
   strokeFrame(ctx, rect, view);
   drawSizeTag(ctx, rect, metrics, viewport, Math.ceil(CROP_HANDLE_SIZE / 2));
   ctx.restore();
 }
 
-/** Where the frame's inside will fall: an outline alone, in the frame's blue but faint. */
-function strokeInside(ctx: Canvas2D, rect: Rect, view: GridView): void {
-  const box = cropFrameBox(rect, view);
-  ctx.save();
-  ctx.globalAlpha = 0.5;
-  ctx.strokeStyle = CHROME.frame;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(
-    Math.round(box.left) + 0.5,
-    Math.round(box.top) + 0.5,
-    Math.round(box.right - box.left),
-    Math.round(box.bottom - box.top),
-  );
-  ctx.restore();
-}
-
-/** A frame's outline and its eight handles, which the crop and the reference share. */
-function strokeFrame(ctx: Canvas2D, rect: Rect, view: GridView): void {
+/**
+ * A frame's outline: the crop's edge, the reference's, and the line
+ * closing the mat where the plate's frame will have its inside.
+ */
+function strokeOutline(ctx: Canvas2D, rect: Rect, view: GridView): void {
   const frame = cropFrameBox(rect, view);
   const left = Math.round(frame.left) + 0.5;
   const top = Math.round(frame.top) + 0.5;
@@ -985,6 +980,11 @@ function strokeFrame(ctx: Canvas2D, rect: Rect, view: GridView): void {
   ctx.strokeStyle = CHROME.frame;
   ctx.lineWidth = 1;
   ctx.strokeRect(left, top, width, height);
+}
+
+/** A frame's outline and its eight handles, which the crop and the reference share. */
+function strokeFrame(ctx: Canvas2D, rect: Rect, view: GridView): void {
+  strokeOutline(ctx, rect, view);
 
   const half = CROP_HANDLE_SIZE / 2;
   for (const point of Object.values(cropHandlePoints(rect, view))) {

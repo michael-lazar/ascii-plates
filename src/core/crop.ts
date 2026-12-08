@@ -12,8 +12,8 @@
  * without being asked: a cell with no source is simply blank.
  *
  * With the plate's own frame on, the frame is drawn inside the rectangle
- * as a fainter outline where its inside will fall, since the margin keeps
- * its distance from the new edges (`framedInside`). Crop to Content and
+ * as a tinted mat round where its inside will fall, since the margin
+ * keeps its distance from the new edges (`framedInside`). Crop to Content and
  * Crop to Selection go the other way: they lay the frame round what they
  * crop to (`framedCanvas`).
  *
@@ -190,8 +190,8 @@ export function framePad(plate: Plate, width: number, height: number): Inset {
 
 /**
  * Where the frame's inside would fall on the canvas a crop leaves, or
- * null with no frame to show. What the crop frame draws faintly inside
- * itself, so the framing is judged against the frame as well as the art.
+ * null with no frame to show. What the crop frame lays its mat round,
+ * so the framing is judged against the frame as well as the art.
  */
 export function framedInside(rect: Rect, plate: Plate): Rect | null {
   const pad = framePad(plate, rect.width, rect.height);

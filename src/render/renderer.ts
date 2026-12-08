@@ -285,6 +285,11 @@ export const CHROME = {
    */
   cropShade: "rgba(0, 0, 0, 0.45)",
   /**
+   * Tint over where the plate's frame will fall inside the crop area. The
+   * frame's blue, light enough that the art under the margin still reads.
+   */
+  cropMat: "rgba(10, 124, 255, 0.26)",
+  /**
    * Wash over the cells a layer's mask hides: rubylith, the red masking
    * film print shops cut, which is what every editor with masks borrows.
    * Light enough that the cells under it still read.

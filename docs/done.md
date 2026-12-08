@@ -4867,3 +4867,10 @@ pending, so nothing here needs reading before picking something up.
   the smallest canvas that holds the margin, the border and one cell of
   inside (`minCropSize`), by the handles, with Shift and in the size
   fields alike.
+
+- **The crop area shows the frame as a mat.** Where the frame's inside
+  will fall was one blue pixel at half strength, which sank into dark or
+  blue art and did not read as part of the crop. The margin and rule are
+  now tinted blue (`CHROME.cropMat`) and closed by the crop edge's own
+  white-under-blue line, without handles (`strokeOutline`). The choice
+  was made on https://claude.ai/artifact/42FEXV55qndx53YjkrEimX.
