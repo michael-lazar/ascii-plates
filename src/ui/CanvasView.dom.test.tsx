@@ -109,11 +109,12 @@ describe("CanvasView", () => {
     // Left to the font, the rules are set as text.
     act(() => {
       rawStore.setFont({ blocks: "font" });
+      rawStore.setFrameEnabled(true);
     });
     setup();
 
     const drawn = canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));
-    // The default plate has a single-line border two cells in.
+    // With its frame on, the default plate has a single-line border.
     expect(drawn).toContain("─");
     expect(drawn).toContain("│");
   });
@@ -161,6 +162,7 @@ describe("CanvasView", () => {
     it("outlines where the frame's inside will fall", () => {
       const { store } = setup();
       act(() => {
+        store.setFrameEnabled(true);
         store.setTool("crop");
       });
 
@@ -762,6 +764,7 @@ describe("CanvasView", () => {
 
     it("outlines over the border, which is drawable now", () => {
       const { store } = setup();
+      store.setFrameEnabled(true);
       store.setBorderStyle("single");
       store.setTool("brush");
       store.setBrushChar("#");
@@ -774,6 +777,7 @@ describe("CanvasView", () => {
 
     it("still outlines for the dropper, which only samples", () => {
       const { store } = setup();
+      store.setFrameEnabled(true);
       store.setBorderStyle("single");
       store.setTool("dropper");
       const before = outlines().length;

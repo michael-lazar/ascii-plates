@@ -213,7 +213,7 @@ export const BUILT_IN_DEFAULTS: NewDocumentDefaults = {
   font: DEFAULT_FONT,
   themeId: DEFAULT_THEME_ID,
   frame: {
-    enabled: true,
+    enabled: false,
     masked: false,
     border: DEFAULT_BORDER_STYLE_ID,
     // Wider than it is tall, so the margin reads as even on a grid

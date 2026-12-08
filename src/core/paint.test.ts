@@ -218,9 +218,10 @@ describe("paintLine", () => {
 });
 
 describe("the drawable region", () => {
-  /** A plate with its border shown, as a new document has. */
+  /** A plate with its frame on and its border shown. */
   function bordered(width = 20, height = 12) {
     const plate = createPlate(width, height);
+    plate.frame.enabled = true;
     plate.frame.inset = { x: 4, y: 2 };
     const ctx: PaintContext = { plate, layerId: plate.activeLayerId, selection: null };
     return { plate, ctx, tx: new Transaction(plate) };

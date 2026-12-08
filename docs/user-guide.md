@@ -503,8 +503,8 @@ set in the Theme Editor.
 
 **The frame** is the border, the margin around it, and the title above it
 and caption below, set in the Document panel's Frame group. _Use frame_
-turns the whole of it on and off; off, its settings gray out and keep
-their values for when it comes back. _Border_ picks the line, or None for
+turns the whole of it on and off; off, as a new document has it, its
+settings gray out and keep their values for when it comes back. _Border_ picks the line, or None for
 a margin and lettering with no line. Art may be drawn over the frame, and
 covers it where it is. _Mask the frame_ hides the art on the border and in
 the margin instead, so the frame reads as over the art; nothing is erased,

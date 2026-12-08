@@ -493,6 +493,7 @@ describe("ToolOptions", () => {
   describe("crop size", () => {
     it("goes no smaller than the plate's frame will fit", () => {
       const { store } = renderUI(<ToolOptions />);
+      store.setFrameEnabled(true);
       store.setTool("crop");
       const { inset } = store.getState().plate.frame;
       const width = screen.getByRole("spinbutton", { name: /Crop width/ });

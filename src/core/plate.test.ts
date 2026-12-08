@@ -43,9 +43,16 @@ function dump(grid: Grid): string[] {
   return Array.from({ length: grid.height }, (_, y) => row(grid, y));
 }
 
-/** A small plate with a 1-cell inset, so the border hugs the edge. */
+/** A plate with its frame on, which a new one leaves off. */
+function framedPlate(width: number, height: number): Plate {
+  const plate = createPlate(width, height);
+  plate.frame.enabled = true;
+  return plate;
+}
+
+/** A small framed plate with a 1-cell inset, so the border hugs the edge. */
 function smallPlate(): Plate {
-  const plate = createPlate(8, 5);
+  const plate = framedPlate(8, 5);
   plate.frame.inset = { x: 1, y: 1 };
   return plate;
 }
@@ -64,9 +71,10 @@ describe("createPlate", () => {
     expect(activeLayer(plate)).toBe(plate.layers[0]);
   });
 
-  it("starts with a rule, a visible Background and both text blocks empty", () => {
+  it("starts with the frame off, a visible Background and both text blocks empty", () => {
     const plate = createPlate();
-    expect(hasBorder(plate)).toBe(true);
+    expect(plate.frame.enabled).toBe(false);
+    expect(hasBorder(plate)).toBe(false);
     expect(plate.backgroundVisible).toBe(true);
     expect(plate.title.text).toBe("");
     expect(plate.caption.text).toBe("");
@@ -180,14 +188,14 @@ describe("buildOverlay", () => {
   });
 
   it("centers text within the border span", () => {
-    const plate = createPlate(10, 5);
+    const plate = framedPlate(10, 5);
     plate.frame.inset = { x: 1, y: 1 };
     plate.title.text = "ab";
     expect(dump(buildOverlay(plate))[0]).toBe("....ab....");
   });
 
   it("stacks wrapped title lines upward from the border", () => {
-    const plate = createPlate(8, 6);
+    const plate = framedPlate(8, 6);
     plate.frame.inset = { x: 1, y: 2 };
     // Wrapping follows the border width; line breaks are typed by hand.
     plate.title.text = "aa\nbb";
@@ -202,7 +210,7 @@ describe("buildOverlay", () => {
   });
 
   it("sits directly against the border", () => {
-    const plate = createPlate(8, 6);
+    const plate = framedPlate(8, 6);
     plate.frame.inset = { x: 1, y: 2 };
     plate.title.text = "T";
     // Row 1 is the last row above the border on row 2.
@@ -222,7 +230,7 @@ describe("a border where ambiguous characters are wide", () => {
   });
 
   it("leaves a column of the rules open on a frame of odd width", () => {
-    const plate = createPlate(9, 3);
+    const plate = framedPlate(9, 3);
     plate.frame.inset = { x: 1, y: 0 };
     expect(withAmbiguousWidth(2, () => dump(buildOverlay(plate)))[0]).toBe(".┌>─>.┐>.");
   });

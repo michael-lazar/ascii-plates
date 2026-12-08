@@ -382,6 +382,7 @@ describe("DocumentPanel", () => {
 
     it("masks the frame without erasing what is drawn there", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
+      store.setFrameEnabled(true);
       store.setCursor(0, 0);
       store.typeText("o");
 
@@ -392,8 +393,17 @@ describe("DocumentPanel", () => {
       expect(layerCharAt(0, 0)).toBe("o");
     });
 
+    it("starts with the frame off, its settings greyed out", () => {
+      const { store } = renderUI(<DocumentPanel />);
+
+      expect(store.getState().plate.frame.enabled).toBe(false);
+      expect(screen.getByRole("checkbox", { name: "Use frame" })).not.toBeChecked();
+      expect(screen.getByLabelText("Border style")).toBeDisabled();
+    });
+
     it("turns the frame off, greying out its settings and keeping them", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
+      store.setFrameEnabled(true);
 
       await user.click(screen.getByRole("checkbox", { name: "Use frame" }));
 
@@ -410,6 +420,7 @@ describe("DocumentPanel", () => {
 
     it("changes the border style, with none as one of the choices", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
+      store.setFrameEnabled(true);
       const border = screen.getByLabelText("Border style");
 
       await user.selectOptions(border, "double");
@@ -423,6 +434,7 @@ describe("DocumentPanel", () => {
 
     it("sets the margin on each axis", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
+      store.setFrameEnabled(true);
 
       await setNumber(user, screen.getByLabelText("Margin columns"), "4");
       await setNumber(user, screen.getByLabelText("Margin rows"), "3");
@@ -470,6 +482,7 @@ describe("DocumentPanel", () => {
 
         it("takes text", async () => {
           const { store, user } = renderUI(<DocumentPanel />);
+          store.setFrameEnabled(true);
           await user.type(screen.getByLabelText(`${which} text`), "Plate One");
           expect(store.getState().plate[key].text).toBe("Plate One");
         });
@@ -487,6 +500,7 @@ describe("DocumentPanel", () => {
 
     it("renders the title into the plate", async () => {
       const { store, user } = renderUI(<DocumentPanel />);
+      store.setFrameEnabled(true);
       await user.type(screen.getByLabelText("Title text"), "HI");
 
       // The title is composited into the flattened plate, not stored in a layer.

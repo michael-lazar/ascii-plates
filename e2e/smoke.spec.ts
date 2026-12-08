@@ -299,6 +299,8 @@ test.describe("the panels", () => {
   test("changes the border style", async () => {
     const { window } = instance;
 
+    // A new document has its frame off, and the style greyed out with it.
+    await window.getByLabel("Use frame").check();
     await window.getByLabel("Border style").selectOption("double");
 
     expect(instance.errors).toEqual([]);

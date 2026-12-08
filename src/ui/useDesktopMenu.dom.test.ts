@@ -191,6 +191,7 @@ describe("commandMap", () => {
     });
 
     it("lays the frame round the selection it crops to", () => {
+      store.setFrameEnabled(true);
       store.setBorderStyle("single");
       const { width, height } = store.getState().plate;
       const { x, y } = store.getState().plate.frame.inset;
@@ -215,6 +216,9 @@ describe("commandMap", () => {
     });
 
     it("switches the frame and its mask", () => {
+      run("toggleFrame");
+      expect(store.getState().plate.frame.enabled).toBe(true);
+
       run("toggleFrameMask");
       expect(store.getState().plate.frame.masked).toBe(true);
 

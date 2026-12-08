@@ -55,11 +55,12 @@ describe("PreviewWindow", () => {
     const { store } = open();
     // Left to the font, so the border's rules are set as text.
     act(() => {
+      store.setFrameEnabled(true);
       store.setFont({ blocks: "font" });
     });
     await nextFrame();
     const drawn = canvasContexts.flatMap((context) => context.fillTexts.map((f) => f.text));
-    // The default plate's single-line border, drawn as it would export.
+    // The frame's single-line border, drawn as it would export.
     expect(drawn).toContain("─");
   });
 
@@ -80,6 +81,7 @@ describe("PreviewWindow", () => {
     const { store } = open();
     act(() => {
       store.newDocument(400, 300);
+      store.setFrameEnabled(true);
       // Left to the font, so the border's rules show up as text when it redraws.
       store.setFont({ blocks: "font" });
     });

@@ -61,6 +61,8 @@ describe("SettingsDialog", () => {
 
     await user.clear(screen.getByLabelText("Width"));
     await user.type(screen.getByLabelText("Width"), "80.5");
+    // The margin is the frame's, and greyed out until there is one.
+    await user.click(screen.getByLabelText("Use frame"));
     await user.clear(screen.getByLabelText("Margin columns"));
     await user.type(screen.getByLabelText("Margin columns"), "2.4");
     await user.click(screen.getByRole("button", { name: "OK" }));
@@ -104,7 +106,7 @@ describe("SettingsDialog", () => {
     expect(restore).toBeEnabled();
     await user.click(restore);
 
-    expect(screen.getByLabelText("Use frame")).toBeChecked();
+    expect(screen.getByLabelText("Use frame")).not.toBeChecked();
     expect(restore).toBeDisabled();
   });
 

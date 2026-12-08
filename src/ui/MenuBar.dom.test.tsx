@@ -363,6 +363,13 @@ describe("MenuBar", () => {
   it("switches the frame and its mask from the Document menu", async () => {
     const { user, store } = setup();
 
+    // A new plate has no frame, and so nothing to mask.
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    expect(item("Use Frame")).toHaveAttribute("aria-checked", "false");
+    expect(item("Mask the Frame")).toBeDisabled();
+    await user.click(item("Use Frame"));
+    expect(store.getState().plate.frame.enabled).toBe(true);
+
     await user.click(screen.getByRole("button", { name: "Document" }));
     await user.click(item("Mask the Frame"));
     expect(store.getState().plate.frame.masked).toBe(true);

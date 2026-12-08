@@ -292,7 +292,7 @@ export function charAt(x: number, y: number): string {
 /**
  * The character written to the active layer at one cell.
  * Use this to assert on what an edit wrote, rather than what is composited
- * over it -- the default plate draws a border two cells in on every side.
+ * over it -- a plate with its frame on draws a border in from every side.
  */
 export function layerCharAt(x: number, y: number): string {
   return getCell(store.activeLayer().grid, x, y).char;

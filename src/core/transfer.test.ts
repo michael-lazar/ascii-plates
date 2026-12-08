@@ -63,6 +63,7 @@ describe("gridToText", () => {
 
   it("includes the border and caption from a composited plate", () => {
     const plate = createPlate(8, 5);
+    plate.frame.enabled = true;
     plate.frame.inset = { x: 1, y: 1 };
     plate.caption.text = "I";
     expect(plateToText(plate)).toBe("\n ┌────┐\n │    │\n └────┘\n   I\n");

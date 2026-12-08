@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A new document starts with the frame off.** The built-in default for
+  _Use frame_ is now off, in New Documents and so in every new plate;
+  the border, margin and lettering keep their settings for when it is
+  turned on. A default already saved in Settings is not changed: Restore
+  defaults there takes the new one. A `.plate` file that does not say
+  whether it has a frame is from when every plate did, and still opens
+  with one.
+
 - **The app icon is the fish alone, on ANSI blue.** The white plate and
   its ruled border are gone: they read as a placeholder in the Dock and
   as clutter at small sizes, and the icon leaned too hard on looking like

@@ -462,8 +462,9 @@ export function deserializePlate(text: string): Plate {
       getTheme(themeId).defaultColors,
     ),
     backgroundVisible: asBool(doc.backgroundVisible, true),
-    // Called border before version 9.
-    frame: deserializeFrame(doc.frame ?? doc.border, defaults.frame),
+    // Called border before version 9. A file that does not say whether it
+    // has one is from when every plate did.
+    frame: deserializeFrame(doc.frame ?? doc.border, { ...defaults.frame, enabled: true }),
     title: deserializeTextBlock(doc.title),
     caption: deserializeTextBlock(doc.caption),
     font: deserializeFont(doc.font),

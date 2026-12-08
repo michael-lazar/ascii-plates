@@ -980,6 +980,7 @@ describe("dropper tool", () => {
 
   it("reads the composite, so it picks up the border", () => {
     const store = setup(8, 5);
+    store.setFrameEnabled(true);
     store.setBorderStyle("single");
     store.setMargin("x", 1);
     store.setMargin("y", 1);
@@ -1824,6 +1825,7 @@ describe("the crop tool", () => {
 
   it("stops an edge dragged inwards where the plate's frame would no longer fit", () => {
     const store = setup(20, 10);
+    store.setFrameEnabled(true);
     store.setMargin("x", 2);
     store.setMargin("y", 1);
     store.setTool("crop");

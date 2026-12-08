@@ -103,7 +103,7 @@ describe("the defaults in Settings", () => {
       d.height = 24;
       d.font = { ...d.font, family: "Iosevka", size: 18 };
       d.themeId = "vga";
-      d.frame = { ...d.frame, border: "double", masked: true, inset: { x: 3, y: 1 } };
+      d.frame = { enabled: true, border: "double", masked: true, inset: { x: 3, y: 1 } };
     });
 
     store.newDocument();
@@ -487,6 +487,7 @@ describe("the reference image", () => {
   function bordered(): EditorStore {
     const store = new EditorStore({ storage: null });
     store.newDocument(30, 16);
+    store.setFrameEnabled(true);
     store.setMargin("x", 4);
     store.setMargin("y", 2);
     return store;
@@ -1473,6 +1474,7 @@ describe("crop to content", () => {
 
   it("lays the frame round the art, growing the canvas for art on the frame", () => {
     const store = setup(20, 10);
+    store.setFrameEnabled(true);
     store.setBorderStyle("single");
     store.setMargin("x", 2);
     store.setMargin("y", 1);
@@ -1491,6 +1493,7 @@ describe("crop to content", () => {
 
   it("leaves out art the frame masks", () => {
     const store = setup(20, 10);
+    store.setFrameEnabled(true);
     store.setBorderStyle("single");
     store.setMargin("x", 2);
     store.setMargin("y", 1);

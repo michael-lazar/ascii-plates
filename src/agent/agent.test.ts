@@ -365,6 +365,7 @@ return [hex(r.at(x + width * 0.25, y + height / 2)), hex(r.average(x, y, width, 
 
   it("keeps an edit inside the frame when asked, and says when one ran outside it", async () => {
     const { agent, store } = setup(12, 6);
+    store.setFrameEnabled(true);
     store.setBorderStyle("single");
     store.setMargin("x", 1);
     store.setMargin("y", 1);
@@ -385,6 +386,7 @@ return [hex(r.at(x + width * 0.25, y + height / 2)), hex(r.average(x, y, width, 
 
   it("clears the canvas as one step, without calling the title art outside the frame", async () => {
     const { agent, store } = setup(12, 6);
+    store.setFrameEnabled(true);
     store.setBorderStyle("single");
     store.setTextBlock("title", "harbor");
     await ask(agent, { cmd: "run", code: FILL });

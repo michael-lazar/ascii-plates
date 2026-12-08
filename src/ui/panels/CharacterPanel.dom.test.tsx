@@ -1235,6 +1235,7 @@ describe("CharacterPanel", () => {
 
     it("leaves out the border, the title and the caption", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
+      store.setFrameEnabled(true);
       store.setBorderStyle("single");
       store.setTextBlock("title", "T");
       store.setTextBlock("caption", "C");
@@ -1251,6 +1252,7 @@ describe("CharacterPanel", () => {
 
     it("keeps a border character the art uses too", async () => {
       const { store, user } = renderUI(<CharacterPanel />);
+      store.setFrameEnabled(true);
       store.setBorderStyle("single");
       store.setCursor(0, 0);
       store.typeText("─");
