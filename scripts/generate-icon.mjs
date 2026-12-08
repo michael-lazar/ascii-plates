@@ -2,8 +2,8 @@
  * Renders the application icon and the .plate document icon at every size
  * macOS, Windows and Linux ask for, then assembles build/icon.icns,
  * icon.ico and icon.png, and build/plate.icns and plate.ico. Also renders
- * the web build's favicons into public/: the same picture filling its
- * square.
+ * the web build's favicons into public/: the AA mark from ascii.mozz.us
+ * (scripts/aa-mark), recoloured to navy.
  *
  * Run with: npm run generate:icon
  *
@@ -15,7 +15,7 @@
  */
 
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const CHROME_CANDIDATES = [
@@ -26,12 +26,11 @@ const CHROME_CANDIDATES = [
   "/usr/bin/chromium",
 ];
 
-/** The web build's favicons, as [file, pixels, rounded]. iOS rounds the home-screen icon itself. */
-const FAVICONS = [
-  ["favicon-16x16.png", 16, true],
-  ["favicon-32x32.png", 32, true],
-  ["apple-touch-icon.png", 180, false],
-];
+/** The web build's favicons, as [file], recoloured from scripts/aa-mark. */
+const FAVICONS = ["favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png"];
+/** The AA mark's colours on Ascii Plates' pages: the app's selection navy, white letters. */
+const FAVICON_BACKGROUND = "#000080";
+const FAVICON_LETTERS = "#ffffff";
 
 /** The sizes a Windows .ico carries. */
 const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256];
@@ -87,6 +86,7 @@ function buildIco(frames) {
 const root = fileURLToPath(new URL("..", import.meta.url));
 const buildDir = `${root}build`;
 const publicDir = `${root}public`;
+const markDir = `${root}scripts/aa-mark`;
 const page = `file://${root}scripts/icon.html`;
 const port = 9444;
 
@@ -199,8 +199,12 @@ async function main() {
     writeFileSync(`${buildDir}/icon.png`, await app(1024));
 
     mkdirSync(publicDir, { recursive: true });
-    for (const [file, px, rounded] of FAVICONS) {
-      writeFileSync(`${publicDir}/${file}`, await call(`window.renderFavicon(${px}, ${rounded})`));
+    for (const file of FAVICONS) {
+      const source = `data:image/png;base64,${readFileSync(`${markDir}/${file}`).toString("base64")}`;
+      const png = await call(
+        `window.recolourMark(${JSON.stringify(source)}, "${FAVICON_BACKGROUND}", "${FAVICON_LETTERS}")`,
+      );
+      writeFileSync(`${publicDir}/${file}`, png);
     }
     ws.close();
 

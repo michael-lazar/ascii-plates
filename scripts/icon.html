@@ -21,9 +21,8 @@
  * The document icon is a page with a folded corner carrying the same
  * picture, and the extension under it at the sizes that can read it.
  *
- * The favicon is the same picture filling its square, with only a small
- * rounding and a narrower margin round the plate, since a browser draws
- * it edge to edge at 16 pixels.
+ * The favicon is not drawn here. The web build lives on ascii.mozz.us
+ * and takes that site's AA mark, recoloured from the site's red to navy.
  *
  * Every position below is in hundredths of the box it sits in, the way
  * the mark was designed.
@@ -35,23 +34,16 @@ const MARK_FONT = '"JetBrains Mono"';
 const MARK_WEIGHT = 700;
 const FISH = "><>";
 
-/**
- * The plate, the margin between its edge and the border, and the space
- * between the border and the fish, which fills FISH_FILL of what is left.
- */
-const APP_LAYOUT = { plate: { left: 12, top: 22, right: 88, bottom: 78 }, margin: 6.5, padding: 5 };
-const FAVICON_LAYOUT = { plate: { left: 7, top: 17, right: 93, bottom: 83 }, margin: 6, padding: 3 };
+/** The plate, its border inside the margin, and how much of the space inside the fish fills. */
+const PLATE = { left: 12, top: 22, right: 88, bottom: 78 };
+const MARGIN = 6.5;
 const RULE = 2.5;
+const PADDING = 5;
 const FISH_FILL = 0.85;
-/**
- * The favicon's corner, as a fraction of its side. The home-screen icon
- * is square instead: iOS rounds it itself, and paints clear corners black.
- */
-const FAVICON_ROUNDING = 0.18;
 
 /** Apple's icon grid: the art occupies the middle ~82% of the canvas. */
-function squirclePath(ctx, x, y, size, rounding = 0.2237) {
-  const r = size * rounding;
+function squirclePath(ctx, x, y, size) {
+  const r = size * 0.2237;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + size, y, x + size, y + size, r);
@@ -78,8 +70,7 @@ function water(ctx, y, size) {
 }
 
 /** Draw the mark into the square (x, y, size): the plate, its border, and the fish. */
-function drawMark(ctx, x, y, size, canvasPx, layout = APP_LAYOUT) {
-  const { plate: PLATE, margin: MARGIN, padding: PADDING } = layout;
+function drawMark(ctx, x, y, size, canvasPx) {
   const u = size / 100;
   const snap = snapper(canvasPx);
   const at = (v, origin) => snap(origin + v * u);
@@ -166,15 +157,6 @@ function drawApp(px) {
   return canvas.toDataURL("image/png");
 }
 
-function drawFavicon(px, rounded) {
-  const { canvas, ctx } = canvasOf(px);
-  squirclePath(ctx, 0, 0, px, rounded ? FAVICON_ROUNDING : 0);
-  ctx.fillStyle = water(ctx, 0, px);
-  ctx.fill();
-  drawMark(ctx, 0, 0, px, px, FAVICON_LAYOUT);
-  return canvas.toDataURL("image/png");
-}
-
 function drawDocument(px) {
   const { canvas, ctx } = canvasOf(px);
   const snap = snapper(px);
@@ -227,11 +209,10 @@ function drawDocument(px) {
   const x = px / 2 - size / 2;
   const y = px * 0.49 - size / 2;
   const u = size / 100;
-  const { plate } = APP_LAYOUT;
-  const wl = snap(x + (plate.left - 6) * u);
-  const wt = snap(y + (plate.top - 6) * u);
-  const wr = snap(x + (plate.right + 6) * u);
-  const wb = snap(y + (plate.bottom + 6) * u);
+  const wl = snap(x + (PLATE.left - 6) * u);
+  const wt = snap(y + (PLATE.top - 6) * u);
+  const wr = snap(x + (PLATE.right + 6) * u);
+  const wb = snap(y + (PLATE.bottom + 6) * u);
   ctx.fillStyle = water(ctx, wt, wb - wt);
   ctx.fillRect(wl, wt, wr - wl, wb - wt);
   drawMark(ctx, x, y, size, px);
@@ -248,6 +229,35 @@ function drawDocument(px) {
   return canvas.toDataURL("image/png");
 }
 
+/**
+ * Recolour the AA mark. The source is the site's own favicon, white
+ * letters on red: a pixel's green and blue rise from 0 to 255 as it goes
+ * from background to letter, which says how far between the two new
+ * colours it goes. Alpha is kept, so the rounded corners stay clear and
+ * the letters keep their anti-aliasing.
+ */
+async function recolourMark(dataUrl, background, letters) {
+  const img = new Image();
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = () => reject(new Error("The AA source did not load"));
+    img.src = dataUrl;
+  });
+  const { canvas, ctx } = canvasOf(img.width);
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, img.width, img.height);
+  const p = data.data;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const bg = rgb(background);
+  const fg = rgb(letters);
+  for (let i = 0; i < p.length; i += 4) {
+    const t = (p[i + 1] + p[i + 2]) / 510;
+    for (let c = 0; c < 3; c++) p[i + c] = bg[c] + (fg[c] - bg[c]) * t;
+  }
+  ctx.putImageData(data, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
 window.renderIcon = async (px) => {
   await fontsReady();
   return drawApp(px);
@@ -256,9 +266,6 @@ window.renderDocumentIcon = async (px) => {
   await fontsReady();
   return drawDocument(px);
 };
-window.renderFavicon = async (px, rounded) => {
-  await fontsReady();
-  return drawFavicon(px, rounded);
-};
+window.recolourMark = recolourMark;
 </script>
 </body>
