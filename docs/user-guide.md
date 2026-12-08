@@ -146,7 +146,9 @@ tools drops it.
 
 With the frame on, a fainter outline inside the crop area shows where the
 frame's inside will fall on the cropped canvas, since the margin keeps
-its distance from the new edges.
+its distance from the new edges. The crop area stops shrinking at the
+smallest canvas that still holds the frame: the margin as it is set, the
+border, and one cell inside. For a smaller canvas, lower the margin first.
 
 **Document ▸ Crop to Content** cuts away the empty rows and columns
 round the art, as Photoshop's Trim does, in one step. A cell counts as

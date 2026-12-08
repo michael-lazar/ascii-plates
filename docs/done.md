@@ -4860,3 +4860,10 @@ pending, so nothing here needs reading before picking something up.
   frame, not stored (`referenceScale`, `scaleReference`); like a drag, it
   is not an undo step. The choices were made on
   https://claude.ai/artifact/RKiH333eix53Wid5LkxzJF.
+
+- **The crop area stops at the frame.** With the frame on, a crop area
+  dragged or typed small enough had the crop cut the margin back to fit,
+  a setting changed by a tool that never showed it. The area now stops at
+  the smallest canvas that holds the margin, the border and one cell of
+  inside (`minCropSize`), by the handles, with Shift and in the size
+  fields alike.

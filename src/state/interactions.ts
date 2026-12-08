@@ -6,7 +6,14 @@
  * store, and can be tested without a DOM.
  */
 
-import { cropChangesCanvas, cropGripAt, cropView, fullFrame, moveCropFrame } from "@/core/crop";
+import {
+  cropChangesCanvas,
+  cropGripAt,
+  cropView,
+  fullFrame,
+  minCropSize,
+  moveCropFrame,
+} from "@/core/crop";
 import { anchorX, attrsOf, EMPTY } from "@/core/grid";
 import type { Transaction } from "@/core/history";
 import { lineCells } from "@/core/nib";
@@ -425,6 +432,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
           corner.x - drag.from.x,
           corner.y - drag.from.y,
           info.shiftKey,
+          minCropSize(plate),
         ),
       });
       return;

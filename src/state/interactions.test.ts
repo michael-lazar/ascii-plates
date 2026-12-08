@@ -1797,6 +1797,7 @@ describe("the crop tool", () => {
 
   it("cuts the canvas to an edge dragged inwards", () => {
     const store = setup();
+    store.setFrameEnabled(false);
     store.setTool("crop");
 
     // The east edge, which sits at the right of the sheet, three columns in.
@@ -1821,8 +1822,24 @@ describe("the crop tool", () => {
     expect(store.getState().plate.width).toBe(10);
   });
 
+  it("stops an edge dragged inwards where the plate's frame would no longer fit", () => {
+    const store = setup(20, 10);
+    store.setMargin("x", 2);
+    store.setMargin("y", 1);
+    store.setTool("crop");
+
+    // No rule, so the margin either side and the two cells it is clamped
+    // to leave: six columns, however far in the edge is carried.
+    dragFrame(store, corner(20, 5), corner(1, 5));
+    expect(store.getState().crop).toEqual({ x: 0, y: 0, width: 6, height: 10 });
+
+    expect(commitCrop(store)).toBe(true);
+    expect(store.getState().plate.frame.inset).toEqual({ x: 2, y: 1 });
+  });
+
   it("moves both edges that meet at a corner", () => {
     const store = setup();
+    store.setFrameEnabled(false);
     store.setTool("crop");
 
     dragFrame(store, corner(8, 4), corner(6, 3));

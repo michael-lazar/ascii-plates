@@ -140,6 +140,8 @@ describe("CanvasView", () => {
     it("washes what the crop cuts away on whole pixels, out to the paper's edge", () => {
       const { store } = setup();
       act(() => {
+        // Off, so the area may go smaller than the frame would hold.
+        store.setFrameEnabled(false);
         store.setTool("crop");
         store.setCropSize(7, 5);
       });

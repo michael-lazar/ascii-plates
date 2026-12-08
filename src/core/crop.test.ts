@@ -12,7 +12,9 @@ import {
   framedInside,
   framePad,
   fullFrame,
+  minCropSize,
   moveCropFrame,
+  resizeCropFrame,
 } from "@/core/crop";
 import { createPlate, type Plate } from "@/core/plate";
 
@@ -194,6 +196,56 @@ describe("framePad", () => {
     // Four across leaves a margin of one, and a rule round two rows has no inside.
     expect(framePad(framed(20, 10, false), 4, 10)).toEqual({ x: 1, y: 1 });
     expect(framePad(framed(20, 10), 20, 2)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("minCropSize", () => {
+  it("is the margin, the rule and a cell of inside", () => {
+    expect(minCropSize(framed(20, 10))).toEqual({ width: 7, height: 5 });
+  });
+
+  it("is the margin and the two cells its clamp asks for with no rule", () => {
+    expect(minCropSize(framed(20, 10, false))).toEqual({ width: 6, height: 4 });
+  });
+
+  it("is a single cell with the frame off", () => {
+    const plate = framed(20, 10);
+    plate.frame.enabled = false;
+    expect(minCropSize(plate)).toEqual({ width: 1, height: 1 });
+  });
+
+  it("is never more than the canvas as it stands", () => {
+    expect(minCropSize(framed(6, 4))).toEqual({ width: 6, height: 4 });
+  });
+
+  it("stops a dragged edge short of cutting the margin back", () => {
+    const min = minCropSize(framed(20, 10));
+    const frame = fullFrame(20, 10);
+    expect(moveCropFrame(frame, "e", -18, 0, false, min)).toEqual({
+      x: 0,
+      y: 0,
+      width: 7,
+      height: 10,
+    });
+    // The edge in hand is the one that stops; the far one stays put.
+    expect(moveCropFrame(frame, "nw", 18, 8, false, min)).toEqual({
+      x: 13,
+      y: 5,
+      width: 7,
+      height: 5,
+    });
+    expect(framePad(framed(20, 10), 7, 5)).toEqual({ x: 3, y: 2 });
+  });
+
+  it("holds while the proportion is held too", () => {
+    const min = minCropSize(framed(20, 10));
+    const held = moveCropFrame(fullFrame(20, 10), "se", -19, -9, true, min);
+    expect(held).toEqual({ x: 0, y: 0, width: 10, height: 5 });
+  });
+
+  it("holds for a typed size", () => {
+    const min = minCropSize(framed(20, 10));
+    expect(resizeCropFrame(fullFrame(20, 10), 1, 1, min)).toMatchObject({ width: 7, height: 5 });
   });
 });
 

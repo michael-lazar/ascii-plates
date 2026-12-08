@@ -491,6 +491,18 @@ describe("ToolOptions", () => {
   });
 
   describe("crop size", () => {
+    it("goes no smaller than the plate's frame will fit", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("crop");
+      const { inset } = store.getState().plate.frame;
+      const width = screen.getByRole("spinbutton", { name: /Crop width/ });
+      expect(Number(width.getAttribute("min"))).toBeGreaterThanOrEqual(inset.x * 2 + 2);
+
+      store.setCropSize(1, 1);
+      expect(store.getState().crop!.width).toBeGreaterThanOrEqual(inset.x * 2 + 2);
+      expect(store.getState().crop!.height).toBeGreaterThanOrEqual(inset.y * 2 + 2);
+    });
+
     it("shows the crop area's size, and follows it", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("crop");
@@ -505,6 +517,7 @@ describe("ToolOptions", () => {
 
     it("resizes the area from its top-left corner when a size is typed", async () => {
       const { store, user } = renderUI(<ToolOptions />);
+      store.setFrameEnabled(false);
       store.setTool("crop");
       store.set({ crop: { x: 2, y: 1, width: 4, height: 3 } });
 

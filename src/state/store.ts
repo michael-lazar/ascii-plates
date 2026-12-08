@@ -19,7 +19,13 @@ import {
   type Theme,
   toDefaultColor,
 } from "@/core/colors";
-import { cropChangesCanvas, framedCanvas, fullFrame, resizeCropFrame } from "@/core/crop";
+import {
+  cropChangesCanvas,
+  framedCanvas,
+  fullFrame,
+  minCropSize,
+  resizeCropFrame,
+} from "@/core/crop";
 import {
   ATTR_BLINK,
   ATTR_NONE,
@@ -2001,9 +2007,9 @@ export class EditorStore {
    * What the options bar's size fields do.
    */
   setCropSize(width: number, height: number): void {
-    const { crop } = this.state;
+    const { crop, plate } = this.state;
     if (!crop) return;
-    this.set({ crop: resizeCropFrame(crop, width, height) });
+    this.set({ crop: resizeCropFrame(crop, width, height, minCropSize(plate)) });
   }
 
   /** Swap in a plate that may be a different size. */

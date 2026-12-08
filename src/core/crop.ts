@@ -39,6 +39,14 @@ interface Point {
   y: number;
 }
 
+interface Size {
+  width: number;
+  height: number;
+}
+
+/** The least a frame may measure with no plate's frame to hold. */
+const MIN_SIZE: Size = { width: MIN_DIMENSION, height: MIN_DIMENSION };
+
 /**
  * The eight handles, corners first.
  *
@@ -214,6 +222,29 @@ export function framedCanvas(area: Rect, plate: Plate): Rect {
 }
 
 /**
+ * The smallest canvas a crop may leave.
+ *
+ * With the plate's frame on, the one that still holds it: the margin as
+ * it is set, the line when a rule is drawn, and a cell of inside for the
+ * art. Anything smaller and the crop would have to cut the margin back
+ * to fit, which is a setting changed by a tool that never showed it.
+ * Never more than the canvas as it stands, so a plate already at its
+ * frame's limit can still be cropped to itself.
+ */
+export function minCropSize(plate: Plate): Size {
+  if (!plate.frame.enabled) return MIN_SIZE;
+  const line = hasRule(plate.frame.border) ? 1 : 0;
+  const { inset } = plate.frame;
+  // Two cells past the margin is what the margin's own clamp asks for
+  // (`clampInset`), rule or no rule.
+  const side = (margin: number) => Math.max(margin * 2 + 2, (margin + line) * 2 + MIN_DIMENSION);
+  return {
+    width: Math.min(plate.width, side(inset.x)),
+    height: Math.min(plate.height, side(inset.y)),
+  };
+}
+
+/**
  * Whether applying this frame would leave a different canvas.
  *
  * What Apply is enabled by. A frame sitting exactly on the plate's edges
@@ -235,6 +266,8 @@ export function cropChangesCanvas(rect: Rect, width: number, height: number): bo
  * An edge dragged past its opposite flips the frame rather than collapsing
  * it, which is what the normalising does: the two edges are a pair of
  * coordinates, and a rectangle is whatever lies between them.
+ *
+ * No side goes under `min`, which is the plate's `minCropSize`.
  */
 export function moveCropFrame(
   origin: Rect,
@@ -242,6 +275,7 @@ export function moveCropFrame(
   dx: number,
   dy: number,
   proportional = false,
+  min: Size = MIN_SIZE,
 ): Rect {
   if (grip === "move") return { ...origin, x: origin.x + dx, y: origin.y + dy };
 
@@ -254,12 +288,15 @@ export function moveCropFrame(
   if (grip.includes("n")) top += dy;
   if (grip.includes("s")) bottom += dy;
 
-  const clamped = clampFrame({
-    x: Math.min(left, right),
-    y: Math.min(top, bottom),
-    width: Math.abs(right - left),
-    height: Math.abs(bottom - top),
-  });
+  const clamped = clampFrame(
+    {
+      x: Math.min(left, right),
+      y: Math.min(top, bottom),
+      width: Math.abs(right - left),
+      height: Math.abs(bottom - top),
+    },
+    min,
+  );
   // A side cut short by the limits is cut on the edge in hand. The edge
   // across from it was not touched, and pinning the frame's corner
   // instead would have the west or north handle push the opposite edge
@@ -273,7 +310,7 @@ export function moveCropFrame(
       ? fromFixedEdge(bottom, top, clamped.height)
       : fromFixedEdge(top, bottom, clamped.height),
   };
-  return proportional && isCorner(grip) ? keepProportion(rect, origin, grip) : rect;
+  return proportional && isCorner(grip) ? keepProportion(rect, origin, grip, min) : rect;
 }
 
 /**
@@ -292,8 +329,13 @@ function fromFixedEdge(fixed: number, moving: number, size: number): number {
  * Document panel's size fields and the Canvas Size dialog anchor at too.
  * The handles are there for anything else.
  */
-export function resizeCropFrame(rect: Rect, width: number, height: number): Rect {
-  return clampFrame({ x: rect.x, y: rect.y, width, height });
+export function resizeCropFrame(
+  rect: Rect,
+  width: number,
+  height: number,
+  min: Size = MIN_SIZE,
+): Rect {
+  return clampFrame({ x: rect.x, y: rect.y, width, height }, min);
 }
 
 /** The four two-letter grips, which are the ones that move both axes. */
@@ -301,13 +343,18 @@ function isCorner(grip: CropGrip): grip is CropHandle {
   return grip.length === 2;
 }
 
-function clampFrame(rect: Rect): Rect {
-  const width = clampSide(rect.width, MAX_WIDTH);
-  return { x: rect.x, y: rect.y, width, height: clampSide(rect.height, maxHeightFor(width)) };
+function clampFrame(rect: Rect, min: Size): Rect {
+  const width = clampSide(rect.width, MAX_WIDTH, min.width);
+  return {
+    x: rect.x,
+    y: rect.y,
+    width,
+    height: clampSide(rect.height, maxHeightFor(width), min.height),
+  };
 }
 
-function clampSide(value: number, max: number): number {
-  return Math.min(max, Math.max(MIN_DIMENSION, Math.round(value)));
+function clampSide(value: number, max: number, min = MIN_DIMENSION): number {
+  return Math.min(max, Math.max(min, Math.round(value)));
 }
 
 /**
@@ -319,11 +366,18 @@ function clampSide(value: number, max: number): number {
  * held on screen too. Whichever axis was dragged furthest out of true
  * governs, and the corner opposite the one in hand stays where it is.
  */
-function keepProportion(rect: Rect, origin: Rect, grip: CropHandle): Rect {
+function keepProportion(rect: Rect, origin: Rect, grip: CropHandle, min: Size): Rect {
   const ratio = origin.width / origin.height;
   const wide = rect.width / rect.height > ratio;
   let width = clampSide(wide ? rect.width : rect.height * ratio, MAX_WIDTH);
   let height = clampSide(wide ? rect.width / ratio : rect.height, MAX_HEIGHT);
+  // Too small for the plate's frame: grow both sides together, for the
+  // same reason.
+  if (width < min.width || height < min.height) {
+    const scale = Math.max(min.width / width, min.height / height);
+    width = clampSide(Math.ceil(width * scale), MAX_WIDTH, min.width);
+    height = clampSide(Math.ceil(height * scale), MAX_HEIGHT, min.height);
+  }
   // Too many cells: shrink both sides together, so the shape still holds.
   if (width * height > MAX_CELLS) {
     const scale = Math.sqrt(MAX_CELLS / (width * height));

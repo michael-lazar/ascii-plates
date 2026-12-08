@@ -40,7 +40,7 @@
  */
 
 import { Fragment } from "react";
-import { cropChangesCanvas } from "@/core/crop";
+import { cropChangesCanvas, minCropSize } from "@/core/crop";
 import {
   MAX_NIB_SIZE,
   MIN_NIB_SIZE,
@@ -50,7 +50,7 @@ import {
   nibSlots,
 } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
-import { MIN_DIMENSION, maxHeightFor, maxWidthFor } from "@/core/plate";
+import { maxHeightFor, maxWidthFor } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY, referenceScale } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { commitCrop } from "@/state/interactions";
@@ -713,6 +713,7 @@ export function ToolOptions(): React.ReactElement {
    * else, and the fields follow them while they are dragged.
    */
   if (tool === "crop" && crop) {
+    const least = minCropSize(plate);
     behaviourZone.push(
       <Pair key="size">
         <Caption id="size-label">Size</Caption>
@@ -720,7 +721,7 @@ export function ToolOptions(): React.ReactElement {
           integer
           label="Crop width (columns)"
           className="tool-options-number"
-          min={MIN_DIMENSION}
+          min={least.width}
           max={maxWidthFor(crop.height)}
           value={crop.width}
           stepper
@@ -733,7 +734,7 @@ export function ToolOptions(): React.ReactElement {
           integer
           label="Crop height (rows)"
           className="tool-options-number"
-          min={MIN_DIMENSION}
+          min={least.height}
           max={maxHeightFor(crop.width)}
           value={crop.height}
           stepper
