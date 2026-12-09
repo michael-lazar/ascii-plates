@@ -359,7 +359,7 @@ function describe(entry: CharEntry): string {
 }
 
 export function CharacterPanel(): React.ReactElement {
-  const { plate, brush, prefs, revision } = useEditor();
+  const { plate, brush, prefs, revision, pickerShelf, pickerLarge: large } = useEditor();
   const store = useStore();
   const family = plate.font.family;
   // Shapes the canvas fills, where the document has the app draw them.
@@ -368,8 +368,17 @@ export function CharacterPanel(): React.ReactElement {
   const [catalog, setCatalog] = useState<CharacterCatalog | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
-  const [categoryId, setCategoryId] = useState<string>(RECENT_ID);
-  const [large, setLarge] = useState(false);
+  // Both in the store rather than here, so a tab keeps them across a reload.
+  const categoryId = pickerShelf ?? RECENT_ID;
+  const setCategoryId = useCallback(
+    (id: string) => {
+      store.setPickerShelf(id);
+    },
+    [store],
+  );
+  const setLarge = (value: boolean) => {
+    store.setPickerLarge(value);
+  };
   const deferredQuery = useDeferredValue(query);
   const searching = deferredQuery.trim() !== "";
   const names = useMemo(

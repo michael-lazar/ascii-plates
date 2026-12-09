@@ -228,9 +228,14 @@ export const PASTE_MODE_KEYS: Readonly<Record<PasteMode, string>> = {
  * What the canvas is being asked to do with the view: fit the plate to
  * the window, centred, or scroll as little as it takes to show some
  * cells -- the text cursor moved from the keyboard, the cells an undo put
- * back. Bumped by id, so asking twice fits twice.
+ * back -- or leave the view as it was put back after a reload. Bumped by
+ * id, so asking twice fits twice.
  */
-export type ViewRequest = { kind: "fit"; id: number } | { kind: "reveal"; rect: Rect; id: number };
+export type ViewRequest =
+  | { kind: "fit"; id: number }
+  | { kind: "reveal"; rect: Rect; id: number }
+  /** The view stands as the store has it: a plate opened with this is not fitted. */
+  | { kind: "hold"; id: number };
 
 /**
  * What the character picker is being asked to show.
@@ -870,6 +875,18 @@ export interface EditorState {
    * changes it, and View > Sidebar and its key.
    */
   sidebarCollapsed: boolean;
+  /**
+   * The docked panels folded down to their title bars. Held here rather
+   * than by each panel so a tab keeps it across a reload. A floating panel
+   * is never in it.
+   */
+  foldedPanels: readonly PanelId[];
+  /**
+   * The category the character picker shows, or null for Recent, and
+   * whether its characters are drawn large. Held here for the same reason.
+   */
+  pickerShelf: string | null;
+  pickerLarge: boolean;
   /** The on-screen modifier keys, which a press reads as if the keyboard's were down. */
   heldKeys: HeldKeys;
 

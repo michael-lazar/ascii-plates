@@ -5,8 +5,9 @@
 
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { serializePlate } from "@/core/format";
+import { deserializePlate, serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
+import { rectSelection } from "@/core/selection";
 import { store } from "@/test/utils";
 import { AUTOSAVE_IDLE_MS } from "@/ui/autosave";
 import {
@@ -16,8 +17,10 @@ import {
   indexedShelf,
   type KeptCopy,
   keepInBrowser,
+  keepSession,
   keptBeforeLeaving,
   reopenKeptCopy,
+  SESSION_IDLE_MS,
 } from "@/ui/browserCopy";
 import { hasSavedFile, newDocument, restoreSavedFile, savePlate } from "@/ui/files";
 
@@ -297,6 +300,134 @@ describe("keepInBrowser", () => {
 
     expect(putNow).not.toHaveBeenCalled();
     expect(kept.has("tab-1")).toBe(true);
+    stop();
+  });
+});
+
+describe("a block lifted and not set down", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const lift = () => {
+    edit("A");
+    act(() => {
+      const { width, height } = store.getState().plate;
+      store.liftSelection(rectSelection({ x: 0, y: 0, width: 1, height: 1 }, width, height)!);
+    });
+  };
+  const keptChars = (copy: KeptCopy) => deserializePlate(copy.plate).layers[0]!.grid.chars;
+
+  it("is in the copy, where it was lifted from", async () => {
+    const { place, kept } = fakePlace();
+    const stop = keepInBrowser(store, "tab-1", place.shelf);
+
+    lift();
+    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+    await settle();
+
+    expect(keptChars(kept.get("tab-1")!)[0]).toBe("A");
+    stop();
+  });
+
+  it("is in the copy where it was carried to, as the page goes", async () => {
+    const { place, kept } = fakePlace();
+    const stop = keepInBrowser(store, "tab-1", place.shelf);
+
+    lift();
+    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
+    await settle();
+    act(() => {
+      store.nudgeFloating(2, 0);
+    });
+    window.dispatchEvent(new Event("pagehide"));
+
+    const chars = keptChars(kept.get("tab-1")!);
+    expect(chars[0]).toBe("");
+    expect(chars[2]).toBe("A");
+    stop();
+  });
+});
+
+describe("what the tab was in the middle of", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Leave the tab with a tool up and the reference image hidden, as a reload would. */
+  const leave = (place: CopyPlace) => {
+    const stop = keepSession(store, place.session);
+    act(() => {
+      store.setTool("brush");
+      store.toggleReference();
+    });
+    window.dispatchEvent(new Event("pagehide"));
+    stop();
+    act(() => {
+      store.reset();
+    });
+  };
+
+  it("is put back after a reload, with the tab's own copy", async () => {
+    const { place } = fakePlace([copyOf("tab-1", "harbor", true)], [], "tab-1");
+    leave(place);
+
+    await reopenKeptCopy(store, place);
+
+    expect(store.getState().fileName).toBe("harbor");
+    expect(store.getState().tool).toBe("brush");
+    expect(store.getState().prefs.showReference).toBe(false);
+  });
+
+  it("is put back after a reload of a document nothing was done to", async () => {
+    const { place } = fakePlace([], [], "tab-1");
+    leave(place);
+
+    await reopenKeptCopy(store, place);
+
+    expect(store.getState().tool).toBe("brush");
+  });
+
+  it("is not put back in a tab duplicated from this one", async () => {
+    // The duplicate brings the original's sessionStorage, id and all.
+    const { place } = fakePlace([copyOf("tab-1", "harbor", true)], ["tab-1"], "tab-1");
+    leave(place);
+
+    await reopenKeptCopy(store, place);
+
+    expect(store.getState().tool).toBe("type");
+    expect(store.getState().prefs.showReference).toBe(true);
+  });
+
+  it("is not put back over work begun before the copy was found", async () => {
+    const { place } = fakePlace([copyOf("tab-1", "harbor", true)], [], "tab-1");
+    leave(place);
+    edit();
+
+    await reopenKeptCopy(store, place);
+
+    expect(store.getState().tool).toBe("type");
+  });
+
+  it("is written a moment after it changes", () => {
+    const { place, session } = fakePlace();
+    const stop = keepSession(store, place.session);
+
+    act(() => {
+      store.setTool("erase");
+    });
+    expect(session.has("ascii-plates.session.v1")).toBe(false);
+    vi.advanceTimersByTime(SESSION_IDLE_MS);
+
+    expect(JSON.parse(session.get("ascii-plates.session.v1")!).tool).toBe("erase");
     stop();
   });
 });

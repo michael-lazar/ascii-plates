@@ -78,7 +78,7 @@ import {
   sameBindings,
   setBinding,
 } from "@/core/hotkeys";
-import type { Layer, LayerId } from "@/core/layer";
+import { cloneLayer, type Layer, type LayerId } from "@/core/layer";
 import { clampNib, clampNibSize, type Nib, type NibShape, SINGLE_CELL } from "@/core/nib";
 import * as ops from "@/core/ops";
 import {
@@ -168,6 +168,7 @@ import type { CursorStyle } from "@/render/renderer";
 import { restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewWidth } from "@/state/previewWindow";
+import type { TabSession } from "@/state/tabSession";
 import {
   type ApplyFlags,
   type AttrDef,
@@ -283,6 +284,9 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     prefs,
     docking: null,
     sidebarCollapsed: prefs.collapseSidebar,
+    foldedPanels: [],
+    pickerShelf: null,
+    pickerLarge: false,
     heldKeys: { shift: null, alt: null, accel: null },
     highlight: null,
     message: "",
@@ -912,6 +916,9 @@ export class EditorStore {
       ...initialState(this.state.prefs, this.state.monospaceFamily),
       viewport: this.state.viewport,
       sidebarCollapsed: this.state.sidebarCollapsed,
+      foldedPanels: this.state.foldedPanels,
+      pickerShelf: this.state.pickerShelf,
+      pickerLarge: this.state.pickerLarge,
       plate: this.newPlate(
         width !== undefined && height !== undefined ? { width, height } : undefined,
       ),
@@ -975,6 +982,53 @@ export class EditorStore {
     // Its changes are not in the history, so no undo makes it clean.
     this.unrecorded++;
     this.set({ dirty: true, message });
+  }
+
+  /**
+   * Put back what the tab was in the middle of before a reload: the
+   * session preferences, the tool and how it is set, and the view. The
+   * preferences are not saved by it, being the ones that never are.
+   */
+  restoreSession(session: TabSession): void {
+    const { plate } = this.state;
+    const { prefs, ...rest } = session;
+    this.set({
+      ...rest,
+      prefs: { ...this.state.prefs, ...prefs },
+      cursor: clampPoint(
+        { x: Math.round(session.cursor.x), y: Math.round(session.cursor.y) },
+        plate,
+      ),
+      // The canvas would fit a plate just opened; the view put back stands.
+      viewRequest: { kind: "hold", id: this.state.viewRequest.id + 1 },
+      crop: armedCrop(session.tool, plate),
+    });
+  }
+
+  /**
+   * The plate as a copy of it should be written: with a held block set
+   * down where it is. The block is out of the layer until it lands, so a
+   * copy of the plate alone has the hole it left and not the cells. The
+   * editor's own plate, and the block, are left as they are.
+   */
+  settledPlate(): Plate {
+    const { plate, floating, prefs } = this.state;
+    if (!floating) return plate;
+    const settled = {
+      ...plate,
+      layers: plate.layers.map((layer) =>
+        layer.id === plate.activeLayerId ? cloneLayer(layer) : layer,
+      ),
+    };
+    stampGrid(
+      new Transaction(settled),
+      { plate: settled, layerId: settled.activeLayerId, selection: null },
+      floating.grid,
+      floating.at.x,
+      floating.at.y,
+      prefs.pasteMode,
+    );
+    return settled;
   }
 
   /**
@@ -3013,6 +3067,24 @@ export class EditorStore {
     panels[id] = { ...panels[id], floating: true, x: Math.round(x), y: Math.round(y) };
     // A panel being moved is one being handled, so it comes to the front.
     this.updatePrefs({ panels: restack(panels, id) });
+  }
+
+  /** Fold a docked panel down to its title bar, or open it again. */
+  setPanelFolded(id: PanelId, folded: boolean): void {
+    const { foldedPanels } = this.state;
+    if (foldedPanels.includes(id) === folded) return;
+    this.set({
+      foldedPanels: folded ? [...foldedPanels, id] : foldedPanels.filter((other) => other !== id),
+    });
+  }
+
+  /** Show a category in the character picker; null is Recent. */
+  setPickerShelf(pickerShelf: string | null): void {
+    if (pickerShelf !== this.state.pickerShelf) this.set({ pickerShelf });
+  }
+
+  setPickerLarge(pickerLarge: boolean): void {
+    if (pickerLarge !== this.state.pickerLarge) this.set({ pickerLarge });
   }
 
   /** Draw the sidebar as a strip of its panels' names, or as the sidebar again. */

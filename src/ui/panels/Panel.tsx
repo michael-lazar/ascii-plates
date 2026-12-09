@@ -23,7 +23,7 @@
  * panel, by a click or by a drag as a title does; a sunken one docks it.
  */
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { DockTarget, PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -112,8 +112,6 @@ interface PanelProps {
   id: PanelId;
   title: string;
   children: React.ReactNode;
-  /** Panels start open unless told otherwise. */
-  defaultOpen?: boolean;
   /**
    * A count that opens the panel, folded or not, and scrolls the sidebar
    * to it, each time it goes up: something elsewhere wants it seen.
@@ -122,18 +120,19 @@ interface PanelProps {
 }
 
 /** A titled box that folds, and floats out of its slot in the sidebar. */
-export function Panel({
-  id,
-  title,
-  children,
-  defaultOpen = true,
-  openOn,
-}: PanelProps): React.ReactElement {
-  const [open, setOpen] = useState(defaultOpen);
+export function Panel({ id, title, children, openOn }: PanelProps): React.ReactElement {
   const bodyId = useId();
   const titleId = useId();
   const store = useStore();
-  const { prefs, sidebarCollapsed } = useEditor();
+  const { prefs, sidebarCollapsed, foldedPanels } = useEditor();
+  // In the store rather than here, so a tab keeps it across a reload.
+  const open = !foldedPanels.includes(id);
+  const setOpen = useCallback(
+    (value: boolean) => {
+      store.setPanelFolded(id, !value);
+    },
+    [id, store],
+  );
   const placement = prefs.panels[id];
   const { floating } = placement;
   // Collapsed, a docked panel is tucked away behind its slot. It stays
@@ -157,7 +156,7 @@ export function Panel({
       setOpen(true);
       store.movePanel(id, x, y);
     },
-    [id, store],
+    [id, store, setOpen],
   );
 
   const lastOpenOn = useRef(openOn);
@@ -169,13 +168,13 @@ export function Panel({
     requestAnimationFrame(() => {
       boxRef.current?.scrollIntoView?.({ block: "nearest" });
     });
-  }, [openOn]);
+  }, [openOn, setOpen]);
 
   // Floated by the store, which is not this component's own doing, a
   // shut panel opens all the same.
   useEffect(() => {
     if (floating) setOpen(true);
-  }, [floating]);
+  }, [floating, setOpen]);
 
   const beginDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
@@ -294,7 +293,7 @@ export function Panel({
             aria-controls={bodyId}
             onPointerDown={beginDrag}
             onClick={() => {
-              setOpen((value) => !value);
+              setOpen(!open);
             }}
           >
             <span id={titleId}>{title}</span>

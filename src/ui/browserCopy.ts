@@ -22,6 +22,11 @@
  *
  * In Chromium the copy holds the file the document was opened from or
  * saved to as well, so Save still writes there after a reload.
+ *
+ * What the tab was in the middle of -- the tool, the view, what was shown
+ * and hidden -- is kept beside the tab's id in sessionStorage, and put
+ * back when the tab's own copy is: after a reload, and not in a tab that
+ * took up a copy another left. See tabSession.ts.
  */
 
 import { useEffect } from "react";
@@ -29,6 +34,7 @@ import { deserializePlate } from "@/core/format";
 import type { Plate } from "@/core/plate";
 import { randomId } from "@/core/randomId";
 import type { EditorStore } from "@/state/store";
+import { readSession, SESSION_KEY, sameSession, sessionOf } from "@/state/tabSession";
 import { keepCopies } from "@/ui/autosave";
 import { hasSavedFile, restoreSavedFile, savedFileHandle } from "@/ui/files";
 
@@ -301,8 +307,60 @@ export async function reopenKeptCopy(store: EditorStore, place: CopyPlace): Prom
     // Without it a reload takes the newest copy no tab holds, which is this one.
   }
   // Work begun while the copy was being found is not thrown away for it.
-  if (copy && blank(store)) reopen(store, copy, place.shelf);
+  if (blank(store)) {
+    if (copy) reopen(store, copy, place.shelf);
+    // Only in the tab the session was kept in: a copy taken up from a
+    // closed tab starts as a new window does.
+    if (id === own) restoreSession(store, place.session);
+  }
   return id;
+}
+
+/** Put back what this tab was in the middle of, when it kept anything. */
+function restoreSession(store: EditorStore, storage: CopyPlace["session"]): void {
+  let raw: string | null = null;
+  try {
+    raw = storage?.getItem(SESSION_KEY) ?? null;
+  } catch {
+    // Storage is off: the tab starts over.
+  }
+  const session = readSession(raw, sessionOf(store.getState()));
+  if (session) store.restoreSession(session);
+}
+
+/** How long after the last change the session is written. */
+export const SESSION_IDLE_MS = 300;
+
+/**
+ * Keep what the tab is in the middle of until the returned function is
+ * called: a moment after it changes, and as the page is left.
+ */
+export function keepSession(store: EditorStore, storage: CopyPlace["session"]): () => void {
+  if (!storage) return () => {};
+  let written = sessionOf(store.getState());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const write = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    const session = sessionOf(store.getState());
+    if (sameSession(session, written)) return;
+    written = session;
+    try {
+      storage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch {
+      // Storage is off or full: the next reload starts over.
+    }
+  };
+  const unsubscribe = store.subscribe(() => {
+    if (timer !== undefined || sameSession(sessionOf(store.getState()), written)) return;
+    timer = setTimeout(write, SESSION_IDLE_MS);
+  });
+  window.addEventListener("pagehide", write);
+  return () => {
+    unsubscribe();
+    clearTimeout(timer);
+    window.removeEventListener("pagehide", write);
+  };
 }
 
 function reopen(store: EditorStore, copy: KeptCopy, shelf: CopyShelf): void {
@@ -377,7 +435,7 @@ export function keptBeforeLeaving(): boolean {
 }
 
 /** The page's copy, found once however many times the editor is mounted. */
-let found: Promise<{ id: string; shelf: CopyShelf }> | null = null;
+let found: Promise<{ id: string; place: CopyPlace }> | null = null;
 
 /** Reopen the browser's kept copy on load, and keep the document from then on. */
 export function useKeptCopy(store: EditorStore): void {
@@ -385,12 +443,18 @@ export function useKeptCopy(store: EditorStore): void {
     if (window.asciiPlates) return;
     found ??= (async () => {
       const place = browserPlace();
-      return { id: await reopenKeptCopy(store, place), shelf: place.shelf };
+      return { id: await reopenKeptCopy(store, place), place };
     })();
     let stop: (() => void) | null = null;
     let unmounted = false;
-    void found.then(({ id, shelf }) => {
-      if (!unmounted) stop = keepInBrowser(store, id, shelf);
+    void found.then(({ id, place }) => {
+      if (unmounted) return;
+      const stopCopies = keepInBrowser(store, id, place.shelf);
+      const stopSession = keepSession(store, place.session);
+      stop = () => {
+        stopCopies();
+        stopSession();
+      };
     });
     return () => {
       unmounted = true;

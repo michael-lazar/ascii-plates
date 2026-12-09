@@ -65,6 +65,10 @@ export interface KeptCopies {
  * last copy: a stroke still under way has not changed the document, so it
  * is not copied until it is finished.
  *
+ * A block lifted and not yet set down is out of the plate, so the copy is
+ * of the plate with the block landed where it is (`settledPlate`), and
+ * carrying the block is a change worth a copy.
+ *
  * A large plate takes the best part of a second to write, so the copy is
  * written a slice at a time, with the editor free in between. A change
  * part-way through drops it, since the text would be of no one moment,
@@ -73,8 +77,13 @@ export interface KeptCopies {
  * one is written in one go.
  */
 export function keepCopies(store: EditorStore, keeper: CopyKeeper): KeptCopies {
+  const keyOf = (state: EditorState): string | null => {
+    const key = keeper.keyOf(state);
+    const at = state.floating?.at;
+    return key === null || !at ? key : `${key} @${at.x},${at.y}`;
+  };
   let written: string | null = null;
-  let kept = keeper.keyOf(store.getState()) !== null;
+  let kept = keyOf(store.getState()) !== null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let behindSince: number | null = null;
   let job: {
@@ -112,15 +121,15 @@ export function keepCopies(store: EditorStore, keeper: CopyKeeper): KeptCopies {
   const write = (overdue: boolean) => {
     const state = store.getState();
     timer = undefined;
-    const key = keeper.keyOf(state);
+    const key = keyOf(state);
     if (key === null || key === written) return;
-    const { plate, fileName, filePath, dirty } = state;
-    job = { key, fileName, filePath, dirty, steps: serializePlateInSteps(plate) };
+    const { fileName, filePath, dirty } = state;
+    job = { key, fileName, filePath, dirty, steps: serializePlateInSteps(store.settledPlate()) };
     run(overdue ? Number.POSITIVE_INFINITY : AUTOSAVE_SLICE_MS);
   };
 
   const changed = () => {
-    const key = keeper.keyOf(store.getState());
+    const key = keyOf(store.getState());
     if (key === null) {
       // Saved, reverted, or another document opened: nothing to copy,
       // and the next change starts the count afresh.
@@ -155,11 +164,11 @@ export function keepCopies(store: EditorStore, keeper: CopyKeeper): KeptCopies {
   const leave = (): boolean => {
     if (timer === undefined && !job) return true;
     const state = store.getState();
-    const key = keeper.keyOf(state);
+    const key = keyOf(state);
     if (key === null || key === written) return true;
-    const { plate, fileName, filePath, dirty } = state;
-    if (!keeper.writeNow?.({ fileName, filePath, dirty, plate: serializePlate(plate) }))
-      return false;
+    const { fileName, filePath, dirty } = state;
+    const plate = serializePlate(store.settledPlate());
+    if (!keeper.writeNow?.({ fileName, filePath, dirty, plate })) return false;
     clearTimeout(timer);
     timer = undefined;
     job = null;

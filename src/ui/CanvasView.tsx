@@ -738,13 +738,23 @@ export function CanvasView(): React.ReactElement {
 
   // Fit the plate into view the first time, and whenever a new one is opened.
   const fittedFor = useRef("");
+  const heldView = useRef(0);
   useLayoutEffect(() => {
     const key = `${plate.width}x${plate.height}`;
-    if (fittedFor.current === key || sizeRef.current.width === 0) return;
+    if (sizeRef.current.width === 0) return;
+    // A view put back as it was before a reload stands: the plate that
+    // came back with it is not fitted over it.
+    const request = state.viewRequest;
+    if (request.kind === "hold" && request.id !== heldView.current) {
+      heldView.current = request.id;
+      fittedFor.current = key;
+      return;
+    }
+    if (fittedFor.current === key) return;
     fittedFor.current = key;
     // Cap the automatic fit, so a tiny plate does not open enormous.
     fitToWindow(2);
-  }, [plate.width, plate.height, fitToWindow]);
+  }, [plate.width, plate.height, fitToWindow, state.viewRequest]);
 
   /*
    * An asked-for fit, which is not capped the way the opening one is, or
@@ -757,6 +767,7 @@ export function CanvasView(): React.ReactElement {
     const request = state.viewRequest;
     if (request.id === lastViewRequest.current) return;
     lastViewRequest.current = request.id;
+    if (request.kind === "hold") return;
     if (request.kind === "fit") {
       fitToWindow(Number.POSITIVE_INFINITY);
       return;

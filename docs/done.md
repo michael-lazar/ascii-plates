@@ -6,6 +6,32 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A browser tab comes back from a reload as it was.** Since the browser
+  began keeping the open document, a reload brought the same drawing
+  back with everything round it started over: the Text tool, the default
+  brush, the view fitted, the reference image shown again. The survey of
+  what resets is at https://claude.ai/artifact/CwpZffHXHkFEyLy8J6voc3.
+  The session preferences were left unkept because each surprised a
+  later launch, and a reload is not one, so there is now a third
+  lifetime, the tab: the ten `SESSION_PREFS`, the tool and its settings,
+  the view, the cursor, the sidebar, the folded panels, the character
+  picker's category and size, and Fancy Text's draft are written to
+  sessionStorage (`src/state/tabSession.ts`) a moment after they change
+  and as the page is left, and put back only when the page reopens the
+  tab's own copy. A new tab, a duplicated one and a tab that took up a
+  copy another left start over. Which panels are folded and the picker's
+  category moved from their components into the store for it. The canvas
+  fits a plate that is opened, so a restored view travels with a `hold`
+  view request, which marks the plate as fitted already. Undo history,
+  the selection, the app's clipboard and open windows are still not
+  kept. Desktop is unchanged: it has no reload.
+- **A block being moved is no longer lost from the kept copy.** A lifted
+  block is held outside the plate until it lands, and the copy was
+  written from the plate alone, so a reload (or, on the desktop, a crash)
+  while the ants were still crawling brought back the hole without the
+  cells. The copy is now written from `settledPlate`, the plate with the
+  block set down where it is, and carrying the block counts as a change
+  worth a copy. The editor's own plate and the block are untouched.
 - **A new document starts with the frame off.** The built-in default for
   _Use frame_ is now off, in New Documents and so in every new plate;
   the border, margin and lettering keep their settings for when it is

@@ -937,6 +937,15 @@ site's data or a private window removes it, and Safari deletes it after
 seven days without a visit. Download or save to keep your work. The
 asterisk after the name stays until you do.
 
+A reload also comes back to the tab as it was: the tool and how it is
+set, the brush, the zoom and where the canvas was scrolled, the text
+cursor, which panels are floating or folded, the Characters panel's
+category, and what was shown or hidden, the reference image and the
+preview among them. That lasts as long as the tab does. A new tab starts
+all of it over, as a launch of the desktop app does. The undo history, the
+selection and any window left open are not kept; a block being moved is
+set down where it was.
+
 **Reference images** are kept inside the `.plate` file, which makes it
 larger, rather than in the desktop app's own folder. A plate saved by
 the desktop app names its picture in that folder, so in a browser the

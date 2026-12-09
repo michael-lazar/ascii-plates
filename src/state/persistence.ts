@@ -81,8 +81,12 @@ function isLibraryPref(key: string): key is LibraryPref {
  * unflipped. Each is a moment in a session rather than a choice, and kept,
  * it turned up later looking like a fault -- a panel left floating over
  * the canvas, a paste landing under the art, a document whose reference
- * image seemed to have gone, a canvas gone grey. Where the preview
- * and the lookup were put is still kept, so each opens there again.
+ * image seemed to have gone, a canvas gone grey. The preview's corner and
+ * width are still kept, so it opens there again; where the lookup was put
+ * is not.
+ *
+ * A browser tab does keep them across a reload, which is the same session
+ * going on: see tabSession.ts.
  */
 export const SESSION_PREFS = [
   "showSplines",
@@ -96,6 +100,8 @@ export const SESSION_PREFS = [
   "pasteMode",
   "panels",
 ] as const satisfies readonly (keyof Preferences)[];
+
+export type SessionPref = (typeof SESSION_PREFS)[number];
 
 function isSessionPref(key: string): boolean {
   return (SESSION_PREFS as readonly string[]).includes(key);
