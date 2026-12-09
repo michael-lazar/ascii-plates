@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - About in the desktop app no longer shows when the build was deployed; the browser's still does.
 - About shows the typed fish over the name in place of the icon. In the browser it shows when the build was deployed and its commit, each on its own line, in place of the version.
 - A window narrower than 900 pixels no longer collapses the sidebar; it stays as you left it. Collapsing or expanding the sidebar, or turning a tablet, no longer refits the canvas.
+- In the desktop app, a document dropped on a window opens in that window, as Open in Current Window does, after asking about unsaved changes. Holding Option is no longer needed.
+- The drop label is one line: "Drop to open in the current window", and "Drop to replace the reference image" when there is one to replace.
 
 - Block elements are drawn by the font again, as the shades are, so a full block is no taller than the shades beside it. Set the line height to 1 to close them up.
 - Refresh for the font list is in the Font Browser, and the list is read again whenever the app comes to the front.

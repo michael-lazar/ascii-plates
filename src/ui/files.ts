@@ -300,7 +300,7 @@ function declineText(store: EditorStore, fileName: string): void {
     window.close();
     return;
   }
-  store.setMessage(`Did not open ${fileName}`);
+  store.setMessage(`Could not open ${fileName}`);
 }
 
 /** Import text as a new plate: read, asked about if too big, then opened. */
@@ -487,15 +487,13 @@ export async function openInCurrentWindow(store: EditorStore): Promise<void> {
 }
 
 /**
- * Open a file from a drop, choosing the reader by extension. On the
- * desktop it opens as though chosen in Open, so a drop on a window with
- * work in it opens a new window rather than asking to replace the work.
- * With `replace` (Option held) it opens as Open in Current Window does.
+ * Open a file from a drop, choosing the reader by extension. It takes the
+ * place of the document in this window, after asking about unsaved
+ * changes: on the desktop as Open in Current Window does.
  */
 export async function openDroppedFile(
   store: EditorStore,
   file: File,
-  replace = false,
   /** The file itself, where the browser hands it over with the drop. */
   dropped: Promise<FileSystemFileHandle | null> = Promise.resolve(null),
 ): Promise<void> {
@@ -505,11 +503,11 @@ export async function openDroppedFile(
   }
   const desktop = bridge();
   if (desktop) {
-    if (replace && !(await confirmDiscard(store))) return;
-    if (await desktop.openDropped(file, replace)) return;
+    if (!(await confirmDiscard(store))) return;
+    if (await desktop.openDropped(file)) return;
     // No path to open it by: read here, and since it has been asked
     // about already, not asked again.
-    await readPickedFile(store, file, !replace);
+    await readPickedFile(store, file, false);
     return;
   }
   await readPickedFile(store, file, true, await dropped);

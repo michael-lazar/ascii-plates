@@ -44,13 +44,13 @@ const bridge = {
   openPlate: (replace = false) => ipcRenderer.invoke(CHANNELS.openPlate, replace) as Promise<void>,
 
   /**
-   * Open a dropped file in the window it belongs in, or with `replace`
-   * in this one. False when the file has no path on disk to open it by.
+   * Open a dropped file in this window, as Open in Current Window does.
+   * False when the file has no path on disk to open it by.
    */
-  openDropped: async (file: File, replace = false) => {
+  openDropped: async (file: File) => {
     const filePath = webUtils.getPathForFile(file);
     if (!filePath) return false;
-    await ipcRenderer.invoke(CHANNELS.openPath, filePath, replace);
+    await ipcRenderer.invoke(CHANNELS.openPath, filePath);
     return true;
   },
 

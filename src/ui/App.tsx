@@ -57,24 +57,17 @@ import {
 } from "@/ui/useDesktopMenu";
 import { useKeyboard } from "@/ui/useKeyboard";
 
-/** What the label in the middle says while a file is held over the window. */
-const DROP_LABEL: Record<DropKind, string> = {
-  image: "Drop to set the reference image",
-  document: "Drop to open",
-  refuse: "Unsupported file type",
-};
-
 /**
- * The label's second line, where there is more to say. Replacing a
- * reference image is not an undo step, so it is said before the drop --
- * when there is one to replace. Said always, it was tried and dropped.
+ * What the label in the middle says while a file is held over the window.
+ * Replacing a reference image is not an undo step, so the label says
+ * "replace" when there is one to replace.
  */
-function dropDetail(kind: DropKind, hasReference: boolean, replacing: boolean): string {
-  if (kind === "document") {
-    return replacing ? "Replaces the current document" : "Opens as a new document";
+function dropLabel(kind: DropKind, hasReference: boolean): string {
+  if (kind === "image") {
+    return hasReference ? "Drop to replace the reference image" : "Drop to set the reference image";
   }
-  if (kind === "image" && hasReference) return "Replaces the current reference image";
-  return "";
+  if (kind === "document") return "Drop to open in the current window";
+  return "Unsupported file type";
 }
 
 /** Keys that only change what the next key means. */
@@ -104,11 +97,6 @@ export function App(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const [dropping, setDropping] = useState<DropKind | null>(null);
-  // Option held over the window, on the desktop: the file takes this
-  // window's place rather than opening one of its own. In the browser a
-  // drop always does.
-  const [replacing, setReplacing] = useState(false);
-  const detail = dropping ? dropDetail(dropping, state.plate.reference !== null, replacing) : "";
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -279,7 +267,6 @@ export function App(): React.ReactElement {
         // Refused: the system's no-entry cursor, and no drop event.
         if (kind === "refuse") event.dataTransfer.dropEffect = "none";
         setDropping(kind);
-        setReplacing(isDesktop() && event.altKey);
       }}
       onDragLeave={(event) => {
         // Left for somewhere outside the window, or the drag was given up.
@@ -296,13 +283,7 @@ export function App(): React.ReactElement {
         const file = event.dataTransfer.files[0];
         if (!file) return;
         if (isImageFile(file)) void loadReferenceFile(store, file, file.name);
-        else
-          void openDroppedFile(
-            store,
-            file,
-            isDesktop() && event.altKey,
-            droppedFileHandle(event.dataTransfer.items?.[0]),
-          );
+        else void openDroppedFile(store, file, droppedFileHandle(event.dataTransfer.items?.[0]));
       }}
       data-dropping={dropping ?? undefined}
     >
@@ -310,13 +291,8 @@ export function App(): React.ReactElement {
         <div className="drop-overlay">
           <div className="drop-label">
             {DROP_ICON[dropping]}
-            <div>
-              <div className="drop-label-title">
-                {dropping === "document" && replacing
-                  ? "Drop to open in current window"
-                  : DROP_LABEL[dropping]}
-              </div>
-              {detail ? <div className="hint">{detail}</div> : null}
+            <div className="drop-label-title">
+              {dropLabel(dropping, state.plate.reference !== null)}
             </div>
           </div>
         </div>

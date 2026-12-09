@@ -403,12 +403,11 @@ describe("App", () => {
 
       fireEvent.dragOver(app, { dataTransfer: { types: ["Files"] } });
       expect(app).toHaveAttribute("data-dropping");
-      expect(screen.getByText("Drop to open")).toBeInTheDocument();
-      expect(screen.getByText("Opens as a new document")).toBeInTheDocument();
+      expect(screen.getByText("Drop to open in the current window")).toBeInTheDocument();
 
       fireEvent.dragLeave(app, { dataTransfer: { types: ["Files"] } });
       expect(app).not.toHaveAttribute("data-dropping");
-      expect(screen.queryByText("Drop to open")).not.toBeInTheDocument();
+      expect(screen.queryByText("Drop to open in the current window")).not.toBeInTheDocument();
     });
 
     it("says a picture will become the reference image", () => {
@@ -420,8 +419,6 @@ describe("App", () => {
       });
 
       expect(screen.getByText("Drop to set the reference image")).toBeInTheDocument();
-      // Nothing to replace yet, so nothing more to say.
-      expect(screen.queryByText("Replaces the current reference image")).not.toBeInTheDocument();
     });
 
     it("warns that a picture will replace the reference image already set", () => {
@@ -435,7 +432,7 @@ describe("App", () => {
         dataTransfer: { types: ["Files"], items: [{ kind: "file", type: "image/png" }] },
       });
 
-      expect(screen.getByText("Replaces the current reference image")).toBeInTheDocument();
+      expect(screen.getByText("Drop to replace the reference image")).toBeInTheDocument();
     });
 
     it("lets the highlight go when the drag leaves the window from over a control", () => {

@@ -877,11 +877,11 @@ putting it in its place, so a crash or a full disk part way through a save
 leaves the old file as it was.
 
 Dropping a file on the window opens it. While one is held over the
-window, a label in the middle says what letting go will do: open it, or,
-for a picture, set it as the reference image. A kind of file it plainly
-cannot open, such as a video, says so and shows the no-entry cursor. A
-picture dropped over an existing reference replaces it, and the label
-says so, since that is not an undo step.
+window, a label in the middle says what letting go will do: open it in
+the current window, or, for a picture, set it as the reference image. A
+kind of file it plainly cannot open, such as a video, says so and shows
+the no-entry cursor. A picture dropped over an existing reference
+replaces it, and the label says so, since that is not an undo step.
 
 A drop, Finder and the Dock open `.plate`, `.txt`, `.md`, `.ans`, `.asc`,
 `.nfo` and `.diz` files, and turn anything else away by its name before
@@ -1065,7 +1065,7 @@ Each document opens in its own window. File ▸ New opens a new window,
 and File ▸ Close Window (`Cmd+W`) closes one.
 File ▸ Open… opens one too, unless the current window holds an empty,
 unchanged Untitled document, which the file takes the place of; a
-double-click in Finder and a file dropped on a window do the same. Opening
+double-click in Finder does the same. Opening
 a file that is already open brings its window to the front. A second empty
 window is called Untitled 2, and so on, so the Window menu can tell them
 apart.
@@ -1073,9 +1073,8 @@ apart.
 To go through a folder of art one file at a time, use File ▸ Open in
 Current Window… (`Cmd+Option+O`) instead: the file takes the place of the
 document in front, in the same window, after asking whether to save any
-unsaved changes. Hold Option while dropping a file on the window to do
-the same; the drop label says so. A file already open in another window
-brings that window to the front instead.
+unsaved changes. Dropping a file on the window does the same. A file
+already open in another window brings that window to the front instead.
 
 Saved themes and hotkey sets are shared, so a theme saved in one window
 shows up in the others, and so are the cursor style and Animate

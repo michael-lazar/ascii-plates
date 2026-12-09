@@ -12,8 +12,6 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- drag to open on web replaces the current tab without asking to discard unsaved changes
-- we don't need the second line of help text for the reference image drag popup.
 - add a replace brush tool
 
 ## Parked Issues

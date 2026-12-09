@@ -962,10 +962,10 @@ ipcMain.handle(CHANNELS.openPlate, async (event, replace: unknown) => {
 
 /**
  * A file dropped on a page, by its path. It opens as though chosen in
- * Open there, or, with Option held, in Open in Current Window.
+ * Open in Current Window there, which the page has asked about.
  */
-ipcMain.handle(CHANNELS.openPath, async (event, filePath: string, replace: unknown) => {
-  await openDocument(filePath, recordFor(event.sender), { replace: replace === true });
+ipcMain.handle(CHANNELS.openPath, async (event, filePath: string) => {
+  await openDocument(filePath, recordFor(event.sender), { replace: true });
 });
 
 ipcMain.handle(

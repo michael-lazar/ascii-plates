@@ -77,7 +77,7 @@ export async function loadReferenceFile(
     const { width, height } = await decodeSize(src);
     store.setReferenceImage(src, width, height, cellAspect(store.getState().plate.font), name);
   } catch {
-    store.setMessage(`${called} could not be read as an image`);
+    store.setMessage(`Failed to open ${called}`);
   }
 }
 

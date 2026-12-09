@@ -363,7 +363,7 @@ describe("loadTextAsPlate", () => {
     await loadTextAsPlate(store, "x".repeat(1001), "wide.txt");
 
     expect(store.getState().plate).toBe(before);
-    expect(store.getState().message).toBe("Did not open wide.txt");
+    expect(store.getState().message).toBe("Could not open wide.txt");
   });
 });
 
@@ -432,59 +432,35 @@ describe("openDroppedFile", () => {
     expect(store.getState().fileName).not.toBe("drop.plate");
   });
 
-  it("hands the drop to the host on the desktop, which decides the window", async () => {
-    const openDropped = vi.fn(async () => true);
-    const askToSave = vi.fn(async () => "cancel" as const);
-    installDesktopBridge({ openDropped, askToSave });
-    makeDirty();
-
-    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
-
-    expect(openDropped).toHaveBeenCalledOnce();
-    expect(askToSave).not.toHaveBeenCalled();
-    expect(store.getState().fileName).not.toBe("drop.plate");
-  });
-
-  it("reads a drop with no path itself, asking first", async () => {
-    const askToSave = vi.fn(async () => "discard" as const);
-    installDesktopBridge({ openDropped: async () => false, askToSave });
-    makeDirty();
-
-    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
-
-    expect(askToSave).toHaveBeenCalledOnce();
-    expect(store.getState().fileName).toBe("drop.plate");
-  });
-
-  it("asks first with Option held, then has the host open it in this window", async () => {
+  it("asks first on the desktop, then has the host open it in this window", async () => {
     const openDropped = vi.fn(async () => true);
     const askToSave = vi.fn(async () => "discard" as const);
     installDesktopBridge({ openDropped, askToSave });
     makeDirty();
     const file = new File([plateFile()], "drop.plate");
 
-    await openDroppedFile(store, file, true);
+    await openDroppedFile(store, file);
 
     expect(askToSave).toHaveBeenCalledOnce();
-    expect(openDropped).toHaveBeenCalledWith(file, true);
+    expect(openDropped).toHaveBeenCalledWith(file);
   });
 
-  it("drops nothing with Option held when the question is cancelled", async () => {
+  it("drops nothing on the desktop when the question is cancelled", async () => {
     const openDropped = vi.fn(async () => true);
     installDesktopBridge({ openDropped, askToSave: async () => "cancel" });
     makeDirty();
 
-    await openDroppedFile(store, new File([plateFile()], "drop.plate"), true);
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
 
     expect(openDropped).not.toHaveBeenCalled();
   });
 
-  it("reads a drop with no path itself with Option held, asking only once", async () => {
+  it("reads a drop with no path itself on the desktop, asking only once", async () => {
     const askToSave = vi.fn(async () => "discard" as const);
     installDesktopBridge({ openDropped: async () => false, askToSave });
     makeDirty();
 
-    await openDroppedFile(store, new File([plateFile()], "drop.plate"), true);
+    await openDroppedFile(store, new File([plateFile()], "drop.plate"));
 
     expect(askToSave).toHaveBeenCalledOnce();
     expect(store.getState().fileName).toBe("drop.plate");

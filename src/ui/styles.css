@@ -3455,7 +3455,7 @@ button:disabled .hotkey-key {
   background: color-mix(in srgb, var(--highlight) 12%, transparent);
 }
 
-/* The page icon, then what letting go will do and, under it, what follows. */
+/* The page icon, then what letting go will do. */
 .drop-label {
   display: flex;
   align-items: center;
