@@ -4882,3 +4882,8 @@ pending, so nothing here needs reading before picking something up.
   now tinted blue (`CHROME.cropMat`) and closed by the crop edge's own
   white-under-blue line, without handles (`strokeOutline`). The choice
   was made on https://claude.ai/artifact/42FEXV55qndx53YjkrEimX.
+
+- **The crop area's mat lost its tint.** The blue wash over the margin
+  coloured the art the framing is judged against. `CHROME.cropMat` is
+  gone; the line where the frame's inside will fall stays, at the crop
+  edge's full strength and without handles.

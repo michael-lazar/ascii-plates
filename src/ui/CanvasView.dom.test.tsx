@@ -173,13 +173,13 @@ describe("CanvasView", () => {
         .recordedCalls.filter((c) => c.name === "strokeRect")
         .map((c) => c.args);
       expect(outlines).toContainEqual([38.5, 38.5, 403, 230]);
-      // And the margin round it is tinted: the band above the inside,
+      // The margin round it is left clear: no band above the inside,
       // the canvas's width and the margin's two rows deep.
-      const mat = canvasContexts
+      const fills = canvasContexts
         .at(-1)!
         .recordedCalls.filter((c) => c.name === "fillRect")
         .map((c) => c.args);
-      expect(mat).toContainEqual([0, 0, 480, 38]);
+      expect(fills).not.toContainEqual([0, 0, 480, 38]);
 
       act(() => {
         store.setFrameEnabled(false);

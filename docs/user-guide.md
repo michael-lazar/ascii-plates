@@ -144,10 +144,9 @@ the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it.
 
-With the frame on, a blue-tinted band inside the crop area shows where
-the frame will fall on the cropped canvas, since the margin keeps its
-distance from the new edges. The line closing the band is where the
-frame's inside begins. The crop area stops shrinking at the
+With the frame on, a second outline inside the crop area shows where
+the frame's inside will begin on the cropped canvas, since the margin
+keeps its distance from the new edges. The crop area stops shrinking at the
 smallest canvas that still holds the frame: the margin as it is set, the
 border, and one cell inside. For a smaller canvas, lower the margin first.
 
