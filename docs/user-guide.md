@@ -271,9 +271,9 @@ drag off it and back onto it before letting go.
 
 **Function keys** type whatever the active hotkey set binds them to, one
 character each. Outside the Text tool they load the brush with it instead,
-as a click in the Characters panel does. Clicking a key on the bar picks
-its character the same way: the brush takes it, and the Brush tool comes
-up unless the tool in hand already draws with it. Shift-click a key to
+as a click in the Characters panel does: the brush takes it, and the
+Brush tool comes up unless the tool in hand already draws with it.
+Clicking a key on the bar does just what its function key does. Shift-click a key to
 bind it to the current character, Alt-click to clear it, or right-click
 it for a menu that does both. An unbound key shows only its name, with no
 cell, so it is not mistaken for a key bound to a space. When the

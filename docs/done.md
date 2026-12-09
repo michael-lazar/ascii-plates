@@ -4913,3 +4913,10 @@ pending, so nothing here needs reading before picking something up.
   coloured the art the framing is judged against. `CHROME.cropMat` is
   gone; the line where the frame's inside will fall stays, at the crop
   edge's full strength and without handles.
+
+- **A hotkey bar click types in the Text tool again.** Clicking a key on
+  the bar loaded the brush and switched to the Brush tool even with the
+  Text tool in hand, so a character could only be typed from the bar by
+  its F-key. A click now does what the F-key does (`pressHotkey`): the
+  Text tool types it at the cursor, and every other tool picks it as
+  before.

@@ -69,12 +69,23 @@ describe("HotkeyBar", () => {
     expect(hotkey("F4")).toHaveTextContent("█");
   });
 
+  it("types the character in the Text tool when a key is clicked", async () => {
+    const { store, user } = renderUI(<HotkeyBar />);
+    const binding = HOTKEY_SETS[0]!.bindings[0]!;
+
+    store.setTool("type");
+    const { x, y } = store.getState().cursor;
+    await user.click(hotkey("F1"));
+    expect(store.getState().tool).toBe("type");
+    expect(store.cellAt(x, y).char).toBe(binding);
+  });
+
   it("picks the character when a key is clicked, as the Characters panel does", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
     const binding = HOTKEY_SETS[0]!.bindings[0]!;
 
     // A tool that does not draw with the brush's character hands over to the brush.
-    store.setTool("type");
+    store.setTool("erase");
     await user.click(hotkey("F1"));
     expect(store.getState().brush.char).toBe(binding);
     expect(store.getState().tool).toBe("brush");
@@ -141,7 +152,7 @@ describe("HotkeyBar", () => {
 
     // The catalogue's names may not have arrived; the code point always has.
     expect(hotkey("F1").getAttribute("title")).toMatch(
-      /U\+00AF(\n.+| · .+)?\n\nClick to select the character\. Right-click to edit\.$/,
+      /U\+00AF(\n.+| · .+)?\n\nClick to use the character\. Right-click to edit\.$/,
     );
 
     store.bindHotkey(0, "");

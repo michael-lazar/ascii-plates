@@ -33,7 +33,7 @@ export function hotkeyTitle(
 ): string {
   if (binding === "") return `${key} is unbound\n\nRight-click to bind the current character.`;
   const head = characterTooltip(describeCharacter(binding, names?.get(binding), drawnBy));
-  return `${head}\n\nClick to select the character. Right-click to edit.`;
+  return `${head}\n\nClick to use the character. Right-click to edit.`;
 }
 
 /**
@@ -66,10 +66,9 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
  * of four as on a keyboard so one can be found by eye, and the whole row
  * is centred in the bar.
  *
- * Clicking a key picks its character, as a click in the Characters panel
- * does: the brush takes it and the Brush tool comes up unless the tool in
- * hand already draws with it. The F-key itself still types in the Text
- * tool. Shift-clicking binds the key to the current character, which is
+ * Clicking a key does what its F-key does: the Text tool types its
+ * character at the cursor, and any other tool picks it as a click in the
+ * Characters panel does. Shift-clicking binds the key to the current character, which is
  * the fastest way to load a set while working, Alt-clicking clears it,
  * and a right-click opens a menu that names both.
  *
@@ -167,7 +166,7 @@ export function HotkeyBar(): React.ReactElement {
                     store.releaseLatchedKeys();
                     if (event.shiftKey || held.shift) store.bindHotkey(index, brush.char);
                     else if (event.altKey || held.alt) store.bindHotkey(index, "");
-                    else if (binding !== "") store.chooseBrushChar(binding);
+                    else store.pressHotkey(index);
                   }}
                   onContextMenu={(event) => {
                     event.preventDefault();
