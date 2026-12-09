@@ -12,7 +12,8 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- add a replace brush tool
+- add a replace brush tool (scoped at https://claude.ai/artifact/8Un5nBFEhhC1GmjTokTdii: a Paint/Replace mode on the brush, line, box and ellipse tools)
+- change the default mode for shape tools from outline to fill
 
 ## Parked Issues
 
