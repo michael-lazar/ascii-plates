@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- add a replace brush tool (scoped at https://claude.ai/artifact/8Un5nBFEhhC1GmjTokTdii: a Replace checkbox on the brush, line, box and ellipse bars, mocked up in the real chrome)
+- add a replace brush tool (scoped at https://claude.ai/artifact/8Un5nBFEhhC1GmjTokTdii: a mode on the brush, line, box and ellipse; carrier still open; the options bar to scroll rather than clip when too long)
 - change the default mode for shape tools from outline to fill
 
 ## Parked Issues

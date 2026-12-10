@@ -630,7 +630,7 @@ export function ToolOptions(): React.ReactElement {
               ? `${nibFootprint(toolNib(tool, liveNib), store.brushSpan())} ([ and ] to resize)`
               : "Filled shapes have no nib size"
           }
-          className="tool-options-number"
+          className="tool-options-number tool-options-number-short"
           min={MIN_NIB_SIZE}
           max={MAX_NIB_SIZE}
           value={liveNib.size}

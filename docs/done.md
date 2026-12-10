@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The nib's size field is two digits wide.** It shared the stepper's
+  width with the crop size and the reference's percentages, which need
+  three or four digits, and a size of at most 16 stood in a well of
+  white. It is 22 pixels now, as wide as "16" and its padding, which
+  gives the painting tools' bars 14 pixels back. Noticed while measuring
+  the bar for the replace mode.
+
 - **A browser tab comes back from a reload as it was.** Since the browser
   began keeping the open document, a reload brought the same drawing
   back with everything round it started over: the Text tool, the default

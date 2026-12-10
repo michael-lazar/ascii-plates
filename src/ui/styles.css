@@ -961,6 +961,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * A number that is never more than two digits, the nib's size: as wide as
+ * "16" and its padding. At the width the crop size and the reference's
+ * percentages need, it stood in a well of white.
+ */
+.tool-options-number-short .stepper-field {
+  width: 22px;
+}
+
 .stepper .stepper-field::-webkit-inner-spin-button,
 .stepper .stepper-field::-webkit-outer-spin-button {
   appearance: none;
