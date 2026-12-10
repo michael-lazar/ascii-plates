@@ -17,6 +17,7 @@
 
 import { Agent, type AgentHost } from "@/agent/agent";
 import type { AgentReply, AgentRequest } from "@/agent/protocol";
+import { defaultHex } from "@/core/colors";
 import { compositePlate, plateTheme } from "@/core/plate";
 import { isEmbeddedReference, referenceRect } from "@/core/reference";
 import { cellToView, splinePolyline } from "@/core/spline";
@@ -24,7 +25,7 @@ import { covers } from "@/render/coverage";
 import { inkOf, renderCharSheet } from "@/render/glyphSheet";
 import { gridView, measureCell } from "@/render/metrics";
 import { plateToPngBlob } from "@/render/png";
-import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
+import { backdropColor, type Canvas2D, CHROME, renderScene } from "@/render/renderer";
 import type { EditorStore } from "@/state/store";
 import type { Preferences } from "@/state/types";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
@@ -113,11 +114,12 @@ async function renderEditorView(store: EditorStore, scale: number): Promise<HTML
   const viewport = { zoom: scale, offsetX: gutterX, offsetY: gutterY };
   const image =
     prefs.showReference && plate.reference ? await loadReference(plate.reference.src) : null;
+  const theme = plateTheme(plate);
   renderScene(
     ctx as unknown as Canvas2D,
     {
       grid: compositePlate(plate),
-      theme: plateTheme(plate),
+      theme,
       defaultColors: plate.defaultColors,
       paper: plate.backgroundVisible,
       checker: true,
@@ -128,7 +130,7 @@ async function renderEditorView(store: EditorStore, scale: number): Promise<HTML
       blinkLit: true,
       showGrid: true,
       showCanvasEdge: true,
-      backdrop: CHROME.backdrop,
+      backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop),
       reference:
         image && plate.reference
           ? { image, rect: referenceRect(plate.reference), opacity: plate.reference.opacity }

@@ -185,7 +185,7 @@ it, or `[` and `]`, and the image grows or shrinks about its middle. An
 image stretched out of shape by an edge shows the scale across, and
 stepping keeps the stretch. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
 _View > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
-the grid, and it may run off the canvas onto the pasteboard.
+the grid, and it may run off the canvas onto the backdrop.
 
 There is one reference image at a time; a second one replaces the first
 and keeps its opacity. The desktop app keeps a copy of the picture in its
@@ -817,11 +817,18 @@ own monospaced font, which a new document then follows to whatever face
 that is on another computer.
 
 **General** holds the app's own settings, which every window takes at
-once, in two columns as New Documents has them: the text cursor and
-whether blinking text blinks on screen on the left; on the right,
+once, in two columns as New Documents has them: the text cursor,
+whether blinking text blinks on screen, the backdrop and touch on the
+left; on the right,
 whether a new window starts with the sidebar collapsed and, in the
 desktop app, whether to reopen the documents that were open when you
 last quit and whether to allow control from other programs.
+
+_Backdrop_ is the gray around the canvas, which the canvas casts a
+shadow on. _Match canvas_, the default, draws it dark behind a dark
+canvas and light behind a light one, judged by the theme's default
+background; _Dark_ and _Light_ keep it one or the other whatever the
+canvas. The Font Browser's picture is drawn on the same backdrop.
 
 _Allow control from other programs_ lets the `plates` command, and through
 it any program, such as Claude Code, read and change the documents you

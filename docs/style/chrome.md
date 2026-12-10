@@ -1,7 +1,10 @@
 # Chrome
 
 How the window around the plate is drawn: flat, grey and bevelled, in the
-manner of a mid-90s desktop application. Every value here is a token in
+manner of a late-90s desktop application: Windows 2000's Classic scheme,
+whose lighter faces and softer darkest line changed no widget of
+Windows 95's, in neutral greys rather than its warm #d4d0c8. A tinted
+face shifts how every palette colour beside it looks. Every value here is a token in
 `:root` at the top of `src/ui/styles.css`; a rule names the token rather
 than writing the value out again. Icons have their own guide, in
 [icons.md](icons.md), and so do the words, in [copy.md](copy.md).
@@ -13,15 +16,31 @@ doing work.
 
 | Token | Value | For |
 | --- | --- | --- |
-| `--chrome` | #c0c0c0 | The frame, and every face |
-| `--chrome-face` | #dfdfdf | A bevel's inner light line |
-| `--chrome-shadow` | #808080 | A bevel's shadow line; the canvas backdrop |
+| `--chrome` | #d4d4d4 | The frame, and every face |
+| `--chrome-face` | #e6e6e6 | A bevel's inner light line |
+| `--chrome-shadow` | #8a8a8a | A bevel's shadow line; the Theme Editor's picture well |
 | `--chrome-light` / `--field` | #ffffff | A bevel's outer light line; fields and wells |
-| `--chrome-dark` | #000000 | A bevel's darkest line |
+| `--chrome-dark` | #404040 | A bevel's darkest line, the focus ring, the default button's outline |
 | `--text` | #000000 | Text |
 | `--text-secondary` | #404040 | Text that is quieter but still read: units, hints, shortcuts, field labels |
-| `--text-disabled` | #808080 | Disabled controls only. About 2:1 on the chrome, on purpose |
+| `--text-disabled` | #8a8a8a | Disabled controls only. About 2:1 on the chrome, on purpose |
 | `--highlight` | #000080 | A selection, an open menu, a file held over the window |
+
+### The backdrop
+
+The canvas is not drawn on the chrome. Behind it is the backdrop,
+`CHROME.backdropDark` (#2e2e2e) or `CHROME.backdropLight` (#b8b8b8) in
+`src/render/renderer.ts`, chosen by `backdropColor`: dark behind a dark
+default background and light behind a light one, or as the Backdrop
+setting fixes it. Art editors put a dark surround around the work, and
+text art has more reason to than most, since its ground is nearly always
+black and a surround brighter than the art makes it look dim. Neither
+is the middle grey: the inverse marks (the cursor, a drag's outline)
+are the difference against what is under them, and a middle grey has no
+opposite. The dark one stays a step above black so a black canvas still
+shows where it ends. The canvas casts a soft shadow on it, Photoshop's
+default border, rather than a black outline, which was lost against a
+black canvas.
 
 Title bars are grey, except a dialog's. A floating window's is told from
 a docked panel's by depth and a grip rather than by colour; a dialog's is

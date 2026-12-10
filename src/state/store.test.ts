@@ -91,6 +91,7 @@ describe("the defaults in Settings", () => {
       newDocument,
       cursorStyle: "block",
       animateBlink: false,
+      backdrop: "dark",
       collapseSidebar: false,
       penOnly: null,
     });
@@ -130,6 +131,7 @@ describe("the defaults in Settings", () => {
       newDocument,
       cursorStyle: "block",
       animateBlink: false,
+      backdrop: "dark",
       collapseSidebar: false,
       penOnly: null,
     });

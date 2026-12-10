@@ -26,7 +26,7 @@ import {
   type NewDocumentDefaults,
 } from "@/core/plate";
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
-import { CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
+import { BACKDROPS, type Backdrop, CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
 import { defaultPanelLayout } from "@/state/panels";
 import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
 import { PREVIEW_CORNERS, type Preferences, type PreviewCorner } from "@/state/types";
@@ -57,6 +57,7 @@ export const LIBRARY_PREFS = [
   "hotkeyEdits",
   "cursorStyle",
   "animateBlink",
+  "backdrop",
   "collapseSidebar",
   "penOnly",
   "newDocument",
@@ -132,11 +133,16 @@ export function defaultPreferences(): Preferences {
     pasteMode: "transparent",
     cursorStyle: "blinking-underline",
     animateBlink: true,
+    backdrop: "canvas",
     collapseSidebar: false,
     penOnly: null,
     panels: defaultPanelLayout(),
     newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
   };
+}
+
+function asBackdrop(value: unknown): Backdrop {
+  return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "canvas";
 }
 
 function asCursorStyle(value: unknown): CursorStyle {
@@ -337,6 +343,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     themes: readThemes(obj.themes),
     cursorStyle: asCursorStyle(obj.cursorStyle),
     animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
+    backdrop: asBackdrop(obj.backdrop),
     collapseSidebar:
       typeof obj.collapseSidebar === "boolean" ? obj.collapseSidebar : defaults.collapseSidebar,
     penOnly: typeof obj.penOnly === "boolean" ? obj.penOnly : defaults.penOnly,

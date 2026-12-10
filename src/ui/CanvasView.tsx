@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { borderInterior } from "@/core/border";
+import { defaultHex } from "@/core/colors";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
@@ -30,8 +31,8 @@ import {
   type ToolCursor,
 } from "@/render/preview";
 import {
+  backdropColor,
   type Canvas2D,
-  CHROME,
   cursorBlinks,
   type RenderScene,
   renderScene,
@@ -415,7 +416,7 @@ export function CanvasView(): React.ReactElement {
       thirds,
       showGrid: prefs.showGrid,
       showCanvasEdge: true,
-      backdrop: CHROME.backdrop,
+      backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop),
       pixelRatio: ratio,
       maskWash: prefs.showMask ? activeMask : null,
       grayscale: prefs.canvasView === "grayscale",

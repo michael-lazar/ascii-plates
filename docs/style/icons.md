@@ -126,7 +126,7 @@ Two states the era had and we should keep:
 - **Pressed** shifts the icon one pixel down and right, so the glyph
   appears to sink with the button.
 - **Disabled** is the classic emboss: the silhouette in white offset by
-  `(+1, +1)`, then the same silhouette in `#808080` on top.
+  `(+1, +1)`, then the same silhouette in `--text-disabled` on top.
 
 Neither needs new artwork. Both fall out of the pixel data.
 
@@ -184,7 +184,7 @@ mention again.
    - **Greyscale.** Desaturate the row. Everything must still be
      identifiable, because for some users it always is greyscale.
    - **Row.** Look at it beside its actual neighbours at 16px on
-     `#c0c0c0`, never in isolation. An icon is only ever seen in company.
+     the chrome (`--chrome`), never in isolation. An icon is only ever seen in company.
 
 5. **Write down what keeps it apart** from its nearest neighbour, in the
    comment above it, in the form _this versus that, resolved on X_. If

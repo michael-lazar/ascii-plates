@@ -38,7 +38,7 @@ import {
   MIN_LETTER_SPACING,
   MIN_LINE_HEIGHT,
 } from "@/render/metrics";
-import type { CursorStyle } from "@/render/renderer";
+import type { Backdrop, CursorStyle } from "@/render/renderer";
 import { defaultPreferences } from "@/state/persistence";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
@@ -83,11 +83,23 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
   },
 ];
 
+/** What can be behind the canvas. */
+const BACKDROP_CHOICES: readonly { id: Backdrop; label: string; title: string }[] = [
+  {
+    id: "canvas",
+    label: "Match canvas",
+    title: "Darken or lighten the backdrop to suit the canvas",
+  },
+  { id: "dark", label: "Dark", title: "Always draw a dark backdrop" },
+  { id: "light", label: "Light", title: "Always draw a light backdrop" },
+];
+
 /** What the dialog holds until OK. */
 interface Draft {
   newDocument: NewDocumentDefaults;
   cursorStyle: CursorStyle;
   animateBlink: boolean;
+  backdrop: Backdrop;
   collapseSidebar: boolean;
   /** Null until a pen has touched the canvas, shown unticked. */
   penOnly: boolean | null;
@@ -103,6 +115,7 @@ const BUILT_IN_GENERAL = (() => {
   return {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
+    backdrop: prefs.backdrop,
     collapseSidebar: prefs.collapseSidebar,
     penOnly: prefs.penOnly,
     reopen: true,
@@ -147,6 +160,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       newDocument,
       cursorStyle: prefs.cursorStyle,
       animateBlink: prefs.animateBlink,
+      backdrop: prefs.backdrop,
       collapseSidebar: prefs.collapseSidebar,
       penOnly: prefs.penOnly,
       reopen: null,
@@ -193,9 +207,24 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
   }, []);
 
   const submit = () => {
-    const { newDocument, cursorStyle, animateBlink, collapseSidebar, penOnly, reopen, agent } =
-      latest.current;
-    store.applySettings({ newDocument, cursorStyle, animateBlink, collapseSidebar, penOnly });
+    const {
+      newDocument,
+      cursorStyle,
+      animateBlink,
+      backdrop,
+      collapseSidebar,
+      penOnly,
+      reopen,
+      agent,
+    } = latest.current;
+    store.applySettings({
+      newDocument,
+      cursorStyle,
+      animateBlink,
+      backdrop,
+      collapseSidebar,
+      penOnly,
+    });
     if (reopen !== null) setHostReopenDocuments(reopen);
     if (agent !== null) setHostAgentBridge(agent);
     onClose();
@@ -206,6 +235,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       ? sameDefaults(draft.newDocument, BUILT_IN_DEFAULTS)
       : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
         draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
+        draft.backdrop === BUILT_IN_GENERAL.backdrop &&
         draft.collapseSidebar === BUILT_IN_GENERAL.collapseSidebar &&
         draft.penOnly === BUILT_IN_GENERAL.penOnly &&
         (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen) &&
@@ -218,6 +248,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       update({
         cursorStyle: BUILT_IN_GENERAL.cursorStyle,
         animateBlink: BUILT_IN_GENERAL.animateBlink,
+        backdrop: BUILT_IN_GENERAL.backdrop,
         collapseSidebar: BUILT_IN_GENERAL.collapseSidebar,
         penOnly: BUILT_IN_GENERAL.penOnly,
         reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
@@ -594,6 +625,27 @@ function GeneralTab({
               />
               Animate blinking
             </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Backdrop</legend>
+          <div className="row">
+            <select
+              className="grow"
+              aria-label="Backdrop"
+              title={BACKDROP_CHOICES.find((choice) => choice.id === draft.backdrop)?.title}
+              value={draft.backdrop}
+              onChange={(event) => {
+                update({ backdrop: event.target.value as Backdrop });
+              }}
+            >
+              {BACKDROP_CHOICES.map((choice) => (
+                <option key={choice.id} value={choice.id} title={choice.title}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
           </div>
         </fieldset>
 

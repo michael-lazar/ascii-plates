@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Neutral grays, and a backdrop that suits the canvas.** The chrome
+  took Windows 2000 Classic's two moves on Windows 95's design, lighter
+  faces and a #404040 darkest line in place of black, in neutral grays
+  (#d4d4d4, #e6e6e6, #8a8a8a) rather than its warm #d4d0c8, since a
+  tinted surround shifts how the palette looks. The backdrop had been
+  #808080, Windows' own `AppWorkspace` gray: brighter than most text
+  art, whose ground is nearly always black, and the one gray the
+  inverse marks cannot be seen on. It is now dark (#2e2e2e) behind a
+  dark default background and light (#b8b8b8) behind a light one, two
+  fixed grays rather than one worked out from the paper, which would
+  come back to the middle gray for a middle paper. _Backdrop_ on the
+  General tab of Settings keeps it _Dark_ or _Light_ instead, after
+  Photoshop's and GIMP's pasteboard settings; the name is _Backdrop_
+  rather than the guide's earlier _pasteboard_. The canvas casts a soft
+  shadow on it in place of its black outline, which vanished against a
+  black canvas on the dark backdrop. Weighed in _Chrome Grays_
+  (https://claude.ai/artifact/48RpHBSLZ5XUqNpVGAYYm5).
 - **A new browser tab starts empty.** A tab with no copy of its own
   took up the newest copy no tab held, and every closed tab leaves one,
   so each new tab opened on whatever the last one closed had been

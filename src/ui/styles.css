@@ -1,7 +1,9 @@
 /*
  * Chrome styling.
  *
- * Flat, grey and bevelled, in the manner of a mid-90s desktop application.
+ * Flat, grey and bevelled, in the manner of a late-90s desktop
+ * application: Windows 2000's lighter faces and softer darkest line, in
+ * neutral greys rather than its warm ones.
  * No gradients and no animation.
  *
  * Colour is allowed, but only where it is doing work. The tool icons carry
@@ -11,11 +13,11 @@
  */
 
 :root {
-  --chrome: #c0c0c0;
+  --chrome: #d4d4d4;
   --chrome-light: #ffffff;
-  --chrome-face: #dfdfdf;
-  --chrome-shadow: #808080;
-  --chrome-dark: #000000;
+  --chrome-face: #e6e6e6;
+  --chrome-shadow: #8a8a8a;
+  --chrome-dark: #404040;
   --field: #ffffff;
   --text: #000000;
   /*
@@ -24,7 +26,7 @@
    * read and is, at about 2:1 on the chrome.
    */
   --text-secondary: #404040;
-  --text-disabled: #808080;
+  --text-disabled: #8a8a8a;
   --highlight: #000080;
   --highlight-text: #ffffff;
   --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
@@ -1997,12 +1999,12 @@ legend {
 /*
  * The well's inner line, over the canvas rather than under it.
  *
- * The backdrop is the shadow grey, so the border's top and left -- the
- * same grey -- vanish into it on their own, and only the white bottom and
- * right showed: a well that looked sunk along two sides and flat along the
- * other two. The black line inside is what the eye reads as the edge.
  * Drawn on top because the canvas fills the box and would cover an inset
  * shadow; it costs the outermost pixel of backdrop, which is nothing.
+ * The backdrop itself is the canvas's to paint (see `backdropColor`), dark
+ * or light to suit the art; the shadow grey here shows only before the
+ * first frame. Once the backdrop was that same grey, and the border's top
+ * and left vanished into it.
  */
 .canvas-area::after {
   content: "";

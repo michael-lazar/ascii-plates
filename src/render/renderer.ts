@@ -16,6 +16,7 @@ import {
   type DefaultColors,
   defaultHex,
   grayOf,
+  hexToRgb,
   resolveColor,
   type Theme,
 } from "@/core/colors";
@@ -99,12 +100,13 @@ export interface RenderScene {
    */
   thirds?: { area: Rect; reach: Rect } | null;
   showGrid: boolean;
-  /** Outline marking where the plate ends. */
+  /** The shadow marking where the plate ends, cast on the backdrop. Nothing without one. */
   showCanvasEdge: boolean;
   /**
    * Workspace colour behind the plate. With one set, only the plate's own
    * extent is painted in the theme background, so the sheet reads as a
-   * sheet. Null fills everything, which is what PNG export wants.
+   * sheet. Null fills everything, which is what PNG export wants. See
+   * `backdropColor`.
    */
   backdrop: string | null;
   /**
@@ -161,6 +163,31 @@ export interface SceneReference {
  * a steady dotted outline round the cell, like the tool cursor's.
  */
 export type CursorStyle = "underline" | "blinking-underline" | "block" | "outline";
+
+/**
+ * What the backdrop behind the canvas is: dark behind a dark canvas and
+ * light behind a light one, or always the one or the other.
+ */
+export type Backdrop = "canvas" | "dark" | "light";
+
+export const BACKDROPS: readonly Backdrop[] = ["canvas", "dark", "light"];
+
+/**
+ * The backdrop's colour, for a canvas of a given paper.
+ *
+ * Two greys rather than a shade worked out from the paper: one worked out
+ * comes to the middle grey for a middle paper, where the canvas and its
+ * surround run together and the inverse marks have nothing to be the
+ * inverse of. Dark is a step above black, so a black canvas still shows
+ * where it ends. The split is checkerTone's: dark where white would stand
+ * out from the paper more than black would.
+ */
+export function backdropColor(paper: string, backdrop: Backdrop): string {
+  if (backdrop === "dark") return CHROME.backdropDark;
+  if (backdrop === "light") return CHROME.backdropLight;
+  const [r, g, b] = hexToRgb(grayOf(paper));
+  return r + g + b < 3 * 118 ? CHROME.backdropDark : CHROME.backdropLight;
+}
 
 export const CURSOR_STYLES: readonly CursorStyle[] = [
   "underline",
@@ -267,8 +294,14 @@ const CURSOR_UNDERLINE = 1 / 16;
 /** Colours for the editor's own chrome, kept apart from the plate palette. */
 export const CHROME = {
   gridLine: "rgba(128, 128, 128, 0.25)",
-  canvasEdge: "#000000",
-  backdrop: "#808080",
+  /**
+   * The backdrop behind the canvas, chosen by `backdropColor`. Neither is
+   * the middle grey, which the inverse marks cannot be drawn against.
+   */
+  backdropDark: "#2e2e2e",
+  backdropLight: "#b8b8b8",
+  /** The shadow the canvas casts on the backdrop, which is what marks its edge. */
+  canvasShadow: "rgba(0, 0, 0, 0.6)",
   /** The crop and reference frames, and their handles. */
   frame: "#0a7cff",
   selection: "#000000",
@@ -347,6 +380,10 @@ export interface Canvas2D {
   strokeStyle: string;
   /** Optional, so a recording context in a test can leave it out. */
   filter?: string;
+  /** Optional, as `filter` is. */
+  shadowColor?: string;
+  shadowBlur?: number;
+  shadowOffsetY?: number;
   lineWidth: number;
   font: string;
   textAlign: CanvasTextAlign;
@@ -426,6 +463,7 @@ export function renderScene(
   if (scene.backdrop !== null) {
     ctx.fillStyle = scene.backdrop;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
+    if (scene.showCanvasEdge) drawCanvasShadow(ctx, scene, geom, paper);
   }
   if (scene.paper) {
     ctx.fillStyle = paper;
@@ -457,7 +495,6 @@ export function renderScene(
     drawMaskWash(ctx, scene.maskWash, scene.grid.width, range, geom);
   }
   if (scene.thirds) drawThirds(ctx, scene.thirds.area, scene.thirds.reach, geom);
-  if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
   if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, geom);
   ctx.restore();
@@ -1268,19 +1305,30 @@ function drawGridLines(
   ctx.stroke();
 }
 
-function drawCanvasEdge(ctx: Canvas2D, scene: RenderScene, geom: CellGeometry): void {
-  const { grid } = scene;
-  ctx.strokeStyle = CHROME.canvasEdge;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([]);
-  const left = hairlineX(geom, 0);
-  const top = hairlineY(geom, 0);
-  if (geom.dot === 0) {
-    const width = Math.round(grid.width * geom.width);
-    ctx.strokeRect(left, top, width, Math.round(grid.height * geom.height));
-    return;
-  }
-  ctx.strokeRect(left, top, hairlineX(geom, grid.width) - left, hairlineY(geom, grid.height) - top);
+/**
+ * The shadow the canvas casts, under everything else on it.
+ *
+ * A shadow rather than an outline, Photoshop's default border: a black
+ * line was lost against a black canvas on the dark backdrop, and against
+ * the backdrop itself. The sheet painted to cast it is covered again by
+ * the paper or the checker. The blur is in device pixels, which the
+ * context's scale does not reach.
+ */
+function drawCanvasShadow(
+  ctx: Canvas2D,
+  scene: RenderScene,
+  geom: CellGeometry,
+  paper: string,
+): void {
+  const [x, w] = snapX(geom, 0, scene.grid.width);
+  const [y, h] = snapY(geom, 0, scene.grid.height);
+  ctx.save();
+  ctx.shadowColor = CHROME.canvasShadow;
+  ctx.shadowBlur = 10 * geom.ratio;
+  ctx.shadowOffsetY = 2 * geom.ratio;
+  ctx.fillStyle = paper;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
 }
 
 /**

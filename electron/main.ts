@@ -290,7 +290,7 @@ function createDocumentWindow(
     show: !headless,
     minWidth: 780,
     minHeight: 620,
-    backgroundColor: "#c0c0c0",
+    backgroundColor: "#d4d4d4",
     title: name,
     // The canvas is sized in CSS pixels and drawn at the device ratio.
     webPreferences: {

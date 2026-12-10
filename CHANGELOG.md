@@ -12,9 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Flip Horizontal and Flip Vertical in the preview's menu.
 - A Font Browser, from the three dots beside the font list or Font Browser… in the Document menu: the installed monospaced fonts, each shown as a sample on the grid, by the characters it has, and with the document drawn in it.
 - In the browser, the fish menu ends with a link home to ascii.mozz.us, in that site's title type.
+- A Backdrop setting, on the General tab of Settings: dark behind a dark canvas and light behind a light one, or always one or the other.
 
 ### Changed
 
+- The window's grays are lighter and neutral, in the manner of Windows 2000. The canvas casts a shadow in place of its black edge.
 - Open Reference Image… and Remove Reference Image are in the Document menu rather than File, and View ▸ Reference Image shows and hides the image on Cmd+/.
 - The status bar reads as the canvas, the zoom and the canvas view, the brush and its layer, then messages, all from the left.
 - On a Mac the app is named Ascii Plates in Finder, rather than ascii-plates.

@@ -28,7 +28,7 @@ import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
 import type { Spline, SplineGrip, SplineId } from "@/core/spline";
 import type { FontSpec, Viewport } from "@/render/metrics";
-import type { CursorStyle } from "@/render/renderer";
+import type { Backdrop, CursorStyle } from "@/render/renderer";
 
 export type ToolId =
   | "type"
@@ -726,6 +726,8 @@ export interface Preferences {
    * Off, both hold lit. Only what is seen: an export still animates.
    */
   animateBlink: boolean;
+  /** What the backdrop behind the canvas is, in every window. */
+  backdrop: Backdrop;
   /** Whether a launch and every new window start with the sidebar collapsed. */
   collapseSidebar: boolean;
   /**

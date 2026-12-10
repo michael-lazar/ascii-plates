@@ -16,6 +16,7 @@ import { getTheme } from "@/core/themes";
 import { withAmbiguousWidth } from "@/core/unicode";
 import { measureCell, type TextMeasurer } from "@/render/metrics";
 import {
+  backdropColor,
   type Canvas2D,
   CHROME,
   cellGeometry,
@@ -41,6 +42,8 @@ interface Call {
   filter?: string;
   dash?: number[];
   dashOffset?: number;
+  /** The shadow a fill casts, where one was set. */
+  shadow?: string;
 }
 
 class Recorder implements Canvas2D {
@@ -56,9 +59,15 @@ class Recorder implements Canvas2D {
   textAlign: CanvasTextAlign = "start";
   textBaseline: CanvasTextBaseline = "alphabetic";
   filter = "none";
+  shadowColor = "";
+  private saved: string[] = [];
 
-  save(): void {}
-  restore(): void {}
+  save(): void {
+    this.saved.push(this.shadowColor);
+  }
+  restore(): void {
+    this.shadowColor = this.saved.pop() ?? "";
+  }
   private dash: number[] = [];
 
   beginPath(): void {}
@@ -87,7 +96,12 @@ class Recorder implements Canvas2D {
   clearRect(): void {}
 
   fillRect(x: number, y: number, w: number, h: number): void {
-    this.calls.push({ op: "fillRect", args: [x, y, w, h], style: this.fillStyle });
+    this.calls.push({
+      op: "fillRect",
+      args: [x, y, w, h],
+      style: this.fillStyle,
+      ...(this.shadowColor ? { shadow: this.shadowColor } : {}),
+    });
   }
   strokeRect(x: number, y: number, w: number, h: number): void {
     this.calls.push({
@@ -541,11 +555,36 @@ describe("renderScene reverse and blink", () => {
   });
 });
 
+describe("backdropColor", () => {
+  it("is dark behind a dark canvas and light behind a light one", () => {
+    expect(backdropColor("#000000", "canvas")).toBe(CHROME.backdropDark);
+    expect(backdropColor("#0000aa", "canvas")).toBe(CHROME.backdropDark);
+    expect(backdropColor("#ffffff", "canvas")).toBe(CHROME.backdropLight);
+    expect(backdropColor("#aaaaaa", "canvas")).toBe(CHROME.backdropLight);
+  });
+
+  it("is the one asked for whatever the canvas", () => {
+    expect(backdropColor("#ffffff", "dark")).toBe(CHROME.backdropDark);
+    expect(backdropColor("#000000", "light")).toBe(CHROME.backdropLight);
+  });
+});
+
 describe("renderScene chrome", () => {
-  it("draws the canvas edge when asked", () => {
-    const recorder = render(createGrid(4, 2), { showCanvasEdge: true });
-    const edge = recorder.ops("strokeRect").find((c) => c.style === CHROME.canvasEdge);
-    expect(edge!.args).toEqual([0.5, 0.5, 40, 20]);
+  it("casts the canvas's shadow on the backdrop when asked", () => {
+    const fills = render(createGrid(4, 2), {
+      showCanvasEdge: true,
+      backdrop: CHROME.backdropDark,
+    }).ops("fillRect");
+    const shadowed = fills.filter((c) => c.shadow === CHROME.canvasShadow);
+    expect(shadowed.map((c) => c.args)).toEqual([[0, 0, 40, 20]]);
+    // Cast before the paper, which is drawn without one.
+    expect(fills.indexOf(shadowed[0]!)).toBe(1);
+    expect(fills[2]!.shadow).toBeUndefined();
+  });
+
+  it("casts no shadow with no backdrop to cast it on", () => {
+    const fills = render(createGrid(4, 2), { showCanvasEdge: true }).ops("fillRect");
+    expect(fills.some((c) => c.shadow)).toBe(false);
   });
 
   it("divides the area into thirds across and down", () => {

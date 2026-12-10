@@ -25,7 +25,7 @@ import {
   describeCharacter,
   loadCatalog,
 } from "@/core/characters";
-import { directFromHex } from "@/core/colors";
+import { defaultHex, directFromHex } from "@/core/colors";
 import { type Faces, faceNames } from "@/core/faces";
 import { FONT_STRIP, previewGrid, sampleGrid } from "@/core/fontSample";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, type Grid } from "@/core/grid";
@@ -45,7 +45,7 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
-import { type Canvas2D, CHROME, renderScene } from "@/render/renderer";
+import { backdropColor, type Canvas2D, renderScene } from "@/render/renderer";
 import { charactersInFont, groupCategories } from "@/ui/characterShelves";
 import {
   canOpenFontManager,
@@ -497,6 +497,7 @@ function Picture({
   missing,
 }: PictureProps): React.ReactElement {
   const store = useStore();
+  const { backdrop } = useEditor().prefs;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -556,11 +557,12 @@ function Picture({
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const theme = plateTheme(plate);
     renderScene(
       ctx as unknown as Canvas2D,
       {
         grid,
-        theme: plateTheme(plate),
+        theme,
         defaultColors: plate.defaultColors,
         // The sample always has its paper; the document has what it has.
         paper: which === "sample" || plate.backgroundVisible,
@@ -571,13 +573,13 @@ function Picture({
         cursor: null,
         showGrid: cellGrid,
         showCanvasEdge: false,
-        backdrop: CHROME.backdrop,
+        backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), backdrop),
         pixelRatio: ratio,
       },
       width,
       height,
     );
-  }, [grid, plate, metrics, shown, box, cellGrid, which]);
+  }, [grid, plate, metrics, shown, box, cellGrid, which, backdrop]);
 
   // Listened for by hand: React's wheel listener is passive, and a pinch
   // not turned down zooms the whole page in a browser.
