@@ -557,7 +557,7 @@ export class EditorStore {
   }
 
   /**
-   * Compose the cell a Replace color stroke writes: the cell as it was,
+   * Compose the cell a Replace stroke writes: the cell as it was,
    * with each of its two colors that is the background color turned to
    * the foreground color, as far as Fg and Bg allow. The character and
    * the attributes are never written.

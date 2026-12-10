@@ -247,8 +247,8 @@ stepping, or type the number.
   to apply to, and erasing a character always takes its attributes too.
   With _Attr_ off, the brush and the Text tool write characters and keep
   each cell's attributes.
-- _Mode_ on the brush, line, box and ellipse is _Paint_ or _Replace
-  color_. Replace color changes cells in the background color to the
+- _Mode_ on the brush, line, box and ellipse is _Paint_ or _Replace_.
+  Replace changes cells in the background color to the
   foreground color, and leaves everything else alone. The background
   color is what it finds, and the foreground color is what it paints.
   _Swap_ (`X`) reverses it. _Affects_ then chooses where it looks: in

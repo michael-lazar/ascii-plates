@@ -103,12 +103,13 @@ const SHAPE_STYLES: ReadonlyArray<{
 ];
 
 /**
- * The paint modes as the Mode dropdown names them. Replace alone would
- * not say what is replaced.
+ * The paint modes as the Mode dropdown names them. Replace rather than
+ * Replace color, for the width: the legend beside it says what is
+ * replaced, and the dropdown is as wide as its longest name.
  */
 const PAINT_MODE_NAMES: Record<PaintMode, string> = {
   paint: "Paint",
-  replace: "Replace color",
+  replace: "Replace",
 };
 
 /** The legend's arrow: seven pixels, in the caption's color. */
@@ -581,7 +582,7 @@ export function ToolOptions(): React.ReactElement {
   const replacing = moded && paintMode === "replace";
 
   /*
-   * Paint or Replace color, first in the zone since it changes what
+   * Paint or Replace, first in the zone since it changes what
    * Affects means. A dropdown rather than segments: it holds any number
    * of modes at one width, and it keeps its caption, since a closed
    * dropdown shows only the value.

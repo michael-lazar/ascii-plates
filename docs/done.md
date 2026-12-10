@@ -6,8 +6,8 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Replace color, a mode for the painting tools.** _Mode_ on the brush,
-  line, box and ellipse is _Paint_ or _Replace color_. Replacing changes
+- **Replace, a mode for the painting tools.** _Mode_ on the brush,
+  line, box and ellipse is _Paint_ or _Replace_. Replacing changes
   each color under the stroke that is the background color to the
   foreground color, in the parts _Affects_ looks at, and leaves the
   character and attributes alone. It is Moebius's Replace Colour brush
@@ -35,8 +35,11 @@ pending, so nothing here needs reading before picking something up.
   - **Shape lost its caption.** _Outline_ and _Fill_ say what they choose
     under a tool that is a shape. The copy guide now says when a setting
     gets a caption, rather than only what one looks like.
-  - The undo label is _Replace color_, in the sentence case the other
-    labels use, so the Edit menu reads _Undo Replace color_.
+  - The mode is _Replace_ rather than _Replace color_, which widened the
+    dropdown by about 35 pixels; the legend beside it says what is
+    replaced. The undo label keeps the longer _Replace color_, in the
+    sentence case the other labels use, since the Edit menu has room:
+    _Undo Replace color_.
 
 - **The nib's size field is two digits wide.** It shared the stepper's
   width with the crop size and the reference's percentages, which need

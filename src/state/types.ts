@@ -50,7 +50,7 @@ export interface ToolDef {
   id: ToolId;
   name: string;
   hint: string;
-  /** The hint while the tool is in Replace color mode, for the tools that take it. */
+  /** The hint while the tool is in Replace mode, for the tools that take it. */
   replaceHint?: string;
 }
 
@@ -173,7 +173,7 @@ export const TOOLS: readonly ToolDef[] = [
  * How the painting tools lay a stroke down.
  *
  * Paint writes the brush over the cells, the parts Affects asks for.
- * Replace color leaves the characters and attributes alone, and changes
+ * Replace leaves the characters and attributes alone, and changes
  * only the colors that are the background color to the foreground color:
  * the background swatch is what it finds, the foreground what it paints,
  * which is the rule Moebius's Replace Colour and Photoshop's Background

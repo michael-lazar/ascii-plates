@@ -601,7 +601,7 @@ describe("ToolOptions", () => {
 describe("the paint mode", () => {
   const mode = () => screen.queryByRole("combobox", { name: "Mode" });
 
-  it("offers Paint and Replace color on the tools that lay a stroke, and nowhere else", () => {
+  it("offers Paint and Replace on the tools that lay a stroke, and nowhere else", () => {
     const { store } = renderUI(<ToolOptions />);
     for (const tool of ["brush", "line", "box", "ellipse"] as const) {
       store.setTool(tool);

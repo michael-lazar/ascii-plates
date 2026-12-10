@@ -2893,7 +2893,7 @@ describe("the reference tool", () => {
   });
 });
 
-describe("Replace color", () => {
+describe("Replace mode", () => {
   /** A row of cells: a red # on blue, a blue # on black, an empty cell on blue, a green # on green. */
   function painted(): EditorStore {
     const store = setup();
