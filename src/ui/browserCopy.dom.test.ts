@@ -18,9 +18,9 @@ import {
   type KeptCopy,
   keepInBrowser,
   keepSession,
-  keptBeforeLeaving,
   reopenKeptCopy,
   SESSION_IDLE_MS,
+  UNHELD_COPY_MS,
 } from "@/ui/browserCopy";
 import { hasSavedFile, newDocument, restoreSavedFile, savePlate } from "@/ui/files";
 
@@ -53,6 +53,7 @@ function fakePlace(copies: KeptCopy[] = [], held: string[] = [], own?: string) {
       locks.add(id);
       return true;
     },
+    held: async () => new Set(locks),
     session: {
       getItem: (key) => session.get(key) ?? null,
       setItem: (key, value) => {
@@ -89,32 +90,54 @@ describe("reopenKeptCopy", () => {
     expect(state.fileName).toBe("harbor");
     expect(state.dirty).toBe(true);
     expect(state.plate.layers[0]!.grid.chars[0]).toBe("Q");
-    expect(state.message).toBe("Reopened harbor from browser storage");
+    expect(state.message).toBe("Restored unsaved changes to harbor");
   });
 
-  it("reopens a saved copy as saved", async () => {
+  it("reopens a saved copy as saved, without a word", async () => {
     const { place } = fakePlace([copyOf("tab-1", "harbor.plate", false)], [], "tab-1");
 
     await reopenKeptCopy(store, place);
 
     expect(store.getState().fileName).toBe("harbor.plate");
     expect(store.getState().dirty).toBe(false);
+    expect(store.getState().message).toBe("");
   });
 
-  it("takes the newest copy no tab holds, in a new tab", async () => {
-    const { place, session } = fakePlace(
-      [
-        copyOf("old", "boats", true, 1),
-        copyOf("open", "harbor", true, 3),
-        copyOf("new", "moon", true, 2),
-      ],
+  it("starts empty in a new tab, leaving a closed tab's copy alone", async () => {
+    const { place, session, kept } = fakePlace([copyOf("closed", "moon", true, Date.now())]);
+
+    const id = await reopenKeptCopy(store, place);
+
+    expect(id).not.toBe("closed");
+    expect(session.get("ascii-plates.tab")).toBe(id);
+    expect(store.getState().fileName).toBe("Untitled");
+    expect(store.getState().message).toBe("");
+    expect(kept.has("closed")).toBe(true);
+  });
+
+  it("lets go of a copy no tab has held for a week", async () => {
+    const old = Date.now() - UNHELD_COPY_MS - 1;
+    const { place, kept } = fakePlace(
+      [copyOf("closed", "moon", true, old), copyOf("open", "harbor", true, old)],
       ["open"],
     );
 
-    expect(await reopenKeptCopy(store, place)).toBe("new");
+    await reopenKeptCopy(store, place);
+    await settle();
 
-    expect(store.getState().fileName).toBe("moon");
-    expect(session.get("ascii-plates.tab")).toBe("new");
+    expect(kept.has("closed")).toBe(false);
+    expect(kept.has("open")).toBe(true);
+  });
+
+  it("keeps its own copy however old it is", async () => {
+    const old = Date.now() - UNHELD_COPY_MS - 1;
+    const { place, kept } = fakePlace([copyOf("tab-1", "harbor", true, old)], [], "tab-1");
+
+    await reopenKeptCopy(store, place);
+    await settle();
+
+    expect(kept.has("tab-1")).toBe(true);
+    expect(store.getState().fileName).toBe("harbor");
   });
 
   it("starts empty under an id of its own when every copy is open in a tab", async () => {
@@ -150,14 +173,6 @@ describe("reopenKeptCopy", () => {
 
     expect(await reopenKeptCopy(store, place)).toBe("tab-1");
     expect(store.getState().fileName).toBe("harbor");
-  });
-
-  it("starts empty without Web Locks rather than take a copy another tab may have open", async () => {
-    const { place } = fakePlace([copyOf("tab-2", "moon", true)]);
-    place.claim = browserPlace().claim;
-
-    expect(await reopenKeptCopy(store, place)).not.toBe("tab-2");
-    expect(store.getState().fileName).toBe("Untitled");
   });
 
   it("says so and lets the copy go when it cannot be read", async () => {
@@ -428,67 +443,6 @@ describe("what the tab was in the middle of", () => {
     vi.advanceTimersByTime(SESSION_IDLE_MS);
 
     expect(JSON.parse(session.get("ascii-plates.session.v1")!).tool).toBe("erase");
-    stop();
-  });
-});
-
-describe("keptBeforeLeaving", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("is false until the document is being kept", () => {
-    expect(keptBeforeLeaving()).toBe(false);
-  });
-
-  it("is true when the copy is up to date", async () => {
-    const { place } = fakePlace();
-    const stop = keepInBrowser(store, "tab-1", place.shelf);
-    edit();
-    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
-    await settle();
-
-    expect(keptBeforeLeaving()).toBe(true);
-    stop();
-    expect(keptBeforeLeaving()).toBe(false);
-  });
-
-  it("keeps a change not yet copied, and is true once it has", () => {
-    const { place, kept } = fakePlace();
-    const stop = keepInBrowser(store, "tab-1", place.shelf);
-    edit();
-
-    expect(keptBeforeLeaving()).toBe(true);
-    expect(kept.get("tab-1")!.plate).toBe(serializePlate(store.getState().plate));
-    stop();
-  });
-
-  it("is false when a change not yet copied will not go into storage", () => {
-    const { place, takes } = fakePlace();
-    takes.now = false;
-    const stop = keepInBrowser(store, "tab-1", place.shelf);
-    edit();
-
-    expect(keptBeforeLeaving()).toBe(false);
-    // Staying on the page, the change is still due a copy.
-    takes.now = true;
-    expect(keptBeforeLeaving()).toBe(true);
-    stop();
-  });
-
-  it("is false when the last copy did not go into storage", async () => {
-    const { place, takes } = fakePlace();
-    takes.later = false;
-    const stop = keepInBrowser(store, "tab-1", place.shelf);
-    edit();
-    vi.advanceTimersByTime(AUTOSAVE_IDLE_MS);
-    await settle();
-
-    expect(keptBeforeLeaving()).toBe(false);
     stop();
   });
 });

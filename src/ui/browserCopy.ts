@@ -2,18 +2,22 @@
  * The browser's kept copy of the open document.
  *
  * The browser keeps a copy of the open document as it changes, in
- * IndexedDB, and the page reopens it when it is next loaded: after a
- * reload, a crash or a closed tab. Unlike the desktop's recovery copy it
- * is kept once the document is saved, and once the tab is closed, since a
- * page cannot tell Leave in the browser's warning from a crash, and coming
- * back to the work is the point. New and Open replace it. A new document
+ * IndexedDB, and the tab reopens it when it is next loaded: after a
+ * reload, a crash or Reopen Closed Tab. A tab is a window of the desktop
+ * app, so a new tab starts with a new document, never another tab's.
+ * Unlike the desktop's recovery copy it is kept once the document is
+ * saved, and once the tab is closed, since a page cannot tell Leave in the
+ * browser's warning from a crash. New and Open replace it. A new document
  * nothing has been done to is not kept.
  *
  * Each tab keeps its own copy, under an id held in sessionStorage, which
- * survives a reload of that tab. A Web Lock held for the page's life says
- * which copies are open in a tab now. A page with no copy of its own, or
- * one whose copy another tab holds (a duplicated tab), takes the newest
- * copy no tab holds, and starts empty when there is none.
+ * survives a reload of that tab and comes back with a closed tab the
+ * browser reopens. A Web Lock held for the page's life says which copies
+ * are open in a tab now. A page with no copy of its own, or one whose
+ * copy another tab holds (a duplicated tab), starts empty under a new id.
+ * A copy no tab holds is let go once it is a week old, long enough for
+ * the browser to bring its tab back after a crash, when it may load the
+ * tabs behind the one in front only as they are chosen.
  *
  * A change made in the moments before the page is left would be lost
  * with the page if it waited for IndexedDB, so that one copy goes into
@@ -68,6 +72,8 @@ export interface CopyPlace {
    * it, or, where the browser cannot tell, when it is not the tab's `own`.
    */
   claim(id: string, own: boolean): Promise<boolean>;
+  /** The copies held by a tab now, or null where the browser cannot tell. */
+  held(): Promise<Set<string> | null>;
   session: Pick<Storage, "getItem" | "setItem"> | null;
 }
 
@@ -76,6 +82,9 @@ const DB_STORE = "copies";
 const TAB_KEY = "ascii-plates.tab";
 const LOCK_PREFIX = "ascii-plates.copy.";
 const LEAVING_PREFIX = "ascii-plates.leaving.";
+
+/** How long a copy no tab holds is kept, from when it was last written. */
+export const UNHELD_COPY_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** A copy written as the page was left: as kept, but with no file, which will not go into text. */
 type LeavingCopy = Omit<KeptCopy, "file"> & { hasFile: boolean };
@@ -112,7 +121,7 @@ function openShelf(): Promise<IDBDatabase | null> {
  * A request counts once its transaction has committed, not when the
  * request itself succeeds: a full disk refuses a write only at the
  * commit, after the request has succeeded, and a copy counted as kept
- * then would let the page be left without the warning.
+ * then would not be.
  *
  * Exported, with the database given, for the tests.
  */
@@ -249,6 +258,22 @@ function claimLock(id: string, own: boolean): Promise<boolean> {
   });
 }
 
+/** The copies held by a tab now, from the Web Locks they hold. */
+async function heldLocks(): Promise<Set<string> | null> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks) return null;
+  try {
+    const { held = [] } = await locks.query();
+    return new Set(
+      held.flatMap(({ name }) =>
+        name?.startsWith(LOCK_PREFIX) ? [name.slice(LOCK_PREFIX.length)] : [],
+      ),
+    );
+  } catch {
+    return null;
+  }
+}
+
 function webStorage(kind: "localStorage" | "sessionStorage"): Storage | null {
   try {
     return typeof window === "undefined" ? null : window[kind];
@@ -262,6 +287,7 @@ export function browserPlace(): CopyPlace {
   return {
     shelf: indexedShelf(webStorage("localStorage")),
     claim: claimLock,
+    held: heldLocks,
     session: webStorage("sessionStorage"),
   };
 }
@@ -288,32 +314,36 @@ export async function reopenKeptCopy(store: EditorStore, place: CopyPlace): Prom
     id = own;
     copy = copies.find((kept) => kept.id === own) ?? null;
   } else {
-    const newestFirst = [...copies].sort((a, b) => b.keptAt - a.keptAt);
-    for (const kept of newestFirst) {
-      if (kept.id !== own && (await place.claim(kept.id, false))) {
-        id = kept.id;
-        copy = kept;
-        break;
-      }
-    }
-  }
-  if (!id) {
     id = randomId();
     await place.claim(id, true);
   }
   try {
     place.session?.setItem(TAB_KEY, id);
   } catch {
-    // Without it a reload takes the newest copy no tab holds, which is this one.
+    // Without it a reload starts empty.
   }
+  await letGoOfOld(copies, id, place);
   // Work begun while the copy was being found is not thrown away for it.
   if (blank(store)) {
     if (copy) reopen(store, copy, place.shelf);
-    // Only in the tab the session was kept in: a copy taken up from a
-    // closed tab starts as a new window does.
+    // Not in a duplicated tab, which starts as a new window does.
     if (id === own) restoreSession(store, place.session);
   }
   return id;
+}
+
+/**
+ * Let go of the copies no tab holds that have not been written for a week.
+ * Where the browser cannot tell which are held, age alone decides.
+ */
+async function letGoOfOld(copies: readonly KeptCopy[], own: string, place: CopyPlace) {
+  const held = await place.held().catch(() => null);
+  const before = Date.now() - UNHELD_COPY_MS;
+  for (const copy of copies) {
+    if (copy.id !== own && copy.keptAt < before && !held?.has(copy.id)) {
+      void place.shelf.remove(copy.id);
+    }
+  }
 }
 
 /** Put back what this tab was in the middle of, when it kept anything. */
@@ -374,26 +404,21 @@ function reopen(store: EditorStore, copy: KeptCopy, shelf: CopyShelf): void {
     );
     return;
   }
-  const message = `Reopened ${copy.fileName} from browser storage`;
   if (copy.dirty) {
-    store.restorePlate(plate, copy.fileName, null, message);
+    store.restorePlate(plate, copy.fileName, null, `Restored unsaved changes to ${copy.fileName}`);
   } else {
     store.openPlate(plate, copy.fileName, null);
-    store.setMessage(message);
+    // A reload is not an Open: the document is just where it was.
+    store.setMessage("");
   }
   restoreSavedFile(copy.file);
 }
-
-/** Keep a copy now and say whether it is kept, while the document is being kept. */
-let leaveKept: (() => boolean) | null = null;
 
 /**
  * Keep the document in the browser under `id` until the returned function
  * is called.
  */
 export function keepInBrowser(store: EditorStore, id: string, shelf: CopyShelf): () => void {
-  // Whether the last copy written went into storage.
-  let stored = true;
   const copyOf = (fileName: string, dirty: boolean, plate: string): KeptCopy => ({
     id,
     fileName,
@@ -405,33 +430,14 @@ export function keepInBrowser(store: EditorStore, id: string, shelf: CopyShelf):
   const copies = keepCopies(store, {
     keyOf: (state) => (blank(store) ? null : `${state.revision} ${state.dirty} ${state.fileName}`),
     write: ({ fileName, dirty, plate }) => {
-      void shelf.put(copyOf(fileName, dirty, plate)).then((kept) => {
-        stored = kept;
-      });
+      void shelf.put(copyOf(fileName, dirty, plate));
     },
-    writeNow: ({ fileName, dirty, plate }) => {
-      stored = shelf.putNow(copyOf(fileName, dirty, plate));
-      return stored;
-    },
+    writeNow: ({ fileName, dirty, plate }) => shelf.putNow(copyOf(fileName, dirty, plate)),
     clear: () => {
       void shelf.remove(id);
     },
   });
-  const leave = () => copies.leave() && stored;
-  leaveKept = leave;
-  return () => {
-    copies.stop();
-    if (leaveKept === leave) leaveKept = null;
-  };
-}
-
-/**
- * Keep what is due of the document, for a page being left, and say whether
- * the browser has all of it: false when the copy could not be written, or
- * the document is not being kept yet.
- */
-export function keptBeforeLeaving(): boolean {
-  return leaveKept?.() ?? false;
+  return copies.stop;
 }
 
 /** The page's copy, found once however many times the editor is mounted. */

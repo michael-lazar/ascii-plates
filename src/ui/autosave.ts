@@ -50,11 +50,6 @@ export interface CopyKeeper {
 /** Copies being kept. */
 export interface KeptCopies {
   stop(): void;
-  /**
-   * Keep a copy that is due now, for a page being left. False when one was
-   * due and could not be kept.
-   */
-  leave(): boolean;
 }
 
 /**
@@ -161,23 +156,20 @@ export function keepCopies(store: EditorStore, keeper: CopyKeeper): KeptCopies {
   // A change made before keeping began is due a copy as much as one after.
   if (kept) changed();
 
-  const leave = (): boolean => {
-    if (timer === undefined && !job) return true;
+  // Keep a copy that is due now, for a page being left.
+  const leaving = () => {
+    if (timer === undefined && !job) return;
     const state = store.getState();
     const key = keyOf(state);
-    if (key === null || key === written) return true;
+    if (key === null || key === written) return;
     const { fileName, filePath, dirty } = state;
     const plate = serializePlate(store.settledPlate());
-    if (!keeper.writeNow?.({ fileName, filePath, dirty, plate })) return false;
+    if (!keeper.writeNow?.({ fileName, filePath, dirty, plate })) return;
     clearTimeout(timer);
     timer = undefined;
     job = null;
     behindSince = null;
     written = key;
-    return true;
-  };
-  const leaving = () => {
-    leave();
   };
   if (keeper.writeNow) window.addEventListener("pagehide", leaving);
 
@@ -187,6 +179,5 @@ export function keepCopies(store: EditorStore, keeper: CopyKeeper): KeptCopies {
       clearTimeout(timer);
       if (keeper.writeNow) window.removeEventListener("pagehide", leaving);
     },
-    leave,
   };
 }

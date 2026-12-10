@@ -936,14 +936,17 @@ is the name a download or Save As suggests. In Chrome, renaming a
 document opened from a file leaves the file as it is, and the next Save
 asks where to save.
 
-**Kept in this browser.** The browser keeps a copy of the open document
-as you work, and reopens it when you come back, after a reload, a crash
-or closing the tab. In Chrome it remembers the file too, so Save writes
-there without asking where again. New, Open and dropping a file replace
-the copy. Each tab keeps its own. The copy is not a file. Clearing the
-site's data or a private window removes it, and Safari deletes it after
-seven days without a visit. Download or save to keep your work. The
-asterisk after the name stays until you do.
+**Kept in this tab.** The browser keeps a copy of the open document as
+you work, and the tab comes back to it after a reload, a crash, or
+Reopen Closed Tab. In Chrome it remembers the file too, so Save writes
+there without asking where again. A new tab starts with a new document,
+as a new window of the desktop app does. Closing a tab with unsaved
+changes asks first, and so does a reload. New, Open and dropping a file
+replace the copy. The copy is not a file. A closed tab's copy is deleted
+after a week; clearing the site's data or a private window removes it
+sooner, and Safari deletes it after seven days without a visit. Download
+or save to keep your work. The asterisk after the name stays until you
+do.
 
 A reload also comes back to the tab as it was: the tool and how it is
 set, the brush, the zoom and where the canvas was scrolled, the text

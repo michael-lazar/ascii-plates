@@ -77,11 +77,11 @@ What automation cannot reach, to try in Chrome, Firefox and Safari:
   chosen in Open asks once for leave to change it. After a reload, Save
   still writes the same file, asking once for leave.
 - **The kept copy.** Draw, then reload at once (Cmd+R or the toolbar's
-  button), and the change is there. Playwright's own reload loses it in
-  Firefox, where a reload started by the page keeps it. Close the tab and
-  open the site again; open a second tab, which starts empty. None of
-  these asks before leaving; in a window with site data blocked, the
-  browser's warning comes up.
+  button): the browser asks before leaving, and after Leave the change is
+  there. Playwright's own reload loses it in Firefox, where a reload
+  started by the page keeps it. Close the tab, which asks too, and
+  Reopen Closed Tab brings it back; a new tab, or the site opened again,
+  starts empty.
 - **Safari's face.** A new plate is drawn in SF Mono, not Courier, and
   characters no font has show Safari's missing-character symbols.
 - **Dropping a real file.** A .plate opens, a .txt or .ans imports, an

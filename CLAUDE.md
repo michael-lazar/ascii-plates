@@ -16,7 +16,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- consider not doing the whole save tab state.
 - consider adding color palette to the left sidebar
 - replace with default fg/bg is kinda weird. Proposed rule: tools that search for a color (Fill, Replace, Select Similar, `plates find`) match by look, tools that paint write the exact value (see https://claude.ai/artifact/PB457Rvn466pTFDqNjBYwD).
 

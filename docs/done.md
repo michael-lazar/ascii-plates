@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A new browser tab starts empty.** A tab with no copy of its own
+  took up the newest copy no tab held, and every closed tab leaves one,
+  so each new tab opened on whatever the last one closed had been
+  drawing: a snapshot following you about, where Excalidraw and tldraw
+  at least keep their one canvas in step across tabs. A tab is now a
+  window of the desktop app. Its own copy comes back after a reload, a
+  crash or Reopen Closed Tab, and a new or duplicated tab is a new
+  document. A copy no tab holds (by `navigator.locks.query`) is deleted
+  on load once it is a week old, long enough for the browser to restore
+  tabs it loads only as they are chosen. With nothing else to bring a
+  closed tab's work back, the leave warning is back whenever there are
+  unsaved changes, so a reload asks too: `beforeunload` cannot tell one
+  from a close. The reload message is _Restored unsaved changes to
+  harbor_, and a copy that was saved comes back without one. The tab's
+  session is unchanged, as it was only ever put back in the tab's own
+  reload. Weighed in _A New Tab Starts Empty_
+  (https://claude.ai/artifact/GebyBp98K4EAM4qede9gH2).
 - **Box and Ellipse start filled.** _Fill_ is the default shape style
   and comes first on the bar, before _Outline_, so the size field is
   greyed until an outline is chosen.
