@@ -10,9 +10,15 @@ Do not edit README.md without asking first. It is written by hand.
 
 Issues will be added by hand as I think of them, you can edit this section as you go and commit everything in here.
 
+When planning features, use artifacts to explore the tradeoffs, options, and UI. Build the proposed UI elements directly in the artifact (avoid using screenshots) using the real app's chrome. The artifact document itself should be styled normally (don't make the whole thing retro). Always give options and toggles to make the artifact interactive. When a feature involves or changing copy, always propose 3 options for each, so I can choose my preferred wording or suggest changes. Use existing conventions and the copy guide to justify decisions. 
+
+When planning, always consider existing conventions and standards in other art applications. We want to understand conventions, and when they should be followed versus broken in the context of a text art document model (ch, fg/bg, and attributes versus pixels).
+
 ## Open Issues
 
 - consider not doing the whole save tab state.
+- consider adding color palette to the left sidebar
+- replace with default fg/bg is kinda weird. Proposed rule: tools that search for a color (Fill, Replace, Select Similar, `plates find`) match by look, tools that paint write the exact value (see https://claude.ai/artifact/PB457Rvn466pTFDqNjBYwD).
 
 ## Parked Issues
 
