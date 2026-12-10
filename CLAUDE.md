@@ -21,6 +21,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
+- Convert Default to Palette and Remove Colors: two undoable commands in place of a No color mode, one mapping every Default to the nearest slots and one taking every color back to Default (see https://claude.ai/artifact/AyjBajcLEaKCKZmUpwKwxF). Supersedes the No color, then convert proposal (https://claude.ai/artifact/AfciD2yyz238nRR5qedV7A, option C). Fill and Replace still tell Default apart from the slot it looks like; the interim rule proposed was to match by look and write by value (see https://claude.ai/artifact/PB457Rvn466pTFDqNjBYwD).
 
 ## Parked Issues
 
@@ -32,4 +33,3 @@ When planning, always consider existing conventions and standards in other art a
 - Document Info (title, author, group, date, comments) stored in the .plate, written as SAUCE on ANSI and text chunks on PNG (see https://claude.ai/artifact/CcFUCBpURWZiBGFvTfkdPn).
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
 - An `install.sh` one-liner for macOS that downloads the release zip into `/Applications`, avoiding the Gatekeeper dialog.
-- No color, then convert: a new document has no color (drawn in the theme's default pair), the first palette color asks once to convert every uncolored cell to the nearest slots, No color then leaves the grid, Remove Colors goes back, and ANSI with any palette color reads resets as 7 on 0 (see https://claude.ai/artifact/AfciD2yyz238nRR5qedV7A, option C). Until then, Default and the slot it looks like are told apart by Fill and Replace though they look the same; the interim rule proposed was to match by look and write by value (see https://claude.ai/artifact/PB457Rvn466pTFDqNjBYwD).
