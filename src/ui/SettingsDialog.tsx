@@ -88,7 +88,7 @@ const BACKDROP_CHOICES: readonly { id: Backdrop; label: string; title: string }[
   {
     id: "canvas",
     label: "Match canvas",
-    title: "Darken or lighten the backdrop to suit the theme's background",
+    title: "Darken or lighten the backdrop to match the canvas background color",
   },
   { id: "dark", label: "Dark", title: "Always draw a dark backdrop" },
   { id: "light", label: "Light", title: "Always draw a light backdrop" },
