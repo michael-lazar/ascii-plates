@@ -852,6 +852,7 @@ describe("CanvasView", () => {
     it("shows the characters a box would leave, before it is released", () => {
       const { store } = setup();
       store.setTool("box");
+      store.setShapeStyle("outline");
       store.setBrushChar("@");
 
       fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });

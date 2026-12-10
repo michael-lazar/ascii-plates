@@ -83,7 +83,7 @@ export interface EditOptions {
 }
 
 export interface ShapeOptions {
-  /** "outline" or "fill". The style the Box and Ellipse tools are set to when left out. */
+  /** "fill" or "outline". The style the Box and Ellipse tools are set to when left out. */
   style?: shapes.ShapeStyle;
   /** The layer to draw on, by id or by name. The active layer when left out. */
   layer?: string;

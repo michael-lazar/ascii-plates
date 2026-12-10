@@ -355,6 +355,7 @@ describe("tool size", () => {
   it("thickens a shape's outline, centred on the edge it traced", () => {
     const store = setup(11, 9);
     store.setTool("box");
+    store.setShapeStyle("outline");
     store.setNib({ shape: "square", size: 2 });
 
     drag(store, [2, 2], [8, 6]);
@@ -639,6 +640,7 @@ describe("box and ellipse tools", () => {
   it("draws only on release, not while dragging", () => {
     const store = setup(6, 4);
     store.setTool("box");
+    store.setShapeStyle("outline");
     pointerDown(store, at(0, 0));
     pointerMove(store, at(4, 3));
     expect(rows(store)).toEqual(["......", "......", "......", "......"]);
@@ -657,6 +659,7 @@ describe("box and ellipse tools", () => {
   it("draws an ellipse around the cell the drag began in", () => {
     const store = setup(7, 5);
     store.setTool("ellipse");
+    store.setShapeStyle("outline");
     // The press is the centre and the release is a cell the curve has to
     // run through, so the radii are solved for rather than read straight
     // off the reach: two columns and two rows out puts the rim at three
@@ -668,6 +671,7 @@ describe("box and ellipse tools", () => {
   it("grows an ellipse outwards whichever way the drag went", () => {
     const store = setup(7, 5);
     store.setTool("ellipse");
+    store.setShapeStyle("outline");
     drag(store, [3, 2], [1, 0]);
     expect(rows(store)).toEqual([".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."]);
   });
@@ -694,6 +698,7 @@ describe("box and ellipse tools", () => {
   it("keeps growing when the drag leaves the plate", () => {
     const store = setup(6, 4);
     store.setTool("box");
+    store.setShapeStyle("outline");
     // Released well past the bottom-right corner: the shape is bigger than
     // the canvas, and what lands is the part of it that is on the canvas.
     drag(store, [1, 1], [40, 30]);
@@ -703,6 +708,7 @@ describe("box and ellipse tools", () => {
   it("draws the arc of a circle that is mostly off the plate", () => {
     const store = setup(8, 4);
     store.setTool("ellipse");
+    store.setShapeStyle("outline");
     // Centred ten rows below the plate, with the release out on the rim of
     // a shape thirteen cells in each direction: what crosses the canvas is
     // the shoulder of a circle far bigger than it.

@@ -339,7 +339,7 @@ The paste modes carry a drawing and the word, because no drawing says
 what it does as plainly as _Over_ or _Under_, and the word alone, on a
 flat button, did not look like something to press. Now that every choice
 on the bar is a raised button, a word alone does look pressable, which
-is how the shape styles are written: _Outline_ and _Fill_. They were a
+is how the shape styles are written: _Fill_ and _Outline_. They were a
 box empty or filled, first alone, then beside the words, and the
 drawings went when the shape tools' bar needed the room.
 

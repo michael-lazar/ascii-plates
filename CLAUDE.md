@@ -12,7 +12,7 @@ Issues will be added by hand as I think of them, you can edit this section as yo
 
 ## Open Issues
 
-- change the default mode for shape tools from outline to fill
+- consider not doing the whole save tab state.
 
 ## Parked Issues
 

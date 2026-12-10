@@ -24,7 +24,7 @@ import { rectFromPoints } from "@/core/selection";
 export type ShapeKind = "box" | "ellipse";
 
 /** Whether a shape draws its edge only, or every cell inside it. */
-export type ShapeStyle = "outline" | "fill";
+export type ShapeStyle = "fill" | "outline";
 
 interface Point {
   x: number;

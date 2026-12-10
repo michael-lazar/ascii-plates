@@ -252,7 +252,7 @@ A setting gets a caption when its values do not say what they choose: a
 number, a drawing, or words that need a noun. _Size_ names a number,
 _Nib_ three drawings, _Affects_ a list of a cell's parts, _Reach_
 _Touching_ and _Layer_. Words that do say it stand alone: under Box and
-Ellipse, _Outline_ and _Fill_ have no caption, since the tool is a shape
+Ellipse, _Fill_ and _Outline_ have no caption, since the tool is a shape
 already. A group without a caption still has its name for a screen
 reader, as an `aria-label` on the fieldset, and its tooltips say the
 setting in full. A dropdown always has one, _Mode_ on the painting tools,

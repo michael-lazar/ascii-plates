@@ -146,7 +146,7 @@ function readPanels(value: unknown, fallback: PanelLayout): PanelLayout {
 }
 
 const PASTE_MODES: readonly PasteMode[] = ["transparent", "over", "under"];
-const SHAPE_STYLES: readonly ShapeStyle[] = ["outline", "fill"];
+const SHAPE_STYLES: readonly ShapeStyle[] = ["fill", "outline"];
 
 /**
  * A session as it was kept, with anything missing or wrong taken from

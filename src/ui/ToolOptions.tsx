@@ -89,7 +89,7 @@ import { accelChord, accelLabel } from "@/ui/webKeys";
  * Named "Shape ..." rather than plainly: the Fill tool is a tool, and two
  * controls called Fill is one too many to tell apart by ear. The button
  * shows only the word, with no caption before it: under a tool called Box
- * or Ellipse, Outline and Fill say what they choose. The group is still
+ * or Ellipse, Fill and Outline say what they choose. The group is still
  * named Shape for a screen reader.
  */
 const SHAPE_STYLES: ReadonlyArray<{
@@ -98,8 +98,8 @@ const SHAPE_STYLES: ReadonlyArray<{
   word: string;
   hint: string;
 }> = [
-  { id: "outline", name: "Shape outline", word: "Outline", hint: "Draw the shape's edge only" },
   { id: "fill", name: "Shape fill", word: "Fill", hint: "Draw every cell the shape covers" },
+  { id: "outline", name: "Shape outline", word: "Outline", hint: "Draw the shape's edge only" },
 ];
 
 /**

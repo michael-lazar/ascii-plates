@@ -255,7 +255,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     dirty: false,
     tool: "type",
     brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT, attrs: ATTR_NONE },
-    shapeStyle: "outline",
+    shapeStyle: "fill",
     nib: SINGLE_CELL,
     paintMode: "paint",
     apply: { char: true, fg: true, bg: true, attr: true },

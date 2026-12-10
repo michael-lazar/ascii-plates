@@ -6,6 +6,9 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Box and Ellipse start filled.** _Fill_ is the default shape style
+  and comes first on the bar, before _Outline_, so the size field is
+  greyed until an outline is chosen.
 - **Replace, a mode for the painting tools.** _Mode_ on the brush,
   line, box and ellipse is _Paint_ or _Replace_. Replacing changes
   each color under the stroke that is the background color to the

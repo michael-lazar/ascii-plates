@@ -113,8 +113,8 @@ canvas.
 runs corner to corner. An ellipse runs from its center outwards: the press
 is the middle and the drag is the radius, which is why every ellipse is an
 odd number of cells across and down, and why a circle has a cell at its
-middle. Both draw as an outline or filled, chosen with _Outline_ and
-_Fill_ on the options bar. Holding Shift squares the shape off against the shape of a
+middle. Both draw filled or as an outline, chosen with _Fill_ and
+_Outline_ on the options bar; filled is where they start. Holding Shift squares the shape off against the shape of a
 cell, so a square is square and a circle is round on screen — roughly
 twice as many columns as rows, because that is what a monospace cell
 measures. The drag is not pinned to the canvas: carry it past the edge, or

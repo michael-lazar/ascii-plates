@@ -190,12 +190,12 @@ describe("ToolOptions", () => {
 
       const outline = screen.getByRole("button", { name: "Shape outline" });
       const fill = screen.getByRole("button", { name: "Shape fill" });
-      expect(outline).toHaveAttribute("aria-pressed", "true");
-
-      await user.click(fill);
-      expect(store.getState().shapeStyle).toBe("fill");
       expect(fill).toHaveAttribute("aria-pressed", "true");
-      expect(outline).toHaveAttribute("aria-pressed", "false");
+
+      await user.click(outline);
+      expect(store.getState().shapeStyle).toBe("outline");
+      expect(outline).toHaveAttribute("aria-pressed", "true");
+      expect(fill).toHaveAttribute("aria-pressed", "false");
     });
 
     it("names each style in a word, the caption left off it", () => {
@@ -203,8 +203,8 @@ describe("ToolOptions", () => {
       store.setTool("box");
 
       for (const [name, word] of [
-        ["Shape outline", "Outline"],
         ["Shape fill", "Fill"],
+        ["Shape outline", "Outline"],
       ] as const) {
         const button = screen.getByRole("button", { name });
         // The word alone: the drawings went to give the bar the room.
@@ -217,6 +217,7 @@ describe("ToolOptions", () => {
   describe("size", () => {
     it("appears for the tools that draw a stroke, and not for the others", () => {
       const { store } = renderUI(<ToolOptions />);
+      store.setShapeStyle("outline");
 
       for (const tool of ["brush", "erase", "line", "box", "ellipse"] as const) {
         store.setTool(tool);
@@ -247,10 +248,10 @@ describe("ToolOptions", () => {
     it("is greyed for a filled shape, which has no stroke to widen", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("ellipse");
-      expect(sizeField()).toBeEnabled();
-
-      store.setShapeStyle("fill");
       expect(sizeField()).toBeDisabled();
+
+      store.setShapeStyle("outline");
+      expect(sizeField()).toBeEnabled();
     });
 
     it("offers the three shapes, drawn, and a field for the size", () => {
