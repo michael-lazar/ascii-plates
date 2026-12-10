@@ -575,9 +575,12 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     case "line": {
       store.set({ drag: null });
       const end = lineEnd(drag.from, clampToReach(info.cell, plate.width, plate.height), info);
-      const drawn = store.edit(drag.erasing ? "Erase line" : "Line", (tx, ctx) => {
-        strokeBetween(store, tx, ctx, drag.from, end.to, drag.erasing, EMPTY_PHASE, end.run);
-      });
+      const drawn = store.edit(
+        drag.erasing ? "Erase line" : store.strokeLabel("Line"),
+        (tx, ctx) => {
+          strokeBetween(store, tx, ctx, drag.from, end.to, drag.erasing, EMPTY_PHASE, end.run);
+        },
+      );
       if (drawn && !drag.erasing) store.noteBrushPlaced();
       return;
     }
@@ -596,7 +599,8 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
         span,
       );
       const name = drag.shape === "box" ? "Box" : "Ellipse";
-      const drawn = store.edit(drag.erasing ? `Erase ${name.toLowerCase()}` : name, (tx, ctx) => {
+      const label = drag.erasing ? `Erase ${name.toLowerCase()}` : store.strokeLabel(name);
+      const drawn = store.edit(label, (tx, ctx) => {
         if (drag.erasing) {
           for (const p of points) eraseCell(tx, ctx, p.x, p.y);
           return;

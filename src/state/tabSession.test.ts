@@ -11,6 +11,7 @@ function busy(): EditorStore {
   store.setTool("brush");
   store.setBrushChar("#");
   store.setNib({ shape: "circle", size: 5 });
+  store.setPaintMode("replace");
   store.setPasteMode("under");
   store.setCanvasView("grayscale");
   store.toggleReference();
@@ -40,6 +41,7 @@ describe("what a tab keeps across a reload", () => {
     expect(state.tool).toBe("brush");
     expect(state.brush.char).toBe("#");
     expect(state.nib).toEqual({ shape: "circle", size: 5 });
+    expect(state.paintMode).toBe("replace");
   });
 
   it("puts back the session's switches, windows and panels", () => {

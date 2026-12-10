@@ -36,6 +36,7 @@ import {
   cellWidth,
   cloneGrid,
   createGrid,
+  EMPTY,
   type Grid,
   getCell,
   gridHasAttr,
@@ -182,6 +183,7 @@ import {
   keepsSelection,
   MODIFIER_KEYS,
   type ModifierKey,
+  type PaintMode,
   type PanelId,
   type Point,
   type Preferences,
@@ -189,6 +191,8 @@ import {
   type TextStylesDraft,
   TOOLS,
   type ToolId,
+  takesPaintMode,
+  toolHint,
   typesText,
   type ViewRequest,
   writesBrushChar,
@@ -253,6 +257,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     brush: { char: DEFAULT_BRUSH_CHAR, fg: COLOR_DEFAULT, bg: COLOR_INHERIT, attrs: ATTR_NONE },
     shapeStyle: "outline",
     nib: SINGLE_CELL,
+    paintMode: "paint",
     apply: { char: true, fg: true, bg: true, attr: true },
     eraseApply: { char: true, fg: true, bg: true, attr: true },
     pickApply: { char: true, fg: true, bg: true, attr: true },
@@ -540,14 +545,53 @@ export class EditorStore {
    * cell are dropped by the grid, since there is nothing for them to
    * apply to.
    */
-  brushCell(existing: Cell): Cell {
+  brushCell(existing: Cell, mode: PaintMode = this.paintModeInHand()): Cell {
     const { brush, apply } = this.state;
+    if (mode === "replace") return this.replacedCell(existing);
     return {
       char: apply.char ? brush.char : existing.char,
       fg: apply.fg ? brush.fg : existing.fg,
       bg: apply.bg ? brush.bg : existing.bg,
       attrs: apply.attr ? brush.attrs : attrsOf(existing),
     };
+  }
+
+  /**
+   * Compose the cell a Replace color stroke writes: the cell as it was,
+   * with each of its two colors that is the background color turned to
+   * the foreground color, as far as Fg and Bg allow. The character and
+   * the attributes are never written.
+   *
+   * An empty cell's foreground is left alone. Nothing shows it, so
+   * recoloring it would make a change that cannot be seen, and its hover
+   * ghost would light up cells that are not going to look any different.
+   */
+  private replacedCell(existing: Cell): Cell {
+    const { brush, apply } = this.state;
+    const find = brush.bg;
+    const paint = brush.fg;
+    const fgMatches = apply.fg && existing.char !== EMPTY && existing.fg === find;
+    const bgMatches = apply.bg && existing.bg === find;
+    return {
+      char: existing.char,
+      fg: fgMatches ? paint : existing.fg,
+      bg: bgMatches ? paint : existing.bg,
+      attrs: attrsOf(existing),
+    };
+  }
+
+  /**
+   * The paint mode of the tool in hand: its own when it takes one, and
+   * Paint for every other tool, so the fill and the text tool are never
+   * caught by a Replace left on for the brush.
+   */
+  paintModeInHand(): PaintMode {
+    return takesPaintMode(this.state.tool) ? this.state.paintMode : "paint";
+  }
+
+  /** What undo calls a stroke the tool in hand lays down. */
+  strokeLabel(paintLabel: string): string {
+    return this.paintModeInHand() === "replace" ? "Replace color" : paintLabel;
   }
 
   cellAt(x: number, y: number): Cell {
@@ -562,6 +606,7 @@ export class EditorStore {
    * one width to measure, and the narrow block is the honest answer.
    */
   brushSpan(): 1 | 2 {
+    if (this.paintModeInHand() === "replace") return 1;
     return this.state.apply.char ? cellWidth(this.state.brush.char) : 1;
   }
 
@@ -853,7 +898,7 @@ export class EditorStore {
     if (drag?.kind === "paint") {
       this.set({ drag: null });
       this.strokeEnd = drag.last;
-      const painted = this.endStroke(drag.erasing ? "Erase" : "Paint");
+      const painted = this.endStroke(drag.erasing ? "Erase" : this.strokeLabel("Paint"));
       if (painted && !drag.erasing) this.noteBrushPlaced();
     } else if (drag?.kind === "spline") {
       this.set({ drag: null });
@@ -1144,7 +1189,19 @@ export class EditorStore {
   chooseTool(tool: ToolId): void {
     this.setTool(tool);
     const def = TOOLS.find((t) => t.id === tool);
-    if (def) this.setMessage(def.hint);
+    if (def) this.setMessage(toolHint(def, this.paintModeInHand()));
+  }
+
+  /**
+   * Paint or replace a color with the painting tools. Says the tool's
+   * hint in the new mode, as taking up a tool does, since the gesture's
+   * meaning is what changed.
+   */
+  setPaintMode(paintMode: PaintMode): void {
+    if (paintMode === this.state.paintMode) return;
+    this.set({ paintMode });
+    const def = TOOLS.find((t) => t.id === this.state.tool);
+    if (def && takesPaintMode(def.id)) this.setMessage(toolHint(def, paintMode));
   }
 
   setShapeStyle(shapeStyle: ShapeStyle): void {
@@ -1368,7 +1425,9 @@ export class EditorStore {
 
   /** Record the brush's character, after a stroke that actually wrote it. */
   noteBrushPlaced(): void {
-    if (this.state.apply.char) this.notePlaced(this.state.brush.char);
+    if (this.state.apply.char && this.paintModeInHand() === "paint") {
+      this.notePlaced(this.state.brush.char);
+    }
   }
 
   // ----------------------------------------------------------------- cursor
@@ -1490,7 +1549,7 @@ export class EditorStore {
   dropChar(char: string, x: number, y: number): void {
     if (!this.canWriteLayer()) return;
     const tx = this.transaction();
-    const cell = { ...this.brushCell(this.cellAt(x, y)), char };
+    const cell = { ...this.brushCell(this.cellAt(x, y), "paint"), char };
     if (!paintCell(tx, this.context(), x, y, cell)) return;
     this.commit(tx, "Place character");
     this.notePlaced(char);

@@ -383,8 +383,8 @@ export function CanvasView(): React.ReactElement {
     // which is what the drop will write.
     const carried = state.charDrag?.cell ? state.charDrag.char : null;
     const cellFor = (x: number, y: number) => {
-      const cell = store.brushCell(store.cellAt(x, y));
-      return carried === null ? cell : { ...cell, char: carried };
+      if (carried === null) return store.brushCell(store.cellAt(x, y));
+      return { ...store.brushCell(store.cellAt(x, y), "paint"), char: carried };
     };
     // The scene as drawn, which is what a preview cell with a transparent
     // slot would end up showing through to.
@@ -618,7 +618,10 @@ export function CanvasView(): React.ReactElement {
   const charDragCursor = (): ToolCursor | null => {
     const at = state.charDrag?.cell;
     if (!state.charDrag || !at) return null;
-    const cell = { ...store.brushCell(store.cellAt(at.x, at.y)), char: state.charDrag.char };
+    const cell = {
+      ...store.brushCell(store.cellAt(at.x, at.y), "paint"),
+      char: state.charDrag.char,
+    };
     if (!canPlace(store.context(), at.x, at.y, cell)) return null;
     const span = cellWidth(cell.char);
     return {

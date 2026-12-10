@@ -113,8 +113,8 @@ canvas.
 runs corner to corner. An ellipse runs from its center outwards: the press
 is the middle and the drag is the radius, which is why every ellipse is an
 odd number of cells across and down, and why a circle has a cell at its
-middle. Both draw as an outline or filled, chosen under _Shape_ on the
-options bar. Holding Shift squares the shape off against the shape of a
+middle. Both draw as an outline or filled, chosen with _Outline_ and
+_Fill_ on the options bar. Holding Shift squares the shape off against the shape of a
 cell, so a square is square and a circle is round on screen — roughly
 twice as many columns as rows, because that is what a monospace cell
 measures. The drag is not pinned to the canvas: carry it past the edge, or
@@ -247,6 +247,14 @@ stepping, or type the number.
   to apply to, and erasing a character always takes its attributes too.
   With _Attr_ off, the brush and the Text tool write characters and keep
   each cell's attributes.
+- _Mode_ on the brush, line, box and ellipse is _Paint_ or _Replace
+  color_. Replace color changes cells in the background color to the
+  foreground color, and leaves everything else alone. The background
+  color is what it finds, and the foreground color is what it paints.
+  _Swap_ (`X`) reverses it. _Affects_ then chooses where it looks: in
+  each cell's foreground, its background, or both. The character and
+  attributes never change, so Char and Attr leave the bar while it is
+  on. Two swatches after Affects show the colors it will replace.
 - _Reach_ on the Fill tool is _Touching_, which keeps the fill to the
   cells touching the one clicked that are identical to it, or _Layer_,
   which fills every identical cell on the layer. Identical means the

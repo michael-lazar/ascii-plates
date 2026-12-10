@@ -854,6 +854,36 @@ body {
   color: var(--text-disabled);
 }
 
+/* A dropdown on the bar, at the height of the bar's other controls. */
+.tool-options-select {
+  flex: none;
+  height: var(--control-height);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/*
+ * The Replace color legend: the color found, an arrow, the color painted.
+ * Each swatch has the icons' black keyline, so a white or a transparent
+ * one still has an edge on the chrome.
+ */
+.tool-options-legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-secondary);
+}
+
+.tool-options-legend svg {
+  display: block;
+}
+
+.tool-options-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--chrome-dark);
+}
+
 /* A yes or no, labelled with its own name, so it needs no caption. */
 .tool-options-check {
   margin-left: 2px;

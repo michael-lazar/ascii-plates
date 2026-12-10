@@ -1,4 +1,12 @@
-import { ATTRS, type AttrDef, NUMBERED_TOOLS, TOOLS, type ToolDef } from "@/state/types";
+import {
+  ATTRS,
+  type AttrDef,
+  NUMBERED_TOOLS,
+  type PaintMode,
+  TOOLS,
+  type ToolDef,
+  toolHint,
+} from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 import { ModifierKeys } from "@/ui/ModifierKeys";
@@ -41,9 +49,10 @@ const VIEW_TOGGLES: ReadonlyArray<{
  * Only the first few get a number shortcut (NUMBERED_TOOLS), and a tool
  * without one must not advertise one.
  */
-function accelHint(def: ToolDef, index: number): string {
-  if (index >= NUMBERED_TOOLS) return `${def.name} — ${def.hint}`;
-  return `${def.name} (${accelLabel(String(index + 1))}) — ${def.hint}`;
+function accelHint(def: ToolDef, index: number, mode: PaintMode): string {
+  const hint = toolHint(def, mode);
+  if (index >= NUMBERED_TOOLS) return `${def.name} — ${hint}`;
+  return `${def.name} (${accelLabel(String(index + 1))}) — ${hint}`;
 }
 
 /** The tooltip for an attribute switch, with its accelerator. */
@@ -66,7 +75,7 @@ function attrKeys(def: AttrDef): string {
  * took it away altogether. A grid of fourteen buttons cannot do that.
  */
 export function ToolBar(): React.ReactElement {
-  const { tool, prefs, brush } = useEditor();
+  const { tool, prefs, brush, paintMode } = useEditor();
   const store = useStore();
 
   const shown: Record<ViewToggle, boolean> = {
@@ -92,7 +101,7 @@ export function ToolBar(): React.ReactElement {
             className="tool-button"
             aria-pressed={tool === def.id}
             aria-label={def.name}
-            title={accelHint(def, index)}
+            title={accelHint(def, index, paintMode)}
             data-shortcut={index < NUMBERED_TOOLS ? accelChord(String(index + 1)) : undefined}
             onClick={() => {
               store.chooseTool(def.id);

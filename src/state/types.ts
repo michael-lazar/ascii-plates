@@ -50,6 +50,8 @@ export interface ToolDef {
   id: ToolId;
   name: string;
   hint: string;
+  /** The hint while the tool is in Replace color mode, for the tools that take it. */
+  replaceHint?: string;
 }
 
 /**
@@ -105,7 +107,12 @@ export const PASTE_HINT = "Drag to move the selection. Press Enter to place it o
 
 export const TOOLS: readonly ToolDef[] = [
   { id: "type", name: "Text", hint: "Click a cell and type" },
-  { id: "brush", name: "Brush", hint: "Drag to paint. Right-drag to erase." },
+  {
+    id: "brush",
+    name: "Brush",
+    hint: "Drag to paint. Right-drag to erase.",
+    replaceHint: "Drag to replace a color. Right-drag to erase.",
+  },
   { id: "erase", name: "Erase", hint: "Drag to erase cells" },
   { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },
   {
@@ -113,6 +120,7 @@ export const TOOLS: readonly ToolDef[] = [
     name: "Line",
 
     hint: "Drag to draw a straight line. Right-drag to erase along it.",
+    replaceHint: "Drag a line to replace a color. Right-drag to erase along it.",
   },
   {
     id: "spline",
@@ -120,12 +128,18 @@ export const TOOLS: readonly ToolDef[] = [
 
     hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
-  { id: "box", name: "Box", hint: "Drag to draw a box. Hold Shift for a square." },
+  {
+    id: "box",
+    name: "Box",
+    hint: "Drag to draw a box. Hold Shift for a square.",
+    replaceHint: "Drag a box to replace a color. Hold Shift for a square.",
+  },
   {
     id: "ellipse",
     name: "Ellipse",
 
     hint: "Drag from the center to draw an ellipse. Hold Shift for a circle.",
+    replaceHint: "Drag an ellipse from its center to replace a color. Hold Shift for a circle.",
   },
   {
     id: "select",
@@ -154,6 +168,36 @@ export const TOOLS: readonly ToolDef[] = [
   },
   { id: "pan", name: "Pan", hint: "Drag to move the view" },
 ];
+
+/**
+ * How the painting tools lay a stroke down.
+ *
+ * Paint writes the brush over the cells, the parts Affects asks for.
+ * Replace color leaves the characters and attributes alone, and changes
+ * only the colors that are the background color to the foreground color:
+ * the background swatch is what it finds, the foreground what it paints,
+ * which is the rule Moebius's Replace Colour and Photoshop's Background
+ * Swatch sampling use. A string rather than a flag, so that another
+ * mode is one more value.
+ */
+export type PaintMode = "paint" | "replace";
+
+export const PAINT_MODES: readonly PaintMode[] = ["paint", "replace"];
+
+/**
+ * Whether a tool takes the paint mode: the ones that lay the brush along
+ * a stroke. Fill is not one -- every cell it reaches is the same, so a
+ * replace inside it is a plain fill or nothing -- and neither is Text,
+ * which writes what the keyboard sends.
+ */
+export function takesPaintMode(tool: ToolId): boolean {
+  return tool === "brush" || tool === "line" || shapeFor(tool) !== null;
+}
+
+/** A tool's hint as it stands in the given paint mode. */
+export function toolHint(def: ToolDef, mode: PaintMode): string {
+  return mode === "replace" && def.replaceHint ? def.replaceHint : def.hint;
+}
 
 /**
  * How many tools, from the front of TOOLS, Ctrl+1 to Ctrl+8 pick.
@@ -731,6 +775,8 @@ export interface EditorState {
   shapeStyle: ShapeStyle;
   /** The block a stroke is drawn with, and which of its cells it covers. */
   nib: Nib;
+  /** Whether the painting tools paint the brush or replace a color. */
+  paintMode: PaintMode;
   apply: ApplyFlags;
   /**
    * Which parts of a cell the Erase tool clears.

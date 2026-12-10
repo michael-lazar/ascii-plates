@@ -1901,3 +1901,36 @@ describe("moving a lasso's shape", () => {
     expect([0, 1, 2].map((y) => layerRow(store, y))).toEqual(LANDED);
   });
 });
+
+describe("the paint mode", () => {
+  it("measures the brush one column wide while replacing, whatever character it holds", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.setBrushChar("漢");
+    expect(store.brushSpan()).toBe(2);
+    store.setPaintMode("replace");
+    expect(store.brushSpan()).toBe(1);
+  });
+
+  it("is Paint for every tool that does not take it", () => {
+    const store = setup();
+    store.setPaintMode("replace");
+    store.setTool("box");
+    expect(store.paintModeInHand()).toBe("replace");
+    for (const tool of ["fill", "type", "erase"] as const) {
+      store.setTool(tool);
+      expect(store.paintModeInHand()).toBe("paint");
+    }
+  });
+
+  it("says the tool's hint in the new mode", () => {
+    const store = setup();
+    store.setTool("line");
+    store.setPaintMode("replace");
+    expect(store.getState().message).toBe(
+      "Drag a line to replace a color. Right-drag to erase along it.",
+    );
+    store.chooseTool("brush");
+    expect(store.getState().message).toBe("Drag to replace a color. Right-drag to erase.");
+  });
+});

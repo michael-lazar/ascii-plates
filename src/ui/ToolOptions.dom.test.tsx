@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { COLOR_INHERIT } from "@/core/colors";
 import { EMPTY, getCell } from "@/core/grid";
 import { MAX_NIB_SIZE, NIB_SHAPES } from "@/core/nib";
 import { referenceScale } from "@/core/reference";
@@ -543,12 +544,12 @@ describe("ToolOptions", () => {
       expect(segments()).toEqual(["affects-label", "nib-label"]);
 
       store.setTool("box");
-      expect(segments()).toEqual(["affects-label", "shape-label"]);
+      expect(segments()).toEqual(["affects-label", "Shape"]);
 
       // Filling the shape greys the size rather than taking it away, so
       // nothing on the bar moves.
       store.setShapeStyle("fill");
-      expect(segments()).toEqual(["affects-label", "shape-label"]);
+      expect(segments()).toEqual(["affects-label", "Shape"]);
       expect(sizeField()).toBeDisabled();
 
       // Nothing about a selection is conditional, so its segments never
@@ -594,6 +595,64 @@ describe("ToolOptions", () => {
         expect(zone.nextElementSibling).toBeNull();
       }
     });
+  });
+});
+
+describe("the paint mode", () => {
+  const mode = () => screen.queryByRole("combobox", { name: "Mode" });
+
+  it("offers Paint and Replace color on the tools that lay a stroke, and nowhere else", () => {
+    const { store } = renderUI(<ToolOptions />);
+    for (const tool of ["brush", "line", "box", "ellipse"] as const) {
+      store.setTool(tool);
+      expect(mode()).toHaveValue("paint");
+      expect(mode()).toHaveAttribute("title", "Drawing mode");
+    }
+    for (const tool of ["fill", "type", "erase", "select"] as const) {
+      store.setTool(tool);
+      expect(mode()).toBeNull();
+    }
+  });
+
+  it("names the Shape group without a caption on the bar", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("box");
+    expect(screen.getByRole("group", { name: "Shape" })).toBeInTheDocument();
+    expect(document.getElementById("shape-label")).toBeNull();
+  });
+
+  it("keeps only the colors in Affects while replacing, and shows what it replaces", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("brush");
+    store.setBrushColor("fg", 11);
+    store.setBrushColor("bg", 4);
+    expect(screen.queryByRole("img", { name: /^Replace/ })).toBeNull();
+
+    await user.selectOptions(mode()!, "replace");
+    expect(store.getState().paintMode).toBe("replace");
+    const toggles = writes().getAllByRole("button");
+    expect(toggles.map((b) => b.textContent)).toEqual(["Fg", "Bg"]);
+    expect(toggles.map((b) => b.getAttribute("title"))).toEqual([
+      "Replace the foreground color",
+      "Replace the background color",
+    ]);
+    const legend = screen.getByRole("img", { name: "Replace Blue with Bright Yellow" });
+    expect(legend).toHaveAttribute("title", "Replace Blue with Bright Yellow (X to swap)");
+
+    // Swap cannot run with a transparent background, so the legend does not offer it.
+    store.setBrushColor("bg", COLOR_INHERIT);
+    expect(screen.getByRole("img", { name: /^Replace Transparent/ })).not.toHaveAttribute(
+      "title",
+      expect.stringContaining("X to swap"),
+    );
+
+    // Char and Attr come back as they were.
+    await user.selectOptions(mode()!, "paint");
+    expect(
+      writes()
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Char", "Fg", "Bg", "Attr"]);
   });
 });
 

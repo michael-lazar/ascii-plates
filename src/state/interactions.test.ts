@@ -2892,3 +2892,74 @@ describe("the reference tool", () => {
     expect(row(store, 3)).toBe(".".repeat(20));
   });
 });
+
+describe("Replace color", () => {
+  /** A row of cells: a red # on blue, a blue # on black, an empty cell on blue, a green # on green. */
+  function painted(): EditorStore {
+    const store = setup();
+    const grid = activeLayer(store.getState().plate).grid;
+    setCell(grid, 0, 0, { char: "#", fg: 1, bg: 4 });
+    setCell(grid, 1, 0, { char: "#", fg: 4, bg: 0 });
+    setCell(grid, 2, 0, { char: EMPTY, fg: 4, bg: 4 });
+    setCell(grid, 3, 0, { char: "#", fg: 2, bg: 2, attrs: ATTR_ITALIC });
+    // Find blue, paint cyan.
+    store.setBrushColor("fg", 6);
+    store.setBrushColor("bg", 4);
+    store.setPaintMode("replace");
+    return store;
+  }
+  const cell = (store: EditorStore, x: number) =>
+    getCell(activeLayer(store.getState().plate).grid, x, 0);
+
+  it("turns the background color to the foreground color along a brush stroke, and nothing else", () => {
+    const store = painted();
+    store.setTool("brush");
+    drag(store, [0, 0], [3, 0]);
+    expect(cell(store, 0)).toMatchObject({ char: "#", fg: 1, bg: 6 });
+    expect(cell(store, 1)).toMatchObject({ char: "#", fg: 6, bg: 0 });
+    // An empty cell's foreground shows nowhere, so it is left alone.
+    expect(cell(store, 2)).toMatchObject({ char: EMPTY, fg: 4, bg: 6 });
+    expect(cell(store, 3)).toEqual({ char: "#", fg: 2, bg: 2, attrs: ATTR_ITALIC });
+    expect(store.undoLabel).toBe("Replace color");
+  });
+
+  it("looks only where Affects says", () => {
+    const store = painted();
+    store.setTool("brush");
+    store.setApply({ bg: false });
+    drag(store, [0, 0], [1, 0]);
+    expect(cell(store, 0)).toMatchObject({ fg: 1, bg: 4 });
+    expect(cell(store, 1)).toMatchObject({ fg: 6, bg: 0 });
+  });
+
+  it("runs along a line and around a box, under their own tools", () => {
+    const line = painted();
+    line.setTool("line");
+    drag(line, [0, 0], [1, 0]);
+    expect(cell(line, 0)).toMatchObject({ char: "#", bg: 6 });
+    expect(line.undoLabel).toBe("Replace color");
+
+    const box = painted();
+    box.setTool("box");
+    drag(box, [0, 0], [1, 1]);
+    expect(cell(box, 1)).toMatchObject({ char: "#", fg: 6 });
+    expect(box.undoLabel).toBe("Replace color");
+  });
+
+  it("leaves the fill alone, which is not a painting tool", () => {
+    const store = painted();
+    store.setTool("fill");
+    pointerDown(store, at(0, 0));
+    pointerUp(store, at(0, 0));
+    expect(cell(store, 0)).toMatchObject({ char: "a", fg: 6, bg: 4 });
+  });
+
+  it("lays down the brush's character again once the mode is Paint", () => {
+    const store = painted();
+    store.setTool("brush");
+    store.setPaintMode("paint");
+    drag(store, [0, 0], [0, 0]);
+    expect(cell(store, 0)).toMatchObject({ char: "a", fg: 6, bg: 4 });
+    expect(store.undoLabel).toBe("Paint");
+  });
+});

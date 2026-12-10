@@ -425,7 +425,9 @@ export function createScope(
         (tx, ctx) => {
           // The brush over what is there, so the Affects switches hold as they do for the tool.
           const target = plates.findLayer(ctx.plate, ctx.layerId)!.grid;
-          paint.paintRun(tx, ctx, points, (x, y) => store.brushCell(grid.getCell(target, x, y)));
+          paint.paintRun(tx, ctx, points, (x, y) =>
+            store.brushCell(grid.getCell(target, x, y), "paint"),
+          );
         },
         { layer: shapeOptions.layer, clip: shapeOptions.clip },
       );

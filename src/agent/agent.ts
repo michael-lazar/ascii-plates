@@ -263,6 +263,7 @@ export function describeState(store: EditorStore): unknown {
     brush: { ...state.brush, attrNames: attrNames(state.brush.attrs) },
     shapeStyle: state.shapeStyle,
     nib: state.nib,
+    paintMode: state.paintMode,
     affects: { brush: state.apply, erase: state.eraseApply, dropper: state.pickApply },
     fillContiguous: state.fillContiguous,
     colors: {
@@ -314,6 +315,7 @@ function copyOf(store: EditorStore): EditorStore {
     brush: state.brush,
     shapeStyle: state.shapeStyle,
     nib: state.nib,
+    paintMode: state.paintMode,
     apply: state.apply,
     eraseApply: state.eraseApply,
     pickApply: state.pickApply,

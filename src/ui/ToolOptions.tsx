@@ -40,6 +40,7 @@
  */
 
 import { Fragment } from "react";
+import { COLOR_INHERIT, type ColorRef, resolveColor } from "@/core/colors";
 import { cropChangesCanvas, minCropSize } from "@/core/crop";
 import {
   MAX_NIB_SIZE,
@@ -50,9 +51,10 @@ import {
   nibSlots,
 } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
-import { maxHeightFor, maxWidthFor } from "@/core/plate";
+import { maxHeightFor, maxWidthFor, plateTheme } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY, referenceScale } from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
+import { colorName } from "@/core/themes";
 import { commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -60,15 +62,19 @@ import {
   type Channel,
   choosesNibShape,
   type EditorState,
+  PAINT_MODES,
   PASTE_MODE_KEYS,
+  type PaintMode,
   pastes,
   shapeFor,
   TOOLS,
   type ToolId,
+  takesPaintMode,
   toolNib,
   usesNib,
   writableChannels,
 } from "@/state/types";
+import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
@@ -82,7 +88,9 @@ import { accelChord, accelLabel } from "@/ui/webKeys";
  *
  * Named "Shape ..." rather than plainly: the Fill tool is a tool, and two
  * controls called Fill is one too many to tell apart by ear. The button
- * shows only the word, since the caption before it already says Shape.
+ * shows only the word, with no caption before it: under a tool called Box
+ * or Ellipse, Outline and Fill say what they choose. The group is still
+ * named Shape for a screen reader.
  */
 const SHAPE_STYLES: ReadonlyArray<{
   id: ShapeStyle;
@@ -93,6 +101,29 @@ const SHAPE_STYLES: ReadonlyArray<{
   { id: "outline", name: "Shape outline", word: "Outline", hint: "Draw the shape's edge only" },
   { id: "fill", name: "Shape fill", word: "Fill", hint: "Draw every cell the shape covers" },
 ];
+
+/**
+ * The paint modes as the Mode dropdown names them. Replace alone would
+ * not say what is replaced.
+ */
+const PAINT_MODE_NAMES: Record<PaintMode, string> = {
+  paint: "Paint",
+  replace: "Replace color",
+};
+
+/** The legend's arrow: seven pixels, in the caption's color. */
+const LEGEND_ARROW = (
+  <svg
+    width={7}
+    height={7}
+    viewBox="0 0 7 7"
+    shapeRendering="crispEdges"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M0 3h4v1h-4zM4 0h1v7h-1zM5 1h1v5h-1zM6 2h1v3h-1z" fill="currentColor" />
+  </svg>
+);
 
 /**
  * How a block of cells lands on what is already there.
@@ -400,6 +431,19 @@ function channelSet(tool: ToolId, state: EditorState): ChannelSet | null {
   }
   const channels = writableChannels(tool);
   if (channels.length === 0) return null;
+  /*
+   * A replace never writes the character or the attributes, so those two
+   * leave the bar while it is on, and the colors say where it looks.
+   */
+  if (takesPaintMode(tool) && state.paintMode === "replace") {
+    return {
+      caption: "Affects",
+      verb: "Replace",
+      channels: ["fg", "bg"],
+      flags: state.apply,
+      set: (store, patch) => store.setApply(patch),
+    };
+  }
   return {
     caption: "Affects",
     verb: "Change",
@@ -489,13 +533,16 @@ function Pair({ children }: { children: React.ReactNode }): React.ReactElement {
  */
 function Segments({
   labelledBy,
+  label,
   children,
 }: {
-  labelledBy: string;
+  /** The caption's id, or, for a group with no caption, its name in `label`. */
+  labelledBy?: string;
+  label?: string;
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <fieldset className="tool-options-segments" aria-labelledby={labelledBy}>
+    <fieldset className="tool-options-segments" aria-labelledby={labelledBy} aria-label={label}>
       {children}
     </fieldset>
   );
@@ -516,6 +563,8 @@ export function ToolOptions(): React.ReactElement {
     draft,
     activeSpline,
     fillContiguous,
+    paintMode,
+    brush,
   } = state;
   const store = useStore();
 
@@ -528,6 +577,38 @@ export function ToolOptions(): React.ReactElement {
   // ---- zone 1: the cell
 
   const cellZone: React.ReactNode[] = [];
+  const moded = takesPaintMode(tool);
+  const replacing = moded && paintMode === "replace";
+
+  /*
+   * Paint or Replace color, first in the zone since it changes what
+   * Affects means. A dropdown rather than segments: it holds any number
+   * of modes at one width, and it keeps its caption, since a closed
+   * dropdown shows only the value.
+   */
+  if (moded) {
+    cellZone.push(
+      <Pair key="mode">
+        <Caption id="mode-label">Mode</Caption>
+        <select
+          className="tool-options-select"
+          aria-labelledby="mode-label"
+          title="Drawing mode"
+          value={paintMode}
+          onChange={(event) => {
+            store.setPaintMode(event.target.value as PaintMode);
+          }}
+        >
+          {PAINT_MODES.map((mode) => (
+            <option key={mode} value={mode}>
+              {PAINT_MODE_NAMES[mode]}
+            </option>
+          ))}
+        </select>
+      </Pair>,
+    );
+  }
+
   if (parts) {
     cellZone.push(
       <Pair key="affects">
@@ -558,14 +639,42 @@ export function ToolOptions(): React.ReactElement {
     );
   }
 
+  /*
+   * While replacing, the two colors the rule reads, in its order: the
+   * background color it finds, then the foreground color it paints. In
+   * the Colors panel's painting, so Default and Transparent look as they
+   * do there. Swap reverses the replace, except where it cannot run.
+   */
+  if (replacing) {
+    const theme = plateTheme(plate);
+    const swatch = (color: ColorRef, role: "fg" | "bg") =>
+      color === COLOR_INHERIT
+        ? TRANSPARENT_SWATCH
+        : resolveColor(color, theme, role, plate.defaultColors);
+    const rule = `Replace ${colorName(brush.bg)} with ${colorName(brush.fg)}`;
+    const swaps = brush.bg !== COLOR_INHERIT;
+    cellZone.push(
+      <span
+        key="legend"
+        className="tool-options-legend"
+        role="img"
+        aria-label={rule}
+        title={swaps ? `${rule} (X to swap)` : rule}
+      >
+        <span className="tool-options-swatch" style={{ background: swatch(brush.bg, "bg") }} />
+        {LEGEND_ARROW}
+        <span className="tool-options-swatch" style={{ background: swatch(brush.fg, "fg") }} />
+      </span>,
+    );
+  }
+
   // ---- zone 2: how the tool lays cells down
 
   const behaviourZone: React.ReactNode[] = [];
   if (shape !== null) {
     behaviourZone.push(
       <Pair key="shape">
-        <Caption id="shape-label">Shape</Caption>
-        <Segments labelledBy="shape-label">
+        <Segments label="Shape">
           {SHAPE_STYLES.map((style) => (
             <button
               key={style.id}

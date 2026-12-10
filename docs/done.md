@@ -6,6 +6,38 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Replace color, a mode for the painting tools.** _Mode_ on the brush,
+  line, box and ellipse is _Paint_ or _Replace color_. Replacing changes
+  each color under the stroke that is the background color to the
+  foreground color, in the parts _Affects_ looks at, and leaves the
+  character and attributes alone. It is Moebius's Replace Colour brush
+  mode, which runs under its line and shape tools the same way, and
+  Photoshop's Color Replacement tool with Background Swatch sampling:
+  the swatch pair, rather than a color sampled where the stroke begins,
+  since a cell holds two colors and a press could not say which one was
+  meant. Scoped in an artifact (_Replace Mode_), with a live copy of the
+  bar to judge widths at the minimum window.
+  - **A mode, not a tool.** The four tools compose every cell through
+    `brushCell`, so the mode is one branch there, and nibs, straight
+    strokes, the hover ghost, the preview window and undo all came for
+    free. Fill is left out: every cell it reaches is the same, so a
+    replace inside it is a plain fill or nothing. Its relative, replacing
+    a color across a layer, belongs to Select Similar.
+  - **A dropdown.** It holds any number of modes at one width, for when
+    Moebius's other modes come. Checkboxes, an icon switch, icon
+    segments, the tool column and word segments were all mocked up;
+    scrolling the bar instead of fitting it was tried and dropped.
+  - **The bar trims itself.** While replacing, _Char_ and _Attr_ leave
+    _Affects_, and a legend takes their place: the background color, an
+    arrow, the foreground color, with the tooltip _Replace Blue with
+    Bright Yellow (X to swap)_. The Colors panel is untouched. Every
+    painting tool fits at 780 in both modes.
+  - **Shape lost its caption.** _Outline_ and _Fill_ say what they choose
+    under a tool that is a shape. The copy guide now says when a setting
+    gets a caption, rather than only what one looks like.
+  - The undo label is _Replace color_, in the sentence case the other
+    labels use, so the Edit menu reads _Undo Replace color_.
+
 - **The nib's size field is two digits wide.** It shared the stepper's
   width with the crop size and the reference's percentages, which need
   three or four digits, and a size of at most 16 stood in a well of

@@ -248,8 +248,18 @@ button showing _Under_ is named _Paste under_.
 
 ## The options bar
 
-Captions are a noun or a short verb: _Affects_, _Picks_, _Shape_, _Nib_,
-_Paste_, _Reach_, _Match_, _Size_, _Opacity_. The colon after
+A setting gets a caption when its values do not say what they choose: a
+number, a drawing, or words that need a noun. _Size_ names a number,
+_Nib_ three drawings, _Affects_ a list of a cell's parts, _Reach_
+_Touching_ and _Layer_. Words that do say it stand alone: under Box and
+Ellipse, _Outline_ and _Fill_ have no caption, since the tool is a shape
+already. A group without a caption still has its name for a screen
+reader, as an `aria-label` on the fieldset, and its tooltips say the
+setting in full. A dropdown always has one, _Mode_ on the painting tools,
+since closed it shows only its value.
+
+Captions are a noun or a short verb: _Mode_, _Affects_, _Picks_, _Nib_,
+_Paste_, _Reach_, _Size_, _Opacity_. The colon after
 each is drawn by the stylesheet, not written in the string. A checkbox is
 its own caption: _Visible_. Commands carry no
 caption, so a command whose verb alone would be unclear names its object:
