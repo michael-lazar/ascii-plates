@@ -20,7 +20,7 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- consider adding color palette to the left sidebar
+- consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
 - consider changing grays
 
 ## Parked Issues
