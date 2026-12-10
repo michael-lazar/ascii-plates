@@ -21,7 +21,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
-- Convert Default to Palette and Remove Colors: two undoable commands in place of a No color mode, one mapping every Default to the nearest slots and one taking every color back to Default (see https://claude.ai/artifact/AyjBajcLEaKCKZmUpwKwxF). Supersedes the No color, then convert proposal (https://claude.ai/artifact/AfciD2yyz238nRR5qedV7A, option C). Fill and Replace still tell Default apart from the slot it looks like; the interim rule proposed was to match by look and write by value (see https://claude.ai/artifact/PB457Rvn466pTFDqNjBYwD).
+- Convert Default to Palette, Remove Colors and Remove Attributes: undoable whole-document commands grouped with Clear Canvas in the Document menu, in place of a No color mode (see https://claude.ai/artifact/AyjBajcLEaKCKZmUpwKwxF; copy picks and notes are in its `copy` collection). Supersedes the No color, then convert proposal (https://claude.ai/artifact/AfciD2yyz238nRR5qedV7A, option C). Fill and Replace still tell Default apart from the slot it looks like; the interim rule proposed was to match by look and write by value (see https://claude.ai/artifact/PB457Rvn466pTFDqNjBYwD).
 
 ## Parked Issues
 
