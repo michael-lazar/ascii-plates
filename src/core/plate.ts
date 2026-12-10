@@ -116,7 +116,8 @@ export interface Plate {
   layers: Layer[];
   activeLayerId: LayerId;
   /**
-   * The two palette slots Default is, and the Background is drawn in.
+   * The two colours Default is, and the Background is drawn in: colours
+   * of their own, never slots (see isDefaultColor).
    * The bg is the paper; the fg is the ink the border and lettering are
    * drawn in, and what a cell painted Default resolves to.
    */

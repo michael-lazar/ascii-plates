@@ -368,6 +368,13 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // would be a scan of every layer each time the menu state is sent,
       // which is every pointer move. It says so on the status bar instead.
       { label: "Crop to Content", command: "cropContent" },
+      separator,
+      // What is in the cells, every layer at once, least to most
+      // destructive. Always on, as the crops are, for the same reason; each
+      // says on the status bar when it found nothing to change.
+      { label: "Convert Default Colors to Palette", command: "convertDefaultColors" },
+      { label: "Remove Colors", command: "removeColors" },
+      { label: "Remove Attributes", command: "removeAttributes" },
       { label: "Clear Canvas", command: "clearCanvas" },
       separator,
       checkbox("Use Frame", state.frameEnabled, "toggleFrame"),

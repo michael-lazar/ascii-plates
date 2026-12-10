@@ -339,6 +339,9 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
       if (selection) store.cropFramed(selection.bounds);
     },
     cropContent: () => store.cropToContent(),
+    convertDefaultColors: () => store.convertDefaultColors(),
+    removeColors: () => store.removeColors(),
+    removeAttributes: () => store.removeAttributes(),
     clearCanvas: () => store.clearCanvas(),
     toggleFrame: () => store.setFrameEnabled(!plate().frame.enabled),
     toggleFrameMask: () => store.setFrameMasked(!plate().frame.masked),

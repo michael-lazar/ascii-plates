@@ -6,6 +6,29 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Convert Default Colors to Palette, Remove Colors and Remove
+  Attributes.** Three whole-document commands, grouped with Clear Canvas
+  in the Document menu after the crops, least to most destructive. They
+  replace the parked "No color, then convert" mode, in which a new
+  document had no color until the first palette color asked to convert
+  it: a mode is Photoshop's Image ▸ Mode, a limit on what a document can
+  hold, and Default is a value a cell holds, so these are one-shot
+  commands like Desaturate and Aseprite's Replace Color, one undo step
+  each. They are lossy in both directions, and Undo is the way back.
+  Convert takes each default to the nearest slot in OKLab, ties to 7 and
+  0, and leaves Transparent alone, so the paper stays the terminal's own
+  background; ANSI import stays faithful, reading a reset as Default,
+  where the mode would have read it as 7 on 0. Remove Colors sets
+  backgrounds to Transparent rather than Default, the pair Reset gives.
+  Every layer is changed, hidden and locked ones too, as Clear Canvas
+  does: a lock guards against painting, and a conversion that skipped one
+  would leave Default behind. Always enabled, as the crops are, with the
+  count on the status bar, since a converted canvas often looks the same.
+  _Default colors_ rather than _Default_ in the name, as the terminal term
+  in Title Case reads as a description; _No color_ and _Plain_ were
+  weighed for the swatch and set aside, Default being the ANSI word. The
+  Default look-alike quirk in Fill and Replace stays. Weighed in _Convert
+  and Remove Colors_ (https://claude.ai/artifact/AyjBajcLEaKCKZmUpwKwxF).
 - **Neutral grays, and a backdrop that suits the canvas.** The chrome
   took Windows 2000 Classic's two moves on Windows 95's design, lighter
   faces and a #404040 darkest line in place of black, in neutral grays

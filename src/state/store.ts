@@ -2087,6 +2087,48 @@ export class EditorStore {
     this.crop(canvas);
   }
 
+  /** Document > Convert Default Colors to Palette, as one step. */
+  convertDefaultColors(): void {
+    this.recolor(
+      ops.convertDefaultColors,
+      (n) => `Converted ${n} cells to palette colors`,
+      "No cells use the default colors",
+    );
+  }
+
+  /** Document > Remove Colors, as one step. */
+  removeColors(): void {
+    this.recolor(ops.removeColors, (n) => `Removed colors from ${n} cells`, "No cells have colors");
+  }
+
+  /** Document > Remove Attributes, as one step. */
+  removeAttributes(): void {
+    this.recolor(
+      ops.removeAttributes,
+      (n) => `Removed attributes from ${n} cells`,
+      "No cells have attributes",
+    );
+  }
+
+  /**
+   * Run a whole-document recolour and say what it did. The count matters
+   * most after a conversion, which can change every cell and none of the
+   * picture.
+   */
+  private recolor(
+    op: (history: History, plate: Plate) => ops.CellsChanged,
+    done: (cells: number) => string,
+    nothing: string,
+  ): void {
+    let cells = 0;
+    this.restructure(() => {
+      const result = op(this.state.history, this.state.plate);
+      cells = result.cells;
+      return result.plate;
+    });
+    this.setMessage(cells > 0 ? done(cells) : nothing);
+  }
+
   /** Document > Clear Canvas: back to an empty sheet, as one step. */
   clearCanvas(): void {
     const before = this.state.plate;

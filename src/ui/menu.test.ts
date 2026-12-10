@@ -308,6 +308,23 @@ describe("menu state", () => {
     expect(find(template, "Theme Editor…")).toMatchObject({ command: "showThemes" });
   });
 
+  it("groups the whole-document edits after the crops, Clear Canvas last", () => {
+    const template = menuTemplate(ctx);
+    const items = template.find((m) => m.label === "Document")!.submenu!;
+    const labels = items.map((item) => (item.type === "separator" ? "—" : item.label));
+    const start = labels.indexOf("Convert Default Colors to Palette");
+    expect(labels.slice(start - 2, start + 5)).toEqual([
+      "Crop to Content",
+      "—",
+      "Convert Default Colors to Palette",
+      "Remove Colors",
+      "Remove Attributes",
+      "Clear Canvas",
+      "—",
+    ]);
+    expect(find(template, "Remove Attributes")).toMatchObject({ command: "removeAttributes" });
+  });
+
   it("puts Font Browser… in the Document menu, after Canvas Size…", () => {
     const template = menuTemplate(ctx);
     const labels = template.find((m) => m.label === "Document")!.submenu!.map((i) => i.label);

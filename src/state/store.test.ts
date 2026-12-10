@@ -1456,6 +1456,34 @@ describe("clear canvas", () => {
   });
 });
 
+describe("convert and remove colors", () => {
+  it("says how many cells each command changed, and names the step", () => {
+    const store = setup(8, 4);
+    store.setCursor(2, 1);
+    store.typeText("ab");
+
+    store.convertDefaultColors();
+    expect(store.getState().message).toBe("Converted 2 cells to palette colors");
+    expect(store.undoLabel).toBe("Convert default colors to palette");
+
+    store.removeColors();
+    expect(store.getState().message).toBe("Removed colors from 2 cells");
+    expect(store.undoLabel).toBe("Remove colors");
+    expect(getCell(store.getState().plate.layers[0]!.grid, 2, 1).fg).toBe(COLOR_DEFAULT);
+  });
+
+  it("says so when there is nothing to change, and adds no step", () => {
+    const store = setup(8, 4);
+    store.convertDefaultColors();
+    expect(store.getState().message).toBe("No cells use the default colors");
+    store.removeColors();
+    expect(store.getState().message).toBe("No cells have colors");
+    store.removeAttributes();
+    expect(store.getState().message).toBe("No cells have attributes");
+    expect(store.canUndo).toBe(false);
+  });
+});
+
 describe("crop to content", () => {
   it("crops to the art as one step", () => {
     const store = setup(12, 6);

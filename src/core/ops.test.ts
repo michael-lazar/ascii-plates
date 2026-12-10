@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
-import { COLOR_INHERIT } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, directFromHex } from "@/core/colors";
 import { ATTR_BOLD, createGrid, EMPTY, type Grid, getCell, setCell, WIDE_CONT } from "@/core/grid";
 import { commit, createHistory, type History, redo, Transaction, undo } from "@/core/history";
 import { createLayer, resetLayerIds } from "@/core/layer";
@@ -9,12 +9,15 @@ import {
   clampDimension,
   clampSize,
   clearPlate,
+  convertDefaultColors,
   cropPlate,
   duplicateLayer,
   invertLayerMask,
   mergeLayerDown,
   moveLayer,
   relayAmbiguous,
+  removeAttributes,
+  removeColors,
   removeLayer,
   renameLayer,
   resizePlate,
@@ -295,6 +298,104 @@ describe("clearPlate", () => {
     const { plate, history } = setup();
     expect(clearPlate(history, plate)).toBe(plate);
     expect(history.entries).toHaveLength(0);
+  });
+});
+
+describe("convertDefaultColors", () => {
+  it("paints the default colors in the slots nearest them", () => {
+    // Ink's defaults are black on white, which are slots 0 and 15.
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    const { plate: next, cells } = convertDefaultColors(history, plate);
+    expect(cells).toBe(1);
+    expect(getCell(activeLayer(next).grid, 1, 1)).toEqual({ char: "#", fg: 0, bg: 15 });
+  });
+
+  it("takes an off-palette default to the nearest slot, and a tie to 7 and 0", () => {
+    const { plate, history } = setup();
+    const palette = Array<string>(16).fill("#808080");
+    palette[4] = "#2a2b38";
+    plate.palette = palette;
+    plate.defaultColors = { fg: directFromHex("#808080")!, bg: directFromHex("#282a36")! };
+    setCell(activeLayer(plate).grid, 0, 0, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    const { plate: next } = convertDefaultColors(history, plate);
+    expect(getCell(activeLayer(next).grid, 0, 0)).toMatchObject({ fg: 7, bg: 4 });
+  });
+
+  it("converts a glyph with no foreground of its own, which shows the default ink", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_INHERIT, bg: COLOR_INHERIT });
+    const { plate: next } = convertDefaultColors(history, plate);
+    expect(getCell(activeLayer(next).grid, 1, 1)).toMatchObject({ fg: 0, bg: COLOR_INHERIT });
+  });
+
+  it("leaves palette colors and transparent backgrounds alone", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: 3, bg: COLOR_INHERIT });
+    const result = convertDefaultColors(history, plate);
+    expect(result).toEqual({ plate, cells: 0 });
+    expect(history.entries).toHaveLength(0);
+  });
+
+  it("reaches every layer, hidden and locked ones too, as one step", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    let two = addLayer(history, plate);
+    setCell(activeLayer(two).grid, 1, 0, { char: "b", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    two = setLayerLocked(two, two.activeLayerId, true);
+    two = setLayerVisible(two, two.layers[0]!.id, false);
+    const steps = history.entries.length;
+    const { plate: next, cells } = convertDefaultColors(history, two);
+    expect(cells).toBe(2);
+    expect(getCell(next.layers[0]!.grid, 0, 0).fg).toBe(0);
+    expect(getCell(next.layers[1]!.grid, 1, 0).fg).toBe(0);
+    expect(history.entries).toHaveLength(steps + 1);
+    const back = undo(history, next)!;
+    expect(getCell(back.layers[0]!.grid, 0, 0).fg).toBe(COLOR_DEFAULT);
+    expect(getCell(back.layers[1]!.grid, 1, 0).fg).toBe(COLOR_DEFAULT);
+  });
+});
+
+describe("removeColors", () => {
+  it("puts foregrounds back to Default and backgrounds to Transparent", () => {
+    const { plate, history } = setup();
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 0, 0, { char: "a", fg: 3, bg: 4, attrs: ATTR_BOLD });
+    setCell(grid, 1, 0, { char: "b", fg: directFromHex("#ff8800")!, bg: 200 });
+    const { plate: next, cells } = removeColors(history, plate);
+    expect(cells).toBe(2);
+    const out = activeLayer(next).grid;
+    expect(getCell(out, 0, 0)).toEqual({
+      char: "a",
+      fg: COLOR_DEFAULT,
+      bg: COLOR_INHERIT,
+      attrs: ATTR_BOLD,
+    });
+    expect(getCell(out, 1, 0)).toEqual({ char: "b", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+  });
+
+  it("leaves a Default background, and changes nothing on a plate in the default colors", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    expect(removeColors(history, plate)).toEqual({ plate, cells: 0 });
+    expect(history.entries).toHaveLength(0);
+  });
+});
+
+describe("removeAttributes", () => {
+  it("takes every attribute off and keeps the colors", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 3, bg: 4, attrs: ATTR_BOLD });
+    const { plate: next, cells } = removeAttributes(history, plate);
+    expect(cells).toBe(1);
+    expect(getCell(activeLayer(next).grid, 0, 0)).toEqual({ char: "a", fg: 3, bg: 4 });
+    expect(undo(history, next)!.layers[0]!.grid.attrs[0]).toBe(ATTR_BOLD);
+  });
+
+  it("records nothing when no cell has attributes", () => {
+    const { plate, history } = setup();
+    setCell(activeLayer(plate).grid, 0, 0, { char: "a", fg: 3, bg: 4 });
+    expect(removeAttributes(history, plate)).toEqual({ plate, cells: 0 });
   });
 });
 

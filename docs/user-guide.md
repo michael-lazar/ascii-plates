@@ -163,6 +163,36 @@ caption are laid out on the frame and go with it. To leave more room
 round the art, crop to the content and then let the edges back out with
 the Crop tool.
 
+**Document ▸ Convert Default Colors to Palette**, **Remove Colors** and
+**Remove Attributes** change every cell of every layer, hidden and locked
+ones too, as one step each. None asks first; Undo takes each back.
+Neither direction can be undone by the other: Remove Colors then Convert
+gives a picture in two slots, not the one it was.
+
+- _Convert Default Colors to Palette_ paints every cell in the default
+  colors in the palette slots nearest them, judged by eye (in OKLab).
+  The built-in themes take their defaults from a slot, so the picture
+  looks the same; an imported scheme's default may land on a near slot
+  instead. A tie goes to White for the foreground and Black for the
+  background. A glyph with no foreground of its own counts, since it
+  shows the default ink. A transparent background stays transparent and
+  keeps showing the paper, which stays the default background, so an
+  ANSI export still leaves those cells to the terminal. After it, Fill
+  and Replace have no Default left to tell from the slot it looks like.
+  A default that lands on a bright slot exports as a bright background
+  (`100` to `107`), which an old ANSI viewer without iCE colors shows
+  blinking.
+- _Remove Colors_ puts every foreground back to Default and every
+  colored background back to Transparent, the pair _Reset_ gives. A
+  Default background stays. Attributes stay. On more than one layer a
+  background that covered the layer below stops covering it.
+- _Remove Attributes_ takes off bold, italic, underline, strikethrough,
+  blink and reverse. Colors stay. Art made of reversed spaces disappears,
+  as it does in Plain Text view.
+
+The status bar says how many cells changed, or that nothing did, in
+which case no step is added.
+
 **Document ▸ Clear Canvas** starts the plate again on the same sheet:
 every layer gives way to one empty one, and the spline guides, the title
 and the caption go too. The canvas size, font, palette, swatches, frame

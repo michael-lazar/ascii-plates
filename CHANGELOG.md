@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Convert Default Colors to Palette, Remove Colors and Remove Attributes, in the Document menu beside Clear Canvas. Convert paints every cell drawn in the default colors in the palette colors nearest them, Remove Colors puts every color back to the default colors, and Remove Attributes takes off bold, italic, underline, strikethrough, blink and reverse.
 - Canvas View, in the View menu and the status bar: Standard, Grayscale to check values without colors, and Plain Text to see the picture as plain text, with no colors or attributes. Next View (Cmd+Shift+G) steps through them.
 - Flip Horizontal and Flip Vertical in the preview's menu.
 - A Font Browser, from the three dots beside the font list or Font Browser… in the Document menu: the installed monospaced fonts, each shown as a sample on the grid, by the characters it has, and with the document drawn in it.

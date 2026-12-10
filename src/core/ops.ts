@@ -6,8 +6,9 @@
  */
 
 import type { Rect } from "@/core/border";
-import { COLOR_INHERIT } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, defaultHex, hexToRgb, isConcreteColor } from "@/core/colors";
 import {
+  ATTR_NONE,
   type Cell,
   cellWidth,
   copyRegion,
@@ -27,7 +28,15 @@ import {
   newLayerId,
   resizeLayer,
 } from "@/core/layer";
-import { BACKGROUND_LAYER_ID, clampSize, findLayer, layerIndex, type Plate } from "@/core/plate";
+import { oklab } from "@/core/lookup";
+import {
+  BACKGROUND_LAYER_ID,
+  clampSize,
+  findLayer,
+  layerIndex,
+  type Plate,
+  plateTheme,
+} from "@/core/plate";
 import { translateReference } from "@/core/reference";
 import { translateSpline } from "@/core/spline";
 import { withAmbiguousWidth } from "@/core/unicode";
@@ -179,6 +188,127 @@ export function clearPlate(history: History, plate: Plate): Plate {
     draft.splines = [];
     draft.title = { text: "" };
     draft.caption = { text: "" };
+  });
+}
+
+/** What a recolour changed: the plate after it, and how many cells it wrote. */
+export interface CellsChanged {
+  plate: Plate;
+  cells: number;
+}
+
+/**
+ * Rewrite cells on every layer, hidden and locked ones too, as one step.
+ *
+ * A whole-document command, as Clear Canvas is: a lock guards a layer
+ * against painting, and a recolour that skipped one would leave behind
+ * exactly what it was asked to take away. `change` rewrites cell `i` of a
+ * grid in place and says whether it did. A layer nothing changes on is
+ * kept as it is, and a plate nothing changes on is handed back with
+ * nothing recorded.
+ */
+function rewriteCells(
+  history: History,
+  plate: Plate,
+  label: string,
+  change: (grid: Grid, i: number) => boolean,
+): CellsChanged {
+  let cells = 0;
+  const layers = plate.layers.map((layer) => {
+    const copy = cloneLayer(layer);
+    let changed = 0;
+    for (let i = 0; i < copy.grid.chars.length; i++) {
+      if (change(copy.grid, i)) changed++;
+    }
+    cells += changed;
+    return changed > 0 ? copy : layer;
+  });
+  if (cells === 0) return { plate, cells };
+  const next = commitSnapshot(history, plate, label, (draft) => {
+    draft.layers = layers;
+  });
+  return { plate: next, cells };
+}
+
+/**
+ * The palette slot that looks most like a colour, measured in OKLab.
+ * A tie goes to `prefer`, the slot a terminal's default colour usually is.
+ */
+function nearestSlot(hex: string, palette: readonly string[], prefer: number): number {
+  const distance = (other: string): number => {
+    const a = oklab(...hexToRgb(hex));
+    const b = oklab(...hexToRgb(other));
+    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  };
+  let best = prefer;
+  let bestDistance = distance(palette[prefer]!);
+  for (let slot = 0; slot < palette.length; slot++) {
+    const d = distance(palette[slot]!);
+    if (d < bestDistance) {
+      best = slot;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/**
+ * Document > Convert Default Colors to Palette: paint every cell drawn in
+ * the default colours in the palette slots nearest them.
+ *
+ * The way from a plate drawn in the default colours to one in the sixteen,
+ * after which Fill and Replace have no Default left to tell from the slot
+ * it looks like. Ties go to 7 for the foreground and 0 for the background,
+ * the slots a terminal's defaults conventionally are. A glyph with no
+ * foreground of its own shows the default ink, so it is converted too. A
+ * transparent background is left transparent: it shows the paper, which
+ * stays the default background, as an empty cell in a terminal does.
+ */
+export function convertDefaultColors(history: History, plate: Plate): CellsChanged {
+  const theme = plateTheme(plate);
+  const fg = nearestSlot(defaultHex(theme, "fg", plate.defaultColors), plate.palette, 7);
+  const bg = nearestSlot(defaultHex(theme, "bg", plate.defaultColors), plate.palette, 0);
+  return rewriteCells(history, plate, "Convert default colors to palette", (grid, i) => {
+    let changed = false;
+    const inked = grid.fg[i] === COLOR_INHERIT && grid.chars[i] !== EMPTY;
+    if (grid.fg[i] === COLOR_DEFAULT || inked) {
+      grid.fg[i] = fg;
+      changed = true;
+    }
+    if (grid.bg[i] === COLOR_DEFAULT) {
+      grid.bg[i] = bg;
+      changed = true;
+    }
+    return changed;
+  });
+}
+
+/**
+ * Document > Remove Colors: every foreground back to Default and every
+ * coloured background back to Transparent, the pair the Colors panel's
+ * Reset gives. Attributes stay, and so does a background already Default.
+ */
+export function removeColors(history: History, plate: Plate): CellsChanged {
+  return rewriteCells(history, plate, "Remove colors", (grid, i) => {
+    let changed = false;
+    if (isConcreteColor(grid.fg[i]!)) {
+      grid.fg[i] = COLOR_DEFAULT;
+      changed = true;
+    }
+    if (isConcreteColor(grid.bg[i]!)) {
+      grid.bg[i] = COLOR_INHERIT;
+      changed = true;
+    }
+    return changed;
+  });
+}
+
+/** Document > Remove Attributes: take every attribute off. Colours stay. */
+export function removeAttributes(history: History, plate: Plate): CellsChanged {
+  return rewriteCells(history, plate, "Remove attributes", (grid, i) => {
+    if (grid.attrs[i] === ATTR_NONE) return false;
+    grid.attrs[i] = ATTR_NONE;
+    return true;
   });
 }
 

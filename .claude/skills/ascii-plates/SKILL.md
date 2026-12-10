@@ -143,7 +143,8 @@ and the state's shape in `src/state/types.ts`, in the repository. They are
 the source and never out of date. A few that come up: `addLayer`,
 `removeLayer`, `moveLayer`, `mergeLayerDown`, `renameLayer`,
 `setLayerVisible`, `setLayerLocked`, `selectLayer`, `setPaletteColor`,
-`setTheme`, `saveThemeAs`, `resize`, `crop`, `clearCanvas`, `setTool`, `setBrushChar`,
+`setTheme`, `saveThemeAs`, `resize`, `crop`, `convertDefaultColors`, `removeColors`,
+`removeAttributes`, `clearCanvas`, `setTool`, `setBrushChar`,
 `setBrushColor`, `bindHotkey`, `setFont`, `setFrameEnabled`, `setTextBlock`.
 
 Recipes to copy from or run as they are, each documented at its top:
