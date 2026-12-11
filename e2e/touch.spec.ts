@@ -53,7 +53,7 @@ function edited(): Promise<boolean> {
 }
 
 function zoom() {
-  return instance.window.locator('.status-cell[title^="Zoom:"]');
+  return instance.window.locator('.status-cell[title^="Zoom to fit"]');
 }
 
 test("a tap with the brush paints, and asks for no keyboard", async () => {

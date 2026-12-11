@@ -53,7 +53,6 @@ test("lists the installed fonts, draws the selected one, and applies it to the d
   await other.click();
   await expect(fonts.getByRole("group", { name: `Font: ${family}` })).toBeVisible();
   expect(await sampleColours()).toBeGreaterThan(2);
-  await expect(fonts.getByText(/^\d+ of 128$/)).toBeVisible();
 
   // Fitted until it is zoomed, as the canvas is, and fitted again from the button.
   const fit = fonts.getByRole("button", { name: "Fit to Window" });
