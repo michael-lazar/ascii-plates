@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **macOS builds per architecture.** The universal app carried Electron's
+  framework for both chips, 474 MB of a 498 MB app, and a 228 MB `.dmg`.
+  One build each for `arm64` and `x64`, as Slack, Discord and Obsidian
+  ship, halves both, with Chromium's locales cut to English as the app
+  is. The names use electron-builder's own arch names, `mac-arm64` and
+  `mac-x64`, and `install.sh` picks one by the chip, read from
+  `hw.optional.arm64` so a shell under Rosetta still gets arm64. The 0.1.0
+  release's universal files were replaced the day it shipped. An LZMA
+  `.dmg` (a further quarter off) and Tauri (10–15 MB, at the cost of the
+  Electron host and Chromium) were weighed and left.
+
 - **`install.sh` for macOS.** The 0.1.0 `.dmg`, ad-hoc signed and not
   notarized, is quarantined when a browser downloads it, and Gatekeeper
   refuses it with "Apple could not verify…", which only System Settings ▸

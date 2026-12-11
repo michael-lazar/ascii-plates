@@ -31,6 +31,9 @@ main() {
   [ -n "$tag" ] || fail "no release found at github.com/$repo."
   version=${tag#v}
 
+  # The chip, not the shell: uname -m says x86_64 under Rosetta.
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then arch=arm64; else arch=x64; fi
+
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp" "$new"' EXIT
 
@@ -38,7 +41,7 @@ main() {
   # app's signature, with no disk image to mount.
   echo "Downloading Ascii Plates ${version}…"
   curl -fL --progress-bar -o "$tmp/app.zip" \
-    "https://github.com/$repo/releases/download/$tag/ascii-plates-$version-mac-universal.zip" ||
+    "https://github.com/$repo/releases/download/$tag/ascii-plates-$version-mac-$arch.zip" ||
     fail "the download failed."
   ditto -x -k "$tmp/app.zip" "$tmp" || fail "the download could not be unpacked."
   [ -d "$tmp/Ascii Plates.app" ] || fail "the download has no Ascii Plates.app."

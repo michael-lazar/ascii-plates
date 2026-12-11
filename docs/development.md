@@ -162,7 +162,7 @@ terminal needs the Screen Recording permission. macOS only.
 ## Packaging
 
 ```sh
-npm run package:mac         # universal .dmg and .zip
+npm run package:mac         # .dmg and .zip for arm64 and x64
 npm run package:win         # NSIS installer and portable .exe
 npm run package:linux       # AppImage and .deb
 npm run package:all         # all three
@@ -170,8 +170,11 @@ npm run package:all         # all three
 
 Artifacts land in `release/`, which each of these empties first
 (`npm run clean:release`), so it only ever holds the latest build. Run
-`package:all` to keep every platform's together. The macOS build is universal, so one binary
-runs on Apple silicon and Intel.
+`package:all` to keep every platform's together. The macOS builds are one
+per architecture, `mac-arm64` and `mac-x64`, rather than universal: a
+universal app carries Electron twice, which made the 0.1.0 download 228 MB
+against 121 MB for one architecture. Chromium's locales are cut to English
+(`electronLanguages`), as the app is.
 
 Signing is configured but inert without a certificate. With none present,
 an `afterPack` hook ad-hoc signs the bundle, which is enough for a locally
@@ -183,7 +186,7 @@ even though a locally built one opens fine.
 
 `install.sh`, at the root, is the way around that until there is a
 certificate: `curl -fsSL https://raw.githubusercontent.com/michael-lazar/ascii-plates/main/install.sh | sh`
-finds the latest release, downloads its `mac-universal.zip` with curl,
+finds the latest release, downloads the `mac-arm64.zip` or `mac-x64.zip` for the Mac's chip with curl,
 which leaves no quarantine flag, quits a running copy and puts the app in
 `/Applications`. `ASCII_PLATES_INSTALL_DIR` installs it elsewhere, for
 trying the script without touching the real one.
