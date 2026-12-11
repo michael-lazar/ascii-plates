@@ -225,5 +225,10 @@ Check a deploy with `curl https://ascii-editor.mozz.us/version.json`.
 2. Set the version in `package.json`, and move _Unreleased_ in
    `CHANGELOG.md` under it.
 3. Commit, tag `vX.Y.Z`, and push the commit and the tag.
-4. `npm run package:all` for the desktop builds.
-5. `npm run deploy:web -- -e ref=vX.Y.Z`.
+4. `npm run package:mac`. Releases ship the macOS build only; the Windows
+   and Linux targets are configured but not published.
+5. `gh release create vX.Y.Z --title X.Y.Z --notes "…"` with the `.dmg`
+   and `.zip` from `release/`, the notes taken from the version's
+   changelog section. The `.blockmap` and `latest-mac.yml` files are for
+   auto-update, which the app does not have, and are left off.
+6. `npm run deploy:web -- -e ref=vX.Y.Z`.
