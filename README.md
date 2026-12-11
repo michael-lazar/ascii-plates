@@ -18,7 +18,6 @@ drawing and drag it on top of another part. So you search around and what you fi
 
 - Endless image-to-ascii converter websites
 - [Textmode](https://polyducks.co.uk/pages/what-is-textmode/) editors that use bitmap fonts with shapes and symbols that don't look like text
-- TUI editors that are hard to understand
 - Dozens of toy projects with a mishmash of features that look unfinished and abandoned
 
 Why are there so many ASCII art tools, and none of them can draw ASCII art?? Why is the state-of-the-art in ASCII art editors a
