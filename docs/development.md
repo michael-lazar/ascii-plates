@@ -228,7 +228,9 @@ Check a deploy with `curl https://ascii-editor.mozz.us/version.json`.
 4. `npm run package:mac`. Releases ship the macOS build only; the Windows
    and Linux targets are configured but not published.
 5. `gh release create vX.Y.Z --title X.Y.Z --notes "…"` with the `.dmg`
-   and `.zip` from `release/`, the notes taken from the version's
-   changelog section. The `.blockmap` and `latest-mac.yml` files are for
-   auto-update, which the app does not have, and are left off.
+   from `release/`, the notes taken from the version's changelog section.
+   The `.zip`, `.blockmap` and `latest-mac.yml` files are for auto-update,
+   which the app does not have, and are left off. The zip is still built
+   for a future `install.sh`, which can unzip where it cannot easily mount
+   a disk image.
 6. `npm run deploy:web -- -e ref=vX.Y.Z`.
