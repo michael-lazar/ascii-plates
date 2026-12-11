@@ -181,6 +181,13 @@ built app to launch. To produce something distributable, set `CSC_LINK` and
 notarization, a DMG that has been downloaded will be blocked by Gatekeeper
 even though a locally built one opens fine.
 
+`install.sh`, at the root, is the way around that until there is a
+certificate: `curl -fsSL https://raw.githubusercontent.com/michael-lazar/ascii-plates/main/install.sh | sh`
+finds the latest release, downloads its `mac-universal.zip` with curl,
+which leaves no quarantine flag, quits a running copy and puts the app in
+`/Applications`. `ASCII_PLATES_INSTALL_DIR` installs it elsewhere, for
+trying the script without touching the real one.
+
 Every build is stamped with the time it was made and its commit, from
 `vite.config.ts`. In the browser, About shows them under the name in
 place of a version (_Deployed 2026-11-30 14:05 EST_, _Commit ad1189e_), in
@@ -228,9 +235,8 @@ Check a deploy with `curl https://ascii-editor.mozz.us/version.json`.
 4. `npm run package:mac`. Releases ship the macOS build only; the Windows
    and Linux targets are configured but not published.
 5. `gh release create vX.Y.Z --title X.Y.Z --notes "…"` with the `.dmg`
-   from `release/`, the notes taken from the version's changelog section.
-   The `.zip`, `.blockmap` and `latest-mac.yml` files are for auto-update,
-   which the app does not have, and are left off. The zip is still built
-   for a future `install.sh`, which can unzip where it cannot easily mount
-   a disk image.
+   and `.zip` from `release/`, the notes taken from the version's
+   changelog section. The zip is what `install.sh` downloads, under
+   exactly that name. The `.blockmap` and `latest-mac.yml` files are for
+   auto-update, which the app does not have, and are left off.
 6. `npm run deploy:web -- -e ref=vX.Y.Z`.

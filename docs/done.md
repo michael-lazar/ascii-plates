@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **`install.sh` for macOS.** The 0.1.0 `.dmg`, ad-hoc signed and not
+  notarized, is quarantined when a browser downloads it, and Gatekeeper
+  refuses it with "Apple could not verify…", which only System Settings ▸
+  Privacy & Security ▸ Open Anyway gets past. curl sets no quarantine
+  flag, so a one-liner that fetches the release zip opens like any app,
+  the usual answer for unsigned Mac tools until there is a Developer ID.
+  The zip rather than the `.dmg`, since `ditto` unpacks it in one step
+  and keeps the signature; Homebrew was passed over, as it is dropping
+  unsigned casks and `--no-quarantine`. The release's file names carry
+  `mac-universal`, the platform beside the arch, since a release page may
+  one day carry Windows and Linux builds too.
+
 - **Convert Default Colors to Palette, Remove Colors and Remove
   Attributes.** Three whole-document commands, grouped with Clear Canvas
   in the Document menu after the crops, least to most destructive. They

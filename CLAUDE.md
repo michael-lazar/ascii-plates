@@ -31,4 +31,3 @@ When planning, always consider existing conventions and standards in other art a
 - A hand-placed gradient tool: a character or colour ramp laid across a selection.
 - Document Info (title, author, group, date, comments) stored in the .plate, written as SAUCE on ANSI and text chunks on PNG (see https://claude.ai/artifact/CcFUCBpURWZiBGFvTfkdPn).
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
-- An `install.sh` one-liner for macOS that downloads the release zip into `/Applications`, avoiding the Gatekeeper dialog.
