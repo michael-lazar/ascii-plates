@@ -101,7 +101,7 @@ nsis:
 linux:
   icon: build/icon.png
   # Required for .deb. Change this with the author field in package.json.
-  maintainer: Michael Lazar <michael.lazar@endearhealth.com>
+  maintainer: Michael Lazar <lazar.michael22@gmail.com>
   category: Graphics
   synopsis: A modern unicode art editor
   desktop:
