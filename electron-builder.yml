@@ -50,6 +50,9 @@ mac:
   # Ascii Plates.app, as Finder, Spotlight and Launchpad show it. Nothing
   # types the binary inside it.
   executableName: Ascii Plates
+  # ascii-plates-0.1.0-mac-universal.dmg: the platform named beside the
+  # arch, since a release page may also carry Windows and Linux builds.
+  artifactName: ${name}-${version}-mac-${arch}.${ext}
   icon: build/icon.icns
   # Universal, so one build runs on both Apple silicon and Intel.
   target:
