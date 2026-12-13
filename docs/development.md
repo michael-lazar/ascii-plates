@@ -128,7 +128,8 @@ Reach for the layer that covers the change. `npm test` is a few seconds and
 covers everything short of the Electron host; the end-to-end suite is worth
 the wait when the host, the file paths or the window lifecycle are involved.
 
-There is no CI. All three are run by hand during development.
+There is no CI. The layers are run locally during development, `npm run
+check:all` for the lot.
 
 ### The Unicode test plate
 
