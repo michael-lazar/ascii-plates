@@ -6,6 +6,27 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The status bar's character sits in a plain well.** The character
+  was drawn in the brush's colours on a field exactly as wide as its
+  columns, with its own bevel, inside a cell kept two columns wide. A
+  wide character filled the cell, but a narrow one left a strip of the
+  bar's grey either side, framed twice over. The cell is now the well:
+  white, pinned to two columns, with the character's columns centred in
+  it and no inner bevel. And the character is black on white, as the
+  magnifier is, since the chips beside it already show the colours, and
+  a dark character on a dark background, or an emoji on a bright one,
+  all but disappeared; reverse swaps the black and the white. The
+  well no longer says whether a narrow character covers one column, so
+  a one-column █ shows as a bar in the middle. Weighed in _The Character
+  Well_ (https://claude.ai/artifact/HxNEuY3LEN7LNwtccE9DHJ) against a
+  cell as wide as the character (which shifted the bar), a dotted
+  outline around the character's cell, a left-seated character with the
+  spare column hatched, and column ticks. The hotkeys keep their field
+  the width of the character, since their grey is the key's own face.
+  Grouping the brush's parts into one captioned cell was mocked up in
+  _Brush in the Footer_ (https://claude.ai/artifact/1cbw8fnxpmF3rfSYbqZVHN)
+  and not taken up yet.
+
 - **macOS builds per architecture.** The universal app carried Electron's
   framework for both chips, 474 MB of a 498 MB app, and a 228 MB `.dmg`.
   One build each for `arm64` and `x64`, as Slack, Discord and Obsidian

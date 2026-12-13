@@ -115,13 +115,11 @@ export function StatusBar({
   const charName = useCharacterName(brush.char);
   const fgName = describeColor(brush.fg, theme, "fg", plate.defaultColors);
   const bgName = describeColor(brush.bg, theme, "bg", plate.defaultColors);
-  const fgColor = resolveColor(brush.fg, theme, "fg", plate.defaultColors);
-  const bgColor = resolveColor(brush.bg, theme, "bg", plate.defaultColors);
   /*
-   * The character as the canvas would draw it, all six attributes in. The
-   * text decorations come in through `textAttrVars`; reverse exchanges the
-   * field's two colours, and blink hides the glyph on the plate's own
-   * clock and keeps its field, as a blinking cell keeps its background.
+   * The character with all six attributes in, black on white. The text
+   * decorations come in through `textAttrVars`; reverse exchanges the
+   * well's two colours, and blink hides the glyph on the plate's own clock
+   * and keeps its well, as a blinking cell keeps its background.
    */
   const reversed = (brush.attrs & ATTR_REVERSE) !== 0;
   const lit = useBlinkLit(useBlinkAllowed() && (brush.attrs & ATTR_BLINK) !== 0);
@@ -192,19 +190,19 @@ export function StatusBar({
         />
       </div>
       {/*
-       * The character in the brush's own colours, so it is seen the way it
-       * would land. Transparent has nothing of its own to show, so it
-       * stands for what is under it: the canvas default. The field is as
-       * wide as the cells it would cover, one column or two, and sits in
-       * the middle of the cell, pinned to the two columns of a wide one
-       * and the white margin either side of them.
+       * The character, black on white as the magnifier draws it, leaving
+       * the colours to the chips beside it: painted in the brush's own, a
+       * dark character on a dark background or an emoji on a bright one all
+       * but disappeared. The whole cell is the well, pinned to two columns,
+       * so a narrow character is centred in it rather than framed by the
+       * bar's grey, and nothing after it shifts.
        *
        * Hovered, it shows the character magnified, named and numbered, at
        * once and in place of a tooltip: the glyph here is too small to
        * read, and a tooltip's delay was a wait every time to read it.
        */}
       <div
-        className="status-cell status-char-cell center mono"
+        className={`status-cell status-char-cell center mono${reversed ? " is-reversed" : ""}`}
         // A picture of the character, named for anyone who cannot see it.
         role="img"
         aria-label={
@@ -212,7 +210,7 @@ export function StatusBar({
             ? "Current character: none"
             : `Current character: ${charName}${styled ? `, ${styled}` : ""}`
         }
-        style={{ minWidth: "calc(2ch + 4px)", ...textAttrVars(brush.attrs) }}
+        style={{ ...pinned(2), ...textAttrVars(brush.attrs) }}
         onPointerEnter={() => setMagnified(true)}
         onPointerLeave={() => setMagnified(false)}
       >
@@ -222,14 +220,7 @@ export function StatusBar({
         {brush.char === "" ? (
           <span className="muted">{EMPTY_READOUT}</span>
         ) : (
-          <span
-            className="status-char-field"
-            style={{
-              width: `${graphemeWidth(brush.char)}ch`,
-              color: reversed ? bgColor : fgColor,
-              background: reversed ? fgColor : bgColor,
-            }}
-          >
+          <span className="status-char-field" style={{ width: `${graphemeWidth(brush.char)}ch` }}>
             {drawsCell(brush.char, plate.font.blocks) ? (
               <CellGlyph
                 char={brush.char}

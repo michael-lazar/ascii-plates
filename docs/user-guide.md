@@ -459,10 +459,11 @@ they are done, since both wait on Enter or Esc.
 **The status bar** reads from left to right as the canvas, the view, the
 brush, then messages: the cursor position and the canvas size; the zoom
 and the canvas view; the brush and the layer it paints on; and any
-message. The brush is its two colors as chips, its character in
-those colors and attributes, and the attributes in words, such as _Bold
-and blink_, or a dash for none. The character blinks with
-the canvas and swaps its colors under reverse, as it would on the plate.
+message. The brush is its two colors as chips, its character, and the
+attributes in words, such as _Bold and blink_, or a dash for none. The
+character is drawn black on white, whatever the brush's colors, in a
+white well two columns wide, centred, with its attributes: it blinks
+with the canvas, and reverse swaps the black and the white.
 Hover a chip for the color's name and the hex it comes out as. Hover the
 character to see it magnified, black on white in its cell as the canvas
 draws it, with its Unicode name, its code point, the font that drew it

@@ -133,7 +133,7 @@ describe("StatusBar", () => {
     for (const title of ["Cursor position", /^Canvas size/, /^Zoom/]) {
       expect(screen.getByTitle(title).style.width).not.toBe("");
     }
-    expect(screen.getByLabelText(/^Current character/).style.minWidth).not.toBe("");
+    expect(screen.getByLabelText(/^Current character/).style.width).not.toBe("");
   });
 
   it("prefers the hovered cell over the cursor", () => {
@@ -299,22 +299,18 @@ describe("StatusBar", () => {
     expect(screen.getByLabelText(/^Current character: [^,]*$/)).toBeInTheDocument();
   });
 
-  it("shows the current character in the brush's colours, and says so when there is none", () => {
+  it("shows the current character without the brush's colours, and says so when there is none", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByLabelText(/^Current character/);
     const field = () => cell().querySelector<HTMLElement>(".status-char-field");
-    const palette = plateTheme(store.getState().plate).palette;
 
     store.setBrushChar("@");
     store.setBrushColor("fg", 1);
     store.setBrushColor("bg", 4);
     expect(cell()).toHaveTextContent("@");
-    expect(field()).toHaveStyle({ color: palette[1], background: palette[4] });
-
-    // Transparent shows what is under it: the canvas default.
-    store.setDefaultColor("bg", 3);
-    store.setBrushColor("bg", COLOR_INHERIT);
-    expect(field()).toHaveStyle({ background: palette[3] });
+    // Black on white from the stylesheet, which the colours leave alone.
+    expect(cell().style.background).toBe("");
+    expect(field()?.style.color).toBe("");
 
     // A dash rather than a word, which would not fit the two columns.
     store.setBrushChar("");
@@ -323,16 +319,13 @@ describe("StatusBar", () => {
     expect(cell().querySelector(".status-char-field")).not.toBeInTheDocument();
   });
 
-  it("exchanges the field's colours under reverse, as the canvas draws it", () => {
+  it("exchanges black and white under reverse", () => {
     const { store } = renderUI(<StatusBar />);
-    const field = () =>
-      screen.getByLabelText(/^Current character/).querySelector<HTMLElement>(".status-char-field");
-    const palette = plateTheme(store.getState().plate).palette;
+    const cell = () => screen.getByLabelText(/^Current character/);
     store.setBrushChar("@");
-    store.setBrushColor("fg", 1);
-    store.setBrushColor("bg", 4);
+    expect(cell()).not.toHaveClass("is-reversed");
     store.setBrushAttrs(ATTR_REVERSE);
-    expect(field()).toHaveStyle({ color: palette[4], background: palette[1] });
+    expect(cell()).toHaveClass("is-reversed");
   });
 
   it("blinks the character on the plate's clock, and holds it lit when blinking is off", () => {
@@ -371,7 +364,7 @@ describe("StatusBar", () => {
     expect(cell()).toHaveAttribute("title", "Attributes: bold and blink");
   });
 
-  it("paints the character's field one column wide, or two for a wide character", () => {
+  it("centres one column, or two for a wide character, in a two-column well", () => {
     const { store } = renderUI(<StatusBar />);
     const cell = () => screen.getByLabelText(/^Current character/);
     const field = () => cell().querySelector<HTMLElement>(".status-char-field");
@@ -381,8 +374,8 @@ describe("StatusBar", () => {
 
     store.setBrushChar("漢");
     expect(field()?.style.width).toBe("2ch");
-    // The cell keeps its pin either way, so the bar does not shift.
-    expect(cell().style.minWidth).toBe("calc(2ch + 4px)");
+    // The well keeps its pin either way, so the bar does not shift.
+    expect(cell().style.width).toBe("2ch");
   });
 
   it("leaves the selection's size and the crop area's to the canvas", () => {
