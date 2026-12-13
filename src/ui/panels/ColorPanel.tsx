@@ -24,6 +24,9 @@ type Role = "fg" | "bg";
 
 const ROLE_NAME: Record<Role, string> = { fg: "Foreground", bg: "Background" };
 
+/** A row of the Swatches grid. */
+const SWATCH_ROW = 8;
+
 /**
  * The palette grid's entries in the order the arrows take them: the
  * sixteen, then Default and Transparent, which sit in a well of their own.
@@ -169,6 +172,12 @@ export function ColorPanel(): React.ReactElement {
     );
   };
 
+  /** Rows of eight, one more than the swatches need for the plus, up to the limit. */
+  const wells = Math.min(
+    MAX_SWATCHES,
+    Math.max(SWATCH_ROW, Math.ceil((swatches.length + 1) / SWATCH_ROW) * SWATCH_ROW),
+  );
+
   /** The colour the window opens on: the one being changed, as a colour of its own. */
   const startingColor = (): ColorRef => {
     if (picking?.kind === "swatch") return swatches[picking.index]!;
@@ -278,17 +287,13 @@ export function ColorPanel(): React.ReactElement {
           {swatches.length} of {MAX_SWATCHES}
         </span>
       </div>
-      {/*
-       * Delete removes the focused swatch, so a click leaves it focused.
-       * Only what is kept and the plus are drawn; the well runs the width
-       * of the row the plus is in, and the count above says what is left.
-       */}
+      {/* Delete removes the focused swatch, so a click leaves it focused. */}
       <div
         className="swatch-well swatch-kept"
         {...swatchGroup.group}
         {...{ [CLICK_FOCUS_ATTR]: "" }}
       >
-        {Array.from({ length: Math.min(MAX_SWATCHES, swatches.length + 1) }, (_, i) => {
+        {Array.from({ length: wells }, (_, i) => {
           const color = swatches[i];
           if (color !== undefined) {
             const name = colorName(color);
@@ -322,23 +327,28 @@ export function ColorPanel(): React.ReactElement {
               />
             );
           }
-          return (
-            <button
-              key="add"
-              type="button"
-              {...swatchGroup.item(i)}
-              className="swatch swatch-add"
-              aria-label="Add a color"
-              title="Add a color…"
-              // For the foreground, always: the plus adds a colour, and
-              // the new swatch can be right-clicked for the background.
-              onClick={() => {
-                setPicking({ kind: "brush", role: "fg" });
-              }}
-            >
-              {SWATCH_PLUS_ICON}
-            </button>
-          );
+          if (i === swatches.length) {
+            return (
+              <button
+                key="add"
+                type="button"
+                {...swatchGroup.item(i)}
+                className="swatch swatch-add"
+                aria-label="Add a color"
+                title="Add a color…"
+                // For the foreground, always: the plus adds a colour, and
+                // the new swatch can be right-clicked for the background.
+                onClick={() => {
+                  setPicking({ kind: "brush", role: "fg" });
+                }}
+              >
+                {SWATCH_PLUS_ICON}
+              </button>
+            );
+          }
+          // A well with nothing in it yet. Not a button: there is nothing to press.
+          // biome-ignore lint/suspicious/noArrayIndexKey: an empty well is its position
+          return <span key={`empty-${i}`} className="swatch swatch-empty" />;
         })}
       </div>
 

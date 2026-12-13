@@ -13,19 +13,18 @@ pending, so nothing here needs reading before picking something up.
   button rather than a colour. MS Paint drew its colour box that way;
   Paintbrush, Deluxe Paint, Aseprite and the ANSI editors kept the
   colours together in one frame. The bevel now goes round the group
-  (`.swatch-well`) with a pixel of chrome between tiles: the sixteen in
-  one well, still two rows of eight with the bright under the normal,
-  and Default and Transparent in a second, since they are not slots.
-  The tiles are square and as large as nine fit across the panel's
-  body, measured with a container query, since a docked panel is as
-  wide as the sidebar rather than `--panel-width`. The Swatches keep
-  eight to a row, stretched to the panel's width and the palette's row
-  height, so their well ends level with Default's. Empty wells are no
-  longer drawn: the well holds the kept colours and the plus and ends
-  with the row the plus is in, and the count says what room is left.
-  The corner marks stay. Weighed against a well with stretched tiles,
-  wrapping squares and a single strip of sixteen, with a black, dark
-  grey or no seam, in an artifact (_Palette Tiles_,
+  (`.swatch-well`), with a seam of the darkest chrome grey between
+  tiles: the sixteen in one well, still two rows of eight with the
+  bright under the normal, and Default and Transparent in a second,
+  since they are not slots. The palette's tiles are square and as large
+  as nine fit across the panel's body, measured with a container query,
+  since a docked panel is as wide as the sidebar rather than
+  `--panel-width`. The Swatches keep eight to a row at their old 18px,
+  stretched to the panel's width so their well ends level with
+  Default's, and keep their empty wells, which the seams now outline.
+  A chrome seam, black, no seam, square Swatches that wrap, and hiding
+  the empty wells were tried and set aside, as were a single strip of
+  sixteen and stretched palette tiles, in an artifact (_Palette Tiles_,
   https://claude.ai/artifact/T6CM4eFuHiDEv7daDpmo94). `.swatch` keeps
   its own bevel elsewhere: the Theme Editor and the options bar.
 

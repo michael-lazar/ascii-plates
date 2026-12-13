@@ -2450,16 +2450,16 @@ legend {
 
 /*
  * A well of colours in the Colors panel: one thin sunken bevel around the
- * group rather than one around each colour, with a pixel of chrome
- * between the tiles. A bevel per colour put five lines of chrome between
- * two of them and made each read as a button rather than a colour.
+ * group rather than one around each colour, with a dark seam between the
+ * tiles. A bevel per colour put five lines of chrome between two of them
+ * and made each read as a button rather than a colour.
  */
 .swatch-well {
   display: grid;
   grid-auto-rows: var(--swatch-tile);
   gap: 1px;
   padding: 1px;
-  background: var(--chrome);
+  background: var(--chrome-dark);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
 }
@@ -2470,7 +2470,9 @@ legend {
   border: 0;
 }
 
-.swatch-well > .swatch-add {
+/* Held down too, or the base rule's height would shrink it while pressed. */
+.swatch-well > .swatch-add,
+.swatch-well > .swatch-add:active:not(:disabled) {
   height: auto;
 }
 
@@ -2479,9 +2481,20 @@ legend {
   grid-template-columns: repeat(8, var(--swatch-tile));
 }
 
-/* Kept colours: eight to a row across the panel, as wide as the palette and its Default. */
+/*
+ * Kept colours: eight to a row across the panel, as wide as the palette
+ * and its Default, at a compact control's height. Every well is drawn,
+ * so the seams outline the room that is left.
+ */
 .swatch-kept {
   grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: var(--control-compact);
+}
+
+/* A well with nothing in it yet. */
+.swatch-empty {
+  display: block;
+  background: var(--chrome);
 }
 
 .swatch,
