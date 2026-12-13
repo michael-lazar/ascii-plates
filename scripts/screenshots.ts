@@ -36,7 +36,7 @@ const THEME_NAMES = [
   "Island Joy 16",
   "Grayscale",
 ];
-const HOTKEY_SET_NAMES = ["Amiga", "CP437", "PETSCII", "Dingbats", "Roguelike"];
+const HOTKEY_SET_NAMES = ["Amiga", "CP437"];
 
 /** A row in the Theme or Hotkey Editor's list, whose label may go on to say it is in use. */
 const listRow = (name: string) => dialog().locator(`.themes-row[aria-label^="${name}"]`).first();

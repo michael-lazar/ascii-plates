@@ -5126,3 +5126,8 @@ pending, so nothing here needs reading before picking something up.
   its F-key. A click now does what the F-key does (`pressHotkey`): the
   Text tool types it at the cursor, and every other tool picks it as
   before.
+
+- **The PETSCII, Dingbats and Roguelike hotkey sets went.** The built-in
+  sets are now Amiga and CP437 (`HOTKEY_SETS`). A stored choice of one of
+  the dropped sets falls back to Amiga, as any missing set does; edits
+  stored against their ids are left unread.

@@ -100,24 +100,6 @@ export const HOTKEY_SETS: readonly HotkeySet[] = [
     name: "CP437",
     bindings: ["░", "▒", "▓", "█", "▀", "▄", "▌", "▐", "■", "·", "", ""],
   },
-  {
-    // What the Commodore and Atari 8-bit machines had that the PC lacked.
-    id: "petscii",
-    name: "PETSCII",
-    bindings: ["◢", "◣", "◤", "◥", "▁", "▔", "▏", "▕", "╱", "╲", "╳", "●"],
-  },
-  {
-    // CP437's codes 1-15, PabloDraw's set 7 filled out.
-    id: "dingbats",
-    name: "Dingbats",
-    bindings: ["☺", "☻", "♥", "♦", "♣", "♠", "•", "○", "♪", "♫", "≡", "☼"],
-  },
-  {
-    // The CP437 map characters, sky to ground.
-    id: "roguelike",
-    name: "Roguelike",
-    bindings: ["☼", "°", "▲", "∩", "♠", "♣", "τ", "↑", "≈", "⌂", "Ω", "≡"],
-  },
 ];
 
 export const DEFAULT_HOTKEY_SET_ID = "amiga";

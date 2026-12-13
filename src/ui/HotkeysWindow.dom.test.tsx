@@ -60,9 +60,6 @@ describe("HotkeysWindow", () => {
     expect(options.map((o) => o.textContent)).toEqual([
       "Amiga",
       "CP437 · in use",
-      "PETSCII",
-      "Dingbats",
-      "Roguelike",
       "Shore",
     ]);
   });
@@ -213,11 +210,11 @@ describe("HotkeysWindow", () => {
     expect(use()).toBeDisabled();
     expect(use()).toHaveAttribute("title", "This hotkey set is already in use");
 
-    await user.click(rowNamed("Dingbats"));
+    await user.click(rowNamed("CP437"));
     expect(use()).toBeEnabled();
     await user.click(use());
 
-    expect(store.getState().prefs.activeHotkeySetId).toBe("dingbats");
+    expect(store.getState().prefs.activeHotkeySetId).toBe("cp437");
     expect(use()).toBeDisabled();
   });
 
