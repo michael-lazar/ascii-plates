@@ -21,6 +21,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
+- Styling a selection: underline, strikethrough and reverse skip the empty cells between characters, and picking a color does not recolor the selection (see https://claude.ai/artifact/NzcHiHqJCZLUmfxryo3J4a).
 
 ## Parked Issues
 
