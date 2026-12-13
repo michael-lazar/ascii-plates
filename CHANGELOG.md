@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The brush starts loaded with the letter "a" rather than a full block.
 - Exports to ANSI are saved as `.utf8ans`, since they are UTF-8 rather than the CP437 of a classic `.ans`. The app no longer opens `.ans` files.
 
+### Removed
+
+- The PETSCII, Dingbats and Roguelike hotkey sets.
+
 ### Fixed
 
 - The Crop tool's shade and the canvas's shadow suit the dark and light backdrops.
