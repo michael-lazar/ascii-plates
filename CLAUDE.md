@@ -21,7 +21,6 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
-- consider showing previews for layers
 
 ## Parked Issues
 
@@ -32,3 +31,4 @@ When planning, always consider existing conventions and standards in other art a
 - A hand-placed gradient tool: a character or colour ramp laid across a selection.
 - Document Info (title, author, group, date, comments) stored in the .plate, written as SAUCE on ANSI and text chunks on PNG (see https://claude.ai/artifact/CcFUCBpURWZiBGFvTfkdPn).
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
+- Layer thumbnails: a picture of each layer beside its name in the Layers panel, with a size menu (see https://claude.ai/artifact/EeSBUQoPa86V3jMBFup6Dz).
