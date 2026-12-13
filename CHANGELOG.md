@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The Crop tool has a _Fit to content_ button, which moves the crop area to the art without cropping.
+
 ### Changed
 
 - The status bar's character is drawn black on white in a two-column box.
