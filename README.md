@@ -1,4 +1,5 @@
 <h1 align="center">[><((('>] Ascii Plates</h1>
+<p align="center"><img src=".github/screenshot.png" alt="The Ascii Plates editor window" width="800"></p>
 <div align="center"><em>A modern unicode art editor.</em></div>
 <div align="center"></div>
 <div align="center"><em><a href="https://ascii-editor.mozz.us">https://ascii-editor.mozz.us</a></em></div>
