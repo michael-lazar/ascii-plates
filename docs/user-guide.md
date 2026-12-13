@@ -557,7 +557,8 @@ that reaches the frame with either half is hidden whole. The Document
 menu has _Use Frame_ and _Mask the Frame_ too.
 
 **Colors** has one grid for both channels: the sixteen colors of the
-palette, then **Default** and **Transparent** in a column of their own.
+palette, then **Default** and **Transparent** in a well of their own beside
+them.
 Click a color for the foreground; right-click it, Shift-click it or press
 Shift+Enter on it for the background. A small square in a corner shows
 which color each channel is on: top left for the foreground, bottom right
@@ -577,7 +578,9 @@ between colors, and Enter or Space picks one.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
-stays until you change it, up to 32. Here one set serves both channels:
+stays until you change it, up to 32, eight to a row; only the colors kept
+and the plus after them are drawn, and the count beside the heading says
+how many are left. Here one set serves both channels:
 the left button sets the foreground and the right button the background,
 and Shift-click is the right button. Double-click a swatch to change it,
 or press Delete with it focused to remove it.

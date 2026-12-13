@@ -57,7 +57,7 @@ an inner line drawn as an inset shadow.
 | --- | --- | --- |
 | Raised | `--bevel-raised-border`, `--bevel-raised-inner` | Anything pressed, and anything that floats or frames: buttons, panels, menus, windows |
 | Sunken | `--bevel-sunken-border`, `--bevel-sunken-inner` | Fields, a pressed button, and every well holding white or the canvas (`.well`) |
-| Thin sunken | `--bevel-sunken-border` alone | Status cells and swatches, which are too small to give up two pixels a side |
+| Thin sunken | `--bevel-sunken-border` alone | Status cells, and swatches: around the group in the Colors panel (`.swatch-well`), around each one elsewhere, being too small to give up two pixels a side |
 | Etched | a shadow line then a light one | Separators, the seams between the window's regions, group boxes |
 
 An inset shadow paints under a box's children. Where a child has a

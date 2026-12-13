@@ -24,12 +24,9 @@ type Role = "fg" | "bg";
 
 const ROLE_NAME: Record<Role, string> = { fg: "Foreground", bg: "Background" };
 
-/** A row of the Swatches grid. */
-const SWATCH_ROW = 8;
-
 /**
  * The palette grid's entries in the order the arrows take them: the
- * sixteen, then Default and Transparent, which sit in a ninth column.
+ * sixteen, then Default and Transparent, which sit in a well of their own.
  */
 const GRID: readonly ColorRef[] = [
   ...Array.from({ length: PALETTE_SIZE }, (_, i) => i),
@@ -140,11 +137,7 @@ export function ColorPanel(): React.ReactElement {
     if (isPaletteIndex(color)) {
       name = PALETTE_SLOT_NAMES[color]!;
       title = name;
-      style = {
-        gridRow: color < 8 ? 1 : 2,
-        gridColumn: (color % 8) + 1,
-        background: plate.palette[color],
-      };
+      style = { background: plate.palette[color] };
     } else if (color === COLOR_DEFAULT) {
       // The default pair, drawn as both: an A in the ink on the paper.
       name = "Default";
@@ -152,15 +145,13 @@ export function ColorPanel(): React.ReactElement {
       face = "A";
       className += " color-default";
       style = {
-        gridRow: 1,
-        gridColumn: 10,
         background: paint(COLOR_DEFAULT, "bg"),
         color: paint(COLOR_DEFAULT, "fg"),
       };
     } else {
       name = "Transparent";
       title = "Transparent background (right-click)";
-      style = { gridRow: 2, gridColumn: 10, background: TRANSPARENT_SWATCH };
+      style = { background: TRANSPARENT_SWATCH };
     }
     return (
       <button
@@ -177,12 +168,6 @@ export function ColorPanel(): React.ReactElement {
       </button>
     );
   };
-
-  /** Rows of eight, one more than the swatches need for the plus, up to the limit. */
-  const wells = Math.min(
-    MAX_SWATCHES,
-    Math.max(SWATCH_ROW, Math.ceil((swatches.length + 1) / SWATCH_ROW) * SWATCH_ROW),
-  );
 
   /** The colour the window opens on: the one being changed, as a colour of its own. */
   const startingColor = (): ColorRef => {
@@ -270,12 +255,18 @@ export function ColorPanel(): React.ReactElement {
       {/*
        * One grid for both channels, under one rule: left button for the
        * foreground, right button for the background. The sixteen, then
-       * Default and Transparent in a column of their own. Nothing here
-       * changes the theme; the Theme Editor does that.
+       * Default and Transparent in a well of their own, since they are
+       * not slots. Nothing here changes the theme; the Theme Editor does
+       * that.
        */}
       <div className="panel-rule" />
       <div className="color-grid" {...paletteGroup.group}>
-        {GRID.map((color, i) => gridSwatch(color, i))}
+        <div className="swatch-well color-slots">
+          {GRID.slice(0, PALETTE_SIZE).map((color, i) => gridSwatch(color, i))}
+        </div>
+        <div className="swatch-well">
+          {GRID.slice(PALETTE_SIZE).map((color, i) => gridSwatch(color, PALETTE_SIZE + i))}
+        </div>
       </div>
       <div className="color-hint muted">Click: foreground · Right-click: background</div>
 
@@ -287,9 +278,17 @@ export function ColorPanel(): React.ReactElement {
           {swatches.length} of {MAX_SWATCHES}
         </span>
       </div>
-      {/* Delete removes the focused swatch, so a click leaves it focused. */}
-      <div className="palette" {...swatchGroup.group} {...{ [CLICK_FOCUS_ATTR]: "" }}>
-        {Array.from({ length: wells }, (_, i) => {
+      {/*
+       * Delete removes the focused swatch, so a click leaves it focused.
+       * Only what is kept and the plus are drawn; the well runs the width
+       * of the row the plus is in, and the count above says what is left.
+       */}
+      <div
+        className="swatch-well swatch-kept"
+        {...swatchGroup.group}
+        {...{ [CLICK_FOCUS_ATTR]: "" }}
+      >
+        {Array.from({ length: Math.min(MAX_SWATCHES, swatches.length + 1) }, (_, i) => {
           const color = swatches[i];
           if (color !== undefined) {
             const name = colorName(color);
@@ -323,28 +322,23 @@ export function ColorPanel(): React.ReactElement {
               />
             );
           }
-          if (i === swatches.length) {
-            return (
-              <button
-                key="add"
-                type="button"
-                {...swatchGroup.item(i)}
-                className="swatch swatch-add"
-                aria-label="Add a color"
-                title="Add a color…"
-                // For the foreground, always: the plus adds a colour, and
-                // the new swatch can be right-clicked for the background.
-                onClick={() => {
-                  setPicking({ kind: "brush", role: "fg" });
-                }}
-              >
-                {SWATCH_PLUS_ICON}
-              </button>
-            );
-          }
-          // A well with nothing in it yet. Not a button: there is nothing to press.
-          // biome-ignore lint/suspicious/noArrayIndexKey: an empty well is its position
-          return <span key={`empty-${i}`} className="swatch swatch-empty" />;
+          return (
+            <button
+              key="add"
+              type="button"
+              {...swatchGroup.item(i)}
+              className="swatch swatch-add"
+              aria-label="Add a color"
+              title="Add a color…"
+              // For the foreground, always: the plus adds a colour, and
+              // the new swatch can be right-clicked for the background.
+              onClick={() => {
+                setPicking({ kind: "brush", role: "fg" });
+              }}
+            >
+              {SWATCH_PLUS_ICON}
+            </button>
+          );
         })}
       </div>
 

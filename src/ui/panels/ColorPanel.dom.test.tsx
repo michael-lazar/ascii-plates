@@ -174,10 +174,10 @@ describe("ColorPanel", () => {
 });
 
 describe("ColorPanel swatches", () => {
-  it("shows a row of wells with the plus in the first, on a plate with none", () => {
+  it("shows only the plus, on a plate with none", () => {
     const { container } = renderUI(<ColorPanel />);
-    expect(container.querySelectorAll(".swatch-empty")).toHaveLength(7);
-    expect(button("Add a color")).toBeInTheDocument();
+    const wells = container.querySelectorAll(".swatch-heading + .swatch-well > *");
+    expect([...wells].map((el) => el.getAttribute("aria-label"))).toEqual(["Add a color"]);
     expect(screen.getByText(`0 of ${MAX_SWATCHES}`)).toBeInTheDocument();
   });
 
@@ -186,26 +186,21 @@ describe("ColorPanel swatches", () => {
     store.addSwatch(208);
     store.addSwatch(directColor(240, 120, 60));
 
-    const wells = [...container.querySelectorAll(".swatch-heading + .palette > *")];
+    const wells = [...container.querySelectorAll(".swatch-heading + .swatch-well > *")];
     expect(wells.map((el) => el.getAttribute("aria-label"))).toEqual([
       "ANSI 208",
       "#f0783c",
       "Add a color",
-      null,
-      null,
-      null,
-      null,
-      null,
     ]);
     expect(swatch("#f0783c")).toHaveStyle({ background: "#f0783c" });
   });
 
-  it("opens another row when one fills, and drops the plus when all are used", () => {
+  it("draws no empty wells, and drops the plus when all are used", () => {
     const { store, container } = renderUI(<ColorPanel />);
-    const wells = () => container.querySelectorAll(".swatch-heading + .palette > *");
+    const wells = () => container.querySelectorAll(".swatch-heading + .swatch-well > *");
 
     for (let i = 0; i < 8; i++) store.addSwatch(100 + i);
-    expect(wells()).toHaveLength(16);
+    expect(wells()).toHaveLength(9);
 
     for (let i = 8; i < MAX_SWATCHES; i++) store.addSwatch(100 + i);
     expect(wells()).toHaveLength(MAX_SWATCHES);
