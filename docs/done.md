@@ -5144,3 +5144,7 @@ pending, so nothing here needs reading before picking something up.
   app's bridge, alongside touch, spline and crop failures. CI now runs
   typecheck, lint and the unit tests on Linux; `npx playwright test` is
   run by hand.
+
+- **CI is gone.** The workflow (`.github/workflows/ci.yml`) was removed
+  altogether: work lands straight on main without pull requests, and the
+  tests are run locally as part of development.
