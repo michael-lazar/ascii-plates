@@ -23,7 +23,7 @@ drawing and drag it on top of another part. So you search around and what you fi
 Why are there so many ASCII art tools, and none of them can draw ASCII art?? Why is the state-of-the-art in ASCII art editors a
 15-year old [Java application](http://www.jave.de/)???
 
-𝓐𝓼𝓬𝓲𝓲 𝓟𝓵𝓪𝓽𝓮𝓼 is here!
+𝓐𝓼𝓬𝓲𝓲 𝓟𝓵𝓪𝓽𝓮𝓼 is here! 🎉
 
 You can use it to draw plain text ASCII for your email signature or your README file. It uses your system's font stack, so the art will look the
 same when you copy and paste it. It supports unicode and emoji, and all those weird characters like `﷽`.
