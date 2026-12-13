@@ -128,8 +128,8 @@ Reach for the layer that covers the change. `npm test` is a few seconds and
 covers everything short of the Electron host; the end-to-end suite is worth
 the wait when the host, the file paths or the window lifecycle are involved.
 
-CI runs the first two on Linux and the end-to-end suite on all three
-platforms.
+CI runs the first two on Linux. The end-to-end suite is run by hand; it
+is not in CI, where it never passed on the Linux and Windows runners.
 
 ### The Unicode test plate
 

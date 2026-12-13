@@ -5137,3 +5137,10 @@ pending, so nothing here needs reading before picking something up.
   rather than one scene that used it. Its id is `latin1` (the default,
   `DEFAULT_HOTKEY_SET_ID`); a stored choice of `amiga` falls back to it,
   and edits stored against `amiga` are left unread.
+
+- **CI no longer runs the end-to-end suite.** It had never passed there:
+  on Linux Electron would not launch (the runner's SUID sandbox helper is
+  not set up), and on Windows the `plates` command could not find the
+  app's bridge, alongside touch, spline and crop failures. CI now runs
+  typecheck, lint and the unit tests on Linux; `npx playwright test` is
+  run by hand.
