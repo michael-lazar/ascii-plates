@@ -24,7 +24,10 @@ pending, so nothing here needs reading before picking something up.
   Default's. Their well ends with the row the plus is in, and the rest
   of that row is bare chrome. The seam is drawn by each tile, as a
   shadow filling the gap, rather than by the well's background showing
-  through, because outlined empty wells looked like grey swatches. A
+  through, because outlined empty wells looked like grey swatches. The
+  plus has no seam: outside its raised bevel the seam doubled the dark
+  line along its foot and right side, and it stood out from every other
+  button. A
   chrome seam, black, no seam, and square Swatches that wrap were tried
   and set aside, as were a single strip of
   sixteen and stretched palette tiles, in an artifact (_Palette Tiles_,

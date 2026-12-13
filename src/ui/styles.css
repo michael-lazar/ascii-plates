@@ -2486,19 +2486,14 @@ legend {
   box-shadow: none;
 }
 
-/* Held down too, or the base rule's height would shrink it while pressed. */
-.swatch-well > .swatch.swatch-add {
+/*
+ * The plus, a button like any other: its bevel is its edge, with no seam
+ * outside it, which doubled the dark line along its foot and right side.
+ * Held down too, or the base rule's height would shrink it while pressed.
+ */
+.swatch-well > .swatch-add,
+.swatch-well > .swatch-add:active:not(:disabled) {
   height: auto;
-  box-shadow:
-    0 0 0 1px var(--chrome-dark),
-    var(--bevel-raised-inner);
-}
-
-.swatch-well > .swatch.swatch-add:active:not(:disabled) {
-  height: auto;
-  box-shadow:
-    0 0 0 1px var(--chrome-dark),
-    var(--bevel-sunken-inner);
 }
 
 /* The sixteen, eight to a row, the bright under the normal. */
