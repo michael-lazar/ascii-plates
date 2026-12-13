@@ -106,8 +106,10 @@ size. A button that opens a menu stays sunk while the menu is open.
 
 The web menu bar's titles hot-track, as Windows 98's did: a thin raised
 bevel under the pointer, and a thin sunken one while the menu is open.
-Only they do; the same hover on the title bars' buttons was tried and
-dropped.
+So do the status bar's three cells that can be clicked, the canvas
+size, the zoom and the view, whose sunken border turns thin raised
+under a pointer that hovers. Only they do; the same hover on the title
+bars' buttons was tried and dropped.
 
 The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it, and its focus ring drawn inside

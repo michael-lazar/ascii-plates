@@ -2108,8 +2108,9 @@ legend {
 }
 
 /*
- * A readout that is also a button: Canvas size, Zoom. It looks like the cells
- * beside it, and only its tooltip and a press say otherwise.
+ * A readout that is also a button: Canvas size, Zoom and the canvas view.
+ * At rest it looks like the cells beside it; under the pointer it
+ * hot-tracks, below.
  */
 .status-cell.status-button {
   min-height: 0;
@@ -2127,6 +2128,25 @@ legend {
 }
 
 /*
+ * Under the pointer, the three that can be clicked hot-track as the web
+ * menu titles do: the sunken border turns to a thin raised one, so the
+ * bar reads as readouts at rest and shows which of them answer a click.
+ * Not while pressed, nor while the view is latched or its list is open,
+ * which are sunken on purpose. A finger has no hover, and a tap would
+ * leave the bevel behind, so only a pointer that hovers gets it.
+ */
+@media (hover: hover) {
+  .status-cell.status-button:hover:not(
+    :active,
+    :disabled,
+    .status-latched,
+    [aria-expanded="true"]
+  ) {
+    border-color: var(--chrome-light) var(--chrome-shadow) var(--chrome-shadow) var(--chrome-light);
+  }
+}
+
+/*
  * The canvas view, as a dropdown. A readout in Standard, pressed as the zoom
  * is, and latched in the other views, as the tool column's switches are --
  * sunken, with the checker on its face. It sets its own type back to the
@@ -2140,6 +2160,15 @@ legend {
 
 .canvas-view-menu {
   min-width: 0;
+}
+
+/* The view's caption, as the options bar's are: quieter, with a drawn colon. */
+.status-label {
+  color: var(--text-secondary);
+}
+
+.status-label::after {
+  content: ":";
 }
 
 /* Words stacked in one grid cell, the ones not said hidden. */

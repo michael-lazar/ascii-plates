@@ -274,7 +274,7 @@ export function StatusBar({
 }
 
 /**
- * The canvas view, as a dropdown: the view's name. A press anywhere on it
+ * The canvas view, as a dropdown: _View_ and the view's name. A press anywhere on it
  * opens the list above it, since
  * the bar is at the foot of the window. Next View's key steps through the
  * same list without opening it.
@@ -328,6 +328,11 @@ function CanvasViewControl(): React.ReactElement {
           setMenu(menu ? null : { byKeyboard: event.detail === 0 });
         }}
       >
+        {/*
+         * Captioned, since a view's name alone, Standard above all, does not
+         * say what it chooses. The size and the zoom say what they are.
+         */}
+        <span className="status-label">View</span>
         {/* Every name laid over the others, so the cell is as wide as the longest. */}
         <span className="status-switch-value">
           <span>{label}</span>

@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The status bar's canvas view is captioned _View_, and its clickable
+  cells hot-track.** The canvas size, the zoom and the view answered a
+  click but were drawn as the readouts beside them, so only a tooltip
+  or a press gave them away. Under a pointer that hovers, their sunken
+  border now turns thin raised, as the web menu titles do; at rest the
+  bar is unchanged, and the view keeps its sunken latch in Grayscale
+  and Plain Text. The view's name alone, _Standard_ above all, did not
+  say what it chose, so it has a _View_ caption, in the options bar's
+  quieter grey with a drawn colon; the size and the zoom say what they
+  are and stay bare. Picked in _Status Bar Controls_
+  (https://claude.ai/artifact/V2ivGiFyxaQzCumrhSPDLm), which also tried
+  a dropdown arrow on the view, raised buttons at rest (taken out of the
+  bar once before, for the Grayscale switch), and the lighter face
+  grey, with _Canvas view_ and _Display_ for the caption.
+
 - **The status bar's character sits in a plain well.** The character
   was drawn in the brush's colours on a field exactly as wide as its
   columns, with its own bevel, inside a cell kept two columns wide. A

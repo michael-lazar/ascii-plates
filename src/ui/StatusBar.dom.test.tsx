@@ -42,6 +42,8 @@ describe("StatusBar", () => {
     const { store, user } = renderUI(<StatusBar />);
     const button = () => screen.getByRole("button", { name: /^Canvas view/ });
     expect(button()).toHaveAccessibleName("Canvas view: Standard");
+    // Captioned, since "Standard" alone does not say what it chooses.
+    expect(button().querySelector(".status-label")).toHaveTextContent("View");
     expect(button()).toHaveAttribute("title", expect.stringMatching(/^Canvas view \(/));
     expect(button()).not.toHaveClass("status-latched");
     expect(button()).toHaveAttribute("aria-expanded", "false");
