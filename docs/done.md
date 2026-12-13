@@ -21,11 +21,11 @@ pending, so nothing here needs reading before picking something up.
   since a docked panel is as wide as the sidebar rather than
   `--panel-width`. The Swatches keep eight to a row at their old 18px,
   stretched to the panel's width so their well ends level with
-  Default's. Their well ends with the row the plus is in, and the rest
-  of that row is bare chrome. The seam is drawn by each tile, as a
-  shadow filling the gap, rather than by the well's background showing
-  through, because outlined empty wells looked like grey swatches. The
-  plus has no seam: outside its raised bevel the seam doubled the dark
+  Default's. Empty wells fill out the row the plus is in, outlined by
+  the seam. Leaving them bare was tried, since outlined they can pass
+  for grey swatches, and taken back. The seam is drawn by each tile, as
+  a shadow filling the gap, rather than by the well's background
+  showing through, so the plus can go without one. The plus has no seam: outside its raised bevel the seam doubled the dark
   line along its foot and right side, and it stood out from every other
   button. A
   chrome seam, black, no seam, and square Swatches that wrap were tried

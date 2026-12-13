@@ -2466,8 +2466,8 @@ legend {
 
 /*
  * The seam is each tile's own, a shadow a pixel wide that fills the gap,
- * rather than the well's background showing through, so an empty well
- * shows none and is not taken for a grey swatch.
+ * rather than the well's background showing through, so a well can hold
+ * a button without one round it.
  */
 .swatch-well > .swatch:not(.swatch-add),
 .swatch-well > .swatch:not(.swatch-add):active:not(:disabled) {
@@ -2480,10 +2480,6 @@ legend {
   box-shadow:
     0 0 0 1px var(--chrome-dark),
     inset 0 0 0 2px var(--chrome-light);
-}
-
-.swatch-well > .swatch.swatch-empty {
-  box-shadow: none;
 }
 
 /*
@@ -2503,8 +2499,8 @@ legend {
 
 /*
  * Kept colours: eight to a row across the panel, as wide as the palette
- * and its Default, at a compact control's height. The well runs to the
- * end of the plus's row; the count above says how much room is left.
+ * and its Default, at a compact control's height. Empty wells fill out
+ * the plus's row, outlined by the seam.
  */
 .swatch-kept {
   grid-template-columns: repeat(8, minmax(0, 1fr));
