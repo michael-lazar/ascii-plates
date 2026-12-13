@@ -58,7 +58,7 @@ describe("HotkeysWindow", () => {
       "option",
     );
     expect(options.map((o) => o.textContent)).toEqual([
-      "Amiga",
+      "Latin-1",
       "CP437 · in use",
       "Shore",
     ]);
@@ -91,7 +91,7 @@ describe("HotkeysWindow", () => {
     await user.clear(field("F1"));
     expect(store.activeHotkeySet().bindings[0]).toBe("");
     expect(field("F1")).toHaveValue("");
-    // Amiga leaves F11 unbound as it ships.
+    // Latin-1 leaves F11 unbound as it ships.
     expect(screen.getAllByText("Unbound")).toHaveLength(2);
     // A strut of two empty lines keeps the row's height, Unbound centred in it.
     expect(screen.getAllByText("Unbound")[0]!.nextElementSibling).toHaveClass("hotkeys-name-strut");
@@ -120,12 +120,12 @@ describe("HotkeysWindow", () => {
     expect(reset()).toBeEnabled();
     await user.click(reset());
     const dialog = screen.getByRole("dialog", { name: "Reset Hotkey Set" });
-    expect(dialog).toHaveTextContent("Reset “Amiga” to its original keys?");
+    expect(dialog).toHaveTextContent("Reset “Latin-1” to its original keys?");
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Reset" }));
 
     expect(store.activeHotkeySet().bindings).toEqual(HOTKEY_SETS[0]!.bindings);
-    expect(store.getState().message).toBe("Reset Amiga");
+    expect(store.getState().message).toBe("Reset Latin-1");
   });
 
   it("makes a new blank set under the name given, chosen and in use", async () => {

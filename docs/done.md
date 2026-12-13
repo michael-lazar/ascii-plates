@@ -5128,6 +5128,12 @@ pending, so nothing here needs reading before picking something up.
   before.
 
 - **The PETSCII, Dingbats and Roguelike hotkey sets went.** The built-in
-  sets are now Amiga and CP437 (`HOTKEY_SETS`). A stored choice of one of
-  the dropped sets falls back to Amiga, as any missing set does; edits
+  sets are now Amiga (since renamed Latin-1) and CP437 (`HOTKEY_SETS`). A stored choice of one of
+  the dropped sets falls back to the default, as any missing set does; edits
   stored against their ids are left unread.
+
+- **The Amiga hotkey set is named Latin-1 again.** Every character it
+  binds is in Latin-1's upper half, and the name says what the set holds
+  rather than one scene that used it. Its id is `latin1` (the default,
+  `DEFAULT_HOTKEY_SET_ID`); a stored choice of `amiga` falls back to it,
+  and edits stored against `amiga` are left unread.

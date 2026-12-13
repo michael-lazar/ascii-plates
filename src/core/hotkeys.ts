@@ -90,8 +90,8 @@ export function setBinding(set: HotkeySet, index: number, value: string): Hotkey
 export const HOTKEY_SETS: readonly HotkeySet[] = [
   {
     // The Latin-1 marks Amiga ASCII builds edges from, as JavE was set up.
-    id: "amiga",
-    name: "Amiga",
+    id: "latin1",
+    name: "Latin-1",
     bindings: ["¯", "·", "²", "³", "¹", "¬", "°", "¢", "´", "¿", "", "¡"],
   },
   {
@@ -102,7 +102,7 @@ export const HOTKEY_SETS: readonly HotkeySet[] = [
   },
 ];
 
-export const DEFAULT_HOTKEY_SET_ID = "amiga";
+export const DEFAULT_HOTKEY_SET_ID = "latin1";
 
 const HOTKEY_SET_BY_ID = new Map(HOTKEY_SETS.map((set) => [set.id, set]));
 

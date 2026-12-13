@@ -327,7 +327,7 @@ shows the character as the canvas draws it, filling its cell, and so do the Hotk
 bar and the Characters panel's grid. The list before the keys switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
 are, and can be rebound like any other. Each comes from one text-art
-tradition: _Amiga_, the default, has the Latin-1 marks Amiga ASCII builds
+tradition: _Latin-1_, the default, has the marks Amiga ASCII builds
 edges from (¯ · ² ³ ¹ ¬ ° ¢ ´ ¿ ¡); and _CP437_ is the ANSI editors' set of
 shades and half blocks, on F1 to F10 where TheDraw, PabloDraw and Moebius
 put them. _Edit…_ beside the list, or _Hotkey Editor…_ in the Document menu, opens the
