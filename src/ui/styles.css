@@ -2459,21 +2459,46 @@ legend {
   grid-auto-rows: var(--swatch-tile);
   gap: 1px;
   padding: 1px;
-  background: var(--chrome-dark);
+  background: var(--chrome);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
 }
 
+/*
+ * The seam is each tile's own, a shadow a pixel wide that fills the gap,
+ * rather than the well's background showing through, so an empty well
+ * shows none and is not taken for a grey swatch.
+ */
 .swatch-well > .swatch:not(.swatch-add),
 .swatch-well > .swatch:not(.swatch-add):active:not(:disabled) {
   height: auto;
   border: 0;
+  box-shadow: 0 0 0 1px var(--chrome-dark);
+}
+
+.swatch-well > .swatch:not(.swatch-add):focus-visible {
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    inset 0 0 0 2px var(--chrome-light);
+}
+
+.swatch-well > .swatch.swatch-empty {
+  box-shadow: none;
 }
 
 /* Held down too, or the base rule's height would shrink it while pressed. */
-.swatch-well > .swatch-add,
-.swatch-well > .swatch-add:active:not(:disabled) {
+.swatch-well > .swatch.swatch-add {
   height: auto;
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    var(--bevel-raised-inner);
+}
+
+.swatch-well > .swatch.swatch-add:active:not(:disabled) {
+  height: auto;
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    var(--bevel-sunken-inner);
 }
 
 /* The sixteen, eight to a row, the bright under the normal. */
@@ -2483,8 +2508,8 @@ legend {
 
 /*
  * Kept colours: eight to a row across the panel, as wide as the palette
- * and its Default, at a compact control's height. Every well is drawn,
- * so the seams outline the room that is left.
+ * and its Default, at a compact control's height. The well runs to the
+ * end of the plus's row; the count above says how much room is left.
  */
 .swatch-kept {
   grid-template-columns: repeat(8, minmax(0, 1fr));

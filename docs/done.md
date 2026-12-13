@@ -21,9 +21,12 @@ pending, so nothing here needs reading before picking something up.
   since a docked panel is as wide as the sidebar rather than
   `--panel-width`. The Swatches keep eight to a row at their old 18px,
   stretched to the panel's width so their well ends level with
-  Default's, and keep their empty wells, which the seams now outline.
-  A chrome seam, black, no seam, square Swatches that wrap, and hiding
-  the empty wells were tried and set aside, as were a single strip of
+  Default's. Their well ends with the row the plus is in, and the rest
+  of that row is bare chrome. The seam is drawn by each tile, as a
+  shadow filling the gap, rather than by the well's background showing
+  through, because outlined empty wells looked like grey swatches. A
+  chrome seam, black, no seam, and square Swatches that wrap were tried
+  and set aside, as were a single strip of
   sixteen and stretched palette tiles, in an artifact (_Palette Tiles_,
   https://claude.ai/artifact/T6CM4eFuHiDEv7daDpmo94). `.swatch` keeps
   its own bevel elsewhere: the Theme Editor and the options bar.
