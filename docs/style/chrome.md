@@ -40,7 +40,9 @@ are the difference against what is under them, and a middle grey has no
 opposite. The dark one stays a step above black so a black canvas still
 shows where it ends. The canvas casts a soft shadow on it, Photoshop's
 default border, rather than a black outline, which was lost against a
-black canvas.
+black canvas. While a crop is framed the crop area casts it instead,
+and what the crop cuts away is washed in the backdrop's colour
+(`CHROME.cropShade`), so it fades into the surround.
 
 Title bars are grey, except a dialog's. A floating window's is told from
 a docked panel's by depth and a grip rather than by colour; a dialog's is

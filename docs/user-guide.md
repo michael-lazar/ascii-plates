@@ -135,8 +135,11 @@ corners and the middle of each edge: drag a handle and that edge moves,
 and drag inside and the area travels whole. Inwards it trims the canvas; outwards it adds blank
 cells on that side, which is the only way to add room on the left or the
 top — the Canvas Size dialog and the Document panel's size fields anchor the art at the top-left. Holding Shift on a corner keeps the area's
-proportions. Whatever the crop would cut away is washed over, so the
-framing is judged against the art rather than in the abstract. A tag
+proportions. The crop area is drawn as the canvas it will become: it
+casts the canvas's shadow, and the room it adds shows as paper (or the
+checker, with the Background hidden). Whatever the crop would cut away
+is washed over in the backdrop's colour, still visible through it, so
+the framing is judged against the art rather than in the abstract. A tag
 on its top-left corner gives its size, such as 40×12, and the
 options bar shows it in cols and rows; type a size there and the
 area grows or shrinks from its top-left corner. `Enter`,

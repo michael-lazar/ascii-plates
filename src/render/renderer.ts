@@ -110,6 +110,15 @@ export interface RenderScene {
    */
   backdrop: string | null;
   /**
+   * The canvas as a crop would leave it, while one is being framed.
+   *
+   * It is drawn as the sheet in the plate's place: it casts the shadow,
+   * and where it reaches past the plate it is paper, or checker, which
+   * is what the room a crop adds will hold. Left out, the plate is the
+   * sheet. On the backdrop only.
+   */
+  sheet?: Rect | null;
+  /**
    * Device pixels per unit of the coordinate system being drawn in.
    *
    * Edges are snapped so that neighbouring fills share one whole device
@@ -310,13 +319,17 @@ export const CHROME = {
   /** Wash marking the cells a gesture is about to write. */
   previewFill: "rgba(10, 124, 255, 0.16)",
   /**
-   * Wash over the part of the canvas a crop would cut away.
+   * How much of the backdrop is laid over the part of the canvas a crop
+   * would cut away.
    *
-   * Dark rather than tinted, and heavy enough to read as "this goes" at a
-   * glance, but still translucent: the whole point of framing a crop is
-   * judging it against the art, and that includes the art about to go.
+   * The backdrop's own colour rather than black, Photoshop's crop shield:
+   * what goes fades into the surround, on a dark backdrop or a light one,
+   * where black made a slab of a light canvas and showed nothing on a
+   * black one. Heavy enough to read as "this goes" at a glance, but still
+   * translucent: the whole point of framing a crop is judging it against
+   * the art, and that includes the art about to go.
    */
-  cropShade: "rgba(0, 0, 0, 0.45)",
+  cropShade: 0.75,
   /**
    * Wash over the cells a layer's mask hides: rubylith, the red masking
    * film print shops cut, which is what every editor with masks borrows.
@@ -437,15 +450,17 @@ export function visibleRange(
   scene: RenderScene,
   viewWidth: number,
   viewHeight: number,
+  /** The cells to stay within: the plate's, unless told otherwise. */
+  within: Rect = { x: 0, y: 0, width: scene.grid.width, height: scene.grid.height },
 ): { x0: number; y0: number; x1: number; y1: number } {
-  const { metrics, viewport, grid } = scene;
+  const { metrics, viewport } = scene;
   const cw = metrics.cellWidth * viewport.zoom;
   const ch = metrics.cellHeight * viewport.zoom;
   return {
-    x0: Math.max(0, Math.floor(-viewport.offsetX / cw)),
-    y0: Math.max(0, Math.floor(-viewport.offsetY / ch)),
-    x1: Math.min(grid.width - 1, Math.ceil((viewWidth - viewport.offsetX) / cw)),
-    y1: Math.min(grid.height - 1, Math.ceil((viewHeight - viewport.offsetY) / ch)),
+    x0: Math.max(within.x, Math.floor(-viewport.offsetX / cw)),
+    y0: Math.max(within.y, Math.floor(-viewport.offsetY / ch)),
+    x1: Math.min(within.x + within.width - 1, Math.ceil((viewWidth - viewport.offsetX) / cw)),
+    y1: Math.min(within.y + within.height - 1, Math.ceil((viewHeight - viewport.offsetY) / ch)),
   };
 }
 
@@ -464,6 +479,10 @@ export function renderScene(
     ctx.fillStyle = scene.backdrop;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
     if (scene.showCanvasEdge) drawCanvasShadow(ctx, scene, geom, paper);
+    // The room a crop would add, as the crop will leave it: blank cells,
+    // which show the paper or the checker. Under the plate, which is
+    // drawn over whatever part of it the crop keeps.
+    if (scene.sheet) drawSheet(ctx, scene, scene.sheet, geom, paper, viewWidth, viewHeight);
   }
   if (scene.paper) {
     ctx.fillStyle = paper;
@@ -1313,6 +1332,10 @@ function drawGridLines(
  * the backdrop itself. The sheet painted to cast it is covered again by
  * the paper or the checker. The blur is in device pixels, which the
  * context's scale does not reach.
+ *
+ * Cast by the crop area while one is being framed, since that is the
+ * canvas there is about to be: round the plate, the shadow ringed what
+ * was being cut away and fell into the room being added.
  */
 function drawCanvasShadow(
   ctx: Canvas2D,
@@ -1320,8 +1343,9 @@ function drawCanvasShadow(
   geom: CellGeometry,
   paper: string,
 ): void {
-  const [x, w] = snapX(geom, 0, scene.grid.width);
-  const [y, h] = snapY(geom, 0, scene.grid.height);
+  const sheet = scene.sheet ?? { x: 0, y: 0, width: scene.grid.width, height: scene.grid.height };
+  const [x, w] = snapX(geom, sheet.x, sheet.x + sheet.width);
+  const [y, h] = snapY(geom, sheet.y, sheet.y + sheet.height);
   ctx.save();
   ctx.shadowColor = CHROME.canvasShadow;
   ctx.shadowBlur = 10 * geom.ratio;
@@ -1329,6 +1353,31 @@ function drawCanvasShadow(
   ctx.fillStyle = paper;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
+}
+
+/**
+ * The sheet a crop would leave, where it is not the plate: paper, or the
+ * checker with the Background hidden, as the plate itself is drawn.
+ */
+function drawSheet(
+  ctx: Canvas2D,
+  scene: RenderScene,
+  sheet: Rect,
+  geom: CellGeometry,
+  paper: string,
+  viewWidth: number,
+  viewHeight: number,
+): void {
+  if (scene.paper) {
+    const [x, w] = snapX(geom, sheet.x, sheet.x + sheet.width);
+    const [y, h] = snapY(geom, sheet.y, sheet.y + sheet.height);
+    ctx.fillStyle = paper;
+    ctx.fillRect(x, y, w, h);
+    return;
+  }
+  if (!scene.checker) return;
+  const range = visibleRange(scene, viewWidth, viewHeight, sheet);
+  if (range.x1 >= range.x0 && range.y1 >= range.y0) drawChecker(ctx, range, geom, paper);
 }
 
 /**

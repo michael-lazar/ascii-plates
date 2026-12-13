@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The crop area is drawn as the canvas it will become.** Crop had been
+  tuned against the #808080 backdrop and the black outline, and looked
+  wrong once both went: the shadow ringed the old canvas, cut-away part
+  included, and fell into the room the crop added, which showed as
+  backdrop; and the 45% black wash, which on white paper had come out
+  nearly the old backdrop's gray, made a dark slab of a light canvas and
+  showed nothing on the blank cells of a black one. While a crop is
+  framed the crop area now casts the shadow (`RenderScene.sheet`), the
+  room it adds is paper or checker, which is exactly what a cell with no
+  source becomes, and the wash is the backdrop's own colour at 75%
+  (`CHROME.cropShade`), Photoshop's crop shield, so what goes fades into
+  the surround on either backdrop. Going back to an outline was weighed
+  and set aside: it mended the shadow's two faults and not the wash, and
+  a black line is lost on a black canvas. Weighed in _Crop and the
+  Canvas Shadow_ (https://claude.ai/artifact/VeHJuPmPtLyQayyW761pnC).
 - **The Crop tool's _Fit to content_.** A button on the crop bar, before
   Reset and Apply, that fits the crop area to what Crop to Content would
   crop to (`framedCanvas(contentBounds)`, the frame laid round the art)

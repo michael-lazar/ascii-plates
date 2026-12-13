@@ -16,6 +16,7 @@ import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
 import { measureCell } from "@/render/metrics";
 import {
+  drawCropFrame,
   drawDragPreview,
   drawFillPreview,
   drawFloating,
@@ -133,6 +134,7 @@ function context(): PreviewContext {
     nib: SINGLE_CELL,
     nibSpan: 1,
     pasteMode: "transparent",
+    backdrop: CHROME.backdropDark,
   };
 }
 
@@ -554,6 +556,21 @@ describe("drawFloating", () => {
     const ctx = new Recorder();
     drawFloating(ctx, { grid, at: { x: -2, y: 1 } } as Floating, context());
     expect(ctx.glyphs).toBe(2);
+  });
+});
+
+describe("drawCropFrame", () => {
+  it("washes what the crop cuts away in the backdrop's colour", () => {
+    const ctx = new Recorder();
+    // The plate is 20 by 10: this cuts its top two rows and nothing else.
+    drawCropFrame(ctx, { x: 0, y: 2, width: 20, height: 8 }, context());
+    expect(ctx.inColour(CHROME.backdropDark)).toEqual(["fillRect"]);
+  });
+
+  it("washes nothing where the crop only adds room", () => {
+    const ctx = new Recorder();
+    drawCropFrame(ctx, { x: -2, y: -1, width: 24, height: 12 }, context());
+    expect(ctx.inColour(CHROME.backdropDark)).toEqual([]);
   });
 });
 

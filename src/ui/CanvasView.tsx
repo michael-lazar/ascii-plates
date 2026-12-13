@@ -394,6 +394,7 @@ export function CanvasView(): React.ReactElement {
     const plan = fillPlan();
     const tool = plan ? null : (charDragCursor() ?? toolCursor());
 
+    const backdrop = backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop);
     const scene: RenderScene = {
       grid: composited,
       theme,
@@ -416,7 +417,10 @@ export function CanvasView(): React.ReactElement {
       thirds,
       showGrid: prefs.showGrid,
       showCanvasEdge: true,
-      backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop),
+      backdrop,
+      // The crop area is the canvas there is about to be, so it is drawn
+      // as one: see `RenderScene.sheet`.
+      sheet: state.crop,
       pixelRatio: ratio,
       maskWash: prefs.showMask ? activeMask : null,
       grayscale: prefs.canvasView === "grayscale",
@@ -437,6 +441,7 @@ export function CanvasView(): React.ReactElement {
       metrics,
       viewport,
       pixelRatio: ratio,
+      backdrop,
       paint,
       cellFor,
       under,

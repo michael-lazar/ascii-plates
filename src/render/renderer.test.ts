@@ -582,6 +582,21 @@ describe("renderScene chrome", () => {
     expect(fills[2]!.shadow).toBeUndefined();
   });
 
+  it("casts the shadow from the crop area, and lays paper where it adds room", () => {
+    const fills = render(createGrid(4, 2), {
+      showCanvasEdge: true,
+      backdrop: CHROME.backdropDark,
+      sheet: { x: -1, y: 1, width: 3, height: 2 },
+    }).ops("fillRect");
+    const shadowed = fills.filter((c) => c.shadow === CHROME.canvasShadow);
+    expect(shadowed.map((c) => c.args)).toEqual([[-10, 10, 30, 20]]);
+    // The room, then the plate, both in the paper and neither shadowed.
+    expect(fills[2]!.args).toEqual([-10, 10, 30, 20]);
+    expect(fills[3]!.args).toEqual([0, 0, 40, 20]);
+    expect(fills[2]!.style).toBe(fills[3]!.style);
+    expect(fills[2]!.shadow).toBeUndefined();
+  });
+
   it("casts no shadow with no backdrop to cast it on", () => {
     const fills = render(createGrid(4, 2), { showCanvasEdge: true }).ops("fillRect");
     expect(fills.some((c) => c.shadow)).toBe(false);

@@ -123,6 +123,8 @@ export interface PreviewContext {
    * same grid the scene under it was drawn on.
    */
   pixelRatio?: number;
+  /** The backdrop the scene is drawn on, which the crop's wash is made of. */
+  backdrop: string;
   /**
    * The cells on screen, inclusive. A preview that can reach the whole
    * plate -- a fill over a blank layer -- draws only these, so its cost
@@ -904,7 +906,8 @@ export function drawDragPreview(
  *
  * Three things, and each answers a different question. The wash is what
  * the crop would cut away, so the frame is judged against the art rather
- * than in the abstract. The outline is where the new edges fall, drawn
+ * than in the abstract; it is the backdrop's own colour, so what goes
+ * fades into the surround. The outline is where the new edges fall, drawn
  * solid because this is a standing object and not a gesture in flight --
  * everything dashed in this editor is something still being dragged. The
  * handles say the thing can be taken hold of, which is the whole of the
@@ -912,9 +915,9 @@ export function drawDragPreview(
  * chrome, and chrome does not zoom with the artwork.
  *
  * Nothing is washed outside the canvas. A frame that reaches past the
- * sheet is the sheet with room added on that side, and what is out there
- * is backdrop already -- the outline around it is what says the canvas
- * will reach that far.
+ * sheet is the sheet with room added on that side, and the scene has
+ * already drawn that room as paper, under the frame's shadow
+ * (`RenderScene.sheet`).
  *
  * With the plate's frame on, a second outline inside marks where the
  * frame's inside will fall on the cropped canvas, the margin keeping its
@@ -943,10 +946,13 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
   ctx.save();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = CHROME.cropShade;
+  ctx.save();
+  ctx.globalAlpha = CHROME.cropShade;
+  ctx.fillStyle = context.backdrop;
   for (const band of shadeBands(canvas, frame)) {
     if (band.w > 0 && band.h > 0) ctx.fillRect(band.x, band.y, band.w, band.h);
   }
+  ctx.restore();
 
   const inside = framedInside(rect, plate);
   if (inside) strokeOutline(ctx, inside, view);
