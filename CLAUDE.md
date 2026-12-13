@@ -21,6 +21,8 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
+- use .utf8ans when exporting to ansi format
+- consider showing previews for layers
 
 ## Parked Issues
 

@@ -4,7 +4,7 @@ import { COLOR_INHERIT } from "@/core/colors";
 import { deserializePlate } from "@/core/format";
 import { getCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
-import { EditorStore } from "@/state/store";
+import { DEFAULT_BRUSH_CHAR, EditorStore } from "@/state/store";
 import { Agent, type AgentHost } from "./agent";
 import type { AgentReply, AgentRequest } from "./protocol";
 
@@ -308,7 +308,7 @@ describe("what a script is given to work with", () => {
     });
     expect(box.changed.cells).toBeGreaterThan(0);
     expect(charAt(store, 1, 1, "Box")).toBe("");
-    expect(charAt(store, 0, 0, "Box")).toBe("█");
+    expect(charAt(store, 0, 0, "Box")).toBe(DEFAULT_BRUSH_CHAR);
   });
 
   it("says what a cell shows, under a layer too, with shades read as a mix", async () => {

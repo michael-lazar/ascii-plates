@@ -201,7 +201,7 @@ import {
 type Listener = () => void;
 
 /** What the brush is loaded with before anything is picked. */
-export const DEFAULT_BRUSH_CHAR = "\u2588";
+export const DEFAULT_BRUSH_CHAR = "a";
 
 /**
  * The frame the crop tool holds over a plate, and nothing under any other
