@@ -6,7 +6,7 @@
 ## Table of Contents
 
 * [About](#about)
-* [Releases](#releases)
+* [Install](#install)
 * [LLMs](#llms)
 * [License](#license)
 
@@ -23,24 +23,25 @@ drawing and drag it on top of another part. So you search around and what you fi
 Why are there so many ASCII art tools, and none of them can draw ASCII art?? Why is the state-of-the-art in ASCII art editors a
 15-year old [Java application](http://www.jave.de/)???
 
-𝓐𝓼𝓬𝓲𝓲 𝓟𝓵𝓪𝓽𝓮𝓼 is here! 🎉
+𝓐𝓼𝓬𝓲𝓲 𝓟𝓵𝓪𝓽𝓮𝓼 is here!
 
 You can use it to draw plain text ASCII for your email signature or your README file. It uses your system's font stack, so the art will look the
 same when you copy and paste it. It supports unicode and emoji, and all those weird characters like `﷽`.
 
 You can use it to draw pictures for your terminal. It supports ANSI colors (16, 256, and true color) and attributes like blink and underline.
 
-## Releases
+## Install
 
 There's a web version here: [https://ascii-editor.mozz.us](https://ascii-editor.mozz.us)
 
 The desktop application is nicer - it has access to more system fonts, recent files, crash recovery, etc.
 
-Download links are here: [Github Releases](https://github.com/michael-lazar/ascii-plates/releases)
+For now, I'm only releasing on macOS version because that's what I develop and test with. You can download a build from the [releases](https://github.com/michael-lazar/ascii-plates/releases) page, or run this script:
 
-Currently I'm only building for macOS. I don't pay Apple $99/year for a developer certificate, so you
-have to [jump through hoops](https://www.google.com/search?q=macos+install+unsigned+package) to install it. 
-It's a typical electron project and you can clone it and build it yourself for other platforms.
+```
+# (macOS only)
+curl -fsSL https://raw.githubusercontent.com/michael-lazar/ascii-plates/main/install.sh | sh
+```
 
 ## LLMs
 
@@ -51,7 +52,7 @@ In fact you should ignore every file in this repo (except for this README, which
 That being said, I have put tremendous effort into polishing, fixing bugs, handling edge cases,
 planning out features, changing my mind and removing them, changing my mind again and adding
 them back, re-writing hundreds of lines of tooltips so the copy it doesn't read like slop, etc.
-In other words, I care about this project.
+In other words, I care about the quality of this project.
 
 ## License
 
