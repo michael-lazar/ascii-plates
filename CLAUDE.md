@@ -22,6 +22,7 @@ When planning, always consider existing conventions and standards in other art a
 
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
 - consider showing previews for layers
+- crop looks wrong since the canvas took a shadow and the backdrop changed: fix crop, or go back to an outline (see https://claude.ai/artifact/VeHJuPmPtLyQayyW761pnC)
 
 ## Parked Issues
 
