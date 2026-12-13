@@ -57,11 +57,7 @@ describe("HotkeysWindow", () => {
     const options = within(screen.getByRole("listbox", { name: "Hotkey sets" })).getAllByRole(
       "option",
     );
-    expect(options.map((o) => o.textContent)).toEqual([
-      "Latin-1",
-      "CP437 · in use",
-      "Shore",
-    ]);
+    expect(options.map((o) => o.textContent)).toEqual(["Latin-1", "CP437 · in use", "Shore"]);
   });
 
   it("shows the chosen set's keys as fields, with each character's name, code point and font beside it", async () => {
