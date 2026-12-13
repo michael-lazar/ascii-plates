@@ -40,9 +40,11 @@ fileAssociations:
     description: Ascii Plates document
     role: Editor
     rank: Owner
-  - ext: ans
-    name: ANSI Art
-    description: ANSI art
+  # UTF-8 ANSI art, as the app writes it. A CP437 .ans is not read, so
+  # the app does not claim it.
+  - ext: utf8ans
+    name: UTF-8 ANSI Art
+    description: UTF-8 ANSI art
     role: Editor
     rank: Alternate
     icon: build/icon.icns

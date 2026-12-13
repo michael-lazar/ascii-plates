@@ -15,7 +15,13 @@
 export const DOCUMENT_EXTENSION = "plate";
 
 /** Text and ANSI art, read into a new document by content. */
-export const TEXT_EXTENSIONS: readonly string[] = ["txt", "md", "ans", "asc", "nfo", "diz"];
+/**
+ * `.utf8ans` rather than `.ans`: what the app reads and writes is UTF-8 with
+ * a modern terminal's escapes, the name Moebius gave it and BBSes and
+ * viewers took up. An `.ans` is CP437 bytes for ANSI.SYS, which the app
+ * does not read, so it is not offered.
+ */
+export const TEXT_EXTENSIONS: readonly string[] = ["txt", "md", "utf8ans", "asc", "nfo", "diz"];
 
 /** What opens as a document: the documents themselves and the text kinds. */
 export const OPENABLE_EXTENSIONS: readonly string[] = [DOCUMENT_EXTENSION, ...TEXT_EXTENSIONS];

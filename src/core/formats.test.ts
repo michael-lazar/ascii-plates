@@ -34,6 +34,13 @@ describe("opensAsDocument", () => {
     expect(opensAsDocument("page.htm")).toBe(false);
     expect(opensAsDocument("Calculator.app")).toBe(false);
   });
+
+  it("opens UTF-8 ANSI, and not a CP437 .ans, which it cannot read", () => {
+    expect(opensAsDocument("harbor.utf8ans")).toBe(true);
+    expect(opensAsDocument("HARBOR.UTF8ANS")).toBe(true);
+    expect(opensAsDocument("harbor.ans")).toBe(false);
+    expect(opensAsDocument("harbor.utf8.ans")).toBe(false);
+  });
 });
 
 describe("isImagePath", () => {

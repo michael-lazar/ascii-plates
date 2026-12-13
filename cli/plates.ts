@@ -88,7 +88,7 @@ Changing
   prefs status | restore          Put preferences back as they were before a script changed them.
   show X,Y,W,H [--no-reveal]      Outline part of the canvas and scroll to it.
   save [PATH]                     Save the document, to its own file or to PATH.
-  export OUT.txt|.ans|.plate [--truecolor]
+  export OUT.txt|.utf8ans|.plate [--truecolor]
   commands                        List the menu commands.
   command NAME                    Choose a menu command.
   key KEYS                        Press a key, such as Cmd+Shift+Z or Escape.
@@ -650,14 +650,14 @@ function plan(args: Args): Plan {
       const format =
         extension === ".plate"
           ? "plate"
-          : extension === ".ans"
+          : extension === ".utf8ans"
             ? has(args, "truecolor")
               ? "ans24"
               : "ans"
             : extension === ".txt"
               ? "txt"
               : null;
-      if (!format) throw new UsageError("export writes .txt, .ans or .plate.");
+      if (!format) throw new UsageError("export writes .txt, .utf8ans or .plate.");
       return {
         request: { cmd: "export", format },
         finish: (result) => {

@@ -84,7 +84,7 @@ What automation cannot reach, to try in Chrome, Firefox and Safari:
   starts empty.
 - **Safari's face.** A new plate is drawn in SF Mono, not Courier, and
   characters no font has show Safari's missing-character symbols.
-- **Dropping a real file.** A .plate opens, a .txt or .ans imports, an
+- **Dropping a real file.** A .plate opens, a .txt or .utf8ans imports, an
   image becomes the reference image; with unsaved changes, the question
   comes first.
 - **Pasting from another app** with Cmd+V, with no prompt or Paste

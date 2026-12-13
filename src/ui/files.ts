@@ -518,7 +518,7 @@ export async function openDroppedFile(
  * becomes the reference image, a document opens, and a kind that is
  * plainly neither is refused. Told from the MIME type, the one thing a
  * drag carries before the drop. The name only comes with the drop, so
- * one with no type, as a .plate or an .ans usually has, is let through
+ * one with no type, as a .plate or a .utf8ans usually has, is let through
  * and judged by its extension then.
  */
 export type DropKind = "image" | "document" | "refuse";
@@ -650,7 +650,9 @@ export async function exportText(
     format === "txt"
       ? plateToText(state.plate)
       : plateToAnsi(state.plate, { truecolor: format === "ans24" });
-  const suggested = `${documentNameOf(state.fileName)}.${format === "txt" ? "txt" : "ans"}`;
+  // UTF-8 with 256-colour and RGB escapes, which a CP437 viewer reading an
+  // .ans would garble: `.utf8ans`, as Moebius names its UTF-8 export.
+  const suggested = `${documentNameOf(state.fileName)}.${format === "txt" ? "txt" : "utf8ans"}`;
 
   const desktop = bridge();
   if (desktop) {

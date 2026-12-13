@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **ANSI exports are `.utf8ans`, and `.ans` no longer opens.** An `.ans`
+  is the scene's file: CP437 bytes for ANSI.SYS, usually with iCE colours
+  and SAUCE, which ansilove and 16colo.rs read byte by byte. The app
+  writes UTF-8 with `38;5` and `38;2` colours, which those viewers
+  garble, and reads every file as UTF-8, so a scene `.ans` with box or
+  shade bytes opened wrong. Both exports now suggest `.utf8ans`, the
+  name Moebius's UTF-8 export uses and ENiGMA½ (which sends a
+  `.utf8ans` to UTF-8 terminals over an `.ans` of the same name),
+  text0wnz and Phosphor read. Open, a drop, Finder and the `plates`
+  command take `.utf8ans` in its place, and the file association moved
+  with it, so the app does not appear to read `.ans` files it cannot.
+  `.utf8.ans` was passed over: everything goes by the last extension
+  and would take it for CP437. File ▸ Open's _All Files_ still reads an
+  `.ans` as UTF-8 text when asked to. `.asc`, `.nfo` and `.diz`, which
+  the scene also writes in CP437, still open.
+
 - **The status bar's canvas view is captioned _View_, and its clickable
   cells hot-track.** The canvas size, the zoom and the view answered a
   click but were drawn as the readouts beside them, so only a tooltip

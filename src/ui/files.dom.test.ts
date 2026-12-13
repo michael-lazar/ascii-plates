@@ -320,12 +320,12 @@ describe("loadTextAsPlate", () => {
       "\u0000",
     ]);
 
-    await loadTextAsPlate(store, "\u001b[31m┌─┐\u001b[0m", "box.ans");
+    await loadTextAsPlate(store, "\u001b[31m┌─┐\u001b[0m", "box.utf8ans");
     expect(store.getState().plate.width).toBe(6);
   });
 
   it("wraps an ANSI file with no newline at 80 columns", async () => {
-    await loadTextAsPlate(store, `\u001b[44m${"x".repeat(100)}`, "bbs.ans");
+    await loadTextAsPlate(store, `\u001b[44m${"x".repeat(100)}`, "bbs.utf8ans");
     expect(store.getState().plate.width).toBe(80);
     expect(store.getState().plate.height).toBe(2);
   });
@@ -376,9 +376,9 @@ describe("openHostFile", () => {
   });
 
   it("reads anything else as imported text", async () => {
-    await openHostFile(store, { path: "/tmp/a.ans", contents: "\u001b[32mhi" });
+    await openHostFile(store, { path: "/tmp/a.utf8ans", contents: "\u001b[32mhi" });
 
-    expect(store.getState().fileName).toBe("a.ans");
+    expect(store.getState().fileName).toBe("a.utf8ans");
     // An import has no path to save back over.
     expect(store.getState().filePath).toBeNull();
   });
@@ -856,8 +856,8 @@ describe("exportText", () => {
     installDesktopBridge({
       saveText: async (contents: string, name: string) => {
         written.push(contents);
-        expect(name).toBe("Untitled.ans");
-        return "/tmp/Untitled.ans";
+        expect(name).toBe("Untitled.utf8ans");
+        return "/tmp/Untitled.utf8ans";
       },
     });
     // A cell in a palette colour: a plate drawn only in Default exports
@@ -876,8 +876,8 @@ describe("exportText", () => {
     installDesktopBridge({
       saveText: async (contents: string, name: string) => {
         written.push(contents);
-        expect(name).toBe("Untitled.ans");
-        return "/tmp/Untitled.ans";
+        expect(name).toBe("Untitled.utf8ans");
+        return "/tmp/Untitled.utf8ans";
       },
     });
     store.setBrushColor("fg", 1);

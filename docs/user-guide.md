@@ -887,7 +887,10 @@ A `.plate` file is versioned JSON on a single line, with the three cell
 channels run-length encoded, so an empty canvas is a single run.
 Documents also export to plain text, to ANSI, and to PNG at up to 4× for
 print; `Cmd+Shift+E` exports a PNG at 2×. Text and ANSI exports end in
-a newline, as text files do. A plate with anything blinking
+a newline, as text files do. ANSI exports are named `.utf8ans`, the name
+Moebius gave UTF-8 ANSI art and BBSes and viewers took up, since a
+scene `.ans` is CP437 for ANSI.SYS and its viewers would garble UTF-8
+and 256-color escapes. The app does not open `.ans` files. A plate with anything blinking
 on it exports as an animated PNG of two frames, lit and dark, that loops
 at the canvas's rate, and the export items say so: _Export Animated PNG
 2×…_. The lit frame is also what a viewer without animated PNG support
@@ -930,7 +933,7 @@ kind of file it plainly cannot open, such as a video, says so and shows
 the no-entry cursor. A picture dropped over an existing reference
 replaces it, and the label says so, since that is not an undo step.
 
-A drop, Finder and the Dock open `.plate`, `.txt`, `.md`, `.ans`, `.asc`,
+A drop, Finder and the Dock open `.plate`, `.txt`, `.md`, `.utf8ans`, `.asc`,
 `.nfo` and `.diz` files, and turn anything else away by its name before
 reading it, a folder or an app included. File ▸ Open takes any file,
 under _All Files_, and reads it as text, whatever it is called. Nothing
