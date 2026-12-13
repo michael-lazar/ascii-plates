@@ -1556,6 +1556,57 @@ describe("crop to content", () => {
   });
 });
 
+describe("fitting the crop area to the content", () => {
+  it("fits the area round the art without cropping", () => {
+    const store = setup(12, 6);
+    store.setFrameEnabled(false);
+    store.setCursor(3, 2);
+    store.typeText("ab");
+    store.setCursor(4, 4);
+    store.typeText("c");
+    store.setTool("crop");
+    const steps = store.undoLabel;
+    store.fitCropToContent();
+    expect(store.getState().crop).toEqual({ x: 3, y: 2, width: 2, height: 3 });
+    expect(store.getState().plate).toMatchObject({ width: 12, height: 6 });
+    expect(store.undoLabel).toBe(steps);
+  });
+
+  it("lays the frame round the art, as Crop to Content does", () => {
+    const store = setup(20, 10);
+    store.setFrameEnabled(true);
+    store.setBorderStyle("single");
+    store.setMargin("x", 2);
+    store.setMargin("y", 1);
+    store.setCursor(1, 0);
+    store.typeText("a");
+    store.setCursor(10, 5);
+    store.typeText("b");
+    store.setTool("crop");
+    store.fitCropToContent();
+    // The art is 10 by 6; the frame takes 3 a side across and 2 down.
+    expect(store.getState().crop).toEqual({ x: -2, y: -2, width: 16, height: 10 });
+  });
+
+  it("says so when there is nothing drawn", () => {
+    const store = setup();
+    store.setTool("crop");
+    const before = store.getState().crop;
+    store.fitCropToContent();
+    expect(store.getState().message).toBe("Nothing is drawn to crop to");
+    expect(store.getState().crop).toEqual(before);
+  });
+
+  it("says so when the area already fits", () => {
+    const store = setup(2, 1);
+    store.setFrameEnabled(false);
+    store.typeText("ab");
+    store.setTool("crop");
+    store.fitCropToContent();
+    expect(store.getState().message).toBe("The crop area already fits the art");
+  });
+});
+
 describe("the crop size", () => {
   it("resizes the frame from its top-left corner", () => {
     const store = setup(8, 4);

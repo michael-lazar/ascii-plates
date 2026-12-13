@@ -2158,6 +2158,33 @@ export class EditorStore {
   }
 
   /**
+   * Fit the crop frame round the art, laying the frame round it, as Crop
+   * to Content would crop. Fit to content on the options bar: Crop to
+   * Content with the edges left to drag before Enter, as GIMP's Auto
+   * Shrink does. Not an undo step, since nothing is cropped yet.
+   */
+  fitCropToContent(): void {
+    const { crop, plate } = this.state;
+    if (!crop) return;
+    const bounds = contentBounds(plate);
+    if (!bounds) {
+      this.setMessage("Nothing is drawn to crop to");
+      return;
+    }
+    const area = framedCanvas(bounds, plate);
+    if (
+      area.x === crop.x &&
+      area.y === crop.y &&
+      area.width === crop.width &&
+      area.height === crop.height
+    ) {
+      this.setMessage("The crop area already fits the art");
+      return;
+    }
+    this.set({ crop: area });
+  }
+
+  /**
    * Set the crop frame to a size, keeping its top-left corner where it is.
    * What the options bar's size fields do.
    */

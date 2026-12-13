@@ -442,6 +442,19 @@ describe("ToolOptions", () => {
       expect(crop).toEqual({ x: 0, y: 0, width: plate.width, height: plate.height });
     });
 
+    it("fits the crop area to the content on Fit to content", async () => {
+      const { store, user } = renderUI(<ToolOptions />);
+      store.setFrameEnabled(false);
+      store.setCursor(2, 1);
+      store.typeText("ab");
+      store.setTool("crop");
+
+      await user.click(screen.getByRole("button", { name: "Fit to content" }));
+
+      expect(store.getState().crop).toEqual({ x: 2, y: 1, width: 2, height: 1 });
+      expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+    });
+
     it("leaves the drawing tools without any", () => {
       const { store } = renderUI(<ToolOptions />);
       for (const tool of [

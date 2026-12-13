@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Crop tool's _Fit to content_.** A button on the crop bar, before
+  Reset and Apply, that fits the crop area to what Crop to Content would
+  crop to (`framedCanvas(contentBounds)`, the frame laid round the art)
+  and crops nothing, as GIMP's Auto Shrink does. Crop to Content stays in
+  the Document menu: it acts on the document without the tool in hand,
+  which is why it was kept off the bar, but fitting the area is part of
+  the tool's own gesture, and replaces cropping to the content and then
+  letting the edges back out with an undo step between. Named _Fit_,
+  the app's word for moving a frame to a target (Fit to Window, Zoom to
+  fit), over _Shrink_, which is wrong when the area grows (the frame
+  reaching past the canvas, or an area already pulled in), and _Trim_,
+  Photoshop's name for cropping at once. Always enabled, as Crop to
+  Content is, saying so on the status bar when there is nothing to fit.
+
 - **ANSI exports are `.utf8ans`, and `.ans` no longer opens.** An `.ans`
   is the scene's file: CP437 bytes for ANSI.SYS, usually with iCE colours
   and SAUCE, which ansilove and 16colo.rs read byte by byte. The app

@@ -142,7 +142,10 @@ options bar shows it in cols and rows; type a size there and the
 area grows or shrinks from its top-left corner. `Enter`,
 the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
-tools drops it.
+tools drops it. _Fit to content_ fits the crop area round the art, as
+Crop to Content below would crop, without cropping: drag the edges back
+out for room, then apply. With nothing drawn, or the area already fitted,
+the status bar says so.
 
 With the frame on, a second outline inside the crop area shows where
 the frame's inside will begin on the cropped canvas, since the margin
@@ -160,8 +163,8 @@ the frame or outside it is brought inside, and the canvas grows to make
 room. Art that _Mask the frame_ hides does not count. **Document ▸ Crop
 to Selection** lays the frame round the selection the same way. The title and
 caption are laid out on the frame and go with it. To leave more room
-round the art, crop to the content and then let the edges back out with
-the Crop tool.
+round the art, use the Crop tool's _Fit to content_ and let the edges
+back out before applying.
 
 **Document ▸ Convert Default Colors to Palette**, **Remove Colors** and
 **Remove Attributes** change every cell of every layer, hidden and locked

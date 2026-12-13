@@ -351,6 +351,15 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Crop area",
     commands: [
       {
+        name: "Fit to content",
+        hint: "Fit the crop area to the content",
+        // Always enabled, as Crop to Content is: knowing whether there is
+        // art means scanning every layer, on every render of the bar.
+        run: (store) => {
+          store.fitCropToContent();
+        },
+      },
+      {
         name: "Reset",
         hint: "Reset the crop area (Esc)",
         shortcut: "Escape",
