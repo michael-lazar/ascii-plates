@@ -75,20 +75,6 @@ const BUILT_IN_THEMES: readonly Theme[] = [
     ],
     defaultColors: { fg: 0, bg: 15 },
   },
-  {
-    id: "monokai",
-    name: "Monokai",
-    // Monokai was an editor theme with no sixteen of its own. These are
-    // the original 2006 colours as Monokai Pro's Classic iTerm2 scheme
-    // has them: the bright row repeats the normal one but for the grey,
-    // and orange holds the Blue slot, as the scheme has it.
-    // biome-ignore format: palette rows read better 8-up
-    palette: [
-      "#272822", "#f92672", "#a6e22e", "#e6db74", "#fd971f", "#ae81ff", "#66d9ef", "#fdfff1",
-      "#6e7066", "#f92672", "#a6e22e", "#e6db74", "#fd971f", "#ae81ff", "#66d9ef", "#fdfff1",
-    ],
-    defaultColors: { fg: 7, bg: 0 },
-  },
   // The five below are pixel-art and hardware palettes from Lospec
   // (https://lospec.com/palette-list), which order their colours as the
   // artist did and name no paper or ink. Each is arranged into ANSI

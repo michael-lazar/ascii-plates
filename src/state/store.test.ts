@@ -854,8 +854,8 @@ describe("the Theme Editor's theme operations", () => {
     const store = setup();
     const id = store.addTheme(scheme, "Retro");
 
-    expect(store.themeNameProblem("Monokai")).toBe(
-      "A theme named Monokai already exists. Choose another name.",
+    expect(store.themeNameProblem("VGA")).toBe(
+      "A theme named VGA already exists. Choose another name.",
     );
     expect(store.themeNameProblem(" retro ")).toBe(
       "A theme named retro already exists. Choose another name.",

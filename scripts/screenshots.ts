@@ -28,7 +28,6 @@ const THEME_NAMES = [
   "Ink",
   "VGA",
   "XTerm",
-  "Monokai",
   "Commodore 64",
   "Macintosh II",
   "PICO-8",
@@ -618,7 +617,7 @@ try {
   await windowShot("swatches-1280x800");
 
   // A few built-in themes.
-  for (const theme of ["vga", "monokai", "c64", "pico8", "mac2"]) {
+  for (const theme of ["vga", "c64", "pico8", "mac2"]) {
     await menu(`theme:${theme}`);
     await windowShot(`theme-${theme}-1280x800`);
   }

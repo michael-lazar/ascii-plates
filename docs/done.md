@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Monokai is no longer a built-in theme.** It was an editor theme with
+  no sixteen of its own, and its bright row repeated the normal one, so
+  half its palette was wasted. A plate that names it keeps its colours
+  and shows the theme as not saved; save it as a theme of your own to
+  get it back in the list.
+
 - **Colours and the selected character tried as buttons, and left as
   they were.** A thin raised bevel on hover was tried on the Colors
   panel's palette, Default and Swatches and on the selected character

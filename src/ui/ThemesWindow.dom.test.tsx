@@ -172,8 +172,8 @@ describe("ThemesWindow", () => {
     const field = within(dialog).getByLabelText("Name");
     expect(field).toHaveFocus();
     await user.clear(field);
-    await user.type(field, "Monokai{Enter}");
-    expect(dialog).toHaveTextContent("A theme named Monokai already exists. Choose another name.");
+    await user.type(field, "VGA{Enter}");
+    expect(dialog).toHaveTextContent("A theme named VGA already exists. Choose another name.");
     expect(store.getState().prefs.themes[0]!.name).toBe("Retro");
 
     await user.clear(field);
