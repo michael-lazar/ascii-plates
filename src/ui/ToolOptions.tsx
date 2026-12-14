@@ -79,7 +79,6 @@ import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
-import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { cellAspect, cellSize, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
@@ -1066,18 +1065,6 @@ export function ToolOptions(): React.ReactElement {
           </Fragment>
         ))}
       </section>
-      {/*
-       * The far end is the window's, not the tool's: the switch for the
-       * sidebar it stands over, there whatever tool is in hand. The rule
-       * before it stands on the collapsed sidebar's seam, so the switch
-       * heads the slot column as the tool's name heads the tool column.
-       * The switch was at the foot of the tool column for a while, last
-       * of the view switches, the width of the window from what it moves.
-       */}
-      <div className="tool-options-end">
-        <Separator />
-        <SidebarSwitch />
-      </div>
     </div>
   );
 }

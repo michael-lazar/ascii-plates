@@ -423,6 +423,54 @@ body {
   padding: 9px 0 7px 0;
 }
 
+/*
+ * The tab that collapses the sidebar and expands it again: a handle at
+ * the top of the seam, hanging 14 pixels out over the backdrop. It is
+ * laid in the sidebar's own grid cell, after the sidebar, and pulled
+ * left by its width, so it stands on the seam at either width without
+ * being told them; the 2 pixels it keeps over the sidebar paint out the
+ * seam's two lines, so it is joined to the sidebar's face. Not in the
+ * sidebar's box, which scrolls and clips at its edge.
+ *
+ * A raised bevel on three sides, open to the sidebar, with 14 inside
+ * for the 12-pixel chevron and a pixel either side of it. Level with
+ * the first slot's top. It sinks while pressed as every button does,
+ * the chevron a pixel down and right, and keeps its width doing it.
+ */
+.sidebar-tab {
+  grid-area: sidebar;
+  justify-self: start;
+  align-self: start;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 44px;
+  min-height: 0;
+  margin: 2px 0 0 -14px;
+  padding: 0;
+  border-right: 0;
+  border-color: var(--chrome-light) transparent var(--chrome-dark) var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-face),
+    inset 0 -1px 0 var(--chrome-shadow);
+}
+
+.sidebar-tab:active:not(:disabled),
+.sidebar-tab[data-key-pressed]:not(:disabled) {
+  padding: 1px 0 0 1px;
+  border-color: var(--chrome-shadow) transparent var(--chrome-light) var(--chrome-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-dark),
+    inset 0 -1px 0 var(--chrome-face);
+}
+
+.sidebar-tab svg {
+  display: block;
+}
+
 .toolbar {
   grid-area: tools;
   display: flex;
@@ -543,7 +591,8 @@ body {
  * stretch of bar with nothing on it. Then the sidebar needed somewhere
  * for its collapse button and took the same pixels back as a band of
  * its own; then the switch ended the bar, went to the tool column for a
- * while, and ends the bar again.
+ * while, ended the bar again, and is now a tab on the sidebar's own
+ * seam (`.sidebar-tab`). The bar ends at its last option.
  *
  * The height is the controls' 21 plus two clean pixels of face a side,
  * the seam's dark line and the border: at 25 the controls sat on half
@@ -696,32 +745,6 @@ body {
   border-right: 1px solid var(--chrome-light);
 }
 
-/*
- * The bar's far end: a rule, then the sidebar's switch.
- *
- * The rule stands on the collapsed sidebar's seam. That column is 27
- * pixels: the seam's shadow line and, as the first of its 2 of padding,
- * the light one; a 22-pixel slot; 2 more of padding. So the rule's two
- * lines, a pixel of face, the switch at a slot's width and 2 pixels to
- * the window's edge: 2 + 1 + 22 + 2. Collapsed, the seam runs up into
- * the rule and the switch stands exactly over the slots, the right end's
- * answer to the name over the tool column. Expanded, the seam is off to
- * the left and the rule is only the end of the options.
- *
- * The margin keeps options that run long, and are cut, off the rule.
- */
-.tool-options-end {
-  flex: none;
-  display: flex;
-  align-items: center;
-  margin-left: 8px;
-  padding: 1px 2px 1px 0;
-}
-
-.tool-options-end .tool-options-rule {
-  margin: 2px 1px 2px 0;
-}
-
 /* A command: a button at the height every other control in the chrome is. */
 .tool-options-button {
   height: var(--control-height);
@@ -773,18 +796,6 @@ body {
 
 .tool-options-toggle svg {
   display: block;
-}
-
-/* The sidebar's switch: icon only, a slot wide, so no room for a word beside it. */
-.sidebar-switch {
-  width: 22px;
-  padding: 0;
-}
-
-.sidebar-switch[aria-pressed="true"],
-.sidebar-switch:active:not(:disabled),
-.sidebar-switch[data-key-pressed]:not(:disabled) {
-  padding: 1px 0 0 1px;
 }
 
 /*

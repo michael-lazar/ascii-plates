@@ -6,6 +6,35 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The sidebar's switch is a tab on its seam.** It ended the options
+  bar, a latch a slot wide in the window's top-right corner, which was
+  the same place at both widths but on a bar over the sidebar rather
+  than on the thing it moves, and the sidebar read as something that
+  happened under it. It is now a handle at the top of the sidebar's
+  own left edge, 14 pixels out over the backdrop and 44 tall, raised on
+  three sides and open to the sidebar, wearing the fold chevron turned
+  to the seam's axis: right while the sidebar is expanded, since
+  collapsing it takes the seam to the window's edge, and left while it
+  is collapsed. A handle says which way it pulls, so it is a push button
+  named for the move, _Collapse the sidebar_ (`Ctrl`/`Cmd+.`) and
+  _Expand the sidebar_, the one show-or-hide that is not a latch; the
+  chrome guide's rule says so. It goes where the seam goes, 262 pixels
+  between widths, so a second press means moving the pointer, which the
+  old corner never asked; and it covers 14 pixels of backdrop, or of
+  art scrolled under it. The options bar ends at its last option, and
+  the pixel drawing of the sidebar is gone with the latch. It is laid in
+  the sidebar's grid cell after the sidebar and pulled left by its own
+  width, since the sidebar's box scrolls and clips at its edge. Weighed
+  in _Switch on the Sidebar_
+  (https://claude.ai/artifact/S2kanAWgfzuXokU1zSAmSV) against a latch
+  heading the sidebar's scrollbar gutter, which keeps every rule and
+  the fixed place at the price of a 22-pixel scrollbar; a band of the
+  sidebar's own, which the first version had; and the foot of the
+  sidebar, where the tool column keeps its latches. The survey behind
+  it: Apple's apps keep the toggle in the window's toolbar, Photoshop,
+  Office and the IDEs put it at the pane's head, Blender and the web
+  hang a tab on the edge, and the paint programs mostly have none.
+
 - **The Colors panel's swatches are tiles in a well.** Each colour had
   a thin sunken bevel of its own and a pixel of chrome either side, so
   five lines of grey and white stood between two colours, the white

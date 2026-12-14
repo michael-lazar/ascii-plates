@@ -171,15 +171,16 @@ greyed in place, its caption with it, rather than hidden, so nothing on
 the line moves.
 
 The bar runs the whole width of the window, over the tool column, the
-canvas and the sidebar. It ends with the _Sidebar_ switch, after a rule:
-a toggle like the bar's others, down while the sidebar is expanded, the
-same size in the same place at both widths. The rule stands on the
-collapsed sidebar's seam and the switch is a slot wide, so collapsed it
-heads the slot column as the tool's name heads the tool column. The
-switch stood at the foot of the tool column for a while, the window's
-width from what it moves; before that the sidebar had a band of its own
-at the bar's height with a _Collapse_ button on it, which was a second
-bar beside the first and a push button doing a latch's job.
+canvas and the sidebar, and ends at its last option. The sidebar's
+switch ended it for a long while, a toggle like the bar's others, down
+while the sidebar was expanded, a slot wide after a rule on the
+collapsed sidebar's seam, so that collapsed it headed the slot column;
+it was in the same place at both widths, but on a bar over the sidebar
+rather than on the sidebar. Before that it stood at the foot of the
+tool column, the window's width from what it moves, and before that the
+sidebar had a band of its own at the bar's height with a _Collapse_
+button on it, which was a second bar beside the first. It is now a tab
+on the sidebar's seam; see the sidebar, below.
 
 ### The sidebar and its slots
 
@@ -190,14 +191,18 @@ them.
   status bar run the window's width. The tool column and the sidebar
   stand between them and start under the options bar. A column has no
   bar of its own.
-- **A show or hide is a latch.** Anything that shows or hides part of
-  the window is a toggle drawn down while the thing is shown, named for
-  the thing and not for the move: _Sidebar_, ending the options bar, as
-  _Grid_, _Guides_, _Reference Image_ and _Preview_ are at the foot of
-  the tool column, and like them it has a View row and a key
-  (`Ctrl`/`Cmd+.`). The bar's end never moves with the sidebar's width,
-  so the switch is in the same place at both widths and a second press
-  undoes the first. Its tooltip says what a press would do.
+- **A show or hide is a latch, and the sidebar's is a handle.** Anything
+  that shows or hides part of the window is a toggle drawn down while
+  the thing is shown, named for the thing and not for the move: _Grid_,
+  _Guides_, _Reference Image_ and _Preview_ at the foot of the tool
+  column, each with a View row and a key. The sidebar is the one
+  exception. Its switch is a tab on its own seam, a handle on the edge
+  that moves, and a handle says which way it pulls: a push button named
+  for the move, _Collapse the sidebar_ or _Expand the sidebar_, wearing
+  the fold chevron turned to the seam's axis and pointing the way the
+  seam will go. It goes where the seam goes, so after a press it is
+  under the pointer no longer; its View row and key (`Ctrl`/`Cmd+.`)
+  stay, as its siblings have them.
 - **One move, one word, one mark.** The sidebar _collapses_ and
   _expands_, on the latch. A panel _floats_ and _docks_, on the arrow. A
   panel _folds_ and _opens_, on the chevron. No other words for these
@@ -217,6 +222,14 @@ slot, not a second widget.
 
 A panel floated by its button or its slot lands beside the sidebar,
 level with where it was. The arrow keys go from slot to slot.
+
+The tab (`.sidebar-tab`) stands at the top of the seam, level with the
+first slot, 14 pixels out over the backdrop and 44 tall: a raised bevel
+on three sides, open to the sidebar, whose two seam lines it paints
+out so it is joined to the sidebar's face. It is laid in the sidebar's
+grid cell and pulled left by its width, so it stands on the seam at
+either width without being told them. It sinks while pressed as every
+button does, and keeps its width doing it.
 
 ### Steppers
 

@@ -847,39 +847,6 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
 };
 
 /**
- * The sidebar, for the switch ending the options bar: the window, wider
- * than it is tall, with the column at its right in dark grey.
- *
- * In the view switches' greys, a light sheet with dark detail. It was
- * drawn white with a mid-grey column when it first ended the options
- * bar, and there read as a field beside the controls.
- *
- * One drawing for both states, since the switch's bevel says which it is
- * in. It replaced two pairs of chevrons, one pair pushing the sidebar out
- * and one pulling it back, which were an action each and drew nothing of
- * the sidebar. Against the attributes' box, which is also split upright:
- * that one is tall and half black, and this is wide with a grey quarter.
- */
-export const SIDEBAR_ICON = pixelIcon([
-  "................",
-  "................",
-  ".KKKKKKKKKKKKKK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KLLLLLLLLKDDDK.",
-  ".KKKKKKKKKKKKKK.",
-  "................",
-  "................",
-]);
-
-/**
  * The three paste modes as stacked sheets, the block in front large.
  *
  * The white sheet is what is already on the canvas and the teal one is
@@ -1149,6 +1116,26 @@ export const OPEN_ICON = (
 export const CLOSED_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M7.4 4 13.4 10l-6 6" />
+  </Icon>
+);
+
+/**
+ * The sidebar's tab, on its seam: the fold chevron turned to the seam's
+ * axis, pointing the way the seam will go. Right while the sidebar is
+ * expanded, since collapsing it takes the seam to the window's edge, and
+ * left while it is collapsed. A pixel drawing of the sidebar stood for
+ * the switch while it was a latch on the options bar; a tab is a handle,
+ * and a handle says which way it pulls.
+ */
+export const SIDEBAR_COLLAPSE_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M7.4 4 13.4 10l-6 6" />
+  </Icon>
+);
+
+export const SIDEBAR_EXPAND_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M12.6 4 6.6 10l6 6" />
   </Icon>
 );
 

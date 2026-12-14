@@ -1,49 +1,43 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderUI } from "@/test/utils";
+import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { ToolOptions } from "@/ui/ToolOptions";
 
-function sidebarSwitch(): HTMLElement {
-  return screen.getByRole("button", { name: "Sidebar" });
+function sidebarTab(): HTMLElement {
+  return screen.getByRole("button", { name: /the sidebar$/ });
 }
 
 describe("SidebarSwitch", () => {
-  it("ends the options bar, past the tool's own options and after a rule", () => {
-    renderUI(<ToolOptions />);
+  it("is a tab named for the move, with the key", () => {
+    renderUI(<SidebarSwitch />);
 
-    const options = screen.getByRole("region", { name: "Tool options" });
-    expect(options.contains(sidebarSwitch())).toBe(false);
-    const end = options.nextElementSibling as HTMLElement;
-    expect(end.contains(sidebarSwitch())).toBe(true);
-    expect(sidebarSwitch().previousElementSibling?.className).toContain("tool-options-rule");
+    expect(sidebarTab()).toHaveClass("sidebar-tab");
+    expect(sidebarTab()).toHaveAccessibleName("Collapse the sidebar");
+    expect(sidebarTab().title).toBe("Collapse the sidebar (Ctrl+.)");
+    expect(sidebarTab()).toHaveAttribute("data-shortcut", "Accel+.");
+    expect(sidebarTab()).not.toHaveAttribute("aria-pressed");
   });
 
-  it("is down while the sidebar is expanded, and says what a press would do", () => {
-    renderUI(<ToolOptions />);
+  it("collapses the sidebar and expands it again, turning its chevron", async () => {
+    const { user, store } = renderUI(<SidebarSwitch />);
+    const expandedPath = sidebarTab().querySelector("path")?.getAttribute("d");
 
-    expect(sidebarSwitch()).toHaveAttribute("aria-pressed", "true");
-    expect(sidebarSwitch().title).toBe("Sidebar (Ctrl+.) — Collapse the sidebar");
-    expect(sidebarSwitch()).toHaveAttribute("data-shortcut", "Accel+.");
-  });
-
-  it("collapses the sidebar and expands it again, under the one name", async () => {
-    const { user, store } = renderUI(<ToolOptions />);
-
-    await user.click(sidebarSwitch());
+    await user.click(sidebarTab());
 
     expect(store.getState().sidebarCollapsed).toBe(true);
-    expect(sidebarSwitch()).toHaveAttribute("aria-pressed", "false");
-    expect(sidebarSwitch().title).toMatch(/Expand the sidebar$/);
+    expect(sidebarTab()).toHaveAccessibleName("Expand the sidebar");
+    expect(sidebarTab().title).toBe("Expand the sidebar (Ctrl+.)");
+    expect(sidebarTab().querySelector("path")?.getAttribute("d")).not.toBe(expandedPath);
 
-    await user.click(sidebarSwitch());
+    await user.click(sidebarTab());
     expect(store.getState().sidebarCollapsed).toBe(false);
   });
 
-  it("stays on the bar whichever tool is chosen", () => {
-    const { store } = renderUI(<ToolOptions />);
+  it("is not on the options bar, which ends at its last option", () => {
+    renderUI(<ToolOptions />);
 
-    store.setTool("select");
-
-    expect(sidebarSwitch()).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /the sidebar$/ })).toBeNull();
+    expect(document.querySelector(".tool-options-end")).toBeNull();
   });
 });

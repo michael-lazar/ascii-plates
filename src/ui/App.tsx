@@ -35,6 +35,7 @@ import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { NameDialog } from "@/ui/NameDialog";
 import { Sidebar } from "@/ui/panels/Sidebar";
+import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
@@ -313,6 +314,8 @@ export function App(): React.ReactElement {
         <ToolBar />
         <CanvasView />
         <Sidebar />
+        {/* The tab on the sidebar's seam: in the sidebar's cell, after it, so it paints over the seam. */}
+        <SidebarSwitch />
       </div>
       <CharacterLookup />
 

@@ -812,11 +812,12 @@ them. Where every panel is lasts until the app quits: each launch, and
 each new window, starts with every panel docked.
 
 **The sidebar collapses** to its slots, the panels' names turned on
-their side. The switch at the right end of the options bar, a button
-wearing a small drawing of the sidebar, does it, as
-does View ▸ Sidebar or `Ctrl`/`Cmd+.`; the switch is down while the
-sidebar is expanded. The canvas gets the room; the drawing
-stays where it was. Click a slot and that panel floats beside the
+their side. The tab on the sidebar's left edge, just under the options
+bar, does it: a small chevron pointing the way the edge will go. So
+does View ▸ Sidebar or `Ctrl`/`Cmd+.`. The canvas gets the room; the
+drawing stays where it was. The tab moves with the edge, so while the
+sidebar is collapsed it stands beside the slots, pointing back the
+other way. Click a slot and that panel floats beside the
 sidebar, level with the slot, or drag the slot to carry the panel out
 under the pointer. The slot stays sunken while the panel is out. Press
 it again, or dock the panel by its button or by dropping it on the
