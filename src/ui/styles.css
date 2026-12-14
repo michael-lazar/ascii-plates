@@ -4112,8 +4112,7 @@ button:disabled .hotkey-key {
 }
 
 .themes-hint {
-  margin-top: -4px;
-  text-align: right;
+  margin-top: 2px;
 }
 
 .themes-actions {

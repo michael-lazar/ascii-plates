@@ -620,8 +620,11 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                     Bg
                   </span>
                   {WELLS.map((target, i) => wellButton(target, i))}
+                  {/* In the grid, so it starts where the palette does. */}
+                  <span className="hint themes-hint" style={{ gridRow: 4, gridColumn: "2 / -1" }}>
+                    Double-click: edit
+                  </span>
                 </div>
-                <div className="hint themes-hint">Double-click: edit</div>
 
                 <div className="themes-actions">
                   <button
