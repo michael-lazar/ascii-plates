@@ -581,8 +581,9 @@ One you pick in the Color dialog or with the dropper joins at the end and
 stays until you change it, up to 32, in rows of eight; empty wells, stippled
 grey, fill out the row the plus is in. Here one set serves both channels:
 the left button sets the foreground and the right button the background,
-and Shift-click is the right button. Double-click a swatch to change it,
-or press Delete with it focused to remove it.
+and Shift-click is the right button. Double-click a swatch to change it
+(the line under the Swatches says so), or press Delete with it focused
+to remove it.
 
 **The Color dialog** opens from a chip, the plus in Swatches, a
 double-click on a swatch, or a color in the Theme Editor. _True Color_ picks any RGB value from a

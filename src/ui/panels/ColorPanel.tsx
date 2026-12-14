@@ -304,7 +304,7 @@ export function ColorPanel(): React.ReactElement {
                 {...swatchGroup.item(i)}
                 className={`swatch${marks(color)}`}
                 aria-label={`${name}${held(color)}`}
-                title={`${name} (double-click to edit)`}
+                title={name}
                 style={{ background: extendedHex(color) ?? undefined }}
                 {...press(color)}
                 onDoubleClick={() => {
@@ -351,6 +351,8 @@ export function ColorPanel(): React.ReactElement {
           return <span key={`empty-${i}`} className="swatch swatch-empty" />;
         })}
       </div>
+      {/* What the palette's hint does not cover: the rest is the same rule. */}
+      <div className="color-hint muted">Double-click: edit</div>
 
       <div className="panel-rule" />
       <div className="row">
