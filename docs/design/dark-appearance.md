@@ -33,6 +33,14 @@ different thing and keeps the word: the setting needs another name.
 Some rules use a chrome token for its value rather than its role, and
 would be wrong in dark:
 
+- `--paper` / `--ink`, white and black in every appearance, for wells
+  that show characters as the canvas draws them: the character grid and
+  its empty state, the selected character, the magnifier, the status
+  bar's character (reversed: ink on paper swapped), the hotkey keycaps,
+  the Font Browser's grid, Character Lookup's results and drawing pad,
+  and the Text Styles samples. Fields typed or chosen in (dropdowns,
+  steppers, checkboxes, the hex field, the Layers list, the Theme
+  Editor's list and JSON, the Text Styles names) follow the appearance.
 - `--mark-light` / `--mark-dark`, white and black in every appearance,
   for marks drawn on the art or on user colors: the swatch corner marks,
   swatch and Theme Editor focus and selection rings, the Theme Editor's
@@ -61,8 +69,18 @@ would be wrong in dark:
 - The dropdown arrow, its greyed copy and the scrollbar arrows are SVG
   data URIs with black written in. Make them masks filled with `--text`,
   as the checkbox tick already is.
-- The pixel icons' palette (`src/ui/icons.tsx`): the black keyline
-  merges with dark chrome. A palette swap per appearance, in one place.
+- The pixel icons' palette (`src/ui/icons.tsx`). Black is both the
+  outline and the ink (the select frame, the lasso, the Text tool's
+  letter), and the shadow tones are about as dark as a dark face, so the
+  light palette is unreadable on dark chrome and a light keyline alone
+  reads as a negative. A second palette for dark (`K` near-white, the
+  greys a step lighter, the shadow tones lifted), written as a CSS
+  variable per key, carries most of the set unchanged. Eight icons need
+  overrides: the white panes of Guides, Rulers, Sidebar, Reference
+  Image, Preview and Attr merge with a light frame, and Reverse and
+  Blink use black to mean dark, which needs a key the swap leaves alone.
+  Tuned in an artifact (_Dark Icon Palette_,
+  https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
 - The menu's homepage link, red on yellow: check it on a dark menu.
 - The disabled emboss (a light shadow under greyed text and icons) reads
   as a smudge in dark; drop it there.
