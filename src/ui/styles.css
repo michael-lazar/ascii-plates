@@ -2497,6 +2497,31 @@ legend {
 }
 
 /*
+ * A colour is a button, and says so under the pointer: a thin raised
+ * bevel over the colour, as the plus wears at rest, and a thin sunken
+ * one while held. Drawn as shadows inside the seam, so the tile keeps
+ * its size and the colour shows inside. Flat at rest, so the palette
+ * reads as colours rather than as a wall of buttons. Not over the focus
+ * ring, which is a band of its own. A finger has no hover, so only a
+ * pointer that hovers gets the raise; a press sinks for every pointer.
+ */
+@media (hover: hover) {
+  .swatch-well > button.swatch:not(.swatch-add):hover:not(:active, :focus-visible) {
+    box-shadow:
+      0 0 0 1px var(--chrome-dark),
+      inset 1px 1px 0 var(--chrome-light),
+      inset -1px -1px 0 var(--chrome-shadow);
+  }
+}
+
+.swatch-well > button.swatch:not(.swatch-add):active:not(:disabled) {
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    inset 1px 1px 0 var(--chrome-shadow),
+    inset -1px -1px 0 var(--chrome-light);
+}
+
+/*
  * The plus: one more cell of the well with the tiles' seam, wearing a
  * thin raised bevel at rest and a thin sunken one while held, so it reads
  * as a button before the pointer finds it. Flat until hovered, it was

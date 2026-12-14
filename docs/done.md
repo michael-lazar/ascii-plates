@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The colours in the Colors panel hot-track.** The palette, Default
+  and the kept Swatches were buttons with nothing to say so, and did not
+  sink when pressed. Under a hovering pointer each now wears the thin
+  raised bevel the plus wears at rest, inside the tile's seam and over
+  its colour, and a thin sunken one while held. Flat at rest, so the
+  palette still reads as colours and not a wall of buttons; not over
+  the focus ring.
+
 - **The selected character hot-tracks.** The large glyph at the foot of
   the Characters panel was a button that looked only like the well it
   had been, so nothing said it could be clicked but its tooltip. Under a
