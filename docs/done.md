@@ -11,7 +11,7 @@ pending, so nothing here needs reading before picking something up.
   acted on the choice: a double-click or Enter edits a well, and the
   ring only said which had last been touched. It went, with the rule
   that drew it. The keyboard's focus ring stays. The hint under the
-  wells says _Double-click: edit_, as the Swatches' does.
+  wells says _Double-click to edit a color_.
 
 - **A floated panel goes to the top right, and cascades.** The float
   button and a collapsed slot put a panel beside the sidebar, level
