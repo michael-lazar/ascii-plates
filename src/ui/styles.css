@@ -2483,13 +2483,40 @@ legend {
 }
 
 /*
- * The plus, a button like any other: its bevel is its edge, with no seam
- * outside it, which doubled the dark line along its foot and right side.
+ * The plus: flat, one more cell of the well with the tiles' seam, and
+ * hot-tracking as the status bar's cells do, a thin raised bevel under
+ * a pointer that hovers and a thin sunken one while held. A raised
+ * button was the one thing standing up in a flat well, and without a
+ * seam its foot stopped a pixel short of the empty well beside it.
  * Held down too, or the base rule's height would shrink it while pressed.
  */
-.swatch-well > .swatch-add,
-.swatch-well > .swatch-add:active:not(:disabled) {
+.swatch-well > .swatch.swatch-add,
+.swatch-well > .swatch.swatch-add:active:not(:disabled) {
   height: auto;
+  border: 0;
+  box-shadow: 0 0 0 1px var(--chrome-dark);
+}
+
+@media (hover: hover) {
+  .swatch-well > .swatch.swatch-add:hover:not(:active) {
+    box-shadow:
+      0 0 0 1px var(--chrome-dark),
+      inset 1px 1px 0 var(--chrome-light),
+      inset -1px -1px 0 var(--chrome-shadow);
+  }
+}
+
+.swatch-well > .swatch.swatch-add:active:not(:disabled) {
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    inset 1px 1px 0 var(--chrome-shadow),
+    inset -1px -1px 0 var(--chrome-light);
+}
+
+.swatch-well > .swatch.swatch-add:focus-visible:not(:active) {
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    inset 0 0 0 2px var(--chrome-light);
 }
 
 /* The sixteen, eight to a row, the bright under the normal. */

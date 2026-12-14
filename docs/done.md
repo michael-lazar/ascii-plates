@@ -25,10 +25,16 @@ pending, so nothing here needs reading before picking something up.
   the seam. Leaving them bare was tried, since outlined they can pass
   for grey swatches, and taken back. The seam is drawn by each tile, as
   a shadow filling the gap, rather than by the well's background
-  showing through, so the plus can go without one. The plus has no seam: outside its raised bevel the seam doubled the dark
-  line along its foot and right side, and it stood out from every other
-  button. A
-  chrome seam, black, no seam, and square Swatches that wrap were tried
+  showing through. The plus is a flat cell with the tiles' seam, and
+  hot-tracks as the status bar's cells do: a thin raised bevel under the
+  pointer, a thin sunken one while held. As a raised button it was the
+  one thing standing up in a flat well; with the seam outside its bevel
+  the dark line doubled along its foot, and without one its foot stopped
+  a pixel short of the empty well beside it. Kept raised but a pixel
+  larger, flat with no hover, moved to a button on the heading as
+  Photoshop and Aseprite place it, and every empty well adding were
+  weighed in an artifact (_The Swatches Plus_,
+  https://claude.ai/artifact/JSieKHfaJAGTDvbPzPMjAC). A chrome seam, black, no seam, and square Swatches that wrap were tried
   and set aside, as were a single strip of
   sixteen and stretched palette tiles, in an artifact (_Palette Tiles_,
   https://claude.ai/artifact/T6CM4eFuHiDEv7daDpmo94). `.swatch` keeps
