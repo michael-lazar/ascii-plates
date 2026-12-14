@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - The PETSCII, Dingbats and Roguelike hotkey sets.
+- The Monokai theme.
 
 ### Fixed
 
