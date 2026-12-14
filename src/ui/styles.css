@@ -434,10 +434,30 @@ body {
  *
  * A raised bevel on three sides, open to the sidebar, with 14 inside
  * for the 12-pixel chevron and a pixel either side of it. Level with
- * the first slot's top. It sinks while pressed as every button does,
- * the chevron a pixel down and right, and keeps its width doing it.
+ * the first slot's top. Its two free corners are cut by a two-pixel
+ * step, as the era's tab control cut the corners of a tab: the clip
+ * takes the three corner pixels, with no half pixel to blur, and the
+ * inner line's pixel is left standing on the diagonal, so the corner
+ * turns rather than stops. The bottom shadow is listed first so that
+ * pixel is dark at the foot and light at the top. It sinks while
+ * pressed as every button does, the chevron a pixel down and right,
+ * and keeps its width doing it.
  */
 .sidebar-tab {
+  clip-path: polygon(
+    2px 0,
+    100% 0,
+    100% 100%,
+    2px 100%,
+    2px calc(100% - 1px),
+    1px calc(100% - 1px),
+    1px calc(100% - 2px),
+    0 calc(100% - 2px),
+    0 2px,
+    1px 2px,
+    1px 1px,
+    2px 1px
+  );
   grid-area: sidebar;
   justify-self: start;
   align-self: start;
@@ -454,8 +474,8 @@ body {
   border-right: 0;
   border-color: var(--chrome-light) transparent var(--chrome-dark) var(--chrome-light);
   box-shadow:
-    inset 1px 1px 0 var(--chrome-face),
-    inset 0 -1px 0 var(--chrome-shadow);
+    inset 0 -1px 0 var(--chrome-shadow),
+    inset 1px 1px 0 var(--chrome-face);
 }
 
 .sidebar-tab:active:not(:disabled),
@@ -463,8 +483,8 @@ body {
   padding: 1px 0 0 1px;
   border-color: var(--chrome-shadow) transparent var(--chrome-light) var(--chrome-shadow);
   box-shadow:
-    inset 1px 1px 0 var(--chrome-dark),
-    inset 0 -1px 0 var(--chrome-face);
+    inset 0 -1px 0 var(--chrome-face),
+    inset 1px 1px 0 var(--chrome-dark);
 }
 
 .sidebar-tab svg {

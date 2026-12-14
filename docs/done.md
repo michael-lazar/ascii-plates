@@ -24,7 +24,10 @@ pending, so nothing here needs reading before picking something up.
   art scrolled under it. The options bar ends at its last option, and
   the pixel drawing of the sidebar is gone with the latch. It is laid in
   the sidebar's grid cell after the sidebar and pulled left by its own
-  width, since the sidebar's box scrolls and clips at its edge. Weighed
+  width, since the sidebar's box scrolls and clips at its edge. Its two
+  free corners are cut by a two-pixel step, the tab control's own
+  corner, done with a stepped clip so no half pixel blurs: square, the
+  tab stopped against the sidebar rather than turning into it. Weighed
   in _Switch on the Sidebar_
   (https://claude.ai/artifact/S2kanAWgfzuXokU1zSAmSV) against a latch
   heading the sidebar's scrollbar gutter, which keeps every rule and

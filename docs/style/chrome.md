@@ -228,8 +228,11 @@ first slot, 14 pixels out over the backdrop and 44 tall: a raised bevel
 on three sides, open to the sidebar, whose two seam lines it paints
 out so it is joined to the sidebar's face. It is laid in the sidebar's
 grid cell and pulled left by its width, so it stands on the seam at
-either width without being told them. It sinks while pressed as every
-button does, and keeps its width doing it.
+either width without being told them. Its two free corners are cut by
+a two-pixel step, as the era's tab control cut a tab's corners: the
+three corner pixels go and the inner line's pixel stands on the
+diagonal, so the corner turns rather than stops. It sinks while pressed
+as every button does, and keeps its width doing it.
 
 ### Steppers
 
