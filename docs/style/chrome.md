@@ -112,13 +112,12 @@ The web menu bar's titles hot-track, as Windows 98's did: a thin raised
 bevel under the pointer, and a thin sunken one while the menu is open.
 So do the status bar's three cells that can be clicked, the canvas
 size, the zoom and the view, whose sunken border turns thin raised
-under a pointer that hovers. The selected character at the foot of the
-Characters panel does the same, its face turning the chrome's light
-tone, since the bevel's white edge is lost on a white well. So do the
-colours in the Colors panel's palette and Swatches: a thin raised bevel
-drawn inside the seam, over the colour, and a thin sunken one while
-held. Only they do; the same hover on the title bars' buttons was tried
-and dropped. The plus in the Colors panel's
+under a pointer that hovers. Only they do; the same hover on the title
+bars' buttons, the colours in the Colors panel and the selected
+character at the foot of the Characters panel was tried and dropped.
+The colours sink while held, a thin sunken bevel drawn inside the
+tile's seam over the colour, and the selected character sinks further
+into its well. The plus in the Colors panel's
 Swatches does not hot-track: a flat cell among flat tiles was taken for
 an empty one, so it wears a thin raised bevel at rest and a thin sunken
 one while held.

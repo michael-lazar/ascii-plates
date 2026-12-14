@@ -6,22 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The colours in the Colors panel hot-track.** The palette, Default
-  and the kept Swatches were buttons with nothing to say so, and did not
-  sink when pressed. Under a hovering pointer each now wears the thin
-  raised bevel the plus wears at rest, inside the tile's seam and over
-  its colour, and a thin sunken one while held. Flat at rest, so the
-  palette still reads as colours and not a wall of buttons; not over
-  the focus ring.
-
-- **The selected character hot-tracks.** The large glyph at the foot of
-  the Characters panel was a button that looked only like the well it
-  had been, so nothing said it could be clicked but its tooltip. Under a
-  hovering pointer it now does what the status bar's buttons do: the
-  sunken bevel turns thin raised. The face goes to the chrome's light
-  tone while it does, since the bevel's white edge vanished on the
-  well's white. A full raised button was tried there before and was
-  jarring; this is the smaller step.
+- **The colours in the Colors panel sink when pressed.** The palette,
+  Default and the kept Swatches were buttons that did nothing visible
+  under a press. Each now takes a thin sunken bevel inside the tile's
+  seam while held. A thin raised bevel on hover was tried, there and on
+  the selected character in the Characters panel, and dropped: the
+  colours read best flat, and the glyph keeps the look of its well.
 
 - **A floating panel leaves no slot behind in the expanded sidebar.**
   It left a sunken bar with its name and the dock mark, a third way to
