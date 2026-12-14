@@ -2497,27 +2497,25 @@ legend {
 }
 
 /*
- * The plus: flat, one more cell of the well with the tiles' seam, and
- * hot-tracking as the status bar's cells do, a thin raised bevel under
- * a pointer that hovers and a thin sunken one while held. A raised
- * button was the one thing standing up in a flat well, and without a
- * seam its foot stopped a pixel short of the empty well beside it.
+ * The plus: one more cell of the well with the tiles' seam, wearing a
+ * thin raised bevel at rest and a thin sunken one while held, so it reads
+ * as a button before the pointer finds it. Flat until hovered, it was
+ * taken for an empty tile. The bevel is drawn as shadows inside the seam,
+ * since a tile has no pixels to give up to a border; the full raised
+ * button once stood a pixel short of the empty well beside it.
  * Held down too, or the base rule's height would shrink it while pressed.
  */
 .swatch-well > .swatch.swatch-add,
 .swatch-well > .swatch.swatch-add:active:not(:disabled) {
   height: auto;
   border: 0;
-  box-shadow: 0 0 0 1px var(--chrome-dark);
 }
 
-@media (hover: hover) {
-  .swatch-well > .swatch.swatch-add:hover:not(:active) {
-    box-shadow:
-      0 0 0 1px var(--chrome-dark),
-      inset 1px 1px 0 var(--chrome-light),
-      inset -1px -1px 0 var(--chrome-shadow);
-  }
+.swatch-well > .swatch.swatch-add {
+  box-shadow:
+    0 0 0 1px var(--chrome-dark),
+    inset 1px 1px 0 var(--chrome-light),
+    inset -1px -1px 0 var(--chrome-shadow);
 }
 
 .swatch-well > .swatch.swatch-add:active:not(:disabled) {

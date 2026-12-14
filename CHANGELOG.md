@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exports to ANSI are saved as `.utf8ans`, since they are UTF-8 rather than the CP437 of a classic `.ans`. The app no longer opens `.ans` files.
 - The Amiga hotkey set is renamed Latin-1.
 - The sidebar is collapsed and expanded from a tab on its edge, a chevron pointing the way it will go, rather than a switch at the end of the options bar.
+- A floating panel no longer leaves a sunken bar in the sidebar.
 
 ### Removed
 

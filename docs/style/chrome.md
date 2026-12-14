@@ -110,10 +110,11 @@ The web menu bar's titles hot-track, as Windows 98's did: a thin raised
 bevel under the pointer, and a thin sunken one while the menu is open.
 So do the status bar's three cells that can be clicked, the canvas
 size, the zoom and the view, whose sunken border turns thin raised
-under a pointer that hovers, and the plus in the Colors panel's
-Swatches, a flat cell among flat tiles that takes a thin raised bevel
-under the pointer and a thin sunken one while held. Only they do; the
-same hover on the title bars' buttons was tried and dropped.
+under a pointer that hovers. Only they do; the same hover on the title
+bars' buttons was tried and dropped. The plus in the Colors panel's
+Swatches does not hot-track: a flat cell among flat tiles was taken for
+an empty one, so it wears a thin raised bevel at rest and a thin sunken
+one while held.
 
 The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it, and its focus ring drawn inside
