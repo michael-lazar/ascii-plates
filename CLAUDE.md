@@ -26,6 +26,7 @@ When planning, always consider existing conventions and standards in other art a
 - ruler lines
 - Why double click to edit a color in the theme editor, why not a single click? And if we do single click, maybe we should add some kind of depressed state or border to indicate that it's being pressed. (see https://claude.ai/artifact/1TGRyEN3yChBrHVoivfwFC)
 - The help text on the colors pane is kind of awkward because click/right click also apply to swatches (see https://claude.ai/artifact/4wpqoawYHr5GB6bdYztCQN).
+- The sidebar's seam tab looks bolted on: it overhangs the ruler, the well's bevel and the backdrop, and its height lines up with nothing (see https://claude.ai/artifact/672hDNgKwDkYhKEeGNXymL).
 
 ## Parked Issues
 
