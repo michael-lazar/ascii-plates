@@ -5,7 +5,6 @@ import { loadCatalog } from "@/core/characters";
 import { ATTR_ITALIC, ATTR_STRIKE } from "@/core/grid";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
 import { installFontFile } from "@/test/fontFile";
-import { resizeObserved } from "@/test/setup";
 import {
   drawAnywhere,
   fontPermission,
@@ -609,22 +608,6 @@ describe("CharacterPanel", () => {
         });
       });
 
-      it("opens the panel to show a character asked for while it is folded", async () => {
-        const { store, user } = renderUI(<CharacterPanel />);
-        await whenLoaded();
-        await user.click(screen.getByRole("button", { name: "Characters" }));
-        expect(screen.queryByLabelText("Category")).not.toBeInTheDocument();
-
-        act(() => {
-          store.chooseBrushChar("─");
-          store.revealInPicker("─");
-        });
-
-        await waitFor(() => {
-          expect(screen.getByLabelText("Category")).toHaveValue("box");
-        });
-      });
-
       it("says so when the character is not in the list", async () => {
         const { store, user } = renderUI(<CharacterPanel />);
         await whenLoaded();
@@ -676,27 +659,6 @@ describe("CharacterPanel", () => {
       const sizer = document.querySelector(".char-grid-sizer") as HTMLElement;
       await waitFor(() => {
         expect(sizer.style.height).toBe(`${17 + Math.ceil(128 / 12) * 19}px`);
-      });
-    });
-
-    it("measures the frame that is on screen after a collapse and reopen", async () => {
-      const { user } = renderUI(<CharacterPanel />);
-      await whenLoaded();
-      await user.selectOptions(screen.getByLabelText("Category"), "box");
-
-      const title = screen.getByRole("button", { name: "Characters" });
-      await user.click(title);
-      expect(document.querySelector(".char-grid")).toBeNull();
-      await user.click(title);
-
-      // The column count comes from the frame's measured width, so an
-      // observer left watching the frame that was unmounted would measure
-      // nothing and lay the picker out one character to a row.
-      const frame = document.querySelector(".char-grid") as HTMLElement;
-      expect(resizeObserved.has(frame)).toBe(true);
-      await waitFor(() => {
-        const row = document.querySelector(".char-line-cells") as HTMLElement;
-        expect(row.style.gridTemplateColumns).toBe("repeat(12, 1fr)");
       });
     });
 

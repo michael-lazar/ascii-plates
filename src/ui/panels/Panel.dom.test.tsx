@@ -17,7 +17,7 @@ function panel(id: PanelId): HTMLElement {
   return document.querySelector(`[data-panel="${id}"]`) as HTMLElement;
 }
 
-/** Its title bar, which is the fold toggle docked and the grip always. */
+/** Its title bar, which is what drags it. */
 function grip(id: PanelId): HTMLElement {
   return panel(id).querySelector(".panel-grip") as HTMLElement;
 }
@@ -136,21 +136,20 @@ describe("Panel", () => {
     expect(slots()).toEqual([]);
   });
 
-  it("leaves a sunken slot where a floating panel belongs, which docks it", async () => {
+  it("leaves nothing behind in the column for a floating panel", async () => {
     const { user } = renderUI(<Sidebar />);
     await user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
 
-    // Between Colors and Layers, where the panel was.
-    expect(slots()).toEqual(["Characters"]);
-    expect(slot("characters").previousElementSibling).toBe(panel("colors"));
-    expect(slot("characters").nextElementSibling).toBe(panel("layers"));
-    expect(slot("characters")).toHaveAttribute("aria-pressed", "true");
-    expect(slot("characters")).toHaveAttribute("title", "Dock the Characters panel");
-
-    await user.click(slot("characters"));
-
     expect(slots()).toEqual([]);
-    expect(column()).toEqual(["colors", "characters", "layers", "document"]);
+    expect(panel("colors").nextElementSibling).toBe(panel("layers"));
+  });
+
+  it("has a title that is only a grip, with nothing to fold", () => {
+    renderUI(<Sidebar />);
+
+    expect(grip("colors").tagName).toBe("DIV");
+    expect(grip("colors")).not.toHaveAttribute("aria-expanded");
+    expect(panel("colors").querySelector(".panel-body")).not.toBeNull();
   });
 
   it("keeps what is inside a panel working once it is floating", async () => {
@@ -170,36 +169,6 @@ describe("Panel", () => {
     expect(panel("document")).toHaveClass("panel-floating");
     expect(panel("document").style.left).toBe("80px");
     expect(panel("document").style.top).toBe("120px");
-  });
-
-  it("folds a docked panel when the press goes nowhere", async () => {
-    const { user } = renderUI(<Sidebar />);
-
-    await user.click(grip("colors"));
-
-    expect(grip("colors")).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("offers no fold on a floating panel, and opens one that was shut", async () => {
-    const { user } = renderUI(<Sidebar />);
-    await user.click(grip("colors"));
-    expect(panel("colors").querySelector(".panel-body")).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
-
-    // The grip is a grip and nothing else, so what it held has to be shown.
-    expect(grip("colors").tagName).toBe("DIV");
-    expect(panel("colors").querySelector(".panel-body")).not.toBeNull();
-  });
-
-  it("leaves a panel open once it has been out and docked again", async () => {
-    const { user } = renderUI(<Sidebar />);
-    await user.click(grip("colors"));
-
-    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
-    await user.click(slot("colors"));
-
-    expect(grip("colors")).toHaveAttribute("aria-expanded", "true");
   });
 
   it("takes a panel back when one is dropped on the column", () => {
@@ -400,16 +369,6 @@ describe("Collapsed sidebar", () => {
     expect(slot("document")).toHaveAttribute("aria-pressed", "true");
     // The pointer a little way along the title, not at the panel's corner.
     expect(store.getState().prefs.panels.document).toMatchObject({ x: 460, y: 191 });
-  });
-
-  it("floats a folded panel open", async () => {
-    const { user, store: acting } = renderUI(<Sidebar />);
-    await user.click(grip("colors"));
-    acting.setSidebarCollapsed(true);
-
-    await user.click(slot("colors"));
-
-    expect(within(panel("colors")).getByText("Swap")).toBeInTheDocument();
   });
 
   it("docks the panel when its sunken slot is pressed", async () => {

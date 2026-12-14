@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Panels do not fold, and a floating one leaves no slot behind.** A
+  docked panel's title bar did three things: a click folded it, a drag
+  floated it, and the button at its end floated it too; a floating panel
+  then left a sunken bar with its name in the expanded sidebar, a third
+  way to dock it and a heading that looked pressed. Too many moves on
+  one strip. The fold went, with the chevron and the remembered folded
+  panels: a panel in the way is floated off or the sidebar collapsed,
+  and a click that could not be told from the start of a drag is gone.
+  The title is a grip only, with the move cursor docked as well as
+  floating. The expanded sidebar now closes up behind a floating panel;
+  its dock button or a drop on the sidebar puts it back. The collapsed
+  sidebar keeps a slot for every panel, sunken while it floats, so no
+  name moves under the pointer after a click.
+
 - **The sidebar's switch is a tab on its seam.** It ended the options
   bar, a latch a slot wide in the window's top-right corner, which was
   the same place at both widths but on a bar over the sidebar rather

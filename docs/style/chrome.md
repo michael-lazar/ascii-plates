@@ -199,26 +199,31 @@ them.
   exception. Its switch is a tab on its own seam, a handle on the edge
   that moves, and a handle says which way it pulls: a push button named
   for the move, _Collapse the sidebar_ or _Expand the sidebar_, wearing
-  the fold chevron turned to the seam's axis and pointing the way the
-  seam will go. It goes where the seam goes, so after a press it is
+  a chevron on the seam's axis pointing the way the seam will go. It goes where the seam goes, so after a press it is
   under the pointer no longer; its View row and key (`Ctrl`/`Cmd+.`)
   stay, as its siblings have them.
 - **One move, one word, one mark.** The sidebar _collapses_ and
-  _expands_, on the latch. A panel _floats_ and _docks_, on the arrow. A
-  panel _folds_ and _opens_, on the chevron. No other words for these
-  appear in a tooltip, a menu or the guide.
+  _expands_, on the tab. A panel _floats_ and _docks_, on the arrow. No
+  other words for these appear in a tooltip, a menu or the guide.
 
-The sidebar is five slots in a fixed order, and every slot is always
-drawn. A panel docked in the expanded sidebar is its own slot. Otherwise
-the slot is a button with the panel's name in the title bar's type:
-raised while the panel is behind it, which only happens in the collapsed
-sidebar, and sunken with the checked face while the panel floats. A
-raised slot floats its panel, on a click or a drag; a sunken one docks
-it. Collapsed, the names are turned on their side. Expanded, a sunken
-slot is the height of a folded panel and ends with the dock mark. So a
-floating panel always has a place to go back to that can be seen, and
-the collapsed sidebar is the expanded one with every panel behind its
-slot, not a second widget.
+Panels do not fold. A title bar is a grip and a float or dock button,
+nothing more: folding was a third thing it did, on a click that could
+not be told from the start of a drag, and a panel in the way is floated
+off or the sidebar collapsed instead.
+
+The expanded sidebar holds the docked panels in a fixed order. A
+floating panel leaves nothing behind: the column closes up, and the
+panel's dock button, or a drop anywhere on the sidebar, puts it back in
+its place. A sunken bar was once left where a floating panel had been;
+it was a third control for docking and a heading that looked pressed,
+and it went.
+
+Collapsed, every panel has a slot: a button with the panel's name in the
+title bar's type, on its side, raised while the panel is behind it and
+sunken with the checked face while the panel floats. A raised slot
+floats its panel, on a click or a drag; a sunken one docks it. Every
+name stays in the strip whether its panel is in or out, so none moves
+under the pointer.
 
 A panel floated by its button or its slot lands beside the sidebar,
 level with where it was. The arrow keys go from slot to slot.

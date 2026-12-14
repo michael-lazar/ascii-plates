@@ -159,18 +159,6 @@ describe("ColorPanel", () => {
     expect(screen.queryByLabelText("Character")).toBeNull();
   });
 
-  it("collapses and reopens from the panel title", async () => {
-    const { user } = renderUI(<ColorPanel />);
-    const title = button("Colors");
-
-    expect(title).toHaveAttribute("aria-expanded", "true");
-    await user.click(title);
-    expect(title).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("button", { name: "Swap" })).not.toBeInTheDocument();
-
-    await user.click(title);
-    expect(button("Swap")).toBeInTheDocument();
-  });
 });
 
 describe("ColorPanel swatches", () => {

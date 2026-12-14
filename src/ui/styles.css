@@ -369,24 +369,22 @@ body {
 }
 
 /*
- * A panel's slot, where the panel itself is not standing in it: a button
- * with the panel's name, in the title bar's own type, since it is that
- * title. Raised, the panel is in it; sunken, with the checked face, the
- * panel is out and a press docks it. The bevel means what it means
- * everywhere: a well is a place that holds something.
- *
- * In the expanded sidebar only a panel that is out has one, the height of
- * a folded panel, with the dock mark at its end.
+ * A panel's slot in the collapsed sidebar: a button with the panel's
+ * name, in the title bar's own type, since it is that title, on its side
+ * and reading down as on a right-hand edge. Raised, the panel is in it;
+ * sunken, with the checked face, the panel is out and a press docks it.
+ * The bevel means what it means everywhere: a well is a place that holds
+ * something. The expanded sidebar has none.
  */
 .panel-slot {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  height: 23px;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  width: 22px;
   min-height: 0;
-  padding: 0 4px 0 6px;
+  padding: 8px 0;
   font-weight: 700;
   font-size: var(--ui-size-caps);
   letter-spacing: var(--caps-tracking);
@@ -397,30 +395,12 @@ body {
 
 .panel-slot:active:not(:disabled),
 .panel-slot[aria-pressed="true"] {
-  padding: 1px 3px 0 7px;
+  padding: 9px 0 7px 0;
 }
 
 .panel-slot[aria-pressed="true"] {
   background:
     repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
-}
-
-.panel-slot svg {
-  display: block;
-}
-
-/* Collapsed, the name is on its side, reading down as on a right-hand edge. */
-.sidebar-collapsed .panel-slot {
-  justify-content: center;
-  writing-mode: vertical-rl;
-  width: 22px;
-  height: auto;
-  padding: 8px 0;
-}
-
-.sidebar-collapsed .panel-slot:active:not(:disabled),
-.sidebar-collapsed .panel-slot[aria-pressed="true"] {
-  padding: 9px 0 7px 0;
 }
 
 /*
@@ -1415,8 +1395,8 @@ legend {
  * The title bar holds two controls rather than being one.
  *
  * The grip takes the whole line bar the dock button at its end: it is what
- * is clicked to fold the panel and what is dragged to pull it out, so the
- * target for both is the whole width of the title rather than the word.
+ * is dragged to pull the panel out, so the target is the whole width of
+ * the title rather than the word.
  * Neither draws a bevel -- a strip nineteen pixels tall with two raised
  * buttons in it reads as a toolbar, not as a title.
  */
@@ -1434,7 +1414,6 @@ legend {
   cursor: default;
 }
 
-.panel-grip,
 .panel-dock {
   min-height: 0;
   background: none;
@@ -1446,22 +1425,8 @@ legend {
   color: inherit;
 }
 
-/*
- * The grip does not take the pressed treatment the rest of the chrome's
- * buttons do. There is no bevel here to invert, and the global rule's
- * padding shift -- which is how every other button sinks -- would slide
- * the title sideways under a pointer that is in the middle of picking the
- * panel up. Both states are declared together so the global
- * `button:active`, which is the more specific selector of the two, has
- * nothing left to win.
- */
-.panel-grip:active:not(:disabled) {
-  border: 0;
-  box-shadow: none;
-}
-
-.panel-grip,
-.panel-grip:active:not(:disabled) {
+/* Not a button, so it has no pressed state to slide it under the pointer. */
+.panel-grip {
   padding: 0 2px 0 4px;
 }
 
@@ -1532,8 +1497,8 @@ legend {
   white-space: nowrap;
 }
 
-/* A floating panel is dragged by its title, so it says so under the pointer. */
-.panel-floating .panel-grip {
+/* A panel is dragged by its title, so it says so under the pointer. */
+.panel-grip {
   cursor: move;
 }
 

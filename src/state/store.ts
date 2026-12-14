@@ -289,7 +289,6 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     prefs,
     docking: null,
     sidebarCollapsed: prefs.collapseSidebar,
-    foldedPanels: [],
     pickerShelf: null,
     pickerLarge: false,
     heldKeys: { shift: null, alt: null, accel: null },
@@ -961,7 +960,6 @@ export class EditorStore {
       ...initialState(this.state.prefs, this.state.monospaceFamily),
       viewport: this.state.viewport,
       sidebarCollapsed: this.state.sidebarCollapsed,
-      foldedPanels: this.state.foldedPanels,
       pickerShelf: this.state.pickerShelf,
       pickerLarge: this.state.pickerLarge,
       plate: this.newPlate(
@@ -1282,9 +1280,9 @@ export class EditorStore {
   }
 
   /**
-   * Ask the character picker to show a character where it lives. The
-   * panel opens itself if it is folded. A collapsed sidebar is left
-   * collapsed: the picker shows the character when it is next opened.
+   * Ask the character picker to show a character where it lives. A
+   * collapsed sidebar is left collapsed: the picker shows the character
+   * when it is next floated.
    */
   revealInPicker(char: string): void {
     this.set({ pickerRequest: { char, id: this.state.pickerRequest.id + 1 } });
@@ -3195,15 +3193,6 @@ export class EditorStore {
     panels[id] = { ...panels[id], floating: true, x: Math.round(x), y: Math.round(y) };
     // A panel being moved is one being handled, so it comes to the front.
     this.updatePrefs({ panels: restack(panels, id) });
-  }
-
-  /** Fold a docked panel down to its title bar, or open it again. */
-  setPanelFolded(id: PanelId, folded: boolean): void {
-    const { foldedPanels } = this.state;
-    if (foldedPanels.includes(id) === folded) return;
-    this.set({
-      foldedPanels: folded ? [...foldedPanels, id] : foldedPanels.filter((other) => other !== id),
-    });
   }
 
   /** Show a category in the character picker; null is Recent. */

@@ -639,7 +639,7 @@ export function CharacterPanel(): React.ReactElement {
 
   useEffect(() => {
     if (!reveal || searching) return;
-    // The panel folded, or tucked in the collapsed sidebar, when asked:
+    // The panel tucked in the collapsed sidebar when asked:
     // the rows are laid out for a grid that is not there. Wait for it.
     if (!frame.ref.current || frame.width === 0) return;
     // Another category chosen since: the ask is out of date.
@@ -793,7 +793,7 @@ export function CharacterPanel(): React.ReactElement {
   } as React.CSSProperties;
 
   return (
-    <Panel id="characters" title="Characters" openOn={pickerRequest.id}>
+    <Panel id="characters" title="Characters" showOn={pickerRequest.id}>
       <div className="row">
         <input
           type="search"

@@ -55,7 +55,6 @@ const SESSION_STATE = [
   "pickApply",
   "fillContiguous",
   "sidebarCollapsed",
-  "foldedPanels",
   "pickerShelf",
   "pickerLarge",
   "textStylesDraft",
@@ -189,11 +188,6 @@ export function readSession(raw: string | null, fallback: TabSession): TabSessio
     pickApply: readApply(obj.pickApply, fallback.pickApply),
     fillContiguous: asBool(obj.fillContiguous, fallback.fillContiguous),
     sidebarCollapsed: asBool(obj.sidebarCollapsed, fallback.sidebarCollapsed),
-    // A floating panel does not fold.
-    foldedPanels: PANEL_IDS.filter(
-      (id) =>
-        Array.isArray(obj.foldedPanels) && obj.foldedPanels.includes(id) && !panels[id].floating,
-    ),
     pickerShelf: typeof obj.pickerShelf === "string" ? obj.pickerShelf : null,
     pickerLarge: asBool(obj.pickerLarge, fallback.pickerLarge),
     textStylesDraft: {

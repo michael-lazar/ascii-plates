@@ -516,8 +516,8 @@ duplicates it, `Cmd+[` and `Cmd+]` move it down and up, and `Cmd+E`
 merges it down. Click a layer's name, or press Enter on it, to make it
 the active layer; `Alt+[` and `Alt+]` step to the layer below and above.
 Double-click the name, or press F2 or Enter on the active one, to rename
-it. _Rename Layer…_ in the Layer menu renames the active layer with the
-panel folded, and _Show Layer_ and _Use Mask_ there are its eye and its
+it. _Rename Layer…_ in the Layer menu renames the active layer without the
+panel, and _Show Layer_ and _Use Mask_ there are its eye and its
 mask switch. Click a layer's row and press Delete (or Backspace) to
 delete it; with the canvas in focus, Delete clears cells as usual.
 
@@ -795,20 +795,17 @@ new ones. An exported PNG draws them the same way; at 1x a dot there is
 one pixel.
 
 **Panels** do not have to stay in the sidebar. Drag one by its title, or
-press the button beside the chevron, and it floats over the canvas as a
+press the button at the end of it, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker
-most of all, being the tallest thing in the sidebar. Clicking the title
-still folds a docked panel; only a press that travels picks it up. The
-button floats it beside the sidebar, level with where it was. A floating
-panel does not fold, so it has no chevron: the one control is the button
-that docks it.
+most of all, being the tallest thing in the sidebar. The button floats it
+beside the sidebar, level with where it was. Panels do not fold; clicking
+a title does nothing.
 
-Each panel has a slot in the sidebar, and a floating panel leaves its
-slot behind: a sunken bar with the panel's name, where the panel was.
-Press it and the panel docks. Dropping a panel anywhere on the sidebar
-docks it in its own slot too; the sidebar is outlined while a panel is
-held over it. The sidebar's order is fixed: to arrange panels, float
-them. Where every panel is lasts until the app quits: each launch, and
+A floating panel leaves nothing behind in the sidebar: the panels below
+move up. Press its button, now the dock button, or drop it anywhere on
+the sidebar, and it goes back to its own place; the sidebar is outlined
+while a panel is held over it. The sidebar's order is fixed: to arrange
+panels, float them. Where every panel is lasts until the app quits: each launch, and
 each new window, starts with every panel docked.
 
 **The sidebar collapses** to its slots, the panels' names turned on
@@ -999,7 +996,7 @@ do.
 
 A reload also comes back to the tab as it was: the tool and how it is
 set, the brush, the zoom and where the canvas was scrolled, the text
-cursor, which panels are floating or folded, the Characters panel's
+cursor, which panels are floating, the Characters panel's
 category, and what was shown or hidden, the reference image and the
 preview among them. That lasts as long as the tab does. A new tab starts
 all of it over, as a launch of the desktop app does. The undo history, the
