@@ -451,7 +451,6 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
         key={String(target)}
         type="button"
         className={`swatch themes-well${isWellChanged ? " is-changed" : ""}`}
-        aria-pressed={well === target}
         aria-label={isWellChanged ? spoken(name, ["edited"]) : name}
         title={isWellChanged ? marked(name, ["edited"]) : name}
         style={{ ...position, background: hex }}
@@ -622,7 +621,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   </span>
                   {WELLS.map((target, i) => wellButton(target, i))}
                 </div>
-                <div className="hint themes-hint">Double-click to change a color</div>
+                <div className="hint themes-hint">Double-click: edit</div>
 
                 <div className="themes-actions">
                   <button

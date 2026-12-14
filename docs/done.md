@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Theme Editor's wells are not marked when clicked.** A click
+  ringed the well in black and white as the chosen one, but nothing
+  acted on the choice: a double-click or Enter edits a well, and the
+  ring only said which had last been touched. It went, with the rule
+  that drew it. The keyboard's focus ring stays. The hint under the
+  wells says _Double-click: edit_, as the Swatches' does.
+
 - **A floated panel goes to the top right, and cascades.** The float
   button and a collapsed slot put a panel beside the sidebar, level
   with where it had been, so one from low in the column landed low on

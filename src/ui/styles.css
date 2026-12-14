@@ -2565,23 +2565,8 @@ legend {
 }
 
 /*
- * The one chosen, where one is: the selected well in the Theme Editor.
- * The same while the mouse is down on it, so a double-click does not
- * flicker.
- */
-.swatch[aria-pressed="true"],
-.swatch[aria-pressed="true"]:active:not(:disabled) {
-  padding: 0;
-  border-color: var(--bevel-sunken-border);
-  outline: 2px solid var(--chrome-dark);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 3px var(--chrome-light);
-}
-
-/*
  * Focused: the dotted ring on a light band, so it shows on a dark swatch
- * as on a pale one. Lighter than a pressed swatch's, so the two can be
- * told apart.
+ * as on a pale one.
  */
 .swatch:focus-visible {
   outline: 1px dotted var(--chrome-dark);
@@ -2590,7 +2575,6 @@ legend {
 }
 
 /* Focused as well: the same outline, dotted, so the two can be told apart. */
-.swatch[aria-pressed="true"]:focus-visible,
 .color-greys button[aria-pressed="true"]:focus-visible {
   outline-style: dotted;
 }
