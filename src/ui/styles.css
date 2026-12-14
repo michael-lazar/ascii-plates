@@ -2497,20 +2497,6 @@ legend {
 }
 
 /*
- * A colour is a button, and sinks while held: a thin sunken bevel drawn
- * as shadows inside the seam, so the tile keeps its size and the colour
- * shows inside. Flat at rest and under the pointer, so the palette reads
- * as colours rather than as a wall of buttons; a raise on hover was
- * tried and dropped.
- */
-.swatch-well > button.swatch:not(.swatch-add):active:not(:disabled) {
-  box-shadow:
-    0 0 0 1px var(--chrome-dark),
-    inset 1px 1px 0 var(--chrome-shadow),
-    inset -1px -1px 0 var(--chrome-light);
-}
-
-/*
  * The plus: one more cell of the well with the tiles' seam, wearing a
  * thin raised bevel at rest and a thin sunken one while held, so it reads
  * as a button before the pointer finds it. Flat until hovered, it was

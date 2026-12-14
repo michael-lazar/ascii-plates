@@ -115,9 +115,9 @@ size, the zoom and the view, whose sunken border turns thin raised
 under a pointer that hovers. Only they do; the same hover on the title
 bars' buttons, the colours in the Colors panel and the selected
 character at the foot of the Characters panel was tried and dropped.
-The colours sink while held, a thin sunken bevel drawn inside the
-tile's seam over the colour, and the selected character sinks further
-into its well. The plus in the Colors panel's
+The colours stay flat while held as well: a sunken press on them was
+tried and dropped. The selected character sinks further into its well
+while held. The plus in the Colors panel's
 Swatches does not hot-track: a flat cell among flat tiles was taken for
 an empty one, so it wears a thin raised bevel at rest and a thin sunken
 one while held.

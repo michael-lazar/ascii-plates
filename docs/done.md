@@ -6,12 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The colours in the Colors panel sink when pressed.** The palette,
-  Default and the kept Swatches were buttons that did nothing visible
-  under a press. Each now takes a thin sunken bevel inside the tile's
-  seam while held. A thin raised bevel on hover was tried, there and on
-  the selected character in the Characters panel, and dropped: the
-  colours read best flat, and the glyph keeps the look of its well.
+- **Colours and the selected character tried as buttons, and left as
+  they were.** A thin raised bevel on hover was tried on the Colors
+  panel's palette, Default and Swatches and on the selected character
+  in the Characters panel, then a thin sunken one on the colours while
+  held. Both were dropped: the colours read best flat, a tile reading
+  as a colour rather than a control, and the glyph keeps the look of
+  its well, sinking further only while pressed.
 
 - **A floating panel leaves no slot behind in the expanded sidebar.**
   It left a sunken bar with its name and the dock mark, a third way to
