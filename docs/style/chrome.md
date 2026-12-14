@@ -223,8 +223,9 @@ slot, not a second widget.
 A panel floated by its button or its slot lands beside the sidebar,
 level with where it was. The arrow keys go from slot to slot.
 
-The tab (`.sidebar-tab`) stands at the top of the seam, level with the
-first slot, 14 pixels out over the backdrop and 44 tall: a raised bevel
+The tab (`.sidebar-tab`) stands at the top of the seam, just under the
+ruler and two pixels clear of the well's top, 14 pixels out over the
+backdrop and 44 tall: a raised bevel
 on three sides, open to the sidebar, whose two seam lines it paints
 out so it is joined to the sidebar's face. It is laid in the sidebar's
 grid cell and pulled left by its width, so it stands on the seam at
