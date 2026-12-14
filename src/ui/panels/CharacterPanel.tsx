@@ -1049,7 +1049,7 @@ export function CharacterPanel(): React.ReactElement {
           className="char-selection-glyph"
           data-selection-glyph=""
           style={{ fontFamily: drawingFamily(family) }}
-          aria-label={selected === "" ? "No character selected" : "Show in its category"}
+          aria-label={selected === "" ? "No character selected" : "Selected character"}
           disabled={selected === ""}
           onPointerEnter={(event) => {
             const glyph = event.currentTarget;

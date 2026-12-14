@@ -524,7 +524,7 @@ describe("CharacterPanel", () => {
     });
 
     describe("clicking the character", () => {
-      const glyph = () => screen.getByRole("button", { name: "Show in its category" });
+      const glyph = () => screen.getByRole("button", { name: "Selected character" });
 
       it("types it in the Text tool as a click in the grid does, and shows it", async () => {
         const { store, user } = renderUI(<CharacterPanel />);
