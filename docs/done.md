@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The magnifier no longer says what a click does.** Hovering the
+  selected character in the Characters panel showed the magnified card
+  with a last line, _Click the character to jump to its category_, under
+  an etched rule. It went: the card is about the character, and the
+  click still shows it in its category.
+
 - **Monokai is no longer a built-in theme.** It was an editor theme with
   no sixteen of its own, and its bright row repeated the normal one, so
   half its palette was wasted. A plate that names it keeps its colours

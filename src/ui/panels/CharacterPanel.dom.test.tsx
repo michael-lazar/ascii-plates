@@ -14,7 +14,6 @@ import {
   layerCharAt,
   renderUI,
 } from "@/test/utils";
-import { MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 
@@ -587,7 +586,6 @@ describe("CharacterPanel", () => {
         const magnifier = screen.getByRole("tooltip");
         expect(magnifier).toHaveClass("char-magnifier-beside");
         expect(magnifier).toHaveTextContent("Box Drawing");
-        expect(magnifier).toHaveTextContent(MAGNIFIER_HELP);
         expect(glyph()).not.toHaveAttribute("title");
 
         await user.unhover(glyph());

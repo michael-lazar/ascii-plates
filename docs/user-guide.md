@@ -375,8 +375,7 @@ under its block's label, so its neighbours are in
 reach however it was picked -- from a search, Recent, Used, a hotkey or the
 Dropper. A character listed in more than one category is shown in its
 Unicode block, the one the magnifier names. An emoji in a skin tone sets the skin tone to match. Hover it to see it magnified, as the status bar's character is,
-out to the left of the sidebar so the grid stays in view, with a line
-saying what a click does. **Used** lists
+out to the left of the sidebar so the grid stays in view. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor, or drag it onto the

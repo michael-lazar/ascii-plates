@@ -1074,7 +1074,6 @@ export function CharacterPanel(): React.ReactElement {
             attrs={brush.attrs}
             font={plate.font}
             beside={beside}
-            help
           />
         ) : null}
         <span className="char-selection-text">

@@ -7,7 +7,6 @@ import { rectSelection } from "@/core/selection";
 import { BLINK_HALF_MS } from "@/render/blink";
 import { PASTE_HINT, TOOLS } from "@/state/types";
 import { installDesktopBridge, renderUI } from "@/test/utils";
-import { MAGNIFIER_HELP } from "@/ui/CharacterMagnifier";
 import { StatusBar } from "@/ui/StatusBar";
 import { BUILT_IN_GLYPH } from "@/ui/useDrawingFont";
 
@@ -242,8 +241,6 @@ describe("StatusBar", () => {
     expect(
       await within(magnifier).findByText("Arrows › Supplemental Arrows-C"),
     ).toBeInTheDocument();
-    // Nothing to click here: the panel's glyph is the one that jumps.
-    expect(magnifier).not.toHaveTextContent(MAGNIFIER_HELP);
   });
 
   it("names the font the desktop says drew the character", async () => {

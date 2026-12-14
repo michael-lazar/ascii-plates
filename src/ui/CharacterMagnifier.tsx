@@ -57,9 +57,6 @@ const MAX_HEIGHT = 112;
 /** The card's width, which `.char-magnifier` sets, for keeping it on screen. */
 export const MAGNIFIER_WIDTH = 184;
 
-/** What a click on a magnified character does, said on the card. */
-export const MAGNIFIER_HELP = "Click the character to jump to its category";
-
 /**
  * Draw one cell into the canvas, sizing the canvas to the cell and to any
  * of the glyph that is drawn past it, and lay the outline over the cell.
@@ -157,7 +154,6 @@ export function CharacterMagnifier({
   attrs,
   font,
   beside,
-  help = false,
 }: {
   char: string;
   attrs: CellAttrs;
@@ -169,8 +165,6 @@ export function CharacterMagnifier({
    * sidebar is, would clip it.
    */
   beside?: { right: number; bottom: number };
-  /** Say that a click on the character shows it in its category. */
-  help?: boolean;
 }): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const outlineRef = useRef<HTMLDivElement>(null);
@@ -224,12 +218,6 @@ export function CharacterMagnifier({
       ) : null}
       {/* Until the catalogue is in, nothing: it is not yet known. */}
       {catalog ? <div className="char-magnifier-place">{place ?? "Uncategorized"}</div> : null}
-      {help && place ? (
-        <>
-          <div className="char-magnifier-rule" />
-          <div className="char-magnifier-help hint">{MAGNIFIER_HELP}</div>
-        </>
-      ) : null}
       {/*
        * The character as text in the plate's font, for Chromium to say
        * which font drew it: the canvas cannot be asked.
