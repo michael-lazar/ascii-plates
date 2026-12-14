@@ -578,8 +578,8 @@ between colors, and Enter or Space picks one.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
-stays until you change it, up to 32, in rows of eight; empty wells fill
-out the row the plus is in. Here one set serves both channels:
+stays until you change it, up to 32, in rows of eight; empty wells, stippled
+grey, fill out the row the plus is in. Here one set serves both channels:
 the left button sets the foreground and the right button the background,
 and Shift-click is the right button. Double-click a swatch to change it,
 or press Delete with it focused to remove it.

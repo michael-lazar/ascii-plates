@@ -89,7 +89,9 @@ in a list row or a tight spot. A pressed button sinks: the bevel inverts and
 its content moves a pixel down and right. A button in the tool column that
 stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face, so it reads
-apart from one being clicked.
+apart from one being clicked. A checker of shadow and chrome is the
+other one, and means unavailable: the empty wells in the Colors panel's
+Swatches wear it, a pattern no kept colour can be mistaken for.
 
 A button with a key of its own sinks while the key is held, as it does
 while the mouse is down, for a tenth of a second at the least so a tap

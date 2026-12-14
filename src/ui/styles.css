@@ -2546,10 +2546,16 @@ legend {
   grid-auto-rows: var(--control-compact);
 }
 
-/* A well with nothing in it yet. */
+/*
+ * A well with nothing in it yet, stippled with the shadow tone so it
+ * reads as unavailable. A stipple rather than a solid shade, since a
+ * kept grey would be the same solid; and the shadow's, since the white
+ * stipple is the checked face.
+ */
 .swatch-empty {
   display: block;
-  background: var(--chrome);
+  background:
+    repeating-conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .swatch,
