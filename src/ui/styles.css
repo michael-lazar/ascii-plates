@@ -433,11 +433,11 @@ body {
  * sidebar's box, which scrolls and clips at its edge.
  *
  * A raised bevel on three sides, open to the sidebar, with 14 inside
- * for the 12-pixel chevron and a pixel either side of it. It starts
- * under the ruler, two pixels clear of the well's top as the well is
- * clear of the bars (the frame's 2 of padding, the 17-pixel ruler row,
- * 2 more): level with the first slot it lay over the ruler's end, white
- * on white. Its two free corners are cut by a two-pixel
+ * for the 12-pixel chevron and a pixel either side of it. Level with
+ * the first slot's top, which puts it over the ruler's end, its top
+ * line white on the ruler's white; it was tried under the ruler, two
+ * pixels clear of the well's top, and the top of the seam was better.
+ * Its two free corners are cut by a two-pixel
  * step, as the era's tab control cut the corners of a tab: the clip
  * takes the three corner pixels, with no half pixel to blur, and the
  * inner line's pixel is left standing on the diagonal, so the corner
@@ -472,7 +472,7 @@ body {
   width: 16px;
   height: 44px;
   min-height: 0;
-  margin: 21px 0 0 -14px;
+  margin: 2px 0 0 -14px;
   padding: 0;
   border-right: 0;
   border-color: var(--chrome-light) transparent var(--chrome-dark) var(--chrome-light);

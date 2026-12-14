@@ -11,9 +11,9 @@ pending, so nothing here needs reading before picking something up.
   the same place at both widths but on a bar over the sidebar rather
   than on the thing it moves, and the sidebar read as something that
   happened under it. It is now a handle at the top of the sidebar's
-  own left edge, just under the ruler and two pixels clear of the
-  well's top (level with the first slot, it lay over the ruler's end,
-  white on white), 14 pixels out over the backdrop and 44 tall, raised on
+  own left edge, level with the first slot (it was tried under the
+  ruler, clear of the well's top, and the top of the seam was better),
+  14 pixels out over the backdrop and 44 tall, raised on
   three sides and open to the sidebar, wearing the fold chevron turned
   to the seam's axis: right while the sidebar is expanded, since
   collapsing it takes the seam to the window's edge, and left while it
