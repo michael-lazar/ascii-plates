@@ -23,7 +23,11 @@ When planning, always consider existing conventions and standards in other art a
 - consider adding color palette to the left sidebar (see https://claude.ai/artifact/U7YZKtvwQ5nzMogKrkc8Gf)
 - Styling a selection: underline, strikethrough and reverse skip the empty cells between characters, and picking a color does not recolor the selection (see https://claude.ai/artifact/NzcHiHqJCZLUmfxryo3J4a).
 - Drop the hotkey edit button and add label
+- instead of "click the character to jump to the category", make it look like a button.
 - A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
+- Drag lines on rulers
+- Preview window allow free drag and placement
+- I feel like the sidebar button should be lower, part of the bar that gets collapsed/expanded, or a tab on its edge (see https://claude.ai/artifact/S2kanAWgfzuXokU1zSAmSV).
 
 ## Parked Issues
 
