@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The selected character hot-tracks.** The large glyph at the foot of
+  the Characters panel was a button that looked only like the well it
+  had been, so nothing said it could be clicked but its tooltip. Under a
+  hovering pointer it now does what the status bar's buttons do: the
+  sunken bevel turns thin raised. The face goes to the chrome's light
+  tone while it does, since the bevel's white edge vanished on the
+  well's white. A full raised button was tried there before and was
+  jarring; this is the smaller step.
+
 - **A floating panel leaves no slot behind in the expanded sidebar.**
   It left a sunken bar with its name and the dock mark, a third way to
   dock it beside its own button and a drop, and a heading that looked

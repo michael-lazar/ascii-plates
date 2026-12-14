@@ -3203,10 +3203,25 @@ input.color-number {
 }
 
 /*
- * A button that keeps the look of the well it was: raising it under the
- * pointer was jarring. Pressed, it sinks further, as a button does: the
- * dark inner line doubles at the top and left, and the glyph moves a
- * pixel down and right. Clicking it shows the character in its category.
+ * Under the pointer it hot-tracks as the status bar's buttons do: the
+ * sunken bevel turns to a thin raised one, so it shows it answers a
+ * click. The face goes to the chrome's light tone, since the bevel's
+ * white edge was lost on the well's white. A full raised button there
+ * was tried and was jarring. A finger has no hover, so only a pointer
+ * that hovers gets it.
+ */
+@media (hover: hover) {
+  .char-selection-glyph:hover:not(:active, :disabled) {
+    background: var(--chrome-face);
+    border-color: var(--chrome-light) var(--chrome-shadow) var(--chrome-shadow) var(--chrome-light);
+    box-shadow: none;
+  }
+}
+
+/*
+ * Pressed, it sinks further, as a button does: the dark inner line
+ * doubles at the top and left, and the glyph moves a pixel down and
+ * right. Clicking it shows the character in its category.
  */
 .char-selection-glyph:active:not(:disabled) {
   padding: 1px 0 0 1px;
