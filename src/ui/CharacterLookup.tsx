@@ -423,7 +423,7 @@ function LookupWindow(): React.ReactElement {
                 store.revealInPicker(glyph.char);
               }}
               onDoubleClick={() => {
-                store.typeText(glyph.char);
+                store.placePickedChar(glyph.char);
               }}
             >
               {glyph.char}

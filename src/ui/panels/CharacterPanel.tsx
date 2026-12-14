@@ -961,8 +961,7 @@ export function CharacterPanel(): React.ReactElement {
                             beginCharDrag(event, entry.char, store);
                           }}
                           onDoubleClick={() => {
-                            // Double-click places it without binding it to a key first.
-                            store.typeText(entry.char);
+                            store.placePickedChar(entry.char);
                           }}
                         >
                           {drawsBlocks && isDrawnByApp(entry.char) ? (
@@ -1036,7 +1035,8 @@ export function CharacterPanel(): React.ReactElement {
       {/*
        * The selected character, large, with what it is and which font drew
        * it. The glyph is set in the plate's font so that the font named is
-       * the one the plate would draw it in. Clicking it shows the character
+       * the one the plate would draw it in. Clicking it does what a click on
+       * it in the grid does -- in the Text tool, types it -- and shows it
        * where it is filed, among its neighbours, wherever it was picked from.
        *
        * Hovered, it shows the character magnified, as the status bar's
@@ -1062,7 +1062,9 @@ export function CharacterPanel(): React.ReactElement {
           onPointerLeave={() => {
             setBeside(null);
           }}
+          // What a click on it in the grid does, and shows it there.
           onClick={() => {
+            store.chooseBrushChar(selected);
             store.revealInPicker(selected);
           }}
         >

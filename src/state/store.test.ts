@@ -1306,6 +1306,42 @@ describe("swatches", () => {
   });
 });
 
+describe("choosing a character from the picker", () => {
+  const charAt = (store: EditorStore, x: number) =>
+    getCell(activeLayer(store.getState().plate).grid, x, 0).char;
+
+  it("hands a tool that would not draw it over to the brush", () => {
+    const store = setup();
+    store.setTool("erase");
+    store.chooseBrushChar("#");
+    expect(store.getState().tool).toBe("brush");
+    expect(store.getState().brush.char).toBe("#");
+  });
+
+  it("types it at the cursor in the Text tool, and stays there", () => {
+    const store = setup();
+    store.setTool("type");
+    store.setCursor(2, 0);
+    store.chooseBrushChar("#");
+    expect(store.getState().tool).toBe("type");
+    expect(charAt(store, 2)).toBe("#");
+    expect(store.getState().cursor).toMatchObject({ x: 3, y: 0 });
+  });
+
+  it("places it on a double-click, but adds nothing in the Text tool", () => {
+    const store = setup();
+    store.setTool("brush");
+    store.setCursor(0, 0);
+    store.placePickedChar("#");
+    expect(charAt(store, 0)).toBe("#");
+
+    store.setTool("type");
+    store.setCursor(4, 0);
+    store.placePickedChar("@");
+    expect(charAt(store, 4)).not.toBe("@");
+  });
+});
+
 describe("pasting text", () => {
   it("reads text with escapes as ANSI, colours and styles included", () => {
     const store = setup();

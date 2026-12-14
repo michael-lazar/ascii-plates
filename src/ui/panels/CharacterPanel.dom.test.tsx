@@ -2,7 +2,8 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { loadCatalog } from "@/core/characters";
-import { ATTR_ITALIC, ATTR_STRIKE } from "@/core/grid";
+import { ATTR_ITALIC, ATTR_STRIKE, getCell } from "@/core/grid";
+import { activeLayer } from "@/core/plate";
 import { PALETTE_SLOT_NAMES } from "@/core/themes";
 import { installFontFile } from "@/test/fontFile";
 import { resizeObserved } from "@/test/setup";
@@ -525,6 +526,37 @@ describe("CharacterPanel", () => {
     describe("clicking the character", () => {
       const glyph = () => screen.getByRole("button", { name: "Show in its category" });
 
+      it("types it in the Text tool as a click in the grid does, and shows it", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        act(() => {
+          store.setBrushChar("─");
+          store.setTool("type");
+          store.setCursor(1, 0);
+        });
+
+        await user.click(glyph());
+
+        expect(store.getState().tool).toBe("type");
+        expect(getCell(activeLayer(store.getState().plate).grid, 1, 0).char).toBe("─");
+        await waitFor(() => {
+          expect(screen.getByLabelText("Category")).toHaveValue("box");
+        });
+      });
+
+      it("hands a tool that would not draw it over to the brush", async () => {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        act(() => {
+          store.setBrushChar("─");
+          store.setTool("erase");
+        });
+
+        await user.click(glyph());
+
+        expect(store.getState().tool).toBe("brush");
+      });
+
       it("shows it in its category, out of a search", async () => {
         const { store, user } = renderUI(<CharacterPanel />);
         await whenLoaded();
@@ -851,7 +883,7 @@ describe("CharacterPanel", () => {
     expect(store.getState().brush.char).toBe("─");
     expect(cell).toHaveAttribute("aria-pressed", "true");
   });
-  it.each(["type", "erase", "crop", "select", "dropper"] as const)(
+  it.each(["erase", "crop", "select", "dropper"] as const)(
     "reaches for the brush when a character is picked in the %s tool",
     async (tool) => {
       const { store, user } = renderUI(<CharacterPanel />);
@@ -976,6 +1008,8 @@ describe("CharacterPanel", () => {
 
   it("does not count a character as recent just for being selected", async () => {
     const { store, user } = renderUI(<CharacterPanel />);
+    // Not the Text tool, where a click types it.
+    store.setTool("brush");
     await whenLoaded();
     await user.selectOptions(screen.getByLabelText("Category"), "box");
 

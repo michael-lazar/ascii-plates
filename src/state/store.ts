@@ -1235,10 +1235,33 @@ export class EditorStore {
    * do nothing at all until you noticed the readout had changed. The
    * brush, the line, the shapes and the fill all write the current
    * character, and keep their place.
+   *
+   * The Text tool keeps its place too, and the click types the character
+   * at the cursor, as a character map inserts at the caret: someone
+   * typing who reaches for a character wants it in the line, not a brush.
    */
   chooseBrushChar(char: string): void {
+    if (typesText(this.state.tool)) {
+      this.setBrushChar(char);
+      this.typeText(char);
+      return;
+    }
+    this.reachForBrush(char);
+  }
+
+  /** Load the brush, and hand a tool that would not write it to the brush. */
+  private reachForBrush(char: string): void {
     this.setBrushChar(char);
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
+  }
+
+  /**
+   * A double-click on a picked character: write it at the cursor without
+   * binding it to a key first. In the Text tool the two clicks before it
+   * have typed it already, so it adds nothing more.
+   */
+  placePickedChar(char: string): void {
+    if (!typesText(this.state.tool)) this.typeText(char);
   }
 
   /** Open the Theme Editor, from the Colors panel or the menu bar. */
@@ -1544,7 +1567,8 @@ export class EditorStore {
    * Write a character dropped on the plate, as the brush would write it
    * with that character: in the brush's colours and attributes, each as
    * far as Apply says. Then load the brush with it, as a click on it
-   * would, so the next stroke goes on with what was just put down.
+   * would, so the next stroke goes on with what was just put down. Not
+   * typed again in the Text tool: the drop has put it down already.
    */
   dropChar(char: string, x: number, y: number): void {
     if (!this.canWriteLayer()) return;
@@ -1553,7 +1577,7 @@ export class EditorStore {
     if (!paintCell(tx, this.context(), x, y, cell)) return;
     this.commit(tx, "Place character");
     this.notePlaced(char);
-    this.chooseBrushChar(char);
+    this.reachForBrush(char);
   }
 
   /** Type one grapheme at the cursor, then step past it. */

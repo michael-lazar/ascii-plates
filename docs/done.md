@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A picked character is typed in the Text tool.** A click on a
+  character in the picker, in Character Lookup, or on the selected
+  character under the grid loads the brush and, from a tool that would
+  not draw with it, reaches for the Brush. From the Text tool that took
+  someone mid-sentence out of typing; a character map inserts at the
+  caret, so in Text the click now types it at the cursor and the tool
+  stays. A double-click there adds nothing more, the two clicks having
+  typed it; elsewhere it still places it at the cursor. A character
+  dragged onto the canvas is put down once and loads the brush, as
+  before. The selected character's click now does what a click in the
+  grid does as well as showing it in its category, so it is one gesture
+  wherever the character is.
+
 - **The magnifier no longer says what a click does.** Hovering the
   selected character in the Characters panel showed the magnified card
   with a last line, _Click the character to jump to its category_, under

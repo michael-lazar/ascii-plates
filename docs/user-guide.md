@@ -369,8 +369,8 @@ _Built-in_), which need no font. Emoji that
 take a skin tone are listed once, in the tone chosen beside the grid. The line under the grid names
 the selected character, then its code point and the font that actually
 drew it, or _Built-in glyph_ for one the app draws. Click the
-character at the start of that line to show it in its category: the
-picker clears any search, opens the category and scrolls to the character
+character at the start of that line to do what a click on it in the grid
+does, and to show it in its category: the picker clears any search, opens the category and scrolls to the character
 under its block's label, so its neighbours are in
 reach however it was picked -- from a search, Recent, Used, a hotkey or the
 Dropper. A character listed in more than one category is shown in its
@@ -380,7 +380,11 @@ every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
 with it, double-click to place it at the cursor, or drag it onto the
 canvas: the cell under the pointer shows it, outlined, in the brush's
-colours, and letting go puts it there and loads the brush with it. From the
+colours, and letting go puts it there and loads the brush with it. A
+click in a tool that does not draw characters (Erase, Crop, Select, the
+Dropper) switches to the Brush. In the Text tool a click types the
+character at the cursor instead, and the tool stays; Character Lookup's
+characters do the same. From the
 keyboard the grid is one stop for Tab, which lands on the brush's
 character: the arrow keys, Page Up, Page Down, Home and End move through
 it, and Enter loads the brush. **Recent** holds the
