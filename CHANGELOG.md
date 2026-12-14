@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Updated the color palette UI.
 - The status bar's character is drawn black on white in a two-column box.
 - The status bar's view is labelled _View_, and the canvas size, zoom and view light up under the pointer to show they can be clicked.
 - The brush starts loaded with the letter "a" rather than a full block.
