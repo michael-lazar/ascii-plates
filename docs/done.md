@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A floated panel goes to the top right, and cascades.** The float
+  button and a collapsed slot put a panel beside the sidebar, level
+  with where it had been, so one from low in the column landed low on
+  the screen, and its right edge ran under the sidebar's tab. It now
+  goes to the top of the sidebar's column, against its left edge and
+  clear of the tab. Where a floating window's title bar is already in
+  that spot -- a panel, Character Lookup or the preview -- the new one
+  steps down to just below it, as the era's cascade did, so the first
+  can still be taken hold of. Down only: a step across too would walk
+  it away from the sidebar.
+
 - **A picked character is typed in the Text tool.** A click on a
   character in the picker, in Character Lookup, or on the selected
   character under the grid loads the brush and, from a tool that would

@@ -229,8 +229,11 @@ floats its panel, on a click or a drag; a sunken one docks it. Every
 name stays in the strip whether its panel is in or out, so none moves
 under the pointer.
 
-A panel floated by its button or its slot lands beside the sidebar,
-level with where it was. The arrow keys go from slot to slot.
+A panel floated by its button or its slot lands at the top right,
+against the sidebar and clear of its tab. A floating window whose title
+bar is there already pushes it down to just below that title bar, the
+era's cascade, so every title stays in reach; panels, Character Lookup
+and the preview all count. The arrow keys go from slot to slot.
 
 The tab (`.sidebar-tab`) stands at the top of the seam, level with the
 first slot, 14 pixels out over the backdrop and 44 tall: a raised bevel

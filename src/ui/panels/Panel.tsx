@@ -90,6 +90,27 @@ function panelWidth(): number {
   );
 }
 
+/**
+ * How far down a window floated at a point must go so that no floating
+ * window's title bar is under its own: below each title bar in the way,
+ * as the era's cascade stepped windows down, so the one already there
+ * can still be taken hold of. Panels, Character Lookup and the preview.
+ */
+function clearOfTitles(x: number, y: number, width: number, own: PanelId): number {
+  const titles = [...document.querySelectorAll(".panel-floating, .preview-window")]
+    .filter((window) => window.getAttribute(PANEL_ATTR) !== own)
+    .map((window) => window.querySelector(".panel-title, .preview-title")?.getBoundingClientRect())
+    .filter((title): title is DOMRect => title !== undefined)
+    .sort((a, b) => a.top - b.top);
+  let top = y;
+  for (const title of titles) {
+    const across = title.left < x + width && title.right > x;
+    const covered = title.bottom > top && title.top < top + TITLE_HEIGHT;
+    if (across && covered) top = title.bottom + SIDE_GAP;
+  }
+  return top;
+}
+
 /** The sidebar's box. Measured live, because it changes width when it collapses. */
 function sidebarBox(): DOMRect | null {
   return document.querySelector(`[${DOCK_TARGET_ATTR}]`)?.getBoundingClientRect() ?? null;
@@ -225,16 +246,20 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
   };
 
   /**
-   * The float button's move, and a click on the slot's: out beside the
-   * sidebar, level with where the panel or its slot was. One place for
-   * both, clear of the sidebar and of the switch above it. The button
-   * once lifted the panel ten pixels up and left, which left it over the
-   * sidebar it had just come out of.
+   * The float button's move, and a click on the slot's: out to the top
+   * right of the canvas, against the sidebar and clear of its tab. One
+   * place for both, wherever the panel was. It went out level with where
+   * the panel or its slot was, which put a panel from low in the column
+   * low on the screen; and before that it was lifted ten pixels up and
+   * left, which left it over the sidebar it had just come out of.
    */
   const floatBeside = (from: DOMRect) => {
     const width = panelWidth();
-    const edge = sidebarBox()?.left ?? from.left;
-    const at = onScreen(edge - width - SIDE_GAP, from.top, width);
+    const box = sidebarBox();
+    const tab = document.querySelector(".sidebar-tab")?.getBoundingClientRect();
+    const edge = Math.min(box?.left ?? from.left, tab?.left ?? Number.POSITIVE_INFINITY);
+    const x = edge - width - SIDE_GAP;
+    const at = onScreen(x, clearOfTitles(x, box?.top ?? from.top, width, id), width);
     float(at.x, at.y);
   };
 

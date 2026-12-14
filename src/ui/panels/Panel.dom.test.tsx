@@ -106,15 +106,56 @@ describe("Panel", () => {
     expect(column()).toEqual(["colors", "layers", "document"]);
   });
 
-  it("floats a panel beside the sidebar, level with where it was", async () => {
+  it("floats a panel to the top right, against the sidebar", async () => {
     const { user } = renderUI(<Sidebar />);
     document.documentElement.style.setProperty("--panel-width", "268px");
     layOutColumn();
+    // Under the options bar.
+    stubRect(sidebar(), { left: 700, top: 40, width: 288, height: 600 });
 
     await user.click(screen.getByRole("button", { name: "Float the Layers panel" }));
 
-    // Its right edge two pixels short of the sidebar's left, at 700.
-    expect(store.getState().prefs.panels.layers).toMatchObject({ x: 430, y: 200 });
+    // Its right edge two pixels short of the sidebar's left, at 700, and
+    // level with the sidebar's top rather than with where Layers was.
+    expect(store.getState().prefs.panels.layers).toMatchObject({ x: 430, y: 40 });
+    document.documentElement.style.removeProperty("--panel-width");
+  });
+
+  it("floats a panel clear of the sidebar's tab", async () => {
+    const { user } = renderUI(<Sidebar />);
+    document.documentElement.style.setProperty("--panel-width", "268px");
+    layOutColumn();
+    // Under the options bar.
+    stubRect(sidebar(), { left: 700, top: 40, width: 288, height: 600 });
+    const tab = document.createElement("button");
+    tab.className = "sidebar-tab";
+    document.body.append(tab);
+    stubRect(tab, { left: 686, top: 40, width: 16, height: 44 });
+
+    await user.click(screen.getByRole("button", { name: "Float the Layers panel" }));
+
+    expect(store.getState().prefs.panels.layers).toMatchObject({ x: 416, y: 40 });
+    tab.remove();
+    document.documentElement.style.removeProperty("--panel-width");
+  });
+
+  it("steps a panel down below the title bar of a window already there", async () => {
+    const { user } = renderUI(<Sidebar />);
+    document.documentElement.style.setProperty("--panel-width", "268px");
+    layOutColumn();
+    // Under the options bar.
+    stubRect(sidebar(), { left: 700, top: 40, width: 288, height: 600 });
+    await user.click(screen.getByRole("button", { name: "Float the Layers panel" }));
+    const title = (id: PanelId) => panel(id).querySelector(".panel-title") as HTMLElement;
+    stubRect(title("layers"), { left: 430, top: 40, width: 268, height: 19 });
+
+    await user.click(screen.getByRole("button", { name: "Float the Document panel" }));
+    expect(store.getState().prefs.panels.document).toMatchObject({ x: 430, y: 61 });
+
+    // And below both, the third.
+    stubRect(title("document"), { left: 430, top: 61, width: 268, height: 19 });
+    await user.click(screen.getByRole("button", { name: "Float the Colors panel" }));
+    expect(store.getState().prefs.panels.colors).toMatchObject({ x: 430, y: 82 });
     document.documentElement.style.removeProperty("--panel-width");
   });
 
@@ -374,9 +415,9 @@ describe("Collapsed sidebar", () => {
     expect(panel("characters")).toHaveClass("panel-floating");
     expect(panel("characters")).toBeVisible();
     expect(slot("characters")).toHaveAttribute("aria-pressed", "true");
-    // Against the sidebar, level with the slot it came from.
+    // Against the sidebar, at its top rather than level with the slot.
     const { x, y } = store.getState().prefs.panels.characters;
-    expect(y).toBe(120);
+    expect(y).toBe(0);
     expect(x).toBeLessThan(960);
   });
 

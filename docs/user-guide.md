@@ -803,7 +803,9 @@ press the button beside the chevron, and it floats over the canvas as a
 small window you can put wherever the work wants it — the character picker
 most of all, being the tallest thing in the sidebar. Clicking the title
 still folds a docked panel; only a press that travels picks it up. The
-button floats it beside the sidebar, level with where it was. A floating
+button floats it to the top right, beside the sidebar and clear of its
+tab. If a floating window's title bar is already there, the panel goes
+just below it, so each one already out can still be dragged. A floating
 panel does not fold, so it has no chevron: the one control is the button
 that docks it.
 
@@ -820,8 +822,8 @@ bar, does it: a small chevron pointing the way the edge will go. So
 does View ▸ Sidebar or `Ctrl`/`Cmd+.`. The canvas gets the room; the
 drawing stays where it was. The tab moves with the edge, so while the
 sidebar is collapsed it stands beside the slots, pointing back the
-other way. Click a slot and that panel floats beside the
-sidebar, level with the slot, or drag the slot to carry the panel out
+other way. Click a slot and that panel floats to the top
+right as the button floats it, or drag the slot to carry the panel out
 under the pointer. The slot stays sunken while the panel is out. Press
 it again, or dock the panel by its button or by dropping it on the
 sidebar, and it docks. Panels already floating are left where they are,
