@@ -460,8 +460,9 @@ Lasso. When the cells an undo or redo changes are out of view, the
 canvas scrolls to show them. Like every status bar
 message, it goes at the next click or key press. Picking a tool says how
 it is used the same way, once; hover its button to read it again. A paste
-waiting to be placed and the crop frame keep their instructions up until
-they are done, since both wait on Enter or Esc.
+says how to place it the same way, as it lands. A click on a button lets
+the message go at the click, when the button acts, rather than when it is
+pressed, so the footer never stands empty while a button is held.
 
 **The status bar** reads from left to right as the canvas, the view, the
 brush, then messages: the cursor position and the canvas size; the zoom

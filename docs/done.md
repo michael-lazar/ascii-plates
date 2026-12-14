@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The footer's messages all behave alike.** A paste waiting to be
+  placed and the crop frame kept their instructions standing in the
+  footer under any message, so a press that let a message go showed the
+  instructions through until the next one came. Now both are said once,
+  as a message, the paste's as it lands and the crop's as the tool is
+  taken up, and go at the next click or key press like any other. A
+  press on a button lets the message go at the click rather than on the
+  way down, since a button acts on the click: let go on the way down,
+  the footer stood empty while the button was held, then the button's
+  own message came in after the gap. A press anywhere else still lets
+  it go on the way down, since the canvas acts there.
+
 - **The Theme Editor's wells are not marked when clicked.** A click
   ringed the well in black and white as the chosen one, but nothing
   acted on the choice: a double-click or Enter edits a well, and the

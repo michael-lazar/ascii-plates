@@ -12,13 +12,7 @@ import { ATTR_BLINK, ATTR_REVERSE } from "@/core/grid";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { colorName } from "@/core/themes";
 import { graphemeWidth } from "@/core/unicode";
-import {
-  CANVAS_VIEW_LABELS,
-  CANVAS_VIEWS,
-  type CanvasView,
-  PASTE_HINT,
-  TOOLS,
-} from "@/state/types";
+import { CANVAS_VIEW_LABELS, CANVAS_VIEWS, type CanvasView } from "@/state/types";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
 import { CharacterMagnifier } from "@/ui/CharacterMagnifier";
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
@@ -105,11 +99,6 @@ export function StatusBar({
   const theme = plateTheme(plate);
   const layer = activeLayer(plate);
   const point = hover ?? cursor;
-  const tool = TOOLS.find((t) => t.id === state.tool);
-  // Standing only while a mode waits on a key nobody would guess: Enter
-  // to place a paste or make a crop, Esc to leave it. Otherwise a tool's
-  // hint is said once, when the tool is taken up.
-  const hint = state.floating?.pasted ? PASTE_HINT : state.crop ? tool?.hint : undefined;
   const glyph = useGlyphSeat(brush.char, CHAR_MARGIN, brush.attrs);
   const styled = describeAttrs(brush.attrs);
   const charName = useCharacterName(brush.char);
@@ -259,15 +248,10 @@ export function StatusBar({
       <div className="status-cell" title="Active layer">
         {layer.name}
       </div>
-      <div className="status-cell grow" title={hint}>
-        {/*
-         * The message is announced; the hint, which follows the pointer,
-         * is not, or it would be read out at every move.
-         */}
+      <div className="status-cell grow" title={message || undefined}>
         <span className="status-message" role="status">
           {message}
         </span>
-        {message ? null : <span className="status-message">{hint || ""}</span>}
       </div>
     </section>
   );

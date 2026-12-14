@@ -183,6 +183,7 @@ import {
   keepsSelection,
   MODIFIER_KEYS,
   type ModifierKey,
+  PASTE_HINT,
   type PaintMode,
   type PanelId,
   type Point,
@@ -1873,9 +1874,8 @@ export class EditorStore {
         before: this.state.selection,
       },
       selection,
-      // The footer's hint says how to place it, from under whatever was
-      // said last.
-      message: "",
+      // Placing it waits on keys nobody would guess, so say them.
+      message: PASTE_HINT,
     });
   }
 

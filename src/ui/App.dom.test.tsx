@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BORDER_NONE_ID } from "@/core/border";
 import { serializePlate } from "@/core/format";
 import { createPlate } from "@/core/plate";
+import { TOOLS, toolHint } from "@/state/types";
 import { drawAnywhere, installDesktopBridge, layerCharAt, renderUI } from "@/test/utils";
 import { AboutDialog, formatBuildTime } from "@/ui/AboutDialog";
 import { App } from "@/ui/App";
@@ -570,6 +571,18 @@ describe("App", () => {
     store.setMessage("Copied");
     await user.keyboard("a");
     expect(store.getState().message).toBe("");
+  });
+
+  it("lets the footer's message go at a button's click, not its press", async () => {
+    const { store, user } = renderUI(<App />);
+    const button = screen.getByTitle(/^Brush \(/);
+
+    store.setMessage("Copied");
+    await user.pointer({ keys: "[MouseLeft>]", target: button });
+    expect(store.getState().message).toBe("Copied");
+
+    await user.pointer({ keys: "[/MouseLeft]", target: button });
+    expect(store.getState().message).toBe(toolHint(TOOLS.find((t) => t.id === "brush")!, "paint"));
   });
 
   it("types into the plate from the keyboard, end to end", async () => {

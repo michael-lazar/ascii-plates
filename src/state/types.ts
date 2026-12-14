@@ -99,9 +99,9 @@ export interface ToolDef {
  *   resets a crop, or else deselects.
  */
 /**
- * The footer's hint while a paste waits to be placed. It stands in for the
- * tool's own hint rather than being a message, since a message goes at the
- * first click and placing a paste takes a drag or two.
+ * What a paste says as it lands, since placing it waits on Enter or Esc,
+ * keys nobody would guess. A message like any other, so it goes at the
+ * next click or key press, as the crop tool's hint does.
  */
 export const PASTE_HINT = "Drag to move the selection. Press Enter to place it or Esc to cancel.";
 

@@ -74,6 +74,13 @@ function dropLabel(kind: DropKind, hasReference: boolean): string {
 /** Keys that only change what the next key means. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
 
+/** Whether a press landed on a control that acts on the click rather than the press. */
+function onButton(event: Event): boolean {
+  return (
+    event.target instanceof Element && event.target.closest("button, [role='button']") !== null
+  );
+}
+
 /**
  * The file itself, where a browser with file pickers hands it over with a
  * drop, so Save writes it again. Asked for during the drop, the only time
@@ -180,18 +187,32 @@ export function App(): React.ReactElement {
   }, [store]);
 
   // The footer's message answers the last thing done, so the next click or
-  // key press lets it go. Caught on the way down, before whatever the
-  // press does, so a press that says something new is not wiped by it. A
-  // modifier alone is not a press: it is the start of a shortcut.
+  // key press lets it go. Caught on the way in, before whatever the press
+  // does, so a press that says something new is not wiped by it. A press
+  // on the canvas acts on the way down, and a button only on the click,
+  // so a button's message goes at its click: let go on the way down, the
+  // footer would stand empty for as long as the button is held, and the
+  // new message would come in after a gap. A modifier alone is not a
+  // press: it is the start of a shortcut.
   useEffect(() => {
     const dismiss = () => store.dismissMessage();
+    const onPointerDown = (event: PointerEvent) => {
+      if (!onButton(event)) dismiss();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (onButton(event)) dismiss();
+    };
     const onKey = (event: KeyboardEvent) => {
       if (!MODIFIER_KEYS.has(event.key)) dismiss();
     };
-    window.addEventListener("pointerdown", dismiss, true);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("click", onClick, true);
+    window.addEventListener("contextmenu", onClick, true);
     window.addEventListener("keydown", onKey, true);
     return () => {
-      window.removeEventListener("pointerdown", dismiss, true);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("contextmenu", onClick, true);
       window.removeEventListener("keydown", onKey, true);
     };
   }, [store]);

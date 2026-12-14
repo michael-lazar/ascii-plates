@@ -158,8 +158,10 @@ hint: `Zoom in a step (${ACCEL}+=)`,
 
 ## Status bar messages
 
-A message lasts until the next click or key press. So a message is never instructions for something still under
-way: those go in a hint, as a paste's do (`PASTE_HINT`).
+A message lasts until the next click or key press, and nothing stands
+in the footer under it. Instructions for something still under way are
+said once, as it starts, the way a paste says how to place it
+(`PASTE_HINT`) and a tool says how it is used.
 
 - **A finished action gets a word or two,** in the past tense where that
   reads naturally: _Copied_, _Saved theme Seaside_, _Exported harbor.png_.

@@ -11,30 +11,17 @@ import { StatusBar } from "@/ui/StatusBar";
 import { BUILT_IN_GLYPH } from "@/ui/useDrawingFont";
 
 describe("StatusBar", () => {
-  it("says how to place a paste until it is placed", () => {
-    const { store } = renderUI(<StatusBar />);
-    store.selectAll();
-    store.copy();
-
-    store.paste({ x: 0, y: 0 });
-    expect(document.querySelector(".status-cell.grow")).toHaveTextContent(PASTE_HINT);
-
-    store.dismissMessage();
-    expect(document.querySelector(".status-cell.grow")).toHaveTextContent(PASTE_HINT);
-  });
-
-  it("announces a message, and not the hint that follows the pointer", () => {
+  it("says how to place a paste once, as it lands", () => {
     const { store } = renderUI(<StatusBar />);
     const status = screen.getByRole("status");
-
     store.selectAll();
     store.copy();
+
     store.paste({ x: 0, y: 0 });
+    expect(status).toHaveTextContent(PASTE_HINT);
+
     store.dismissMessage();
     expect(status).toHaveTextContent("");
-
-    store.setMessage("Cleared cached data");
-    expect(status).toHaveTextContent("Cleared cached data");
   });
 
   it("shows the canvas view, latched outside Standard, and picks one from its list", async () => {
@@ -412,16 +399,15 @@ describe("StatusBar", () => {
     expect(screen.queryByText(hint("fill"))).not.toBeInTheDocument();
   });
 
-  it("keeps the crop's hint up while the crop waits", () => {
+  it("lets the crop's hint go like any other, while the crop waits", () => {
     const { store } = renderUI(<StatusBar />);
     const hint = TOOLS.find((t) => t.id === "crop")!.hint;
 
     store.chooseTool("crop");
-    store.dismissMessage();
     expect(screen.getByText(hint)).toBeInTheDocument();
 
-    store.setMessage("Saved plate.plate");
-    expect(screen.getByText("Saved plate.plate")).toBeInTheDocument();
+    store.dismissMessage();
+    expect(store.getState().crop).not.toBeNull();
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
   });
 });
