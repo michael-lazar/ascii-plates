@@ -18,6 +18,7 @@ function busy(): EditorStore {
   store.toggleSplines();
   store.togglePreview();
   store.movePanel("document", 120, 80);
+  store.setPanelFolded("layers", true);
   store.setPickerShelf("box-drawing");
   store.setPickerLarge(true);
   store.setSidebarCollapsed(true);
@@ -44,13 +45,14 @@ describe("what a tab keeps across a reload", () => {
   });
 
   it("puts back the session's switches, windows and panels", () => {
-    const { prefs, sidebarCollapsed } = reloaded(busy()).getState();
+    const { prefs, foldedPanels, sidebarCollapsed } = reloaded(busy()).getState();
     expect(prefs.showReference).toBe(false);
     expect(prefs.showSplines).toBe(false);
     expect(prefs.showPreview).toBe(true);
     expect(prefs.pasteMode).toBe("under");
     expect(prefs.canvasView).toBe("grayscale");
     expect(prefs.panels.document).toMatchObject({ floating: true, x: 120, y: 80 });
+    expect(foldedPanels).toEqual(["layers"]);
     expect(sidebarCollapsed).toBe(true);
   });
 
@@ -100,6 +102,7 @@ describe("what a tab keeps across a reload", () => {
       brush: { char: "", fg: "red", bg: 1.5, attrs: "bold" },
       nib: { shape: "star", size: 400 },
       viewport: { zoom: 9000, offsetX: "left" },
+      foldedPanels: ["colors", "nonsense"],
       prefs: { pasteMode: "sideways", canvasView: 3, panels: { colors: { floating: true } } },
     });
     const session = readSession(text, fallback)!;
@@ -109,6 +112,8 @@ describe("what a tab keeps across a reload", () => {
     expect(session.viewport).toEqual({ zoom: 12, offsetX: 0, offsetY: 0 });
     expect(session.prefs.pasteMode).toBe("transparent");
     expect(session.prefs.canvasView).toBe("color");
+    // A floating panel does not fold.
+    expect(session.foldedPanels).toEqual([]);
     expect(session.cursor).toEqual(fallback.cursor);
   });
 

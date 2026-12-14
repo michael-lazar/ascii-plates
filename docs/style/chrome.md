@@ -199,17 +199,14 @@ them.
   exception. Its switch is a tab on its own seam, a handle on the edge
   that moves, and a handle says which way it pulls: a push button named
   for the move, _Collapse the sidebar_ or _Expand the sidebar_, wearing
-  a chevron on the seam's axis pointing the way the seam will go. It goes where the seam goes, so after a press it is
+  the fold chevron turned to the seam's axis and pointing the way the
+  seam will go. It goes where the seam goes, so after a press it is
   under the pointer no longer; its View row and key (`Ctrl`/`Cmd+.`)
   stay, as its siblings have them.
 - **One move, one word, one mark.** The sidebar _collapses_ and
-  _expands_, on the tab. A panel _floats_ and _docks_, on the arrow. No
-  other words for these appear in a tooltip, a menu or the guide.
-
-Panels do not fold. A title bar is a grip and a float or dock button,
-nothing more: folding was a third thing it did, on a click that could
-not be told from the start of a drag, and a panel in the way is floated
-off or the sidebar collapsed instead.
+  _expands_, on the latch. A panel _floats_ and _docks_, on the arrow. A
+  panel _folds_ and _opens_, on the chevron. No other words for these
+  appear in a tooltip, a menu or the guide.
 
 The expanded sidebar holds the docked panels in a fixed order. A
 floating panel leaves nothing behind: the column closes up, and the

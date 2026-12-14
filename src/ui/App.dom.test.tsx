@@ -45,7 +45,8 @@ describe("App", () => {
     // stand in for a panel.
     const sidebar = within(document.querySelector(".sidebar") as HTMLElement);
     for (const panel of ["Colors", "Characters", "Layers", "Document"]) {
-      expect(sidebar.getByRole("region", { name: panel })).toBeInTheDocument();
+      // Exactly, because the panel's float button is named after it too.
+      expect(sidebar.getByRole("button", { name: panel })).toBeInTheDocument();
     }
   });
 

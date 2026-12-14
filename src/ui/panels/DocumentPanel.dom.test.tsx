@@ -37,7 +37,7 @@ describe("DocumentPanel", () => {
   it("is titled Document and holds the size, the font and the frame, in that order", () => {
     renderUI(<DocumentPanel />);
 
-    expect(screen.getByRole("region", { name: "Document" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Document/ })).toBeInTheDocument();
     const groups = [...document.querySelectorAll(".panel-body > fieldset > legend")];
     expect(groups.map((legend) => legend.textContent)).toEqual(["Canvas", "Font", "Frame"]);
   });

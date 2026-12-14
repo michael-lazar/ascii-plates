@@ -8,10 +8,12 @@
  * layer list's selection and every other piece of state inside one is
  * owned above this and never sees the move.
  *
- * The title bar is a grip and nothing else: a press that travels picks
- * the panel up. Panels do not fold. Folding was a third thing a title bar
- * did, beside floating and docking, and the one least used; a panel that
- * is in the way is floated off or the sidebar collapsed.
+ * Docked, the title bar is both the fold toggle and the grip. A press
+ * that goes nowhere is a click and folds the panel; a press that travels
+ * picks it up. The two cannot be told apart at the moment of pressing,
+ * which is the same bargain the Type tool's own press makes on the canvas.
+ * Floating, there is nothing to fold -- a panel out over the canvas is one
+ * being used -- so the title is only a grip and the chevron goes.
  *
  * In the expanded sidebar a docked panel is in its place and a floating
  * one leaves nothing behind: its dock button, or a drop on the sidebar,
@@ -26,7 +28,7 @@ import { useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { DockTarget, PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { DOCK_ICON, FLOAT_ICON } from "@/ui/icons";
+import { CLOSED_ICON, DOCK_ICON, FLOAT_ICON, OPEN_ICON } from "@/ui/icons";
 
 /** Marks the sidebar as the place a dragged panel can be put back into. */
 export const DOCK_TARGET_ATTR = "data-dock-target";
@@ -112,17 +114,26 @@ interface PanelProps {
   title: string;
   children: React.ReactNode;
   /**
-   * A count that scrolls the sidebar to the panel each time it goes up:
-   * something elsewhere wants it seen.
+   * A count that opens the panel, folded or not, and scrolls the sidebar
+   * to it, each time it goes up: something elsewhere wants it seen.
    */
-  showOn?: number;
+  openOn?: number;
 }
 
-/** A titled box that floats out of its place in the sidebar. */
-export function Panel({ id, title, children, showOn }: PanelProps): React.ReactElement {
+/** A titled box that folds, and floats out of its slot in the sidebar. */
+export function Panel({ id, title, children, openOn }: PanelProps): React.ReactElement {
+  const bodyId = useId();
   const titleId = useId();
   const store = useStore();
-  const { prefs, sidebarCollapsed } = useEditor();
+  const { prefs, sidebarCollapsed, foldedPanels } = useEditor();
+  // In the store rather than here, so a tab keeps it across a reload.
+  const open = !foldedPanels.includes(id);
+  const setOpen = useCallback(
+    (value: boolean) => {
+      store.setPanelFolded(id, !value);
+    },
+    [id, store],
+  );
   const placement = prefs.panels[id];
   const { floating } = placement;
   // Collapsed, a docked panel is tucked away behind its slot. It stays
@@ -134,20 +145,37 @@ export function Panel({ id, title, children, showOn }: PanelProps): React.ReactE
   /** The panel's own size, for keeping it on screen. */
   const measure = useCallback(() => boxRef.current?.getBoundingClientRect() ?? null, []);
 
-  /** Float the panel at a point. */
+  /**
+   * Float the panel at a point.
+   *
+   * Opening it is part of floating rather than a side effect: a floating
+   * panel does not fold, so one floated while shut would be a title bar
+   * and nothing else, with no control left to open it.
+   */
   const float = useCallback(
     (x: number, y: number) => {
+      setOpen(true);
       store.movePanel(id, x, y);
     },
-    [id, store],
+    [id, store, setOpen],
   );
 
-  const lastShowOn = useRef(showOn);
+  const lastOpenOn = useRef(openOn);
   useEffect(() => {
-    if (showOn === lastShowOn.current) return;
-    lastShowOn.current = showOn;
-    boxRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [showOn]);
+    if (openOn === lastOpenOn.current) return;
+    lastOpenOn.current = openOn;
+    setOpen(true);
+    // After the body is in, so the scroll is to the panel at full height.
+    requestAnimationFrame(() => {
+      boxRef.current?.scrollIntoView?.({ block: "nearest" });
+    });
+  }, [openOn, setOpen]);
+
+  // Floated by the store, which is not this component's own doing, a
+  // shut panel opens all the same.
+  useEffect(() => {
+    if (floating) setOpen(true);
+  }, [floating, setOpen]);
 
   const beginDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
@@ -248,16 +276,32 @@ export function Panel({ id, title, children, showOn }: PanelProps): React.ReactE
       }
     >
       <div className="panel-title">
-        {/*
-         * Only a grip. There is nothing here to click -- the button beside
-         * it is the one control -- and a button that did nothing when
-         * pressed would be a button in name only. Dragging is the one
-         * thing here with no keyboard equivalent; the button has one.
-         */}
-        <div className="panel-grip" onPointerDown={beginDrag}>
-          <span id={titleId}>{title}</span>
-          <span className="title-grip" aria-hidden="true" />
-        </div>
+        {floating ? (
+          // Only a grip. There is nothing here to click -- the dock button
+          // is the one control -- and a button that did nothing when
+          // pressed would be a button in name only. Dragging is the one
+          // thing here with no keyboard equivalent; docking, which is how
+          // a panel gets back to somewhere it can be reached, has one.
+          <div className="panel-grip" onPointerDown={beginDrag}>
+            <span id={titleId}>{title}</span>
+            <span className="title-grip" aria-hidden="true" />
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="panel-grip"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onPointerDown={beginDrag}
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <span id={titleId}>{title}</span>
+            <span className="title-grip" aria-hidden="true" />
+            {open ? OPEN_ICON : CLOSED_ICON}
+          </button>
+        )}
         <button
           type="button"
           className="panel-dock"
@@ -275,7 +319,11 @@ export function Panel({ id, title, children, showOn }: PanelProps): React.ReactE
           {floating ? DOCK_ICON : FLOAT_ICON}
         </button>
       </div>
-      <div className="panel-body">{children}</div>
+      {open ? (
+        <div className="panel-body" id={bodyId}>
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 

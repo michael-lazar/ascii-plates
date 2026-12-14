@@ -1395,8 +1395,8 @@ legend {
  * The title bar holds two controls rather than being one.
  *
  * The grip takes the whole line bar the dock button at its end: it is what
- * is dragged to pull the panel out, so the target is the whole width of
- * the title rather than the word.
+ * is clicked to fold the panel and what is dragged to pull it out, so the
+ * target for both is the whole width of the title rather than the word.
  * Neither draws a bevel -- a strip nineteen pixels tall with two raised
  * buttons in it reads as a toolbar, not as a title.
  */
@@ -1414,6 +1414,7 @@ legend {
   cursor: default;
 }
 
+.panel-grip,
 .panel-dock {
   min-height: 0;
   background: none;
@@ -1425,8 +1426,22 @@ legend {
   color: inherit;
 }
 
-/* Not a button, so it has no pressed state to slide it under the pointer. */
-.panel-grip {
+/*
+ * The grip does not take the pressed treatment the rest of the chrome's
+ * buttons do. There is no bevel here to invert, and the global rule's
+ * padding shift -- which is how every other button sinks -- would slide
+ * the title sideways under a pointer that is in the middle of picking the
+ * panel up. Both states are declared together so the global
+ * `button:active`, which is the more specific selector of the two, has
+ * nothing left to win.
+ */
+.panel-grip:active:not(:disabled) {
+  border: 0;
+  box-shadow: none;
+}
+
+.panel-grip,
+.panel-grip:active:not(:disabled) {
   padding: 0 2px 0 4px;
 }
 
@@ -1497,8 +1512,8 @@ legend {
   white-space: nowrap;
 }
 
-/* A panel is dragged by its title, so it says so under the pointer. */
-.panel-grip {
+/* A floating panel is dragged by its title, so it says so under the pointer. */
+.panel-floating .panel-grip {
   cursor: move;
 }
 

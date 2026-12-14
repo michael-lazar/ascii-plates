@@ -1106,11 +1106,24 @@ export const DOWN_ICON = (
   </Icon>
 );
 
+/** A disclosure chevron: down when the panel is open, right when it is shut. */
+export const OPEN_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M4 7.4 10 13.4l6-6" />
+  </Icon>
+);
+
+export const CLOSED_ICON = (
+  <Icon size={ROW_SIZE}>
+    <path d="M7.4 4 13.4 10l-6 6" />
+  </Icon>
+);
+
 /**
- * The sidebar's tab, on its seam: a chevron on the seam's axis, pointing
- * the way the seam will go. Right while the sidebar is expanded, since
- * collapsing it takes the seam to the window's edge, and left while it
- * is collapsed. A pixel drawing of the sidebar stood for
+ * The sidebar's tab, on its seam: the fold chevron turned to the seam's
+ * axis, pointing the way the seam will go. Right while the sidebar is
+ * expanded, since collapsing it takes the seam to the window's edge, and
+ * left while it is collapsed. A pixel drawing of the sidebar stood for
  * the switch while it was a latch on the options bar; a tab is a handle,
  * and a handle says which way it pulls.
  */
