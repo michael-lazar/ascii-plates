@@ -16,7 +16,8 @@ pending, so nothing here needs reading before picking something up.
   button, chevron at the seam end; collapsed, it heads the slots. It is
   out of the box that scrolls, in a new `.sidebar-column` that also
   carries the seam, so the scrollbar starts under it, two pixels down,
-  level with the first panel (flush, it ran against the strip's line). No grip, since it
+  level with the first panel (flush, it ran against the strip's line),
+  and two pixels in from the window's right edge. No grip, since it
   cannot be dragged, and no caption, since the tooltip names the move.
   A panel floated beside the sidebar no longer steps round the tab.
   Weighed in _Sidebar Tab Fit_

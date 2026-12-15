@@ -24,7 +24,6 @@ When planning, always consider existing conventions and standards in other art a
 - Drop the hotkey edit button and add label
 - A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
 - ruler lines
-- The help text on the colors pane is kind of awkward because click/right click also apply to swatches (see https://claude.ai/artifact/4wpqoawYHr5GB6bdYztCQN).
 
 ## Parked Issues
 
