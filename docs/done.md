@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Swatches' hint is a sentence.** The line under the Swatches
+  says _Double-click to edit a swatch_, in the Theme Editor's form, in
+  place of _Double-click: edit_. The copy guide asks for no colon
+  before an explanation, and the noun says the palette above is not
+  what it edits.
+
 - **The footer's messages all behave alike.** A paste waiting to be
   placed and the crop frame kept their instructions standing in the
   footer under any message, so a press that let a message go showed the

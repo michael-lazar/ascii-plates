@@ -247,7 +247,7 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
 
   /**
    * The float button's move, and a click on the slot's: out to the top
-   * right of the canvas, against the sidebar and clear of its tab. One
+   * right of the canvas, against the sidebar. One
    * place for both, wherever the panel was. It went out level with where
    * the panel or its slot was, which put a panel from low in the column
    * low on the screen; and before that it was lifted ten pixels up and
@@ -256,9 +256,7 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
   const floatBeside = (from: DOMRect) => {
     const width = panelWidth();
     const box = sidebarBox();
-    const tab = document.querySelector(".sidebar-tab")?.getBoundingClientRect();
-    const edge = Math.min(box?.left ?? from.left, tab?.left ?? Number.POSITIVE_INFINITY);
-    const x = edge - width - SIDE_GAP;
+    const x = (box?.left ?? from.left) - width - SIDE_GAP;
     const at = onScreen(x, clearOfTitles(x, box?.top ?? from.top, width, id), width);
     float(at.x, at.y);
   };

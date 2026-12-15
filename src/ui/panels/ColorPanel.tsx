@@ -352,7 +352,7 @@ export function ColorPanel(): React.ReactElement {
         })}
       </div>
       {/* What the palette's hint does not cover: the rest is the same rule. */}
-      <div className="color-hint muted">Double-click: edit</div>
+      <div className="color-hint muted">Double-click to edit a swatch</div>
 
       <div className="panel-rule" />
       <div className="row">

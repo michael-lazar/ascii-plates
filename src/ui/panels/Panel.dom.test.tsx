@@ -121,24 +121,6 @@ describe("Panel", () => {
     document.documentElement.style.removeProperty("--panel-width");
   });
 
-  it("floats a panel clear of the sidebar's tab", async () => {
-    const { user } = renderUI(<Sidebar />);
-    document.documentElement.style.setProperty("--panel-width", "268px");
-    layOutColumn();
-    // Under the options bar.
-    stubRect(sidebar(), { left: 700, top: 40, width: 288, height: 600 });
-    const tab = document.createElement("button");
-    tab.className = "sidebar-tab";
-    document.body.append(tab);
-    stubRect(tab, { left: 686, top: 40, width: 16, height: 44 });
-
-    await user.click(screen.getByRole("button", { name: "Float the Layers panel" }));
-
-    expect(store.getState().prefs.panels.layers).toMatchObject({ x: 416, y: 40 });
-    tab.remove();
-    document.documentElement.style.removeProperty("--panel-width");
-  });
-
   it("steps a panel down below the title bar of a window already there", async () => {
     const { user } = renderUI(<Sidebar />);
     document.documentElement.style.setProperty("--panel-width", "268px");

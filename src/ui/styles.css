@@ -343,18 +343,32 @@ body {
  * way about, because a panel floated out of the column has to be that same
  * width or everything inside it -- the character grid's column count most
  * of all -- would relay itself on the way out. So: the panel, the gutter
- * the scrollbar is reserved in, this box's own padding, and the rule.
+ * the scrollbar is reserved in, and this box's own padding. The column
+ * round it adds the rule.
  */
 .sidebar {
-  grid-area: sidebar;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  width: calc(var(--panel-width) + var(--scrollbar) + 4px + 1px);
+  width: calc(var(--panel-width) + var(--scrollbar) + 4px);
   min-height: 0;
   padding: 2px;
   gap: 2px;
   overflow-x: hidden;
   overflow-y: scroll;
+}
+
+/*
+ * The column the sidebar stands in: the seam down its left, the switch
+ * across its top, and under that the box that scrolls. The switch is
+ * out of the scrolling box so it never scrolls away and the scrollbar
+ * starts under it.
+ */
+.sidebar-column {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border-left: 1px solid var(--chrome-shadow);
   box-shadow: inset 1px 0 0 var(--chrome-light);
 }
@@ -404,73 +418,50 @@ body {
 }
 
 /*
- * The tab that collapses the sidebar and expands it again: a handle at
- * the top of the seam, hanging 14 pixels out over the backdrop. It is
- * laid in the sidebar's own grid cell, after the sidebar, and pulled
- * left by its width, so it stands on the seam at either width without
- * being told them; the 2 pixels it keeps over the sidebar paint out the
- * seam's two lines, so it is joined to the sidebar's face. Not in the
- * sidebar's box, which scrolls and clips at its edge.
+ * The switch that collapses the sidebar and expands it again: a strip
+ * across the column's top, and the whole strip is the button. Flat, as a
+ * title bar's buttons are, with the title bar's shadow line under it, a
+ * control's height, over the panels and their scrollbar both. The
+ * chevron stands at the seam end, nearest the canvas, and pointing the
+ * way the seam will go. Collapsed, the strip heads the slots, the
+ * chevron in its middle. It keeps the seam's light line at its left.
  *
- * A raised bevel on three sides, open to the sidebar, with 14 inside
- * for the 12-pixel chevron and a pixel either side of it. Level with
- * the first slot's top, which puts it over the ruler's end, its top
- * line white on the ruler's white; it was tried under the ruler, two
- * pixels clear of the well's top, and the top of the seam was better.
- * Its two free corners are cut by a two-pixel
- * step, as the era's tab control cut the corners of a tab: the clip
- * takes the three corner pixels, with no half pixel to blur, and the
- * inner line's pixel is left standing on the diagonal, so the corner
- * turns rather than stops. The bottom shadow is listed first so that
- * pixel is dark at the foot and light at the top. It sinks while
- * pressed as every button does, the chevron a pixel down and right,
- * and keeps its width doing it.
+ * It sinks while pressed as a title bar's buttons do: a thin sunken
+ * bevel drawn as shadows, keeping its size, and the chevron a pixel down
+ * and right. It was a tab on the seam, hanging out over the ruler's end,
+ * the well's bevel and the backdrop, 44 tall, which lined up with none
+ * of them; a thin grip bar the seam's length, a splitter, a strip of
+ * Photoshop's height and pins in the title bars were weighed against it.
  */
-.sidebar-tab {
-  clip-path: polygon(
-    2px 0,
-    100% 0,
-    100% 100%,
-    2px 100%,
-    2px calc(100% - 1px),
-    1px calc(100% - 1px),
-    1px calc(100% - 2px),
-    0 calc(100% - 2px),
-    0 2px,
-    1px 2px,
-    1px 1px,
-    2px 1px
-  );
-  grid-area: sidebar;
-  justify-self: start;
-  align-self: start;
-  position: relative;
-  z-index: 1;
+.sidebar-switch {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 44px;
+  justify-content: flex-start;
+  height: var(--control-height);
   min-height: 0;
-  margin: 2px 0 0 -14px;
-  padding: 0;
-  border-right: 0;
-  border-color: var(--chrome-light) transparent var(--chrome-dark) var(--chrome-light);
-  box-shadow:
-    inset 0 -1px 0 var(--chrome-shadow),
-    inset 1px 1px 0 var(--chrome-face);
+  margin-left: 1px;
+  padding: 0 5px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--chrome-shadow);
+  box-shadow: none;
 }
 
-.sidebar-tab:active:not(:disabled),
-.sidebar-tab[data-key-pressed]:not(:disabled) {
-  padding: 1px 0 0 1px;
-  border-color: var(--chrome-shadow) transparent var(--chrome-light) var(--chrome-shadow);
+.sidebar-switch:active:not(:disabled),
+.sidebar-switch[data-key-pressed]:not(:disabled) {
+  padding: 1px 4px 0 6px;
+  border: 0;
   box-shadow:
-    inset 0 -1px 0 var(--chrome-face),
-    inset 1px 1px 0 var(--chrome-dark);
+    inset 1px 1px 0 var(--chrome-shadow),
+    inset -1px -1px 0 var(--chrome-light);
 }
 
-.sidebar-tab svg {
+.sidebar-collapsed-column .sidebar-switch {
+  justify-content: center;
+}
+
+.sidebar-switch svg {
   display: block;
 }
 
