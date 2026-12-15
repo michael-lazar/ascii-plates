@@ -186,8 +186,9 @@ it was in the same place at both widths, but on a bar over the sidebar
 rather than on the sidebar. Before that it stood at the foot of the
 tool column, the window's width from what it moves, and before that the
 sidebar had a band of its own at the bar's height with a _Collapse_
-button on it, which was a second bar beside the first. It is now a tab
-on the sidebar's seam; see the sidebar, below.
+button on it, which was a second bar beside the first. It was then a
+tab on the sidebar's seam, and is now a strip across the sidebar's
+top; see the sidebar, below.
 
 ### The sidebar and its slots
 
@@ -197,19 +198,19 @@ them.
 - **Bars span, columns stand.** The menu bar, the options bar and the
   status bar run the window's width. The tool column and the sidebar
   stand between them and start under the options bar. A column has no
-  bar of its own.
+  bar of its own. The sidebar's switch, a strip across its top, is the
+  one exception, and it is a button the strip's width, with nothing on
+  it but the chevron, not a bar of controls.
 - **A show or hide is a latch, and the sidebar's is a handle.** Anything
   that shows or hides part of the window is a toggle drawn down while
   the thing is shown, named for the thing and not for the move: _Grid_,
   _Guides_, _Reference Image_ and _Preview_ at the foot of the tool
   column, each with a View row and a key. The sidebar is the one
-  exception. Its switch is a tab on its own seam, a handle on the edge
-  that moves, and a handle says which way it pulls: a push button named
-  for the move, _Collapse the sidebar_ or _Expand the sidebar_, wearing
-  the fold chevron turned to the seam's axis and pointing the way the
-  seam will go. It goes where the seam goes, so after a press it is
-  under the pointer no longer; its View row and key (`Ctrl`/`Cmd+.`)
-  stay, as its siblings have them.
+  exception. Its switch says which way the seam goes: a push button
+  named for the move, _Collapse the sidebar_ or _Expand the sidebar_,
+  wearing the fold chevron turned to the seam's axis and pointing the
+  way the seam will go. Its View row and key (`Ctrl`/`Cmd+.`) stay, as
+  its siblings have them.
 - **One move, one word, one mark.** The sidebar _collapses_ and
   _expands_, on the latch. A panel _floats_ and _docks_, on the arrow. A
   panel _folds_ and _opens_, on the chevron. No other words for these
@@ -230,21 +231,22 @@ name stays in the strip whether its panel is in or out, so none moves
 under the pointer.
 
 A panel floated by its button or its slot lands at the top right,
-against the sidebar and clear of its tab. A floating window whose title
+against the sidebar. A floating window whose title
 bar is there already pushes it down to just below that title bar, the
 era's cascade, so every title stays in reach; panels, Character Lookup
 and the preview all count. The arrow keys go from slot to slot.
 
-The tab (`.sidebar-tab`) stands at the top of the seam, level with the
-first slot, 14 pixels out over the backdrop and 44 tall: a raised bevel
-on three sides, open to the sidebar, whose two seam lines it paints
-out so it is joined to the sidebar's face. It is laid in the sidebar's
-grid cell and pulled left by its width, so it stands on the seam at
-either width without being told them. Its two free corners are cut by
-a two-pixel step, as the era's tab control cut a tab's corners: the
-three corner pixels go and the inner line's pixel stands on the
-diagonal, so the corner turns rather than stops. It sinks while pressed
-as every button does, and keeps its width doing it.
+The switch (`.sidebar-switch`) is a strip across the top of the
+sidebar's column (`.sidebar-column`), and the whole strip is the
+button. It is a control's height, flat as a title bar's buttons are,
+with the title bar's shadow line under it. It runs over the panels and
+their scrollbar both, out of the box that scrolls, so it never scrolls
+away and the scrollbar starts under it. The chevron stands at the seam
+end, nearest the canvas; collapsed, the strip heads the slots with the
+chevron in its middle. It sinks while pressed as a title bar's buttons
+do, a thin sunken bevel with the chevron a pixel down and right. It
+was a 16 by 44 tab on the seam, hanging out over the ruler's end, the
+well's bevel and the backdrop, which lined up with none of them.
 
 ### Steppers
 

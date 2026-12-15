@@ -6,6 +6,28 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The sidebar's switch is a strip across its top.** The tab on the
+  seam stood across three regions and belonged to none: 14 pixels out
+  over the frame's margin, the well's bevel, the ruler's end and the
+  backdrop, 44 tall, with a foot that lined up with nothing, and,
+  collapsed, a second raised button beside the first slot. It is now a
+  flat strip a control's height across the top of the sidebar's
+  column, over the panels and the scrollbar, and the whole strip is the
+  button, chevron at the seam end; collapsed, it heads the slots. It is
+  out of the box that scrolls, in a new `.sidebar-column` that also
+  carries the seam, so the scrollbar starts under it. No grip, since it
+  cannot be dragged, and no caption, since the tooltip names the move.
+  A panel floated beside the sidebar no longer steps round the tab.
+  Weighed in _Sidebar Tab Fit_
+  (https://claude.ai/artifact/672hDNgKwDkYhKEeGNXymL) against the tab
+  cut down to a cap at the ruler's end, a thin grip bar the seam's
+  length that clicks or drags, a one-touch splitter (Swing), a thin
+  strip with a » (Photoshop), a header with a chevron at the seam end
+  (Outlook, the look this takes) and a pin in each title bar (Visual
+  Studio). The era's apps keep the switch in a bar or on a splitter;
+  only web apps hang it over the content. The chrome guide's rule that
+  a column has no bar of its own gains the exception.
+
 - **The Swatches' hint is a sentence.** The line under the Swatches
   says _Double-click to edit a swatch_, in the Theme Editor's form, in
   place of _Double-click: edit_. The copy guide asks for no colon

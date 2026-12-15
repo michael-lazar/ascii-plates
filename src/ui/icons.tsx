@@ -1120,12 +1120,12 @@ export const CLOSED_ICON = (
 );
 
 /**
- * The sidebar's tab, on its seam: the fold chevron turned to the seam's
- * axis, pointing the way the seam will go. Right while the sidebar is
+ * The sidebar's switch: the fold chevron turned to the seam's axis,
+ * pointing the way the seam will go. Right while the sidebar is
  * expanded, since collapsing it takes the seam to the window's edge, and
  * left while it is collapsed. A pixel drawing of the sidebar stood for
- * the switch while it was a latch on the options bar; a tab is a handle,
- * and a handle says which way it pulls.
+ * the switch while it was a latch on the options bar; the chevron says
+ * which way the seam goes.
  */
 export const SIDEBAR_COLLAPSE_ICON = (
   <Icon size={ROW_SIZE}>

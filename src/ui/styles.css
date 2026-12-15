@@ -585,8 +585,9 @@ body {
  * stretch of bar with nothing on it. Then the sidebar needed somewhere
  * for its collapse button and took the same pixels back as a band of
  * its own; then the switch ended the bar, went to the tool column for a
- * while, ended the bar again, and is now a tab on the sidebar's own
- * seam (`.sidebar-tab`). The bar ends at its last option.
+ * while, ended the bar again, was a tab on the sidebar's seam, and is
+ * now a strip across the sidebar's top (`.sidebar-switch`). The bar ends
+ * at its last option.
  *
  * The height is the controls' 21 plus two clean pixels of face a side,
  * the seam's dark line and the border: at 25 the controls sat on half

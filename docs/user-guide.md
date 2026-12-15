@@ -818,11 +818,11 @@ them. Where every panel is lasts until the app quits: each launch, and
 each new window, starts with every panel docked.
 
 **The sidebar collapses** to its slots, the panels' names turned on
-their side. The tab on the sidebar's left edge, just under the options
-bar, does it: a small chevron pointing the way the edge will go. So
-does View ▸ Sidebar or `Ctrl`/`Cmd+.`. The canvas gets the room; the
-drawing stays where it was. The tab moves with the edge, so while the
-sidebar is collapsed it stands beside the slots, pointing back the
+their side. The strip across the top of the sidebar does it: the whole
+strip is the button, with a chevron at its left end pointing the way
+the edge will go. So does View ▸ Sidebar or `Ctrl`/`Cmd+.`. The canvas
+gets the room; the drawing stays where it was. While the sidebar is
+collapsed the strip heads the slots, its chevron pointing back the
 other way. Click a slot and that panel floats to the top
 right as the button floats it, or drag the slot to carry the panel out
 under the pointer. The slot stays sunken while the panel is out. Press
