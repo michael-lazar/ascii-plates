@@ -78,7 +78,14 @@ the cell's background, so the cursor stays visible on any art.
 **Attributes** — the six switches under the tools set what the brush writes
 in, and with a selection they set it on every selected cell too: bold
 (`Cmd+B`), italic (`Cmd+I`), underline (`Cmd+U`), strikethrough
-(`Cmd+Shift+X`), blink (`Cmd+Shift+B`) and reverse (`Cmd+Shift+R`). Reverse
+(`Cmd+Shift+X`), blink (`Cmd+Shift+B`) and reverse (`Cmd+Shift+R`). On
+a selection, an attribute goes only on cells holding a character, but
+underline, strikethrough and reverse also cross the empty cells between
+two characters on a row, as a word processor's do between words: each
+gap becomes a space carrying the attribute, in the color of the
+character before it. Empty cells before the first character and after
+the last are left alone, and so is a gap the selection cuts through.
+Turning the attribute off leaves plain spaces, which show nothing. Reverse
 fills the cell with the character's colour and cuts the character out in
 the background's, the way a terminal draws reverse video; with no
 background of its own, the character is cut out in the paper's colour.
@@ -583,6 +590,13 @@ brush, with its colors named beside them; _Swap_ (`X`) exchanges them (not
 while the background is transparent, since a foreground cannot be) and
 _Reset_ (`D`) goes back to Default on Transparent. The two letters work
 whenever the Text tool is not active.
+
+With a selection, picking a color also recolors it, in one undo step
+(_Recolor foreground_ or _Recolor background_): a click on the grid or
+a swatch, or OK in the Color dialog. A foreground goes on every selected
+cell holding a character; a background goes on every selected cell, empty
+ones too, and Transparent takes it off. _Swap_, _Reset_ and the dropper
+change only the brush.
 
 From the keyboard the grid is one stop for Tab, and so are the Swatches.
 Tab lands on the foreground's color; the arrow keys, Home and End move

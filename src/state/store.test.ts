@@ -13,7 +13,7 @@ import {
   plateTheme,
 } from "@/core/plate";
 import { DEFAULT_REFERENCE_OPACITY } from "@/core/reference";
-import { polygonSelection, rectSelection } from "@/core/selection";
+import { combineSelection, polygonSelection, rectSelection } from "@/core/selection";
 import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
 import { loadPreferences, savePreferences } from "@/state/persistence";
@@ -468,6 +468,83 @@ describe("styles", () => {
     store.toggleAttr(attrDef("bold"));
     expect(cellAt(store, 0, 0).attrs).toBe(ATTR_ITALIC);
     expect(store.getState().history.entries.at(-1)?.label).toBe("Remove bold");
+  });
+
+  /** "ab" and "cd" with an empty cell between, as pasted text has them, and the row selected. */
+  function gappedRow(): EditorStore {
+    const store = setup();
+    store.typeText("ab");
+    store.setCursor(3, 0);
+    store.typeText("cd");
+    const { width, height } = store.getState().plate;
+    store.setSelection(rectSelection({ x: 0, y: 0, width: 8, height: 1 }, width, height));
+    return store;
+  }
+
+  it("runs a line across the gaps between characters", () => {
+    const store = gappedRow();
+    store.toggleAttr(attrDef("underline"));
+    expect(cellAt(store, 2, 0)).toMatchObject({ char: " ", attrs: ATTR_UNDERLINE });
+    // Past the last character the layer below still shows.
+    expect(cellAt(store, 5, 0).char).toBe(EMPTY);
+    expect(store.getState().history.entries.at(-1)?.label).toBe("Underline");
+
+    // Off, the gap is a plain space, which shows and covers nothing.
+    store.toggleAttr(attrDef("underline"));
+    expect(cellAt(store, 2, 0)).toEqual({
+      char: " ",
+      fg: cellAt(store, 1, 0).fg,
+      bg: COLOR_INHERIT,
+    });
+  });
+
+  it("leaves gaps alone for a style that draws nothing on a space", () => {
+    const store = gappedRow();
+    store.toggleAttr(attrDef("bold"));
+    expect(cellAt(store, 2, 0).char).toBe(EMPTY);
+  });
+
+  it("does not join characters across a cell the selection leaves out", () => {
+    const store = setup();
+    store.typeText("ab");
+    store.setCursor(4, 0);
+    store.typeText("cd");
+    const { width, height } = store.getState().plate;
+    const left = rectSelection({ x: 0, y: 0, width: 3, height: 1 }, width, height);
+    const right = rectSelection({ x: 4, y: 0, width: 2, height: 1 }, width, height);
+    store.setSelection(combineSelection(left, right, "add"));
+    store.toggleAttr(attrDef("strike"));
+    expect(cellAt(store, 2, 0).char).toBe(EMPTY);
+    expect(cellAt(store, 3, 0).char).toBe(EMPTY);
+  });
+
+  it("recolors the selection when a color is picked", () => {
+    const store = gappedRow();
+    store.pickColor("fg", 4);
+    expect(cellAt(store, 0, 0).fg).toBe(4);
+    // An empty cell has no foreground to show.
+    expect(cellAt(store, 2, 0).fg).toBe(COLOR_INHERIT);
+    expect(store.getState().history.entries.at(-1)?.label).toBe("Recolor foreground");
+
+    store.pickColor("bg", 5);
+    expect(cellAt(store, 2, 0).bg).toBe(5);
+    expect(cellAt(store, 7, 0).bg).toBe(5);
+    expect(cellAt(store, 0, 1).bg).toBe(COLOR_INHERIT);
+    expect(store.getState().history.entries.at(-1)?.label).toBe("Recolor background");
+
+    store.pickColor("bg", COLOR_INHERIT);
+    expect(cellAt(store, 2, 0).bg).toBe(COLOR_INHERIT);
+    expect(store.getState().brush.bg).toBe(COLOR_INHERIT);
+  });
+
+  it("only loads the brush when a color is picked with nothing selected", () => {
+    const store = setup();
+    store.typeText("a");
+    const steps = store.getState().history.entries.length;
+    store.pickColor("fg", 4);
+    expect(cellAt(store, 0, 0).fg).not.toBe(4);
+    expect(store.getState().brush.fg).toBe(4);
+    expect(store.getState().history.entries.length).toBe(steps);
   });
 
   it("leaves a locked layer alone", () => {

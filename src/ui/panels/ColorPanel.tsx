@@ -78,7 +78,7 @@ export function ColorPanel(): React.ReactElement {
       store.setMessage(TRANSPARENT_FOREGROUND);
       return;
     }
-    store.setBrushColor(role, color);
+    store.pickColor(role, color);
   };
 
   /**
@@ -198,7 +198,7 @@ export function ColorPanel(): React.ReactElement {
     if (picking?.kind === "swatch") {
       store.editSwatch(picking.index, color);
     } else if (picking?.kind === "brush") {
-      store.setBrushColor(picking.role, color);
+      store.pickColor(picking.role, color);
       store.addSwatch(color);
     }
     setPicking(null);

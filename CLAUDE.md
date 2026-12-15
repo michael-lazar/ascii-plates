@@ -20,7 +20,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- Styling a selection: underline, strikethrough and reverse skip the empty cells between characters, and picking a color does not recolor the selection (see https://claude.ai/artifact/NzcHiHqJCZLUmfxryo3J4a).
 - Ruler guides: lines dragged out of the rulers onto the canvas (see https://claude.ai/artifact/WQgy6pP4yKxVN7WrHfHfUh).
 
 ## Parked Issues

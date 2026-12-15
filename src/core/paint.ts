@@ -7,9 +7,10 @@
  */
 
 import type { Rect } from "@/core/border";
-import { COLOR_INHERIT } from "@/core/colors";
+import { COLOR_INHERIT, type ColorRef } from "@/core/colors";
 import {
   ATTR_NONE,
+  ATTRS_MARKING_A_SPACE,
   anchorX,
   attrsOf,
   type Cell,
@@ -629,6 +630,14 @@ export function stampGrid(
  * and only where there is a grapheme, since an attribute belongs to one.
  * A wide grapheme is restyled once, by its anchor; a selection that
  * clips one of its halves leaves it alone, as painting does.
+ *
+ * Underline, strikethrough and reverse also cross the empty cells between
+ * two characters on a row, as a word processor's do between words: each
+ * becomes a space carrying the attribute, in the ink of the character
+ * before it so the line stays one colour. Only a gap with selected
+ * characters on both sides, and nothing unselected between, is crossed,
+ * so the picture under a layer still shows round the text. Turning the
+ * attribute off leaves plain spaces, which show nothing and cover nothing.
  */
 export function setSelectionAttr(
   tx: Transaction,
@@ -639,12 +648,37 @@ export function setSelectionAttr(
   const layer = findLayer(ctx.plate, ctx.layerId);
   if (!layer || !ctx.selection) return 0;
 
+  const { grid } = layer;
+  const crosses = on && (bit & ATTRS_MARKING_A_SPACE) !== 0;
   const { x: x0, y: y0, width, height } = ctx.selection.bounds;
   let restyled = 0;
   for (let y = y0; y < y0 + height; y++) {
+    // The ink of the last character met in this unbroken run, and the gap since.
+    let ink: ColorRef | null = null;
+    let gap: number[] = [];
     for (let x = x0; x < x0 + width; x++) {
-      const cell = getCell(layer.grid, x, y);
-      if (cell.char === EMPTY || cell.char === WIDE_CONT) continue;
+      if (!selectionContains(ctx.selection, x, y)) {
+        ink = null;
+        gap = [];
+        continue;
+      }
+      const cell = getCell(grid, x, y);
+      if (cell.char === EMPTY) {
+        if (ink !== null) gap.push(x);
+        continue;
+      }
+      if (crosses && ink !== null) {
+        for (const gx of gap) {
+          const bg = getCell(grid, gx, y).bg;
+          if (paintCell(tx, ctx, gx, y, { char: " ", fg: ink, bg, attrs: bit })) restyled++;
+        }
+      }
+      gap = [];
+      if (cell.char === WIDE_CONT) {
+        ink ??= cell.fg;
+        continue;
+      }
+      ink = cell.fg;
       const before = attrsOf(cell);
       const attrs = on ? before | bit : before & ~bit;
       if (attrs === before) continue;
@@ -652,6 +686,39 @@ export function setSelectionAttr(
     }
   }
   return restyled;
+}
+
+/**
+ * Give the selected cells of a layer one colour, as picking a colour with
+ * a selection does.
+ *
+ * A background goes on every selected cell, empty ones too, since an
+ * empty cell can hold one; Transparent takes it off. A foreground goes
+ * only where there is a grapheme, since on an empty cell it would show
+ * nothing. A wide grapheme is recoloured once, by its anchor, and only
+ * when both its halves are selected.
+ */
+export function recolorSelection(
+  tx: Transaction,
+  ctx: PaintContext,
+  role: "fg" | "bg",
+  color: ColorRef,
+): number {
+  const layer = findLayer(ctx.plate, ctx.layerId);
+  if (!layer || !ctx.selection) return 0;
+
+  const { x: x0, y: y0, width, height } = ctx.selection.bounds;
+  let recolored = 0;
+  for (let y = y0; y < y0 + height; y++) {
+    for (let x = x0; x < x0 + width; x++) {
+      const cell = getCell(layer.grid, x, y);
+      if (cell.char === WIDE_CONT) continue;
+      if (role === "fg" && cell.char === EMPTY) continue;
+      if (cell[role] === color) continue;
+      if (paintCell(tx, ctx, x, y, { ...cell, [role]: color })) recolored++;
+    }
+  }
+  return recolored;
 }
 
 /**

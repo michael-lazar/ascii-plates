@@ -6,6 +6,24 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Styling a selection reaches the gaps, and picking a color recolors
+  it.** Underline on pasted text underlined the letters and left the
+  gaps bare, because a gap is an empty cell and an attribute belongs to a
+  character. Now underline, strikethrough and reverse turn each empty
+  cell between two selected characters on a row into a space carrying
+  the attribute, in the ink of the character before it; before the first
+  and after the last, and across a cell the selection leaves out, they
+  leave the layer alone. Bold, italic and blink still skip empty cells,
+  since they draw nothing on a space. Picking a color (a click on the
+  grid or a swatch, or OK in the Color dialog) recolors the selection as
+  the attribute switches restyle it, through `pickColor` and
+  `recolorSelection`: the foreground only where there is a character,
+  the background everywhere. Swap, Reset and the dropper only load the
+  brush. Undo names _Recolor foreground_ and _Recolor background_ were
+  picked from three. A Fill command applying the brush through Affects
+  was considered and left for later. Worked out in _Styling a Selection_
+  (https://claude.ai/artifact/NzcHiHqJCZLUmfxryo3J4a).
+
 - **A plain space is a gap on every layer.** A typed space was
   invisible and opaque at once: Crop to Content, ANSI import and paste's
   Transparent mode all took it for nothing, but compositing let it hide

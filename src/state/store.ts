@@ -90,6 +90,7 @@ import {
   type PaintContext,
   type PasteMode,
   paintCell,
+  recolorSelection,
   setSelectionAttr,
   stampGrid,
 } from "@/core/paint";
@@ -1338,6 +1339,23 @@ export class EditorStore {
 
   setBrushColor(role: "fg" | "bg", color: ColorRef): void {
     this.set({ brush: { ...this.state.brush, [role]: color } });
+  }
+
+  /**
+   * Choose a colour, and give the selection the same.
+   *
+   * What a swatch click and the colour window's OK do, as the attribute
+   * switches set the brush and restyle the selection in one click. The
+   * dropper, Swap and Reset only load the brush: they set up the next
+   * stroke rather than aim at the art.
+   */
+  pickColor(role: "fg" | "bg", color: ColorRef): void {
+    this.setBrushColor(role, color);
+    if (this.state.selection) {
+      this.edit(role === "fg" ? "Recolor foreground" : "Recolor background", (tx, ctx) => {
+        recolorSelection(tx, ctx, role, color);
+      });
+    }
   }
 
   /**

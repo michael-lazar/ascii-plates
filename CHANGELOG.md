@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A single click changes a color in the Theme Editor.
 - The hotkey bar is labelled _Hotkeys_, and its _Edit…_ button is gone.
 - Spaces in typed text let the layer below show through, as pasted text does.
+- Underline, strikethrough and reverse run across the gaps between words in a selection.
+- Picking a color with a selection recolors it.
 
 ### Removed
 
