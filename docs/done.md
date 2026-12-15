@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Frame is a panel of its own again, last in the sidebar.** The
+  Document panel had grown long with Canvas, Font and Frame, and the
+  frame is turned to far less often than the size and font, so it
+  splits off to fold or float on its own, below Document (`FramePanel`,
+  `PANEL_IDS` gains `frame`). With the panel's title saying Frame, its
+  group box goes: _Use frame_ heads the panel, and the settings under it
+  are still the borderless `frame-settings` fieldset that greys them out.
+  This undoes the earlier merge back into one Document panel, which
+  counted a slot more in the sidebar as the cost.
 - **Styling a selection reaches the gaps, and picking a color recolors
   it.** Underline on pasted text underlined the letters and left the
   gaps bare, because a gap is an empty cell and an attribute belongs to a

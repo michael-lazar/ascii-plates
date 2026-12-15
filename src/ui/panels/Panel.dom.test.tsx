@@ -103,7 +103,7 @@ describe("Panel", () => {
     await user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
 
     expect(panel("characters")).toHaveClass("panel-floating");
-    expect(column()).toEqual(["colors", "layers", "document"]);
+    expect(column()).toEqual(["colors", "layers", "document", "frame"]);
   });
 
   it("floats a panel to the top right, against the sidebar", async () => {
@@ -150,7 +150,7 @@ describe("Panel", () => {
     );
 
     expect(panel("characters")).not.toHaveClass("panel-floating");
-    expect(column()).toEqual(["colors", "characters", "layers", "document"]);
+    expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 
   it("draws no slot for a panel that is in its place", () => {
@@ -248,7 +248,7 @@ describe("Panel", () => {
 
     dragFrom(grip("document"), [110, 110], [760, 120]);
 
-    expect(column()).toEqual(["colors", "characters", "layers", "document"]);
+    expect(column()).toEqual(["colors", "characters", "layers", "document", "frame"]);
   });
 
   it("outlines the sidebar while a panel is held over it, and takes it away on release", () => {
@@ -363,7 +363,7 @@ describe("Collapsed sidebar", () => {
     acting.setSidebarCollapsed(true);
 
     expect(sidebar()).toHaveClass("sidebar-collapsed");
-    expect(slots()).toEqual(["Colors", "Characters", "Layers", "Document"]);
+    expect(slots()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
     expect(panel("colors")).not.toBeVisible();
 
     acting.setSidebarCollapsed(false);
@@ -377,7 +377,7 @@ describe("Collapsed sidebar", () => {
 
     acting.setSidebarCollapsed(true);
 
-    expect(slots()).toEqual(["Colors", "Characters", "Layers", "Document"]);
+    expect(slots()).toEqual(["Colors", "Characters", "Layers", "Document", "Frame"]);
     expect(slot("layers")).toHaveAttribute("aria-pressed", "true");
     expect(slot("colors")).toHaveAttribute("aria-pressed", "false");
     expect(slot("layers")).toHaveAttribute("title", "Dock the Layers panel");
@@ -471,7 +471,7 @@ describe("Collapsed sidebar", () => {
     expect(slot("characters")).toHaveFocus();
 
     await user.keyboard("{End}");
-    expect(slot("document")).toHaveFocus();
+    expect(slot("frame")).toHaveFocus();
 
     await user.keyboard("{ArrowLeft}{Home}");
     expect(slot("colors")).toHaveFocus();

@@ -569,7 +569,7 @@ export interface Point {
  * became the Font panel. The Font and Frame panels then went back into
  * one Document panel, with the size fields again.
  */
-export const PANEL_IDS = ["colors", "characters", "layers", "document"] as const;
+export const PANEL_IDS = ["colors", "characters", "layers", "document", "frame"] as const;
 
 export type PanelId = (typeof PANEL_IDS)[number];
 

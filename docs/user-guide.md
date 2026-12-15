@@ -564,7 +564,7 @@ alone; Alt-click again to bring the others back. Its colors are Default's,
 set in the Theme Editor.
 
 **The frame** is the border, the margin around it, and the title above it
-and caption below, set in the Document panel's Frame group. _Use frame_
+and caption below, set in the Frame panel, last in the sidebar. _Use frame_
 turns the whole of it on and off; off, as a new document has it, its
 settings gray out and keep their values for when it comes back. _Border_ picks the line, or None for
 a margin and lettering with no line. Art may be drawn over the frame, and
@@ -877,7 +877,7 @@ foot of the Edit menu elsewhere. It has two tabs.
 
 **New Documents** holds what a new document starts with: its canvas
 size, its font, its theme and its frame, with the font and the frame
-laid out as the Document panel lays them out. These never change a document that is already open; a
+laid out as the Document and Frame panels lay them out. These never change a document that is already open; a
 document keeps its own, and the Document panel's Reset brings its
 font in line with the one here. The font list starts with the system's
 own monospaced font, which a new document then follows to whatever face

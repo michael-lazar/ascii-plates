@@ -1,7 +1,7 @@
 /**
  * The sidebar: the column of panels at the window's right.
  *
- * It is four slots in the fixed order `PANEL_IDS` gives, and each panel
+ * It is five slots in the fixed order `PANEL_IDS` gives, and each panel
  * draws its own: itself while it is docked and the sidebar is expanded,
  * and otherwise a button with its name on it. So every panel is mounted
  * here whether or not it is in the sidebar. A floating one portals its
@@ -18,6 +18,7 @@ import { useEditor } from "@/ui/hooks";
 import { CharacterPanel } from "@/ui/panels/CharacterPanel";
 import { ColorPanel } from "@/ui/panels/ColorPanel";
 import { DocumentPanel } from "@/ui/panels/DocumentPanel";
+import { FramePanel } from "@/ui/panels/FramePanel";
 import { LayerPanel } from "@/ui/panels/LayerPanel";
 import { DOCK_TARGET_ATTR, SLOT_ATTR } from "@/ui/panels/Panel";
 import { SidebarSwitch } from "@/ui/panels/SidebarSwitch";
@@ -28,6 +29,7 @@ const PANEL_COMPONENT: Record<PanelId, () => React.ReactElement> = {
   characters: CharacterPanel,
   layers: LayerPanel,
   document: DocumentPanel,
+  frame: FramePanel,
 };
 
 export function Sidebar(): React.ReactElement {
