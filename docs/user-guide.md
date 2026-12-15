@@ -691,7 +691,8 @@ canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. On a canvas of more than 100,000 cells it
 waits for each stroke or drag to end before it catches up. The grid and the guides start off. The View
 menu has the same switches, along with Splines, which the Spline tool
-shows in any case, and Ruler Marks (see Rulers, below). Picking up the Reference tool shows the reference image
+shows in any case, and Ruler Marks (see Rulers, below), with _Clear
+Ruler Marks_ in a section of its own after them. Picking up the Reference tool shows the reference image
 again.
 
 **Canvas View** in the View menu chooses how the canvas is shown:
@@ -747,8 +748,9 @@ to delete it, or right-click it for _Delete Mark_ or _Delete Span_. The
 ruler's menu and the View menu have _Clear Ruler Marks_, which deletes
 every mark on both rulers. A span's width is shown on the ruler when it
 fits, and the number of the one under the pointer is always shown, on a
-navy tag. The pointer over the bare ruler says what a click and a drag
-do.
+navy tag. The ruler's tooltip, also in the status bar while the pointer
+is on its bare part, is _Click to add a ruler mark. Right-click to
+delete._
 
 Marks and spans are counted from the canvas's top-left corner and stay on
 the canvas. They are saved in the .plate and never exported. A crop moves

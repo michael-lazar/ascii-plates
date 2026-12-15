@@ -490,15 +490,18 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       // What is drawn on the sheet: the tool column's three overlay
       // switches in its order, then Splines, which the Spline tool shows
-      // in any case, the ruler marks, which have no button, with the one
-      // command that clears them, and the mask wash.
+      // in any case, the ruler marks, which have no button, and the mask
+      // wash.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
       checkbox("Ruler Marks", state.showRulerMarks, "toggleRulerMarks"),
-      { label: "Clear Ruler Marks", command: "clearRulerMarks", enabled: state.hasRulerMarks },
       checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
+      separator,
+      // A command among the switches read as one more of them, so it has
+      // a section of its own: Photoshop keeps Clear Guides in View too.
+      { label: "Clear Ruler Marks", command: "clearRulerMarks", enabled: state.hasRulerMarks },
       separator,
       // How all of it is drawn, rather than something added to it: a
       // section of its own, and a submenu, so the menu stays as long

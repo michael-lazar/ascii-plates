@@ -117,7 +117,7 @@ const ANT_PERIOD = 8;
 const ANT_SPEED = 16;
 
 /** What a ruler says, as its tooltip and in the status bar, over its bare part. */
-const RULER_HINT = "Click to add a mark. Drag along the ruler to add a span.";
+const RULER_HINT = "Click to add a ruler mark. Right-click to delete.";
 
 /** The ruler that counts along an axis: the top one columns, the left one rows. */
 const RULER_AXIS: Record<MarkAxis, RulerAxis> = { x: "horizontal", y: "vertical" };
