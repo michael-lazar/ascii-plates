@@ -1654,7 +1654,7 @@ describe("crop to content", () => {
   it("says so when there is nothing drawn", () => {
     const store = setup();
     store.cropToContent();
-    expect(store.getState().message).toBe("Nothing is drawn to crop to");
+    expect(store.getState().message).toBe("No content to crop to");
     expect(store.canUndo).toBe(false);
   });
 
@@ -1706,7 +1706,7 @@ describe("fitting the crop area to the content", () => {
     store.setTool("crop");
     const before = store.getState().crop;
     store.fitCropToContent();
-    expect(store.getState().message).toBe("Nothing is drawn to crop to");
+    expect(store.getState().message).toBe("No content to crop to");
     expect(store.getState().crop).toEqual(before);
   });
 

@@ -2118,7 +2118,7 @@ export class EditorStore {
     const { plate } = this.state;
     const bounds = contentBounds(plate);
     if (!bounds) {
-      this.setMessage("Nothing is drawn to crop to");
+      this.setMessage("No content to crop to");
       return;
     }
     const canvas = framedCanvas(bounds, plate);
@@ -2210,7 +2210,7 @@ export class EditorStore {
     if (!crop) return;
     const bounds = contentBounds(plate);
     if (!bounds) {
-      this.setMessage("Nothing is drawn to crop to");
+      this.setMessage("No content to crop to");
       return;
     }
     const area = framedCanvas(bounds, plate);
