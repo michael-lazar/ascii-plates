@@ -69,18 +69,24 @@ would be wrong in dark:
 - The dropdown arrow, its greyed copy and the scrollbar arrows are SVG
   data URIs with black written in. Make them masks filled with `--text`,
   as the checkbox tick already is.
-- The pixel icons' palette (`src/ui/icons.tsx`). Black is both the
-  outline and the ink (the select frame, the lasso, the Text tool's
-  letter), and the shadow tones are about as dark as a dark face, so the
-  light palette is unreadable on dark chrome and a light keyline alone
-  reads as a negative. A second palette for dark (`K` near-white, the
-  greys a step lighter, the shadow tones lifted), written as a CSS
-  variable per key, carries most of the set unchanged. Eight icons need
-  overrides: the white panes of Guides, Rulers, Sidebar, Reference
-  Image, Preview and Attr merge with a light frame, and Reverse and
-  Blink use black to mean dark, which needs a key the swap leaves alone.
+- The pixel icons' palette (`src/ui/icons.tsx`). Black does two jobs:
+  the keyline round a lit object, and ink, a mark drawn straight on the
+  button (Text's letter, Line's rule and handles, Select's and Lasso's
+  ants, Crop's trim marks, Erase's ground line, the attribute switches'
+  letters and cells, Char's `#`). Swapping every black for light (round
+  one, _Lit_) was too much: a light keyline round a coloured object
+  reads as a negative. Round two keeps the icons as drawn and adds three
+  keys equal to chrome tokens, so light renders as today: `I` ink
+  (`--text`), `S` the attribute switches' cast shadow
+  (`--chrome-shadow`, which `G` already equals in light) and `X` paper
+  (`--field`, Reverse's cut-out letter). Ink pixels are re-keyed from
+  `K`; keylines, including Lasso's rope tail, the sheets' frames and the
+  marks drawn on paper inside them, stay `K`. Blink and Reverse go light
+  with the ink, Reverse's letter dark. `D` (spent only on the view
+  toggles) and `C`/`c` (only the paste modes) get lifted dark values.
   Tuned in an artifact (_Dark Icon Palette_,
-  https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
+  https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w); the open choices
+  are on its bar.
 - The menu's homepage link, red on yellow: check it on a dark menu.
 - The disabled emboss (a light shadow under greyed text and icons) reads
   as a smudge in dark; drop it there.
