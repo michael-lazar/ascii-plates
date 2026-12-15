@@ -2545,10 +2545,43 @@ describe("the spline tool", () => {
     expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.25 });
   });
 
-  it("snaps to the middle of a cell with the accel key held", () => {
+  it("leaves a point where the pointer is with the accel key held", () => {
     const store = splined(setup());
     pointerDown(store, atCell(2.8, 1.1, { accelKey: true }));
-    expect(store.getState().draft?.points[0]).toEqual({ x: 2.5, y: 1.5 });
+    expect(store.getState().draft?.points[0]).toEqual({ x: 2.8, y: 1.1 });
+  });
+
+  it("snaps a point placed with shift to 15-degree steps from the one before", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(1, 1));
+    pointerUp(store, atCell(1, 1));
+    // 2 cells across and 1.1 down is 48 degrees on screen, so 45.
+    pointerDown(store, atCell(3, 2.1, { shiftKey: true }));
+    const point = store.getState().draft!.points[1]!;
+    expect((point.x - 1) * 10).toBeCloseTo((point.y - 1) * 20);
+    expect(point.x).toBeCloseTo(3.1);
+  });
+
+  it("keeps the point just placed on its angle while it is dragged with shift", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(1, 1));
+    pointerUp(store, atCell(1, 1));
+    pointerDown(store, atCell(3, 1));
+    pointerMove(store, atCell(5, 1.2, { shiftKey: true }));
+    pointerUp(store, atCell(5, 1.2, { shiftKey: true }));
+    const point = store.getState().draft!.points[1]!;
+    expect(point.x).toBeCloseTo(5);
+    expect(point.y).toBeCloseTo(1);
+  });
+
+  it("trails the pointer at the snapped angle with shift held", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(1, 1));
+    pointerUp(store, atCell(1, 1));
+    pointerMove(store, atCell(1.2, 3, { shiftKey: true }));
+    const trail = store.getState().splinePointer!;
+    expect(trail.x).toBeCloseTo(1);
+    expect(trail.y).toBeCloseTo(3);
   });
 
   it("carries the point just placed until the press is let go", () => {
@@ -2649,15 +2682,17 @@ describe("the spline tool", () => {
     expect(store.canUndo).toBe(false);
   });
 
-  it("holds a drag to a row or a column with shift", () => {
+  it("holds a drag to 15-degree steps from where it started with shift", () => {
     const store = splined(setup());
     given(store, [1, 1], [5, 1]);
 
     pointerDown(store, atCell(5, 1));
-    pointerMove(store, atCell(7, 1.5, { shiftKey: true }));
-    pointerUp(store, atCell(7, 1.5, { shiftKey: true }));
+    pointerMove(store, atCell(7, 1.1, { shiftKey: true }));
+    pointerUp(store, atCell(7, 1.1, { shiftKey: true }));
 
-    expect(store.getState().plate.splines[0]!.points[1]).toEqual({ x: 7, y: 1 });
+    const point = store.getState().plate.splines[0]!.points[1]!;
+    expect(point.x).toBeCloseTo(7);
+    expect(point.y).toBeCloseTo(1);
   });
 
   it("carries the whole guide when the curve itself is grabbed", () => {

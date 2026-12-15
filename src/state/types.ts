@@ -85,9 +85,9 @@ export interface ToolDef {
  *   or more cells a row.
  * - Brush, Erase, Line, Box, Ellipse and Fill: Alt-click picks up the cell
  *   as the Dropper does, and keeps the tool.
- * - Spline: Alt-click on the curve adds a point, Ctrl/Cmd-click snaps a
- *   point to the middle of a cell, Shift-drag holds to a row or column,
- *   double-click finishes the path (on a point, kinks the curve there),
+ * - Spline: Alt-click on the curve adds a point, Shift snaps a point
+ *   placed to 15-degree steps from the one before and a drag to 15-degree
+ *   steps from where it started, double-click finishes the path,
  *   Enter finishes and Esc abandons, Backspace / Delete takes back the
  *   last point mid-path and otherwise removes the selected point or guide.
  * - Reference: Alt-drag a handle resizes about the middle, the arrows
@@ -1077,6 +1077,11 @@ export type DragState =
       origin: Point[];
       /** What the finished gesture is called in the undo stack. */
       label: string;
+      /**
+       * The point before one just placed, which Shift snaps its angle
+       * from. Absent when the point was already there.
+       */
+      anchor?: Point;
     }
   /**
    * The reference image, or one of its handles, in hand. The picture is on

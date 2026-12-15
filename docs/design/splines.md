@@ -254,11 +254,19 @@ Three rules behind that table:
 - **Alt is the structural modifier**, as it is in the selection tools,
   where it subtracts. Here it adds a point where there is none and takes
   one away where there is one.
-- **Shift constrains a drag** to the point's own row or column.
+- **Shift constrains a drag** to the point's own row or column. (Since
+  changed: see below.)
 
 Points are placed where the pointer is, to a fraction of a cell. Holding
 the accel key (`Cmd`/`Ctrl`) snaps the point to the nearest cell centre,
-for the cases where a guide really should be _on_ a column.
+for the cases where a guide really should be _on_ a column. (Since
+removed.)
+
+**Since built:** Shift snaps to multiples of 15 degrees on screen. A
+point being placed snaps its angle from the point before; a point or a
+guide being dragged moves at a 15-degree step from where it started. The
+accel key no longer snaps to cell centres: a guide is for tracing and
+sketching proportions, not for laying out cells.
 
 ### Keys
 

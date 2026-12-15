@@ -6,6 +6,19 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Shift snaps splines to 15-degree steps.** Placing a point with Shift
+  held puts it on the nearest multiple of 15 degrees from the point
+  before, measured on screen (a cell is about twice as tall as wide), at
+  whatever distance the pointer has gone; the trailing dashed stretch
+  shows the snap before the press. Dragging a point or a whole guide with
+  Shift moves it at a 15-degree step from where it started, replacing the
+  old hold to a row or column (which are two of those steps), as
+  Illustrator and Figma constrain a moved point. The Line tool's stairs
+  were considered and turned down: a guide is for tracing a picture or
+  sketching proportions, not for marking where glyphs go. The accel-key
+  snap to cell centres went at the same time, for the same reason. A
+  point just placed carries an `anchor` on its drag, the point before it.
+  Weighed in https://claude.ai/artifact/1PGyRbTULJLodk9PdcTz8C.
 - **Frame is a panel of its own again, last in the sidebar.** The
   Document panel had grown long with Canvas, Font and Frame, and the
   frame is turned to far less often than the size and font, so it

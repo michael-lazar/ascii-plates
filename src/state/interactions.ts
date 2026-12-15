@@ -344,7 +344,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
   store.setHover(inPlate(info.cell, plate.width, plate.height) ? info.cell : null);
   // And the guides follow it to the pixel, which is what the path
   // trailing the pointer and the handle under it are drawn from.
-  if (state.tool === "spline") store.setSplinePointer(splineTarget(info, state.viewport));
+  if (state.tool === "spline") store.setSplinePointer(splineTrail(state, info));
 
   const drag = store.getState().drag;
   if (!drag) return;
@@ -456,13 +456,24 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
       const dx = to.x - drag.from.x;
       const dy = to.y - drag.from.y;
       if (drag.grip.kind === "point") {
+        // A point just placed swings about the one before it, as the
+        // stretch between them is what Shift is lining up.
+        if (drag.anchor) {
+          const at = info.shiftKey ? snapAngle(drag.anchor, to, info.metrics) : to;
+          store.dragSplinePoint(drag.id, drag.grip.index, at);
+          return;
+        }
         const origin = drag.origin[drag.grip.index];
         if (!origin) return;
-        store.dragSplinePoint(drag.id, drag.grip.index, constrain(origin, dx, dy, info.shiftKey));
+        store.dragSplinePoint(
+          drag.id,
+          drag.grip.index,
+          constrain(origin, dx, dy, info.shiftKey, info.metrics),
+        );
         return;
       }
       // The curve itself was grabbed, so the whole guide travels.
-      const held = constrain({ x: 0, y: 0 }, dx, dy, info.shiftKey);
+      const held = constrain({ x: 0, y: 0 }, dx, dy, info.shiftKey, info.metrics);
       store.dragSpline(drag.id, drag.origin, held.x, held.y);
       return;
     }
@@ -665,21 +676,54 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
  * Where a press landed, in fractional cells.
  *
  * Fractional because a guide does not sit on the grid -- a curve through
- * cell centres is a curve nobody drew. The accel key snaps to the middle
- * of a cell, for the guides that really should be on a column.
+ * cell centres is a curve nobody drew.
  */
 function splineTarget(info: PointerInfo, viewport: Viewport): Point {
-  const at = viewToCell(info.px, info.py, gridView(info.metrics, viewport));
-  if (!info.accelKey) return at;
-  return { x: Math.floor(at.x) + 0.5, y: Math.floor(at.y) + 0.5 };
+  return viewToCell(info.px, info.py, gridView(info.metrics, viewport));
 }
 
-/** Shift holds a drag to the row or the column it set out along. */
-function constrain(origin: Point, dx: number, dy: number, shift: boolean): Point {
-  if (!shift) return { x: origin.x + dx, y: origin.y + dy };
-  return Math.abs(dx) >= Math.abs(dy)
-    ? { x: origin.x + dx, y: origin.y }
-    : { x: origin.x, y: origin.y + dy };
+/**
+ * Where the stretch trailing the pointer ends: where the next press would
+ * put a point, snapped as that press would snap it.
+ */
+function splineTrail(state: EditorState, info: PointerInfo): Point {
+  const at = splineTarget(info, state.viewport);
+  const last = state.draft?.points.at(-1);
+  return info.shiftKey && last && !state.drag ? snapAngle(last, at, info.metrics) : at;
+}
+
+/** The steps a Shift-held spline snaps to, on screen. */
+const SPLINE_ANGLE_STEP = Math.PI / 12;
+
+/**
+ * Where `to` lands with Shift held: on the nearest line through `from` at a
+ * multiple of 15 degrees, as far along it as the pointer has come.
+ *
+ * Measured on screen, where a cell is about twice as tall as it is wide,
+ * because a guide is traced over a picture by eye; the angles a grid draws
+ * cleanly are the Line tool's business.
+ */
+function snapAngle(from: Point, to: Point, metrics: CellMetrics): Point {
+  const { cellWidth: cw, cellHeight: ch } = metrics;
+  const dx = (to.x - from.x) * cw;
+  const dy = (to.y - from.y) * ch;
+  const angle = Math.round(Math.atan2(dy, dx) / SPLINE_ANGLE_STEP) * SPLINE_ANGLE_STEP;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const along = dx * cos + dy * sin;
+  return { x: from.x + (along * cos) / cw, y: from.y + (along * sin) / ch };
+}
+
+/** Shift holds a drag to the 15-degree step nearest the way it set out. */
+function constrain(
+  origin: Point,
+  dx: number,
+  dy: number,
+  shift: boolean,
+  metrics: CellMetrics,
+): Point {
+  const to = { x: origin.x + dx, y: origin.y + dy };
+  return shift ? snapAngle(origin, to, metrics) : to;
 }
 
 /**
@@ -711,8 +755,10 @@ function splinePress(store: EditorStore, info: PointerInfo): void {
       store.finishDraft();
       return;
     }
-    const index = store.appendDraftPoint(at);
-    beginSplineDrag(store, draft.id, { kind: "point", index }, at, "");
+    const anchor = draft.points.at(-1);
+    const placed = info.shiftKey && anchor ? snapAngle(anchor, at, info.metrics) : at;
+    const index = store.appendDraftPoint(placed);
+    beginSplineDrag(store, draft.id, { kind: "point", index }, placed, "", anchor);
     return;
   }
 
@@ -784,6 +830,7 @@ function beginSplineDrag(
   grip: SplineGrip,
   from: Point,
   label: string,
+  anchor?: Point,
 ): void {
   const spline =
     store.getState().draft?.id === id
@@ -791,7 +838,9 @@ function beginSplineDrag(
       : store.getState().plate.splines.find((s) => s.id === id);
   if (!spline) return;
   const origin: Point[] = spline.points.map((p) => ({ ...p }));
-  store.set({ drag: { kind: "spline", id, grip, from, origin, label } });
+  store.set({
+    drag: { kind: "spline", id, grip, from, origin, label, ...(anchor ? { anchor } : {}) },
+  });
 }
 
 /**

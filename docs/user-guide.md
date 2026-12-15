@@ -136,6 +136,18 @@ laid out a whole emoji at a time, so it is always an even number of
 columns across and an ellipse grows by one emoji as the drag moves out a
 column.
 
+**Spline** draws guides over the art that are never part of it and never
+exported. Click to add points, and double-click, press Enter or click
+_Finish_ to end the path; clicking the first point again closes it, and Esc
+abandons it. Drag a point to move it, or the line between two to move the
+whole guide. Alt-click a point to remove it, or the line to add one there.
+A point lands exactly where the pointer is, between cells. Holding Shift
+snaps a new point to a multiple of 15 degrees from the point before,
+measured on screen, as far along that angle as the pointer has gone; the
+dashed stretch to the pointer shows the snapped angle before the click.
+Shift while dragging a point or a guide keeps it moving at a multiple of
+15 degrees from where it started.
+
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the
 tool puts the crop area around the whole canvas, with handles at the
 corners and the middle of each edge: drag a handle and that edge moves,
