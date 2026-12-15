@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The status bar no longer flickers or shows old instructions when a button is clicked.
 - The Crop tool's shade and the canvas's shadow suit the dark and light backdrops.
+- Text dragged off the canvas no longer shows the checkerboard behind it.
 
 ## [0.1.0] - 2026-12-11
 
