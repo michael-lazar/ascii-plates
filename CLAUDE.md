@@ -20,8 +20,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- Ruler guides: lines dragged out of the rulers onto the canvas (see https://claude.ai/artifact/WQgy6pP4yKxVN7WrHfHfUh).
-
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.
@@ -33,3 +31,4 @@ When planning, always consider existing conventions and standards in other art a
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
 - Layer thumbnails: a picture of each layer beside its name in the Layers panel, with a size menu (see https://claude.ai/artifact/EeSBUQoPa86V3jMBFup6Dz).
 - A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
+- Ruler marks: points and cell-snapped ranges set on each ruler (see https://claude.ai/artifact/9eZ3tSucBJ1ZiyWUy1SFUk).
