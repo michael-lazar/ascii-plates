@@ -27,7 +27,7 @@ document that is open.
 | The surface you draw on | canvas | plate, sheet |
 | What you open, save and close | document (or the file, when it is about the disk) | plate |
 | The curves drawn with the Spline tool | splines | guides |
-| The thirds lines and the border's outline (the Guides toggle) | guides | |
+| The thirds lines (the Guides toggle) | guides | |
 | The image traced over | reference image | picture |
 | The rectangle the Crop tool drags | crop area | frame |
 | The border, the margin and the title and caption, as one feature | frame | border |
