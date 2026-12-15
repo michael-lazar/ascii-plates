@@ -241,7 +241,8 @@ sidebar's column (`.sidebar-column`), and the whole strip is the
 button. It is a control's height, flat as a title bar's buttons are,
 with the title bar's shadow line under it. It runs over the panels and
 their scrollbar both, out of the box that scrolls, so it never scrolls
-away and the scrollbar starts under it. The chevron stands at the seam
+away and the scrollbar starts under it, level with the first panel
+and two pixels clear of the strip, as the panels are. The chevron stands at the seam
 end, nearest the canvas; collapsed, the strip heads the slots with the
 chevron in its middle. It sinks while pressed as a title bar's buttons
 do, a thin sunken bevel with the chevron a pixel down and right. It

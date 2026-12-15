@@ -345,6 +345,12 @@ body {
  * of all -- would relay itself on the way out. So: the panel, the gutter
  * the scrollbar is reserved in, and this box's own padding. The column
  * round it adds the rule.
+ *
+ * The two pixels above and below are margin rather than padding, so the
+ * box that scrolls, and the scrollbar with it, starts level with the
+ * first panel and ends level with the last, as the canvas well keeps two
+ * pixels of chrome round it. As padding, the scrollbar ran up against
+ * the switch's line and down against the hotkey bar.
  */
 .sidebar {
   flex: 1 1 auto;
@@ -352,7 +358,8 @@ body {
   flex-direction: column;
   width: calc(var(--panel-width) + var(--scrollbar) + 4px);
   min-height: 0;
-  padding: 2px;
+  margin: 2px 0;
+  padding: 0 2px;
   gap: 2px;
   overflow-x: hidden;
   overflow-y: scroll;
