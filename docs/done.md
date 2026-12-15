@@ -6,6 +6,20 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey bar is labelled, and Edit… is gone.** Worked out in
+  _Hotkey Bar, Fourth Pass_
+  (https://claude.ai/artifact/LmJ78RWNit8HPTuDd42qK7). The list sits under
+  a _Hotkeys_ label in the title bars' type, flush with the list's bevel,
+  the pair centred in the bar and 120px wide whatever the sets are called,
+  so a long saved set's name no longer moves the keys. The label ends in
+  an etched rule, not a title bar's ridges: the ridges are a grip, and
+  the bar cannot be dragged. The upright rule before the keys went, since
+  with the label's rule it made two sides of a group box; a 16px gap,
+  twice the banks', sets the keys off instead. The Hotkey Editor opens
+  from the Document menu and a key's right-click menu. The caption above
+  the list that read as unbalanced in an earlier pass was a word alone;
+  the rule gives it a line's length.
+
 - **The sidebar's switch is a strip across its top.** The tab on the
   seam stood across three regions and belonged to none: 14 pixels out
   over the frame's margin, the well's bevel, the ruler's end and the

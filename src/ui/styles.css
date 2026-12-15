@@ -3301,21 +3301,50 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list and Edit…, which
- * opens the Hotkey Editor. The rule after it is the options bar's.
+ * The set the keys come from, before them: the list under its label, at
+ * a fixed width so a long set's name never moves the keys. No rule
+ * after: with the label's own rule it made two sides of a group box, so
+ * a gap twice the banks' sets the keys off instead, 16px with the bar's
+ * own 2.
  */
 .hotkey-set {
   display: flex;
   flex: none;
-  align-items: center;
-  gap: 4px;
-  margin: 0 2px;
+  flex-direction: column;
+  gap: 3px;
+  width: 120px;
+  margin: 0 14px 0 2px;
 }
 
-/* As wide as the longest name, and no wider than a long one needs. */
 .hotkey-set-select {
-  width: auto;
-  max-width: 180px;
+  width: 100%;
+}
+
+/*
+ * The label in the title bars' type, flush with the list's bevel, and
+ * then an etched rule to the end. Not the title bars' ridges: those are
+ * a grip, and the bar cannot be dragged.
+ */
+.hotkey-set-label {
+  display: flex;
+  align-items: center;
+  height: 11px;
+  line-height: 11px;
+  font-weight: 700;
+  font-size: var(--ui-size-caps);
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.hotkey-set-etch {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 0;
+  margin-left: 5px;
+  border-top: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-light);
 }
 
 /*

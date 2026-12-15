@@ -263,13 +263,9 @@ describe("HotkeyBar", () => {
     expect(document.activeElement).toBe(hotkey("F2"));
   });
 
-  it("opens the Hotkey Editor from Edit… and from a key's menu", async () => {
+  it("opens the Hotkey Editor from a key's menu", async () => {
     const { store, user } = renderUI(<HotkeyBar />);
 
-    await user.click(screen.getByRole("button", { name: "Edit…" }));
-    expect(store.getState().hotkeysOpen).toBe(true);
-
-    store.closeHotkeys();
     await rightClick(user, hotkey("F1"));
     await user.click(screen.getByRole("menuitem", { name: "Hotkey Editor…" }));
     expect(store.getState().hotkeysOpen).toBe(true);

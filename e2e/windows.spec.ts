@@ -202,7 +202,11 @@ test.describe("between windows", () => {
     const second = await secondWindow();
     const before = await second.getByRole("combobox", { name: "Hotkey set" }).inputValue();
 
-    await window.locator(".hotkeybar").getByRole("button", { name: "Edit…" }).click();
+    await window
+      .locator(".hotkeybar")
+      .getByRole("button", { name: "F1," })
+      .click({ button: "right" });
+    await window.getByRole("menuitem", { name: "Hotkey Editor…" }).click();
     await window.getByRole("button", { name: "New…" }).click();
     const dialog = window.getByRole("dialog", { name: "New Hotkey Set" });
     await dialog.getByRole("textbox").fill("Mine");

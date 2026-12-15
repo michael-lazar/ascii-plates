@@ -60,11 +60,12 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
 /**
  * The function-key row.
  *
- * The set leads the bar: the list of sets, with no caption, since the
- * F-keys under the keys say what the bar is, and Edit…, which opens the
- * Hotkey Editor. The keys follow past a rule, in banks
- * of four as on a keyboard so one can be found by eye, and the whole row
- * is centred in the bar.
+ * The set leads the bar: the list of sets under a _Hotkeys_ label in the
+ * title bars' type, closed by an etched rule rather than the title bars'
+ * ridges, since the bar cannot be dragged. The keys follow past a gap
+ * rather than a rule, in banks of four as on a keyboard so one can be
+ * found by eye, and the whole row is centred in the bar. The Hotkey
+ * Editor opens from the Document menu and from a key's menu.
  *
  * Clicking a key does what its F-key does: the Text tool types its
  * character at the cursor, and any other tool picks it as a click in the
@@ -102,6 +103,11 @@ export function HotkeyBar(): React.ReactElement {
   return (
     <section className="hotkeybar" aria-label="Hotkeys">
       <div className="hotkey-set">
+        {/* The bar's own name already, so not read out a second time. */}
+        <span className="hotkey-set-label" aria-hidden="true">
+          Hotkeys
+          <span className="hotkey-set-etch" />
+        </span>
         <select
           className="hotkey-set-select"
           aria-label="Hotkey set"
@@ -127,18 +133,7 @@ export function HotkeyBar(): React.ReactElement {
             </optgroup>
           ) : null}
         </select>
-        <button
-          type="button"
-          title="Browse, edit and delete hotkey sets"
-          onClick={() => {
-            store.showHotkeys();
-          }}
-        >
-          Edit…
-        </button>
       </div>
-
-      <span className="tool-options-rule" aria-hidden="true" />
 
       <div className="hotkey-banks">
         {BANKS.map((bank) => (

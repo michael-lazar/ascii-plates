@@ -192,6 +192,15 @@ button on it, which was a second bar beside the first. It was then a
 tab on the sidebar's seam, and is now a strip across the sidebar's
 top; see the sidebar, below.
 
+### The hotkey bar
+
+The set list leads, 120px wide, under a _Hotkeys_ label in the title
+bars' type set flush with the list's bevel and closed by an etched rule
+to the list's width. Not ridges: those are a grip, and this bar does not
+move. No rule between the set and the keys, which with the label's would
+draw half a group box; a 16px gap, twice the 8px between banks, parts
+them. The set and the keys are centred together.
+
 ### The sidebar and its slots
 
 Three rules hold the sidebar together, and anything added to it follows
