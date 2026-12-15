@@ -35,6 +35,19 @@ pending, so nothing here needs reading before picking something up.
   before an explanation, and the noun says the palette above is not
   what it edits.
 
+- **A click edits a color in the Theme Editor.** Its wells opened the
+  Color dialog on a double-click, a gesture carried over from the Colors
+  panel, where a single click picks the brush color. In the Theme Editor
+  a single click did nothing once the clicked ring went, so it now opens
+  the dialog, as a macOS color well, iTerm2's and Windows Terminal's
+  color settings and the Colors panel's own chips do; Space opens it as
+  well as Enter. A well sinks while held, the bevel's inner lines inside
+  its thin edge, since a press that opens a dialog and shows nothing
+  reads as one that missed. Keeping the well sunk while its dialog is
+  open was weighed and left out, the dialog opening centred over the
+  wells. The hint is _Click a color to edit it_. Designed in an artifact
+  (_Theme Editor Wells_, https://claude.ai/artifact/1TGRyEN3yChBrHVoivfwFC).
+
 - **The footer's messages all behave alike.** A paste waiting to be
   placed and the crop frame kept their instructions standing in the
   footer under any message, so a press that let a message go showed the

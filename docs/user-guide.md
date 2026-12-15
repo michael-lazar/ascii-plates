@@ -618,8 +618,8 @@ every normal color on every other and how each reads as text and as a
 background; _Canvas_, your own canvas in its colors; or _JSON_, the scheme
 as it exports, with _Copy_ in its corner), and its sixteen colors under
 the hue each is, normal over bright, with the default foreground (_Fg_)
-and background (_Bg_) beside them. Double-click a color, or press Enter on
-it, to change it in the Color dialog; a small square in its corner marks a
+and background (_Bg_) beside them. Click a color, or press Enter or Space
+on it, to change it in the Color dialog; a small square in its corner marks a
 color that differs from the saved theme, and the theme is marked _edited_.
 Changes to the theme the document uses are made in the document, so they
 show on the canvas at once and can be undone once the window is closed.

@@ -42,7 +42,7 @@ async function pasteInWindow(user: UserEvent): Promise<void> {
 
 /** Open the colour window on a well and choose a colour by its hex. */
 async function chooseColor(user: UserEvent, well: string, hex: string): Promise<void> {
-  await user.dblClick(button(well));
+  await user.click(button(well));
   const color = within(screen.getByRole("dialog", { name: "Color" }));
   const field = color.getByLabelText("Hex");
   await user.clear(field);
@@ -106,6 +106,25 @@ describe("ThemesWindow", () => {
 
     expect(store.getState().plate.themeId).toBe("xterm");
     expect(row(/^XTerm/)).toHaveTextContent("in use");
+  });
+
+  it("edits a color on a click, or on Space or Enter", async () => {
+    const { user } = renderUI(<ThemesWindow onClose={() => {}} />);
+    const color = () => screen.queryByRole("dialog", { name: "Color" });
+
+    await user.click(button("Red"));
+    expect(color()).toBeInTheDocument();
+    await user.click(within(color()!).getByRole("button", { name: "Cancel" }));
+    expect(color()).not.toBeInTheDocument();
+
+    button("Green").focus();
+    await user.keyboard(" ");
+    expect(color()).toBeInTheDocument();
+    await user.click(within(color()!).getByRole("button", { name: "Cancel" }));
+
+    button("Blue").focus();
+    await user.keyboard("{Enter}");
+    expect(color()).toBeInTheDocument();
   });
 
   it("puts a held change back with Reset", async () => {

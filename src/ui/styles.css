@@ -4098,6 +4098,16 @@ button:disabled .hotkey-key {
   height: 22px;
 }
 
+/*
+ * Sunk while held, inside its thin edge, as a pressed button is: a click
+ * opens the Color dialog, so a press that showed nothing would read as
+ * one that missed. The Colors panel's swatches stay flat, a press there
+ * picking a colour rather than opening anything.
+ */
+.themes-well:active:not(:disabled) {
+  box-shadow: var(--bevel-sunken-inner);
+}
+
 /* Changed from the saved theme: a small square in the top right corner. */
 .themes-well.is-changed::after {
   content: "";

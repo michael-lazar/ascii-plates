@@ -70,7 +70,7 @@ test("imports a theme from a file, changes a colour, and uses it on the canvas",
   expect(await canvasMiddle()).toBe(before);
 
   // A change held in the window, then the theme used with it.
-  await themes.getByRole("button", { name: "Default background", exact: true }).dblclick();
+  await themes.getByRole("button", { name: "Default background", exact: true }).click();
   const color = window.getByRole("dialog", { name: "Color" });
   await color.getByLabel("Hex").fill("#406080");
   await color.getByRole("button", { name: "OK" }).click();

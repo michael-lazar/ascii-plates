@@ -120,7 +120,9 @@ tried and dropped. The selected character sinks further into its well
 while held. The plus in the Colors panel's
 Swatches does not hot-track: a flat cell among flat tiles was taken for
 an empty one, so it wears a thin raised bevel at rest and a thin sunken
-one while held.
+one while held. The Theme Editor's colors do sink while held, the
+bevel's inner lines inside their thin edge, since a click there opens the
+Color dialog rather than picking.
 
 The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it, and its focus ring drawn inside

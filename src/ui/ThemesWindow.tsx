@@ -459,9 +459,9 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
           wells.item(index).onFocus();
           setWell(target);
         }}
-        onClick={(event) => {
+        onClick={() => {
           setWell(target);
-          if (event.detail === 2) setPicking(target);
+          setPicking(target);
         }}
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
@@ -622,7 +622,7 @@ export function ThemesWindow({ onClose }: ThemesWindowProps): React.ReactElement
                   {WELLS.map((target, i) => wellButton(target, i))}
                   {/* In the grid, so it starts where the palette does. */}
                   <span className="hint themes-hint" style={{ gridRow: 4, gridColumn: "2 / -1" }}>
-                    Double-click to edit a color
+                    Click a color to edit it
                   </span>
                 </div>
 
