@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Click a ruler to add a mark, or drag along it to add a span.
 - The Crop tool has a _Fit to content_ button, which moves the crop area to the art without cropping.
 
 ### Changed
