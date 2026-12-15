@@ -45,7 +45,8 @@ pending, so nothing here needs reading before picking something up.
   its thin edge, since a press that opens a dialog and shows nothing
   reads as one that missed. Keeping the well sunk while its dialog is
   open was weighed and left out, the dialog opening centred over the
-  wells. The hint is _Click a color to edit it_. Designed in an artifact
+  wells. The hint is _Click a color to change it_, in the user guide's
+  word for it. Designed in an artifact
   (_Theme Editor Wells_, https://claude.ai/artifact/1TGRyEN3yChBrHVoivfwFC).
 
 - **The footer's messages all behave alike.** A paste waiting to be
