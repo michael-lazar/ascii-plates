@@ -21,7 +21,6 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - Styling a selection: underline, strikethrough and reverse skip the empty cells between characters, and picking a color does not recolor the selection (see https://claude.ai/artifact/NzcHiHqJCZLUmfxryo3J4a).
-- A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
 - ruler lines
 
 ## Parked Issues
@@ -34,3 +33,4 @@ When planning, always consider existing conventions and standards in other art a
 - Document Info (title, author, group, date, comments) stored in the .plate, written as SAUCE on ANSI and text chunks on PNG (see https://claude.ai/artifact/CcFUCBpURWZiBGFvTfkdPn).
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
 - Layer thumbnails: a picture of each layer beside its name in the Layers panel, with a size menu (see https://claude.ai/artifact/EeSBUQoPa86V3jMBFup6Dz).
+- A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
