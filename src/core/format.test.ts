@@ -61,7 +61,7 @@ describe("serializePlate", () => {
     expect(text.trimEnd()).not.toContain("\n");
     const doc = JSON.parse(text);
     expect(doc.format).toBe("ascii-plates");
-    expect(doc.version).toBe(10);
+    expect(doc.version).toBe(11);
     expect(doc.width).toBe(4);
   });
 

@@ -47,6 +47,7 @@ import {
   stampLands,
 } from "@/core/paint";
 import { findLayer } from "@/core/plate";
+import { type RulerMark, spanMiddle } from "@/core/rulerMarks";
 import { pointBounds, rectFromPoints } from "@/core/selection";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
 import {
@@ -70,6 +71,8 @@ import {
   fillDrawnGlyph,
   fillGlyph,
   glyphOrigin,
+  hairlineX,
+  hairlineY,
   isReversed,
   scaledFont,
   snapX,
@@ -1133,6 +1136,87 @@ export function drawSplines(ctx: Canvas2D, chrome: SplineChrome, context: Previe
           hovered?.id === spline.id && hovered.grip.kind === "point" ? hovered.grip.index : null,
       });
     }
+  }
+  ctx.restore();
+}
+
+/** The ruler marks as the canvas draws them. */
+export interface RulerMarkChrome {
+  marks: readonly RulerMark[];
+  /** The one a drag on a ruler has in hand, by its place in `marks`, or null. */
+  active: number | null;
+  /** Whether letting go now deletes the one in hand. */
+  deleting: boolean;
+  /** The plate's size in cells, which a span's wash stays inside. */
+  width: number;
+  height: number;
+  /** How much of the view to draw the lines across, in CSS pixels. */
+  viewWidth: number;
+  viewHeight: number;
+}
+
+/**
+ * The marks and spans set on the rulers, as lines across the canvas.
+ *
+ * Each line runs the whole height or width of the view, out over the
+ * backdrop and up to the ruler it came from, so it reads as the ruler's.
+ * They are hairlines on the cell edges, where the grid's own lines go.
+ * A span is its two edges; while it is dragged its cells are washed and
+ * its middle is dotted in, so what it covers shows as it is set.
+ */
+export function drawRulerMarks(
+  ctx: Canvas2D,
+  chrome: RulerMarkChrome,
+  context: PreviewContext,
+): void {
+  if (chrome.marks.length === 0) return;
+  const geom = cellGeometry(context.metrics, context.viewport, context.pixelRatio);
+  const line = (axis: "x" | "y", edge: number) => {
+    if (axis === "x") {
+      const x = hairlineX(geom, edge);
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, chrome.viewHeight);
+    } else {
+      const y = hairlineY(geom, edge);
+      ctx.moveTo(0, y);
+      ctx.lineTo(chrome.viewWidth, y);
+    }
+  };
+
+  ctx.save();
+  ctx.lineWidth = 1;
+  const held = chrome.active === null ? null : (chrome.marks[chrome.active] ?? null);
+  if (held?.kind === "span" && !chrome.deleting) {
+    ctx.fillStyle = CHROME.rulerSpanWash;
+    if (held.axis === "x") {
+      const [left, width] = snapX(geom, held.start, held.end);
+      const [top, height] = snapY(geom, 0, chrome.height);
+      ctx.fillRect(left, top, width, height);
+    } else {
+      const [top, height] = snapY(geom, held.start, held.end);
+      const [left, width] = snapX(geom, 0, chrome.width);
+      ctx.fillRect(left, top, width, height);
+    }
+    const middle = spanMiddle(held);
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = CHROME.rulerMark;
+    ctx.beginPath();
+    line(held.axis, middle.at);
+    if (middle.kind === "cell") line(held.axis, middle.at + 1);
+    ctx.stroke();
+  }
+
+  ctx.setLineDash([]);
+  for (const [index, mark] of chrome.marks.entries()) {
+    ctx.strokeStyle =
+      chrome.deleting && index === chrome.active ? CHROME.rulerMarkFaded : CHROME.rulerMark;
+    ctx.beginPath();
+    if (mark.kind === "mark") line(mark.axis, mark.at);
+    else {
+      line(mark.axis, mark.start);
+      line(mark.axis, mark.end);
+    }
+    ctx.stroke();
   }
   ctx.restore();
 }

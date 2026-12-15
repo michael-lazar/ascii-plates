@@ -14,6 +14,12 @@
  * cell instead of stepping, and it is shown off the plate as well as on
  * it: reading how far something sits from the edge is half of what a
  * ruler is for.
+ *
+ * Over the ticks go the marks and spans set on the ruler (see
+ * `core/rulerMarks.ts`): a span as a pale band with an edge at each end
+ * and its width in cells written in it, a mark as a hairline with a
+ * pointer at its foot. The one in hand, or under the pointer, has its
+ * number on a navy tag, the chrome's highlight.
  */
 
 /** Thickness of a ruler, in CSS pixels. The corner square is this on a side. */
@@ -34,6 +40,12 @@ export interface RulerChrome {
   /** The navy the rest of the chrome highlights in. */
   marker: string;
   font: string;
+  /** A mark's line and a span's edges and number. */
+  mark: string;
+  /** A span's band, under the ticks. */
+  band: string;
+  /** A mark or span on its way to being deleted. */
+  faded: string;
 }
 
 export const RULER_CHROME: RulerChrome = {
@@ -41,6 +53,9 @@ export const RULER_CHROME: RulerChrome = {
   ink: "#000000",
   marker: "#000080",
   font: "10px system-ui, 'Segoe UI', Tahoma, sans-serif",
+  mark: "#0089c2",
+  band: "rgba(0, 170, 255, 0.16)",
+  faded: "#a8d8ec",
 };
 
 /** The ruler's chrome, read off the stylesheet's tokens on `root`. */
@@ -53,6 +68,11 @@ export function rulerChrome(style: Pick<CSSStyleDeclaration, "getPropertyValue">
     ink: token("--text") || RULER_CHROME.ink,
     marker: token("--highlight") || RULER_CHROME.marker,
     font: size && family ? `${size} ${family}` : RULER_CHROME.font,
+    // The marks' cyan is not the chrome's: it is the colour image editors
+    // draw guides in, and the canvas draws the same lines in it.
+    mark: RULER_CHROME.mark,
+    band: RULER_CHROME.band,
+    faded: RULER_CHROME.faded,
   };
 }
 
@@ -152,11 +172,37 @@ export interface RulerContext {
   textBaseline: CanvasTextBaseline;
   fillRect(x: number, y: number, w: number, h: number): void;
   fillText(text: string, x: number, y: number): void;
+  measureText(text: string): { width: number };
   save(): void;
   restore(): void;
   translate(x: number, y: number): void;
   rotate(angle: number): void;
 }
+
+/**
+ * A mark or span as a ruler draws it, in CSS pixels along the ruler.
+ *
+ * `hot` is the one in hand or under the pointer, whose number is always
+ * shown, on a tag; `faded` the one a drag is about to delete.
+ */
+export type RulerMarkView =
+  | { kind: "mark"; at: number; label: string; hot: boolean; faded: boolean }
+  | {
+      kind: "span";
+      start: number;
+      end: number;
+      /** Its width in cells. */
+      label: string;
+      /** Its middle: a line for an even span, a cell for an odd one. */
+      middle: { kind: "edge"; at: number } | { kind: "cell"; from: number; to: number };
+      hot: boolean;
+      faded: boolean;
+    };
+
+/** How tall a number's tag is, from the ruler's outer edge. */
+const TAG_DEPTH = 11;
+/** How far a mark's pointer reaches in from the canvas edge. */
+const POINTER_DEPTH = 4;
 
 /**
  * Draw one ruler, `length` long, with the canvas along its inner edge --
@@ -172,15 +218,35 @@ export function drawRuler(
   length: number,
   marker: number | null,
   chrome: RulerChrome = RULER_CHROME,
+  marks: readonly RulerMarkView[] = [],
 ): void {
   const horizontal = axis === "horizontal";
   // The ticks run right up to the canvas's bevel, which is the edge.
   const inner = RULER_SIZE;
   const width = horizontal ? length : RULER_SIZE;
   const height = horizontal ? RULER_SIZE : length;
+  /** A rectangle given along and across the ruler, the across measured from its outer edge. */
+  const rect = (along: number, across: number, long: number, deep: number) => {
+    if (horizontal) ctx.fillRect(along, across, long, deep);
+    else ctx.fillRect(across, along, deep, long);
+  };
 
   ctx.fillStyle = chrome.ground;
   ctx.fillRect(0, 0, width, height);
+
+  // The spans' bands, under the ticks, so the ticks still count across them.
+  for (const view of marks) {
+    if (view.kind !== "span") continue;
+    const start = Math.round(view.start);
+    const end = Math.round(view.end);
+    ctx.fillStyle = chrome.band;
+    rect(start, 0, end - start, inner);
+    // An odd span's middle cell, a second band down among the ticks.
+    if (view.middle.kind === "cell") {
+      const from = Math.round(view.middle.from);
+      rect(from, inner - MAJOR_TICK, Math.round(view.middle.to) - from, MAJOR_TICK);
+    }
+  }
 
   ctx.fillStyle = chrome.ink;
   ctx.font = chrome.font;
@@ -206,9 +272,94 @@ export function drawRuler(
     }
   }
 
+  drawMarks(ctx, horizontal, length, marks, chrome, rect);
+
   if (marker === null) return;
   ctx.fillStyle = chrome.marker;
   const at = Math.round(marker);
   if (horizontal) ctx.fillRect(at, 0, 1, inner);
   else ctx.fillRect(0, at, inner, 1);
+}
+
+/** The marks' lines and the spans' edges and numbers, over the ticks. */
+function drawMarks(
+  ctx: RulerContext,
+  horizontal: boolean,
+  length: number,
+  marks: readonly RulerMarkView[],
+  chrome: RulerChrome,
+  rect: (along: number, across: number, long: number, deep: number) => void,
+): void {
+  const inner = RULER_SIZE;
+  for (const view of marks) {
+    ctx.fillStyle = view.faded ? chrome.faded : chrome.mark;
+    if (view.kind === "span") {
+      rect(Math.round(view.start), 0, 1, inner);
+      rect(Math.round(view.end), 0, 1, inner);
+      if (view.middle.kind === "edge")
+        rect(Math.round(view.middle.at), inner - MAJOR_TICK, 1, MAJOR_TICK);
+      continue;
+    }
+    // A line down to a pointer at the canvas's edge, drawn a row at a
+    // time so it lands on whole pixels, as the icons do.
+    const at = Math.round(view.at);
+    rect(at, 0, 1, inner - POINTER_DEPTH);
+    for (let row = 0; row < POINTER_DEPTH; row++) {
+      const half = POINTER_DEPTH - 1 - row;
+      rect(at - half, inner - POINTER_DEPTH + row, half * 2 + 1, 1);
+    }
+  }
+
+  // The numbers last, over the ruler's own.
+  ctx.font = chrome.font;
+  for (const view of marks) {
+    if (view.kind === "span") {
+      tag(ctx, horizontal, length, view.start, view.end, view.label, view.hot, false, chrome);
+    } else if (view.hot) {
+      tag(ctx, horizontal, length, view.at, view.at, view.label, true, true, chrome);
+    }
+  }
+}
+
+/**
+ * A number on a tag at the ruler's outer edge: a span's width, centred in
+ * it, or a mark's place, beside it. On navy while it is in hand or under
+ * the pointer; otherwise on white in the marks' colour, and only where it
+ * fits inside its span.
+ */
+function tag(
+  ctx: RulerContext,
+  horizontal: boolean,
+  length: number,
+  from: number,
+  to: number,
+  text: string,
+  hot: boolean,
+  beside: boolean,
+  chrome: RulerChrome,
+): void {
+  const long = Math.ceil(ctx.measureText(text).width) + 6;
+  if (!hot && long > to - from - 4) return;
+  let at = beside ? from + 4 : (from + to) / 2 - long / 2;
+  // Beside a mark at the far end of the ruler, it goes on the near side.
+  if (beside && at + long > length) at = from - 4 - long;
+  at = Math.round(Math.max(0, Math.min(length - long, at)));
+
+  ctx.fillStyle = hot ? chrome.marker : chrome.ground;
+  if (horizontal) ctx.fillRect(at, 0, long, TAG_DEPTH);
+  else ctx.fillRect(0, at, TAG_DEPTH, long);
+  ctx.fillStyle = hot ? chrome.ground : chrome.mark;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  if (horizontal) {
+    ctx.fillText(text, at + long / 2, 1);
+  } else {
+    // Turned to read up the ruler, as its numbers are.
+    ctx.save();
+    ctx.translate(1, at + long / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+  ctx.textAlign = "left";
 }

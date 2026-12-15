@@ -19,6 +19,7 @@ import { setCell } from "@/core/grid";
 import type { LayerId } from "@/core/layer";
 import { clonePlate, findLayer, type Plate } from "@/core/plate";
 import { translateReference } from "@/core/reference";
+import { type RulerMark, sameRulerMarks } from "@/core/rulerMarks";
 import type { Selection } from "@/core/selection";
 import { cloneSplines, type Point, type Spline } from "@/core/spline";
 
@@ -87,6 +88,16 @@ export type HistoryEntry =
    * touches nothing but a pair of numbers.
    */
   | { kind: "splines"; label: string; before: Spline[]; after: Spline[] }
+  /**
+   * The ruler marks, before and after. Its own kind for the splines'
+   * reason: a mark dragged is a number or two, and no cell at all.
+   */
+  | {
+      kind: "rulerMarks";
+      label: string;
+      before: readonly RulerMark[];
+      after: readonly RulerMark[];
+    }
   /**
    * The plate's colours, before and after: a slot edited, a theme chosen.
    *
@@ -514,6 +525,21 @@ export function commitSplines(
   return true;
 }
 
+/**
+ * Record a change to the ruler marks as one step. Returns false when
+ * nothing changed, as `commitSplines` does.
+ */
+export function commitRulerMarks(
+  history: History,
+  label: string,
+  before: readonly RulerMark[],
+  after: readonly RulerMark[],
+): boolean {
+  if (sameRulerMarks(before, after)) return false;
+  pushEntry(history, { kind: "rulerMarks", label, before, after });
+  return true;
+}
+
 function sameSplines(a: readonly Spline[], b: readonly Spline[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((spline, i) => {
@@ -562,6 +588,7 @@ function stepBack(entry: HistoryEntry, plate: Plate): Plate {
   // A new plate rather than a write through the old one: the guides are a
   // list on the plate, not cells inside a grid it happens to hold.
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.before) };
+  if (entry.kind === "rulerMarks") return { ...plate, rulerMarks: entry.before };
   if (entry.kind === "colors") return withColors(plate, entry.before);
   if (entry.kind === "swatch") return withSwatch(plate, entry.index, entry.after, entry.before);
   applyPatches(plate, entry.patches, "before");
@@ -579,6 +606,7 @@ function stepForward(entry: HistoryEntry, plate: Plate): Plate {
     return restoreSnapshot(entry.after, plate, entry.shift?.x ?? 0, entry.shift?.y ?? 0);
   }
   if (entry.kind === "splines") return { ...plate, splines: cloneSplines(entry.after) };
+  if (entry.kind === "rulerMarks") return { ...plate, rulerMarks: entry.after };
   if (entry.kind === "colors") return withColors(plate, entry.after);
   if (entry.kind === "swatch") return withSwatch(plate, entry.index, entry.before, entry.after);
   applyPatches(plate, entry.patches, "after");

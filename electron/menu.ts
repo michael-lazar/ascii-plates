@@ -43,6 +43,7 @@ export interface MenuState {
   showGrid: boolean;
   showGuides: boolean;
   showSplines: boolean;
+  showRulerMarks: boolean;
   showMask: boolean;
   /** Which of CANVAS_VIEWS the canvas is shown in. */
   canvasView: string;
@@ -65,6 +66,8 @@ export interface MenuState {
   canRevert: boolean;
   /** A reference image laid over the plate, for Remove Reference Image. */
   hasReference: boolean;
+  /** A mark or span on either ruler, for Clear Ruler Marks. */
+  hasRulerMarks: boolean;
   /** A selection, for the commands that act on one. */
   hasSelection: boolean;
   /** A selection that went away, for Reselect to bring back. */
@@ -111,6 +114,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showGrid: false,
   showGuides: false,
   showSplines: true,
+  showRulerMarks: true,
   showMask: false,
   canvasView: "color",
   showReference: true,
@@ -127,6 +131,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   blinks: false,
   canRevert: false,
   hasReference: false,
+  hasRulerMarks: false,
   hasSelection: false,
   canReselect: false,
   canDeleteLayer: false,
@@ -485,11 +490,14 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       // What is drawn on the sheet: the tool column's three overlay
       // switches in its order, then Splines, which the Spline tool shows
-      // in any case, and the mask wash.
+      // in any case, the ruler marks, which have no button, with the one
+      // command that clears them, and the mask wash.
       checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
       checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
       checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
       checkbox("Splines", state.showSplines, "toggleSplines"),
+      checkbox("Ruler Marks", state.showRulerMarks, "toggleRulerMarks"),
+      { label: "Clear Ruler Marks", command: "clearRulerMarks", enabled: state.hasRulerMarks },
       checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
       separator,
       // How all of it is drawn, rather than something added to it: a

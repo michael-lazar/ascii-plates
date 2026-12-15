@@ -39,6 +39,7 @@ import {
   plateTheme,
 } from "@/core/plate";
 import { translateReference } from "@/core/reference";
+import { fitRulerMarks, shiftRulerMarks } from "@/core/rulerMarks";
 import { translateSpline } from "@/core/spline";
 import { withAmbiguousWidth } from "@/core/unicode";
 
@@ -69,6 +70,9 @@ export function resizePlate(history: History, plate: Plate, width: number, heigh
     draft.width = w;
     draft.height = h;
     draft.layers = draft.layers.map((layer) => resizeLayer(layer, w, h));
+    // The art stays at the top-left, and so do the marks; any past the
+    // new far edges go, being numbers the rulers no longer reach.
+    draft.rulerMarks = fitRulerMarks(plate.rulerMarks, w, h);
     clampInset(draft);
   });
 }
@@ -100,6 +104,10 @@ export function cropPlate(history: History, plate: Plate, rect: Rect): Plate {
       draft.reference = plate.reference
         ? translateReference(plate.reference, -rect.x, -rect.y)
         : null;
+      // The ruler marks go with the art too, but unlike a spline they are
+      // kept on the canvas: one cropped off goes, and a span cut by the
+      // crop keeps the part of it that is left.
+      draft.rulerMarks = fitRulerMarks(shiftRulerMarks(plate.rulerMarks, -rect.x, -rect.y), w, h);
       // The margin stays as it was, as it does on a resize: the border
       // keeps its distance from the new edges, whichever way they moved.
       clampInset(draft);

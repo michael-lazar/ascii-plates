@@ -24,6 +24,7 @@ import type { HotkeyEdits, HotkeySet } from "@/core/hotkeys";
 import type { Nib } from "@/core/nib";
 import type { FillPlan, PasteMode, RunPhase } from "@/core/paint";
 import type { NewDocumentDefaults, Plate } from "@/core/plate";
+import type { RulerMark } from "@/core/rulerMarks";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
 import type { Spline, SplineGrip, SplineId } from "@/core/spline";
@@ -659,6 +660,8 @@ export interface Preferences {
    * this says, since a tool that edits a thing has to show the thing.
    */
   showSplines: boolean;
+  /** Whether the marks and spans set on the rulers are drawn, on the rulers and the canvas. */
+  showRulerMarks: boolean;
   /**
    * Whether the reference image is drawn.
    *
@@ -852,6 +855,15 @@ export interface EditorState {
    */
   splinePointer: Point | null;
 
+  /**
+   * A drag on a ruler under way, or null.
+   *
+   * Out of the plate until the pointer comes off, as a spline draft is:
+   * the marks drawn are these, and the plate keeps the ones it had, so a
+   * drag that is let go off the ruler, or abandoned, leaves nothing.
+   */
+  rulerEdit: RulerEdit | null;
+
   clipboard: Grid | null;
   viewport: Viewport;
   /**
@@ -947,6 +959,15 @@ export interface EditorState {
 
   /** Transient line of text for the status bar. */
   message: string;
+}
+
+/** The ruler marks as a drag on a ruler would leave them. */
+export interface RulerEdit {
+  marks: readonly RulerMark[];
+  /** The one in hand, by its place in `marks`, or null while it is still a click. */
+  active: number | null;
+  /** Whether letting go here deletes it: dragged off the ruler, away from the canvas. */
+  deleting: boolean;
 }
 
 export type DragState =

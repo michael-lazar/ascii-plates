@@ -212,6 +212,7 @@ export function readSession(raw: string | null, fallback: TabSession): TabSessio
     cursor: asPoint(obj.cursor, fallback.cursor),
     prefs: {
       showSplines: asBool(prefs.showSplines, was.showSplines),
+      showRulerMarks: asBool(prefs.showRulerMarks, was.showRulerMarks),
       showReference: asBool(prefs.showReference, was.showReference),
       showPreview: asBool(prefs.showPreview, was.showPreview),
       showLookup: asBool(prefs.showLookup, was.showLookup),

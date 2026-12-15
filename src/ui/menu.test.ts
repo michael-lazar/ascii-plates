@@ -430,7 +430,15 @@ describe("menu state", () => {
     }
     expect(groups).toEqual([
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
-      ["Grid", "Guides", "Reference Image", "Splines", "Layer Mask"],
+      [
+        "Grid",
+        "Guides",
+        "Reference Image",
+        "Splines",
+        "Ruler Marks",
+        "Clear Ruler Marks",
+        "Layer Mask",
+      ],
       ["Canvas View"],
       ["Preview", "Character Lookup", "Sidebar"],
     ]);

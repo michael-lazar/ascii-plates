@@ -96,6 +96,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showGrid: prefs.showGrid,
     showGuides: prefs.showGuides,
     showSplines: prefs.showSplines,
+    showRulerMarks: prefs.showRulerMarks,
     showMask: prefs.showMask,
     canvasView: prefs.canvasView,
     showReference: prefs.showReference,
@@ -113,6 +114,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     // A path on the desktop, or the file a browser opened or saved.
     canRevert: (filePath !== null || hasSavedFile()) && dirty,
     hasReference: plate.reference !== null,
+    hasRulerMarks: plate.rulerMarks.length > 0,
     hasSelection: selection !== null,
     canReselect: lastSelection !== null,
     canUndo: store.canUndo || focusInTextEntry(),
@@ -390,6 +392,8 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleGrid: () => store.toggleGrid(),
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),
+    toggleRulerMarks: () => store.toggleRulerMarks(),
+    clearRulerMarks: () => store.clearRulerMarks(),
     toggleMask: () => store.toggleMask(),
     nextCanvasView: () => store.nextCanvasView(),
     ...Object.fromEntries(

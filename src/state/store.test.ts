@@ -2128,3 +2128,53 @@ describe("the paint mode", () => {
     expect(store.getState().message).toBe("Drag to replace a color. Right-drag to erase.");
   });
 });
+
+describe("ruler marks", () => {
+  it("puts a drag's marks in the document as one step, and undoes it", () => {
+    const store = setup(20, 10);
+    store.previewRulerMarks({
+      marks: [{ kind: "span", axis: "x", start: 2, end: 6 }],
+      active: 0,
+      deleting: false,
+    });
+    expect(store.getState().plate.rulerMarks).toEqual([]);
+    expect(store.shownRulerMarks()).toHaveLength(1);
+    store.setRulerMarks("Add span", store.shownRulerMarks());
+    expect(store.getState().rulerEdit).toBeNull();
+    expect(store.getState().plate.rulerMarks).toEqual([
+      { kind: "span", axis: "x", start: 2, end: 6 },
+    ]);
+    expect(store.getState().dirty).toBe(true);
+    store.undo();
+    expect(store.getState().plate.rulerMarks).toEqual([]);
+  });
+
+  it("shows the marks again when one is added while they are hidden", () => {
+    const store = setup(20, 10);
+    store.toggleRulerMarks();
+    expect(store.getState().prefs.showRulerMarks).toBe(false);
+    store.setRulerMarks("Add mark", [{ kind: "mark", axis: "y", at: 3 }]);
+    expect(store.getState().prefs.showRulerMarks).toBe(true);
+  });
+
+  it("deletes one, and clears them all", () => {
+    const store = setup(20, 10);
+    store.setRulerMarks("Add mark", [
+      { kind: "mark", axis: "x", at: 3 },
+      { kind: "mark", axis: "y", at: 4 },
+    ]);
+    store.deleteRulerMark(0);
+    expect(store.getState().plate.rulerMarks).toEqual([{ kind: "mark", axis: "y", at: 4 }]);
+    expect(store.undoLabel).toBe("Delete mark");
+    store.clearRulerMarks();
+    expect(store.getState().plate.rulerMarks).toEqual([]);
+  });
+
+  it("keeps them on the canvas", () => {
+    const store = setup(20, 10);
+    store.setRulerMarks("Add span", [{ kind: "span", axis: "y", start: 6, end: 30 }]);
+    expect(store.getState().plate.rulerMarks).toEqual([
+      { kind: "span", axis: "y", start: 6, end: 10 },
+    ]);
+  });
+});

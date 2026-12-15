@@ -50,6 +50,7 @@ import {
   canUndo,
   commit,
   commitColors,
+  commitRulerMarks,
   commitSplines,
   commitSwatch,
   createHistory,
@@ -122,6 +123,13 @@ import {
   translateReference,
 } from "@/core/reference";
 import {
+  fitRulerMarks,
+  type RulerMark,
+  rulerMarkNoun,
+  sameRulerMarks,
+  withoutRepeats,
+} from "@/core/rulerMarks";
+import {
   invertSelection as invertCells,
   placeSelection,
   rectSelection,
@@ -190,6 +198,7 @@ import {
   type Point,
   type Preferences,
   type PreviewCorner,
+  type RulerEdit,
   type TextStylesDraft,
   TOOLS,
   type ToolId,
@@ -275,6 +284,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     draft: null,
     activeSpline: null,
     splinePointer: null,
+    rulerEdit: null,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
@@ -3013,6 +3023,72 @@ export class EditorStore {
   clearSplines(): void {
     this.set({ draft: null, activeSpline: null });
     this.editSplines("Clear splines", (splines) => (splines.length > 0 ? [] : null));
+  }
+
+  // ---------------------------------------------------------- ruler marks
+
+  /** The ruler marks as they are drawn: a drag's, while one is under way. */
+  shownRulerMarks(): readonly RulerMark[] {
+    return this.state.rulerEdit?.marks ?? this.state.plate.rulerMarks;
+  }
+
+  /**
+   * Show the marks a drag on a ruler would leave, or null to go back to
+   * the plate's. Nothing is in the document until `setRulerMarks`.
+   */
+  previewRulerMarks(edit: RulerEdit | null): void {
+    // Called on every pointer move of a drag, most of which stay in the
+    // same cell and change nothing worth a redraw.
+    const was = this.state.rulerEdit;
+    if (edit === was) return;
+    if (
+      edit &&
+      was &&
+      edit.active === was.active &&
+      edit.deleting === was.deleting &&
+      sameRulerMarks(edit.marks, was.marks)
+    ) {
+      return;
+    }
+    this.set({ rulerEdit: edit });
+  }
+
+  /**
+   * Put the ruler marks in the document as one undo step, and end any
+   * drag. Shows them if they were hidden and some were added: a mark you
+   * just made, gone at once, would look like a press that did nothing.
+   */
+  setRulerMarks(label: string, marks: readonly RulerMark[]): boolean {
+    const before = this.state.plate.rulerMarks;
+    const after = withoutRepeats(
+      fitRulerMarks(marks, this.state.plate.width, this.state.plate.height),
+    );
+    if (this.state.rulerEdit) this.set({ rulerEdit: null });
+    if (!commitRulerMarks(this.state.history, label, before, after)) return false;
+    if (after.length > before.length && !this.state.prefs.showRulerMarks) {
+      this.updatePrefs({ showRulerMarks: true });
+    }
+    this.touch({ plate: { ...this.state.plate, rulerMarks: after } });
+    return true;
+  }
+
+  /** Delete one mark or span, by its place in the plate's list. */
+  deleteRulerMark(index: number): void {
+    const marks = this.state.plate.rulerMarks;
+    const mark = marks[index];
+    if (!mark) return;
+    this.setRulerMarks(
+      `Delete ${rulerMarkNoun(mark)}`,
+      marks.filter((_, i) => i !== index),
+    );
+  }
+
+  clearRulerMarks(): void {
+    this.setRulerMarks("Clear ruler marks", []);
+  }
+
+  toggleRulerMarks(): void {
+    this.updatePrefs({ showRulerMarks: !this.state.prefs.showRulerMarks });
   }
 
   // ------------------------------------------------------------ the draft

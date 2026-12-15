@@ -7,6 +7,17 @@ import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE, type FillPlan } from "@/core/paint";
 import { activeLayer, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
+import {
+  axisCells,
+  describeRulerMark,
+  edgePx,
+  type MarkAxis,
+  type RulerMark,
+  type RulerView,
+  rulerMarkAt,
+  spanMiddle,
+  spanWidth,
+} from "@/core/rulerMarks";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import {
   cellToPixel,
@@ -24,6 +35,7 @@ import {
   drawFloating,
   drawHighlight,
   drawReferenceFrame,
+  drawRulerMarks,
   drawSplines,
   drawToolCursor,
   type PreviewContext,
@@ -40,9 +52,11 @@ import {
 } from "@/render/renderer";
 import {
   drawRuler,
+  RULER_SIZE,
   type RulerAxis,
   type RulerChrome,
   type RulerContext,
+  type RulerMarkView,
   rulerChrome,
   rulerTicks,
 } from "@/render/rulers";
@@ -57,11 +71,13 @@ import {
   pointerUp,
   splineDoubleClick,
 } from "@/state/interactions";
+import { beginRulerDrag, endRulerDrag, moveRulerDrag, type RulerDrag } from "@/state/rulerGesture";
 import { type ToolId, toolNib, usesNib } from "@/state/types";
 import { setCanvasHitTest } from "@/ui/charDrag";
 import { CANVAS_ENTRY_ATTR, controlTakesKey, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
+import { RulerMenu } from "@/ui/RulerMenu";
 import { useReferenceImage } from "@/ui/reference";
 import { TouchGestures } from "@/ui/touchGestures";
 
@@ -99,6 +115,12 @@ const ANT_PERIOD = 8;
  * the antialiasing shimmers as it moves.
  */
 const ANT_SPEED = 16;
+
+/** What a ruler says, as its tooltip and in the status bar, over its bare part. */
+const RULER_HINT = "Click to add a mark. Drag along the ruler to add a span.";
+
+/** The ruler that counts along an axis: the top one columns, the left one rows. */
+const RULER_AXIS: Record<MarkAxis, RulerAxis> = { x: "horizontal", y: "vertical" };
 
 /** The bit `buttons` sets while a pen's eraser end is on the surface. */
 const PEN_ERASER = 32;
@@ -199,6 +221,21 @@ export function CanvasView(): React.ReactElement {
   const pointerRef = useRef<{ px: number; py: number } | null>(null);
   /** Always the current rulers draw, for the pointer handlers. */
   const drawRulersRef = useRef<() => void>(() => {});
+  /** A press on a ruler, while the button is down. */
+  const rulerDragRef = useRef<RulerDrag | null>(null);
+  /**
+   * The mark or span under the pointer on a ruler, whose number is shown
+   * on a tag. Kept out of the store, as the pointer is.
+   */
+  const rulerHoverRef = useRef<{ axis: MarkAxis; index: number } | null>(null);
+  /** What the status bar said before the pointer came onto a ruler, to put back after. */
+  const rulerMessageRef = useRef<string | null>(null);
+  /** A ruler's menu, open at a point, about the mark or span right-clicked. */
+  const [rulerMenu, setRulerMenu] = useState<{
+    x: number;
+    y: number;
+    index: number | null;
+  } | null>(null);
   const { plate, viewport, prefs, selection, cursor, drag, hover } = state;
   /** The active layer's stencil, while it is doing anything. */
   const layer = activeLayer(plate);
@@ -488,6 +525,23 @@ export function CanvasView(): React.ReactElement {
         preview,
       );
     }
+    // The ruler marks, over the splines: they are lines to line things up
+    // against, and the splines are curves to draw along.
+    if (prefs.showRulerMarks || state.rulerEdit) {
+      drawRulerMarks(
+        ctx as unknown as Canvas2D,
+        {
+          marks: store.shownRulerMarks(),
+          active: state.rulerEdit?.active ?? null,
+          deleting: state.rulerEdit?.deleting ?? false,
+          width: plate.width,
+          height: plate.height,
+          viewWidth: width,
+          viewHeight: height,
+        },
+        preview,
+      );
+    }
     // The part of a held block the scene cannot draw: whatever hangs off
     // the plate, and the wash on blanks that will clear what they cover.
     if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
@@ -518,16 +572,16 @@ export function CanvasView(): React.ReactElement {
     const plateCanvas = canvasRef.current;
     if (!plateCanvas) return;
     const ratio = window.devicePixelRatio || 1;
-    const at = plateCanvas.getBoundingClientRect();
     const pointer = pointerRef.current;
     rulerChromeRef.current ??= rulerChrome(getComputedStyle(document.documentElement));
     const chrome = rulerChromeRef.current;
+    const live = store.getState();
+    const shown = live.prefs.showRulerMarks || live.rulerEdit !== null;
+    const marks = shown ? store.shownRulerMarks() : [];
+    const held = live.rulerEdit?.active ?? null;
 
-    const rulers: Array<[HTMLCanvasElement | null, RulerAxis]> = [
-      [topRulerRef.current, "horizontal"],
-      [leftRulerRef.current, "vertical"],
-    ];
-    for (const [ruler, axis] of rulers) {
+    for (const axis of ["x", "y"] as const) {
+      const ruler = axis === "x" ? topRulerRef.current : leftRulerRef.current;
       if (!ruler) continue;
       let ctx = rulerContexts.current.get(ruler);
       if (!ctx) {
@@ -536,9 +590,6 @@ export function CanvasView(): React.ReactElement {
         ctx = fresh;
         rulerContexts.current.set(ruler, ctx);
       }
-      // Measured here rather than on the plate's canvas, so a pointer move
-      // never asks the plate for a context it is not about to draw into.
-      const metrics = measureCell(plate.font, ctx);
       const width = ruler.clientWidth;
       const height = ruler.clientHeight;
       const backingWidth = Math.max(1, Math.round(width * ratio));
@@ -547,24 +598,186 @@ export function CanvasView(): React.ReactElement {
       if (ruler.height !== backingHeight) ruler.height = backingHeight;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      const rect = ruler.getBoundingClientRect();
-      const horizontal = axis === "horizontal";
-      const shift = horizontal ? at.left - rect.left : at.top - rect.top;
-      const origin = shift + (horizontal ? viewport.offsetX : viewport.offsetY);
-      const cellPx = (horizontal ? metrics.cellWidth : metrics.cellHeight) * viewport.zoom;
-      const count = horizontal ? plate.width : plate.height;
+      const { view, shift } = rulerGeometry(axis, ruler, ctx);
+      const horizontal = axis === "x";
       const length = horizontal ? width : height;
       const marker = pointer ? shift + (horizontal ? pointer.px : pointer.py) : null;
+      const hover = rulerHoverRef.current;
+      const hot = (index: number) =>
+        held !== null ? index === held : hover?.axis === axis && hover.index === index;
+      const views: RulerMarkView[] = [];
+      for (const [index, mark] of marks.entries()) {
+        if (mark.axis !== axis) continue;
+        const faded = index === held && live.rulerEdit?.deleting === true;
+        if (mark.kind === "mark") {
+          const at = edgePx(mark.at, view);
+          views.push({ kind: "mark", at, label: String(mark.at), hot: hot(index), faded });
+          continue;
+        }
+        const middle = spanMiddle(mark);
+        views.push({
+          kind: "span",
+          start: edgePx(mark.start, view),
+          end: edgePx(mark.end, view),
+          label: String(spanWidth(mark)),
+          middle:
+            middle.kind === "edge"
+              ? { kind: "edge", at: edgePx(middle.at, view) }
+              : { kind: "cell", from: edgePx(middle.at, view), to: edgePx(middle.at + 1, view) },
+          hot: hot(index),
+          faded,
+        });
+      }
       drawRuler(
         ctx as unknown as RulerContext,
-        axis,
-        rulerTicks(origin, cellPx, count, length, axis),
+        RULER_AXIS[axis],
+        rulerTicks(view.origin, view.cellPx, view.cells, length, RULER_AXIS[axis]),
         length,
         marker,
         chrome,
+        views,
       );
     }
   };
+
+  /**
+   * Where a ruler's cells are, along it, and how far its own left or top
+   * is from the plate canvas's. Lined up by where the two actually sit on
+   * screen, so the sunken edge between them is accounted for.
+   */
+  const rulerGeometry = (
+    axis: MarkAxis,
+    ruler: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D | null,
+  ): { view: RulerView; shift: number } => {
+    const { plate, viewport } = store.getState();
+    // Measured on the ruler rather than the plate's canvas, so a pointer
+    // move never asks the plate for a context it is not about to draw into.
+    const metrics = measureCell(plate.font, ctx);
+    const at = canvasRef.current?.getBoundingClientRect();
+    const rect = ruler.getBoundingClientRect();
+    const horizontal = axis === "x";
+    const shift = at ? (horizontal ? at.left - rect.left : at.top - rect.top) : 0;
+    return {
+      shift,
+      view: {
+        origin: shift + (horizontal ? viewport.offsetX : viewport.offsetY),
+        cellPx: (horizontal ? metrics.cellWidth : metrics.cellHeight) * viewport.zoom,
+        cells: axisCells(plate, axis),
+      },
+    };
+  };
+
+  /** A pointer event on a ruler, as distances along it and across it from its outer edge. */
+  const rulerPoint = (event: React.PointerEvent<HTMLCanvasElement>, axis: MarkAxis) => {
+    const ruler = event.currentTarget;
+    const rect = ruler.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const { view } = rulerGeometry(axis, ruler, rulerContexts.current.get(ruler) ?? null);
+    return axis === "x" ? { along: x, across: y, view } : { along: y, across: x, view };
+  };
+
+  /** What the status bar says about the ruler under the pointer. */
+  const sayOnRuler = (message: string) => {
+    const now = store.getState().message;
+    if (rulerMessageRef.current === null) rulerMessageRef.current = now;
+    if (message !== now) store.setMessage(message);
+  };
+
+  /** The pointer's shape over a ruler: what a press there would take hold of. */
+  const rulerCursor = (axis: MarkAxis, part: string | null, dragging: boolean): string => {
+    if (part === "mark") return axis === "x" ? "ew-resize" : "ns-resize";
+    if (part === "start" || part === "end") return axis === "x" ? "col-resize" : "row-resize";
+    if (part === "body") return dragging ? "grabbing" : "grab";
+    return "";
+  };
+
+  const handleRulerDown = (event: React.PointerEvent<HTMLCanvasElement>, axis: MarkAxis) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const { along, across, view } = rulerPoint(event, axis);
+    const live = store.getState();
+    const drag = beginRulerDrag(live.plate.rulerMarks, axis, along, across, RULER_SIZE, view);
+    // Hidden marks cannot be taken hold of; a press there adds a new one.
+    if (!live.prefs.showRulerMarks) drag.hit = null;
+    rulerDragRef.current = drag;
+    rulerHoverRef.current = null;
+    event.currentTarget.style.cursor = rulerCursor(axis, drag.hit?.part ?? null, true);
+  };
+
+  const handleRulerMove = (event: React.PointerEvent<HTMLCanvasElement>, axis: MarkAxis) => {
+    const { along, across, view } = rulerPoint(event, axis);
+    const drag = rulerDragRef.current;
+    if (drag) {
+      const edit = moveRulerDrag(drag, along, across, event.altKey, view);
+      store.previewRulerMarks(edit);
+      const held = edit && edit.active !== null ? edit.marks[edit.active] : null;
+      if (edit?.deleting) sayOnRuler(drag.hit && held ? `Release to delete the ${held.kind}` : "");
+      else if (held) sayOnRuler(describeRulerMark(held));
+      return;
+    }
+    const live = store.getState();
+    const hit = live.prefs.showRulerMarks
+      ? rulerMarkAt(live.plate.rulerMarks, axis, along, view)
+      : null;
+    const was = rulerHoverRef.current;
+    rulerHoverRef.current = hit ? { axis, index: hit.index } : null;
+    event.currentTarget.style.cursor = rulerCursor(axis, hit?.part ?? null, false);
+    const mark: RulerMark | undefined = hit ? live.plate.rulerMarks[hit.index] : undefined;
+    sayOnRuler(mark ? describeRulerMark(mark) : RULER_HINT);
+    if (was?.index !== rulerHoverRef.current?.index || was?.axis !== axis) drawRulersRef.current();
+  };
+
+  const handleRulerUp = (event: React.PointerEvent<HTMLCanvasElement>, axis: MarkAxis) => {
+    const drag = rulerDragRef.current;
+    if (!drag) return;
+    rulerDragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const { view } = rulerPoint(event, axis);
+    const result = endRulerDrag(drag, store.getState().rulerEdit, view);
+    if (result) store.setRulerMarks(result.label, result.marks);
+    else store.previewRulerMarks(null);
+    handleRulerMove(event, axis);
+  };
+
+  const handleRulerLeave = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (rulerDragRef.current) return;
+    event.currentTarget.style.cursor = "";
+    rulerHoverRef.current = null;
+    const before = rulerMessageRef.current;
+    rulerMessageRef.current = null;
+    if (before !== null) store.setMessage(before);
+    drawRulersRef.current();
+  };
+
+  /** The props a ruler's canvas takes, for the axis it counts along. */
+  const rulerProps = (axis: MarkAxis) => ({
+    title: RULER_HINT,
+    onPointerDown: (event: React.PointerEvent<HTMLCanvasElement>) => handleRulerDown(event, axis),
+    onPointerMove: (event: React.PointerEvent<HTMLCanvasElement>) => handleRulerMove(event, axis),
+    onPointerUp: (event: React.PointerEvent<HTMLCanvasElement>) => handleRulerUp(event, axis),
+    onPointerCancel: () => {
+      rulerDragRef.current = null;
+      store.previewRulerMarks(null);
+    },
+    onPointerLeave: handleRulerLeave,
+    onContextMenu: (event: React.MouseEvent<HTMLCanvasElement>) => {
+      event.preventDefault();
+      const ruler = event.currentTarget;
+      const rect = ruler.getBoundingClientRect();
+      const along = axis === "x" ? event.clientX - rect.left : event.clientY - rect.top;
+      const { view } = rulerGeometry(axis, ruler, rulerContexts.current.get(ruler) ?? null);
+      const live = store.getState();
+      const hit = live.prefs.showRulerMarks
+        ? rulerMarkAt(live.plate.rulerMarks, axis, along, view)
+        : null;
+      setRulerMenu({ x: event.clientX, y: event.clientY, index: hit?.index ?? null });
+    },
+  });
 
   /**
    * The cell a painting tool would act on, or null when there is nothing
@@ -1191,9 +1404,18 @@ export function CanvasView(): React.ReactElement {
         />
       </div>
       <div className="ruler-corner" />
-      <canvas ref={topRulerRef} className="ruler ruler-top" />
-      <canvas ref={leftRulerRef} className="ruler ruler-left" />
+      <canvas ref={topRulerRef} className="ruler ruler-top" {...rulerProps("x")} />
+      <canvas ref={leftRulerRef} className="ruler ruler-left" {...rulerProps("y")} />
       <PreviewWindow />
+      {rulerMenu ? (
+        <RulerMenu
+          index={rulerMenu.index}
+          at={rulerMenu}
+          onClose={() => {
+            setRulerMenu(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

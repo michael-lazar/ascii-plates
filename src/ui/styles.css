@@ -3481,6 +3481,13 @@ button:disabled .hotkey-key {
   min-width: 180px;
 }
 
+/* A ruler's menu, down from the pointer. */
+.ruler-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 160px;
+}
+
 /* --- layer list -------------------------------------------------------- */
 
 .layer-list {

@@ -364,6 +364,14 @@ export const CHROME = {
   splineIdle: "rgba(128, 128, 128, 0.7)",
   /** What a guide is drawn over, so a hairline reads on dark art too. */
   splineAlt: "#ffffff",
+  /**
+   * The ruler marks: cyan, the colour image editors draw their guides in,
+   * and not yet one of the four above. Faded while a drag is about to
+   * delete one, and a wash over a span's cells while it is dragged.
+   */
+  rulerMark: "rgb(0, 190, 255)",
+  rulerMarkFaded: "rgba(0, 190, 255, 0.35)",
+  rulerSpanWash: "rgba(0, 190, 255, 0.13)",
   /** The tag giving a shape's size as it is dragged: light text on dark. */
   sizeTag: "rgba(0, 0, 0, 0.75)",
   sizeTagText: "#ffffff",

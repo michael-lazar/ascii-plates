@@ -92,6 +92,9 @@ describe("drawRuler", () => {
       fillText(text) {
         texts.push(text);
       },
+      measureText(text) {
+        return { width: text.length * 6 };
+      },
       save() {},
       restore() {},
       translate() {},
@@ -122,6 +125,43 @@ describe("drawRuler", () => {
       w: 1,
       h: RULER_SIZE,
     });
+  });
+
+  it("draws a span's band and edges, and its width where it fits", () => {
+    const { ctx, rects, texts } = recorder();
+    drawRuler(ctx, "horizontal", [], 400, null, RULER_CHROME, [
+      {
+        kind: "span",
+        start: 40,
+        end: 160,
+        label: "12",
+        middle: { kind: "edge", at: 100 },
+        hot: false,
+        faded: false,
+      },
+      {
+        kind: "span",
+        start: 200,
+        end: 210,
+        label: "1",
+        middle: { kind: "cell", from: 200, to: 210 },
+        hot: false,
+        faded: false,
+      },
+    ]);
+    expect(rects).toContainEqual({ fill: RULER_CHROME.band, x: 40, y: 0, w: 120, h: RULER_SIZE });
+    expect(rects).toContainEqual({ fill: RULER_CHROME.mark, x: 160, y: 0, w: 1, h: RULER_SIZE });
+    // The narrow span's number does not fit, so only the wide one's is written.
+    expect(texts).toEqual(["12"]);
+  });
+
+  it("puts the number of the one in hand on a navy tag", () => {
+    const { ctx, rects, texts } = recorder();
+    drawRuler(ctx, "horizontal", [], 400, null, RULER_CHROME, [
+      { kind: "mark", at: 80, label: "6", hot: true, faded: false },
+    ]);
+    expect(texts).toEqual(["6"]);
+    expect(rects.some((r) => r.fill === RULER_CHROME.marker)).toBe(true);
   });
 
   it("draws no marker without a pointer", () => {

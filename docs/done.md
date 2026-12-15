@@ -6,6 +6,34 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Ruler marks and spans.** Each ruler takes marks (one cell edge, a
+  line across the canvas) and spans (a run of whole cells between two
+  edges, with its width in cells written in its band). A click adds a
+  mark, a drag along the ruler sweeps a span (Alt from its centre, as the
+  shapes grow), and a drag out onto the canvas pulls a mark out, as
+  Photoshop's guides are. Marks are taken hold of on the ruler only:
+  every tool writes the cell under the pointer, and the cell beside a
+  mark is where a stroke drawn against it is aimed. Drag one off the
+  ruler's outer side to delete it, as a word processor's tab stop is, or
+  right-click it. A span is numbered by its cells (_8-19_), as the status
+  bar counts them, rather than by its edges (_8-20_, which reads as
+  thirteen). Its middle is shown on the ruler, a cell for an odd width
+  and an edge for an even one, since text of the other parity cannot be
+  centred exactly. Ranges came from the tools that measure in whole units
+  (a word processor's margins, a DAW's loop region, Figma's selection
+  extent on its rulers) rather than from image editors, whose rulers hold
+  only lines. Kept in the .plate (`rulerMarks`, format version 11) like
+  the splines, and never exported; showing them is a session setting
+  like the splines', so they cannot seem lost. A crop carries them with
+  the art; unlike a spline, one carried off the canvas goes, and a span
+  cut through is shortened. Clear Canvas leaves them, as it leaves the
+  frame. Turned down: a per-ruler clear (it read as the same command as
+  Clear Ruler Marks), named spans, spans across both rulers (that is a
+  selection), grabbing marks on the canvas, locking, and snapping tools
+  to marks (everything already snaps to cells). Code is `rulerMarks.ts`,
+  not `marks.ts`, which holds the _· edited_ suffixes. Weighed in
+  https://claude.ai/artifact/9eZ3tSucBJ1ZiyWUy1SFUk, which also has the
+  grid and guides rethink left for later.
 - **Shift snaps splines to 15-degree steps.** Placing a point with Shift
   held puts it on the nearest multiple of 15 degrees from the point
   before, measured on screen (a cell is about twice as tall as wide), at

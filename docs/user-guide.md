@@ -220,8 +220,8 @@ which case no step is added.
 
 **Document ▸ Clear Canvas** starts the plate again on the same sheet:
 every layer gives way to one empty one, and the spline guides, the title
-and the caption go too. The canvas size, font, palette, swatches, frame
-and reference image stay. It is one step, so it does not ask first;
+and the caption go too. The canvas size, font, palette, swatches, frame,
+ruler marks and reference image stay. It is one step, so it does not ask first;
 Undo brings everything back.
 
 **Reference** lays a reference image over the canvas to trace from. Drop
@@ -691,7 +691,7 @@ canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. On a canvas of more than 100,000 cells it
 waits for each stroke or drag to end before it catches up. The grid and the guides start off. The View
 menu has the same switches, along with Splines, which the Spline tool
-shows in any case. Picking up the Reference tool shows the reference image
+shows in any case, and Ruler Marks (see Rulers, below). Picking up the Reference tool shows the reference image
 again.
 
 **Canvas View** in the View menu chooses how the canvas is shown:
@@ -724,6 +724,41 @@ when either is on.
 **Rulers** run along the top and left of the canvas, counting cells from
 its top-left corner with a number every ten, and a line in each follows
 the pointer. They are always shown.
+
+**Ruler marks** are set on the rulers, and run across the canvas as cyan
+lines to line things up against. There are two kinds, on either ruler: a
+_mark_ is one cell edge, and a _span_ is a run of whole cells between two
+edges, so its width is always a whole number. Click a ruler to add a
+mark at the nearest edge. Drag along a ruler to add a span; its width is
+written in its band on the ruler as you drag, and the status bar gives
+it with the cells it covers, such as _12 columns (8-19)_. Hold Alt to
+grow a span both ways from where you pressed. Dragging from a ruler out
+onto the canvas pulls out a mark that follows the pointer, as other
+editors pull out a guide. While a span is dragged its cells are washed
+cyan and its middle is dotted in: a middle cell for an odd width, a
+middle edge for an even one.
+
+A mark or span is taken hold of only on its ruler, never on the canvas,
+so drawing against one cannot move it. Drag a mark to move it, a span's
+end to resize it (Alt moves both ends about its middle), or inside a
+span to move it whole. A click inside a span adds a mark there. Drag a
+mark or span up off the top ruler, or left off the left one, and let go
+to delete it, or right-click it for _Delete Mark_ or _Delete Span_. The
+ruler's menu and the View menu have _Clear Ruler Marks_, which deletes
+every mark on both rulers. A span's width is shown on the ruler when it
+fits, and the number of the one under the pointer is always shown, on a
+navy tag. The pointer over the bare ruler says what a click and a drag
+do.
+
+Marks and spans are counted from the canvas's top-left corner and stay on
+the canvas. They are saved in the .plate and never exported. A crop moves
+them with the art, deleting any it cuts off and shortening a span it cuts
+through; a resize keeps them at the top-left, deleting any past the new
+edges. Clear Canvas leaves them, since they belong to the sheet rather
+than to what is drawn on it. Each change is one step to undo. _Ruler
+Marks_ in the View menu shows and hides them; adding one shows them
+again. There is no clearing one ruler alone, and a span is never named
+or laid across both rulers at once: a rectangle is a selection.
 
 **The font** is part of the document and saved with it, because the
 drawing's proportions are the font's: the same grid at a different cell
@@ -925,7 +960,7 @@ size and position, the preview's corner, size and smoothing, the grid
 and guides switches, the hotkey set in use, recent characters and the
 skin tone. Others start over every launch, and in every new window: the
 panels are all docked, the preview and the character
-lookup are closed, splines and the reference image are shown, paste is
+lookup are closed, splines, ruler marks and the reference image are shown, paste is
 Transparent, the canvas is shown in Standard, and the preview's flips are off.
 
 ## Files

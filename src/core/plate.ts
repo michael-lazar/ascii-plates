@@ -39,6 +39,7 @@ import {
 } from "@/core/grid";
 import { cloneLayer, compositeCell, createLayer, type Layer, type LayerId } from "@/core/layer";
 import type { ReferenceImage } from "@/core/reference";
+import type { RulerMark } from "@/core/rulerMarks";
 import { cloneSpline, type Spline } from "@/core/spline";
 import { centerOffset, wrapText } from "@/core/text";
 import { DEFAULT_THEME_ID, getTheme, themeName } from "@/core/themes";
@@ -180,6 +181,14 @@ export interface Plate {
    */
   splines: Spline[];
   /**
+   * The marks and spans set on the rulers, in the order they were made.
+   *
+   * Part of the document for the reason the splines are: a margin, a
+   * column or where the title goes is a fact about this composition.
+   * Never exported, and kept on the canvas: see `rulerMarks.ts`.
+   */
+  rulerMarks: readonly RulerMark[];
+  /**
    * The picture being traced from, or null for none.
    *
    * Saved with the plate and never exported, like the guides. One at a
@@ -276,6 +285,7 @@ export function createPlate(
     palette: [...getTheme(DEFAULT_THEME_ID).palette],
     swatches: [],
     splines: [],
+    rulerMarks: [],
     reference: null,
   };
 }
@@ -290,6 +300,8 @@ export function clonePlate(plate: Plate): Plate {
     caption: { ...plate.caption },
     font: { ...plate.font },
     splines: plate.splines.map(cloneSpline),
+    // Each mark is never changed once made, so the list is all there is to copy.
+    rulerMarks: plate.rulerMarks.slice(),
     reference: plate.reference ? { ...plate.reference } : null,
   };
 }

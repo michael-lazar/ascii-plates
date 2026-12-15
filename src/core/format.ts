@@ -33,6 +33,7 @@ import {
   type TextBlock,
 } from "@/core/plate";
 import { type ReferenceImage, readReference } from "@/core/reference";
+import { fitRulerMarks, readRulerMarks, serializeRulerMarks } from "@/core/rulerMarks";
 import {
   clampReach,
   createSpline,
@@ -49,7 +50,7 @@ export const FORMAT_NAME = "ascii-plates";
  * shape: no plate was saved before the format settled, so each field is
  * read as it is written today and a missing one takes its default.
  */
-export const FORMAT_VERSION = 10;
+export const FORMAT_VERSION = 11;
 export const FILE_EXTENSION = ".plate";
 
 /** One run of identical values: [value, count]. */
@@ -406,6 +407,7 @@ export function* serializePlateInSteps(plate: Plate): Generator<void, string> {
   for (const layer of plate.layers) layers.push(yield* layerInSteps(layer));
   const tail = JSON.stringify({
     splines: plate.splines.map(serializeSpline),
+    rulerMarks: serializeRulerMarks(plate.rulerMarks),
     reference: plate.reference ? serializeReference(plate.reference) : null,
   });
   return `${JSON.stringify(head).slice(0, -1)},"layers":[${layers.join(",")}],${tail.slice(1)}\n`;
@@ -476,6 +478,8 @@ export function deserializePlate(text: string): Plate {
     splines: (Array.isArray(doc.splines) ? doc.splines : [])
       .map(deserializeSpline)
       .filter((s): s is Spline => s !== null),
+    // Absent before version 11, when the rulers took no marks.
+    rulerMarks: fitRulerMarks(readRulerMarks(doc.rulerMarks), width, height),
     // Absent before version 5, when there was no reference image.
     reference: readReference(doc.reference),
   };
