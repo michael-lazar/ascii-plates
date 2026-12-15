@@ -20,7 +20,7 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- Revisit the grid and guides now that the rulers take marks: a grid with sizes, the thirds folded into it, and Cmd+; and the tool column's switch passed to Ruler Marks (see https://claude.ai/artifact/9eZ3tSucBJ1ZiyWUy1SFUk, option B).
+- Revisit the grid and guides now that the rulers take marks: a grid with sizes, the thirds folded into it, and Cmd+; and the tool column's switch passed to Ruler Marks, with a new icon for that switch (draft in the artifact) (see https://claude.ai/artifact/9eZ3tSucBJ1ZiyWUy1SFUk, option B).
 
 - Drop alpha status
 
