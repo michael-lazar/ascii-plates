@@ -557,6 +557,15 @@ describe("drawFloating", () => {
     drawFloating(ctx, { grid, at: { x: -2, y: 1 } } as Floating, context());
     expect(ctx.glyphs).toBe(2);
   });
+
+  it("leaves the backdrop under a transparent background off the plate", () => {
+    const grid = createGrid(3, 1);
+    for (let x = 0; x < 3; x++) setCell(grid, x, 0, { char: "a", fg: 1, bg: COLOR_INHERIT });
+    const ctx = new Recorder();
+    drawFloating(ctx, { grid, at: { x: -2, y: 1 } } as Floating, context());
+    expect(ctx.glyphs).toBe(2);
+    expect(ctx.calls.filter((c) => c.op === "fillRect")).toHaveLength(0);
+  });
 });
 
 describe("drawCropFrame", () => {

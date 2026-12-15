@@ -171,6 +171,12 @@ function inverted(ctx: Canvas2D, draw: () => void): void {
   ctx.restore();
 }
 
+/** Whether a cell is on the plate, rather than out on the backdrop. */
+function onPlate(context: Pick<PreviewContext, "paint">, x: number, y: number): boolean {
+  const { width, height } = context.paint.plate;
+  return x >= 0 && x < width && y >= 0 && y < height;
+}
+
 /**
  * Draw one cell as the plate would hold it once the edit lands.
  *
@@ -234,8 +240,10 @@ function drawCell(
     // Still transparent after the write: the Background is hidden and nothing
     // under this cell has a background either, so what shows is the
     // checker, and the preview draws that rather than the paper it stands
-    // in for.
+    // in for. Off the plate there is no ground to be hidden, and the
+    // backdrop is left to show.
     if (bg === COLOR_INHERIT) {
+      if (!onPlate(context, x + dx, y)) continue;
       const paper = defaultHex(context.theme, "bg", context.defaultColors);
       fillCheckerCell(ctx, x + dx, y, geom, context.grayscale ? grayOf(paper) : paper);
       continue;
@@ -411,7 +419,6 @@ function drawBlock(
  */
 export function drawFloating(ctx: Canvas2D, floating: Floating, context: PreviewContext): void {
   const { metrics, viewport } = context;
-  const { width, height } = context.paint.plate;
   ctx.save();
   applyGlyphFont(ctx, metrics, viewport);
   drawBlock(
@@ -419,7 +426,7 @@ export function drawFloating(ctx: Canvas2D, floating: Floating, context: Preview
     floating.grid,
     floating.at,
     context,
-    (x, y, cell) => cell.char !== EMPTY && x >= 0 && x < width && y >= 0 && y < height,
+    (x, y, cell) => cell.char !== EMPTY && onPlate(context, x, y),
   );
   ctx.restore();
 }
