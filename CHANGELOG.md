@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The sidebar collapses and expands from a strip across its top, rather than a switch at the end of the options bar.
 - A floating panel no longer leaves a sunken bar in the sidebar.
 - A single click changes a color in the Theme Editor.
+- The hotkey bar is labelled _Hotkeys_, and its _Edit…_ button is gone.
 
 ### Removed
 
