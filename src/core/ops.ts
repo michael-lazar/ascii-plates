@@ -12,6 +12,7 @@ import {
   type Cell,
   cellWidth,
   copyRegion,
+  coversGlyph,
   createGrid,
   EMPTY,
   type Grid,
@@ -342,7 +343,8 @@ export function moveLayer(history: History, plate: Plate, id: LayerId, toIndex: 
 
 /**
  * Merge a layer into the one beneath it.
- * The upper layer's cells win wherever it has a grapheme or a background.
+ * The upper layer's cells win wherever it has a grapheme or a background;
+ * a plain space is a gap and lets the lower one's grapheme stay.
  */
 export function mergeLayerDown(history: History, plate: Plate, id: LayerId): Plate {
   const index = layerIndex(plate, id);
@@ -369,7 +371,7 @@ function mergeInto(lower: Layer, upper: Layer): void {
 
     // Grapheme and background carry over independently, matching how the
     // two layers composited before the merge.
-    if (char !== EMPTY) {
+    if (coversGlyph(char, grid.attrs[i]!, bg)) {
       lower.grid.chars[i] = char;
       lower.grid.fg[i] = grid.fg[i]!;
       lower.grid.attrs[i] = grid.attrs[i]!;

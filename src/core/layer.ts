@@ -1,9 +1,9 @@
 /**
  * A layer is a grid plus a stencil.
  *
- * Transparency is inherent to the grid: a cell with no grapheme lets the
- * grapheme below show through, and a background of COLOR_INHERIT lets the
- * background below show through. The optional mask is a separate,
+ * Transparency is inherent to the grid: a cell with no grapheme, or with
+ * a space that shows nothing, lets the grapheme below show through, and a
+ * background of COLOR_INHERIT lets the background below show through. The optional mask is a separate,
  * non-destructive stencil -- masked-out cells are skipped at composite time
  * without erasing what they hold.
  */
@@ -16,6 +16,7 @@ import {
   type CellAttrs,
   cellIndex,
   cloneGrid,
+  coversGlyph,
   createGrid,
   EMPTY,
   type Grid,
@@ -98,7 +99,8 @@ export function resizeLayer(layer: Layer, width: number, height: number): Layer 
  *
  * Grapheme and background resolve independently and top-down, so an emoji
  * on an upper layer can sit over a background painted on a lower one. The
- * foreground always travels with the grapheme that won.
+ * foreground always travels with the grapheme that won. A plain space
+ * wins nothing: it is a gap, not a glyph (see `coversGlyph`).
  *
  * `hidesGlyph` passes over a layer's grapheme here without passing over
  * its background, for a glyph that is not to be shown whole.
@@ -121,7 +123,11 @@ export function compositeCell(
     if (!maskAllows(layer, x, y)) continue;
 
     const cell = getCell(layer.grid, x, y);
-    if (char === null && cell.char !== EMPTY && !hidesGlyph?.(layer, x, y)) {
+    if (
+      char === null &&
+      coversGlyph(cell.char, attrsOf(cell), cell.bg) &&
+      !hidesGlyph?.(layer, x, y)
+    ) {
       char = cell.char;
       fg = cell.fg;
       // The attributes are the grapheme's, so they come from whichever layer's

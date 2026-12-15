@@ -6,6 +6,24 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A plain space is a gap on every layer.** A typed space was
+  invisible and opaque at once: Crop to Content, ANSI import and paste's
+  Transparent mode all took it for nothing, but compositing let it hide
+  the glyph on the layer below, so typed text knocked a hole in the
+  picture between its words where pasted text did not. Now a space
+  covers what is under it only when it draws something (underline,
+  strikethrough, reverse, or a background of its own), the way a pixel
+  editor never lets something unseen hide what is under it. The rule is
+  `coversGlyph` and `isBlankGlyph` in `grid.ts`, and compositing, Merge
+  Down, Crop to Content, paste and ANSI import all go through it. A
+  space with a background still covers, so a label keeps a clean ground.
+  The cost is that typing spaces no longer knocks out the layer below.
+  Done first, so that styling a selection can fill the gaps between
+  words with spaces and have them do no harm once the style is off.
+  Chosen from three options: show blanks, this, or letting underline,
+  strikethrough and reverse sit on empty cells (no editor does that, and
+  whose foreground colors the line is unclear).
+
 - **The hotkey bar is labelled, and Edit… is gone.** Worked out in
   _Hotkey Bar, Fourth Pass_
   (https://claude.ai/artifact/LmJ78RWNit8HPTuDd42qK7). The list sits under

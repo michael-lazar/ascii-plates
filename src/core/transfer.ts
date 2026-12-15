@@ -29,6 +29,7 @@ import {
   ATTR_REVERSE,
   ATTR_STRIKE,
   ATTR_UNDERLINE,
+  ATTRS_MARKING_A_SPACE,
   attrsOf,
   type Cell,
   type CellAttrs,
@@ -443,7 +444,7 @@ export function ansiToGrid(text: string, options: AnsiImportOptions = {}): Grid 
     // a reversed one, the line through or under a struck or underlined
     // one -- is kept as a space, since an empty cell cannot carry
     // attributes.
-    const drawn = (attrs & (ATTR_REVERSE | ATTR_UNDERLINE | ATTR_STRIKE)) !== 0;
+    const drawn = (attrs & ATTRS_MARKING_A_SPACE) !== 0;
     if (g !== " " || bg !== COLOR_DEFAULT || drawn) {
       const char = g === " " && !drawn ? EMPTY : g;
       marks.push({ kind: "cell", x, y, cell: { char, fg, bg, attrs } });

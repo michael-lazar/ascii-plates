@@ -40,6 +40,33 @@ export const ATTR_REVERSE: CellAttrs = 32;
 /** Every bit a style may carry; anything outside it is not a style. */
 export const ATTR_MASK: CellAttrs = 63;
 
+/** The attributes that still draw something on a space: a line through or under it, or its ink filling the cell. */
+export const ATTRS_MARKING_A_SPACE: CellAttrs = ATTR_UNDERLINE | ATTR_STRIKE | ATTR_REVERSE;
+
+/**
+ * A glyph with nothing to see in it: none at all, or a space that draws
+ * no line and fills nothing. The Text tool keeps its spaces as characters
+ * so an underlined run stays unbroken, but a plain one is only a gap.
+ */
+export function isBlankGlyph(char: string, attrs: CellAttrs): boolean {
+  if (char === EMPTY) return true;
+  return char === " " && (attrs & ATTRS_MARKING_A_SPACE) === 0;
+}
+
+/**
+ * Whether this cell's grapheme hides the one beneath it on a lower layer.
+ *
+ * Any grapheme does but a space that shows nothing: no line, no reversed
+ * ink and no background of its own. Such a space is a gap, and a gap is
+ * a hole, so typed text lets the picture under it show between its words
+ * just as pasted text does. A space with a background still covers what
+ * is under it, so a label keeps its words on a clean ground.
+ */
+export function coversGlyph(char: string, attrs: CellAttrs, bg: ColorRef): boolean {
+  if (char === EMPTY) return false;
+  return !isBlankGlyph(char, attrs) || bg !== COLOR_INHERIT;
+}
+
 export interface Cell {
   readonly char: string;
   readonly fg: ColorRef;

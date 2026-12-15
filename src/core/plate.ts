@@ -29,13 +29,11 @@ import {
 import { MAX_WIDTH, maxHeightFor } from "@/core/formats";
 import {
   ATTR_NONE,
-  ATTR_REVERSE,
-  ATTR_STRIKE,
-  ATTR_UNDERLINE,
   cellIndex,
   createGrid,
   EMPTY,
   type Grid,
+  isBlankGlyph,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
@@ -386,9 +384,6 @@ export function masksArt(plate: Plate): boolean {
   return plate.frame.enabled && plate.frame.masked;
 }
 
-/** The styles that leave a mark on a space: a line through it, or its ink filling the cell. */
-const MARKS_A_SPACE = ATTR_UNDERLINE | ATTR_STRIKE | ATTR_REVERSE;
-
 /**
  * The smallest rectangle round everything drawn, or null on a blank plate.
  *
@@ -420,9 +415,7 @@ export function contentBounds(plate: Plate): Rect | null {
       for (let x = 0; x < grid.width; x++) {
         const i = cellIndex(grid, x, y);
         const char = grid.chars[i];
-        const drawn =
-          grid.bg[i] !== COLOR_INHERIT ||
-          (char !== EMPTY && (char !== " " || ((grid.attrs[i] ?? 0) & MARKS_A_SPACE) !== 0));
+        const drawn = grid.bg[i] !== COLOR_INHERIT || !isBlankGlyph(char!, grid.attrs[i]!);
         if (!drawn || hidden(x, y, i)) continue;
         if (x < left) left = x;
         if (x > right) right = x;

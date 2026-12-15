@@ -76,6 +76,32 @@ describe("compositeCell", () => {
     expect(compositeCell([bottom, top], 0, 0, DEFAULTS)).toEqual({ char: "a", fg: 1, bg: 2 });
   });
 
+  it("shows a lower grapheme through a plain space above", () => {
+    const bottom = layerWith([[0, 0, "a", 1, 2]]);
+    const top = layerWith([[0, 0, " ", 3, COLOR_INHERIT]]);
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS)).toEqual({ char: "a", fg: 1, bg: 2 });
+  });
+
+  it("covers a lower grapheme with a space that draws something", () => {
+    const bottom = layerWith([[0, 0, "a", 1, 2]]);
+    const top = createLayer(4, 2, "top");
+    setCell(top.grid, 0, 0, { char: " ", fg: 3, bg: COLOR_INHERIT, attrs: ATTR_UNDERLINE });
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS)).toEqual({
+      char: " ",
+      fg: 3,
+      bg: 2,
+      attrs: ATTR_UNDERLINE,
+    });
+
+    // A bold space draws nothing, so it is still a gap.
+    setCell(top.grid, 0, 0, { char: " ", fg: 3, bg: COLOR_INHERIT, attrs: ATTR_BOLD });
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS).char).toBe("a");
+
+    // A space with a background of its own is a label's ground.
+    setCell(top.grid, 0, 0, { char: " ", fg: 3, bg: 4 });
+    expect(compositeCell([bottom, top], 0, 0, DEFAULTS)).toEqual({ char: " ", fg: 3, bg: 4 });
+  });
+
   it("resolves grapheme and background independently", () => {
     // A wash on the bottom, an emoji with a transparent background on top.
     const wash = layerWith([[0, 0, " ", 0, 5]]);

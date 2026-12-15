@@ -10,9 +10,6 @@ import type { Rect } from "@/core/border";
 import { COLOR_INHERIT } from "@/core/colors";
 import {
   ATTR_NONE,
-  ATTR_REVERSE,
-  ATTR_STRIKE,
-  ATTR_UNDERLINE,
   anchorX,
   attrsOf,
   type Cell,
@@ -25,6 +22,7 @@ import {
   type Grid,
   getCell,
   inBounds,
+  isBlankGlyph,
   isHole,
   WIDE_CONT,
 } from "@/core/grid";
@@ -579,17 +577,8 @@ export function stampLands(cell: Cell, under: Cell, mode: PasteMode): boolean {
   return true;
 }
 
-/** The attributes that still draw something on a space. */
-const SPACE_INK = ATTR_UNDERLINE | ATTR_STRIKE | ATTR_REVERSE;
-
-/**
- * A cell with nothing to see in it: empty, or a space the Text tool typed
- * that draws no line and fills nothing. The space is kept as a character
- * so an underlined run stays unbroken, but a plain one shows as a gap.
- */
 function isBlank(cell: Cell): boolean {
-  if (cell.char === EMPTY) return true;
-  return cell.char === " " && (attrsOf(cell) & SPACE_INK) === 0;
+  return isBlankGlyph(cell.char, attrsOf(cell));
 }
 
 /** A blank with no background either, which Transparent lets the layer show through. */

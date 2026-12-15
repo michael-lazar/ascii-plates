@@ -525,6 +525,14 @@ panel folded, and _Show Layer_ and _Use Mask_ there are its eye and its
 mask switch. Click a layer's row and press Delete (or Backspace) to
 delete it; with the canvas in focus, Delete clears cells as usual.
 
+A layer's character and its background show through separately. Where a
+layer has no character, the character on the layer below shows; where its
+background is Transparent, the background below shows. A plain space
+counts as no character, so the spaces in typed text let the picture
+below show between the words, just as pasted text does. A space covers
+what is under it only when it draws something: an underline, a
+strikethrough, reverse, or a background color of its own.
+
 A hidden or locked layer takes nothing: the painting tools, typing,
 Delete, Cut, Paste and moving a selection all refuse, and the status bar
 says which, as in _Layer “Sky” is hidden. Show it to paint on it._ Alt-click

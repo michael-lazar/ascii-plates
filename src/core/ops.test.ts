@@ -456,6 +456,16 @@ describe("mergeLayerDown", () => {
     expect(getCell(next.layers[0]!.grid, 0, 0)).toEqual({ char: "x", fg: 9, bg: 5 });
   });
 
+  it("keeps the lower grapheme under a plain space", () => {
+    const { plate, history } = setup(2, 1);
+    const two = addLayer(history, plate);
+    setCell(two.layers[0]!.grid, 0, 0, { char: "a", fg: 1, bg: 2 });
+    setCell(two.layers[1]!.grid, 0, 0, { char: " ", fg: 9, bg: COLOR_INHERIT });
+
+    const next = mergeLayerDown(history, two, two.layers[1]!.id);
+    expect(getCell(next.layers[0]!.grid, 0, 0)).toEqual({ char: "a", fg: 1, bg: 2 });
+  });
+
   it("skips cells the upper layer's mask blocks", () => {
     const { plate, history } = setup(2, 1);
     const two = addLayer(history, plate);
