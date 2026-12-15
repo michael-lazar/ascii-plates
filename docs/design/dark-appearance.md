@@ -76,14 +76,18 @@ would be wrong in dark:
   letters and cells, Char's `#`). Swapping every black for light (round
   one, _Lit_) was too much: a light keyline round a coloured object
   reads as a negative. Round two keeps the icons as drawn and adds three
-  keys equal to chrome tokens, so light renders as today: `I` ink
-  (`--text`), `S` the attribute switches' cast shadow
+  keys, so light renders as today: `I` ink (black in light, `L`'s
+  #d8d8d8 in dark), `S` the attribute switches' cast shadow
   (`--chrome-shadow`, which `G` already equals in light) and `X` paper
-  (`--field`, Reverse's cut-out letter). Ink pixels are re-keyed from
-  `K`; keylines, including Lasso's rope tail, the sheets' frames and the
-  marks drawn on paper inside them, stay `K`. Blink and Reverse go light
-  with the ink, Reverse's letter dark. `D` (spent only on the view
-  toggles) and `C`/`c` (only the paste modes) get lifted dark values.
+  (`--field`). Ink pixels are re-keyed from `K`, Lasso's rope tail
+  included; keylines, including Line's handles, the sheets' frames and
+  the marks drawn on paper inside them, stay `K`. Crop and Pan, the two
+  white icons, are inverted together (black to `I`, white and light grey
+  to `X`): Pan's arrowheads are mostly black barbs and vanish on dark.
+  Erase's ground line takes Text's grey baseline (`G`). Blink and
+  Reverse go light with the ink, Reverse's letter `X`. `D` (spent only
+  on the view toggles) goes to #6e6e6e and `C`/`c` (only the paste
+  modes) to #1fa3b8/#8de3ef.
   Tuned in an artifact (_Dark Icon Palette_,
   https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w); the open choices
   are on its bar.
