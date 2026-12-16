@@ -20,11 +20,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Right-click the Guides button to show them or choose a 2 × 2 to 5 × 5 grid.
 - Grid, guides and the other overlays are in View ▸ Show.
 - The Grid switch is renamed Cell Grid.
+- Show Preview is renamed Show Preview Window.
+- Canvas View is renamed Display Mode.
 - Show Layer Mask is in the Layer menu, and Mask the Frame only on the Frame panel.
 - Convert Default Colors to Palette is renamed Bake In Default Colors.
 - Updated the color palette UI.
 - The status bar's character is drawn black on white in a two-column box.
-- The status bar's view is labelled _View_, and the canvas size, zoom and view light up under the pointer to show they can be clicked.
+- The status bar's display mode is labelled _Display_, and the canvas size, zoom and display mode light up under the pointer to show they can be clicked.
 - The brush starts loaded with the letter "a" rather than a full block.
 - Exports to ANSI are saved as `.utf8ans`, since they are UTF-8 rather than the CP437 of a classic `.ans`. The app no longer opens `.ans` files.
 - The Amiga hotkey set is renamed Latin-1.
