@@ -515,9 +515,6 @@ export function PreviewWindow(): React.ReactElement {
                 <div
                   key={handle}
                   className={`preview-edge preview-edge-${handle}`}
-                  data-held={
-                    gesture?.kind === "resize" && gesture.handle.includes(handle) ? "" : undefined
-                  }
                   onPointerDown={beginResize(handle)}
                 />
               ))}

@@ -12,7 +12,9 @@ pending, so nothing here needs reading before picking something up.
   put when the sidebar or the window changes size: the rule the corners
   had, without holding the distance to the margin. Old settings read as a
   window flush in its corner. Every edge and corner resizes it, to any
-  shape, Shift keeping the plate's (`resizePreview`); a null
+  shape, Shift keeping the plate's (`resizePreview`), with only the
+  pointer's arrows to show it: the edges no longer light with the drag
+  mark. A null
   `previewHeight` is the plate's shape, which is what a window saved
   before this has. The picture zooms and pans as the canvas and the Font
   Browser's do, fitted until it is zoomed or moved, with the canvas's

@@ -62,22 +62,6 @@
   --scrollbar: 16px;
   /* What a panel lays out in, whether it is docked or floating. */
   --panel-width: 268px;
-  /*
-   * The drag mark, across and down: a dark core between two light edges,
-   * four pixels in all. See "the drag mark" below.
-   */
-  --drag-mark-across: linear-gradient(
-    to bottom,
-    var(--chrome-light) 0 1px,
-    var(--chrome-dark) 1px 3px,
-    var(--chrome-light) 3px
-  );
-  --drag-mark-down: linear-gradient(
-    to right,
-    var(--chrome-light) 0 1px,
-    var(--chrome-dark) 1px 3px,
-    var(--chrome-light) 3px
-  );
 
   color-scheme: light;
 }
@@ -1585,12 +1569,10 @@ legend {
 
 /* --- the drag mark ----------------------------------------------------
  *
- * One mark for "this is where it goes" and "this can be taken hold of":
- * the sidebar a dragged panel would go back into, and which of the
- * preview's edges is under the pointer. Black
- * between two white lines, the keyline the icons are drawn with, so it
- * reads on whatever it crosses -- the grey of the column, a carried
- * panel's title, the plate itself.
+ * The mark for "this is where it goes": the sidebar a dragged panel
+ * would go back into. Black between two white lines, the keyline the
+ * icons are drawn with, so it reads on whatever it crosses -- the grey of
+ * the column, a carried panel's title, the plate itself.
  *
  * It replaced an etched groove round the scrollbar's dither, drawn in the
  * chrome's own language so as not to shout. That was the trouble with it:
@@ -4685,9 +4667,10 @@ button:disabled .hotkey-key {
 }
 
 /*
- * Every edge and corner, laid over the frame. Nothing is drawn on them
- * until the pointer is on one, then the drag mark, which stays while the
- * edge is held. A corner lights both its edges.
+ * Every edge and corner, laid over the frame. Nothing is drawn on them:
+ * the pointer's resize arrows say what they are. They lit with the drag
+ * mark under the pointer, which was dropped as a black outline doing
+ * what the arrows already do.
  */
 .preview-edge {
   position: absolute;
@@ -4757,24 +4740,6 @@ button:disabled .hotkey-key {
   bottom: -1px;
   right: -1px;
   cursor: nwse-resize;
-}
-
-.preview-edge-w:hover,
-.preview-edge-e:hover,
-.preview-edge-w[data-held],
-.preview-edge-e[data-held],
-.preview-window:has(.preview-edge-nw:hover, .preview-edge-sw:hover) .preview-edge-w,
-.preview-window:has(.preview-edge-ne:hover, .preview-edge-se:hover) .preview-edge-e {
-  background: var(--drag-mark-down);
-}
-
-.preview-edge-n:hover,
-.preview-edge-s:hover,
-.preview-edge-n[data-held],
-.preview-edge-s[data-held],
-.preview-window:has(.preview-edge-nw:hover, .preview-edge-ne:hover) .preview-edge-n,
-.preview-window:has(.preview-edge-sw:hover, .preview-edge-se:hover) .preview-edge-s {
-  background: var(--drag-mark-across);
 }
 
 /* --- character lookup -------------------------------------------------- */

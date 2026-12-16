@@ -45,7 +45,7 @@ would be wrong in dark:
   for marks drawn on the art or on user colors: the swatch corner marks,
   swatch and Theme Editor focus and selection rings, the Theme Editor's
   changed corner, the spectrum ring, Character Lookup's marker, and the
-  drag mark (`--drag-mark-*`, dock and preview targets). The character
+  drag mark (the dock target). The character
   grid's hover ring blends by `difference` and needs a literal `#fff`.
 - `--swatch-seam`: the seam between tiles in the Colors panel's wells.
   `--chrome-dark` in light; in dark, the chrome's own face color
