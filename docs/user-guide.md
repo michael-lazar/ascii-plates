@@ -489,8 +489,7 @@ pressed, so the footer never stands empty while a button is held.
 brush, then messages: the cursor position and the canvas size; the zoom
 and the canvas view; the brush and the layer it paints on; and any
 message. The canvas size, the zoom and the view can be clicked, and show
-it by rising under the pointer. The brush is its two colors as chips, its character, and the
-attributes in words, such as _Bold and blink_, or a dash for none. The
+it by rising under the pointer. The brush is its two colors as chips and its character. The
 character is drawn black on white, whatever the brush's colors, in a
 white well two columns wide, centred, with its attributes: it blinks
 with the canvas, and reverse swaps the black and the white.

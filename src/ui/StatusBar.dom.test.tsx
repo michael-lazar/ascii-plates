@@ -80,7 +80,6 @@ describe("StatusBar", () => {
       screen.getByRole("button", { name: /^Canvas view/ }),
       screen.getByTitle(/^Foreground/).parentElement,
       screen.getByLabelText(/^Current character/),
-      screen.getByTitle(/^Attributes/),
       screen.getByTitle("Active layer"),
       document.querySelector(".status-cell.grow"),
     ].map(at);
@@ -339,15 +338,15 @@ describe("StatusBar", () => {
     }
   });
 
-  it("names the brush's attributes, and a dash for none", () => {
+  it("draws the brush's attributes on its character rather than naming them", () => {
     const { store } = renderUI(<StatusBar />);
-    const cell = () => screen.getByTitle(/^Attributes/);
-    expect(cell()).toHaveTextContent("–");
-    expect(cell()).toHaveAttribute("title", "Attributes: none");
+    expect(screen.queryByTitle(/^Attributes/)).toBeNull();
 
+    // A screen reader, which cannot see them drawn, still hears them.
     store.setBrushAttrs(ATTR_BOLD | ATTR_BLINK);
-    expect(cell()).toHaveTextContent("Bold and blink");
-    expect(cell()).toHaveAttribute("title", "Attributes: bold and blink");
+    expect(screen.getByLabelText(/^Current character/).getAttribute("aria-label")).toMatch(
+      /, bold and blink$/,
+    );
   });
 
   it("centres one column, or two for a wide character, in a two-column well", () => {

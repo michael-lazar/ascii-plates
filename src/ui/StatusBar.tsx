@@ -229,17 +229,10 @@ export function StatusBar({
         )}
       </div>
       {/*
-       * The brush's attributes, in words. Last of the brush, and next to the
-       * layer and the message, since it changes width as attributes are
-       * turned on and off, and there only the layer and the message move.
+       * No cell for the attributes in words: the character is drawn with
+       * them on, which says the same in less room. A screen reader still
+       * hears them, in the character's name above.
        */}
-      <div className="status-cell" title={styled ? `Attributes: ${styled}` : "Attributes: none"}>
-        {styled ? (
-          `${styled.charAt(0).toUpperCase()}${styled.slice(1)}`
-        ) : (
-          <span className="muted">{EMPTY_READOUT}</span>
-        )}
-      </div>
       {/*
        * The layer the brush paints on, after the brush: it says what the
        * next stroke goes onto. Next to the message, since a layer's name
