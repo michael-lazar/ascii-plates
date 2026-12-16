@@ -210,7 +210,7 @@ describe("PreviewWindow", () => {
     it("hides the window", async () => {
       const { store, user } = open();
       menu();
-      await user.click(screen.getByRole("menuitem", { name: "Hide Preview" }));
+      await user.click(screen.getByRole("menuitem", { name: "Hide Preview Window" }));
       expect(store.getState().prefs.showPreview).toBe(false);
     });
 

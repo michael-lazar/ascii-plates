@@ -430,8 +430,8 @@ describe("menu state", () => {
     }
     expect(groups).toEqual([
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
-      ["Show", "Composition Guides", "Canvas View"],
-      ["Show Preview", "Show Character Lookup", "Hide Sidebar"],
+      ["Show", "Composition Guides", "Display Mode"],
+      ["Show Preview Window", "Show Character Lookup", "Hide Sidebar"],
     ]);
   });
 
@@ -488,13 +488,13 @@ describe("menu state", () => {
       ...ctx,
       state: { ...DEFAULT_MENU_STATE, canvasView: "plaintext" },
     });
-    const views = find(template, "Canvas View")!.submenu!;
+    const views = find(template, "Display Mode")!.submenu!;
     expect(views.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
       ["Standard", "radio", false, "viewColor"],
       ["Grayscale", "radio", false, "viewGrayscale"],
       ["Plain Text", "radio", true, "viewPlaintext"],
       [undefined, "separator", undefined, undefined],
-      ["Next View", undefined, undefined, "nextCanvasView"],
+      ["Next Display Mode", undefined, undefined, "nextCanvasView"],
     ]);
     expect(views.at(-1)!.accelerator).toBe("CmdOrCtrl+Shift+G");
   });
@@ -507,7 +507,7 @@ describe("menu state", () => {
 
   it("puts the preview on Cmd+Shift+P, since the function keys type characters", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showPreview: true } });
-    expect(find(template, "Hide Preview")).toMatchObject({
+    expect(find(template, "Hide Preview Window")).toMatchObject({
       command: "togglePreview",
       accelerator: "CmdOrCtrl+Shift+P",
     });

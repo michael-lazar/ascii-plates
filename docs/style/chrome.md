@@ -215,8 +215,8 @@ them.
 - **A show or hide is a latch, and the sidebar's is a handle.** Anything
   that shows or hides part of the window is a toggle drawn down while
   the thing is shown, named for the thing and not for the move: _Cell grid_,
-  _Guides_, _Reference Image_ and _Preview_ at the foot of the tool
-  column, each with a row in View ▸ Show (or, for Preview, in View) and
+  _Guides_, _Reference Image_ and _Preview window_ at the foot of the tool
+  column, each with a row in View ▸ Show (or, for the preview window, in View) and
   a key. A switch with a menu on a right-click, the Guides button's, has
   a small black triangle in its bottom-right corner. The sidebar is the one
   exception. Its switch says which way the seam goes: a push button

@@ -76,7 +76,7 @@ A tooltip says what the control does.
   _Paste only non-blank cells_, not _Skip blank cells, so what is
   underneath shows through_.
 - **A readout names itself.** A control that shows a value, such as the
-  status bar's canvas size, zoom and view or the Colors panel's chips,
+  status bar's canvas size, zoom and display mode or the Colors panel's chips,
   gives its name, then what a click does or its shortcut in parentheses:
   _Canvas size (click to resize)_, _Zoom to fit (Cmd+9)_, _Foreground
   (click to pick any color)_.

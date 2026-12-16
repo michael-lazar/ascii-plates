@@ -26,16 +26,16 @@ describe("StatusBar", () => {
 
   it("shows the canvas view, latched outside Standard, and picks one from its list", async () => {
     const { store, user } = renderUI(<StatusBar />);
-    const button = () => screen.getByRole("button", { name: /^Canvas view/ });
-    expect(button()).toHaveAccessibleName("Canvas view: Standard");
+    const button = () => screen.getByRole("button", { name: /^Display mode/ });
+    expect(button()).toHaveAccessibleName("Display mode: Standard");
     // Captioned, since "Standard" alone does not say what it chooses.
-    expect(button().querySelector(".status-label")).toHaveTextContent("View");
-    expect(button()).toHaveAttribute("title", expect.stringMatching(/^Canvas view \(/));
+    expect(button().querySelector(".status-label")).toHaveTextContent("Display");
+    expect(button()).toHaveAttribute("title", expect.stringMatching(/^Display mode \(/));
     expect(button()).not.toHaveClass("status-latched");
     expect(button()).toHaveAttribute("aria-expanded", "false");
 
     await user.click(button());
-    const menu = screen.getByRole("menu", { name: "Canvas view" });
+    const menu = screen.getByRole("menu", { name: "Display mode" });
     expect(button()).toHaveAttribute("aria-expanded", "true");
     expect(
       within(menu)
@@ -50,14 +50,14 @@ describe("StatusBar", () => {
     await user.click(within(menu).getByRole("menuitemradio", { name: "Plain Text" }));
     expect(store.getState().prefs.canvasView).toBe("plaintext");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(button()).toHaveAccessibleName("Canvas view: Plain Text");
+    expect(button()).toHaveAccessibleName("Display mode: Plain Text");
     expect(button()).toHaveClass("status-latched");
   });
 
   it("closes the view list on Escape, and from the keyboard starts on the view shown", async () => {
     const { store, user } = renderUI(<StatusBar />);
     store.setCanvasView("grayscale");
-    const button = screen.getByRole("button", { name: /^Canvas view/ });
+    const button = screen.getByRole("button", { name: /^Display mode/ });
     button.focus();
 
     await user.keyboard("{Enter}");
@@ -77,7 +77,7 @@ describe("StatusBar", () => {
       screen.getByTitle("Cursor position"),
       screen.getByTitle(/^Canvas size/),
       screen.getByTitle(/^Zoom/),
-      screen.getByRole("button", { name: /^Canvas view/ }),
+      screen.getByRole("button", { name: /^Display mode/ }),
       screen.getByTitle(/^Foreground/).parentElement,
       screen.getByLabelText(/^Current character/),
       screen.getByTitle("Active layer"),

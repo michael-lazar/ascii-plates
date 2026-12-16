@@ -42,7 +42,7 @@ three-dot menus and the preview's menu go round on Up and Down.
 A browser keeps some keys for itself, so the browser version moves a few
 shortcuts to `Alt`/`Option` added: New (`Cmd+Alt+N`), Open
 (`Cmd+Alt+O`), Settings (`Cmd+Alt+,`), New Layer (`Cmd+Alt+Shift+N`),
-Merge Down (`Cmd+Alt+E`), Preview (`Cmd+Alt+Shift+P`), the tools
+Merge Down (`Cmd+Alt+E`), Show Preview Window (`Cmd+Alt+Shift+P`), the tools
 (`Cmd+Alt+1`–`8`) and Fit to Window (`Cmd+Alt+9`). Zoom In, Zoom Out
 and Actual Size have no keys there: `Cmd+Plus`, `Cmd+Minus` and `Cmd+0`
 zoom the browser's page, and the canvas zooms with the wheel or a
@@ -487,8 +487,8 @@ pressed, so the footer never stands empty while a button is held.
 
 **The status bar** reads from left to right as the canvas, the view, the
 brush, then messages: the cursor position and the canvas size; the zoom
-and the canvas view; the brush and the layer it paints on; and any
-message. The canvas size, the zoom and the view can be clicked, and show
+and the display mode; the brush and the layer it paints on; and any
+message. The canvas size, the zoom and the display mode can be clicked, and show
 it by rising under the pointer. The brush is its two colors as chips and its character. The
 character is drawn black on white, whatever the brush's colors, in a
 white well two columns wide, centred, with its attributes: it blinks
@@ -682,7 +682,7 @@ Windows Terminal takes as it is and which is easy to copy into any other
 terminal's settings. Set a terminal to it and an ANSI export shows there
 in the colors it was drawn in.
 
-**Cell grid, Guides, Reference image and Preview** are the switches at the foot
+**Cell grid, Guides, Reference image and Preview window** are the switches at the foot
 of the tool column. _Cell grid_ shows a line on every cell edge. _Guides_ shows composition
 guides: dashed lines dividing the space inside the border (or the whole
 canvas, with the frame off) into equal parts across and down, thirds by
@@ -691,7 +691,7 @@ division does, between cell edges or through a cell's middle if need be.
 Right-click the Guides button, which has a small triangle in its corner,
 for _Show Composition Guides_ and the divisions, _Grid (2 × 2)_ to
 _Grid (5 × 5)_; View ▸ Composition Guides has the same divisions. Choosing one shows the guides. _Reference image_
-shows the image being traced. _Preview_ opens a small window showing the
+shows the image being traced. _Preview window_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. On a canvas of more than 100,000 cells it
 waits for each stroke or drag to end before it catches up. The grid and the guides start off. View ▸
@@ -699,11 +699,11 @@ Show has the same switches (_Cell Grid_, and the guides as _Composition Guides_)
 with Ruler Marks (`Cmd+Shift+;`, see Rulers, below) and Splines
 (`Cmd+Shift+'`), which the Spline tool shows in any case and which have
 no button. Picking up the Reference tool shows the reference image
-again. The View menu's last three items open and close the preview,
+again. The View menu's last three items open and close the preview window,
 Character Lookup and the sidebar, each named _Show_ or _Hide_ for what
 choosing it will do.
 
-**Canvas View** in the View menu chooses how the canvas is shown:
+**Display Mode** in the View menu chooses how the canvas is shown:
 
 - _Standard_ is the art as you drew it, colors, attributes and all.
 - _Grayscale_ shows each color as a gray as light as it, so you can check
@@ -716,15 +716,15 @@ choosing it will do.
   Emoji keep their colors, since they have them in plain text too.
 
 The selection, the mask, the cursor and the guides keep their colors in
-every view. Only the view changes, never the document: export, the
-swatches and the theme stay as they are. The view is also in the status
-bar, beside the zoom, captioned _View_: it names the view, and a click
-opens the list to choose another. _Next View_, `Cmd+Shift+G`, steps
-through them in turn, round to Standard. The view is held down in Grayscale and
+every view. Only the display changes, never the document: export, the
+swatches and the theme stay as they are. The display mode is also in the status
+bar, beside the zoom, captioned _Display_: it names the mode, and a click
+opens the list to choose another. _Next Display Mode_, `Cmd+Shift+G`, steps
+through them in turn, round to Standard. The button is held down in Grayscale and
 Plain Text, so a gray or uncolored canvas is explained at a glance. The app
 always opens in Standard.
 
-The preview shows the canvas in whichever view the canvas is in. Its menu, on a
+The preview shows the canvas in whichever display mode the canvas is in. Its menu, on a
 right-click or the button in its title, has _Flip Horizontal_ and _Flip
 Vertical_, which mirror the picture to show the composition fresh, so
 the characters read backwards or upside down. The preview's title says

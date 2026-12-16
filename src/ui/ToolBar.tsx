@@ -57,7 +57,7 @@ const VIEW_TOGGLES: ReadonlyArray<{
     menu: true,
   },
   { id: "reference", name: "Reference image", hint: "Show the reference image", keys: "/" },
-  { id: "preview", name: "Preview", hint: "Show a small preview of the canvas", keys: "Shift+P" },
+  { id: "preview", name: "Preview window", hint: "Show the preview window", keys: "Shift+P" },
   { id: "rulerMarks", name: "Ruler marks", hint: "Show the ruler marks", keys: "Shift+;" },
   { id: "splines", name: "Splines", hint: "Show the splines", keys: "Shift+'" },
   { id: "mask", name: "Layer mask", hint: "Show the layer mask", keys: "\\" },

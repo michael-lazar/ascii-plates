@@ -179,7 +179,7 @@ const separator: MenuNode = { type: "separator" };
 export const ZOOM_LEVELS: readonly number[] = [25, 50, 100, 150, 200, 300, 400];
 
 /**
- * View > Canvas View, in order: each view and the name it is listed
+ * View > Display Mode, in order: each view and the name it is listed
  * under. The same three as CANVAS_VIEWS in src/state/types.ts, which this
  * file cannot import.
  */
@@ -545,13 +545,13 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // How all of it is drawn, rather than something added to it: a
       // submenu, so the menu stays as long however many views there are.
       {
-        label: "Canvas View",
+        label: "Display Mode",
         submenu: [
           ...CANVAS_VIEWS.map(({ view, label }) =>
             radio(label, state.canvasView === view, canvasViewCommand(view)),
           ),
           separator,
-          { label: "Next View", accelerator: "CmdOrCtrl+Shift+G", command: "nextCanvasView" },
+          { label: "Next Display Mode", accelerator: "CmdOrCtrl+Shift+G", command: "nextCanvasView" },
         ],
       },
       separator,
@@ -562,7 +562,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // have F7, as other editors give it: the function keys are the
       // character hotkeys. The Text tool's cursor and Animate Blinking are
       // not here: they are settings, and Settings has them.
-      showHide("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
+      showHide("Preview Window", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       showHide("Character Lookup", state.showLookup, "toggleLookup"),
       showHide("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       // Full screen, from whoever is going to supply it anyway.

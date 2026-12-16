@@ -568,7 +568,7 @@ function PreviewMenu({
       </button>
       <div className="menu-separator" />
       <button type="button" className="menu-item" role="menuitem" onClick={choose(onHide)}>
-        <span>Hide Preview</span>
+        <span>Hide Preview Window</span>
       </button>
     </div>,
     document.body,

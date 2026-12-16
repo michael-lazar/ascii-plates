@@ -8,7 +8,7 @@ import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
 /** The view toggles under the tools, in the order they are shown. */
-const VIEW_TOGGLES = ["Cell grid", "Guides", "Reference image", "Preview"];
+const VIEW_TOGGLES = ["Cell grid", "Guides", "Reference image", "Preview window"];
 
 describe("ToolBar", () => {
   it("offers a button for every tool, style and view toggle, and nothing else", () => {
@@ -220,7 +220,7 @@ describe("ToolBar", () => {
 
     it("give no other switch a menu", () => {
       renderUI(<ToolBar />);
-      for (const name of ["Cell grid", "Reference image", "Preview"]) {
+      for (const name of ["Cell grid", "Reference image", "Preview window"]) {
         expect(screen.getByRole("button", { name })).not.toHaveAttribute("aria-haspopup");
       }
     });
