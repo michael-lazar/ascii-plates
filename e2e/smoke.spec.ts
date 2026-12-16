@@ -332,7 +332,7 @@ test.describe("the panels", () => {
 
   test("toggles the grid from the tool column", async () => {
     const { window } = instance;
-    const grid = window.getByRole("button", { name: "Grid" });
+    const grid = window.getByRole("button", { name: "Cell grid" });
 
     await expect(grid).toHaveAttribute("aria-pressed", "false");
     await grid.click();

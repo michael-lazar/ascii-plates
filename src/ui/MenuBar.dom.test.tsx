@@ -520,7 +520,7 @@ describe("MenuBar", () => {
     const { user, store } = setup();
 
     await openSub(user, "View", "Show");
-    expect(item("Grid")).toHaveAttribute("aria-checked", "false");
+    expect(item("Cell Grid")).toHaveAttribute("aria-checked", "false");
     // The guides start off and the splines on.
     // The switch, not the submenu of the same name beside Show.
     expect(screen.getByRole("menuitemcheckbox", { name: /Composition Guides/ })).toHaveAttribute(
@@ -529,11 +529,11 @@ describe("MenuBar", () => {
     );
     expect(item("Splines")).toHaveAttribute("aria-checked", "true");
 
-    await user.click(item("Grid"));
+    await user.click(item("Cell Grid"));
     expect(store.getState().prefs.showGrid).toBe(true);
 
     await openSub(user, "View", "Show");
-    expect(item("Grid")).toHaveAttribute("aria-checked", "true");
+    expect(item("Cell Grid")).toHaveAttribute("aria-checked", "true");
   });
 
   it("chooses the guides' division from View, and shows them", async () => {

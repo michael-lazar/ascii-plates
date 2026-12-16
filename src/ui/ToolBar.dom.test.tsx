@@ -8,7 +8,7 @@ import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
 /** The view toggles under the tools, in the order they are shown. */
-const VIEW_TOGGLES = ["Grid", "Guides", "Reference image", "Preview"];
+const VIEW_TOGGLES = ["Cell grid", "Guides", "Reference image", "Preview"];
 
 describe("ToolBar", () => {
   it("offers a button for every tool, style and view toggle, and nothing else", () => {
@@ -207,14 +207,14 @@ describe("ToolBar", () => {
 
     it("give no other switch a menu", () => {
       renderUI(<ToolBar />);
-      for (const name of ["Grid", "Reference image", "Preview"]) {
+      for (const name of ["Cell grid", "Reference image", "Preview"]) {
         expect(screen.getByRole("button", { name })).not.toHaveAttribute("aria-haspopup");
       }
     });
 
     it("show each switch's state, and flip it", async () => {
       const { store, user } = renderUI(<ToolBar />);
-      const grid = screen.getByRole("button", { name: "Grid" });
+      const grid = screen.getByRole("button", { name: "Cell grid" });
       const guides = screen.getByRole("button", { name: "Guides" });
 
       // Both start off.
@@ -234,7 +234,7 @@ describe("ToolBar", () => {
       const { store, user } = renderUI(<ToolBar />);
       store.setTool("brush");
 
-      await user.click(screen.getByRole("button", { name: "Grid" }));
+      await user.click(screen.getByRole("button", { name: "Cell grid" }));
 
       expect(store.getState().tool).toBe("brush");
     });

@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Right-click the Guides button to choose halves, thirds, quarters or fifths.
 - Grid, guides and the other overlays are in View ▸ Show.
+- The Grid switch is renamed Cell Grid.
 - Show Layer Mask is in the Layer menu, and Mask the Frame only on the Frame panel.
 - Convert Default Colors to Palette is renamed Bake In Default Colors.
 - Updated the color palette UI.

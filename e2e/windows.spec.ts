@@ -231,13 +231,13 @@ test.describe("between windows", () => {
     const { window } = instance;
     const second = await secondWindow();
 
-    await window.getByRole("button", { name: "Grid" }).click();
+    await window.getByRole("button", { name: "Cell grid" }).click();
 
-    await expect(window.getByRole("button", { name: "Grid" })).toHaveAttribute(
+    await expect(window.getByRole("button", { name: "Cell grid" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await expect(second.getByRole("button", { name: "Grid" })).toHaveAttribute(
+    await expect(second.getByRole("button", { name: "Cell grid" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );

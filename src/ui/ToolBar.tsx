@@ -48,7 +48,7 @@ const VIEW_TOGGLES: ReadonlyArray<{
   /** A menu on a right-click, marked in the button's corner. */
   menu?: boolean;
 }> = [
-  { id: "grid", name: "Grid", hint: "Show the cell grid", keys: "'" },
+  { id: "grid", name: "Cell grid", hint: "Show the cell grid", keys: "'" },
   {
     id: "guides",
     name: "Guides",

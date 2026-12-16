@@ -77,7 +77,7 @@ describe("a button's shortcut", () => {
   it("is shown for a desktop menu's keys", () => {
     vi.useFakeTimers();
     renderUI(<App />);
-    const grid = screen.getByRole("button", { name: "Grid" });
+    const grid = screen.getByRole("button", { name: "Cell grid" });
 
     flashShortcut(chordOfAccelerator("CmdOrCtrl+'"));
     expect(grid).toHaveAttribute(KEY_PRESSED_ATTR);

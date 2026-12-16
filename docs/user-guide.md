@@ -683,8 +683,8 @@ Windows Terminal takes as it is and which is easy to copy into any other
 terminal's settings. Set a terminal to it and an ANSI export shows there
 in the colors it was drawn in.
 
-**Grid, Guides, Reference image and Preview** are the switches at the foot
-of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition
+**Cell grid, Guides, Reference image and Preview** are the switches at the foot
+of the tool column. _Cell grid_ shows a line on every cell edge. _Guides_ shows composition
 guides: dashed lines dividing the space inside the border (or the whole
 canvas, with the frame off) into equal parts across and down, thirds by
 default, for composing by the rule of thirds. A line falls where the
@@ -696,7 +696,7 @@ shows the image being traced. _Preview_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. On a canvas of more than 100,000 cells it
 waits for each stroke or drag to end before it catches up. The grid and the guides start off. View ▸
-Show has the same switches (the guides as _Composition Guides_), along
+Show has the same switches (_Cell Grid_, and the guides as _Composition Guides_), along
 with Ruler Marks (`Cmd+Shift+;`, see Rulers, below) and Splines
 (`Cmd+Shift+'`), which the Spline tool shows in any case and which have
 no button. Picking up the Reference tool shows the reference image

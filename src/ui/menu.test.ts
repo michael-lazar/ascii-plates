@@ -406,8 +406,8 @@ describe("menu state", () => {
   it("draws the view switches as checkboxes that say what is on", () => {
     const off = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showGrid: false } });
     const on = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showGrid: true } });
-    expect(find(off, "Grid")).toMatchObject({ type: "checkbox", checked: false });
-    expect(find(on, "Grid")).toMatchObject({ type: "checkbox", checked: true });
+    expect(find(off, "Cell Grid")).toMatchObject({ type: "checkbox", checked: false });
+    expect(find(on, "Cell Grid")).toMatchObject({ type: "checkbox", checked: true });
     expect(find(on, "Show Background")).toMatchObject({ type: "checkbox", checked: true });
   });
 
@@ -438,7 +438,7 @@ describe("menu state", () => {
   it("keeps the overlays in View > Show, the ruler marks and splines on Shift", () => {
     const show = find(menuTemplate(ctx), "Show")!.submenu!;
     expect(show.map((item) => [item.label, item.type, item.command, item.accelerator])).toEqual([
-      ["Grid", "checkbox", "toggleGrid", "CmdOrCtrl+'"],
+      ["Cell Grid", "checkbox", "toggleGrid", "CmdOrCtrl+'"],
       ["Composition Guides", "checkbox", "toggleGuides", "CmdOrCtrl+;"],
       ["Reference Image", "checkbox", "toggleReference", "CmdOrCtrl+/"],
       ["Ruler Marks", "checkbox", "toggleRulerMarks", "CmdOrCtrl+Shift+;"],
