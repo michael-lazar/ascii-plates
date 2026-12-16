@@ -467,29 +467,23 @@ field beside them.
 They replaced a ladder of five buttons, each drawing a whole nib, shape
 and size together. That went when size became a number.
 
-### The title bar marks
+### Fit to Window
 
-The buttons at the end of a title bar -- Fit to Window, the preview's
-menu, close, float, dock -- and a docked panel's disclosure chevron are
-marks in whole pixels, as the nib marks are, in the button's text
-colour: eleven pixels square, drawn as rows in `icons.tsx`. Straight
-lines are two pixels thick, the weight of the bevel's black edge and of
-the step buttons' minus and plus; the cross and the chevrons step a
-pixel a row with two pixels on each.
+The preview window's Fit to Window button is the one title bar mark in
+whole pixels, as the nib marks are, in the button's text colour: four
+corners, eleven pixels square, two pixels thick, with arms of four. The
+other title bar marks are hairlines on the twenty grid drawn at twelve
+pixels, which come out a pixel and a third wide and, centred in a
+nineteen-pixel button, start half a pixel off the grid; an eleven-pixel
+mark centres on a whole pixel. A greyed mark is embossed, as a greyed
+stepper's is.
 
-They were hairlines on the twenty grid drawn at twelve pixels. The
-lines came out a pixel and a third wide with their ends between pixels,
-and a twelve-pixel mark centred in a nineteen-pixel button starts three
-and a half pixels in, so on a 1× screen every line was split across two
-columns. The marks are now placed in the button by padding rather than
-centred (`.panel-dock`), four pixels in, five while pressed, and the
-dialog's raised close sits a pixel up and left of centre as the era's
-did. A greyed mark is embossed, as a greyed stepper's is.
-
-The four corners of Fit to Window were picked from eight drawings
-(_Fit to Window Icon_, https://claude.ai/artifact/2DSrPGMgcLDu6xFKtAVvSd):
-eleven pixels, two thick, arms of four. The lighter one-pixel corners
-were weighed and looked faint beside the cross.
+It was picked from eight drawings (_Fit to Window Icon_,
+https://claude.ai/artifact/2DSrPGMgcLDu6xFKtAVvSd); the lighter
+one-pixel corners looked faint beside the close cross. Menu, close,
+float, dock and the panel chevrons were redrawn to match and put back:
+the float arrow came out too heavy at two pixels, and the cross, drawn a
+pixel a row with two pixels on each, did not meet in the middle.
 
 ## Deliberately not done
 

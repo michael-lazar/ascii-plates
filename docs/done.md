@@ -18,7 +18,9 @@ pending, so nothing here needs reading before picking something up.
   Browser's do, fitted until it is zoomed or moved, with the canvas's
   backdrop round it. Fit to Window, the four-corners button on the title
   bar, its menu item or a double-click, fits it again, and is greyed
-  while fitted, as the Font Browser's is. The zoom is not saved and fits
+  while fitted, as the Font Browser's is. Its mark is the only title bar
+  mark in whole pixels; see "Fit to Window" in
+  [style/icons.md](style/icons.md). The zoom is not saved and fits
   again for another document or a resized canvas. A zoom or a pan only
   scales the full-size picture already drawn (`reuseSource`), which is
   drawn again a doubling of the zoom at a time (`sourceZoom`). The menu
@@ -28,13 +30,6 @@ pending, so nothing here needs reading before picking something up.
   (https://claude.ai/artifact/BnNQxigcmoopAXhcZY6P6F). Aseprite's and
   Procreate's floating previews were the model, from memory and not
   checked.
-
-- **The title bar's marks are drawn in whole pixels.** Fit to Window,
-  the menu triangle, close, float, dock and the panel chevrons were
-  hairlines at twelve pixels, centred half a pixel off the grid in a
-  nineteen-pixel button. They are eleven-pixel marks with a two-pixel
-  line, placed by padding; see "The title bar marks" in
-  [style/icons.md](style/icons.md).
 
 - **A line round the canvas.** The soft shadow alone marked the edge,
   and failed two ways: on the dark backdrop a paper near its grey, such

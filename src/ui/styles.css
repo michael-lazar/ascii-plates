@@ -1480,12 +1480,8 @@ legend {
   touch-action: none;
 }
 
-/*
- * The mark is placed, not centred: the buttons are nineteen pixels and the
- * marks eleven, and centring one starts it half a pixel off the grid.
- */
 .panel-dock {
-  padding: 4px 0 0 4px;
+  padding: 0;
 }
 
 /*
@@ -1503,7 +1499,7 @@ legend {
   box-shadow:
     inset 1px 1px 0 var(--chrome-shadow),
     inset -1px -1px 0 var(--chrome-light);
-  padding: 5px 0 0 5px;
+  padding: 1px 0 0 1px;
 }
 
 /*
@@ -1544,13 +1540,6 @@ legend {
   border-right: 1px solid var(--chrome-light);
 }
 
-/* The chevron, placed on a whole pixel rather than centred half a pixel off it. */
-.panel-title .panel-grip > svg {
-  flex: none;
-  align-self: flex-start;
-  margin-top: 4px;
-}
-
 .panel-grip > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1565,8 +1554,8 @@ legend {
 .panel-dock {
   flex: none;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+  align-items: center;
+  justify-content: center;
   width: 19px;
 }
 
@@ -3776,14 +3765,12 @@ button:disabled .hotkey-key {
   border: 1px solid;
   border-color: var(--bevel-raised-border);
   box-shadow: var(--bevel-raised-inner);
-  /* The cross's ink, inside the face, a pixel nearer the top left, as the era's sat. */
-  padding: 0 0 0 1px;
 }
 
 .modal .panel-dock:active:not(:disabled) {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
-  padding: 1px 0 0 2px;
+  padding: 1px 0 0 1px;
 }
 
 /* A title that is only words, beside its close button. */
