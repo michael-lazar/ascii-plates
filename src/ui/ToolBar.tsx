@@ -1,6 +1,9 @@
+import { useState } from "react";
 import {
   ATTRS,
   type AttrDef,
+  GUIDE_DIVISION_LABELS,
+  GUIDE_DIVISIONS,
   NUMBERED_TOOLS,
   type PaintMode,
   TOOLS,
@@ -10,6 +13,7 @@ import {
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 import { ModifierKeys } from "@/ui/ModifierKeys";
+import { PopupMenu } from "@/ui/PopupMenu";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
 /**
@@ -29,6 +33,11 @@ import { accelChord, accelLabel } from "@/ui/webKeys";
  * reads at a glance, and shut again when it is in the way. The sidebar's
  * switch stood last here for a while; it ends the options bar, over the
  * sidebar it switches.
+ *
+ * The ruler marks, the splines and the layer mask's wash have switches in
+ * View > Show, Layer and on the rulers' menu, and keys, but no button:
+ * four is what the column holds without crowding the tools. A switch
+ * listed here and left out of WITH_BUTTONS is ready to be given one.
  */
 const VIEW_TOGGLES: ReadonlyArray<{
   id: ViewToggle;
@@ -36,12 +45,26 @@ const VIEW_TOGGLES: ReadonlyArray<{
   hint: string;
   /** After Accel, as the View menu binds it. */
   keys?: string;
+  /** A menu on a right-click, marked in the button's corner. */
+  menu?: boolean;
 }> = [
   { id: "grid", name: "Grid", hint: "Show the cell grid", keys: "'" },
-  { id: "guides", name: "Guides", hint: "Show composition guides", keys: ";" },
+  {
+    id: "guides",
+    name: "Guides",
+    hint: "Show composition guides. Right-click for options.",
+    keys: ";",
+    menu: true,
+  },
   { id: "reference", name: "Reference image", hint: "Show the reference image", keys: "/" },
   { id: "preview", name: "Preview", hint: "Show a small preview of the canvas", keys: "Shift+P" },
+  { id: "rulerMarks", name: "Ruler marks", hint: "Show the ruler marks", keys: "Shift+;" },
+  { id: "splines", name: "Splines", hint: "Show the splines", keys: "Shift+'" },
+  { id: "mask", name: "Layer mask", hint: "Show the layer mask", keys: "\\" },
 ];
+
+/** The switches that have a button in the column, in VIEW_TOGGLES' order. */
+const WITH_BUTTONS: ReadonlySet<ViewToggle> = new Set(["grid", "guides", "reference", "preview"]);
 
 /**
  * The tooltip for a tool.
@@ -77,18 +100,26 @@ function attrKeys(def: AttrDef): string {
 export function ToolBar(): React.ReactElement {
   const { tool, prefs, brush, paintMode } = useEditor();
   const store = useStore();
+  /** The Guides button's menu, open at a point. */
+  const [guidesMenu, setGuidesMenu] = useState<{ x: number; y: number } | null>(null);
 
   const shown: Record<ViewToggle, boolean> = {
     grid: prefs.showGrid,
     guides: prefs.showGuides,
     reference: prefs.showReference,
     preview: prefs.showPreview,
+    rulerMarks: prefs.showRulerMarks,
+    splines: prefs.showSplines,
+    mask: prefs.showMask,
   };
   const toggle: Record<ViewToggle, () => void> = {
     grid: () => store.toggleGrid(),
     guides: () => store.toggleGuides(),
     reference: () => store.toggleReference(),
     preview: () => store.togglePreview(),
+    rulerMarks: () => store.toggleRulerMarks(),
+    splines: () => store.toggleSplines(),
+    mask: () => store.toggleMask(),
   };
 
   return (
@@ -147,13 +178,14 @@ export function ToolBar(): React.ReactElement {
       <div className="toolbar-separator" />
       {/* One column, centred: the switches under the tools in two columns. */}
       <div className="toolbar-toggles">
-        {VIEW_TOGGLES.map((def) => (
+        {VIEW_TOGGLES.filter((def) => WITH_BUTTONS.has(def.id)).map((def) => (
           <button
             key={def.id}
             type="button"
-            className="tool-button view-toggle"
+            className={def.menu ? "tool-button view-toggle has-menu" : "tool-button view-toggle"}
             aria-pressed={shown[def.id]}
             aria-label={def.name}
+            aria-haspopup={def.menu ? "menu" : undefined}
             title={
               def.keys
                 ? `${def.name} (${accelLabel(def.keys)}) — ${def.hint}`
@@ -161,11 +193,33 @@ export function ToolBar(): React.ReactElement {
             }
             data-shortcut={def.keys ? accelChord(def.keys) : undefined}
             onClick={toggle[def.id]}
+            onContextMenu={
+              def.menu
+                ? (event) => {
+                    event.preventDefault();
+                    setGuidesMenu({ x: event.clientX, y: event.clientY });
+                  }
+                : undefined
+            }
           >
             {VIEW_ICON[def.id]}
           </button>
         ))}
       </div>
+      {guidesMenu ? (
+        <PopupMenu
+          label="Guides menu"
+          at={guidesMenu}
+          onClose={() => {
+            setGuidesMenu(null);
+          }}
+          items={GUIDE_DIVISIONS.map((divisions) => ({
+            label: GUIDE_DIVISION_LABELS[divisions],
+            checked: prefs.guideDivisions === divisions,
+            onSelect: () => store.setGuideDivisions(divisions),
+          }))}
+        />
+      ) : null}
       <ModifierKeys />
     </section>
   );

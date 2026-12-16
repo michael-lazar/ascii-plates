@@ -42,6 +42,8 @@ export interface MenuNode {
 export interface MenuState {
   showGrid: boolean;
   showGuides: boolean;
+  /** Which of GUIDE_DIVISIONS the guides are drawn at. */
+  guideDivisions: number;
   showSplines: boolean;
   showRulerMarks: boolean;
   showMask: boolean;
@@ -58,7 +60,6 @@ export interface MenuState {
   layerHasMask: boolean;
   maskEnabled: boolean;
   frameEnabled: boolean;
-  frameMasked: boolean;
   pasteMode: "transparent" | "over" | "under";
   /** Something visible blinks, so a PNG export will be animated. */
   blinks: boolean;
@@ -66,8 +67,6 @@ export interface MenuState {
   canRevert: boolean;
   /** A reference image laid over the plate, for Remove Reference Image. */
   hasReference: boolean;
-  /** A mark or span on either ruler, for Clear Ruler Marks. */
-  hasRulerMarks: boolean;
   /** A selection, for the commands that act on one. */
   hasSelection: boolean;
   /** A selection that went away, for Reselect to bring back. */
@@ -113,6 +112,7 @@ export const THEME_COMMAND = "theme:";
 export const DEFAULT_MENU_STATE: MenuState = {
   showGrid: false,
   showGuides: false,
+  guideDivisions: 3,
   showSplines: true,
   showRulerMarks: true,
   showMask: false,
@@ -126,12 +126,10 @@ export const DEFAULT_MENU_STATE: MenuState = {
   layerHasMask: false,
   maskEnabled: true,
   frameEnabled: true,
-  frameMasked: false,
   pasteMode: "transparent",
   blinks: false,
   canRevert: false,
   hasReference: false,
-  hasRulerMarks: false,
   hasSelection: false,
   canReselect: false,
   canDeleteLayer: false,
@@ -196,6 +194,23 @@ export function canvasViewCommand(view: string): string {
   return `view${view.charAt(0).toUpperCase()}${view.slice(1)}`;
 }
 
+/**
+ * View > Composition Guides, in order: each count and the name it is listed
+ * under. The same four as GUIDE_DIVISIONS in src/state/types.ts, which
+ * this file cannot import. Each sends `guides` and its count, as `guides3`.
+ */
+export const GUIDE_DIVISIONS: readonly { divisions: number; label: string }[] = [
+  { divisions: 2, label: "Halves" },
+  { divisions: 3, label: "Thirds" },
+  { divisions: 4, label: "Quarters" },
+  { divisions: 5, label: "Fifths" },
+];
+
+/** The command a division's item sends. */
+export function guideDivisionsCommand(divisions: number): string {
+  return `guides${divisions}`;
+}
+
 /** Settings, under the shortcut every platform gives it. */
 const SETTINGS: MenuNode = { label: "Settings…", accelerator: "CmdOrCtrl+,", command: "settings" };
 
@@ -207,6 +222,12 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
   const state = ctx.state ?? DEFAULT_MENU_STATE;
   const checkbox = (label: string, checked: boolean, command: string, accelerator?: string) => {
     const node: MenuNode = { label, type: "checkbox", checked, command };
+    if (accelerator) node.accelerator = accelerator;
+    return node;
+  };
+  // A window's item, named for what choosing it will do.
+  const showHide = (name: string, shown: boolean, command: string, accelerator?: string) => {
+    const node: MenuNode = { label: `${shown ? "Hide" : "Show"} ${name}`, command };
     if (accelerator) node.accelerator = accelerator;
     return node;
   };
@@ -382,11 +403,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Remove Attributes", command: "removeAttributes" },
       { label: "Clear Canvas", command: "clearCanvas" },
       separator,
+      // Masking the frame is the Frame panel's, beside the rest of the
+      // frame's settings; as a menu row it was a second switch for a
+      // setting only that panel explains.
       checkbox("Use Frame", state.frameEnabled, "toggleFrame"),
-      {
-        ...checkbox("Mask the Frame", state.frameMasked, "toggleFrameMask"),
-        enabled: state.frameEnabled,
-      },
       separator,
       // A picture to trace from, kept in the plate, so with the rest of
       // the sheet rather than in File beside Open, which it is not: a
@@ -449,6 +469,11 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // transparency view: with it off the art stands on a checker.
       checkbox("Show Layer", state.layerVisible, "toggleLayerVisible"),
       checkbox("Show Background", state.backgroundVisible, "toggleBackground"),
+      // The red wash over what the active layer's mask hides. With the
+      // layer's other Show items rather than View's overlays: it is about
+      // this layer, as they are. Use Mask, in the Mask submenu, turns the
+      // mask itself on and off; this only shows it.
+      checkbox("Show Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
     ],
   };
 
@@ -488,24 +513,36 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         submenu: ZOOM_LEVELS.map((level) => ({ label: `${level}%`, command: `zoom${level}` })),
       },
       separator,
-      // What is drawn on the sheet: the tool column's three overlay
-      // switches in its order, then Splines, which the Spline tool shows
-      // in any case, the ruler marks, which have no button, and the mask
-      // wash.
-      checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
-      checkbox("Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
-      checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
-      checkbox("Splines", state.showSplines, "toggleSplines"),
-      checkbox("Ruler Marks", state.showRulerMarks, "toggleRulerMarks"),
-      checkbox("Layer Mask", state.showMask, "toggleMask", "CmdOrCtrl+\\"),
-      separator,
-      // A command among the switches read as one more of them, so it has
-      // a section of its own: Photoshop keeps Clear Guides in View too.
-      { label: "Clear Ruler Marks", command: "clearRulerMarks", enabled: state.hasRulerMarks },
-      separator,
+      // What is drawn on the canvas without being part of it, one level
+      // down, as Photoshop's and Aseprite's View > Show are: the tool
+      // column has buttons for the ones reached for most, which show their
+      // keys, and the submenu keeps View the same length however many
+      // there are. Those with a button first, in the column's order. The
+      // ruler marks and splines take Shift on the grid's and the guides'
+      // keys, so the four kinds of line sit on two keys. Clear Ruler Marks
+      // is on the rulers' own menu, and the mask's wash in Layer.
+      {
+        label: "Show",
+        submenu: [
+          checkbox("Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
+          checkbox("Composition Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
+          checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
+          checkbox("Ruler Marks", state.showRulerMarks, "toggleRulerMarks", "CmdOrCtrl+Shift+;"),
+          checkbox("Splines", state.showSplines, "toggleSplines", "CmdOrCtrl+Shift+'"),
+        ],
+      },
+      // Beside Show rather than in it: an item with a checkmark cannot
+      // also open a submenu, and two levels down is too far. Named as its
+      // switch in Show is, so the two are read as one thing; the Guides
+      // button's right-click has the same list.
+      {
+        label: "Composition Guides",
+        submenu: GUIDE_DIVISIONS.map(({ divisions, label }) =>
+          radio(label, state.guideDivisions === divisions, guideDivisionsCommand(divisions)),
+        ),
+      },
       // How all of it is drawn, rather than something added to it: a
-      // section of its own, and a submenu, so the menu stays as long
-      // however many views there are.
+      // submenu, so the menu stays as long however many views there are.
       {
         label: "Canvas View",
         submenu: [
@@ -518,15 +555,15 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       },
       separator,
       // The two floating windows and the sidebar: what is shown beside
-      // the sheet rather than on it. The preview cannot have F7, as other
-      // editors give it: the function keys are the character hotkeys.
-      // The sidebar's row went for a while, when its switch ended the
-      // options bar; the switch is in the tool column now, where every
-      // other switch has a row here. The Text tool's cursor and Animate
-      // Blinking are not here: they are settings, and Settings has them.
-      checkbox("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
-      checkbox("Character Lookup", state.showLookup, "toggleLookup"),
-      checkbox("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
+      // the canvas rather than on it. Named for what choosing them does,
+      // Show or Hide, as a Mac app's View > Show Sidebar is, rather than a
+      // bare name with a tick, which read as a heading. The preview cannot
+      // have F7, as other editors give it: the function keys are the
+      // character hotkeys. The Text tool's cursor and Animate Blinking are
+      // not here: they are settings, and Settings has them.
+      showHide("Preview", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
+      showHide("Character Lookup", state.showLookup, "toggleLookup"),
+      showHide("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

@@ -20,12 +20,9 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- Revisit the grid and guides now that the rulers take marks: a grid with sizes, the thirds folded into it, and Cmd+; and the tool column's switch passed to Ruler Marks, with a new icon for that switch (draft in the artifact) (see https://claude.ai/artifact/9eZ3tSucBJ1ZiyWUy1SFUk, option B). Second round: six switches (Grid, Guides, Ruler marks, Splines, Reference image, Preview), Guides dividing into halves to fifths from a right-click, View ▸ Show for the overlays, Show/Hide for the windows, Clear Ruler Marks on the ruler only (proposal in https://claude.ai/artifact/PHMzJ9wHfuM626HitgMwbQ).
-
 - Drop alpha status
 - "Convert default colors to palette" is awkward, rename to "Replace default colors"
-- Drop "Mask the frame" from menu bar.
-- Move "Show Layer Mask" to the layer menu options.
+- should the right click menus be title-cased?
 
 ## Parked Issues
 

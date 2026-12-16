@@ -430,22 +430,57 @@ describe("menu state", () => {
     }
     expect(groups).toEqual([
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
-      ["Grid", "Guides", "Reference Image", "Splines", "Ruler Marks", "Layer Mask"],
-      ["Clear Ruler Marks"],
-      ["Canvas View"],
-      ["Preview", "Character Lookup", "Sidebar"],
+      ["Show", "Composition Guides", "Canvas View"],
+      ["Show Preview", "Show Character Lookup", "Hide Sidebar"],
     ]);
   });
 
-  it("ticks Sidebar while the sidebar is expanded, on Cmd+.", () => {
-    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showSidebar: false } });
-    expect(find(template, "Sidebar")).toMatchObject({
+  it("keeps the overlays in View > Show, the ruler marks and splines on Shift", () => {
+    const show = find(menuTemplate(ctx), "Show")!.submenu!;
+    expect(show.map((item) => [item.label, item.type, item.command, item.accelerator])).toEqual([
+      ["Grid", "checkbox", "toggleGrid", "CmdOrCtrl+'"],
+      ["Composition Guides", "checkbox", "toggleGuides", "CmdOrCtrl+;"],
+      ["Reference Image", "checkbox", "toggleReference", "CmdOrCtrl+/"],
+      ["Ruler Marks", "checkbox", "toggleRulerMarks", "CmdOrCtrl+Shift+;"],
+      ["Splines", "checkbox", "toggleSplines", "CmdOrCtrl+Shift+'"],
+    ]);
+  });
+
+  it("lists the guide divisions as radios, the one drawn checked", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, guideDivisions: 4 } });
+    const view = template.find((m) => m.label === "View")!.submenu!;
+    const divisions = view.find((m) => m.label === "Composition Guides")!.submenu!;
+    expect(divisions.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
+      ["Halves", "radio", false, "guides2"],
+      ["Thirds", "radio", false, "guides3"],
+      ["Quarters", "radio", true, "guides4"],
+      ["Fifths", "radio", false, "guides5"],
+    ]);
+  });
+
+  it("puts the layer mask's wash in Layer, beside the layer's other Show items", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showMask: true } });
+    const layer = template.find((m) => m.label === "Layer")!;
+    expect(layer.submenu!.at(-1)).toMatchObject({
+      label: "Show Layer Mask",
       type: "checkbox",
-      checked: false,
+      checked: true,
+      command: "toggleMask",
+      accelerator: "CmdOrCtrl+\\",
+    });
+    expect(find(menuTemplate(ctx), "Layer Mask")).toBeUndefined();
+    expect(find(menuTemplate(ctx), "Clear Ruler Marks")).toBeUndefined();
+    expect(find(menuTemplate(ctx), "Mask the Frame")).toBeUndefined();
+  });
+
+  it("names the windows for what choosing them does, Show or Hide", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showSidebar: false } });
+    expect(find(template, "Show Sidebar")).toMatchObject({
       command: "toggleSidebar",
       accelerator: "CmdOrCtrl+.",
     });
-    expect(find(menuTemplate(ctx), "Sidebar")).toMatchObject({ checked: true });
+    expect(find(template, "Show Sidebar")!.type).toBeUndefined();
+    expect(find(menuTemplate(ctx), "Hide Sidebar")).toMatchObject({ command: "toggleSidebar" });
   });
 
   it("lists the canvas views as radios, the one shown checked", () => {
@@ -472,9 +507,7 @@ describe("menu state", () => {
 
   it("puts the preview on Cmd+Shift+P, since the function keys type characters", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, showPreview: true } });
-    expect(find(template, "Preview")).toMatchObject({
-      type: "checkbox",
-      checked: true,
+    expect(find(template, "Hide Preview")).toMatchObject({
       command: "togglePreview",
       accelerator: "CmdOrCtrl+Shift+P",
     });

@@ -614,8 +614,18 @@ export const ATTR_ICON: Record<AttrId, React.ReactElement> = Object.fromEntries(
  * the sheet, the guide is one dashed rectangle inside it. The reference
  * switch is the third of the family, and the one with a picture on it;
  * the preview switch is the fourth.
+ *
+ * The last three have no button for now (see WITH_BUTTONS in ToolBar.tsx)
+ * and are drawn so one can be given without drawing anything.
  */
-export type ViewToggle = "grid" | "guides" | "reference" | "preview";
+export type ViewToggle =
+  | "grid"
+  | "guides"
+  | "reference"
+  | "preview"
+  | "rulerMarks"
+  | "splines"
+  | "mask";
 
 const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
   /** A sheet ruled into cells: two verticals and two horizontals. */
@@ -702,6 +712,76 @@ const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
     ".KLLLLLLLKDDKLK.",
     ".KLLLLLLLKKKKLK.",
     ".KLLLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * The sheet crossed once each way, off centre, with the ruler's handle
+   * on the end of each line where it leaves the ruler: a mark on each.
+   * Off centre so it is not read as a target.
+   */
+  rulerMarks: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLKKKLLLLLK.",
+    ".KLLLLLKLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KKLLLLDLLLLLLK.",
+    ".KKDDDDDDDDDDDK.",
+    ".KKLLLLDLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KLLLLLDLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+  ],
+  /**
+   * The Spline tool's own drawing with its legs in grey, as the Reference
+   * switch is its tool in greys: the same shape, so the two read as the
+   * tool and its switch. Not on a sheet, unlike the rest of the family,
+   * since a sheet changed its shape and that was what was recognised.
+   */
+  splines: [
+    "................",
+    "................",
+    "................",
+    ".......KKKK.....",
+    ".......KWWK.....",
+    ".......KWWK.....",
+    ".......KKKK.....",
+    "......DD..DD....",
+    ".....DD....DD...",
+    "....DD......DD..",
+    "...DD.......KKKK",
+    ".KKKK.......KWWK",
+    ".KWWK.......KWWK",
+    ".KWWK.......KKKK",
+    ".KKKK...........",
+    "................",
+  ],
+  /**
+   * The sheet half blocked out down its left: the layer row's stencil,
+   * drawn on the sheet. Told from Reference, the other sheet with a mass
+   * on it, by direction: down one side rather than across the foot.
+   */
+  mask: [
+    "................",
+    ".KKKKKKKKKKKKKK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
+    ".KDDDDDDLLLLLLK.",
     ".KKKKKKKKKKKKKK.",
     "................",
   ],

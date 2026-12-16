@@ -188,6 +188,7 @@ import {
   type DockTarget,
   type EditorState,
   type Floating,
+  type GuideDivisions,
   type HeldKeys,
   keepsSelection,
   MODIFIER_KEYS,
@@ -2803,6 +2804,11 @@ export class EditorStore {
 
   toggleGuides(): void {
     this.updatePrefs({ showGuides: !this.state.prefs.showGuides });
+  }
+
+  /** Divide the guides into this many parts, and show them: choosing a division is asking to see it. */
+  setGuideDivisions(guideDivisions: GuideDivisions): void {
+    this.updatePrefs({ guideDivisions, showGuides: true });
   }
 
   toggleMask(): void {

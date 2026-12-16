@@ -313,14 +313,21 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             store.requestFit();
             return;
           // The switches the native menu also binds, so the web build has
-          // them too.
+          // them too. With Shift, the other line on the same key: splines
+          // beside the grid, ruler marks beside the guides. Shift turns the
+          // key into the character above it on a US keyboard, so both are
+          // listed.
           case "'":
+          case '"':
             event.preventDefault();
-            store.toggleGrid();
+            if (event.shiftKey) store.toggleSplines();
+            else store.toggleGrid();
             return;
           case ";":
+          case ":":
             event.preventDefault();
-            store.toggleGuides();
+            if (event.shiftKey) store.toggleRulerMarks();
+            else store.toggleGuides();
             return;
           // Beside them on the keyboard, as it is in the tool column.
           case "/":

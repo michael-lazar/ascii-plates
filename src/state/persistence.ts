@@ -29,7 +29,13 @@ import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
 import { BACKDROPS, type Backdrop, CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
 import { defaultPanelLayout } from "@/state/panels";
 import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
-import { PREVIEW_CORNERS, type Preferences, type PreviewCorner } from "@/state/types";
+import {
+  GUIDE_DIVISIONS,
+  type GuideDivisions,
+  PREVIEW_CORNERS,
+  type Preferences,
+  type PreviewCorner,
+} from "@/state/types";
 
 /**
  * Preferences are kept in two parts, because a window is its own page and
@@ -113,6 +119,7 @@ export function defaultPreferences(): Preferences {
   return {
     showGrid: false,
     showGuides: false,
+    guideDivisions: 3,
     showMask: true,
     canvasView: "color",
     showSplines: true,
@@ -332,6 +339,9 @@ export function loadPreferences(storage: Storage | null): Preferences {
     ...defaults,
     showGrid: typeof obj.showGrid === "boolean" ? obj.showGrid : defaults.showGrid,
     showGuides: typeof obj.showGuides === "boolean" ? obj.showGuides : defaults.showGuides,
+    guideDivisions: (GUIDE_DIVISIONS as readonly unknown[]).includes(obj.guideDivisions)
+      ? (obj.guideDivisions as GuideDivisions)
+      : defaults.guideDivisions,
     showMask: typeof obj.showMask === "boolean" ? obj.showMask : defaults.showMask,
     previewCorner: asPreviewCorner(obj.previewCorner),
     previewWidth: asPreviewWidth(obj.previewWidth),

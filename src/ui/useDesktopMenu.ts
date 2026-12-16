@@ -12,7 +12,7 @@ import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import { THEMES, themeLabel, themeStatus } from "@/core/themes";
 import type { EditorStore } from "@/state/store";
-import { CANVAS_VIEWS, typesText } from "@/state/types";
+import { CANVAS_VIEWS, GUIDE_DIVISIONS, typesText } from "@/state/types";
 import { keepCopies } from "@/ui/autosave";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
@@ -22,6 +22,7 @@ import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
 import {
   canvasViewCommand,
+  guideDivisionsCommand,
   type MenuState,
   type MenuTheme,
   THEME_COMMAND,
@@ -95,6 +96,7 @@ export function menuStateOf(store: EditorStore): MenuState {
   return {
     showGrid: prefs.showGrid,
     showGuides: prefs.showGuides,
+    guideDivisions: prefs.guideDivisions,
     showSplines: prefs.showSplines,
     showRulerMarks: prefs.showRulerMarks,
     showMask: prefs.showMask,
@@ -108,13 +110,11 @@ export function menuStateOf(store: EditorStore): MenuState {
     layerHasMask: Boolean(active?.mask),
     maskEnabled: active?.maskEnabled ?? true,
     frameEnabled: plate.frame.enabled,
-    frameMasked: plate.frame.masked,
     pasteMode: prefs.pasteMode,
     blinks: store.compositedBlinks(),
     // A path on the desktop, or the file a browser opened or saved.
     canRevert: (filePath !== null || hasSavedFile()) && dirty,
     hasReference: plate.reference !== null,
-    hasRulerMarks: plate.rulerMarks.length > 0,
     hasSelection: selection !== null,
     canReselect: lastSelection !== null,
     canUndo: store.canUndo || focusInTextEntry(),
@@ -346,7 +346,6 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     removeAttributes: () => store.removeAttributes(),
     clearCanvas: () => store.clearCanvas(),
     toggleFrame: () => store.setFrameEnabled(!plate().frame.enabled),
-    toggleFrameMask: () => store.setFrameMasked(!plate().frame.masked),
 
     // layer
     newLayer: () => store.addLayer(),
@@ -392,8 +391,13 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleGrid: () => store.toggleGrid(),
     toggleGuides: () => store.toggleGuides(),
     toggleSplines: () => store.toggleSplines(),
+    ...Object.fromEntries(
+      GUIDE_DIVISIONS.map((divisions) => [
+        guideDivisionsCommand(divisions),
+        () => store.setGuideDivisions(divisions),
+      ]),
+    ),
     toggleRulerMarks: () => store.toggleRulerMarks(),
-    clearRulerMarks: () => store.clearRulerMarks(),
     toggleMask: () => store.toggleMask(),
     nextCanvasView: () => store.nextCanvasView(),
     ...Object.fromEntries(

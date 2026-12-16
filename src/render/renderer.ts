@@ -92,13 +92,13 @@ export interface RenderScene {
    */
   blinkLit?: boolean;
   /**
-   * Dashed guides dividing `area` into thirds, across and down, for
-   * placing things by the rule of thirds. Each line runs the full width or
-   * height of `reach`, which holds the area: the middle of the border's
-   * cells, so the lines meet its rule, or the canvas edge when there is no
-   * frame. Left out, there are none.
+   * Dashed guides dividing `area` into `divisions` equal parts, across
+   * and down: halves to fifths, thirds for the rule of thirds. Each line
+   * runs the full width or height of `reach`, which holds the area: the
+   * middle of the border's cells, so the lines meet its rule, or the
+   * canvas edge when there is no frame. Left out, there are none.
    */
-  thirds?: { area: Rect; reach: Rect } | null;
+  guides?: { area: Rect; reach: Rect; divisions: number } | null;
   showGrid: boolean;
   /** The shadow marking where the plate ends, cast on the backdrop. Nothing without one. */
   showCanvasEdge: boolean;
@@ -521,7 +521,7 @@ export function renderScene(
   if (range.x1 >= range.x0 && range.y1 >= range.y0 && scene.maskWash) {
     drawMaskWash(ctx, scene.maskWash, scene.grid.width, range, geom);
   }
-  if (scene.thirds) drawThirds(ctx, scene.thirds.area, scene.thirds.reach, geom);
+  if (scene.guides) drawGuides(ctx, scene.guides, geom);
   if (scene.selection) drawSelection(ctx, scene, geom);
   if (scene.cursor && scene.cursorVisible !== false) drawCursor(ctx, scene, geom);
   ctx.restore();
@@ -1389,12 +1389,18 @@ function drawSheet(
 }
 
 /**
- * Lines a third and two thirds of the way across the area and down it.
- * They fall where the thirds do, not on the nearest cell edge: the point
- * is to see where the third is, and a cell either side of it can then be
- * chosen by eye. They end on `reach`'s edges, which may be fractional.
+ * Lines at each division of the area, across it and down it: one for
+ * halves, two for thirds and so on. They fall where the division does,
+ * not on the nearest cell edge: the point is to see where the third is,
+ * and a cell either side of it can then be chosen by eye. On an odd
+ * width the half falls through a cell's middle, which is the cell to
+ * center on. They end on `reach`'s edges, which may be fractional.
  */
-function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry): void {
+function drawGuides(
+  ctx: Canvas2D,
+  { area: rect, reach, divisions }: { area: Rect; reach: Rect; divisions: number },
+  geom: CellGeometry,
+): void {
   const left = Math.round(geom.offsetX + reach.x * geom.width) + 0.5;
   const top = Math.round(geom.offsetY + reach.y * geom.height) + 0.5;
   const right = Math.round(geom.offsetX + (reach.x + reach.width) * geom.width) + 0.5;
@@ -1404,9 +1410,11 @@ function drawThirds(ctx: Canvas2D, rect: Rect, reach: Rect, geom: CellGeometry):
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]);
   ctx.beginPath();
-  for (const third of [1, 2]) {
-    const x = Math.round(geom.offsetX + (rect.x + (rect.width * third) / 3) * geom.width) + 0.5;
-    const y = Math.round(geom.offsetY + (rect.y + (rect.height * third) / 3) * geom.height) + 0.5;
+  for (let part = 1; part < divisions; part++) {
+    const x =
+      Math.round(geom.offsetX + (rect.x + (rect.width * part) / divisions) * geom.width) + 0.5;
+    const y =
+      Math.round(geom.offsetY + (rect.y + (rect.height * part) / divisions) * geom.height) + 0.5;
     ctx.moveTo(x, top);
     ctx.lineTo(x, bottom);
     ctx.moveTo(left, y);

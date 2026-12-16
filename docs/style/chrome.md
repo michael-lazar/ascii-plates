@@ -216,7 +216,9 @@ them.
   that shows or hides part of the window is a toggle drawn down while
   the thing is shown, named for the thing and not for the move: _Grid_,
   _Guides_, _Reference Image_ and _Preview_ at the foot of the tool
-  column, each with a View row and a key. The sidebar is the one
+  column, each with a row in View ▸ Show (or, for Preview, in View) and
+  a key. A switch with a menu on a right-click, the Guides button's, has
+  a small black triangle in its bottom-right corner. The sidebar is the one
   exception. Its switch says which way the seam goes: a push button
   named for the move, _Collapse the sidebar_ or _Expand the sidebar_,
   wearing the fold chevron turned to the seam's axis and pointing the

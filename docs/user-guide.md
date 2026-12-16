@@ -241,7 +241,7 @@ zoom; type a number or step it with the arrows beside it, the wheel over
 it, or `[` and `]`, and the image grows or shrinks about its middle. An
 image stretched out of shape by an edge shows the scale across, and
 stepping keeps the stretch. With no image every control but _Open…_ is greyed. The reference switch at the foot of the toolbar, or
-_View > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
+_View > Show > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
 the grid, and it may run off the canvas onto the backdrop.
 
 There is one reference image at a time; a second one replaces the first
@@ -424,7 +424,7 @@ with `npm run generate:characters`.
 
 **Character Lookup** finds a character by how it looks rather than by its
 name. Open it with the squiggle at the end of the Characters panel's search
-row, or from View ▸ Character Lookup; drag it by its title to move it.
+row, or from View ▸ Show Character Lookup; drag it by its title to move it.
 Each way of looking is a tab. _Shape_ takes a character drawn on the pad,
 and finds it whether it is drawn small or large, while still telling `▀`
 from `▄` by where it sits in the cell. _Color_ finds characters that have
@@ -565,7 +565,7 @@ selection's place, so the selection goes. The mask can be inverted,
 turned off and on, or turned back into a selection with _To selection_.
 A mask also stops painting: a cell it hides can't be drawn into until the
 mask is off. The cells the active layer's mask hides are washed in red;
-_Layer Mask_ in the View menu (`Cmd+\`) turns the wash off and on.
+_Show Layer Mask_ in the Layer menu (`Cmd+\`) turns the wash off and on.
 
 **The Background** is the last row in the Layers panel, under a divider:
 the paper, as a layer that cannot be painted on, moved or deleted. Its eye
@@ -587,7 +587,7 @@ the margin instead, so the frame reads as over the art; nothing is erased,
 and turning it off brings the art back. With the border set to None, the
 line's cells are the art's and only the margin is hidden. A wide character
 that reaches the frame with either half is hidden whole. The Document
-menu has _Use Frame_ and _Mask the Frame_ too.
+menu has _Use Frame_ too; _Mask the frame_ is on the Frame panel only.
 
 **Colors** has one grid for both channels: the sixteen colors of the
 palette, then **Default** and **Transparent** in a well of their own beside
@@ -685,17 +685,24 @@ in the colors it was drawn in.
 
 **Grid, Guides, Reference image and Preview** are the switches at the foot
 of the tool column. _Grid_ shows the cell grid. _Guides_ shows composition
-guides: dashed lines a third and two thirds of the way across and down the
-space inside the border (or the whole canvas, with the frame off), for
-composing by the rule of thirds. _Reference image_
+guides: dashed lines dividing the space inside the border (or the whole
+canvas, with the frame off) into equal parts across and down, thirds by
+default, for composing by the rule of thirds. A line falls where the
+division does, between cell edges or through a cell's middle if need be.
+Right-click the Guides button, which has a small triangle in its corner,
+to choose _Halves_, _Thirds_, _Quarters_ or _Fifths_; View ▸ Composition
+Guides has the same list. Choosing one shows the guides. _Reference image_
 shows the image being traced. _Preview_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. On a canvas of more than 100,000 cells it
-waits for each stroke or drag to end before it catches up. The grid and the guides start off. The View
-menu has the same switches, along with Splines, which the Spline tool
-shows in any case, and Ruler Marks (see Rulers, below), with _Clear
-Ruler Marks_ in a section of its own after them. Picking up the Reference tool shows the reference image
-again.
+waits for each stroke or drag to end before it catches up. The grid and the guides start off. View ▸
+Show has the same switches (the guides as _Composition Guides_), along
+with Ruler Marks (`Cmd+Shift+;`, see Rulers, below) and Splines
+(`Cmd+Shift+'`), which the Spline tool shows in any case and which have
+no button. Picking up the Reference tool shows the reference image
+again. The View menu's last three items open and close the preview,
+Character Lookup and the sidebar, each named _Show_ or _Hide_ for what
+choosing it will do.
 
 **Canvas View** in the View menu chooses how the canvas is shown:
 
@@ -747,8 +754,9 @@ end to resize it (Alt moves both ends about its middle), or inside a
 span to move it whole. A click inside a span adds a mark there. Drag a
 mark or span up off the top ruler, or left off the left one, and let go
 to delete it, or right-click it for _Delete Mark_ or _Delete Span_. The
-ruler's menu and the View menu have _Clear Ruler Marks_, which deletes
-every mark on both rulers. A span's width is shown on the ruler when it
+ruler's right-click menu also has _Show Ruler Marks_ or _Hide Ruler
+Marks_, and _Clear Ruler Marks_, which deletes every mark on both rulers;
+it is the one place Clear is. A span's width is shown on the ruler when it
 fits, and the number of the one under the pointer is always shown, on a
 navy tag. The ruler's tooltip, also in the status bar while the pointer
 is on its bare part, is _Click to add a ruler mark. Right-click to
@@ -760,8 +768,8 @@ them with the art, deleting any it cuts off and shortening a span it cuts
 through; a resize keeps them at the top-left, deleting any past the new
 edges. Clear Canvas leaves them, since they belong to the sheet rather
 than to what is drawn on it. Each change is one step to undo. _Ruler
-Marks_ in the View menu shows and hides them; adding one shows them
-again. There is no clearing one ruler alone, and a span is never named
+Marks_ in View ▸ Show (`Cmd+Shift+;`) shows and hides them; adding one
+shows them again. There is no clearing one ruler alone, and a span is never named
 or laid across both rulers at once: a rectangle is a selection.
 
 **The font** is part of the document and saved with it, because the
@@ -893,7 +901,7 @@ each new window, starts with every panel docked.
 **The sidebar collapses** to its slots, the panels' names turned on
 their side. The strip across the top of the sidebar does it: the whole
 strip is the button, with a chevron at its left end pointing the way
-the edge will go. So does View ▸ Sidebar or `Ctrl`/`Cmd+.`. The canvas
+the edge will go. So does View ▸ Hide Sidebar (or Show Sidebar) or `Ctrl`/`Cmd+.`. The canvas
 gets the room; the drawing stays where it was. While the sidebar is
 collapsed the strip heads the slots, its chevron pointing back the
 other way. Click a slot and that panel floats to the top

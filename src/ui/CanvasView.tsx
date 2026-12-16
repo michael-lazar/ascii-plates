@@ -394,13 +394,14 @@ export function CanvasView(): React.ReactElement {
     const metrics = measureCell(plate.font, ctx);
     const theme = plateTheme(plate);
     const frame = plate.frame.enabled ? store.borderRect() : null;
-    // The thirds are of where the art goes: inside the border, rule or no
+    // The guides divide where the art goes: inside the border, rule or no
     // rule, or the whole sheet when there is no frame or no room for one.
     // The lines run on out to the middle of the border's cells, so they
     // meet its rule, or to the canvas edge when there is no frame.
     const inside = frame ? borderInterior(frame) : null;
     const sheet = { x: 0, y: 0, width: plate.width, height: plate.height };
-    const thirds = !prefs.showGuides
+    const divisions = prefs.guideDivisions;
+    const guides = !prefs.showGuides
       ? null
       : frame && inside && inside.width > 0 && inside.height > 0
         ? {
@@ -411,8 +412,9 @@ export function CanvasView(): React.ReactElement {
               width: frame.width - 1,
               height: frame.height - 1,
             },
+            divisions,
           }
-        : { area: sheet, reach: sheet };
+        : { area: sheet, reach: sheet, divisions };
     // In Plaintext, the plain grid: the scene and the preview under a gesture
     // both draw from it, so a write lands as Plaintext would show it.
     const composited = store.shown();
@@ -451,7 +453,7 @@ export function CanvasView(): React.ReactElement {
       cursorStyle: hasKeys ? prefs.cursorStyle : "outline",
       cursorVisible: cursorOnRef.current,
       blinkLit: blinkLitRef.current,
-      thirds,
+      guides,
       showGrid: prefs.showGrid,
       showCanvasEdge: true,
       backdrop,

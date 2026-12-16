@@ -173,14 +173,43 @@ describe("ToolBar", () => {
       expect(container.querySelector(".toolbar-separator")).not.toBeNull();
     });
 
-    it("leave the splines to the Spline tool and the View menu", () => {
+    it("leave the splines, the ruler marks and the layer mask to the menus and their keys", () => {
       renderUI(<ToolBar />);
-      expect(screen.queryByRole("button", { name: "Splines" })).not.toBeInTheDocument();
+      for (const name of ["Splines", "Ruler marks", "Layer mask"]) {
+        expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+      }
     });
 
-    it("leave the rulers to the View menu and Cmd+R", () => {
+    it("choose the guides' division from the Guides button's right-click", async () => {
+      const { store, user } = renderUI(<ToolBar />);
+      const guides = screen.getByRole("button", { name: "Guides" });
+      expect(guides).toHaveAttribute("aria-haspopup", "menu");
+      expect(guides.getAttribute("title")).toMatch(/Right-click for options\.$/);
+
+      await user.pointer({ keys: "[MouseRight]", target: guides });
+      const menu = screen.getByRole("menu", { name: "Guides menu" });
+      expect(
+        [...menu.querySelectorAll("button")].map((b) => [
+          b.textContent,
+          b.getAttribute("aria-checked"),
+        ]),
+      ).toEqual([
+        ["Halves", "false"],
+        ["Thirds", "true"],
+        ["Quarters", "false"],
+        ["Fifths", "false"],
+      ]);
+
+      await user.click(screen.getByRole("menuitemradio", { name: "Fifths" }));
+      expect(store.getState().prefs).toMatchObject({ guideDivisions: 5, showGuides: true });
+      expect(screen.queryByRole("menu", { name: "Guides menu" })).not.toBeInTheDocument();
+    });
+
+    it("give no other switch a menu", () => {
       renderUI(<ToolBar />);
-      expect(screen.queryByRole("button", { name: "Rulers" })).not.toBeInTheDocument();
+      for (const name of ["Grid", "Reference image", "Preview"]) {
+        expect(screen.getByRole("button", { name })).not.toHaveAttribute("aria-haspopup");
+      }
     });
 
     it("show each switch's state, and flip it", async () => {

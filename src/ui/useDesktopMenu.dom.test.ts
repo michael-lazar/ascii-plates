@@ -215,12 +215,9 @@ describe("commandMap", () => {
       expect(run("revert").revert).toHaveBeenCalledOnce();
     });
 
-    it("switches the frame and its mask", () => {
+    it("switches the frame", () => {
       run("toggleFrame");
       expect(store.getState().plate.frame.enabled).toBe(true);
-
-      run("toggleFrameMask");
-      expect(store.getState().plate.frame.masked).toBe(true);
 
       run("toggleFrame");
       expect(store.getState().plate.frame.enabled).toBe(false);

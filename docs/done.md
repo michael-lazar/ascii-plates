@@ -6,6 +6,32 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Guide divisions, View ▸ Show, and the switches without buttons.**
+  The guides divide the art into halves, thirds, quarters or fifths
+  (`guideDivisions`, an app setting, thirds by default), chosen from a
+  right-click on the Guides button, marked with a corner triangle as
+  Photoshop marks a tool with more behind it, or from View ▸ Composition
+  Guides. A count rather than a spacing: lines every so many cells (8 × 4
+  and the like, as Moebius has) were judged not worth having, and odd
+  places are what ruler marks are for. Folding the guides into the grid
+  was proposed and dropped: the cell grid is solid and on every edge,
+  the guides a few dashed lines that may fall inside a cell, they work
+  differently, and apart each keeps its key. The overlays went one level
+  down, into View ▸ Show, as Photoshop's and Aseprite's are, so View
+  stays one length however many there are. The ruler marks and splines
+  took Shift on the guides' and the grid's keys (`Cmd+Shift+;`,
+  `Cmd+Shift+'`); `Cmd+R` reloads a browser tab, and `Cmd+Shift+/` is the
+  Mac's Help search. They, and the layer mask's wash, have no button:
+  `VIEW_TOGGLES` in ToolBar.tsx defines all seven with their icons and
+  `WITH_BUTTONS` picks the four shown, so giving one a button is a
+  one-line change. Show Layer Mask moved to the Layer menu, beside Show
+  Layer and Show Background, since it is about the active layer. Clear
+  Ruler Marks is on the rulers' right-click menu only, with Show or Hide
+  Ruler Marks. Mask the Frame left the Document menu for the Frame panel
+  alone. The windows in View say Show or Hide, as a Mac app's Show
+  Sidebar does, since a bare _Sidebar_ with a tick read as a heading.
+  Proposals at https://claude.ai/artifact/9eZ3tSucBJ1ZiyWUy1SFUk and
+  https://claude.ai/artifact/PHMzJ9wHfuM626HitgMwbQ.
 - **Ruler marks and spans.** Each ruler takes marks (one cell edge, a
   line across the canvas) and spans (a run of whole cells between two
   edges, with its width in cells written in its band). A click adds a

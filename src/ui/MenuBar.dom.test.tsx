@@ -360,28 +360,18 @@ describe("MenuBar", () => {
     expect(actions.showCanvasSize).toHaveBeenCalledOnce();
   });
 
-  it("switches the frame and its mask from the Document menu", async () => {
+  it("switches the frame from the Document menu", async () => {
     const { user, store } = setup();
 
-    // A new plate has no frame, and so nothing to mask.
     await user.click(screen.getByRole("button", { name: "Document" }));
     expect(item("Use Frame")).toHaveAttribute("aria-checked", "false");
-    expect(item("Mask the Frame")).toBeDisabled();
     await user.click(item("Use Frame"));
     expect(store.getState().plate.frame.enabled).toBe(true);
 
     await user.click(screen.getByRole("button", { name: "Document" }));
-    await user.click(item("Mask the Frame"));
-    expect(store.getState().plate.frame.masked).toBe(true);
-
-    await user.click(screen.getByRole("button", { name: "Document" }));
-    expect(item("Mask the Frame")).toHaveAttribute("aria-checked", "true");
-    await user.click(item("Use Frame"));
-    expect(store.getState().plate.frame.enabled).toBe(false);
-
-    await user.click(screen.getByRole("button", { name: "Document" }));
-    expect(item("Use Frame")).toHaveAttribute("aria-checked", "false");
-    expect(item("Mask the Frame")).toBeDisabled();
+    expect(item("Use Frame")).toHaveAttribute("aria-checked", "true");
+    // Masking it is the Frame panel's.
+    expect(screen.queryByRole("menuitemcheckbox", { name: /Mask the Frame/ })).toBeNull();
   });
 
   it("moves a layer up and down from the Layer menu, disabling the ends", async () => {
@@ -526,23 +516,42 @@ describe("MenuBar", () => {
     expect(store.getState().viewRequest.id).toBe(before + 1);
   });
 
-  it("shows the grid, guide and spline switches as ticks, and flips them", async () => {
+  it("shows the grid, guide and spline switches as ticks in View > Show, and flips them", async () => {
     const { user, store } = setup();
 
-    await user.click(screen.getByRole("button", { name: "View" }));
+    await openSub(user, "View", "Show");
     expect(item("Grid")).toHaveAttribute("aria-checked", "false");
     // The guides start off and the splines on.
-    expect(item("Guides")).toHaveAttribute("aria-checked", "false");
+    // The switch, not the submenu of the same name beside Show.
+    expect(screen.getByRole("menuitemcheckbox", { name: /Composition Guides/ })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
     expect(item("Splines")).toHaveAttribute("aria-checked", "true");
 
     await user.click(item("Grid"));
     expect(store.getState().prefs.showGrid).toBe(true);
 
-    await user.click(screen.getByRole("button", { name: "View" }));
+    await openSub(user, "View", "Show");
     expect(item("Grid")).toHaveAttribute("aria-checked", "true");
-    expect(item("Layer Mask")).toHaveAttribute("aria-checked", "true");
+  });
 
-    await user.click(item("Layer Mask"));
+  it("chooses the guides' division from View, and shows them", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "View" }));
+    await user.hover(screen.getByRole("menuitem", { name: "Composition Guides" }));
+    expect(item("Thirds")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Quarters"));
+    expect(store.getState().prefs).toMatchObject({ guideDivisions: 4, showGuides: true });
+  });
+
+  it("shows the layer mask from the Layer menu", async () => {
+    const { user, store } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Layer" }));
+    expect(item("Show Layer Mask")).toHaveAttribute("aria-checked", "true");
+    await user.click(item("Show Layer Mask"));
     expect(store.getState().prefs.showMask).toBe(false);
   });
 

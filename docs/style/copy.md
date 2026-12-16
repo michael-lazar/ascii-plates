@@ -27,7 +27,7 @@ document that is open.
 | The surface you draw on | canvas | plate, sheet |
 | What you open, save and close | document (or the file, when it is about the disk) | plate |
 | The curves drawn with the Spline tool | splines | guides |
-| The thirds lines (the Guides toggle) | guides | |
+| The dashed halves, thirds, quarters or fifths (the Guides toggle; Composition Guides in the View menu) | guides | |
 | The image traced over | reference image | picture |
 | The rectangle the Crop tool drags | crop area | frame |
 | The border, the margin and the title and caption, as one feature | frame | border |
@@ -56,15 +56,15 @@ not _render_ (export), not _this build_ (this version).
 
 | Where | Case | Examples |
 | --- | --- | --- |
-| Menu items, menu names | Title Case | Mask the Frame, Fit to Window, Revert to Saved |
+| Menu items, menu names | Title Case | Use Frame, Fit to Window, Revert to Saved |
 | Window and dialog titles | Title Case | Delete Theme, Canvas Size |
 | Buttons in a dialog or window, native or the app's own, and file types | Title Case | Don't Save, Apply Theme, Save As…, Text and ANSI Files |
-| Everything else | Sentence case | Zoom in, Merge down, Font size, Mask the frame |
+| Everything else | Sentence case | Zoom in, Merge down, Font size, Use frame |
 
 "Everything else" is panel buttons and labels, options-bar captions and
 buttons, tooltips, status messages and screen-reader names. The same
-command can appear in both: _Mask the Frame_ in the Document menu, _Mask
-the frame_ on the Document panel's checkbox.
+command can appear in both: _Use Frame_ in the Document menu, _Use
+frame_ on the Frame panel's checkbox.
 
 ## Tooltips
 

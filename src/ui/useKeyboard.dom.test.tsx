@@ -608,6 +608,17 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.showGuides).toBe(true);
     });
 
+    it("flips the splines and the ruler marks on the same keys with Shift", () => {
+      const { store } = setup();
+
+      // Shift turns them into the characters above them on a US keyboard.
+      press('"', { ctrlKey: true, shiftKey: true });
+      expect(store.getState().prefs.showSplines).toBe(false);
+      press(":", { ctrlKey: true, shiftKey: true });
+      expect(store.getState().prefs.showRulerMarks).toBe(false);
+      expect(store.getState().prefs).toMatchObject({ showGrid: false, showGuides: false });
+    });
+
     it("hides and shows the reference image on the slash", () => {
       const { store } = setup();
 

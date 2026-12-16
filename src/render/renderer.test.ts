@@ -604,7 +604,7 @@ describe("renderScene chrome", () => {
 
   it("divides the area into thirds across and down", () => {
     const area = { x: 1, y: 0, width: 6, height: 6 };
-    const recorder = render(createGrid(8, 6), { thirds: { area, reach: area } });
+    const recorder = render(createGrid(8, 6), { guides: { area, reach: area, divisions: 3 } });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
     // Two verticals at columns 3 and 5, two horizontals at rows 2 and 4,
     // running edge to edge of the area.
@@ -618,7 +618,7 @@ describe("renderScene chrome", () => {
 
   it("puts a third where it falls, between cell edges if need be", () => {
     const area = { x: 0, y: 0, width: 4, height: 2 };
-    const recorder = render(createGrid(4, 2), { thirds: { area, reach: area } });
+    const recorder = render(createGrid(4, 2), { guides: { area, reach: area, divisions: 3 } });
     const first = recorder.ops("moveTo").find((c) => c.style === CHROME.guide)!;
     expect(first.args[0]).toBe(Math.round(40 / 3) + 0.5);
   });
@@ -629,7 +629,7 @@ describe("renderScene chrome", () => {
     // through their middles.
     const rule = { x: 0.5, y: 0.5, width: 7, height: 4 };
     const recorder = render(createGrid(8, 5), {
-      thirds: { area: { x: 1, y: 1, width: 6, height: 3 }, reach: rule },
+      guides: { area: { x: 1, y: 1, width: 6, height: 3 }, reach: rule, divisions: 3 },
     });
     const lines = recorder.ops("moveTo").filter((c) => c.style === CHROME.guide);
     const ends = recorder.ops("lineTo").filter((c) => c.style === CHROME.guide);
@@ -647,7 +647,19 @@ describe("renderScene chrome", () => {
     ]);
   });
 
-  it("draws no thirds unless asked", () => {
+  it("divides the area into halves, quarters or fifths", () => {
+    const area = { x: 0, y: 0, width: 10, height: 10 };
+    const across = (divisions: number) =>
+      render(createGrid(10, 10), { guides: { area, reach: area, divisions } })
+        .ops("moveTo")
+        .filter((c) => c.style === CHROME.guide && c.args[1] === 0.5)
+        .map((c) => c.args[0]);
+    expect(across(2)).toEqual([50.5]);
+    expect(across(4)).toEqual([25.5, 50.5, 75.5]);
+    expect(across(5)).toEqual([20.5, 40.5, 60.5, 80.5]);
+  });
+
+  it("draws no guides unless asked", () => {
     expect(
       render(createGrid(8, 6))
         .ops("moveTo")

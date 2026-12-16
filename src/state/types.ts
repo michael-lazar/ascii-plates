@@ -627,6 +627,25 @@ export const CANVAS_VIEWS = ["color", "grayscale", "plaintext"] as const;
 
 export type CanvasView = (typeof CANVAS_VIEWS)[number];
 
+/**
+ * How many equal parts the guides divide the art into, across and down:
+ * halves to fifths. Thirds is the default, as the guides were thirds
+ * alone before. A count rather than a spacing, as a camera's grid or
+ * Lightroom's crop overlay is; lines every so many cells are the grid's
+ * and the ruler marks' to draw.
+ */
+export const GUIDE_DIVISIONS = [2, 3, 4, 5] as const;
+
+export type GuideDivisions = (typeof GUIDE_DIVISIONS)[number];
+
+/** Each division's name, as the View menu and the Guides button's menu list it. */
+export const GUIDE_DIVISION_LABELS: Record<GuideDivisions, string> = {
+  2: "Halves",
+  3: "Thirds",
+  4: "Quarters",
+  5: "Fifths",
+};
+
 /** Each view's name, as the View menu and the status bar give it. */
 export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
   color: "Standard",
@@ -649,6 +668,8 @@ export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
 export interface Preferences {
   showGrid: boolean;
   showGuides: boolean;
+  /** Halves, thirds, quarters or fifths, for the guides. */
+  guideDivisions: GuideDivisions;
   /** Whether the cells the active layer's mask hides are washed red. */
   showMask: boolean;
   /** How the canvas, and the preview with it, shows the art. */

@@ -72,6 +72,24 @@ describe("what a launch starts over", () => {
   });
 });
 
+describe("the guides' division", () => {
+  it("starts at thirds, and is kept across a launch", () => {
+    const storage = fakeStorage();
+    const store = new EditorStore({ storage });
+    expect(store.getState().prefs.guideDivisions).toBe(3);
+
+    store.setGuideDivisions(5);
+    expect(store.getState().prefs.showGuides).toBe(true);
+    expect(loadPreferences(storage).guideDivisions).toBe(5);
+  });
+
+  it("falls back to thirds for a count it does not draw", () => {
+    const storage = fakeStorage();
+    storage.setItem("ascii-plates.window.v1", JSON.stringify({ guideDivisions: 7 }));
+    expect(loadPreferences(storage).guideDivisions).toBe(3);
+  });
+});
+
 describe("the defaults for a new document", () => {
   it("start as the app came", () => {
     expect(defaultPreferences().newDocument).toEqual(BUILT_IN_DEFAULTS);

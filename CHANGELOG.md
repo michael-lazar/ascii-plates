@@ -9,10 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Click a ruler to add a mark, or drag along it to add a span.
+- Cmd+Shift+' shows splines and Cmd+Shift+; shows ruler marks.
 - The Crop tool has a _Fit to content_ button, which moves the crop area to the art without cropping.
 
 ### Changed
 
+- Right-click the Guides button to choose halves, thirds, quarters or fifths.
+- Grid, guides and the other overlays are in View ▸ Show.
+- Show Layer Mask is in the Layer menu, and Mask the Frame only on the Frame panel.
 - Updated the color palette UI.
 - The status bar's character is drawn black on white in a two-column box.
 - The status bar's view is labelled _View_, and the canvas size, zoom and view light up under the pointer to show they can be clicked.

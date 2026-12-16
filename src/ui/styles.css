@@ -516,6 +516,24 @@ body {
 }
 
 /*
+ * A switch with a menu on a right-click, the Guides button's, marked with
+ * a small triangle in its corner, as Photoshop marks a tool with more
+ * behind it.
+ */
+.view-toggle.has-menu {
+  position: relative;
+}
+
+.view-toggle.has-menu::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  border-left: 4px solid transparent;
+  border-bottom: 4px solid var(--text);
+}
+
+/*
  * Over the modifier keys the toggles go two to a row, as the tools do,
  * which gives the keys two rows of the column: an iPad on its side in
  * Safari is too short for both at full length.
@@ -3481,8 +3499,8 @@ button:disabled .hotkey-key {
   min-width: 180px;
 }
 
-/* A ruler's menu, down from the pointer. */
-.ruler-menu {
+/* A right-click's menu, on a ruler or the Guides button, down from the pointer. */
+.popup-menu {
   position: fixed;
   z-index: 60;
   min-width: 160px;
