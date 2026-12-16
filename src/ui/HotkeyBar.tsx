@@ -53,7 +53,7 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
  *
  * One line: a _Hotkeys_ label in the title bars' type, the list of sets
  * beside it, then the twelve keys past a gap rather than a rule, the
- * whole row centred in the bar. Each key is its name and then its
+ * whole row from the bar's left end. Each key is its name and then its
  * character in a sunken well, as Moebius and PabloDraw put the name
  * before the character, and the wells are evenly spaced rather than in
  * banks of four. The Hotkey Editor opens from the Document menu and from
