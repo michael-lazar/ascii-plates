@@ -3,7 +3,7 @@ import {
   ATTRS,
   type AttrDef,
   GUIDE_DIVISION_LABELS,
-  GUIDE_MENU,
+  GUIDE_DIVISIONS,
   NUMBERED_TOOLS,
   type PaintMode,
   TOOLS,
@@ -223,15 +223,11 @@ export function ToolBar(): React.ReactElement {
               onSelect: () => store.toggleGuides(),
             },
             "separator",
-            ...GUIDE_MENU.map((each) =>
-              each === "separator"
-                ? each
-                : {
-                    label: GUIDE_DIVISION_LABELS[each],
-                    checked: prefs.guideDivisions === each,
-                    onSelect: () => store.setGuideDivisions(each),
-                  },
-            ),
+            ...GUIDE_DIVISIONS.map((divisions) => ({
+              label: GUIDE_DIVISION_LABELS[divisions],
+              checked: prefs.guideDivisions === divisions,
+              onSelect: () => store.setGuideDivisions(divisions),
+            })),
           ]}
         />
       ) : null}

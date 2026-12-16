@@ -30,8 +30,9 @@ const MENU_WIDTH = 180;
 
 /**
  * A menu down from the pointer, from a right-click: on a ruler, or on the
- * Guides button. Opened and closed as a key's menu on the hotkey bar is:
- * the first item takes the focus, and a click outside or Escape closes it.
+ * Guides button. The menu itself takes the focus, as the status bar's view
+ * menu does when clicked, so no item is lit before the pointer or an arrow
+ * key reaches it; a click outside or Escape closes it.
  */
 export function PopupMenu({ label, items, at, onClose }: PopupMenuProps): React.ReactElement {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -40,7 +41,7 @@ export function PopupMenu({ label, items, at, onClose }: PopupMenuProps): React.
   close.current = onClose;
 
   useEffect(() => {
-    menuRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+    menuRef.current?.focus();
     const onPointerDown = (event: PointerEvent) => {
       if (menuRef.current?.contains(event.target as Node)) return;
       close.current();

@@ -195,14 +195,19 @@ describe("ToolBar", () => {
         ]),
       ).toEqual([
         ["Show Composition Guides", "false"],
-        ["Rule of Thirds", "true"],
         ["Grid (2 × 2)", "false"],
+        ["Grid (3 × 3)", "true"],
         ["Grid (4 × 4)", "false"],
         ["Grid (5 × 5)", "false"],
       ]);
+      // The menu holds the focus, so no item is lit until the pointer or an arrow reaches it.
+      expect(menu).toHaveFocus();
+      await user.keyboard("{ArrowDown}");
       expect(
         screen.getByRole("menuitemcheckbox", { name: "Show Composition Guides" }),
-      ).toBeInTheDocument();
+      ).toHaveFocus();
+      await user.keyboard("{Escape}");
+      await user.pointer({ keys: "[MouseRight]", target: guides });
 
       await user.click(screen.getByRole("menuitemradio", { name: "Grid (5 × 5)" }));
       expect(store.getState().prefs).toMatchObject({ guideDivisions: 5, showGuides: true });

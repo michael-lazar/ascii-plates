@@ -33,6 +33,7 @@ When planning, always consider existing conventions and standards in other art a
 - A splash screen or welcome dialog.
 - A hand-placed gradient tool: a character or colour ramp laid across a selection.
 - Document Info (title, author, group, date, comments) stored in the .plate, written as SAUCE on ANSI and text chunks on PNG (see https://claude.ai/artifact/CcFUCBpURWZiBGFvTfkdPn).
+- More composition guides beside the grids: golden ratio, diagonals, triangles, as Photoshop's and Lightroom's crop overlays have.
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
 - Layer thumbnails: a picture of each layer beside its name in the Layers panel, with a size menu (see https://claude.ai/artifact/EeSBUQoPa86V3jMBFup6Dz).
 - A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).

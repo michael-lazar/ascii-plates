@@ -541,7 +541,7 @@ describe("MenuBar", () => {
 
     await user.click(screen.getByRole("button", { name: "View" }));
     await user.hover(screen.getByRole("menuitem", { name: "Composition Guides" }));
-    expect(item("Rule of Thirds")).toHaveAttribute("aria-checked", "true");
+    expect(item("Grid (3 × 3)")).toHaveAttribute("aria-checked", "true");
     await user.click(item("Grid (4 × 4)"));
     expect(store.getState().prefs).toMatchObject({ guideDivisions: 4, showGuides: true });
   });

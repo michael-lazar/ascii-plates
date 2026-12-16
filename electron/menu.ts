@@ -196,14 +196,13 @@ export function canvasViewCommand(view: string): string {
 
 /**
  * View > Composition Guides, in order: each count and the name it is listed
- * under, the named composition and then the grids. The same as GUIDE_MENU
- * and GUIDE_DIVISION_LABELS in src/state/types.ts, which this file cannot
- * import. Each sends `guides` and its count, as `guides3`.
+ * under. The same four as GUIDE_DIVISIONS and GUIDE_DIVISION_LABELS in
+ * src/state/types.ts, which this file cannot import. Each sends `guides`
+ * and its count, as `guides3`.
  */
-export const GUIDE_DIVISIONS: readonly ({ divisions: number; label: string } | "separator")[] = [
-  { divisions: 3, label: "Rule of Thirds" },
-  "separator",
+export const GUIDE_DIVISIONS: readonly { divisions: number; label: string }[] = [
   { divisions: 2, label: "Grid (2 × 2)" },
+  { divisions: 3, label: "Grid (3 × 3)" },
   { divisions: 4, label: "Grid (4 × 4)" },
   { divisions: 5, label: "Grid (5 × 5)" },
 ];
@@ -539,14 +538,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // button's right-click has the same list.
       {
         label: "Composition Guides",
-        submenu: GUIDE_DIVISIONS.map((each) =>
-          each === "separator"
-            ? separator
-            : radio(
-                each.label,
-                state.guideDivisions === each.divisions,
-                guideDivisionsCommand(each.divisions),
-              ),
+        submenu: GUIDE_DIVISIONS.map(({ divisions, label }) =>
+          radio(label, state.guideDivisions === divisions, guideDivisionsCommand(divisions)),
         ),
       },
       // How all of it is drawn, rather than something added to it: a

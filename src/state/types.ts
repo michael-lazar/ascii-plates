@@ -640,20 +640,15 @@ export type GuideDivisions = (typeof GUIDE_DIVISIONS)[number];
 
 /**
  * Each division's name, as the View menu and the Guides button's menu list
- * it. Thirds by the rule it draws, as Photoshop's and Lightroom's crop
- * overlays name theirs; the rest as the plain grids they are, by their
- * cells, as a camera's viewfinder lists its grids. A named composition
- * added later (a golden ratio, diagonals) sits with the rule of thirds.
+ * it: a grid, by its cells, as a camera's viewfinder lists its grids.
+ * Thirds is not named for the rule, so the four read as one kind.
  */
 export const GUIDE_DIVISION_LABELS: Record<GuideDivisions, string> = {
   2: "Grid (2 × 2)",
-  3: "Rule of Thirds",
+  3: "Grid (3 × 3)",
   4: "Grid (4 × 4)",
   5: "Grid (5 × 5)",
 };
-
-/** The divisions in the order their menus list them: the named composition, then the grids. */
-export const GUIDE_MENU: readonly (GuideDivisions | "separator")[] = [3, "separator", 2, 4, 5];
 
 /** Each view's name, as the View menu and the status bar give it. */
 export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {

@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Ascii Plates is out of alpha: plates you save will keep opening in later versions.
 - The status bar no longer names the brush's attributes; its character shows them.
-- Right-click the Guides button to show them or choose Rule of Thirds or a 2 × 2, 4 × 4 or 5 × 5 grid.
+- Right-click the Guides button to show them or choose a 2 × 2 to 5 × 5 grid.
 - Grid, guides and the other overlays are in View ▸ Show.
 - The Grid switch is renamed Cell Grid.
 - Show Layer Mask is in the Layer menu, and Mask the Frame only on the Frame panel.
