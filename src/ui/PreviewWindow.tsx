@@ -364,8 +364,8 @@ export function PreviewWindow(): React.ReactElement {
               <button
                 type="button"
                 className="panel-dock"
-                aria-label="Hide preview"
-                title="Hide the preview"
+                aria-label="Close"
+                title="Close the window"
                 onClick={() => {
                   store.togglePreview();
                 }}
