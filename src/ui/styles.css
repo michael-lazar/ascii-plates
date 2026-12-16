@@ -288,7 +288,7 @@ body {
 /*
  * 744 by 620: as wide as an iPad mini held upright. The desktop window
  * stops at 780 (see electron/main.ts). Narrower than 744, the hotkeys,
- * their gaps already closed, run off the bar at about 731, the longest
+ * their gaps already closed, run off the bar at about 742, the longest
  * tool's options line is cut at about 720, and the largest dialogs, 720
  * wide with their
  * margin, get cramped; shorter, the tool column loses its bottom row. At
@@ -3304,12 +3304,16 @@ input.color-number {
 
 /* --- hotkey bar -------------------------------------------------------- */
 
+/*
+ * 8px clear at either end, so at the narrowest window the last well
+ * stands off the window's edge, as the set list does at the other.
+ */
 .hotkeybar {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 2px;
+  padding: 2px 8px;
   border-top: 1px solid var(--chrome-shadow);
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
@@ -3325,7 +3329,7 @@ input.color-number {
   flex: none;
   align-items: center;
   gap: 6px;
-  margin: 0 14px 0 2px;
+  margin-right: 14px;
 }
 
 .hotkey-set-select {
@@ -3358,7 +3362,7 @@ input.color-number {
   display: flex;
   flex: none;
   align-items: center;
-  column-gap: clamp(2px, calc((100vw - 712px) / 11), 8px);
+  column-gap: clamp(2px, calc((100vw - 724px) / 11), 8px);
 }
 
 /*

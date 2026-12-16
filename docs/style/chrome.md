@@ -208,7 +208,8 @@ bevel, two columns wide whatever it holds, a narrow character centred on
 the white, as the status bar's well is. The name goes first, as Moebius
 and PabloDraw put it. The keys are not in banks of four: they are evenly
 spaced 8px apart, more than the 3px between a name and its well, closing
-to 2px as the window narrows to 744. The key is a button with no bevel of
+to 2px as the window narrows to 744, with 8px clear at either end of the
+bar. The key is a button with no bevel of
 its own, as the Characters panel's selected character is, so pressing it
 sinks the well further, the dark inner line doubling at the top and left
 and the character moving a pixel down and right; under the pointer it
