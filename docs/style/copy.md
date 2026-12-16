@@ -56,7 +56,7 @@ not _render_ (export), not _this build_ (this version).
 
 | Where | Case | Examples |
 | --- | --- | --- |
-| Menu items, menu names | Title Case | Use Frame, Fit to Window, Revert to Saved |
+| Menu items, menu names, including right-click menus | Title Case | Use Frame, Fit to Window, Revert to Saved, Hide Ruler Marks |
 | Window and dialog titles | Title Case | Delete Theme, Canvas Size |
 | Buttons in a dialog or window, native or the app's own, and file types | Title Case | Don't Save, Apply Theme, Save As…, Text and ANSI Files |
 | Everything else | Sentence case | Zoom in, Merge down, Font size, Use frame |

@@ -21,7 +21,8 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - Drop alpha status
-- should the right click menus be sentence-cased instead of title-cased?
+- bug in show/hide ruler marks right click
+- validate all of the new menu options.
 
 ## Parked Issues
 
