@@ -4625,15 +4625,16 @@ button:disabled .hotkey-key {
 
 /*
  * A window in the era's sense: a raised frame, a raised title bar and a
- * hard offset shadow, as a floating panel has. The frame is the
- * bevel and six pixels inside it, twice a dialog's, so it stands off
- * the canvas under it; the edges that resize it live there.
+ * hard offset shadow, as a floating panel has. The title bar runs the
+ * width of the window inside the bevel, and the picture sits in six
+ * pixels of frame under it, twice a dialog's, so it stands off the
+ * canvas behind.
  */
 .preview-window {
   position: absolute;
   display: flex;
   flex-direction: column;
-  padding: 6px;
+  padding: 0;
   background: var(--chrome);
   border: 1px solid;
   border-color: var(--bevel-raised-border);
@@ -4659,6 +4660,7 @@ button:disabled .hotkey-key {
 .preview-picture {
   display: block;
   flex: none;
+  margin: 6px;
   cursor: grab;
 }
 
@@ -4667,10 +4669,11 @@ button:disabled .hotkey-key {
 }
 
 /*
- * Every edge and corner, laid over the frame. Nothing is drawn on them:
- * the pointer's resize arrows say what they are. They lit with the drag
- * mark under the pointer, which was dropped as a black outline doing
- * what the arrows already do.
+ * Every edge and corner, four pixels in from the outside, which reaches
+ * the title bar's ends by a few pixels and no further. Nothing is drawn
+ * on them: the pointer's resize arrows say what they are. They lit with
+ * the drag mark under the pointer, which was dropped as a black outline
+ * doing what the arrows already do.
  */
 .preview-edge {
   position: absolute;
@@ -4681,7 +4684,7 @@ button:disabled .hotkey-key {
 .preview-edge-e {
   top: -1px;
   bottom: -1px;
-  width: 7px;
+  width: 4px;
   cursor: ew-resize;
 }
 
@@ -4689,7 +4692,7 @@ button:disabled .hotkey-key {
 .preview-edge-s {
   left: -1px;
   right: -1px;
-  height: 7px;
+  height: 4px;
   cursor: ns-resize;
 }
 
@@ -4713,8 +4716,8 @@ button:disabled .hotkey-key {
 .preview-edge-ne,
 .preview-edge-sw,
 .preview-edge-se {
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   z-index: 2;
 }
 

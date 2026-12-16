@@ -29,9 +29,10 @@ import type { PreviewCorner } from "@/state/types";
 export const PREVIEW_MARGIN = 2;
 
 /**
- * The bevel and the padding inside it, on each side of the picture. Six
- * pixels of padding, twice a dialog's: with three, the frame was a thin
- * light bar between the canvas behind and a white plate inside, and the
+ * The bevel and the frame inside it, on each side of the picture: the
+ * title bar takes the top's bevel, and six pixels lie between it and the
+ * picture. Six, twice a dialog's: with three, the frame was a thin light
+ * bar between the canvas behind and a white plate inside, and the
  * window's left edge all but disappeared.
  */
 export const PREVIEW_FRAME = 7;

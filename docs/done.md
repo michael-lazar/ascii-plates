@@ -27,7 +27,8 @@ pending, so nothing here needs reading before picking something up.
   scales the full-size picture already drawn (`reuseSource`), which is
   drawn again a doubling of the zoom at a time (`sourceZoom`). The menu
   lost its four corners and Hide, which the close button already does.
-  Its frame is six pixels inside the bevel, twice a dialog's: with three,
+  Its title bar runs the full width, and the picture sits in six pixels
+  of frame under it, twice a dialog's: with three round both,
   it was a thin light bar between the canvas behind and a white plate,
   and the left edge all but disappeared. A margin of backdrop round the
   fitted picture was tried first.
