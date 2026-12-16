@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Show Layer Mask is in the Layer menu, and Mask the Frame only on the Frame panel.
 - Convert Default Colors… shows which colors the defaults become, and lets you change them.
 - Updated the color palette UI.
+- Updated the hotkey bar UI.
 - The status bar's character is drawn black on white in a two-column box.
 - The status bar's display mode is labelled _Display_, and the canvas size, zoom and display mode light up under the pointer to show they can be clicked.
 - The brush starts loaded with the letter "a" rather than a full block.
