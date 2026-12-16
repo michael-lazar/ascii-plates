@@ -757,9 +757,9 @@ ruler's right-click menu also has _Show Ruler Marks_ or _Hide Ruler
 Marks_, and _Clear Ruler Marks_, which deletes every mark on both rulers;
 it is the one place Clear is. A span's width is shown on the ruler when it
 fits, and the number of the one under the pointer is always shown, on a
-navy tag. The ruler's tooltip, also in the status bar while the pointer
-is on its bare part, is _Click to add a ruler mark. Right-click to
-delete._
+navy tag. The ruler has no tooltip, so as not to cover the ticks; while
+the pointer is on its bare part the status bar says _Click to add a ruler
+mark. Right-click to delete._
 
 Marks and spans are counted from the canvas's top-left corner and stay on
 the canvas. They are saved in the .plate and never exported. A crop moves

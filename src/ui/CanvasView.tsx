@@ -116,7 +116,13 @@ const ANT_PERIOD = 8;
  */
 const ANT_SPEED = 16;
 
-/** What a ruler says, as its tooltip and in the status bar, over its bare part. */
+/**
+ * What a ruler says in the status bar over its bare part.
+ *
+ * Only there, never as a tooltip: the pointer rests on a ruler to aim a
+ * mark and drags along it to sweep a span, and a tooltip would pop up
+ * mid-aim and cover the very ticks being read.
+ */
 const RULER_HINT = "Click to add a ruler mark. Right-click to delete.";
 
 /** The ruler that counts along an axis: the top one columns, the left one rows. */
@@ -758,7 +764,6 @@ export function CanvasView(): React.ReactElement {
 
   /** The props a ruler's canvas takes, for the axis it counts along. */
   const rulerProps = (axis: MarkAxis) => ({
-    title: RULER_HINT,
     onPointerDown: (event: React.PointerEvent<HTMLCanvasElement>) => handleRulerDown(event, axis),
     onPointerMove: (event: React.PointerEvent<HTMLCanvasElement>) => handleRulerMove(event, axis),
     onPointerUp: (event: React.PointerEvent<HTMLCanvasElement>) => handleRulerUp(event, axis),
