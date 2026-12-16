@@ -347,12 +347,13 @@ as a click in the Characters panel does: the brush takes it, and the
 Brush tool comes up unless the tool in hand already draws with it.
 Clicking a key on the bar does just what its function key does. Shift-click a key to
 bind it to the current character, Alt-click to clear it, or right-click
-it for a menu that does both. An unbound key shows only its name, with no
-cell, so it is not mistaken for a key bound to a space. When the
+it for a menu that does both. Each key is its name, then its character in
+a sunken well; pressing a key sinks its well. An unbound key's well is
+stippled grey, so it is not mistaken for a key bound to a space. When the
 document has the app draw block elements, rules and the other characters
 it draws itself (the Document panel's _Block drawing_ setting), a key
 shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor, the status
-bar and the Characters panel's grid. The list before the keys, under its _Hotkeys_ label, switches sets, so a different cast of characters can sit under
+bar and the Characters panel's grid. The list before the keys, beside its _Hotkeys_ label, switches sets, so a different cast of characters can sit under
 the keys for each scene. The built-in sets are always there, as the themes
 are, and can be rebound like any other. Each comes from one text-art
 tradition: _Latin-1_, the default, has the marks Amiga ASCII builds

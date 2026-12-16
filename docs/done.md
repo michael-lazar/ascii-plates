@@ -6,6 +6,24 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The hotkey bar is one line of wells.** The _Hotkeys_ label sits
+  beside the set list rather than over it, with no etched rule, and the
+  keys follow on the same line: each its name and then its character in
+  a 26px sunken well, two columns wide whatever it holds, the twelve
+  evenly spaced and packed in the middle rather than stretched in banks
+  of four. Moebius and PabloDraw both put the name before the character
+  in cells of one width, ungrouped; Moebius also makes every cell two
+  columns. The bar went from 43px to 31. A key is a bevel-less button,
+  as the Characters panel's selected character is, and pressed its well
+  sinks as that one does. A ring on the key holding the current
+  character, as the Characters panel marks it, was tried and dropped, as
+  were the stipple either side of a narrow character (it read as an
+  unbound key, which is stippled) and a single strip with the names
+  underneath (barely shorter than before). The gap between keys closes
+  from 8px to 2 by the window's width (`.hotkey-keys`), so the row still
+  fits at 744. Explored in
+  https://claude.ai/artifact/TguGt191Ju9PaatzKx8yTR.
+
 - **The preview window goes anywhere, any shape, and zooms.** Dragged by
   its title it is let go anywhere, and keeps its distance from the canvas
   corner nearest its middle (`settlePreview`, `placePreview`), so it stays

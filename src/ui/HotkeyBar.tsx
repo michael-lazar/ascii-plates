@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { characterTooltip, describeCharacter } from "@/core/characters";
-import { getBinding, HOTKEY_COUNT, HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
+import { getBinding, HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
 import { graphemeWidth } from "@/core/unicode";
 import { drawingFamily } from "@/render/metrics";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
@@ -9,15 +9,6 @@ import { useEditor, useStore } from "@/ui/hooks";
 import { useCharacterNames } from "@/ui/useCharacterNames";
 import { useDrawnByEach, useFontCoverage } from "@/ui/useDrawingFont";
 import { seatStyle, useGlyphSeat } from "@/ui/useGlyphSeat";
-
-/** Keys to a bank, as on a keyboard: F1-F4, F5-F8, F9-F12. */
-const BANK_SIZE = 4;
-
-/** Each bank's key indexes. */
-const BANKS: readonly (readonly number[])[] = Array.from(
-  { length: HOTKEY_COUNT / BANK_SIZE },
-  (_, bank) => Array.from({ length: BANK_SIZE }, (_, i) => bank * BANK_SIZE + i),
-);
 
 /**
  * A key's tooltip: the character described as its row in the Hotkey
@@ -38,8 +29,8 @@ export function hotkeyTitle(
 
 /**
  * Clear space kept above and below a key's character, in pixels. None:
- * the cell is only seventeen inside its bevel, and a margin made an emoji
- * and a box-drawing rule smaller than they need to be.
+ * the well is only 22 inside its bevel, and a margin made an emoji and a
+ * box-drawing rule smaller than they need to be.
  */
 const KEY_MARGIN = 0;
 
@@ -60,12 +51,13 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
 /**
  * The function-key row.
  *
- * The set leads the bar: the list of sets under a _Hotkeys_ label in the
- * title bars' type, closed by an etched rule rather than the title bars'
- * ridges, since the bar cannot be dragged. The keys follow past a gap
- * rather than a rule, in banks of four as on a keyboard so one can be
- * found by eye, and the whole row is centred in the bar. The Hotkey
- * Editor opens from the Document menu and from a key's menu.
+ * One line: a _Hotkeys_ label in the title bars' type, the list of sets
+ * beside it, then the twelve keys past a gap rather than a rule, the
+ * whole row centred in the bar. Each key is its name and then its
+ * character in a sunken well, as Moebius and PabloDraw put the name
+ * before the character, and the wells are evenly spaced rather than in
+ * banks of four. The Hotkey Editor opens from the Document menu and from
+ * a key's menu.
  *
  * Clicking a key does what its F-key does: the Text tool types its
  * character at the cursor, and any other tool picks it as a click in the
@@ -106,7 +98,6 @@ export function HotkeyBar(): React.ReactElement {
         {/* The bar's own name already, so not read out a second time. */}
         <span className="hotkey-set-label" aria-hidden="true">
           Hotkeys
-          <span className="hotkey-set-etch" />
         </span>
         <select
           className="hotkey-set-select"
@@ -135,60 +126,58 @@ export function HotkeyBar(): React.ReactElement {
         </select>
       </div>
 
-      <div className="hotkey-banks">
-        {BANKS.map((bank) => (
-          <div key={bank[0]} className="hotkey-bank">
-            {bank.map((index) => {
-              const key = HOTKEY_KEYS[index]!;
-              const binding = getBinding(active, index);
-              const glyphClass = [
-                "hotkey-glyph",
-                binding === "" ? "is-empty" : "",
-                binding !== "" && graphemeWidth(binding) === 2 ? "is-wide" : "",
-              ]
-                .filter(Boolean)
-                .join(" ");
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className="hotkey"
-                  data-shortcut={key}
-                  aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
-                  title={hotkeyTitle(key, binding, names, drawnBy[index])}
-                  onClick={(event) => {
-                    const held = store.heldModifiers();
-                    store.releaseLatchedKeys();
-                    if (event.shiftKey || held.shift) store.bindHotkey(index, brush.char);
-                    else if (event.altKey || held.alt) store.bindHotkey(index, "");
-                    else store.pressHotkey(index);
-                  }}
-                  onContextMenu={(event) => {
-                    event.preventDefault();
-                    setMenu({ index, x: event.clientX, y: event.clientY, byKeyboard: false });
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))
-                      return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    const box = event.currentTarget.getBoundingClientRect();
-                    setMenu({ index, x: box.left, y: box.top, byKeyboard: true });
-                  }}
-                >
-                  <span className={glyphClass}>
-                    {binding === "" ? null : drawsCell(binding, blocks) ? (
+      <div className="hotkey-keys">
+        {HOTKEY_KEYS.map((key, index) => {
+          const binding = bindings[index]!;
+          const glyphClass = [
+            "hotkey-glyph",
+            binding === "" ? "is-empty" : "",
+            binding !== "" && graphemeWidth(binding) === 2 ? "is-wide" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return (
+            <button
+              key={key}
+              type="button"
+              className="hotkey"
+              data-shortcut={key}
+              aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
+              title={hotkeyTitle(key, binding, names, drawnBy[index])}
+              onClick={(event) => {
+                const held = store.heldModifiers();
+                store.releaseLatchedKeys();
+                if (event.shiftKey || held.shift) store.bindHotkey(index, brush.char);
+                else if (event.altKey || held.alt) store.bindHotkey(index, "");
+                else store.pressHotkey(index);
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                setMenu({ index, x: event.clientX, y: event.clientY, byKeyboard: false });
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const box = event.currentTarget.getBoundingClientRect();
+                setMenu({ index, x: box.left, y: box.top, byKeyboard: true });
+              }}
+            >
+              <span className="hotkey-key">{key}</span>
+              <span className={glyphClass}>
+                {binding === "" ? null : (
+                  <span className="hotkey-field">
+                    {drawsCell(binding, blocks) ? (
                       <CellGlyph char={binding} className="cell-glyph" />
                     ) : (
                       <KeyChar char={binding} />
                     )}
                   </span>
-                  <span className="hotkey-key">{key}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
+                )}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/*

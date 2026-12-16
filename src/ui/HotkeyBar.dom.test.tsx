@@ -23,15 +23,19 @@ beforeEach(() => {
 });
 
 describe("HotkeyBar", () => {
-  it("shows one button per function key, in banks of four", () => {
+  it("shows one button per function key, its name before its well, in one row", () => {
     const { container } = renderUI(<HotkeyBar />);
     for (const key of HOTKEY_KEYS) expect(hotkey(key)).toBeInTheDocument();
 
-    const banks = [...container.querySelectorAll(".hotkey-bank")];
-    expect(banks.map((bank) => bank.querySelectorAll(".hotkey").length)).toEqual([4, 4, 4]);
+    const keys = [...container.querySelectorAll(".hotkey-keys > .hotkey")];
+    expect(keys).toHaveLength(HOTKEY_KEYS.length);
+    expect([...keys[0]!.children].map((part) => part.className)).toEqual([
+      "hotkey-key",
+      "hotkey-glyph",
+    ]);
   });
 
-  it("shows the active set's bindings, and no cell on an unbound key", () => {
+  it("shows the active set's bindings, and an empty, stippled well on an unbound key", () => {
     const { store } = renderUI(<HotkeyBar />);
     // Set as text, so the binding reads as itself.
     store.setFont({ blocks: "font" });

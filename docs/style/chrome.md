@@ -198,12 +198,22 @@ top; see the sidebar, below.
 
 ### The hotkey bar
 
-The set list leads, 120px wide, under a _Hotkeys_ label in the title
-bars' type set flush with the list's bevel and closed by an etched rule
-to the list's width. Not ridges: those are a grip, and this bar does not
-move. No rule between the set and the keys, which with the label's would
-draw half a group box; a 16px gap, twice the 8px between banks, parts
-them. The set and the keys are centred together.
+One line, 26px wells in a 31px bar. A _Hotkeys_ label in the title bars'
+type, the set list beside it, 120px wide, then the twelve keys past a
+16px gap, the set and the keys centred together. No ridges on the label:
+those are a grip, and this bar does not move. No rule after the set.
+
+A key is its name, then its character in a well: the field's full sunken
+bevel, two columns wide whatever it holds, a narrow character centred on
+the white, as the status bar's well is. The name goes first, as Moebius
+and PabloDraw put it. The keys are not in banks of four: they are evenly
+spaced 8px apart, more than the 3px between a name and its well, closing
+to 2px as the window narrows to 744. The key is a button with no bevel of
+its own, as the Characters panel's selected character is, so pressing it
+sinks the well further, the dark inner line doubling at the top and left
+and the character moving a pixel down and right; under the pointer it
+keeps its look. The current character is not marked on the bar. An
+unbound key's well is stippled, as the Colors panel's empty wells are.
 
 ### The sidebar and its slots
 

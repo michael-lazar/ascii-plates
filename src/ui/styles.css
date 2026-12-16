@@ -287,9 +287,10 @@ body {
 
 /*
  * 744 by 620: as wide as an iPad mini held upright. The desktop window
- * stops at 780 (see electron/main.ts). Narrower than 744, the hotkeys run
- * into the Hotkey Set box at about 710, the longest tool's options line
- * is cut at about 720, and the largest dialogs, 720 wide with their
+ * stops at 780 (see electron/main.ts). Narrower than 744, the hotkeys,
+ * their gaps already closed, run off the bar at about 731, the longest
+ * tool's options line is cut at about 720, and the largest dialogs, 720
+ * wide with their
  * margin, get cramped; shorter, the tool column loses its bottom row. At
  * that width an open sidebar leaves the canvas about 400 wide, so
  * collapsing it is left to the user. A browser tab can be smaller, so there
@@ -3314,34 +3315,28 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them: the list under its label, at
- * a fixed width so a long set's name never moves the keys. No rule
- * after: with the label's own rule it made two sides of a group box, so
- * a gap twice the banks' sets the keys off instead, 16px with the bar's
- * own 2.
+ * The set the keys come from, before them: the label and then the list,
+ * on one line with the keys, at a fixed width so a long set's name never
+ * moves the keys. No rule after: a gap twice the keys' widest sets the
+ * keys off instead, 16px with the bar's own 2.
  */
 .hotkey-set {
   display: flex;
   flex: none;
-  flex-direction: column;
-  gap: 3px;
-  width: 120px;
+  align-items: center;
+  gap: 6px;
   margin: 0 14px 0 2px;
 }
 
 .hotkey-set-select {
-  width: 100%;
+  width: 120px;
 }
 
 /*
- * The label in the title bars' type, flush with the list's bevel, and
- * then an etched rule to the end. Not the title bars' ridges: those are
- * a grip, and the bar cannot be dragged.
+ * The label in the title bars' type, beside the list as a toolbar labels
+ * one. No ridges: those are a grip, and the bar cannot be dragged.
  */
 .hotkey-set-label {
-  display: flex;
-  align-items: center;
-  height: 11px;
   line-height: 11px;
   font-weight: 700;
   font-size: var(--ui-size-caps);
@@ -3351,109 +3346,108 @@ input.color-number {
   user-select: none;
 }
 
-.hotkey-set-etch {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 0;
-  margin-left: 5px;
-  border-top: 1px solid var(--chrome-shadow);
-  border-bottom: 1px solid var(--chrome-light);
-}
-
 /*
- * The keys in banks of four, as on a keyboard. A bank widens with the
- * window, up to a point; past that the room is shared either side of
- * the set and the keys together, rather than spreading the keys too wide
- * to find one by eye. Centring the keys alone in the room after the set
- * read as off-centre, since the set put its middle past the window's.
+ * The twelve keys, evenly spaced and packed together rather than
+ * stretched across the bar, so one can be found by eye. The space
+ * between them is 8px, more than the 3px between a key's name and its
+ * well so each name reads as its own well's, and closes to 2px as the
+ * window narrows, so the row still fits at 744, the narrowest the
+ * layout holds (see #root).
  */
-.hotkey-banks {
-  --bank-max: calc(4 * 72px + 3 * 2px);
-
+.hotkey-keys {
   display: flex;
-  flex: 1 1 auto;
-  gap: 8px;
-  min-width: 0;
-  max-width: calc(3 * var(--bank-max) + 2 * 8px);
-}
-
-.hotkey-bank {
-  display: flex;
-  flex: 1 1 0;
-  gap: 2px;
-  max-width: var(--bank-max);
-}
-
-.hotkey {
-  display: flex;
-  flex-direction: column;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  flex: 1 1 0;
-  min-width: 44px;
-  height: 38px;
-  padding: 1px;
+  column-gap: clamp(2px, calc((100vw - 712px) / 11), 8px);
 }
 
 /*
- * A pressed key moves its face a pixel, as a button does, by shifting the
- * padding rather than the content.
+ * A key: its name, then its well. A button with no bevel of its own, as
+ * the Characters panel's selected character is, so the well is all that
+ * shows of it; a click on the name presses the key too.
  */
-.hotkey[aria-pressed="true"],
+.hotkey,
 .hotkey:active:not(:disabled),
 .hotkey[data-key-pressed]:not(:disabled) {
-  padding: 2px 0 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.hotkey:focus-visible {
+  outline-offset: 1px;
 }
 
 /*
- * The character in a cell of its own: a thin sunken white window one
- * column wide, two for a wide character, so a half block shows which
- * half it fills and an emoji shows it takes two columns. The status
- * bar's character sits in the same window. The cell, its gap and the
- * key's name come to 33px, inside the 34 a key has within its bevel.
- *
- * The bevel's right and bottom edges are as white as the field, so the
- * window shows a pixel more on those sides than the character's box
- * has. A pixel of padding on the top and the left evens it out: a glyph
- * that fills its column, as Menlo's ◉ does, would otherwise sit against
- * the dark edge with white past it on the right.
+ * The well: the character on white in the field's full sunken bevel,
+ * 26px tall and two columns wide whatever it holds, so every key is the
+ * same width and a rebinding never moves the ones after it. A narrow
+ * character stands in the middle of the white, as in the status bar's
+ * well. A pixel inside the bevel keeps a glyph that fills its column off
+ * the inner line.
  *
  * Clipped: a glyph drawn many columns wide, as ﷽ is, is shrunk only by
  * half (see seatGlyph), and the rest would run over the next key.
  */
 .hotkey-glyph {
   display: flex;
-  align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: calc(1ch + 3px);
-  height: 20px;
-  padding: 1px 0 0 1px;
+  width: calc(2ch + 4px);
+  height: 26px;
+  padding: 1px;
   font-family: var(--mono-font);
-  font-size: 15px;
-  line-height: 17px;
+  font-size: 18px;
+  line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   background: var(--field);
+  color: var(--text);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
-}
-
-.hotkey-glyph.is-wide {
-  width: calc(2ch + 3px);
+  box-shadow: var(--bevel-sunken-inner);
 }
 
 /*
- * A block or a shade drawn as the canvas draws it fills the window up to
- * the dark edges, padding and all, as it fills its cell on the canvas,
- * rather than showing a white line along the top and the left.
+ * Pressed, the well sinks further, as the Characters panel's selected
+ * character does: the dark inner line doubles at the top and the left,
+ * and the character moves a pixel down and right. Under the pointer it
+ * keeps its look.
  */
-.hotkey-glyph > .cell-glyph {
+.hotkey:active:not(:disabled) > .hotkey-glyph,
+.hotkey[data-key-pressed]:not(:disabled) > .hotkey-glyph {
+  padding: 2px 0 0 2px;
+  box-shadow:
+    inset 2px 2px 0 var(--chrome-dark),
+    inset -1px -1px 0 var(--chrome-face);
+}
+
+/*
+ * The character's columns, centred in the well and its full height,
+ * which is the height the glyph is seated by, as in the status bar.
+ */
+.hotkey-field {
+  display: flex;
   flex: none;
-  width: calc(100% + 1px);
-  height: calc(100% + 1px);
-  margin: -1px 0 0 -1px;
+  align-items: center;
+  justify-content: center;
+  width: 1ch;
+}
+
+.hotkey-glyph.is-wide > .hotkey-field {
+  width: 2ch;
+}
+
+/* A block or a shade fills its columns from top to bottom, as on the canvas. */
+.hotkey-field > .cell-glyph {
+  flex: none;
+  align-self: stretch;
+  height: auto;
 }
 
 /* Set at a line height of one, which the seat it is given assumes. */
@@ -3463,18 +3457,21 @@ input.color-number {
 }
 
 /*
- * An unbound key has no cell, so it cannot be taken for a key bound to a
- * space, whose cell is just as empty. Its room is kept, so the keys'
- * names stay on one line along the bar.
+ * An unbound key's well is stippled with the shadow tone, as the Colors
+ * panel's empty wells are, so it cannot be taken for a key bound to a
+ * space, whose well is just as empty.
  */
 .hotkey-glyph.is-empty {
-  visibility: hidden;
+  background:
+    repeating-conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .hotkey-key {
   font-size: var(--ui-size-caps);
   color: var(--text-secondary);
   line-height: 11px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
 }
 
 button:disabled .hotkey-key {
