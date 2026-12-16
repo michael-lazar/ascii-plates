@@ -3417,10 +3417,11 @@ input.color-number {
  * Pressed, the well sinks further, as the Characters panel's selected
  * character does: the dark inner line doubles at the top and the left,
  * and the character moves a pixel down and right. Under the pointer it
- * keeps its look.
+ * keeps its look. An unbound key does nothing when pressed, so its well
+ * stays put.
  */
-.hotkey:active:not(:disabled) > .hotkey-glyph,
-.hotkey[data-key-pressed]:not(:disabled) > .hotkey-glyph {
+.hotkey:active:not(:disabled) > .hotkey-glyph:not(.is-empty),
+.hotkey[data-key-pressed]:not(:disabled) > .hotkey-glyph:not(.is-empty) {
   padding: 2px 0 0 2px;
   box-shadow:
     inset 2px 2px 0 var(--chrome-dark),

@@ -213,7 +213,8 @@ its own, as the Characters panel's selected character is, so pressing it
 sinks the well further, the dark inner line doubling at the top and left
 and the character moving a pixel down and right; under the pointer it
 keeps its look. The current character is not marked on the bar. An
-unbound key's well is stippled, as the Colors panel's empty wells are.
+unbound key's well is stippled, as the Colors panel's empty wells are,
+and does not sink, since pressing it does nothing.
 
 ### The sidebar and its slots
 
