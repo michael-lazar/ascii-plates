@@ -753,7 +753,7 @@ end to resize it (Alt moves both ends about its middle), or inside a
 span to move it whole. A click inside a span adds a mark there. Drag a
 mark or span up off the top ruler, or left off the left one, and let go
 to delete it, or right-click it for _Delete Mark_ or _Delete Span_. The
-ruler's right-click menu also has _Show Marks_ or _Hide Marks_, and
+ruler's right-click menu also has _Show Marks_, ticked while they are shown, and
 below a separator _Clear All Marks_, which deletes every mark and span on
 both rulers;
 it is the one place Clear is. A span's width is shown on the ruler when it

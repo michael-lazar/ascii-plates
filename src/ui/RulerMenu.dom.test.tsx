@@ -6,13 +6,19 @@ import { RulerMenu } from "@/ui/RulerMenu";
 const at = { x: 10, y: 10 };
 
 describe("RulerMenu", () => {
-  it("shows and hides the ruler marks, saying which it will do", async () => {
+  it("shows and hides the ruler marks, ticked while they are shown", async () => {
     const { store, user } = renderUI(<RulerMenu index={null} at={at} onClose={vi.fn()} />);
     expect(store.getState().prefs.showRulerMarks).toBe(true);
 
-    await user.click(screen.getByRole("menuitem", { name: "Hide Marks" }));
+    const item = screen.getByRole("menuitemcheckbox", { name: "Show Marks" });
+    expect(item).toHaveAttribute("aria-checked", "true");
+
+    await user.click(item);
     expect(store.getState().prefs.showRulerMarks).toBe(false);
-    expect(screen.getByRole("menuitem", { name: "Show Marks" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitemcheckbox", { name: "Show Marks" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
   });
 
   it("clears the marks, and only once there are some", async () => {

@@ -11,14 +11,14 @@ interface RulerMenuProps {
 
 /**
  * A ruler's menu, from a right-click on it: delete the mark or span under
- * the pointer, show or hide them all, or clear them all. There is no
+ * the pointer, switch them all on or off, or clear them all. There is no
  * clearing one ruler alone: Photoshop has only Clear Guides, and a second
  * command a word apart from the first read as the same one.
  *
  * The one place Clear All Marks is: the marks are made on the rulers,
  * and the View menu has their switch alone, as the tool column has the
- * others'. Show and Hide are here too, so a ruler that has lost its marks
- * says where they went.
+ * others'. Its switch is here too, ticked as the Guides button's is, so
+ * a ruler that has lost its marks says where they went.
  */
 export function RulerMenu({ index, at, onClose }: RulerMenuProps): React.ReactElement {
   const { plate, prefs } = useEditor();
@@ -36,7 +36,9 @@ export function RulerMenu({ index, at, onClose }: RulerMenuProps): React.ReactEl
         ]
       : []),
     {
-      label: prefs.showRulerMarks ? "Hide Marks" : "Show Marks",
+      label: "Show Marks",
+      checkbox: true,
+      checked: prefs.showRulerMarks,
       onSelect: () => store.toggleRulerMarks(),
     },
     // Hiding only changes the view; clearing deletes from the plate.
