@@ -828,10 +828,18 @@ describe("the reference bar", () => {
     expect(screen.getByRole("spinbutton", { name: /Reference scale/ })).toBeDisabled();
   });
 
-  it("leaves showing and hiding the picture to the toolbar and the View menu", () => {
-    const { store } = renderUI(<ToolOptions />);
+  it("shows and hides the picture, as the Spline bar does its splines", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
+    store.setTool("reference");
+    // Greyed with no picture, as the rest of the bar is.
+    expect(screen.getByRole("checkbox", { name: "Show" })).toBeDisabled();
+
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    expect(screen.queryByRole("checkbox", { name: "Show" })).toBeNull();
+    const show = await screen.findByRole("checkbox", { name: "Show" });
+    expect(show).toBeChecked();
+    await user.click(show);
+    expect(store.getState().prefs.showReference).toBe(false);
+    expect(show).not.toBeChecked();
   });
 
   it("takes the picture off the plate", async () => {

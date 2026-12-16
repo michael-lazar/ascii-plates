@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Reference tool's options have a _Show_ checkbox, as the Spline tool's do.
 - Click a ruler to add a mark, or drag along it to add a span.
 - Cmd+Shift+' shows splines and Cmd+Shift+; shows ruler marks.
 - The Crop tool has a _Fit to content_ button, which moves the crop area to the art without cropping.

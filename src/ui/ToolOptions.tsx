@@ -882,20 +882,29 @@ export function ToolOptions(): React.ReactElement {
   const displayZone: React.ReactNode[] = [];
 
   /*
-   * The one switch here that is about seeing rather than drawing, kept for
-   * the Spline tool because the toolbar column has no switch for splines.
-   * The same setting as the one in the View menu; there is only one of it.
-   * Picking the tool up shows them again, so turning it off is for a look
-   * without them before moving on.
+   * The switches here that are about seeing rather than drawing: on the
+   * Spline and Reference tools, each for the thing its tool edits. The
+   * same setting as the one in View > Show (and, for the reference image,
+   * the tool column's button); there is only one of each. Picking the
+   * tool up shows the thing again, so turning it off is for a look
+   * without it before moving on. Greyed with no reference image, as the
+   * rest of the Reference bar is, so nothing moves when one arrives.
    */
-  if (tool === "spline") {
+  if (tool === "spline" || tool === "reference") {
+    const spline = tool === "spline";
     displayZone.push(
-      <label key="show" className="tool-options-check" title="Show splines">
+      <label
+        key="show"
+        className="tool-options-check"
+        title={spline ? "Show splines" : "Show the reference image"}
+      >
         <input
           type="checkbox"
-          checked={prefs.showSplines}
+          checked={spline ? prefs.showSplines : prefs.showReference}
+          disabled={!spline && plate.reference === null}
           onChange={() => {
-            store.toggleSplines();
+            if (spline) store.toggleSplines();
+            else store.toggleReference();
           }}
         />
         Show
