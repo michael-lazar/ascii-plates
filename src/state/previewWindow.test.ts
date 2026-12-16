@@ -11,6 +11,7 @@ import {
   MIN_PREVIEW_HEIGHT,
   MIN_PREVIEW_WIDTH,
   nearestCorner,
+  PREVIEW_FIT_MARGIN,
   PREVIEW_FRAME,
   PREVIEW_MARGIN,
   PREVIEW_TITLE,
@@ -34,9 +35,9 @@ function fakeStorage(): Storage {
 }
 
 describe("previewHeight", () => {
-  it("follows the plate's shape, plus the frame and the title", () => {
-    const width = 200 + PREVIEW_FRAME * 2;
-    expect(previewHeight(width, 0.5)).toBe(100 + PREVIEW_FRAME * 2 + PREVIEW_TITLE);
+  it("follows the plate's shape, plus the frame, the margin and the title", () => {
+    const around = PREVIEW_FRAME * 2 + PREVIEW_FIT_MARGIN * 2;
+    expect(previewHeight(200 + around, 0.5)).toBe(100 + around + PREVIEW_TITLE);
   });
 });
 
@@ -168,11 +169,12 @@ describe("resizePreview", () => {
 describe("the picture's view", () => {
   const plate = { width: 400, height: 200 };
 
-  it("fits the plate in the picture, centred", () => {
-    expect(fitPreviewView(plate, { width: 200, height: 200 })).toEqual({
+  it("fits the plate in the picture, centred, with the margin round it", () => {
+    const side = 200 + PREVIEW_FIT_MARGIN * 2;
+    expect(fitPreviewView(plate, { width: side, height: side })).toEqual({
       zoom: 0.5,
-      offsetX: 0,
-      offsetY: 50,
+      offsetX: PREVIEW_FIT_MARGIN,
+      offsetY: 50 + PREVIEW_FIT_MARGIN,
     });
   });
 

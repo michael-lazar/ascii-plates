@@ -18,7 +18,10 @@ pending, so nothing here needs reading before picking something up.
   `previewHeight` is the plate's shape, which is what a window saved
   before this has. The picture zooms and pans as the canvas and the Font
   Browser's do, fitted until it is zoomed or moved, with the canvas's
-  backdrop round it. Fit to Window, the four-corners button on the title
+  backdrop round it and six pixels of it kept round a fitted picture
+  (`PREVIEW_FIT_MARGIN`): fitted edge to edge, a white plate ran into the
+  window's light frame, which read as a thin grey bar against the canvas
+  behind. Fit to Window, the four-corners button on the title
   bar, its menu item or a double-click, fits it again, and is greyed
   while fitted, as the Font Browser's is. Its mark is the only title bar
   mark in whole pixels; see "Fit to Window" in
