@@ -200,7 +200,7 @@ top; see the sidebar, below.
 
 One line, 26px wells in a 31px bar. A _Hotkeys_ label in the title bars'
 type, the set list beside it, 120px wide, then the twelve keys past a
-16px gap, the whole row anchored at the bar's left end, 8px in. No ridges on the label:
+16px gap, the set and the keys centred together. No ridges on the label:
 those are a grip, and this bar does not move. No rule after the set.
 
 A key is its name, then its character in a well: the field's full sunken

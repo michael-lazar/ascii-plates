@@ -10,8 +10,8 @@ pending, so nothing here needs reading before picking something up.
   beside the set list rather than over it, with no etched rule, and the
   keys follow on the same line: each its name and then its character in
   a 26px sunken well, two columns wide whatever it holds, the twelve
-  evenly spaced and packed from the bar's left end (centred at first)
-  rather than stretched in banks of four. Moebius and PabloDraw both put the name before the character
+  evenly spaced and packed in the middle rather than stretched in banks
+  of four. Moebius and PabloDraw both put the name before the character
   in cells of one width, ungrouped; Moebius also makes every cell two
   columns. The bar went from 43px to 31. A key is a bevel-less button,
   as the Characters panel's selected character is, and pressed its well

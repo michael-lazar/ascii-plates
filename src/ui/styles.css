@@ -3305,14 +3305,13 @@ input.color-number {
 /* --- hotkey bar -------------------------------------------------------- */
 
 /*
- * Anchored at the left, as the status bar under it starts, with 8px
- * clear at either end, so at the narrowest window the last well stands
- * off the window's edge as the set list does at the other.
+ * 8px clear at either end, so at the narrowest window the last well
+ * stands off the window's edge, as the set list does at the other.
  */
 .hotkeybar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 2px;
   padding: 2px 8px;
   border-top: 1px solid var(--chrome-shadow);
