@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Ascii Plates is out of alpha: plates you save will keep opening in later versions.
 - The status bar no longer names the brush's attributes; its character shows them.
 - Right-click the Guides button to choose halves, thirds, quarters or fifths.
 - Grid, guides and the other overlays are in View ▸ Show.
