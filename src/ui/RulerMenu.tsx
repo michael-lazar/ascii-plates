@@ -39,6 +39,8 @@ export function RulerMenu({ index, at, onClose }: RulerMenuProps): React.ReactEl
       label: prefs.showRulerMarks ? "Hide Ruler Marks" : "Show Ruler Marks",
       onSelect: () => store.toggleRulerMarks(),
     },
+    // Hiding only changes the view; clearing deletes from the plate.
+    "separator" as const,
     {
       label: "Clear Ruler Marks",
       disabled: plate.rulerMarks.length === 0,
