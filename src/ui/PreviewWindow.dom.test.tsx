@@ -300,6 +300,18 @@ describe("PreviewWindow", () => {
       expect(fitButton()).toBeEnabled();
     });
 
+    it("keeps some of the plate in view however far it is panned", async () => {
+      open();
+      fireEvent.wheel(picture(), { deltaX: 99999, deltaY: 99999 });
+      await nextFrame();
+      const { view } = vi.mocked(renderThumbnail).mock.lastCall![2];
+      const width = Number.parseFloat(picture().style.width);
+      const height = Number.parseFloat(picture().style.height);
+      // Held as the canvas is: no further than its edge reaching the middle, or the plate whole.
+      expect(view!.offsetX).toBeGreaterThan(-width);
+      expect(view!.offsetY).toBeGreaterThan(-height);
+    });
+
     it("fits again on a double-click", () => {
       open();
       fireEvent.wheel(picture(), { deltaY: 30 });

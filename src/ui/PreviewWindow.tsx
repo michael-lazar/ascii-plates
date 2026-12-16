@@ -17,10 +17,11 @@
  * canvas corner it was let go nearest. Every edge and corner resizes it,
  * to any shape; Shift keeps the plate's. The picture zooms and pans on its
  * own, as the canvas does: Ctrl or Cmd with the wheel, or a pinch, zooms
- * about the pointer, and the wheel or a drag pans. It is fitted to the
- * window until it is zoomed or moved, and Fit to Window, on the title bar
- * and in the menu, or a double-click, fits it again. Right-click for Fit
- * to Window, the scaling and the flips.
+ * about the pointer, and the wheel or a drag pans, as far as the canvas
+ * lets its own plate go. It is fitted to the window until it is zoomed or
+ * moved, and Fit to Window, on the title bar and in the menu, or a
+ * double-click, fits it again. Right-click for Fit to Window, the scaling
+ * and the flips.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -28,7 +29,7 @@ import { createPortal } from "react-dom";
 import { defaultHex } from "@/core/colors";
 import { getCell } from "@/core/grid";
 import { plateTheme } from "@/core/plate";
-import { measureCell, type Viewport } from "@/render/metrics";
+import { clampViewport, measureCell, type Viewport } from "@/render/metrics";
 import { previewCells } from "@/render/preview";
 import { backdropColor } from "@/render/renderer";
 import { renderThumbnail, sourceZoom } from "@/render/thumbnail";
@@ -117,7 +118,11 @@ export function PreviewWindow(): React.ReactElement {
   };
   const rect = gesture ? gesture.rect : placePreview(place, size, room);
   const picture = pictureSize(rect);
-  const shown = view ?? fitPreviewView(plateSize, picture);
+  // Held as the canvas is: some of the plate always in view, through a
+  // pan, a zoom, or the window shrinking round it.
+  const shown = view
+    ? clampViewport(view, plate.width, plate.height, metrics, picture.width, picture.height)
+    : fitPreviewView(plateSize, picture);
   const fitted = fitPreviewView(plateSize, picture).zoom;
   // What the wheel and a drag start from, read when they happen.
   const shownRef = useRef({ shown, fitted, picture });

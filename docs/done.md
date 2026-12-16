@@ -17,7 +17,8 @@ pending, so nothing here needs reading before picking something up.
   mark. A null
   `previewHeight` is the plate's shape, which is what a window saved
   before this has. The picture zooms and pans as the canvas and the Font
-  Browser's do, fitted until it is zoomed or moved, with the canvas's
+  Browser's do, held by the canvas's own `clampViewport`, fitted until it
+  is zoomed or moved, with the canvas's
   backdrop round it. Fit to Window, the four-corners button on the title
   bar, its menu item or a double-click, fits it again, and is greyed
   while fitted, as the Font Browser's is. Its mark is the only title bar
