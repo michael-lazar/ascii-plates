@@ -38,9 +38,13 @@ black and a surround brighter than the art makes it look dim. Neither
 is the middle grey: the inverse marks (the cursor, a drag's outline)
 are the difference against what is under them, and a middle grey has no
 opposite. The dark one stays a step above black so a black canvas still
-shows where it ends. The canvas casts a soft shadow on it, Photoshop's
-default border, rather than a black outline, which was lost against a
-black canvas. While a crop is framed the crop area casts it instead,
+shows where it ends. A line about a CSS pixel wide runs round the
+canvas, touching it, as Aseprite's sprite border does: `CHROME.canvasEdgeOnDark`
+(#6c6c6c) on the dark backdrop and `canvasEdgeOnLight` (#6e6e6e) on the
+light one, set off from the backdrop so it shows whatever the paper is.
+Outside it the canvas casts a soft shadow, Photoshop's default border,
+which on its own was lost on the dark backdrop and darkened the edge
+cells. While a crop is framed both go round the crop area instead,
 and what the crop cuts away is washed in the backdrop's colour
 (`CHROME.cropShade`), so it fades into the surround.
 

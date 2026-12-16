@@ -19,6 +19,7 @@ import {
   backdropColor,
   type Canvas2D,
   CHROME,
+  canvasEdgeColor,
   cellGeometry,
   checkerSquare,
   cursorBlinks,
@@ -590,16 +591,51 @@ describe("renderScene chrome", () => {
     }).ops("fillRect");
     const shadowed = fills.filter((c) => c.shadow === CHROME.canvasShadow);
     expect(shadowed.map((c) => c.args)).toEqual([[-10, 10, 30, 20]]);
-    // The room, then the plate, both in the paper and neither shadowed.
-    expect(fills[2]!.args).toEqual([-10, 10, 30, 20]);
-    expect(fills[3]!.args).toEqual([0, 0, 40, 20]);
-    expect(fills[2]!.style).toBe(fills[3]!.style);
-    expect(fills[2]!.shadow).toBeUndefined();
+    // After the edge line, the room, then the plate, both in the paper and
+    // neither shadowed.
+    expect(fills[6]!.args).toEqual([-10, 10, 30, 20]);
+    expect(fills[7]!.args).toEqual([0, 0, 40, 20]);
+    expect(fills[6]!.style).toBe(fills[7]!.style);
+    expect(fills[6]!.shadow).toBeUndefined();
   });
 
-  it("casts no shadow with no backdrop to cast it on", () => {
+  it("draws a line touching the canvas, over its shadow", () => {
+    const fills = render(createGrid(4, 2), {
+      showCanvasEdge: true,
+      backdrop: CHROME.backdropDark,
+    }).ops("fillRect");
+    const lines = fills.filter((c) => c.style === CHROME.canvasEdgeOnDark);
+    expect(lines.map((c) => c.args)).toEqual([
+      [-1, -1, 42, 1],
+      [-1, 20, 42, 1],
+      [-1, 0, 1, 20],
+      [40, 0, 1, 20],
+    ]);
+    expect(lines.some((c) => c.shadow)).toBe(false);
+    expect(fills.indexOf(lines[0]!)).toBeGreaterThan(
+      fills.findIndex((c) => c.shadow === CHROME.canvasShadow),
+    );
+  });
+
+  it("draws the line round the crop area while one is framed", () => {
+    const fills = render(createGrid(4, 2), {
+      showCanvasEdge: true,
+      backdrop: CHROME.backdropLight,
+      sheet: { x: -1, y: 1, width: 3, height: 2 },
+    }).ops("fillRect");
+    const lines = fills.filter((c) => c.style === CHROME.canvasEdgeOnLight);
+    expect(lines[0]!.args).toEqual([-11, 9, 32, 1]);
+  });
+
+  it("sets the line off the backdrop: lighter on the dark one, darker on the light", () => {
+    expect(canvasEdgeColor(CHROME.backdropDark)).toBe(CHROME.canvasEdgeOnDark);
+    expect(canvasEdgeColor(CHROME.backdropLight)).toBe(CHROME.canvasEdgeOnLight);
+  });
+
+  it("casts no shadow and draws no line with no backdrop to cast it on", () => {
     const fills = render(createGrid(4, 2), { showCanvasEdge: true }).ops("fillRect");
     expect(fills.some((c) => c.shadow)).toBe(false);
+    expect(fills.some((c) => c.style === CHROME.canvasEdgeOnLight)).toBe(false);
   });
 
   it("divides the area into thirds across and down", () => {

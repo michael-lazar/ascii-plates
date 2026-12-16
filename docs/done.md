@@ -6,6 +6,22 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A line round the canvas.** The soft shadow alone marked the edge,
+  and failed two ways: on the dark backdrop a paper near its grey, such
+  as Sweetie 16's or Island Joy 16's, had no edge at all, since a black
+  shadow on #2e2e2e adds almost nothing; and it darkened the backdrop
+  beside the edge cells, so black ones ran into it and a border drawn
+  round the art looked heavier along the bottom, where the shadow falls.
+  A line about a CSS pixel wide (`dotPitch`) now runs round the canvas,
+  touching it, as Aseprite's does (`Editor::drawBackground`, a black
+  line and a second row under the bottom), in a grey set off from the
+  backdrop rather than black, which a black canvas would swallow
+  (`canvasEdgeColor`). The shadow stays outside it. A one-pixel gap
+  between the line and the plate was weighed and set aside, as were
+  printer's crop marks at the corners, no mark at all, and stepping the
+  backdrop away from a paper close to it. Weighed in _Canvas Edge_
+  (https://claude.ai/artifact/Rk7ZsvDsLkbpdCqMjCuxRY).
+
 - **Out of alpha: older .plate files keep opening.** Every format
   version from now on reads every earlier one. The guard is a frozen file
   per version in `src/core/fixtures/` -- `v10.plate`, written by the

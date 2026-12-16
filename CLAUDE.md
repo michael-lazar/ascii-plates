@@ -21,7 +21,6 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - bug in show/hide ruler marks right click
-- revisit drop shadows on the canvas.
 - Rework the hotkey bar: the characters in sunken wells like the Colors and Characters panels, the F-key names on the bar, the key with the current character ringed (see https://claude.ai/artifact/1tqJh85fGKEhvRPHy2yxVg, option B), or keep the raised keys with the name in the corner and a shorter bar (see https://claude.ai/artifact/JpUA72rBZefPPejEFMsiSd, option D). Either way, try the Hotkeys label left of the set list.
 
 ## Parked Issues

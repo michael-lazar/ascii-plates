@@ -157,7 +157,7 @@ and drag inside and the area travels whole. Inwards it trims the canvas; outward
 cells on that side, which is the only way to add room on the left or the
 top — the Canvas Size dialog and the Document panel's size fields anchor the art at the top-left. Holding Shift on a corner keeps the area's
 proportions. The crop area is drawn as the canvas it will become: it
-casts the canvas's shadow, and the room it adds shows as paper (or the
+has the canvas's edge line and shadow, and the room it adds shows as paper (or the
 checker, with the Background hidden). Whatever the crop would cut away
 is washed over in the backdrop's colour, still visible through it, so
 the framing is judged against the art rather than in the abstract. A tag
@@ -957,8 +957,9 @@ whether a new window starts with the sidebar collapsed and, in the
 desktop app, whether to reopen the documents that were open when you
 last quit and whether to allow control from other programs.
 
-_Backdrop_ is the gray around the canvas, which the canvas casts a
-shadow on. _Match canvas_, the default, draws it dark behind a dark
+_Backdrop_ is the gray around the canvas. A thin gray line runs round
+the canvas's edge, lighter than a dark backdrop and darker than a light
+one, and the canvas casts a soft shadow outside it. _Match canvas_, the default, draws it dark behind a dark
 canvas and light behind a light one, judged by the theme's default
 background; _Dark_ and _Light_ keep it one or the other whatever the
 canvas. The Font Browser's picture is drawn on the same backdrop.

@@ -309,8 +309,15 @@ export const CHROME = {
    */
   backdropDark: "#2e2e2e",
   backdropLight: "#b8b8b8",
-  /** The shadow the canvas casts on the backdrop, which is what marks its edge. */
+  /** The soft shadow the canvas casts on the backdrop, under its edge line. */
   canvasShadow: "rgba(0, 0, 0, 0.6)",
+  /**
+   * The line round the canvas, which is what marks its edge: lighter than
+   * the dark backdrop and darker than the light one, so it shows whatever
+   * the paper is.
+   */
+  canvasEdgeOnDark: "#6c6c6c",
+  canvasEdgeOnLight: "#6e6e6e",
   /** The crop and reference frames, and their handles. */
   frame: "#0a7cff",
   selection: "#000000",
@@ -486,7 +493,7 @@ export function renderScene(
   if (scene.backdrop !== null) {
     ctx.fillStyle = scene.backdrop;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
-    if (scene.showCanvasEdge) drawCanvasShadow(ctx, scene, geom, paper);
+    if (scene.showCanvasEdge) drawCanvasEdge(ctx, scene, scene.backdrop, geom, paper);
     // The room a crop would add, as the crop will leave it: blank cells,
     // which show the paper or the checker. Under the plate, which is
     // drawn over whatever part of it the crop keeps.
@@ -1333,21 +1340,26 @@ function drawGridLines(
 }
 
 /**
- * The shadow the canvas casts, under everything else on it.
+ * The line round the canvas and the shadow it casts, under everything
+ * else on it.
  *
- * A shadow rather than an outline, Photoshop's default border: a black
- * line was lost against a black canvas on the dark backdrop, and against
- * the backdrop itself. The sheet painted to cast it is covered again by
- * the paper or the checker. The blur is in device pixels, which the
- * context's scale does not reach.
+ * The line marks the edge, Aseprite's sprite border: about a CSS pixel,
+ * touching the plate, in a grey set off from the backdrop. The shadow
+ * alone, Photoshop's default, was lost on the dark backdrop, where a
+ * paper near its grey has no edge at all, and darkened the backdrop
+ * beside the edge cells, so black ones ran into it. It stays, outside
+ * the line, for the lift it gives on the light backdrop. The sheet
+ * painted to cast it is covered again by the paper or the checker. The
+ * blur is in device pixels, which the context's scale does not reach.
  *
- * Cast by the crop area while one is being framed, since that is the
- * canvas there is about to be: round the plate, the shadow ringed what
- * was being cut away and fell into the room being added.
+ * Drawn round the crop area while one is being framed, since that is the
+ * canvas there is about to be: round the plate, it ringed what was being
+ * cut away and fell into the room being added.
  */
-function drawCanvasShadow(
+function drawCanvasEdge(
   ctx: Canvas2D,
   scene: RenderScene,
+  backdrop: string,
   geom: CellGeometry,
   paper: string,
 ): void {
@@ -1361,6 +1373,18 @@ function drawCanvasShadow(
   ctx.fillStyle = paper;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
+  const line = dotPitch(geom.ratio) / geom.ratio;
+  ctx.fillStyle = canvasEdgeColor(backdrop);
+  ctx.fillRect(x - line, y - line, w + 2 * line, line);
+  ctx.fillRect(x - line, y + h, w + 2 * line, line);
+  ctx.fillRect(x - line, y, line, h);
+  ctx.fillRect(x + w, y, line, h);
+}
+
+/** The canvas's edge line on a backdrop: lighter on a dark one, darker on a light one. */
+export function canvasEdgeColor(backdrop: string): string {
+  const [r, g, b] = hexToRgb(grayOf(backdrop));
+  return r + g + b < 3 * 118 ? CHROME.canvasEdgeOnDark : CHROME.canvasEdgeOnLight;
 }
 
 /**
