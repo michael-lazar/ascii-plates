@@ -81,7 +81,6 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
           </button>
           {open === role ? (
             <ConvertPicker
-              role={role}
               chosen={color}
               start={defaultTargets(plate)[role]}
               palette={plate.palette}
@@ -134,7 +133,6 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
 }
 
 interface ConvertPickerProps {
-  role: Role;
   chosen: ColorRef;
   /** What the row started on: a colour outside the Swatches is shown at their end. */
   start: ColorRef;
@@ -145,11 +143,10 @@ interface ConvertPickerProps {
 }
 
 /**
- * The sixteen and the Swatches, down from a row's colour. The chosen one
- * wears the corner the Colors panel marks its channel with.
+ * The sixteen and the Swatches, down from a row's colour. The focus
+ * starts on the chosen one.
  */
 function ConvertPicker({
-  role,
   chosen,
   start,
   palette,
@@ -198,7 +195,7 @@ function ConvertPicker({
       key={color}
       type="button"
       data-convert-swatch=""
-      className={chosen === color ? `swatch is-${role}` : "swatch"}
+      className="swatch"
       aria-pressed={chosen === color}
       aria-label={colorName(color)}
       title={colorName(color)}
