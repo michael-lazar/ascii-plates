@@ -190,13 +190,13 @@ caption are laid out on the frame and go with it. To leave more room
 round the art, use the Crop tool's _Fit to content_ and let the edges
 back out before applying.
 
-**Document ▸ Convert Default Colors to Palette**, **Remove Colors** and
+**Document ▸ Bake In Default Colors**, **Remove Colors** and
 **Remove Attributes** change every cell of every layer, hidden and locked
 ones too, as one step each. None asks first; Undo takes each back.
-Neither direction can be undone by the other: Remove Colors then Convert
+Neither direction can be undone by the other: Remove Colors then Bake In
 gives a picture in two slots, not the one it was.
 
-- _Convert Default Colors to Palette_ paints every cell in the default
+- _Bake In Default Colors_ paints every cell in the default
   colors in the palette slots nearest them, judged by eye (in OKLab).
   The built-in themes take their defaults from a slot, so the picture
   looks the same; an imported scheme's default may land on a near slot

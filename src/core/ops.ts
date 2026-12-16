@@ -262,22 +262,22 @@ function nearestSlot(hex: string, palette: readonly string[], prefer: number): n
 }
 
 /**
- * Document > Convert Default Colors to Palette: paint every cell drawn in
+ * Document > Bake In Default Colors: paint every cell drawn in
  * the default colours in the palette slots nearest them.
  *
  * The way from a plate drawn in the default colours to one in the sixteen,
  * after which Fill and Replace have no Default left to tell from the slot
  * it looks like. Ties go to 7 for the foreground and 0 for the background,
  * the slots a terminal's defaults conventionally are. A glyph with no
- * foreground of its own shows the default ink, so it is converted too. A
+ * foreground of its own shows the default ink, so it is baked in too. A
  * transparent background is left transparent: it shows the paper, which
  * stays the default background, as an empty cell in a terminal does.
  */
-export function convertDefaultColors(history: History, plate: Plate): CellsChanged {
+export function bakeDefaultColors(history: History, plate: Plate): CellsChanged {
   const theme = plateTheme(plate);
   const fg = nearestSlot(defaultHex(theme, "fg", plate.defaultColors), plate.palette, 7);
   const bg = nearestSlot(defaultHex(theme, "bg", plate.defaultColors), plate.palette, 0);
-  return rewriteCells(history, plate, "Convert default colors to palette", (grid, i) => {
+  return rewriteCells(history, plate, "Bake in default colors", (grid, i) => {
     let changed = false;
     const inked = grid.fg[i] === COLOR_INHERIT && grid.chars[i] !== EMPTY;
     if (grid.fg[i] === COLOR_DEFAULT || inked) {

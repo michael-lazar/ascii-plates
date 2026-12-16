@@ -6,10 +6,10 @@ import { commit, createHistory, type History, redo, Transaction, undo } from "@/
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   addLayer,
+  bakeDefaultColors,
   clampDimension,
   clampSize,
   clearPlate,
-  convertDefaultColors,
   cropPlate,
   duplicateLayer,
   invertLayerMask,
@@ -301,12 +301,12 @@ describe("clearPlate", () => {
   });
 });
 
-describe("convertDefaultColors", () => {
+describe("bakeDefaultColors", () => {
   it("paints the default colors in the slots nearest them", () => {
     // Ink's defaults are black on white, which are slots 0 and 15.
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    const { plate: next, cells } = convertDefaultColors(history, plate);
+    const { plate: next, cells } = bakeDefaultColors(history, plate);
     expect(cells).toBe(1);
     expect(getCell(activeLayer(next).grid, 1, 1)).toEqual({ char: "#", fg: 0, bg: 15 });
   });
@@ -318,21 +318,21 @@ describe("convertDefaultColors", () => {
     plate.palette = palette;
     plate.defaultColors = { fg: directFromHex("#808080")!, bg: directFromHex("#282a36")! };
     setCell(activeLayer(plate).grid, 0, 0, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    const { plate: next } = convertDefaultColors(history, plate);
+    const { plate: next } = bakeDefaultColors(history, plate);
     expect(getCell(activeLayer(next).grid, 0, 0)).toMatchObject({ fg: 7, bg: 4 });
   });
 
   it("converts a glyph with no foreground of its own, which shows the default ink", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_INHERIT, bg: COLOR_INHERIT });
-    const { plate: next } = convertDefaultColors(history, plate);
+    const { plate: next } = bakeDefaultColors(history, plate);
     expect(getCell(activeLayer(next).grid, 1, 1)).toMatchObject({ fg: 0, bg: COLOR_INHERIT });
   });
 
   it("leaves palette colors and transparent backgrounds alone", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: 3, bg: COLOR_INHERIT });
-    const result = convertDefaultColors(history, plate);
+    const result = bakeDefaultColors(history, plate);
     expect(result).toEqual({ plate, cells: 0 });
     expect(history.entries).toHaveLength(0);
   });
@@ -345,7 +345,7 @@ describe("convertDefaultColors", () => {
     two = setLayerLocked(two, two.activeLayerId, true);
     two = setLayerVisible(two, two.layers[0]!.id, false);
     const steps = history.entries.length;
-    const { plate: next, cells } = convertDefaultColors(history, two);
+    const { plate: next, cells } = bakeDefaultColors(history, two);
     expect(cells).toBe(2);
     expect(getCell(next.layers[0]!.grid, 0, 0).fg).toBe(0);
     expect(getCell(next.layers[1]!.grid, 1, 0).fg).toBe(0);

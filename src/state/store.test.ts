@@ -1575,9 +1575,9 @@ describe("convert and remove colors", () => {
     store.setCursor(2, 1);
     store.typeText("ab");
 
-    store.convertDefaultColors();
+    store.bakeDefaultColors();
     expect(store.getState().message).toBe("Converted 2 cells to palette colors");
-    expect(store.undoLabel).toBe("Convert default colors to palette");
+    expect(store.undoLabel).toBe("Bake in default colors");
 
     store.removeColors();
     expect(store.getState().message).toBe("Removed colors from 2 cells");
@@ -1587,7 +1587,7 @@ describe("convert and remove colors", () => {
 
   it("says so when there is nothing to change, and adds no step", () => {
     const store = setup(8, 4);
-    store.convertDefaultColors();
+    store.bakeDefaultColors();
     expect(store.getState().message).toBe("No cells use the default colors");
     store.removeColors();
     expect(store.getState().message).toBe("No cells have colors");

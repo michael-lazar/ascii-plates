@@ -2140,10 +2140,10 @@ export class EditorStore {
     this.crop(canvas);
   }
 
-  /** Document > Convert Default Colors to Palette, as one step. */
-  convertDefaultColors(): void {
+  /** Document > Bake In Default Colors, as one step. */
+  bakeDefaultColors(): void {
     this.recolor(
-      ops.convertDefaultColors,
+      ops.bakeDefaultColors,
       (n) => `Converted ${n} cells to palette colors`,
       "No cells use the default colors",
     );

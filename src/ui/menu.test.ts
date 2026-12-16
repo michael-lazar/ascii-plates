@@ -312,11 +312,11 @@ describe("menu state", () => {
     const template = menuTemplate(ctx);
     const items = template.find((m) => m.label === "Document")!.submenu!;
     const labels = items.map((item) => (item.type === "separator" ? "—" : item.label));
-    const start = labels.indexOf("Convert Default Colors to Palette");
+    const start = labels.indexOf("Bake In Default Colors");
     expect(labels.slice(start - 2, start + 5)).toEqual([
       "Crop to Content",
       "—",
-      "Convert Default Colors to Palette",
+      "Bake In Default Colors",
       "Remove Colors",
       "Remove Attributes",
       "Clear Canvas",

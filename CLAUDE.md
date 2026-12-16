@@ -21,8 +21,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - Drop alpha status
-- "Convert default colors to palette" is awkward, rename to "Replace default colors"
-- should the right click menus be title-cased?
+- should the right click menus be sentence-cased instead of title-cased?
 
 ## Parked Issues
 

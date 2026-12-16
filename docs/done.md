@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Bake In Default Colors.** Convert Default Colors to Palette, renamed
+  (the store's `bakeDefaultColors`, and the menu's command). _Bake_ is
+  the graphics word for turning a value that is looked up into one that
+  is stored, which is what the command does to a cell's Default; the old
+  name read awkwardly, and _Replace Default Colors_ did not say with
+  what.
 - **Guide divisions, View ▸ Show, and the switches without buttons.**
   The guides divide the art into halves, thirds, quarters or fifths
   (`guideDivisions`, an app setting, thirds by default), chosen from a
