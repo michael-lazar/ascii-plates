@@ -28,6 +28,7 @@ document that is open.
 | What you open, save and close | document (or the file, when it is about the disk) | plate |
 | The curves drawn with the Spline tool | splines | guides |
 | The dashed halves, thirds, quarters or fifths (the Guides toggle; Composition Guides in the View menu) | guides | |
+| The lines and spans set on the rulers | ruler marks (marks, in the rulers' own menu) | guides |
 | The image traced over | reference image | picture |
 | The rectangle the Crop tool drags | crop area | frame |
 | The border, the margin and the title and caption, as one feature | frame | border |
@@ -56,7 +57,7 @@ not _render_ (export), not _this build_ (this version).
 
 | Where | Case | Examples |
 | --- | --- | --- |
-| Menu items, menu names, including right-click menus | Title Case | Use Frame, Fit to Window, Revert to Saved, Hide Ruler Marks |
+| Menu items, menu names, including right-click menus | Title Case | Use Frame, Fit to Window, Revert to Saved, Clear All Marks |
 | Window and dialog titles | Title Case | Delete Theme, Canvas Size |
 | Buttons in a dialog or window, native or the app's own, and file types | Title Case | Don't Save, Apply Theme, Save As…, Text and ANSI Files |
 | Everything else | Sentence case | Zoom in, Merge down, Font size, Use frame |

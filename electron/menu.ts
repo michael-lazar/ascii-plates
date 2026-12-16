@@ -520,7 +520,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // keys, and the submenu keeps View the same length however many
       // there are. Those with a button first, in the column's order. The
       // ruler marks and splines take Shift on the grid's and the guides'
-      // keys, so the four kinds of line sit on two keys. Clear Ruler Marks
+      // keys, so the four kinds of line sit on two keys. Clear All Marks
       // is on the rulers' own menu, and the mask's wash in Layer.
       {
         label: "Show",

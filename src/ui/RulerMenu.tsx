@@ -15,7 +15,7 @@ interface RulerMenuProps {
  * clearing one ruler alone: Photoshop has only Clear Guides, and a second
  * command a word apart from the first read as the same one.
  *
- * The one place Clear Ruler Marks is: the marks are made on the rulers,
+ * The one place Clear All Marks is: the marks are made on the rulers,
  * and the View menu has their switch alone, as the tool column has the
  * others'. Show and Hide are here too, so a ruler that has lost its marks
  * says where they went.
@@ -36,13 +36,13 @@ export function RulerMenu({ index, at, onClose }: RulerMenuProps): React.ReactEl
         ]
       : []),
     {
-      label: prefs.showRulerMarks ? "Hide Ruler Marks" : "Show Ruler Marks",
+      label: prefs.showRulerMarks ? "Hide Marks" : "Show Marks",
       onSelect: () => store.toggleRulerMarks(),
     },
     // Hiding only changes the view; clearing deletes from the plate.
     "separator" as const,
     {
-      label: "Clear Ruler Marks",
+      label: "Clear All Marks",
       disabled: plate.rulerMarks.length === 0,
       onSelect: () => store.clearRulerMarks(),
     },

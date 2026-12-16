@@ -10,17 +10,17 @@ describe("RulerMenu", () => {
     const { store, user } = renderUI(<RulerMenu index={null} at={at} onClose={vi.fn()} />);
     expect(store.getState().prefs.showRulerMarks).toBe(true);
 
-    await user.click(screen.getByRole("menuitem", { name: "Hide Ruler Marks" }));
+    await user.click(screen.getByRole("menuitem", { name: "Hide Marks" }));
     expect(store.getState().prefs.showRulerMarks).toBe(false);
-    expect(screen.getByRole("menuitem", { name: "Show Ruler Marks" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Show Marks" })).toBeInTheDocument();
   });
 
   it("clears the marks, and only once there are some", async () => {
     const { store, user } = renderUI(<RulerMenu index={null} at={at} onClose={vi.fn()} />);
-    expect(screen.getByRole("menuitem", { name: "Clear Ruler Marks" })).toBeDisabled();
+    expect(screen.getByRole("menuitem", { name: "Clear All Marks" })).toBeDisabled();
 
     store.setRulerMarks("Add mark", [{ axis: "x", kind: "mark", at: 4 }]);
-    await user.click(await screen.findByRole("menuitem", { name: "Clear Ruler Marks" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Clear All Marks" }));
     expect(store.getState().plate.rulerMarks).toHaveLength(0);
   });
 });

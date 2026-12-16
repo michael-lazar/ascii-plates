@@ -469,7 +469,7 @@ describe("menu state", () => {
       accelerator: "CmdOrCtrl+\\",
     });
     expect(find(menuTemplate(ctx), "Layer Mask")).toBeUndefined();
-    expect(find(menuTemplate(ctx), "Clear Ruler Marks")).toBeUndefined();
+    expect(find(menuTemplate(ctx), "Clear All Marks")).toBeUndefined();
     expect(find(menuTemplate(ctx), "Mask the Frame")).toBeUndefined();
   });
 
