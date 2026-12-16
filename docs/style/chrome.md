@@ -311,7 +311,8 @@ what they act on, with no rule above. Buttons that act on one part of the
 window go inside that part's group box, whose foot then closes them off
 from OK and Cancel, as the Theme Editor's Save and Rename do.
 
-Dialogs and the preview have three pixels of frame inside the bevel; a
+Dialogs have three pixels of frame inside the bevel and the preview six,
+so it stands off the canvas it sits on; a
 floating panel has one, as it did in the sidebar, so nothing inside it
 lays itself out again on the way out. Menus are raised and take the same
 shadow.

@@ -706,7 +706,7 @@ or corner to resize it to any shape, or Shift-drag to keep the canvas's
 shape. Its picture zooms and pans on its own, as the canvas does:
 `Ctrl`/`Cmd` with the wheel, or a trackpad pinch, zooms about the
 pointer, and the wheel or a drag pans. Round the canvas it shows the
-canvas's backdrop, with a little of it kept round a fitted picture. It opens fitted to the window and stays fitted as the
+canvas's backdrop. It opens fitted to the window and stays fitted as the
 window is resized until it is zoomed or moved; the four-corners button
 on its title bar, _Fit to Window_ in its menu, or a double-click on the
 picture fits it again, and the button is greyed while it is fitted. The

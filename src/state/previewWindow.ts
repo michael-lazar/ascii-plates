@@ -28,18 +28,16 @@ import type { PreviewCorner } from "@/state/types";
  */
 export const PREVIEW_MARGIN = 2;
 
-/** The bevel and the padding inside it, on each side of the picture. */
-export const PREVIEW_FRAME = 4;
+/**
+ * The bevel and the padding inside it, on each side of the picture. Six
+ * pixels of padding, twice a dialog's: with three, the frame was a thin
+ * light bar between the canvas behind and a white plate inside, and the
+ * window's left edge all but disappeared.
+ */
+export const PREVIEW_FRAME = 7;
 
 /** The title bar's height. */
 export const PREVIEW_TITLE = 19;
-
-/**
- * The backdrop kept round a fitted picture, on each side. Fitted edge to
- * edge, a white plate ran into the window's light frame, and the frame
- * read as a thin grey bar between it and the canvas behind.
- */
-export const PREVIEW_FIT_MARGIN = 6;
 
 /**
  * The narrowest the window can be sized to. Small enough for a glance
@@ -98,16 +96,10 @@ export interface PreviewPlace {
   offsetY: number;
 }
 
-/** All that is round the plate across a fitted window: the frame and the margin. */
-const AROUND = PREVIEW_FRAME * 2 + PREVIEW_FIT_MARGIN * 2;
-
-/**
- * The window's outer height at a width, for a plate of this shape: the
- * height that fits it with the same margin all round.
- */
+/** The window's outer height at a width, for a plate of this shape. */
 export function previewHeight(width: number, aspect: number): number {
-  const plate = Math.max(0, width - AROUND);
-  return Math.round(plate * aspect + AROUND + PREVIEW_TITLE);
+  const picture = Math.max(0, width - PREVIEW_FRAME * 2);
+  return Math.round(picture * aspect + PREVIEW_FRAME * 2 + PREVIEW_TITLE);
 }
 
 /** The picture's size inside a window of this size. */
@@ -216,8 +208,9 @@ export function resizePreview(
   let width = start.width + (east ? dx : west ? -dx : 0);
   let height = start.height + (south ? dy : north ? -dy : 0);
   if (aspect !== null && aspect > 0) {
+    const frame = PREVIEW_FRAME * 2;
     const byWidth = previewHeight(width, aspect);
-    const byHeight = (height - AROUND - PREVIEW_TITLE) / aspect + AROUND;
+    const byHeight = (height - frame - PREVIEW_TITLE) / aspect + frame;
     const across = east || west;
     const down = north || south;
     if (across && (!down || width >= byHeight)) height = byWidth;
@@ -225,7 +218,7 @@ export function resizePreview(
     // Held to the limits as a pair, so the shape survives reaching one.
     const shrink = Math.min(1, maxWidth / width, maxHeight / height);
     if (shrink < 1) {
-      width = Math.max(AROUND, width * shrink);
+      width = Math.max(frame, width * shrink);
       height = previewHeight(width, aspect);
     }
   }
@@ -240,17 +233,13 @@ export function resizePreview(
 }
 
 /**
- * The view that fits the whole plate in the picture, centred, with
- * PREVIEW_FIT_MARGIN of backdrop round it. `plate` is the plate's size
- * in CSS pixels at its own size.
+ * The view that fits the whole plate in the picture, centred. `plate` is
+ * the plate's size in CSS pixels at its own size.
  */
 export function fitPreviewView(plate: Size, picture: Size): Viewport {
-  const zoom = Math.max(
-    0.0001,
-    Math.min(
-      (picture.width - PREVIEW_FIT_MARGIN * 2) / Math.max(1, plate.width),
-      (picture.height - PREVIEW_FIT_MARGIN * 2) / Math.max(1, plate.height),
-    ),
+  const zoom = Math.min(
+    picture.width / Math.max(1, plate.width),
+    picture.height / Math.max(1, plate.height),
   );
   return {
     zoom,
