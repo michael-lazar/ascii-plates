@@ -6,6 +6,36 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The preview window goes anywhere, any shape, and zooms.** Dragged by
+  its title it is let go anywhere, and keeps its distance from the canvas
+  corner nearest its middle (`settlePreview`, `placePreview`), so it stays
+  put when the sidebar or the window changes size: the rule the corners
+  had, without holding the distance to the margin. Old settings read as a
+  window flush in its corner. Every edge and corner resizes it, to any
+  shape, Shift keeping the plate's (`resizePreview`); a null
+  `previewHeight` is the plate's shape, which is what a window saved
+  before this has. The picture zooms and pans as the canvas and the Font
+  Browser's do, fitted until it is zoomed or moved, with the canvas's
+  backdrop round it. Fit to Window, the four-corners button on the title
+  bar, its menu item or a double-click, fits it again, and is greyed
+  while fitted, as the Font Browser's is. The zoom is not saved and fits
+  again for another document or a resized canvas. A zoom or a pan only
+  scales the full-size picture already drawn (`reuseSource`), which is
+  drawn again a doubling of the zoom at a time (`sourceZoom`). The menu
+  lost its four corners and Hide, which the close button already does.
+  Free placement, snapping to edges and measuring from the top left were
+  weighed in _Free Preview Window_
+  (https://claude.ai/artifact/BnNQxigcmoopAXhcZY6P6F). Aseprite's and
+  Procreate's floating previews were the model, from memory and not
+  checked.
+
+- **The title bar's marks are drawn in whole pixels.** Fit to Window,
+  the menu triangle, close, float, dock and the panel chevrons were
+  hairlines at twelve pixels, centred half a pixel off the grid in a
+  nineteen-pixel button. They are eleven-pixel marks with a two-pixel
+  line, placed by padding; see "The title bar marks" in
+  [style/icons.md](style/icons.md).
+
 - **A line round the canvas.** The soft shadow alone marked the edge,
   and failed two ways: on the dark backdrop a paper near its grey, such
   as Sweetie 16's or Island Joy 16's, had no edge at all, since a black

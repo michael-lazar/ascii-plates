@@ -1,6 +1,6 @@
 /**
- * The preview window: the plate as it would export, small, pinned in a
- * corner of the canvas.
+ * The preview window: the plate as it would export, in a window over the
+ * canvas.
  *
  * It follows the drawing as it happens -- a stroke shows before it is let
  * go, and so does the line or shape a drag is describing -- because a
@@ -13,34 +13,42 @@
  * through everywhere but the window, so the canvas keeps all of its own
  * handling and knows nothing about it.
  *
- * Dragging the title moves it anywhere; letting go settles it into the
- * nearest corner, and a drop mark shows which one while it is in hand.
- * The two edges facing into the canvas resize it, and light with the same
- * mark when the pointer is on one. Right-click for the corners, the
- * scaling, and Hide.
+ * Dragging the title moves it anywhere, and it stays that far from the
+ * canvas corner it was let go nearest. Every edge and corner resizes it,
+ * to any shape; Shift keeps the plate's. The picture zooms and pans on its
+ * own, as the canvas does: Ctrl or Cmd with the wheel, or a pinch, zooms
+ * about the pointer, and the wheel or a drag pans. It is fitted to the
+ * window until it is zoomed or moved, and Fit to Window, on the title bar
+ * and in the menu, or a double-click, fits it again. Right-click for Fit
+ * to Window, the scaling and the flips.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { defaultHex } from "@/core/colors";
 import { getCell } from "@/core/grid";
-import { measureCell } from "@/render/metrics";
+import { plateTheme } from "@/core/plate";
+import { measureCell, type Viewport } from "@/render/metrics";
 import { previewCells } from "@/render/preview";
-import { renderThumbnail } from "@/render/thumbnail";
+import { backdropColor } from "@/render/renderer";
+import { renderThumbnail, sourceZoom } from "@/render/thumbnail";
 import {
-  cornerOffset,
   fitPreview,
-  innerEdges,
-  nearestCorner,
-  PREVIEW_FRAME,
-  PREVIEW_TITLE,
-  type ResizeAxis,
-  resizedWidth,
+  fitPreviewView,
+  PREVIEW_HANDLES,
+  type PreviewHandle,
+  pictureSize,
+  placePreview,
+  type Rect,
+  resizePreview,
   type Size,
+  settlePreview,
+  zoomPreviewAt,
 } from "@/state/previewWindow";
-import { PREVIEW_CORNERS, type PreviewCorner, toolNib } from "@/state/types";
+import { toolNib } from "@/state/types";
 import { focusAfterMenu } from "@/ui/dom";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
-import { CLOSE_ICON, MENU_ICON } from "@/ui/icons";
+import { CLOSE_ICON, FIT_ICON, MENU_ICON } from "@/ui/icons";
 import { menuArrows } from "@/ui/roving";
 
 /**
@@ -48,13 +56,6 @@ import { menuArrows } from "@/ui/roving";
  * takes a few hundred milliseconds, on every step of a stroke.
  */
 export const LIVE_PREVIEW_CELLS = 100_000;
-
-const CORNER_LABELS: Record<PreviewCorner, string> = {
-  "top-left": "Top Left",
-  "top-right": "Top Right",
-  "bottom-left": "Bottom Left",
-  "bottom-right": "Bottom Right",
-};
 
 /**
  * What the title says after "Preview" while the picture is mirrored:
@@ -66,10 +67,11 @@ function previewTags(prefs: { previewFlipH: boolean; previewFlipV: boolean }): s
   return prefs.previewFlipH || prefs.previewFlipV ? " · Flipped" : "";
 }
 
+/** How far one notch of the wheel zooms, as the canvas has it. */
+const ZOOM_SENSITIVITY = 0.01;
+
 /** A gesture on the window in progress: a move by the title, or a resize. */
-type Gesture =
-  | { kind: "move"; x: number; y: number }
-  | { kind: "resize"; axis: ResizeAxis; width: number };
+type Gesture = { kind: "move"; rect: Rect } | { kind: "resize"; handle: PreviewHandle; rect: Rect };
 
 export function PreviewWindow(): React.ReactElement {
   const state = useEditor();
@@ -82,8 +84,13 @@ export function PreviewWindow(): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   /** The full-size picture, kept between draws so a stroke does not allocate one per cell. */
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
+  /** What the full-size picture was last drawn from, so a zoom or a pan only scales it. */
+  const drawnRef = useRef<readonly unknown[] | null>(null);
   const [room, setRoom] = useState<Size>({ width: 0, height: 0 });
   const [gesture, setGesture] = useState<Gesture | null>(null);
+  // Where the picture has been zoomed and moved to, or null while it is fitted.
+  const [view, setView] = useState<Viewport | null>(null);
+  const [panning, setPanning] = useState(false);
   // Where the menu opens, and whether the keyboard opened it, which is when an item starts lit.
   const [menu, setMenu] = useState<{ x: number; y: number; byKeyboard: boolean } | null>(null);
 
@@ -97,13 +104,30 @@ export function PreviewWindow(): React.ReactElement {
       ),
     [plate.font, prefs.showPreview],
   );
-  const aspect = (plate.height * metrics.cellHeight) / Math.max(1, plate.width * metrics.cellWidth);
-  const wanted = gesture?.kind === "resize" ? gesture.width : prefs.previewWidth;
-  const size = fitPreview(wanted, aspect, room);
-  const picture = {
-    width: Math.max(1, size.width - PREVIEW_FRAME * 2),
-    height: Math.max(1, size.height - PREVIEW_FRAME * 2 - PREVIEW_TITLE),
+  const plateSize = {
+    width: plate.width * metrics.cellWidth,
+    height: plate.height * metrics.cellHeight,
   };
+  const aspect = plateSize.height / Math.max(1, plateSize.width);
+  const size = fitPreview({ width: prefs.previewWidth, height: prefs.previewHeight }, aspect, room);
+  const place = {
+    corner: prefs.previewCorner,
+    offsetX: prefs.previewOffsetX,
+    offsetY: prefs.previewOffsetY,
+  };
+  const rect = gesture ? gesture.rect : placePreview(place, size, room);
+  const picture = pictureSize(rect);
+  const shown = view ?? fitPreviewView(plateSize, picture);
+  const fitted = fitPreviewView(plateSize, picture).zoom;
+  // What the wheel and a drag start from, read when they happen.
+  const shownRef = useRef({ shown, fitted, picture });
+  shownRef.current = { shown, fitted, picture };
+
+  // A zoom on one plate means nothing on another, or on this one at another size.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each is a reason to fit again
+  useEffect(() => {
+    setView(null);
+  }, [state.fileName, plateSize.width, plateSize.height]);
 
   // The room the window has is the canvas's, and changes with it.
   useLayoutEffect(() => {
@@ -125,16 +149,34 @@ export function PreviewWindow(): React.ReactElement {
   }, []);
 
   const waiting = state.drag !== null && plate.width * plate.height > LIVE_PREVIEW_CELLS;
+  const ratio = window.devicePixelRatio || 1;
+  // The full-size picture is drawn again at each doubling of the zoom, not each step.
+  const detail = sourceZoom(plateSize.width, plateSize.height, plateSize.width * shown.zoom, ratio);
   // Redraw on anything that changes the picture, once per frame at most.
   // The draw reads the store as it is when the frame comes, so most of
   // what it depends on is listed only to say when to draw, not used.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
-    if (!prefs.showPreview || waiting) return;
+    if (!prefs.showPreview) return;
+    // Everything the full-size picture is drawn from. When none of it has
+    // changed, a zoom, a pan or a resize only scales what is there.
+    const from = [
+      metrics,
+      prefs.canvasView,
+      state.plate,
+      state.revision,
+      state.drag,
+      state.floating,
+      state.shapeStyle,
+      state.nib,
+      state.brush,
+      state.apply,
+      lit,
+      detail,
+    ];
     const frame = requestAnimationFrame(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ratio = window.devicePixelRatio || 1;
       const backingWidth = Math.max(1, Math.round(picture.width * ratio));
       const backingHeight = Math.max(1, Math.round(picture.height * ratio));
       if (canvas.width !== backingWidth) canvas.width = backingWidth;
@@ -142,6 +184,11 @@ export function PreviewWindow(): React.ReactElement {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       sourceRef.current ??= document.createElement("canvas");
+      const last = drawnRef.current;
+      const same = last !== null && from.every((each, index) => each === last[index]);
+      // A large plate holds still through a drag, and catches up on release.
+      const reuseSource = same || (waiting && last !== null);
+      if (!reuseSource) drawnRef.current = from;
 
       const live = store.getState();
       const grid = store.shown();
@@ -157,6 +204,12 @@ export function PreviewWindow(): React.ReactElement {
         flipH: live.prefs.previewFlipH,
         flipV: live.prefs.previewFlipV,
         blinkLit: lit,
+        view: shown,
+        backdrop: backdropColor(
+          defaultHex(plateTheme(live.plate), "bg", live.plate.defaultColors),
+          live.prefs.backdrop,
+        ),
+        reuseSource,
         // What is on its way into the plate but not in it yet: the block a
         // move is holding, and the glyphs of a line or shape in flight.
         overlay: previewCells(
@@ -185,9 +238,14 @@ export function PreviewWindow(): React.ReactElement {
     prefs.canvasView,
     prefs.previewFlipH,
     prefs.previewFlipV,
+    prefs.backdrop,
     waiting,
     picture.width,
     picture.height,
+    shown.zoom,
+    shown.offsetX,
+    shown.offsetY,
+    detail,
     state.plate,
     state.revision,
     state.drag,
@@ -198,6 +256,49 @@ export function PreviewWindow(): React.ReactElement {
     state.apply,
     lit,
   ]);
+
+  // Listened for by hand: React's wheel listener is passive, and a pinch
+  // not turned down zooms the whole page in a browser.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the canvas comes and goes with the window
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const { shown: from, fitted: fit, picture: box } = shownRef.current;
+      const { previewFlipH: flipH, previewFlipV: flipV } = store.getState().prefs;
+      if (event.ctrlKey || event.metaKey) {
+        const bounds = canvas.getBoundingClientRect();
+        const x = event.clientX - bounds.left;
+        const y = event.clientY - bounds.top;
+        const factor = 2 ** (-event.deltaY * ZOOM_SENSITIVITY);
+        // The view is kept unmirrored, so a point on a flipped picture is turned back first.
+        setView(
+          zoomPreviewAt(
+            from,
+            from.zoom * factor,
+            flipH ? box.width - x : x,
+            flipV ? box.height - y : y,
+            fit,
+          ),
+        );
+        return;
+      }
+      // A mouse wheel gives only deltaY, so Shift turns it sideways.
+      const sideways = event.shiftKey && event.deltaX === 0;
+      const dx = sideways ? event.deltaY : event.deltaX;
+      const dy = sideways ? 0 : event.deltaY;
+      setView({
+        ...from,
+        offsetX: from.offsetX - (flipH ? -dx : dx),
+        offsetY: from.offsetY - (flipV ? -dy : dy),
+      });
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener("wheel", onWheel);
+    };
+  }, [store, prefs.showPreview]);
 
   // Hiding the window closes its menu. Left open, it came back where it
   // had been when the window was next shown, and meanwhile its listener
@@ -232,24 +333,21 @@ export function PreviewWindow(): React.ReactElement {
     };
   }, [menu]);
 
-  const corner = prefs.previewCorner;
-  const pinned = cornerOffset(corner, size, room);
   const tags = previewTags(prefs);
 
   /** Follow a press to its release, reporting how far it has moved. */
   const track = (
     event: React.PointerEvent<HTMLElement>,
-    onMove: (dx: number, dy: number) => void,
+    onMove: (dx: number, dy: number, at: PointerEvent) => void,
     onUp: () => void,
   ) => {
-    if (event.button !== 0) return;
     event.preventDefault();
     const target = event.currentTarget;
     const startX = event.clientX;
     const startY = event.clientY;
     target.setPointerCapture(event.pointerId);
     const move = (next: PointerEvent) => {
-      onMove(next.clientX - startX, next.clientY - startY);
+      onMove(next.clientX - startX, next.clientY - startY, next);
     };
     const up = () => {
       target.removeEventListener("pointermove", move);
@@ -262,171 +360,184 @@ export function PreviewWindow(): React.ReactElement {
     target.addEventListener("pointercancel", up);
   };
 
-  // Only the main button moves or resizes. Checked here and not only in
-  // track(): the gesture set first, a right-press hid the edges and left
-  // the corner's outline standing with no drag to end it.
+  // Only the main button moves or resizes. Checked before the gesture is
+  // set: set first, a right-press hid the edges with no drag to end it.
   const beginMove = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
-    let at = pinned;
-    setGesture({ kind: "move", ...at });
+    const start = rect;
+    let at = start;
+    setGesture({ kind: "move", rect: at });
     track(
       event,
       (dx, dy) => {
         at = {
-          x: Math.max(0, Math.min(room.width - size.width, pinned.x + dx)),
-          y: Math.max(0, Math.min(room.height - size.height, pinned.y + dy)),
+          ...start,
+          x: Math.max(0, Math.min(room.width - start.width, start.x + dx)),
+          y: Math.max(0, Math.min(room.height - start.height, start.y + dy)),
         };
-        setGesture({ kind: "move", ...at });
+        setGesture({ kind: "move", rect: at });
       },
       () => {
         setGesture(null);
-        const settled = nearestCorner(at.x, at.y, size, room);
-        if (settled !== corner) store.setPreviewCorner(settled);
+        if (at !== start) store.setPreviewPlace(settlePreview(at, room));
       },
     );
   };
 
-  const beginResize = (axis: ResizeAxis) => (event: React.PointerEvent<HTMLElement>) => {
+  const beginResize = (handle: PreviewHandle) => (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
-    const start = size.width;
-    let width = start;
-    setGesture({ kind: "resize", axis, width });
+    const start = rect;
+    let at = start;
+    setGesture({ kind: "resize", handle, rect: at });
+    track(
+      event,
+      (dx, dy, pointer) => {
+        at = resizePreview(start, handle, dx, dy, room, pointer.shiftKey ? aspect : null);
+        setGesture({ kind: "resize", handle, rect: at });
+      },
+      () => {
+        setGesture(null);
+        if (at !== start) store.setPreviewPlace(settlePreview(at, room), at);
+      },
+    );
+  };
+
+  // A plain drag pans: there is no tool in hand here. The middle button too, as on the canvas.
+  const beginPan = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0 && event.button !== 1) return;
+    const from = shown;
+    const { previewFlipH: flipH, previewFlipV: flipV } = prefs;
+    setPanning(true);
     track(
       event,
       (dx, dy) => {
-        width = resizedWidth(start, dx, dy, axis, corner, aspect);
-        setGesture({ kind: "resize", axis, width });
+        // A press that does not travel is not a move, and leaves a fitted picture fitted.
+        if (dx === 0 && dy === 0) return;
+        setView({
+          ...from,
+          offsetX: from.offsetX + (flipH ? -dx : dx),
+          offsetY: from.offsetY + (flipV ? -dy : dy),
+        });
       },
       () => {
-        setGesture(null);
-        // What was on screen, which the room may have held under what was asked.
-        store.setPreviewWidth(fitPreview(width, aspect, room).width);
+        setPanning(false);
       },
     );
   };
 
-  const at = gesture?.kind === "move" ? gesture : pinned;
-  const target = gesture?.kind === "move" ? nearestCorner(gesture.x, gesture.y, size, room) : null;
-  const targetAt = target ? cornerOffset(target, size, room) : null;
-  const edges = innerEdges(corner);
-  const held = gesture?.kind === "resize" ? gesture.axis : null;
+  const fit = () => {
+    setView(null);
+  };
 
   return (
     <div className="preview-layer" ref={layerRef}>
       {prefs.showPreview ? (
-        <>
-          {targetAt ? (
-            <div
-              className="preview-target"
-              style={{ left: targetAt.x, top: targetAt.y, width: size.width, height: size.height }}
-            />
-          ) : null}
-          <section
-            className="preview-window"
-            aria-label="Preview"
-            style={{ left: at.x, top: at.y, width: size.width, height: size.height }}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              setMenu({ x: event.clientX, y: event.clientY, byKeyboard: false });
-            }}
-          >
-            <div className="panel-title preview-title">
-              <div className="panel-grip" onPointerDown={beginMove}>
-                <span>
-                  Preview
-                  {tags ? <span className="preview-tags">{tags}</span> : null}
-                </span>
-                <span className="title-grip" aria-hidden="true" />
-              </div>
-              {/*
-               * The same menu the window gives on a right-click, for anyone
-               * who would not think to right-click a title bar.
-               */}
-              <button
-                type="button"
-                className="panel-dock preview-menu-button"
-                aria-label="Preview options"
-                title="Preview options"
-                aria-haspopup="menu"
-                aria-expanded={menu !== null}
-                onClick={(event) => {
-                  if (menu) {
-                    setMenu(null);
-                    return;
-                  }
-                  const button = event.currentTarget.getBoundingClientRect();
-                  // A click from Enter or Space has no count, and is the keyboard's.
-                  setMenu({ x: button.left, y: button.bottom, byKeyboard: event.detail === 0 });
-                }}
-              >
-                {MENU_ICON}
-              </button>
-              <button
-                type="button"
-                className="panel-dock"
-                aria-label="Close"
-                title="Close the window"
-                onClick={() => {
-                  store.togglePreview();
-                }}
-              >
-                {CLOSE_ICON}
-              </button>
+        <section
+          className="preview-window"
+          aria-label="Preview"
+          style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            setMenu({ x: event.clientX, y: event.clientY, byKeyboard: false });
+          }}
+        >
+          <div className="panel-title preview-title">
+            <div className="panel-grip" onPointerDown={beginMove}>
+              <span>
+                Preview
+                {tags ? <span className="preview-tags">{tags}</span> : null}
+              </span>
+              <span className="title-grip" aria-hidden="true" />
             </div>
-            <canvas
-              ref={canvasRef}
-              className="preview-picture"
-              role="img"
-              aria-label="Preview"
-              style={{ width: picture.width, height: picture.height }}
-            />
+            <button
+              type="button"
+              className="panel-dock"
+              aria-label="Fit to window"
+              title="Fit the canvas to the window"
+              disabled={view === null}
+              onClick={fit}
+            >
+              {FIT_ICON}
+            </button>
             {/*
-             * The two edges facing into the canvas, and the corner where
-             * they meet. Inside the frame, so none of them reaches the
-             * title bar's button whichever corner the window is in.
+             * The same menu the window gives on a right-click, for anyone
+             * who would not think to right-click a title bar.
              */}
-            {gesture?.kind === "move" ? null : (
-              <>
+            <button
+              type="button"
+              className="panel-dock preview-menu-button"
+              aria-label="Preview options"
+              title="Preview options"
+              aria-haspopup="menu"
+              aria-expanded={menu !== null}
+              onClick={(event) => {
+                if (menu) {
+                  setMenu(null);
+                  return;
+                }
+                const button = event.currentTarget.getBoundingClientRect();
+                // A click from Enter or Space has no count, and is the keyboard's.
+                setMenu({ x: button.left, y: button.bottom, byKeyboard: event.detail === 0 });
+              }}
+            >
+              {MENU_ICON}
+            </button>
+            <button
+              type="button"
+              className="panel-dock"
+              aria-label="Close"
+              title="Close the window"
+              onClick={() => {
+                store.togglePreview();
+              }}
+            >
+              {CLOSE_ICON}
+            </button>
+          </div>
+          <canvas
+            ref={canvasRef}
+            className="preview-picture"
+            role="img"
+            aria-label="Preview"
+            data-panning={panning ? "" : undefined}
+            style={{ width: picture.width, height: picture.height }}
+            onPointerDown={beginPan}
+            onDoubleClick={fit}
+          />
+          {/*
+           * Every edge and corner, inside the frame, so none of them
+           * reaches the title bar's buttons. Out of the way while the
+           * window is being carried.
+           */}
+          {gesture?.kind === "move"
+            ? null
+            : PREVIEW_HANDLES.map((handle) => (
                 <div
-                  className={`preview-edge preview-edge-${edges.across}`}
-                  data-held={held === "across" || held === "both" ? "" : undefined}
-                  onPointerDown={beginResize("across")}
+                  key={handle}
+                  className={`preview-edge preview-edge-${handle}`}
+                  data-held={
+                    gesture?.kind === "resize" && gesture.handle.includes(handle) ? "" : undefined
+                  }
+                  onPointerDown={beginResize(handle)}
                 />
-                <div
-                  className={`preview-edge preview-edge-${edges.down}`}
-                  data-held={held === "down" || held === "both" ? "" : undefined}
-                  onPointerDown={beginResize("down")}
-                />
-                <div
-                  className={`preview-edge preview-edge-corner preview-edge-${edges.down}-${edges.across}`}
-                  data-held={held === "both" ? "" : undefined}
-                  onPointerDown={beginResize("both")}
-                />
-              </>
-            )}
-          </section>
-        </>
+              ))}
+        </section>
       ) : null}
       {menu && prefs.showPreview ? (
         <PreviewMenu
           x={menu.x}
           y={menu.y}
           byKeyboard={menu.byKeyboard}
-          corner={corner}
+          fitted={view === null}
           smooth={prefs.previewSmooth}
           flipH={prefs.previewFlipH}
           flipV={prefs.previewFlipV}
-          onPin={(next) => {
-            store.setPreviewCorner(next);
-          }}
+          onFit={fit}
           onSmooth={() => {
             store.togglePreviewSmooth();
           }}
           onFlip={(axis) => {
             store.togglePreviewFlip(axis);
-          }}
-          onHide={() => {
-            store.togglePreview();
           }}
           onClose={() => {
             setMenu(null);
@@ -442,14 +553,14 @@ interface PreviewMenuProps {
   y: number;
   /** Whether the keyboard opened it, so its first item starts with the focus. */
   byKeyboard: boolean;
-  corner: PreviewCorner;
+  /** Whether the picture is fitted already, when Fit to Window has nothing to do. */
+  fitted: boolean;
   smooth: boolean;
   flipH: boolean;
   flipV: boolean;
-  onPin: (corner: PreviewCorner) => void;
+  onFit: () => void;
   onSmooth: () => void;
   onFlip: (axis: "h" | "v") => void;
-  onHide: () => void;
   onClose: () => void;
 }
 
@@ -458,14 +569,13 @@ function PreviewMenu({
   x,
   y,
   byKeyboard,
-  corner,
+  fitted,
   smooth,
   flipH,
   flipV,
-  onPin,
+  onFit,
   onSmooth,
   onFlip,
-  onHide,
   onClose,
 }: PreviewMenuProps): React.ReactElement {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -516,21 +626,15 @@ function PreviewMenu({
       style={{ position: "fixed", ...place }}
       onKeyDown={menuArrows}
     >
-      {PREVIEW_CORNERS.map((each) => (
-        <button
-          key={each}
-          type="button"
-          className="menu-item"
-          role="menuitemradio"
-          aria-checked={each === corner}
-          data-checked={each === corner}
-          onClick={choose(() => {
-            onPin(each);
-          })}
-        >
-          <span>{CORNER_LABELS[each]}</span>
-        </button>
-      ))}
+      <button
+        type="button"
+        className="menu-item"
+        role="menuitem"
+        disabled={fitted}
+        onClick={choose(onFit)}
+      >
+        <span>Fit to Window</span>
+      </button>
       <div className="menu-separator" />
       <button
         type="button"
@@ -565,10 +669,6 @@ function PreviewMenu({
         })}
       >
         <span>Flip Vertical</span>
-      </button>
-      <div className="menu-separator" />
-      <button type="button" className="menu-item" role="menuitem" onClick={choose(onHide)}>
-        <span>Hide Preview Window</span>
       </button>
     </div>,
     document.body,

@@ -128,25 +128,22 @@ describe("PreviewWindow", () => {
       return screen.getByRole("menu", { name: "Preview" });
     }
 
-    it("says which corner it is pinned to", () => {
+    it("has Fit to Window, the scaling and the flips, and no corners or Hide", () => {
       open();
-      menu();
-      expect(screen.getByRole("menuitemradio", { name: "Bottom Right" })).toHaveAttribute(
-        "aria-checked",
-        "true",
-      );
-      expect(screen.getByRole("menuitemradio", { name: "Top Left" })).toHaveAttribute(
-        "aria-checked",
-        "false",
-      );
+      const items = menu().querySelectorAll('[role^="menuitem"]');
+      const names = [...items].map((item) => item.textContent);
+      expect(names).toEqual([
+        "Fit to Window",
+        "Smooth Scaling",
+        "Flip Horizontal",
+        "Flip Vertical",
+      ]);
     });
 
-    it("pins it to another corner", async () => {
-      const { store, user } = open();
+    it("greys Fit to Window while the picture is fitted", () => {
+      open();
       menu();
-      await user.click(screen.getByRole("menuitemradio", { name: "Top Left" }));
-      expect(store.getState().prefs.previewCorner).toBe("top-left");
-      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(screen.getByRole("menuitem", { name: "Fit to Window" })).toBeDisabled();
     });
 
     it("switches smooth scaling", async () => {
@@ -207,13 +204,6 @@ describe("PreviewWindow", () => {
       expect(mirrored).toBe(true);
     });
 
-    it("hides the window", async () => {
-      const { store, user } = open();
-      menu();
-      await user.click(screen.getByRole("menuitem", { name: "Hide Preview Window" }));
-      expect(store.getState().prefs.showPreview).toBe(false);
-    });
-
     it("sits in the body, out of the preview's own stacking layer", () => {
       const { container } = open();
       const opened = menu();
@@ -271,24 +261,67 @@ describe("PreviewWindow", () => {
 
     fireEvent.pointerDown(grip, { button: 2 });
 
-    expect(container.querySelectorAll(".preview-edge")).toHaveLength(3);
-    expect(container.querySelector(".preview-target")).toBeNull();
+    expect(container.querySelectorAll(".preview-edge")).toHaveLength(8);
   });
 
-  it("offers only the two edges facing into the canvas to resize by", () => {
-    const { container, store } = open();
-    const edges = () =>
-      [...container.querySelectorAll(".preview-edge:not(.preview-edge-corner)")].map(
-        (edge) => edge.className,
-      );
-    expect(edges()).toEqual(["preview-edge preview-edge-left", "preview-edge preview-edge-top"]);
+  it("resizes by every edge and corner", () => {
+    const { container } = open();
+    const edges = [...container.querySelectorAll(".preview-edge")].map((edge) =>
+      edge.className.replace("preview-edge preview-edge-", ""),
+    );
+    expect(edges).toEqual(["n", "s", "e", "w", "nw", "ne", "sw", "se"]);
+  });
 
-    act(() => {
-      store.setPreviewCorner("top-left");
+  describe("zoom and pan", () => {
+    function picture() {
+      return screen.getByRole("img", { name: "Preview" });
+    }
+
+    function fitButton() {
+      return screen.getByRole("button", { name: "Fit to window" });
+    }
+
+    it("opens fitted, with Fit to Window greyed", () => {
+      open();
+      expect(fitButton()).toBeDisabled();
     });
-    expect(edges()).toEqual([
-      "preview-edge preview-edge-right",
-      "preview-edge preview-edge-bottom",
-    ]);
+
+    it("zooms with Ctrl and the wheel, and fits again from the title bar", async () => {
+      const { user } = open();
+      fireEvent.wheel(picture(), { deltaY: -100, ctrlKey: true });
+      expect(fitButton()).toBeEnabled();
+      await user.click(fitButton());
+      expect(fitButton()).toBeDisabled();
+    });
+
+    it("pans with the wheel alone", () => {
+      open();
+      fireEvent.wheel(picture(), { deltaY: 30 });
+      expect(fitButton()).toBeEnabled();
+    });
+
+    it("fits again on a double-click", () => {
+      open();
+      fireEvent.wheel(picture(), { deltaY: 30 });
+      fireEvent.doubleClick(picture());
+      expect(fitButton()).toBeDisabled();
+    });
+
+    it("draws the plate where the view puts it, over the backdrop", async () => {
+      open();
+      fireEvent.wheel(picture(), { deltaY: -100, ctrlKey: true });
+      await nextFrame();
+      const input = vi.mocked(renderThumbnail).mock.lastCall![2];
+      expect(input.view).not.toBeNull();
+      expect(input.backdrop).toMatch(/^#/);
+    });
+
+    it("only scales the picture already drawn when the view alone changes", async () => {
+      open();
+      await nextFrame();
+      fireEvent.wheel(picture(), { deltaY: 10 });
+      await nextFrame();
+      expect(vi.mocked(renderThumbnail).mock.lastCall![2].reuseSource).toBe(true);
+    });
   });
 });

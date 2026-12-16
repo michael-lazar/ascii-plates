@@ -467,6 +467,30 @@ field beside them.
 They replaced a ladder of five buttons, each drawing a whole nib, shape
 and size together. That went when size became a number.
 
+### The title bar marks
+
+The buttons at the end of a title bar -- Fit to Window, the preview's
+menu, close, float, dock -- and a docked panel's disclosure chevron are
+marks in whole pixels, as the nib marks are, in the button's text
+colour: eleven pixels square, drawn as rows in `icons.tsx`. Straight
+lines are two pixels thick, the weight of the bevel's black edge and of
+the step buttons' minus and plus; the cross and the chevrons step a
+pixel a row with two pixels on each.
+
+They were hairlines on the twenty grid drawn at twelve pixels. The
+lines came out a pixel and a third wide with their ends between pixels,
+and a twelve-pixel mark centred in a nineteen-pixel button starts three
+and a half pixels in, so on a 1× screen every line was split across two
+columns. The marks are now placed in the button by padding rather than
+centred (`.panel-dock`), four pixels in, five while pressed, and the
+dialog's raised close sits a pixel up and left of centre as the era's
+did. A greyed mark is embossed, as a greyed stepper's is.
+
+The four corners of Fit to Window were picked from eight drawings
+(_Fit to Window Icon_, https://claude.ai/artifact/2DSrPGMgcLDu6xFKtAVvSd):
+eleven pixels, two thick, arms of four. The lighter one-pixel corners
+were weighed and looked faint beside the cross.
+
 ## Deliberately not done
 
 - **No anti-aliasing, and no hinting at it.** A soft edge on a 16px grid

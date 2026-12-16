@@ -1,19 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { defaultPreferences, loadPreferences, savePreferences } from "@/state/persistence";
 import {
+  clampPreviewHeight,
   clampPreviewWidth,
-  cornerOffset,
   DEFAULT_PREVIEW_WIDTH,
   fitPreview,
-  innerEdges,
-  MAX_PREVIEW_WIDTH,
+  fitPreviewView,
+  MAX_PREVIEW_SIDE,
+  MAX_PREVIEW_ZOOM,
+  MIN_PREVIEW_HEIGHT,
   MIN_PREVIEW_WIDTH,
   nearestCorner,
   PREVIEW_FRAME,
   PREVIEW_MARGIN,
   PREVIEW_TITLE,
+  pictureSize,
+  placePreview,
   previewHeight,
-  resizedWidth,
+  resizePreview,
+  settlePreview,
+  zoomPreviewAt,
 } from "@/state/previewWindow";
 import { EditorStore } from "@/state/store";
 
@@ -34,40 +40,63 @@ describe("previewHeight", () => {
   });
 });
 
-describe("fitPreview", () => {
-  it("is the width asked for when there is room", () => {
-    expect(fitPreview(240, 0.5, ROOM).width).toBe(240);
-  });
-
-  it("gives way to a canvas narrower than it", () => {
-    const room = { width: 200, height: 600 };
-    expect(fitPreview(240, 0.5, room).width).toBe(200 - PREVIEW_MARGIN * 2);
-  });
-
-  it("gives way to a canvas too short for its height", () => {
-    // A tall plate: the height runs out long before the width does.
-    const size = fitPreview(400, 3, { width: 800, height: 300 });
-    expect(size.height).toBeLessThanOrEqual(300 - PREVIEW_MARGIN * 2);
-    expect(size.width).toBeLessThan(400);
+describe("pictureSize", () => {
+  it("is the window less its frame and title", () => {
+    expect(pictureSize({ width: 200, height: 150 })).toEqual({
+      width: 200 - PREVIEW_FRAME * 2,
+      height: 150 - PREVIEW_FRAME * 2 - PREVIEW_TITLE,
+    });
   });
 });
 
-describe("cornerOffset", () => {
+describe("fitPreview", () => {
+  it("is the size asked for when there is room", () => {
+    expect(fitPreview({ width: 240, height: 180 }, 0.5, ROOM)).toEqual({ width: 240, height: 180 });
+  });
+
+  it("takes the plate's shape when no height was given", () => {
+    expect(fitPreview({ width: 240, height: null }, 0.5, ROOM).height).toBe(
+      previewHeight(240, 0.5),
+    );
+  });
+
+  it("gives way to a canvas smaller than it, one side at a time", () => {
+    const room = { width: 200, height: 600 };
+    expect(fitPreview({ width: 240, height: 180 }, 0.5, room)).toEqual({
+      width: 200 - PREVIEW_MARGIN * 2,
+      height: 180,
+    });
+  });
+});
+
+describe("placePreview", () => {
   const size = { width: 100, height: 80 };
 
-  it("keeps the margin from both edges of its corner", () => {
-    expect(cornerOffset("top-left", size, ROOM)).toEqual({ x: PREVIEW_MARGIN, y: PREVIEW_MARGIN });
-    expect(cornerOffset("bottom-right", size, ROOM)).toEqual({
-      x: 800 - 100 - PREVIEW_MARGIN,
-      y: 600 - 80 - PREVIEW_MARGIN,
+  it("keeps its distance from both edges of its corner", () => {
+    const place = { corner: "top-left" as const, offsetX: 30, offsetY: 40 };
+    expect(placePreview(place, size, ROOM)).toEqual({ x: 30, y: 40, ...size });
+    const bottomRight = { corner: "bottom-right" as const, offsetX: 30, offsetY: 40 };
+    expect(placePreview(bottomRight, size, ROOM)).toEqual({
+      x: 800 - 100 - 30,
+      y: 600 - 80 - 40,
+      ...size,
     });
   });
 
-  it("moves with the canvas when the canvas changes size", () => {
+  it("moves with its corner when the canvas changes size", () => {
+    const place = { corner: "bottom-right" as const, offsetX: 30, offsetY: 40 };
     const bigger = { width: 1000, height: 700 };
-    expect(cornerOffset("bottom-right", size, bigger)).toEqual({
-      x: 1000 - 100 - PREVIEW_MARGIN,
-      y: 700 - 80 - PREVIEW_MARGIN,
+    expect(placePreview(place, size, bigger)).toMatchObject({
+      x: 1000 - 100 - 30,
+      y: 700 - 80 - 40,
+    });
+  });
+
+  it("stays on a canvas too small for the distance it was put at", () => {
+    const place = { corner: "top-left" as const, offsetX: 500, offsetY: 500 };
+    expect(placePreview(place, size, { width: 300, height: 200 })).toMatchObject({
+      x: 200,
+      y: 120,
     });
   });
 });
@@ -88,43 +117,86 @@ describe("nearestCorner", () => {
   });
 });
 
-describe("innerEdges", () => {
-  it("are the edges facing into the canvas", () => {
-    expect(innerEdges("bottom-right")).toEqual({ across: "left", down: "top" });
-    expect(innerEdges("top-left")).toEqual({ across: "right", down: "bottom" });
-    expect(innerEdges("bottom-left")).toEqual({ across: "right", down: "top" });
+describe("settlePreview", () => {
+  it("measures from the nearest corner, and puts the window back where it was let go", () => {
+    const rect = { x: 600, y: 450, width: 100, height: 80 };
+    const place = settlePreview(rect, ROOM);
+    expect(place).toEqual({ corner: "bottom-right", offsetX: 100, offsetY: 70 });
+    expect(placePreview(place, rect, ROOM)).toEqual(rect);
   });
 });
 
-describe("resizedWidth", () => {
-  it("grows as an inner edge is pulled away from the pinned corner", () => {
-    // Pinned bottom right, so the inner edge is on the left: pulling left grows it.
-    expect(resizedWidth(200, -50, 0, "across", "bottom-right", 0.5)).toBe(250);
-    expect(resizedWidth(200, 50, 0, "across", "bottom-left", 0.5)).toBe(250);
+describe("resizePreview", () => {
+  const start = { x: 300, y: 200, width: 200, height: 150 };
+
+  it("moves only the edges held", () => {
+    expect(resizePreview(start, "e", 40, 99, ROOM, null)).toEqual({ ...start, width: 240 });
+    expect(resizePreview(start, "n", 99, -30, ROOM, null)).toEqual({
+      ...start,
+      y: 170,
+      height: 180,
+    });
+    expect(resizePreview(start, "sw", -20, 10, ROOM, null)).toEqual({
+      x: 280,
+      y: 200,
+      width: 220,
+      height: 160,
+    });
   });
 
-  it("turns the top or bottom edge's travel into width through the plate's shape", () => {
-    expect(resizedWidth(200, 0, -50, "down", "bottom-right", 0.5)).toBe(300);
-    expect(resizedWidth(200, 0, 50, "down", "top-left", 0.5)).toBe(300);
+  it("takes any shape", () => {
+    const tall = resizePreview(start, "s", 0, 200, ROOM, null);
+    expect(tall.width).toBe(200);
+    expect(tall.height).toBe(350);
   });
 
-  it("follows whichever edge has gone further at the corner", () => {
-    expect(resizedWidth(200, -10, -50, "both", "bottom-right", 0.5)).toBe(300);
-    expect(resizedWidth(200, -80, -10, "both", "bottom-right", 0.5)).toBe(280);
+  it("keeps the plate's shape when asked to", () => {
+    const wider = resizePreview(start, "e", 100, 0, ROOM, 0.5);
+    expect(wider.width).toBe(300);
+    expect(wider.height).toBe(previewHeight(300, 0.5));
   });
 
-  it("stays within the limits", () => {
-    expect(resizedWidth(200, 500, 0, "across", "bottom-right", 0.5)).toBe(MIN_PREVIEW_WIDTH);
-    expect(resizedWidth(200, -5000, 0, "across", "bottom-right", 0.5)).toBe(MAX_PREVIEW_WIDTH);
+  it("stays within the limits and the canvas", () => {
+    expect(resizePreview(start, "e", -500, 0, ROOM, null).width).toBe(MIN_PREVIEW_WIDTH);
+    expect(resizePreview(start, "n", 0, 500, ROOM, null).height).toBe(MIN_PREVIEW_HEIGHT);
+    // The right edge stops at the canvas's.
+    expect(resizePreview(start, "e", 5000, 0, ROOM, null).width).toBe(800 - 300);
+    expect(resizePreview(start, "w", -5000, 0, ROOM, null)).toMatchObject({ x: 0, width: 500 });
+  });
+});
+
+describe("the picture's view", () => {
+  const plate = { width: 400, height: 200 };
+
+  it("fits the plate in the picture, centred", () => {
+    expect(fitPreviewView(plate, { width: 200, height: 200 })).toEqual({
+      zoom: 0.5,
+      offsetX: 0,
+      offsetY: 50,
+    });
+  });
+
+  it("zooms about the pointer", () => {
+    const view = { zoom: 1, offsetX: 0, offsetY: 0 };
+    const zoomed = zoomPreviewAt(view, 2, 100, 50, 0.5);
+    expect(zoomed).toEqual({ zoom: 2, offsetX: -100, offsetY: -50 });
+  });
+
+  it("zooms out to a quarter of the fit, and in as far as the canvas does", () => {
+    const view = { zoom: 1, offsetX: 0, offsetY: 0 };
+    expect(zoomPreviewAt(view, 0.001, 0, 0, 0.4).zoom).toBeCloseTo(0.1);
+    expect(zoomPreviewAt(view, 1000, 0, 0, 0.4).zoom).toBe(MAX_PREVIEW_ZOOM);
   });
 });
 
 describe("the preview preferences", () => {
-  it("start shut, in the bottom right, smooth", () => {
+  it("start shut, in the bottom right, the plate's shape, smooth", () => {
     const prefs = defaultPreferences();
     expect(prefs.showPreview).toBe(false);
     expect(prefs.previewCorner).toBe("bottom-right");
+    expect([prefs.previewOffsetX, prefs.previewOffsetY]).toEqual([PREVIEW_MARGIN, PREVIEW_MARGIN]);
     expect(prefs.previewWidth).toBe(DEFAULT_PREVIEW_WIDTH);
+    expect(prefs.previewHeight).toBeNull();
     expect(prefs.previewSmooth).toBe(true);
   });
 
@@ -132,15 +204,27 @@ describe("the preview preferences", () => {
     const storage = fakeStorage();
     const store = new EditorStore({ storage });
     store.togglePreview();
-    store.setPreviewCorner("top-left");
-    store.setPreviewWidth(321);
+    store.setPreviewPlace(
+      { corner: "top-left", offsetX: 40, offsetY: 50 },
+      { width: 321, height: 222 },
+    );
     store.togglePreviewSmooth();
 
     const loaded = loadPreferences(storage);
     expect(loaded.showPreview).toBe(false);
     expect(loaded.previewCorner).toBe("top-left");
-    expect(loaded.previewWidth).toBe(321);
+    expect([loaded.previewOffsetX, loaded.previewOffsetY]).toEqual([40, 50]);
+    expect([loaded.previewWidth, loaded.previewHeight]).toEqual([321, 222]);
     expect(loaded.previewSmooth).toBe(false);
+  });
+
+  it("keep the size when the window is only moved", () => {
+    const store = new EditorStore({ storage: null });
+    store.setPreviewPlace({ corner: "top-right", offsetX: 9, offsetY: 9 });
+    const { prefs } = store.getState();
+    expect(prefs.previewCorner).toBe("top-right");
+    expect(prefs.previewWidth).toBe(DEFAULT_PREVIEW_WIDTH);
+    expect(prefs.previewHeight).toBeNull();
   });
 
   it("fall back to the defaults when the file holds nonsense", () => {
@@ -149,24 +233,41 @@ describe("the preview preferences", () => {
       {
         ...defaultPreferences(),
         previewCorner: "middle" as never,
+        previewOffsetX: -4,
+        previewOffsetY: Number.NaN,
         previewWidth: Number.NaN,
+        previewHeight: "tall" as never,
       },
       storage,
     );
     const loaded = loadPreferences(storage);
     expect(loaded.previewCorner).toBe("bottom-right");
+    expect([loaded.previewOffsetX, loaded.previewOffsetY]).toEqual([
+      PREVIEW_MARGIN,
+      PREVIEW_MARGIN,
+    ]);
     expect(loaded.previewWidth).toBe(DEFAULT_PREVIEW_WIDTH);
+    expect(loaded.previewHeight).toBeNull();
   });
 
-  it("hold a stored width to the limits", () => {
+  it("read a window saved before it could be any shape as the plate's shape, in its corner", () => {
+    const storage = fakeStorage();
+    const { previewOffsetX, previewOffsetY, previewHeight, ...older } = defaultPreferences();
+    savePreferences({ ...older, previewCorner: "top-left", previewWidth: 300 } as never, storage);
+    const loaded = loadPreferences(storage);
+    expect(loaded.previewCorner).toBe("top-left");
+    expect([loaded.previewOffsetX, loaded.previewOffsetY]).toEqual([
+      PREVIEW_MARGIN,
+      PREVIEW_MARGIN,
+    ]);
+    expect(loaded.previewWidth).toBe(300);
+    expect(loaded.previewHeight).toBeNull();
+  });
+
+  it("hold a stored size to the limits", () => {
     expect(clampPreviewWidth(10)).toBe(MIN_PREVIEW_WIDTH);
-    expect(clampPreviewWidth(99999)).toBe(MAX_PREVIEW_WIDTH);
-  });
-
-  it("open the window when a corner is chosen", () => {
-    const store = new EditorStore({ storage: null });
-    store.setPreviewCorner("top-right");
-    expect(store.getState().prefs.showPreview).toBe(true);
-    expect(store.getState().prefs.previewCorner).toBe("top-right");
+    expect(clampPreviewWidth(99999)).toBe(MAX_PREVIEW_SIDE);
+    expect(clampPreviewHeight(10)).toBe(MIN_PREVIEW_HEIGHT);
+    expect(clampPreviewHeight(99999)).toBe(MAX_PREVIEW_SIDE);
   });
 });

@@ -11,6 +11,11 @@
  * The one difference from an export is the checker. With the Background
  * hidden a PNG is transparent there, and the window shows that the way
  * the canvas does.
+ *
+ * The preview window zooms and pans on its own, so the picture can be
+ * drawn as part of the plate, larger than its own size, with a backdrop
+ * round it. Without a view it fills the target, as the Theme Editor's
+ * sample does.
  */
 
 import type { Cell, Grid } from "@/core/grid";
@@ -55,14 +60,29 @@ export interface ThumbnailInput {
    * drawn in place of the grid's cells (see the scene's `overlay`).
    */
   overlay?: ReadonlyMap<number, Cell> | null;
+  /**
+   * The part of the plate shown, in CSS pixels, its zoom against the
+   * plate at its own size. Left out, the whole plate fills the picture.
+   */
+  view?: Viewport | null;
+  /** What shows round the plate where the view does not cover the picture. */
+  backdrop?: string | null;
+  /**
+   * Draw from the full-size picture as it was last drawn, rather than
+   * drawing it again: only the view has changed, or the plate is too big
+   * to follow a stroke.
+   */
+  reuseSource?: boolean;
 }
 
 /**
  * The zoom the full-size picture is drawn at.
  *
  * Actual size on this display, unless the window is showing the plate
- * larger than that -- then the window's own size, so it is never scaled
- * up -- and never so large that the picture runs past MAX_SOURCE_SIDE.
+ * larger than that -- then that size, so it is never scaled up -- and
+ * never so large that the picture runs past MAX_SOURCE_SIDE. Larger is
+ * taken a doubling at a time, so a zoom in on the window draws the
+ * picture again only once in a while rather than on every step.
  */
 export function sourceZoom(
   plateWidth: number,
@@ -72,7 +92,7 @@ export function sourceZoom(
 ): number {
   const across = Math.max(1, plateWidth);
   const scale = width / across;
-  const zoom = pixelRatio * Math.max(1, scale);
+  const zoom = pixelRatio * (scale > 1 ? 2 ** Math.ceil(Math.log2(scale)) : 1);
   return Math.min(zoom, MAX_SOURCE_SIDE / Math.max(across, plateHeight, 1));
 }
 
@@ -90,45 +110,55 @@ export function renderThumbnail(
   const { plate, grid, metrics, pixelRatio } = input;
   const plateWidth = grid.width * metrics.cellWidth;
   const plateHeight = grid.height * metrics.cellHeight;
-  const zoom = sourceZoom(plateWidth, plateHeight, input.width, pixelRatio);
+  const view = input.view ?? {
+    zoom: input.width / Math.max(1, plateWidth),
+    offsetX: 0,
+    offsetY: 0,
+  };
 
-  const sourceWidth = Math.max(1, Math.ceil(plateWidth * zoom));
-  const sourceHeight = Math.max(1, Math.ceil(plateHeight * zoom));
-  if (source.width !== sourceWidth) source.width = sourceWidth;
-  if (source.height !== sourceHeight) source.height = sourceHeight;
-  const ctx = source.getContext("2d");
-  if (!ctx) return;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, sourceWidth, sourceHeight);
+  if (!input.reuseSource || source.width <= 1) {
+    const zoom = sourceZoom(plateWidth, plateHeight, plateWidth * view.zoom, pixelRatio);
+    const sourceWidth = Math.max(1, Math.ceil(plateWidth * zoom));
+    const sourceHeight = Math.max(1, Math.ceil(plateHeight * zoom));
+    if (source.width !== sourceWidth) source.width = sourceWidth;
+    if (source.height !== sourceHeight) source.height = sourceHeight;
+    const ctx = source.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, sourceWidth, sourceHeight);
 
-  const viewport: Viewport = { zoom, offsetX: 0, offsetY: 0 };
-  renderScene(
-    ctx as unknown as Canvas2D,
-    {
-      grid,
-      theme: plateTheme(plate),
-      defaultColors: plate.defaultColors,
-      paper: plate.backgroundVisible,
-      checker: true,
-      metrics,
-      viewport,
-      selection: null,
-      cursor: null,
-      blinkLit: input.blinkLit ?? true,
-      showGrid: false,
-      showCanvasEdge: false,
-      backdrop: null,
-      grayscale: input.grayscale ?? false,
-      overlay: input.overlay ?? null,
-    },
-    sourceWidth,
-    sourceHeight,
-  );
+    renderScene(
+      ctx as unknown as Canvas2D,
+      {
+        grid,
+        theme: plateTheme(plate),
+        defaultColors: plate.defaultColors,
+        paper: plate.backgroundVisible,
+        checker: true,
+        metrics,
+        viewport: { zoom, offsetX: 0, offsetY: 0 },
+        selection: null,
+        cursor: null,
+        blinkLit: input.blinkLit ?? true,
+        showGrid: false,
+        showCanvasEdge: false,
+        backdrop: null,
+        grayscale: input.grayscale ?? false,
+        overlay: input.overlay ?? null,
+      },
+      sourceWidth,
+      sourceHeight,
+    );
+  }
 
   const width = target.canvas.width;
   const height = target.canvas.height;
   target.setTransform(1, 0, 0, 1, 0, 0);
   target.clearRect(0, 0, width, height);
+  if (input.backdrop) {
+    target.fillStyle = input.backdrop;
+    target.fillRect(0, 0, width, height);
+  }
   target.imageSmoothingEnabled = input.smooth;
   if (input.smooth) target.imageSmoothingQuality = "high";
   const flipH = input.flipH ?? false;
@@ -142,6 +172,14 @@ export function renderThumbnail(
       flipH ? width : 0,
       flipV ? height : 0,
     );
-  target.drawImage(source, 0, 0, width, height);
+  if (input.view)
+    target.drawImage(
+      source,
+      view.offsetX * pixelRatio,
+      view.offsetY * pixelRatio,
+      plateWidth * view.zoom * pixelRatio,
+      plateHeight * view.zoom * pixelRatio,
+    );
+  else target.drawImage(source, 0, 0, width, height);
   target.setTransform(1, 0, 0, 1, 0, 0);
 }

@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The preview window moves and resizes freely, and zooms and pans as the canvas does.
+- The title bar buttons are drawn sharper.
 - Ascii Plates is out of alpha: plates you save will keep opening in later versions.
 - The status bar no longer names the brush's attributes; its character shows them.
 - Right-click the Guides button to show them or choose a 2 × 2 to 5 × 5 grid.

@@ -1186,19 +1186,6 @@ export const DOWN_ICON = (
   </Icon>
 );
 
-/** A disclosure chevron: down when the panel is open, right when it is shut. */
-export const OPEN_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M4 7.4 10 13.4l6-6" />
-  </Icon>
-);
-
-export const CLOSED_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M7.4 4 13.4 10l-6 6" />
-  </Icon>
-);
-
 /**
  * The sidebar's switch: the fold chevron turned to the seam's axis,
  * pointing the way the seam will go. Right while the sidebar is
@@ -1219,13 +1206,6 @@ export const SIDEBAR_EXPAND_ICON = (
   </Icon>
 );
 
-/** A menu hangs from here: the scrollbar's own triangle, pointing down. */
-export const MENU_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M5 7.6h10L10 12.6z" fill="currentColor" />
-  </Icon>
-);
-
 /**
  * The arrow from a colour to the one it becomes, in the Replace legend and
  * Convert Default Colors: seven pixels, in the caption's color.
@@ -1241,33 +1221,6 @@ export const LEGEND_ARROW_ICON = (
   >
     <path d="M0 3h4v1h-4zM4 0h1v7h-1zM5 1h1v5h-1zM6 2h1v3h-1z" fill="currentColor" />
   </svg>
-);
-
-export const CLOSE_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M4.4 4.4 15.6 15.6M15.6 4.4 4.4 15.6" />
-  </Icon>
-);
-
-/**
- * Lift a panel out of the sidebar: a frame with its corner open and an
- * arrow leaving through it. Two offset sheets were the first drawing and
- * read as Duplicate, which is already in this set and means something
- * else entirely.
- */
-export const FLOAT_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M16.6 11.2v5.4H3.4V3.4h5.4" />
-    <path d="M10.4 9.6 16.6 3.4M11.4 3.4h5.2v5.2" />
-  </Icon>
-);
-
-/** Put it back: the column at the right, and an arrow going into it. */
-export const DOCK_ICON = (
-  <Icon size={ROW_SIZE}>
-    <path d="M13.4 3.4h3.2v13.2h-3.2z" />
-    <path d="M3.4 10h7M7.2 6.6 10.6 10l-3.4 3.4" />
-  </Icon>
 );
 
 /**
@@ -1340,15 +1293,20 @@ const NIB_MARKS: Record<NibShape, readonly string[]> = {
   circle: markDisc(11),
 };
 
+/** The mark for a nib shape. */
+export function nibMark(shape: NibShape): React.ReactElement {
+  return inkMark(NIB_MARKS[shape]);
+}
+
 /**
- * The mark for a nib shape.
+ * A mark drawn as rows, "#" for ink and "." for none, in whole pixels.
  *
  * Runs of pixels along a row become one rectangle each, in the button's
  * text colour, so a disabled button greys its mark with its label.
  */
-export function nibMark(shape: NibShape): React.ReactElement {
-  const rows = NIB_MARKS[shape];
-  const size = rows.length;
+function inkMark(rows: readonly string[]): React.ReactElement {
+  const height = rows.length;
+  const width = rows[0]?.length ?? 0;
 
   let d = "";
   rows.forEach((row, y) => {
@@ -1358,9 +1316,9 @@ export function nibMark(shape: NibShape): React.ReactElement {
 
   return (
     <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
@@ -1369,6 +1327,131 @@ export function nibMark(shape: NibShape): React.ReactElement {
     </svg>
   );
 }
+
+/* --- the title bar's buttons ---------------------------------------------
+ *
+ * Eleven pixels square, in whole pixels, with a two-pixel line: the weight
+ * of the bevel's black edge, as the step buttons' marks are. They were
+ * hairlines on the twenty grid drawn at twelve, which came out a pixel
+ * and a third wide with their ends between pixels, and a twelve-pixel
+ * mark centred in a nineteen-pixel button starts three and a half pixels
+ * in, so every line was split across two columns. Picked over the
+ * four-corner Fit to Window mark (_Fit to Window Icon_,
+ * https://claude.ai/artifact/2DSrPGMgcLDu6xFKtAVvSd), and the rest
+ * redrawn to match it.
+ */
+
+/**
+ * A panel title's disclosure chevron: down when the panel is open, right
+ * when it is shut. Drawn as the cross is, a pixel a row.
+ */
+export const OPEN_ICON = inkMark([
+  "...........",
+  "...........",
+  "...........",
+  ".##.....##.",
+  "..##...##..",
+  "...##.##...",
+  "....###....",
+  ".....#.....",
+  "...........",
+  "...........",
+  "...........",
+]);
+
+export const CLOSED_ICON = inkMark([
+  "...........",
+  "...#.......",
+  "...##......",
+  "....##.....",
+  ".....##....",
+  "......##...",
+  ".....##....",
+  "....##.....",
+  "...##......",
+  "...#.......",
+  "...........",
+]);
+
+/** Fit to Window: four corners, the frame the picture is fitted into. */
+export const FIT_ICON = inkMark([
+  "####...####",
+  "####...####",
+  "##.......##",
+  "##.......##",
+  "...........",
+  "...........",
+  "...........",
+  "##.......##",
+  "##.......##",
+  "####...####",
+  "####...####",
+]);
+
+/** A menu hangs from here: the scrollbar's own triangle, pointing down. */
+export const MENU_ICON = inkMark([
+  "...........",
+  "...........",
+  "...........",
+  "...........",
+  "..#######..",
+  "...#####...",
+  "....###....",
+  ".....#.....",
+  "...........",
+  "...........",
+  "...........",
+]);
+
+/** Close: the era's cross, two pixels a stroke, a little wider than tall. */
+export const CLOSE_ICON = inkMark([
+  "...........",
+  "...........",
+  ".##.....##.",
+  "..##...##..",
+  "...##.##...",
+  "....###....",
+  "...##.##...",
+  "..##...##..",
+  ".##.....##.",
+  "...........",
+  "...........",
+]);
+
+/**
+ * Lift a panel out of the sidebar: a frame with its corner open and an
+ * arrow leaving through it. Two offset sheets were the first drawing and
+ * read as Duplicate, which is already in this set and means something
+ * else entirely.
+ */
+export const FLOAT_ICON = inkMark([
+  "####..#####",
+  "####..#####",
+  "##.....####",
+  "##....##.##",
+  "##...##..##",
+  "##..##.....",
+  "##.##......",
+  "##.......##",
+  "##.......##",
+  "###########",
+  "###########",
+]);
+
+/** Put it back: the column at the right, and an arrow going into it. */
+export const DOCK_ICON = inkMark([
+  ".........##",
+  "...##....##",
+  "....##...##",
+  ".....##..##",
+  "########.##",
+  "########.##",
+  ".....##..##",
+  "....##...##",
+  "...##....##",
+  ".........##",
+  ".........##",
+]);
 
 /**
  * Minus and plus for a number field's step buttons: eight pixels, a

@@ -699,8 +699,19 @@ Right-click the Guides button, which has a small triangle in its corner,
 for _Show Composition Guides_ and the divisions, _Grid (2 × 2)_ to
 _Grid (5 × 5)_; View ▸ Composition Guides has the same divisions. Choosing one shows the guides. _Reference image_
 shows the image being traced. _Preview window_ opens a small window showing the
-canvas as it will export; drag it by its title to another corner, or by
-an inner edge to resize it. On a canvas of more than 100,000 cells it
+canvas as it will export. Drag it by its title anywhere on the canvas;
+it keeps its distance from the canvas corner it was let go nearest, so
+it stays put when the sidebar or the window changes size. Drag any edge
+or corner to resize it to any shape, or Shift-drag to keep the canvas's
+shape. Its picture zooms and pans on its own, as the canvas does:
+`Ctrl`/`Cmd` with the wheel, or a trackpad pinch, zooms about the
+pointer, and the wheel or a drag pans. Round the canvas it shows the
+canvas's backdrop. It opens fitted to the window and stays fitted as the
+window is resized until it is zoomed or moved; the four-corners button
+on its title bar, _Fit to Window_ in its menu, or a double-click on the
+picture fits it again, and the button is greyed while it is fitted. The
+zoom is not kept: it fits again when another document is opened or the
+canvas changes size. On a canvas of more than 100,000 cells it
 waits for each stroke or drag to end before it catches up. The grid and the guides start off. View ▸
 Show has the same switches (_Cell Grid_, and the guides as _Composition Guides_), along
 with Ruler Marks (`Cmd+Shift+;`, see Rulers, below) and Splines
@@ -732,7 +743,8 @@ Plain Text, so a gray or uncolored canvas is explained at a glance. The app
 always opens in Standard.
 
 The preview shows the canvas in whichever display mode the canvas is in. Its menu, on a
-right-click or the button in its title, has _Flip Horizontal_ and _Flip
+right-click or the button in its title, has _Fit to Window_, _Smooth
+Scaling_, and _Flip Horizontal_ and _Flip
 Vertical_, which mirror the picture to show the composition fresh, so
 the characters read backwards or upside down. The preview's title says
 when either is on.
@@ -976,7 +988,7 @@ Each tab's _Restore defaults_ puts that tab back the way the app came,
 and is greyed out while it already is.
 
 Some things are kept between launches without a setting: the window's
-size and position, the preview's corner, size and smoothing, the grid
+size and position, the preview's place, size and smoothing, the grid
 and guides switches, the hotkey set in use, recent characters and the
 skin tone. Others start over every launch, and in every new window: the
 panels are all docked, the preview and the character

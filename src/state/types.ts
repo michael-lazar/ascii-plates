@@ -659,7 +659,7 @@ export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
 
 export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 
-/** A corner of the canvas the preview window can be pinned to. */
+/** A corner of the canvas the preview window is held to. */
 export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
 
 /**
@@ -697,18 +697,24 @@ export interface Preferences {
   showReference: boolean;
   /**
    * Whether the preview window is open: the plate as it would export,
-   * small, in a corner of the canvas.
+   * in a window over the canvas.
    */
   showPreview: boolean;
-  /** The corner of the canvas the preview is pinned to. */
+  /** The corner of the canvas the preview is held to. */
   previewCorner: PreviewCorner;
+  /** How far the preview is from its corner's left or right edge, in CSS pixels. */
+  previewOffsetX: number;
+  /** How far it is from its corner's top or bottom edge. */
+  previewOffsetY: number;
   /**
-   * The width the preview was last sized to, in CSS pixels. Its height
-   * follows from the plate, and both give way when the canvas is smaller.
+   * The size the preview was last given, in CSS pixels. Both give way
+   * when the canvas is smaller. A null height is the plate's shape at the
+   * width, as a window sized before it could take any shape has.
    */
   previewWidth: number;
+  previewHeight: number | null;
   /**
-   * Whether the preview is scaled down smoothly or by nearest pixel.
+   * Whether the preview is scaled smoothly or by nearest pixel.
    *
    * Smooth reads like a thumbnail; nearest keeps every glyph's edge hard
    * but shimmers at scales that are not whole fractions.

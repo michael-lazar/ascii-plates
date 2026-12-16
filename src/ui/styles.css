@@ -1474,13 +1474,18 @@ legend {
  */
 .panel-grip,
 .preview-edge,
+.preview-picture,
 .color-layers,
 .stepper-button {
   touch-action: none;
 }
 
+/*
+ * The mark is placed, not centred: the buttons are nineteen pixels and the
+ * marks eleven, and centring one starts it half a pixel off the grid.
+ */
 .panel-dock {
-  padding: 0;
+  padding: 4px 0 0 4px;
 }
 
 /*
@@ -1498,7 +1503,19 @@ legend {
   box-shadow:
     inset 1px 1px 0 var(--chrome-shadow),
     inset -1px -1px 0 var(--chrome-light);
-  padding: 1px 0 0 1px;
+  padding: 5px 0 0 5px;
+}
+
+/*
+ * Greyed while there is nothing for it to do, as Fit to Window is while
+ * the picture is fitted: embossed, as a greyed stepper's mark is.
+ */
+.panel-dock:disabled {
+  color: var(--text-disabled);
+}
+
+.panel-dock:disabled svg {
+  filter: drop-shadow(1px 1px 0 var(--chrome-light));
 }
 
 .panel-grip {
@@ -1527,6 +1544,13 @@ legend {
   border-right: 1px solid var(--chrome-light);
 }
 
+/* The chevron, placed on a whole pixel rather than centred half a pixel off it. */
+.panel-title .panel-grip > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
 .panel-grip > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1541,8 +1565,8 @@ legend {
 .panel-dock {
   flex: none;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: flex-start;
   width: 19px;
 }
 
@@ -1573,8 +1597,8 @@ legend {
 /* --- the drag mark ----------------------------------------------------
  *
  * One mark for "this is where it goes" and "this can be taken hold of":
- * the sidebar a dragged panel would go back into, where the preview would
- * settle, and which of the preview's edges is under the pointer. Black
+ * the sidebar a dragged panel would go back into, and which of the
+ * preview's edges is under the pointer. Black
  * between two white lines, the keyline the icons are drawn with, so it
  * reads on whatever it crosses -- the grey of the column, a carried
  * panel's title, the plate itself.
@@ -1591,7 +1615,7 @@ legend {
  * A panel carried over the sidebar outlines the whole sidebar, over a
  * light wash, as a file held over the window is shown: anywhere on it
  * will do, since a panel always goes back to its own place. The outline
- * is the drag mark, as the preview's target corner is.
+ * is the drag mark.
  *
  * Positioned in the body rather than drawn on the sidebar, which scrolls,
  * and at a z under the floating panels, so the panel in hand is above it.
@@ -3752,12 +3776,14 @@ button:disabled .hotkey-key {
   border: 1px solid;
   border-color: var(--bevel-raised-border);
   box-shadow: var(--bevel-raised-inner);
+  /* The cross's ink, inside the face, a pixel nearer the top left, as the era's sat. */
+  padding: 0 0 0 1px;
 }
 
 .modal .panel-dock:active:not(:disabled) {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
-  padding: 1px 0 0 1px;
+  padding: 1px 0 0 2px;
 }
 
 /* A title that is only words, beside its close button. */
@@ -4614,8 +4640,8 @@ button:disabled .hotkey-key {
 
 /* --- the preview window ------------------------------------------------
  *
- * The plate as it would export, small, pinned in a corner of the canvas.
- * A layer of its own over the canvas, which the pointer passes through
+ * The plate as it would export, in a window over the canvas. A layer of
+ * its own over the canvas, which the pointer passes through
  * everywhere but the window, so the canvas under it keeps every gesture.
  */
 .preview-layer {
@@ -4660,112 +4686,108 @@ button:disabled .hotkey-key {
   color: var(--text-secondary);
 }
 
+/* Taken hold of to pan, as the Font Browser's picture is. */
 .preview-picture {
   display: block;
   flex: none;
+  cursor: grab;
+}
+
+.preview-picture[data-panning] {
+  cursor: grabbing;
 }
 
 /*
- * The two edges facing into the canvas and the corner between them, laid
- * over the frame. Nothing is drawn on them until the pointer is on one,
- * then the drag mark, which stays while the edge is held.
+ * Every edge and corner, laid over the frame. Nothing is drawn on them
+ * until the pointer is on one, then the drag mark, which stays while the
+ * edge is held. A corner lights both its edges.
  */
 .preview-edge {
   position: absolute;
   z-index: 1;
 }
 
-.preview-edge-left,
-.preview-edge-right {
+.preview-edge-w,
+.preview-edge-e {
   top: -1px;
   bottom: -1px;
   width: 4px;
   cursor: ew-resize;
 }
 
-.preview-edge-top,
-.preview-edge-bottom {
+.preview-edge-n,
+.preview-edge-s {
   left: -1px;
   right: -1px;
   height: 4px;
   cursor: ns-resize;
 }
 
-.preview-edge-left {
+.preview-edge-w {
   left: -1px;
 }
 
-.preview-edge-right {
+.preview-edge-e {
   right: -1px;
 }
 
-.preview-edge-top {
+.preview-edge-n {
   top: -1px;
 }
 
-.preview-edge-bottom {
+.preview-edge-s {
   bottom: -1px;
 }
 
-.preview-edge-corner {
+.preview-edge-nw,
+.preview-edge-ne,
+.preview-edge-sw,
+.preview-edge-se {
   width: 8px;
   height: 8px;
   z-index: 2;
 }
 
-.preview-edge-top-left {
+.preview-edge-nw {
   top: -1px;
   left: -1px;
   cursor: nwse-resize;
 }
 
-.preview-edge-top-right {
+.preview-edge-ne {
   top: -1px;
   right: -1px;
   cursor: nesw-resize;
 }
 
-.preview-edge-bottom-left {
+.preview-edge-sw {
   bottom: -1px;
   left: -1px;
   cursor: nesw-resize;
 }
 
-.preview-edge-bottom-right {
+.preview-edge-se {
   bottom: -1px;
   right: -1px;
   cursor: nwse-resize;
 }
 
-.preview-edge-left:hover,
-.preview-edge-right:hover,
-.preview-edge-left[data-held],
-.preview-edge-right[data-held],
-.preview-window:has(.preview-edge-corner:hover) .preview-edge-left,
-.preview-window:has(.preview-edge-corner:hover) .preview-edge-right {
+.preview-edge-w:hover,
+.preview-edge-e:hover,
+.preview-edge-w[data-held],
+.preview-edge-e[data-held],
+.preview-window:has(.preview-edge-nw:hover, .preview-edge-sw:hover) .preview-edge-w,
+.preview-window:has(.preview-edge-ne:hover, .preview-edge-se:hover) .preview-edge-e {
   background: var(--drag-mark-down);
 }
 
-.preview-edge-top:hover,
-.preview-edge-bottom:hover,
-.preview-edge-top[data-held],
-.preview-edge-bottom[data-held],
-.preview-window:has(.preview-edge-corner:hover) .preview-edge-top,
-.preview-window:has(.preview-edge-corner:hover) .preview-edge-bottom {
+.preview-edge-n:hover,
+.preview-edge-s:hover,
+.preview-edge-n[data-held],
+.preview-edge-s[data-held],
+.preview-window:has(.preview-edge-nw:hover, .preview-edge-ne:hover) .preview-edge-n,
+.preview-window:has(.preview-edge-sw:hover, .preview-edge-se:hover) .preview-edge-s {
   background: var(--drag-mark-across);
-}
-
-/*
- * Where the window will settle if it is let go now: its outline at that
- * corner, in the drag mark, as the sidebar is outlined when a panel is
- * carried over it.
- */
-.preview-target {
-  position: absolute;
-  border: 2px solid var(--chrome-dark);
-  outline: 1px solid var(--chrome-light);
-  box-shadow: inset 0 0 0 1px var(--chrome-light);
-  pointer-events: none;
 }
 
 /* --- character lookup -------------------------------------------------- */

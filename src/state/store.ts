@@ -177,7 +177,7 @@ import {
 import type { CursorStyle } from "@/render/renderer";
 import { restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
-import { clampPreviewWidth } from "@/state/previewWindow";
+import { clampPreviewHeight, clampPreviewWidth, type PreviewPlace } from "@/state/previewWindow";
 import type { TabSession } from "@/state/tabSession";
 import {
   type ApplyFlags,
@@ -198,7 +198,6 @@ import {
   type PanelId,
   type Point,
   type Preferences,
-  type PreviewCorner,
   type RulerEdit,
   type TextStylesDraft,
   TOOLS,
@@ -2868,17 +2867,24 @@ export class EditorStore {
     this.updatePrefs({ animateBlink: !this.state.prefs.animateBlink });
   }
 
-  /** Pin the preview to a corner, which also opens it if it was shut. */
-  setPreviewCorner(previewCorner: PreviewCorner): void {
-    this.updatePrefs({ previewCorner, showPreview: true });
-  }
-
   /**
-   * Size the preview. Called once when a resize is let go rather than on
-   * every move of one, since each call writes the preferences out.
+   * Put the preview where it was let go, and at the size it was given
+   * when it was resized rather than moved. Called once when a move or a
+   * resize is let go rather than on every step of one, since each call
+   * writes the preferences out.
    */
-  setPreviewWidth(width: number): void {
-    this.updatePrefs({ previewWidth: clampPreviewWidth(width) });
+  setPreviewPlace(place: PreviewPlace, size?: { width: number; height: number }): void {
+    this.updatePrefs({
+      previewCorner: place.corner,
+      previewOffsetX: place.offsetX,
+      previewOffsetY: place.offsetY,
+      ...(size
+        ? {
+            previewWidth: clampPreviewWidth(size.width),
+            previewHeight: clampPreviewHeight(size.height),
+          }
+        : {}),
+    });
   }
 
   togglePreviewSmooth(): void {

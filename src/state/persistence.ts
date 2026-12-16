@@ -28,7 +28,12 @@ import {
 import { isBuiltInTheme, readPalette, userThemeId } from "@/core/themes";
 import { BACKDROPS, type Backdrop, CURSOR_STYLES, type CursorStyle } from "@/render/renderer";
 import { defaultPanelLayout } from "@/state/panels";
-import { clampPreviewWidth, DEFAULT_PREVIEW_WIDTH } from "@/state/previewWindow";
+import {
+  clampPreviewHeight,
+  clampPreviewWidth,
+  DEFAULT_PREVIEW_WIDTH,
+  PREVIEW_MARGIN,
+} from "@/state/previewWindow";
 import {
   GUIDE_DIVISIONS,
   type GuideDivisions,
@@ -127,7 +132,10 @@ export function defaultPreferences(): Preferences {
     showReference: true,
     showPreview: false,
     previewCorner: "bottom-right",
+    previewOffsetX: PREVIEW_MARGIN,
+    previewOffsetY: PREVIEW_MARGIN,
     previewWidth: DEFAULT_PREVIEW_WIDTH,
+    previewHeight: null,
     previewSmooth: true,
     previewFlipH: false,
     previewFlipV: false,
@@ -179,6 +187,18 @@ function asPreviewWidth(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value)
     ? clampPreviewWidth(value)
     : DEFAULT_PREVIEW_WIDTH;
+}
+
+/** Null, the plate's shape, unless a height was stored. */
+function asPreviewHeight(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? clampPreviewHeight(value) : null;
+}
+
+/** A distance from the window's corner, which stays inside the canvas when it is drawn. */
+function asPreviewOffset(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.round(value)
+    : PREVIEW_MARGIN;
 }
 
 /**
@@ -344,7 +364,10 @@ export function loadPreferences(storage: Storage | null): Preferences {
       : defaults.guideDivisions,
     showMask: typeof obj.showMask === "boolean" ? obj.showMask : defaults.showMask,
     previewCorner: asPreviewCorner(obj.previewCorner),
+    previewOffsetX: asPreviewOffset(obj.previewOffsetX),
+    previewOffsetY: asPreviewOffset(obj.previewOffsetY),
     previewWidth: asPreviewWidth(obj.previewWidth),
+    previewHeight: asPreviewHeight(obj.previewHeight),
     previewSmooth:
       typeof obj.previewSmooth === "boolean" ? obj.previewSmooth : defaults.previewSmooth,
     ...hotkeys,
