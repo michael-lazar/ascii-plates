@@ -606,8 +606,22 @@ describe("ToolOptions", () => {
         const zone = group.parentElement!;
         expect(zone).toHaveClass("tool-options-zone");
         expect(zone.previousElementSibling).toHaveClass("tool-options-rule");
+        if (tool === "spline") continue;
         expect(zone.nextElementSibling).toBeNull();
       }
+    });
+
+    it("sets Clear all apart, behind a rule of its own at the very end", () => {
+      const { store } = renderUI(<ToolOptions />);
+      store.setTool("spline");
+      const group = screen.getByRole("group", { name: "All splines" });
+      expect(within(group).getByRole("button", { name: "Clear all" })).toBeInTheDocument();
+      const zone = group.parentElement!;
+      expect(zone.previousElementSibling).toHaveClass("tool-options-rule");
+      expect(zone.previousElementSibling!.previousElementSibling).toContainElement(
+        screen.getByRole("group", { name: "Splines" }),
+      );
+      expect(zone.nextElementSibling).toBeNull();
     });
   });
 });
@@ -682,7 +696,7 @@ describe("the spline bar", () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
 
-    const visible = screen.getByRole("checkbox", { name: "Visible" });
+    const visible = screen.getByRole("checkbox", { name: "Show" });
     expect(visible).toBeChecked();
 
     await user.click(visible);
@@ -700,15 +714,15 @@ describe("the spline bar", () => {
   it("deletes the guide in hand, and clears the lot", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
-    expect(screen.getByRole("button", { name: "Delete spline" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Clear all" })).toBeDisabled();
 
     store.startDraft({ x: 1, y: 1 });
     store.appendDraftPoint({ x: 5, y: 3 });
     store.finishDraft();
-    expect(screen.getByRole("button", { name: "Delete spline" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
 
-    await user.click(screen.getByRole("button", { name: "Delete spline" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
@@ -730,7 +744,7 @@ describe("the spline bar", () => {
   it("keeps its controls away from every other tool", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setTool("brush");
-    expect(screen.queryByRole("checkbox", { name: "Visible" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Show" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Straight" })).toBeNull();
   });
 });
@@ -817,7 +831,7 @@ describe("the reference bar", () => {
   it("leaves showing and hiding the picture to the toolbar and the View menu", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    expect(screen.queryByRole("checkbox", { name: "Visible" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Show" })).toBeNull();
   });
 
   it("takes the picture off the plate", async () => {

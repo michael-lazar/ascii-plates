@@ -146,7 +146,9 @@ snaps a new point to a multiple of 15 degrees from the point before,
 measured on screen, as far along that angle as the pointer has gone; the
 dashed stretch to the pointer shows the snapped angle before the click.
 Shift while dragging a point or a guide keeps it moving at a multiple of
-15 degrees from where it started.
+15 degrees from where it started. The options bar has _Show_, to hide the
+guides for a look without them, then _Delete_ (the selected guide) and
+_Finish_, and _Clear all_ in a section of its own at the end.
 
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the
 tool puts the crop area around the whole canvas, with handles at the

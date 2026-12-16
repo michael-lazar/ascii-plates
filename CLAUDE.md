@@ -26,7 +26,6 @@ When planning, always consider existing conventions and standards in other art a
 - "Convert default colors to palette" is awkward, rename to "Replace default colors"
 - Drop "Mask the frame" from menu bar.
 - Move "Show Layer Mask" to the layer menu options.
-- Spline tool options - replace "Delete spline" with "Delete", move "Clear all" to a different section of the options. Change "Visible" to "Show" (placements in https://claude.ai/artifact/MU2RhWY5VZ9R8ec4P3BeUi).
 
 ## Parked Issues
 

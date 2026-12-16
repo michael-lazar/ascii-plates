@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Picking a color with a selection recolors it.
 - Shift snaps spline points to 15-degree steps.
 - Frame is a separate panel at the end of the sidebar.
+- On the Spline tool's options bar, _Visible_ is now _Show_, _Delete spline_ is now _Delete_, and _Clear all_ stands apart at the end.
 
 ### Removed
 

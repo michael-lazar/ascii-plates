@@ -225,7 +225,7 @@ test.describe("splines", () => {
     await window.mouse.move(box.x + box.width * 0.5, box.y - 20);
     const shown = await window.locator(".canvas-area canvas").screenshot();
 
-    await window.getByRole("checkbox", { name: "Visible" }).uncheck();
+    await window.getByRole("checkbox", { name: "Show" }).uncheck();
     await expect
       .poll(async () => (await window.locator(".canvas-area canvas").screenshot()).equals(shown))
       .toBe(false);

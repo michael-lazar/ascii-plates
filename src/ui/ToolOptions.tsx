@@ -223,11 +223,18 @@ function cropIsLive(state: CommandState): boolean {
  *
  * They carry no caption on the bar: standing apart at the right says they
  * are commands, and each button names what it acts on wherever the verb
- * alone would not -- "Delete spline" rather than a bare "Delete".
+ * alone would not -- "Select all" rather than a bare "Select". Under a tool
+ * that makes its object plain, the bare verb does: the Spline tool's
+ * "Delete".
+ *
+ * A command that wipes out everything the tool has made goes in `apart`,
+ * a group behind a rule of its own at the very end, so it is never the
+ * button beside the one you meant.
  */
 interface CommandGroup {
   label: string;
   commands: readonly ToolCommand[];
+  apart?: CommandGroup;
 }
 
 const SELECTION_COMMANDS: CommandGroup = {
@@ -288,20 +295,12 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Splines",
     commands: [
       {
-        name: "Delete spline",
+        name: "Delete",
         hint: "Delete the selected spline",
         enabled: (state) => state.draft !== null || state.activeSpline !== null,
         run: (store) => {
           const target = store.targetSpline();
           if (target) store.deleteSpline(target.id);
-        },
-      },
-      {
-        name: "Clear all",
-        hint: "Delete all splines",
-        enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
-        run: (store) => {
-          store.clearSplines();
         },
       },
       {
@@ -317,6 +316,19 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         },
       },
     ],
+    apart: {
+      label: "All splines",
+      commands: [
+        {
+          name: "Clear all",
+          hint: "Delete all splines",
+          enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
+          run: (store) => {
+            store.clearSplines();
+          },
+        },
+      ],
+    },
   },
   reference: {
     label: "Reference image",
@@ -878,7 +890,7 @@ export function ToolOptions(): React.ReactElement {
    */
   if (tool === "spline") {
     displayZone.push(
-      <label key="visible" className="tool-options-check" title="Show splines">
+      <label key="show" className="tool-options-check" title="Show splines">
         <input
           type="checkbox"
           checked={prefs.showSplines}
@@ -886,7 +898,7 @@ export function ToolOptions(): React.ReactElement {
             store.toggleSplines();
           }}
         />
-        Visible
+        Show
       </label>,
     );
   }
@@ -968,39 +980,47 @@ export function ToolOptions(): React.ReactElement {
     );
   }
 
+  const commandButton = (command: ToolCommand): React.ReactElement => (
+    <button
+      key={command.name}
+      type="button"
+      className={command.primary ? "tool-options-button default-button" : "tool-options-button"}
+      title={command.hint}
+      data-shortcut={command.shortcut}
+      disabled={
+        command.enabled?.({
+          selection,
+          floating,
+          drag,
+          crop,
+          plate,
+          draft,
+          activeSpline,
+        }) === false
+      }
+      onClick={() => {
+        command.run(store);
+      }}
+    >
+      {command.name}
+    </button>
+  );
+
   const commandZone: React.ReactNode[] = [];
+  const apartZone: React.ReactNode[] = [];
   if (commands) {
     commandZone.push(
       <fieldset key="commands" className="tool-options-group" aria-label={commands.label}>
-        {commands.commands.map((command) => (
-          <button
-            key={command.name}
-            type="button"
-            className={
-              command.primary ? "tool-options-button default-button" : "tool-options-button"
-            }
-            title={command.hint}
-            data-shortcut={command.shortcut}
-            disabled={
-              command.enabled?.({
-                selection,
-                floating,
-                drag,
-                crop,
-                plate,
-                draft,
-                activeSpline,
-              }) === false
-            }
-            onClick={() => {
-              command.run(store);
-            }}
-          >
-            {command.name}
-          </button>
-        ))}
+        {commands.commands.map(commandButton)}
       </fieldset>,
     );
+    if (commands.apart) {
+      apartZone.push(
+        <fieldset key="apart" className="tool-options-group" aria-label={commands.apart.label}>
+          {commands.apart.commands.map(commandButton)}
+        </fieldset>,
+      );
+    }
   }
 
   const zones = (
@@ -1009,6 +1029,7 @@ export function ToolOptions(): React.ReactElement {
       ["behaviour", behaviourZone],
       ["display", displayZone],
       ["commands", commandZone],
+      ["apart", apartZone],
     ] as const
   ).filter(([, zone]) => zone.length > 0);
 

@@ -456,13 +456,14 @@ selectSpline(id, point)   toggleSplines()
 Following its own rule — steady segments first, conditional ones trail:
 
 ```
-[icon] Spline │ Curve: Straight Gentle Smooth │ Path: Open Closed │ Delete  Clear all
+SPLINE │ ☑ Show │ Delete  Finish │ Clear all
 ```
 
-`Curve` and `Path` are disabled with nothing selected rather than
-vanishing, so the bar does not shuffle as you click about the canvas.
-`Delete` and `Clear all` are commands, so they come last, after the
-options, as `ToolOptions` already insists.
+`Delete` and `Finish` act on the spline in hand and come last, after the
+options, as `ToolOptions` insists. `Clear all` wipes out every spline, so
+it stands behind a rule of its own at the very end, never beside the
+button you meant. (Curve and Path segments were planned here and are not
+on the bar.)
 
 ---
 
