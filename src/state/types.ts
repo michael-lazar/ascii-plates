@@ -638,13 +638,22 @@ export const GUIDE_DIVISIONS = [2, 3, 4, 5] as const;
 
 export type GuideDivisions = (typeof GUIDE_DIVISIONS)[number];
 
-/** Each division's name, as the View menu and the Guides button's menu list it. */
+/**
+ * Each division's name, as the View menu and the Guides button's menu list
+ * it. Thirds by the rule it draws, as Photoshop's and Lightroom's crop
+ * overlays name theirs; the rest as the plain grids they are, by their
+ * cells, as a camera's viewfinder lists its grids. A named composition
+ * added later (a golden ratio, diagonals) sits with the rule of thirds.
+ */
 export const GUIDE_DIVISION_LABELS: Record<GuideDivisions, string> = {
-  2: "Halves",
-  3: "Thirds",
-  4: "Quarters",
-  5: "Fifths",
+  2: "Grid (2 × 2)",
+  3: "Rule of Thirds",
+  4: "Grid (4 × 4)",
+  5: "Grid (5 × 5)",
 };
+
+/** The divisions in the order their menus list them: the named composition, then the grids. */
+export const GUIDE_MENU: readonly (GuideDivisions | "separator")[] = [3, "separator", 2, 4, 5];
 
 /** Each view's name, as the View menu and the status bar give it. */
 export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
@@ -668,7 +677,7 @@ export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
 export interface Preferences {
   showGrid: boolean;
   showGuides: boolean;
-  /** Halves, thirds, quarters or fifths, for the guides. */
+  /** How many parts the guides divide the art into across and down, 2 to 5. */
   guideDivisions: GuideDivisions;
   /** Whether the cells the active layer's mask hides are washed red. */
   showMask: boolean;

@@ -451,10 +451,11 @@ describe("menu state", () => {
     const view = template.find((m) => m.label === "View")!.submenu!;
     const divisions = view.find((m) => m.label === "Composition Guides")!.submenu!;
     expect(divisions.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
-      ["Halves", "radio", false, "guides2"],
-      ["Thirds", "radio", false, "guides3"],
-      ["Quarters", "radio", true, "guides4"],
-      ["Fifths", "radio", false, "guides5"],
+      ["Rule of Thirds", "radio", false, "guides3"],
+      [undefined, "separator", undefined, undefined],
+      ["Grid (2 × 2)", "radio", false, "guides2"],
+      ["Grid (4 × 4)", "radio", true, "guides4"],
+      ["Grid (5 × 5)", "radio", false, "guides5"],
     ]);
   });
 

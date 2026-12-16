@@ -5,8 +5,14 @@ import { menuArrows } from "@/ui/roving";
 export interface PopupItem {
   label: string;
   disabled?: boolean;
-  /** For one of a set of choices: whether it is the one chosen, ticked with a dot as the menu bar's radios are. */
+  /**
+   * For one of a set of choices: whether it is the one chosen, ticked with
+   * a dot as the menu bar's radios are. For a switch, with `checkbox`,
+   * whether it is on, ticked as the menu bar's checkboxes are.
+   */
   checked?: boolean;
+  /** A switch of its own rather than one of a set of choices. */
+  checkbox?: boolean;
   onSelect: () => void;
 }
 
@@ -80,7 +86,13 @@ export function PopupMenu({ label, items, at, onClose }: PopupMenuProps): React.
             key={item.label}
             type="button"
             className="menu-item"
-            role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+            role={
+              item.checked === undefined
+                ? "menuitem"
+                : item.checkbox
+                  ? "menuitemcheckbox"
+                  : "menuitemradio"
+            }
             {...(item.checked === undefined
               ? {}
               : { "aria-checked": item.checked, "data-checked": item.checked })}

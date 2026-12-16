@@ -689,8 +689,9 @@ canvas, with the frame off) into equal parts across and down, thirds by
 default, for composing by the rule of thirds. A line falls where the
 division does, between cell edges or through a cell's middle if need be.
 Right-click the Guides button, which has a small triangle in its corner,
-to choose _Halves_, _Thirds_, _Quarters_ or _Fifths_; View ▸ Composition
-Guides has the same list. Choosing one shows the guides. _Reference image_
+for _Show Composition Guides_ and the divisions: _Rule of Thirds_, then
+_Grid (2 × 2)_, _Grid (4 × 4)_ and _Grid (5 × 5)_; View ▸ Composition
+Guides has the same divisions. Choosing one shows the guides. _Reference image_
 shows the image being traced. _Preview_ opens a small window showing the
 canvas as it will export; drag it by its title to another corner, or by
 an inner edge to resize it. On a canvas of more than 100,000 cells it

@@ -194,15 +194,23 @@ describe("ToolBar", () => {
           b.getAttribute("aria-checked"),
         ]),
       ).toEqual([
-        ["Halves", "false"],
-        ["Thirds", "true"],
-        ["Quarters", "false"],
-        ["Fifths", "false"],
+        ["Show Composition Guides", "false"],
+        ["Rule of Thirds", "true"],
+        ["Grid (2 × 2)", "false"],
+        ["Grid (4 × 4)", "false"],
+        ["Grid (5 × 5)", "false"],
       ]);
+      expect(
+        screen.getByRole("menuitemcheckbox", { name: "Show Composition Guides" }),
+      ).toBeInTheDocument();
 
-      await user.click(screen.getByRole("menuitemradio", { name: "Fifths" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Grid (5 × 5)" }));
       expect(store.getState().prefs).toMatchObject({ guideDivisions: 5, showGuides: true });
       expect(screen.queryByRole("menu", { name: "Guides menu" })).not.toBeInTheDocument();
+
+      await user.pointer({ keys: "[MouseRight]", target: guides });
+      await user.click(screen.getByRole("menuitemcheckbox", { name: "Show Composition Guides" }));
+      expect(store.getState().prefs.showGuides).toBe(false);
     });
 
     it("give no other switch a menu", () => {
