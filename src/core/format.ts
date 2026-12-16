@@ -46,9 +46,10 @@ import { clampFont, DEFAULT_FONT, type FontSpec } from "@/render/metrics";
 
 export const FORMAT_NAME = "ascii-plates";
 /**
- * Bumped when the shape of the file changes. Nothing reads an older
- * shape: no plate was saved before the format settled, so each field is
- * read as it is written today and a missing one takes its default.
+ * Bumped when the shape of the file changes. Every earlier version must
+ * still open: a field that is renamed is read under its old name too, and
+ * one that is missing takes the value that gives the picture it had. Each
+ * version has a frozen file in `fixtures/`, and the tests open them all.
  */
 export const FORMAT_VERSION = 11;
 export const FILE_EXTENSION = ".plate";

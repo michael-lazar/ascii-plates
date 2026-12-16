@@ -75,8 +75,8 @@ the window against the editor's own store.
   bridge is how to have them without the app taking them on, and it
   keeps what it makes on its own layers (section 6).
 - **Not a stable interface.** Scripts call store methods by name. That
-  is acceptable while the app is alpha and the skill lives in this
-  repository.
+  is acceptable because the skill lives in this repository and changes
+  with the store.
 
 ## 2. What the code already settles
 

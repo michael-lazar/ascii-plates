@@ -1,12 +1,24 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { COLOR_INHERIT, directColor, directFromHex } from "@/core/colors";
+import { COLOR_DEFAULT, COLOR_INHERIT, directColor, directFromHex } from "@/core/colors";
 import {
   deserializePlate,
+  FORMAT_VERSION,
   PlateFormatError,
   serializePlate,
   serializePlateInSteps,
 } from "@/core/format";
-import { ATTR_ITALIC, ATTR_STRIKE, EMPTY, getCell, setCell } from "@/core/grid";
+import {
+  ATTR_BLINK,
+  ATTR_BOLD,
+  ATTR_ITALIC,
+  ATTR_REVERSE,
+  ATTR_STRIKE,
+  ATTR_UNDERLINE,
+  EMPTY,
+  getCell,
+  setCell,
+} from "@/core/grid";
 import { createLayer, resetLayerIds } from "@/core/layer";
 import { activeLayer, createPlate, type Plate } from "@/core/plate";
 import { createSpline, SPLINE_REACH, splinePoint } from "@/core/spline";
@@ -598,5 +610,92 @@ describe("the reference image", () => {
     const plate = deserializePlate(JSON.stringify(doc));
     expect(plate.reference).toBeNull();
     expect(plate.width).toBe(8);
+  });
+});
+
+describe("files from earlier versions", () => {
+  const dir = new URL("./fixtures/", import.meta.url);
+  const versions = readdirSync(dir)
+    .map((name) => /^v(\d+)\.plate$/.exec(name)?.[1])
+    .filter((v): v is string => v !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const read = (version: number) => readFileSync(new URL(`v${version}.plate`, dir), "utf8");
+
+  it("has a fixture for the version the app writes", () => {
+    expect(versions).toContain(FORMAT_VERSION);
+  });
+
+  it("writes the newest fixture as it was written", () => {
+    expect(serializePlate(deserializePlate(read(FORMAT_VERSION)))).toBe(read(FORMAT_VERSION));
+  });
+
+  it.each(versions)("opens version %i whole", (version) => {
+    const plate = deserializePlate(read(version));
+    expect(plate.width).toBe(12);
+    expect(plate.height).toBe(6);
+    expect(plate.palette[1]).toBe("#c04040");
+    expect(plate.swatches).toEqual([208, directFromHex("#f0783c")]);
+    expect(plate.defaultColors).toEqual({
+      fg: directFromHex("#aaaaaa"),
+      bg: directFromHex("#101820"),
+    });
+    expect(plate.backgroundVisible).toBe(false);
+    expect(plate.frame).toEqual({
+      enabled: true,
+      masked: true,
+      border: "double",
+      inset: { x: 2, y: 1 },
+    });
+    expect(plate.title.text).toBe("Fixture");
+    expect(plate.caption.text).toBe("Plate I");
+    expect(plate.font).toEqual({
+      family: "IBM Plex Mono",
+      size: 18,
+      letterSpacing: 0.5,
+      lineHeight: 1.25,
+      ambiguousWidth: 2,
+      blocks: "font",
+    });
+
+    const [ground, figures] = plate.layers;
+    expect(plate.layers.map((l) => l.name)).toEqual(["Ground", "Figures"]);
+    expect(plate.activeLayerId).toBe(figures!.id);
+    expect(getCell(ground!.grid, 1, 1)).toMatchObject({ char: "H", fg: 1, attrs: ATTR_BOLD });
+    expect(getCell(ground!.grid, 1, 2)).toMatchObject({
+      char: "漢",
+      fg: 208,
+      bg: directFromHex("#202a36"),
+      attrs: ATTR_UNDERLINE,
+    });
+    expect(getCell(ground!.grid, 4, 2)).toMatchObject({
+      char: "\u{1f30a}",
+      fg: COLOR_DEFAULT,
+      bg: 4,
+    });
+    expect(getCell(ground!.grid, 7, 3)).toMatchObject({
+      char: "█",
+      fg: directFromHex("#f0783c"),
+      attrs: ATTR_BLINK | ATTR_REVERSE,
+    });
+    expect(figures).toMatchObject({ visible: false, locked: true, maskEnabled: false });
+    expect([...figures!.mask!].filter(Boolean)).toHaveLength(12);
+    expect(getCell(figures!.grid, 0, 0)).toMatchObject({ char: "x", fg: 2, bg: 3 });
+
+    expect(plate.splines.map((s) => s.points)).toEqual([
+      [
+        { x: 0.5, y: 0.5 },
+        { x: 11.25, y: 5.75 },
+      ],
+    ]);
+    expect(plate.reference).toMatchObject({ x: 1, y: 0.5, width: 10, height: 5, opacity: 0.4 });
+    expect(plate.rulerMarks).toEqual(
+      version < 11
+        ? []
+        : [
+            { kind: "mark", axis: "x", at: 6 },
+            { kind: "span", axis: "y", start: 1, end: 5 },
+          ],
+    );
   });
 });

@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Out of alpha: older .plate files keep opening.** Every format
+  version from now on reads every earlier one. The guard is a frozen file
+  per version in `src/core/fixtures/` -- `v10.plate`, written by the
+  v0.1.0 tag's own serializer, and `v11.plate` from main -- the same
+  small picture using every field, opened by `format.test.ts`. The newest
+  must also be written back byte for byte, so a change to the file's shape
+  without a version bump fails, and a bump without a new fixture fails
+  too. Only documents are promised: settings, presets and recovery copies
+  can still change shape freely.
+
 - **Bake In Default Colors.** Convert Default Colors to Palette, renamed
   (the store's `bakeDefaultColors`, and the menu's command). _Bake_ is
   the graphics word for turning a value that is looked up into one that

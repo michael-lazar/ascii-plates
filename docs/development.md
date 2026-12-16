@@ -95,6 +95,21 @@ cached data, and is kept apart from anything the user made or chose:
 - Clearing it loses nothing but the time to work it out again, which the
   app does when it next needs it, without a restart.
 
+## The .plate format
+
+A `.plate` written by any release, or by any build of main, must keep
+opening, and look as it did. `src/core/format.ts` reads every version up
+to `FORMAT_VERSION`: a field missing from an older file takes the value
+that gives the picture it had (not necessarily today's default for a new
+plate), and a renamed field is read under its old name as well. A change
+to what is written bumps the version and adds a frozen file for it in
+`src/core/fixtures/`; `format.test.ts` opens each one, and fails if the
+newest is not written back byte for byte or the version has no file.
+Version 10 is the first a release wrote (0.1.0).
+
+Settings, recovery copies and other state the app keeps for itself are
+not covered: they can change shape without a migration.
+
 ## Checks
 
 ```sh

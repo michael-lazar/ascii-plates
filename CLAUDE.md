@@ -2,7 +2,7 @@ Always commit changes as you go.
 
 Work directly on main unless directed otherwise.
 
-This application is alpha level! You can break compatability without migrations.
+Older .plate files must keep opening, looking as they did. A change to the file format bumps `FORMAT_VERSION`, reads every earlier version, and adds a frozen fixture for the new one (see [src/core/fixtures/README.md](src/core/fixtures/README.md)). Settings and other app state can still change without migrations.
 
 The docs are indexed in [docs/README.md](docs/README.md): the user guide, development, the deprecated roadmap, the style guides and the record of what was done.
 
@@ -20,9 +20,9 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- Drop alpha status
 - bug in show/hide ruler marks right click
 - validate all of the new menu options.
+- revisit drop shadows on the canvas.
 - Rework the hotkey bar: the characters in sunken wells like the Colors and Characters panels, the F-key names on the bar, the key with the current character ringed (see https://claude.ai/artifact/1tqJh85fGKEhvRPHy2yxVg, option B), or keep the raised keys with the name in the corner and a shorter bar (see https://claude.ai/artifact/JpUA72rBZefPPejEFMsiSd, option D). Either way, try the Hotkeys label left of the set list.
 
 ## Parked Issues

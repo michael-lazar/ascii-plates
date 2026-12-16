@@ -471,8 +471,8 @@ A preset on disk is the engine id and its values, nothing else:
 ```
 
 Values that are missing get the engine's default, and unknown ones are
-dropped. While the app is alpha, that is all the migration presets
-need. A preset whose engine no longer exists is shown greyed out in the
+dropped. Presets are settings rather than documents, so that is all
+the migration they need. A preset whose engine no longer exists is shown greyed out in the
 list with "engine not available".
 
 ---
