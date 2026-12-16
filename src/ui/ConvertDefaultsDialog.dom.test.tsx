@@ -1,0 +1,60 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { COLOR_DEFAULT, COLOR_INHERIT, directFromHex } from "@/core/colors";
+import { getCell, setCell } from "@/core/grid";
+import { renderUI, store as shared } from "@/test/utils";
+import { ConvertDefaultsDialog } from "@/ui/ConvertDefaultsDialog";
+
+describe("ConvertDefaultsDialog", () => {
+  it("greys Convert and says why when no cell is in the default colors", () => {
+    renderUI(<ConvertDefaultsDialog onClose={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Convert" })).toBeDisabled();
+    expect(screen.getByText("No cells are painted in the default colors.")).toBeInTheDocument();
+  });
+
+  it("counts each channel, and converts to the slot holding the default", async () => {
+    const onClose = vi.fn();
+    const { grid } = shared.getState().plate.layers[0]!;
+    setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    setCell(grid, 1, 0, { char: "b", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    const { store, user } = renderUI(<ConvertDefaultsDialog onClose={onClose} />);
+
+    expect(screen.getByText("2 cells")).toBeInTheDocument();
+    expect(screen.getByText("1 cell")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Convert" }));
+
+    const { plate } = store.getState();
+    // Ink's defaults are black on white, which are slots 0 and 15.
+    expect(getCell(plate.layers[0]!.grid, 1, 0)).toMatchObject({ fg: 0, bg: 15 });
+    expect(plate.swatches).toEqual([]);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("converts to a color picked from the palette", async () => {
+    const { grid } = shared.getState().plate.layers[0]!;
+    setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
+    const { store, user } = renderUI(<ConvertDefaultsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: /^Foreground becomes/ }));
+    await user.click(screen.getByRole("button", { name: "Red" }));
+    expect(screen.getByRole("button", { name: "Foreground becomes Red" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Convert" }));
+
+    expect(getCell(store.getState().plate.layers[0]!.grid, 0, 0).fg).toBe(1);
+  });
+
+  it("keeps a default from outside the palette, and adds it to the Swatches", async () => {
+    const paper = directFromHex("#282a36")!;
+    shared.setDefaultColor("bg", paper);
+    setCell(shared.getState().plate.layers[0]!.grid, 0, 0, { char: "a", fg: 3, bg: COLOR_DEFAULT });
+    const { store, user } = renderUI(<ConvertDefaultsDialog onClose={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Background becomes #282a36" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Convert" }));
+
+    const { plate } = store.getState();
+    expect(getCell(plate.layers[0]!.grid, 0, 0).bg).toBe(paper);
+    expect(plate.swatches).toEqual([paper]);
+  });
+});

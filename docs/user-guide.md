@@ -190,23 +190,30 @@ caption are laid out on the frame and go with it. To leave more room
 round the art, use the Crop tool's _Fit to content_ and let the edges
 back out before applying.
 
-**Document ▸ Bake In Default Colors**, **Remove Colors** and
+**Document ▸ Convert Default Colors…**, **Remove Colors** and
 **Remove Attributes** change every cell of every layer, hidden and locked
-ones too, as one step each. None asks first; Undo takes each back.
-Neither direction can be undone by the other: Remove Colors then Bake In
-gives a picture in two slots, not the one it was.
+ones too, as one step each; Undo takes each back. Convert Default Colors
+opens a dialog first; the other two act at once. Neither direction can
+be undone by the other: Remove Colors then Convert gives a picture in two
+colors, not the one it was.
 
-- _Bake In Default Colors_ paints every cell in the default
-  colors in the palette slots nearest them, judged by eye (in OKLab).
-  The built-in themes take their defaults from a slot, so the picture
-  looks the same; an imported scheme's default may land on a near slot
-  instead. A tie goes to White for the foreground and Black for the
-  background. A glyph with no foreground of its own counts, since it
-  shows the default ink. A transparent background stays transparent and
+- _Convert Default Colors…_ paints every cell in the default colors in
+  colors of their own. Its dialog has a row for the foreground and one
+  for the background: the default color, an arrow, the color it becomes,
+  and how many cells it reaches. A glyph with no foreground of its own
+  counts, since it shows the default ink. Each row starts on the palette
+  slot that holds the default exactly, as on every built-in theme, so the
+  picture looks the same and the cells still follow the palette;
+  otherwise on the default color itself. Click the color to pick another
+  from the palette or the Swatches. A color from outside the palette
+  joins the Swatches on Convert (unless they are full), and stays there
+  after an Undo. With no cells in the default colors, the dialog still
+  opens, with Convert greyed and a line saying so; a row with no cells
+  has its color greyed. A transparent background stays transparent and
   keeps showing the paper, which stays the default background, so an
   ANSI export still leaves those cells to the terminal. After it, Fill
-  and Replace have no Default left to tell from the slot it looks like.
-  A default that lands on a bright slot exports as a bright background
+  and Replace have no Default left to tell from the color it looks like.
+  A default that becomes a bright slot exports as a bright background
   (`100` to `107`), which an old ANSI viewer without iCE colors shows
   blinking.
 - _Remove Colors_ puts every foreground back to Default and every

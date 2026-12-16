@@ -398,8 +398,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       // What is in the cells, every layer at once, least to most
       // destructive. Always on, as the crops are, for the same reason; each
-      // says on the status bar when it found nothing to change.
-      { label: "Bake In Default Colors", command: "bakeDefaultColors" },
+      // says when it found nothing to change, on the status bar or, for
+      // Convert Default Colors, in its dialog.
+      { label: "Convert Default Colors…", command: "convertDefaultColors" },
       { label: "Remove Colors", command: "removeColors" },
       { label: "Remove Attributes", command: "removeAttributes" },
       { label: "Clear Canvas", command: "clearCanvas" },

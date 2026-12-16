@@ -6,11 +6,13 @@ import { commit, createHistory, type History, redo, Transaction, undo } from "@/
 import { createLayer, resetLayerIds } from "@/core/layer";
 import {
   addLayer,
-  bakeDefaultColors,
   clampDimension,
   clampSize,
   clearPlate,
+  convertDefaultColors,
+  countDefaultColors,
   cropPlate,
+  defaultTargets,
   duplicateLayer,
   invertLayerMask,
   mergeLayerDown,
@@ -301,38 +303,28 @@ describe("clearPlate", () => {
   });
 });
 
-describe("bakeDefaultColors", () => {
-  it("paints the default colors in the slots nearest them", () => {
-    // Ink's defaults are black on white, which are slots 0 and 15.
+describe("convertDefaultColors", () => {
+  const TO = { fg: 1, bg: 4 };
+
+  it("paints the default colors in the colors given", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    const { plate: next, cells } = bakeDefaultColors(history, plate);
+    const { plate: next, cells } = convertDefaultColors(history, plate, TO);
     expect(cells).toBe(1);
-    expect(getCell(activeLayer(next).grid, 1, 1)).toEqual({ char: "#", fg: 0, bg: 15 });
-  });
-
-  it("takes an off-palette default to the nearest slot, and a tie to 7 and 0", () => {
-    const { plate, history } = setup();
-    const palette = Array<string>(16).fill("#808080");
-    palette[4] = "#2a2b38";
-    plate.palette = palette;
-    plate.defaultColors = { fg: directFromHex("#808080")!, bg: directFromHex("#282a36")! };
-    setCell(activeLayer(plate).grid, 0, 0, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    const { plate: next } = bakeDefaultColors(history, plate);
-    expect(getCell(activeLayer(next).grid, 0, 0)).toMatchObject({ fg: 7, bg: 4 });
+    expect(getCell(activeLayer(next).grid, 1, 1)).toEqual({ char: "#", fg: 1, bg: 4 });
   });
 
   it("converts a glyph with no foreground of its own, which shows the default ink", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_INHERIT, bg: COLOR_INHERIT });
-    const { plate: next } = bakeDefaultColors(history, plate);
-    expect(getCell(activeLayer(next).grid, 1, 1)).toMatchObject({ fg: 0, bg: COLOR_INHERIT });
+    const { plate: next } = convertDefaultColors(history, plate, TO);
+    expect(getCell(activeLayer(next).grid, 1, 1)).toMatchObject({ fg: 1, bg: COLOR_INHERIT });
   });
 
   it("leaves palette colors and transparent backgrounds alone", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: 3, bg: COLOR_INHERIT });
-    const result = bakeDefaultColors(history, plate);
+    const result = convertDefaultColors(history, plate, TO);
     expect(result).toEqual({ plate, cells: 0 });
     expect(history.entries).toHaveLength(0);
   });
@@ -345,14 +337,36 @@ describe("bakeDefaultColors", () => {
     two = setLayerLocked(two, two.activeLayerId, true);
     two = setLayerVisible(two, two.layers[0]!.id, false);
     const steps = history.entries.length;
-    const { plate: next, cells } = bakeDefaultColors(history, two);
+    const { plate: next, cells } = convertDefaultColors(history, two, TO);
     expect(cells).toBe(2);
-    expect(getCell(next.layers[0]!.grid, 0, 0).fg).toBe(0);
-    expect(getCell(next.layers[1]!.grid, 1, 0).fg).toBe(0);
+    expect(getCell(next.layers[0]!.grid, 0, 0).fg).toBe(1);
+    expect(getCell(next.layers[1]!.grid, 1, 0).fg).toBe(1);
     expect(history.entries).toHaveLength(steps + 1);
     const back = undo(history, next)!;
     expect(getCell(back.layers[0]!.grid, 0, 0).fg).toBe(COLOR_DEFAULT);
     expect(getCell(back.layers[1]!.grid, 1, 0).fg).toBe(COLOR_DEFAULT);
+  });
+});
+
+describe("countDefaultColors", () => {
+  it("counts the cells in the default ink and on the default paper apart", () => {
+    const { plate } = setup();
+    const { grid } = activeLayer(plate);
+    setCell(grid, 0, 0, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
+    setCell(grid, 1, 0, { char: "b", fg: COLOR_INHERIT, bg: 2 });
+    setCell(grid, 2, 0, { char: "c", fg: 3, bg: COLOR_DEFAULT });
+    expect(countDefaultColors(plate)).toEqual({ fg: 2, bg: 2 });
+  });
+});
+
+describe("defaultTargets", () => {
+  it("starts on the slot holding the default exactly, and otherwise on the default itself", () => {
+    // Ink's defaults are black on white, which are slots 0 and 15.
+    const { plate } = setup();
+    expect(defaultTargets(plate)).toEqual({ fg: 0, bg: 15 });
+    const off = directFromHex("#282a36")!;
+    plate.defaultColors = { fg: plate.defaultColors.fg, bg: off };
+    expect(defaultTargets(plate)).toEqual({ fg: 0, bg: off });
   });
 });
 

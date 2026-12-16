@@ -2140,13 +2140,20 @@ export class EditorStore {
     this.crop(canvas);
   }
 
-  /** Document > Bake In Default Colors, as one step. */
-  bakeDefaultColors(): void {
+  /**
+   * Document > Convert Default Colors, as one step, to the colours chosen
+   * in its dialog. A colour from outside the palette is kept as a swatch,
+   * as one picked in the Color dialog is.
+   */
+  convertDefaultColors(to: { fg: ColorRef; bg: ColorRef }): void {
+    const counts = ops.countDefaultColors(this.state.plate);
     this.recolor(
-      ops.bakeDefaultColors,
-      (n) => `Converted ${n} cells to palette colors`,
+      (history, plate) => ops.convertDefaultColors(history, plate, to),
+      (n) => `Converted ${n} cells`,
       "No cells use the default colors",
     );
+    if (counts.fg > 0) this.addSwatch(to.fg);
+    if (counts.bg > 0) this.addSwatch(to.bg);
   }
 
   /** Document > Remove Colors, as one step. */

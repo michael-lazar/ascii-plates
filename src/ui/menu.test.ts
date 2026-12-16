@@ -25,6 +25,7 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
+    showConvertDefaults: vi.fn(),
     renameLayer: vi.fn(),
     renameDocument: vi.fn(),
     showSettings: vi.fn(),
@@ -312,11 +313,11 @@ describe("menu state", () => {
     const template = menuTemplate(ctx);
     const items = template.find((m) => m.label === "Document")!.submenu!;
     const labels = items.map((item) => (item.type === "separator" ? "—" : item.label));
-    const start = labels.indexOf("Bake In Default Colors");
+    const start = labels.indexOf("Convert Default Colors…");
     expect(labels.slice(start - 2, start + 5)).toEqual([
       "Crop to Content",
       "—",
-      "Bake In Default Colors",
+      "Convert Default Colors…",
       "Remove Colors",
       "Remove Attributes",
       "Clear Canvas",

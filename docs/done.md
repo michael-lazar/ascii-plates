@@ -16,6 +16,21 @@ pending, so nothing here needs reading before picking something up.
   too. Only documents are promised: settings, presets and recovery copies
   can still change shape freely.
 
+- **Convert Default Colors…** Bake In Default Colors, renamed and given
+  a dialog (`ConvertDefaultsDialog`). A row a channel: the default, the
+  Replace legend's arrow (now `LEGEND_ARROW_ICON`), a picker of the
+  sixteen and the Swatches, and the cells it reaches
+  (`countDefaultColors`). Each row starts on the slot holding the
+  default exactly (`defaultTargets`), and otherwise on the default
+  itself, which joins the Swatches on Convert, rather than the nearest
+  slot by eye as before: an imported scheme's default no longer shifts.
+  The dialog is what earns the ellipsis: a dialog that only confirmed an
+  undoable command would go against the Mac's guidance and against
+  Remove Colors and Remove Attributes, which act at once. It always
+  opens, with Convert greyed and a line saying why when nothing uses
+  Default, so the command never seems to do nothing. The picker is
+  placed `position: fixed` under its row, since the dialog's body clips.
+  Proposal at https://claude.ai/artifact/39ggvrbcpF6kbuNNUPw4fE.
 - **Bake In Default Colors.** Convert Default Colors to Palette, renamed
   (the store's `bakeDefaultColors`, and the menu's command). _Bake_ is
   the graphics word for turning a value that is looked up into one that

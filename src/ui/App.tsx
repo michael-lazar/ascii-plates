@@ -6,6 +6,7 @@ import { useKeptCopy } from "@/ui/browserCopy";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
+import { ConvertDefaultsDialog } from "@/ui/ConvertDefaultsDialog";
 import { useCutDialog } from "@/ui/CutDialog";
 import { followCacheClears } from "@/ui/caches";
 import { FontsWindow } from "@/ui/FontsWindow";
@@ -105,6 +106,7 @@ export function App(): React.ReactElement {
   const store = useStore();
   const [dropping, setDropping] = useState<DropKind | null>(null);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
+  const [convertingDefaults, setConvertingDefaults] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [renamingLayer, setRenamingLayer] = useState(false);
@@ -154,6 +156,9 @@ export function App(): React.ReactElement {
       },
       showCanvasSize: () => {
         setCanvasSizeOpen(true);
+      },
+      showConvertDefaults: () => {
+        setConvertingDefaults(true);
       },
       renameLayer: () => {
         setRenamingLayer(true);
@@ -344,6 +349,13 @@ export function App(): React.ReactElement {
         <CanvasSizeDialog
           onClose={() => {
             setCanvasSizeOpen(false);
+          }}
+        />
+      ) : null}
+      {convertingDefaults ? (
+        <ConvertDefaultsDialog
+          onClose={() => {
+            setConvertingDefaults(false);
           }}
         />
       ) : null}

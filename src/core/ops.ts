@@ -6,7 +6,13 @@
  */
 
 import type { Rect } from "@/core/border";
-import { COLOR_DEFAULT, COLOR_INHERIT, defaultHex, hexToRgb, isConcreteColor } from "@/core/colors";
+import {
+  COLOR_DEFAULT,
+  COLOR_INHERIT,
+  type ColorRef,
+  extendedHex,
+  isConcreteColor,
+} from "@/core/colors";
 import {
   ATTR_NONE,
   type Cell,
@@ -29,15 +35,7 @@ import {
   newLayerId,
   resizeLayer,
 } from "@/core/layer";
-import { oklab } from "@/core/lookup";
-import {
-  BACKGROUND_LAYER_ID,
-  clampSize,
-  findLayer,
-  layerIndex,
-  type Plate,
-  plateTheme,
-} from "@/core/plate";
+import { BACKGROUND_LAYER_ID, clampSize, findLayer, layerIndex, type Plate } from "@/core/plate";
 import { translateReference } from "@/core/reference";
 import { fitRulerMarks, shiftRulerMarks } from "@/core/rulerMarks";
 import { translateSpline } from "@/core/spline";
@@ -239,53 +237,70 @@ function rewriteCells(
   return { plate: next, cells };
 }
 
-/**
- * The palette slot that looks most like a colour, measured in OKLab.
- * A tie goes to `prefer`, the slot a terminal's default colour usually is.
- */
-function nearestSlot(hex: string, palette: readonly string[], prefer: number): number {
-  const distance = (other: string): number => {
-    const a = oklab(...hexToRgb(hex));
-    const b = oklab(...hexToRgb(other));
-    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  };
-  let best = prefer;
-  let bestDistance = distance(palette[prefer]!);
-  for (let slot = 0; slot < palette.length; slot++) {
-    const d = distance(palette[slot]!);
-    if (d < bestDistance) {
-      best = slot;
-      bestDistance = d;
-    }
-  }
-  return best;
+/** How many cells Convert Default Colors would change, on each channel. */
+export interface DefaultCounts {
+  fg: number;
+  bg: number;
 }
 
 /**
- * Document > Bake In Default Colors: paint every cell drawn in
- * the default colours in the palette slots nearest them.
- *
- * The way from a plate drawn in the default colours to one in the sixteen,
- * after which Fill and Replace have no Default left to tell from the slot
- * it looks like. Ties go to 7 for the foreground and 0 for the background,
- * the slots a terminal's defaults conventionally are. A glyph with no
- * foreground of its own shows the default ink, so it is baked in too. A
- * transparent background is left transparent: it shows the paper, which
- * stays the default background, as an empty cell in a terminal does.
+ * Whether a cell's ink is the default foreground: painted Default, or a
+ * glyph with no foreground of its own, which shows the default ink.
  */
-export function bakeDefaultColors(history: History, plate: Plate): CellsChanged {
-  const theme = plateTheme(plate);
-  const fg = nearestSlot(defaultHex(theme, "fg", plate.defaultColors), plate.palette, 7);
-  const bg = nearestSlot(defaultHex(theme, "bg", plate.defaultColors), plate.palette, 0);
-  return rewriteCells(history, plate, "Bake in default colors", (grid, i) => {
+function inDefaultInk(grid: Grid, i: number): boolean {
+  const fg = grid.fg[i]!;
+  return fg === COLOR_DEFAULT || (fg === COLOR_INHERIT && grid.chars[i] !== EMPTY);
+}
+
+/** The cells on every layer, hidden and locked ones too, in the default colours. */
+export function countDefaultColors(plate: Plate): DefaultCounts {
+  const counts = { fg: 0, bg: 0 };
+  for (const { grid } of plate.layers) {
+    for (let i = 0; i < grid.chars.length; i++) {
+      if (inDefaultInk(grid, i)) counts.fg++;
+      if (grid.bg[i] === COLOR_DEFAULT) counts.bg++;
+    }
+  }
+  return counts;
+}
+
+/**
+ * The colours Convert Default Colors starts on: the palette slot that
+ * holds the default exactly, so the cells keep following the palette, and
+ * otherwise the default colour itself, which looks the same.
+ */
+export function defaultTargets(plate: Plate): { fg: ColorRef; bg: ColorRef } {
+  const target = (own: ColorRef): ColorRef => {
+    const hex = extendedHex(own);
+    const slot = hex === null ? -1 : plate.palette.findIndex((p) => p.toLowerCase() === hex);
+    return slot >= 0 ? slot : own;
+  };
+  return { fg: target(plate.defaultColors.fg), bg: target(plate.defaultColors.bg) };
+}
+
+/**
+ * Document > Convert Default Colors: paint every cell drawn in the
+ * default colours in the colours given, chosen in its dialog.
+ *
+ * The way from a plate drawn in the default colours to one in colours of
+ * its own, after which Fill and Replace have no Default left to tell from
+ * the colour it looks like. A transparent background is left transparent:
+ * it shows the paper, which stays the default background, as an empty
+ * cell in a terminal does.
+ */
+export function convertDefaultColors(
+  history: History,
+  plate: Plate,
+  to: { fg: ColorRef; bg: ColorRef },
+): CellsChanged {
+  return rewriteCells(history, plate, "Convert default colors", (grid, i) => {
     let changed = false;
-    const inked = grid.fg[i] === COLOR_INHERIT && grid.chars[i] !== EMPTY;
-    if (grid.fg[i] === COLOR_DEFAULT || inked) {
-      grid.fg[i] = fg;
+    if (inDefaultInk(grid, i)) {
+      grid.fg[i] = to.fg;
       changed = true;
     }
     if (grid.bg[i] === COLOR_DEFAULT) {
-      grid.bg[i] = bg;
+      grid.bg[i] = to.bg;
       changed = true;
     }
     return changed;

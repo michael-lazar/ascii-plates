@@ -1226,6 +1226,23 @@ export const MENU_ICON = (
   </Icon>
 );
 
+/**
+ * The arrow from a colour to the one it becomes, in the Replace legend and
+ * Convert Default Colors: seven pixels, in the caption's color.
+ */
+export const LEGEND_ARROW_ICON = (
+  <svg
+    width={7}
+    height={7}
+    viewBox="0 0 7 7"
+    shapeRendering="crispEdges"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M0 3h4v1h-4zM4 0h1v7h-1zM5 1h1v5h-1zM6 2h1v3h-1z" fill="currentColor" />
+  </svg>
+);
+
 export const CLOSE_ICON = (
   <Icon size={ROW_SIZE}>
     <path d="M4.4 4.4 15.6 15.6M15.6 4.4 4.4 15.6" />

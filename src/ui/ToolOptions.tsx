@@ -77,7 +77,7 @@ import {
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, cellSize, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -110,20 +110,6 @@ const PAINT_MODE_NAMES: Record<PaintMode, string> = {
   paint: "Paint",
   replace: "Replace",
 };
-
-/** The legend's arrow: seven pixels, in the caption's color. */
-const LEGEND_ARROW = (
-  <svg
-    width={7}
-    height={7}
-    viewBox="0 0 7 7"
-    shapeRendering="crispEdges"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <path d="M0 3h4v1h-4zM4 0h1v7h-1zM5 1h1v5h-1zM6 2h1v3h-1z" fill="currentColor" />
-  </svg>
-);
 
 /**
  * How a block of cells lands on what is already there.
@@ -683,7 +669,7 @@ export function ToolOptions(): React.ReactElement {
         title={swaps ? `${rule} (X to swap)` : rule}
       >
         <span className="tool-options-swatch" style={{ background: swatch(brush.bg, "bg") }} />
-        {LEGEND_ARROW}
+        {LEGEND_ARROW_ICON}
         <span className="tool-options-swatch" style={{ background: swatch(brush.fg, "fg") }} />
       </span>,
     );
