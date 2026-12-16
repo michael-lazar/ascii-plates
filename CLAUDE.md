@@ -16,11 +16,11 @@ When a feature involves or changing copy, always propose 3 options for each, so 
 
 The docs/, including the user guide, are for LLMs and not humans, They should be updated and fixed for correctness when a feature is changed or a drift is noticed. Make these changes automatically without asking or mentioning them, unless they expose a contradiction in the plan.
 
-When planning, always consider existing conventions and standards in other art applications. We want to understand conventions, and when they should be followed versus broken in the context of a text art document model (ch, fg/bg, and attributes versus pixels).
+When planning, always consider existing conventions and standards in other art applications. We want to understand conventions, and when they should be followed versus broken in the context of a text art document model (ch, fg/bg, and attributes versus pixels). When stating examples i.e. "Photoshop does it like X" always verify unless the behavior is obvious, do not guess answers from memory.
 
 ## Open Issues
 
-- bug in show/hide ruler marks right click
+- revisit drop shadows on the canvas.
 - Rework the hotkey bar: the characters in sunken wells like the Colors and Characters panels, the F-key names on the bar, the key with the current character ringed (see https://claude.ai/artifact/1tqJh85fGKEhvRPHy2yxVg, option B), or keep the raised keys with the name in the corner and a shorter bar (see https://claude.ai/artifact/JpUA72rBZefPPejEFMsiSd, option D). Either way, try the Hotkeys label left of the set list.
 
 ## Parked Issues
