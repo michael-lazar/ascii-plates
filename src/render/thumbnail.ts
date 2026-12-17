@@ -14,7 +14,8 @@
  *
  * The preview window zooms and pans on its own, so the picture can be
  * drawn as part of the plate, larger than its own size, with a backdrop
- * round it. Without a view it fills the target, as the Theme Editor's
+ * round it, and the plate's edge line and shadow on that, as the canvas
+ * has them. Without a view it fills the target, as the Theme Editor's
  * sample does.
  */
 
@@ -22,7 +23,7 @@ import type { Cell, Grid } from "@/core/grid";
 import type { Plate } from "@/core/plate";
 import { plateTheme } from "@/core/plate";
 import type { CellMetrics, Viewport } from "@/render/metrics";
-import { type Canvas2D, renderScene } from "@/render/renderer";
+import { type Canvas2D, drawSheetEdge, paperColor, renderScene } from "@/render/renderer";
 
 /**
  * The longest side the full-size picture is drawn at, in device pixels.
@@ -172,6 +173,30 @@ export function renderThumbnail(
       flipH ? width : 0,
       flipV ? height : 0,
     );
+  if (input.view && input.backdrop) {
+    // Whole device pixels, as the canvas snaps its edge; the plate is
+    // drawn over the paper inside it.
+    const x = Math.round(view.offsetX * pixelRatio);
+    const y = Math.round(view.offsetY * pixelRatio);
+    const theme = plateTheme(plate);
+    drawSheetEdge(
+      target as unknown as Canvas2D,
+      {
+        x,
+        y,
+        width: Math.round((view.offsetX + plateWidth * view.zoom) * pixelRatio) - x,
+        height: Math.round((view.offsetY + plateHeight * view.zoom) * pixelRatio) - y,
+      },
+      input.backdrop,
+      paperColor({
+        theme,
+        defaultColors: plate.defaultColors,
+        grayscale: input.grayscale ?? false,
+      }),
+      pixelRatio,
+      1,
+    );
+  }
   if (input.view)
     target.drawImage(
       source,

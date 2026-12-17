@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The preview window and the Font Browser edge the plate as the canvas
+  does.** Each drew the plate on the backdrop with nothing round it, so
+  a paper near the backdrop's grey had no edge, the reason the canvas
+  has its line. Zoomed out or panned, both now draw the canvas's edge
+  line and shadow (`drawSheetEdge`, shared with the canvas). Fitted,
+  the preview's plate meets its well, which is edge enough.
 - **The preview's picture sits in a sunken well.** It sat flat on six
   pixels of frame, the one picture of the plate not in a well, which the
   style guide asks of every well holding the canvas. The well's lines

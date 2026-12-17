@@ -976,7 +976,8 @@ the canvas's edge, lighter than a dark backdrop and darker than a light
 one, and the canvas casts a soft shadow outside it. _Match canvas_, the default, draws it dark behind a dark
 canvas and light behind a light one, judged by the theme's default
 background; _Dark_ and _Light_ keep it one or the other whatever the
-canvas. The Font Browser's picture is drawn on the same backdrop.
+canvas. The Font Browser's picture and the preview window's are drawn on
+the same backdrop, with the same line and shadow round the plate.
 
 _Allow control from other programs_ lets the `plates` command, and through
 it any program, such as Claude Code, read and change the documents you

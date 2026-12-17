@@ -936,7 +936,9 @@ function colorOf(color: ColorRef, scene: RenderScene, role: "fg" | "bg"): string
 }
 
 /** What the Background's paper is painted in, whether or not it is painted. */
-function paperColor(scene: RenderScene): string {
+export function paperColor(
+  scene: Pick<RenderScene, "theme" | "defaultColors" | "grayscale">,
+): string {
   const hex = defaultHex(scene.theme, "bg", scene.defaultColors);
   return scene.grayscale ? grayOf(hex) : hex;
 }
@@ -1366,14 +1368,33 @@ function drawCanvasEdge(
   const sheet = scene.sheet ?? { x: 0, y: 0, width: scene.grid.width, height: scene.grid.height };
   const [x, w] = snapX(geom, sheet.x, sheet.x + sheet.width);
   const [y, h] = snapY(geom, sheet.y, sheet.y + sheet.height);
+  drawSheetEdge(ctx, { x, y, width: w, height: h }, backdrop, paper, geom.ratio, geom.ratio);
+}
+
+/**
+ * The canvas's edge line and shadow round `sheet`, in the context's
+ * units, filled with `paper` for the shadow to be cast by. `unit` is
+ * device pixels to one of those units, and `ratio` the display's: the
+ * canvas draws in CSS pixels, the preview window's picture in device
+ * pixels, and the line and shadow come out the same size in both.
+ */
+export function drawSheetEdge(
+  ctx: Canvas2D,
+  sheet: Rect,
+  backdrop: string,
+  paper: string,
+  ratio: number,
+  unit: number,
+): void {
+  const { x, y, width: w, height: h } = sheet;
   ctx.save();
   ctx.shadowColor = CHROME.canvasShadow;
-  ctx.shadowBlur = 10 * geom.ratio;
-  ctx.shadowOffsetY = 2 * geom.ratio;
+  ctx.shadowBlur = 10 * ratio;
+  ctx.shadowOffsetY = 2 * ratio;
   ctx.fillStyle = paper;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
-  const line = dotPitch(geom.ratio) / geom.ratio;
+  const line = dotPitch(ratio) / unit;
   ctx.fillStyle = canvasEdgeColor(backdrop);
   ctx.fillRect(x - line, y - line, w + 2 * line, line);
   ctx.fillRect(x - line, y + h, w + 2 * line, line);

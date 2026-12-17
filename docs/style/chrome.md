@@ -44,7 +44,9 @@ canvas, touching it, as Aseprite's sprite border does: `CHROME.canvasEdgeOnDark`
 light one, set off from the backdrop so it shows whatever the paper is.
 Outside it the canvas casts a soft shadow, Photoshop's default border,
 which on its own was lost on the dark backdrop and darkened the edge
-cells. While a crop is framed both go round the crop area instead,
+cells. The preview window and the Font Browser draw both round the
+plate on their backdrop too (`drawSheetEdge`). While a crop is framed
+both go round the crop area instead,
 and what the crop cuts away is washed in the backdrop's colour
 (`CHROME.cropShade`), so it fades into the surround.
 

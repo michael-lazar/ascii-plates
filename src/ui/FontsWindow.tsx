@@ -572,7 +572,7 @@ function Picture({
         selection: null,
         cursor: null,
         showGrid: cellGrid,
-        showCanvasEdge: false,
+        showCanvasEdge: true,
         backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), backdrop),
         pixelRatio: ratio,
       },
