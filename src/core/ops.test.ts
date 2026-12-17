@@ -9,7 +9,6 @@ import {
   clampDimension,
   clampSize,
   clearPlate,
-  convertDefaultColors,
   countDefaultColors,
   cropPlate,
   defaultTargets,
@@ -22,6 +21,7 @@ import {
   removeColors,
   removeLayer,
   renameLayer,
+  replaceDefaultColors,
   resizePlate,
   setAmbiguousWidth,
   setLayerLocked,
@@ -303,28 +303,28 @@ describe("clearPlate", () => {
   });
 });
 
-describe("convertDefaultColors", () => {
+describe("replaceDefaultColors", () => {
   const TO = { fg: 1, bg: 4 };
 
   it("paints the default colors in the colors given", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_DEFAULT, bg: COLOR_DEFAULT });
-    const { plate: next, cells } = convertDefaultColors(history, plate, TO);
+    const { plate: next, cells } = replaceDefaultColors(history, plate, TO);
     expect(cells).toBe(1);
     expect(getCell(activeLayer(next).grid, 1, 1)).toEqual({ char: "#", fg: 1, bg: 4 });
   });
 
-  it("converts a glyph with no foreground of its own, which shows the default ink", () => {
+  it("replaces a glyph with no foreground of its own, which shows the default ink", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: COLOR_INHERIT, bg: COLOR_INHERIT });
-    const { plate: next } = convertDefaultColors(history, plate, TO);
+    const { plate: next } = replaceDefaultColors(history, plate, TO);
     expect(getCell(activeLayer(next).grid, 1, 1)).toMatchObject({ fg: 1, bg: COLOR_INHERIT });
   });
 
   it("leaves palette colors and transparent backgrounds alone", () => {
     const { plate, history } = setup();
     setCell(activeLayer(plate).grid, 1, 1, { char: "#", fg: 3, bg: COLOR_INHERIT });
-    const result = convertDefaultColors(history, plate, TO);
+    const result = replaceDefaultColors(history, plate, TO);
     expect(result).toEqual({ plate, cells: 0 });
     expect(history.entries).toHaveLength(0);
   });
@@ -337,7 +337,7 @@ describe("convertDefaultColors", () => {
     two = setLayerLocked(two, two.activeLayerId, true);
     two = setLayerVisible(two, two.layers[0]!.id, false);
     const steps = history.entries.length;
-    const { plate: next, cells } = convertDefaultColors(history, two, TO);
+    const { plate: next, cells } = replaceDefaultColors(history, two, TO);
     expect(cells).toBe(2);
     expect(getCell(next.layers[0]!.grid, 0, 0).fg).toBe(1);
     expect(getCell(next.layers[1]!.grid, 1, 0).fg).toBe(1);

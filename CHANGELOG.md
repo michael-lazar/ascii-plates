@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Show Preview is renamed Show Preview Window.
 - Canvas View is renamed Display Mode.
 - Show Layer Mask is in the Layer menu, and Mask the Frame only on the Frame panel.
-- Convert Default Colors… shows which colors the defaults become, and lets you change them.
+- Convert Default Colors to Palette is renamed Replace Default Colors…, and shows which colors the defaults become before you change them.
 - Updated the color palette UI.
 - Updated the hotkey bar UI.
 - The status bar's character is drawn black on white in a two-column box.

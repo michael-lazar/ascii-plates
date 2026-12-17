@@ -2140,15 +2140,15 @@ export class EditorStore {
   }
 
   /**
-   * Document > Convert Default Colors, as one step, to the colours chosen
+   * Document > Replace Default Colors, as one step, to the colours chosen
    * in its dialog. A colour from outside the palette is kept as a swatch,
    * as one picked in the Color dialog is.
    */
-  convertDefaultColors(to: { fg: ColorRef; bg: ColorRef }): void {
+  replaceDefaultColors(to: { fg: ColorRef; bg: ColorRef }): void {
     const counts = ops.countDefaultColors(this.state.plate);
     this.recolor(
-      (history, plate) => ops.convertDefaultColors(history, plate, to),
-      (n) => `Converted ${n} cells`,
+      (history, plate) => ops.replaceDefaultColors(history, plate, to),
+      (n) => `Replaced colors in ${n} cells`,
       "No cells use the default colors",
     );
     if (counts.fg > 0) this.addSwatch(to.fg);

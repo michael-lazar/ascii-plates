@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Replace Default Colors…** Convert Default Colors, renamed: the
+  command swaps one colour for another rather than turning cells into
+  something else, and "Replace" is the word art apps use for that. The
+  dialog's title, its button and the status line say Replace too.
+
 - **An ellipse drag traces its curve again, untagged.** The dashed box
   and size tag the ellipse shared with the box read as a square round a
   round shape. The ellipse's guide is its own curve once more, dashed

@@ -190,14 +190,14 @@ caption are laid out on the frame and go with it. To leave more room
 round the art, use the Crop tool's _Fit to content_ and let the edges
 back out before applying.
 
-**Document ▸ Convert Default Colors…**, **Remove Colors** and
+**Document ▸ Replace Default Colors…**, **Remove Colors** and
 **Remove Attributes** change every cell of every layer, hidden and locked
-ones too, as one step each; Undo takes each back. Convert Default Colors
+ones too, as one step each; Undo takes each back. Replace Default Colors
 opens a dialog first; the other two act at once. Neither direction can
-be undone by the other: Remove Colors then Convert gives a picture in two
+be undone by the other: Remove Colors then Replace gives a picture in two
 colors, not the one it was.
 
-- _Convert Default Colors…_ paints every cell in the default colors in
+- _Replace Default Colors…_ paints every cell in the default colors in
   colors of their own. Its dialog has a row for the foreground and one
   for the background: the default color, an arrow, the color it becomes,
   and how many cells it reaches. A glyph with no foreground of its own
@@ -206,9 +206,9 @@ colors, not the one it was.
   picture looks the same and the cells still follow the palette;
   otherwise on the default color itself. Click the color to pick another
   from the palette or the Swatches. A color from outside the palette
-  joins the Swatches on Convert (unless they are full), and stays there
+  joins the Swatches on Replace (unless they are full), and stays there
   after an Undo. With no cells in the default colors, the dialog still
-  opens, with Convert greyed and a line saying so; a row with no cells
+  opens, with Replace greyed and a line saying so; a row with no cells
   has its color greyed. A transparent background stays transparent and
   keeps showing the paper, which stays the default background, so an
   ANSI export still leaves those cells to the terminal. After it, Fill

@@ -1228,7 +1228,7 @@ export const MENU_ICON = (
 
 /**
  * The arrow from a colour to the one it becomes, in the Replace legend and
- * Convert Default Colors: seven pixels, in the caption's color.
+ * Replace Default Colors: seven pixels, in the caption's color.
  */
 export const LEGEND_ARROW_ICON = (
   <svg

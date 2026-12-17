@@ -1569,15 +1569,15 @@ describe("clear canvas", () => {
   });
 });
 
-describe("convert and remove colors", () => {
+describe("replace and remove colors", () => {
   it("says how many cells each command changed, and names the step", () => {
     const store = setup(8, 4);
     store.setCursor(2, 1);
     store.typeText("ab");
 
-    store.convertDefaultColors({ fg: 1, bg: 4 });
-    expect(store.getState().message).toBe("Converted 2 cells");
-    expect(store.undoLabel).toBe("Convert default colors");
+    store.replaceDefaultColors({ fg: 1, bg: 4 });
+    expect(store.getState().message).toBe("Replaced colors in 2 cells");
+    expect(store.undoLabel).toBe("Replace default colors");
 
     store.removeColors();
     expect(store.getState().message).toBe("Removed colors from 2 cells");
@@ -1585,21 +1585,21 @@ describe("convert and remove colors", () => {
     expect(getCell(store.getState().plate.layers[0]!.grid, 2, 1).fg).toBe(COLOR_DEFAULT);
   });
 
-  it("keeps a converted color from outside the palette as a swatch", () => {
+  it("keeps a replacement color from outside the palette as a swatch", () => {
     const store = setup(8, 4);
     store.setCursor(2, 1);
     store.typeText("ab");
     const ink = directFromHex("#282a36")!;
     const paper = directFromHex("#f8f8f2")!;
-    store.convertDefaultColors({ fg: ink, bg: paper });
+    store.replaceDefaultColors({ fg: ink, bg: paper });
     expect(getCell(store.getState().plate.layers[0]!.grid, 2, 1).fg).toBe(ink);
-    // Typed text has a transparent background, so the paper converted nothing.
+    // Typed text has a transparent background, so the paper replaced nothing.
     expect(store.getState().plate.swatches).toEqual([ink]);
   });
 
   it("says so when there is nothing to change, and adds no step", () => {
     const store = setup(8, 4);
-    store.convertDefaultColors({ fg: 1, bg: 4 });
+    store.replaceDefaultColors({ fg: 1, bg: 4 });
     expect(store.getState().message).toBe("No cells use the default colors");
     store.removeColors();
     expect(store.getState().message).toBe("No cells have colors");

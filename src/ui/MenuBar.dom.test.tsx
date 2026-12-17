@@ -22,7 +22,7 @@ function stubActions(): MenuActions {
     paste: vi.fn(),
     revert: vi.fn(),
     showCanvasSize: vi.fn(),
-    showConvertDefaults: vi.fn(),
+    showReplaceDefaults: vi.fn(),
     renameLayer: vi.fn(),
     renameDocument: vi.fn(),
     showSettings: vi.fn(),

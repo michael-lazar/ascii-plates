@@ -237,7 +237,7 @@ function rewriteCells(
   return { plate: next, cells };
 }
 
-/** How many cells Convert Default Colors would change, on each channel. */
+/** How many cells Replace Default Colors would change, on each channel. */
 export interface DefaultCounts {
   fg: number;
   bg: number;
@@ -265,7 +265,7 @@ export function countDefaultColors(plate: Plate): DefaultCounts {
 }
 
 /**
- * The colours Convert Default Colors starts on: the palette slot that
+ * The colours Replace Default Colors starts on: the palette slot that
  * holds the default exactly, so the cells keep following the palette, and
  * otherwise the default colour itself, which looks the same.
  */
@@ -279,7 +279,7 @@ export function defaultTargets(plate: Plate): { fg: ColorRef; bg: ColorRef } {
 }
 
 /**
- * Document > Convert Default Colors: paint every cell drawn in the
+ * Document > Replace Default Colors: paint every cell drawn in the
  * default colours in the colours given, chosen in its dialog.
  *
  * The way from a plate drawn in the default colours to one in colours of
@@ -288,12 +288,12 @@ export function defaultTargets(plate: Plate): { fg: ColorRef; bg: ColorRef } {
  * it shows the paper, which stays the default background, as an empty
  * cell in a terminal does.
  */
-export function convertDefaultColors(
+export function replaceDefaultColors(
   history: History,
   plate: Plate,
   to: { fg: ColorRef; bg: ColorRef },
 ): CellsChanged {
-  return rewriteCells(history, plate, "Convert default colors", (grid, i) => {
+  return rewriteCells(history, plate, "Replace default colors", (grid, i) => {
     let changed = false;
     if (inDefaultInk(grid, i)) {
       grid.fg[i] = to.fg;

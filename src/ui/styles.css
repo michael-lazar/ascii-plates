@@ -3815,47 +3815,47 @@ button:disabled .hotkey-key {
  * largest dimension, and the buttons sit at the right at one width.
  */
 /*
- * Convert Default Colors: a row a channel, the default, the Replace
+ * Replace Default Colors: a row a channel, the default, the Replace
  * legend's arrow, the colour it becomes, and how many cells it reaches.
  */
-.convert-defaults {
+.replace-defaults {
   width: min(360px, calc(100vw - 48px));
 }
 
-.convert-colors {
+.replace-colors {
   display: grid;
   grid-template-columns: auto auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 6px;
 }
 
-.convert-row {
+.replace-row {
   display: contents;
 }
 
-.convert-label {
+.replace-label {
   padding-right: 2px;
 }
 
-.convert-from,
-.convert-combo-swatch {
+.replace-from,
+.replace-combo-swatch {
   width: 14px;
   height: 14px;
   border: 1px solid var(--chrome-dark);
 }
 
-.convert-arrow {
+.replace-arrow {
   display: flex;
   color: var(--text-secondary);
 }
 
-.convert-count {
+.replace-count {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.convert-to {
+.replace-to {
   min-width: 0;
 }
 
@@ -3863,8 +3863,8 @@ button:disabled .hotkey-key {
  * Drawn as a drop-down is: the field's well with the pixel triangle at
  * its right, holding the colour and its name.
  */
-.convert-combo,
-.convert-combo:active:not(:disabled) {
+.replace-combo,
+.replace-combo:active:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -3879,46 +3879,46 @@ button:disabled .hotkey-key {
     right 6px center / 7px 4px no-repeat;
 }
 
-.convert-combo:disabled {
+.replace-combo:disabled {
   background:
     var(--chrome)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23808080' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E")
     right 6px center / 7px 4px no-repeat;
 }
 
-.convert-combo:disabled .convert-combo-swatch {
+.replace-combo:disabled .replace-combo-swatch {
   opacity: 0.4;
 }
 
-.convert-combo-name {
+.replace-combo-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.convert-picker {
+.replace-picker {
   position: fixed;
   min-width: 0;
   width: 172px;
   padding: 4px;
 }
 
-.convert-picker-heading {
+.replace-picker-heading {
   margin: 0 0 2px;
   color: var(--text-secondary);
   font-size: var(--ui-size-small);
 }
 
-.convert-picker-well + .convert-picker-heading {
+.replace-picker-well + .replace-picker-heading {
   margin-top: 6px;
 }
 
-.convert-picker-well {
+.replace-picker-well {
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-auto-rows: var(--control-compact);
 }
 
-.convert-defaults .hint {
+.replace-defaults .hint {
   margin: 6px 0 0;
 }
 

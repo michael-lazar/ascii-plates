@@ -399,8 +399,8 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // What is in the cells, every layer at once, least to most
       // destructive. Always on, as the crops are, for the same reason; each
       // says when it found nothing to change, on the status bar or, for
-      // Convert Default Colors, in its dialog.
-      { label: "Convert Default Colors…", command: "convertDefaultColors" },
+      // Replace Default Colors, in its dialog.
+      { label: "Replace Default Colors…", command: "replaceDefaultColors" },
       { label: "Remove Colors", command: "removeColors" },
       { label: "Remove Attributes", command: "removeAttributes" },
       { label: "Clear Canvas", command: "clearCanvas" },
@@ -552,7 +552,11 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
             radio(label, state.canvasView === view, canvasViewCommand(view)),
           ),
           separator,
-          { label: "Next Display Mode", accelerator: "CmdOrCtrl+Shift+G", command: "nextCanvasView" },
+          {
+            label: "Next Display Mode",
+            accelerator: "CmdOrCtrl+Shift+G",
+            command: "nextCanvasView",
+          },
         ],
       },
       separator,

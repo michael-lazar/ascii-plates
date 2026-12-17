@@ -6,7 +6,6 @@ import { useKeptCopy } from "@/ui/browserCopy";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
 import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
-import { ConvertDefaultsDialog } from "@/ui/ConvertDefaultsDialog";
 import { useCutDialog } from "@/ui/CutDialog";
 import { followCacheClears } from "@/ui/caches";
 import { FontsWindow } from "@/ui/FontsWindow";
@@ -36,6 +35,7 @@ import { useKeyPressedButtons } from "@/ui/keyPress";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { NameDialog } from "@/ui/NameDialog";
 import { Sidebar } from "@/ui/panels/Sidebar";
+import { ReplaceDefaultsDialog } from "@/ui/ReplaceDefaultsDialog";
 import { chooseReferenceImage, isImageFile, loadReferenceFile } from "@/ui/reference";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 import { StatusBar } from "@/ui/StatusBar";
@@ -106,7 +106,7 @@ export function App(): React.ReactElement {
   const store = useStore();
   const [dropping, setDropping] = useState<DropKind | null>(null);
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false);
-  const [convertingDefaults, setConvertingDefaults] = useState(false);
+  const [replacingDefaults, setReplacingDefaults] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [renamingLayer, setRenamingLayer] = useState(false);
@@ -157,8 +157,8 @@ export function App(): React.ReactElement {
       showCanvasSize: () => {
         setCanvasSizeOpen(true);
       },
-      showConvertDefaults: () => {
-        setConvertingDefaults(true);
+      showReplaceDefaults: () => {
+        setReplacingDefaults(true);
       },
       renameLayer: () => {
         setRenamingLayer(true);
@@ -352,10 +352,10 @@ export function App(): React.ReactElement {
           }}
         />
       ) : null}
-      {convertingDefaults ? (
-        <ConvertDefaultsDialog
+      {replacingDefaults ? (
+        <ReplaceDefaultsDialog
           onClose={() => {
-            setConvertingDefaults(false);
+            setReplacingDefaults(false);
           }}
         />
       ) : null}

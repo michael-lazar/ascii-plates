@@ -1,12 +1,12 @@
 /**
- * Convert Default Colors, from the Document menu.
+ * Replace Default Colors, from the Document menu.
  *
  * Shows where each default colour will go before anything changes, and
  * lets either be changed: a row each, the default on the left and a
  * picker on the right holding the sixteen and the Swatches. Each starts
  * on the slot that holds the default exactly, and otherwise on the default
- * itself, which joins the Swatches on Convert so it stays to hand. The
- * dialog opens even with nothing to convert, Convert greyed and a line
+ * itself, which joins the Swatches on Replace so it stays to hand. The
+ * dialog opens even with nothing to replace, Replace greyed and a line
  * saying why, so the command never seems to do nothing.
  */
 
@@ -29,9 +29,9 @@ type Role = "fg" | "bg";
 
 const ROLE_NAME: Record<Role, string> = { fg: "Foreground", bg: "Background" };
 
-const SWATCH = "[data-convert-swatch]";
+const SWATCH = "[data-replace-swatch]";
 
-export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): React.ReactElement {
+export function ReplaceDefaultsDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   const { plate } = useEditor();
   const store = useStore();
   const counts = useMemo(() => countDefaultColors(plate), [plate]);
@@ -44,7 +44,7 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
 
   const submit = () => {
     if (nothing) return;
-    store.convertDefaultColors(to);
+    store.replaceDefaultColors(to);
     onClose();
   };
 
@@ -52,18 +52,18 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
     const color = to[role];
     const none = counts[role] === 0;
     return (
-      <div className="convert-row" key={role}>
-        <span className="convert-label">{ROLE_NAME[role]}</span>
+      <div className="replace-row" key={role}>
+        <span className="replace-label">{ROLE_NAME[role]}</span>
         <span
-          className="convert-from"
+          className="replace-from"
           title={`Default ${role === "fg" ? "foreground" : "background"}`}
           style={{ background: extendedHex(plate.defaultColors[role]) ?? undefined }}
         />
-        <span className="convert-arrow">{LEGEND_ARROW_ICON}</span>
-        <div className="convert-to">
+        <span className="replace-arrow">{LEGEND_ARROW_ICON}</span>
+        <div className="replace-to">
           <button
             type="button"
-            className="convert-combo"
+            className="replace-combo"
             disabled={none}
             aria-haspopup="true"
             aria-expanded={open === role}
@@ -72,15 +72,15 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
               setOpen(open === role ? null : role);
             }}
           >
-            <span className="convert-combo-swatch" style={{ background: hexOf(color) }} />
+            <span className="replace-combo-swatch" style={{ background: hexOf(color) }} />
             <span
-              className={isExtendedColor(color) ? "convert-combo-name mono" : "convert-combo-name"}
+              className={isExtendedColor(color) ? "replace-combo-name mono" : "replace-combo-name"}
             >
               {colorName(color)}
             </span>
           </button>
           {open === role ? (
-            <ConvertPicker
+            <ReplacePicker
               chosen={color}
               start={defaultTargets(plate)[role]}
               palette={plate.palette}
@@ -95,7 +95,7 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
             />
           ) : null}
         </div>
-        <span className={none ? "convert-count muted" : "convert-count"}>
+        <span className={none ? "replace-count muted" : "replace-count"}>
           {counts[role].toLocaleString("en-US")} {counts[role] === 1 ? "cell" : "cells"}
         </span>
       </div>
@@ -104,25 +104,25 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
 
   return (
     <Modal
-      title="Convert Default Colors"
-      className="convert-defaults"
+      title="Replace Default Colors"
+      className="replace-defaults"
       onClose={onClose}
       onSubmit={submit}
     >
       <p className="modal-note">
-        Converts all cells painted in the default colors into these colors. This affects every layer
-        in the document.
+        Replaces the default colors in every cell with these colors. This affects every layer in the
+        document.
       </p>
-      <fieldset className="convert-colors">
+      <fieldset className="replace-colors">
         <legend>Colors</legend>
         {row("fg")}
         {row("bg")}
       </fieldset>
       {nothing ? <p className="hint">No cells are painted in the default colors.</p> : null}
       <div className="row modal-actions">
-        {/* biome-ignore lint/a11y/noAutofocus: Convert is the default, and Undo takes it back */}
+        {/* biome-ignore lint/a11y/noAutofocus: Replace is the default, and Undo takes it back */}
         <button type="submit" className="grow" disabled={nothing} autoFocus={!nothing}>
-          Convert
+          Replace
         </button>
         <button type="button" className="grow" onClick={onClose}>
           Cancel
@@ -132,7 +132,7 @@ export function ConvertDefaultsDialog({ onClose }: { onClose: () => void }): Rea
   );
 }
 
-interface ConvertPickerProps {
+interface ReplacePickerProps {
   chosen: ColorRef;
   /** What the row started on: a colour outside the Swatches is shown at their end. */
   start: ColorRef;
@@ -146,14 +146,14 @@ interface ConvertPickerProps {
  * The sixteen and the Swatches, down from a row's colour. The focus
  * starts on the chosen one.
  */
-function ConvertPicker({
+function ReplacePicker({
   chosen,
   start,
   palette,
   swatches,
   onPick,
   onClose,
-}: ConvertPickerProps): React.ReactElement {
+}: ReplacePickerProps): React.ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -162,7 +162,7 @@ function ConvertPicker({
 
   /** Give the focus back to the row's colour, which the picker came down from. */
   const backToRow = () => {
-    ref.current?.parentElement?.querySelector<HTMLElement>(".convert-combo")?.focus();
+    ref.current?.parentElement?.querySelector<HTMLElement>(".replace-combo")?.focus();
   };
 
   // Fixed under its row, since the dialog's body would clip it. Placed
@@ -194,7 +194,7 @@ function ConvertPicker({
     <button
       key={color}
       type="button"
-      data-convert-swatch=""
+      data-replace-swatch=""
       className="swatch"
       aria-pressed={chosen === color}
       aria-label={colorName(color)}
@@ -211,7 +211,7 @@ function ConvertPicker({
     // biome-ignore lint/a11y/noStaticElementInteractions: the arrows and Escape for the swatches in it
     <div
       ref={ref}
-      className="menu convert-picker"
+      className="menu replace-picker"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -223,14 +223,14 @@ function ConvertPicker({
         arrowsIn(event, SWATCH);
       }}
     >
-      <div className="convert-picker-heading">Palette</div>
-      <div className="swatch-well convert-picker-well">
+      <div className="replace-picker-heading">Palette</div>
+      <div className="swatch-well replace-picker-well">
         {palette.slice(0, PALETTE_SIZE).map((hex, slot) => swatch(slot, hex))}
       </div>
       {kept.length > 0 ? (
         <>
-          <div className="convert-picker-heading">Swatches</div>
-          <div className="swatch-well convert-picker-well">
+          <div className="replace-picker-heading">Swatches</div>
+          <div className="swatch-well replace-picker-well">
             {kept.map((color) => swatch(color, extendedHex(color) ?? ""))}
           </div>
         </>

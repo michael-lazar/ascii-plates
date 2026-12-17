@@ -22,8 +22,8 @@ export interface MenuActions {
   cut: () => void;
   paste: () => void;
   showCanvasSize: () => void;
-  /** Convert Default Colors…, which shows where the defaults go first. */
-  showConvertDefaults: () => void;
+  /** Replace Default Colors…, which shows where the defaults go first. */
+  showReplaceDefaults: () => void;
   /** Rename Layer…, which asks for the active layer's new name. */
   renameLayer: () => void;
   /** Rename…, which asks for the document's new name. Browser only. */
