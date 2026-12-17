@@ -290,6 +290,44 @@ function cellBox(
   return { x: viewport.offsetX + point.x * w, y: viewport.offsetY + point.y * h, w, h };
 }
 
+/** Segments in the traced ellipse outline. Smooth enough at any zoom. */
+const ELLIPSE_STEPS = 72;
+
+/**
+ * Trace the ellipse through the centres of its outermost glyphs.
+ *
+ * Not round the outside of the cells: a cell stands at its own centre, so
+ * a curve round the outside sits half a cell clear of every glyph it is
+ * meant to describe. A glyph two cells wide stands a whole cell in.
+ *
+ * Stepped round as a polyline rather than drawn as an arc: the renderer's
+ * context is a small hand-written interface, and a path of line segments
+ * is indistinguishable from an arc at this size.
+ */
+function strokeCellEllipse(
+  ctx: Canvas2D,
+  rect: Rect,
+  span: 1 | 2,
+  metrics: CellMetrics,
+  viewport: Viewport,
+): void {
+  const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
+  const rx = Math.max(0, ((rect.width - span) * origin.w) / 2);
+  const ry = Math.max(0, ((rect.height - 1) * origin.h) / 2);
+  const cx = origin.x + (rect.width * origin.w) / 2;
+  const cy = origin.y + (rect.height * origin.h) / 2;
+
+  ctx.beginPath();
+  for (let i = 0; i <= ELLIPSE_STEPS; i++) {
+    const angle = (i / ELLIPSE_STEPS) * Math.PI * 2;
+    const x = cx + rx * Math.cos(angle);
+    const y = cy + ry * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
 function strokeCellRect(
   ctx: Canvas2D,
   from: Point,
@@ -838,11 +876,19 @@ export function drawDragPreview(
         }
       }
 
-      // The box the shape fills, dashed round the outside of its cells --
-      // for an ellipse too, whose own curve the glyphs already trace. It
-      // says how far the shape reaches, which the glyphs of an outline or
-      // an ellipse's rounded corners leave to be guessed.
       ctx.setLineDash([3, 3]);
+      if (drag.shape === "ellipse") {
+        // The curve itself, which is what is being aimed at: the glyphs
+        // are a coarse sample of it, and say little about the curve.
+        const span = drag.erasing ? 1 : context.nibSpan;
+        inverted(ctx, () => strokeCellEllipse(ctx, rect, span, metrics, viewport));
+        ctx.setLineDash([]);
+        break;
+      }
+
+      // The box the shape fills, dashed round the outside of its cells.
+      // It says how far the shape reaches, which the glyphs of an outline
+      // leave to be guessed.
       inverted(ctx, () => {
         strokeCellRect(
           ctx,

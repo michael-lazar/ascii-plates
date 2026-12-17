@@ -128,10 +128,10 @@ measures. The drag is not pinned to the canvas: carry it past the edge, or
 press outside it, and the shape keeps growing, which is how you get a
 gentle arc across the canvas — the inside of a circle much larger than
 it. Only the part that falls on the canvas is drawn. As you drag, the
-glyphs are ghosted where they will land, a dashed box runs round the
-outside of the cells the shape covers (round an ellipse too), and a tag on
-its top-left corner gives the size in cells, such as 5×7, so the
-proportions can be judged while dragging. With an emoji loaded, a shape is
+glyphs are ghosted where they will land. A box gets a dashed frame round
+the outside of the cells it covers, with a tag on its top-left corner
+giving the size in cells, such as 5×7. An ellipse gets its curve dashed
+through the middles of its outermost cells, and no size tag. With an emoji loaded, a shape is
 laid out a whole emoji at a time, so it is always an even number of
 columns across and an ellipse grows by one emoji as the drag moves out a
 column.

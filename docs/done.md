@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **An ellipse drag traces its curve again, untagged.** The dashed box
+  and size tag the ellipse shared with the box read as a square round a
+  round shape. The ellipse's guide is its own curve once more, dashed
+  through the middles of its outermost glyphs (a whole cell in for an
+  emoji), and it has no size tag. The box keeps both.
+
 - **The Font Browser's picture is held as the canvas is, and the Theme
   Editor's Canvas tab sits on the backdrop.** The Font Browser panned
   without limit, where the canvas and the preview window keep some of
