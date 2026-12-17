@@ -499,16 +499,18 @@ export function PreviewWindow(): React.ReactElement {
               {CLOSE_ICON}
             </button>
           </div>
-          <canvas
-            ref={canvasRef}
-            className="preview-picture"
-            role="img"
-            aria-label="Preview"
-            data-panning={panning ? "" : undefined}
-            style={{ width: picture.width, height: picture.height }}
-            onPointerDown={beginPan}
-            onDoubleClick={fit}
-          />
+          <div className="well preview-well">
+            <canvas
+              ref={canvasRef}
+              className="preview-picture"
+              role="img"
+              aria-label="Preview"
+              data-panning={panning ? "" : undefined}
+              style={{ width: picture.width, height: picture.height }}
+              onPointerDown={beginPan}
+              onDoubleClick={fit}
+            />
+          </div>
           {/*
            * Every edge and corner, inside the frame, so none of them
            * reaches the title bar's buttons. Out of the way while the

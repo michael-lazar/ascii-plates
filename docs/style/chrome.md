@@ -326,8 +326,8 @@ window go inside that part's group box, whose foot then closes them off
 from OK and Cancel, as the Theme Editor's Save and Rename do.
 
 Dialogs have three pixels of frame inside the bevel. The preview's title
-bar runs the full width inside the bevel, and its picture sits in six
-pixels of frame under it, so it stands off the canvas it sits on; a
+bar runs the full width inside the bevel, and its picture sits in a
+sunken well in three pixels of frame under it, as dialogs have; a
 floating panel has one, as it did in the sidebar, so nothing inside it
 lays itself out again on the way out. Menus are raised and take the same
 shadow.

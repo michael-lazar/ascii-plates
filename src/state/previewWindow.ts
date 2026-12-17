@@ -29,13 +29,13 @@ import type { PreviewCorner } from "@/state/types";
 export const PREVIEW_MARGIN = 2;
 
 /**
- * The bevel and the frame inside it, on each side of the picture: the
- * title bar takes the top's bevel, and six pixels lie between it and the
- * picture. Six, twice a dialog's: with three, the frame was a thin light
- * bar between the canvas behind and a white plate inside, and the
- * window's left edge all but disappeared.
+ * The bevel, the frame inside it and the picture's well, on each side of
+ * the picture: the title bar takes the top's bevel, then three pixels of
+ * frame, a dialog's, and the well's two. The well is what tells the
+ * picture from the frame, whatever the plate's paper; before it, the
+ * frame was six pixels so a white plate's edge did not vanish into it.
  */
-export const PREVIEW_FRAME = 7;
+export const PREVIEW_FRAME = 6;
 
 /** The title bar's height. */
 export const PREVIEW_TITLE = 19;

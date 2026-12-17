@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The preview's picture sits in a sunken well.** It sat flat on six
+  pixels of frame, the one picture of the plate not in a well, which the
+  style guide asks of every well holding the canvas. The well's lines
+  tell the picture from the frame whatever the paper, so the frame went
+  back to a dialog's three (`PREVIEW_FRAME`). A thin sunken edge, a
+  black line, an etched groove, a louder window edge and a size grip
+  were weighed in _Preview Window Frame_
+  (https://claude.ai/artifact/V3czCqKPY2RfV9KSdbnHGH).
 - **The hotkey bar centres on the canvas.** The set and the keys
   together are centred under the canvas area rather than in the bar,
   measured in `useRowCentredOnCanvas`, so the row follows the canvas as

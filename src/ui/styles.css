@@ -4643,9 +4643,11 @@ button:disabled .hotkey-key {
 /*
  * A window in the era's sense: a raised frame, a raised title bar and a
  * hard offset shadow, as a floating panel has. The title bar runs the
- * width of the window inside the bevel, and the picture sits in six
- * pixels of frame under it, twice a dialog's, so it stands off the
- * canvas behind.
+ * width of the window inside the bevel, and the picture sits in a sunken
+ * well under it, as the canvas and the Font Browser's picture do, in
+ * three pixels of frame, a dialog's. Flat on six pixels of frame, it
+ * read as flat, and a white plate's edge was only where its paper met
+ * the grey.
  */
 .preview-window {
   position: absolute;
@@ -4673,11 +4675,14 @@ button:disabled .hotkey-key {
   color: var(--text-secondary);
 }
 
+.preview-well {
+  flex: none;
+  margin: 3px;
+}
+
 /* Taken hold of to pan, as the Font Browser's picture is. */
 .preview-picture {
   display: block;
-  flex: none;
-  margin: 6px;
   cursor: grab;
 }
 
