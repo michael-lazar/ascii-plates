@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { characterTooltip, describeCharacter } from "@/core/characters";
 import { getBinding, HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
 import { graphemeWidth } from "@/core/unicode";
@@ -48,12 +48,59 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
   );
 }
 
+/** Clear space between the set list and the first key, in pixels. */
+const SET_GAP = 16;
+
+/**
+ * Where the keys start in the bar, so that their middle is the canvas
+ * area's middle, the canvas being what they draw on: it moves as the
+ * sidebar opens and closes. Held off the set list and the bar's right
+ * end when the canvas is too narrow for them to centre on it.
+ */
+function useKeysCentredOnCanvas(): {
+  bar: React.RefObject<HTMLElement | null>;
+  set: React.RefObject<HTMLDivElement | null>;
+  keys: React.RefObject<HTMLDivElement | null>;
+  offset: number | null;
+} {
+  const bar = useRef<HTMLElement>(null);
+  const set = useRef<HTMLDivElement>(null);
+  const keys = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const canvas = document.querySelector(".canvas-area");
+    if (!bar.current || !set.current || !keys.current || !canvas) return;
+    const measure = (): void => {
+      if (!bar.current || !set.current || !keys.current) return;
+      const barBox = bar.current.getBoundingClientRect();
+      const end = barBox.right - parseFloat(getComputedStyle(bar.current).paddingRight);
+      const setEnd = set.current.getBoundingClientRect().right;
+      const canvasBox = canvas.getBoundingClientRect();
+      const width = keys.current.getBoundingClientRect().width;
+      const centred = canvasBox.left + canvasBox.width / 2 - width / 2;
+      const left = Math.max(setEnd + SET_GAP, Math.min(centred, end - width));
+      setOffset(Math.round(left - setEnd));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar.current);
+    observer.observe(keys.current);
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  return { bar, set, keys, offset };
+}
+
 /**
  * The function-key row.
  *
  * One line: a _Hotkeys_ label in the title bars' type, the list of sets
- * beside it, then the twelve keys past a gap rather than a rule, the
- * whole row centred in the bar. Each key is its name and then its
+ * beside it at the bar's left end, then the twelve keys past a gap rather
+ * than a rule, centred under the canvas area. Each key is its name and then its
  * character in a sunken well, as Moebius and PabloDraw put the name
  * before the character, and the wells are evenly spaced rather than in
  * banks of four. The Hotkey Editor opens from the Document menu and from
@@ -73,6 +120,7 @@ export function HotkeyBar(): React.ReactElement {
   const { prefs, brush, plate } = useEditor();
   const store = useStore();
   const names = useCharacterNames();
+  const { bar, set, keys, offset } = useKeysCentredOnCanvas();
   const [menu, setMenu] = useState<{
     index: number;
     x: number;
@@ -93,8 +141,8 @@ export function HotkeyBar(): React.ReactElement {
   );
 
   return (
-    <section className="hotkeybar" aria-label="Hotkeys">
-      <div className="hotkey-set">
+    <section ref={bar} className="hotkeybar" aria-label="Hotkeys">
+      <div ref={set} className="hotkey-set">
         {/* The bar's own name already, so not read out a second time. */}
         <span className="hotkey-set-label" aria-hidden="true">
           Hotkeys
@@ -126,7 +174,11 @@ export function HotkeyBar(): React.ReactElement {
         </select>
       </div>
 
-      <div className="hotkey-keys">
+      <div
+        ref={keys}
+        className="hotkey-keys"
+        style={offset === null ? undefined : { marginLeft: offset }}
+      >
         {HOTKEY_KEYS.map((key, index) => {
           const binding = bindings[index]!;
           const glyphClass = [

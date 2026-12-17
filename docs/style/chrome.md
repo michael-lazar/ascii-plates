@@ -199,8 +199,10 @@ top; see the sidebar, below.
 ### The hotkey bar
 
 One line, 26px wells in a 31px bar. A _Hotkeys_ label in the title bars'
-type, the set list beside it, 120px wide, then the twelve keys past a
-16px gap, the set and the keys centred together. No ridges on the label:
+type, the set list beside it, 120px wide, at the bar's left end; the
+twelve keys centred under the canvas area, so they move as the sidebar
+opens and closes, and held at least 16px past the set and 8px off the
+bar's right end when the canvas is too narrow to centre on. No ridges on the label:
 those are a grip, and this bar does not move. No rule after the set.
 
 A key is its name, then its character in a well: the field's full sunken
