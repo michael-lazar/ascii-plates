@@ -20,8 +20,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- revisit drop shadows on the canvas.
-
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.

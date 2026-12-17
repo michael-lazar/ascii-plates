@@ -834,6 +834,7 @@ twice the size, as in the Characters panel.
 
 Under the tabs, _Faces_ lists the faces the font really has: bold or
 italic text in a font without that face is drawn from the regular one.
+_Ratio_ gives the cell's width to its height, as 1 : 1.99.
 _Apply Font_, a double-click or Enter changes the document's family and
 nothing else.
 

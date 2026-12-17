@@ -110,11 +110,6 @@ function addingHelp(): string {
   return `To add a font, ${how}, then press Refresh. Only monospaced fonts are listed.`;
 }
 
-/** A number to two places at most, without trailing zeros. */
-function trim(value: number): string {
-  return String(Math.round(value * 100) / 100);
-}
-
 interface FontsWindowProps {
   onClose: () => void;
 }
@@ -438,8 +433,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
               <div className="hint fonts-facts">
                 <span>{faces ? `Faces: ${faceNames(faces).join(", ")}` : "\u00a0"}</span>
                 <span>
-                  Cell {trim(metrics.cellWidth)} × {trim(metrics.cellHeight)} px · 1 :{" "}
-                  {(metrics.cellHeight / metrics.cellWidth).toFixed(2)}
+                  Ratio: 1 : {(metrics.cellHeight / metrics.cellWidth).toFixed(2)}
                 </span>
               </div>
             </fieldset>
