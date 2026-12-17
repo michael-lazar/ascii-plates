@@ -2,14 +2,10 @@
  * Where the preview window sits, how big it is, and what part of the
  * picture it shows.
  *
- * The window is placed against the corner of the canvas it is nearest
- * to, at a distance from each of that corner's edges, rather than at a
- * point. A point would need a rule for what happens to it when the window
- * shrinks or the sidebar widens, and the only rule that keeps it where it
- * was put is "the same distance from the nearest corner". Dragging it
- * moves it freely; letting go works out the corner and the distances
- * again. A window flush in a corner is the case where both are the
- * margin, which is all the window could once do.
+ * It floats as the panels and Character Lookup do: anywhere in the app's
+ * window, kept by its top left, and held there only as far as keeping it
+ * reachable -- all of it across, and down as far as its title bar. Until
+ * it has been moved it opens in the canvas's bottom right.
  *
  * It is sized by its width and height, any shape. A height of null is
  * the plate's shape at that width, which is what a window sized before it
@@ -17,14 +13,12 @@
  */
 
 import type { Viewport } from "@/render/metrics";
-import type { PreviewCorner } from "@/state/types";
 
 /**
- * The gap between the window and the canvas edges when it sits in a
- * corner: the canvas's own sunken edge, its border and the inner line
- * drawn over the canvas, and nothing more, so the window sits in its
- * corner rather than hovering near it. A wider gap left a strip of plate
- * round two sides of it that could be drawn in but hardly seen.
+ * How far in from the canvas's bottom right corner the window first
+ * opens: the canvas's own sunken edge, its border and the inner line
+ * drawn over the canvas, and nothing more, so it sits in the corner
+ * rather than hovering near it.
  */
 export const PREVIEW_MARGIN = 2;
 
@@ -51,8 +45,7 @@ export const MIN_PREVIEW_HEIGHT = PREVIEW_TITLE + PREVIEW_FRAME * 2 + 40;
 
 /**
  * The widest or tallest it can be asked to be. A bigger window than this
- * is a second canvas, and the canvas it is sitting on will hold it back
- * long before on most screens.
+ * is a second canvas.
  */
 export const MAX_PREVIEW_SIDE = 1200;
 
@@ -88,15 +81,6 @@ export interface Rect extends Size {
   y: number;
 }
 
-/** Where the window is put: the corner it is held to, and how far from it. */
-export interface PreviewPlace {
-  corner: PreviewCorner;
-  /** From the corner's left or right edge, to the window's nearer side. */
-  offsetX: number;
-  /** From the corner's top or bottom edge. */
-  offsetY: number;
-}
-
 /** The window's outer height at a width, for a plate of this shape. */
 export function previewHeight(width: number, aspect: number): number {
   const picture = Math.max(0, width - PREVIEW_FRAME * 2);
@@ -114,10 +98,10 @@ export function pictureSize(size: Size): Size {
 /**
  * The window's size, given the size asked for and the room there is.
  *
- * The size asked for is a preference and outlives the canvas it was set
- * on: shrinking the window gives way here, and growing it back returns
- * the preview to the size it was given, rather than leaving it at
- * whatever it was squeezed to.
+ * The room is the app's window. The size asked for is a preference and
+ * outlives the window it was set in: shrinking the window gives way here,
+ * and growing it back returns the preview to the size it was given,
+ * rather than leaving it at whatever it was squeezed to.
  *
  * A height of null is the plate's shape at the width; `aspect` is the
  * plate's height over its width, in pixels.
@@ -127,48 +111,37 @@ export function fitPreview(
   aspect: number,
   room: Size,
 ): Size {
-  const across = room.width - PREVIEW_MARGIN * 2;
-  const down = room.height - PREVIEW_MARGIN * 2;
   const height = wanted.height ?? previewHeight(wanted.width, aspect);
   return {
-    width: Math.max(1, Math.floor(Math.min(wanted.width, across))),
-    height: Math.max(1, Math.floor(Math.min(height, down))),
+    width: Math.max(1, Math.floor(Math.min(wanted.width, room.width))),
+    height: Math.max(1, Math.floor(Math.min(height, room.height))),
   };
 }
 
 /**
- * Where a window of this size sits, from the canvas's top left. Held to
- * its corner, and kept inside the canvas when the canvas is too small
- * for the distance it was put at.
+ * Where a window of this size sits in the app's window, given where it
+ * was put. Held as a floating panel is: all of it across, and down as
+ * far as keeping its title bar on screen, so it can always be taken hold
+ * of again.
  */
-export function placePreview(place: PreviewPlace, size: Size, room: Size): Rect {
-  const left = place.corner.endsWith("left");
-  const top = place.corner.startsWith("top");
-  const x = left ? place.offsetX : room.width - size.width - place.offsetX;
-  const y = top ? place.offsetY : room.height - size.height - place.offsetY;
+export function placePreview(at: { x: number; y: number }, size: Size, room: Size): Rect {
   return {
-    x: Math.max(0, Math.min(room.width - size.width, x)),
-    y: Math.max(0, Math.min(room.height - size.height, y)),
-    ...size,
+    x: Math.max(0, Math.min(room.width - size.width, at.x)),
+    y: Math.max(0, Math.min(room.height - PREVIEW_TITLE, at.y)),
+    width: size.width,
+    height: size.height,
   };
 }
 
-/** The corner a window with its top left here is nearest, by its middle. */
-export function nearestCorner(x: number, y: number, size: Size, room: Size): PreviewCorner {
-  const top = y + size.height / 2 < room.height / 2;
-  const left = x + size.width / 2 < room.width / 2;
-  return `${top ? "top" : "bottom"}-${left ? "left" : "right"}`;
-}
-
-/** Where a window let go here is put: its nearest corner, and how far from it. */
-export function settlePreview(rect: Rect, room: Size): PreviewPlace {
-  const corner = nearestCorner(rect.x, rect.y, rect, room);
-  const left = corner.endsWith("left");
-  const top = corner.startsWith("top");
+/**
+ * Where the window first opens, before it has been put anywhere: in the
+ * canvas's bottom right, `PREVIEW_MARGIN` in from both edges. `canvas` is
+ * the canvas's box in the app's window.
+ */
+export function firstPreviewPlace(size: Size, canvas: Rect): { x: number; y: number } {
   return {
-    corner,
-    offsetX: Math.max(0, Math.round(left ? rect.x : room.width - rect.x - rect.width)),
-    offsetY: Math.max(0, Math.round(top ? rect.y : room.height - rect.y - rect.height)),
+    x: Math.round(canvas.x + canvas.width - size.width - PREVIEW_MARGIN),
+    y: Math.round(canvas.y + canvas.height - size.height - PREVIEW_MARGIN),
   };
 }
 
@@ -182,8 +155,9 @@ export type PreviewHandle = (typeof PREVIEW_HANDLES)[number];
  *
  * With `aspect` the picture keeps the plate's shape, as Shift asks: an
  * edge drags the other side along with it, and at a corner whichever
- * edge has gone further leads. It is held to the limits and to the room,
- * and never pushed past the canvas's edge.
+ * edge has gone further leads. It is held to the limits, and an edge is
+ * not dragged past the app window's. A window already hanging off the
+ * bottom is not made shorter for it.
  */
 export function resizePreview(
   start: Rect,
@@ -197,11 +171,11 @@ export function resizePreview(
   const west = handle.includes("w");
   const north = handle.includes("n");
   const south = handle.includes("s");
-  // As far as each held edge can go before it reaches the canvas's edge.
+  // As far as each held edge can go before it reaches the window's edge.
   const maxWidth = Math.min(MAX_PREVIEW_SIDE, west ? start.x + start.width : room.width - start.x);
   const maxHeight = Math.min(
     MAX_PREVIEW_SIDE,
-    north ? start.y + start.height : room.height - start.y,
+    north ? start.y + start.height : Math.max(start.height, room.height - start.y),
   );
   const limit = (value: number, min: number, max: number) =>
     Math.round(Math.max(Math.min(min, max), Math.min(max, value)));

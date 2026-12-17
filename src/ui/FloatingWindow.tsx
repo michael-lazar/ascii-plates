@@ -5,8 +5,10 @@
  *
  * It sits over the floating panels, under the modal at 50, or under the
  * panels once one of them has been pressed; a press anywhere on it brings
- * it back in front. Where it was left is the caller's to keep, and a
- * window that shrinks pulls it back on screen.
+ * it back in front. The preview window stacks the same way, by
+ * `windowZ`, and whichever of the two was pressed last is in front of
+ * the other. Where it was left is the caller's to keep, and a window that
+ * shrinks pulls it back on screen.
  */
 
 import { useEffect, useRef } from "react";
@@ -16,6 +18,15 @@ import { CLOSE_ICON } from "@/ui/icons";
 /** Under the dock target at 39 too, which is only there while a panel is carried over the sidebar. */
 const FRONT_Z = 40 + PANEL_IDS.length;
 const BEHIND_Z = 38;
+
+/**
+ * A floating window's z: in front of the panels, and one more for the
+ * window pressed last, or behind them all. Under the menus at 48.
+ */
+export function windowZ(behind: boolean, front: boolean): number {
+  if (behind) return BEHIND_Z;
+  return front ? FRONT_Z + 1 : FRONT_Z;
+}
 
 /** The title bar's height, which is what must stay on screen. */
 const TITLE_HEIGHT = 19;
@@ -29,6 +40,8 @@ export interface FloatingWindowProps {
   className: string;
   position: { x: number; y: number };
   behind: boolean;
+  /** Whether it was brought forward after the other floating window. */
+  front: boolean;
   onMove: (x: number, y: number) => void;
   onRaise: () => void;
   onClose: () => void;
@@ -41,6 +54,7 @@ export function FloatingWindow({
   className,
   position,
   behind,
+  front,
   onMove,
   onRaise,
   onClose,
@@ -91,7 +105,7 @@ export function FloatingWindow({
       ref={boxRef}
       className={`panel panel-floating ${className}`}
       aria-label={title}
-      style={{ left: position.x, top: position.y, zIndex: behind ? BEHIND_Z : FRONT_Z }}
+      style={{ left: position.x, top: position.y, zIndex: windowZ(behind, front) }}
       onPointerDownCapture={onRaise}
       onKeyDown={onKeyDown}
     >

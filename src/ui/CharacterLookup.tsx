@@ -148,7 +148,7 @@ export function CharacterLookup(): React.ReactElement | null {
 
 function LookupWindow(): React.ReactElement {
   const store = useStore();
-  const { prefs, lookupBehind } = useEditor();
+  const { prefs, lookupBehind, frontWindow } = useEditor();
   const version = useSyncExternalStore(lookupIndex.subscribe, () => lookupIndex.version);
 
   const [mode, setMode] = useState<Mode>("shape");
@@ -274,6 +274,7 @@ function LookupWindow(): React.ReactElement {
       className="lookup"
       position={position}
       behind={lookupBehind}
+      front={frontWindow === "lookup"}
       onMove={(x, y) => {
         store.moveLookup(x, y);
       }}

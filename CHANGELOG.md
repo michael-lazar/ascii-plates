@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The preview window moves and resizes freely, and zooms and pans as the canvas does.
+- The preview window goes anywhere in the app, resizes freely, and zooms and pans as the canvas does.
 - Ascii Plates is out of alpha: plates you save will keep opening in later versions.
 - The status bar no longer names the brush's attributes; its character shows them.
 - The Font Browser shows only the cell's ratio, as _Ratio: 1 : 1.99_.

@@ -177,7 +177,7 @@ import {
 import type { CursorStyle } from "@/render/renderer";
 import { restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
-import { clampPreviewHeight, clampPreviewWidth, type PreviewPlace } from "@/state/previewWindow";
+import { clampPreviewHeight, clampPreviewWidth } from "@/state/previewWindow";
 import type { TabSession } from "@/state/tabSession";
 import {
   type ApplyFlags,
@@ -290,6 +290,8 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     viewRequest: { kind: "fit", id: 0 },
     pickerRequest: { char: "", id: 0 },
     lookupBehind: false,
+    previewBehind: false,
+    frontWindow: "lookup",
     charDrag: null,
     themesOpen: false,
     fontsOpen: false,
@@ -2840,6 +2842,7 @@ export class EditorStore {
   }
 
   togglePreview(): void {
+    if (!this.state.prefs.showPreview) this.raisePreview();
     this.updatePrefs({ showPreview: !this.state.prefs.showPreview });
   }
 
@@ -2850,7 +2853,16 @@ export class EditorStore {
 
   /** Bring the Character Lookup window in front of the floating panels. */
   raiseLookup(): void {
-    if (this.state.lookupBehind) this.set({ lookupBehind: false });
+    if (this.state.lookupBehind || this.state.frontWindow !== "lookup") {
+      this.set({ lookupBehind: false, frontWindow: "lookup" });
+    }
+  }
+
+  /** Bring the preview window in front of the floating panels and Character Lookup. */
+  raisePreview(): void {
+    if (this.state.previewBehind || this.state.frontWindow !== "preview") {
+      this.set({ previewBehind: false, frontWindow: "preview" });
+    }
   }
 
   /** Move the Character Lookup window, which is kept for next time. */
@@ -2873,11 +2885,9 @@ export class EditorStore {
    * resize is let go rather than on every step of one, since each call
    * writes the preferences out.
    */
-  setPreviewPlace(place: PreviewPlace, size?: { width: number; height: number }): void {
+  movePreview(x: number, y: number, size?: { width: number; height: number }): void {
     this.updatePrefs({
-      previewCorner: place.corner,
-      previewOffsetX: place.offsetX,
-      previewOffsetY: place.offsetY,
+      previewPosition: { x: Math.round(x), y: Math.round(y) },
       ...(size
         ? {
             previewWidth: clampPreviewWidth(size.width),
@@ -3401,6 +3411,8 @@ export class EditorStore {
     const { panels } = this.state.prefs;
     if (!panels[id].floating) return;
     if (this.state.prefs.showLookup && !this.state.lookupBehind) this.set({ lookupBehind: true });
+    if (this.state.prefs.showPreview && !this.state.previewBehind)
+      this.set({ previewBehind: true });
     const restacked = restack(panels, id);
     if (restacked[id].z === panels[id].z) return;
     this.updatePrefs({ panels: restacked });

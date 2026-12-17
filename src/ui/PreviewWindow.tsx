@@ -9,12 +9,13 @@
  * whole picture costs more than a step of the stroke it is following: there
  * it holds still while a drag is in hand and catches up on release.
  *
- * It lies over the canvas in a layer of its own that lets the pointer
- * through everywhere but the window, so the canvas keeps all of its own
- * handling and knows nothing about it.
+ * It floats as the panels and Character Lookup do, out in the body and
+ * stacked with them: anywhere in the app's window, kept by its top left,
+ * and in front of the others once pressed. Until it has been moved it
+ * opens in the canvas's bottom right, which an empty layer over the
+ * canvas is there to measure.
  *
- * Dragging the title moves it anywhere, and it stays that far from the
- * canvas corner it was let go nearest. Every edge and corner resizes it,
+ * Dragging the title moves it. Every edge and corner resizes it,
  * to any shape; Shift keeps the plate's. The picture zooms and pans on its
  * own, as the canvas does: Ctrl or Cmd with the wheel, or a pinch, zooms
  * about the pointer, and the wheel or a drag pans, as far as the canvas
@@ -34,6 +35,7 @@ import { previewCells } from "@/render/preview";
 import { backdropColor } from "@/render/renderer";
 import { renderThumbnail, sourceZoom } from "@/render/thumbnail";
 import {
+  firstPreviewPlace,
   fitPreview,
   fitPreviewView,
   PREVIEW_HANDLES,
@@ -43,11 +45,11 @@ import {
   type Rect,
   resizePreview,
   type Size,
-  settlePreview,
   zoomPreviewAt,
 } from "@/state/previewWindow";
 import { toolNib } from "@/state/types";
 import { focusAfterMenu } from "@/ui/dom";
+import { windowZ } from "@/ui/FloatingWindow";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, FIT_ICON, MENU_ICON } from "@/ui/icons";
 import { menuArrows } from "@/ui/roving";
@@ -87,7 +89,12 @@ export function PreviewWindow(): React.ReactElement {
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
   /** What the full-size picture was last drawn from, so a zoom or a pan only scales it. */
   const drawnRef = useRef<readonly unknown[] | null>(null);
-  const [room, setRoom] = useState<Size>({ width: 0, height: 0 });
+  const [room, setRoom] = useState<Size>(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+  /** The canvas's box in the app's window, which is where the window first opens. */
+  const [canvasBox, setCanvasBox] = useState<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const [gesture, setGesture] = useState<Gesture | null>(null);
   // Where the picture has been zoomed and moved to, or null while it is fitted.
   const [view, setView] = useState<Viewport | null>(null);
@@ -111,11 +118,7 @@ export function PreviewWindow(): React.ReactElement {
   };
   const aspect = plateSize.height / Math.max(1, plateSize.width);
   const size = fitPreview({ width: prefs.previewWidth, height: prefs.previewHeight }, aspect, room);
-  const place = {
-    corner: prefs.previewCorner,
-    offsetX: prefs.previewOffsetX,
-    offsetY: prefs.previewOffsetY,
-  };
+  const place = prefs.previewPosition ?? firstPreviewPlace(size, canvasBox);
   const rect = gesture ? gesture.rect : placePreview(place, size, room);
   const picture = pictureSize(rect);
   // Held as the canvas is: some of the plate always in view, through a
@@ -134,22 +137,34 @@ export function PreviewWindow(): React.ReactElement {
     setView(null);
   }, [state.fileName, plateSize.width, plateSize.height]);
 
-  // The room the window has is the canvas's, and changes with it.
+  // The room the window has is the app's window. The canvas is measured
+  // with it, for where the window opens before it has been moved.
   useLayoutEffect(() => {
     const layer = layerRef.current;
     if (!layer) return;
     const measure = () => {
       setRoom((last) =>
-        last.width === layer.clientWidth && last.height === layer.clientHeight
+        last.width === window.innerWidth && last.height === window.innerHeight
           ? last
-          : { width: layer.clientWidth, height: layer.clientHeight },
+          : { width: window.innerWidth, height: window.innerHeight },
+      );
+      const box = layer.getBoundingClientRect();
+      setCanvasBox((last) =>
+        last.x === box.left &&
+        last.y === box.top &&
+        last.width === box.width &&
+        last.height === box.height
+          ? last
+          : { x: box.left, y: box.top, width: box.width, height: box.height },
       );
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(layer);
+    window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", measure);
     };
   }, []);
 
@@ -375,16 +390,12 @@ export function PreviewWindow(): React.ReactElement {
     track(
       event,
       (dx, dy) => {
-        at = {
-          ...start,
-          x: Math.max(0, Math.min(room.width - start.width, start.x + dx)),
-          y: Math.max(0, Math.min(room.height - start.height, start.y + dy)),
-        };
+        at = placePreview({ x: start.x + dx, y: start.y + dy }, start, room);
         setGesture({ kind: "move", rect: at });
       },
       () => {
         setGesture(null);
-        if (at !== start) store.setPreviewPlace(settlePreview(at, room));
+        if (at !== start) store.movePreview(at.x, at.y);
       },
     );
   };
@@ -402,7 +413,7 @@ export function PreviewWindow(): React.ReactElement {
       },
       () => {
         setGesture(null);
-        if (at !== start) store.setPreviewPlace(settlePreview(at, room), at);
+        if (at !== start) store.movePreview(at.x, at.y, at);
       },
     );
   };
@@ -436,97 +447,109 @@ export function PreviewWindow(): React.ReactElement {
 
   return (
     <div className="preview-layer" ref={layerRef}>
-      {prefs.showPreview ? (
-        <section
-          className="preview-window"
-          aria-label="Preview"
-          style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            setMenu({ x: event.clientX, y: event.clientY, byKeyboard: false });
-          }}
-        >
-          <div className="panel-title preview-title">
-            <div className="panel-grip" onPointerDown={beginMove}>
-              <span>
-                Preview
-                {tags ? <span className="preview-tags">{tags}</span> : null}
-              </span>
-              <span className="title-grip" aria-hidden="true" />
-            </div>
-            <button
-              type="button"
-              className="panel-dock"
-              aria-label="Fit to window"
-              title="Fit the canvas to the window"
-              disabled={view === null}
-              onClick={fit}
-            >
-              {FIT_ICON}
-            </button>
-            {/*
-             * The same menu the window gives on a right-click, for anyone
-             * who would not think to right-click a title bar.
-             */}
-            <button
-              type="button"
-              className="panel-dock preview-menu-button"
-              aria-label="Preview options"
-              title="Preview options"
-              aria-haspopup="menu"
-              aria-expanded={menu !== null}
-              onClick={(event) => {
-                if (menu) {
-                  setMenu(null);
-                  return;
-                }
-                const button = event.currentTarget.getBoundingClientRect();
-                // A click from Enter or Space has no count, and is the keyboard's.
-                setMenu({ x: button.left, y: button.bottom, byKeyboard: event.detail === 0 });
-              }}
-            >
-              {MENU_ICON}
-            </button>
-            <button
-              type="button"
-              className="panel-dock"
-              aria-label="Close"
-              title="Close the window"
-              onClick={() => {
-                store.togglePreview();
-              }}
-            >
-              {CLOSE_ICON}
-            </button>
-          </div>
-          <div className="well preview-well">
-            <canvas
-              ref={canvasRef}
-              className="preview-picture"
-              role="img"
+      {prefs.showPreview
+        ? createPortal(
+            <section
+              className="preview-window"
               aria-label="Preview"
-              data-panning={panning ? "" : undefined}
-              style={{ width: picture.width, height: picture.height }}
-              onPointerDown={beginPan}
-              onDoubleClick={fit}
-            />
-          </div>
-          {/*
-           * Every edge and corner, inside the frame, so none of them
-           * reaches the title bar's buttons. Out of the way while the
-           * window is being carried.
-           */}
-          {gesture?.kind === "move"
-            ? null
-            : PREVIEW_HANDLES.map((handle) => (
-                <div
-                  key={handle}
-                  className={`preview-edge preview-edge-${handle}`}
-                  onPointerDown={beginResize(handle)}
+              style={{
+                left: rect.x,
+                top: rect.y,
+                width: rect.width,
+                height: rect.height,
+                zIndex: windowZ(state.previewBehind, state.frontWindow === "preview"),
+              }}
+              onPointerDownCapture={() => {
+                store.raisePreview();
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                setMenu({ x: event.clientX, y: event.clientY, byKeyboard: false });
+              }}
+            >
+              <div className="panel-title preview-title">
+                <div className="panel-grip" onPointerDown={beginMove}>
+                  <span>
+                    Preview
+                    {tags ? <span className="preview-tags">{tags}</span> : null}
+                  </span>
+                  <span className="title-grip" aria-hidden="true" />
+                </div>
+                <button
+                  type="button"
+                  className="panel-dock"
+                  aria-label="Fit to window"
+                  title="Fit the canvas to the window"
+                  disabled={view === null}
+                  onClick={fit}
+                >
+                  {FIT_ICON}
+                </button>
+                {/*
+                 * The same menu the window gives on a right-click, for anyone
+                 * who would not think to right-click a title bar.
+                 */}
+                <button
+                  type="button"
+                  className="panel-dock preview-menu-button"
+                  aria-label="Preview options"
+                  title="Preview options"
+                  aria-haspopup="menu"
+                  aria-expanded={menu !== null}
+                  onClick={(event) => {
+                    if (menu) {
+                      setMenu(null);
+                      return;
+                    }
+                    const button = event.currentTarget.getBoundingClientRect();
+                    // A click from Enter or Space has no count, and is the keyboard's.
+                    setMenu({ x: button.left, y: button.bottom, byKeyboard: event.detail === 0 });
+                  }}
+                >
+                  {MENU_ICON}
+                </button>
+                <button
+                  type="button"
+                  className="panel-dock"
+                  aria-label="Close"
+                  title="Close the window"
+                  onClick={() => {
+                    store.togglePreview();
+                  }}
+                >
+                  {CLOSE_ICON}
+                </button>
+              </div>
+              <div className="well preview-well">
+                <canvas
+                  ref={canvasRef}
+                  className="preview-picture"
+                  role="img"
+                  aria-label="Preview"
+                  data-panning={panning ? "" : undefined}
+                  style={{ width: picture.width, height: picture.height }}
+                  onPointerDown={beginPan}
+                  onDoubleClick={fit}
                 />
-              ))}
-        </section>
-      ) : null}
+              </div>
+              {/*
+               * Every edge and corner, inside the frame, so none of them
+               * reaches the title bar's buttons. Out of the way while the
+               * window is being carried.
+               */}
+              {gesture?.kind === "move"
+                ? null
+                : PREVIEW_HANDLES.map((handle) => (
+                    <div
+                      key={handle}
+                      className={`preview-edge preview-edge-${handle}`}
+                      onPointerDown={beginResize(handle)}
+                    />
+                  ))}
+            </section>,
+            document.body,
+          )
+        : null}
       {menu && prefs.showPreview ? (
         <PreviewMenu
           x={menu.x}
@@ -617,9 +640,7 @@ function PreviewMenu({
     run();
   };
 
-  // Out in the body: the preview's layer is a stacking context of its
-  // own, low in the window, and every floating panel covered a menu left
-  // inside it.
+  // Out in the body, and fixed, so the window's frame does not clip it.
   return createPortal(
     <div
       ref={menuRef}

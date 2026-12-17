@@ -32,15 +32,8 @@ import {
   clampPreviewHeight,
   clampPreviewWidth,
   DEFAULT_PREVIEW_WIDTH,
-  PREVIEW_MARGIN,
 } from "@/state/previewWindow";
-import {
-  GUIDE_DIVISIONS,
-  type GuideDivisions,
-  PREVIEW_CORNERS,
-  type Preferences,
-  type PreviewCorner,
-} from "@/state/types";
+import { GUIDE_DIVISIONS, type GuideDivisions, type Preferences } from "@/state/types";
 
 /**
  * Preferences are kept in two parts, because a window is its own page and
@@ -93,9 +86,9 @@ function isLibraryPref(key: string): key is LibraryPref {
  * unflipped. Each is a moment in a session rather than a choice, and kept,
  * it turned up later looking like a fault -- a panel left floating over
  * the canvas, a paste landing under the art, a document whose reference
- * image seemed to have gone, a canvas gone grey. The preview's corner and
- * width are still kept, so it opens there again; where the lookup was put
- * is not.
+ * image seemed to have gone, a canvas gone grey. Where the preview was
+ * put and its size are still kept, so it opens there again; where the
+ * lookup was put is not.
  *
  * A browser tab does keep them across a reload, which is the same session
  * going on: see tabSession.ts.
@@ -131,9 +124,7 @@ export function defaultPreferences(): Preferences {
     showRulerMarks: true,
     showReference: true,
     showPreview: false,
-    previewCorner: "bottom-right",
-    previewOffsetX: PREVIEW_MARGIN,
-    previewOffsetY: PREVIEW_MARGIN,
+    previewPosition: null,
     previewWidth: DEFAULT_PREVIEW_WIDTH,
     previewHeight: null,
     previewSmooth: true,
@@ -177,12 +168,6 @@ function asSkinTone(value: unknown): number | null {
     : null;
 }
 
-function asPreviewCorner(value: unknown): PreviewCorner {
-  return (PREVIEW_CORNERS as readonly unknown[]).includes(value)
-    ? (value as PreviewCorner)
-    : "bottom-right";
-}
-
 function asPreviewWidth(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value)
     ? clampPreviewWidth(value)
@@ -194,11 +179,17 @@ function asPreviewHeight(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? clampPreviewHeight(value) : null;
 }
 
-/** A distance from the window's corner, which stays inside the canvas when it is drawn. */
-function asPreviewOffset(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0
-    ? Math.round(value)
-    : PREVIEW_MARGIN;
+/**
+ * Where the preview was left, or null. Kept on screen when it is drawn,
+ * so any finite point will do. One kept from before it floated, as a
+ * corner of the canvas, has none, and opens in the canvas's bottom right.
+ */
+function asPreviewPosition(value: unknown): { x: number; y: number } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { x, y } = value as Record<string, unknown>;
+  return typeof x === "number" && Number.isFinite(x) && typeof y === "number" && Number.isFinite(y)
+    ? { x: Math.round(x), y: Math.round(y) }
+    : null;
 }
 
 /**
@@ -363,9 +354,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
       ? (obj.guideDivisions as GuideDivisions)
       : defaults.guideDivisions,
     showMask: typeof obj.showMask === "boolean" ? obj.showMask : defaults.showMask,
-    previewCorner: asPreviewCorner(obj.previewCorner),
-    previewOffsetX: asPreviewOffset(obj.previewOffsetX),
-    previewOffsetY: asPreviewOffset(obj.previewOffsetY),
+    previewPosition: asPreviewPosition(obj.previewPosition),
     previewWidth: asPreviewWidth(obj.previewWidth),
     previewHeight: asPreviewHeight(obj.previewHeight),
     previewSmooth:

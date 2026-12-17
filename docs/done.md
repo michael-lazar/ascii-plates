@@ -6,6 +6,30 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The preview window floats anywhere, as the panels do.** It was in a
+  layer of its own inside the canvas's grid area, stopped at the canvas's
+  edges and sat under every floating panel. It is now portalled into the
+  body, `position: fixed`, and kept by its top left in viewport pixels
+  (`previewPosition`), held as a floating panel is: all of it on screen
+  across, and down as far as its title bar (`placePreview`). It stacks
+  with them through `windowZ`: in front of the panels until one is
+  pressed (`previewBehind`), and in front of Character Lookup or behind
+  it by which was pressed last (`frontWindow`). Its size gives way to the
+  app's window rather than the canvas, and a bottom edge already off
+  screen is not pulled up by a resize. Until it is moved it opens in the
+  canvas's bottom right, measured from the empty `.preview-layer` left
+  over the canvas (`firstPreviewPlace`). The corner and offsets it was
+  kept by are dropped, so a window put somewhere before opens in the
+  canvas's bottom right once more. Holding to the canvas's nearest corner while over it and
+  the app window's otherwise, snapping flush to the canvas's edges, and
+  keeping all of it on screen were weighed in _Preview Window Anywhere_
+  (https://claude.ai/artifact/1MX8zmJCSH5VsxoLUv8g1S) and turned down
+  for behaving as the other floating windows do. Aseprite keeps its
+  preview inside the program window unless Preferences ▸ Experimental ▸
+  _UI with multiple windows_ is on; Krita's Overview docker floats as a
+  window of its own. A window of its own, for a second display, and
+  docking it in the sidebar were left for later.
+
 - **Clear Canvas has a group of its own in the Document menu.** Beside
   the three whole-document colour and attribute edits, which are rarely
   used, it read as one of them. Replace Default Colors stays first of

@@ -701,9 +701,12 @@ Right-click the Guides button, which has a small triangle in its corner,
 for _Show Composition Guides_ and the divisions, _Grid (2 × 2)_ to
 _Grid (5 × 5)_; View ▸ Composition Guides has the same divisions. Choosing one shows the guides. _Reference image_
 shows the image being traced. _Preview window_ opens a small window showing the
-canvas as it will export. Drag it by its title anywhere on the canvas;
-it keeps its distance from the canvas corner it was let go nearest, so
-it stays put when the sidebar or the window changes size. Drag any edge
+canvas as it will export, at first in the canvas's bottom right. Drag it
+by its title anywhere in the app's window, over the sidebar and the bars
+too, as a floating panel is dragged; it is kept where it was left, by its
+top left, and is always kept on screen across and down as far as its
+title bar. A press on it brings it in front of the floating panels and
+Character Lookup, and a press on one of them sends it behind. Drag any edge
 or corner to resize it to any shape, or Shift-drag to keep the canvas's
 shape. Its picture zooms and pans on its own, as the canvas does:
 `Ctrl`/`Cmd` with the wheel, or a trackpad pinch, zooms about the

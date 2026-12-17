@@ -256,20 +256,77 @@ describe("PreviewWindow", () => {
   });
 
   it("leaves the edges alone on a right-press of the title", () => {
-    const { container } = open();
-    const grip = container.querySelector(".preview-title .panel-grip")!;
+    open();
+    const grip = document.querySelector(".preview-title .panel-grip")!;
 
     fireEvent.pointerDown(grip, { button: 2 });
 
-    expect(container.querySelectorAll(".preview-edge")).toHaveLength(8);
+    expect(document.querySelectorAll(".preview-edge")).toHaveLength(8);
   });
 
   it("resizes by every edge and corner", () => {
-    const { container } = open();
-    const edges = [...container.querySelectorAll(".preview-edge")].map((edge) =>
+    open();
+    const edges = [...document.querySelectorAll(".preview-edge")].map((edge) =>
       edge.className.replace("preview-edge preview-edge-", ""),
     );
     expect(edges).toEqual(["n", "s", "e", "w", "nw", "ne", "sw", "se"]);
+  });
+
+  describe("where it floats", () => {
+    const windowEl = () => document.querySelector<HTMLElement>(".preview-window")!;
+
+    it("floats in the body, as the panels do, not in the canvas's layer", () => {
+      const { container } = open();
+      expect(windowEl().parentElement).toBe(document.body);
+      expect(container.querySelector(".preview-layer")).not.toContainElement(windowEl());
+    });
+
+    it("opens where it was left", () => {
+      const { store } = renderUI(<PreviewWindow />);
+      act(() => {
+        store.movePreview(120, 80);
+        store.togglePreview();
+      });
+      expect(windowEl().style.left).toBe("120px");
+      expect(windowEl().style.top).toBe("80px");
+    });
+
+    it("is kept on screen across, and down as far as its title", () => {
+      const { store } = renderUI(<PreviewWindow />);
+      act(() => {
+        store.movePreview(5000, 5000);
+        store.togglePreview();
+      });
+      const width = Number.parseFloat(windowEl().style.width);
+      expect(windowEl().style.left).toBe(`${window.innerWidth - width}px`);
+      expect(windowEl().style.top).toBe(`${window.innerHeight - 19}px`);
+    });
+
+    it("is moved by its title, anywhere, and kept where it was let go", () => {
+      const { store } = renderUI(<PreviewWindow />);
+      act(() => {
+        store.movePreview(100, 100);
+        store.togglePreview();
+      });
+      const grip = document.querySelector(".preview-title .panel-grip")!;
+      fireEvent.pointerDown(grip, { button: 0, clientX: 110, clientY: 105, pointerId: 1 });
+      fireEvent.pointerMove(grip, { clientX: 10, clientY: 5, pointerId: 1 });
+      fireEvent.pointerUp(grip, { pointerId: 1 });
+      expect(store.getState().prefs.previewPosition).toEqual({ x: 0, y: 0 });
+    });
+
+    it("goes behind a pressed panel, and comes in front again when pressed", () => {
+      const { store } = open();
+      const z = () => Number(windowEl().style.zIndex);
+      const front = z();
+      act(() => {
+        store.movePanel("layers", 10, 10);
+        store.raisePanel("layers");
+      });
+      expect(z()).toBeLessThan(front);
+      fireEvent.pointerDown(windowEl());
+      expect(z()).toBe(front);
+    });
   });
 
   describe("zoom and pan", () => {

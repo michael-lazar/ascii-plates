@@ -657,11 +657,6 @@ export const CANVAS_VIEW_LABELS: Record<CanvasView, string> = {
   plaintext: "Plain Text",
 };
 
-export const PREVIEW_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
-
-/** A corner of the canvas the preview window is held to. */
-export type PreviewCorner = (typeof PREVIEW_CORNERS)[number];
-
 /**
  * Preferences that outlive a document.
  *
@@ -697,18 +692,18 @@ export interface Preferences {
   showReference: boolean;
   /**
    * Whether the preview window is open: the plate as it would export,
-   * in a window over the canvas.
+   * in a window that floats as the panels do.
    */
   showPreview: boolean;
-  /** The corner of the canvas the preview is held to. */
-  previewCorner: PreviewCorner;
-  /** How far the preview is from its corner's left or right edge, in CSS pixels. */
-  previewOffsetX: number;
-  /** How far it is from its corner's top or bottom edge. */
-  previewOffsetY: number;
+  /**
+   * Where the preview window was last left: its top-left corner, in
+   * viewport pixels, or null until it has been moved, when it opens in
+   * the canvas's bottom right.
+   */
+  previewPosition: { x: number; y: number } | null;
   /**
    * The size the preview was last given, in CSS pixels. Both give way
-   * when the canvas is smaller. A null height is the plate's shape at the
+   * when the app's window is smaller. A null height is the plate's shape at the
    * width, as a window sized before it could take any shape has.
    */
   previewWidth: number;
@@ -918,6 +913,13 @@ export interface EditorState {
    * window brings it in front. Not kept between sessions.
    */
   lookupBehind: boolean;
+  /** Whether the preview window is behind the floating panels, as `lookupBehind` is. */
+  previewBehind: boolean;
+  /**
+   * Which of Character Lookup and the preview was last brought forward,
+   * and so is in front of the other.
+   */
+  frontWindow: "lookup" | "preview";
   /**
    * A character being dragged out of a list, and the plate cell under the
    * pointer, which the canvas shows it in; null for a cell off the canvas.

@@ -4636,9 +4636,9 @@ button:disabled .hotkey-key {
 
 /* --- the preview window ------------------------------------------------
  *
- * The plate as it would export, in a window over the canvas. A layer of
- * its own over the canvas, which the pointer passes through
- * everywhere but the window, so the canvas under it keeps every gesture.
+ * The plate as it would export, in a window that floats as the panels do,
+ * out in the body. The layer is an empty box over the canvas, which the
+ * pointer passes through, measured for where the window first opens.
  */
 .preview-layer {
   grid-area: area;
@@ -4660,7 +4660,7 @@ button:disabled .hotkey-key {
  * the grey.
  */
 .preview-window {
-  position: absolute;
+  position: fixed;
   display: flex;
   flex-direction: column;
   padding: 0;
