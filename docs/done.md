@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Clear Canvas has a group of its own in the Document menu.** Beside
+  the three whole-document colour and attribute edits, which are rarely
+  used, it read as one of them. Replace Default Colors stays first of
+  those three, the group running least to most destructive.
+
 - **Replace Default Colors…** Convert Default Colors, renamed: the
   command swaps one colour for another rather than turning cells into
   something else, and "Replace" is the word art apps use for that. The

@@ -309,17 +309,18 @@ describe("menu state", () => {
     expect(find(template, "Theme Editor…")).toMatchObject({ command: "showThemes" });
   });
 
-  it("groups the whole-document edits after the crops, Clear Canvas last", () => {
+  it("groups the whole-document edits after the crops, Clear Canvas on its own", () => {
     const template = menuTemplate(ctx);
     const items = template.find((m) => m.label === "Document")!.submenu!;
     const labels = items.map((item) => (item.type === "separator" ? "—" : item.label));
     const start = labels.indexOf("Replace Default Colors…");
-    expect(labels.slice(start - 2, start + 5)).toEqual([
+    expect(labels.slice(start - 2, start + 6)).toEqual([
       "Crop to Content",
       "—",
       "Replace Default Colors…",
       "Remove Colors",
       "Remove Attributes",
+      "—",
       "Clear Canvas",
       "—",
     ]);

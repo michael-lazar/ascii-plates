@@ -403,6 +403,9 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       { label: "Replace Default Colors…", command: "replaceDefaultColors" },
       { label: "Remove Colors", command: "removeColors" },
       { label: "Remove Attributes", command: "removeAttributes" },
+      separator,
+      // On its own: it is the one of these reached for often, and the one
+      // that takes everything.
       { label: "Clear Canvas", command: "clearCanvas" },
       separator,
       // Masking the frame is the Frame panel's, beside the rest of the
