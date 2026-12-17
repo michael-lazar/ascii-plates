@@ -13,6 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type ColorRef, directFromHex, extendedHex, PALETTE_SIZE } from "@/core/colors";
 import { type Mark, marked, spoken } from "@/core/marks";
+import { plateTheme } from "@/core/plate";
 import { windowsTerminalScheme } from "@/core/themeFiles";
 import {
   findTheme,
@@ -24,7 +25,8 @@ import {
   themeName,
   userThemeId,
 } from "@/core/themes";
-import { measureCell } from "@/render/metrics";
+import { centerViewport, fitZoom, measureCell } from "@/render/metrics";
+import { backdropColor, paperColor } from "@/render/renderer";
 import { renderThumbnail } from "@/render/thumbnail";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { isTextEntry } from "@/ui/dom";
@@ -35,6 +37,9 @@ import { useRoving } from "@/ui/roving";
 import { type TabEntry, TabStrip, tabSheetProps } from "@/ui/TabStrip";
 import { importThemeText, MAX_THEME_FILE, type ThemeSource } from "@/ui/themeImport";
 import { accelLabel } from "@/ui/webKeys";
+
+/** The room kept clear round the Canvas tab's picture, as the Font Browser keeps round its own. */
+const FIT_MARGIN = 8;
 
 /** A palette slot, or one of the two default colours. */
 type Well = number | "fg" | "bg";
@@ -970,13 +975,15 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
 }
 
 /**
- * The Canvas tab: the document drawn in the colours shown, small. Drawn
- * only while the tab is showing, and again only when the colours or the
- * document change.
+ * The Canvas tab: the document drawn in the colours shown, fitted on the
+ * backdrop with the canvas's edge round it, as the Font Browser opens
+ * its picture. It stays fitted: nothing here zooms or pans. Drawn only
+ * while the tab is showing, and again only when the colours, the
+ * document or the backdrop change.
  */
 function CanvasPreview({ colors }: { colors: ThemeColors }): React.ReactElement {
   const store = useStore();
-  const { plate } = useEditor();
+  const { plate, prefs } = useEditor();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
@@ -988,35 +995,36 @@ function CanvasPreview({ colors }: { colors: ThemeColors }): React.ReactElement 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const metrics = measureCell(plate.font, document.createElement("canvas").getContext("2d"));
-    const across = Math.max(1, plate.width * metrics.cellWidth);
-    const down = Math.max(1, plate.height * metrics.cellHeight);
-    const room = {
-      width: Math.max(1, box.clientWidth - 4),
-      height: Math.max(1, box.clientHeight - 4),
-    };
-    const scale = Math.min(room.width / across, room.height / down);
-    const width = Math.max(1, Math.floor(across * scale));
-    const height = Math.max(1, Math.floor(down * scale));
+    const width = Math.max(1, box.clientWidth);
+    const height = Math.max(1, box.clientHeight);
     const ratio = window.devicePixelRatio || 1;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
+    const shown = { ...plate, palette: [...colors.palette], defaultColors: colors.defaultColors };
+    const zoom = fitZoom(plate.width, plate.height, metrics, width, height, FIT_MARGIN);
     sourceRef.current ??= document.createElement("canvas");
     renderThumbnail(ctx, sourceRef.current, {
-      plate: { ...plate, palette: [...colors.palette], defaultColors: colors.defaultColors },
+      plate: shown,
       grid: store.composited(),
       metrics,
       width,
       height,
       pixelRatio: ratio,
       smooth: true,
+      view: centerViewport(plate.width, plate.height, metrics, zoom, width, height),
+      backdrop: backdropColor(
+        paperColor({ theme: plateTheme(shown), defaultColors: colors.defaultColors }),
+        prefs.backdrop,
+      ),
     });
-  }, [store, plate, colors]);
+  }, [store, plate, colors, prefs.backdrop]);
 
   return (
-    <div ref={boxRef} className="themes-preview themes-canvas">
-      <canvas ref={canvasRef} className="themes-canvas-picture" aria-label="Canvas preview" />
+    <div className="themes-preview themes-canvas">
+      {/* Inside the well's bevel, which a canvas laid over it would cover. */}
+      <div ref={boxRef} className="themes-canvas-view">
+        <canvas ref={canvasRef} className="themes-canvas-picture" aria-label="Canvas preview" />
+      </div>
     </div>
   );
 }

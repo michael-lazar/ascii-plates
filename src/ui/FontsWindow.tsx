@@ -35,6 +35,7 @@ import { type Coverage, covers } from "@/render/coverage";
 import { isDrawnByApp } from "@/render/drawn";
 import {
   centerViewport,
+  clampViewport,
   DEFAULT_FONT,
   drawingFamily,
   type FontSpec,
@@ -538,8 +539,10 @@ function Picture({
   }, []);
 
   // Fitted until it has been zoomed or moved, and again once it is reset.
+  // Held as the canvas and the preview window are: some of the picture
+  // always in view, through a pan, a zoom, or the window changing size.
   const shown: Viewport = useMemo(() => {
-    if (view) return view;
+    if (view) return clampViewport(view, grid.width, grid.height, metrics, box.width, box.height);
     const zoom = fitZoom(grid.width, grid.height, metrics, box.width, box.height, FIT_MARGIN);
     return centerViewport(grid.width, grid.height, metrics, zoom, box.width, box.height);
   }, [view, grid.width, grid.height, metrics, box]);

@@ -658,7 +658,8 @@ its colors and its default pair, and opens on the one the document uses,
 marked _in use_. Select a theme to see it on the right, in a box headed
 with its name: a preview on three tabs (_Sample_, a color test showing
 every normal color on every other and how each reads as text and as a
-background; _Canvas_, your own canvas in its colors; or _JSON_, the scheme
+background; _Canvas_, your own canvas in its colors, fitted on the
+backdrop and fixed there; or _JSON_, the scheme
 as it exports, with _Copy_ in its corner), and its sixteen colors under
 the hue each is, normal over bright, with the default foreground (_Fg_)
 and background (_Bg_) beside them. Click a color, or press Enter or Space
@@ -816,7 +817,8 @@ would, at the document's font size, spacing and line height and in its
 colors. _Canvas_ is the open document in the selected font. Both open
 fitted to the window, and are zoomed and moved as the canvas is:
 `Ctrl`/`Cmd` with the wheel, or a trackpad pinch, zooms about the
-pointer, and the wheel or a drag pans. _Fit to Window_, under the
+pointer, and the wheel or a drag pans, no further than the canvas
+itself can be panned. _Fit to Window_, under the
 picture, puts it back, and _Bold_ and _Italic_ beside it turn the whole
 picture. _Cell grid_ shows the edges of each cell, and _Mark missing_
 colors the characters the font does not have. _Characters_ opens on the

@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Font Browser's picture is held as the canvas is, and the Theme
+  Editor's Canvas tab sits on the backdrop.** The Font Browser panned
+  without limit, where the canvas and the preview window keep some of
+  the plate in view (`clampViewport`). It keeps its zoom and pan, which
+  are for looking at joins close up; the Theme Editor's Canvas tab
+  stays fixed, but is drawn fitted on the backdrop with the canvas's
+  edge, as the Font Browser opens, rather than shrunk onto flat grey.
 - **The preview window and the Font Browser edge the plate as the canvas
   does.** Each drew the plate on the backdrop with nothing round it, so
   a paper near the backdrop's grey had no edge, the reason the canvas
