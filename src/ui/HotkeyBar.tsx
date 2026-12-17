@@ -48,59 +48,54 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
   );
 }
 
-/** Clear space between the set list and the first key, in pixels. */
-const SET_GAP = 16;
-
 /**
- * Where the keys start in the bar, so that their middle is the canvas
- * area's middle, the canvas being what they draw on: it moves as the
- * sidebar opens and closes. Held off the set list and the bar's right
- * end when the canvas is too narrow for them to centre on it.
+ * Where the row starts in the bar, so that the middle of the set and the
+ * keys together is the canvas area's middle, the canvas being what the
+ * keys draw on: it moves as the sidebar opens and closes. Held inside the
+ * bar's padding when the canvas is too narrow for the row to centre on.
  */
-function useKeysCentredOnCanvas(): {
+function useRowCentredOnCanvas(): {
   bar: React.RefObject<HTMLElement | null>;
-  set: React.RefObject<HTMLDivElement | null>;
-  keys: React.RefObject<HTMLDivElement | null>;
+  row: React.RefObject<HTMLDivElement | null>;
   offset: number | null;
 } {
   const bar = useRef<HTMLElement>(null);
-  const set = useRef<HTMLDivElement>(null);
-  const keys = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const canvas = document.querySelector(".canvas-area");
-    if (!bar.current || !set.current || !keys.current || !canvas) return;
+    if (!bar.current || !row.current || !canvas) return;
     const measure = (): void => {
-      if (!bar.current || !set.current || !keys.current) return;
+      if (!bar.current || !row.current) return;
       const barBox = bar.current.getBoundingClientRect();
-      const end = barBox.right - parseFloat(getComputedStyle(bar.current).paddingRight);
-      const setEnd = set.current.getBoundingClientRect().right;
+      const style = getComputedStyle(bar.current);
+      const start = barBox.left + parseFloat(style.paddingLeft);
+      const end = barBox.right - parseFloat(style.paddingRight);
       const canvasBox = canvas.getBoundingClientRect();
-      const width = keys.current.getBoundingClientRect().width;
+      const width = row.current.getBoundingClientRect().width;
       const centred = canvasBox.left + canvasBox.width / 2 - width / 2;
-      const left = Math.max(setEnd + SET_GAP, Math.min(centred, end - width));
-      setOffset(Math.round(left - setEnd));
+      setOffset(Math.round(Math.max(start, Math.min(centred, end - width)) - start));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(bar.current);
-    observer.observe(keys.current);
+    observer.observe(row.current);
     observer.observe(canvas);
     return () => {
       observer.disconnect();
     };
   }, []);
 
-  return { bar, set, keys, offset };
+  return { bar, row, offset };
 }
 
 /**
  * The function-key row.
  *
  * One line: a _Hotkeys_ label in the title bars' type, the list of sets
- * beside it at the bar's left end, then the twelve keys past a gap rather
- * than a rule, centred under the canvas area. Each key is its name and then its
+ * beside it, then the twelve keys past a gap rather than a rule, the
+ * whole row centred under the canvas area. Each key is its name and then its
  * character in a sunken well, as Moebius and PabloDraw put the name
  * before the character, and the wells are evenly spaced rather than in
  * banks of four. The Hotkey Editor opens from the Document menu and from
@@ -120,7 +115,7 @@ export function HotkeyBar(): React.ReactElement {
   const { prefs, brush, plate } = useEditor();
   const store = useStore();
   const names = useCharacterNames();
-  const { bar, set, keys, offset } = useKeysCentredOnCanvas();
+  const { bar, row, offset } = useRowCentredOnCanvas();
   const [menu, setMenu] = useState<{
     index: number;
     x: number;
@@ -142,94 +137,97 @@ export function HotkeyBar(): React.ReactElement {
 
   return (
     <section ref={bar} className="hotkeybar" aria-label="Hotkeys">
-      <div ref={set} className="hotkey-set">
-        {/* The bar's own name already, so not read out a second time. */}
-        <span className="hotkey-set-label" aria-hidden="true">
-          Hotkeys
-        </span>
-        <select
-          className="hotkey-set-select"
-          aria-label="Hotkey set"
-          value={active.id}
-          onChange={(event) => {
-            store.setActiveHotkeySet(event.target.value);
-          }}
-        >
-          <optgroup label="Built-in">
-            {HOTKEY_SETS.map((set) => (
-              <option key={set.id} value={set.id}>
-                {set.name}
-              </option>
-            ))}
-          </optgroup>
-          {saved.length > 0 ? (
-            <optgroup label="Saved">
-              {saved.map((set) => (
+      <div
+        ref={row}
+        className="hotkey-row"
+        style={offset === null ? undefined : { marginLeft: offset }}
+      >
+        <div className="hotkey-set">
+          {/* The bar's own name already, so not read out a second time. */}
+          <span className="hotkey-set-label" aria-hidden="true">
+            Hotkeys
+          </span>
+          <select
+            className="hotkey-set-select"
+            aria-label="Hotkey set"
+            value={active.id}
+            onChange={(event) => {
+              store.setActiveHotkeySet(event.target.value);
+            }}
+          >
+            <optgroup label="Built-in">
+              {HOTKEY_SETS.map((set) => (
                 <option key={set.id} value={set.id}>
                   {set.name}
                 </option>
               ))}
             </optgroup>
-          ) : null}
-        </select>
-      </div>
+            {saved.length > 0 ? (
+              <optgroup label="Saved">
+                {saved.map((set) => (
+                  <option key={set.id} value={set.id}>
+                    {set.name}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+          </select>
+        </div>
 
-      <div
-        ref={keys}
-        className="hotkey-keys"
-        style={offset === null ? undefined : { marginLeft: offset }}
-      >
-        {HOTKEY_KEYS.map((key, index) => {
-          const binding = bindings[index]!;
-          const glyphClass = [
-            "hotkey-glyph",
-            binding === "" ? "is-empty" : "",
-            binding !== "" && graphemeWidth(binding) === 2 ? "is-wide" : "",
-          ]
-            .filter(Boolean)
-            .join(" ");
-          return (
-            <button
-              key={key}
-              type="button"
-              className="hotkey"
-              data-shortcut={key}
-              aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
-              title={hotkeyTitle(key, binding, names, drawnBy[index])}
-              onClick={(event) => {
-                const held = store.heldModifiers();
-                store.releaseLatchedKeys();
-                if (event.shiftKey || held.shift) store.bindHotkey(index, brush.char);
-                else if (event.altKey || held.alt) store.bindHotkey(index, "");
-                else store.pressHotkey(index);
-              }}
-              onContextMenu={(event) => {
-                event.preventDefault();
-                setMenu({ index, x: event.clientX, y: event.clientY, byKeyboard: false });
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
-                event.preventDefault();
-                event.stopPropagation();
-                const box = event.currentTarget.getBoundingClientRect();
-                setMenu({ index, x: box.left, y: box.top, byKeyboard: true });
-              }}
-            >
-              <span className="hotkey-key">{key}</span>
-              <span className={glyphClass}>
-                {binding === "" ? null : (
-                  <span className="hotkey-field">
-                    {drawsCell(binding, blocks) ? (
-                      <CellGlyph char={binding} className="cell-glyph" />
-                    ) : (
-                      <KeyChar char={binding} />
-                    )}
-                  </span>
-                )}
-              </span>
-            </button>
-          );
-        })}
+        <div className="hotkey-keys">
+          {HOTKEY_KEYS.map((key, index) => {
+            const binding = bindings[index]!;
+            const glyphClass = [
+              "hotkey-glyph",
+              binding === "" ? "is-empty" : "",
+              binding !== "" && graphemeWidth(binding) === 2 ? "is-wide" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+            return (
+              <button
+                key={key}
+                type="button"
+                className="hotkey"
+                data-shortcut={key}
+                aria-label={`${key}, ${binding === "" ? "unbound" : binding}`}
+                title={hotkeyTitle(key, binding, names, drawnBy[index])}
+                onClick={(event) => {
+                  const held = store.heldModifiers();
+                  store.releaseLatchedKeys();
+                  if (event.shiftKey || held.shift) store.bindHotkey(index, brush.char);
+                  else if (event.altKey || held.alt) store.bindHotkey(index, "");
+                  else store.pressHotkey(index);
+                }}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  setMenu({ index, x: event.clientX, y: event.clientY, byKeyboard: false });
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))
+                    return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const box = event.currentTarget.getBoundingClientRect();
+                  setMenu({ index, x: box.left, y: box.top, byKeyboard: true });
+                }}
+              >
+                <span className="hotkey-key">{key}</span>
+                <span className={glyphClass}>
+                  {binding === "" ? null : (
+                    <span className="hotkey-field">
+                      {drawsCell(binding, blocks) ? (
+                        <CellGlyph char={binding} className="cell-glyph" />
+                      ) : (
+                        <KeyChar char={binding} />
+                      )}
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/*

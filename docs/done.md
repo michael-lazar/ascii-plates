@@ -6,11 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The hotkey bar's keys centre on the canvas.** The label and set
-  list sit at the bar's left end and the twelve keys are centred under
-  the canvas area, measured in `useKeysCentredOnCanvas`, so they follow
-  the canvas as the sidebar opens and closes. Centring the whole row in
-  the bar, and anchoring it all at the left, were both tried first.
+- **The hotkey bar centres on the canvas.** The set and the keys
+  together are centred under the canvas area rather than in the bar,
+  measured in `useRowCentredOnCanvas`, so the row follows the canvas as
+  the sidebar opens and closes. Centring the row in the bar, anchoring
+  it all at the left, and anchoring only the set at the left with the
+  keys on the canvas were all tried first.
 - **The hotkey bar is one line of wells.** The _Hotkeys_ label sits
   beside the set list rather than over it, with no etched rule, and the
   keys follow on the same line: each its name and then its character in

@@ -3317,16 +3317,34 @@ input.color-number {
 }
 
 /*
- * The set the keys come from, before them at the bar's left end: the
- * label and then the list, on one line with the keys, at a fixed width so
- * a long set's name never moves the keys. No rule after: a gap of at
- * least twice the keys' widest sets the keys off instead, 16px.
+ * The set and the keys together, centred under the canvas area rather
+ * than in the bar, so the row moves as the sidebar opens and closes:
+ * HotkeyBar sets the margin, and the row is centred in the bar until it
+ * has measured.
+ */
+.hotkey-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline: auto;
+}
+
+.hotkey-row[style] {
+  margin-right: 0;
+}
+
+/*
+ * The set the keys come from, before them: the label and then the list,
+ * on one line with the keys, at a fixed width so a long set's name never
+ * moves the keys. No rule after: a gap twice the keys' widest sets the
+ * keys off instead, 16px.
  */
 .hotkey-set {
   display: flex;
   flex: none;
   align-items: center;
   gap: 6px;
+  margin-right: 16px;
 }
 
 .hotkey-set-select {
@@ -3353,14 +3371,11 @@ input.color-number {
  * between them is 8px, more than the 3px between a key's name and its
  * well so each name reads as its own well's, and closes to 2px as the
  * window narrows, so the row still fits at 744, the narrowest the
- * layout holds (see #root). Centred under the canvas area rather than
- * in the bar, so the keys move as the sidebar opens and closes:
- * HotkeyBar sets the margin, and this one stands until it has measured.
+ * layout holds (see #root).
  */
 .hotkey-keys {
   display: flex;
   flex: none;
-  margin-left: 16px;
   align-items: center;
   column-gap: clamp(2px, calc((100vw - 724px) / 11), 8px);
 }
