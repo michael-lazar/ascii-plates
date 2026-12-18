@@ -118,6 +118,7 @@ import {
   fitRect,
   placeReference,
   type ReferenceImage,
+  referenceBox,
   referenceRect,
   scaleReference,
   translateReference,
@@ -3227,7 +3228,14 @@ export class EditorStore {
     const replaced = this.state.plate.reference !== null;
     const opacity = this.state.plate.reference?.opacity ?? DEFAULT_REFERENCE_OPACITY;
     this.writeReference(
-      createReference(src, naturalWidth, naturalHeight, this.referenceBox(), aspect, opacity),
+      createReference(
+        src,
+        naturalWidth,
+        naturalHeight,
+        referenceBox(this.state.plate),
+        aspect,
+        opacity,
+      ),
     );
     this.updatePrefs({ showReference: true });
     this.setTool("reference");
@@ -3256,12 +3264,13 @@ export class EditorStore {
   }
 
   /**
-   * Draw the picture at a percent of its own size, about its middle. Takes
-   * a cell's width on screen at 100% zoom, which only the canvas knows.
+   * Draw the picture at a percent of the size it was fitted to the canvas
+   * at, about its middle.
    */
-  setReferenceScale(percent: number, cellWidth: number): void {
-    const ref = this.state.plate.reference;
-    if (ref) this.writeReference(scaleReference(ref, percent, cellWidth));
+  setReferenceScale(percent: number, aspect: number): void {
+    const { plate } = this.state;
+    const ref = plate.reference;
+    if (ref) this.writeReference(scaleReference(ref, percent, referenceBox(plate), aspect));
   }
 
   setReferenceOpacity(opacity: number): void {
@@ -3279,7 +3288,7 @@ export class EditorStore {
   resetReference(aspect: number): void {
     const ref = this.state.plate.reference;
     if (!ref) return;
-    const placed = placeReference(ref, fitRect(ref, this.referenceBox(), aspect));
+    const placed = placeReference(ref, fitRect(ref, referenceBox(this.state.plate), aspect));
     this.writeReference({ ...placed, opacity: DEFAULT_REFERENCE_OPACITY });
   }
 
@@ -3318,15 +3327,6 @@ export class EditorStore {
   referenceFrame(): Rect | null {
     const ref = this.state.plate.reference;
     return ref ? referenceRect(ref) : null;
-  }
-
-  /**
-   * Where a picture is fitted: the whole canvas, margins and all. A picture
-   * traced for a bordered plate is usually meant to fill it, frame included.
-   */
-  private referenceBox(): Rect {
-    const { plate } = this.state;
-    return { x: 0, y: 0, width: plate.width, height: plate.height };
   }
 
   private writeReference(reference: ReferenceImage | null): void {

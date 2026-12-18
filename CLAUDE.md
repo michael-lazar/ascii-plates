@@ -26,7 +26,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ### Nitpicking
 
-- Consider dropping the reference image opacity slider, it's redundant. 
 - For Affects for the text tool, it would be nice if we could show char as always on and disabled, to indicate that it's active and can't be changed.
 
 ## Parked Issues

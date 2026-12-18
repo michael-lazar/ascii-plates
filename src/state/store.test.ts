@@ -775,7 +775,7 @@ describe("the reference image", () => {
     store.toggleReference();
     store.nudgeReference(1, 0);
     store.setReferenceOpacity(0.6);
-    store.setReferenceScale(50, 8);
+    store.setReferenceScale(50, 0.5);
     expect(store.getState().prefs.showReference).toBe(false);
   });
 });

@@ -18,7 +18,7 @@ import { COLOR_INHERIT } from "@/core/colors";
 import { hotkeyIndex } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import { layerIndex } from "@/core/plate";
-import { referenceScale } from "@/core/reference";
+import { referenceBox, referenceScale } from "@/core/reference";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -40,7 +40,7 @@ import {
   isPressable,
   isTextEntry,
 } from "@/ui/dom";
-import { cellSize } from "@/ui/reference";
+import { cellAspect } from "@/ui/reference";
 import { webPress } from "@/ui/webKeys";
 
 export interface KeyboardActions {
@@ -82,9 +82,10 @@ function toolKey(store: EditorStore, key: string): void {
   // Under the Reference tool they step the picture's scale instead, a
   // point at a time from the whole number the options bar shows.
   if ((key === "[" || key === "]") && state.tool === "reference" && state.plate.reference) {
-    const cell = cellSize(state.plate.font);
-    const shown = Math.round(referenceScale(state.plate.reference, cell.width));
-    store.setReferenceScale(Math.max(1, shown + (key === "[" ? -1 : 1)), cell.width);
+    const aspect = cellAspect(state.plate.font);
+    const box = referenceBox(state.plate);
+    const shown = Math.round(referenceScale(state.plate.reference, box, aspect));
+    store.setReferenceScale(Math.max(1, shown + (key === "[" ? -1 : 1)), aspect);
     return;
   }
   // Where the mode shows on the options bar, which includes a paste held

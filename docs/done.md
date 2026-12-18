@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The reference image's opacity is a field alone, and its scale is
+  measured from the fit.** The trackbar beside the opacity field said
+  the same thing twice, so it went, and its styles with it; the field
+  steps 5% at a time (`REFERENCE_OPACITY_STEP`), from the 5% floor.
+  _Scale_ was a percent of the picture's own pixels at 100% zoom, which
+  read some arbitrary number on loading; it is now a percent of the size
+  the picture fits the canvas at (`referenceScale(ref, box, aspect)`,
+  with the box from `referenceBox(plate)`), so it reads 100% on loading
+  and after _Reset_. It is still worked out from the frame rather than
+  kept, so the file format is unchanged; a canvas resized since reads a
+  different scale for the same frame.
+
 - **A click off a selection no longer greys its commands first.** A
   replacing marquee or lasso dropped the old selection on the press, so
   between press and release _Deselect_ and _Delete_ sat greyed out, and

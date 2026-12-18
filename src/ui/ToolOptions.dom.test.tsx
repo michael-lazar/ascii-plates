@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { COLOR_INHERIT } from "@/core/colors";
 import { EMPTY, getCell } from "@/core/grid";
 import { MAX_NIB_SIZE, NIB_SHAPES } from "@/core/nib";
-import { referenceScale } from "@/core/reference";
+import { referenceBox, referenceScale } from "@/core/reference";
 import { TOOLS, type ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
-import { cellSize } from "@/ui/reference";
+import { cellAspect } from "@/ui/reference";
 import { ToolOptions } from "@/ui/ToolOptions";
 
 /**
@@ -760,7 +760,6 @@ describe("the reference bar", () => {
     for (const name of ["Reset", "Clear"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
-    expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
     expect(screen.getByRole("spinbutton", { name: /Reference opacity/ })).toBeDisabled();
   });
 
@@ -771,7 +770,7 @@ describe("the reference bar", () => {
     for (const name of ["Reset", "Clear"]) {
       expect(screen.getByRole("button", { name })).toBeEnabled();
     }
-    expect(screen.getByRole("slider", { name: "Opacity" })).toBeEnabled();
+    expect(screen.getByRole("spinbutton", { name: /Reference opacity/ })).toBeEnabled();
   });
 
   it("puts the picture and its opacity back on Reset", async () => {
@@ -793,23 +792,33 @@ describe("the reference bar", () => {
     expect(after.opacity).toBe(0.4);
   });
 
-  it("shows the picture's opacity, and sets it from the slider", () => {
-    const { store } = renderUI(<ToolOptions />);
+  it("shows the picture's opacity, with no slider, and steps it by 5%", async () => {
+    const { store, user } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
 
-    const slider = screen.getByRole("slider", { name: "Opacity" });
-    expect(slider).toHaveValue("40");
-    expect(screen.getByRole("spinbutton", { name: /Reference opacity/ })).toHaveValue(40);
+    expect(screen.queryByRole("slider", { name: "Opacity" })).toBeNull();
+    const field = screen.getByRole("spinbutton", { name: /Reference opacity/ });
+    expect(field).toHaveValue(40);
 
-    fireEvent.change(slider, { target: { value: "65" } });
-    expect(store.getState().plate.reference!.opacity).toBe(0.65);
+    await user.click(screen.getByRole("button", { name: /Increase reference opacity/ }));
+    expect(store.getState().plate.reference!.opacity).toBe(0.45);
+    await user.click(screen.getByRole("button", { name: /Decrease reference opacity/ }));
+    await user.click(screen.getByRole("button", { name: /Decrease reference opacity/ }));
+    expect(store.getState().plate.reference!.opacity).toBe(0.35);
+  });
+
+  it("reads 100% for a picture as loading fitted it", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setReferenceImage(SRC, 640, 100, 0.5);
+    expect(screen.getByRole("spinbutton", { name: /Reference scale/ })).toHaveValue(100);
   });
 
   it("shows the picture's scale, and steps it about its middle", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    const cell = cellSize(store.getState().plate.font);
-    store.setReferenceScale(53.4, cell.width);
+    const aspect = cellAspect(store.getState().plate.font);
+    const box = referenceBox(store.getState().plate);
+    store.setReferenceScale(53.4, aspect);
     const before = store.getState().plate.reference!;
 
     const field = screen.getByRole("spinbutton", { name: /Reference scale/ });
@@ -817,7 +826,7 @@ describe("the reference bar", () => {
 
     await user.click(screen.getByRole("button", { name: /Increase reference scale/ }));
     const after = store.getState().plate.reference!;
-    expect(referenceScale(after, cell.width)).toBeCloseTo(54);
+    expect(referenceScale(after, box, aspect)).toBeCloseTo(54);
     expect(after.x + after.width / 2).toBeCloseTo(before.x + before.width / 2);
     expect(after.y + after.height / 2).toBeCloseTo(before.y + before.height / 2);
     expect(field).toHaveValue(54);

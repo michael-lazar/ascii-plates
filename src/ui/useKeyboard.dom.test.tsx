@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COLOR_DEFAULT, COLOR_INHERIT } from "@/core/colors";
 import { ATTR_BOLD, ATTR_ITALIC, ATTR_REVERSE, ATTR_STRIKE, ATTR_UNDERLINE } from "@/core/grid";
 import { HOTKEY_SETS } from "@/core/hotkeys";
-import { referenceScale } from "@/core/reference";
+import { referenceBox, referenceScale } from "@/core/reference";
 import { rectSelection } from "@/core/selection";
 import { NUMBERED_TOOLS, TOOLS } from "@/state/types";
 import {
@@ -14,7 +14,7 @@ import {
   renderUI,
 } from "@/test/utils";
 import { CANVAS_ENTRY_ATTR, CLICK_FOCUS_ATTR } from "@/ui/dom";
-import { cellSize } from "@/ui/reference";
+import { cellAspect } from "@/ui/reference";
 import { type KeyboardActions, useKeyboard } from "@/ui/useKeyboard";
 
 function stubActions(): KeyboardActions {
@@ -773,15 +773,16 @@ describe("useKeyboard", () => {
     it("steps the reference image's scale with the brackets under the Reference tool", () => {
       const { store } = setup();
       store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
-      const cell = cellSize(store.getState().plate.font);
-      store.setReferenceScale(50, cell.width);
+      const aspect = cellAspect(store.getState().plate.font);
+      const box = referenceBox(store.getState().plate);
+      store.setReferenceScale(50, aspect);
       const nib = store.getState().nib.size;
 
       press("]");
       press("]");
-      expect(referenceScale(store.getState().plate.reference!, cell.width)).toBeCloseTo(52);
+      expect(referenceScale(store.getState().plate.reference!, box, aspect)).toBeCloseTo(52);
       press("[");
-      expect(referenceScale(store.getState().plate.reference!, cell.width)).toBeCloseTo(51);
+      expect(referenceScale(store.getState().plate.reference!, box, aspect)).toBeCloseTo(51);
       expect(store.getState().nib.size).toBe(nib);
     });
 

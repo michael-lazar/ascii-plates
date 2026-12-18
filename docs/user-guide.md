@@ -241,10 +241,11 @@ with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner or an edge to keep its
 proportions (from an edge the other side grows about its middle), and hold Alt to resize it about its middle. The arrow keys
 nudge it a cell, or a tenth of one with Alt. The options bar has _Open…_ to
-replace it, its opacity, its _Scale_ with _Reset_ after it, which puts the image
+replace it, its _Opacity_ (a number field that steps 5% at a time, down to 5%), its _Scale_ with _Reset_ after it, which puts the image
 back as it was loaded (fitted to the canvas at 40%), and _Clear_, which is also
-_Clear Reference Image_ in the Document menu. _Scale_ is the image's size as a percent of its own pixels at 100%
-zoom; type a number or step it with the arrows beside it, the wheel over
+_Clear Reference Image_ in the Document menu. _Scale_ is the image's size as a percent of the size it was fitted to the
+canvas at, so it reads 100% when the image is loaded and after _Reset_;
+resizing the canvas changes the fit, and so what the same image reads; type a number or step it with the arrows beside it, the wheel over
 it, or `[` and `]`, and the image grows or shrinks about its middle. An
 image stretched out of shape by an edge shows the scale across, and
 stepping keeps the stretch. With no image every control but _Open…_ is greyed. _Show_ on the options bar, the reference switch at the foot of the toolbar, or

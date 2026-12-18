@@ -52,7 +52,13 @@ import {
 } from "@/core/nib";
 import type { PasteMode } from "@/core/paint";
 import { maxHeightFor, maxWidthFor, plateTheme } from "@/core/plate";
-import { DEFAULT_REFERENCE_OPACITY, MIN_REFERENCE_OPACITY, referenceScale } from "@/core/reference";
+import {
+  DEFAULT_REFERENCE_OPACITY,
+  MIN_REFERENCE_OPACITY,
+  REFERENCE_OPACITY_STEP,
+  referenceBox,
+  referenceScale,
+} from "@/core/reference";
 import type { ShapeStyle } from "@/core/shapes";
 import { colorName } from "@/core/themes";
 import { commitCrop } from "@/state/interactions";
@@ -79,7 +85,7 @@ import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
-import { cellAspect, cellSize, chooseReferenceImage } from "@/ui/reference";
+import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
 
 /**
@@ -892,10 +898,9 @@ export function ToolOptions(): React.ReactElement {
   }
 
   /*
-   * How much of the picture shows. A slider for judging it by eye and a
-   * field for setting it to the number; both are the one setting. With no
-   * picture they stay, greyed, so nothing on the bar moves when one
-   * arrives or goes.
+   * How much of the picture shows, a step of 5% at a time from the
+   * faintest. With no picture it stays, greyed, so nothing on the bar
+   * moves when one arrives or goes.
    */
   if (tool === "reference") {
     const none = plate.reference === null;
@@ -905,26 +910,13 @@ export function ToolOptions(): React.ReactElement {
         <Caption id="opacity-label" disabled={none}>
           Opacity
         </Caption>
-        <input
-          type="range"
-          id="reference-opacity"
-          className="tool-options-slider"
-          min={Math.round(MIN_REFERENCE_OPACITY * 100)}
-          max={100}
-          step={1}
-          value={percent}
-          disabled={none}
-          aria-labelledby="opacity-label"
-          title="Reference image opacity"
-          onChange={(event) => {
-            store.setReferenceOpacity(Number(event.target.value) / 100);
-          }}
-        />
         <NumberField
           label="Reference opacity (%)"
+          title="Reference image opacity"
           className="tool-options-number"
           min={Math.round(MIN_REFERENCE_OPACITY * 100)}
           max={100}
+          step={Math.round(REFERENCE_OPACITY_STEP * 100)}
           value={percent}
           disabled={none}
           stepper
@@ -937,18 +929,20 @@ export function ToolOptions(): React.ReactElement {
     );
 
     /*
-     * How big the picture is drawn, as a percent of its own pixels at 100%
-     * zoom, for nudging it bigger or smaller without finding a handle. It
-     * grows about its middle. A frame stretched by an edge reads by its
-     * width, and a step keeps the stretch.
+     * How big the picture is drawn, as a percent of the size it was fitted
+     * to the canvas at -- 100 on loading it, and after Reset -- for nudging
+     * it bigger or smaller without finding a handle. It grows about its
+     * middle. A frame stretched by an edge reads by its width, and a step
+     * keeps the stretch.
      *
      * After it, Reset: the picture back the way loading it left it,
      * fitted to the canvas at the default opacity. Beside the settings it
      * puts back rather than with Open and Clear, which change the picture.
      */
     const ref = plate.reference;
-    const cell = cellSize(plate.font);
-    const scale = ref ? Math.round(referenceScale(ref, cell.width)) : 100;
+    const scale = ref
+      ? Math.round(referenceScale(ref, referenceBox(plate), cellAspect(plate.font)))
+      : 100;
     displayZone.push(
       <Pair key="scale">
         <Caption id="scale-label" disabled={none}>
@@ -964,7 +958,7 @@ export function ToolOptions(): React.ReactElement {
           integer
           stepper
           onCommit={(value) => {
-            store.setReferenceScale(value, cellSize(store.getState().plate.font).width);
+            store.setReferenceScale(value, cellAspect(store.getState().plate.font));
           }}
         />
         <Unit disabled={none}>%</Unit>

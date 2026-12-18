@@ -68,6 +68,9 @@ export const DEFAULT_REFERENCE_OPACITY = 0.4;
  */
 export const MIN_REFERENCE_OPACITY = 0.05;
 
+/** How far one step of the opacity field moves it: the faintest, and every step from there. */
+export const REFERENCE_OPACITY_STEP = 0.05;
+
 /** The smallest a side can be dragged down to, in cells. */
 export const MIN_REFERENCE_SIDE = 1;
 
@@ -171,16 +174,26 @@ export function createReference(
 }
 
 /**
- * How big the picture is drawn, as a percent of its own size: 100 is one
- * of its pixels to one screen pixel at 100% zoom. Taken across, so a frame
- * stretched out of shape by an edge reads by its width. `cellWidth` and
- * `cellHeight` are a cell's size on screen at 100% zoom.
- *
- * Worked out from the frame rather than kept, so it follows the font: the
- * frame is in cells, and a bigger font makes the same frame bigger.
+ * Where a picture is fitted, on loading and on Reset: the whole canvas,
+ * margins and all. A picture traced for a bordered plate is usually meant
+ * to fill it, frame included.
  */
-export function referenceScale(ref: ReferenceImage, cellWidth: number): number {
-  return ((ref.width * cellWidth) / ref.naturalWidth) * 100;
+export function referenceBox(plate: { width: number; height: number }): Rect {
+  return { x: 0, y: 0, width: plate.width, height: plate.height };
+}
+
+/**
+ * How big the picture is drawn, as a percent of the size it was fitted to
+ * the canvas at: 100 is the picture as loading it, or Reset, left it.
+ * Taken across, so a frame stretched out of shape by an edge reads by its
+ * width. `aspect` is a cell's width over its height, on screen.
+ *
+ * Worked out from the frame rather than kept, so it follows the canvas: a
+ * plate made bigger has a bigger fit, and the same frame reads smaller.
+ */
+export function referenceScale(ref: ReferenceImage, box: Rect, aspect: number): number {
+  const fitted = fitRect(ref, box, aspect).width;
+  return fitted > 0 ? (ref.width / fitted) * 100 : 100;
 }
 
 /**
@@ -193,9 +206,10 @@ export function referenceScale(ref: ReferenceImage, cellWidth: number): number {
 export function scaleReference(
   ref: ReferenceImage,
   percent: number,
-  cellWidth: number,
+  box: Rect,
+  aspect: number,
 ): ReferenceImage {
-  const current = referenceScale(ref, cellWidth);
+  const current = referenceScale(ref, box, aspect);
   if (!Number.isFinite(percent) || percent <= 0 || current <= 0) return ref;
   const least = MIN_REFERENCE_SIDE / Math.min(ref.width, ref.height);
   const most = REFERENCE_REACH / Math.max(ref.width, ref.height);
