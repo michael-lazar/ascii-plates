@@ -23,6 +23,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - Coloring the background of the right half of a wide character will erase the character. Same cause: hovering the right half outlines only that column (left half outlines both), for the brush and also for Erase and the Dropper.
+- The text cursor takes two arrow presses to cross a wide character and can rest on its right half, where typing erases the character.
 
 ### Nitpicking
 
