@@ -118,7 +118,7 @@ export function FloatingWindow({
           type="button"
           className="panel-dock"
           aria-label="Close"
-          title="Close the window"
+          title={`Close ${title}`}
           onClick={onClose}
         >
           {CLOSE_ICON}

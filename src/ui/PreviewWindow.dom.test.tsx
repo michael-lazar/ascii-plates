@@ -46,7 +46,9 @@ describe("PreviewWindow", () => {
 
   it("shuts from its own title bar", async () => {
     const { store, user } = open();
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close).toHaveAttribute("title", "Close the preview window");
+    await user.click(close);
     expect(store.getState().prefs.showPreview).toBe(false);
     expect(screen.queryByRole("region", { name: "Preview" })).not.toBeInTheDocument();
   });
