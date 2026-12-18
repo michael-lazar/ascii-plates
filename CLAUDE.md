@@ -2,7 +2,7 @@ Always commit changes as you go.
 
 Work directly on main unless directed otherwise.
 
-Older .plate files must keep opening, looking as they did. A change to the file format bumps `FORMAT_VERSION`, reads every earlier version, and adds a frozen fixture for the new one (see [src/core/fixtures/README.md](src/core/fixtures/README.md)). Settings and other app state can still change without migrations.
+Older .plate files must keep working. A change to the file format bumps `FORMAT_VERSION`, reads every earlier version, and adds a frozen fixture for the new one (see [src/core/fixtures/README.md](src/core/fixtures/README.md)). Settings and other app state can still change without migrations.
 
 The docs are indexed in [docs/README.md](docs/README.md): the user guide, development, the deprecated roadmap, the style guides and the record of what was done.
 
@@ -18,7 +18,7 @@ When a feature involves or changing copy, always propose 3 options for each, so 
 
 The docs/, including the user guide, are for LLMs and not humans, They should be updated and fixed for correctness when a feature is changed or a drift is noticed. Make these changes automatically without asking or mentioning them, unless they expose a contradiction in the plan.
 
-When planning, always consider existing conventions and standards in other art applications. We want to understand conventions, and when they should be followed versus broken in the context of a text art document model (ch, fg/bg, and attributes versus pixels). When stating examples i.e. "Photoshop does it like X" always verify unless the behavior is obvious, do not guess answers from memory.
+When planning, always consider existing conventions and standards in other art applications. We want to understand conventions, and when they should be followed versus broken in the context of a text art document model (ch, fg/bg, and attributes versus pixels). When stating examples i.e. "Photoshop does it like X" always declare whether this is from memory or verified.
 
 ## Open Issues
 
