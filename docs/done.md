@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Reference opacity and scale step onto multiples of 5, and a
+  disabled step button stays still.** `NumberField` takes `snap`, which
+  steps to the next multiple of the step (`snapStep`), so 37 goes to 40
+  or 35 rather than 42 or 32. The opacity and the scale both snap, the
+  scale now in 5s from a floor of 5 (`REFERENCE_SCALE_STEP`), and `[`
+  and `]` step the scale the same way. A number typed is still taken as
+  it is. The step buttons stepped on `pointerdown`, which Chromium sends
+  to a disabled button though it withholds the click, so a greyed button
+  still stepped; the press now checks the button is enabled, and the
+  wheel checks the field is.
+
 - **The reference image's opacity is a field alone, and its scale is
   measured from the fit.** The trackbar beside the opacity field said
   the same thing twice, so it went, and its styles with it; the field

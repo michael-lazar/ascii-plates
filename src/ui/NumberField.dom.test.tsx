@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { NumberField } from "@/ui/NumberField";
+import { NumberField, snapStep } from "@/ui/NumberField";
 
 function setup(props: Partial<React.ComponentProps<typeof NumberField>> = {}) {
   const onCommit = vi.fn();
@@ -243,5 +243,46 @@ describe("NumberField", () => {
       expect(field).toBeDisabled();
       for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
     });
+
+    it("does not step from a press on a disabled button", () => {
+      // Chromium sends pointer events to a disabled button, though not the click.
+      const { onCommit } = stepper({ disabled: true });
+      for (const button of screen.getAllByRole("button")) {
+        fireEvent.pointerDown(button, { button: 0 });
+      }
+      expect(onCommit).not.toHaveBeenCalled();
+    });
+
+    it("does not step from a press on a button disabled at a limit", () => {
+      const { onCommit } = stepper({ value: 9 });
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Increase width" }), { button: 0 });
+      expect(onCommit).not.toHaveBeenCalled();
+    });
+
+    it("steps onto the next multiple of the step when it snaps", () => {
+      const { onCommit } = stepper({ value: 37, max: 100, step: 5, snap: true });
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Increase width" }), { button: 0 });
+      fireEvent.pointerUp(window);
+      expect(onCommit).toHaveBeenLastCalledWith(40);
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Decrease width" }), { button: 0 });
+      fireEvent.pointerUp(window);
+      expect(onCommit).toHaveBeenLastCalledWith(35);
+    });
+
+    it("steps a whole step from a multiple when it snaps", async () => {
+      const { field, user, onCommit } = stepper({ value: 40, max: 100, step: 5, snap: true });
+      field.focus();
+      await user.keyboard("{ArrowUp}");
+      expect(onCommit).toHaveBeenLastCalledWith(45);
+    });
+  });
+});
+
+describe("snapStep", () => {
+  it("goes to the next multiple either way, and a whole step from one", () => {
+    expect(snapStep(37, 1, 5)).toBe(40);
+    expect(snapStep(37, -1, 5)).toBe(35);
+    expect(snapStep(40, 1, 5)).toBe(45);
+    expect(snapStep(40, -1, 5)).toBe(35);
   });
 });

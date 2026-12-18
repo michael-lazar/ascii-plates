@@ -775,14 +775,14 @@ describe("useKeyboard", () => {
       store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
       const aspect = cellAspect(store.getState().plate.font);
       const box = referenceBox(store.getState().plate);
-      store.setReferenceScale(50, aspect);
+      store.setReferenceScale(52, aspect);
       const nib = store.getState().nib.size;
 
       press("]");
       press("]");
-      expect(referenceScale(store.getState().plate.reference!, box, aspect)).toBeCloseTo(52);
+      expect(referenceScale(store.getState().plate.reference!, box, aspect)).toBeCloseTo(60);
       press("[");
-      expect(referenceScale(store.getState().plate.reference!, box, aspect)).toBeCloseTo(51);
+      expect(referenceScale(store.getState().plate.reference!, box, aspect)).toBeCloseTo(55);
       expect(store.getState().nib.size).toBe(nib);
     });
 

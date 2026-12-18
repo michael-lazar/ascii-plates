@@ -56,6 +56,7 @@ import {
   DEFAULT_REFERENCE_OPACITY,
   MIN_REFERENCE_OPACITY,
   REFERENCE_OPACITY_STEP,
+  REFERENCE_SCALE_STEP,
   referenceBox,
   referenceScale,
 } from "@/core/reference";
@@ -899,7 +900,7 @@ export function ToolOptions(): React.ReactElement {
 
   /*
    * How much of the picture shows, a step of 5% at a time from the
-   * faintest. With no picture it stays, greyed, so nothing on the bar
+   * faintest, onto a multiple of 5 from a number typed between. With no picture it stays, greyed, so nothing on the bar
    * moves when one arrives or goes.
    */
   if (tool === "reference") {
@@ -920,6 +921,7 @@ export function ToolOptions(): React.ReactElement {
           value={percent}
           disabled={none}
           stepper
+          snap
           onCommit={(value) => {
             store.setReferenceOpacity(value / 100);
           }}
@@ -933,7 +935,8 @@ export function ToolOptions(): React.ReactElement {
      * to the canvas at -- 100 on loading it, and after Reset -- for nudging
      * it bigger or smaller without finding a handle. It grows about its
      * middle. A frame stretched by an edge reads by its width, and a step
-     * keeps the stretch.
+     * keeps the stretch. Steps go by 5, onto a multiple of 5, as the
+     * opacity's do; a number typed is taken as it is.
      *
      * After it, Reset: the picture back the way loading it left it,
      * fitted to the canvas at the default opacity. Beside the settings it
@@ -952,11 +955,13 @@ export function ToolOptions(): React.ReactElement {
           label="Reference scale (%)"
           title="Reference image scale"
           className="tool-options-number"
-          min={1}
+          min={REFERENCE_SCALE_STEP}
+          step={REFERENCE_SCALE_STEP}
           value={scale}
           disabled={none}
           integer
           stepper
+          snap
           onCommit={(value) => {
             store.setReferenceScale(value, cellAspect(store.getState().plate.font));
           }}

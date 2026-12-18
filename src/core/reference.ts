@@ -71,6 +71,12 @@ export const MIN_REFERENCE_OPACITY = 0.05;
 /** How far one step of the opacity field moves it: the faintest, and every step from there. */
 export const REFERENCE_OPACITY_STEP = 0.05;
 
+/**
+ * How far one step of the scale moves it, in percent, and the smallest a
+ * step goes to. Steps land on its multiples, as the opacity's do.
+ */
+export const REFERENCE_SCALE_STEP = 5;
+
 /** The smallest a side can be dragged down to, in cells. */
 export const MIN_REFERENCE_SIDE = 1;
 

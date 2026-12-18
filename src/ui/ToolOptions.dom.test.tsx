@@ -805,6 +805,10 @@ describe("the reference bar", () => {
     await user.click(screen.getByRole("button", { name: /Decrease reference opacity/ }));
     await user.click(screen.getByRole("button", { name: /Decrease reference opacity/ }));
     expect(store.getState().plate.reference!.opacity).toBe(0.35);
+
+    store.setReferenceOpacity(0.37);
+    await user.click(screen.getByRole("button", { name: /Increase reference opacity/ }));
+    expect(store.getState().plate.reference!.opacity).toBe(0.4);
   });
 
   it("reads 100% for a picture as loading fitted it", () => {
@@ -826,10 +830,10 @@ describe("the reference bar", () => {
 
     await user.click(screen.getByRole("button", { name: /Increase reference scale/ }));
     const after = store.getState().plate.reference!;
-    expect(referenceScale(after, box, aspect)).toBeCloseTo(54);
+    expect(referenceScale(after, box, aspect)).toBeCloseTo(55);
     expect(after.x + after.width / 2).toBeCloseTo(before.x + before.width / 2);
     expect(after.y + after.height / 2).toBeCloseTo(before.y + before.height / 2);
-    expect(field).toHaveValue(54);
+    expect(field).toHaveValue(55);
   });
 
   it("greys the scale before there is a picture", () => {

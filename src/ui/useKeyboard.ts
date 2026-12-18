@@ -18,7 +18,7 @@ import { COLOR_INHERIT } from "@/core/colors";
 import { hotkeyIndex } from "@/core/hotkeys";
 import type { PasteMode } from "@/core/paint";
 import { layerIndex } from "@/core/plate";
-import { referenceBox, referenceScale } from "@/core/reference";
+import { REFERENCE_SCALE_STEP, referenceBox, referenceScale } from "@/core/reference";
 import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
@@ -40,6 +40,7 @@ import {
   isPressable,
   isTextEntry,
 } from "@/ui/dom";
+import { snapStep } from "@/ui/NumberField";
 import { cellAspect } from "@/ui/reference";
 import { webPress } from "@/ui/webKeys";
 
@@ -79,13 +80,15 @@ function toolKey(store: EditorStore, key: string): void {
     store.setNibSize(state.nib.size + (key === "[" ? -1 : 1));
     return;
   }
-  // Under the Reference tool they step the picture's scale instead, a
-  // point at a time from the whole number the options bar shows.
+  // Under the Reference tool they step the picture's scale instead, as the
+  // options bar's buttons do: by 5, onto a multiple of 5, from the whole
+  // number the bar shows.
   if ((key === "[" || key === "]") && state.tool === "reference" && state.plate.reference) {
     const aspect = cellAspect(state.plate.font);
     const box = referenceBox(state.plate);
     const shown = Math.round(referenceScale(state.plate.reference, box, aspect));
-    store.setReferenceScale(Math.max(1, shown + (key === "[" ? -1 : 1)), aspect);
+    const next = snapStep(shown, key === "[" ? -1 : 1, REFERENCE_SCALE_STEP);
+    store.setReferenceScale(Math.max(REFERENCE_SCALE_STEP, next), aspect);
     return;
   }
   // Where the mode shows on the options bar, which includes a paste held

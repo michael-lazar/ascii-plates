@@ -34,6 +34,23 @@ interface NumberFieldProps {
    * not the length its sides say.
    */
   integer?: boolean;
+  /**
+   * Step to the next multiple of the step rather than by it, so 37 steps
+   * up to 40 and down to 35. For a number read in round figures, where a
+   * value typed off the grid would otherwise carry its odd ones through
+   * every step after.
+   */
+  snap?: boolean;
+}
+
+/**
+ * One step from a number onto the next multiple of the step, up or down:
+ * 37 by 5 goes up to 40 and down to 35, and 40 to 45 and 35. Rounded
+ * first, so a fraction a hair off a multiple counts as on it.
+ */
+export function snapStep(from: number, direction: 1 | -1, step: number): number {
+  const steps = Math.round((from / step) * 1e6) / 1e6;
+  return (direction > 0 ? Math.floor(steps) + 1 : Math.ceil(steps) - 1) * step;
 }
 
 /** How long a step button is held before it repeats, and how often it then does. */
@@ -63,6 +80,7 @@ export function NumberField({
   live: liveProp = false,
   stepper = false,
   integer = false,
+  snap = false,
 }: NumberFieldProps): React.ReactElement {
   const live = liveProp || stepper;
   const [draft, setDraft] = useState(String(value));
@@ -85,18 +103,23 @@ export function NumberField({
     return next;
   };
 
+  /** One step from a number, up or down, onto the grid when the field snaps. */
+  const stepFrom = (from: number, direction: 1 | -1) => {
+    return clamp(snap ? snapStep(from, direction, stepBy) : from + direction * stepBy);
+  };
+
   // A wheel turned over a live field steps it. Added by hand because
   // React's wheel listener is passive, and the page must not scroll too.
-  const latest = useRef({ value, onCommit, clamp, step: stepBy, draft });
-  latest.current = { value, onCommit, clamp, step: stepBy, draft };
+  const latest = useRef({ value, onCommit, stepFrom, draft, disabled });
+  latest.current = { value, onCommit, stepFrom, draft, disabled };
   useEffect(() => {
     const element = input.current;
     if (!live || !element) return;
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY === 0) return;
+      if (event.deltaY === 0 || latest.current.disabled) return;
       event.preventDefault();
-      const { value, onCommit, clamp, step } = latest.current;
-      const next = clamp(value + (event.deltaY < 0 ? step : -step));
+      const { value, onCommit, stepFrom } = latest.current;
+      const next = stepFrom(value, event.deltaY < 0 ? 1 : -1);
       if (next !== value) onCommit(next);
     };
     element.addEventListener("wheel", onWheel, { passive: false });
@@ -129,10 +152,10 @@ export function NumberField({
   useEffect(() => () => stopRepeat.current(), []);
 
   const stepOnce = (direction: 1 | -1): boolean => {
-    const { value, onCommit, clamp, step, draft } = latest.current;
+    const { value, onCommit, stepFrom, draft } = latest.current;
     const shown = Number(draft);
     const from = draft.trim() !== "" && Number.isFinite(shown) ? shown : value;
-    const next = clamp(from + direction * step);
+    const next = stepFrom(from, direction);
     setDraft(String(next));
     if (next !== value) onCommit(next);
     return next !== from;
@@ -228,7 +251,9 @@ export function NumberField({
         (direction < 0 ? min !== undefined && value <= min : max !== undefined && value >= max)
       }
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        // Chromium sends pointer events to a disabled button, though not
+        // the click, so the press that steps has to check for itself.
+        if (event.button !== 0 || event.currentTarget.disabled) return;
         // Keep the focus where it was, so a draft being typed is not blurred and committed first.
         event.preventDefault();
         startStepping(direction);
