@@ -22,7 +22,7 @@ export function hotkeyTitle(
   names: ReadonlyMap<string, string> | null,
   drawnBy = "",
 ): string {
-  if (binding === "") return `${key} is unbound\n\nRight-click to bind the current character.`;
+  if (binding === "") return `${key} is unbound\n\nRight-click to bind it.`;
   const head = characterTooltip(describeCharacter(binding, names?.get(binding), drawnBy));
   return `${head}\n\nClick to use the character. Right-click to edit.`;
 }
