@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 
 - Added ruler marks.
@@ -28,5 +30,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 First release.
 
-[unreleased]: https://github.com/michael-lazar/ascii-plates/compare/v0.1.0...HEAD
+[unreleased]: https://github.com/michael-lazar/ascii-plates/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/michael-lazar/ascii-plates/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/michael-lazar/ascii-plates/releases/tag/v0.1.0
