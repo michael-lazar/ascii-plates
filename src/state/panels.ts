@@ -10,6 +10,10 @@
 
 import { PANEL_IDS, type PanelId, type PanelLayout, type PanelPlacement } from "@/state/types";
 
+/** An edge or a corner a window is resized by, as compass points. */
+export const RESIZE_HANDLES = ["n", "s", "e", "w", "nw", "ne", "sw", "se"] as const;
+export type ResizeHandle = (typeof RESIZE_HANDLES)[number];
+
 /**
  * Where a panel sits before it has been anywhere.
  *
@@ -19,7 +23,7 @@ import { PANEL_IDS, type PanelId, type PanelLayout, type PanelPlacement } from "
  * falls through to.
  */
 export function defaultPlacement(): PanelPlacement {
-  return { floating: false, x: 0, y: 0, z: 0 };
+  return { floating: false, x: 0, y: 0, z: 0, growX: 0, growY: 0 };
 }
 
 /** Every panel docked, which is how the sidebar has always looked. */
@@ -49,4 +53,52 @@ export function restack(panels: PanelLayout, front: PanelId | null): PanelLayout
     if (next[id].z !== index) next[id] = { ...next[id], z: index };
   });
   return next;
+}
+
+/** The part of a placement a resize changes. */
+export type PanelSize = Pick<PanelPlacement, "x" | "y" | "growX" | "growY">;
+
+/**
+ * Where a floating panel's corner is, and how far it has grown, part way
+ * through a resize by one of its edges or corners.
+ *
+ * It grows in whole steps -- a column of characters across, a row down --
+ * so the grid always holds whole cells, and never below its docked size,
+ * which is the size everything in it is laid out for. A held edge goes no
+ * further than the app window's, and the edge across from it stays put.
+ * A panel already hanging off the window is not made smaller for it.
+ */
+export function resizePanel(
+  start: PanelSize,
+  box: { left: number; top: number; right: number; bottom: number },
+  handle: ResizeHandle,
+  dx: number,
+  dy: number,
+  room: { width: number; height: number },
+  step: { x: number; y: number },
+): PanelSize {
+  const east = handle.includes("e");
+  const west = handle.includes("w");
+  const north = handle.includes("n");
+  const south = handle.includes("s");
+  const grow = (from: number, by: number, space: number, size: number) => {
+    const most = Math.max(from, Math.floor((from + space) / size) * size);
+    return Math.max(0, Math.min(most, Math.round((from + by) / size) * size));
+  };
+  const growX = east
+    ? grow(start.growX, dx, room.width - box.right, step.x)
+    : west
+      ? grow(start.growX, -dx, box.left, step.x)
+      : start.growX;
+  const growY = south
+    ? grow(start.growY, dy, room.height - box.bottom, step.y)
+    : north
+      ? grow(start.growY, -dy, box.top, step.y)
+      : start.growY;
+  return {
+    x: west ? start.x - (growX - start.growX) : start.x,
+    y: north ? start.y - (growY - start.growY) : start.y,
+    growX,
+    growY,
+  };
 }

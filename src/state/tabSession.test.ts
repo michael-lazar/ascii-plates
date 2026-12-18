@@ -18,6 +18,8 @@ function busy(): EditorStore {
   store.toggleSplines();
   store.togglePreview();
   store.movePanel("document", 120, 80);
+  store.movePanel("characters", 300, 40);
+  store.sizePanel("characters", { x: 300, y: 40, growX: 44, growY: 38 });
   store.setPanelFolded("layers", true);
   store.setPickerShelf("box-drawing");
   store.setPickerLarge(true);
@@ -52,8 +54,19 @@ describe("what a tab keeps across a reload", () => {
     expect(prefs.pasteMode).toBe("under");
     expect(prefs.canvasView).toBe("grayscale");
     expect(prefs.panels.document).toMatchObject({ floating: true, x: 120, y: 80 });
+    expect(prefs.panels.characters).toMatchObject({ growX: 44, growY: 38 });
     expect(foldedPanels).toEqual(["layers"]);
     expect(sidebarCollapsed).toBe(true);
+  });
+
+  it("reads a panel's size as no bigger than docked when it is wrong or missing", () => {
+    const fallback = sessionOf(new EditorStore({ storage: null }).getState());
+    const text = JSON.stringify({
+      ...fallback,
+      prefs: { ...fallback.prefs, panels: { characters: { floating: true, growX: -50 } } },
+    });
+    const { panels } = readSession(text, fallback)!.prefs;
+    expect(panels.characters).toMatchObject({ growX: 0, growY: 0 });
   });
 
   it("puts back the character picker's category and size", () => {

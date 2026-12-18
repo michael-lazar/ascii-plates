@@ -6,6 +6,24 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A floating Characters panel resizes.** It is the one panel with
+  more to show than room to show it in. Every edge and corner resizes it,
+  as the preview window's do, and a size grip goes in the bottom-right
+  corner, over the space beside the chosen character's name, which keeps
+  12px clear of it. The grip is three diagonal ridges, light over shadow,
+  the title grip's ridge turned to the corner, as Windows' size grip
+  stood at the end of a status bar. The size is kept as how much wider
+  and taller the panel is than docked (`growX`, `growY` on its
+  placement), so docked it is the sidebar's width with nothing to undo,
+  and the size comes back with the next float. `resizePanel` grows it in
+  whole steps: a column of the smallest cell across and a row down, at
+  2× as well. It never goes smaller than docked, which is the size its
+  rows are laid out for. The grid's height is now measured, not the fixed
+  196px, wherever it reckons what is in view: windowing, revealing a
+  character and Page Up/Down. The edges' class became `.window-edge`,
+  shared with the preview. The other panels and the preview window got
+  no grip, by choice.
+
 - **A tool's tooltip is its name and number alone.** It used to carry
   the hint too, which the status bar already shows when the tool is
   picked, so hovering the column read as a wall of instructions. The

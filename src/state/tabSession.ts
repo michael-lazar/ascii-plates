@@ -140,6 +140,8 @@ function readPanels(value: unknown, fallback: PanelLayout): PanelLayout {
       x: asNumber(raw.x, was.x),
       y: asNumber(raw.y, was.y),
       z: asNumber(raw.z, was.z),
+      growX: Math.max(0, asNumber(raw.growX, was.growX)),
+      growY: Math.max(0, asNumber(raw.growY, was.growY)),
     };
   }
   return restack(panels, null);

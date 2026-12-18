@@ -542,7 +542,7 @@ export function PreviewWindow(): React.ReactElement {
                 : PREVIEW_HANDLES.map((handle) => (
                     <div
                       key={handle}
-                      className={`preview-edge preview-edge-${handle}`}
+                      className={`window-edge window-edge-${handle}`}
                       onPointerDown={beginResize(handle)}
                     />
                   ))}

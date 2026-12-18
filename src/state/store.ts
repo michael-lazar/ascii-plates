@@ -175,7 +175,7 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import type { CursorStyle } from "@/render/renderer";
-import { restack } from "@/state/panels";
+import { type PanelSize, restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewHeight, clampPreviewWidth } from "@/state/previewWindow";
 import type { TabSession } from "@/state/tabSession";
@@ -3342,6 +3342,13 @@ export class EditorStore {
     panels[id] = { ...panels[id], floating: true, x: Math.round(x), y: Math.round(y) };
     // A panel being moved is one being handled, so it comes to the front.
     this.updatePrefs({ panels: restack(panels, id) });
+  }
+
+  /** Resize a floating panel, to where `resizePanel` has worked out. */
+  sizePanel(id: PanelId, size: PanelSize): void {
+    const panels = { ...this.state.prefs.panels };
+    panels[id] = { ...panels[id], ...size };
+    this.updatePrefs({ panels });
   }
 
   /** Fold a docked panel down to its title bar, or open it again. */

@@ -70,7 +70,10 @@ const SEARCH_ID = "";
  */
 const RESULT_LIMIT = 100_000;
 
-/** The grid's height, and the height of one row of characters in it. Both in pixels. */
+/**
+ * The grid's height docked, and the least it has floating, where a resize
+ * adds to it; and the height of one row of characters in it. In pixels.
+ */
 const GRID_HEIGHT = 196;
 
 /** The gap between the sidebar, or a floating panel, and the magnifier out beside it. */
@@ -240,12 +243,15 @@ function useGridFrame(cellWidth: number): {
   columns: number;
   /** The grid's width, 0 until it has been on screen to be measured. */
   width: number;
+  /** Its height, which a floating panel's resize changes; 0 until measured. */
+  height: number;
   scrollTop: number;
   scrollTo: (top: number) => void;
 } {
   const ref = useRef<HTMLDivElement>(null);
   const observer = useRef<ResizeObserver | null>(null);
   const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
 
   /**
@@ -264,6 +270,7 @@ function useGridFrame(cellWidth: number): {
     if (!element) return;
     const measure = () => {
       setWidth(element.clientWidth);
+      setHeight(element.clientHeight);
     };
     observer.current = new ResizeObserver(measure);
     observer.current.observe(element);
@@ -286,6 +293,7 @@ function useGridFrame(cellWidth: number): {
     onScroll,
     columns: Math.max(1, Math.floor(width / cellWidth)),
     width,
+    height,
     scrollTop,
     scrollTo,
   };
@@ -554,6 +562,8 @@ export function CharacterPanel(): React.ReactElement {
   const labelScale = large ? LARGE_LABEL_SCALE : 1;
   const rowHeight = ROW_HEIGHT * scale;
   const frame = useGridFrame(MIN_CELL_WIDTH * scale);
+  // How much of the list is in view: the frame's measured height.
+  const frameHeight = frame.height || GRID_HEIGHT;
   const lines = useMemo(
     () => layoutLines(parts, notice, frame.columns, rowHeight, labelScale),
     [parts, notice, frame.columns, rowHeight, labelScale],
@@ -561,7 +571,7 @@ export function CharacterPanel(): React.ReactElement {
   const last = lines[lines.length - 1];
   const height = last ? last.top + last.height : 0;
   const from = lines.length ? lineAt(lines, Math.max(0, frame.scrollTop - OVERSCAN)) : 0;
-  const to = lines.length ? lineAt(lines, frame.scrollTop + GRID_HEIGHT + OVERSCAN) + 1 : 0;
+  const to = lines.length ? lineAt(lines, frame.scrollTop + frameHeight + OVERSCAN) + 1 : 0;
 
   /*
    * Keep the character at the top of the frame there across a change of size.
@@ -653,8 +663,8 @@ export function CharacterPanel(): React.ReactElement {
     // Not there until the font's coverage is in: wait for it.
     if (!at) return;
     setReveal(null);
-    scrollTo(Math.max(0, at.top - (GRID_HEIGHT - at.height) / 2));
-  }, [reveal, searching, categoryId, lines, scrollTo, frame.ref, frame.width]);
+    scrollTo(Math.max(0, at.top - (frameHeight - at.height) / 2));
+  }, [reveal, searching, categoryId, lines, scrollTo, frame.ref, frame.width, frameHeight]);
 
   const clear = () => {
     setQuery("");
@@ -708,8 +718,8 @@ export function CharacterPanel(): React.ReactElement {
     while (first > 0 && lines[first - 1]!.line.kind !== "cells") first--;
     const top = lines[first]!.top;
     if (top < frame.scrollTop) scrollTo(top);
-    else if (at.top + at.height > frame.scrollTop + GRID_HEIGHT) {
-      scrollTo(at.top + at.height - GRID_HEIGHT);
+    else if (at.top + at.height > frame.scrollTop + frameHeight) {
+      scrollTo(at.top + at.height - frameHeight);
     }
     const drawn = cellAt(key);
     if (drawn) drawn.focus({ preventScroll: true });
@@ -742,7 +752,7 @@ export function CharacterPanel(): React.ReactElement {
       const at = lines[rows[index]!]!.line;
       return at.kind === "cells" ? at.entries.length : 0;
     };
-    const page = Math.max(1, Math.floor(GRID_HEIGHT / rowHeight) - 1);
+    const page = Math.max(1, Math.floor(frameHeight / rowHeight) - 1);
     // A row and a column to go to; a column past a short row's end is its last.
     let to: [number, number];
     switch (event.key) {
@@ -793,7 +803,12 @@ export function CharacterPanel(): React.ReactElement {
   } as React.CSSProperties;
 
   return (
-    <Panel id="characters" title="Characters" openOn={pickerRequest.id}>
+    <Panel
+      id="characters"
+      title="Characters"
+      openOn={pickerRequest.id}
+      resizeStep={{ x: MIN_CELL_WIDTH * scale, y: rowHeight }}
+    >
       <div className="row">
         <input
           type="search"
@@ -902,7 +917,8 @@ export function CharacterPanel(): React.ReactElement {
           }}
           onKeyDown={onGridKey}
           style={{
-            height: GRID_HEIGHT,
+            // Taller by what a floating panel's resize added, set on the panel.
+            height: `calc(${GRID_HEIGHT}px + var(--panel-grow-y, 0px))`,
             fontFamily: drawingFamily(family),
             ...textAttrVars(brush.attrs),
             ...cellStyle,

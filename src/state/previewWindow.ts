@@ -13,6 +13,7 @@
  */
 
 import type { Viewport } from "@/render/metrics";
+import { RESIZE_HANDLES, type ResizeHandle } from "@/state/panels";
 
 /**
  * How far in from the canvas's bottom right corner the window first
@@ -145,9 +146,9 @@ export function firstPreviewPlace(size: Size, canvas: Rect): { x: number; y: num
   };
 }
 
-/** An edge or a corner the window is resized by, as compass points. */
-export const PREVIEW_HANDLES = ["n", "s", "e", "w", "nw", "ne", "sw", "se"] as const;
-export type PreviewHandle = (typeof PREVIEW_HANDLES)[number];
+/** An edge or a corner the window is resized by, as a floating panel's are. */
+export const PREVIEW_HANDLES = RESIZE_HANDLES;
+export type PreviewHandle = ResizeHandle;
 
 /**
  * The window a resize has reached, from where it began and how far the

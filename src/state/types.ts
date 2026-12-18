@@ -594,6 +594,13 @@ export interface PanelPlacement {
    * the one the modal sits on.
    */
   z: number;
+  /**
+   * How much wider and taller than its docked size the panel has been
+   * made while floating, in pixels. Only the Characters panel resizes, so
+   * for the rest these stay at zero. Kept across a dock, as the corner is.
+   */
+  growX: number;
+  growY: number;
 }
 
 export type PanelLayout = Record<PanelId, PanelPlacement>;

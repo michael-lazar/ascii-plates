@@ -261,13 +261,13 @@ describe("PreviewWindow", () => {
 
     fireEvent.pointerDown(grip, { button: 2 });
 
-    expect(document.querySelectorAll(".preview-edge")).toHaveLength(8);
+    expect(document.querySelectorAll(".window-edge")).toHaveLength(8);
   });
 
   it("resizes by every edge and corner", () => {
     open();
-    const edges = [...document.querySelectorAll(".preview-edge")].map((edge) =>
-      edge.className.replace("preview-edge preview-edge-", ""),
+    const edges = [...document.querySelectorAll(".window-edge")].map((edge) =>
+      edge.className.replace("window-edge window-edge-", ""),
     );
     expect(edges).toEqual(["n", "s", "e", "w", "nw", "ne", "sw", "se"]);
   });

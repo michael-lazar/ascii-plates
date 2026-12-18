@@ -356,6 +356,70 @@ describe("Panel", () => {
   });
 });
 
+describe("Resizing", () => {
+  /** Float the Characters panel and say where it is, as jsdom cannot. */
+  async function floatCharacters() {
+    const ui = renderUI(<Sidebar />);
+    await ui.user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
+    act(() => {
+      ui.store.movePanel("characters", 100, 50);
+    });
+    stubRect(panel("characters"), { left: 100, top: 50, width: 268, height: 350 });
+    return ui;
+  }
+
+  /** Press a handle, move it by so much, and let go, as a captured pointer does. */
+  function pull(handle: Element, dx: number, dy: number): void {
+    fireEvent.pointerDown(handle, { button: 0, clientX: 300, clientY: 300 });
+    fireEvent.pointerMove(handle, { clientX: 300 + dx, clientY: 300 + dy });
+    fireEvent.pointerUp(handle, {});
+  }
+
+  it("gives a floating Characters panel a grip and every edge", async () => {
+    await floatCharacters();
+    expect(panel("characters")).toHaveClass("panel-resizable");
+    expect(panel("characters").querySelector(".size-grip")).not.toBeNull();
+    expect(panel("characters").querySelectorAll(".window-edge")).toHaveLength(8);
+  });
+
+  it("gives no grip to another floating panel, or to a docked one", async () => {
+    const { user } = renderUI(<Sidebar />);
+    await user.click(screen.getByRole("button", { name: "Float the Layers panel" }));
+    expect(panel("layers").querySelector(".size-grip")).toBeNull();
+    expect(panel("characters").querySelector(".size-grip")).toBeNull();
+  });
+
+  it("grows by whole columns and rows from the grip", async () => {
+    const { store: acting } = await floatCharacters();
+
+    pull(panel("characters").querySelector(".size-grip")!, 50, 30);
+
+    expect(acting.getState().prefs.panels.characters).toMatchObject({ growX: 44, growY: 38 });
+    expect(panel("characters").style.getPropertyValue("--panel-grow-x")).toBe("44px");
+    expect(panel("characters").style.getPropertyValue("--panel-grow-y")).toBe("38px");
+  });
+
+  it("moves its corner when the left edge is dragged", async () => {
+    const { store: acting } = await floatCharacters();
+
+    pull(panel("characters").querySelector(".window-edge-w")!, -44, 0);
+
+    expect(acting.getState().prefs.panels.characters).toMatchObject({ x: 56, growX: 44 });
+  });
+
+  it("goes back to the sidebar's width docked, and to its size floated again", async () => {
+    const { user, store: acting } = await floatCharacters();
+    pull(panel("characters").querySelector(".size-grip")!, 50, 30);
+
+    await user.click(screen.getByRole("button", { name: "Dock the Characters panel" }));
+    expect(panel("characters").style.getPropertyValue("--panel-grow-x")).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Float the Characters panel" }));
+    expect(acting.getState().prefs.panels.characters).toMatchObject({ growX: 44, growY: 38 });
+    expect(panel("characters").style.getPropertyValue("--panel-grow-x")).toBe("44px");
+  });
+});
+
 describe("Collapsed sidebar", () => {
   it("collapses to a slot for every panel, and expands to the panels", () => {
     const { store: acting } = renderUI(<Sidebar />);

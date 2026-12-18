@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPanelLayout, defaultPlacement, restack } from "@/state/panels";
+import { defaultPanelLayout, defaultPlacement, resizePanel, restack } from "@/state/panels";
 import { PANEL_IDS, type PanelId, type PanelLayout } from "@/state/types";
 
 /** A layout with the named panels floating, stacked in the order given. */
@@ -59,5 +59,57 @@ describe("restack", () => {
   it("is a no-op on a panel already at the front", () => {
     const panels = floating("colors", "characters");
     expect(restack(panels, "characters").characters.z).toBe(1);
+  });
+});
+
+describe("resizePanel", () => {
+  const start = { x: 100, y: 50, growX: 0, growY: 0 };
+  const box = { left: 100, top: 50, right: 368, bottom: 400 };
+  const room = { width: 1000, height: 800 };
+  const step = { x: 22, y: 19 };
+
+  it("grows by whole columns and rows from the grip", () => {
+    expect(resizePanel(start, box, "se", 50, 30, room, step)).toEqual({
+      x: 100,
+      y: 50,
+      growX: 44,
+      growY: 38,
+    });
+  });
+
+  it("goes no smaller than docked", () => {
+    const grown = { ...start, growX: 44, growY: 38 };
+    expect(resizePanel(grown, box, "se", -500, -500, room, step)).toMatchObject({
+      growX: 0,
+      growY: 0,
+    });
+  });
+
+  it("moves the corner by what the left or top edge adds", () => {
+    expect(resizePanel(start, box, "nw", -44, -19, room, step)).toEqual({
+      x: 56,
+      y: 31,
+      growX: 44,
+      growY: 19,
+    });
+  });
+
+  it("stops a held edge at the window's", () => {
+    expect(resizePanel(start, box, "e", 5000, 0, room, step).growX).toBe(616);
+    expect(resizePanel(start, box, "w", -5000, 0, room, step)).toMatchObject({ x: 12, growX: 88 });
+    expect(resizePanel(start, box, "s", 0, 5000, room, step).growY).toBe(399);
+  });
+
+  it("does not shrink a panel already hanging off the window", () => {
+    const off = { ...start, growY: 95 };
+    const low = { ...box, bottom: 900 };
+    expect(resizePanel(off, low, "s", 0, 40, room, step).growY).toBe(95);
+  });
+
+  it("leaves the axis an edge does not hold alone", () => {
+    expect(resizePanel(start, box, "e", 44, 300, room, step)).toMatchObject({
+      growX: 44,
+      growY: 0,
+    });
   });
 });

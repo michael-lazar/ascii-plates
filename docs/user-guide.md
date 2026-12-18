@@ -918,6 +918,15 @@ just below it, so each one already out can still be dragged. A floating
 panel does not fold, so it has no chevron: the one control is the button
 that docks it.
 
+A floating Characters panel can be made bigger, to show more characters
+at once. Drag the grip in its bottom-right corner, or any edge or corner;
+dragging the left or top edge moves that edge and leaves the other one
+where it is. Wider adds columns and taller adds rows, a whole column or
+row at a time, and it goes no smaller than its size in the sidebar.
+Docked, it is the sidebar's width again; floated, it has the size it was
+given, for as long as its place is kept. The other panels keep their
+size.
+
 A floating panel leaves nothing behind in the sidebar: the panels below
 move up. Press its dock button, or drop it anywhere on the sidebar, and
 it goes back to its own place; the sidebar is outlined while a panel is

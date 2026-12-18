@@ -15,6 +15,12 @@
  * Floating, there is nothing to fold -- a panel out over the canvas is one
  * being used -- so the title is only a grip and the chevron goes.
  *
+ * The Characters panel also resizes while it floats, by any edge or by
+ * the grip in its bottom-right corner, in whole cells. Only wider and
+ * taller than it is docked: that is the size its rows are laid out for.
+ * Docked, it is the sidebar's width again, and the size waits for the
+ * next float, as the place it was left at does.
+ *
  * In the expanded sidebar a docked panel is in its place and a floating
  * one leaves nothing behind: its dock button, or a drop on the sidebar,
  * takes it back. Collapsed, every panel has a slot, a button with its
@@ -26,6 +32,7 @@
 
 import { useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { RESIZE_HANDLES, type ResizeHandle, resizePanel } from "@/state/panels";
 import type { DockTarget, PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSED_ICON, DOCK_ICON, FLOAT_ICON, OPEN_ICON } from "@/ui/icons";
@@ -61,6 +68,32 @@ const SIDE_GAP = 2;
  * until then, so there is no place on it that the press landed.
  */
 const SLOT_GRAB = { x: 40, y: 9 };
+
+/**
+ * The size grip's two shades: three ridges on the diagonal, each a light
+ * line over two shadow ones, as the era drew the grip in a window's
+ * corner. The title grip's light-over-shadow ridge, turned to the corner
+ * it pulls.
+ */
+const SIZE_GRIP = (() => {
+  let light = "";
+  let shadow = "";
+  for (let sum = 11; sum <= 21; sum++) {
+    const shade = (sum - 11) % 4;
+    if (shade === 3) continue;
+    for (let x = sum - 11; x <= 11; x++) {
+      const pixel = `M${x} ${sum - x}h1v1h-1z`;
+      if (shade === 0) light += pixel;
+      else shadow += pixel;
+    }
+  }
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+      <path className="size-grip-light" d={light} />
+      <path className="size-grip-shadow" d={shadow} />
+    </svg>
+  );
+})();
 
 function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
@@ -139,10 +172,15 @@ interface PanelProps {
    * to it, each time it goes up: something elsewhere wants it seen.
    */
   openOn?: number;
+  /**
+   * Resizes while floating, by this much a step: a column of characters
+   * across and a row down.
+   */
+  resizeStep?: { x: number; y: number };
 }
 
 /** A titled box that folds, and floats out of its slot in the sidebar. */
-export function Panel({ id, title, children, openOn }: PanelProps): React.ReactElement {
+export function Panel({ id, title, children, openOn, resizeStep }: PanelProps): React.ReactElement {
   const bodyId = useId();
   const titleId = useId();
   const store = useStore();
@@ -160,6 +198,9 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
   // Collapsed, a docked panel is tucked away behind its slot. It stays
   // mounted, so nothing inside it starts over.
   const tucked = !floating && sidebarCollapsed;
+  const resizable = floating && resizeStep !== undefined;
+  // What it grows by is kept for any panel, but drawn only for one that resizes.
+  const growX = resizeStep ? placement.growX : 0;
 
   const boxRef = useRef<HTMLElement | null>(null);
 
@@ -205,7 +246,7 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
     // Where in the panel the grab landed, so it tracks under the pointer
     // instead of jumping its corner to it.
     let grab = SLOT_GRAB;
-    let width = panelWidth();
+    let width = panelWidth() + growX;
     if (!tucked) {
       const box = measure();
       if (!box) return;
@@ -254,11 +295,39 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
    * left, which left it over the sidebar it had just come out of.
    */
   const floatBeside = (from: DOMRect) => {
-    const width = panelWidth();
+    const width = panelWidth() + growX;
     const box = sidebarBox();
     const x = (box?.left ?? from.left) - width - SIDE_GAP;
     const at = onScreen(x, clearOfTitles(x, box?.top ?? from.top, width, id), width);
     float(at.x, at.y);
+  };
+
+  /** A drag on an edge, a corner or the grip, which resizes the panel. */
+  const beginResize = (handle: ResizeHandle) => (event: React.PointerEvent<HTMLElement>) => {
+    const box = measure();
+    if (event.button !== 0 || !resizeStep || !box) return;
+    event.preventDefault();
+    const target = event.currentTarget;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const start = placement;
+    // Captured, so the resize arrows stay on the pointer however far it
+    // runs ahead of the edge it holds.
+    target.setPointerCapture?.(event.pointerId);
+    const move = (moved: PointerEvent) => {
+      const room = { width: window.innerWidth, height: window.innerHeight };
+      const dx = moved.clientX - startX;
+      const dy = moved.clientY - startY;
+      store.sizePanel(id, resizePanel(start, box, handle, dx, dy, room, resizeStep));
+    };
+    const end = () => {
+      target.removeEventListener("pointermove", move);
+      target.removeEventListener("pointerup", end);
+      target.removeEventListener("pointercancel", end);
+    };
+    target.addEventListener("pointermove", move);
+    target.addEventListener("pointerup", end);
+    target.addEventListener("pointercancel", end);
   };
 
   // A window that shrinks can strand a panel off the edge, and the point
@@ -280,14 +349,21 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
   const box = (
     <section
       ref={boxRef}
-      className={floating ? "panel panel-floating" : "panel"}
+      className={floating ? `panel panel-floating${resizable ? " panel-resizable" : ""}` : "panel"}
       // Named, so a screen reader can go from panel to panel.
       aria-labelledby={titleId}
       {...{ [PANEL_ATTR]: id }}
       hidden={tucked}
       style={
         floating
-          ? { left: placement.x, top: placement.y, zIndex: FLOAT_Z + placement.z }
+          ? ({
+              left: placement.x,
+              top: placement.y,
+              zIndex: FLOAT_Z + placement.z,
+              // Read by the panel's width here and by the grid's height inside.
+              "--panel-grow-x": `${growX}px`,
+              "--panel-grow-y": `${resizable ? placement.growY : 0}px`,
+            } as React.CSSProperties)
           : undefined
       }
       onPointerDownCapture={
@@ -345,6 +421,25 @@ export function Panel({ id, title, children, openOn }: PanelProps): React.ReactE
       {open ? (
         <div className="panel-body" id={bodyId}>
           {children}
+        </div>
+      ) : null}
+      {/*
+       * Every edge and corner, as the preview window has, and a grip in
+       * the bottom-right corner over the space the footer leaves. The grip
+       * has no tooltip: its arrows say what it does, as the edges' do.
+       */}
+      {resizable
+        ? RESIZE_HANDLES.map((handle) => (
+            <div
+              key={handle}
+              className={`window-edge window-edge-${handle}`}
+              onPointerDown={beginResize(handle)}
+            />
+          ))
+        : null}
+      {resizable ? (
+        <div className="size-grip" aria-hidden="true" onPointerDown={beginResize("se")}>
+          {SIZE_GRIP}
         </div>
       ) : null}
     </section>

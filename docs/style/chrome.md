@@ -319,6 +319,14 @@ A title bar that can be dragged carries a grip after its name: raised
 ridges, a light line over a shadow one, three of them, the same docked or
 floating. A dialog cannot be moved, so its bar has no grip.
 
+A window that resizes does so from every edge and corner, four pixels
+in, with nothing drawn there: the pointer's arrows say what they are.
+The floating Characters panel, the one panel that resizes, also has a
+size grip in its bottom-right corner, over the space its footer leaves:
+three ridges on the diagonal, each a light line over two shadow ones, as
+the era drew a window's size grip. It has no tooltip, as the edges have
+none. The preview window, which always resizes, has no grip.
+
 A dialog's buttons come in one of two rows. A question (Unsaved, Cut,
 a name, a delete) shares its width among them with `.grow`. A
 window-sized dialog (Settings, Canvas Size, Color, Theme Editor, Fonts, Hotkey Editor) sets them at
