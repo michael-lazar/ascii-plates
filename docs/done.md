@@ -6,12 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **A lasso being drawn shows on dark art, and tells the traced path
-  from the closing line.** Its outline was black dashes alone, so on a
-  black plate nothing showed until the ants appeared on release. The
-  traced path is now solid black over a 2px white line, as an edited
-  spline is drawn, and the line back to the start is dashed black over
-  solid white, as the marquee is: the dashes now mean only "proposed".
+- **Drag outlines are solid and inverted; only a lasso's closing line
+  is dashed.** The lasso's outline was black dashes alone, so on a
+  black plate nothing showed until the ants appeared on release. Its
+  traced path is now a solid 1px line drawn as the difference against
+  what is under it, as the Line, Box and Ellipse previews already were,
+  and the line back to the start is the same line dashed, since it is
+  only proposed. A black line on a white underlay, as an edited spline
+  is drawn, was tried first and read as a double line. The line, box
+  and ellipse previews went from dashed to solid to match, so a dash
+  in a drag's outline now means only "not drawn yet". Inverting fails
+  only on exact mid grey, which the backdrops avoid.
   An audit of other chrome drawn in a fixed colour without a contrasting
   edge found the composition guides, grid lines and idle splines (mid
   grey), the ruler marks (cyan), the preview wash (blue) and the mask

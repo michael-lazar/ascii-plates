@@ -860,7 +860,7 @@ export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewC
  * The cells a line or shape drag would write, or null for any other drag.
  *
  * Only what lands on the plate: the rest of a shape this big is off the
- * sheet, and the dashed outline is what shows where it runs.
+ * sheet, and the outline is what shows where it runs.
  */
 function dragCells(
   drag: DragState,
@@ -923,9 +923,8 @@ export function drawDragPreview(
         }
       }
 
-      // A dashed run through the cell centres, so the true path of a
-      // shallow line is readable even where the glyphs are sparse.
-      ctx.setLineDash([3, 3]);
+      // A run through the cell centres, so the true path of a shallow
+      // line is readable even where the glyphs are sparse.
       const first = cellBox(drag.from, metrics, viewport);
       const last = cellBox(drag.to, metrics, viewport);
       inverted(ctx, () => {
@@ -949,17 +948,15 @@ export function drawDragPreview(
         }
       }
 
-      ctx.setLineDash([3, 3]);
       if (drag.shape === "ellipse") {
         // The curve itself, which is what is being aimed at: the glyphs
         // are a coarse sample of it, and say little about the curve.
         const span = drag.erasing ? 1 : context.nibSpan;
         inverted(ctx, () => strokeCellEllipse(ctx, rect, span, metrics, viewport));
-        ctx.setLineDash([]);
         break;
       }
 
-      // The box the shape fills, dashed round the outside of its cells.
+      // The box the shape fills, round the outside of its cells.
       // It says how far the shape reaches, which the glyphs of an outline
       // leave to be guessed.
       inverted(ctx, () => {
@@ -971,7 +968,6 @@ export function drawDragPreview(
           viewport,
         );
       });
-      ctx.setLineDash([]);
       drawSizeTag(ctx, rect, metrics, viewport);
       break;
     }
@@ -1008,42 +1004,28 @@ export function drawDragPreview(
       const first = traced[0];
       const last = traced.at(-1);
 
-      // What has been traced, solid, so it reads apart from the line the
-      // fill will close it with. Black on a wider white, as a guide being
-      // edited is drawn, so it shows on dark art and light.
-      const trace = () => {
+      // What has been traced, solid and inverted as the line and shape
+      // previews are, so it shows on dark art and light.
+      inverted(ctx, () => {
         ctx.beginPath();
         for (const [i, p] of traced.entries()) {
           if (i === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
-      };
-      ctx.setLineDash([]);
-      ctx.strokeStyle = CHROME.selectionAlt;
-      ctx.lineWidth = 2;
-      trace();
-      ctx.stroke();
-      ctx.strokeStyle = CHROME.selection;
-      ctx.lineWidth = 1;
-      trace();
-      ctx.stroke();
+        ctx.stroke();
+      });
 
       // Back to the start, which is where the fill will close it too.
-      // Dashed in the ants' black and white, as the marquee is: this part
-      // is only proposed.
+      // The same line dashed, since this part is only proposed.
       if (first && last && traced.length > 1) {
-        const closing = () => {
+        ctx.setLineDash([4, 4]);
+        inverted(ctx, () => {
           ctx.beginPath();
           ctx.moveTo(last.x, last.y);
           ctx.lineTo(first.x, first.y);
-        };
-        ctx.strokeStyle = CHROME.selectionAlt;
-        closing();
-        ctx.stroke();
-        ctx.strokeStyle = CHROME.selection;
-        ctx.setLineDash([4, 4]);
-        closing();
-        ctx.stroke();
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
       }
       const bounds = pointBounds(drag.points);
       if (bounds) drawSizeTag(ctx, bounds, metrics, viewport);
@@ -1065,8 +1047,8 @@ export function drawDragPreview(
  * the crop would cut away, so the frame is judged against the art rather
  * than in the abstract; it is the backdrop's own colour, so what goes
  * fades into the surround. The outline is where the new edges fall, drawn
- * solid because this is a standing object and not a gesture in flight --
- * everything dashed in this editor is something still being dragged. The
+ * in the frame colour because this is a standing object and not a
+ * gesture in flight, which is drawn inverted. The
  * handles say the thing can be taken hold of, which is the whole of the
  * tool's affordance, and they are drawn at a fixed pixel size: a handle is
  * chrome, and chrome does not zoom with the artwork.

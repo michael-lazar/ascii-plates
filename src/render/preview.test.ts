@@ -721,7 +721,7 @@ describe("drawDragPreview", () => {
     expect(canvas.glyphs).toBe(0);
   });
 
-  it("draws a lasso's trace solid and its closing line dashed, both over white", () => {
+  it("draws a lasso's trace solid and its closing line dashed, both inverted", () => {
     const ctx = new Recorder();
     const points = [
       { x: 1, y: 1 },
@@ -730,15 +730,18 @@ describe("drawDragPreview", () => {
     ];
     drawDragPreview(ctx, { kind: "lasso", points, mode: "replace", before: null }, inked());
     const strokes = ctx.calls.filter((c) => c.op === "stroke");
-    // Trace: white then black, solid. Closing line: white solid, then black dashed.
     expect(strokes.map((c) => [c.style, c.dashed])).toEqual([
-      [CHROME.selectionAlt, false],
-      [CHROME.selection, false],
-      [CHROME.selectionAlt, false],
-      [CHROME.selection, true],
+      [CHROME.inverse, false],
+      [CHROME.inverse, true],
     ]);
-    // The white under the trace is wider, so it shows either side of the black.
-    expect(strokes[0]!.lineWidth).toBeGreaterThan(strokes[1]!.lineWidth);
+  });
+
+  it("draws the line and shape previews solid", () => {
+    const ctx = new Recorder();
+    drawDragPreview(ctx, { ...line, erasing: false }, inked());
+    const strokes = ctx.calls.filter((c) => c.op === "stroke" || c.op === "strokeRect");
+    expect(strokes.length).toBeGreaterThan(0);
+    expect(strokes.every((c) => !c.dashed)).toBe(true);
   });
 
   it("draws no closing line for a lasso that has not left its cell", () => {

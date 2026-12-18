@@ -345,8 +345,7 @@ export const CHROME = {
   maskWash: "rgba(255, 0, 0, 0.4)",
   /**
    * Marks that must read over artwork of any colour -- the box showing
-   * where a tool would land, and the dashed outline of a drag in
-   * progress. Drawn as the difference against what is under them, which
+   * where a tool would land, and the outline of a drag in progress. Drawn as the difference against what is under them, which
    * for white is the inverse of it, so the mark cannot come out the same
    * colour as the thing it is drawn on.
    */
