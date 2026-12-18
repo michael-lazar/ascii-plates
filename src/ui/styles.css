@@ -3342,9 +3342,10 @@ input.color-number {
 
 /*
  * The set the keys come from, before them: the label and then the list,
- * on one line with the keys, at a fixed width so a long set's name never
- * moves the keys. No rule after: a gap twice the keys' widest sets the
- * keys off instead, 16px.
+ * on one line with the keys. The list is as wide as its longest name, up
+ * to 120px, so short names leave no empty field and a long one never
+ * pushes the keys along. No rule after: a gap twice the keys' widest sets
+ * the keys off instead, 16px.
  */
 .hotkey-set {
   display: flex;
@@ -3355,7 +3356,7 @@ input.color-number {
 }
 
 .hotkey-set-select {
-  width: 120px;
+  max-width: 120px;
 }
 
 /*
