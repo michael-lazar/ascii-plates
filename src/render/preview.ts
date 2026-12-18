@@ -474,7 +474,7 @@ export function drawFloating(ctx: Canvas2D, floating: Floating, context: Preview
     floating.grid,
     floating.at,
     context,
-    (x, y, cell) => cell.char !== EMPTY && onPlate(context, x, y),
+    (x, y, cell) => drawnByScene(cell) && onPlate(context, x, y),
   );
   ctx.restore();
 }
@@ -653,9 +653,17 @@ export function previewCells(
 }
 
 /**
+ * Whether the scene draws a held cell that lands on the plate: a glyph,
+ * or a blank with a background of its own to show.
+ */
+function drawnByScene(cell: Cell): boolean {
+  return cell.char !== EMPTY || cell.bg !== COLOR_INHERIT;
+}
+
+/**
  * Put the cells of a held block into an overlay, each run past the rule
- * that will write it, as drawBlock runs them. A blank that lands clears
- * what it covers and has no glyph to show, so drawFloating washes it.
+ * that will write it, as drawBlock runs them. A blank with no background
+ * clears what it covers and has nothing to show, so drawFloating washes it.
  */
 function floatingCells(
   cells: Map<number, Cell>,
@@ -666,7 +674,7 @@ function floatingCells(
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {
       const cell = getCell(grid, x, y);
-      if (cell.char === EMPTY || isHole(grid, x, y)) continue;
+      if (!drawnByScene(cell) || isHole(grid, x, y)) continue;
       const dx = at.x + x;
       const dy = at.y + y;
       if (!stampLands(cell, layerCellAt(context, dx, dy), context.pasteMode)) continue;

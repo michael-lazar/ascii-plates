@@ -629,6 +629,14 @@ describe("previewCells", () => {
     expect(cells!.get(2 * WIDTH + 4)!.char).toBe("b");
   });
 
+  it("lays the blanks of a held block that have a background", () => {
+    const floating = holding(["a "], { x: 3, y: 2 });
+    setCell(floating.grid, 1, 0, { char: EMPTY, fg: 0, bg: 4 });
+    const cells = previewCells({ floating }, context());
+    expect(keys(cells)).toEqual([2 * WIDTH + 3, 2 * WIDTH + 4]);
+    expect(cells!.get(2 * WIDTH + 4)!.bg).toBe(4);
+  });
+
   it("leaves out the part of a held block that hangs off the plate", () => {
     // Keyed from out there, a cell left of the plate would wrap round onto
     // the end of the row above, and one past the right onto the next.
