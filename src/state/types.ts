@@ -91,7 +91,8 @@ export interface ToolDef {
  *   steps from where it started, double-click finishes the path,
  *   Enter finishes and Esc abandons, Backspace / Delete takes back the
  *   last point mid-path and otherwise removes the selected point or guide.
- * - Reference: Alt-drag a handle resizes about the middle, the arrows
+ * - Reference: Shift-drag a corner keeps the proportions, Alt-drag a
+ *   handle resizes about the middle, the arrows
  *   nudge a cell and Alt+arrows a tenth of one, and a picture dropped or
  *   pasted anywhere sets it.
  * - Anywhere: Space-drag or middle-drag pans, Ctrl/Cmd+wheel or a pinch zooms about the
@@ -159,7 +160,7 @@ export const TOOLS: readonly ToolDef[] = [
     id: "reference",
     name: "Reference",
 
-    hint: "Drag to move the image. Drag a handle to resize it, or Shift-drag a corner to keep its proportions.",
+    hint: "Drag to move the image. Drag a handle to resize it.",
   },
   {
     id: "crop",

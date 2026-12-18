@@ -5,10 +5,8 @@ import {
   GUIDE_DIVISION_LABELS,
   GUIDE_DIVISIONS,
   NUMBERED_TOOLS,
-  type PaintMode,
   TOOLS,
   type ToolDef,
-  toolHint,
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
@@ -67,15 +65,15 @@ const VIEW_TOGGLES: ReadonlyArray<{
 const WITH_BUTTONS: ReadonlySet<ViewToggle> = new Set(["grid", "guides", "reference", "preview"]);
 
 /**
- * The tooltip for a tool.
+ * The tooltip for a tool: its name and number. How to use it is the
+ * status bar's to say, when the tool is picked.
  *
  * Only the first few get a number shortcut (NUMBERED_TOOLS), and a tool
  * without one must not advertise one.
  */
-function accelHint(def: ToolDef, index: number, mode: PaintMode): string {
-  const hint = toolHint(def, mode);
-  if (index >= NUMBERED_TOOLS) return `${def.name} — ${hint}`;
-  return `${def.name} (${accelLabel(String(index + 1))}) — ${hint}`;
+function accelHint(def: ToolDef, index: number): string {
+  if (index >= NUMBERED_TOOLS) return def.name;
+  return `${def.name} (${accelLabel(String(index + 1))})`;
 }
 
 /** The tooltip for an attribute switch, with its accelerator. */
@@ -98,7 +96,7 @@ function attrKeys(def: AttrDef): string {
  * took it away altogether. A grid of fourteen buttons cannot do that.
  */
 export function ToolBar(): React.ReactElement {
-  const { tool, prefs, brush, paintMode } = useEditor();
+  const { tool, prefs, brush } = useEditor();
   const store = useStore();
   /** The Guides button's menu, open at a point. */
   const [guidesMenu, setGuidesMenu] = useState<{ x: number; y: number } | null>(null);
@@ -132,7 +130,7 @@ export function ToolBar(): React.ReactElement {
             className="tool-button"
             aria-pressed={tool === def.id}
             aria-label={def.name}
-            title={accelHint(def, index, paintMode)}
+            title={accelHint(def, index)}
             data-shortcut={index < NUMBERED_TOOLS ? accelChord(String(index + 1)) : undefined}
             onClick={() => {
               store.chooseTool(def.id);

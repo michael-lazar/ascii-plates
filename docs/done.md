@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A tool's tooltip is its name and number alone.** It used to carry
+  the hint too, which the status bar already shows when the tool is
+  picked, so hovering the column read as a wall of instructions. The
+  Reference hint also lost _or Shift-drag a corner to keep its
+  proportions_, which every resize handle teaches; it is listed with the
+  unhinted gestures above `TOOLS`.
+
 - **The preview window floats anywhere, as the panels do.** It was in a
   layer of its own inside the canvas's grid area, stopped at the canvas's
   edges and sat under every floating panel. It is now portalled into the

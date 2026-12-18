@@ -257,23 +257,21 @@ describe("ToolBar", () => {
     const { store, user } = renderUI(<ToolBar />);
 
     for (const tool of TOOLS) {
-      const button = screen.getByTitle(new RegExp(`^${tool.name}( \\(| —)`));
+      const button = screen.getByTitle(new RegExp(`^${tool.name}( \\(|$)`));
       await user.click(button);
       expect(store.getState().tool).toBe(tool.id);
       expect(button).toHaveAttribute("aria-pressed", "true");
     }
   });
 
-  it("names the shortcut and the hint in each tooltip", () => {
+  it("names only the tool and its shortcut in each tooltip", () => {
     renderUI(<ToolBar />);
     TOOLS.forEach((tool, index) => {
-      const title =
-        screen.getByTitle(new RegExp(`^${tool.name}( \\(| —)`)).getAttribute("title") ?? "";
-      expect(title).toContain(tool.hint);
       // Only the first few have a number; Ctrl+9 is Fit to Window. In a
       // browser it takes Alt as well, since Safari keeps Cmd+1 to Cmd+9.
-      if (index < NUMBERED_TOOLS) expect(title).toContain(`(Ctrl+Alt+${index + 1})`);
-      else expect(title).toBe(`${tool.name} — ${tool.hint}`);
+      const title =
+        index < NUMBERED_TOOLS ? `${tool.name} (Ctrl+Alt+${index + 1})` : tool.name;
+      expect(screen.getByRole("button", { name: tool.name })).toHaveAttribute("title", title);
     });
   });
 
@@ -292,7 +290,7 @@ describe("ToolBar", () => {
 
     // No number, since Ctrl+10 cannot be typed, and no letter, since the
     // tools have none.
-    const pan = screen.getByTitle(/^Pan —/);
+    const pan = screen.getByRole("button", { name: "Pan" });
     expect(pan.getAttribute("title")).not.toContain("(");
   });
 });

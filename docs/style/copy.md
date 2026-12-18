@@ -103,8 +103,9 @@ A tooltip says what the control does.
 ### Tool hints
 
 The `hint` on each entry of `TOOLS` in `src/state/types.ts` is shown in
-the tool's tooltip, and in the status bar as a message when the tool is
-picked. The crop's stays up while a crop area waits for Enter.
+the status bar as a message when the tool is picked. The tool's tooltip
+is only its name and number shortcut, as _Brush (Ctrl+2)_. The crop's stays up while a crop area waits for
+Enter.
 It names the main gesture first, then a modifier or second gesture as its
 own sentence:
 
