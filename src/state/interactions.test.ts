@@ -3009,3 +3009,79 @@ describe("Replace mode", () => {
     expect(store.undoLabel).toBe("Paint");
   });
 });
+
+/**
+ * A wide glyph is one cell two columns wide. A stroke that keeps the
+ * character it passes over -- Char off, or Replace -- acts on the glyph
+ * from either half, as Fill and Erase do. A stroke that brings a
+ * character of its own writes it in the column under the pointer.
+ */
+describe("a stroke on a wide glyph's right half", () => {
+  function withEmoji(): EditorStore {
+    const store = setup();
+    const grid = activeLayer(store.getState().plate).grid;
+    setCell(grid, 2, 0, { char: "😀", fg: 1, bg: 4 });
+    store.setTool("brush");
+    return store;
+  }
+  const cell = (store: EditorStore, x: number) =>
+    getCell(activeLayer(store.getState().plate).grid, x, 0);
+  const click = (store: EditorStore, x: number) => {
+    pointerDown(store, at(x, 0));
+    pointerUp(store, at(x, 0));
+  };
+
+  it("recolours the whole glyph with Char off", () => {
+    const store = withEmoji();
+    store.setApply({ char: false, fg: false });
+    click(store, 3);
+    expect(row(store, 0)).toBe("..😀>....");
+    expect(cell(store, 2)).toMatchObject({ char: "😀", fg: 1, bg: 2 });
+    expect(cell(store, 3)).toMatchObject({ char: WIDE_CONT, bg: 2 });
+  });
+
+  it("recolours the foreground of the whole glyph", () => {
+    const store = withEmoji();
+    store.setApply({ char: false, bg: false });
+    click(store, 3);
+    expect(cell(store, 2)).toMatchObject({ char: "😀", fg: 1, bg: 4 });
+    store.setBrushColor("fg", 5);
+    click(store, 3);
+    expect(cell(store, 2)).toMatchObject({ char: "😀", fg: 5, bg: 4 });
+  });
+
+  it("keeps the glyph whole through a drag begun on its right half", () => {
+    const store = withEmoji();
+    store.setApply({ char: false, fg: false });
+    drag(store, [3, 0], [6, 0]);
+    expect(row(store, 0)).toBe("..😀>....");
+    for (const x of [2, 3, 4, 5, 6]) expect(cell(store, x).bg).toBe(2);
+  });
+
+  it("recolours every glyph a drag crosses, wherever each one stands", () => {
+    const store = withEmoji();
+    // Its left half is an odd number of columns from the first one's.
+    setCell(activeLayer(store.getState().plate).grid, 5, 0, { char: "🐱", fg: 1, bg: 4 });
+    store.setApply({ char: false, fg: false });
+    drag(store, [0, 0], [7, 0]);
+    expect(row(store, 0)).toBe("..😀>.🐱>.");
+    expect(cell(store, 2).bg).toBe(2);
+    expect(cell(store, 5).bg).toBe(2);
+  });
+
+  it("replaces the colour of the whole glyph in Replace mode", () => {
+    const store = withEmoji();
+    store.setBrushColor("fg", 6);
+    store.setBrushColor("bg", 4);
+    store.setPaintMode("replace");
+    click(store, 3);
+    expect(cell(store, 2)).toMatchObject({ char: "😀", bg: 6 });
+    expect(cell(store, 3)).toMatchObject({ char: WIDE_CONT, bg: 6 });
+  });
+
+  it("writes a character of the brush's own in the right half's column", () => {
+    const store = withEmoji();
+    click(store, 3);
+    expect(row(store, 0)).toBe("...a....");
+  });
+});

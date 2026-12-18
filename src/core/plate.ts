@@ -29,7 +29,9 @@ import {
 import { MAX_WIDTH, maxHeightFor } from "@/core/formats";
 import {
   ATTR_NONE,
+  type Cell,
   cellIndex,
+  cellWidth,
   createGrid,
   EMPTY,
   type Grid,
@@ -625,6 +627,37 @@ export function compositePlate(plate: Plate): Grid {
 }
 
 /**
+ * What the flattened plate would show at a cell once one layer's cell
+ * there is cleared, as writing over the other half of a wide glyph clears
+ * it: whatever the layers above and below it make of that cell.
+ *
+ * For the preview of such a write, which has to show the half it takes
+ * away as well as the cell it writes. Only ever asked about a cell or two,
+ * so the frame is drawn the first time it is asked rather than up front.
+ * A wide glyph showing through comes back as a blank: its other half is
+ * a cell this does not know the fate of, and half of one cannot be shown.
+ */
+export function plateCellCleared(plate: Plate, layerId: LayerId): (x: number, y: number) => Cell {
+  let flattening: PlateStack | null = null;
+  let others: Layer[] = [];
+  return (x, y) => {
+    if (!flattening) {
+      flattening = plateStack(plate);
+      others = flattening.stack.filter((layer) => layer.id !== layerId);
+    }
+    const { defaults, frame, masked, onFrame, hidesGlyph } = flattening;
+    const cell =
+      masked && onFrame(x, y)
+        ? compositeCell([frame], x, y, defaults)
+        : compositeCell(others, x, y, defaults, masked ? hidesGlyph : undefined);
+    if (cell.char === WIDE_CONT || cellWidth(cell.char) === 2) {
+      return { char: EMPTY, fg: cell.fg, bg: cell.bg };
+    }
+    return cell;
+  };
+}
+
+/**
  * Flattens a plate a row at a time, with everything that is the same for
  * every row -- the frame's marks above all, which take a whole grid to
  * draw -- worked out once.
@@ -642,14 +675,23 @@ export interface PlateCompositor {
   row(out: Grid, y: number): void;
 }
 
-export function plateCompositor(plate: Plate): PlateCompositor {
+/** What flattening a plate takes that is the same for every cell of it. */
+interface PlateStack {
+  defaults: { fg: ColorRef; bg: ColorRef };
+  frame: Layer;
+  /** The frame's marks, then the plate's layers, bottom first. */
+  stack: Layer[];
+  masked: boolean;
+  onFrame: (x: number, y: number) => boolean;
+  hidesGlyph: (layer: Layer, x: number, y: number) => boolean;
+}
+
+function plateStack(plate: Plate): PlateStack {
   const defaults = {
     fg: COLOR_DEFAULT,
     bg: plate.backgroundVisible ? COLOR_DEFAULT : COLOR_INHERIT,
   };
   const frame = frameLayer(buildOverlay(plate));
-  const stack = [frame, ...plate.layers];
-  const masked = masksArt(plate);
   const onFrame = frameTest(plate);
   const hidesGlyph = (layer: Layer, x: number, y: number): boolean => {
     if (layer === frame) return false;
@@ -659,6 +701,18 @@ export function plateCompositor(plate: Plate): PlateCompositor {
       x + 1 < grid.width && grid.chars[cellIndex(grid, x + 1, y)] === WIDE_CONT && onFrame(x + 1, y)
     );
   };
+  return {
+    defaults,
+    frame,
+    stack: [frame, ...plate.layers],
+    masked: masksArt(plate),
+    onFrame,
+    hidesGlyph,
+  };
+}
+
+export function plateCompositor(plate: Plate): PlateCompositor {
+  const { defaults, frame, stack, masked, onFrame, hidesGlyph } = plateStack(plate);
 
   return {
     row(out, y) {

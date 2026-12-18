@@ -5,7 +5,7 @@ import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
 import { bareLattice, canPaint, canPlace, EMPTY_PHASE, type FillPlan } from "@/core/paint";
-import { activeLayer, plateTheme } from "@/core/plate";
+import { activeLayer, plateCellCleared, plateTheme } from "@/core/plate";
 import { referenceRect } from "@/core/reference";
 import {
   axisCells,
@@ -490,6 +490,7 @@ export function CanvasView(): React.ReactElement {
       paint,
       cellFor,
       under,
+      cleared: plateCellCleared(plate, paint.layerId),
       shapeStyle: state.shapeStyle,
       // Measured for the glyph the write will lay, as the write is: an
       // emoji nib is counted in whole emoji.
@@ -816,9 +817,6 @@ export function CanvasView(): React.ReactElement {
       if (!allowed) return null;
     }
 
-    const span = reads
-      ? cellWidth(getCell(store.composited(), hover.x, hover.y).char)
-      : cellWidth(cell!.char);
     const nib = usesNib(tool, state.shapeStyle) ? toolNib(tool, state.nib) : SINGLE_CELL;
     // Erase and the dropper do not write the brush, so they are not
     // counted in its glyphs either.
@@ -833,7 +831,7 @@ export function CanvasView(): React.ReactElement {
     const offLattice =
       nibSpan === 2 && phase.anchor !== null && Math.abs(hover.x - phase.anchor) % 2 !== 0;
     const x = offLattice ? hover.x - 1 : hover.x;
-    return { x, y: hover.y, span: Math.max(1, span), cell, nib, nibSpan, phase };
+    return { x, y: hover.y, cell, nib, nibSpan, phase };
   };
 
   /**
@@ -849,14 +847,12 @@ export function CanvasView(): React.ReactElement {
       char: state.charDrag.char,
     };
     if (!canPlace(store.context(), at.x, at.y, cell)) return null;
-    const span = cellWidth(cell.char);
     return {
       x: at.x,
       y: at.y,
-      span: Math.max(1, span),
       cell,
       nib: SINGLE_CELL,
-      nibSpan: span === 2 ? 2 : 1,
+      nibSpan: cellWidth(cell.char),
       phase: EMPTY_PHASE,
     };
   };

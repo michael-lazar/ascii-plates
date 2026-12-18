@@ -6,6 +6,42 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A wide character's right half refers to the character, except
+  where a character is written.** A stroke that keeps the character
+  (_Char_ off, or _Replace_) composed its cell from the right half's
+  `WIDE_CONT` marker, and `setCell` writes that marker back as an empty
+  cell, which cleared the character: coloring the right half's
+  background erased it. `runPositions` now sends a cell that would write
+  the marker to the left half, composed from the character there, so
+  the brush, line, box and ellipse recolor the whole character from
+  either half, as Fill and Erase already did. The two halves cannot
+  usefully differ: the text and ANSI writers skip the right half and
+  write the character in its left half's colors, as a terminal draws it.
+  A stroke that brings a character of its own still writes it in the
+  column under the pointer, and clears the half it leaves: redirecting
+  it would make a stroke dragged across an emoji write the left column
+  twice and leave the right empty.
+  The stroke's wide-glyph lattice (`RunPhase`) now applies only to a
+  glyph being laid, not to one the stroke keeps, so a recolor dragged
+  across two emoji an odd number of columns apart recolors both; it
+  used to skip the second.
+  The hover outline follows the same rule. A brush's outline is taken
+  from `runPositions`, so it came along; Erase and the Dropper outlined
+  the nib widened by the glyph under the pointer, which was one column
+  over a right half, and `drawToolCursor` now widens each nib cell to
+  the whole of the glyph under it (`ToolCursor.span` went). The preview
+  of a write that covers half of a wide character now shows the other
+  half cleared (`clearOtherHalves`, from `plateCellCleared`, what the
+  plate shows with the layer's cell cleared); it used to leave the
+  emoji's left half drawn beside the new character.
+  The Text tool's cursor was left as a cell cursor: it steps a column at
+  a time and can rest on a right half, where typing writes in that
+  column, as a brush with _Char_ on does. Stepping over the whole
+  character, as text editors do, was weighed and set aside: those
+  editors' text flows, and the Text tool only types over cells, so a
+  cursor that skips the right column only takes away the way to type
+  into it. Backspace and Delete still take the whole character.
+
 - **The unavailable checker is lighter.** The Swatches' empty wells
   and an unbound hotkey's well wore a checker of `--chrome-shadow` and
   `--chrome`, which was the darkest thing in the chrome and drew the eye

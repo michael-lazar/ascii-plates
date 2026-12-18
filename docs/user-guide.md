@@ -116,6 +116,35 @@ its _Affects_ asks for. A pen turned over to its eraser end counts as the
 right button. The mouse's Back and Forward buttons do nothing on the
 canvas.
 
+**Wide characters**, such as emoji and CJK characters, are one cell two
+columns wide. The right half is not a cell of its own, and the rules
+for what happens there are deliberate:
+
+- What works on the character already there works on all of it, from
+  either half: the brush, line, box and ellipse with _Char_ off,
+  _Replace_, Erase, the Dropper and Fill. Over either half the outline
+  goes round both columns, and the preview shows the whole character
+  changed. A character's two halves cannot hold different colors: a
+  plain-text or ANSI file writes it once, in its left half's colors, as a
+  terminal does, so recoloring one half would be lost on saving, or
+  would have to break the character.
+- A tool with _Char_ on puts its character in the column under the
+  pointer, as it does everywhere else, and a wide character it covers
+  only half of is cleared. The outline is the width of the brush's
+  character, and the preview shows the cleared half gone. This is because
+  writing a character is about where it goes: a stroke dragged over a
+  wide character lays its own characters column by column, and sending
+  the right half's to the left would leave the right column empty.
+- The Text tool's cursor is a cell cursor, as the brush is: the arrows
+  move it a column at a time, so it takes two presses to cross a wide
+  character and can rest on its right half. There it covers that one
+  column, and typing writes there and clears the left half; on the left
+  half it covers both columns. The Text tool types over cells and never
+  pushes text along, so there is no flow of text for the cursor to step
+  through, and this way a character can be typed straight into the right
+  column. Backspace and Delete take the whole character, and so do Copy
+  and Cut.
+
 **Box and ellipse** are dragged out the way each shape is described. A box
 runs corner to corner. An ellipse runs from its center outwards: the press
 is the middle and the drag is the radius, which is why every ellipse is an

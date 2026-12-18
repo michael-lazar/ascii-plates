@@ -29,7 +29,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { defaultHex } from "@/core/colors";
 import { getCell } from "@/core/grid";
-import { plateTheme } from "@/core/plate";
+import { plateCellCleared, plateTheme } from "@/core/plate";
 import { clampViewport, measureCell, type Viewport } from "@/render/metrics";
 import { previewCells } from "@/render/preview";
 import { backdropColor } from "@/render/renderer";
@@ -238,6 +238,7 @@ export function PreviewWindow(): React.ReactElement {
             paint: store.context(),
             cellFor: (x, y) => store.brushCell(store.cellAt(x, y)),
             under: (x, y) => getCell(grid, x, y),
+            cleared: plateCellCleared(live.plate, live.plate.activeLayerId),
             shapeStyle: live.shapeStyle,
             nib: toolNib(live.tool, live.nib),
             nibSpan: store.brushSpan(),

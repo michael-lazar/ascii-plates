@@ -284,27 +284,46 @@ export function runPositions(
   const out: Array<{ x: number; y: number; cell: Cell }> = [];
   const placed = new Map(phase.placed);
   let anchor = phase.anchor;
+  const grid = findLayer(ctx.plate, ctx.layerId)?.grid;
 
   for (const p of points) {
-    const cell = cellFor(p.x, p.y);
+    let x = p.x;
+    let cell = cellFor(x, p.y);
+
+    // A cell that keeps the character already there -- a stroke with Char
+    // off, or Replace -- keeps a wide glyph's right half as its marker,
+    // and written back that marker is an empty cell that takes the glyph
+    // with it. Such a write is about the glyph, as Fill and Erase are, so
+    // it goes to the left half and keeps the glyph whole. A write that
+    // brings a character of its own stays in the column it was put in.
+    if (cell.char === WIDE_CONT && x > 0) {
+      x -= 1;
+      cell = cellFor(x, p.y);
+    }
     const width = cellWidth(cell.char);
 
     // A wide glyph only starts on the gesture's own lattice. Every row of
     // every event of the stroke measures from the same column, so the one
-    // written here cannot land across the tail of one already down.
-    if (width === 2 && anchor !== null && Math.abs(p.x - anchor) % 2 !== 0) continue;
+    // written here cannot land across the tail of one already down. One
+    // the stroke keeps is down already, wherever it stands, and is not
+    // being laid at all.
+    const kept =
+      grid !== undefined &&
+      inBounds(grid, x, p.y) &&
+      grid.chars[cellIndex(grid, x, p.y)] === cell.char;
+    if (width === 2 && !kept && anchor !== null && Math.abs(x - anchor) % 2 !== 0) continue;
 
     // And whatever the width, skip the columns the previous glyph on this
     // row already covers, in whichever direction the stroke is travelling.
     const covering = placed.get(p.y);
-    if (covering && Math.abs(p.x - covering.x) < covering.width) continue;
+    if (covering && Math.abs(x - covering.x) < covering.width) continue;
 
-    if (!canPlace(ctx, p.x, p.y, cell)) continue;
+    if (!canPlace(ctx, x, p.y, cell)) continue;
 
-    out.push({ x: p.x, y: p.y, cell });
-    placed.set(p.y, { x: p.x, width });
+    out.push({ x, y: p.y, cell });
+    placed.set(p.y, { x, width });
     // The first wide glyph to land is the one the rest are measured from.
-    if (width === 2 && anchor === null) anchor = p.x;
+    if (width === 2 && anchor === null) anchor = x;
   }
   return out;
 }

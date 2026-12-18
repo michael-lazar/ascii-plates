@@ -105,6 +105,13 @@ export interface PreviewContext {
    * rather than being drawn on top of it.
    */
   under: (x: number, y: number) => Cell;
+  /**
+   * What the scene would show at a cell with the layer's own cell there
+   * cleared: a write over one half of a wide glyph clears the other half,
+   * and the preview shows that half gone. `plateCellCleared`, which in
+   * Plaintext is cut down to its character as the scene shows it.
+   */
+  cleared: (x: number, y: number) => Cell;
   /** Whether a shape drag is drawing an edge or a solid. */
   shapeStyle: ShapeStyle;
   /** The nib a stroke is drawn with. */
@@ -476,8 +483,6 @@ export function drawFloating(ctx: Canvas2D, floating: Floating, context: Preview
 export interface ToolCursor {
   x: number;
   y: number;
-  /** Columns one mark covers: two for a double-width grapheme. */
-  span: number;
   /** The cell that would be written, or null when the tool writes nothing. */
   cell: Cell | null;
   /** The nib that would be put down here. */
@@ -510,8 +515,9 @@ export interface ToolCursor {
  * than from the nib: a wide glyph only starts on every second column, so
  * a block of eight columns holds four of them and covers eight columns,
  * not the nine a cell-by-cell spill would draw. Erase and the dropper lay
- * nothing, and fall back to the block widened by whatever is already
- * underneath.
+ * nothing, and act on the glyphs already there: the block is widened to
+ * the whole of every glyph it touches, so a wide one is outlined round
+ * both its halves from either of them.
  */
 export function drawToolCursor(
   ctx: Canvas2D,
@@ -533,8 +539,12 @@ export function drawToolCursor(
     }
   } else {
     for (const offset of nibOffsets(cursor.nib)) {
-      for (let spill = 0; spill < cursor.span; spill++) {
-        marked.add(`${offset.x + spill},${offset.y}`);
+      const char = context.under(cursor.x + offset.x, cursor.y + offset.y).char;
+      // A right half reaches back to its glyph's left half, and a wide
+      // glyph on to its right one.
+      const [from, to] = char === WIDE_CONT ? [-1, 0] : [0, cellWidth(char) - 1];
+      for (let column = from; column <= to; column++) {
+        marked.add(`${offset.x + column},${offset.y}`);
       }
     }
   }
@@ -561,6 +571,7 @@ export type PreviewCellContext = Pick<
   | "paint"
   | "cellFor"
   | "under"
+  | "cleared"
   | "plain"
   | "pasteMode"
   | "nib"
@@ -651,7 +662,9 @@ function floatingCells(
 /**
  * Put one written cell into an overlay as the composited plate would show
  * it, the way drawCell draws one: a transparent slot keeps what is
- * underneath, and a wide glyph's second column becomes its tail.
+ * underneath, and a wide glyph's second column becomes its tail. A wide
+ * glyph on the layer that the write covers only half of loses its other
+ * half too, as the write will take it.
  *
  * Only the plate's cells: the scene draws nothing past its edges, and a
  * key worked out from out there would wrap round onto another row.
@@ -661,11 +674,12 @@ function landCell(
   written: Cell,
   x: number,
   y: number,
-  context: Pick<PreviewContext, "paint" | "under" | "plain">,
+  context: Pick<PreviewContext, "paint" | "under" | "cleared" | "plain">,
 ): void {
   const { width, height } = context.paint.plate;
   if (x < 0 || x >= width || y < 0 || y >= height) return;
   if (written.char === WIDE_CONT) return;
+  clearOtherHalves(cells, x, Math.min(cellWidth(written.char), width - x), y, context);
   if (context.plain && written.char === EMPTY) return;
   const cell: Cell = context.plain
     ? { char: written.char, fg: COLOR_DEFAULT, bg: COLOR_INHERIT }
@@ -681,6 +695,41 @@ function landCell(
     const bg = cell.bg === COLOR_INHERIT ? context.under(x + dx, y).bg : cell.bg;
     cells.set(y * width + x + dx, dx === 0 ? { ...cell, fg, bg } : { char: WIDE_CONT, fg, bg });
   }
+}
+
+/**
+ * Show the half a write leaves of a wide glyph on the layer as cleared,
+ * as `setCell` clears it: the left half when the write starts on a right
+ * one, the right half when it ends on a left one.
+ *
+ * Not where the preview has already written that column, or the one the
+ * glyph was cut at, since then the glyph is gone already: a stroke over
+ * both halves writes the left first, and the right half it leaves is no
+ * longer a half of anything when the stroke reaches it.
+ */
+function clearOtherHalves(
+  cells: Map<number, Cell>,
+  x: number,
+  span: number,
+  y: number,
+  context: Pick<PreviewContext, "paint" | "under" | "cleared" | "plain">,
+): void {
+  const grid = findLayer(context.paint.plate, context.paint.layerId)?.grid;
+  if (!grid) return;
+  const at = (column: number) => y * grid.width + column;
+  const clear = (column: number, cut: number) => {
+    if (cells.has(at(column)) || cells.has(at(cut))) return;
+    const cell = context.cleared(column, y);
+    cells.set(
+      at(column),
+      context.plain
+        ? { char: cell.char, fg: COLOR_DEFAULT, bg: context.under(column, y).bg }
+        : cell,
+    );
+  };
+  if (x > 0 && grid.chars[at(x)] === WIDE_CONT) clear(x - 1, x);
+  const last = x + span - 1;
+  if (last + 1 < grid.width && cellWidth(grid.chars[at(last)]!) === 2) clear(last + 1, last);
 }
 
 /**

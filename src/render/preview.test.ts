@@ -6,12 +6,15 @@ import {
   type Cell,
   cellWidth,
   createGrid,
+  EMPTY,
+  type Grid,
+  getCell,
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
 import { type Nib, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
-import { createPlate } from "@/core/plate";
+import { activeLayer, compositePlate, createPlate, plateCellCleared } from "@/core/plate";
 import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
 import { getTheme } from "@/core/themes";
 import { measureCell } from "@/render/metrics";
@@ -130,6 +133,7 @@ function context(): PreviewContext {
     paint: { plate, layerId: plate.activeLayerId, selection: null },
     cellFor: () => blank,
     under: () => blank,
+    cleared: () => blank,
     shapeStyle: "outline",
     nib: SINGLE_CELL,
     nibSpan: 1,
@@ -299,7 +303,6 @@ describe("previewCells under the brush", () => {
     const cursor: ToolCursor = {
       x,
       y,
-      span: cellWidth(cell.char),
       cell,
       nib: SINGLE_CELL,
       nibSpan: cellWidth(cell.char) === 2 ? 2 : 1,
@@ -342,7 +345,6 @@ describe("previewCells under the brush", () => {
     const cursor: ToolCursor = {
       x: 2,
       y: 1,
-      span: 1,
       cell: null,
       nib: SINGLE_CELL,
       nibSpan: 1,
@@ -368,7 +370,6 @@ describe("drawToolCursor", () => {
     const cursor: ToolCursor = {
       x: 8,
       y: 4,
-      span: char === "a" ? 1 : 2,
       cell,
       nib,
       nibSpan: char === "a" ? 1 : 2,
@@ -408,6 +409,83 @@ describe("drawToolCursor", () => {
     expect(ctx.columns()).toBe(2);
     expect(ctx.rows()).toBe(1);
     expect(ctx.laid).toBe(1);
+  });
+});
+
+/**
+ * A wide glyph is one cell two columns wide. What acts on the glyph --
+ * Erase, the dropper, a brush that keeps the character -- acts on it from
+ * either half, and is shown round both. A brush with a character of its
+ * own lands in the column under the pointer, and the preview shows the
+ * glyph's other half cleared, as the write will leave it.
+ */
+describe("the tool cursor over a wide glyph's right half", () => {
+  const WIDTH = 20;
+
+  /** An emoji at (2, 1) on the active layer, the pointer on its right half. */
+  function overEmoji(cellFor: (grid: Grid) => PreviewContext["cellFor"]): {
+    preview: PreviewContext;
+    cursor: (cell: Cell | null) => ToolCursor;
+  } {
+    const base = context();
+    const { plate } = base.paint;
+    const grid = activeLayer(plate).grid;
+    setCell(grid, 2, 1, { char: "😀", fg: 1, bg: 4 });
+    const composited = compositePlate(plate);
+    const preview: PreviewContext = {
+      ...base,
+      cellFor: cellFor(grid),
+      under: (x, y) => getCell(composited, x, y),
+      cleared: plateCellCleared(plate, base.paint.layerId),
+    };
+    const cursor = (cell: Cell | null): ToolCursor => ({
+      x: 3,
+      y: 1,
+      cell,
+      nib: SINGLE_CELL,
+      nibSpan: 1,
+      phase: EMPTY_PHASE,
+    });
+    return { preview, cursor };
+  }
+
+  it("outlines and recolours the whole glyph for a brush that keeps the character", () => {
+    const recolour = (grid: Grid) => (x: number, y: number) => ({ ...getCell(grid, x, y), bg: 7 });
+    const { preview, cursor } = overEmoji(recolour);
+    const tool = cursor(preview.cellFor(3, 1));
+    const ctx = new Recorder();
+    drawToolCursor(ctx, tool, preview);
+    expect(ctx.columns()).toBe(2);
+    const cells = previewCells({ cursor: tool }, preview)!;
+    expect(cells.get(1 * WIDTH + 2)).toMatchObject({ char: "😀", bg: 7 });
+    expect(cells.get(1 * WIDTH + 3)).toMatchObject({ char: WIDE_CONT, bg: 7 });
+  });
+
+  it("outlines the whole glyph for Erase and the dropper", () => {
+    const { preview, cursor } = overEmoji(() => () => ({ char: EMPTY, fg: 0, bg: 0 }));
+    const ctx = new Recorder();
+    drawToolCursor(ctx, cursor(null), preview);
+    expect(ctx.columns()).toBe(2);
+  });
+
+  it("lays a narrow character in the column, and clears the glyph's left half", () => {
+    const ink: Cell = { char: "a", fg: 1, bg: 2 };
+    const { preview, cursor } = overEmoji(() => () => ink);
+    const tool = cursor(ink);
+    const ctx = new Recorder();
+    drawToolCursor(ctx, tool, preview);
+    expect(ctx.columns()).toBe(1);
+    const cells = previewCells({ cursor: tool }, preview)!;
+    expect(cells.get(1 * WIDTH + 3)).toEqual(ink);
+    expect(cells.get(1 * WIDTH + 2)!.char).toBe(EMPTY);
+  });
+
+  it("clears the right half of a glyph a narrow character lands on the left of", () => {
+    const ink: Cell = { char: "a", fg: 1, bg: 2 };
+    const { preview, cursor } = overEmoji(() => () => ink);
+    const cells = previewCells({ cursor: { ...cursor(ink), x: 2 } }, preview)!;
+    expect(cells.get(1 * WIDTH + 2)).toEqual(ink);
+    expect(cells.get(1 * WIDTH + 3)!.char).toBe(EMPTY);
   });
 });
 

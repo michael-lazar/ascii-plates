@@ -22,6 +22,7 @@ import {
   hasBorder,
   type Plate,
   plateBorderRect,
+  plateCellCleared,
   plateFromDefaults,
   textBlockWidth,
 } from "@/core/plate";
@@ -362,6 +363,41 @@ describe("compositePlate with the Background hidden", () => {
     const plate = hidden();
     setCell(activeLayer(plate).grid, 2, 2, { char: "a", fg: COLOR_DEFAULT, bg: COLOR_INHERIT });
     expect(getCell(compositePlate(plate), 2, 2).fg).toBe(COLOR_DEFAULT);
+  });
+});
+
+describe("plateCellCleared", () => {
+  /** An emoji on the top layer, over a lower one. */
+  function stacked(): { plate: Plate; top: string } {
+    const plate = createPlate(6, 2);
+    const upper = createLayer(plate.width, plate.height, "Layer 2");
+    plate.layers.push(upper);
+    plate.activeLayerId = upper.id;
+    setCell(upper.grid, 2, 0, { char: "😀", fg: 1, bg: 4 });
+    return { plate, top: upper.id };
+  }
+
+  it("shows the layers below through the cleared cell", () => {
+    const { plate, top } = stacked();
+    setCell(plate.layers[0]!.grid, 2, 0, { char: "x", fg: 3, bg: 5 });
+    expect(plateCellCleared(plate, top)(2, 0)).toEqual({ char: "x", fg: 3, bg: 5 });
+  });
+
+  it("shows the paper where nothing is below", () => {
+    const { plate, top } = stacked();
+    expect(plateCellCleared(plate, top)(3, 0)).toEqual({
+      char: EMPTY,
+      fg: COLOR_DEFAULT,
+      bg: COLOR_DEFAULT,
+    });
+  });
+
+  it("shows no half of a wide glyph from below", () => {
+    const { plate, top } = stacked();
+    setCell(plate.layers[0]!.grid, 2, 0, { char: "🐱", fg: 3, bg: 5 });
+    const cleared = plateCellCleared(plate, top);
+    expect(cleared(2, 0)).toEqual({ char: EMPTY, fg: 3, bg: 5 });
+    expect(cleared(3, 0)).toEqual({ char: EMPTY, fg: 3, bg: 5 });
   });
 });
 
