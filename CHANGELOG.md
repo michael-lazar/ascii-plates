@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Tool tooltips show only the tool's name and shortcut.
 - The preview window goes anywhere in the app, resizes freely, and zooms and pans as the canvas does.
 - Ascii Plates is out of alpha: plates you save will keep opening in later versions.
 - The status bar no longer names the brush's attributes; its character shows them.
