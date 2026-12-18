@@ -241,11 +241,9 @@ with the Reference tool in hand. Drag the image to move it; drag a corner
 or an edge to resize it freely, hold Shift on a corner or an edge to keep its
 proportions (from an edge the other side grows about its middle), and hold Alt to resize it about its middle. The arrow keys
 nudge it a cell, or a tenth of one with Alt. The options bar has _Open…_ to
-replace it, its opacity, its _Scale_ with the four-corners fit button after it,
-and _Clear_, which is also _Clear Reference Image_ in the Document menu. The fit
-button (_Fit the reference image to the canvas_, the preview window's Fit to Window
-mark) puts the image back where it was loaded, fitted to the canvas in its own
-shape, and keeps its opacity; it is greyed while the image is already fitted. _Scale_ is the image's size as a percent of its own pixels at 100%
+replace it, its opacity, its _Scale_ with _Reset_ after it, which puts the image
+back as it was loaded (fitted to the canvas at 40%), and _Clear_, which is also
+_Clear Reference Image_ in the Document menu. _Scale_ is the image's size as a percent of its own pixels at 100%
 zoom; type a number or step it with the arrows beside it, the wheel over
 it, or `[` and `]`, and the image grows or shrinks about its middle. An
 image stretched out of shape by an edge shows the scale across, and
@@ -253,7 +251,7 @@ stepping keeps the stretch. With no image every control but _Open…_ is greyed.
 _View > Show > Reference Image_ (`Cmd+/`), shows and hides it. All four are greyed, and off, with
 no image. A new image is always shown, whether opened, dropped, replacing
 another or brought by a document as it opens, and clearing it turns the switch off. Moving,
-scaling, opacity and the fit leave it as it is. A browser reload keeps
+scaling, opacity and _Reset_ leave it as it is. A browser reload keeps
 it hidden if it was. It is drawn over the art and under
 the grid, and it may run off the canvas onto the backdrop.
 

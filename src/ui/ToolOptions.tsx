@@ -77,7 +77,7 @@ import {
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, FIT_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, cellSize, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -942,10 +942,9 @@ export function ToolOptions(): React.ReactElement {
      * grows about its middle. A frame stretched by an edge reads by its
      * width, and a step keeps the stretch.
      *
-     * After it, the fit: the picture back to the canvas, as it was loaded,
-     * with the preview window's mark for fitting, since it is the same
-     * command on another picture. Beside the scale because it is a size,
-     * and greyed while it is fitted, as the preview's is.
+     * After it, Reset: the picture back the way loading it left it,
+     * fitted to the canvas at the default opacity. Beside the settings it
+     * puts back rather than with Open and Clear, which change the picture.
      */
     const ref = plate.reference;
     const cell = cellSize(plate.font);
@@ -975,15 +974,14 @@ export function ToolOptions(): React.ReactElement {
         <Unit disabled={none}>%</Unit>
         <button
           type="button"
-          className="tool-options-button tool-options-icon-button"
-          title="Fit the reference image to the canvas"
-          aria-label="Fit the reference image to the canvas"
-          disabled={none || store.referenceFitted(cellAspect(plate.font))}
+          className="tool-options-button"
+          title="Reset the reference image"
+          disabled={none}
           onClick={() => {
-            store.fitReference(cellAspect(store.getState().plate.font));
+            store.resetReference(cellAspect(store.getState().plate.font));
           }}
         >
-          {FIT_ICON}
+          Reset
         </button>
       </fieldset>,
     );

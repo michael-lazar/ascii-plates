@@ -757,7 +757,7 @@ describe("the reference bar", () => {
     store.setTool("reference");
 
     expect(screen.getByRole("button", { name: "Open…" })).toBeEnabled();
-    for (const name of ["Fit the reference image to the canvas", "Clear"]) {
+    for (const name of ["Reset", "Clear"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
@@ -767,33 +767,31 @@ describe("the reference bar", () => {
   it("enables the controls once there is a picture", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
 
-    for (const name of ["Fit the reference image to the canvas", "Clear"]) {
+    for (const name of ["Reset", "Clear"]) {
       expect(screen.getByRole("button", { name })).toBeEnabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeEnabled();
   });
 
-  it("fits the picture back to the canvas, keeping its opacity, and greys the fit then", async () => {
+  it("puts the picture and its opacity back on Reset, beside the scale", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const loaded = store.getState().plate.reference!;
-    const fit = screen.getByRole("button", { name: "Fit the reference image to the canvas" });
-    expect(fit).toBeDisabled();
     store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
     store.setReferenceOpacity(0.7);
 
-    await user.click(fit);
-    const fitted = store.getState().plate.reference!;
-    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([
+    const reset = screen.getByRole("button", { name: "Reset" });
+    expect(reset.closest("fieldset")).toHaveAccessibleName("Scale");
+    await user.click(reset);
+    const after = store.getState().plate.reference!;
+    expect([after.x, after.y, after.width, after.height]).toEqual([
       loaded.x,
       loaded.y,
       loaded.width,
       loaded.height,
     ]);
-    expect(fitted.opacity).toBe(0.7);
-    expect(fit).toBeDisabled();
+    expect(after.opacity).toBe(0.4);
   });
 
   it("shows the picture's opacity, and sets it from the slider", () => {

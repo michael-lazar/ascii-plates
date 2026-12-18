@@ -876,32 +876,6 @@ body {
   color: var(--text-disabled);
 }
 
-/*
- * A command drawn rather than named, the reference image's fit: as wide
- * as a nib button, its mark in the text colour so it greys with it, and
- * embossed then, as a greyed stepper's mark is.
- */
-.tool-options-icon-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  padding: 0;
-}
-
-.tool-options-icon-button:active:not(:disabled),
-.tool-options-icon-button[data-key-pressed]:not(:disabled) {
-  padding: 1px 0 0 1px;
-}
-
-.tool-options-icon-button svg {
-  display: block;
-}
-
-.tool-options-icon-button:disabled svg {
-  filter: drop-shadow(1px 1px 0 var(--chrome-light));
-}
-
 /* A caption, its field and a command on it, heard as one group. */
 .tool-options-pair-group {
   margin: 0;
