@@ -774,7 +774,7 @@ describe("the reference bar", () => {
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeEnabled();
   });
 
-  it("puts the picture and its opacity back on Reset, beside the scale", async () => {
+  it("puts the picture and its opacity back on Reset", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const loaded = store.getState().plate.reference!;
@@ -782,7 +782,6 @@ describe("the reference bar", () => {
     store.setReferenceOpacity(0.7);
 
     const reset = screen.getByRole("button", { name: "Reset" });
-    expect(reset.closest("fieldset")).toHaveAccessibleName("Scale");
     await user.click(reset);
     const after = store.getState().plate.reference!;
     expect([after.x, after.y, after.width, after.height]).toEqual([

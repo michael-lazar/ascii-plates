@@ -950,11 +950,7 @@ export function ToolOptions(): React.ReactElement {
     const cell = cellSize(plate.font);
     const scale = ref ? Math.round(referenceScale(ref, cell.width)) : 100;
     displayZone.push(
-      <fieldset
-        key="scale"
-        className="tool-options-pair tool-options-pair-group"
-        aria-labelledby="scale-label"
-      >
+      <Pair key="scale">
         <Caption id="scale-label" disabled={none}>
           Scale
         </Caption>
@@ -972,6 +968,10 @@ export function ToolOptions(): React.ReactElement {
           }}
         />
         <Unit disabled={none}>%</Unit>
+      </Pair>,
+      // Apart from the scale, as one setting is from the next: it puts
+      // back the opacity too, not the scale alone.
+      <fieldset key="reset" className="tool-options-group" aria-label="Reset">
         <button
           type="button"
           className="tool-options-button"

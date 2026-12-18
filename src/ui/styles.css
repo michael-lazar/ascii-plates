@@ -876,15 +876,6 @@ body {
   color: var(--text-disabled);
 }
 
-/* A caption, its field and a command on it, heard as one group. */
-.tool-options-pair-group {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  min-inline-size: 0;
-}
-
 /* A dropdown on the bar, at the height of the bar's other controls. */
 .tool-options-select {
   flex: none;
