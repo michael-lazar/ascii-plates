@@ -432,9 +432,7 @@ export function FontsWindow({ onClose }: FontsWindowProps): React.ReactElement {
                */}
               <div className="hint fonts-facts">
                 <span>{faces ? `Faces: ${faceNames(faces).join(", ")}` : "\u00a0"}</span>
-                <span>
-                  Ratio: 1 : {(metrics.cellHeight / metrics.cellWidth).toFixed(2)}
-                </span>
+                <span>Ratio: 1 : {(metrics.cellHeight / metrics.cellWidth).toFixed(2)}</span>
               </div>
             </fieldset>
           </div>

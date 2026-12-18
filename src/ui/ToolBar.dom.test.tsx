@@ -269,8 +269,7 @@ describe("ToolBar", () => {
     TOOLS.forEach((tool, index) => {
       // Only the first few have a number; Ctrl+9 is Fit to Window. In a
       // browser it takes Alt as well, since Safari keeps Cmd+1 to Cmd+9.
-      const title =
-        index < NUMBERED_TOOLS ? `${tool.name} (Ctrl+Alt+${index + 1})` : tool.name;
+      const title = index < NUMBERED_TOOLS ? `${tool.name} (Ctrl+Alt+${index + 1})` : tool.name;
       expect(screen.getByRole("button", { name: tool.name })).toHaveAttribute("title", title);
     });
   });
