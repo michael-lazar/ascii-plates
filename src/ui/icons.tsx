@@ -944,6 +944,11 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
   attr: pixelIcon(CHANNEL_PIXELS.attr),
 };
 
+/** The parts greyed, for one a tool always writes and so cannot turn off. */
+export const CHANNEL_ICON_GREYED: Record<Channel, React.ReactElement> = Object.fromEntries(
+  Object.entries(CHANNEL_PIXELS).map(([id, pixels]) => [id, pixelIcon(greyedPixels(pixels))]),
+) as Record<Channel, React.ReactElement>;
+
 /**
  * The three paste modes as stacked sheets, the block in front large.
  *

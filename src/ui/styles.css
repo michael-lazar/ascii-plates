@@ -807,6 +807,11 @@ body {
   display: block;
 }
 
+/* A part the tool always writes: latched and greyed, its mark embossed. */
+.tool-options-toggle:disabled svg {
+  filter: drop-shadow(1px 1px 0 var(--chrome-light));
+}
+
 /*
  * Segmented buttons: one of a few. Raised buttons set edge to edge, the
  * chosen one sunk and latched with the checker, as a toggle latches.
