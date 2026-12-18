@@ -860,7 +860,7 @@ export function drawFillPreview(ctx: Canvas2D, plan: FillPlan, context: PreviewC
  * The cells a line or shape drag would write, or null for any other drag.
  *
  * Only what lands on the plate: the rest of a shape this big is off the
- * sheet, and the outline is what shows where it runs.
+ * sheet, and the dashed outline is what shows where it runs.
  */
 function dragCells(
   drag: DragState,
@@ -923,8 +923,9 @@ export function drawDragPreview(
         }
       }
 
-      // A run through the cell centres, so the true path of a shallow
-      // line is readable even where the glyphs are sparse.
+      // A dashed run through the cell centres, so the true path of a
+      // shallow line is readable even where the glyphs are sparse.
+      ctx.setLineDash([3, 3]);
       const first = cellBox(drag.from, metrics, viewport);
       const last = cellBox(drag.to, metrics, viewport);
       inverted(ctx, () => {
@@ -933,6 +934,7 @@ export function drawDragPreview(
         ctx.lineTo(last.x + last.w / 2, last.y + last.h / 2);
         ctx.stroke();
       });
+      ctx.setLineDash([]);
       break;
     }
 
@@ -948,15 +950,17 @@ export function drawDragPreview(
         }
       }
 
+      ctx.setLineDash([3, 3]);
       if (drag.shape === "ellipse") {
         // The curve itself, which is what is being aimed at: the glyphs
         // are a coarse sample of it, and say little about the curve.
         const span = drag.erasing ? 1 : context.nibSpan;
         inverted(ctx, () => strokeCellEllipse(ctx, rect, span, metrics, viewport));
+        ctx.setLineDash([]);
         break;
       }
 
-      // The box the shape fills, round the outside of its cells.
+      // The box the shape fills, dashed round the outside of its cells.
       // It says how far the shape reaches, which the glyphs of an outline
       // leave to be guessed.
       inverted(ctx, () => {
@@ -968,6 +972,7 @@ export function drawDragPreview(
           viewport,
         );
       });
+      ctx.setLineDash([]);
       drawSizeTag(ctx, rect, metrics, viewport);
       break;
     }
@@ -1047,8 +1052,8 @@ export function drawDragPreview(
  * the crop would cut away, so the frame is judged against the art rather
  * than in the abstract; it is the backdrop's own colour, so what goes
  * fades into the surround. The outline is where the new edges fall, drawn
- * in the frame colour because this is a standing object and not a
- * gesture in flight, which is drawn inverted. The
+ * solid because this is a standing object and not a gesture in flight --
+ * every drag outline but a lasso's traced path is dashed. The
  * handles say the thing can be taken hold of, which is the whole of the
  * tool's affordance, and they are drawn at a fixed pixel size: a handle is
  * chrome, and chrome does not zoom with the artwork.

@@ -160,9 +160,9 @@ measures. The drag is not pinned to the canvas: carry it past the edge, or
 press outside it, and the shape keeps growing, which is how you get a
 gentle arc across the canvas — the inside of a circle much larger than
 it. Only the part that falls on the canvas is drawn. As you drag, the
-glyphs are ghosted where they will land. A box gets a frame round
+glyphs are ghosted where they will land. A box gets a dashed frame round
 the outside of the cells it covers, with a tag on its top-left corner
-giving the size in cells, such as 5×7. An ellipse gets its curve drawn
+giving the size in cells, such as 5×7. An ellipse gets its curve dashed
 through the middles of its outermost cells, and no size tag. With an emoji loaded, a shape is
 laid out a whole emoji at a time, so it is always an even number of
 columns across and an ellipse grows by one emoji as the drag moves out a
@@ -578,8 +578,8 @@ its top-left corner gives its size in cells, such as 6×4, as Box and
 Ellipse do; for a lasso it is the size of the box it spans. A lasso
 being drawn shows the path traced so far as a solid line and the
 straight line that will close it back to the start as a dashed one.
-These drag outlines, like a line's and a shape's, are drawn as the
-inverse of whatever is under them, so they read on any art except an
+These outlines, like the dashed ones of a line or a shape being
+dragged, are drawn as the inverse of whatever is under them, so they read on any art except an
 exact mid grey. On release the shape
 becomes whole cells: every cell whose centre is inside, and every cell
 the path runs through, so a slanted stretch is selected as a staircase

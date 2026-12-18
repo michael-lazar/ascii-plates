@@ -736,12 +736,12 @@ describe("drawDragPreview", () => {
     ]);
   });
 
-  it("draws the line and shape previews solid", () => {
+  it("draws the line preview dashed and inverted", () => {
     const ctx = new Recorder();
     drawDragPreview(ctx, { ...line, erasing: false }, inked());
     const strokes = ctx.calls.filter((c) => c.op === "stroke" || c.op === "strokeRect");
     expect(strokes.length).toBeGreaterThan(0);
-    expect(strokes.every((c) => !c.dashed)).toBe(true);
+    expect(strokes.every((c) => c.dashed && c.style === CHROME.inverse)).toBe(true);
   });
 
   it("draws no closing line for a lasso that has not left its cell", () => {

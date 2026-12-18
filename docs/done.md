@@ -6,16 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Drag outlines are solid and inverted; only a lasso's closing line
-  is dashed.** The lasso's outline was black dashes alone, so on a
+- **A lasso being drawn is one inverted line, solid where traced and
+  dashed where it closes.** The lasso's outline was black dashes alone, so on a
   black plate nothing showed until the ants appeared on release. Its
   traced path is now a solid 1px line drawn as the difference against
   what is under it, as the Line, Box and Ellipse previews already were,
   and the line back to the start is the same line dashed, since it is
   only proposed. A black line on a white underlay, as an edited spline
-  is drawn, was tried first and read as a double line. The line, box
-  and ellipse previews went from dashed to solid to match, so a dash
-  in a drag's outline now means only "not drawn yet". Inverting fails
+  is drawn, was tried first and read as a double line. Making the line,
+  box and ellipse previews solid to match was tried and reverted: they
+  stay dashed, as a drag in progress is everywhere else. Inverting fails
   only on exact mid grey, which the backdrops avoid.
   An audit of other chrome drawn in a fixed colour without a contrasting
   edge found the composition guides, grid lines and idle splines (mid
