@@ -65,7 +65,7 @@ export interface MenuState {
   blinks: boolean;
   /** A file on disk, with changes since it was saved. */
   canRevert: boolean;
-  /** A reference image laid over the plate, for Remove Reference Image. */
+  /** A reference image laid over the plate, for Clear Reference Image. */
   hasReference: boolean;
   /** A selection, for the commands that act on one. */
   hasSelection: boolean;
@@ -419,7 +419,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // bar names it; Remove is also there, and here for any other tool.
       // Showing it is a switch, and in View with the others.
       { label: "Open Reference Image…", command: "openReference" },
-      { label: "Remove Reference Image", command: "removeReference", enabled: state.hasReference },
+      { label: "Clear Reference Image", command: "clearReference", enabled: state.hasReference },
     ],
   };
 

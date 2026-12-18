@@ -12,7 +12,6 @@ import {
   MAX_SWATCHES,
   plateTheme,
 } from "@/core/plate";
-import { DEFAULT_REFERENCE_OPACITY } from "@/core/reference";
 import { combineSelection, polygonSelection, rectSelection } from "@/core/selection";
 import { DEFAULT_THEME_ID, getTheme, themeStatus, userThemeId } from "@/core/themes";
 import { getAmbiguousWidth, setAmbiguousWidth } from "@/core/unicode";
@@ -651,28 +650,38 @@ describe("the reference image", () => {
     expect(ref.opacity).toBe(0.75);
   });
 
-  it("resets to where it was loaded, at the default opacity", () => {
+  it("fits back to where it was loaded, keeping its opacity", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const loaded = store.getState().plate.reference!;
+    expect(store.referenceFitted(0.5)).toBe(true);
     store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
     store.setReferenceOpacity(0.7);
+    expect(store.referenceFitted(0.5)).toBe(false);
 
-    store.resetReference(0.5);
-    const reset = store.getState().plate.reference!;
-    expect([reset.x, reset.y, reset.width, reset.height]).toEqual([
+    store.fitReference(0.5);
+    const fitted = store.getState().plate.reference!;
+    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([
       loaded.x,
       loaded.y,
       loaded.width,
       loaded.height,
     ]);
-    expect(reset.opacity).toBe(DEFAULT_REFERENCE_OPACITY);
+    expect(fitted.opacity).toBe(0.7);
+    expect(store.referenceFitted(0.5)).toBe(true);
+  });
+
+  it("says so when it is cleared", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.clearReference();
+    expect(store.getState().message).toBe("Reference image cleared");
   });
 
   it("goes when it is removed", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    store.removeReference();
+    store.clearReference();
     expect(store.getState().plate.reference).toBeNull();
   });
 
@@ -736,7 +745,7 @@ describe("the reference image", () => {
   it("turns the switch off when it is removed or cannot be had", () => {
     const store = bordered();
     store.setReferenceImage(SRC, 100, 100, 0.5);
-    store.removeReference();
+    store.clearReference();
     expect(store.getState().prefs.showReference).toBe(false);
     store.setReferenceImage(KEPT, 100, 100, 0.5);
     store.forgetReference(KEPT);

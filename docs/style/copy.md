@@ -82,9 +82,9 @@ A tooltip says what the control does.
   (click to pick any color)_.
 - **Say what it does, not why.** Leave out an explanation the control
   already makes plain: _Paste every cell_, not _Paste every cell, blanks
-  included, over what is there_; _Reset the reference image_, not _Fit
-  the reference image to the canvas and put its opacity back to the
-  default_.
+  included, over what is there_; _Fit the reference image to the canvas_,
+  not _Fit the reference image to the canvas in its own shape, as it was
+  loaded_.
 - **Describe the result, not the mechanism.** _Turn the mask into a
   selection_, not _Select the cells the mask lets through_.
 - **One idea per sentence.** Split with a period, never a semicolon.
@@ -270,8 +270,11 @@ caption, so a command whose verb alone would be unclear names its object:
 _Select all_. Where the tool makes the object plain, the bare verb wins
 the width: the spline bar's _Delete_ and _Clear all_. A command that
 wipes out everything the tool has made stands in a section of its own at
-the end of the bar, as _Clear all_ does. _Reset_ means the same on every bar it is on, Crop, Reference and
-Pan: put this tool's thing back the way it started. A unit after a
+the end of the bar, as _Clear all_ does. _Reset_ means the same on every bar it is on, Crop and
+Pan: put this tool's thing back the way it started. _Fit to content_
+(Crop) fits to the art; the Reference bar's fit is to the canvas and
+says so in its tooltip. _Clear_ takes the thing away: _Clear all_ on the
+spline bar, _Clear_ and _Clear Reference Image_ for the reference image. A unit after a
 field is short and lowercase: _%_, _cols_, _rows_.
 
 ## Checking a new string

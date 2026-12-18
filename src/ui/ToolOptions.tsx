@@ -77,7 +77,7 @@ import {
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, FIT_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, cellSize, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -327,19 +327,11 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         },
       },
       {
-        name: "Reset",
-        hint: "Reset the reference image",
+        name: "Clear",
+        hint: "Clear the reference image",
         enabled: hasReference,
         run: (store) => {
-          store.resetReference(cellAspect(store.getState().plate.font));
-        },
-      },
-      {
-        name: "Remove",
-        hint: "Remove the reference image",
-        enabled: hasReference,
-        run: (store) => {
-          store.removeReference();
+          store.clearReference();
         },
       },
     ],
@@ -949,12 +941,21 @@ export function ToolOptions(): React.ReactElement {
      * zoom, for nudging it bigger or smaller without finding a handle. It
      * grows about its middle. A frame stretched by an edge reads by its
      * width, and a step keeps the stretch.
+     *
+     * After it, the fit: the picture back to the canvas, as it was loaded,
+     * with the preview window's mark for fitting, since it is the same
+     * command on another picture. Beside the scale because it is a size,
+     * and greyed while it is fitted, as the preview's is.
      */
     const ref = plate.reference;
     const cell = cellSize(plate.font);
     const scale = ref ? Math.round(referenceScale(ref, cell.width)) : 100;
     displayZone.push(
-      <Pair key="scale">
+      <fieldset
+        key="scale"
+        className="tool-options-pair tool-options-pair-group"
+        aria-labelledby="scale-label"
+      >
         <Caption id="scale-label" disabled={none}>
           Scale
         </Caption>
@@ -972,7 +973,19 @@ export function ToolOptions(): React.ReactElement {
           }}
         />
         <Unit disabled={none}>%</Unit>
-      </Pair>,
+        <button
+          type="button"
+          className="tool-options-button tool-options-icon-button"
+          title="Fit the reference image to the canvas"
+          aria-label="Fit the reference image to the canvas"
+          disabled={none || store.referenceFitted(cellAspect(plate.font))}
+          onClick={() => {
+            store.fitReference(cellAspect(store.getState().plate.font));
+          }}
+        >
+          {FIT_ICON}
+        </button>
+      </fieldset>,
     );
   }
 

@@ -339,9 +339,9 @@ describe("menu state", () => {
     const items = (label: string) => template.find((m) => m.label === label)!.submenu!;
     const file = items("File").map((i) => i.command);
     expect(file).not.toContain("openReference");
-    expect(file).not.toContain("removeReference");
+    expect(file).not.toContain("clearReference");
     const document = items("Document").map((i) => i.command);
-    expect(document.slice(-2)).toEqual(["openReference", "removeReference"]);
+    expect(document.slice(-2)).toEqual(["openReference", "clearReference"]);
     expect(find(template, "Reference Image")).toMatchObject({
       command: "toggleReference",
       accelerator: "CmdOrCtrl+/",

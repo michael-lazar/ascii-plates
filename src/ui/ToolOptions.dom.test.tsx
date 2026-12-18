@@ -757,7 +757,7 @@ describe("the reference bar", () => {
     store.setTool("reference");
 
     expect(screen.getByRole("button", { name: "Open…" })).toBeEnabled();
-    for (const name of ["Reset", "Remove"]) {
+    for (const name of ["Fit the reference image to the canvas", "Clear"]) {
       expect(screen.getByRole("button", { name })).toBeDisabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeDisabled();
@@ -767,29 +767,33 @@ describe("the reference bar", () => {
   it("enables the controls once there is a picture", () => {
     const { store } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
 
-    for (const name of ["Reset", "Remove"]) {
+    for (const name of ["Fit the reference image to the canvas", "Clear"]) {
       expect(screen.getByRole("button", { name })).toBeEnabled();
     }
     expect(screen.getByRole("slider", { name: "Opacity" })).toBeEnabled();
   });
 
-  it("puts the picture and its opacity back on Reset", async () => {
+  it("fits the picture back to the canvas, keeping its opacity, and greys the fit then", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
     const loaded = store.getState().plate.reference!;
+    const fit = screen.getByRole("button", { name: "Fit the reference image to the canvas" });
+    expect(fit).toBeDisabled();
     store.moveReference({ x: 3, y: 1, width: 10, height: 20 });
     store.setReferenceOpacity(0.7);
 
-    await user.click(screen.getByRole("button", { name: "Reset" }));
-    const reset = store.getState().plate.reference!;
-    expect([reset.x, reset.y, reset.width, reset.height]).toEqual([
+    await user.click(fit);
+    const fitted = store.getState().plate.reference!;
+    expect([fitted.x, fitted.y, fitted.width, fitted.height]).toEqual([
       loaded.x,
       loaded.y,
       loaded.width,
       loaded.height,
     ]);
-    expect(reset.opacity).toBe(0.4);
+    expect(fitted.opacity).toBe(0.7);
+    expect(fit).toBeDisabled();
   });
 
   it("shows the picture's opacity, and sets it from the slider", () => {
@@ -846,7 +850,7 @@ describe("the reference bar", () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setReferenceImage(SRC, 100, 100, 0.5);
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(store.getState().plate.reference).toBeNull();
   });
 });

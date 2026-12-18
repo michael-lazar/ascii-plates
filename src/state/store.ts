@@ -3272,22 +3272,34 @@ export class EditorStore {
   }
 
   /**
-   * Put the picture back the way loading it left it: fitted to the
-   * canvas, in its own shape, at the default opacity. Everything the
-   * Reference tool's bar can change, so its Reset means all of it.
+   * Fit the picture to the canvas, in its own shape, as loading it does.
+   * Its opacity stays: a fit is about where the picture is, and the
+   * opacity has its own field.
    */
-  resetReference(aspect: number): void {
+  fitReference(aspect: number): void {
     const ref = this.state.plate.reference;
-    if (!ref) return;
-    const placed = placeReference(ref, fitRect(ref, this.referenceBox(), aspect));
-    this.writeReference({ ...placed, opacity: DEFAULT_REFERENCE_OPACITY });
+    if (!ref || this.referenceFitted(aspect)) return;
+    this.writeReference(placeReference(ref, fitRect(ref, this.referenceBox(), aspect)));
   }
 
-  removeReference(): void {
+  /** Whether the picture is where a fit would put it, which greys the fit. */
+  referenceFitted(aspect: number): boolean {
+    const ref = this.state.plate.reference;
+    if (!ref) return false;
+    const fitted = placeReference(ref, fitRect(ref, this.referenceBox(), aspect));
+    return (
+      fitted.x === ref.x &&
+      fitted.y === ref.y &&
+      fitted.width === ref.width &&
+      fitted.height === ref.height
+    );
+  }
+
+  clearReference(): void {
     if (!this.state.plate.reference) return;
     this.writeReference(null);
     this.updatePrefs({ showReference: false });
-    this.setMessage("Reference image removed");
+    this.setMessage("Reference image cleared");
   }
 
   /**

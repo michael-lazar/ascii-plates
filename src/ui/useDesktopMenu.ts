@@ -288,7 +288,7 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     open: actions.open,
     openHere: actions.openHere,
     openReference: actions.openReference,
-    removeReference: () => store.removeReference(),
+    clearReference: () => store.clearReference(),
     save: actions.save,
     saveAs: actions.saveAs,
     revert: actions.revert,
