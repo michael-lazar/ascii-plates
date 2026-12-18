@@ -17,6 +17,7 @@
   --chrome-light: #ffffff;
   --chrome-face: #e6e6e6;
   --chrome-shadow: #8a8a8a;
+  --chrome-stipple: #a0a0a0;
   --chrome-dark: #404040;
   --field: #ffffff;
   --text: #000000;
@@ -2509,15 +2510,16 @@ legend {
 }
 
 /*
- * A well with nothing in it yet, stippled with the shadow tone so it
- * reads as unavailable. A stipple rather than a solid shade, since a
- * kept grey would be the same solid; and the shadow's, since the white
- * stipple is the checked face.
+ * A well with nothing in it yet, stippled with a grey darker than the
+ * chrome so it reads as unavailable. A stipple rather than a solid
+ * shade, since a kept grey would be the same solid; and a dark one,
+ * since the white stipple is the checked face. Lighter than the shadow
+ * tone, which drew the eye to what was not there.
  */
 .swatch-empty {
   display: block;
   background:
-    repeating-conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--chrome-stipple) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .swatch,
@@ -3435,13 +3437,13 @@ input.color-number {
 }
 
 /*
- * An unbound key's well is stippled with the shadow tone, as the Colors
+ * An unbound key's well is stippled, as the Colors
  * panel's empty wells are, so it cannot be taken for a key bound to a
  * space, whose well is just as empty.
  */
 .hotkey-glyph.is-empty {
   background:
-    repeating-conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--chrome-stipple) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .hotkey-key {

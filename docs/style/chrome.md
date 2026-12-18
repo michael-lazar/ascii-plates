@@ -19,6 +19,7 @@ doing work.
 | `--chrome` | #d4d4d4 | The frame, and every face |
 | `--chrome-face` | #e6e6e6 | A bevel's inner light line |
 | `--chrome-shadow` | #8a8a8a | A bevel's shadow line; the Theme Editor's picture well |
+| `--chrome-stipple` | #a0a0a0 | The dark half of the unavailable checker |
 | `--chrome-light` / `--field` | #ffffff | A bevel's outer light line; fields and wells |
 | `--chrome-dark` | #404040 | A bevel's darkest line, the focus ring, the default button's outline |
 | `--text` | #000000 | Text |
@@ -95,11 +96,12 @@ in a list row or a tight spot. A pressed button sinks: the bevel inverts and
 its content moves a pixel down and right. A button in the tool column that
 stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face, so it reads
-apart from one being clicked. A checker of shadow and chrome is the
-other one, and means unavailable: the empty wells in the Colors panel's
-Swatches wear it, a pattern no kept colour can be mistaken for. A
-sparser one, a pixel of shadow in every two by two, was tried and
-dropped.
+apart from one being clicked. A checker of `--chrome-stipple` and
+chrome is the other one, and means unavailable: the empty wells in the
+Colors panel's Swatches wear it, a pattern no kept colour can be
+mistaken for. It was the shadow tone, which drew the eye to the empty
+slots; a sparser one, a pixel of shadow in every two by two, was tried
+and dropped.
 
 A button with a key of its own sinks while the key is held, as it does
 while the mouse is down, for a tenth of a second at the least so a tap

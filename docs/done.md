@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The unavailable checker is lighter.** The Swatches' empty wells
+  and an unbound hotkey's well wore a checker of `--chrome-shadow` and
+  `--chrome`, which was the darkest thing in the chrome and drew the eye
+  to what was not there. Its dark half is now its own token,
+  `--chrome-stipple` (#a0a0a0), still dark on grey so it is not taken
+  for a pressed face's white checker. A pixel of shadow in every two by
+  two was tried first and dropped.
+
 - **Reference opacity and scale step onto multiples of 5, and a
   disabled step button stays still.** `NumberField` takes `snap`, which
   steps to the next multiple of the step (`snapStep`), so 37 goes to 40
