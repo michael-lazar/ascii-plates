@@ -531,7 +531,10 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
         submenu: [
           checkbox("Cell Grid", state.showGrid, "toggleGrid", "CmdOrCtrl+'"),
           checkbox("Composition Guides", state.showGuides, "toggleGuides", "CmdOrCtrl+;"),
-          checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
+          {
+            ...checkbox("Reference Image", state.showReference, "toggleReference", "CmdOrCtrl+/"),
+            enabled: state.hasReference,
+          },
           checkbox("Ruler Marks", state.showRulerMarks, "toggleRulerMarks", "CmdOrCtrl+Shift+;"),
           checkbox("Splines", state.showSplines, "toggleSplines", "CmdOrCtrl+Shift+'"),
         ],

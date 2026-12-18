@@ -248,7 +248,11 @@ zoom; type a number or step it with the arrows beside it, the wheel over
 it, or `[` and `]`, and the image grows or shrinks about its middle. An
 image stretched out of shape by an edge shows the scale across, and
 stepping keeps the stretch. With no image every control but _Open…_ is greyed. _Show_ on the options bar, the reference switch at the foot of the toolbar, or
-_View > Show > Reference Image_ (`Cmd+/`), shows and hides it. It is drawn over the art and under
+_View > Show > Reference Image_ (`Cmd+/`), shows and hides it. All four are greyed, and off, with
+no image. A new image is always shown, whether opened, dropped, replacing
+another or brought by a document as it opens, and removing it turns the switch off. Moving,
+scaling, opacity and _Reset_ leave it as it is. A browser reload keeps
+it hidden if it was. It is drawn over the art and under
 the grid, and it may run off the canvas onto the backdrop.
 
 There is one reference image at a time; a second one replaces the first
@@ -723,7 +727,7 @@ Show has the same switches (_Cell Grid_, and the guides as _Composition Guides_)
 with Ruler Marks (`Cmd+Shift+;`, see Rulers, below) and Splines
 (`Cmd+Shift+'`), which the Spline tool shows in any case and which have
 no button. Picking up the Reference tool shows the reference image
-again. The View menu's last three items open and close the preview window,
+again, when there is one. The View menu's last three items open and close the preview window,
 Character Lookup and the sidebar, each named _Show_ or _Hide_ for what
 choosing it will do.
 

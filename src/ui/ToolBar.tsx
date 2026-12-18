@@ -9,7 +9,7 @@ import {
   type ToolDef,
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
+import { ATTR_ICON, TOOL_ICON, VIEW_ICON, VIEW_ICON_GREYED, type ViewToggle } from "@/ui/icons";
 import { ModifierKeys } from "@/ui/ModifierKeys";
 import { PopupMenu } from "@/ui/PopupMenu";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -96,7 +96,7 @@ function attrKeys(def: AttrDef): string {
  * took it away altogether. A grid of fourteen buttons cannot do that.
  */
 export function ToolBar(): React.ReactElement {
-  const { tool, prefs, brush } = useEditor();
+  const { tool, prefs, brush, plate } = useEditor();
   const store = useStore();
   /** The Guides button's menu, open at a point. */
   const [guidesMenu, setGuidesMenu] = useState<{ x: number; y: number } | null>(null);
@@ -119,6 +119,9 @@ export function ToolBar(): React.ReactElement {
     splines: () => store.toggleSplines(),
     mask: () => store.toggleMask(),
   };
+  // Greyed with nothing to show. The setting is off then too: removing
+  // the picture turns it off, and opening one turns it on.
+  const greyed: Partial<Record<ViewToggle, boolean>> = { reference: plate.reference === null };
 
   return (
     <section className="toolbar" aria-label="Tools">
@@ -190,6 +193,7 @@ export function ToolBar(): React.ReactElement {
                 : `${def.name} — ${def.hint}`
             }
             data-shortcut={def.keys ? accelChord(def.keys) : undefined}
+            disabled={greyed[def.id]}
             onClick={toggle[def.id]}
             onContextMenu={
               def.menu
@@ -200,7 +204,7 @@ export function ToolBar(): React.ReactElement {
                 : undefined
             }
           >
-            {VIEW_ICON[def.id]}
+            {greyed[def.id] ? VIEW_ICON_GREYED[def.id] : VIEW_ICON[def.id]}
           </button>
         ))}
       </div>

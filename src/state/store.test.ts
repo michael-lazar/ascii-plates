@@ -715,10 +715,61 @@ describe("the reference image", () => {
 
   it("is shown again when its tool is picked up", () => {
     const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.setTool("brush");
     store.toggleReference();
     expect(store.getState().prefs.showReference).toBe(false);
     store.setTool("reference");
     expect(store.getState().prefs.showReference).toBe(true);
+  });
+
+  it("is shown when it is set, and when another replaces it, even after being hidden", () => {
+    const store = bordered();
+    expect(store.getState().prefs.showReference).toBe(false);
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    expect(store.getState().prefs.showReference).toBe(true);
+    store.toggleReference();
+    store.setReferenceImage("data:image/png;base64,BBBB", 100, 100, 0.5);
+    expect(store.getState().prefs.showReference).toBe(true);
+  });
+
+  it("turns the switch off when it is removed or cannot be had", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.removeReference();
+    expect(store.getState().prefs.showReference).toBe(false);
+    store.setReferenceImage(KEPT, 100, 100, 0.5);
+    store.forgetReference(KEPT);
+    expect(store.getState().prefs.showReference).toBe(false);
+  });
+
+  it("leaves the switch off with no picture, whatever reaches for it", () => {
+    const store = bordered();
+    store.toggleReference();
+    expect(store.getState().prefs.showReference).toBe(false);
+    store.setTool("reference");
+    expect(store.getState().prefs.showReference).toBe(false);
+  });
+
+  it("is shown with a document that brings one, and off with one that does not", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    const withPicture = store.getState().plate;
+    store.toggleReference();
+    store.openPlate(withPicture, "a.plate");
+    expect(store.getState().prefs.showReference).toBe(true);
+    store.openPlate(createPlate(10, 4), "b.plate");
+    expect(store.getState().prefs.showReference).toBe(false);
+  });
+
+  it("keeps the switch through a move, a scale and a change of opacity", () => {
+    const store = bordered();
+    store.setReferenceImage(SRC, 100, 100, 0.5);
+    store.toggleReference();
+    store.nudgeReference(1, 0);
+    store.setReferenceOpacity(0.6);
+    store.setReferenceScale(50, 8);
+    expect(store.getState().prefs.showReference).toBe(false);
   });
 });
 

@@ -792,6 +792,24 @@ export const VIEW_ICON: Record<ViewToggle, React.ReactElement> = Object.fromEntr
 ) as Record<ViewToggle, React.ReactElement>;
 
 /**
+ * An icon greyed, as the era greyed a toolbar bitmap: its dark pixels in
+ * the disabled grey, the light ones dropped. The white pixel down and
+ * right of each is the button's to add (`.tool-button:disabled svg`).
+ *
+ * The dark pixels rather than the whole outline: the view switches are
+ * all a framed sheet, and the sheet's face greyed with its frame is one
+ * grey square, whichever switch it was.
+ */
+function greyedPixels(pixels: Pixels): Pixels {
+  return pixels.map((row) => row.replace(/[^KDG]/g, ".").replace(/[KD]/g, "G"));
+}
+
+/** The view switches greyed, for one with nothing to show. */
+export const VIEW_ICON_GREYED: Record<ViewToggle, React.ReactElement> = Object.fromEntries(
+  Object.entries(VIEW_PIXELS).map(([id, pixels]) => [id, pixelIcon(greyedPixels(pixels))]),
+) as Record<ViewToggle, React.ReactElement>;
+
+/**
  * The sheet with a ruler along its top and left, ticked as the real ones
  * are: short, with a longer one every other.
  *

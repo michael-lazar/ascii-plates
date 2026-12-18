@@ -14,6 +14,8 @@ function busy(): EditorStore {
   store.setPaintMode("replace");
   store.setPasteMode("under");
   store.setCanvasView("grayscale");
+  store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
+  store.setTool("brush");
   store.toggleReference();
   store.toggleSplines();
   store.togglePreview();

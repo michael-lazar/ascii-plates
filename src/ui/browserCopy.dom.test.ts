@@ -377,12 +377,12 @@ describe("what the tab was in the middle of", () => {
     vi.useRealTimers();
   });
 
-  /** Leave the tab with a tool up and the reference image hidden, as a reload would. */
+  /** Leave the tab with a tool up and the splines hidden, as a reload would. */
   const leave = (place: CopyPlace) => {
     const stop = keepSession(store, place.session);
     act(() => {
       store.setTool("brush");
-      store.toggleReference();
+      store.toggleSplines();
     });
     window.dispatchEvent(new Event("pagehide"));
     stop();
@@ -399,7 +399,7 @@ describe("what the tab was in the middle of", () => {
 
     expect(store.getState().fileName).toBe("harbor");
     expect(store.getState().tool).toBe("brush");
-    expect(store.getState().prefs.showReference).toBe(false);
+    expect(store.getState().prefs.showSplines).toBe(false);
   });
 
   it("is put back after a reload of a document nothing was done to", async () => {
@@ -419,7 +419,7 @@ describe("what the tab was in the middle of", () => {
     await reopenKeptCopy(store, place);
 
     expect(store.getState().tool).toBe("type");
-    expect(store.getState().prefs.showReference).toBe(true);
+    expect(store.getState().prefs.showSplines).toBe(true);
   });
 
   it("is not put back over work begun before the copy was found", async () => {

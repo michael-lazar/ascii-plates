@@ -125,8 +125,12 @@ Two states the era had and we should keep:
 
 - **Pressed** shifts the icon one pixel down and right, so the glyph
   appears to sink with the button.
-- **Disabled** is the classic emboss: the silhouette in white offset by
-  `(+1, +1)`, then the same silhouette in `--text-disabled` on top.
+- **Disabled** is the classic emboss: the icon's dark pixels (`K`, `D`,
+  `G`) in white offset by `(+1, +1)`, then the same pixels in
+  `--text-disabled` on top; light pixels drop out. The dark pixels rather
+  than the whole silhouette, since a framed sheet greyed whole is one grey
+  square. `VIEW_ICON_GREYED` in `src/ui/icons.tsx` does this; the white
+  offset is the `.tool-button:disabled svg` filter.
 
 Neither needs new artwork. Both fall out of the pixel data.
 

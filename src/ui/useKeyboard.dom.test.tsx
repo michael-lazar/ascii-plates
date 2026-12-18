@@ -621,6 +621,7 @@ describe("useKeyboard", () => {
 
     it("hides and shows the reference image on the slash", () => {
       const { store } = setup();
+      store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
 
       press("/", { ctrlKey: true });
       expect(store.getState().prefs.showReference).toBe(false);

@@ -24,6 +24,7 @@ describe("what a launch starts over", () => {
     store.toggleLookup();
     store.togglePreview();
     store.toggleSplines();
+    store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
     store.toggleReference();
     store.setPasteMode("under");
     store.setCanvasView("plaintext");
@@ -41,7 +42,7 @@ describe("what a launch starts over", () => {
     expect(loaded.lookupPosition).toBeNull();
     expect(loaded.showPreview).toBe(false);
     expect(loaded.showSplines).toBe(true);
-    expect(loaded.showReference).toBe(true);
+    expect(loaded.showReference).toBe(false);
     expect(loaded.pasteMode).toBe("transparent");
     expect(loaded.canvasView).toBe("color");
     expect(loaded.previewFlipH).toBe(false);

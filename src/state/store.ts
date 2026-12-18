@@ -1026,7 +1026,11 @@ export class EditorStore {
       draft: null,
       activeSpline: null,
       message: `Opened ${fileName}`,
+      // A picture that comes with the document is shown, and the switch is
+      // off without one, as it is greyed then.
+      prefs: { ...this.state.prefs, showReference: named.reference !== null },
     };
+    savePreferences(this.state.prefs, this.storage, ["showReference"]);
     // A new history, and nothing changed since the file.
     this.seenRevision = this.state.revision;
     this.emit();
@@ -1053,7 +1057,13 @@ export class EditorStore {
     const { prefs, ...rest } = session;
     this.set({
       ...rest,
-      prefs: { ...this.state.prefs, ...prefs },
+      // Hidden before the reload stays hidden, but never on without a
+      // picture, whose switch is off and greyed.
+      prefs: {
+        ...this.state.prefs,
+        ...prefs,
+        showReference: prefs.showReference && plate.reference !== null,
+      },
       cursor: clampPoint(
         { x: Math.round(session.cursor.x), y: Math.round(session.cursor.y) },
         plate,
@@ -1181,7 +1191,7 @@ export class EditorStore {
     if (tool === "spline" && !this.state.prefs.showSplines) {
       this.updatePrefs({ showSplines: true });
     }
-    if (tool === "reference" && !this.state.prefs.showReference) {
+    if (tool === "reference" && this.state.plate.reference && !this.state.prefs.showReference) {
       this.updatePrefs({ showReference: true });
     }
     this.set({
@@ -2837,7 +2847,9 @@ export class EditorStore {
     this.updatePrefs({ showSplines: !this.state.prefs.showSplines });
   }
 
+  /** Nothing without a picture: the switch is off and greyed then. */
   toggleReference(): void {
+    if (!this.state.plate.reference) return;
     this.updatePrefs({ showReference: !this.state.prefs.showReference });
   }
 
@@ -3202,7 +3214,8 @@ export class EditorStore {
    * One at a time: a picture already there is replaced. The new one keeps
    * the old one's opacity, which is a setting for the tracing rather than
    * for any one picture. The Reference tool is picked up with it, since
-   * the next thing wanted is to put the picture where it belongs.
+   * the next thing wanted is to put the picture where it belongs. A new
+   * picture is always shown, even over one that was hidden.
    */
   setReferenceImage(
     src: string,
@@ -3216,6 +3229,7 @@ export class EditorStore {
     this.writeReference(
       createReference(src, naturalWidth, naturalHeight, this.referenceBox(), aspect, opacity),
     );
+    this.updatePrefs({ showReference: true });
     this.setTool("reference");
     // Replacing is not an undo step, so it says so: the old picture and
     // where it was put are gone.
@@ -3272,6 +3286,7 @@ export class EditorStore {
   removeReference(): void {
     if (!this.state.plate.reference) return;
     this.writeReference(null);
+    this.updatePrefs({ showReference: false });
     this.setMessage("Reference image removed");
   }
 
@@ -3296,6 +3311,7 @@ export class EditorStore {
   forgetReference(src: string): void {
     if (this.state.plate.reference?.src !== src) return;
     this.quietReference(null);
+    this.updatePrefs({ showReference: false });
   }
 
   /** The picture's frame, for the canvas to draw and hit, or null for none. */

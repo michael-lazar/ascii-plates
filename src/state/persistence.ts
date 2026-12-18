@@ -122,7 +122,9 @@ export function defaultPreferences(): Preferences {
     canvasView: "color",
     showSplines: true,
     showRulerMarks: true,
-    showReference: true,
+    // Off with no picture, which is how every session starts; opening one
+    // turns it on.
+    showReference: false,
     showPreview: false,
     previewPosition: null,
     previewWidth: DEFAULT_PREVIEW_WIDTH,

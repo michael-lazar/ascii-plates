@@ -329,7 +329,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             if (event.shiftKey) store.toggleRulerMarks();
             else store.toggleGuides();
             return;
-          // Beside them on the keyboard, as it is in the tool column.
+          // Beside them on the keyboard, as it is in the tool column. With
+          // no picture it does nothing, as its greyed menu item does.
           case "/":
             event.preventDefault();
             store.toggleReference();

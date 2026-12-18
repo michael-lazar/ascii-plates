@@ -873,8 +873,9 @@ export function ToolOptions(): React.ReactElement {
    * same setting as the one in View > Show (and, for the reference image,
    * the tool column's button); there is only one of each. Picking the
    * tool up shows the thing again, so turning it off is for a look
-   * without it before moving on. Greyed with no reference image, as the
-   * rest of the Reference bar is, so nothing moves when one arrives.
+   * without it before moving on. Greyed and off with no reference image,
+   * as the rest of the Reference bar is greyed, so nothing moves when one
+   * arrives.
    */
   if (tool === "spline" || tool === "reference") {
     const spline = tool === "spline";

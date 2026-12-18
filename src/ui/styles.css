@@ -1174,6 +1174,11 @@ textarea:focus-visible {
  * toolbars marked a button that stays down, and it reads as texture
  * rather than as a line, so it is seen at a glance.
  */
+/* A greyed mark is embossed, as a greyed stepper's is. */
+.tool-button:disabled svg {
+  filter: drop-shadow(1px 1px 0 var(--chrome-light));
+}
+
 .tool-button[aria-pressed="true"] {
   background:
     repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
