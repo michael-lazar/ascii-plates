@@ -276,11 +276,11 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
       // Kept on the drag, so a marquee abandoned with Escape can put back
       // the selection that dropped out from under it.
       const before = state.selection;
+      // The old selection stays until the press leaves its cell: a click
+      // goes back to typing on release, and dropping it on the press left
+      // the selection's commands greyed out for as long as the button was
+      // held.
       store.set({
-        // A replacing gesture has already decided the old selection is
-        // gone, so it goes now rather than on release: leaving its ants
-        // crawling under the one being dragged reads as two selections.
-        selection: mode === "replace" ? null : state.selection,
         drag:
           state.tool === "select"
             ? { kind: "marquee", from: cell, to: cell, mode, strayed: false, before }
@@ -490,14 +490,24 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
 
     case "marquee": {
       const strayed = drag.strayed || cell.x !== drag.from.x || cell.y !== drag.from.y;
-      store.set({ drag: { ...drag, to: cell, strayed } });
+      store.set({
+        drag: { ...drag, to: cell, strayed },
+        // Once it is a drag, a replacing one has decided the old selection
+        // is gone, so it goes now rather than on release: leaving its ants
+        // crawling under the one being dragged reads as two selections.
+        ...(strayed && drag.mode === "replace" ? { selection: null } : {}),
+      });
       return;
     }
 
     case "lasso": {
       const last = drag.points.at(-1);
       if (last && last.x === cell.x && last.y === cell.y) return;
-      store.set({ drag: { ...drag, points: [...drag.points, cell] } });
+      store.set({
+        drag: { ...drag, points: [...drag.points, cell] },
+        // The same as the marquee, at the trace's first step.
+        ...(drag.mode === "replace" ? { selection: null } : {}),
+      });
       return;
     }
 

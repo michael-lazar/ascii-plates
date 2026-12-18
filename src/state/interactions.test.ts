@@ -1014,13 +1014,13 @@ describe("select tool", () => {
     expect(store.getState().selection!.bounds).toEqual({ x: 4, y: 0, width: 2, height: 1 });
   });
 
-  it("drops the old selection the moment a replacing drag begins", () => {
+  it("drops the old selection the moment a replacing drag leaves its cell", () => {
     const store = setup();
     store.setTool("select");
     drag(store, [0, 0], [1, 0]);
 
     pointerDown(store, at(4, 1));
-    expect(store.getState().selection).toBeNull();
+    expect(store.getState().selection).not.toBeNull();
     pointerMove(store, at(5, 2));
     expect(store.getState().selection).toBeNull();
 
@@ -1062,7 +1062,7 @@ describe("lasso tool", () => {
     expect(selection.bounds).toEqual({ x: 1, y: 1, width: 3, height: 2 });
   });
 
-  it("drops the old selection the moment a replacing trace begins", () => {
+  it("drops the old selection at a replacing trace's first step", () => {
     const store = setup();
     store.setTool("lasso");
     pointerDown(store, at(1, 1));
@@ -1072,6 +1072,8 @@ describe("lasso tool", () => {
     expect(store.getState().selection).not.toBeNull();
 
     pointerDown(store, at(6, 0));
+    expect(store.getState().selection).not.toBeNull();
+    pointerMove(store, at(7, 0));
     expect(store.getState().selection).toBeNull();
   });
 
@@ -1650,6 +1652,9 @@ describe("switching between typing and selecting", () => {
     expect(store.getState().selection).not.toBeNull();
 
     pointerDown(store, at(6, 2));
+    // Held, nothing has changed yet: dropping the selection here greyed
+    // out its commands until the release took them away.
+    expect(store.getState().selection).not.toBeNull();
     pointerUp(store, at(6, 2));
 
     expect(store.getState().tool).toBe("type");

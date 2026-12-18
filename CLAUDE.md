@@ -22,6 +22,13 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
+- Coloring the background of the right half of a wide character will erase the character.
+
+### Nitpicking
+
+- Consider dropping the reference image opacity slider, it's redundant. 
+- For Affects for the text tool, it would be nice if we could show char as always on and disabled, to indicate that it's active and can't be changed.
+
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.

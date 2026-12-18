@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A click off a selection no longer greys its commands first.** A
+  replacing marquee or lasso dropped the old selection on the press, so
+  between press and release _Deselect_ and _Delete_ sat greyed out, and
+  then the release went back to typing and took them away: a flicker on
+  every click off a selection. The old selection now stays until the
+  press leaves its cell (the marquee's `strayed`, the lasso's first
+  step). A press that has not moved draws nothing, so there are never two
+  selections on screen, which is what dropping it on the press was for.
+
 - **A floating Characters panel resizes.** It is the one panel with
   more to show than room to show it in. Every edge and corner resizes it,
   as the preview window's do, and a size grip goes in the bottom-right
