@@ -95,9 +95,12 @@ in a list row or a tight spot. A pressed button sinks: the bevel inverts and
 its content moves a pixel down and right. A button in the tool column that
 stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face, so it reads
-apart from one being clicked. A checker of shadow and chrome is the
-other one, and means unavailable: the empty wells in the Colors panel's
-Swatches wear it, a pattern no kept colour can be mistaken for.
+apart from one being clicked. Dark dots mean unavailable: a pixel of
+shadow in every two by two on chrome, which the empty wells in the
+Colors panel's Swatches wear, a pattern no kept colour can be mistaken
+for. A full checker of shadow and chrome was tried and lightened, since
+it was the darkest thing in the chrome and drew the eye to the empty
+slots.
 
 A button with a key of its own sinks while the key is held, as it does
 while the mouse is down, for a tenth of a second at the least so a tap
@@ -218,7 +221,7 @@ its own, as the Characters panel's selected character is, so pressing it
 sinks the well further, the dark inner line doubling at the top and left
 and the character moving a pixel down and right; under the pointer it
 keeps its look. The current character is not marked on the bar. An
-unbound key's well is stippled, as the Colors panel's empty wells are,
+unbound key's well is dotted, as the Colors panel's empty wells are,
 and does not sink, since pressing it does nothing.
 
 ### The sidebar and its slots

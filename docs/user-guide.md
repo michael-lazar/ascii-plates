@@ -357,7 +357,7 @@ Clicking a key on the bar does just what its function key does. Shift-click a ke
 bind it to the current character, Alt-click to clear it, or right-click
 it for a menu that does both. Each key is its name, then its character in
 a sunken well; pressing a key sinks its well. An unbound key's well is
-stippled grey, so it is not mistaken for a key bound to a space. When the
+dotted grey, so it is not mistaken for a key bound to a space. When the
 document has the app draw block elements, rules and the other characters
 it draws itself (the Document panel's _Block drawing_ setting), a key
 shows the character as the canvas draws it, filling its cell, and so do the Hotkey Editor, the status
@@ -634,7 +634,7 @@ between colors, and Enter or Space picks one.
 
 **Swatches**, under the palette, keeps colors from outside it to hand.
 One you pick in the Color dialog or with the dropper joins at the end and
-stays until you change it, up to 32, in rows of eight; empty wells, stippled
+stays until you change it, up to 32, in rows of eight; empty wells, dotted
 grey, fill out the row the plus is in. Here one set serves both channels:
 the left button sets the foreground and the right button the background,
 and Shift-click is the right button. Double-click a swatch to change it
