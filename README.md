@@ -40,15 +40,18 @@ The desktop application is nicer - it has access to more system fonts, recent fi
 For now, I'm only releasing on macOS version because that's what I develop and test with. You can download a build from the [releases](https://github.com/michael-lazar/ascii-plates/releases) page, or run this script:
 
 ```
-# (macOS only)
+# Run this to install the desktop app on macOS
+
 curl -fsSL https://raw.githubusercontent.com/michael-lazar/ascii-plates/main/install.sh | sh
 ```
 
 ## LLMs
 
-This codebase was built with LLMs. I don't look at the code.
+This codebase was written with LLMs. I rarely look at the code myself.
 
-In fact you should ignore every file in this repo (except for this README, which was written by hand).
+This README and the CHANGELOG are written by hand and intended for humans.
+
+Everything in `docs/` is written by LLMs and should be ignored.
 
 That being said, I have put tremendous effort into polishing, fixing bugs, handling edge cases,
 planning out features, changing my mind and removing them, changing my mind again and adding
