@@ -122,12 +122,15 @@ for what happens there are deliberate:
 
 - What works on the character already there works on all of it, from
   either half: the brush, line, box and ellipse with _Char_ off,
-  _Replace_, Erase, the Dropper and Fill. Over either half the outline
-  goes round both columns, and the preview shows the whole character
-  changed. A character's two halves cannot hold different colors: a
-  plain-text or ANSI file writes it once, in its left half's colors, as a
-  terminal does, so recoloring one half would be lost on saving, or
-  would have to break the character.
+  _Replace_, Erase, the Dropper and Fill. The preview shows the whole
+  character changed (Erase has none). The outline stays the nib where
+  the pointer is and does not reach round to the other half: widened, a
+  large nib's outline grew a bump wherever its edge crossed a wide
+  character. The Dropper's outline is the exception, going round the
+  whole character it would pick up. A character's two halves cannot hold
+  different colors: a plain-text or ANSI file writes it once, in its left
+  half's colors, as a terminal does, so recoloring one half would be lost
+  on saving, or would have to break the character.
 - A tool with _Char_ on puts its character in the column under the
   pointer, as it does everywhere else, and a wide character it covers
   only half of is cleared. The outline is the width of the brush's

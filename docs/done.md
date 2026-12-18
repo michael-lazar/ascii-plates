@@ -25,11 +25,15 @@ pending, so nothing here needs reading before picking something up.
   glyph being laid, not to one the stroke keeps, so a recolor dragged
   across two emoji an odd number of columns apart recolors both; it
   used to skip the second.
-  The hover outline follows the same rule. A brush's outline is taken
-  from `runPositions`, so it came along; Erase and the Dropper outlined
-  the nib widened by the glyph under the pointer, which was one column
-  over a right half, and `drawToolCursor` now widens each nib cell to
-  the whole of the glyph under it (`ToolCursor.span` went). The preview
+  The hover outline does not follow the rule: it is the nib where the
+  pointer is, clipped to it in `drawToolCursor` for a narrow brush, even
+  where the stroke will recolor or erase a wide glyph whole. Widening it
+  to every glyph it touched was built first, and gave a large nib bumps
+  wherever its edge crossed one; the preview shows what will change, so
+  the outline only says where the brush is. Erase has no preview and is
+  left to its rule. The Dropper outlines the whole glyph it picks up
+  (`ToolCursor.wholeGlyph`), from either half; `ToolCursor.span`, the
+  width of the glyph under the pointer, went. The preview
   of a write that covers half of a wide character now shows the other
   half cleared (`clearOtherHalves`, from `plateCellCleared`, what the
   plate shows with the layer's cell cleared); it used to leave the

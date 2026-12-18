@@ -490,6 +490,11 @@ export interface ToolCursor {
   /** The width of the glyph the nib is measured for. */
   nibSpan: 1 | 2;
   /**
+   * Whether to outline the whole of the glyph under the pointer rather
+   * than the nib: the dropper's, which picks a glyph up whole.
+   */
+  wholeGlyph: boolean;
+  /**
    * The lattice the mark would land on.
    *
    * Mid-stroke this is the stroke's own rather than a fresh one: a nib
@@ -511,13 +516,19 @@ export interface ToolCursor {
  * corners the stroke will not fill, which is the one thing this mark is
  * here to be right about.
  *
- * Where there are glyphs to lay, the silhouette is taken from them rather
- * than from the nib: a wide glyph only starts on every second column, so
- * a block of eight columns holds four of them and covers eight columns,
- * not the nine a cell-by-cell spill would draw. Erase and the dropper lay
- * nothing, and act on the glyphs already there: the block is widened to
- * the whole of every glyph it touches, so a wide one is outlined round
- * both its halves from either of them.
+ * Where the brush lays wide glyphs of its own, the silhouette is taken
+ * from them rather than from the nib: a wide glyph only starts on every
+ * second column, so a block of eight columns holds four of them and
+ * covers eight columns, not the nine a cell-by-cell spill would draw.
+ *
+ * Otherwise it is the nib where the pointer is, less the cells that would
+ * refuse the write, and it does not bend round what is already there. A
+ * brush that keeps the character recolours a wide glyph whole from either
+ * half, and Erase clears one whole, but widening the outline to say so
+ * put bumps in the side of a large nib wherever its edge crossed one:
+ * the preview shows what the brush will do, and the outline only where
+ * it is. Erase has no preview, and is left to its rule. The dropper is
+ * the exception, outlining the whole glyph it would pick up.
  */
 export function drawToolCursor(
   ctx: Canvas2D,
@@ -532,21 +543,26 @@ export function drawToolCursor(
 
   const marked = new Set<string>();
   if (cursor.cell) {
+    // A narrow brush is outlined within its nib: a glyph it keeps may
+    // stand half outside it.
+    const nib =
+      cursor.nibSpan === 1
+        ? new Set(nibOffsets(cursor.nib).map((offset) => `${offset.x},${offset.y}`))
+        : null;
     for (const spot of toolCursorSpots(cursor, context)) {
       for (let column = 0; column < cellWidth(spot.cell.char); column++) {
-        marked.add(`${spot.x - cursor.x + column},${spot.y - cursor.y}`);
+        const key = `${spot.x - cursor.x + column},${spot.y - cursor.y}`;
+        if (!nib || nib.has(key)) marked.add(key);
       }
     }
+  } else if (cursor.wholeGlyph) {
+    const char = context.under(cursor.x, cursor.y).char;
+    // A right half reaches back to its glyph's left half, and a wide
+    // glyph on to its right one.
+    const [from, to] = char === WIDE_CONT ? [-1, 0] : [0, cellWidth(char) - 1];
+    for (let column = from; column <= to; column++) marked.add(`${column},0`);
   } else {
-    for (const offset of nibOffsets(cursor.nib)) {
-      const char = context.under(cursor.x + offset.x, cursor.y + offset.y).char;
-      // A right half reaches back to its glyph's left half, and a wide
-      // glyph on to its right one.
-      const [from, to] = char === WIDE_CONT ? [-1, 0] : [0, cellWidth(char) - 1];
-      for (let column = from; column <= to; column++) {
-        marked.add(`${offset.x + column},${offset.y}`);
-      }
-    }
+    for (const offset of nibOffsets(cursor.nib)) marked.add(`${offset.x},${offset.y}`);
   }
 
   outlineCells(ctx, marked, cursor, context);

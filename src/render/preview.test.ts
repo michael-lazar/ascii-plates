@@ -12,7 +12,7 @@ import {
   setCell,
   WIDE_CONT,
 } from "@/core/grid";
-import { type Nib, SINGLE_CELL } from "@/core/nib";
+import { type Nib, nibRect, SINGLE_CELL } from "@/core/nib";
 import { EMPTY_PHASE } from "@/core/paint";
 import { activeLayer, compositePlate, createPlate, plateCellCleared } from "@/core/plate";
 import { createSpline, resetSplineIds, splinePoint } from "@/core/spline";
@@ -306,6 +306,7 @@ describe("previewCells under the brush", () => {
       cell,
       nib: SINGLE_CELL,
       nibSpan: cellWidth(cell.char) === 2 ? 2 : 1,
+      wholeGlyph: false,
       phase: EMPTY_PHASE,
     };
     return previewCells({ cursor }, { ...context(), cellFor: () => cell, under: () => under })!;
@@ -348,6 +349,7 @@ describe("previewCells under the brush", () => {
       cell: null,
       nib: SINGLE_CELL,
       nibSpan: 1,
+      wholeGlyph: false,
       phase: EMPTY_PHASE,
     };
     expect(previewCells({ cursor }, context())).toBeNull();
@@ -373,6 +375,7 @@ describe("drawToolCursor", () => {
       cell,
       nib,
       nibSpan: char === "a" ? 1 : 2,
+      wholeGlyph: false,
       phase: EMPTY_PHASE,
     };
     const preview = { ...context(), cellFor: () => cell };
@@ -421,11 +424,12 @@ describe("drawToolCursor", () => {
  */
 describe("the tool cursor over a wide glyph's right half", () => {
   const WIDTH = 20;
+  const recolour = (grid: Grid) => (x: number, y: number) => ({ ...getCell(grid, x, y), bg: 7 });
 
   /** An emoji at (2, 1) on the active layer, the pointer on its right half. */
   function overEmoji(cellFor: (grid: Grid) => PreviewContext["cellFor"]): {
     preview: PreviewContext;
-    cursor: (cell: Cell | null) => ToolCursor;
+    cursor: (cell: Cell | null, wholeGlyph?: boolean) => ToolCursor;
   } {
     const base = context();
     const { plate } = base.paint;
@@ -438,33 +442,66 @@ describe("the tool cursor over a wide glyph's right half", () => {
       under: (x, y) => getCell(composited, x, y),
       cleared: plateCellCleared(plate, base.paint.layerId),
     };
-    const cursor = (cell: Cell | null): ToolCursor => ({
+    const cursor = (cell: Cell | null, wholeGlyph = false): ToolCursor => ({
       x: 3,
       y: 1,
       cell,
       nib: SINGLE_CELL,
       nibSpan: 1,
+      wholeGlyph,
       phase: EMPTY_PHASE,
     });
     return { preview, cursor };
   }
 
-  it("outlines and recolours the whole glyph for a brush that keeps the character", () => {
-    const recolour = (grid: Grid) => (x: number, y: number) => ({ ...getCell(grid, x, y), bg: 7 });
+  it("outlines the pointer's cell, and previews the whole glyph recoloured", () => {
     const { preview, cursor } = overEmoji(recolour);
     const tool = cursor(preview.cellFor(3, 1));
     const ctx = new Recorder();
     drawToolCursor(ctx, tool, preview);
-    expect(ctx.columns()).toBe(2);
+    expect(ctx.columns()).toBe(1);
     const cells = previewCells({ cursor: tool }, preview)!;
     expect(cells.get(1 * WIDTH + 2)).toMatchObject({ char: "😀", bg: 7 });
     expect(cells.get(1 * WIDTH + 3)).toMatchObject({ char: WIDE_CONT, bg: 7 });
   });
 
-  it("outlines the whole glyph for Erase and the dropper", () => {
+  /**
+   * The fault this is here for: widened to the whole of every glyph it
+   * touched, a large nib's outline grew a bump wherever its edge crossed
+   * a wide glyph.
+   */
+  it("keeps a large nib's outline to the nib where its edge crosses a glyph", () => {
+    const { preview, cursor } = overEmoji(recolour);
+    const nib: Nib = { shape: "square", size: 3 };
+    // Its left edge on column 3, the emoji's right half.
+    const x = 3 - nibRect(nib).x;
+    const across = nibRect(nib).width;
+    const brush = { ...cursor(preview.cellFor(x, 1)), x, nib };
+    const painted = new Recorder();
+    drawToolCursor(painted, brush, preview);
+    expect(painted.columns()).toBe(across);
+    // The preview still recolours the emoji whole.
+    expect(previewCells({ cursor: brush }, preview)!.get(1 * WIDTH + 2)).toMatchObject({
+      char: "😀",
+      bg: 7,
+    });
+
+    const erased = new Recorder();
+    drawToolCursor(erased, { ...cursor(null), x, nib }, preview);
+    expect(erased.columns()).toBe(across);
+  });
+
+  it("outlines the pointer's cell for Erase", () => {
     const { preview, cursor } = overEmoji(() => () => ({ char: EMPTY, fg: 0, bg: 0 }));
     const ctx = new Recorder();
     drawToolCursor(ctx, cursor(null), preview);
+    expect(ctx.columns()).toBe(1);
+  });
+
+  it("outlines the whole glyph for the dropper, which picks it up whole", () => {
+    const { preview, cursor } = overEmoji(() => () => ({ char: EMPTY, fg: 0, bg: 0 }));
+    const ctx = new Recorder();
+    drawToolCursor(ctx, cursor(null, true), preview);
     expect(ctx.columns()).toBe(2);
   });
 

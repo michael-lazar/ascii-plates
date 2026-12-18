@@ -831,7 +831,7 @@ export function CanvasView(): React.ReactElement {
     const offLattice =
       nibSpan === 2 && phase.anchor !== null && Math.abs(hover.x - phase.anchor) % 2 !== 0;
     const x = offLattice ? hover.x - 1 : hover.x;
-    return { x, y: hover.y, cell, nib, nibSpan, phase };
+    return { x, y: hover.y, cell, nib, nibSpan, wholeGlyph: tool === "dropper", phase };
   };
 
   /**
@@ -853,6 +853,7 @@ export function CanvasView(): React.ReactElement {
       cell,
       nib: SINGLE_CELL,
       nibSpan: cellWidth(cell.char),
+      wholeGlyph: false,
       phase: EMPTY_PHASE,
     };
   };
