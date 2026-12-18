@@ -1000,23 +1000,51 @@ export function drawDragPreview(
       break;
 
     case "lasso": {
-      ctx.strokeStyle = CHROME.selection;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      for (let i = 0; i < drag.points.length; i++) {
-        const box = cellBox(drag.points[i]!, metrics, viewport);
-        const x = box.x + box.w / 2;
-        const y = box.y + box.h / 2;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      // Close back to the start, which is where the fill will close it too.
-      const first = drag.points[0];
-      if (first && drag.points.length > 1) {
-        const box = cellBox(first, metrics, viewport);
-        ctx.lineTo(box.x + box.w / 2, box.y + box.h / 2);
-      }
+      const centre = (p: { x: number; y: number }) => {
+        const box = cellBox(p, metrics, viewport);
+        return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+      };
+      const traced = drag.points.map(centre);
+      const first = traced[0];
+      const last = traced.at(-1);
+
+      // What has been traced, solid, so it reads apart from the line the
+      // fill will close it with. Black on a wider white, as a guide being
+      // edited is drawn, so it shows on dark art and light.
+      const trace = () => {
+        ctx.beginPath();
+        for (const [i, p] of traced.entries()) {
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+      };
+      ctx.setLineDash([]);
+      ctx.strokeStyle = CHROME.selectionAlt;
+      ctx.lineWidth = 2;
+      trace();
       ctx.stroke();
+      ctx.strokeStyle = CHROME.selection;
+      ctx.lineWidth = 1;
+      trace();
+      ctx.stroke();
+
+      // Back to the start, which is where the fill will close it too.
+      // Dashed in the ants' black and white, as the marquee is: this part
+      // is only proposed.
+      if (first && last && traced.length > 1) {
+        const closing = () => {
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(first.x, first.y);
+        };
+        ctx.strokeStyle = CHROME.selectionAlt;
+        closing();
+        ctx.stroke();
+        ctx.strokeStyle = CHROME.selection;
+        ctx.setLineDash([4, 4]);
+        closing();
+        ctx.stroke();
+      }
       const bounds = pointBounds(drag.points);
       if (bounds) drawSizeTag(ctx, bounds, metrics, viewport);
       break;

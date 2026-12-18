@@ -45,7 +45,8 @@ const METRICS = measureCell({
 /** Records the marks a preview makes, so it can be drawn without a DOM. */
 class Recorder implements Canvas2D {
   canvas = { width: 200, height: 100 };
-  calls: Array<{ op: string; style: string; lineWidth: number }> = [];
+  calls: Array<{ op: string; style: string; lineWidth: number; dashed: boolean }> = [];
+  private dash: number[] = [];
   fillStyle = "";
   strokeStyle = "";
   lineWidth = 1;
@@ -63,7 +64,7 @@ class Recorder implements Canvas2D {
   glyphs = 0;
 
   private note(op: string, style: string) {
-    this.calls.push({ op, style, lineWidth: this.lineWidth });
+    this.calls.push({ op, style, lineWidth: this.lineWidth, dashed: this.dash.length > 0 });
   }
 
   save(): void {}
@@ -98,7 +99,9 @@ class Recorder implements Canvas2D {
   fill(): void {
     this.note("fill", this.fillStyle);
   }
-  setLineDash(): void {}
+  setLineDash(segments: number[]): void {
+    this.dash = segments;
+  }
   drawImage(): void {}
 
   private at(x: number, y: number): void {
@@ -716,6 +719,33 @@ describe("drawDragPreview", () => {
     drawDragPreview(canvas, { ...line, erasing: false }, inked());
     expect(canvas.calls.some((c) => c.op === "stroke")).toBe(true);
     expect(canvas.glyphs).toBe(0);
+  });
+
+  it("draws a lasso's trace solid and its closing line dashed, both over white", () => {
+    const ctx = new Recorder();
+    const points = [
+      { x: 1, y: 1 },
+      { x: 5, y: 1 },
+      { x: 5, y: 4 },
+    ];
+    drawDragPreview(ctx, { kind: "lasso", points, mode: "replace", before: null }, inked());
+    const strokes = ctx.calls.filter((c) => c.op === "stroke");
+    // Trace: white then black, solid. Closing line: white solid, then black dashed.
+    expect(strokes.map((c) => [c.style, c.dashed])).toEqual([
+      [CHROME.selectionAlt, false],
+      [CHROME.selection, false],
+      [CHROME.selectionAlt, false],
+      [CHROME.selection, true],
+    ]);
+    // The white under the trace is wider, so it shows either side of the black.
+    expect(strokes[0]!.lineWidth).toBeGreaterThan(strokes[1]!.lineWidth);
+  });
+
+  it("draws no closing line for a lasso that has not left its cell", () => {
+    const ctx = new Recorder();
+    const points = [{ x: 1, y: 1 }];
+    drawDragPreview(ctx, { kind: "lasso", points, mode: "replace", before: null }, inked());
+    expect(ctx.calls.filter((c) => c.op === "stroke" && c.dashed)).toEqual([]);
   });
 
   it("draws no marquee for a press that has not left its cell", () => {

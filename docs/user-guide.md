@@ -575,7 +575,13 @@ _Reselect_ in the Edit menu, `Cmd+Shift+D`, brings back the last
 selection that went away, whether it was deselected, cleared with Esc,
 clicked away or dropped by picking up a tool that does not keep one. While a marquee or a lasso is dragged out, a tag on
 its top-left corner gives its size in cells, such as 6×4, as Box and
-Ellipse do; for a lasso it is the size of the box it spans. A selection lasts until you pick a tool that has nothing to do
+Ellipse do; for a lasso it is the size of the box it spans. A lasso
+being drawn shows the path traced so far as a solid line and the
+straight line that will close it back to the start as a dashed one,
+both in black over white so they read on any art. On release the shape
+becomes whole cells: every cell whose centre is inside, and every cell
+the path runs through, so a slanted stretch is selected as a staircase
+and the ants sit on the outer edges of those cells. A selection lasts until you pick a tool that has nothing to do
 with one: Select, Lasso and Pan keep it, anything that draws drops it.
 _Select All_, _Invert Selection_ and a mask's _To selection_ switch to
 Select when another tool is in hand. To mask a layer for longer than
