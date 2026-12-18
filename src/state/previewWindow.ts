@@ -124,11 +124,15 @@ export function fitPreview(
  * was put. Held as a floating panel is: all of it across, and down as
  * far as keeping its title bar on screen, so it can always be taken hold
  * of again.
+ *
+ * On whole pixels. The pointer reports fractions of one, and a window
+ * carried between pixels had its title bar's buttons shaking as they
+ * snapped to one side and then the other.
  */
 export function placePreview(at: { x: number; y: number }, size: Size, room: Size): Rect {
   return {
-    x: Math.max(0, Math.min(room.width - size.width, at.x)),
-    y: Math.max(0, Math.min(room.height - PREVIEW_TITLE, at.y)),
+    x: Math.round(Math.max(0, Math.min(room.width - size.width, at.x))),
+    y: Math.round(Math.max(0, Math.min(room.height - PREVIEW_TITLE, at.y))),
     width: size.width,
     height: size.height,
   };

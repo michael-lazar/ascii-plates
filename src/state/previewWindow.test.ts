@@ -75,6 +75,10 @@ describe("placePreview", () => {
     expect(placePreview({ x: 30, y: 40 }, size, ROOM)).toEqual({ x: 30, y: 40, ...size });
   });
 
+  it("sits on whole pixels, wherever the pointer put it", () => {
+    expect(placePreview({ x: 30.4, y: 40.6 }, size, ROOM)).toMatchObject({ x: 30, y: 41 });
+  });
+
   it("stays on screen across, as a floating panel does", () => {
     expect(placePreview({ x: 750, y: 40 }, size, ROOM).x).toBe(800 - 100);
     expect(placePreview({ x: -20, y: 40 }, size, ROOM).x).toBe(0);
