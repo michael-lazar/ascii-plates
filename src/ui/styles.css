@@ -2509,16 +2509,15 @@ legend {
 }
 
 /*
- * A well with nothing in it yet, dotted with the shadow tone so it reads
- * as unavailable: a pixel in every two by two. A pattern rather than a
- * solid shade, since a kept grey would be the same solid; dark dots,
- * since the white checker is the checked face; and sparse, since the
- * full checker was the darkest thing in the chrome and drew the eye to
- * what was not there.
+ * A well with nothing in it yet, stippled with the shadow tone so it
+ * reads as unavailable. A stipple rather than a solid shade, since a
+ * kept grey would be the same solid; and the shadow's, since the white
+ * stipple is the checked face.
  */
 .swatch-empty {
   display: block;
-  background: conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0) 0 0 / 2px 2px;
+  background:
+    repeating-conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .swatch,
@@ -3436,12 +3435,13 @@ input.color-number {
 }
 
 /*
- * An unbound key's well is dotted with the shadow tone, as the Colors
+ * An unbound key's well is stippled with the shadow tone, as the Colors
  * panel's empty wells are, so it cannot be taken for a key bound to a
  * space, whose well is just as empty.
  */
 .hotkey-glyph.is-empty {
-  background: conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0) 0 0 / 2px 2px;
+  background:
+    repeating-conic-gradient(var(--chrome-shadow) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .hotkey-key {

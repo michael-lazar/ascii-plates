@@ -6,15 +6,6 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **Empty wells and unbound keys are dotted rather than checkered.**
-  The Swatches' empty wells and an unbound hotkey's well wore a full
-  checker of `--chrome-shadow` and `--chrome`, which averaged darker than
-  anything else in the chrome and drew the eye to what was not there.
-  They now take a pixel of shadow in every two by two: still a pattern,
-  so no kept grey matches it, and still dark on grey, so it is not taken
-  for a pressed face's white checker. A checker in a lighter grey was
-  tried and passed over, since it added a grey to the tokens.
-
 - **Reference opacity and scale step onto multiples of 5, and a
   disabled step button stays still.** `NumberField` takes `snap`, which
   steps to the next multiple of the step (`snapStep`), so 37 goes to 40

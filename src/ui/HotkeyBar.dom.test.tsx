@@ -35,7 +35,7 @@ describe("HotkeyBar", () => {
     ]);
   });
 
-  it("shows the active set's bindings, and an empty, dotted well on an unbound key", () => {
+  it("shows the active set's bindings, and an empty, stippled well on an unbound key", () => {
     const { store } = renderUI(<HotkeyBar />);
     // Set as text, so the binding reads as itself.
     store.setFont({ blocks: "font" });
