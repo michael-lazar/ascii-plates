@@ -84,13 +84,7 @@ import {
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import {
-  CHANNEL_ICON,
-  CHANNEL_ICON_GREYED,
-  LEGEND_ARROW_ICON,
-  nibMark,
-  PASTE_MODE_ICON,
-} from "@/ui/icons";
+import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -431,8 +425,6 @@ interface ChannelSet {
   caption: string;
   verb: string;
   channels: readonly Channel[];
-  /** Parts the tool always writes: shown down and greyed, whatever the flags say. */
-  locked: readonly Channel[];
   flags: ApplyFlags;
   set: (store: EditorStore, patch: Partial<ApplyFlags>) => void;
 }
@@ -443,7 +435,6 @@ function channelSet(tool: ToolId, state: EditorState): ChannelSet | null {
       caption: "Affects",
       verb: "Erase",
       channels: ALL_CHANNELS,
-      locked: [],
       flags: state.eraseApply,
       set: (store, patch) => store.setEraseApply(patch),
     };
@@ -453,7 +444,6 @@ function channelSet(tool: ToolId, state: EditorState): ChannelSet | null {
       caption: "Picks",
       verb: "Pick up",
       channels: ALL_CHANNELS,
-      locked: [],
       flags: state.pickApply,
       set: (store, patch) => store.setPickApply(patch),
     };
@@ -469,22 +459,14 @@ function channelSet(tool: ToolId, state: EditorState): ChannelSet | null {
       caption: "Affects",
       verb: "Replace",
       channels: ["fg", "bg"],
-      locked: [],
       flags: state.apply,
       set: (store, patch) => store.setApply(patch),
     };
   }
-  /*
-   * Text writes the character the keyboard sends, so its Char is shown
-   * down and greyed: on, and not a choice. Hidden, it read as though
-   * typing left the character alone.
-   */
-  const locked: readonly Channel[] = tool === "type" ? ["char"] : [];
   return {
     caption: "Affects",
     verb: "Change",
-    channels: ALL_CHANNELS.filter((c) => channels.includes(c) || locked.includes(c)),
-    locked,
+    channels,
     flags: state.apply,
     set: (store, patch) => store.setApply(patch),
   };
@@ -656,30 +638,21 @@ export function ToolOptions(): React.ReactElement {
          * the joined ones that say one of a few.
          */}
         <fieldset className="tool-options-group" aria-labelledby="affects-label">
-          {parts.channels.map((channel) => {
-            const locked = parts.locked.includes(channel);
-            const tip = `${parts.verb} ${CHANNEL_NOUNS[channel]}`;
-            return (
-              <button
-                key={channel}
-                type="button"
-                className="tool-options-toggle"
-                aria-pressed={locked || parts.flags[channel]}
-                disabled={locked}
-                title={
-                  locked
-                    ? `${tip} (always on for the ${TOOLS.find((def) => def.id === tool)?.name} tool)`
-                    : tip
-                }
-                onClick={() => {
-                  parts.set(store, { [channel]: !parts.flags[channel] });
-                }}
-              >
-                {locked ? CHANNEL_ICON_GREYED[channel] : CHANNEL_ICON[channel]}
-                {CHANNEL_NAMES[channel]}
-              </button>
-            );
-          })}
+          {parts.channels.map((channel) => (
+            <button
+              key={channel}
+              type="button"
+              className="tool-options-toggle"
+              aria-pressed={parts.flags[channel]}
+              title={`${parts.verb} ${CHANNEL_NOUNS[channel]}`}
+              onClick={() => {
+                parts.set(store, { [channel]: !parts.flags[channel] });
+              }}
+            >
+              {CHANNEL_ICON[channel]}
+              {CHANNEL_NAMES[channel]}
+            </button>
+          ))}
         </fieldset>
       </Pair>,
     );

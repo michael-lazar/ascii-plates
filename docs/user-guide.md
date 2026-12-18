@@ -340,9 +340,7 @@ stepping, or type the number.
   share one set. The Erase tool has its own, so it can clear just the
   background and leave the character, and the Dropper's is called
   _Picks_, for which parts it picks up. Any part can be turned off; with
-  none on, the tool changes nothing. The Text tool always writes the
-  character it types, so its _Char_ is shown on and greyed, whatever the
-  painting tools' Char is set to.
+  none on, the tool changes nothing.
   With only _Attr_ on, the brush paints its attributes over a picture
   without changing its characters or colors, the eraser takes them off,
   and the dropper copies them. The brush's attributes replace a cell's

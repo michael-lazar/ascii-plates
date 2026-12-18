@@ -67,10 +67,9 @@ describe("ToolOptions", () => {
       expect(names()).toEqual(["Char", "Fg", "Bg", "Attr"]);
 
       // Type writes whatever the keyboard sent, so the character is not a
-      // choice -- only the two colours and the attributes are. Char is
-      // still there, down and greyed, to say the character is written.
+      // choice -- only the two colours and the attributes are.
       store.setTool("type");
-      expect(names()).toEqual(["Char", "Fg", "Bg", "Attr"]);
+      expect(names()).toEqual(["Fg", "Bg", "Attr"]);
 
       // Erase clears whichever parts it is set to.
       store.setTool("erase");
@@ -80,20 +79,6 @@ describe("ToolOptions", () => {
         store.setTool(tool);
         expect(screen.queryByRole("group", { name: "Affects" })).toBeNull();
       }
-    });
-
-    it("shows the Text tool's Char down and greyed, whatever the brush's Char says", () => {
-      const { store } = renderUI(<ToolOptions />);
-      store.setTool("brush");
-      store.setApply({ char: false });
-      store.setTool("type");
-      const char = writes().getByRole("button", { name: "Char" });
-      expect(char).toBeDisabled();
-      expect(char).toHaveAttribute("aria-pressed", "true");
-      expect(char).toHaveAttribute("title", "Change the character (always on for the Text tool)");
-      expect(writes().getByRole("button", { name: "Fg" })).toBeEnabled();
-      // The shared paint set is left alone, so the brush keeps its Char off.
-      expect(store.getState().apply.char).toBe(false);
     });
 
     it("draws each part and names it, and says what it does in the tooltip", () => {
