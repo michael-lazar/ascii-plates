@@ -138,7 +138,7 @@ column.
 
 **Spline** draws guides over the art that are never part of it and never
 exported. Click to add points, and double-click, press Enter or click
-_Finish_ to end the path; clicking the first point again closes it, and Esc
+_End spline_ to end it; clicking the first point again closes it, and Esc
 abandons it. Drag a point to move it, or the line between two to move the
 whole guide. Alt-click a point to remove it, or the line to add one there.
 A point lands exactly where the pointer is, between cells. Holding Shift
@@ -148,7 +148,7 @@ dashed stretch to the pointer shows the snapped angle before the click.
 Shift while dragging a point or a guide keeps it moving at a multiple of
 15 degrees from where it started. The options bar has _Show_, to hide the
 guides for a look without them, then _Delete_ (the selected guide) and
-_Finish_, and _Clear all_ in a section of its own at the end.
+_End spline_, and _Clear all_ in a section of its own at the end.
 
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the
 tool puts the crop area around the whole canvas, with handles at the
@@ -164,7 +164,8 @@ the framing is judged against the art rather than in the abstract. A tag
 on its top-left corner gives its size, such as 40×12, and the
 options bar shows it in cols and rows; type a size there and the
 area grows or shrinks from its top-left corner. `Enter`,
-the _Apply_ button or a double-click inside crops the canvas to it; `Esc`
+the _Apply_ button (behind a rule after _Fit to content_ and _Reset_,
+which only move the crop area) or a double-click inside crops the canvas to it; `Esc`
 or _Reset_ puts the crop area back around the whole canvas, and changing
 tools drops it. _Fit to content_ fits the crop area round the art, as
 Crop to Content below would crop, without cropping: drag the edges back
@@ -535,7 +536,8 @@ only when both its halves are: one the edge cuts through is not copied,
 cut, moved or cleared, and nothing done inside the selection writes over
 it, and the same goes for a layer's mask. Delete or Backspace clears what is
 selected and deselects, as Cut does, and so do `E` and _Delete_ on the
-options bar. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
+options bar, which stands behind a rule after the commands that only
+change what is selected. Shift adds, Alt subtracts. _Invert Selection_ in the Edit menu,
 or _Invert_ on the options bar, or `Cmd+Shift+I`, selects everything the
 selection left out. Shift with the arrow keys selects from the cursor, as
 in a text editor, picking up Select if another tool is in hand.
@@ -1207,7 +1209,7 @@ version or the desktop app on a touch screen.
   `Alt`-click does.
 - **Double tap** ends a path with the Spline tool, and applies a crop
   from inside its frame, as a double-click does. The Spline tool's
-  _Finish_ button and the Crop tool's _Apply_ do the same.
+  _End spline_ button and the Crop tool's _Apply_ do the same.
 - **Shift, Alt and Cmd** sit at the foot of the tool column on a touch
   screen. Hold one with a thumb while drawing with the other hand, or tap
   it to have it down for the next stroke only; tap it again to let it up

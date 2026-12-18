@@ -584,7 +584,7 @@ describe("ToolOptions", () => {
       // Nothing about a selection is conditional, so its segments never
       // move at all.
       store.setTool("select");
-      expect(segments()).toEqual(["paste-label", "Selection"]);
+      expect(segments()).toEqual(["paste-label", "Selection", "Selected cells"]);
     });
 
     it("captions every segment, so no control is left unnamed", () => {
@@ -621,7 +621,27 @@ describe("ToolOptions", () => {
         const zone = group.parentElement!;
         expect(zone).toHaveClass("tool-options-zone");
         expect(zone.previousElementSibling).toHaveClass("tool-options-rule");
-        if (tool === "spline") continue;
+        if (tool === "reference") expect(zone.nextElementSibling).toBeNull();
+        else expect(zone.nextElementSibling).toHaveClass("tool-options-rule");
+      }
+    });
+
+    it("sets the command that changes the art behind a rule, last", () => {
+      const { store } = renderUI(<ToolOptions />);
+      const apart: Array<[ToolId, string, string, string]> = [
+        ["select", "Selected cells", "Delete", "Selection"],
+        ["lasso", "Selected cells", "Delete", "Selection"],
+        ["crop", "Canvas", "Apply", "Crop area"],
+      ];
+      for (const [tool, label, name, before] of apart) {
+        store.setTool(tool);
+        const group = screen.getByRole("group", { name: label });
+        expect(within(group).getByRole("button", { name })).toBeInTheDocument();
+        const zone = group.parentElement!;
+        expect(zone.previousElementSibling).toHaveClass("tool-options-rule");
+        expect(zone.previousElementSibling!.previousElementSibling).toContainElement(
+          screen.getByRole("group", { name: before }),
+        );
         expect(zone.nextElementSibling).toBeNull();
       }
     });
@@ -741,16 +761,16 @@ describe("the spline bar", () => {
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
-  it("finishes the path in hand, for a hand with no keyboard", async () => {
+  it("ends the spline in hand, for a hand with no keyboard", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
-    const finish = screen.getByRole("button", { name: "Finish" });
+    const finish = screen.getByRole("button", { name: "End spline" });
     expect(finish).toBeDisabled();
     expect(finish).toHaveClass("default-button");
 
     store.startDraft({ x: 1, y: 1 });
     store.appendDraftPoint({ x: 5, y: 3 });
-    await user.click(screen.getByRole("button", { name: "Finish" }));
+    await user.click(screen.getByRole("button", { name: "End spline" }));
 
     expect(store.getState().draft).toBeNull();
     expect(store.getState().plate.splines).toHaveLength(1);

@@ -226,9 +226,12 @@ function cropIsLive(state: CommandState): boolean {
  * that makes its object plain, the bare verb does: the Spline tool's
  * "Delete".
  *
- * A command that wipes out everything the tool has made goes in `apart`,
- * a group behind a rule of its own at the very end, so it is never the
- * button beside the one you meant.
+ * A command that changes the art goes in `apart`, a group behind a rule
+ * of its own after the ones that only set up what the tool works on:
+ * Delete after the commands that pick the cells, Apply after the ones that
+ * place the crop area. It is then never the button beside the one you
+ * meant. The Spline tool's commands all change the art, so there the
+ * group behind the rule is the one that wipes out everything it has made.
  */
 interface CommandGroup {
   label: string;
@@ -264,18 +267,23 @@ const SELECTION_COMMANDS: CommandGroup = {
         store.invertSelection();
       },
     },
-    {
-      // What the Delete key does: the cells are cleared and the selection
-      // goes with them, so there is no Esc to press after.
-      name: "Delete",
-      hint: `Clear the selected cells and deselect (${DELETE_KEY})`,
-      shortcut: DELETE_CHORD,
-      enabled: (state) => state.selection !== null || state.floating !== null,
-      run: (store) => {
-        store.deleteSelection();
-      },
-    },
   ],
+  apart: {
+    label: "Selected cells",
+    commands: [
+      {
+        // What the Delete key does: the cells are cleared and the selection
+        // goes with them, so there is no Esc to press after.
+        name: "Delete",
+        hint: `Clear the selected cells and deselect (${DELETE_KEY})`,
+        shortcut: DELETE_CHORD,
+        enabled: (state) => state.selection !== null || state.floating !== null,
+        run: (store) => {
+          store.deleteSelection();
+        },
+      },
+    ],
+  },
 };
 
 const COMMANDS: Record<ToolId, CommandGroup | null> = {
@@ -305,8 +313,8 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
       {
         // A double-click or Enter does it too, but neither is in reach
         // with a finger and no keyboard.
-        name: "Finish",
-        hint: "Finish the path being drawn (Enter)",
+        name: "End spline",
+        hint: "End the spline here (Enter)",
         shortcut: "Enter",
         enabled: (state) => state.draft !== null,
         primary: true,
@@ -370,20 +378,25 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
           store.resetCrop();
         },
       },
-      {
-        name: "Apply",
-        hint: "Crop the canvas to this area (Enter)",
-        shortcut: "Enter",
-        // Only while the frame says something. One sitting exactly on the
-        // canvas edges has nothing to cut to, and applying it would push an
-        // undo step that changed nothing.
-        enabled: cropIsLive,
-        primary: true,
-        run: (store) => {
-          commitCrop(store);
-        },
-      },
     ],
+    apart: {
+      label: "Canvas",
+      commands: [
+        {
+          name: "Apply",
+          hint: "Crop the canvas to this area (Enter)",
+          shortcut: "Enter",
+          // Only while the frame says something. One sitting exactly on the
+          // canvas edges has nothing to cut to, and applying it would push an
+          // undo step that changed nothing.
+          enabled: cropIsLive,
+          primary: true,
+          run: (store) => {
+            commitCrop(store);
+          },
+        },
+      ],
+    },
   },
 };
 

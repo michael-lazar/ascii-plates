@@ -29,6 +29,23 @@ pending, so nothing here needs reading before picking something up.
   kept, so the file format is unchanged; a canvas resized since reads a
   different scale for the same frame.
 
+- **Commands that change the art stand behind a rule.** On the Select
+  and Lasso bars _Delete_ is set apart from _Select all_, _Deselect_ and
+  _Invert_, and on the Crop bar _Apply_ from _Fit to content_ and
+  _Reset_. It is one rule: what only sets up the tool's own thing (the
+  selection, the crop area) comes first, and what changes the document
+  after, so the button that changes the art is never beside the one you
+  meant. Grouping Reset with Apply, as the Esc and Enter pair (Photoshop
+  sets cancel and commit apart together), was weighed and set aside:
+  Reset also undoes a Fit to content, and grouping by keys does not carry
+  over to the Select bar. The Spline bar's commands all change the art,
+  so it keeps one group, with _Clear all_ apart at the end as before. The
+  Spline tool's _Finish_ is _End spline_, a verb and its object, as
+  _Select all_ is: _Finish_ said neither what ended nor that it was the
+  spline, and its tooltip called it a path. _Done_ and _Leave open_ were
+  weighed, and a Close button was turned down. Weighed in _Options bar
+  commands_ (https://claude.ai/artifact/DniKmcKnrgYLasPnxuMR5s).
+
 - **A click off a selection no longer greys its commands first.** A
   replacing marquee or lasso dropped the old selection on the press, so
   between press and release _Deselect_ and _Delete_ sat greyed out, and

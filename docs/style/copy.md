@@ -268,9 +268,14 @@ each is drawn by the stylesheet, not written in the string. A checkbox is
 its own caption: _Show_. Commands carry no
 caption, so a command whose verb alone would be unclear names its object:
 _Select all_. Where the tool makes the object plain, the bare verb wins
-the width: the spline bar's _Delete_ and _Clear all_. A command that
-wipes out everything the tool has made stands in a section of its own at
-the end of the bar, as _Clear all_ does. _Reset_ means the same on every bar it is on, Crop, Reference and
+the width: the spline bar's _Delete_ and _Clear all_. Its _End spline_
+names the object because _Finish_ alone said neither what ended nor
+that it was the spline. Commands that only set up what the tool works on
+come first: the selection, the crop area. A command that changes the art
+stands behind a rule after them, as _Delete_ does on the Select and Lasso
+bars and _Apply_ on the Crop bar. A command that wipes out everything the
+tool has made stands in a section of its own at the very end of the bar,
+as _Clear all_ does. _Reset_ means the same on every bar it is on, Crop, Reference and
 Pan: put this tool's thing back the way it started. On the Reference
 bar it stands after _Scale_, with the settings it puts back, rather
 than with _Open…_ and _Clear_. _Clear_ takes the thing away: _Clear all_ on the

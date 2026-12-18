@@ -456,10 +456,10 @@ selectSpline(id, point)   toggleSplines()
 Following its own rule — steady segments first, conditional ones trail:
 
 ```
-SPLINE │ ☑ Show │ Delete  Finish │ Clear all
+SPLINE │ ☑ Show │ Delete  End spline │ Clear all
 ```
 
-`Delete` and `Finish` act on the spline in hand and come last, after the
+`Delete` and `End spline` (built as `Finish`, renamed) act on the spline in hand and come last, after the
 options, as `ToolOptions` insists. `Clear all` wipes out every spline, so
 it stands behind a rule of its own at the very end, never beside the
 button you meant. (Curve and Path segments were planned here and are not
