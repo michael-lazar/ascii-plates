@@ -247,8 +247,8 @@ Check a deploy with `curl https://ascii-editor.mozz.us/version.json`.
 ## Cutting a release
 
 1. `npm run check:all`: typecheck, lint, and all three layers of tests.
-2. Set the version in `package.json`, and move _Unreleased_ in
-   `CHANGELOG.md` under it.
+2. Set the version in `package.json`, and write the version's section
+   of `CHANGELOG.md` by hand from the commits since the last tag.
 3. Commit, tag `vX.Y.Z`, and push the commit and the tag.
 4. `npm run package:mac`. Releases ship the macOS build only; the Windows
    and Linux targets are configured but not published.
