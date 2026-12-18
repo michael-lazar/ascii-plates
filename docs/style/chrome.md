@@ -97,7 +97,9 @@ stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face, so it reads
 apart from one being clicked. A checker of shadow and chrome is the
 other one, and means unavailable: the empty wells in the Colors panel's
-Swatches wear it, a pattern no kept colour can be mistaken for.
+Swatches wear it, a pattern no kept colour can be mistaken for. A
+sparser one, a pixel of shadow in every two by two, was tried and
+dropped.
 
 A button with a key of its own sinks while the key is held, as it does
 while the mouse is down, for a tenth of a second at the least so a tap
