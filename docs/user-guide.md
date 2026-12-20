@@ -463,7 +463,10 @@ so a font of a few hundred characters can be seen on one scroll.
 Characters the font has that no category holds, such as a retro font's
 Private Use glyphs, come last, under _Uncategorized_. A font this machine
 does not have is listed as _(not installed)_, as in the Document panel,
-and says so in place of its characters. The
+and says so in place of its characters. Chromium lists fonts only for a
+window that can be seen, so a window minimised or hidden while it opens
+reads its font's characters once it is shown, and says _Loading…_ until
+then. The
 catalog is generated from the Unicode Character Database; regenerate it
 with `npm run generate:characters`.
 

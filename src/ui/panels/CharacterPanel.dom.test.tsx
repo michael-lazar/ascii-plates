@@ -1190,6 +1190,43 @@ describe("CharacterPanel", () => {
       });
     });
 
+    it("waits for a window out of sight to be shown, rather than offering to allow font access", async () => {
+      // On the desktop, where nothing is asked, as Chromium does: no fonts
+      // are listed for a page that cannot be seen.
+      window.asciiPlates = {} as never;
+      installFontFile("Test Mono", [LIGHT_LINES]);
+      const list = (window as unknown as { queryLocalFonts: () => Promise<unknown> })
+        .queryLocalFonts;
+      let hidden = true;
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => (hidden ? "hidden" : "visible"),
+      });
+      Object.defineProperty(window, "queryLocalFonts", {
+        configurable: true,
+        writable: true,
+        value: () => (hidden ? Promise.reject(new Error("Page needs to be visible.")) : list()),
+      });
+      try {
+        const { store, user } = renderUI(<CharacterPanel />);
+        await whenLoaded();
+        store.setFont({ family: "Test Mono" });
+        await chooseFont(user, "Test Mono");
+        expect(screen.queryByRole("button", { name: "Allow font access" })).toBeNull();
+
+        hidden = false;
+        act(() => {
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+
+        await waitFor(() => {
+          expect(cells()).toEqual(["─", "━", "│", "┃"]);
+        });
+      } finally {
+        Reflect.deleteProperty(document, "visibilityState");
+      }
+    });
+
     it("says when the browser was told not to allow font access", async () => {
       Object.defineProperty(window, "queryLocalFonts", {
         configurable: true,

@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fonts are read once the window can be seen.** On the desktop the
+  Characters panel's list for Menlo offered _Allow font access_, which
+  the desktop never needs. Chromium refuses `queryLocalFonts` with
+  "Page needs to be visible." for a minimised or hidden window, and a
+  window that read its fonts then took the refusal for want of
+  permission, and kept that answer until something read the fonts
+  again. `installedFonts` now waits for `visibilitychange` before asking
+  where the page is hidden. Playwright makes every page report itself
+  visible, so the end-to-end suite cannot show this; it was confirmed
+  with a bare Electron window minimised and hidden, and the component
+  test stands in for it.
 - **A lasso being drawn is one inverted line, solid where traced and
   dashed where it closes.** The lasso's outline was black dashes alone, so on a
   black plate nothing showed until the ants appeared on release. Its

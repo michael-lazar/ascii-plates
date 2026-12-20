@@ -80,6 +80,23 @@ async function readableUnasked(): Promise<boolean> {
 }
 
 /**
+ * Settles once the page can be seen. Chromium will not list fonts for a
+ * page that cannot -- a minimised or hidden window -- and on the desktop
+ * that refusal used to be taken for the browser wanting to be asked.
+ */
+function whenVisible(): Promise<void> {
+  if (document.visibilityState !== "hidden") return Promise.resolve();
+  return new Promise((resolve) => {
+    const shown = () => {
+      if (document.visibilityState === "hidden") return;
+      document.removeEventListener("visibilitychange", shown);
+      resolve();
+    };
+    document.addEventListener("visibilitychange", shown);
+  });
+}
+
+/**
  * Every installed face, read once and shared.
  *
  * Only a fresh reading may put the browser's prompt up, since one is
@@ -95,12 +112,14 @@ export function installedFonts(fresh = false): Promise<LocalFont[]> {
   if (!query) return Promise.reject(new Error("This browser cannot list fonts"));
   if (fresh || !installed) {
     // Called straight away when fresh, while the press that asked still
-    // counts as one.
-    const read = fresh
-      ? query()
-      : readableUnasked().then((ok) =>
-          ok ? query() : Promise.reject(new Error("The fonts have not been asked for")),
-        );
+    // counts as one. A page out of sight has had no press, and waits.
+    const ask = () =>
+      fresh
+        ? query()
+        : readableUnasked().then((ok) =>
+            ok ? query() : Promise.reject(new Error("The fonts have not been asked for")),
+          );
+    const read = document.visibilityState === "hidden" ? whenVisible().then(ask) : ask();
     // A browser that was asked and told no does not refuse: it answers with
     // no fonts at all. No machine has none, so that is a refusal too.
     const asked = read.then((fonts) => {
