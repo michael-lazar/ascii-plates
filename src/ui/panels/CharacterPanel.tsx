@@ -976,9 +976,6 @@ export function CharacterPanel(): React.ReactElement {
                           onPointerDown={(event) => {
                             beginCharDrag(event, entry.char, store);
                           }}
-                          onDoubleClick={() => {
-                            store.placePickedChar(entry.char);
-                          }}
                         >
                           {drawsBlocks && isDrawnByApp(entry.char) ? (
                             // As the canvas draws it, since no font need have

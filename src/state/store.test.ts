@@ -1462,19 +1462,6 @@ describe("choosing a character from the picker", () => {
     expect(charAt(store, 2)).toBe("#");
     expect(store.getState().cursor).toMatchObject({ x: 3, y: 0 });
   });
-
-  it("places it on a double-click, but adds nothing in the Text tool", () => {
-    const store = setup();
-    store.setTool("brush");
-    store.setCursor(0, 0);
-    store.placePickedChar("#");
-    expect(charAt(store, 0)).toBe("#");
-
-    store.setTool("type");
-    store.setCursor(4, 0);
-    store.placePickedChar("@");
-    expect(charAt(store, 4)).not.toBe("@");
-  });
 });
 
 describe("pasting text", () => {

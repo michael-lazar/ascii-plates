@@ -423,9 +423,6 @@ function LookupWindow(): React.ReactElement {
                 store.chooseBrushChar(glyph.char);
                 store.revealInPicker(glyph.char);
               }}
-              onDoubleClick={() => {
-                store.placePickedChar(glyph.char);
-              }}
             >
               {glyph.char}
             </button>

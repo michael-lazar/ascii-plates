@@ -445,8 +445,7 @@ Unicode block, the one the magnifier names. An emoji in a skin tone sets the ski
 out to the left of the sidebar so the grid stays in view. **Used** lists
 every character the drawing already uses, in code point order, leaving out
 the frame's border, title and caption. Click a character to load the brush
-with it, double-click to place it at the cursor, or drag it onto the
-canvas: the cell under the pointer shows it, outlined, in the brush's
+with it, or drag it onto the canvas: the cell under the pointer shows it, outlined, in the brush's
 colours, and letting go puts it there and loads the brush with it. A
 click in a tool that does not draw characters (Erase, Crop, Select, the
 Dropper) switches to the Brush. In the Text tool a click types the
@@ -478,7 +477,7 @@ colors of their own, such as emoji, by the color picked. _Wide
 characters_, under the pad, finds characters two cells wide instead of
 one; every character with colors of its own is two cells wide, so Color
 finds wide ones only and leaves the checkbox out. The closest matches come
-first. Click one to load the brush, double-click to place it or drag it
+first. Click one to load the brush or drag it
 onto the canvas, as in the picker; hover one for its name. A click also turns the picker to the
 character's category and scrolls to it there, so its neighbours are in
 reach. The first time it opens, it draws every

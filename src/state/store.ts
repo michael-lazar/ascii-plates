@@ -1280,15 +1280,6 @@ export class EditorStore {
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
   }
 
-  /**
-   * A double-click on a picked character: write it at the cursor without
-   * binding it to a key first. In the Text tool the two clicks before it
-   * have typed it already, so it adds nothing more.
-   */
-  placePickedChar(char: string): void {
-    if (!typesText(this.state.tool)) this.typeText(char);
-  }
-
   /** Open the Theme Editor, from the Colors panel or the menu bar. */
   showThemes(): void {
     this.set({ themesOpen: true });
