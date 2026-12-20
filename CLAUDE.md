@@ -22,8 +22,32 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- drag character mode to use when placing characters as tiles. Should have a shortcut for copy versus move when clicking to drag. Like petmate's brush tool. This is already our brush tool with the option key held. Maybe we need a modifer that just deletes. or allowing drag to make the brush more than 1x1 in size and capture more than 1 character. And allowing esc to remove the brush char.
 - I'm seeing a bug where a character is hidden when I select it and then click away. And then it appears again when I reselect it. This is similar to a previous bug that I was. In this case I suspect it has to do with wide characters and the boundary of a 2-cell character.
+
+I want to consider a new brush tool or mode. I have found that it's difficult to select and either copy or move a single character to elsewhere on the canvas. My use-case is that I will place a bunch of emoji or glyphs in one side of my canvas, like an ad-hoc palette, and I want to select them quickly and paste them. Using the selection tool is clunky because I have to use copy/paste shortcuts and it's clunky to select a single glyph by clicking and dragging over it.
+
+I can somewhat get what I want with the brush tool by option-clicking to pick up a character with the dropper, and then clicking to place that character. The issue is that
+
+1. When I hold down options it's difficult to see that the mode has changed. I'm wondering if there should be a different cursor to indicate that I'm in "dropper" mode.
+2. I can only "copy" the current glyph. I can't "cut" a glyph, which would be useful for re-arranging and moving around glyphs on the canvas. Currently I would need to copy, place, and then delete the original glyph.
+
+I was trying out Petmate a PETSCII editor and they have an interesting brush.
+
+1. When you switch to this brush, it shows an empty 1x1 selection box that follows the cursor.
+2. You can click on a cell, or click and drag a selection greater than 1x1. When you release, the brush is now set to that cell or stamp.
+3. You can paint with it like normal.
+4. When you press Esc, it removes the character from the brush and you are back in selection mode.
+
+One thing that petmate does not have is the "cut" mode, which is a current open issue on their tracker.
+
+I am curious if this is a standard interaction for art editors. It feels like a stamp tool to me but I'm not sure if there are differences. I'm wondering if I should either
+
+1. Make this part of the brush tool's paint mode by adding or changing behavior
+2. Make this part of the brush tool in a separate mode
+3. Add a new tool for this like stamp
+4. Create a new tool and split current brush behavior between them. I.e. the brush currently has paint mode and replace mode, maybe if you consider the new functionality that I'm proposing and the current functionality, there is a more clean abstraction where they can be split into two separate groups.
+
+Proposal: https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj (a Stamp tool, Alt-drag to cut, and a pipette pointer while Alt is held).
 
 ## Parked Issues
 
