@@ -23,7 +23,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - drag character mode to use when placing characters as tiles. Should have a shortcut for copy versus move when clicking to drag. Like petmate's brush tool. This is already our brush tool with the option key held. Maybe we need a modifer that just deletes. or allowing drag to make the brush more than 1x1 in size and capture more than 1 character. And allowing esc to remove the brush char.
-- Reset button for the frame panel
+- Reset button for the frame panel, and a clearer layout for _Use frame_ and its rows (see https://claude.ai/artifact/2wCkZZbomJNRFgpMq9R3Uj).
 - I'm seeing a bug where a character is hidden when I select it and then click away. And then it appears again when I reselect it. This is similar to a previous bug that I was. In this case I suspect it has to do with wide characters and the boundary of a 2-cell character.
 
 ## Parked Issues
