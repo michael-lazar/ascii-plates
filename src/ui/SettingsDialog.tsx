@@ -497,19 +497,25 @@ function NewDocumentsTab({
         </fieldset>
 
         <fieldset>
-          <legend>Frame</legend>
-          <div className="row">
-            <label title="Give the canvas a border and a margin">
+          {/*
+           * The switch in the legend, as the Frame panel has it on its
+           * title bar: the group box is the frame, and its title turns it
+           * on. The era's dialogs did the same for a group that could be off.
+           */}
+          <legend>
+            <label>
               <input
                 type="checkbox"
+                aria-label="Use frame"
+                title="Frame the canvas"
                 checked={frame.enabled}
                 onChange={(event) => {
                   updateFrame({ enabled: event.target.checked });
                 }}
               />
-              Use frame
+              Frame
             </label>
-          </div>
+          </legend>
           <fieldset className="frame-settings" disabled={!frame.enabled}>
             <div className="row">
               <span className="row-label">Border</span>
@@ -538,21 +544,20 @@ function NewDocumentsTab({
                 max={MAX_WIDTH}
                 value={frame.inset.x}
                 integer
+                className="field-short"
                 label="Margin columns"
                 title="Set the left and right margin (columns)"
                 onCommit={(x) => {
                   updateFrame({ inset: { ...frame.inset, x } });
                 }}
               />
-              <span className="muted">columns</span>
-            </div>
-            <div className="row">
-              <span className="row-label" />
+              <span className="muted">cols</span>
               <NumberField
                 min={0}
                 max={MAX_HEIGHT}
                 value={frame.inset.y}
                 integer
+                className="field-short field-next-pair"
                 label="Margin rows"
                 title="Set the top and bottom margin (rows)"
                 onCommit={(y) => {
@@ -562,7 +567,7 @@ function NewDocumentsTab({
               <span className="muted">rows</span>
             </div>
             <div className="row">
-              <label title="Hide art on the border and in the margin">
+              <label>
                 <input
                   type="checkbox"
                   checked={frame.masked}
@@ -570,7 +575,7 @@ function NewDocumentsTab({
                     updateFrame({ masked: event.target.checked });
                   }}
                 />
-                Mask the frame
+                Hide art on the border and margin
               </label>
             </div>
           </fieldset>

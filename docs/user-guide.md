@@ -217,7 +217,7 @@ background color of its own. Every layer is measured, hidden ones too,
 since the crop cuts them all. With the frame on, the frame is laid
 round the art, so the art ends up just inside the border; art drawn on
 the frame or outside it is brought inside, and the canvas grows to make
-room. Art that _Mask the frame_ hides does not count. **Document ▸ Crop
+room. Art that _Hide art on the border and margin_ hides does not count. **Document ▸ Crop
 to Selection** lays the frame round the selection the same way. The title and
 caption are laid out on the frame and go with it. To leave more room
 round the art, use the Crop tool's _Fit to content_ and let the edges
@@ -634,16 +634,26 @@ alone; Alt-click again to bring the others back. Its colors are Default's,
 set in the Theme Editor.
 
 **The frame** is the border, the margin around it, and the title above it
-and caption below, set in the Frame panel, last in the sidebar. _Use frame_
-turns the whole of it on and off; off, as a new document has it, its
-settings gray out and keep their values for when it comes back. _Border_ picks the line, or None for
-a margin and lettering with no line. Art may be drawn over the frame, and
-covers it where it is. _Mask the frame_ hides the art on the border and in
-the margin instead, so the frame reads as over the art; nothing is erased,
-and turning it off brings the art back. With the border set to None, the
-line's cells are the art's and only the margin is hidden. A wide character
-that reaches the frame with either half is hidden whole. The Document
-menu has _Use Frame_ too; _Mask the frame_ is on the Frame panel only.
+and caption below, set in the Frame panel, last in the sidebar. The
+checkbox on the panel's title bar, before its name (_Use frame_ to a
+screen reader), turns the whole of it on and off, and clicking it neither
+folds the panel nor picks it up; off, as a new document has it, the
+panel's settings gray out and keep their values for when it comes back.
+The panel has two groups. **Border**: _Style_ picks the line, or None for
+a margin and lettering with no line; _Margin_ is the columns left and
+right and the rows above and below, on one row (_cols_, _rows_). Art may
+be drawn over the frame, and covers it where it is. _Hide art on the
+border and margin_ hides it there instead, so the frame reads as over the
+art; nothing is erased, and turning it off brings the art back. With the
+border set to None, the line's cells are the art's and only the margin is
+hidden. A wide character that reaches the frame with either half is
+hidden whole. _Reset_, at the foot of the group, puts the style, margin
+and hiding back to the frame in Settings' New Documents tab; it leaves
+the frame on or off as it was and the title and caption as they are, and
+is grayed out while there is nothing to put back. Frame settings are not
+undo steps. **Title and caption** holds the two boxes of text. The
+Document menu has _Use Frame_ too; hiding the art is on the Frame panel
+only.
 
 **Colors** has one grid for both channels: the sixteen colors of the
 palette, then **Default** and **Transparent** in a well of their own beside
@@ -1024,9 +1034,10 @@ foot of the Edit menu elsewhere. It has two tabs.
 
 **New Documents** holds what a new document starts with: its canvas
 size, its font, its theme and its frame, with the font and the frame
-laid out as the Document and Frame panels lay them out. These never change a document that is already open; a
-document keeps its own, and the Document panel's Reset brings its
-font in line with the one here. The font list starts with the system's
+laid out as the Document and Frame panels lay them out; the frame's
+switch is the checkbox in its group's title. These never change a document that is already open; a
+document keeps its own, and the Document and Frame panels' Reset buttons bring its
+font and frame in line with the ones here. The font list starts with the system's
 own monospaced font, which a new document then follows to whatever face
 that is on another computer.
 

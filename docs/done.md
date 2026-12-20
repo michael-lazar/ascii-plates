@@ -6,6 +6,29 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Frame panel has a Reset, its switch on the title bar, and two
+  groups.** _Use frame_ was a checkbox heading the panel and _Mask the
+  frame_ another at its foot, the same widget at the same weight, so
+  only the graying told the switch from a setting. The switch is now a
+  checkbox before the panel's name on its title bar (`titleSwitch` on
+  `Panel`), as an effect's is in Photoshop's Layer Style or a Develop
+  panel's in Lightroom; it sits beside the grip, so a click on it does
+  not fold or pick up the panel. The settings are two group boxes, as
+  the Document panel's Canvas and Font: _Border_ (Style, Margin, the
+  mask, Reset) and _Title and caption_. Margin is one row,
+  _[4] cols [2] rows_, in shorter boxes with the options bar's 12px
+  between the pairs; a unit after each box keeps the first from reading
+  as the second's label, which was why they had a row each. _Mask the
+  frame_ became _Hide art on the border and margin_, with no tooltip,
+  since the label now says which cells. _Reset_ (`resetFrame`) puts the
+  border, margin and mask back to the New Documents frame and leaves the
+  switch, the title and the caption: the built-in default is off, so
+  following it would gray out the panel, Reset included, and the text is
+  the document's words, which no other Reset deletes. Weighed against
+  keeping the switch as a row, folding an _Off_ into the Border list
+  (beside None, which means something else) and laying the rows out in
+  canvas order, in https://claude.ai/artifact/2wCkZZbomJNRFgpMq9R3Uj.
+  Settings' Frame group matches: the switch is in its legend.
 - **Fonts are read once the window can be seen.** On the desktop the
   Characters panel's list for Menlo offered _Allow font access_, which
   the desktop never needs. Chromium refuses `queryLocalFonts` with

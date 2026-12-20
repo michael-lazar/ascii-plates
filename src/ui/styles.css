@@ -1307,14 +1307,14 @@ legend {
  * the rows after one, kept the same distance off its bottom edge.
  */
 .panel-body > * + fieldset,
-.panel-body > fieldset:not(.frame-settings) + * {
+.panel-body > fieldset + * {
   margin-top: 4px;
 }
 
 /*
- * The settings under the frame's switch: a fieldset for the one thing only
- * a fieldset does -- disabling every control in it at once -- and none of
- * the box. Disabled, the labels grey out with the controls.
+ * The settings under Settings' frame switch: a fieldset for the one thing
+ * only a fieldset does -- disabling every control in it at once -- and
+ * none of the box.
  */
 .frame-settings {
   margin: 2px 0 0;
@@ -1324,7 +1324,11 @@ legend {
   min-inline-size: 0;
 }
 
-.frame-settings:disabled {
+/*
+ * A group switched off with what it sets, as the frame's are: the labels
+ * and the legend grey out with the controls.
+ */
+fieldset:disabled {
   color: var(--text-disabled);
   text-shadow: 1px 1px 0 var(--chrome-light);
 }
@@ -1469,6 +1473,20 @@ legend {
   margin: 3px 0;
   border-left: 1px solid var(--chrome-shadow);
   border-right: 1px solid var(--chrome-light);
+}
+
+/*
+ * The switch before a panel's title. The grip's own left padding is the
+ * 4px a checkbox keeps from its label, so the title reads as its label.
+ */
+.panel-switch {
+  display: flex;
+  align-items: center;
+  padding-left: 4px;
+}
+
+.panel-switch input[type="checkbox"] {
+  margin: 0;
 }
 
 .panel-grip > span {
@@ -1675,6 +1693,18 @@ legend {
   width: 56px;
   flex: 0 1 56px;
   min-width: 36px;
+}
+
+/* Shorter still, for two numbers and their units on one row, as the margin has. */
+.field-short {
+  width: 40px;
+  flex: 0 1 40px;
+  min-width: 32px;
+}
+
+/* The second caption-and-field pair on a row, 12px off the first as on the options bar. */
+.field-next-pair {
+  margin-left: 8px;
 }
 
 /* --- menu bar ---------------------------------------------------------- */
@@ -3593,7 +3623,7 @@ button:disabled .hotkey-key {
 }
 
 /* A unit beside a disabled field greys out with it. */
-.frame-settings:disabled .muted {
+fieldset:disabled .muted {
   color: inherit;
 }
 

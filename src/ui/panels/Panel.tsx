@@ -177,10 +177,23 @@ interface PanelProps {
    * across and a row down.
    */
   resizeStep?: { x: number; y: number };
+  /**
+   * A checkbox before the title that turns on what the whole panel sets,
+   * as the Frame panel's does. Beside the grip rather than in it, so a
+   * click on it neither folds the panel nor picks it up.
+   */
+  titleSwitch?: React.ReactNode;
 }
 
 /** A titled box that folds, and floats out of its slot in the sidebar. */
-export function Panel({ id, title, children, openOn, resizeStep }: PanelProps): React.ReactElement {
+export function Panel({
+  id,
+  title,
+  children,
+  openOn,
+  resizeStep,
+  titleSwitch,
+}: PanelProps): React.ReactElement {
   const bodyId = useId();
   const titleId = useId();
   const store = useStore();
@@ -375,6 +388,7 @@ export function Panel({ id, title, children, openOn, resizeStep }: PanelProps): 
       }
     >
       <div className="panel-title">
+        {titleSwitch ? <span className="panel-switch">{titleSwitch}</span> : null}
         {floating ? (
           // Only a grip. There is nothing here to click -- the dock button
           // is the one control -- and a button that did nothing when

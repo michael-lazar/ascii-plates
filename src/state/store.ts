@@ -2435,6 +2435,18 @@ export class EditorStore {
     }));
   }
 
+  /**
+   * Back to the border, margin and mask a new plate starts with. Whether the frame is on, and its title and caption, are left as
+   * they are: the one is the panel's switch, and the others are words.
+   */
+  resetFrame(): void {
+    const { border, inset, masked } = this.state.prefs.newDocument.frame;
+    this.restructureShallow(() => ({
+      ...this.state.plate,
+      frame: { ...this.state.plate.frame, border, masked, inset: { ...inset } },
+    }));
+  }
+
   setTextBlock(which: "title" | "caption", text: string): void {
     this.restructureShallow(() => ({ ...this.state.plate, [which]: { text } }));
   }

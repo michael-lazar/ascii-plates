@@ -5,6 +5,8 @@ import { EMPTY } from "@/core/grid";
 import { layerCharAt, renderUI } from "@/test/utils";
 import { FramePanel } from "@/ui/panels/FramePanel";
 
+const MASK = "Hide art on the border and margin";
+
 /**
  * Replace a number field's contents and commit, which is what a person does.
  * The fields hold a draft until blur or Enter, so typing alone changes nothing.
@@ -25,13 +27,13 @@ describe("FramePanel", () => {
     expect(screen.getByRole("button", { name: /^Frame/ })).toBeInTheDocument();
   });
 
-  it("labels the margin boxes with what they hold", () => {
+  it("labels the margin boxes with what they hold, on one row", () => {
     renderUI(<FramePanel />);
-    const rowOf = (label: string) => screen.getByLabelText(label).closest(".row") as HTMLElement;
+    const row = screen.getByLabelText("Margin columns").closest(".row") as HTMLElement;
 
-    // A row per box, as the Canvas Size dialog has the size, under the one Margin label.
-    expect(rowOf("Margin columns")).toHaveTextContent(/^Margin\s*columns$/);
-    expect(rowOf("Margin rows")).toHaveTextContent(/^rows$/);
+    // Each box is followed by its own unit, so neither reads as the next box's label.
+    expect(row).toContainElement(screen.getByLabelText("Margin rows"));
+    expect(row).toHaveTextContent(/^Margin\s*cols\s*rows$/);
   });
 
   it("masks the frame without erasing what is drawn there", async () => {
@@ -40,7 +42,7 @@ describe("FramePanel", () => {
     store.setCursor(0, 0);
     store.typeText("o");
 
-    await user.click(screen.getByRole("checkbox", { name: "Mask the frame" }));
+    await user.click(screen.getByRole("checkbox", { name: MASK }));
 
     expect(store.getState().plate.frame.masked).toBe(true);
     expect(store.composited().chars[0]).toBe(EMPTY);
@@ -65,7 +67,7 @@ describe("FramePanel", () => {
     expect(screen.getByLabelText("Border style")).toBeDisabled();
     expect(screen.getByLabelText("Margin columns")).toBeDisabled();
     expect(screen.getByLabelText("Title text")).toBeDisabled();
-    expect(screen.getByRole("checkbox", { name: "Mask the frame" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: MASK })).toBeDisabled();
     expect(screen.getByLabelText("Margin columns")).toHaveValue(4);
 
     await user.click(screen.getByRole("checkbox", { name: "Use frame" }));
@@ -113,13 +115,85 @@ describe("FramePanel", () => {
     expect(screen.getByLabelText("Margin rows")).toHaveValue(2);
   });
 
-  it("opens with the frame's switch and ends with the mask", () => {
+  it("has the frame's switch on its title bar", () => {
     renderUI(<FramePanel />);
-    const body = document.querySelector('[data-panel="frame"] .panel-body') as HTMLElement;
-    const controls = [...body.querySelectorAll("button, input, select, textarea")];
+    const title = document.querySelector('[data-panel="frame"] .panel-title') as HTMLElement;
 
-    expect(controls.at(0)).toHaveAccessibleName("Use frame");
-    expect(controls.at(-1)).toHaveAccessibleName("Mask the frame");
+    expect(within(title).getByRole("checkbox", { name: "Use frame" })).toBeInTheDocument();
+  });
+
+  it("does not fold when the switch is clicked", async () => {
+    const { user } = renderUI(<FramePanel />);
+
+    await user.click(screen.getByRole("checkbox", { name: "Use frame" }));
+
+    expect(screen.getByRole("button", { name: /^Frame/ })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("groups the border's settings, then the lettering", () => {
+    renderUI(<FramePanel />);
+    const group = (name: string) => screen.getByRole("group", { name });
+    const border = within(group("Border"));
+    const lettering = within(group("Title and caption"));
+
+    expect(border.getByLabelText("Border style")).toBeInTheDocument();
+    expect(border.getByLabelText("Margin columns")).toBeInTheDocument();
+    expect(border.getByRole("checkbox", { name: MASK })).toBeInTheDocument();
+    expect(border.getByRole("button", { name: "Reset" })).toBeInTheDocument();
+    expect(lettering.getByLabelText("Title text")).toBeInTheDocument();
+    expect(lettering.getByLabelText("Caption text")).toBeInTheDocument();
+  });
+
+  describe("Reset", () => {
+    it("is greyed out while the frame is the default", () => {
+      const { store } = renderUI(<FramePanel />);
+      store.setFrameEnabled(true);
+
+      expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+    });
+
+    it("puts the border, margin and mask back", async () => {
+      const { store, user } = renderUI(<FramePanel />);
+      store.setFrameEnabled(true);
+      store.setBorderStyle("double");
+      store.setMargin("x", 7);
+      store.setFrameMasked(true);
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      const { frame } = store.getState().plate;
+      expect(frame).toMatchObject({ border: "single", inset: { x: 4, y: 2 }, masked: false });
+      expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+    });
+
+    it("leaves the switch and the lettering alone", async () => {
+      const { store, user } = renderUI(<FramePanel />);
+      store.setFrameEnabled(true);
+      store.setTextBlock("title", "Harbor");
+      store.setBorderStyle("heavy");
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(store.getState().plate.frame.enabled).toBe(true);
+      expect(store.getState().plate.title.text).toBe("Harbor");
+    });
+
+    it("goes back to the New Documents frame, not the built-in one", async () => {
+      const { store, user } = renderUI(<FramePanel />);
+      const { prefs } = store.getState();
+      store.applySettings({
+        ...prefs,
+        newDocument: {
+          ...prefs.newDocument,
+          frame: { ...prefs.newDocument.frame, border: "round" },
+        },
+      });
+      store.setFrameEnabled(true);
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(store.getState().plate.frame.border).toBe("round");
+    });
   });
 
   it("has no border colours or swap of its own", () => {
