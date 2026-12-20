@@ -47,7 +47,9 @@ I am curious if this is a standard interaction for art editors. It feels like a 
 3. Add a new tool for this like stamp
 4. Create a new tool and split current brush behavior between them. I.e. the brush currently has paint mode and replace mode, maybe if you consider the new functionality that I'm proposing and the current functionality, there is a more clean abstraction where they can be split into two separate groups.
 
-Proposal: https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj (a Stamp tool, Alt-drag to cut, and a pipette pointer while Alt is held).
+Decided: a Stamp tool (option 3), with its original teal icon, beside the Dropper. See [docs/design/stamp.md](docs/design/stamp.md) and https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj. Still open: where the pair sits in the column and so the Ctrl numbers, whether the stamp empties after cut cells are set down, and whether a drag tiles the block or lays it in every cell.
+
+- Show that Alt picks up with the painting tools. Holding Alt now changes only the outline on the canvas, and the pointer stays a crosshair, so the change is easy to miss. Options weighed in https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj (first version): a slanted pipette pointer with its tip as the hot spot (leaning), or the crosshair with a small pipette badge.
 
 ## Parked Issues
 

@@ -52,6 +52,9 @@ works the way it does.
   `plates` command and a skill. Built.
 - [design/dark-appearance.md](design/dark-appearance.md) -- a light and
   dark appearance for the chrome, following the system. Not built yet.
+- [design/stamp.md](design/stamp.md) -- the Stamp tool, which picks up
+  cells off the canvas and lays them down, copying or cutting. Not built
+  yet.
 - [design/character-lookup.md](design/character-lookup.md) -- how
   Character Lookup finds a character, its benchmark, and what was measured.
   Built.
