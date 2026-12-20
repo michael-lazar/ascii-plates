@@ -65,7 +65,7 @@ not _render_ (export), not _this build_ (this version).
 "Everything else" is panel buttons and labels, options-bar captions and
 buttons, tooltips, status messages and screen-reader names. The same
 command can appear in both: _Use Frame_ in the Document menu, _Use
-frame_ as the name of the Frame panel's title-bar checkbox.
+frame_ on the Frame panel's checkbox.
 
 ## Tooltips
 

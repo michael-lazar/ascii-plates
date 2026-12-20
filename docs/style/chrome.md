@@ -113,15 +113,6 @@ A button for a tight spot is `.button-compact`: `--control-compact` tall,
 in `--ui-size-small`. The Colors panel's Swap and Reset, the Theme
 Browser's Copy and Character Lookup's Undo and Clear are drawn with it.
 
-A panel whose settings are all one thing that can be off has its switch
-on its title bar, a checkbox before the name, as the Frame panel does
-(`titleSwitch` on `Panel`): it sits beside the grip rather than in it,
-so clicking it neither folds the panel nor picks it up, and a folded
-panel still shows it. Off, the panel's group boxes are disabled and gray
-out, legends and all. Only the Frame panel has one. A group box in a
-dialog does the same with the checkbox in its legend, as Settings'
-Frame group does.
-
 The buttons at the end of a title bar are flat at rest, ruled off from the
 grip by an upright etched groove, and from each other by another, and take
 a thin sunken bevel while pressed, drawn as shadows so they keep their

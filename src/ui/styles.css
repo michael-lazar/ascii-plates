@@ -1475,20 +1475,6 @@ fieldset:disabled {
   border-right: 1px solid var(--chrome-light);
 }
 
-/*
- * The switch before a panel's title. The grip's own left padding is the
- * 4px a checkbox keeps from its label, so the title reads as its label.
- */
-.panel-switch {
-  display: flex;
-  align-items: center;
-  padding-left: 4px;
-}
-
-.panel-switch input[type="checkbox"] {
-  margin: 0;
-}
-
 .panel-grip > span {
   overflow: hidden;
   text-overflow: ellipsis;

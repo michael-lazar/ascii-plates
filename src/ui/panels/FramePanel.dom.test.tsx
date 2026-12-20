@@ -115,19 +115,13 @@ describe("FramePanel", () => {
     expect(screen.getByLabelText("Margin rows")).toHaveValue(2);
   });
 
-  it("has the frame's switch on its title bar", () => {
+  it("opens with the frame's switch, outside the groups it turns on", () => {
     renderUI(<FramePanel />);
-    const title = document.querySelector('[data-panel="frame"] .panel-title') as HTMLElement;
+    const body = document.querySelector('[data-panel="frame"] .panel-body') as HTMLElement;
+    const first = body.querySelector("input, select, textarea, button");
 
-    expect(within(title).getByRole("checkbox", { name: "Use frame" })).toBeInTheDocument();
-  });
-
-  it("does not fold when the switch is clicked", async () => {
-    const { user } = renderUI(<FramePanel />);
-
-    await user.click(screen.getByRole("checkbox", { name: "Use frame" }));
-
-    expect(screen.getByRole("button", { name: /^Frame/ })).toHaveAttribute("aria-expanded", "true");
+    expect(first).toHaveAccessibleName("Use frame");
+    expect(first?.closest("fieldset")).toBeNull();
   });
 
   it("groups the border's settings, then the lettering", () => {

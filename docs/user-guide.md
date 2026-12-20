@@ -634,11 +634,10 @@ alone; Alt-click again to bring the others back. Its colors are Default's,
 set in the Theme Editor.
 
 **The frame** is the border, the margin around it, and the title above it
-and caption below, set in the Frame panel, last in the sidebar. The
-checkbox on the panel's title bar, before its name (_Use frame_ to a
-screen reader), turns the whole of it on and off, and clicking it neither
-folds the panel nor picks it up; off, as a new document has it, the
-panel's settings gray out and keep their values for when it comes back.
+and caption below, set in the Frame panel, last in the sidebar. _Use
+frame_, first in the panel and outside its groups, turns the whole of it
+on and off; off, as a new document has it, the panel's settings gray out
+and keep their values for when it comes back.
 The panel has two groups. **Border**: _Style_ picks the line, or None for
 a margin and lettering with no line; _Margin_ is the columns left and
 right and the rows above and below, on one row (_cols_, _rows_). Art may
@@ -1034,8 +1033,7 @@ foot of the Edit menu elsewhere. It has two tabs.
 
 **New Documents** holds what a new document starts with: its canvas
 size, its font, its theme and its frame, with the font and the frame
-laid out as the Document and Frame panels lay them out; the frame's
-switch is the checkbox in its group's title. These never change a document that is already open; a
+laid out as the Document and Frame panels lay them out. These never change a document that is already open; a
 document keeps its own, and the Document and Frame panels' Reset buttons bring its
 font and frame in line with the ones here. The font list starts with the system's
 own monospaced font, which a new document then follows to whatever face

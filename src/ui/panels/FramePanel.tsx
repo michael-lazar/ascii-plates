@@ -24,27 +24,27 @@ export function FramePanel(): React.ReactElement {
     frame.inset.x === defaults.inset.x &&
     frame.inset.y === defaults.inset.y;
 
-  /*
-   * The switch for the whole frame is on the title bar, since the panel
-   * is the frame: it reads as the panel's own on and off, as an effect's
-   * checkbox does in Photoshop's Layer Style, and a folded panel still
-   * shows it. Off, the groups grey out and keep their values for when it
-   * comes back.
-   */
-  const titleSwitch = (
-    <input
-      type="checkbox"
-      aria-label="Use frame"
-      title="Frame the canvas"
-      checked={frame.enabled}
-      onChange={(event) => {
-        store.setFrameEnabled(event.target.checked);
-      }}
-    />
-  );
-
   return (
-    <Panel id="frame" title="Frame" titleSwitch={titleSwitch}>
+    <Panel id="frame" title="Frame">
+      {/*
+       * The switch for the whole frame, first and outside the groups, so
+       * it reads as heading both. Off, they grey out and keep their values
+       * for when it comes back. A checkbox on the title bar was tried and
+       * dropped.
+       */}
+      <div className="row">
+        <label title="Frame the canvas">
+          <input
+            type="checkbox"
+            checked={frame.enabled}
+            onChange={(event) => {
+              store.setFrameEnabled(event.target.checked);
+            }}
+          />
+          Use frame
+        </label>
+      </div>
+
       {/*
        * Two groups, as the Document panel has Canvas and Font: the frame's
        * shape, then its lettering.
