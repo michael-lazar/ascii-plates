@@ -160,9 +160,7 @@ describe("HotkeyBar", () => {
     );
 
     store.bindHotkey(0, "");
-    expect(hotkey("F1").getAttribute("title")).toBe(
-      "F1 is unbound\n\nRight-click to bind it.",
-    );
+    expect(hotkey("F1").getAttribute("title")).toBe("F1 is unbound\n\nRight-click to bind it.");
   });
 
   it("switches between sets", async () => {
