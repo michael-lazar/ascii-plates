@@ -81,6 +81,20 @@ test.describe("windows", () => {
     expect(instance.errors).toEqual([]);
   });
 
+  test("fits the whole page in the window at its smallest, with nothing to scroll", async () => {
+    await instance.app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]!.setSize(100, 100);
+    });
+    await expect
+      .poll(() =>
+        instance.window.evaluate(() => {
+          const root = document.querySelector("#root")!;
+          return [innerHeight, root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth];
+        }),
+      )
+      .toEqual([620, 0, 0]);
+  });
+
   test("opens a file in the empty window rather than beside it", async () => {
     const source = writeText("art.txt");
 

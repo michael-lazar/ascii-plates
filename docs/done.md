@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The desktop window no longer scrolls at its smallest.** Electron's
+  `minHeight` is the whole window's, so the 620 it was given left the
+  page 32 short of the 620 `.app` is held to (588 under macOS's title
+  bar), and the page scrolled. The frame's size is measured once the
+  window is made and added to the minimum. `useContentSize` would have
+  done it too, but it also makes the saved and restored bounds mean the
+  page's, so a window would have grown by a title bar on every launch.
+  An e2e test in `windows.spec.ts` shrinks the window and checks the
+  page is 620 high with nothing to scroll.
+
 - **The Stamp is back, and picks up its own cells.** The old Stamp was
   dropped because it could only lay the clipboard down, which made it a
   slower Paste. This one is filled from the canvas: a click takes the glyph

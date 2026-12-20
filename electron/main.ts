@@ -254,6 +254,13 @@ function untitledName(): string {
   return `Untitled ${n}`;
 }
 
+/**
+ * The smallest the page in a window can be. `.app` in styles.css is held
+ * to 620 high, and to 744 wide for an iPad held upright; the desktop
+ * window stops a little wider than that.
+ */
+const MIN_PAGE = { width: 780, height: 620 } as const;
+
 /** Where a new window goes: down and right of the current one, or where the last one was. */
 function newBounds(): { bounds: Electron.Rectangle; maximized: boolean } {
   if (current && !current.window.isDestroyed()) {
@@ -288,8 +295,8 @@ function createDocumentWindow(
   const window = new BrowserWindow({
     ...bounds,
     show: !headless,
-    minWidth: 780,
-    minHeight: 620,
+    minWidth: MIN_PAGE.width,
+    minHeight: MIN_PAGE.height,
     backgroundColor: "#d4d4d4",
     title: name,
     // The canvas is sized in CSS pixels and drawn at the device ratio.
@@ -304,6 +311,17 @@ function createDocumentWindow(
       additionalArguments: [`${UNTITLED_ARG}${named ? "Untitled" : name}`],
     },
   });
+
+  // The minimum above is the whole window's, title bar and all, so the page
+  // was left 32 short of the 620 its layout is held to and scrolled. The
+  // frame is added to it here, rather than with `useContentSize`, because
+  // the bounds saved and restored are the window's outer ones.
+  const [outerWidth = 0, outerHeight = 0] = window.getSize();
+  const [innerWidth = 0, innerHeight = 0] = window.getContentSize();
+  window.setMinimumSize(
+    MIN_PAGE.width + outerWidth - innerWidth,
+    MIN_PAGE.height + outerHeight - innerHeight,
+  );
 
   const record: DocumentWindow = {
     window,

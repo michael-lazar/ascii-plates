@@ -1262,7 +1262,8 @@ Edit ▸ Emoji & Symbols is not in the menu, since it is macOS that puts
 it there, though the system's own shortcut for the palette may still work.
 
 **The window.** Below 744 by 620 the page scrolls, where the desktop
-window stops getting smaller at 780 wide. Narrower than 900, the sidebar
+window stops getting smaller with its page at 780 by 620, the title bar
+not counted, so it never scrolls. Narrower than 900, the sidebar
 is collapsed (see the sidebar, above).
 
 **Desktop only.** Automation, the `plates` command that lets Claude Code
