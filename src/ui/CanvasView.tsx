@@ -273,7 +273,7 @@ export function CanvasView(): React.ReactElement {
         metrics,
       };
     },
-    [plate.font, viewport],
+    [plate.font, viewport, store],
   );
 
   // Where a character dragged out of a list would land: the plate cell

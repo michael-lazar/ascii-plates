@@ -645,7 +645,7 @@ export function CharacterPanel(): React.ReactElement {
     setQuery("");
     setCategoryId(entry.categoryId);
     setReveal({ char, categoryId: entry.categoryId });
-  }, [catalog, pickerRequest, tone, store]);
+  }, [catalog, pickerRequest, tone, store, setCategoryId]);
 
   useEffect(() => {
     if (!reveal || searching) return;
