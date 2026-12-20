@@ -6,6 +6,7 @@
  * store, and can be tested without a DOM.
  */
 
+import type { Rect } from "@/core/border";
 import {
   cropChangesCanvas,
   cropGripAt,
@@ -14,9 +15,9 @@ import {
   minCropSize,
   moveCropFrame,
 } from "@/core/crop";
-import { anchorX, attrsOf, EMPTY } from "@/core/grid";
+import { anchorX, attrsOf, cellWidth, EMPTY, getCell } from "@/core/grid";
 import type { Transaction } from "@/core/history";
-import { lineCells } from "@/core/nib";
+import { lineCells, SINGLE_CELL } from "@/core/nib";
 import {
   applyFill,
   EMPTY_PHASE,
@@ -31,6 +32,7 @@ import {
   runPhase,
   runPositions,
   sampleCell,
+  stampGrid,
 } from "@/core/paint";
 import { activeLayer } from "@/core/plate";
 import { dragReference } from "@/core/reference";
@@ -52,6 +54,7 @@ import {
   marqueeIsClick,
   type Point,
   sameFillBasis,
+  stampHold,
   type ToolId,
   toolNib,
 } from "@/state/types";
@@ -154,6 +157,14 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
   // button, as they once were, a thumb reaching for one painted a cell or
   // set down a block in hand.
   if (info.button === 3 || info.button === 4) return;
+  // Cells the Stamp cut out go down where they are held, under the
+  // pointer, and only a click puts them there: any other press leaves
+  // them in hand. Panning still pans.
+  const held = store.getState();
+  if (held.tool === "stamp" && held.floating?.stamp && !info.spaceKey && info.button !== 1) {
+    if (info.button === 0) store.placeStampCut(info.cell);
+    return;
+  }
   settleFloating(store, info);
   const state = store.getState();
   const { plate } = state;
@@ -185,8 +196,15 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     return;
   }
 
+  // The Stamp picks up or lays its block; its right button erases, as
+  // every tool that draws does, below.
+  if (state.tool === "stamp" && !erasing) {
+    stampPress(store, info, cell, onPlate);
+    return;
+  }
+
   // A hidden or locked layer takes nothing, and the status bar says why.
-  if (PICKS_WITH_ALT.has(state.tool) && !store.canWriteLayer()) return;
+  if ((PICKS_WITH_ALT.has(state.tool) || state.tool === "stamp") && !store.canWriteLayer()) return;
 
   switch (state.tool) {
     case "type": {
@@ -200,7 +218,8 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
     }
 
     case "brush":
-    case "erase": {
+    case "erase":
+    case "stamp": {
       const eraseTool = state.tool === "erase" ? !erasing : erasing;
       const tx = store.beginStroke();
       const ctx = store.context();
@@ -346,6 +365,13 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
   // trailing the pointer and the handle under it are drawn from.
   if (state.tool === "spline") store.setSplinePointer(splineTrail(state, info));
 
+  // Cells the Stamp cut out follow the pointer, held by their middle.
+  const { floating } = store.getState();
+  if (state.tool === "stamp" && floating?.stamp) {
+    const hold = stampHold(floating.grid.width, floating.grid.height);
+    store.carryFloating({ x: info.cell.x - hold.x, y: info.cell.y - hold.y });
+  }
+
   const drag = store.getState().drag;
   if (!drag) return;
   const cell = clampToPlate(info.cell, plate.width, plate.height);
@@ -359,6 +385,42 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
         ((info.cell.x === drag.from.x && info.cell.y === drag.from.y) ||
           fillPlanHolds(drag.plan, drag.from, info.cell.x, info.cell.y));
       if (inside !== drag.inside) store.set({ drag: { ...drag, inside } });
+      return;
+    }
+
+    case "stampGrab": {
+      // Until it leaves the cell it was pressed on, it takes that glyph
+      // whole; from then on, exactly the box it is dragged over.
+      const strayed = drag.strayed || cell.x !== drag.from.x || cell.y !== drag.from.y;
+      if (!strayed) return;
+      const rect = rectFromPoints(drag.from.x, drag.from.y, cell.x, cell.y);
+      store.set({ drag: { ...drag, strayed, rect } });
+      return;
+    }
+
+    case "stamp": {
+      const stamp = state.stamp;
+      const tx = store.stroke();
+      if (!stamp || !tx) return;
+      // The slot on the lattice the pointer is in, counted in blocks from
+      // the first one: a drag tiles the block rather than smearing it.
+      const slot = {
+        x: Math.floor((info.cell.x - drag.origin.x) / stamp.width),
+        y: Math.floor((info.cell.y - drag.origin.y) / stamp.height),
+      };
+      if (slot.x === drag.slot.x && slot.y === drag.slot.y) return;
+      // Every slot between, so a fast drag leaves no gaps.
+      for (const step of lineCells(drag.slot, slot, undefined, SINGLE_CELL).slice(1)) {
+        stampGrid(
+          tx,
+          store.context(),
+          stamp,
+          drag.origin.x + step.x * stamp.width,
+          drag.origin.y + step.y * stamp.height,
+          state.prefs.pasteMode,
+        );
+      }
+      store.strokeWrote({ drag: { ...drag, slot } });
       return;
     }
 
@@ -568,7 +630,13 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
     }
 
     case "paint":
+    case "stamp":
       store.finishStroke();
+      return;
+
+    case "stampGrab":
+      store.set({ drag: null });
+      store.grabStamp(drag.rect, drag.cut, info.cell);
       return;
 
     case "move": {
@@ -982,6 +1050,40 @@ function strokeBetween(
  * bar asks for: what the Dropper does, and what Alt does with any tool
  * that paints, so a colour can be picked up without putting the tool down.
  */
+/**
+ * A press with the Stamp's left button.
+ *
+ * Empty, it starts picking up. Loaded, it lays the block with its middle
+ * on the pointer, and a drag goes on laying it once per block. Alt
+ * picks up the other way from the switch on the bar, and with a block
+ * loaded it picks up afresh rather than laying the one in hand.
+ */
+function stampPress(store: EditorStore, info: PointerInfo, cell: Point, onPlate: boolean): void {
+  const state = store.getState();
+  const { stamp } = state;
+  if (!stamp || info.altKey) {
+    if (!onPlate) return;
+    const cut = (state.stampPick === "cut") !== info.altKey;
+    store.set({
+      drag: { kind: "stampGrab", from: cell, rect: glyphRect(store, cell), strayed: false, cut },
+    });
+    return;
+  }
+  if (!store.canWriteLayer()) return;
+  const hold = stampHold(stamp.width, stamp.height);
+  const origin = { x: info.cell.x - hold.x, y: info.cell.y - hold.y };
+  const tx = store.beginStroke();
+  stampGrid(tx, store.context(), stamp, origin.x, origin.y, state.prefs.pasteMode);
+  store.strokeWrote({ drag: { kind: "stamp", origin, slot: { x: 0, y: 0 } } });
+}
+
+/** The cells of the glyph at a cell of the active layer: both of a wide one. */
+function glyphRect(store: EditorStore, cell: Point): Rect {
+  const grid = activeLayer(store.getState().plate).grid;
+  const x = anchorX(grid, cell.x, cell.y);
+  return { x, y: cell.y, width: cellWidth(getCell(grid, x, cell.y).char), height: 1 };
+}
+
 function pickUp(store: EditorStore, cell: Point): void {
   const state = store.getState();
   const picked = sampleCell(store.composited(), cell.x, cell.y);

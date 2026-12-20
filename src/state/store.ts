@@ -43,6 +43,7 @@ import {
   isWideCont,
   plainGrid,
   resizeGrid,
+  setCell,
 } from "@/core/grid";
 import {
   beginGroup,
@@ -200,6 +201,10 @@ import {
   type Point,
   type Preferences,
   type RulerEdit,
+  STAMP_LIFTED_HINT,
+  STAMP_LOADED_HINT,
+  type StampPick,
+  stampHold,
   type TextStylesDraft,
   TOOLS,
   type ToolId,
@@ -277,6 +282,9 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     selection: null,
     lastSelection: null,
     floating: null,
+    stamp: null,
+    stampPick: "copy",
+    altDown: false,
     cursor: { x: 0, y: 0 },
     cursorShown: false,
     hover: null,
@@ -773,7 +781,8 @@ export class EditorStore {
       floating.at.y,
       this.state.prefs.pasteMode,
     );
-    return this.commit(tx, floating.pasted ? "Paste" : "Move selection", {
+    const label = floating.stamp ? "Move cells" : floating.pasted ? "Paste" : "Move selection";
+    return this.commit(tx, label, {
       selection: { before: floating.before, after: this.state.selection },
     });
   }
@@ -813,10 +822,14 @@ export class EditorStore {
     // selection goes back round where they came from, which is where they
     // now are again.
     // Set before the block goes, so both are seen in the one change.
-    this.state = {
-      ...this.state,
-      selection: floating.pasted ? null : this.floatingSelection(floating, floating.home),
-    };
+    // Cells the Stamp cut out were held by no selection, and go back to
+    // whatever was selected before.
+    const selection = floating.stamp
+      ? floating.before
+      : floating.pasted
+        ? null
+        : this.floatingSelection(floating, floating.home);
+    this.state = { ...this.state, selection };
     this.cancelStroke();
     this.emit();
   }
@@ -859,6 +872,11 @@ export class EditorStore {
   carryFloating(at: Point): void {
     const floating = this.state.floating;
     if (!floating || (at.x === floating.at.x && at.y === floating.at.y)) return;
+    // The Stamp's cut cells are held by the pointer, not by a selection.
+    if (floating.stamp) {
+      this.set({ floating: { ...floating, at } });
+      return;
+    }
     this.set({ floating: { ...floating, at }, selection: this.floatingSelection(floating, at) });
   }
 
@@ -915,6 +933,9 @@ export class EditorStore {
       this.strokeEnd = drag.last;
       const painted = this.endStroke(drag.erasing ? "Erase" : this.strokeLabel("Paint"));
       if (painted && !drag.erasing) this.noteBrushPlaced();
+    } else if (drag?.kind === "stamp") {
+      this.set({ drag: null });
+      this.endStroke("Stamp");
     } else if (drag?.kind === "spline") {
       this.set({ drag: null });
       // A draft is not in the document, so there is nothing to commit for
@@ -1181,7 +1202,11 @@ export class EditorStore {
     // move is finished with. The two selection tools and the pan keep it:
     // going from Select to Lasso, or panning to see where it is headed,
     // is not finishing anything.
-    if (!keepsSelection(tool)) this.commitFloating();
+    // Cut cells the Stamp holds go back where they came from instead: they
+    // sit wherever the pointer last was on the canvas, which is not a
+    // place anyone chose.
+    if (this.state.floating?.stamp) this.cancelFloating();
+    else if (!keepsSelection(tool)) this.commitFloating();
     // A path still being drawn is finished rather than thrown away, for
     // the reason a held block is set down: reaching for another tool is
     // as plain a statement as there is that the gesture is over.
@@ -1277,7 +1302,98 @@ export class EditorStore {
   /** Load the brush, and hand a tool that would not write it to the brush. */
   private reachForBrush(char: string): void {
     this.setBrushChar(char);
+    if (this.state.tool === "stamp") {
+      this.loadStampChar(char);
+      return;
+    }
     if (!writesBrushChar(this.state.tool)) this.setTool("brush");
+  }
+
+  // ------------------------------------------------------------------ stamp
+
+  /** Copy or cut for the Stamp's next pick-up, as its bar's switch says. */
+  setStampPick(stampPick: StampPick): void {
+    this.set({ stampPick });
+  }
+
+  /** Note Alt going down or up on the keyboard, for the Stamp's switch. */
+  setAltDown(altDown: boolean): void {
+    if (altDown !== this.state.altDown) this.set({ altDown });
+  }
+
+  /**
+   * Pick up the cells in `rect` of the active layer as the Stamp.
+   *
+   * Taken by Copy's rule: a wide glyph comes only with both its halves
+   * inside, and one the edge cuts through is left where it is, neither
+   * copied nor cut. A copy loads the stamp. A cut lifts the cells off the
+   * layer and holds them under the pointer, at `pointer`, in a stroke that
+   * stays open until a click sets them down, so the cut and the landing
+   * are one step. Esc puts them back.
+   */
+  grabStamp(rect: Rect, cut: boolean, pointer: Point): void {
+    const { plate } = this.state;
+    const selection = rectSelection(rect, plate.width, plate.height);
+    if (!selection) return;
+    const grid = copySelection(plate, plate.activeLayerId, selection);
+    if (!cut) {
+      this.set({ stamp: grid, message: STAMP_LOADED_HINT });
+      return;
+    }
+    if (!this.canWriteLayer()) return;
+    this.finishStroke();
+    this.commitFloating();
+    const tx = this.transaction();
+    this.pending = tx;
+    eraseSelection(tx, { ...this.context(), selection }, selection.bounds);
+    const hold = stampHold(grid.width, grid.height);
+    this.strokeWrote({
+      stamp: null,
+      floating: {
+        grid,
+        at: { x: pointer.x - hold.x, y: pointer.y - hold.y },
+        shape: selectionShape(selection),
+        home: { x: selection.bounds.x, y: selection.bounds.y },
+        before: this.state.selection,
+        stamp: true,
+      },
+      message: STAMP_LIFTED_HINT,
+    });
+  }
+
+  /**
+   * Set the Stamp's cut cells down with their middle on `pointer`, as one
+   * step with the cut. The stamp is left empty, so the next click picks
+   * up again: a click and a click is a move.
+   */
+  placeStampCut(pointer: Point): boolean {
+    const floating = this.state.floating;
+    if (!floating?.stamp) return false;
+    const hold = stampHold(floating.grid.width, floating.grid.height);
+    this.carryFloating({ x: pointer.x - hold.x, y: pointer.y - hold.y });
+    return this.commitFloating();
+  }
+
+  /** Empty the Stamp, or put back cut cells it is holding. */
+  clearStamp(): void {
+    if (this.state.floating?.stamp) {
+      this.cancelFloating();
+      return;
+    }
+    if (this.state.stamp) this.set({ stamp: null });
+  }
+
+  /**
+   * Load the Stamp with one character, in the brush's colors and
+   * attributes, as a function key or the Characters panel loads the brush.
+   */
+  private loadStampChar(char: string): void {
+    if (this.state.floating?.stamp) this.cancelFloating();
+    const { fg, bg, attrs } = this.state.brush;
+    const cell = { char, fg, bg, attrs };
+    const grid = createGrid(cellWidth(char), 1);
+    setCell(grid, 0, 0, cell);
+    this.set({ stamp: grid, message: STAMP_LOADED_HINT });
   }
 
   /** Open the Theme Editor, from the Colors panel or the menu bar. */
@@ -1972,6 +2088,13 @@ export class EditorStore {
     // was begun on the cells as they are, and taking a step back from
     // under it leaves it writing over cells it never saw.
     if (this.gestureOpen()) return;
+    // Cut cells the Stamp holds have not landed, so there is no step to
+    // take back yet: undoing the cut is putting them back.
+    if (this.state.floating?.stamp) {
+      this.cancelFloating();
+      this.dismissMessage();
+      return;
+    }
     this.commitFloating();
     const label = undoLabel(this.state.history);
     const { history } = this.state;

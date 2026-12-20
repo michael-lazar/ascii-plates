@@ -204,7 +204,7 @@ mention again.
 | Green        | Ellipse                                |
 | Violet       | Fill                                   |
 | Pink         | Erase                                  |
-| Teal         | The paste modes                        |
+| Teal         | Stamp, and the paste modes it lands by |
 | Red          | Dropper                                |
 | White        | Pan, Crop                              |
 | None         | Type, Select, Lasso                    |
@@ -236,6 +236,7 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Tilted block          | Erase                                  |
 | Dashed outline        | Select, Lasso                          |
 | Upright, top-heavy    | Dropper                                |
+| Upright, bottom-heavy | Stamp                                  |
 | Sheet with trim marks | Crop                                   |
 | Sheet with a picture  | Reference                              |
 | Four-way cross        | Pan                                    |
@@ -256,6 +257,7 @@ drawing in greys, so the tool and the thing it moves read as one.
 | Erase     | Tilted block, crumbs       | pink                | Everything — the only pink, and the only tilted block               |
 | Select    | Marching ants, rectangular | none                | Box, on mass; Lasso, on curvature                                   |
 | Lasso     | Marching ants, freehand    | none, wood          | Select, on curvature and the rope tail; Ellipse, on weight          |
+| Stamp     | Upright stamp on a surface | teal                | Dropper, on where the weight sits: bottom-heavy and seated against top-heavy and pointed |
 | Dropper   | Pipette, bulb and barrel   | red                 | Brush, on standing upright rather than lying on a diagonal          |
 | Crop      | A sheet with trim marks    | white               | Select, on mass — a solid sheet against dashes on nothing           |
 | Reference | A picture on a sheet       | blue, yellow, green | Crop, on what is on the sheet — a full picture against an empty one |
@@ -349,7 +351,8 @@ drawings went when the shape tools' bar needed the room.
 
 The paste modes are stacked sheets, the block in front large: the white
 sheet is what is already there and the teal one is the block, teal being
-spent on nothing else. Over is mostly teal, Under mostly white, and Transparent
+the Stamp's hue, which lands blocks by these modes, and spent on nothing
+else. Over is mostly teal, Under mostly white, and Transparent
 hatches the block so the canvas shows through. The best of eight.
 
 Splines had a Curve choice too, Straight or Smooth, drawn as a corner

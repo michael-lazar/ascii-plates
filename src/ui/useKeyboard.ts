@@ -430,6 +430,8 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // Enter and a double-click are how one is finished instead.
           else if (state.draft) store.cancelDraft();
           else if (state.crop) store.resetCrop();
+          // The Stamp is emptied, ready to pick up something else.
+          else if (state.tool === "stamp" && state.stamp) store.clearStamp();
           else store.clearSelection();
           return;
 

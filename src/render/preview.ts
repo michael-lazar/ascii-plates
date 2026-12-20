@@ -479,6 +479,29 @@ export function drawFloating(ctx: Canvas2D, floating: Floating, context: Preview
   ctx.restore();
 }
 
+/**
+ * The dashed box round the Stamp's block where it would land, or round
+ * the cells it is picking up. Drawn as the difference against the art,
+ * as the shapes' boxes are, so it shows on any colour.
+ */
+export function drawStampOutline(ctx: Canvas2D, rect: Rect, context: PreviewContext): void {
+  const { metrics, viewport } = context;
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  inverted(ctx, () => {
+    strokeCellRect(
+      ctx,
+      { x: rect.x, y: rect.y },
+      { x: rect.x + rect.width - 1, y: rect.y + rect.height - 1 },
+      metrics,
+      viewport,
+    );
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
 /** Where a painting tool would land, and what it would leave there. */
 export interface ToolCursor {
   x: number;
@@ -911,6 +934,12 @@ export function drawDragPreview(
     // is drawn whether or not a drag is in progress, so there is nothing
     // for this to add.
     case "move":
+      break;
+
+    // The Stamp's box is drawn by `drawStampOutline`, which also draws it
+    // round a loaded block, and a stroke with one lays it as it goes.
+    case "stampGrab":
+    case "stamp":
       break;
 
     case "line": {

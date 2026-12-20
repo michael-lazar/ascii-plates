@@ -745,6 +745,188 @@ describe("box and ellipse tools", () => {
   });
 });
 
+describe("stamp tool", () => {
+  /** Write a row of characters into the active layer, wide ones taking two columns. */
+  function put(store: EditorStore, x: number, y: number, chars: string[]): void {
+    const grid = activeLayer(store.getState().plate).grid;
+    let col = x;
+    for (const char of chars) {
+      setCell(grid, col, y, { char, fg: 1, bg: 2 });
+      col += char === "漢" ? 2 : 1;
+    }
+  }
+
+  function click(store: EditorStore, x: number, y: number, info: Partial<PointerInfo> = {}) {
+    pointerDown(store, at(x, y, info));
+    pointerUp(store, at(x, y, info));
+  }
+
+  it("picks up the cell clicked, and stamps it where it is clicked next", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x"]);
+    store.setTool("stamp");
+    click(store, 0, 0);
+    expect(store.getState().stamp?.width).toBe(1);
+    click(store, 4, 1);
+    expect(row(store, 0)).toBe("x.......");
+    expect(row(store, 1)).toBe("....x...");
+    expect(store.undoLabel).toBe("Stamp");
+  });
+
+  it("picks up the whole of a wide glyph from either half", () => {
+    const store = setup(8, 2);
+    put(store, 2, 0, ["漢"]);
+    store.setTool("stamp");
+    click(store, 3, 0);
+    expect(store.getState().stamp?.width).toBe(2);
+    click(store, 5, 1);
+    expect(row(store, 1)).toBe(".....漢>.");
+  });
+
+  it("takes exactly the box dragged, leaving a wide glyph the edge cuts through", () => {
+    const store = setup(8, 3);
+    put(store, 0, 0, ["漢", "b"]);
+    put(store, 0, 1, ["c", "d", "e"]);
+    store.setTool("stamp");
+    // Columns 1 and 2: the right half of 漢 on the top row, which is left out.
+    drag(store, [1, 0], [2, 1]);
+    const stamp = store.getState().stamp!;
+    expect(stamp.width).toBe(2);
+    expect(stamp.height).toBe(2);
+    // Held by its middle, leaning down and right: with no middle to a
+    // 2 × 2 block, the pointer is on its top-left cell.
+    click(store, 4, 1);
+    expect(row(store, 1)).toBe("cde..b..");
+    expect(row(store, 2)).toBe("....de..");
+  });
+
+  it("holds a block by its middle", () => {
+    const store = setup(8, 4);
+    put(store, 0, 0, ["a", "b", "c"]);
+    store.setTool("stamp");
+    drag(store, [0, 0], [2, 0]);
+    click(store, 5, 2);
+    expect(row(store, 2)).toBe("....abc.");
+  });
+
+  it("tiles a block along a drag rather than smearing it", () => {
+    const store = setup(12, 2);
+    put(store, 0, 0, ["a", "b"]);
+    store.setTool("stamp");
+    drag(store, [0, 0], [1, 0]);
+    pointerDown(store, at(2, 1));
+    pointerMove(store, at(3, 1));
+    pointerMove(store, at(7, 1));
+    pointerUp(store, at(7, 1));
+    expect(row(store, 1)).toBe("..ababab....");
+    expect(store.undoLabel).toBe("Stamp");
+  });
+
+  it("cuts with Alt, carries the cells, and sets them down as one step", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x"]);
+    store.setTool("stamp");
+    click(store, 0, 0, { altKey: true });
+    expect(row(store, 0)).toBe("........");
+    expect(store.getState().floating?.stamp).toBe(true);
+    pointerMove(store, at(5, 1));
+    click(store, 5, 1);
+    expect(row(store, 1)).toBe(".....x..");
+    expect(store.getState().floating).toBeNull();
+    // Set down, the stamp is empty: the next click picks up again.
+    expect(store.getState().stamp).toBeNull();
+    expect(store.undoLabel).toBe("Move cells");
+    store.undo();
+    expect(row(store, 0)).toBe("x.......");
+    expect(row(store, 1)).toBe("........");
+  });
+
+  it("cuts without Alt when the switch says Cut, and copies with it", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x"]);
+    store.setTool("stamp");
+    store.setStampPick("cut");
+    click(store, 0, 0, { altKey: true });
+    expect(store.getState().stamp?.width).toBe(1);
+    expect(row(store, 0)).toBe("x.......");
+    store.clearStamp();
+    click(store, 0, 0);
+    expect(store.getState().floating?.stamp).toBe(true);
+  });
+
+  it("puts cut cells back on Esc's command, and on Undo", () => {
+    for (const back of [(s: EditorStore) => s.clearStamp(), (s: EditorStore) => s.undo()]) {
+      const store = setup(8, 2);
+      put(store, 0, 0, ["x"]);
+      store.setTool("stamp");
+      click(store, 0, 0, { altKey: true });
+      back(store);
+      expect(row(store, 0)).toBe("x.......");
+      expect(store.getState().floating).toBeNull();
+      expect(store.canUndo).toBe(false);
+    }
+  });
+
+  it("puts cut cells back when another tool is picked up", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x"]);
+    store.setTool("stamp");
+    click(store, 0, 0, { altKey: true });
+    pointerMove(store, at(4, 1));
+    store.setTool("brush");
+    expect(row(store, 0)).toBe("x.......");
+    expect(row(store, 1)).toBe("........");
+  });
+
+  it("picks up afresh with Alt while loaded, and empties on clear", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x", "y"]);
+    store.setTool("stamp");
+    click(store, 0, 0);
+    store.setStampPick("cut");
+    // Alt flips Cut back to Copy.
+    click(store, 1, 0, { altKey: true });
+    expect(row(store, 0)).toBe("xy......");
+    click(store, 3, 1);
+    expect(row(store, 1)).toBe("...y....");
+    store.clearStamp();
+    expect(store.getState().stamp).toBeNull();
+  });
+
+  it("erases with the right button", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x", "y"]);
+    store.setTool("stamp");
+    click(store, 1, 0, { button: 2 });
+    expect(row(store, 0)).toBe("x.......");
+    expect(store.getState().stamp).toBeNull();
+  });
+
+  it("lands by the paste mode", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["a"]);
+    put(store, 2, 1, ["z"]);
+    store.setTool("stamp");
+    drag(store, [0, 0], [1, 0]);
+    store.setPasteMode("over");
+    click(store, 1, 1);
+    expect(row(store, 1)).toBe(".a......");
+    store.setPasteMode("transparent");
+    put(store, 5, 1, ["z"]);
+    click(store, 4, 1);
+    expect(row(store, 1)).toBe(".a..az..");
+  });
+
+  it("is loaded with one character from a function key or the picker", () => {
+    const store = setup(8, 2);
+    store.setTool("stamp");
+    store.chooseBrushChar("q");
+    expect(store.getState().tool).toBe("stamp");
+    click(store, 2, 1);
+    expect(row(store, 1)).toBe("..q.....");
+  });
+});
+
 describe("fill tool", () => {
   /** A press and a release in the one cell. */
   function click(store: EditorStore, x: number, y: number): void {

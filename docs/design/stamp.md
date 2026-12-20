@@ -1,8 +1,8 @@
 # Stamp tool
 
-**Status: not built.** Agreed in the proposal at
-https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj. Section 4 lists what is
-still open.
+**Status: built.** Agreed in the proposal at
+https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj; what was done is in
+`done.md`.
 
 ## 1. What it is for
 
@@ -108,18 +108,19 @@ KKKKKKKKKKKKKKKK
 Teal is also the paste modes' hue now (`style/icons.md`). The stamp is
 the tool that lands blocks by those modes, so the two share it on purpose.
 
-## 4. Open
+## 4. Settled after the proposal
 
-- **Column and numbers.** Stamp goes beside the Dropper, and the numbers
-  may be reorganized. The options are: A, the pair where the Dropper is now,
-  with numbers unchanged; B, the pair after Erase and Fill, making Stamp 5
-  and Dropper 6, with Line and Spline 7 and 8 (leaning, since it keeps
-  1–4); C, the pair under the Brush, making them 3 and 4. B and C both cost
-  Box and Ellipse their numbers.
-- **After cut cells are set down**, the stamp empties (a move; leaning) or
-  stays loaded.
-- **A drag** lays the block once per block on a lattice from where the drag
-  began (leaning), or in every cell.
+- **After cut cells are set down** the stamp is empty, so a click and a
+  click is a move.
+- **A drag** lays the block once per block, on a lattice from where the
+  drag began.
+- **Held** by its middle, as the brush's nib is; even sizes lean down and
+  right. This applies to a loaded block and to cut cells alike.
+- **The column**: Text, Brush / Erase, Fill / Stamp, Line / Box, Ellipse /
+  Select, Lasso / Dropper, Pan / Spline, Reference / Crop. The first eight
+  write to the canvas and take Ctrl+1 to 8; Spline gave up its number.
+- **Cut cells and a change of tool**: put back, not set down. Undo puts
+  them back too.
 
 Left out: flipping and rotating a held stamp, and Alt-drag to duplicate a
 selection under Select.

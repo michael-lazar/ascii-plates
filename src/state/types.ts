@@ -39,6 +39,7 @@ export type ToolId =
   | "ellipse"
   | "fill"
   | "erase"
+  | "stamp"
   | "select"
   | "lasso"
   | "dropper"
@@ -62,10 +63,14 @@ export interface ToolDef {
  * so the order decides which ones have a number: the tools a drawing
  * session lives in. The rest are picked from the tool column.
  *
- * The column is two buttons wide, so the tools go in pairs, and the
- * pairs are kin: Line beside Spline, the straight path and the curved
- * one, then Box beside Ellipse under them, and the two selection tools
- * on a row of their own.
+ * The column is two buttons wide, so the tools go in pairs. The eight
+ * that write to the canvas come first and take the numbers: Text and
+ * Brush, Erase and Fill, then the Stamp, the Line, and Box beside
+ * Ellipse. The rest change nothing on the canvas by themselves: the two
+ * selection tools on a row of their own, the Dropper beside the Pan (the
+ * two looking tools, each with a key held for it under any other tool:
+ * Alt and Space), the Spline beside the Reference (the two that lay
+ * things to compose against), and the Crop.
  *
  * There are no single-letter shortcuts for tools. They used to be the
  * letters other editors teach, but a bare letter pressed while a drawing
@@ -86,6 +91,9 @@ export interface ToolDef {
  *   or more cells a row.
  * - Brush, Erase, Line, Box, Ellipse and Fill: Alt-click picks up the cell
  *   as the Dropper does, and keeps the tool.
+ * - Stamp: Alt-drag picks up the other way from the Copy/Cut switch, and
+ *   with a stamp loaded takes a new one without Esc first; right-drag
+ *   erases; Esc puts cut cells back, or else clears the stamp.
  * - Spline: Alt-click on the curve adds a point, Shift snaps a point
  *   placed to 15-degree steps from the one before and a drag to 15-degree
  *   steps from where it started, double-click finishes the path,
@@ -107,6 +115,15 @@ export interface ToolDef {
  */
 export const PASTE_HINT = "Drag to move the selection. Press Enter to place it or Esc to cancel.";
 
+/**
+ * What the Stamp says once it holds something, said once as PASTE_HINT
+ * is: Esc is how it is emptied, and nobody would guess that either.
+ */
+export const STAMP_LOADED_HINT = "Click to stamp, or press Esc to clear the stamp";
+
+/** What the Stamp says while cut cells follow the pointer. */
+export const STAMP_LIFTED_HINT = "Click to place the cells, or press Esc to cancel";
+
 export const TOOLS: readonly ToolDef[] = [
   { id: "type", name: "Text", hint: "Click a cell and type" },
   {
@@ -117,18 +134,13 @@ export const TOOLS: readonly ToolDef[] = [
   },
   { id: "erase", name: "Erase", hint: "Drag to erase cells" },
   { id: "fill", name: "Fill", hint: "Click to fill an area of identical cells" },
+  { id: "stamp", name: "Stamp", hint: "Click or drag to pick up cells" },
   {
     id: "line",
     name: "Line",
 
     hint: "Drag to draw a straight line. Right-drag to erase along it.",
     replaceHint: "Drag a line to replace a color. Right-drag to erase along it.",
-  },
-  {
-    id: "spline",
-    name: "Spline",
-
-    hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
   },
   {
     id: "box",
@@ -156,6 +168,13 @@ export const TOOLS: readonly ToolDef[] = [
 
     hint: "Click a cell to pick up its character and colors",
   },
+  { id: "pan", name: "Pan", hint: "Drag to move the view" },
+  {
+    id: "spline",
+    name: "Spline",
+
+    hint: "Click to add points. Drag a point to move it, or Alt-click to remove it.",
+  },
   {
     id: "reference",
     name: "Reference",
@@ -168,7 +187,6 @@ export const TOOLS: readonly ToolDef[] = [
 
     hint: "Drag the edges of the crop area, then press Enter to crop",
   },
-  { id: "pan", name: "Pan", hint: "Drag to move the view" },
 ];
 
 /**
@@ -251,12 +269,25 @@ export function toolNib(tool: ToolId, nib: Nib): Nib {
 /**
  * Whether the paste mode means anything under a tool.
  *
- * The two tools whose business is a block of cells rather than a
+ * The three tools whose business is a block of cells rather than a
  * stroke: the selection tools are how one is lifted and where Ctrl+V
- * lands it. How a block covers what is under it belongs to both.
+ * lands it, and the Stamp picks one up and puts it down. How a block
+ * covers what is under it belongs to all three.
  */
 export function pastes(tool: ToolId): boolean {
-  return tool === "select" || tool === "lasso";
+  return tool === "select" || tool === "lasso" || tool === "stamp";
+}
+
+/** Whether the Stamp picks up a copy of the cells or cuts them out. */
+export type StampPick = "copy" | "cut";
+
+/**
+ * Where a block of the given size is held under the pointer: by its
+ * middle, as the brush's nib is. Where there is no middle, an even
+ * width or height, it leans down and to the right, as an even nib does.
+ */
+export function stampHold(width: number, height: number): Point {
+  return { x: Math.floor((width - 1) / 2), y: Math.floor((height - 1) / 2) };
 }
 
 /**
@@ -428,6 +459,12 @@ export interface Floating {
    * is dropped -- and it lands as a Paste rather than a Move.
    */
   pasted?: boolean;
+  /**
+   * Whether the Stamp cut it out, rather than a selection being lifted.
+   * It follows the pointer rather than a drag, is held by no selection,
+   * and lands as Move cells.
+   */
+  stamp?: boolean;
 }
 
 /**
@@ -837,6 +874,20 @@ export interface EditorState {
   lastSelection: Selection | null;
   /** Cells lifted by a move and not yet set down, or null when none are. */
   floating: Floating | null;
+  /**
+   * What the Stamp has picked up and lays down, or null while it is
+   * empty. Not the clipboard: the stamp is filled and emptied by its own
+   * gestures, and Copy and Paste leave it alone.
+   */
+  stamp: Grid | null;
+  /** Which way the Stamp picks up, as its bar's switch has it. Alt flips it. */
+  stampPick: StampPick;
+  /**
+   * Whether Alt is down on the keyboard. Only the Stamp's switch reads
+   * it, to show the way Alt has flipped it; the gestures go by the
+   * pointer's own Alt.
+   */
+  altDown: boolean;
   cursor: Point;
   /**
    * Whether the text cursor is shown under a tool other than Text: set
@@ -1018,6 +1069,31 @@ export type DragState =
    * it into a marquee and switches to Select, releasing on it does not.
    */
   | { kind: "typePress"; from: Point }
+  /**
+   * A press with an empty Stamp, or an Alt-press with a loaded one,
+   * picking up what it is dragged over. The cells it would take are
+   * worked out as it goes, so the outline drawn is the one that lands.
+   */
+  | {
+      kind: "stampGrab";
+      from: Point;
+      /** The cells it would take: the glyph pressed, until it leaves that cell. */
+      rect: Rect;
+      strayed: boolean;
+      /** Whether it cuts rather than copies. */
+      cut: boolean;
+    }
+  /**
+   * A stroke with a loaded Stamp: the block is laid once per its own
+   * size, on a lattice from where the stroke began, so a drag tiles it.
+   */
+  | {
+      kind: "stamp";
+      /** Where the first block's top-left corner went. */
+      origin: Point;
+      /** The lattice slot the last block went in, counted in blocks. */
+      slot: Point;
+    }
   /**
    * A press with the Fill tool, which fills on release. The region it
    * would reach is shown while the button is down; moving out of it

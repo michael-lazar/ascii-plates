@@ -49,8 +49,10 @@ zoom the browser's page, and the canvas zooms with the wheel or a
 pinch. The menus and tooltips show the keys that work where you are.
 
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
-tool column: text, brush, erase, fill, line, spline, box and ellipse. The
-rest are picked from the column. Only the first eight have a number —
+tool column, the ones that write to the canvas: text, brush, erase,
+fill, stamp, line, box and ellipse. The rest are picked from the column,
+in pairs after them: select and lasso, dropper and pan, spline and
+reference, then crop. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
 swaps the brush colors and `D` resets them, and wherever the nib's _Size_
@@ -67,6 +69,30 @@ the last stroke ended. Alt-click with the brush, eraser, line, box,
 ellipse or fill picks up the cell as the Dropper does, the parts its
 _Picks_ asks for, and leaves the tool in hand; while Alt is held, the
 pointer shows the Dropper's outline instead of the brush.
+
+**The Stamp** picks cells up off the canvas and lays them down again.
+Empty, it outlines the glyph under the pointer, both cells of a wide one.
+Click to pick up that glyph whole, from either half, or drag to pick up
+exactly the box dragged over, from the active layer: a wide character
+is taken only when both its halves are inside, and one the box's edge
+cuts through is left where it is, as Copy leaves it. Then click to lay
+the block, held by its middle as the brush's nib is (leaning down and
+right where it has no middle), and drag to lay it again once per block,
+on a lattice from where the drag began, so a drag tiles it. It lands by
+the paste mode, _Transparent_, _Over_ or _Under_, on the bar as on the
+selection tools, with `T`, `O` and `U`. _Pick up_ on the bar is _Copy_
+or _Cut_. Alt picks up the other way, and while Alt is held the other
+segment shows pressed; with a block loaded, an Alt-drag picks up afresh
+instead of laying it. A cut lifts the cells and they follow the pointer,
+marching ants round them, until a click sets them down, the cut and the
+landing one undo step called _Move cells_; the stamp is then empty, so a
+click and a click is a move. Esc, Undo or picking up another tool puts
+cut cells back where they were. Otherwise Esc, or _Clear_ on the bar,
+empties the stamp. Right-drag erases, as with the other tools that draw.
+A function key, or a click in the Characters panel or Character Lookup,
+loads a one-cell stamp of that character in the brush's colors and
+attributes, and the Stamp stays in hand. The stamp is not the clipboard:
+Copy and Paste leave it alone, and it starts empty in each session.
 
 The Text tool's cursor is chosen on the General tab of Settings: a blinking
 underline along the bottom of the cell (the default), the same underline
@@ -122,7 +148,7 @@ for what happens there are deliberate:
 
 - What works on the character already there works on all of it, from
   either half: the brush, line, box and ellipse with _Char_ off,
-  _Replace_, Erase, the Dropper and Fill. The preview shows the whole
+  _Replace_, Erase, the Dropper, Fill, and a click with an empty Stamp. The preview shows the whole
   character changed (Erase has none). The outline stays the nib where
   the pointer is and does not reach round to the other half: widened, a
   large nib's outline grew a bump wherever its edge crossed a wide
@@ -368,7 +394,7 @@ stepping, or type the number.
   out and traced round, so a fill that would leak through a gap shows it
   first: move out of the region before letting go, and nothing is
   filled.
-- _Paste_ on Select and Lasso is the paste mode the Edit menu sets.
+- _Paste_ on Select, Lasso and Stamp is the paste mode the Edit menu sets.
   `T`, `O` and `U` pick Transparent, Over and Under. A paste waiting to be
   placed lands in whichever mode is chosen when it is set down, and is
   ghosted that way meanwhile, so the three can be tried in place before
@@ -382,7 +408,8 @@ drag off it and back onto it before letting go.
 **Function keys** type whatever the active hotkey set binds them to, one
 character each. Outside the Text tool they load the brush with it instead,
 as a click in the Characters panel does: the brush takes it, and the
-Brush tool comes up unless the tool in hand already draws with it.
+Brush tool comes up unless the tool in hand already draws with it. Under
+the Stamp they load a one-cell stamp of it instead, and the Stamp stays.
 Clicking a key on the bar does just what its function key does. Shift-click a key to
 bind it to the current character, Alt-click to clear it, or right-click
 it for a menu that does both. Each key is its name, then its character in

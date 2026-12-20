@@ -6,6 +6,38 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Stamp is back, and picks up its own cells.** The old Stamp was
+  dropped because it could only lay the clipboard down, which made it a
+  slower Paste. This one is filled from the canvas: a click takes the glyph
+  under it (both halves of a wide one), a drag takes exactly the box, by
+  Copy's rule for a wide glyph the edge cuts through, and Esc empties it.
+  That is Petmate's brush, and the custom brush of Deluxe Paint, GrafX2 and
+  Aseprite; Tiled calls it a Stamp Brush. It is a tool rather than a mode
+  of the brush because a block is the clipboard's kind of thing, not the
+  brush's: it ignores the nib and Affects, lands by the paste mode, and
+  has an empty state the never-empty brush cannot. Cut is a _Copy_/_Cut_
+  switch on the bar, with Alt flipping it and the flipped segment shown
+  pressed while Alt is held: the switch makes a run of moves possible
+  without a key held, and Alt is the quick way, Tiled's and the
+  pixel editors' habit (they cut on the right button, which here
+  erases). Cut cells ride `floating`, flagged `stamp`, so the cut and the
+  landing are one _Move cells_ step, as Moebius and PabloDraw float a
+  moved block; they follow the pointer by their middle with no selection
+  round them, and Esc, Undo and a change of tool put them back rather
+  than drop them where the pointer last was. After a cut lands the stamp
+  is empty, so a click and a click is a move; a copy stays loaded, for
+  laying out of a palette. A block is held by its middle, as the brush's
+  nib is, and a drag lays it once per block on a lattice from where it
+  began, so it tiles instead of smearing. Function keys and the
+  Characters panel load a one-cell stamp under it. The icon is the old
+  teal one; teal is also the paste modes' hue, which fits the tool that
+  lands blocks by them. The column was reordered round it: the eight
+  tools that write to the canvas come first and take Ctrl+1 to 8 (Text,
+  Brush, Erase, Fill, Stamp, Line, Box, Ellipse), and the Spline, which
+  writes nothing to the canvas, gives up its number to sit beside the
+  Reference, both being things to compose against. The Dropper pairs
+  with the Pan, the two tools that only look, each with a key held for
+  it under other tools. Proposal: [design/stamp.md](design/stamp.md).
 - **The Frame panel has a Reset and two groups.** _Use frame_ was a
   checkbox heading the panel and _Mask the frame_ another at its foot,
   the same widget at the same weight, so only the graying told the

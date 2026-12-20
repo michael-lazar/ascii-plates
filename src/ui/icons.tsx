@@ -283,6 +283,31 @@ const TOOL_PIXELS: Record<ToolId, Pixels> = {
     "KKKKKKKKKKKKKKKK",
   ],
   /**
+   * Teal, upright, bilaterally symmetrical, with a narrow neck and a flat
+   * base plate. Kept apart from the dropper by where the weight sits:
+   * this is bottom-heavy and seated, that is top-heavy and pointed. Teal
+   * is the paste modes' hue too, on purpose: the stamp is the tool that
+   * lands blocks by them.
+   */
+  stamp: [
+    "......KKKK......",
+    "......KDDK......",
+    "......KDDK......",
+    "......KDDK......",
+    "....KKKKKKKK....",
+    "....KDDDDDDK....",
+    "...KccccccccK...",
+    "...KCCCCCCCCK...",
+    "..KCCCCCCCCCCK..",
+    "..KCCCCCCCCCCK..",
+    ".KKKKKKKKKKKKKK.",
+    ".KLLLLLLLLLLLLK.",
+    ".KKKKKKKKKKKKKK.",
+    "................",
+    "KKKKKKKKKKKKKKKK",
+    "................",
+  ],
+  /**
    * Marching ants and nothing else. Maximum emptiness, hard right angles,
    * no colour at all.
    */

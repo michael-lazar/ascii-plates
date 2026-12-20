@@ -73,6 +73,7 @@ import {
   PASTE_MODE_KEYS,
   type PaintMode,
   pastes,
+  type StampPick,
   shapeFor,
   TOOLS,
   type ToolId,
@@ -133,6 +134,12 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
   },
   { id: "over", name: "Over", hint: "Paste every cell" },
   { id: "under", name: "Under", hint: "Paste only into empty cells" },
+];
+
+/** The Stamp's two ways of picking up, as its switch names them. */
+const STAMP_PICKS: ReadonlyArray<{ id: StampPick; name: string; hint: string }> = [
+  { id: "copy", name: "Copy", hint: "Pick up a copy of the cells (Alt for Cut)" },
+  { id: "cut", name: "Cut", hint: "Cut the cells out as you pick them up (Alt for Copy)" },
 ];
 
 /**
@@ -196,7 +203,7 @@ interface ToolCommand {
 /** What a command is allowed to ask about in deciding whether it applies. */
 type CommandState = Pick<
   EditorState,
-  "selection" | "floating" | "drag" | "crop" | "plate" | "draft" | "activeSpline"
+  "selection" | "floating" | "drag" | "crop" | "plate" | "draft" | "activeSpline" | "stamp"
 >;
 
 /** Whether there is a reference image for a command to act on. */
@@ -288,6 +295,21 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   ellipse: null,
   fill: null,
   erase: null,
+  stamp: {
+    label: "Stamp",
+    commands: [
+      {
+        // What Esc does: empties the stamp, or puts back cells it cut.
+        name: "Clear",
+        hint: "Clear the stamp (Esc)",
+        shortcut: "Escape",
+        enabled: (state) => state.stamp !== null || state.floating?.stamp === true,
+        run: (store) => {
+          store.clearStamp();
+        },
+      },
+    ],
+  },
   select: SELECTION_COMMANDS,
   lasso: SELECTION_COMMANDS,
   dropper: null,
@@ -584,6 +606,9 @@ export function ToolOptions(): React.ReactElement {
     fillContiguous,
     paintMode,
     brush,
+    stamp,
+    stampPick,
+    altDown,
   } = state;
   const store = useStore();
 
@@ -779,6 +804,37 @@ export function ToolOptions(): React.ReactElement {
    * of a command but the tool's own behaviour -- putting a block down is
    * what the selection tools are a prelude to.
    */
+  /*
+   * Copy or Cut, for the Stamp's next pick-up. Alt picks up the other
+   * way, and while it is held the other segment shows pressed, so the
+   * bar says what a grab now would do.
+   */
+  if (tool === "stamp") {
+    const flipped = altDown || store.heldModifiers().alt;
+    const shown: StampPick = flipped ? (stampPick === "cut" ? "copy" : "cut") : stampPick;
+    behaviourZone.push(
+      <Pair key="pick">
+        <Caption id="pick-label">Pick up</Caption>
+        <Segments labelledBy="pick-label">
+          {STAMP_PICKS.map((pick) => (
+            <button
+              key={pick.id}
+              type="button"
+              className="tool-options-segment"
+              aria-pressed={shown === pick.id}
+              title={pick.hint}
+              onClick={() => {
+                store.setStampPick(pick.id);
+              }}
+            >
+              {pick.name}
+            </button>
+          ))}
+        </Segments>
+      </Pair>,
+    );
+  }
+
   if (pasting) {
     behaviourZone.push(
       <Pair key="paste">
@@ -1015,6 +1071,7 @@ export function ToolOptions(): React.ReactElement {
           plate,
           draft,
           activeSpline,
+          stamp,
         }) === false
       }
       onClick={() => {

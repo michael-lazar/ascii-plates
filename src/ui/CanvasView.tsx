@@ -18,6 +18,7 @@ import {
   spanMiddle,
   spanWidth,
 } from "@/core/rulerMarks";
+import { selectAll } from "@/core/selection";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import {
   cellToPixel,
@@ -37,6 +38,7 @@ import {
   drawReferenceFrame,
   drawRulerMarks,
   drawSplines,
+  drawStampOutline,
   drawToolCursor,
   type PreviewContext,
   previewCells,
@@ -72,7 +74,7 @@ import {
   splineDoubleClick,
 } from "@/state/interactions";
 import { beginRulerDrag, endRulerDrag, moveRulerDrag, type RulerDrag } from "@/state/rulerGesture";
-import { type ToolId, toolNib, usesNib } from "@/state/types";
+import { type Floating, stampHold, type ToolId, toolNib, usesNib } from "@/state/types";
 import { setCanvasHitTest } from "@/ui/charDrag";
 import { CANVAS_ENTRY_ATTR, controlTakesKey, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
@@ -105,7 +107,7 @@ const ZOOM_SENSITIVITY = 0.0025;
  * Fill is left out because it acts on more than the cell under the
  * pointer: it outlines the whole region it would reach instead.
  */
-const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "dropper"]);
+const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "dropper", "stamp"]);
 
 /** One full dash period of the selection's marching ants, in pixels. */
 const ANT_PERIOD = 8;
@@ -438,6 +440,10 @@ export function CanvasView(): React.ReactElement {
     const plain = prefs.canvasView === "plaintext";
     const plan = fillPlan();
     const tool = plan ? null : (charDragCursor() ?? toolCursor());
+    // The Stamp's block where a click would lay it, held like a block in
+    // hand so it is drawn as one.
+    const ghost = stampGhost();
+    const held = state.floating ?? ghost;
 
     const backdrop = backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop);
     const scene: RenderScene = {
@@ -507,7 +513,7 @@ export function CanvasView(): React.ReactElement {
       ctx as unknown as Canvas2D,
       {
         ...scene,
-        overlay: previewCells({ floating: state.floating, drag, plan, cursor: tool }, preview),
+        overlay: previewCells({ floating: held, drag, plan, cursor: tool }, preview),
       },
       width,
       height,
@@ -553,8 +559,15 @@ export function CanvasView(): React.ReactElement {
     }
     // The part of a held block the scene cannot draw: whatever hangs off
     // the plate, and the wash on blanks that will clear what they cover.
-    if (state.floating) drawFloating(ctx as unknown as Canvas2D, state.floating, preview);
+    if (held) drawFloating(ctx as unknown as Canvas2D, held, preview);
     drawDragPreview(ctx as unknown as Canvas2D, drag, preview);
+    const stampBox =
+      drag?.kind === "stampGrab"
+        ? drag.rect
+        : ghost
+          ? { ...ghost.at, width: ghost.grid.width, height: ghost.grid.height }
+          : null;
+    if (stampBox) drawStampOutline(ctx as unknown as Canvas2D, stampBox, preview);
     // The crop frame is drawn from the state rather than from a drag,
     // because it stands between gestures: that is the whole of what makes
     // it a frame rather than a rectangle you get one attempt at.
@@ -794,9 +807,11 @@ export function CanvasView(): React.ReactElement {
    */
   const toolCursor = (): ToolCursor | null => {
     // With Alt held a painting tool picks up the cell, so it shows what
-    // the Dropper shows rather than a brush it is not about to use.
-    const tool = picking() ? "dropper" : state.tool;
-    if (!hover || !OUTLINED_TOOLS.has(tool)) return null;
+    // the Dropper shows rather than a brush it is not about to use. An
+    // empty Stamp, or one about to pick up afresh, outlines the glyph a
+    // click would take, as the Dropper does.
+    const tool = picking() || stampPicking() ? "dropper" : state.tool;
+    if (!hover || !OUTLINED_TOOLS.has(tool) || tool === "stamp") return null;
     // Erase and the dropper act on whatever is already there, and a drag
     // on the right button erases whatever the tool normally does; none of
     // them write the brush, so none of them should advertise it.
@@ -856,6 +871,30 @@ export function CanvasView(): React.ReactElement {
       wholeGlyph: false,
       phase: EMPTY_PHASE,
     };
+  };
+
+  /**
+   * Whether a press now would start picking up with the Stamp: it is
+   * empty, or Alt is held, and nothing is in hand or under way.
+   */
+  const stampPicking = () =>
+    state.tool === "stamp" &&
+    !drag &&
+    !state.floating &&
+    (state.stamp === null || altRef.current || store.heldModifiers().alt);
+
+  /**
+   * The Stamp's loaded block under the pointer, held by its middle, as a
+   * block in hand is drawn. Not while a press would pick up instead.
+   */
+  const stampGhost = (): Floating | null => {
+    const { stamp } = state;
+    if (state.tool !== "stamp" || !stamp || !hover || state.floating) return null;
+    // Mid-stroke the blocks laid show for themselves, on their lattice.
+    if (drag || altRef.current || store.heldModifiers().alt) return null;
+    const hold = stampHold(stamp.width, stamp.height);
+    const at = { x: hover.x - hold.x, y: hover.y - hold.y };
+    return { grid: stamp, at, shape: selectAll(stamp.width, stamp.height), home: at, before: null };
   };
 
   /** Whether a press now would pick up the cell rather than paint: Alt with a painting tool. */
@@ -1042,6 +1081,8 @@ export function CanvasView(): React.ReactElement {
     const holdAlt = (held: boolean) => {
       if (altRef.current === held) return;
       altRef.current = held;
+      // The Stamp's switch shows the way Alt flips it.
+      store.setAltDown(held);
       drawRef.current();
     };
     const down = (event: KeyboardEvent) => {
@@ -1075,7 +1116,7 @@ export function CanvasView(): React.ReactElement {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [setEntryReadOnly]);
+  }, [setEntryReadOnly, store]);
 
   /**
    * A double-click, or a finger's double tap: it ends the path being drawn
