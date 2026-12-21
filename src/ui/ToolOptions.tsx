@@ -138,8 +138,8 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
 
 /** The Stamp's two ways of picking up, as its switch names them. */
 const STAMP_PICKS: ReadonlyArray<{ id: StampPick; name: string; hint: string }> = [
-  { id: "copy", name: "Copy", hint: "Pick up a copy of the cells (Alt for Cut)" },
-  { id: "cut", name: "Cut", hint: "Cut the cells out as you pick them up (Alt for Copy)" },
+  { id: "copy", name: "Copy", hint: "Copy the cells from the selection" },
+  { id: "cut", name: "Cut", hint: "Cut the cells from the selection" },
 ];
 
 /**
