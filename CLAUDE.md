@@ -24,7 +24,7 @@ When planning, always consider existing conventions and standards in other art a
 
 - I'm seeing a bug where a character is hidden when I select it and then click away. And then it appears again when I reselect it. This is similar to a previous bug that I was. In this case I suspect it has to do with wide characters and the boundary of a 2-cell character.
 
-- Show that Alt picks up with the painting tools. Holding Alt now changes only the outline on the canvas, and the pointer stays a crosshair, so the change is easy to miss. Options weighed in https://claude.ai/artifact/UPtLtpFdKdnU1ZnoDQssrj (first version): a slanted pipette pointer with its tip as the hot spot (leaning), or the crosshair with a small pipette badge. Six pointers to try with Alt, and the built-in ones, are in https://claude.ai/artifact/QagmFRntNLJxSDErKQ1bpK (leaning: the crosshair with a badge).
+- Show that Alt picks up with the painting tools. Holding Alt now changes only the outline on the canvas, and the pointer stays a crosshair, so the change is easy to miss. The pointer should still change while Alt is held, to show the click will act differently. Options in https://claude.ai/artifact/QagmFRntNLJxSDErKQ1bpK: none were liked. A pipette is out: one we draw won't look good enough. A ring round the crosshair's gap is the closest, but it has to look like the same family as the default crosshair, and the mock's drawn ring and crosshair don't yet. Electron has no built-in picker pointer; its only crosshair-like types are `crosshair` and `cell`.
 
 ## Parked Issues
 
