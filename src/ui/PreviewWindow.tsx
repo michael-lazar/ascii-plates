@@ -672,6 +672,7 @@ function PreviewMenu({
       >
         <span>Smooth Scaling</span>
       </button>
+      <div className="menu-separator" />
       <button
         type="button"
         className="menu-item"
