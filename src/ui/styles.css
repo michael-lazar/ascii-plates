@@ -2049,9 +2049,9 @@ fieldset:disabled {
  * A crosshair over the artwork, not the arrow.
  *
  * The arrow is a solid wedge a cell or two across, and on a grid this fine
- * it hides the very cell it is aimed at. A crosshair is two hairlines with
- * the hot spot in the gap between them, so the cell stays visible while it
- * is being pointed at. Type keeps the I-beam, which is what that tool is.
+ * it hides the very cell it is aimed at. A crosshair is two hairlines that
+ * cross at the hot spot, so the cell stays visible while it is being
+ * pointed at. Type keeps the I-beam, which is what that tool is.
  */
 .canvas-area canvas {
   cursor: crosshair;

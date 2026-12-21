@@ -24,7 +24,7 @@ When planning, always consider existing conventions and standards in other art a
 
 - I'm seeing a bug where a character is hidden when I select it and then click away. And then it appears again when I reselect it. This is similar to a previous bug that I was. In this case I suspect it has to do with wide characters and the boundary of a 2-cell character.
 
-- Show that Alt picks up with the painting tools. Holding Alt now changes only the outline on the canvas, and the pointer stays a crosshair, so the change is easy to miss. The pointer should still change while Alt is held, to show the click will act differently. Options in https://claude.ai/artifact/QagmFRntNLJxSDErKQ1bpK: none were liked. A pipette is out: one we draw won't look good enough. A ring round the crosshair's gap is the closest, but it has to look like the same family as the default crosshair, and the mock's drawn ring and crosshair don't yet. Electron has no built-in picker pointer; its only crosshair-like types are `crosshair` and `cell`.
+- Show that Alt picks up with the painting tools. Holding Alt now changes only the outline on the canvas, and the pointer stays a crosshair, so the change is easy to miss. The pointer should change while Alt is held. Pipettes and a badge are out. The plan in https://claude.ai/artifact/QagmFRntNLJxSDErKQ1bpK (third version): draw our own copy of the Mac crosshair (measured from `NSCursor.crosshair`: 24pt, hot spot 11,11, #232323 line from 5 to 18 with #555 half-point ends, 1pt white halo with radius 1.5 corners, shadow 40% black 1pt down blur 2), use it for the painting tools, and draw a ring pointer from the same function so the two match. Which ring is still to choose.
 
 ## Parked Issues
 
