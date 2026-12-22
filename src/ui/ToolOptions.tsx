@@ -206,21 +206,10 @@ interface ToolCommand {
   named?: (state: CommandState) => { name: string; hint: string } | null;
 }
 
-/**
- * What a command is allowed to ask about in deciding whether it applies.
- * `stampPick` is the pick the Stamp's switch shows, Alt's flip included.
- */
+/** What a command is allowed to ask about in deciding whether it applies. */
 type CommandState = Pick<
   EditorState,
-  | "selection"
-  | "floating"
-  | "drag"
-  | "crop"
-  | "plate"
-  | "draft"
-  | "activeSpline"
-  | "stamp"
-  | "stampPick"
+  "selection" | "floating" | "drag" | "crop" | "plate" | "draft" | "activeSpline" | "stamp"
 >;
 
 /** Whether there is a reference image for a command to act on. */
@@ -319,15 +308,11 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
         // What Esc does: empties the stamp, or puts back cells it cut.
         // Clear takes a thing away, and putting cells back is not that:
         // with cut cells in hand it is Cancel, as the status line says
-        // Esc is. Delete is what throws them away. Empty, it is named for
-        // what the switch says the next pick-up will be, so on Cut it
-        // waits as Cancel, grayed, rather than turning into it.
+        // Esc is. Delete is what throws them away.
         name: "Clear",
         hint: "Clear the stamp (Esc)",
         named: (state) =>
-          state.floating?.stamp || (!state.stamp && state.stampPick === "cut")
-            ? { name: "Cancel", hint: "Put the cells back (Esc)" }
-            : null,
+          state.floating?.stamp ? { name: "Cancel", hint: "Put the cells back (Esc)" } : null,
         shortcut: "Escape",
         enabled: (state) => state.stamp !== null || state.floating?.stamp === true,
         run: (store) => {
@@ -643,10 +628,6 @@ export function ToolOptions(): React.ReactElement {
   const nibbed = usesNib(tool, shapeStyle);
   const pasting = pastes(tool);
   const commands = COMMANDS[tool];
-  // The Stamp's next pick-up as its switch shows it: Alt picks up the
-  // other way, and while it is held the other segment shows pressed.
-  const shownStampPick: StampPick =
-    altDown || store.heldModifiers().alt ? (stampPick === "cut" ? "copy" : "cut") : stampPick;
 
   // ---- zone 1: the cell
 
@@ -840,7 +821,8 @@ export function ToolOptions(): React.ReactElement {
    * bar says what a grab now would do.
    */
   if (tool === "stamp") {
-    const shown = shownStampPick;
+    const flipped = altDown || store.heldModifiers().alt;
+    const shown: StampPick = flipped ? (stampPick === "cut" ? "copy" : "cut") : stampPick;
     behaviourZone.push(
       <Pair key="pick">
         <Caption id="pick-label">Pick up</Caption>
@@ -1094,7 +1076,6 @@ export function ToolOptions(): React.ReactElement {
       draft,
       activeSpline,
       stamp,
-      stampPick: shownStampPick,
     };
     const shown = command.named?.(state) ?? command;
     return (
