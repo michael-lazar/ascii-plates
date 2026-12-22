@@ -23,8 +23,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - "Replaces the default colors in every cell with these colors. This affects every layer in the document." awkward
-- Clicking on the character panel while in stamp mode / cut, should either load the character in cut mode, or switch to copy mode. Should "cut" mode be "move" mode?
-- TODO revisit: the Stamp's _Clear_ button puts cut cells back (as Esc does; Delete throws them away), which _Clear_ does not say. Renaming it _Cancel_ while cut cells are held, and grayed while the stamp is empty on Cut, was tried and reverted.
+- The Stamp's Cut behaves as a move (Esc puts the cells back, setting them down empties the stamp, the undo step is _Move cells_). Open together: rename it Move; what a Characters panel click does while on Cut/Move (it loads a copy but the switch still says Cut); and _Clear_ putting held cells back without saying so (a _Cancel_ label while held was tried and reverted). Options at https://claude.ai/artifact/6kmY5ktRoZdrf8zSNED2nP.
 
 ## Parked Issues
 
