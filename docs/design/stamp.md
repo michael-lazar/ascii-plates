@@ -59,7 +59,8 @@ PabloDraw move a block by floating it and erasing the source.
   without Esc first.
 - **Landing** goes by the paste mode (Transparent, Over, Under, keys
   T, O, U), shown on the Stamp's bar as it is on Select's.
-- **Esc** puts cut cells back, or else clears the stamp, or else deselects.
+- **Esc**, and _Clear_ on the bar, put cut cells back, or else clear the stamp; Esc
+  otherwise deselects. **Delete** throws cut cells away, leaving the hole.
 - **Right-drag** erases, as with every tool that draws.
 - **Function keys and the Characters panel**, with the Stamp in hand, load
   a one-cell stamp of the character in the brush's colors and attributes,
