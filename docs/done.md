@@ -6,6 +6,31 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The canvas has its own pointers, and they say what a held key does.**
+  Alt with a painting tool changed only the outline, so it was easy to
+  miss. The inventory (https://claude.ai/artifact/BvWrKKN17saNDbuk1CPBak)
+  found held keys mean five things, and only keys can be shown before a
+  press, since the button is not known until it goes down. A ring for
+  Alt (https://claude.ai/artifact/QagmFRntNLJxSDErKQ1bpK) could say one of
+  them; badges were chosen instead, the convention for add and subtract
+  in Photoshop, Illustrator and Figma (from memory). The crosshair is our
+  copy of `NSCursor.crosshair`, measured from it, so the others built
+  from its ink, halo and shadow always match it, on every platform. A
+  slim pipette, hot spot at its tip, shows picking up, with the Dropper
+  and with Alt on the painting tools: a whole pointer, as Photoshop's
+  eyedropper is, since picking up is another act and not a variant of
+  drawing. Small + and - badges, 7 points and past the arms' tips, show
+  Shift and Alt with Select and Lasso, and Alt over a Spline's line or
+  point. A scissors badge for the Stamp's cut was tried and dropped: it
+  needed more than 7 points to read, and the Copy/Cut switch already
+  shows Alt. Shift-straight and the right-drag are left unmarked. The
+  pictures are drawn once into CSS custom properties
+  (`src/ui/pointers.ts`); the choice is `canvasPointer` in
+  `src/state/interactions.ts`, marked as `data-pointer` on the canvas.
+  Not yet checked: whether Electron changes the pointer the moment a key
+  goes down, or only on the next mouse move, as some Chromium versions
+  have done (from memory).
+
 - **The right button does nothing with the tools that don't draw.**
   Select, Lasso, Dropper, Spline, Reference and Crop used to treat it as
   the left button, a fallback no editor chooses: pixel editors (Paint,

@@ -25,13 +25,6 @@ When planning, always consider existing conventions and standards in other art a
 - I'm seeing a bug where a character is hidden when I select it and then click away. And then it appears again when I reselect it. This is similar to a previous bug that I was. In this case I suspect it has to do with wide characters and the boundary of a 2-cell character.
 - "Replaces the default colors in every cell with these colors. This affects every layer in the document."
 
-- Show what a held modifier does in the pointer, across the tools. Holding Alt now changes only the outline on the canvas, and the pointer stays a crosshair, so the change is easy to miss. The plan, from https://claude.ai/artifact/BvWrKKN17saNDbuk1CPBak (which supersedes the ring in https://claude.ai/artifact/QagmFRntNLJxSDErKQ1bpK):
-  - Draw our own crosshair, measured from `NSCursor.crosshair` (24pt, hot spot 11,11, #232323 line from 5 to 18 with #555 half-point ends, 1pt white halo with radius 1.5 corners, shadow 40% black 1pt down blur 2), and use it everywhere the canvas shows `crosshair` today, on every platform.
-  - Picking up shows a whole pipette pointer drawn from the same parts, hot spot at its tip: always with the Dropper, and with Alt on Brush, Erase, Fill, Line, Box and Ellipse.
-  - Small + and − badges (7pt, 1pt bars, past the arms' tips, inside a 32pt image with the hot spot unchanged) on the crosshair: Shift and Alt with Select and Lasso, and Alt over the Spline's curve or a point.
-  - No badge for the Stamp's cut (its Copy/Cut switch shows Alt), Shift-straight or the right-drag.
-  - Open: the slim or bold pipette.
-
 ## Parked Issues
 
 - Warn before saving over a .plate that changed on disk since it was opened.

@@ -9,6 +9,7 @@ import { rectSelection } from "@/core/selection";
 import { createSpline, type Spline, splinePoint } from "@/core/spline";
 import {
   cancelDrag,
+  canvasPointer,
   commitCrop,
   type PointerInfo,
   pointerDown,
@@ -3170,6 +3171,69 @@ describe("the right button with a tool that does not draw", () => {
     store.setTool("crop");
     pointerDown(store, at(10, 5, { button: 2, px: 100, py: 100 }));
     expect(store.getState().drag).toBeNull();
+  });
+});
+
+describe("canvasPointer", () => {
+  const keys = (alt = false, shift = false) => ({ alt, shift });
+
+  it("is the pipette with the Dropper, held key or not", () => {
+    const store = setup();
+    store.setTool("dropper");
+    expect(canvasPointer(store.getState(), keys(), null)).toBe("pick");
+  });
+
+  it("is the pipette with Alt and a painting tool, and only then", () => {
+    const store = setup();
+    for (const tool of ["brush", "erase", "fill", "line", "box", "ellipse"] as const) {
+      store.setTool(tool);
+      expect(canvasPointer(store.getState(), keys(true), null)).toBe("pick");
+      expect(canvasPointer(store.getState(), keys(), null)).toBe("cross");
+    }
+    // Mid-stroke Alt picks nothing up, so it shows nothing.
+    store.setTool("brush");
+    pointerDown(store, at(1, 1));
+    expect(canvasPointer(store.getState(), keys(true), null)).toBe("cross");
+  });
+
+  it("leaves the Stamp and the Text tool with the crosshair under Alt", () => {
+    const store = setup();
+    for (const tool of ["stamp", "type", "crop"] as const) {
+      store.setTool(tool);
+      expect(canvasPointer(store.getState(), keys(true, true), null)).toBe("cross");
+    }
+  });
+
+  it("marks adding and subtracting with the selection tools, Shift first", () => {
+    const store = setup();
+    for (const tool of ["select", "lasso"] as const) {
+      store.setTool(tool);
+      expect(canvasPointer(store.getState(), keys(false, true), null)).toBe("add");
+      expect(canvasPointer(store.getState(), keys(true), null)).toBe("subtract");
+      expect(canvasPointer(store.getState(), keys(true, true), null)).toBe("add");
+      expect(canvasPointer(store.getState(), keys(), null)).toBe("cross");
+    }
+  });
+
+  it("keeps a marquee's mark while it is dragged, keys let go or not", () => {
+    const store = setup();
+    store.setTool("select");
+    pointerDown(store, at(0, 0, { altKey: true }));
+    pointerMove(store, at(2, 1, { altKey: true }));
+    expect(canvasPointer(store.getState(), keys(), null)).toBe("subtract");
+  });
+
+  it("marks the Spline's Alt by what is under the pointer", () => {
+    const store = setup(20, 10);
+    store.setTool("spline");
+    const spline = createSpline([splinePoint(2, 2), splinePoint(10, 2)]);
+    store.set({ plate: { ...store.getState().plate, splines: [spline] } });
+    const metrics = at(0, 0).metrics;
+    const over = (cx: number, cy: number) => ({ px: cx * 10, py: cy * 20, metrics });
+    expect(canvasPointer(store.getState(), keys(true), over(2, 2))).toBe("subtract");
+    expect(canvasPointer(store.getState(), keys(true), over(6, 2))).toBe("add");
+    expect(canvasPointer(store.getState(), keys(true), over(6, 6))).toBe("cross");
+    expect(canvasPointer(store.getState(), keys(), over(6, 2))).toBe("cross");
   });
 });
 

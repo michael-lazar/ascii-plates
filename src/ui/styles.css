@@ -2054,7 +2054,25 @@ fieldset:disabled {
  * pointed at. Type keeps the I-beam, which is what that tool is.
  */
 .canvas-area canvas {
-  cursor: crosshair;
+  cursor: var(--pointer-cross, crosshair);
+}
+
+/*
+ * What a press would do with the keys held, drawn from the same parts as
+ * the crosshair (src/ui/pointers.ts): the pipette where it picks up a
+ * cell, and a + or - where it adds to or takes from a selection or a
+ * guide. Set by the canvas as the keys go up and down.
+ */
+.canvas-area canvas[data-pointer="pick"] {
+  cursor: var(--pointer-pick, crosshair);
+}
+
+.canvas-area canvas[data-pointer="add"] {
+  cursor: var(--pointer-add, crosshair);
+}
+
+.canvas-area canvas[data-pointer="subtract"] {
+  cursor: var(--pointer-subtract, crosshair);
 }
 
 .canvas-area[data-tool="type"] canvas {

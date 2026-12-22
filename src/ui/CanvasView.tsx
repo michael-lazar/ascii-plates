@@ -21,6 +21,7 @@ import {
 import { selectAll } from "@/core/selection";
 import { BLINK_HALF_MS, blinkLit, onBlink } from "@/render/blink";
 import {
+  type CellMetrics,
   cellToPixel,
   centerViewport,
   clampViewport,
@@ -64,6 +65,7 @@ import {
 } from "@/render/rulers";
 import {
   cancelDrag,
+  canvasPointer,
   commitCrop,
   grabsSelection,
   PICKS_WITH_ALT,
@@ -79,6 +81,7 @@ import { setCanvasHitTest } from "@/ui/charDrag";
 import { CANVAS_ENTRY_ATTR, controlTakesKey, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
 import { PreviewWindow } from "@/ui/PreviewWindow";
+import { installCanvasPointers } from "@/ui/pointers";
 import { RulerMenu } from "@/ui/RulerMenu";
 import { useReferenceImage } from "@/ui/reference";
 import { TouchGestures } from "@/ui/touchGestures";
@@ -204,6 +207,10 @@ export function CanvasView(): React.ReactElement {
   }, [store]);
   /** Whether Alt is held, under which the painting tools pick up a cell. */
   const altRef = useRef(false);
+  /** Whether Shift is held, under which the selection tools add. */
+  const shiftRef = useRef(false);
+  /** Where the pointer was last over the canvas, for the Spline's Alt pointer, which depends on what is under it. */
+  const pointerAtRef = useRef<{ px: number; py: number; metrics: CellMetrics } | null>(null);
   const antPhaseRef = useRef(0);
   const cursorOnRef = useRef(true);
   /** Whether blinking cells are lit, by the shared clock. */
@@ -897,6 +904,27 @@ export function CanvasView(): React.ReactElement {
     return { grid: stamp, at, shape: selectAll(stamp.width, stamp.height), home: at, before: null };
   };
 
+  /**
+   * Put up the pointer for what a press would do with the keys held now:
+   * the crosshair, the pipette, or the crosshair with a + or -. Marked on
+   * the element, which the stylesheet turns into the picture, so a key
+   * going down changes it without a render.
+   */
+  const showCanvasPointer = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const held = store.heldModifiers();
+    const pointer = canvasPointer(
+      store.getState(),
+      { alt: altRef.current || held.alt, shift: shiftRef.current || held.shift },
+      pointerAtRef.current,
+    );
+    if (pointer === "cross") delete canvas.dataset.pointer;
+    else canvas.dataset.pointer = pointer;
+  };
+  const showCanvasPointerRef = useRef(showCanvasPointer);
+  showCanvasPointerRef.current = showCanvasPointer;
+
   /** Whether a press now would pick up the cell rather than paint: Alt with a painting tool. */
   const picking = () => altRef.current && !drag && PICKS_WITH_ALT.has(state.tool);
 
@@ -914,7 +942,13 @@ export function CanvasView(): React.ReactElement {
     drawRef.current = draw;
     drawRulersRef.current = drawRulers;
     draw();
+    showCanvasPointer();
   });
+
+  // The pointers are pictures drawn once, for the whole window.
+  useEffect(() => {
+    installCanvasPointers();
+  }, []);
 
   // Crawl the selection's marching ants. Only while there is a selection to
   // crawl, and only when they have moved a pixel -- the whole scene redraws
@@ -1072,7 +1106,7 @@ export function CanvasView(): React.ReactElement {
     if (state.tool === "crop") return;
     // A guide is placed where the pointer is rather than in a cell, so the
     // pointer has to say exactly where that is.
-    canvas.style.cursor = state.tool === "spline" ? "crosshair" : "";
+    canvas.style.cursor = "";
   }, [state.tool]);
 
   // Track the space bar for pan-anywhere, and release drags outside the canvas.
@@ -1084,6 +1118,13 @@ export function CanvasView(): React.ReactElement {
       // The Stamp's switch shows the way Alt flips it.
       store.setAltDown(held);
       drawRef.current();
+      showCanvasPointerRef.current();
+    };
+    // Shift changes the selection tools' pointer, and nothing drawn.
+    const holdShift = (held: boolean) => {
+      if (shiftRef.current === held) return;
+      shiftRef.current = held;
+      showCanvasPointerRef.current();
     };
     const down = (event: KeyboardEvent) => {
       if (
@@ -1095,6 +1136,7 @@ export function CanvasView(): React.ReactElement {
         setEntryReadOnly();
       }
       holdAlt(event.altKey);
+      holdShift(event.shiftKey);
     };
     const up = (event: KeyboardEvent) => {
       if (event.code === "Space") {
@@ -1102,11 +1144,13 @@ export function CanvasView(): React.ReactElement {
         setEntryReadOnly();
       }
       holdAlt(event.altKey);
+      holdShift(event.shiftKey);
     };
     const blur = () => {
       spaceRef.current = false;
       setEntryReadOnly();
       holdAlt(false);
+      holdShift(false);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -1219,8 +1263,10 @@ export function CanvasView(): React.ReactElement {
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     // Alt held down while the window was elsewhere says so here first.
     altRef.current = event.altKey;
+    shiftRef.current = event.shiftKey;
     const info = describe(event);
     pointerRef.current = { px: info.px, py: info.py };
+    pointerAtRef.current = { px: info.px, py: info.py, metrics: info.metrics };
     drawRulersRef.current();
     if (event.pointerType === "touch") {
       gestures.move(event);
@@ -1228,6 +1274,7 @@ export function CanvasView(): React.ReactElement {
     }
     pointerMove(store, info);
     showPointerCursor(event.currentTarget, info);
+    showCanvasPointer();
   };
 
   /**
@@ -1394,6 +1441,7 @@ export function CanvasView(): React.ReactElement {
           }}
           onPointerLeave={() => {
             pointerRef.current = null;
+            pointerAtRef.current = null;
             drawRulersRef.current();
             store.setHover(null);
             // The path stops trailing something that is no longer there.

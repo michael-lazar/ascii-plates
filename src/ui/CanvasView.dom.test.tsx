@@ -1481,3 +1481,41 @@ describe("CanvasView", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 });
+
+describe("the canvas pointer", () => {
+  it("turns to the pipette while Alt is held with a painting tool, and back", () => {
+    const { store } = setup();
+    act(() => store.setTool("brush"));
+    fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+    expect(canvas().dataset.pointer).toBeUndefined();
+
+    fireEvent.keyDown(window, { key: "Alt", altKey: true });
+    expect(canvas().dataset.pointer).toBe("pick");
+    fireEvent.keyUp(window, { key: "Alt", altKey: false });
+    expect(canvas().dataset.pointer).toBeUndefined();
+  });
+
+  it("is the pipette with the Dropper", () => {
+    const { store } = setup();
+    act(() => store.setTool("dropper"));
+    expect(canvas().dataset.pointer).toBe("pick");
+  });
+
+  it("shows + and - with the selection tools as Shift and Alt go down", () => {
+    const { store } = setup();
+    act(() => store.setTool("select"));
+    fireEvent.keyDown(window, { key: "Shift", shiftKey: true });
+    expect(canvas().dataset.pointer).toBe("add");
+    fireEvent.keyUp(window, { key: "Shift", shiftKey: false });
+    fireEvent.keyDown(window, { key: "Alt", altKey: true });
+    expect(canvas().dataset.pointer).toBe("subtract");
+    fireEvent.keyUp(window, { key: "Alt", altKey: false });
+    expect(canvas().dataset.pointer).toBeUndefined();
+  });
+
+  it("leaves the Spline's pointer to the stylesheet", () => {
+    const { store } = setup();
+    act(() => store.setTool("spline"));
+    expect(canvas().style.cursor).toBe("");
+  });
+});

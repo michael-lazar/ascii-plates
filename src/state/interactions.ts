@@ -1110,6 +1110,46 @@ function pickUp(store: EditorStore, cell: Point): void {
   if (picks.bg) store.addSwatch(picked.bg);
 }
 
+/** Which pointer the canvas shows: see `src/ui/pointers.ts`. */
+export type CanvasPointer = "cross" | "pick" | "add" | "subtract";
+
+/**
+ * The pointer for what a press here would do, given the keys held.
+ *
+ * Only keys can be shown ahead of a press; the button is not known until
+ * it goes down. So the pointer answers for Alt and Shift: the pipette
+ * where a press picks up a cell, and a + or - where it adds to or takes
+ * from a selection or a guide. Everything else is the plain crosshair,
+ * including the Stamp, whose Copy/Cut switch already shows what Alt does.
+ * A marquee or lasso being dragged keeps the mark it began with, since
+ * that is what it will do when let go.
+ */
+export function canvasPointer(
+  state: EditorState,
+  keys: { alt: boolean; shift: boolean },
+  at: { px: number; py: number; metrics: CellMetrics } | null,
+): CanvasPointer {
+  const { tool, drag } = state;
+  if (tool === "dropper") return "pick";
+  if (drag?.kind === "marquee" || drag?.kind === "lasso") {
+    return drag.mode === "add" ? "add" : drag.mode === "subtract" ? "subtract" : "cross";
+  }
+  if (drag) return "cross";
+  if (PICKS_WITH_ALT.has(tool)) return keys.alt ? "pick" : "cross";
+  if (tool === "select" || tool === "lasso") {
+    if (keys.shift) return "add";
+    return keys.alt ? "subtract" : "cross";
+  }
+  // As a press would: a path in hand takes every press, and Alt only
+  // means anything over a guide.
+  if (tool === "spline" && keys.alt && !state.draft && at) {
+    const view = gridView(at.metrics, state.viewport);
+    const grab = splineAt(state.plate.splines, at.px, at.py, view);
+    if (grab) return grab.grip.kind === "point" ? "subtract" : "add";
+  }
+  return "cross";
+}
+
 /** The tools whose right button does nothing, as they have no second action for it. */
 export const RIGHT_DOES_NOTHING: ReadonlySet<ToolId> = new Set<ToolId>([
   "select",

@@ -507,6 +507,17 @@ pixel a row with two pixels on each, did not meet in the middle.
 - **No animation, hover transition or press transition.** The pressed
   state is a one-pixel offset, which is instant because the era's was.
 
+## Pointers
+
+The canvas's pointers are not pixel icons and do not follow this file's
+rules. They are a copy of the Mac's crosshair and things drawn from its
+parts: ink `#232323`, a one-point white halo, a soft shadow, drawn as
+vectors at 1x and 2x in `src/ui/pointers.ts`. They are monochrome
+because they sit over the artwork, whose colours they must not be
+mistaken for. A new one is built from the same parts, and a badge
+beside the crosshair has to read at 7 points: bars and simple strokes
+do, and a scissors did not.
+
 ## Where the art lives
 
 `src/ui/icons.alternates.ts` holds the options-bar sets that were drawn and

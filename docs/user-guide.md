@@ -68,7 +68,18 @@ Shift-click with the brush or the eraser strokes straight on from where
 the last stroke ended. Alt-click with the brush, eraser, line, box,
 ellipse or fill picks up the cell as the Dropper does, the parts its
 _Picks_ asks for, and leaves the tool in hand; while Alt is held, the
-pointer shows the Dropper's outline instead of the brush.
+pointer is a pipette, as it always is with the Dropper, and the outline
+is the Dropper's instead of the brush.
+
+The pointer over the canvas is a crosshair drawn by the app, a copy of
+the Mac's, on every platform; the Text tool keeps the I-beam and the Pan
+tool the hand. Its hot spot is where the arms cross, and the pipette's
+is its tip. With the Select and Lasso tools a small + beside the
+crosshair shows that Shift is held and a drag will add, and a - that Alt
+is held and it will subtract, kept while the drag lasts; with the Spline
+tool, Alt shows a + over the line and a - over a point. Nothing marks
+Shift with the other tools, the right button, or the Stamp's Alt, which
+its _Copy_/_Cut_ switch shows.
 
 **The Stamp** picks cells up off the canvas and lays them down again.
 Empty, it outlines the glyph under the pointer, both cells of a wide one.
