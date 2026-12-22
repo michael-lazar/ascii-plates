@@ -22,8 +22,8 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- I'm seeing a bug where a character is hidden when I select it and then click away. And then it appears again when I reselect it. This is similar to a previous bug that I was. In this case I suspect it has to do with wide characters and the boundary of a 2-cell character.
-- "Replaces the default colors in every cell with these colors. This affects every layer in the document."
+- "Replaces the default colors in every cell with these colors. This affects every layer in the document." awkward
+- Clicking on the character panel while in stamp mode / cut, should either load the character in cut mode, or switch to copy mode. Should "cut" mode be "move" mode?
 
 ## Parked Issues
 

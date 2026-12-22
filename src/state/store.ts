@@ -644,7 +644,21 @@ export class EditorStore {
    * and where they went, so undo and redo can take them there too.
    */
   commit(tx: Transaction, label: string, places?: StepPlaces): boolean {
-    if (!commit(this.state.history, tx, label, places)) return false;
+    if (!commit(this.state.history, tx, label, places)) {
+      // Nothing changed overall, but cells may still have been written in
+      // place and back -- a block lifted and set down where it was -- and
+      // the composite made in between, with them gone. Without a new
+      // revision it was handed back as it stood, and the cells stayed
+      // hidden on the canvas and from the Dropper until something else
+      // was written on their rows.
+      const rows = tx.takeRows();
+      if (rows.size > 0) {
+        this.state = { ...this.state, revision: this.state.revision + 1 };
+        this.damaged(rows);
+        this.emit();
+      }
+      return false;
+    }
     this.state = { ...this.state, revision: this.state.revision + 1, dirty: true };
     this.damaged(tx.takeRows());
     this.emit();

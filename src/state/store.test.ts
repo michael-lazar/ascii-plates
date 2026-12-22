@@ -2235,3 +2235,24 @@ describe("ruler marks", () => {
     ]);
   });
 });
+
+describe("a step that comes to nothing", () => {
+  it("shows cells carried away and back again, once they are set down", () => {
+    // Lifted, carried and brought home, the block's cells were written in
+    // place and back: no step, but the composite made while they were in
+    // hand had them gone, and kept them gone.
+    const store = setup(8, 2);
+    store.edit("Write", (tx) => {
+      tx.setCell(store.getState().plate.activeLayerId, 2, 0, { char: "漢", fg: 1, bg: 2 });
+    });
+    store.setTool("select");
+    store.set({ selection: rectSelection({ x: 2, y: 0, width: 2, height: 1 }, 8, 2) });
+    store.carrySelection(1, 0);
+    store.composited();
+    store.carrySelection(-1, 0);
+    store.composited();
+    expect(store.commitFloating()).toBe(false);
+    expect(getCell(store.composited(), 2, 0).char).toBe("漢");
+    expect(getCell(store.composited(), 3, 0).char).toBe(WIDE_CONT);
+  });
+});

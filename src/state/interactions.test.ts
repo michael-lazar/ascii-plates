@@ -842,6 +842,24 @@ describe("stamp tool", () => {
     expect(row(store, 1)).toBe("........");
   });
 
+  it("shows a cut glyph set down where it came from", () => {
+    // Cut and set down on its own cells, the step comes to nothing and
+    // is not recorded, but the composite made while it was in hand had
+    // it gone, and the canvas and the Dropper went on reading that.
+    for (const half of [2, 3]) {
+      const store = setup(8, 2);
+      put(store, 2, 0, ["漢"]);
+      store.setTool("stamp");
+      store.setStampPick("cut");
+      click(store, half, 0);
+      expect(getCell(store.composited(), 2, 0).char).toBe(EMPTY);
+      click(store, 2, 0);
+      expect(row(store, 0)).toBe("..漢>....");
+      expect(getCell(store.composited(), 2, 0).char).toBe("漢");
+      expect(store.canUndo).toBe(false);
+    }
+  });
+
   it("cuts without Alt when the switch says Cut, and copies with it", () => {
     const store = setup(8, 2);
     put(store, 0, 0, ["x"]);
