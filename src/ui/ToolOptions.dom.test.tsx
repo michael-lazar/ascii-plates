@@ -767,6 +767,24 @@ describe("the spline bar", () => {
     expect(button()).toHaveAttribute("title", "Clear the stamp (Esc)");
   });
 
+  it("waits as Cancel, grayed, when the empty Stamp's switch is on Cut", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("stamp");
+    const button = () => screen.getByRole("button", { name: /^(Clear|Cancel)$/ });
+    store.setStampPick("cut");
+    expect(button()).toHaveTextContent("Cancel");
+    expect(button()).toBeDisabled();
+    // Alt flips the switch, and the button with it.
+    store.setAltDown(true);
+    expect(button()).toHaveTextContent("Clear");
+    store.setAltDown(false);
+    // A copy loaded on Cut, from the Characters panel or an Alt-click, is
+    // still cleared.
+    store.grabStamp({ x: 0, y: 0, width: 1, height: 1 }, false, { x: 0, y: 0 });
+    expect(button()).toHaveTextContent("Clear");
+    expect(button()).toBeEnabled();
+  });
+
   it("ends the spline in hand, for a hand with no keyboard", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");

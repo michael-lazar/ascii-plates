@@ -99,7 +99,8 @@ marching ants round them, until a click sets them down, the cut and the
 landing one undo step called _Move cells_; the stamp is then empty, so a
 click and a click is a move. Esc, Undo or picking up another tool puts
 cut cells back where they were, and so does the bar's _Clear_, which
-reads _Cancel_ while they are held; Delete or Backspace throws them away
+reads _Cancel_ while they are held, and, grayed, while the stamp is
+empty and _Pick up_ shows _Cut_; Delete or Backspace throws them away
 instead, leaving the hole, as one step. Otherwise Esc, or _Clear_,
 empties the stamp. Right-drag erases, as with the other tools that draw.
 A function key, or a click in the Characters panel or Character Lookup,

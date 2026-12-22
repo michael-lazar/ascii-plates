@@ -77,7 +77,7 @@ PabloDraw move a block by floating it and erasing the source.
 | Message once picked up | Click to stamp, or press Esc to clear the stamp |
 | Message while cut cells are held | Click to place the cells, or press Esc to cancel |
 | Switch | _Pick up:_ Copy, Cut. Tooltips _Copy the cells from the selection_ and _Cut the cells from the selection_ |
-| Command | Clear, tooltip _Clear the stamp (Esc)_; while cut cells are held, Cancel, tooltip _Put the cells back (Esc)_ |
+| Command | Clear, tooltip _Clear the stamp (Esc)_; while cut cells are held, and grayed while the stamp is empty and the switch shows Cut, Cancel, tooltip _Put the cells back (Esc)_ |
 | Undo labels | Stamp, Move cells |
 
 The hint does not name Alt-drag, so it goes in the list above `TOOLS`
