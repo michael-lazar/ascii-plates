@@ -77,12 +77,9 @@ tool the hand. Its hot spot is where the arms cross, and the pipette's
 is its tip. With the Select and Lasso tools a small + beside the
 crosshair shows that Shift is held and a drag will add, and a - that Alt
 is held and it will subtract, kept while the drag lasts; with the Spline
-tool, Alt shows a + over the line and a - over a point. With the Stamp
-the crosshair has a ring round its middle, the arms stopping at it,
-whenever a press would pick up rather than lay: while it is empty, and
-with Alt held while it is loaded. Whether that pick-up copies or cuts is
-shown by the _Copy_/_Cut_ switch, not the pointer. Nothing marks Shift
-with the other tools, or the right button.
+tool, Alt shows a + over the line and a - over a point. Nothing marks
+Shift with the other tools, the right button, or the Stamp's Alt, which
+its _Copy_/_Cut_ switch shows.
 
 **The Stamp** picks cells up off the canvas and lays them down again.
 Empty, it outlines the glyph under the pointer, both cells of a wide one.

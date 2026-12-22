@@ -10,9 +10,6 @@
  * others, built from the same ink, halo and shadow, always match the one
  * they replace -- on every platform, where the system's crosshair differs.
  *
- * A ring round the middle, the arms stopping at it, is the Stamp's while a
- * press would pick up cells rather than lay them.
- *
  * The + and - are what Photoshop's selection pointers and the pen tools
  * of Illustrator and Figma show (from memory), set clear of the arms' tips
  * so they read as a mark beside the crosshair rather than part of it. The
@@ -35,7 +32,6 @@ export const POINTER_PROPERTY: Record<CanvasPointer, string> = {
   pick: "--pointer-pick",
   add: "--pointer-add",
   subtract: "--pointer-subtract",
-  take: "--pointer-take",
 };
 
 /** The image's size in points: room for a badge beside the crosshair. Chromium refuses larger pointers near the window's edge. */
@@ -49,8 +45,6 @@ const SHADOW = { alpha: 0.4, offset: 1, blur: 2 };
 /** The crosshair's arms, in points, and where they cross. */
 const ARM = { from: 5, to: 18, at: 11, end: 0.5 };
 const CROSS_HOT_SPOT = [11, 11] as const;
-/** The radius of the Stamp's pick-up ring, in points: the arms stop at it. */
-const TAKE_RING = 4;
 
 /** A badge's box: 7 points, its corner past the arms' tips. */
 const BADGE = { at: 17, size: 7, weight: 1 };
@@ -89,50 +83,18 @@ function roundedBox(
 }
 
 /** The crosshair, halo and ink, in points on a context scaled to them. */
-/**
- * The crosshair, halo and ink, in points on a context scaled to them.
- *
- * With a ring, the arms stop at it and the middle is left clear: the
- * Stamp's pointer while a press would pick up, as Photoshop's Clone
- * Stamp shows a circled crosshair while Alt samples (from memory). Halos
- * go down first and ink on top, so ring and arms join as one shape.
- */
-function drawCross(g: CanvasRenderingContext2D, ring = 0): void {
+const drawCross: Draw = (g) => {
   const { from, to, at, end } = ARM;
-  const mid = at + 0.5;
-  // Each arm as [start, stop, whether each end is an outer tip].
-  const runs: Array<[number, number, boolean, boolean]> = ring
-    ? [
-        [from, mid - ring, true, false],
-        [mid + ring, to, false, true],
-      ]
-    : [[from, to, true, true]];
   g.fillStyle = "#ffffff";
-  for (const [a, b] of runs) {
-    roundedBox(g, a - HALO, at - HALO, b - a + 2 * HALO, 1 + 2 * HALO, HALO_RADIUS);
-    roundedBox(g, at - HALO, a - HALO, 1 + 2 * HALO, b - a + 2 * HALO, HALO_RADIUS);
-  }
-  const circle = (width: number, colour: string) => {
-    g.beginPath();
-    g.arc(mid, mid, ring, 0, Math.PI * 2);
-    g.lineWidth = width;
-    g.strokeStyle = colour;
-    g.stroke();
-  };
-  if (ring) circle(1 + 2 * HALO, "#ffffff");
-  for (const [a, b, outerStart, outerEnd] of runs) {
-    // The last half-point of an outer tip is lighter, as the Mac's is.
-    g.fillStyle = END_INK;
-    g.fillRect(a, at, b - a, 1);
-    g.fillRect(at, a, 1, b - a);
-    const a2 = outerStart ? a + end : a;
-    const b2 = outerEnd ? b - end : b;
-    g.fillStyle = INK;
-    g.fillRect(a2, at, b2 - a2, 1);
-    g.fillRect(at, a2, 1, b2 - a2);
-  }
-  if (ring) circle(1, INK);
-}
+  roundedBox(g, from - HALO, at - HALO, to - from + 2 * HALO, 1 + 2 * HALO, HALO_RADIUS);
+  roundedBox(g, at - HALO, from - HALO, 1 + 2 * HALO, to - from + 2 * HALO, HALO_RADIUS);
+  g.fillStyle = END_INK;
+  g.fillRect(from, at, to - from, 1);
+  g.fillRect(at, from, 1, to - from);
+  g.fillStyle = INK;
+  g.fillRect(from + end, at, to - from - 2 * end, 1);
+  g.fillRect(at, from + end, 1, to - from - 2 * end);
+};
 
 /** A white halo round whatever ink is on the canvas: the ink pushed out in a circle, then whitened. */
 function haloOf(ink: HTMLCanvasElement, scale: number): HTMLCanvasElement {
@@ -217,7 +179,7 @@ function render(pointer: CanvasPointer, scale: number): string {
   } else {
     g.save();
     g.scale(scale, scale);
-    drawCross(g, pointer === "take" ? TAKE_RING : 0);
+    drawCross(g);
     g.restore();
     if (pointer === "add") withHalo(g, scale, plus);
     if (pointer === "subtract") withHalo(g, scale, minus);

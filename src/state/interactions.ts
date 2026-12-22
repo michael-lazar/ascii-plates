@@ -1111,18 +1111,16 @@ function pickUp(store: EditorStore, cell: Point): void {
 }
 
 /** Which pointer the canvas shows: see `src/ui/pointers.ts`. */
-export type CanvasPointer = "cross" | "pick" | "add" | "subtract" | "take";
+export type CanvasPointer = "cross" | "pick" | "add" | "subtract";
 
 /**
  * The pointer for what a press here would do, given the keys held.
  *
  * Only keys can be shown ahead of a press; the button is not known until
  * it goes down. So the pointer answers for Alt and Shift: the pipette
- * where a press picks up a cell into the brush, the ringed crosshair
- * where the Stamp would pick up cells rather than lay them, and a + or -
- * where it adds to or takes from a selection or a guide. Everything else
- * is the plain crosshair. Whether the Stamp copies or cuts is not the
- * pointer's to say: its Copy/Cut switch shows that, flipping with Alt.
+ * where a press picks up a cell, and a + or - where it adds to or takes
+ * from a selection or a guide. Everything else is the plain crosshair,
+ * including the Stamp, whose Copy/Cut switch already shows what Alt does.
  * A marquee or lasso being dragged keeps the mark it began with, since
  * that is what it will do when let go.
  */
@@ -1136,13 +1134,7 @@ export function canvasPointer(
   if (drag?.kind === "marquee" || drag?.kind === "lasso") {
     return drag.mode === "add" ? "add" : drag.mode === "subtract" ? "subtract" : "cross";
   }
-  if (drag?.kind === "stampGrab") return "take";
   if (drag) return "cross";
-  // Empty, or with Alt, the Stamp picks up; a block in hand is laid
-  // down with a click and shows itself.
-  if (tool === "stamp") {
-    return !state.floating && (state.stamp === null || keys.alt) ? "take" : "cross";
-  }
   if (PICKS_WITH_ALT.has(tool)) return keys.alt ? "pick" : "cross";
   if (tool === "select" || tool === "lasso") {
     if (keys.shift) return "add";

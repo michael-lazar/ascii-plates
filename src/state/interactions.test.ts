@@ -3196,32 +3196,9 @@ describe("canvasPointer", () => {
     expect(canvasPointer(store.getState(), keys(true), null)).toBe("cross");
   });
 
-  it("rings the crosshair while the Stamp would pick up, and not while it would lay", () => {
+  it("leaves the Stamp and the Text tool with the crosshair under Alt", () => {
     const store = setup();
-    setCell(activeLayer(store.getState().plate).grid, 1, 1, { char: "z", fg: 6, bg: 7 });
-    store.setTool("stamp");
-    // Empty, it picks up, copy or cut alike.
-    expect(canvasPointer(store.getState(), keys(), null)).toBe("take");
-    // And keeps the ring while the pick-up is dragged.
-    pointerDown(store, at(1, 1));
-    expect(canvasPointer(store.getState(), keys(), null)).toBe("take");
-    pointerUp(store, at(1, 1));
-    expect(store.getState().stamp).not.toBeNull();
-    // Loaded, a click lays it; Alt picks up afresh.
-    expect(canvasPointer(store.getState(), keys(), null)).toBe("cross");
-    expect(canvasPointer(store.getState(), keys(true), null)).toBe("take");
-  });
-
-  it("leaves the cut cells in hand, the Text tool and the Crop with the crosshair", () => {
-    const store = setup();
-    setCell(activeLayer(store.getState().plate).grid, 1, 1, { char: "z", fg: 6, bg: 7 });
-    store.setTool("stamp");
-    pointerDown(store, at(1, 1, { altKey: true }));
-    pointerUp(store, at(1, 1, { altKey: true }));
-    // Alt flipped Copy to Cut, so the cells follow the pointer until a click lays them.
-    expect(store.getState().floating).not.toBeNull();
-    expect(canvasPointer(store.getState(), keys(true), null)).toBe("cross");
-    for (const tool of ["type", "crop"] as const) {
+    for (const tool of ["stamp", "type", "crop"] as const) {
       store.setTool(tool);
       expect(canvasPointer(store.getState(), keys(true, true), null)).toBe("cross");
     }

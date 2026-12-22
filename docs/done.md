@@ -23,11 +23,7 @@ pending, so nothing here needs reading before picking something up.
   Shift and Alt with Select and Lasso, and Alt over a Spline's line or
   point. A scissors badge for the Stamp's cut was tried and dropped: it
   needed more than 7 points to read, and the Copy/Cut switch already
-  shows Alt. The Stamp instead rings its crosshair, the arms stopping at
-  a ring of radius 4, whenever a press would pick up (empty, or Alt with
-  a block loaded), as Photoshop's Clone Stamp does while Alt samples
-  (from memory): a ring says "take from here", which fits copy and cut
-  alike and is distinct from the pipette's "into the brush". Shift-straight and the right-drag are left unmarked. The
+  shows Alt. Shift-straight and the right-drag are left unmarked. The
   pictures are drawn once into CSS custom properties
   (`src/ui/pointers.ts`); the choice is `canvasPointer` in
   `src/state/interactions.ts`, marked as `data-pointer` on the canvas.

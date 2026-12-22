@@ -1513,12 +1513,6 @@ describe("the canvas pointer", () => {
     expect(canvas().dataset.pointer).toBeUndefined();
   });
 
-  it("rings the crosshair while an empty Stamp would pick up", () => {
-    const { store } = setup();
-    act(() => store.setTool("stamp"));
-    expect(canvas().dataset.pointer).toBe("take");
-  });
-
   it("leaves the Spline's pointer to the stylesheet", () => {
     const { store } = setup();
     act(() => store.setTool("spline"));

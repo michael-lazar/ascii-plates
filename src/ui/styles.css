@@ -2060,7 +2060,7 @@ fieldset:disabled {
 /*
  * What a press would do with the keys held, drawn from the same parts as
  * the crosshair (src/ui/pointers.ts): the pipette where it picks up a
- * cell, a ring where the Stamp picks up cells, and a + or - where it adds to or takes from a selection or a
+ * cell, and a + or - where it adds to or takes from a selection or a
  * guide. Set by the canvas as the keys go up and down.
  */
 .canvas-area canvas[data-pointer="pick"] {
@@ -2073,10 +2073,6 @@ fieldset:disabled {
 
 .canvas-area canvas[data-pointer="subtract"] {
   cursor: var(--pointer-subtract, crosshair);
-}
-
-.canvas-area canvas[data-pointer="take"] {
-  cursor: var(--pointer-take, crosshair);
 }
 
 .canvas-area[data-tool="type"] canvas {
