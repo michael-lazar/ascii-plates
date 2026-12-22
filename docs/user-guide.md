@@ -138,9 +138,10 @@ Right-drag erases with any tool that draws: the brush, the line, the box
 and the ellipse erase along their stroke instead of drawing it. With the
 Erase tool it is the other way round, and right-drag paints. A right-drag
 erase always clears the whole cell; the Erase tool clears whichever parts
-its _Affects_ asks for. A pen turned over to its eraser end counts as the
-right button. The mouse's Back and Forward buttons do nothing on the
-canvas.
+its _Affects_ asks for. With the Select, Lasso, Dropper, Spline,
+Reference and Crop tools the right button does nothing. A pen turned
+over to its eraser end counts as the right button. The mouse's Back and
+Forward buttons do nothing on the canvas.
 
 **Wide characters**, such as emoji and CJK characters, are one cell two
 columns wide. The right half is not a cell of its own, and the rules

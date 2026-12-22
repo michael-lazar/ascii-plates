@@ -3121,6 +3121,58 @@ describe("the reference tool", () => {
   });
 });
 
+describe("the right button with a tool that does not draw", () => {
+  it("does nothing with the selection tools", () => {
+    for (const tool of ["select", "lasso"] as const) {
+      const store = setup();
+      store.setTool(tool);
+      drag(store, [0, 0], [3, 2], { button: 2 });
+      expect(store.getState().selection).toBeNull();
+      expect(store.getState().drag).toBeNull();
+    }
+  });
+
+  it("leaves a block in hand where it is", () => {
+    const store = setup();
+    store.setTool("brush");
+    drag(store, [0, 0], [2, 0]);
+    store.setTool("select");
+    drag(store, [0, 0], [2, 0]);
+    drag(store, [1, 0], [4, 0]);
+    drag(store, [7, 3], [7, 3], { button: 2 });
+    expect(store.getState().floating).not.toBeNull();
+  });
+
+  it("picks nothing up with the Dropper", () => {
+    const store = setup();
+    setCell(activeLayer(store.getState().plate).grid, 2, 1, { char: "z", fg: 6, bg: 7 });
+    store.setTool("dropper");
+    pointerDown(store, at(2, 1, { button: 2 }));
+    pointerUp(store, at(2, 1, { button: 2 }));
+    expect(store.getState().brush.char).toBe("a");
+  });
+
+  it("starts no path with the Spline", () => {
+    const store = setup();
+    store.setTool("spline");
+    drag(store, [2, 1], [4, 1], { button: 2 });
+    expect(store.getState().draft).toBeNull();
+    expect(store.getState().plate.splines).toEqual([]);
+  });
+
+  it("takes hold of nothing with the Crop or the Reference", () => {
+    const store = setup(20, 10);
+    store.setReferenceImage("data:image/png;base64,AAAA", 100, 100, 0.5);
+    store.moveReference({ x: 4, y: 2, width: 8, height: 4 });
+    store.setTool("reference");
+    drag(store, [6, 3], [9, 5], { button: 2, px: 60, py: 60 });
+    expect(store.referenceFrame()).toEqual({ x: 4, y: 2, width: 8, height: 4 });
+    store.setTool("crop");
+    pointerDown(store, at(10, 5, { button: 2, px: 100, py: 100 }));
+    expect(store.getState().drag).toBeNull();
+  });
+});
+
 describe("Replace mode", () => {
   /** A row of cells: a red # on blue, a blue # on black, an empty cell on blue, a green # on green. */
   function painted(): EditorStore {

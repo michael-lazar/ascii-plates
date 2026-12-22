@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The right button does nothing with the tools that don't draw.**
+  Select, Lasso, Dropper, Spline, Reference and Crop used to treat it as
+  the left button, a fallback no editor chooses: pixel editors (Paint,
+  Aseprite) give it the second colour, and Photoshop, GIMP and Krita a
+  menu (from memory). Ignored outright, before a block in hand is set
+  down, it is free for a canvas menu later. The drawing tools keep it
+  for erasing, and the Text, Pan, Fill and Stamp tools are unchanged.
+  `RIGHT_DOES_NOTHING` in `src/state/interactions.ts`.
+
 - **The desktop window no longer scrolls at its smallest.** Electron's
   `minHeight` is the whole window's, so the 620 it was given left the
   page 32 short of the 620 `.app` is held to (588 under macOS's title

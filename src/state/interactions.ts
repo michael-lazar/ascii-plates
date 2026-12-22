@@ -157,6 +157,13 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
   // button, as they once were, a thumb reaching for one painted a cell or
   // set down a block in hand.
   if (info.button === 3 || info.button === 4) return;
+  // The right button is the other half of a tool that draws: it erases.
+  // The tools that only look, select or arrange have no other half, so
+  // with them it does nothing at all, not even setting down a block in
+  // hand. It used to do what the left button does, which no editor does
+  // on purpose: pixel editors give it a second colour, and the rest a
+  // menu.
+  if (info.button === 2 && RIGHT_DOES_NOTHING.has(store.getState().tool)) return;
   // Cells the Stamp cut out go down where they are held, under the
   // pointer, and only a click puts them there: any other press leaves
   // them in hand. Panning still pans.
@@ -1102,6 +1109,16 @@ function pickUp(store: EditorStore, cell: Point): void {
   if (picks.fg) store.addSwatch(picked.fg);
   if (picks.bg) store.addSwatch(picked.bg);
 }
+
+/** The tools whose right button does nothing, as they have no second action for it. */
+export const RIGHT_DOES_NOTHING: ReadonlySet<ToolId> = new Set<ToolId>([
+  "select",
+  "lasso",
+  "dropper",
+  "spline",
+  "reference",
+  "crop",
+]);
 
 /** The tools that paint: Alt picks up a cell under them, and they write to the layer. */
 export const PICKS_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
