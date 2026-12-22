@@ -23,7 +23,9 @@ pending, so nothing here needs reading before picking something up.
   Shift and Alt with Select and Lasso, and Alt over a Spline's line or
   point. A scissors badge for the Stamp's cut was tried and dropped: it
   needed more than 7 points to read, and the Copy/Cut switch already
-  shows Alt. Shift-straight and the right-drag are left unmarked. The
+  shows Alt. A ring round the crosshair's middle while the Stamp would
+  pick up, after the Clone Stamp's sampling pointer, was built and taken
+  out again: it was not liked. Shift-straight and the right-drag are left unmarked. The
   pictures are drawn once into CSS custom properties
   (`src/ui/pointers.ts`); the choice is `canvasPointer` in
   `src/state/interactions.ts`, marked as `data-pointer` on the canvas.
