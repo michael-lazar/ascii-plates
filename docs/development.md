@@ -16,6 +16,7 @@ scripts/      the generators for the Unicode catalogue and width tables
 src/agent/    the agent bridge: what a document answers, DOM-free
 cli/          the `plates` command
 .claude/skills/ascii-plates/   what Claude is told, and recipes to run
+.claude/skills/summary/        /summary: what was worked on in a period, from git
 ```
 
 `src/core` has no dependency on React or on the DOM, and neither does the
