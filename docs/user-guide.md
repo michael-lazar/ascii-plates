@@ -97,10 +97,11 @@ segment shows pressed; with a block loaded, an Alt-drag picks up afresh
 instead of laying it. A cut lifts the cells and they follow the pointer,
 marching ants round them, until a click sets them down, the cut and the
 landing one undo step called _Move cells_; the stamp is then empty, so a
-click and a click is a move. Esc, _Clear_ on the bar, Undo or picking
-up another tool puts cut cells back where they were; Delete or Backspace
-throws them away instead, leaving the hole, as one step. Otherwise Esc,
-or _Clear_, empties the stamp. Right-drag erases, as with the other tools that draw.
+click and a click is a move. Esc, Undo or picking up another tool puts
+cut cells back where they were, and so does the bar's _Clear_, which
+reads _Cancel_ while they are held; Delete or Backspace throws them away
+instead, leaving the hole, as one step. Otherwise Esc, or _Clear_,
+empties the stamp. Right-drag erases, as with the other tools that draw.
 A function key, or a click in the Characters panel or Character Lookup,
 loads a one-cell stamp of that character in the brush's colors and
 attributes, and the Stamp stays in hand. The stamp is not the clipboard:

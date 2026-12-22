@@ -24,7 +24,6 @@ When planning, always consider existing conventions and standards in other art a
 
 - "Replaces the default colors in every cell with these colors. This affects every layer in the document." awkward
 - Clicking on the character panel while in stamp mode / cut, should either load the character in cut mode, or switch to copy mode. Should "cut" mode be "move" mode?
-- Clearing with stamp/cut mode, should it replace the character or keep it deleted. Maybe clear should be "cancel".
 
 ## Parked Issues
 
