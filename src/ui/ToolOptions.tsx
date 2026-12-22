@@ -198,12 +198,6 @@ interface ToolCommand {
   primary?: boolean;
   /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
   shortcut?: string | undefined;
-  /**
-   * What it is called while it does something else, for a button that
-   * changes its job with the state, as the Stamp's does with cut cells
-   * in hand. Null, or left out, for its usual name and hint.
-   */
-  named?: (state: CommandState) => { name: string; hint: string } | null;
 }
 
 /** What a command is allowed to ask about in deciding whether it applies. */
@@ -306,13 +300,8 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     commands: [
       {
         // What Esc does: empties the stamp, or puts back cells it cut.
-        // Clear takes a thing away, and putting cells back is not that:
-        // with cut cells in hand it is Cancel, as the status line says
-        // Esc is. Delete is what throws them away.
         name: "Clear",
         hint: "Clear the stamp (Esc)",
-        named: (state) =>
-          state.floating?.stamp ? { name: "Cancel", hint: "Put the cells back (Esc)" } : null,
         shortcut: "Escape",
         enabled: (state) => state.stamp !== null || state.floating?.stamp === true,
         run: (store) => {
@@ -1066,36 +1055,32 @@ export function ToolOptions(): React.ReactElement {
     );
   }
 
-  const commandButton = (command: ToolCommand): React.ReactElement => {
-    const state: CommandState = {
-      selection,
-      floating,
-      drag,
-      crop,
-      plate,
-      draft,
-      activeSpline,
-      stamp,
-    };
-    const shown = command.named?.(state) ?? command;
-    return (
-      // Keyed by its usual name, so a button that is renamed for a while
-      // stays the same button, focus and all.
-      <button
-        key={command.name}
-        type="button"
-        className={command.primary ? "tool-options-button default-button" : "tool-options-button"}
-        title={shown.hint}
-        data-shortcut={command.shortcut}
-        disabled={command.enabled?.(state) === false}
-        onClick={() => {
-          command.run(store);
-        }}
-      >
-        {shown.name}
-      </button>
-    );
-  };
+  const commandButton = (command: ToolCommand): React.ReactElement => (
+    <button
+      key={command.name}
+      type="button"
+      className={command.primary ? "tool-options-button default-button" : "tool-options-button"}
+      title={command.hint}
+      data-shortcut={command.shortcut}
+      disabled={
+        command.enabled?.({
+          selection,
+          floating,
+          drag,
+          crop,
+          plate,
+          draft,
+          activeSpline,
+          stamp,
+        }) === false
+      }
+      onClick={() => {
+        command.run(store);
+      }}
+    >
+      {command.name}
+    </button>
+  );
 
   const commandZone: React.ReactNode[] = [];
   const apartZone: React.ReactNode[] = [];

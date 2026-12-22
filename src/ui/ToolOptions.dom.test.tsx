@@ -746,27 +746,6 @@ describe("the spline bar", () => {
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
-  it("calls the Stamp's Clear Cancel while it holds cut cells, and puts them back", async () => {
-    const { store, user } = renderUI(<ToolOptions />);
-    store.setTool("stamp");
-    const button = () => screen.getByRole("button", { name: /^(Clear|Cancel)$/ });
-    expect(button()).toHaveTextContent("Clear");
-    expect(button()).toBeDisabled();
-
-    store.edit("Write", (tx) => {
-      tx.setCell(store.getState().plate.activeLayerId, 1, 1, { char: "x", fg: 1, bg: 2 });
-    });
-    store.grabStamp({ x: 1, y: 1, width: 1, height: 1 }, true, { x: 4, y: 2 });
-    expect(button()).toHaveTextContent("Cancel");
-    expect(button()).toHaveAttribute("title", "Put the cells back (Esc)");
-
-    await user.click(button());
-    expect(store.getState().floating).toBeNull();
-    expect(store.cellAt(1, 1).char).toBe("x");
-    expect(button()).toHaveTextContent("Clear");
-    expect(button()).toHaveAttribute("title", "Clear the stamp (Esc)");
-  });
-
   it("ends the spline in hand, for a hand with no keyboard", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
