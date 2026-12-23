@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Esc deselects a spline.** Under the Spline tool, with no spline being
+  drawn, Esc let go of the cell selection and left the selected spline
+  selected, so there was no key to let go of one. Now it deselects the
+  spline, point and all, before it reaches the cells.
+
 - **The Spline bar's Delete is _Delete spline_, and sinks for its key
   when the key does the same.** It had no key, by the rule that a button
   takes only a key that always means it: the delete key takes back a

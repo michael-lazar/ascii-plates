@@ -433,6 +433,9 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           else if (state.crop) store.resetCrop();
           // The Stamp is emptied, ready to pick up something else.
           else if (state.tool === "stamp" && state.stamp) store.clearStamp();
+          // A selected spline, or a point of one, is let go, as a
+          // selection is.
+          else if (state.tool === "spline" && state.activeSpline) store.selectSpline(null);
           else store.clearSelection();
           return;
 

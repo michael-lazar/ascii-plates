@@ -1201,6 +1201,17 @@ describe("splines", () => {
     expect(store.canUndo).toBe(false);
   });
 
+  it("deselects a finished spline on Escape, point and all", () => {
+    const store = drafting();
+    store.finishDraft();
+    const id = store.getState().plate.splines[0]!.id;
+    store.selectSpline(id, 1);
+    press("Escape");
+
+    expect(store.getState().activeSpline).toBeNull();
+    expect(store.getState().plate.splines).toHaveLength(1);
+  });
+
   // Both keys, because on a Mac the key labelled Delete sends Backspace,
   // and a tool whose only destructive key was forward delete would be a
   // tool nothing could be deleted in.

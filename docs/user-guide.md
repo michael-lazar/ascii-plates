@@ -220,7 +220,8 @@ _Cancel_ abandons it. Finishing waits for a second point: with one, Enter,
 a double-click and _Finish_ do nothing, since one point is not a line. As
 a spline is begun the status bar says _Click to add points. Press Enter
 to finish or Esc to cancel._ A finished spline stays selected, its points
-filled. A point under the pointer grows and fills; a line under it is
+filled, until Esc deselects it (and any point of it); a second Esc then
+clears a cell selection, if there is one. A point under the pointer grows and fills; a line under it is
 drawn two pixels wide, as it stays while dragged, and the pointer
 becomes the move pointer, since a press there carries the whole guide.
 While a spline is being drawn nothing else lights up, since every press
