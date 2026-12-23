@@ -138,8 +138,8 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
 
 /** The Stamp's two ways of picking up, as its switch names them. */
 const STAMP_PICKS: ReadonlyArray<{ id: StampPick; name: string; hint: string }> = [
-  { id: "copy", name: "Copy", hint: "Copy the cells from the selection" },
-  { id: "cut", name: "Cut", hint: "Cut the cells from the selection" },
+  { id: "copy", name: "Copy", hint: "Copy the cells" },
+  { id: "move", name: "Move", hint: "Move the cells" },
 ];
 
 /**
@@ -198,12 +198,26 @@ interface ToolCommand {
   primary?: boolean;
   /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
   shortcut?: string | undefined;
+  /**
+   * What it is called while it does something else, for a button whose
+   * job changes with a setting, as the Stamp's does with its switch. Null,
+   * or left out, for its usual name and hint.
+   */
+  named?: (state: CommandState) => { name: string; hint: string } | null;
 }
 
 /** What a command is allowed to ask about in deciding whether it applies. */
 type CommandState = Pick<
   EditorState,
-  "selection" | "floating" | "drag" | "crop" | "plate" | "draft" | "activeSpline" | "stamp"
+  | "selection"
+  | "floating"
+  | "drag"
+  | "crop"
+  | "plate"
+  | "draft"
+  | "activeSpline"
+  | "stamp"
+  | "stampPick"
 >;
 
 /** Whether there is a reference image for a command to act on. */
@@ -299,9 +313,17 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Stamp",
     commands: [
       {
-        // What Esc does: empties the stamp, or puts back cells it cut.
+        // What Esc does: empties the stamp, or puts back moved cells.
+        // Named for the switch, not for what is in hand, so it changes
+        // only when the switch is clicked: on Move it is Cancel, grayed
+        // until cells are held, unless a stamp loaded on Copy is still
+        // there to clear. Alt's flip leaves it be, so it never flickers.
         name: "Clear",
         hint: "Clear the stamp (Esc)",
+        named: (state) =>
+          state.stampPick === "move" && (state.floating?.stamp === true || state.stamp === null)
+            ? { name: "Cancel", hint: "Put the cells back (Esc)" }
+            : null,
         shortcut: "Escape",
         enabled: (state) => state.stamp !== null || state.floating?.stamp === true,
         run: (store) => {
@@ -805,13 +827,13 @@ export function ToolOptions(): React.ReactElement {
    * what the selection tools are a prelude to.
    */
   /*
-   * Copy or Cut, for the Stamp's next pick-up. Alt picks up the other
+   * Copy or Move, for the Stamp's next pick-up. Alt picks up the other
    * way, and while it is held the other segment shows pressed, so the
    * bar says what a grab now would do.
    */
   if (tool === "stamp") {
     const flipped = altDown || store.heldModifiers().alt;
-    const shown: StampPick = flipped ? (stampPick === "cut" ? "copy" : "cut") : stampPick;
+    const shown: StampPick = flipped ? (stampPick === "move" ? "copy" : "move") : stampPick;
     behaviourZone.push(
       <Pair key="pick">
         <Caption id="pick-label">Pick up</Caption>
@@ -1056,32 +1078,37 @@ export function ToolOptions(): React.ReactElement {
     );
   }
 
-  const commandButton = (command: ToolCommand): React.ReactElement => (
-    <button
-      key={command.name}
-      type="button"
-      className={command.primary ? "tool-options-button default-button" : "tool-options-button"}
-      title={command.hint}
-      data-shortcut={command.shortcut}
-      disabled={
-        command.enabled?.({
-          selection,
-          floating,
-          drag,
-          crop,
-          plate,
-          draft,
-          activeSpline,
-          stamp,
-        }) === false
-      }
-      onClick={() => {
-        command.run(store);
-      }}
-    >
-      {command.name}
-    </button>
-  );
+  const commandButton = (command: ToolCommand): React.ReactElement => {
+    const commandState: CommandState = {
+      selection,
+      floating,
+      drag,
+      crop,
+      plate,
+      draft,
+      activeSpline,
+      stamp,
+      stampPick,
+    };
+    const shown = command.named?.(commandState) ?? command;
+    return (
+      // Keyed by its usual name, so a button that is renamed for a while
+      // stays the same button, focus and key press and all.
+      <button
+        key={command.name}
+        type="button"
+        className={command.primary ? "tool-options-button default-button" : "tool-options-button"}
+        title={shown.hint}
+        data-shortcut={command.shortcut}
+        disabled={command.enabled?.(commandState) === false}
+        onClick={() => {
+          command.run(store);
+        }}
+      >
+        {shown.name}
+      </button>
+    );
+  };
 
   const commandZone: React.ReactNode[] = [];
   const apartZone: React.ReactNode[] = [];

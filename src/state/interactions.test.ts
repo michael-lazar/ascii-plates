@@ -842,15 +842,15 @@ describe("stamp tool", () => {
     expect(row(store, 1)).toBe("........");
   });
 
-  it("shows a cut glyph set down where it came from", () => {
-    // Cut and set down on its own cells, the step comes to nothing and
+  it("shows a moved glyph set down where it came from", () => {
+    // Moved and set down on its own cells, the step comes to nothing and
     // is not recorded, but the composite made while it was in hand had
     // it gone, and the canvas and the Dropper went on reading that.
     for (const half of [2, 3]) {
       const store = setup(8, 2);
       put(store, 2, 0, ["漢"]);
       store.setTool("stamp");
-      store.setStampPick("cut");
+      store.setStampPick("move");
       click(store, half, 0);
       expect(getCell(store.composited(), 2, 0).char).toBe(EMPTY);
       click(store, 2, 0);
@@ -860,11 +860,11 @@ describe("stamp tool", () => {
     }
   });
 
-  it("cuts without Alt when the switch says Cut, and copies with it", () => {
+  it("moves without Alt when the switch says Move, and copies with it", () => {
     const store = setup(8, 2);
     put(store, 0, 0, ["x"]);
     store.setTool("stamp");
-    store.setStampPick("cut");
+    store.setStampPick("move");
     click(store, 0, 0, { altKey: true });
     expect(store.getState().stamp?.width).toBe(1);
     expect(row(store, 0)).toBe("x.......");
@@ -873,7 +873,7 @@ describe("stamp tool", () => {
     expect(store.getState().floating?.stamp).toBe(true);
   });
 
-  it("puts cut cells back on Esc's command, and on Undo", () => {
+  it("puts moved cells back on Esc's command, and on Undo", () => {
     for (const back of [(s: EditorStore) => s.clearStamp(), (s: EditorStore) => s.undo()]) {
       const store = setup(8, 2);
       put(store, 0, 0, ["x"]);
@@ -886,7 +886,7 @@ describe("stamp tool", () => {
     }
   });
 
-  it("puts cut cells back when another tool is picked up", () => {
+  it("puts moved cells back when another tool is picked up", () => {
     const store = setup(8, 2);
     put(store, 0, 0, ["x"]);
     store.setTool("stamp");
@@ -902,14 +902,31 @@ describe("stamp tool", () => {
     put(store, 0, 0, ["x", "y"]);
     store.setTool("stamp");
     click(store, 0, 0);
-    store.setStampPick("cut");
-    // Alt flips Cut back to Copy.
+    store.setStampPick("move");
+    // Alt flips Move back to Copy.
     click(store, 1, 0, { altKey: true });
     expect(row(store, 0)).toBe("xy......");
     click(store, 3, 1);
     expect(row(store, 1)).toBe("...y....");
     store.clearStamp();
     expect(store.getState().stamp).toBeNull();
+  });
+
+  it("lays a character from the panel once on Move, and again and again on Copy", () => {
+    for (const [pick, rows] of [
+      ["move", ["*.......", "........"]],
+      ["copy", ["*.......", "...*...."]],
+    ] as const) {
+      const store = setup(8, 2);
+      store.setTool("stamp");
+      store.setStampPick(pick);
+      store.chooseBrushChar("*");
+      click(store, 0, 0);
+      expect(store.getState().stamp === null).toBe(pick === "move");
+      // Empty again, so on Move the next click picks up rather than lays.
+      click(store, 3, 1);
+      expect([row(store, 0), row(store, 1)]).toEqual(rows);
+    }
   });
 
   it("erases with the right button", () => {

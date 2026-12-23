@@ -5882,3 +5882,16 @@ pending, so nothing here needs reading before picking something up.
   button too; a key pressed while its button is already disabled still
   marks nothing. The paste-mode segments take T, O and U as their
   `data-shortcut`.
+
+- **The Stamp's Cut is Move.** It behaved as a move all along: Esc put
+  the cells back, setting them down emptied the stamp, nothing reached
+  the clipboard and the undo step was _Move cells_. The switch reads
+  _Copy_ and _Move_ (`StampPick` is `"copy" | "move"`), with tooltips
+  _Copy the cells_ and _Move the cells_ in place of ones that spoke of a
+  selection the Stamp does not have. The bar's button is named for the
+  switch: _Clear_ on Copy, _Cancel_ on Move, grayed until cells are held
+  (a stamp loaded on Copy keeps it _Clear_ until it is gone). While cells
+  are held the status bar says _Click to place the cells. Press Esc to
+  cancel or Delete to remove them._ A character from the Characters
+  panel or a function key on Move is laid once and the stamp empties, as
+  moved cells are (`stampFromChar`); on Copy it repeats as before.

@@ -283,6 +283,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     lastSelection: null,
     floating: null,
     stamp: null,
+    stampFromChar: false,
     stampPick: "copy",
     altDown: false,
     cursor: { x: 0, y: 0 },
@@ -1325,7 +1326,7 @@ export class EditorStore {
 
   // ------------------------------------------------------------------ stamp
 
-  /** Copy or cut for the Stamp's next pick-up, as its bar's switch says. */
+  /** Copy or move for the Stamp's next pick-up, as its bar's switch says. */
   setStampPick(stampPick: StampPick): void {
     this.set({ stampPick });
   }
@@ -1351,7 +1352,7 @@ export class EditorStore {
     if (!selection) return;
     const grid = copySelection(plate, plate.activeLayerId, selection);
     if (!cut) {
-      this.set({ stamp: grid, message: STAMP_LOADED_HINT });
+      this.set({ stamp: grid, stampFromChar: false, message: STAMP_LOADED_HINT });
       return;
     }
     if (!this.canWriteLayer()) return;
@@ -1363,6 +1364,7 @@ export class EditorStore {
     const hold = stampHold(grid.width, grid.height);
     this.strokeWrote({
       stamp: null,
+      stampFromChar: false,
       floating: {
         grid,
         at: { x: pointer.x - hold.x, y: pointer.y - hold.y },
@@ -1394,12 +1396,15 @@ export class EditorStore {
       this.cancelFloating();
       return;
     }
-    if (this.state.stamp) this.set({ stamp: null });
+    if (this.state.stamp) this.set({ stamp: null, stampFromChar: false });
   }
 
   /**
    * Load the Stamp with one character, in the brush's colors and
    * attributes, as a function key or the Characters panel loads the brush.
+   * A character has nowhere on the canvas to be moved from, so on Move
+   * it goes down once, as moved cells do, and the stamp empties
+   * (`stampFromChar`).
    */
   private loadStampChar(char: string): void {
     if (this.state.floating?.stamp) this.cancelFloating();
@@ -1407,7 +1412,7 @@ export class EditorStore {
     const cell = { char, fg, bg, attrs };
     const grid = createGrid(cellWidth(char), 1);
     setCell(grid, 0, 0, cell);
-    this.set({ stamp: grid, message: STAMP_LOADED_HINT });
+    this.set({ stamp: grid, stampFromChar: true, message: STAMP_LOADED_HINT });
   }
 
   /** Open the Theme Editor, from the Colors panel or the menu bar. */

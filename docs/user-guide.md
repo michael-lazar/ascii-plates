@@ -79,7 +79,7 @@ crosshair shows that Shift is held and a drag will add, and a - that Alt
 is held and it will subtract, kept while the drag lasts; with the Spline
 tool, Alt shows a + over the line and a - over a point. Nothing marks
 Shift with the other tools, the right button, or the Stamp's Alt, which
-its _Copy_/_Cut_ switch shows.
+its _Copy_/_Move_ switch shows.
 
 **The Stamp** picks cells up off the canvas and lays them down again.
 Empty, it outlines the glyph under the pointer, both cells of a wide one.
@@ -92,18 +92,22 @@ right where it has no middle), and drag to lay it again once per block,
 on a lattice from where the drag began, so a drag tiles it. It lands by
 the paste mode, _Transparent_, _Over_ or _Under_, on the bar as on the
 selection tools, with `T`, `O` and `U`. _Pick up_ on the bar is _Copy_
-or _Cut_. Alt picks up the other way, and while Alt is held the other
+or _Move_. Alt picks up the other way, and while Alt is held the other
 segment shows pressed; with a block loaded, an Alt-drag picks up afresh
-instead of laying it. A cut lifts the cells and they follow the pointer,
-marching ants round them, until a click sets them down, the cut and the
+instead of laying it. A move lifts the cells and they follow the pointer,
+marching ants round them, until a click sets them down, the lift and the
 landing one undo step called _Move cells_; the stamp is then empty, so a
-click and a click is a move. Esc, _Clear_ on the bar, Undo or picking
-up another tool puts cut cells back where they were; Delete or Backspace
+click and a click is a move. Esc, the bar's button, Undo or picking
+up another tool puts moved cells back where they were; Delete or Backspace
 throws them away instead, leaving the hole, as one step. Otherwise Esc,
-or _Clear_, empties the stamp. Right-drag erases, as with the other tools that draw.
+or the button, empties the stamp. The button is named for the switch:
+_Clear_ on Copy, and _Cancel_ on Move, grayed until cells are held,
+unless a stamp loaded on Copy is still there to clear. Right-drag
+erases, as with the other tools that draw.
 A function key, or a click in the Characters panel or Character Lookup,
 loads a one-cell stamp of that character in the brush's colors and
-attributes, and the Stamp stays in hand. The stamp is not the clipboard:
+attributes, and the Stamp stays in hand. On Copy it is laid again and
+again; on Move it is laid once, as moved cells are, and the stamp empties. The stamp is not the clipboard:
 Copy and Paste leave it alone, and it starts empty in each session.
 
 The Text tool's cursor is chosen on the General tab of Settings: a blinking
